@@ -142,7 +142,7 @@ namespace KingmakerGunslinger.GunChemist
                 UsesRemaining(caster));
             if (choice != OrdnanceReloadChoice.Infuse) return new GunChemistReloadPlan(choice, null, caster);
             OrdnanceInfusionRecord record = OrdnanceInfusionRecord.Create(caster.Unit.UniqueId, AlchemistLevel(caster),
-                IntelligenceModifier(caster), ArmedModifier(caster), 0, GameSeconds());
+                IntelligenceModifier(caster), ArmedModifier(caster), RiderFlagsOf(caster), GameSeconds());
             return new GunChemistReloadPlan(choice, new OrdnanceInfusionAttachment(Carrier.Instance, weapon, record,
                 new Uses(caster), caster.Unit), caster);
         }
@@ -173,17 +173,72 @@ namespace KingmakerGunslinger.GunChemist
             }
         }
 
-        /// <summary>The starred modifier armed for the next infusion (exactly one or none).</summary>
+        /// <summary>The starred modifier armed for the next infusion (exactly one or none). A toggle counts only while
+        /// its owner still has the discovery that grants it.</summary>
         internal static int ArmedModifier(UnitDescriptor unit)
         {
             GunChemistBlueprintSet set = _set;
-            if (set == null || set.ExplodingBulletToggle == null || unit == null || unit.ActivatableAbilities == null)
-                return OrdnanceModifierCodes.Unmodified;
+            if (set == null || unit == null || unit.ActivatableAbilities == null) return OrdnanceModifierCodes.Unmodified;
             var armed = new System.Collections.Generic.List<int>();
-            if (unit.ActivatableAbilities.Enumerable.Any(value => value != null &&
-                    ReferenceEquals(value.Blueprint, set.ExplodingBulletToggle) && value.IsOn))
-                armed.Add(OrdnanceModifierCodes.ExplodingBullet);
+            foreach (ActivatableAbility ability in unit.ActivatableAbilities.Enumerable)
+            {
+                int code;
+                if (ability != null && ability.IsOn && set.ModifierCodes.TryGetValue(ability.Blueprint, out code))
+                    armed.Add(code);
+            }
             return StarredModifierPolicy.Applied(armed.ToArray());
+        }
+
+        /// <summary>The non-starred discoveries captured with an infusion: Precise Bomb (owned) and Dispelling Bomb (armed,
+        /// and compatible with the armed starred modifier).</summary>
+        internal static int RiderFlagsOf(UnitDescriptor unit)
+        {
+            GunChemistBlueprintSet set = _set;
+            if (unit == null || set == null) return OrdnanceRiderFlags.None;
+            int flags = set.PreciseBomb != null && unit.HasFact(set.PreciseBomb) ? OrdnanceRiderFlags.PreciseBomb : 0;
+            int armed = ArmedModifier(unit);
+            if (DispellingArmed(unit) && (armed == OrdnanceModifierCodes.Unmodified || DispellingCompatibility.Compatible(armed)))
+                flags |= OrdnanceRiderFlags.DispellingBomb;
+            return flags;
+        }
+
+        internal static bool DispellingArmed(UnitDescriptor unit)
+        {
+            GunChemistBlueprintSet set = _set;
+            return unit != null && set != null && set.DispellingToggle != null && unit.ActivatableAbilities != null &&
+                unit.ActivatableAbilities.Enumerable.Any(value => value != null && value.IsOn &&
+                    ReferenceEquals(value.Blueprint, set.DispellingToggle));
+        }
+
+        /// <summary>The code a starred toggle arms, or -1 for any other activatable.</summary>
+        internal static int ModifierCodeOf(ActivatableAbility ability)
+        {
+            GunChemistBlueprintSet set = _set;
+            int code;
+            return ability != null && set != null && set.ModifierCodes.TryGetValue(ability.Blueprint, out code) ? code : -1;
+        }
+
+        /// <summary>
+        /// Starred modifiers exclude each other: switching one on switches every other one off at once. Dispelling Bomb is
+        /// independent (review F2): it stays armed with a compatible starred modifier, and it and an incompatible one (Acid,
+        /// Explosive, Exploding Bullet) switch each other off.
+        /// </summary>
+        internal static void OnModifierToggleChanged(ActivatableAbility ability)
+        {
+            GunChemistBlueprintSet set = _set;
+            if (ability == null || !ability.IsOn || ability.Owner == null || set == null) return;
+            bool isDispelling = set.DispellingToggle != null && ReferenceEquals(ability.Blueprint, set.DispellingToggle);
+            int code = ModifierCodeOf(ability);
+            if (!isDispelling && code < 0) return;
+            foreach (ActivatableAbility other in ability.Owner.ActivatableAbilities.Enumerable.ToArray())
+            {
+                if (ReferenceEquals(other, ability) || !other.IsOn) continue;
+                int otherCode = ModifierCodeOf(other);
+                bool otherDispelling = set.DispellingToggle != null && ReferenceEquals(other.Blueprint, set.DispellingToggle);
+                if (isDispelling && otherCode >= 0 && !DispellingCompatibility.Compatible(otherCode)) other.IsOn = false;
+                else if (!isDispelling && otherCode >= 0) other.IsOn = false;
+                else if (!isDispelling && otherDispelling && !DispellingCompatibility.Compatible(code)) other.IsOn = false;
+            }
         }
 
         // ---- Discharge ----
@@ -486,13 +541,12 @@ namespace KingmakerGunslinger.GunChemist
             var lines = new System.Collections.Generic.List<string>();
             foreach (UnitEntityData target in creatures)
             {
-                if (target == null || !seen.Add(target) || minimum <= 0) continue;
-                var packet = new EnergyDamage(new DiceFormula(0, DiceType.D6), DamageEnergyType.Fire) { PreRolledValue = minimum };
-                RuleDealDamage damage = Rulebook.Trigger(new RuleDealDamage(wielder, target, new DamageBundle(packet)) { Modifier = 1f });
-                lines.Add(target.CharacterName + "=" + damage.Damage);
+                if (target == null || !seen.Add(target)) continue;
+                lines.Add(OrdnanceConversionRuntime.DeliverSplash(wielder, target, record));
             }
             System.Threading.Interlocked.Increment(ref _deliveries);
-            _lastDelivery = route + ";minimum=" + minimum + ";" + string.Join(",", lines.ToArray());
+            _lastDelivery = route + ";minimum=" + minimum + ";modifier=" + record.ModifierCode + ";riders=" +
+                record.RiderFlags + ";" + string.Join(",", lines.ToArray());
             Log("delivery.area-minimum", "unit=" + Name(wielder) + ";" + _lastDelivery);
         }
 
@@ -521,36 +575,26 @@ namespace KingmakerGunslinger.GunChemist
                 return;
             }
             OrdnanceInfusionRecord record = shot.Record;
-            // One fire packet carries dice + Intelligence (the engine has no public flat-bonus setter): the dice are
-            // rolled with the engine's dice and the total is pre-rolled, so resistance and immunity apply once to the
-            // whole packet. It carries no attack roll, so it is never multiplied by a critical or Vital Strike.
-            int rolled = 0;
-            for (int index = 0; index < record.Dice; index++) rolled += RulebookEvent.Dice.D6;
-            int total = rolled + record.DamageBonus;
-            int applied = 0;
-            if (total > 0)
-            {
-                var packet = new EnergyDamage(new DiceFormula(record.Dice, DiceType.D6), DamageEnergyType.Fire)
-                {
-                    PreRolledValue = total
-                };
-                var damage = new RuleDealDamage(shot.Wielder ?? attack.Initiator, target, new DamageBundle(packet))
-                {
-                    Modifier = 1f
-                };
-                Rulebook.Trigger(damage);
-                applied = damage.Damage;
-            }
+            // One packet carries dice + Intelligence (the engine has no public flat-bonus setter): the dice are rolled
+            // with the engine's dice and the total is pre-rolled, so resistance and immunity apply once to the whole
+            // packet. It carries no attack roll, so it is never multiplied by a critical or Vital Strike. A converted
+            // discovery changes its damage and adds its direct rider.
+            int rolled, total;
+            DispelOutcome dispel;
+            string conversion, rider;
+            int applied = OrdnanceConversionRuntime.DeliverDirect(shot.Wielder ?? attack.Initiator, target, record,
+                out rolled, out total, out conversion, out dispel, out rider);
             NativeCombatLog.Publish("gun-chemist", "delivery-log.failed",
-                OrdnancePresentation.Delivery(Name(shot.Wielder), target.CharacterName, shot.ItemName, record.Dice,
-                    record.DamageBonus, applied),
+                OrdnancePresentation.ConvertedDelivery(Name(shot.Wielder), target.CharacterName, shot.ItemName,
+                    OrdnanceConversionCatalog.For(record.ModifierCode), record.Dice, record.DamageBonus, applied, dispel, rider),
                 "Alchemical ordnance was delivered, but its combat-log line failed.");
             System.Threading.Interlocked.Increment(ref _deliveries);
             _lastDelivery = "creator=" + record.CreatorId + ";target=" + target.UniqueId + ";dice=" + record.Dice +
-                ";bonus=" + record.DamageBonus + ";rolled=" + rolled + ";total=" + total + ";applied=" + applied;
+                ";bonus=" + record.DamageBonus + ";rolled=" + rolled + ";total=" + total + ";applied=" + applied +
+                ";" + conversion;
             ExplodingBulletSplash(shot, record, target);
             Log("delivery.applied", "unit=" + Name(shot.Wielder) + ";target=" + target.CharacterName + ";dice=" +
-                record.Dice + "d6+" + record.DamageBonus + ";rolled=" + rolled + ";total=" + total + ";applied=" + applied +
+                record.Dice + "d" + OrdnanceConversionCatalog.For(record.ModifierCode).DieSides + "+" + record.DamageBonus + ";rolled=" + rolled + ";total=" + total + ";applied=" + applied +
                 ";targetHpAfter=" + target.HPLeft);
         }
 
@@ -564,6 +608,12 @@ namespace KingmakerGunslinger.GunChemist
                 if (other == null || !other.IsInGame || other.Descriptor.State.IsDead) continue;
                 double edge = UrbanBarbarian.CrowdControlComponent.EdgeDistance(target, other);
                 if (!ExplodingBulletRules.IsRecipient(ReferenceEquals(other, target), edge)) continue;
+                if (!PreciseOrdnancePolicy.ReceivesSplash(record.RiderFlags,
+                        OrdnanceConversionRuntime.IsEnemy(shot.Wielder, other)))
+                {
+                    lines.Add(other.CharacterName + ":precise-excluded");
+                    continue;
+                }
                 RuleSavingThrow save = Rulebook.Trigger(new RuleSavingThrow(other, Kingmaker.EntitySystem.Stats.SavingThrowType.Reflex,
                     record.SaveDc));
                 int amount = ExplodingBulletRules.SplashDamage(record.MinimumDamage, save.IsPassed);

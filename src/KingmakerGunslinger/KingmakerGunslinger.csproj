@@ -1348,6 +1348,9 @@
     <Compile Include="GunChemist\DragonsBreathConeAbilityLogic.cs" />
     <Compile Include="GunChemist\GunsmithRules.cs" />
     <Compile Include="GunChemist\ClearMisfireRuntime.cs" />
+    <Compile Include="GunChemist\OrdnanceConversionRules.cs" />
+    <Compile Include="GunChemist\OrdnanceConversionPresentation.cs" />
+    <Compile Include="GunChemist\OrdnanceConversionRuntime.cs" />
     <Compile Include="Reloading\IFirearmReloadStateStore.cs" />
     <Compile Include="Reloading\ReloadRuntimeDiagnostics.cs" />
     <Compile Include="Reloading\ReloadTestMusketAbilityLogic.cs" />

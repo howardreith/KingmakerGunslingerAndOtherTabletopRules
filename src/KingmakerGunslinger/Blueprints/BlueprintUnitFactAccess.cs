@@ -67,6 +67,13 @@ namespace KingmakerGunslinger.Blueprints
             }
         }
 
+        /// <summary>The fact's own localized display name (shared, never copied), for an identity that keeps it.</summary>
+        internal LocalizedString DisplayNameOf(BlueprintUnitFact fact)
+        {
+            if (fact == null) throw new ArgumentNullException("fact");
+            return (LocalizedString)_displayName.GetValue(fact);
+        }
+
         internal void SetIconIfMissing(BlueprintUnitFact fact, Sprite icon)
         {
             if (fact == null) throw new ArgumentNullException("fact");

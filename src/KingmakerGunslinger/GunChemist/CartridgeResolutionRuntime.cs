@@ -283,16 +283,20 @@ namespace KingmakerGunslinger.GunChemist
                 return;
             }
             Audio.FirearmSoundRuntime.TryPostCommittedDischarge(FirearmKind.Blunderbuss, caster, "dragons-breath");
-            int minimumOrdnance = infusion == null ? 0 : infusion.MinimumDamage;
             var lines = new List<string>();
             foreach (UnitEntityData target in targets)
             {
                 bool saved = Save(target, SavingThrowType.Reflex, dc, caster);
                 int cartridge = DragonsBreathRules.CartridgeAfterSave(roll, saved);
                 int dealtCartridge = Deal(caster, target, cartridge);
-                int dealtOrdnance = minimumOrdnance > 0 ? Deal(caster, target, minimumOrdnance) : 0;
+                // The ordnance portion is the discovery-aware splash branch (its damage kind, Holy scaling, exchanged
+                // damage, splash rider and Precise Bomb); the cartridge's own save and targeting stay separate (review F1).
+                int ordnanceAmount = 0, dealtOrdnance = 0;
+                string splash = infusion == null ? null :
+                    OrdnanceConversionRuntime.DeliverSplash(caster, target, infusion, out ordnanceAmount, out dealtOrdnance);
                 lines.Add(Name(target) + ":saved=" + saved + ":cartridge=" + cartridge + "/" + dealtCartridge +
-                    (infusion == null ? string.Empty : ":ordnance=" + minimumOrdnance + "/" + dealtOrdnance));
+                    (infusion == null ? string.Empty : ":ordnance=" + ordnanceAmount + "/" + dealtOrdnance +
+                        ":splash=" + splash.Replace(",", ";")));
             }
             LastResolution = "dragons-breath;faces=" + roll.FirstFace + "," + roll.SecondFace + ";savant=" + savant +
                 ";packet=" + roll.CartridgeDamage + ";dc=" + dc + ";infused=" + (infusion != null) + ";targets=" +

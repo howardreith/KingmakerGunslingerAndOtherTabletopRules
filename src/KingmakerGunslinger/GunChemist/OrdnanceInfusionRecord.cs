@@ -32,8 +32,12 @@ namespace KingmakerGunslinger.GunChemist
                 throw new ArgumentException("The dice do not match the creator's Alchemist level.", "dice");
             if (saveDc != OrdnanceRules.SaveDc(alchemistLevel, intelligenceModifier))
                 throw new ArgumentException("The save DC does not match the creator's values.", "saveDc");
-            if (modifierCode < 0) throw new ArgumentOutOfRangeException("modifierCode");
-            if (riderFlags < 0) throw new ArgumentOutOfRangeException("riderFlags");
+            if (!OrdnanceModifierCodes.IsKnown(modifierCode)) throw new ArgumentOutOfRangeException("modifierCode");
+            if (riderFlags < 0 || (riderFlags & ~OrdnanceRiderFlags.Known) != 0)
+                throw new ArgumentOutOfRangeException("riderFlags");
+            if (OrdnanceRiderFlags.Has(riderFlags, OrdnanceRiderFlags.DispellingBomb) &&
+                modifierCode != UnmodifiedCode && !DispellingCompatibility.Compatible(modifierCode))
+                throw new ArgumentException("Dispelling Bomb cannot be combined with this starred modifier.", "riderFlags");
             if (appliedSeconds < 0) throw new ArgumentOutOfRangeException("appliedSeconds");
             if (minimumEndSeconds < appliedSeconds) throw new ArgumentOutOfRangeException("minimumEndSeconds");
             if (expirySeconds < minimumEndSeconds) throw new ArgumentOutOfRangeException("expirySeconds");
