@@ -220,6 +220,182 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        private IEnumerator<object> GunChemistShotBoundaries()
+        {
+            Game.Instance.IsPaused = true;
+            var chemist = BoundaryChemist(out var start, out var resource, out var next, true);
+            PaperMode(chemist, false);
+            chemist.AutoUseAbility = null;
+            var slinger = Gunslinger("ProbeWielder", Near(-3f, 0f), 7, 16);
+            slinger.IsBrainActive = false;
+            var plain = StarterCompanion(Near(2f, 2f));
+            plain.IsBrainActive = false;
+            plain.Descriptor.AddFact((BlueprintFeature)ProductStatic(Bootstrap, "FirearmProficiency"));
+            var foe = Dummy(plain, plain.Position + plain.OrientationDirection * 3f);
+            Game.Instance.IsPaused = false;
+            yield return GameSeconds(0.5);
+            Game.Instance.IsPaused = true;
+            var rows = new JObject();
+            Record["shotBoundaries"] = rows;
+            var scatter = Product("KingmakerGunslinger.Scatter.ScatterShotRuntime");
+            var execute = scatter.GetMethod("ExecuteResolved", Any);
+            var available = scatter.GetMethod("IsAvailable", Any, null,
+                new[] { typeof(UnitEntityData), typeof(string).MakeByRefType() }, null);
+            var cancel = Product("KingmakerGunslinger.Actions.DualPistolActionBinding").GetMethod("InvalidOrderReason", Any);
+            var ability = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("3bf6d00c24d94d32a69c1f700a6eeb36");
+            var action = new AbilityData(plain.Descriptor.Abilities.GetAbility(ability));
+            var logic = ability.ComponentsArray.Single(c => c.GetType().Name == "ScatterShotAbilityLogic");
+            int rolls = 0;
+            Action<Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon> trigger = rule =>
+            {
+                rolls++;
+                Kingmaker.RuleSystem.Rulebook.Trigger(rule);
+            };
+            using (var ammo = new AmmunitionScope())
+            {
+                ammo.Exactly(32, 32, 0);
+                foreach (bool live in new[] { false, true })
+                {
+                    ItemEntityWeapon gun;
+                    if (live) gun = InfusedHandOver(chemist, plain, "Blunderbuss", resource, "Normal");
+                    else
+                    {
+                        gun = new ItemEntityWeapon(Firearm("Blunderbuss"));
+                        plain.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(gun);
+                        plain.Body.CurrentHandEquipmentSetIndex = 0;
+                        rows["proficiencyReload"] = ProductReload(plain, Ammo("BlackPowder"), Ammo("LeadBall"));
+                    }
+                    foreach (bool occupied in new[] { false, true })
+                    {
+                        string label = (live ? "transferred" : "ordinary") + (occupied ? "Occupied" : "Empty");
+                        var row = new JObject { ["liveBefore"] = ItemProof(gun), ["uses"] = Uses(chemist),
+                            ["mayFire"] = MayFire(plain), ["allowance"] = UsedAllowance(plain), ["stock"] = ammo.Counts() };
+                        rows[label] = row;
+                        int damage = foe.Descriptor.Damage;
+                        long shots = Counter(GunChemistRuntimeType, "LiveDischarges");
+                        row["available"] = (bool)logic.GetType().GetMethod("IsAvailableFor", Any).Invoke(logic, new object[] { action });
+                        row["reason"] = (string)logic.GetType().GetMethod("GetReason", Any).Invoke(logic, null);
+                        row["queue"] = (string)cancel.Invoke(null, new object[] { action });
+                        try { execute.Invoke(null, new object[] { plain, occupied ? new[] { foe } : new UnitEntityData[0], trigger, null }); }
+                        catch (TargetInvocationException ex) { row["rejection"] = ex.InnerException.Message; }
+                        row["liveAfter"] = ItemProof(gun);
+                        row["rolls"] = rolls;
+                        row["damage"] = foe.Descriptor.Damage - damage;
+                        row["usesAfter"] = Uses(chemist);
+                        row["stockAfter"] = ammo.Counts();
+                        row["allowanceAfter"] = UsedAllowance(plain);
+                        row["liveSpent"] = Counter(GunChemistRuntimeType, "LiveDischarges") - shots;
+                        Expect(!(bool)row["mayFire"] && !(bool)row["available"] && ((string)row["reason"]).Contains("cannot fire") &&
+                            (string)row["queue"] == (string)row["reason"] && ((string)row["rejection"] ?? "").Contains((string)row["reason"]) &&
+                            (int)row["liveBefore"]["loadedRounds"] == 1 && (int)row["liveAfter"]["loadedRounds"] == 1 &&
+                            JToken.DeepEquals(row["stock"], row["stockAfter"]) && (int)row["uses"] == Uses(chemist) &&
+                            rolls == 0 && (int)row["damage"] == 0 && (long)row["liveSpent"] == 0 && !UsedAllowance(plain) &&
+                            (live ? Kept(row, "live") : (string)row["liveAfter"]["layerStatus"] == "Absent"),
+                            label + ": denial was late, changed the load or failed to explain authority");
+                    }
+                    // Grant and withdraw exactly the native class authority between queuing and the command tick.
+                    var gritFact = (BlueprintFeature)Member(Member(ProductStatic(Bootstrap, "GunslingerClass"), "Grit"), "Feature");
+                    var fact = plain.Descriptor.AddFact(gritFact);
+                    var queued = new JObject { ["authorized"] = MayFire(plain), ["liveBefore"] = ItemProof(gun),
+                        ["available"] = (bool)available.Invoke(null, new object[] { plain, null }) };
+                    rows[live ? "queuedLive" : "queuedOrdinary"] = queued;
+                    plain.Commands.InterruptAll(true);
+                    plain.CombatState.Cooldown.StandardAction = 0f;
+                    plain.CombatState.Cooldown.MoveAction = 0f;
+                    var command = new UnitUseAbility(action, new TargetWrapper(foe.Position));
+                    plain.Commands.Run(command);
+                    queued["issued"] = command.Executor != null && !command.IsFinished;
+                    plain.Descriptor.RemoveFact(fact);
+                    queued["reason"] = (string)cancel.Invoke(null, new object[] { action });
+                    Game.Instance.IsPaused = false;
+                    yield return Until("authority loss before scatter act", () => command.IsFinished, 15);
+                    Game.Instance.IsPaused = true;
+                    queued["acted"] = command.IsActed;
+                    queued["cooldown"] = plain.CombatState.Cooldown.StandardAction;
+                    queued["liveAfter"] = ItemProof(gun);
+                    Expect((bool)queued["authorized"] && (bool)queued["available"] && (bool)queued["issued"] &&
+                        !command.IsActed && (float)queued["cooldown"] == 0 && !MayFire(plain) && !UsedAllowance(plain) &&
+                        (int)queued["liveAfter"]["loadedRounds"] == 1 && (!live || Kept(queued, "live")),
+                        "authority lost after issue: action, item or allowance changed");
+                }
+
+                foreach (var actor in new[] { chemist, slinger })
+                {
+                    var gun = new ItemEntityWeapon(Firearm("Blunderbuss"));
+                    var hand = actor.Body.HandsEquipmentSets[0].PrimaryHand;
+                    if (hand.HasItem) hand.RemoveItem(false);
+                    hand.InsertItem(gun);
+                    actor.Body.CurrentHandEquipmentSetIndex = 0;
+                    if (actor == chemist) actor.Descriptor.Resources.Spend(resource, Uses(chemist));
+                    ProductReload(actor, Ammo("BlackPowder"), Ammo("LeadBall"));
+                    var row = new JObject { ["before"] = ItemProof(gun), ["authorized"] = MayFire(actor),
+                        ["available"] = (bool)available.Invoke(null, new object[] { actor, null }), ["uses"] = Uses(chemist) };
+                    rows[actor == chemist ? "zeroPool" : "classGrit"] = row;
+                    execute.Invoke(null, new object[] { actor, new UnitEntityData[0], trigger, null });
+                    row["after"] = ItemProof(gun);
+                    Expect((bool)row["available"] && (int)row["uses"] == 0 && (int)row["before"]["loadedRounds"] == 1 &&
+                        (int)row["after"]["loadedRounds"] == 0, "qualified empty cone did not commit once");
+                }
+                DeadShotProbeFailure(chemist, slinger, resource, foe, rows);
+            }
+        }
+
+        private void DeadShotProbeFailure(UnitEntityData chemist, UnitEntityData slinger, BlueprintAbilityResource resource,
+            UnitEntityData target, JObject rows)
+        {
+            var dead = Product("KingmakerGunslinger.Deeds.DeadShotRuntime");
+            var execute = dead.GetMethods(Any).Single(m => m.Name == "Execute" && m.GetParameters().Length == 8);
+            var gun = InfusedHandOver(chemist, slinger, "Pistol", resource, "Normal");
+            slinger.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"));
+            slinger.Stats.AdditionalAttackBonus.BaseValue = 100;
+            int probes = 0, deliveries = 0;
+            var row = new JObject { ["liveBefore"] = ItemProof(gun), ["grit"] = Grit(slinger),
+                ["creatorPool"] = Uses(chemist), ["marker"] = UsedAllowance(slinger) };
+            rows["deadShot"] = row;
+            bool fail = true;
+            long live = Counter(GunChemistRuntimeType, "LiveDischarges");
+            long hits = Counter(GunChemistRuntimeType, "Deliveries");
+            Action<Kingmaker.RuleSystem.Rules.RuleAttackRoll> probe = roll =>
+            {
+                if (probes == 1 && fail) throw new InvalidOperationException("controlled second probe fault");
+                dead.GetMethod("PrepareRuntimeTestRoll", Any).Invoke(null, new object[] { roll });
+                Kingmaker.RuleSystem.Rulebook.Trigger(roll);
+                probes++;
+            };
+            Action<Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon> deliver = attack =>
+            {
+                deliveries++;
+                row["atCommit"] = ItemProof(gun);
+                row["markerAtCommit"] = UsedAllowance(slinger);
+                Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds((long)row["liveBefore"]["remainingSeconds"] + 1));
+                row["deliveryTicks"] = Game.Instance.TimeController.GameTime.Ticks;
+                Kingmaker.RuleSystem.Rulebook.Trigger(attack);
+            };
+            object[] args = { slinger.Descriptor, slinger, target, probe, deliver, new[] { 19, 19 }, null, null };
+            try { execute.Invoke(null, args); }
+            catch (TargetInvocationException ex) { row["fault"] = ex.InnerException.Message; }
+            row["probesCompleted"] = probes;
+            row["liveAfter"] = ItemProof(gun);
+            row["gritAfter"] = Grit(slinger);
+            row["creatorAfter"] = Uses(chemist);
+            row["markerAfter"] = UsedAllowance(slinger);
+            Expect((string)row["fault"] == "controlled second probe fault" && probes == 1 && deliveries == 0 &&
+                Kept(row, "live") && JToken.DeepEquals(row["liveBefore"]["nativeDeadlines"], row["liveAfter"]["nativeDeadlines"]) &&
+                Grit(slinger) == (int)row["grit"] && Uses(chemist) == (int)row["creatorPool"] &&
+                UsedAllowance(slinger) == (bool)row["marker"] && Counter(GunChemistRuntimeType, "LiveDischarges") == live,
+                "probe fault failed to restore paid load, original deadlines, allowance or grit");
+            fail = false;
+            execute.Invoke(null, args);
+            row["afterRetry"] = ItemProof(gun);
+            row["gritAfterRetry"] = Grit(slinger);
+            row["liveSpent"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live;
+            row["delivered"] = Counter(GunChemistRuntimeType, "Deliveries") - hits;
+            Expect(deliveries == 1 && (long)row["liveSpent"] == 1 && (long)row["delivered"] == 1 &&
+                (bool)row["markerAtCommit"] && (long)row["deliveryTicks"] > (long)row["liveBefore"]["deadlineTicks"] &&
+                (int)row["afterRetry"]["loadedRounds"] == 0 && Grit(slinger) == (int)row["grit"] - 1,
+                "retry or committed delivery across expiry did not complete exactly once");
+        }
+
         private IEnumerator<object> GunChemistReviewOrders()
         {
             Game.Instance.IsPaused = true;
