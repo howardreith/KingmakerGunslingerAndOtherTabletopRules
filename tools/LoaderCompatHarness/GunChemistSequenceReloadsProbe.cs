@@ -108,9 +108,10 @@ namespace KmgLoaderCompatHarness
                 chemist.Body.SecondaryHand.InsertItem(secondary);
                 var selector = SelectionToggle(chemist);
                 var at = target.Position;
-                foreach (string mode in new[] { "consciousOff", "consciousOn", "lossOff", "lossOn", "replacement" })
+                foreach (string mode in new[] { "consciousOff", "consciousOn", "lossOff", "lossOn", "replacement", "ordinaryReplacement" })
                 {
-                    bool falls = mode.StartsWith("loss") || mode == "replacement";
+                    bool ordinary = mode == "ordinaryReplacement";
+                    bool falls = mode.StartsWith("loss") || mode == "replacement" || ordinary;
                     bool armed = mode.EndsWith("On") || mode == "replacement";
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(6.5);
@@ -122,7 +123,7 @@ namespace KmgLoaderCompatHarness
                     rows[mode] = row;
                     if (falls)
                     {
-                        victim.Descriptor.Stats.Constitution.BaseValue = 100;
+                        if (!ordinary) victim.Descriptor.Stats.Constitution.BaseValue = 100;
                         row["victim"] = ArmKillable(victim);
                     }
                     observer.Units.Add(victim);
@@ -135,7 +136,7 @@ namespace KmgLoaderCompatHarness
                     {
                         SetState(off ? secondary : primary, EmptyNormal());
                         selector.IsOn = off;
-                        next.IsOn = true;
+                        next.IsOn = !ordinary;
                         row[off ? "off" : "main"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
                     }
                     selector.IsOn = false;
@@ -143,12 +144,25 @@ namespace KmgLoaderCompatHarness
                     ammo.Exactly(0, 0, 0);
                     FullAttackArm(chemist).IsOn = armed;
                     Game.Instance.IsPaused = false;
-                    foreach (object wait in BoundaryAttack(chemist, new UnitAttack(victim) { ForceFullAttack = true },
+                    var command = new UnitAttack(victim) { ForceFullAttack = true };
+                    foreach (object wait in BoundaryAttack(chemist, command,
                         row, ammo, new[] { primary, secondary })) yield return wait;
+                    Plan17(command, row);
+                    row["replacement"] = target.UniqueId;
                     row["targetDamage"] = new JArray(observer.Damage.Skip(firstPacket)
                         .Where(x => (string)x["targetId"] == victim.UniqueId));
                     row["unconsciousAfter"] = victim.Descriptor.State.IsUnconscious;
                     row["deadAfter"] = victim.Descriptor.State.IsDead;
+                    if (ordinary)
+                    {
+                        Expect((bool?)row["leftOriginal"] == true && (int)row["attackRolls"] == 2 &&
+                            RollTarget(row, 0) == victim.UniqueId && RollTarget(row, 1) == target.UniqueId &&
+                            (long)row["sequenceBoundaries"] == 1 && (long)row["liveDischarges"] == 0 &&
+                            (int)row["usesSpent"] == 0 && row["itemsAfter"].All(i => (int)i["loadedRounds"] == 0),
+                            "ordinary replacement lost a legal native attack");
+                        victim.Position = chemist.Position - chemist.OrientationDirection * 50f;
+                        continue;
+                    }
                     Expect(!(bool)row["unconsciousAtStart"] && (long)row["chainsOpened"] == 1 &&
                         (long)row["fullAttackArms"] == (armed ? 1 : 0) && (int)row["usesSpent"] == 0 && (bool)row["armAfter"] == armed &&
                         row["itemsBefore"].All(item => (string)item["layerStatus"] == "Present"), mode + ": two paid preloads or command missing");
@@ -159,15 +173,30 @@ namespace KmgLoaderCompatHarness
                         Expect(row["targetDamage"].Any(x => (string)x["sourceId"] == chemist.UniqueId &&
                             (int)x["amount"] > 0) && row["targetDamage"].All(x => (string)x["sourceId"] == chemist.UniqueId) &&
                             !(bool)row["deadAfter"] && RollTarget(row, 0) == victim.UniqueId &&
-                            (mode == "replacement" ? RollTarget(row, 1) == target.UniqueId :
-                                RollTarget(row, 1) == victim.UniqueId &&
-                                ((string)row["lastBoundary"]).StartsWith("TargetUnconscious")),
+                            (int)row["attackRolls"] == 1 && (bool?)row["leftOriginal"] == true &&
+                            (int?)row["boundaryIndex"] == 1 &&
+                            ((string)row["boundaryDecision"] == "paid-repeat-denied" ||
+                                (mode != "replacement" && (string)row["boundaryDecision"] == "no-target")) &&
+                            (mode != "replacement" || (string)row["boundaryTarget"] == target.UniqueId),
                             mode + ": target loss not isolated to this shooter's hit");
                         Expect((bool)row["unconsciousAfter"] && (long)row["liveDischarges"] == 1 &&
                             (long)row["chainShots"] == 0 && Kept(row, "live") &&
                             JToken.DeepEquals(row["liveBefore"]["deadlineTicks"], row["liveAfter"]["deadlineTicks"]) &&
                             (long)row["sequenceBoundaries"] == 1, mode + ": live repeat after losing original target");
                         victim.Position = chemist.Position - chemist.OrientationDirection * 50f;
+                        if (mode == "replacement")
+                        {
+                            yield return GameSeconds(6.5);
+                            var fresh = new JObject();
+                            row["freshOrder"] = fresh;
+                            foreach (object w in BoundaryAttack(chemist, new UnitAttack(target) { ForceFullAttack = true },
+                                fresh, ammo, new[] { primary, secondary })) yield return w;
+                            Expect((int)fresh["attackRolls"] == 1 && RollTarget(fresh, 0) == target.UniqueId &&
+                                (long)fresh["liveDischarges"] == 1 && (int)fresh["usesSpent"] == 0 &&
+                                (int)fresh["itemsAfter"][1]["loadedRounds"] == 0 &&
+                                JToken.DeepEquals(row["liveAfter"]["deadlineTicks"], fresh["itemsBefore"][1]["deadlineTicks"]),
+                                "next order did not consume preserved second load");
+                        }
                     }
                     else Expect((long)row["liveDischarges"] == 2 && (long)row["chainShots"] == 1 &&
                         row["itemsAfter"].All(item => (int)item["loadedRounds"] == 0), mode + ": valid repeat lost");

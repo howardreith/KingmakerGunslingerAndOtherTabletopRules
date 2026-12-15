@@ -93,14 +93,22 @@ profile = dict(provider=None, classOrder=[dict(id="a", name="Toxicant", parts=[]
                dict(id="b", name="Mindchemist", parts=[]), dict(id=own, name="GunChemist", parts=[])])
 check("ValidClassOrder", "no-provider", profile, [False])
 check("ValidClassOrder", "no-provider-as-stacking", profile, [True], False)
-profile.update(provider="ZFavoredClass@1.3.1", activeSettings={"test": True})
+profile.update(provider="ZFavoredClass@1.3.1", activeSettings={"enable_traits": True, "deity_for_everyone": True})
 check("ValidClassOrder", "no-wrapper", profile, [True], False)
 profile["classOrder"].append(dict(id="pair", name="combo", parts=["a", "b"],
                                  wrapper="ZFavoredClass.StackingArchetypes+CombineArchetypes"))
 check("ValidClassOrder", "stacking", profile, [True])
-reject("ValidClassOrder", "stacking", profile, [True], {"provider": "ZFavoredClass@0", "activeSettings": {},
+reject("ValidClassOrder", "stacking", profile, [True], {"provider": "ZFavoredClass@0",
        "classOrder.1.name": "other", "classOrder.3.parts": ["a", "a"], "classOrder.3.wrapper": "unknown",
        "classOrder.0.id": own})
+check("ValidProviderSettings", "both observed", profile, [])
+reject("ValidProviderSettings", "flags", profile, [], {
+    "activeSettings.enable_traits": False, "activeSettings.deity_for_everyone": False,
+    "activeSettings": {"test": True}, "provider": "other"})
+for changed in [None, {}, {"enable_traits": True}, {"deity_for_everyone": True}, {"enable_traits": "true", "deity_for_everyone": True}]:
+    row = dict(profile, activeSettings=changed)
+    check("ValidClassOrder", "structure independent", row, [True])
+    check("ValidProviderSettings", "unverified settings", row, [], False)
 leaves = [dict(id=key, guard=True, allows=False) for key in
           ("c505a41104f4478abc15b931f4155337", "ef3178904ea401132d5b9911273078ff")]
 check("ValidBonusPair", "both leaves", leaves, [True])
@@ -115,4 +123,27 @@ reject("ValidDiscoveryOffers", "disabled duplicate", view, [True, conversions],
 reject("ValidDiscoveryOffers", "disabled replaced", view, [True, conversions],
        {"offeredIds": conversions + [native]})
 check("ValidDiscoveryOffers", "ordinary", dict(offeredIds=[native], selectableIds=[native]), [False, conversions])
+# One spare, three original attacks, two committed. Deliberately keep all
+# counts fixed in the bonus and source mutations.
+steps = [dict(hand=h, penalty=p, base=101+p) for h,p in
+         [("primary",0), ("secondary",0), ("primary",-5)]]
+rolls = [dict(hand=steps[i]["hand"], ordinal=i, receiptId=i+1, sourceIndex=i,
+              commandId=8, itemId=21+i, actorId="a", targetId="b", bound=True, sources=1,
+              twf=-4, iterative=0, bonus=97) for i in (0,1)]
+proof = dict(native=[x["hand"] for x in steps], beforeOrder=steps, retained=[0,1,2], rolls=rolls,
+             commandId=8, actor="a", target="b", primary=dict(instanceHash=21), secondary=dict(instanceHash=22),
+             sources=["loaded","freereload","contingent"], skipped=[2], contingent=[2],
+             light=False, allRolls=2, promised=2, claim=True)
+check("ValidHand17", "scarce-three-for-two", proof, [2,True])
+reject("ValidHand17", "scarce", proof, [2,True], {
+    "rolls.1.bonus":98, "rolls.0.twf":-2, "rolls.0.sources":0, "rolls.1.iterative":-5,
+    "rolls.1.commandId":9, "rolls.1.targetId":"b2", "rolls.1.actorId":"a2",
+    "rolls.0.bound":False, "rolls.1.receiptId":1, "rolls.1.sourceIndex":2,
+    "rolls.1.itemId":21, "rolls.1.ordinal":0, "rolls.1.hand":"primary", "retained":[0,1],
+    "rolls":rolls + [rolls[0]], "skipped":[], "allRolls":3, "contingent":[], "claim":False,
+    "sources":["loaded","freereload","loaded"], "promised":3})
+for name in ["commandId","actor","target","native","retained","sources","skipped","rolls"]:
+    missing=deepcopy(proof)
+    del missing[name]
+    check("ValidHand17", "missing-"+name, missing, [2,True], False)
 print(json.dumps(cases))

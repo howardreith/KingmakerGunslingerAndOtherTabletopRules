@@ -194,8 +194,7 @@ namespace KmgLoaderCompatHarness
             int own = list.IndexOf(list.First(x => (string)x["id"] == GunChemistArchetypeGuid));
             int first = list.TakeWhile(x => !(x["parts"] is JArray) || x["parts"].Count() < 2).Count();
             if (!stacked) return profile["provider"]?.Type == JTokenType.Null && first == list.Count && own == first - 1;
-            if ((string)profile["provider"] != "ZFavoredClass@1.3.1" || !(profile["activeSettings"] is JObject) ||
-                !profile["activeSettings"].Any() || first == list.Count || own == 0 || own != first - 1 ||
+            if ((string)profile["provider"] != "ZFavoredClass@1.3.1" || first == list.Count || own == 0 || own != first - 1 ||
                 list.Skip(first).Any(x => (string)x["wrapper"] != "ZFavoredClass.StackingArchetypes+CombineArchetypes" ||
                     x["parts"].Count() < 2 || x["parts"].Values<string>().Distinct().Count() != x["parts"].Count() ||
                     x["parts"].Values<string>().Any(id => id == GunChemistArchetypeGuid ||
@@ -211,33 +210,31 @@ namespace KmgLoaderCompatHarness
         }
 
         // Only the enabled provider's effective boolean settings. Never copy paths or configuration files.
+        // 1.3.1 calls StackingArchetypes.load unconditionally. Neither of
+        // these actual read-only Settings properties is a stacking switch.
+        private static bool ValidProviderSettings(JObject profile)
+        {
+            var fields = profile["activeSettings"] as JObject;
+            return (string)profile["provider"] == "ZFavoredClass@1.3.1" && fields != null &&
+                new[] { "enable_traits", "deity_for_everyone" }.All(key =>
+                    fields[key]?.Type == JTokenType.Boolean && (bool)fields[key]);
+        }
+
         private static JObject ProviderSwitches(System.Reflection.Assembly assembly)
         {
             var settings = new JObject();
-            if (assembly == null) return settings;
-            foreach (var type in assembly.GetTypes().Where(t => t.Name == "Main" || t.Name == "StackingArchetypes"))
-                foreach (var field in type.GetFields(Any).Where(f => f.IsStatic))
+            var value = assembly?.GetType("ZFavoredClass.Main")?.GetField("settings", Any)?.GetValue(null);
+            if (value != null)
+                foreach (string key in new[] { "enable_traits", "deity_for_everyone" })
                 {
-                    if (field.FieldType == typeof(bool)) settings[type.Name + "." + field.Name] = (bool)field.GetValue(null);
-                    if (field.Name.IndexOf("setting", StringComparison.OrdinalIgnoreCase) < 0) continue;
-                    var value = field.GetValue(null);
-                    if (value == null) continue;
-                    foreach (var flag in value.GetType().GetFields(Any).Where(f => f.FieldType == typeof(bool)))
-                        settings[field.Name + "." + flag.Name] = (bool)flag.GetValue(value);
+                    var flag = value.GetType().GetProperty(key, Any);
+                    if (flag?.PropertyType == typeof(bool)) settings[key] = (bool)flag.GetValue(value, null);
                 }
             return settings;
         }
 
-        private IEnumerator<object> GunChemistDiscoveryGraph(bool stacked = false)
+        private static void ObserveProfile(JObject rows, BlueprintCharacterClass alchemist, bool stacked)
         {
-            Game.Instance.IsPaused = true;
-            var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
-            var converted = new HashSet<BlueprintFeature>(((IDictionary)Member(set, "ConversionFeatures")).Values.Cast<BlueprintFeature>());
-            var rows = new JObject();
-            Record["graph"] = rows;
-            rows["mods"] = new JArray(UnityModManagerNet.UnityModManager.modEntries.Where(entry => entry.Active)
-                .Select(entry => entry.Info.Id + "@" + entry.Info.Version));
             var provider = UnityModManagerNet.UnityModManager.modEntries.SingleOrDefault(entry =>
                 entry.Active && entry.Info.Id == "ZFavoredClass");
             rows["requestedProfile"] = stacked ? "stacking" : "no ZFavoredClass";
@@ -256,10 +253,23 @@ namespace KmgLoaderCompatHarness
                     ["wrapper"] = wrapper?.GetType().FullName,
                     ["parts"] = new JArray((parts ?? new BlueprintArchetype[0]).Select(x => x.AssetGuid)) });
             }
-            rows["profileMatched"] = ValidClassOrder(rows, stacked);
-            Expect((bool)rows["profileMatched"], stacked ?
-                "Exact stacked profile not observed. Check version, active settings, Mindchemist and wrappers." :
-                "Unexpected provider or misplaced Gun Chemist in control");
+            rows["orderMatched"] = ValidClassOrder(rows, stacked);
+            rows["settingsMatched"] = stacked ? (JToken)ValidProviderSettings(rows) : null;
+            rows["profileMatched"] = (bool)rows["orderMatched"] && (!stacked || (bool)rows["settingsMatched"]);
+            rows["stackingSwitch"] = "No stacking switch in 1.3.1. Verify wrapper structure independently.";
+        }
+
+        private IEnumerator<object> GunChemistDiscoveryGraph(bool stacked = false)
+        {
+            Game.Instance.IsPaused = true;
+            var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
+            object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
+            var converted = new HashSet<BlueprintFeature>(((IDictionary)Member(set, "ConversionFeatures")).Values.Cast<BlueprintFeature>());
+            var rows = new JObject();
+            Record["graph"] = rows;
+            rows["mods"] = new JArray(UnityModManagerNet.UnityModManager.modEntries.Where(entry => entry.Active)
+                .Select(entry => entry.Info.Id + "@" + entry.Info.Version));
+            ObserveProfile(rows, alchemist, stacked);
             var conversionIds = converted.Select(feature => feature.AssetGuid).ToArray();
             rows["conversionIds"] = new JArray(conversionIds);
             rows["providerChoices"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintFeature>().Where(f =>
@@ -450,6 +460,28 @@ namespace KmgLoaderCompatHarness
             JObject baseline = (JObject)rows["base"];
             Expect(baseline != null && baseline["error"] == null && ((JArray)baseline["at10"]["bombRouteSelectable"]).Count > 0,
                 "the base Alchemist control lost its native bomb offers (the exclusion must be the archetype's)");
+            // Preserve the catalog and ordinary controls even on a profile mismatch.
+            var archetypeForProfile = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var creation = new JObject();
+            rows["creationProfile"] = creation;
+            var fresh = StarterCompanion(Near(2f, 0f));
+            LevelWith(fresh, alchemist, 1, new Pick[0], creation, false, archetypeForProfile);
+            ObserveProfile(creation, alchemist, stacked);
+            creation["committed"] = (bool)DescribeLifecycle(fresh)["isGunChemist"];
+            RemoveWitness(fresh);
+            var retrain = new JObject();
+            rows["respecProfile"] = retrain;
+            foreach (object wait in RespecInto(rows, "orderRespec", new Pick[0], null, alchemist,
+                (controller, evidence) =>
+                {
+                    ObserveProfile(retrain, controller.State.SelectedClass, stacked);
+                    return CompleteRespec(controller, evidence, archetypeForProfile);
+                })) yield return wait;
+            retrain["committed"] = RespecCommitted(rows, "orderRespec") &&
+                (bool)DescribeLifecycle(Game.Instance.Player.MainCharacter.Value)["isGunChemist"];
+            Expect((bool)rows["profileMatched"] && new[] { creation, retrain }.All(view =>
+                (bool?)view["profileMatched"] == true && (bool?)view["committed"] == true),
+                "Profile, order or committed creation/respec not established. See independent observations.");
         }
 
         /// <summary>Native level-ups from the current level to 19 (the same quick path as Level, continuing).</summary>
