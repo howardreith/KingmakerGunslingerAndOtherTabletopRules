@@ -1,0 +1,82 @@
+{
+  "name": "gun-chemist-legacy-loads",
+  "description": "Two pre-Gun-Chemist 0.0.204 disposable profiles recover loose and Paper loaded pistols in fresh processes.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "Manual_1_dpdp1.zks",
+    "Manual_1_dpp1.zks"
+  ],
+  "launches": [
+    {
+      "label": "legacy-loose",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_dpdp1.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "dpdp1",
+            "label": "loaded-from-dpdp1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gun-chemist-legacy-loose",
+            "match": "gunChemistLegacyLoose",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 180
+          }
+        ]
+      }
+    },
+    {
+      "label": "legacy-paper",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_dpp1.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "dpp1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gun-chemist-legacy-paper",
+            "match": "gunChemistLegacyPaper",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    }
+  ]
+}

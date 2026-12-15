@@ -1,0 +1,279 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Prerequisites;
+using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.UnitLogic.Class.LevelUp;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// Gun Chemist acceptance GC11: the installed discovery graph, read through the native level-up controller after every
+    /// mod's late patches settled. For the base Alchemist, the Gun Chemist and every other installed Alchemist archetype
+    /// (Grenadier and Vivisectionist included where present), a character is levelled to 9 and the level-10 level-up is
+    /// opened (cancelled, never committed): every open selection's offered and selectable items are listed, and the
+    /// bonus-feat list's Extra Bombs. The same at 19 to 20 for the Grand Discovery. The Gun Chemist must not be offered
+    /// a native bomb route: Fast Bombs, Breath Weapon Bomb, Extra Bombs, the native Dispelling discovery, any item whose
+    /// prerequisites require the native Bombs feature (the converted families excepted). The base Alchemist keeps those
+    /// offers, so the exclusion is the archetype's. The installed mods and their versions are recorded.
+    /// </summary>
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private const string BasicFeatSelectionGuid = "247a4068296e8be42890143f451b4b45";
+
+        private static bool RequiresBombs(BlueprintFeature feature)
+        {
+            return feature != null && feature.ComponentsArray.OfType<PrerequisiteFeature>().Any(component =>
+                component.Feature != null && component.Feature.AssetGuid == BombsFeatureGuid) ||
+                feature != null && feature.ComponentsArray.OfType<PrerequisiteFeaturesFromList>().Any(component =>
+                    component.Features != null && component.Features.Any(value => value != null && value.AssetGuid == BombsFeatureGuid));
+        }
+
+        private static bool NativeBombRoute(BlueprintFeature feature)
+        {
+            if (feature == null) return false;
+            string name = feature.name;
+            return feature.AssetGuid == "92085b99a3fd6e34b85f0e2bb67a17ba" || feature.AssetGuid == FastBombsFeatureGuid || name.IndexOf("FastBomb", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("BreathWeaponBomb", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("ExtraBomb", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                (name.IndexOf("DispellingBomb", StringComparison.OrdinalIgnoreCase) >= 0 && !name.StartsWith("KMG_", StringComparison.Ordinal));
+        }
+
+        /// <summary>Opens the next level-up (never committed) and lists each open selection's items.</summary>
+        private static JObject OfferedAtNextLevel(UnitEntityData unit, BlueprintCharacterClass alchemist, HashSet<BlueprintFeature> converted)
+        {
+            var result = new JObject();
+            LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false, null, null,
+                LevelUpState.CharBuildMode.LevelUp);
+            try
+            {
+                if (!controller.SelectClass(alchemist, false)) { result["refused"] = "class"; return result; }
+                controller.ApplyClassMechanics();
+                var selections = new JObject();
+                result["selections"] = selections;
+                var violations = new JArray();
+                result["bombRouteSelectable"] = violations;
+                foreach (FeatureSelectionState state in controller.State.Selections)
+                {
+                    var selection = state.Selection as BlueprintFeatureSelection;
+                    if (selection == null) continue;
+                    var items = selection.ExtractSelectionItems(controller.Unit, controller.Preview)
+                        .Where(item => item.Feature != null).ToList();
+                    var selectable = items.Where(item => selection.CanSelect(controller.Preview, controller.State, state, item)).ToList();
+                    selections[selection.name + "#" + selections.Count] = new JObject
+                    {
+                        ["offered"] = items.Count,
+                        ["offeredIds"] = new JArray(items.Select(item => item.Feature.AssetGuid)),
+                        ["selectableIds"] = new JArray(selectable.Select(item => item.Feature.AssetGuid)),
+                        ["selectable"] = new JArray(selectable.Select(item => item.Feature.name).Distinct().OrderBy(name => name, StringComparer.Ordinal))
+                    };
+                    foreach (var item in selectable)
+                        if (NativeBombRoute(item.Feature) || (RequiresBombs(item.Feature) && !converted.Contains(item.Feature)))
+                            violations.Add(selection.name + ":" + item.Feature.name);
+                }
+            }
+            finally { controller.Cancel(); }
+            return result;
+        }
+
+        private void InspectExistingChoices(UnitEntityData chemist, bool enabled, JObject rows)
+        {
+            object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
+            var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
+            var selection = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>("cd86c437488386f438dcc9ae727ea2a6");
+            var owned = (BlueprintFeature)Member(set, "ChemicalStability");
+            var eligible = (BlueprintFeature)Member(set, "ExplodingBullet");
+            var converted = new HashSet<BlueprintFeature>(((IDictionary)Member(set, "ConversionFeatures")).Values.Cast<BlueprintFeature>());
+            var published = converted.Concat(new[] { owned, eligible, (BlueprintFeature)Member(set, "FastOrdnance") }).ToArray();
+            var row = new JObject { ["ownedId"] = owned.AssetGuid, ["eligibleId"] = eligible.AssetGuid,
+                ["level"] = chemist.Descriptor.Progression.GetClassLevel(alchemist),
+                ["retained"] = HasGuid(chemist, owned.AssetGuid), ["alreadyHasOption"] = HasGuid(chemist, eligible.AssetGuid),
+                ["enabled"] = enabled, ["lifecycle"] = DescribeLifecycle(chemist) };
+            rows["choiceProof"] = row;
+            Expect((int)row["level"] == 9 && (bool)row["retained"] && !(bool)row["alreadyHasOption"] &&
+                (bool)row["lifecycle"]["ordnance"], "saved discovery or eligibility precondition missing");
+            row["catalog"] = new JArray(published.Select(x => new JObject { ["id"] = x.AssetGuid,
+                ["all"] = selection.AllFeatures.Count(y => ReferenceEquals(y, x)),
+                ["visible"] = selection.Features.Count(y => ReferenceEquals(y, x)) }));
+            Expect(row["catalog"].All(x => (int)x["all"] == (enabled ? 1 : 0) && (int)x["visible"] == (enabled ? 1 : 0)),
+                "a discovery was missing, duplicated or offered while disabled");
+            row["otherAll"] = new JArray(selection.AllFeatures.Where(x => !published.Contains(x)).Select(x => x.AssetGuid));
+            row["otherVisible"] = new JArray(selection.Features.Where(x => !published.Contains(x)).Select(x => x.AssetGuid));
+            var ordinary = SpawnFriendly("OrdinaryChoice", Near(-2f, 3f));
+            try
+            {
+                Level(ordinary, alchemist, null, 9);
+                foreach (var actor in new[] { chemist, ordinary })
+                {
+                    bool existing = actor == chemist;
+                    var preview = OfferedAtNextLevel(actor, alchemist, converted);
+                    row[existing ? "existing" : "ordinary"] = preview;
+                    var choices = preview["selections"]["DiscoverySelection#0"];
+                    var selectable = ((JArray)choices["selectableIds"]).Values<string>().ToArray();
+                    var offers = ((JArray)choices["offeredIds"]).Values<string>().ToArray();
+                    Expect(selectable.Count(x => x == eligible.AssetGuid) == (existing && enabled ? 1 : 0) &&
+                        selectable.All(x => x != owned.AssetGuid) && (existing && enabled ||
+                            !published.Any(x => selectable.Contains(x.AssetGuid))) &&
+                        (enabled || !published.Any(x => offers.Contains(x.AssetGuid))), "native selection published wrong choices");
+                    if (existing && enabled)
+                        Expect(published.All(x => offers.Count(id => id == x.AssetGuid) <= 1), "duplicate offers");
+                }
+            }
+            finally { RemoveWitness(ordinary); }
+        }
+
+        private IEnumerator<object> GunChemistDiscoveryGraph()
+        {
+            Game.Instance.IsPaused = true;
+            var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
+            object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
+            var converted = new HashSet<BlueprintFeature>(((IDictionary)Member(set, "ConversionFeatures")).Values.Cast<BlueprintFeature>());
+            var rows = new JObject();
+            Record["graph"] = rows;
+            rows["mods"] = new JArray(UnityModManagerNet.UnityModManager.modEntries.Where(entry => entry.Active)
+                .Select(entry => entry.Info.Id + "@" + entry.Info.Version));
+            rows["archetypes"] = new JArray(alchemist.Archetypes.Select(value => value.name));
+            var catalogs = new JArray();
+            rows["loadedSelectionParents"] = catalogs;
+            foreach (var selection in ResourcesLibrary.GetBlueprints<BlueprintFeatureSelection>().OrderBy(s => s.AssetGuid))
+            {
+                var entries = (selection.AllFeatures ?? new BlueprintFeature[0]).Where(f => f != null &&
+                    (converted.Contains(f) || NativeBombRoute(f) || RequiresBombs(f))).ToArray();
+                if (entries.Length > 0)
+                    catalogs.Add(new JObject { ["name"] = selection.name, ["guid"] = selection.AssetGuid,
+                        ["ignoresPrerequisites"] = selection.IgnorePrerequisites, ["entries"] = new JArray(entries.Select(f =>
+                            new JObject { ["name"] = f.name, ["guid"] = f.AssetGuid, ["converted"] = converted.Contains(f) })) });
+            }
+            rows["extraDiscoveryIdentities"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintFeature>()
+                .Where(f => f.name.IndexOf("ExtraDiscovery", StringComparison.OrdinalIgnoreCase) >= 0)
+                .Select(f => new JObject { ["name"] = f.name, ["guid"] = f.AssetGuid }));
+            var configurations = new List<KeyValuePair<string, BlueprintArchetype>> { new KeyValuePair<string, BlueprintArchetype>("base", null) };
+            configurations.AddRange(alchemist.Archetypes.Select(value => new KeyValuePair<string, BlueprintArchetype>(value.name, value)));
+            int index = 0;
+            foreach (var configuration in configurations)
+            {
+                var row = new JObject();
+                rows[configuration.Key] = row;
+                try
+                {
+                    UnitEntityData unit = SpawnFriendly("Graph" + (index++), Near(-2f - index * 0.5f, 3f));
+                    unit.Descriptor.Stats.Intelligence.BaseValue = 18;
+                    var ifrit = ResourcesLibrary.TryGetBlueprint<BlueprintRace>("556a2d9ae0c6401eaed87614a2caf539");
+                    if (ifrit != null) unit.Descriptor.Progression.SetRace(ifrit);
+                    Level(unit, alchemist, configuration.Value, 8);
+                    row["at9"] = OfferedAtNextLevel(unit, alchemist, converted);
+                    AdvanceGraphUnit(unit, alchemist, 9);
+                    row["race"] = unit.Descriptor.Progression.Race?.AssetGuid;
+                    var guards = new JArray();
+                    row["ifritBombDamageGuards"] = guards;
+                    foreach (string id in new[] { "6d101f4776294ec78ac07b2bf8b1ace7", "c98af1a0630a452e8af968684e285183" })
+                    {
+                        var leaf = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(id);
+                        if (leaf == null) continue;
+                        var guard = leaf.ComponentsArray.OfType<PrerequisiteNoArchetype>().SingleOrDefault(
+                            g => g.Archetype != null && g.Archetype.AssetGuid == GunChemistArchetypeGuid);
+                        guards.Add(new JObject { ["leaf"] = id, ["guard"] = guard != null,
+                            ["allows"] = guard == null || guard.Check(null, unit.Descriptor, null) });
+                    }
+                    if (configuration.Value?.AssetGuid == GunChemistArchetypeGuid || configuration.Value == null)
+                        Expect(ifrit != null && guards.Count == 2 && guards.All(g => (bool)g["guard"] &&
+                            (bool)g["allows"] == (configuration.Value == null)), "Ifrit bomb-damage leaves: an absent or incorrect archetype guard");
+                    var routes = new JArray();
+                    row["nativeExclusions"] = routes;
+                    foreach (string id in new[] { "92085b99a3fd6e34b85f0e2bb67a17ba", FastBombsFeatureGuid,
+                        "c186762d98c6a96459cc9302c6f49258", "54c57ce67fa1d9044b1b3edc459e05e2" })
+                    {
+                        var native = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(id);
+                        if (native == null) { findings.Add("missing native choice " + id); continue; }
+                        var guard = native.ComponentsArray.OfType<PrerequisiteNoArchetype>()
+                            .SingleOrDefault(g => g.Archetype != null && g.Archetype.AssetGuid == GunChemistArchetypeGuid);
+                        routes.Add(new JObject { ["id"] = id, ["name"] = native.name, ["requiresBombs"] = RequiresBombs(native),
+                            ["gunChemistGuard"] = guard != null, ["guardAllowsUnit"] = guard == null || guard.Check(null, unit.Descriptor, null) });
+                        Expect(guard != null && guard.Check(null, unit.Descriptor, null) == (configuration.Value?.AssetGuid != GunChemistArchetypeGuid),
+                            "native exclusion missing or wrong on " + native.name);
+                    }
+                    row["ownedBombAbilities"] = new JArray(unit.Descriptor.Abilities.Enumerable.Where(a =>
+                        a.Blueprint.name.IndexOf("Bomb", StringComparison.OrdinalIgnoreCase) >= 0).Select(a => a.Blueprint.name));
+                    var bombResources = new JArray();
+                    foreach (var owned in unit.Descriptor.Resources)
+                        if (owned.name.IndexOf("Bomb", StringComparison.OrdinalIgnoreCase) >= 0) bombResources.Add(owned.name);
+                    row["ownedBombResources"] = bombResources;
+                    row["ownedBombModes"] = new JArray(unit.Descriptor.ActivatableAbilities.Enumerable.Where(a =>
+                        a.Blueprint.name.IndexOf("FastBomb", StringComparison.OrdinalIgnoreCase) >= 0).Select(a => a.Blueprint.name));
+                    if (configuration.Value?.AssetGuid == GunChemistArchetypeGuid)
+                        Expect(!((JArray)row["ownedBombAbilities"]).Any() && !((JArray)row["ownedBombModes"]).Any() && !((JArray)row["ownedBombResources"]).Any(),
+                            "Gun Chemist owns a native bomb ability or Fast Bombs mode");
+                    row["at10"] = OfferedAtNextLevel(unit, alchemist, converted);
+                    AdvanceGraphUnit(unit, alchemist, 19);
+                    row["at20"] = OfferedAtNextLevel(unit, alchemist, converted);
+                    row["bombsFact"] = HasGuid(unit, BombsFeatureGuid);
+                    RemoveWitness(unit);
+                }
+                catch (Exception exception)
+                {
+                    row["error"] = exception.GetType().Name + ": " + exception.Message;
+                    findings.Add("Discovery comparison failed for " + configuration.Key + ": " + row["error"]);
+                }
+                yield return null;
+            }
+            JObject chemist = (JObject)rows["GunChemistArchetype"] ?? (JObject)rows[rows.Properties().Select(p => p.Name)
+                .FirstOrDefault(name => name.IndexOf("GunChemist", StringComparison.OrdinalIgnoreCase) >= 0) ?? "missing"];
+            Expect(chemist != null && chemist["error"] == null, "the Gun Chemist graph could not be read");
+            if (chemist != null && chemist["error"] == null)
+            {
+                Expect(((JArray)chemist["at9"]["bombRouteSelectable"]).Count == 0 &&
+                    ((JArray)chemist["at10"]["bombRouteSelectable"]).Count == 0 && ((JArray)chemist["at20"]["bombRouteSelectable"]).Count == 0 &&
+                    !(bool)chemist["bombsFact"], "the Gun Chemist is offered a native bomb route: " + chemist["at10"]["bombRouteSelectable"] + chemist["at20"]["bombRouteSelectable"]);
+            }
+            var firearmsClass = Blueprint<BlueprintCharacterClass>("class");
+            var firearmControls = new JObject();
+            rows["gunslingerControls"] = firearmControls;
+            foreach (var archetype in new BlueprintArchetype[] { null }.Concat(firearmsClass.Archetypes))
+            {
+                var unit = SpawnFriendly("GunslingerGraph" + (++index), Near(-2f, 2f));
+                Level(unit, firearmsClass, archetype, 1);
+                var descriptor = DescribeLifecycle(unit);
+                firearmControls[archetype == null ? "base" : archetype.name] = descriptor;
+                descriptor["level"] = unit.Descriptor.Progression.GetClassLevel(firearmsClass);
+                descriptor["ownedArchetypes"] = new JArray(unit.Descriptor.Progression.Classes
+                    .Where(c => c.CharacterClass == firearmsClass).SelectMany(c => c.Archetypes).Select(a => a.AssetGuid));
+                int recipes = (bool)descriptor["gunsmithing"] ? 1 : 0;
+                Expect((int)descriptor["level"] == 1 && (archetype == null || ((JArray)descriptor["ownedArchetypes"]).Values<string>().Contains(archetype.AssetGuid)) &&
+                    !(bool)descriptor["ordnance"] && !(bool)descriptor["isGunChemist"] &&
+                    (int)descriptor["craftFlareFacts"] == recipes && (int)descriptor["craftDragonFacts"] == recipes &&
+                    (!(bool)descriptor["classGrit"] || (bool)descriptor["mayFire"]),
+                    "Gunslinger control changed grants or firing authority for " + (archetype == null ? "base" : archetype.name));
+                RemoveWitness(unit);
+                yield return null;
+            }
+            JObject baseline = (JObject)rows["base"];
+            Expect(baseline != null && baseline["error"] == null && ((JArray)baseline["at10"]["bombRouteSelectable"]).Count > 0,
+                "the base Alchemist control lost its native bomb offers (the exclusion must be the archetype's)");
+        }
+
+        /// <summary>Native level-ups from the current level to 19 (the same quick path as Level, continuing).</summary>
+        private static void AdvanceGraphUnit(UnitEntityData unit, BlueprintCharacterClass characterClass, int targetLevel)
+        {
+            System.Reflection.MethodInfo apply = typeof(LevelUpController).GetMethod("ApplyLevelup", Any);
+            for (int level = unit.Descriptor.Progression.GetClassLevel(characterClass) + 1; level <= targetLevel; level++)
+            {
+                LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false, null, null,
+                    LevelUpState.CharBuildMode.LevelUp);
+                try
+                {
+                    controller.SelectClass(characterClass, false);
+                    controller.ApplyClassMechanics();
+                    apply.Invoke(controller, new object[] { unit.Descriptor });
+                }
+                finally { controller.Cancel(); }
+            }
+        }
+    }
+}

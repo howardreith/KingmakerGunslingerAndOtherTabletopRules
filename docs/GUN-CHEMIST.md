@@ -1,21 +1,39 @@
 # Gun Chemist: mission record
 
+**Playtest alpha.** Read the [c11 follow-up](evidence/gun-chemist/FOLLOW-UP.md) for the build, changes and outstanding native tests. The [current acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) identifies the precise build and observations.
+The adaptation proposals below still need Howie's decision. Both special cartridges remain player-manufactured only.
+
+- Shared registration is reversible through publication. With the module disabled, saved identities remain resolvable
+  while the archetype and its discoveries are withheld from new choices. Shared Gunsmithing stays available.
+- The second infusion record format stores the fractional game tick within the starting second in the former
+  redundant minimum slot. Both deadlines use that fraction. First-format records keep their original integer deadline.
+  A shot already committed carries its delivery even if the deadline passes in flight.
+- Firing authority is checked before Scatter Shot can spend anything. Dead Shot keeps the live item and allowance
+  until the probes finish. A committed delivery spends its shot even on a miss.
+- A paid follow-up and an automatic infusion use the same sequence and target rule. The sequence remembers whether
+  its original target started unconscious even if Infuse Full Attack was off. New loss ends repeat permission.
+  The ordinary reload remains available when an unrelated prior discharge prevents a fresh infusion.
+- For dual weapons the brain checks feasibility on each availability request. The same equipped items can become
+  usable when the marker expires or an ordinary load becomes available.
+
 Contract: [docs/missions/GUN-CHEMIST-MISSION.md](missions/GUN-CHEMIST-MISSION.md) (verbatim owner mission of
 2026-12-13; [feasibility note](missions/GUN-CHEMIST-FEASIBILITY.md) kept for traceability). Workflow: in-thread
 development, one draft PR per effort, owner and Pro review. The agent-review controller is not used (owner
-instruction, 2026-12-13). Merging, release, deployment and visual approval stay with the owner.
+instruction, 2026-12-13). Howie subsequently requested integration and a playtest alpha. Stable release, deployment, adaptation and visual approval stay with the owner.
+
+The [GC01–GC12 acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) records the integrated runs, exact binaries, known failures and owner playtest route.
 
 ## Status by effort
 
 | Effort | Scope | State |
 |---|---|---|
 | E1 | Intake, ordnance domain layer, level-1 archetype, firing authority, item-owned infusion, infused reload, single-attack delivery, first proof | Draft PR #279; first proof PASS in game (c4) |
-| E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | Draft PR #282; native PASS |
+| E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | Draft PR #282. Both recipe and merchant controls passed. Integrated c8 preserved the spent crafting allowance through committed respec and cleared it on real rest |
 | E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | Draft PR #283; native PASS |
 | E4 | Class features and unique discoveries: Gunsmith (Clear Misfire) and the shared starter, Repeat Fire, transfer misfire rules, scatter and Dead Shot ordnance, order-level allowance, Chemical Stability, Exploding Bullet | Draft PR #284; native PASS |
-| E5 | The nine discovery conversions (starred modifiers and the unstarred Dispelling Bomb), Precise Bomb, swarms, native bomb-discovery, Breath Weapon Bomb, Extra Bombs and Ifrit exclusions | Draft PR #285; native PASS; review corrections accepted |
-| E6 | Fast Ordnance and Infuse Full Attack | Draft PR (stacked on E5); native PASS |
-| E7 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Not started |
+| E5 | The nine discovery conversions (starred modifiers and the unstarred Dispelling Bomb), Precise Bomb, swarms, native bomb-discovery, Breath Weapon Bomb, Extra Bombs and Ifrit exclusions | Draft PR #285. Default, CotW, CMI and combined native graphs passed, including the explicit native Dispelling guard and both Ifrit leaves |
+| E6 | Fast Ordnance and Infuse Full Attack | Draft PR #286, including the F15–F18 observations and their qualifications |
+| E7 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Draft PR #287. Frozen integrated c8 package, complete domain results, exact per-case native evidence and 21 c7 destination captures in the ledger. Owner visual review pending |
 
 ## Intake (2026-12-13)
 
@@ -303,6 +321,32 @@ with the lab evidence.
 - **Allowance evaluation.** The ordinary discharge evaluation is chain-aware. Scatter Shot, Dead Shot and Dragon's
   Breath keep the one-per-round allowance (they are not full attacks).
 
+## E7 design (art)
+
+- Ten mission paintings are integrated as candidate painted concepts in the review group `gun-chemist`:
+
+  | Key | Consumers |
+  |---|---|
+  | `alchemical-ordnance` | class feature, Infuse Next Reload |
+  | `ordnance-clear` | Gunsmith, Clear Misfire |
+  | `cartridge-savant` | all ranks |
+  | `repeat-fire` | the parent choice and its combat-feat option |
+  | `chemical-stability` | discovery |
+  | `exploding-bullet` | discovery, starred toggle |
+  | `fast-ordnance` | discovery, Infuse Full Attack |
+  | `flare-cartridge` | item, craft action, selector |
+  | `dragons-breath-cartridge` | item, craft action, selector |
+  | `dragons-breath-cone` | the directed action |
+
+- That is 19 exact consumers, bound late by `OwnedIconAssignments.ApplyGunChemist` from `GunChemistModule` after every
+  Gun Chemist identity validates. The bindings replace the interim donor sprites.
+- Converted discoveries keep native icons. Hidden markers and buffs get no painting. The `gun-chemist` portrait is
+  archived (the archetype row is text-only).
+- Player guide: `docs/GUN-CHEMIST-PLAYER-GUIDE.md` (first craft, first infusion, expiry).
+- Provenance, decisions and hashes: `assets-source/original-icons/gun-chemist/README.md`. Family review sheet:
+  `reports/icon-overhaul/production-gun-chemist.png`.
+- Visual status: HumanReview NOT_PERFORMED_NONBLOCKING (owner review pending). The native cache check passed for all 19 consumers. The integrated destination views are recorded in the acceptance ledger.
+
 ## Proposed Kingmaker defaults (no owner approval implied)
 
 1. Lifetime lower bound "end of the creator's following turn" = two full rounds (12 s) of game time after the
@@ -315,8 +359,7 @@ with the lab evidence.
 4. A negative Intelligence modifier can reduce the direct packet's total to zero; no packet is dealt then.
 5. Cartridge costs and values: 20 gp for 20 Flare (10 gp reference) and 80 gp for 20 Dragon's Breath (40 gp
    reference), per the mission's proposed table.
-6. Until the owner's paintings are bound (E7), the cartridges, recipes and selectors use interim native item icons:
-   Wand of Flare for Flare, Alchemist's Fire for Dragon's Breath.
+6. E7 replaced the interim cartridge, recipe and selector donor icons with the owner’s paintings. Their bindings and in-game captures are in the acceptance ledger.
 7. Converted discoveries are Gun Chemist discovery entries that keep the native names and icons. While leveling, a
    Gun Chemist also sees the native bomb version greyed (it requires Bombs), because the native list shows unavailable
    rows. Hiding that row would change the native discovery for everyone.
@@ -357,6 +400,8 @@ with the lab evidence.
 | E4 review F14 re-evaluation | retained e4-c3 explosion rows under the revised assertions (no execution error; every row discharged; uninfused control Wrecked with 4 targets and 0 contributions; non-explosive control Broken, infusion consumed, no explosion) | immutable rows of session 20261214T035137Z, pkg `6dffea9a00eccdfc297a74be8a8f8efe714fdb0509f2d4323f1b51e14d40cd8e` | original PASS, revised **PASS** (no rerun) |
 | E6 native | real full attacks: infused preload + Infuse Full Attack = two live shots in one chain (one full-attack infusion, one use, arm off after); ordinary first round stays ordinary and the infused reload opens the chain; after a prior infused shot both live discharges are withheld with round and infusion kept, no chain; without Fast Ordnance one live shot and an ordinary full-attack reload; complete suite 3412/3412 | session 20261214T153016Z, e6-c1 `05c74dece`, pkg `0abc93ca…` | **PASS**; see [evidence](evidence/gun-chemist/E6-FAST-ORDNANCE.md) |
 | E6 review F15/F16 native | exclusive infusion modes both ways; armed full attack interrupted (player-style cancel) before its first reload ends the arm with no use spent; a later full attack without re-arming spends nothing; original scenarios held; complete suite 3413/3413 | session 20261214T190226Z, e6-c4 `d0c5739eb`, pkg `a5621c12…` | **PASS** after two observer fixes; see [evidence](evidence/gun-chemist/E6-FAST-ORDNANCE.md) |
+| E7 art | ten mission paintings integrated (19 exact consumers); exporter twice with identical hashes; icon validator and catalog tests (40) PASS; complete suite 3412/3412 | `Export-IconProduction.ps1` (scoped), `validate_icon_catalog.py`, `test_icon_catalog.py` | PASS (technical); owner visual review pending |
+| E7 native icons | all 19 consumers carry the exact cached 128 px project sprite; installed icon bytes equal the canonical exports | session 20261214T160319Z, e7-c1 `1277526d8`, pkg `45c7d514…` | **PASS**; see [evidence](evidence/gun-chemist/E7-ICONS.md) |
 ## Review corrections (owner and Pro, 2026-12-14)
 
 The review of E5 head `2b11469da` and its E2–E4 dependencies. Each correction is committed in its owning effort and
@@ -385,28 +430,10 @@ merged up the stack.
 | F16 (fourth review) | E6 | Infuse Next Reload and Infuse Full Attack are now exclusive, in both directions (the toggle-change handler); precedence remains only as a backstop. The descriptions explain the first-shot workflow. |
 | F13 (second review) | E5 | Targeted dispel succeeds automatically against the dispeller's own eligible spell effects, keeping descending order, one shared roll and at most one actual removal. The dispeller is the infusion's creator (the Alchemist level of the check), also when another character fires a transferred infusion. Tested with an own case and an identical foreign control; the native observer adds an own effect at caster level 25 below a foreign one at 26. |
 
-Native limits that remain:
-- Character creation and respec are exercised through the product's transaction with real party companions, not the
-  creation UI.
-- No native swarm creature is used.
-- CotW's altered discoveries are not loaded.
-- The pure Gun Chemist creation path calls the transaction directly, because the native starting-item method only runs
-  for the main character or a custom companion.
+These early E4 observations used companion starter transactions. The integrated lifecycle subsequently committed native creation and respec, fired at an actual CR1 Spider Swarm, and inspected the loaded CotW discovery graph. The ledger identifies the binary, the exact path and each control.
 
-## Deferred and open
+## Current review scope
 
-- Native E1 coverage is the first proof only. Reverse order, transfer, partial and expired lifetime, a withheld second
-  live shot and turn-based mode are covered by domain tests and scheduled natively with GC04/GC07 (E7).
-- The combat-log line names the fixture witness "-unit name not set-" (an unnamed default-character spawn); real
-  characters carry names.
-- Fast Ordnance and Infuse Full Attack: E6.
-- Art binding and exports, presentation and localization pass, player guide, GC01–GC12 acceptance: E7.
-- Art: the ordnance feature and toggle use an interim native donor icon (BombStandart) until the owner's
-  `alchemical-ordnance` painting is bound in E7. Visual status stays pending owner review.
-- Greyed native bomb discovery rows stay visible to Gun Chemists while leveling (retained provisionally by the owner).
-- Native coverage of the own-spell dispel after a transfer (one character creates the infusion, another fires it) is
-  still an acceptance check. The native case so far used the same chemist; the domain rule and runtime already pass the
-  creator's identity.
-- The conversion observer's shot helper replaces a case's row on each attempt, so retry reasons are lost (Force needed
-  two attempts and Tanglefoot three in session 20261214T041220Z). The next edit to that helper keeps one record per
-  attempt.
+The [acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) supersedes the individual efforts’ scheduling notes. It records the transferred creator’s dispel, real swarm discharges, full-attack and mixed-hand controls, actor lifecycle, optional profiles and remaining limits. Historical runs keep their original verdicts and identities.
+
+The owner provisionally retained greyed native bomb discovery rows during leveling. The strict exporter and archived Amateur Gunslinger art remain part of the approved art arrangement. Final visual judgment and the proposed Kingmaker defaults above remain with the owner.

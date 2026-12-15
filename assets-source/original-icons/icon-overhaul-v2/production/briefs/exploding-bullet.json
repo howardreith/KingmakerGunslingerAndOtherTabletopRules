@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "key": "exploding-bullet",
+  "behavior": "A starred discovery permits adjacent ordnance splash on a direct hit.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/GunChemist/GunChemistBlueprints.cs",
+    "src/KingmakerGunslinger/GunChemist/GunsmithRules.cs",
+    "src/KingmakerGunslinger/GunChemist/GunChemistRuntime.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/exploding-bullet.png",
+  "sourceSha256": "be230aeed72d394676ec4777657124afb1b24f56117e5e1d7fd8f7b254d58b56",
+  "tool": "built-in image_gen",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/elemental-strike.png",
+      "role": "Project reference inspected visually for contrast, painted finish and differentiation. No input pixels or image attachment."
+    },
+    {
+      "path": "assets/game/icons/focused-aim.png",
+      "role": "Project reference inspected visually for contrast, painted finish and differentiation. No input pixels or image attachment."
+    }
+  ],
+  "prompt": "Create one original polished inventory or ability icon for a classic isometric fantasy CRPG. Square 1:1 canvas, one large crisp subject isolated on genuine transparent alpha, with generous but close breathing room on all sides. Strong dramatically readable silhouette, focal object spans about 88 percent of the image. Design to read at 32 pixels. Hand-painted, warm Old World high fantasy, visible small brush marks, lively natural outlines in deepest umber, bold light and dark planes, tangible worn materials, burnished old brass, deep rich shadows, restrained sharp light from upper left. Slightly exaggerated proportions, richly finished vintage RPG inventory illustration. No square icon frame, background, ground, pedestal, shadow on ground, environmental scenery, type, letters, numbers, ornament around the perimeter, glow cloud, HUD, symbols floating off the object, card or watermark. No realism of a photograph, no vector infographic, no toy render, no diagram, no modern technology. A single dark, magical iron orb splitting open in a huge vivid golden-orange five-lobed radial starburst. Large curved black iron shell fragments hugging the central white-gold flash and boldly outlined molten fissures give it a broken circular silhouette. Short broad chunky asymmetric tongues of amber flame expanding in every direction, with black-red valleys between them. Everything belongs to one single radial splash; no fuse, sticks, environment, distant sparks or tiny debris. Graphic alchemical magic.",
+  "visualStatus": "production-awaiting-owner-review",
+  "subjectAndSilhouette": "One dark sphere split into broad orange-gold radial lobes.",
+  "artFamily": "painted-magical",
+  "reviewGroup": "gun-chemist",
+  "confusedWith": [
+    "dragons-breath-cone",
+    "alchemical-ordnance",
+    "fast-ordnance"
+  ],
+  "uiSurfaces": [
+    "action bar toggle / tooltip",
+    "selection / character-sheet feature / tooltip"
+  ],
+  "exportProfile": "project-painted-128",
+  "forbiddenInterpretations": [
+    "No directional cone, thrown ability or multiple shots.",
+    "No edge frame, numbers, words, counters, state badges or labels in the painting."
+  ]
+}

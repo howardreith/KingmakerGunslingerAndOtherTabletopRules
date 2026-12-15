@@ -1,0 +1,202 @@
+{
+  "name": "gun-chemist-acceptance-persistence",
+  "description": "Paused fractional clocks and round marker across a fresh save. Check actual Discovery level 10 on the same saved build with module enabled, disabled and restored.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "persist-setup",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gun-chemist-acceptance-persist-setup",
+            "match": "gunChemistAcceptancePersistSetup",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600
+          },
+          {
+            "op": "saveGame",
+            "label": "gcp1",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "persist-check",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:gcp1",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gcp1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gun-chemist-acceptance-persist-check",
+            "match": "gunChemistAcceptancePersistCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    },
+    {
+      "label": "disable-gunslinger",
+      "harness": {
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "initial",
+            "match": ""
+          },
+          {
+            "op": "ummPanel",
+            "label": "click-gunslinger",
+            "match": "KingmakerGunslinger",
+            "type": "Gunslinger",
+            "save": true,
+            "seconds": 3
+          },
+          {
+            "op": "kmgModules",
+            "label": "after-save",
+            "match": "",
+            "expect": "gunslinger=false"
+          }
+        ]
+      }
+    },
+    {
+      "label": "persist-module-off",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "$written:gcp1",
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "restarted",
+            "match": "Gunslinger=false",
+            "expect": "gunslinger=false"
+          },
+          {
+            "op": "expectLoadedFrom",
+            "match": "gcp1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gun-chemist-acceptance-persist-module-off",
+            "match": "gunChemistAcceptancePersistModuleOff",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    },
+    {
+      "label": "enable-gunslinger",
+      "harness": {
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "initial",
+            "match": "Gunslinger=false",
+            "expect": "gunslinger=false"
+          },
+          {
+            "op": "ummPanel",
+            "label": "click-gunslinger",
+            "match": "KingmakerGunslinger",
+            "type": "Gunslinger",
+            "save": true,
+            "seconds": 3
+          },
+          {
+            "op": "kmgModules",
+            "label": "after-save",
+            "match": "Gunslinger=false",
+            "expect": "gunslinger=true"
+          }
+        ]
+      }
+    },
+    {
+      "label": "persist-restored-choices",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "$written:gcp1",
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "restarted",
+            "match": "Gunslinger=true",
+            "expect": "gunslinger=true"
+          },
+          {
+            "op": "expectLoadedFrom",
+            "match": "gcp1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "restored-choices",
+            "match": "gunChemistRestoredChoices",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    }
+  ]
+}

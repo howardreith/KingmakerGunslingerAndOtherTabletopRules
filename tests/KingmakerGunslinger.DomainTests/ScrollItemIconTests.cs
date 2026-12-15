@@ -97,9 +97,15 @@ namespace KingmakerGunslinger.DomainTests
             // the painted history these scroll icons belong to is otherwise unchanged.
             Newtonsoft.Json.Linq.JObject parsed = Newtonsoft.Json.Linq.JObject.Parse(catalog);
             int turnUndeadConsumers = parsed["consumers"].Count(c => (string)c["concept"] == "turn-undead-action");
-            Assertions.True((int)parsed["runtimeMapping"]["paintedConceptCount"] - 1 == 104 &&
-                (int)parsed["runtimeMapping"]["paintedConsumerCount"] - turnUndeadConsumers == 165,
-                "Catalog painted counts changed beyond the Turn Undead concept and its consumers.");
+            // The Gun Chemist mission adds its own reviewed group of painted concepts and their exact consumers.
+            var gunChemist = new System.Collections.Generic.HashSet<string>(parsed["concepts"]
+                .Where(c => (string)c["reviewGroup"] == "gun-chemist").Select(c => (string)c["key"]));
+            int gunChemistConsumers = parsed["consumers"].Count(c => gunChemist.Contains((string)c["concept"]));
+            Assertions.True(gunChemist.Count == 10 && gunChemistConsumers == 19,
+                "The Gun Chemist painted group is not its ten concepts and nineteen consumers.");
+            Assertions.True((int)parsed["runtimeMapping"]["paintedConceptCount"] - 1 - gunChemist.Count == 104 &&
+                (int)parsed["runtimeMapping"]["paintedConsumerCount"] - turnUndeadConsumers - gunChemistConsumers == 165,
+                "Catalog painted counts changed beyond the Turn Undead and Gun Chemist concepts and their consumers.");
             foreach (string token in new[] {
                 "scroll-of-teleport", "scroll-of-greater-teleport",
                 "scroll-of-word-of-recall" })

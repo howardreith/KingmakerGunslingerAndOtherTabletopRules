@@ -274,6 +274,16 @@ namespace KmgLoaderCompatHarness
             if (record != null)
                 proof["remainingSeconds"] = (long)record.GetType().GetMethod("RemainingSecondsAt", Any)
                     .Invoke(record, new object[] { Game.Instance.TimeController.GameTime.Ticks / (decimal)TimeSpan.TicksPerSecond });
+            proof["observedTicks"] = Game.Instance.TimeController.GameTime.Ticks;
+            if (record != null)
+            {
+                proof["applied"] = (decimal)Member(record, "AppliedSeconds");
+                proof["expires"] = (decimal)Member(record, "ExpirySeconds");
+                proof["schema"] = (int)Member(record, "SchemaVersion");
+                proof["deadlineTicks"] = ((TimeSpan)Member(record, "Deadline")).Ticks;
+                proof["nativeDeadlines"] = new JArray(weapon.Enchantments.Where(value => value.IsTemporary)
+                    .Select(value => value.EndTime.Ticks));
+            }
             proof["enchantments"] = new JArray(weapon.Enchantments.Select(value => value.Blueprint.name +
                 (value.IsTemporary ? "@" + Math.Round(value.EndTime.TotalSeconds, 1) : "")));
             proof["instanceHash"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(weapon);

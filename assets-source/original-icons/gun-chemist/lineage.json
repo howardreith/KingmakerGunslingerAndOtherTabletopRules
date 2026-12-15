@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "description": "Gun Chemist artwork handoff. Advisory mapping only. Do not replace a repository manifest with this file.",
+  "baselineRepository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "baselineCommit": "0784fcd76f609503ec6f47939047362eb8388e83",
+  "preparedOn": "2026-12-13",
+  "generatedBy": "OpenAI built-in image_gen, one prompt per transparent 1:1 PNG, no image input",
+  "originalSize": [
+    1254,
+    1254
+  ],
+  "sourceSize": [
+    640,
+    640
+  ],
+  "previewExportSize": [
+    128,
+    128
+  ],
+  "profile": "project-painted-128",
+  "format": "PNG 8-bit RGBA, straight alpha",
+  "processing": "ImageMagick 7.1.1-43 Q16. Lanczos to 564, centered on 640 transparent. Mitchell to 128 for preview only. Canonical Windows export pending.",
+  "visualStatus": "awaiting-owner-production-review",
+  "inGameVerification": "pending",
+  "records": [
+    {
+      "key": "gun-chemist",
+      "displayName": "Gun Chemist",
+      "status": "conditional-on-visible-slot",
+      "disposition": "original-required",
+      "consumers": [
+        {
+          "label": "Gun Chemist",
+          "surface": "creation and level-up selection / tooltip"
+        }
+      ],
+      "brief": "Briefs/gun-chemist.json",
+      "original": "Originals/gun-chemist.png",
+      "originalSha256": "2d00bbaba86d39e73916990f15dc7bbf5bda13c1cda90b8eb2ccae664547a200",
+      "source": "Sources/gun-chemist.png",
+      "sourceSha256": "94315d9a4b4c340b526bcd628aff1279d059f2550ffe6ecddd2be7dbaa1f6371",
+      "previewExport": "Exports/gun-chemist.png",
+      "previewExportSha256": "06e027b3ef9666450959015601420d47aa834b3c7f1c373c8c9be86e53ac07e4",
+      "previewAlphaBoundsAbove5Percent": "108x113+12+8",
+      "repositorySource": "assets-source/original-icons/icon-overhaul-v2/production/sources/gun-chemist.png",
+      "repositoryBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/gun-chemist.json",
+      "repositoryExport": "assets-source/original-icons/icon-overhaul-v2/production/exports/gun-chemist.png",
+      "repositoryRuntime": "assets/game/icons/gun-chemist.png",
+      "installedRuntime": "assets/icons/gun-chemist.png",
+      "approvedHash": null
+    },
+    {
+      "key": "alchemical-ordnance",
+      "displayName": "Alchemical Ordnance",
+      "status": "candidate",
+      "disposition": "original-required with intentional-family-share",
+      "consumers": [
+        {
+          "label": "Alchemical Ordnance",
+          "surface": "selection / character-sheet feature / tooltip"
+        },
+        {
+          "label": "Infuse Next Reload",
+          "surface": "action toggle / tooltip"
+        },
+        {
+          "label": "Infusion armed or loaded",
+          "surface": "effects and conditions / tooltip"
+        }
+      ],
+      "brief": "Briefs/alchemical-ordnance.json",
+      "original": "Originals/alchemical-ordnance.png",
+      "originalSha256": "4925b41cccc93022f01cb0b344612ed1d5b11d9478dbfc5678fae0880df1a19f",
+      "source": "Sources/alchemical-ordnance.png",
+      "sourceSha256": "b9a073ffef81283a91d0adc21c6cb72bf2323b2ddabb62b6591fe7d3f6c7d28f",
+      "previewExport": "Exports/alchemical-ordnance.png",
+      "previewExportSha256": "2545d0cd4da7e68054edd842eb2ce29b1cc763b2dafbd882903ea6fc2055b1d5",
+      "previewAlphaBoundsAbove5Percent": "106x113+10+8",
+      "repositorySource": "assets-source/original-icons/icon-overhaul-v2/production/sources/alchemical-ordnance.png",
+      "repositoryBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/alchemical-ordnance.json",
+      "repositoryExport": "assets-source/original-icons/icon-overhaul-v2/production/exports/alchemical-ordnance.png",
+      "repositoryRuntime": "assets/game/icons/alchemical-ordnance.png",
+      "installedRuntime": "assets/icons/alchemical-ordnance.png",
+      "approvedHash": null
+    },
+    {
+      "key": "ordnance-clear",
+      "displayName": "Gunsmith — Clear Misfire",
+      "status": "candidate",
+      "disposition": "original-required with intentional-family-share",
+      "consumers": [
+        {
+          "label": "Gunsmith",
+          "surface": "selection / character-sheet feature / tooltip"
+        },
+        {
+          "label": "Clear Misfire",
+          "surface": "action bar / tooltip"
+        }
+      ],
+      "brief": "Briefs/ordnance-clear.json",
+      "original": "Originals/ordnance-clear.png",
+      "originalSha256": "34d3f80c4d4a05495ead8d66464b5aa8bb77900a4f2405f414acb4e2ee45a0a2",
+      "source": "Sources/ordnance-clear.png",
+      "sourceSha256": "2a652a29feb8b9ba714eecf6151944affbfbc2dbfb95e5248e5f5773078d6364",
+      "previewExport": "Exports/ordnance-clear.png",
+      "previewExportSha256": "0cbee2a90ed14f8cdb540afb3eb20f1f1c98075b5afa6f7643617687142743ca",
+      "previewAlphaBoundsAbove5Percent": "104x113+11+8",
+      "repositorySource": "assets-source/original-icons/icon-overhaul-v2/production/sources/ordnance-clear.png",
+      "repositoryBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/ordnance-clear.json",
+      "repositoryExport": "assets-source/original-icons/icon-overhaul-v2/production/exports/ordnance-clear.png",
+      "repositoryRuntime": "assets/game/icons/ordnance-clear.png",
+      "installedRuntime": "assets/icons/ordnance-clear.png",
+      "approvedHash": null
+    },
+    {
+      "key": "cartridge-savant",
+      "displayName": "Cartridge Savant",
+      "status": "candidate",
+      "disposition": "original-required",
+      "consumers": [
+        {
+          "label": "Cartridge Savant • ranks 1–7",
+          "surface": "selection / character-sheet feature / tooltip"
+        }
+      ],
+      "brief": "Briefs/cartridge-savant.json",
+      "original": "Originals/cartridge-savant.png",
+      "originalSha256": "361204626d0cebaaf5a8c4e652c7e6302e716e57c57fe3e2f174cc76c849eca5",
+      "source": "Sources/cartridge-savant.png",
+      "sourceSha256": "c9d70887f6f47b2c4975f6f26e60210487a2d4b9e2c1baeac1a9387f98e00cc7",
+      "previewExport": "Exports/cartridge-savant.png",
+      "previewExportSha256": "fe5321ca3373954169dcd714304dc57294f8284b79bccca9eda6f3e9ab9e8b21",
+      "previewAlphaBoundsAbove5Percent": "113x113+8+7",
+      "repositorySource": "assets-source/original-icons/icon-overhaul-v2/production/sources/cartridge-savant.png",
+      "repositoryBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/cartridge-savant.json",
+      "repositoryExport": "assets-source/original-icons/icon-overhaul-v2/production/exports/cartridge-savant.png",
+      "repositoryRuntime": "assets/game/icons/cartridge-savant.png",
+      "installedRuntime": "assets/icons/cartridge-savant.png",
+      "approvedHash": null
+    },
+    {
+      "key": "repeat-fire",
+      "displayName": "Repeat Fire",
+      "status": "candidate",
+      "disposition": "original-required",
+      "consumers": [
+        {
+          "label": "Repeat Fire",
+          "surface": "selection / character-sheet feature / tooltip"
+        }
+      ],
+      "brief": "Briefs/repeat-fire.json",
+      "original": "Originals/repeat-fire.png",
+      "originalSha256": "9c32f9fd11b806f6b75341e8891450c63e6f8982edb53926cc9921f4ef787469",
+      "source": "Sources/repeat-fire.png",
+      "sourceSha256": "77a20d470c0ad0b083540c0b25cc57376840e1482b2a35998f50de9ffef9a7c5",
+      "previewExport": "Exports/repeat-fire.png",
+      "previewExportSha256": "be4e7f28175f48ec080779f8d3706980b96cd5a22e4a53161e45522846ca84a8",
+      "previewAlphaBoundsAbove5Percent": "104x114+12+7",
+      "repositorySource": "assets-source/original-icons/icon-overhaul-v2/production/sources/repeat-fire.png",
+      "repositoryBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/repeat-fire.json",
+      "repositoryExport": "assets-source/original-icons/icon-overhaul-v2/production/exports/repeat-fire.png",
+      "repositoryRuntime": "assets/game/icons/repeat-fire.png",
+      "installedRuntime": "assets/icons/repeat-fire.png",
+      "approvedHash": null
+    },
+    {
+      "key": "chemical-stability",
+      "displayName": "Chemical Stability",
+      "status": "candidate",
+      "disposition": "original-required",
+      "consumers": [
+        {
+          "label": "Chemical Stability",
+          "surface": "selection / character-sheet feature / tooltip"
+        }
+      ],
+      "brief": "Briefs/chemical-stability.json",
+      "original": "Originals/chemical-stability.png",
+      "originalSha256": "6dd65235b6d8aa0aeb9a73c2cddd8f43ddc42936d717ec9888bf9067849ab244",
+      "source": "Sources/chemical-stability.png",
+      "sourceSha256": "949e601280c3e5c2213ee3c63f12b1044f0c294f0835f9cc331c6ca7dba47f39",
+      "previewExport": "Exports/chemical-stability.png",
+      "previewExportSha256": "8cbe1f47a555c5ac2efea252dfdb1022146ceffc31033bea41c70a8270238952",
+      "previewAlphaBoundsAbove5Percent": "76x112+25+8",
+      "repositorySource": "assets-source/original-icons/icon-overhaul-v2/production/sources/chemical-stability.png",
+      "repositoryBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/chemical-stability.json",
+      "repositoryExport": "assets-source/original-icons/icon-overhaul-v2/production/exports/chemical-stability.png",
+      "repositoryRuntime": "assets/game/icons/chemical-stability.png",
+      "installedRuntime": "assets/icons/chemical-stability.png",
+      "approvedHash": null
+    },
+    {
+      "key": "exploding-bullet",
+      "displayName": "Exploding Bullet",
+      "status": "candidate",
+      "disposition": "original-required with intentional-family-share",
+      "consumers": [
+        {
+          "label": "Exploding Bullet",
+          "surface": "selection / character-sheet feature / tooltip"
+        },
+        {
+          "label": "Exploding Bullet modifier",
+          "surface": "action toggle / tooltip"
+        },
+        {
+          "label": "Exploding Bullet active",
+          "surface": "effects and conditions / tooltip"
+        }
+      ],
+      "brief": "Briefs/exploding-bullet.json",
+      "original": "Originals/exploding-bullet.png",
+      "originalSha256": "b4d5bb659d2b21d0ab683f7264c7fb36dd3473d345df99f9a4351de56a8eeef0",
+      "source": "Sources/exploding-bullet.png",
+      "sourceSha256": "be230aeed72d394676ec4777657124afb1b24f56117e5e1d7fd8f7b254d58b56",
+      "previewExport": "Exports/exploding-bullet.png",
+      "previewExportSha256": "2d051424d9f9b750e2bfc82a0e31a13393c652ea49f5a3a6b229a0428459b6b8",
+      "previewAlphaBoundsAbove5Percent": "112x114+8+7",
+      "repositorySource": "assets-source/original-icons/icon-overhaul-v2/production/sources/exploding-bullet.png",
+      "repositoryBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/exploding-bullet.json",
+      "repositoryExport": "assets-source/original-icons/icon-overhaul-v2/production/exports/exploding-bullet.png",
+      "repositoryRuntime": "assets/game/icons/exploding-bullet.png",
+      "installedRuntime": "assets/icons/exploding-bullet.png",
+      "approvedHash": null
+    },
+    {
+      "key": "fast-ordnance",
+      "displayName": "Fast Ordnance",
+      "status": "candidate",
+      "disposition": "original-required with intentional-family-share",
+      "consumers": [
+        {
+          "label": "Fast Ordnance",
+          "surface": "selection / character-sheet feature / tooltip"
+        },
+        {
+          "label": "Infuse Full Attack",
+          "surface": "action toggle / tooltip"
+        },
+        {
+          "label": "Infuse Full Attack armed",
+          "surface": "effects and conditions / tooltip"
+        }
+      ],
+      "brief": "Briefs/fast-ordnance.json",
+      "original": "Originals/fast-ordnance.png",
+      "originalSha256": "c4385acf4c7341eab4ff9ac602d7e92a4f44c1602aadeb4d00588a71e820f449",
+      "source": "Sources/fast-ordnance.png",
+      "sourceSha256": "f8a041ce8e19d458d0af88ad41d1643cf4a182b0ea272570f63997d6640b3cb2",
+      "previewExport": "Exports/fast-ordnance.png",
+      "previewExportSha256": "6f295885e69a46c6ae5f58bee562b9b7ef39c4ebd567a4e3230254e20b1f9f1e",
+      "previewAlphaBoundsAbove5Percent": "104x110+12+10",
+      "repositorySource": "assets-source/original-icons/icon-overhaul-v2/production/sources/fast-ordnance.png",
+      "repositoryBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/fast-ordnance.json",
+      "repositoryExport": "assets-source/original-icons/icon-overhaul-v2/production/exports/fast-ordnance.png",
+      "repositoryRuntime": "assets/game/icons/fast-ordnance.png",
+      "installedRuntime": "assets/icons/fast-ordnance.png",
+      "approvedHash": null
+    },
+    {
+      "key": "flare-cartridge",
+      "displayName": "Flare Cartridge",
+      "status": "candidate",
+      "disposition": "original-required with intentional-family-share",
+      "consumers": [
+        {
+          "label": "Flare Cartridge",
+          "surface": "inventory / item tooltip"
+        },
+        {
+          "label": "Craft Flare Cartridges",
+          "surface": "action bar / tooltip"
+        },
+        {
+          "label": "Use Flare Cartridges",
+          "surface": "action toggle / tooltip"
+        }
+      ],
+      "brief": "Briefs/flare-cartridge.json",
+      "original": "Originals/flare-cartridge.png",
+      "originalSha256": "761f6f5979b0123db318a0632465a9691dec726d3a41e859d442d4ca4c23a568",
+      "source": "Sources/flare-cartridge.png",
+      "sourceSha256": "db55b6f08616fe8886d1159d592af6fd561c84c4c630f6df9de9e2f4fd026753",
+      "previewExport": "Exports/flare-cartridge.png",
+      "previewExportSha256": "9afe047ef690f236c02d18ade277ceb37953177e8fc99acca984790992f216bf",
+      "previewAlphaBoundsAbove5Percent": "112x111+8+8",
+      "repositorySource": "assets-source/original-icons/icon-overhaul-v2/production/sources/flare-cartridge.png",
+      "repositoryBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/flare-cartridge.json",
+      "repositoryExport": "assets-source/original-icons/icon-overhaul-v2/production/exports/flare-cartridge.png",
+      "repositoryRuntime": "assets/game/icons/flare-cartridge.png",
+      "installedRuntime": "assets/icons/flare-cartridge.png",
+      "approvedHash": null
+    },
+    {
+      "key": "dragons-breath-cartridge",
+      "displayName": "Dragon’s Breath Cartridge",
+      "status": "candidate",
+      "disposition": "original-required with intentional-family-share",
+      "consumers": [
+        {
+          "label": "Dragon’s Breath Cartridge",
+          "surface": "inventory / item tooltip"
+        },
+        {
+          "label": "Craft Dragon’s Breath Cartridges",
+          "surface": "action bar / tooltip"
+        },
+        {
+          "label": "Use Dragon’s Breath Cartridges",
+          "surface": "action toggle / tooltip"
+        }
+      ],
+      "brief": "Briefs/dragons-breath-cartridge.json",
+      "original": "Originals/dragons-breath-cartridge.png",
+      "originalSha256": "11302a7a92e33b4960198db9f67957644fb23148d5e1241e95c2ed525127aac4",
+      "source": "Sources/dragons-breath-cartridge.png",
+      "sourceSha256": "d77fa56a21433c2c52be376df272d744462415db5819db1303987dda240c4c79",
+      "previewExport": "Exports/dragons-breath-cartridge.png",
+      "previewExportSha256": "2338e93f7efd140f138598616c4c6de59fc41a97a4bfd8d3f8d58d7b6c2afa7d",
+      "previewAlphaBoundsAbove5Percent": "114x112+7+8",
+      "repositorySource": "assets-source/original-icons/icon-overhaul-v2/production/sources/dragons-breath-cartridge.png",
+      "repositoryBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/dragons-breath-cartridge.json",
+      "repositoryExport": "assets-source/original-icons/icon-overhaul-v2/production/exports/dragons-breath-cartridge.png",
+      "repositoryRuntime": "assets/game/icons/dragons-breath-cartridge.png",
+      "installedRuntime": "assets/icons/dragons-breath-cartridge.png",
+      "approvedHash": null
+    },
+    {
+      "key": "dragons-breath-cone",
+      "displayName": "Dragon’s Breath",
+      "status": "candidate",
+      "disposition": "original-required",
+      "consumers": [
+        {
+          "label": "Dragon’s Breath",
+          "surface": "action bar / tooltip"
+        }
+      ],
+      "brief": "Briefs/dragons-breath-cone.json",
+      "original": "Originals/dragons-breath-cone.png",
+      "originalSha256": "2b7dbd394b77d46771093aca9d8e7c8000fcd1cda8743cd84874689b2f526579",
+      "source": "Sources/dragons-breath-cone.png",
+      "sourceSha256": "1ef2ad8f09b2e652726284268dc3b2a596ebbd5107dffe9093ee028aac596bdd",
+      "previewExport": "Exports/dragons-breath-cone.png",
+      "previewExportSha256": "fd3189468bc5c3dc5b487c4ae425a0906e6cfe9398fe0bfe548ea82e4d0216a6",
+      "previewAlphaBoundsAbove5Percent": "114x114+7+7",
+      "repositorySource": "assets-source/original-icons/icon-overhaul-v2/production/sources/dragons-breath-cone.png",
+      "repositoryBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/dragons-breath-cone.json",
+      "repositoryExport": "assets-source/original-icons/icon-overhaul-v2/production/exports/dragons-breath-cone.png",
+      "repositoryRuntime": "assets/game/icons/dragons-breath-cone.png",
+      "installedRuntime": "assets/icons/dragons-breath-cone.png",
+      "approvedHash": null
+    }
+  ]
+}

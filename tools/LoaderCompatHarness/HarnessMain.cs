@@ -54,6 +54,16 @@ namespace KmgLoaderCompatHarness
                 result["loggerExceptionHooks"] = LoggedExceptions.Patched;
                 ThornstepFixture.ProfileDir = request.ProfileDir;
                 result["conditions"] = ReproductionConditions.Apply(harmony, request.Conditions);
+                if (request.Steps != null)
+                    foreach (var step in request.Steps)
+                        if (step.Match == "gunChemistPublication")
+                        {
+                            // LoadAfter binds the product assembly here. Its first OnUpdate can finish
+                            // registration before our own OnUpdate is called.
+                            DeedLifecycleProbe.InstallPublicationFault(harmony);
+                            result["publicationObserver"] = "installed during harness Load";
+                            break;
+                        }
                 TurnChannelFixture.Install(harmony, request);
             }
             catch (Exception exception)

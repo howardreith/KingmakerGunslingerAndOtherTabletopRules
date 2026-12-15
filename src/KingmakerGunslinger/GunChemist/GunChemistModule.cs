@@ -81,6 +81,8 @@ namespace KingmakerGunslinger.GunChemist
                 var set = GunChemistBlueprints.Register(library, registry, BlueprintBootstrap.FirearmProficiency,
                     BlueprintBootstrap.GunslingerClass.Gunsmithing, changes);
                 AlchemicalCartridgeRuntime.Register(library, registry, changes);
+                // Keep strict sprite validation inside the same transaction as grants and publication.
+                OwnedIconAssignments.ApplyGunChemist(registry);
                 OrdnanceConversionRuntime.Configure(library, changes);
                 int ifrit = ExcludeFromBombFavoredClassOption(library, manifest, set);
                 GunChemistRuntime.Configure(set);
