@@ -5,6 +5,30 @@ using KingmakerGunslinger.Firearms;
 
 namespace KingmakerGunslinger.Gunsmithing
 {
+    // The main character carries the entire party's starter history. A detached respec
+    // replaces its UnitParts, even if the character takes no qualifying class on return.
+    internal sealed class StarterRespecHistory
+    {
+        internal readonly BatteredFirearmOwnershipRecord[] Records;
+        internal readonly string[] Receipts;
+
+        internal StarterRespecHistory(IEnumerable<BatteredFirearmOwnershipRecord> records,
+            IEnumerable<string> receipts)
+        {
+            Records = records.Select(record => record.Clone()).ToArray();
+            Receipts = receipts.ToArray();
+        }
+
+        internal StarterRespecHistory Merge(StarterRespecHistory current)
+        {
+            var ledger = new BatteredFirearmOwnershipLedger();
+            foreach (var record in current.Records.Concat(Records))
+                ledger.Bind(new FirearmItemId(record.ItemId), new OriginatingUnitId(record.OwnerId));
+            return new StarterRespecHistory(ledger.Snapshot(),
+                current.Receipts.Union(Receipts, StringComparer.Ordinal));
+        }
+    }
+
     internal sealed class BatteredFirearmOwnershipLedger
     {
         private readonly List<BatteredFirearmOwnershipRecord> _records;
