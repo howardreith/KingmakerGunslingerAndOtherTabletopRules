@@ -1,0 +1,49 @@
+{
+    "name":  "gun-chemist-input-controller",
+    "description":  "Gun Chemist mixed-hand firing through the native controller handler in Default mode.",
+    "ownerMods":  [
+
+                  ],
+    "fixtureSaves":  [
+                         "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+                     ],
+    "launches":  [
+                     {
+                         "label":  "input-hands",
+                         "gameArguments":  [
+                                               "locale=enGB"
+                                           ],
+                         "expectLog":  {
+                                           "present":  [
+                                                           "[blueprints][initialize.complete]",
+                                                           "[gun-chemist][ready]"
+                                                       ],
+                                           "absent":  [
+                                                          "[initialize.root-cause]",
+                                                          "[initialize.failed]",
+                                                          "[gun-chemist][initialize-failed]"
+                                                      ]
+                                       },
+                         "harness":  {
+                                         "save":  "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+                                         "steps":  [
+                                                       {
+                                                           "op":  "expectMods",
+                                                           "match":  "KingmakerGunslinger,KmgLoaderCompatHarness"
+                                                       },
+                                                       {
+                                                           "op":  "kmgDeedLifecycle",
+                                                           "label":  "controller-hands",
+                                                           "match":  "gunChemistControllerHands",
+                                                           "invariants":  {
+                                                                              "class":  "abca4797366d4df0831a418eee39069a",
+                                                                              "grit":  "9876b3e744dd422b9c259d19861ad222",
+                                                                              "crossbow":  "19a5092244dcf99478dcd73c974828b1"
+                                                                          },
+                                                           "timeoutSeconds":  900
+                                                       }
+                                                   ]
+                                     }
+                     }
+                 ]
+}

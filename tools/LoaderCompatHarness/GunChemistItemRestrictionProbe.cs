@@ -245,9 +245,21 @@ namespace KmgLoaderCompatHarness
             Game.Instance.UI.SelectionManager.SelectUnit(chemist.View, true, false, false);
             if (route == "controller")
             {
+                // The installed OnInteract returns immediately outside Default mode. Let the pause lift,
+                // then sample both units and dispatch the input in the same out-of-combat frame.
+                Game.Instance.IsPaused = false;
+                yield return null;
+                yield return null;
                 chemist.Commands.InterruptAll(true);
                 chemist.CombatState.LeaveCombat();
                 target.CombatState.LeaveCombat();
+                chemist.CombatState.Cooldown.StandardAction = 0f;
+                chemist.CombatState.Cooldown.MoveAction = 0f;
+                row["atInput"] = new JObject { ["gameMode"] = Game.Instance.CurrentMode.ToString(),
+                    ["cutsceneLock"] = Game.Instance.CutsceneLock, ["actorInCombat"] = chemist.IsInCombat,
+                    ["targetInCombat"] = target.IsInCombat, ["enemy"] = target.IsPlayersEnemy };
+                Expect(Game.Instance.CurrentMode == Kingmaker.GameModes.GameModeType.Default && !Game.Instance.CutsceneLock &&
+                    !chemist.IsInCombat && !target.IsInCombat && target.IsPlayersEnemy, "controller interaction did not reach its native input conditions");
                 row["allowanceUsedAtOrder"] = UsedAllowance(chemist);
                 using (var input = new ControllerInputScope(chemist)) input.Interact(target);
             }
@@ -271,6 +283,8 @@ namespace KmgLoaderCompatHarness
                     if (order == null) order = chemist.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(c => !c.IsFinished);
                     if (observer.Shots.Count > shots || !UsedAllowance(chemist)) return true;
                 }
+                if (route == "controller" && chemist.CombatState.Cooldown.Initiative > 0f)
+                    chemist.CombatState.Cooldown.Initiative = 0f;
                 if (observer.Shots.Count != seen)
                 {
                     seen = observer.Shots.Count;
