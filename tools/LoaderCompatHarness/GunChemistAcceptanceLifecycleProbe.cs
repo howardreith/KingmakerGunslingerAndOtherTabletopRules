@@ -37,6 +37,73 @@ namespace KmgLoaderCompatHarness
         private const string FastBombsFeatureGuid = "128c5fccec5ca724281a4907b1f0ac83";
         private const string NativeBombAbilityGuid = "5fa0111ac60ed194db82d3110a9d0352";
 
+        private static bool HasStarterReceipt(UnitEntityData unit)
+        {
+            var transaction = Product(StarterTransactionType);
+            object provider = transaction.GetField("OwnershipParts", Any).GetValue(null);
+            object[] args = { unit, null };
+            if (!(bool)provider.GetType().GetMethod("TryGetExisting", Any).Invoke(provider, args)) return false;
+            var id = transaction.GetMethod("OwnerId", Any).Invoke(null, new object[] { unit.Descriptor });
+            return (bool)args[1].GetType().GetMethod("HasReceipt", Any).Invoke(args[1], new[] { id });
+        }
+
+        private IEnumerator<object> GunChemistLegacyStarter()
+        {
+            Game.Instance.IsPaused = true;
+            var main = Game.Instance.Player.MainCharacter.Value;
+            var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
+            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var gunslinger = Blueprint<BlueprintCharacterClass>("class");
+            var rows = new JObject();
+            Record["legacyStarter"] = rows;
+            var intake = DescribeLifecycle(main);
+            rows["beforeLevel"] = intake;
+            intake["receipt"] = HasStarterReceipt(main);
+            intake["gunslinger"] = main.Descriptor.Progression.GetClassLevel(gunslinger);
+            var starter = OwnerBoundStarter(main);
+            intake["starter"] = ItemProof(starter as ItemEntityWeapon);
+            Expect((int)intake["gunslinger"] > 0 && (bool)intake["receipt"] && (bool)intake["gunsmithing"] &&
+                (int)intake["craftFlareFacts"] == 1 && (int)intake["craftDragonFacts"] == 1,
+                "legacy: missing receipt, Gunsmithing or either exact recipe before any new level");
+            if (starter == null || !HasStarterReceipt(main))
+            {
+                findings.Add("legacy: missing original owner-bound starter or receipt");
+                yield break;
+            }
+            var inventory = Game.Instance.Player.Inventory;
+            inventory.Remove(starter);
+            rows["removed"] = !inventory.Items.Contains(starter) && starter.HoldingSlot == null && OwnerBoundStarter(main) == null;
+            Expect((bool)rows["removed"], "legacy: starter still present after removal");
+            var kit = (BlueprintItem)Member(ProductStatic(Bootstrap, "GunsmithingSupplies"), "GunsmithKit");
+            var cartridges = Cartridges();
+            using (var ammo = new AmmunitionScope())
+            {
+                Func<JObject> stock = () => LifecycleStock(kit, ammo, (BlueprintItem)Member(cartridges, "Flare"),
+                    (BlueprintItem)Member(cartridges, "DragonsBreath"));
+                long grants = Counter(StarterTransactionType, "Grants");
+                rows["stockBefore"] = stock();
+                foreach (bool back in new[] { false, true })
+                {
+                    string key = back ? "return" : "exit";
+                    foreach (object wait in RespecInto(rows, key, new Pick[0], null, back ? alchemist : null,
+                        (controller, evidence) => CompleteRespec(controller, evidence, back ? archetype : null))) yield return wait;
+                    main = Game.Instance.Player.MainCharacter.Value;
+                    var proof = DescribeLifecycle(main);
+                    rows[key + "State"] = proof;
+                    proof["receipt"] = HasStarterReceipt(main);
+                    proof["gunslinger"] = main.Descriptor.Progression.GetClassLevel(gunslinger);
+                    proof["grants"] = Counter(StarterTransactionType, "Grants") - grants;
+                    proof["stockDelta"] = StockDelta((JObject)rows["stockBefore"], stock());
+                    proof["absent"] = !inventory.Items.Contains(starter) && starter.HoldingSlot == null && OwnerBoundStarter(main) == null;
+                    Expect(RespecCommitted(rows, key) && (bool)proof["receipt"] && (int)proof["gunslinger"] == 0 &&
+                        (bool)proof["isGunChemist"] == back && (bool)proof["absent"] && (long)proof["grants"] == 0 &&
+                        ((JObject)proof["stockDelta"]).Properties().All(p => (int)p.Value == 0),
+                        "legacy: " + key + " did not commit cleanly or restored an entitlement");
+                    if (!RespecCommitted(rows, key)) yield break;
+                }
+            }
+        }
+
         private bool HasGuid(UnitEntityData unit, string guid)
         {
             var blueprint = ResourcesLibrary.TryGetBlueprint<BlueprintUnitFact>(guid);

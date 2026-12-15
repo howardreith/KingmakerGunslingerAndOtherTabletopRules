@@ -171,6 +171,7 @@ namespace KmgLoaderCompatHarness
                 catch (Exception exception)
                 {
                     row["error"] = exception.GetType().Name + ": " + exception.Message;
+                    findings.Add("Discovery comparison failed for " + configuration.Key + ": " + row["error"]);
                 }
                 yield return null;
             }
