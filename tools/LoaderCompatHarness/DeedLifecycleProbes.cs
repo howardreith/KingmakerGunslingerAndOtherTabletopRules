@@ -389,6 +389,7 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistAcceptanceCraftingCheck": routine = GunChemistAcceptanceCraftingCheck(); break;
                     case "gunChemistAcceptancePersistSetup": routine = GunChemistAcceptancePersistSetup(); break;
                     case "gunChemistAcceptancePersistCheck": routine = GunChemistAcceptancePersistCheck(); break;
+                    case "gunChemistRestoredChoices": routine = GunChemistRestoredChoices(); break;
                     case "gunChemistAcceptancePersistModuleOff": routine = GunChemistAcceptancePersistModuleOff(); break;
                     case "gunChemistAcceptanceReloads": routine = GunChemistAcceptanceReloads(); break;
                     case "gunChemistAcceptanceDelivery": routine = GunChemistAcceptanceDelivery(); break;

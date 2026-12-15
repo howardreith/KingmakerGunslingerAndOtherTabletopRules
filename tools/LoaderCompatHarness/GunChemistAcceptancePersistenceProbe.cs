@@ -54,6 +54,14 @@ namespace KmgLoaderCompatHarness
             return items;
         }
 
+        private static JObject AllowanceClock(UnitEntityData actor)
+        {
+            var marker = Member(ProductStatic(GunChemistRuntimeType, "Blueprints"), "RoundMarker");
+            var current = actor.Descriptor.Buffs.RawFacts.OfType<Kingmaker.UnitLogic.Buffs.Buff>().SingleOrDefault(buff => ReferenceEquals(buff.Blueprint, marker));
+            return new JObject { ["used"] = UsedAllowance(actor), ["observedTicks"] = Game.Instance.TimeController.GameTime.Ticks,
+                ["endTicks"] = current == null ? (long?)null : current.EndTime.Ticks };
+        }
+
         private IEnumerator<object> GunChemistAcceptancePersistSetup()
         {
             Game.Instance.IsPaused = true;
@@ -65,7 +73,8 @@ namespace KmgLoaderCompatHarness
             UnitEntityData chemist = PersistentWitness(Near(3f, 0f));
             chemist.Descriptor.Stats.Intelligence.BaseValue = 30;
             chemist.Descriptor.Stats.Dexterity.BaseValue = 18;
-            Level(chemist, alchemist, archetype, 8);
+            Level(chemist, alchemist, archetype, 9);
+            chemist.Descriptor.Progression.Features.AddFeature((BlueprintFeature)Member(set, "ChemicalStability"));
             chemist.Descriptor.CustomName = PersistChemistName;
             chemist.IsBrainActive = false;
             UnitEntityData wielder = PersistentWitness(Near(3f, 2f));
@@ -177,6 +186,17 @@ namespace KmgLoaderCompatHarness
             rows["inventoryItems"] = inventoryItems;
             rows["p4RemainingAtSave"] = (long)ItemProof(p4)["remainingSeconds"];
             rows["uses"] = Uses(chemist);
+            // Reproduce the native six-second marker with the same product routine, out of combat
+            // so the save command remains legal. Do not extend it or reapply it after loading.
+            Product(GunChemistRuntimeType).GetMethod("UseAllowance", Any).Invoke(null, new object[] { wielder });
+            rows["marker"] = AllowanceClock(wielder);
+            Expect((bool)rows["marker"]["used"], "marker missing at save");
+            long beforePause = Game.Instance.TimeController.GameTime.Ticks;
+            for (int frame = 0; frame < 5; frame++) yield return null;
+            rows["pausedTicks"] = Game.Instance.TimeController.GameTime.Ticks - beforePause;
+            rows["afterPause"] = ItemProof(p4);
+            Expect((long)rows["pausedTicks"] == 0 && JToken.DeepEquals(rows["afterPause"]["deadlineTicks"],
+                rows["chemistHands"]["set2Primary"]["deadlineTicks"]), "pause moved the game deadline");
             rows["gameSecondsAtSave"] = Now();
             Expect((string)rows["chemistHands"]["set0Primary"]["layerStatus"] == "Present" &&
                 (string)rows["chemistHands"]["set1Primary"]["layerStatus"] == "Absent" &&
@@ -209,6 +229,10 @@ namespace KmgLoaderCompatHarness
             Record["persistCheck"] = rows;
             rows["found"] = new JObject { ["chemist"] = chemist != null, ["wielder"] = wielder != null };
             if (chemist == null || wielder == null) { findings.Add("check: the saved units were not found by name"); yield break; }
+            rows["marker"] = AllowanceClock(wielder);
+            Expect((bool)rows["marker"]["used"] && (long)rows["marker"]["endTicks"] > (long)rows["marker"]["observedTicks"],
+                "live marker lost before fresh-process observation");
+            InspectExistingChoices(chemist, true, rows);
             rows["chemistHands"] = Items(chemist);
             rows["wielderHands"] = Items(wielder);
             var stowed = Game.Instance.Player.Inventory.Items.OfType<ItemEntityWeapon>()
@@ -314,12 +338,29 @@ namespace KmgLoaderCompatHarness
             Expect(chemist != null && wielder != null, "module off: the saved units did not load");
             Expect(chemist != null && (int)rows["chemistHands"]["set1Primary"]["loadedRounds"] == 1,
                 "module off: an item's base load did not hydrate");
+            if (chemist != null)
+            {
+                InspectExistingChoices(chemist, false, rows);
+                Expect((string)rows["chemistHands"]["set0Primary"]["layerStatus"] == "Present" &&
+                    (string)rows["chemistHands"]["set2Primary"]["layerStatus"] == "Present", "off lost paid layer");
+            }
             Expect(!(bool)rows["archetypePublished"], "module off: the archetype is still offered");
             foreach (string supply in new[] { "kmg.ammunition.flare-cartridge", "kmg.ammunition.dragons-breath-cartridge" })
                 foreach (string condition in new[] { "Normal", "Broken" })
                     Expect(((JArray)rows["inventory"]).Any(item => (string)item["loadedAmmunition"] == supply &&
                         (string)item["condition"] == condition && (int?)item["loadedRounds"] == 1),
                         "module off: missing " + condition + " " + supply);
+            yield break;
+        }
+
+        private IEnumerator<object> GunChemistRestoredChoices()
+        {
+            Game.Instance.IsPaused = true;
+            var rows = new JObject();
+            Record["restoredChoices"] = rows;
+            var chemist = NamedUnit(PersistChemistName);
+            rows["chemistHands"] = Items(chemist);
+            InspectExistingChoices(chemist, true, rows);
             yield break;
         }
 
