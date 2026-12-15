@@ -285,9 +285,9 @@ namespace KmgLoaderCompatHarness
                 stock += hits;
                 int supplies = items.Items.Count(item => existing.Contains(item.Blueprint));
                 existingRows += supplies;
-                if (System.Text.RegularExpressions.Regex.IsMatch(table.name, "Bokken|Oleg|Capital|Dungeon|Stolen|Vendor_.*Arms|Weapon",
-                    System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-                    named[table.name] = new JObject { ["rows"] = items.Items.Count, ["cartridges"] = hits, ["existingSupplies"] = supplies };
+                named[table.name] = new JObject { ["guid"] = table.AssetGuid, ["rows"] = items.Items.Count,
+                    ["cartridges"] = hits, ["existingSupplies"] = supplies, ["kit"] = items.Count(f.Kit),
+                    ["paper"] = items.Count(f.Paper), ["powder"] = items.Count(Ammo("BlackPowder")), ["balls"] = items.Count(Ammo("LeadBall")) };
             }
             census["sharedTables"] = tables.Count;
             census["materializedStock"] = stock;
@@ -310,9 +310,27 @@ namespace KmgLoaderCompatHarness
             var table = tables.Single(t => t.name == "C11_OlegVendorTable");
             var stock = player.SharedVendorTables.GetTable(table);
             var witness = SpawnFriendly("ShopWitness", Near(2f, 1f));
-            witness.Ensure<Kingmaker.UnitLogic.Parts.UnitPartVendor>().SetSharedInventory(table);
+            var merchant = witness.Ensure<Kingmaker.UnitLogic.Parts.UnitPartVendor>();
             var vendor = Game.Instance.Vendor;
             if (vendor.IsTrading) throw new InvalidOperationException("Unexpected open trade");
+            // Bokken has unit-owned loot rather than a shared table. Generate its published list through the native vendor.
+            var bokken = ResourcesLibrary.TryGetBlueprint<Kingmaker.Blueprints.Loot.BlueprintUnitLoot>("4778ecb5df5d48742b9be5a204ed4657");
+            if (bokken == null) throw new InvalidOperationException("Bokken's published table is absent");
+            merchant.AddLoot(bokken);
+            vendor.BeginTrading(witness);
+            try
+            {
+                var owned = vendor.StoreItems;
+                rows["bokken"] = new JObject { ["guid"] = bokken.AssetGuid, ["table"] = bokken.name,
+                    ["rows"] = owned.Items.Count, ["flare"] = owned.Count(f.Flare), ["dragon"] = owned.Count(f.Dragon),
+                    ["kit"] = owned.Count(f.Kit), ["paper"] = owned.Count(f.Paper),
+                    ["powder"] = owned.Count(Ammo("BlackPowder")), ["balls"] = owned.Count(Ammo("LeadBall")) };
+                Expect(owned.Items.Count > 0 && owned.Count(f.Flare) == 0 && owned.Count(f.Dragon) == 0 &&
+                    owned.Count(Ammo("BlackPowder")) > 0 && owned.Count(Ammo("LeadBall")) > 0,
+                    "Bokken generated no ordinary ammunition or offered a special cartridge");
+            }
+            finally { vendor.EndTraiding(); }
+            merchant.SetSharedInventory(table);
             vendor.BeginTrading(witness);
             try
             {
