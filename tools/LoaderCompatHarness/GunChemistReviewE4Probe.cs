@@ -232,11 +232,15 @@ namespace KmgLoaderCompatHarness
             plain.IsBrainActive = false;
             plain.Descriptor.AddFact((BlueprintFeature)ProductStatic(Bootstrap, "FirearmProficiency"));
             var foe = Dummy(plain, plain.Position + plain.OrientationDirection * 3f);
+            var isolated = IsolateAttackWitnesses(chemist, slinger, plain, foe);
+            observer.Units.Add(foe);
+            observer.Shooters.Add(slinger);
             Game.Instance.IsPaused = false;
             yield return GameSeconds(0.5);
             Game.Instance.IsPaused = true;
             var rows = new JObject();
             Record["shotBoundaries"] = rows;
+            rows["isolated"] = isolated;
             var scatter = Product("KingmakerGunslinger.Scatter.ScatterShotRuntime");
             var execute = scatter.GetMethod("ExecuteResolved", Any);
             var available = scatter.GetMethod("IsAvailable", Any, null,
@@ -336,11 +340,11 @@ namespace KmgLoaderCompatHarness
                     Expect((bool)row["available"] && (int)row["uses"] == 0 && (int)row["before"]["loadedRounds"] == 1 &&
                         (int)row["after"]["loadedRounds"] == 0, "qualified empty cone did not commit once");
                 }
-                DeadShotProbeFailure(chemist, slinger, resource, foe, rows);
+                foreach (object w in DeadShotProbeFailure(chemist, slinger, resource, foe, rows)) yield return w;
             }
         }
 
-        private void DeadShotProbeFailure(UnitEntityData chemist, UnitEntityData slinger, BlueprintAbilityResource resource,
+        private IEnumerable<object> DeadShotProbeFailure(UnitEntityData chemist, UnitEntityData slinger, BlueprintAbilityResource resource,
             UnitEntityData target, JObject rows)
         {
             var dead = Product("KingmakerGunslinger.Deeds.DeadShotRuntime");
@@ -387,6 +391,13 @@ namespace KmgLoaderCompatHarness
             fail = false;
             execute.Invoke(null, args);
             row["afterRetry"] = ItemProof(gun);
+            // A hit roll returns before the projectile resolves. Advance real controller frames
+            // before counting delivery. A paused clock jump also leaves Buffs.RawFacts unticked.
+            row["atReturn"] = Counter(GunChemistRuntimeType, "Deliveries") - hits;
+            Game.Instance.IsPaused = false;
+            yield return GameSeconds(2.0);
+            Game.Instance.IsPaused = true;
+            row["settledTicks"] = Game.Instance.TimeController.GameTime.Ticks;
             row["gritAfterRetry"] = Grit(slinger);
             row["liveSpent"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live;
             row["delivered"] = Counter(GunChemistRuntimeType, "Deliveries") - hits;
@@ -397,8 +408,11 @@ namespace KmgLoaderCompatHarness
 
             foreach (string control in new[] { "miss", "postDeliveryFault", "misfire" })
             {
-                Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(8));
-                var test = new JObject();
+                Game.Instance.IsPaused = false;
+                yield return GameSeconds(6.5);
+                Game.Instance.IsPaused = true;
+                var test = new JObject { ["priorAllowance"] = UsedAllowance(slinger) };
+                Expect(!UsedAllowance(slinger), control + ": prior allowance is still active");
                 row[control] = test;
                 var item = InfusedHandOver(chemist, slinger, "Pistol", resource, "Normal");
                 slinger.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"));
@@ -419,6 +433,9 @@ namespace KmgLoaderCompatHarness
                 try { execute.Invoke(null, args); }
                 catch (TargetInvocationException e) { test["error"] = e.InnerException.Message; }
                 test["after"] = ItemProof(item);
+                Game.Instance.IsPaused = false;
+                yield return GameSeconds(2.0);
+                Game.Instance.IsPaused = true;
                 test["liveSpent"] = Counter(GunChemistRuntimeType, "LiveDischarges") - discharged;
                 test["delivered"] = Counter(GunChemistRuntimeType, "Deliveries") - landed;
                 test["allowance"] = UsedAllowance(slinger);
