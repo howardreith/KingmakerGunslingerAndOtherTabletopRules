@@ -1,4 +1,5 @@
 using Harmony12;
+using KingmakerGunslinger.GunChemist;
 using Kingmaker.UI.Tooltip;
 
 namespace KingmakerGunslinger.Firearms
@@ -26,6 +27,14 @@ namespace KingmakerGunslinger.Firearms
             box.Add(DescriptionTemplatesBase.Bricks.SimpleTextBold).SetText(
                 FirearmConditionPresentation.DescribeQualities(
                     firearm.Definition, firearm.Repository.State));
+            var layer = GunChemistRuntime.Carrier.Instance.Read(data.Item);
+            if (layer.Status == OrdnanceCarrierStatus.Present)
+            {
+                long seconds = layer.Record.RemainingSecondsAt(GunChemistRuntime.GameSeconds());
+                if (seconds > 0)
+                    box.Add(DescriptionTemplatesBase.Bricks.CursiveText).SetText(
+                        string.Format("Alchemical ordnance ({0} {1} remaining)", seconds, seconds == 1 ? "second" : "seconds"));
+            }
             __result = true;
             return false;
         }

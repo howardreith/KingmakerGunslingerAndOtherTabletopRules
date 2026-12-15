@@ -306,7 +306,7 @@ namespace KmgLoaderCompatHarness
             }));
         }
 
-        private static bool ChooseCombinationSpell(LevelUpController controller, JArray choices)
+        internal static bool ChooseCombinationSpell(LevelUpController controller, JArray choices)
         {
             foreach (var selection in controller.State.SpellSelections.ToArray())
             {

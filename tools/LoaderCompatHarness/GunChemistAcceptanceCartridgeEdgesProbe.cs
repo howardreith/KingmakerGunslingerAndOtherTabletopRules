@@ -141,6 +141,21 @@ namespace KmgLoaderCompatHarness
                     UnitEntityData fails = null, saves = null;
                     Vector3 aim = plan.Key == "dragonEmptyCone"
                         ? chemist.Position - chemist.OrientationDirection * 4f : chemist.Position + chemist.OrientationDirection * 4f;
+                    if (plan.Key == "dragonEmptyCone")
+                    {
+                        // A cone pointed behind the shooter can still contain a party member.
+                        var resolver = Activator.CreateInstance(Product("KingmakerGunslinger.Scatter.NativeScatterConeTargetResolver"), true);
+                        var resolve = resolver.GetType().GetMethod("Resolve", Any, null, new[] { typeof(UnitEntityData), typeof(Vector3) }, null);
+                        bool empty = false;
+                        for (int angle = 0; angle < 360 && !empty; angle += 10)
+                        {
+                            aim = chemist.Position + Quaternion.Euler(0, angle, 0) * chemist.OrientationDirection * 4f;
+                            var planTargets = (IEnumerable<UnitEntityData>)resolve.Invoke(resolver, new object[] { chemist, aim });
+                            empty = !planTargets.Any(unit => unit != null && unit != chemist && !unit.Descriptor.State.IsDead);
+                        }
+                        row["emptyAimFound"] = empty;
+                        if (!empty) { findings.Add("empty cone: no vacant direction in this fixture"); continue; }
+                    }
                     if (plan.Key != "dragonEmptyCone")
                     {
                         fails = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 2.5f);
@@ -180,7 +195,8 @@ namespace KmgLoaderCompatHarness
                     (int)rows["dragonDoubleOnes"]["savesTaken"] == 0 && (int)rows["dragonDoubleOnes"]["itemAfter"]["loadedRounds"] == 0,
                     "Dragon's Breath double ones: not exactly one misfire with no damage and the load expended");
                 Expect((long)rows["dragonEmptyCone"]["conesDelta"] == 1 && (long)rows["dragonEmptyCone"]["misfiresDelta"] == 0 &&
-                    (int)rows["dragonEmptyCone"]["itemAfter"]["loadedRounds"] == 0 && rows["dragonEmptyCone"]["error"].Type == JTokenType.Null,
+                    (int)rows["dragonEmptyCone"]["itemAfter"]["loadedRounds"] == 0 && (string)rows["dragonEmptyCone"]["error"] == null &&
+                    ((string)rows["dragonEmptyCone"]["resolution"] ?? "").Split(';').Contains("targets=0"),
                     "Dragon's Breath empty cone: the discharge did not resolve cleanly with the load expended");
 
                 // Infused Dragon's Breath records: cartridge DC 18 at level 8; ordnance DC 16 (Int 14) and 19 (Int 20).
@@ -198,6 +214,31 @@ namespace KmgLoaderCompatHarness
                     row["record"] = (string)ItemProof(otherBlunderbuss)["record"];
                     row["cartridgeDc"] = (int)Product(ResolutionRuntimeType).GetMethods(Any)
                         .Single(method => method.Name == "CartridgeDc" && method.GetParameters().Length == 1).Invoke(null, new object[] { other });
+                    Vector3 front = other.OrientationDirection;
+                    UnitEntityData fails = Dummy(other, other.Position + front * 2.5f);
+                    UnitEntityData saves = Dummy(other, other.Position + front * 3.5f);
+                    Game.Instance.IsPaused = false;
+                    yield return GameSeconds(0.5);
+                    fails.Descriptor.Stats.Dexterity.BaseValue = 1;
+                    saves.Descriptor.Stats.Dexterity.BaseValue = 90;
+                    Game.Instance.IsPaused = true;
+                    int beforeFail = fails.Descriptor.Damage, beforeSave = saves.Descriptor.Damage;
+                    UnityEngine.Random.InitState(SeedD6Pair(3, 5));
+                    Product(ResolutionRuntimeType).GetMethod("Execute", Any).Invoke(null, new object[] { other, other.Position + front * 4f });
+                    string outcome = (string)ProductStatic(ResolutionRuntimeType, "LastResolution");
+                    row["resolution"] = outcome;
+                    row["failedRecipientDamage"] = fails.Descriptor.Damage - beforeFail;
+                    row["savedRecipientDamage"] = saves.Descriptor.Damage - beforeSave;
+                    row["after"] = ItemProof(otherBlunderbuss);
+                    int modifier = (intelligence - 10) / 2;
+                    int packet = 8 + modifier, minimum = 4 + modifier;
+                    Expect(outcome.Contains("faces=3,5;") && outcome.Contains("dc=18;infused=True;") &&
+                        outcome.Contains(":saved=False:cartridge=" + packet + "/" + packet + ":ordnance=" + minimum + "/" + minimum) &&
+                        outcome.Contains(":saved=True:cartridge=" + (packet / 2) + "/" + (packet / 2) + ":ordnance=" + minimum + "/" + minimum) &&
+                        (int)row["failedRecipientDamage"] == packet + minimum && (int)row["savedRecipientDamage"] == packet / 2 + minimum &&
+                        (int)row["after"]["loadedRounds"] == 0, "Int " + intelligence + ": infused mixed-save packets or recipient HP did not match");
+                    RemoveWitness(fails);
+                    RemoveWitness(saves);
                 }
                 Expect(((string)rows["dragonInt14"]["record"] ?? "").Contains("dc=16") && (int)rows["dragonInt14"]["cartridgeDc"] == 18,
                     "Int 14: the ordnance DC is not 16 or the cartridge DC is not 18");

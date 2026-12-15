@@ -101,65 +101,51 @@ namespace KmgLoaderCompatHarness
         /// Completes a respec's reopened build through the native controller (point buy, attribute points, open selections,
         /// skills and spell selections), recording what was open first; the product's respec harness then fills the rest.
         /// </summary>
-        private static bool CompleteRespec(LevelUpController controller, JObject evidence)
+        private static bool CompleteRespec(LevelUpController controller, JObject evidence, BlueprintArchetype archetype)
         {
-            LevelUpState state = controller.State;
-            evidence["openBefore"] = new JObject
+            var actions = new JArray();
+            evidence["actions"] = actions;
+            JObject Snapshot()
             {
-                ["stats"] = !state.StatsDistribution.IsComplete(), ["alignment"] = state.CanSelectAlignment, ["race"] = state.CanSelectRace,
-                ["raceStat"] = state.CanSelectRaceStat, ["name"] = state.CanSelectName, ["portrait"] = state.CanSelectPortrait,
-                ["gender"] = state.CanSelectGender, ["voice"] = state.CanSelectVoice, ["attributePoints"] = state.AttributePoints,
-                ["skills"] = !state.IsSkillPointsComplete(),
-                ["selections"] = new JArray(state.Selections.Where(s => !s.Selected && s.CanSelectAnything(state, controller.Preview))
-                    .Select(s => (s.Selection as BlueprintScriptableObject)?.name)),
-                ["spells"] = new JArray(state.SpellSelections.Where(data => data.CanSelectAnything(controller.Preview))
-                    .Select(data => data.Spellbook.name))
-            };
-            if (state.CanSelectRaceStat) controller.SelectRaceStat(StatType.Intelligence);
-            if (state.CanSelectAlignment) controller.SelectAlignment(Kingmaker.Enums.Alignment.TrueNeutral);
-            var order = new[] { StatType.Dexterity, StatType.Intelligence, StatType.Constitution, StatType.Wisdom, StatType.Strength, StatType.Charisma };
-            for (int guard = 0; guard < 200 && !state.StatsDistribution.IsComplete(); guard++)
-                if (!order.Any(stat => controller.AddStatPoint(stat))) break;
-            while (state.AttributePoints > 0 && controller.SpendAttributePoint(StatType.Intelligence)) { }
-            for (int guard = 0; guard < 40; guard++)
-            {
-                var open = state.Selections.FirstOrDefault(s => !s.Selected && s.CanSelectAnything(state, controller.Preview));
-                if (open == null) break;
-                var choice = open.Selection.ExtractSelectionItems(controller.Unit, controller.Preview)
-                    .Where(i => i.Feature != null && open.Selection.CanSelect(controller.Preview, state, open, i))
-                    .OrderBy(i => i.Feature.AssetGuid, StringComparer.Ordinal).FirstOrDefault();
-                if (choice == null || !controller.SelectFeature(open, choice)) break;
-            }
-            SpendSkills(controller);
-            foreach (SpellSelectionData data in state.SpellSelections.ToArray())
-            {
-                if (data.LevelCount == null) continue;
-                for (int level = 0; level < data.LevelCount.Length; level++)
+                var state = controller.State;
+                return new JObject
                 {
-                    SpellSelectionData.SpellSelectionState slots = data.LevelCount[level];
-                    if (slots == null || slots.SpellSelections == null) continue;
-                    var taken = new HashSet<BlueprintAbility>(slots.SpellSelections.Where(spell => spell != null));
-                    for (int slot = 0; slot < slots.SpellSelections.Length; slot++)
-                    {
-                        if (slots.SpellSelections[slot] != null) continue;
-                        BlueprintAbility spell = data.SpellList.GetSpells(level).Where(value => value != null && !taken.Contains(value))
-                            .OrderBy(value => value.AssetGuid, StringComparer.Ordinal)
-                            .FirstOrDefault(value => controller.SelectSpell(data.Spellbook, data.SpellList, level, value, slot));
-                        if (spell != null) taken.Add(spell);
-                    }
-                }
+                    ["class"] = state.SelectedClass?.name,
+                    ["archetype"] = archetype != null && state.SelectedClass != null &&
+                        controller.Preview.Progression.GetClassData(state.SelectedClass)?.Archetypes.Contains(archetype) == true,
+                    ["points"] = state.StatsDistribution.Points, ["pointBuy"] = state.StatsDistribution.Available,
+                    ["extraSpells"] = new JArray(state.SpellSelections.Select(x => x.ExtraSelected?.Count(value => value == null) ?? 0)),
+                    ["actions"] = new JArray(controller.LevelUpActions.Select(action => action.GetType().Name)),
+                    ["complete"] = state.IsComplete()
+                };
             }
-            evidence["completeAfterNativeFill"] = state.IsComplete();
-            evidence["openAfter"] = new JObject
+            bool TryAction(string name, Func<bool> perform)
             {
-                ["stats"] = !state.StatsDistribution.IsComplete(), ["alignment"] = state.CanSelectAlignment, ["raceStat"] = state.CanSelectRaceStat,
-                ["attributePoints"] = state.AttributePoints, ["skills"] = !state.IsSkillPointsComplete(),
-                ["selections"] = new JArray(state.Selections.Where(s => !s.Selected && s.CanSelectAnything(state, controller.Preview))
-                    .Select(s => (s.Selection as BlueprintScriptableObject)?.name)),
-                ["spells"] = new JArray(state.SpellSelections.Where(data => data.CanSelectAnything(controller.Preview))
-                    .Select(data => data.Spellbook.name + ":" + string.Join(",", (data.LevelCount ?? new SpellSelectionData.SpellSelectionState[0])
-                        .Select(slots => slots == null || slots.SpellSelections == null ? "-" : slots.SpellSelections.Count(spell => spell == null) + "/" + slots.SpellSelections.Length).ToArray())))
-            };
+                var row = new JObject { ["call"] = name, ["before"] = Snapshot() };
+                actions.Add(row);
+                try { bool accepted = perform(); row["accepted"] = accepted; return accepted; }
+                catch (Exception ex) { row["exception"] = ex.ToString(); throw; }
+                finally { row["after"] = Snapshot(); }
+            }
+
+            // An out-of-order choice can rebuild both State and Preview. Always read the live controller.
+            if (archetype != null && !TryAction("AddArchetype(BlueprintArchetype)", () => controller.AddArchetype(archetype)))
+                return false;
+            if (controller.State.CanSelectRaceStat)
+                TryAction("SelectRaceStat(Intelligence)", () => controller.SelectRaceStat(StatType.Intelligence));
+            var order = new[] { StatType.Intelligence, StatType.Dexterity, StatType.Constitution,
+                StatType.Wisdom, StatType.Strength, StatType.Charisma };
+            for (int guard = 0; guard < 40 && !controller.State.StatsDistribution.IsComplete(); guard++)
+                if (!order.Any(stat => controller.State.StatsDistribution.CanAdd(stat) &&
+                    TryAction("AddStatPoint(" + stat + ")", () => controller.AddStatPoint(stat)))) break;
+            var filler = Product("KingmakerGunslinger.RuntimeTesting.FavoredClassLevelUpHarness").GetMethod("FillOthers", Any);
+            evidence["nativeChoices"] = (JObject)filler.Invoke(null, new object[] { controller, new string[0] });
+            // Alchemists use ExtraSelected for formula choices even when every normal level slot is absent.
+            var spellChoices = new JArray();
+            evidence["spells"] = spellChoices;
+            for (int choice = 0; choice < 48 && !controller.State.IsComplete(); choice++)
+                if (!BrownFurProbe.ChooseCombinationSpell(controller, spellChoices)) break;
+            evidence["final"] = Snapshot();
             return true;
         }
 
@@ -328,13 +314,23 @@ namespace KmgLoaderCompatHarness
             row = new JObject { ["before"] = DescribeLifecycle(main), ["stockBefore"] = stock() };
             rows["respecIn"] = row;
             g0 = grants();
-            foreach (object wait in RespecInto(rows, "respecInNative", new Pick[0], archetype, alchemist, CompleteRespec)) yield return wait;
+            foreach (object wait in RespecInto(rows, "respecInNative", new Pick[0], null, alchemist,
+                (controller, evidence) => CompleteRespec(controller, evidence, archetype))) yield return wait;
+            if (!RespecCommitted(rows, "respecInNative")) yield break;
             main = Game.Instance.Player.MainCharacter.Value;
             row["grantsDelta"] = grants() - g0;
             row["stockDelta"] = StockDelta((JObject)row["stockBefore"], stock());
             row["unit"] = DescribeLifecycle(main);
             Expect((long)row["grantsDelta"] == 1 && (bool)row["unit"]["isGunChemist"] && (int)row["stockDelta"]["flare"] == 0,
                 "respec in: the first entry into Gun Chemist by respec did not grant exactly one starter");
+
+            var craft = Crafting();
+            SetMoney(100);
+            var allowance = new JObject { ["before"] = Balances(craft, main) };
+            rows["respecCrafting"] = allowance;
+            foreach (object step in CraftByCommand(main, craft.CraftFlare, allowance)) yield return step;
+            allowance["afterCraft"] = Balances(craft, main);
+            Expect(main.Descriptor.HasFact(craft.Marker), "respec in: completing the Flare recipe did not use the daily batch");
 
             // The main character's infusion on a pistol, then the pistol handed to the fresh companion; and the fresh
             // companion's own infusion on another pistol, as a control.
@@ -359,13 +355,18 @@ namespace KmgLoaderCompatHarness
             SetState(otherPistol, EmptyNormal());
             Toggle(fresh).IsOn = true;
             row["controlLoad"] = ProductReload(fresh, Ammo("BlackPowder"), Ammo("LeadBall"));
+            row["transferredBefore"] = ReferenceEquals(fresh.Body.HandsEquipmentSets[1].PrimaryHand.MaybeItem, mainPistol);
+            row["usesBeforeOut"] = Uses(main);
+            Expect((bool)row["transferredBefore"], "respec out: the recipient does not hold the creator\'s exact pistol");
             row["mainItemBefore"] = ItemProof(mainPistol);
             row["controlItemBefore"] = ItemProof(otherPistol);
             long invalidations = Counter(GunChemistRuntimeType, "RespecInvalidations");
             g0 = grants();
-            foreach (object wait in RespecInto(rows, "respecOutNative", new Pick[0], null, null, CompleteRespec)) yield return wait;
+            foreach (object wait in RespecInto(rows, "respecOutNative", new Pick[0], null, null,
+                (controller, evidence) => CompleteRespec(controller, evidence, null))) yield return wait;
             main = Game.Instance.Player.MainCharacter.Value;
             row["grantsDelta"] = grants() - g0;
+            allowance["afterOut"] = Balances(craft, main);
             row["invalidations"] = Counter(GunChemistRuntimeType, "RespecInvalidations") - invalidations;
             row["unit"] = DescribeLifecycle(main);
             row["mainItemAfter"] = ItemProof(mainPistol);
@@ -380,7 +381,8 @@ namespace KmgLoaderCompatHarness
             row = new JObject { ["stockBefore"] = stock() };
             rows["respecBack"] = row;
             g0 = grants();
-            foreach (object wait in RespecInto(rows, "respecBackNative", new Pick[0], archetype, alchemist, CompleteRespec)) yield return wait;
+            foreach (object wait in RespecInto(rows, "respecBackNative", new Pick[0], null, alchemist,
+                (controller, evidence) => CompleteRespec(controller, evidence, archetype))) yield return wait;
             main = Game.Instance.Player.MainCharacter.Value;
             row["grantsDelta"] = grants() - g0;
             row["stockDelta"] = StockDelta((JObject)row["stockBefore"], stock());
@@ -389,6 +391,12 @@ namespace KmgLoaderCompatHarness
             Expect((long)row["grantsDelta"] == 0 && (bool)row["unit"]["isGunChemist"] && (int)row["stockDelta"]["kit"] == 0 &&
                 (string)row["mainItemAfter"]["layerStatus"] == "Absent",
                 "respec back: a second starter was granted, or the stale infusion came back");
+
+            allowance["afterBack"] = Balances(craft, main);
+            allowance["sameRestAttempt"] = CompleteCraft(craft.CraftDragon, main);
+            allowance["afterAttempt"] = Balances(craft, main);
+            Expect(main.Descriptor.HasFact(craft.Marker) && JToken.DeepEquals(allowance["afterBack"], allowance["afterAttempt"]) &&
+                (string)allowance["sameRestAttempt"]["outcome"] == "refused", "respec back: the already used crafting allowance was available");
 
             // 7. A temporarily absent creator: the fresh companion leaves the area; its infusion on a pistol another Gun
             // Chemist holds stays valid and fires live. Then ordinary firing with an empty pool.

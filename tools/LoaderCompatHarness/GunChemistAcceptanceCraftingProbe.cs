@@ -296,6 +296,61 @@ namespace KmgLoaderCompatHarness
             return census;
         }
 
+        private IEnumerator<object> GunChemistShop()
+        {
+            var f = Crafting();
+            var rows = new JObject();
+            Record["shop"] = rows;
+            rows["initial"] = AcceptanceCensus(f);
+            var player = Game.Instance.Player;
+            var inventory = player.Inventory;
+            inventory.Add(f.Flare, 2);
+            inventory.Add(f.Dragon, 2);
+            var tables = ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Items.BlueprintSharedVendorTable>();
+            var table = tables.Single(t => t.name == "C11_OlegVendorTable");
+            var stock = player.SharedVendorTables.GetTable(table);
+            var witness = SpawnFriendly("ShopWitness", Near(2f, 1f));
+            witness.Ensure<Kingmaker.UnitLogic.Parts.UnitPartVendor>().SetSharedInventory(table);
+            var vendor = Game.Instance.Vendor;
+            if (vendor.IsTrading) throw new InvalidOperationException("Unexpected open trade");
+            vendor.BeginTrading(witness);
+            try
+            {
+                rows["stockedRows"] = vendor.StoreItems.Items.Count;
+                Expect(ReferenceEquals(stock, vendor.StoreItems) && stock.Items.Count > 0, "Oleg stock was unavailable");
+                rows["flare"] = SaleProbe(inventory, f.Flare, f.Paper);
+                rows["dragon"] = SaleProbe(inventory, f.Dragon, f.Paper);
+                foreach (string key in new[] { "flare", "dragon" })
+                    Expect((bool)rows[key]["flareStackFound"] && (bool)rows[key]["flareRefused"] &&
+                        (bool)rows[key]["paperControlAccepted"], key + ": refused-sale or Paper control failed");
+                Expect(stock.Count(f.Flare) == 0 && stock.Count(f.Dragon) == 0, "sale generated cartridge stock");
+            }
+            finally { vendor.EndTraiding(); }
+            // Run a real published shared-stock addition using its own loot and destination.
+            var updates = new JArray();
+            rows["stockUpdates"] = updates;
+            foreach (var action in UnityEngine.Resources.FindObjectsOfTypeAll<Kingmaker.Designers.EventConditionActionSystem.Actions.ItemAddVendorTable>()
+                .Where(a => a.SharedVendor != null && a.VendorUnit == null && a.Loot != null)
+                .OrderBy(a => a.SharedVendor.AssetGuid).ThenBy(a => a.Loot.AssetGuid))
+            {
+                var shop = player.SharedVendorTables.GetTable(action.SharedVendor);
+                int before = shop.Items.Sum(i => i.Count);
+                action.RunAction();
+                int after = shop.Items.Sum(i => i.Count);
+                updates.Add(new JObject { ["table"] = action.SharedVendor.name, ["tableId"] = action.SharedVendor.AssetGuid,
+                    ["loot"] = action.Loot.AssetGuid, ["before"] = before, ["after"] = after,
+                    ["flare"] = shop.Count(f.Flare), ["dragon"] = shop.Count(f.Dragon) });
+                if (after > before) break;
+            }
+            rows["after"] = AcceptanceCensus(f);
+            Expect((int)rows["initial"]["blueprintReferences"] == 0 && (int)rows["initial"]["materializedStock"] == 0 &&
+                (int)rows["after"]["materializedStock"] == 0 && (int)rows["after"]["existingSupplyRows"] > 0,
+                "acquisition census failed");
+            Expect(updates.Any(row => (int)row["after"] > (int)row["before"]), "no published stock addition generated items");
+            RemoveWitness(witness);
+            yield break;
+        }
+
         private IEnumerator<object> GunChemistAcceptanceCraftingCheck()
         {
             Game.Instance.IsPaused = true;

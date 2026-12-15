@@ -47,8 +47,9 @@ namespace KmgLoaderCompatHarness
             for (int set = 0; set < unit.Body.HandsEquipmentSets.Count; set++)
             {
                 var hands = unit.Body.HandsEquipmentSets[set];
-                if (hands.PrimaryHand.MaybeWeapon != null) items["set" + set + "Primary"] = ItemProof(hands.PrimaryHand.MaybeWeapon);
-                if (hands.SecondaryHand.MaybeWeapon != null) items["set" + set + "Secondary"] = ItemProof(hands.SecondaryHand.MaybeWeapon);
+                // MaybeWeapon substitutes the unarmed weapon for every inactive set.
+                items["set" + set + "Primary"] = ItemProof(hands.PrimaryHand.MaybeItem as ItemEntityWeapon);
+                items["set" + set + "Secondary"] = ItemProof(hands.SecondaryHand.MaybeItem as ItemEntityWeapon);
             }
             return items;
         }
@@ -83,25 +84,36 @@ namespace KmgLoaderCompatHarness
             var rows = new JObject();
             Record["persistSetup"] = rows;
 
-            // Each item is loaded alone in the chemist's set 0, then moved to where it is kept.
+            // Load retained pistols in their final sets outside combat. Set 3 stages inventory and transfer items.
+            var attempts = new JArray();
+            rows["loadAttempts"] = attempts;
+            int loadSet = 3;
             Func<string, bool, string, ItemEntityWeapon> load = (firearm, infused, supply) =>
             {
                 var item = new ItemEntityWeapon(Firearm(firearm));
-                ItemEntity prior = chemist.Body.HandsEquipmentSets[0].PrimaryHand.MaybeItem;
-                if (prior != null) chemist.Body.HandsEquipmentSets[0].PrimaryHand.RemoveItem(false);
-                chemist.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(item);
-                chemist.Body.CurrentHandEquipmentSetIndex = 0;
+                Kingmaker.Items.Slots.HandSlot target = chemist.Body.HandsEquipmentSets[loadSet].PrimaryHand;
+                if (target.HasItem) target.RemoveItem(false);
+                chemist.Body.CurrentHandEquipmentSetIndex = loadSet;
+                target.InsertItem(item);
+                var attempt = new JObject { ["set"] = loadSet, ["activeSet"] = chemist.Body.CurrentHandEquipmentSetIndex,
+                    ["exactItem"] = ReferenceEquals(target.MaybeWeapon, item), ["itemBefore"] = ItemProof(item),
+                    ["offHandOccupied"] = chemist.Body.HandsEquipmentSets[loadSet].SecondaryHand.HasItem };
+                attempts.Add(attempt);
+                if (chemist.IsInCombat || chemist.Body.CurrentHandEquipmentSetIndex != loadSet || !ReferenceEquals(chemist.Body.PrimaryHand.MaybeWeapon, item))
+                    throw new InvalidOperationException("Loading fixture did not equip the exact item outside combat in set " + loadSet);
                 SetState(item, EmptyNormal());
                 useFlare.IsOn = supply == "flare";
                 useDragon.IsOn = supply == "dragon";
                 PaperMode(chemist, supply == "paper");
                 next.IsOn = infused;
-                rows["load-" + rows.Count] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                attempt["reload"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                attempt["after"] = ItemProof(item);
                 next.IsOn = false;
                 useFlare.IsOn = false;
                 useDragon.IsOn = false;
                 PaperMode(chemist, false);
-                chemist.Body.HandsEquipmentSets[0].PrimaryHand.RemoveItem(false);
+                // Set 3 is the loading bench: the item goes to the inventory; sets 0-2 keep theirs.
+                if (loadSet == 3) chemist.Body.HandsEquipmentSets[3].PrimaryHand.RemoveItem(false);
                 return item;
             };
             int usesStart = Uses(chemist);
@@ -117,12 +129,19 @@ namespace KmgLoaderCompatHarness
             rows["p5AfterExpiry"] = ItemProof(p5);
             rows["usesAfterExpiry"] = Uses(chemist);
             Expect(Uses(chemist) == usesBeforeExpiry, "expiry refunded or spent ordnance");
+            loadSet = 2;
             ItemEntityWeapon p4 = load("Pistol", true, null);
+            loadSet = 3;
             long lifetime = (long)ItemProof(p4)["remainingSeconds"];
             Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(Math.Max(1, lifetime / 2)));
             rows["p4Lifetime"] = lifetime;
             rows["p4Elapsed"] = Math.Max(1, lifetime / 2);
-            ItemEntityWeapon p1 = load("Pistol", true, null), p2 = load("Pistol", false, null), p3 = load("Pistol", true, null);
+            loadSet = 0;
+            ItemEntityWeapon p1 = load("Pistol", true, null);
+            loadSet = 1;
+            ItemEntityWeapon p2 = load("Pistol", false, null);
+            loadSet = 3;
+            ItemEntityWeapon p3 = load("Pistol", true, null);
             ItemEntityWeapon p6 = load("Pistol", false, "flare"), p7 = load("Pistol", false, "flare");
             ItemEntityWeapon b1 = load("Blunderbuss", false, "dragon"), b2 = load("Blunderbuss", false, "dragon");
             SetLoadedState(p7, "Broken");
@@ -138,16 +157,13 @@ namespace KmgLoaderCompatHarness
                 if (slot.HasItem) slot.RemoveItem(false);
                 slot.InsertItem(item);
             };
-            place(chemist.Body.HandsEquipmentSets[0].PrimaryHand, p1);
-            place(chemist.Body.HandsEquipmentSets[1].PrimaryHand, p2);
-            place(chemist.Body.HandsEquipmentSets[2].PrimaryHand, p4);
             place(wielder.Body.HandsEquipmentSets[0].PrimaryHand, p3);
             rows["placed"] = new JObject
             {
-                ["p1"] = ReferenceEquals(chemist.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon, p1),
-                ["p2"] = ReferenceEquals(chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeWeapon, p2),
-                ["p4"] = ReferenceEquals(chemist.Body.HandsEquipmentSets[2].PrimaryHand.MaybeWeapon, p4),
-                ["p3"] = ReferenceEquals(wielder.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon, p3)
+                ["p1"] = ReferenceEquals(chemist.Body.HandsEquipmentSets[0].PrimaryHand.MaybeItem, p1),
+                ["p2"] = ReferenceEquals(chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeItem, p2),
+                ["p4"] = ReferenceEquals(chemist.Body.HandsEquipmentSets[2].PrimaryHand.MaybeItem, p4),
+                ["p3"] = ReferenceEquals(wielder.Body.HandsEquipmentSets[0].PrimaryHand.MaybeItem, p3)
             };
             chemist.Body.CurrentHandEquipmentSetIndex = 0;
             wielder.Body.CurrentHandEquipmentSetIndex = 0;
@@ -195,6 +211,13 @@ namespace KmgLoaderCompatHarness
             if (chemist == null || wielder == null) { findings.Add("check: the saved units were not found by name"); yield break; }
             rows["chemistHands"] = Items(chemist);
             rows["wielderHands"] = Items(wielder);
+            var stowed = Game.Instance.Player.Inventory.Items.OfType<ItemEntityWeapon>()
+                .Where(item => item.HoldingSlot == null && ExactFirearm(item)).Select(ItemProof).ToArray();
+            rows["stowed"] = new JArray(stowed);
+            foreach (string supply in new[] { "kmg.ammunition.flare-cartridge", "kmg.ammunition.dragons-breath-cartridge" })
+                foreach (string condition in new[] { "Normal", "Broken" })
+                    Expect(stowed.Any(item => (string)item["loadedAmmunition"] == supply && (string)item["condition"] == condition &&
+                        (int?)item["loadedRounds"] == 1), "fresh load: missing " + condition + " " + supply);
             rows["uses"] = Uses(chemist);
             rows["gameSeconds"] = Now();
             rows["inventory"] = new JArray(Game.Instance.Player.Inventory.Items.OfType<ItemEntityWeapon>()
@@ -228,6 +251,10 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = false;
             yield return GameSeconds(6.5);
             chemist.Body.CurrentHandEquipmentSetIndex = 1;
+            Game.Instance.IsPaused = false;
+            yield return Until("the native set switch before firing P2", () => chemist.Body.CurrentHandEquipmentSetIndex == 1 &&
+                ReferenceEquals(chemist.Body.PrimaryHand.MaybeWeapon, chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeWeapon) &&
+                !chemist.Commands.Raw.Any(c => c != null && !c.IsFinished), 12);
             foreach (object wait in FireHeld(chemist, target, shots, "ordinarySecond")) yield return wait;
             Game.Instance.IsPaused = false;
             yield return GameSeconds(6.5);

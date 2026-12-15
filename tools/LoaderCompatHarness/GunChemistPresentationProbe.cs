@@ -101,7 +101,14 @@ namespace KmgLoaderCompatHarness
                 controller = screen.LevelUpController;
                 if (controller == null || !screen.IsShow) { record["refused"] = "the native level-up screen did not open"; yield break; }
                 foreach (object w in Frames(20)) yield return w;
-                screen.SetClass(alchemist);
+                screen.SetPhase((int)CharBPhase.Type.Class);
+                foreach (object w in Frames(15)) yield return w;
+                var classRow = UnityEngine.Object.FindObjectsOfType<CharBuildSelectorItem>()
+                    .FirstOrDefault(entry => entry.gameObject.activeInHierarchy && entry.CharacterClass == alchemist && entry.Archetype == null);
+                record["classRow"] = classRow != null;
+                if (classRow == null) yield break;
+                classRow.Toggle.isOn = true;
+                if (controller.State.SelectedClass != alchemist) yield break;
                 foreach (object w in Frames(30)) yield return w;
                 var items = UnityEngine.Object.FindObjectsOfType<CharBuildSelectorItem>().Where(item => item != null && item.gameObject.activeInHierarchy).ToList();
                 record["archetypeRows"] = new JArray(items.Where(item => item.Archetype != null).Select(item => item.Archetype.name));
@@ -114,7 +121,7 @@ namespace KmgLoaderCompatHarness
                 record["rowDrawsPicture"] = image != null && image.isActiveAndEnabled && image.sprite != null;
                 record["rowImages"] = new JArray(row.GetComponentsInChildren<Image>(false).Where(value => value.sprite != null).Select(value => value.sprite.name));
                 if (!row.Toggle.isOn) row.Toggle.isOn = true;
-                screen.SetArchetype(archetype);
+                record["selectedArchetype"] = controller.Preview.Progression.GetClassData(alchemist)?.Archetypes.Contains(archetype) == true;
                 foreach (object w in Frames(30)) yield return w;
                 record["descriptionTexts"] = new JArray(VisibleTexts().Where(text => text.IndexOf("Gun Chemist", StringComparison.OrdinalIgnoreCase) >= 0 ||
                     text.IndexOf("ordnance", StringComparison.OrdinalIgnoreCase) >= 0).Distinct().Take(10));
@@ -164,30 +171,21 @@ namespace KmgLoaderCompatHarness
                 controller = screen.LevelUpController;
                 if (controller == null || !screen.IsShow) { record["refused"] = "the native level-up screen did not open"; yield break; }
                 foreach (object w in Frames(20)) yield return w;
-                screen.SetClass(alchemist);
+                screen.SetPhase((int)CharBPhase.Type.Class);
+                foreach (object w in Frames(15)) yield return w;
+                var classRow = UnityEngine.Object.FindObjectsOfType<CharBuildSelectorItem>()
+                    .FirstOrDefault(entry => entry.gameObject.activeInHierarchy && entry.CharacterClass == alchemist && entry.Archetype == null);
+                record["classRow"] = classRow != null;
+                if (classRow == null) yield break;
+                classRow.Toggle.isOn = true;
+                if (controller.State.SelectedClass != alchemist) yield break;
                 foreach (object w in Frames(20)) yield return w;
-                for (int phase = 0; phase < 7 && screen.CurrentPhase != CharBPhase.Type.Abilities; phase++)
-                {
-                    var previous = screen.CurrentPhase;
-                    if (previous == CharBPhase.Type.Skills)
-                        foreach (var skill in Kingmaker.EntitySystem.Stats.StatTypeHelper.Skills)
-                        {
-                            int budget = controller.State.SkillPointsRemaining;
-                            while (budget > 0)
-                            {
-                                screen.SpendSkillPoint(skill, true);
-                                if (controller.State.SkillPointsRemaining >= budget) break;
-                                budget = controller.State.SkillPointsRemaining;
-                            }
-                        }
-                    typeof(CharacterBuildController).GetMethod("SetupButton", Any).Invoke(screen, null);
-                    screen.ToNextPhase();
-                    foreach (object w in Frames(18)) yield return w;
-                    if (screen.CurrentPhase == previous) break;
-                }
-                record["reachedAbilities"] = screen.CurrentPhase == CharBPhase.Type.Abilities;
-                if (screen.CurrentPhase != CharBPhase.Type.Abilities) yield break;
-                var phaseView = screen.Abilities;
+                // The native UI puts FeatureGroup.Discovery on the Determinator page.
+                screen.SetPhase((int)CharBPhase.Type.Determinator);
+                foreach (object w in Frames(20)) yield return w;
+                record["phase"] = screen.CurrentPhase.ToString();
+                if (screen.CurrentPhase != CharBPhase.Type.Determinator) yield break;
+                var phaseView = screen.Determinators;
                 var selector = (CharBFeatureSelector)Member(phaseView, "m_Selector");
                 var switcher = (CharBSelectionSwitchFeatures)Member(phaseView, "m_CollectionSwitcher");
                 var collections = (List<FeatureSelectionState>)Member(switcher, "m_ShowedFeatureCollections");
@@ -242,6 +240,8 @@ namespace KmgLoaderCompatHarness
             UnitEntityData chemist = StarterCompanion(Near(2f, 3f));
             chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
             Level(chemist, alchemist, archetype, 8);
+            var fast = (BlueprintFeature)Member(set, "FastOrdnance");
+            if (!chemist.Descriptor.HasFact(fast)) chemist.Descriptor.AddFact(fast);
             chemist.IsBrainActive = false;
             observer.Units.Add(chemist);
             var pistol = new ItemEntityWeapon(Firearm("Pistol"));
@@ -300,9 +300,20 @@ namespace KmgLoaderCompatHarness
                     }
                     next.IsOn = false;
                     chemist.Descriptor.Resources.Spend(resource, chemist.Descriptor.Resources.GetResourceAmount(resource));
-                    next.IsOn = true;
-                    record["infuseSwitchesOnWithNoUses"] = next.IsOn;
-                    next.IsOn = false;
+                    record["nextAvailableWithNoUses"] = next.IsAvailable;
+                    foreach (var entry in new[] { "CraftFlare", "CraftDragonsBreath", "UseFlare", "UseDragonsBreath" })
+                    {
+                        var slot = slots.FirstOrDefault(s => SlotFact(s) == Member(cartridges, entry));
+                        if (slot == null) continue;
+                        RevealIconRow(slot.transform);
+                        tooltip = (TooltipTrigger)Member(slot, "Tooltip");
+                        if (tooltip == null) continue;
+                        tooltip.ShowTooltipManual(true);
+                        foreach (object w in Frames(20)) yield return w;
+                        foreach (object w in CaptureGc(photos, entry + "-tooltip")) yield return w;
+                        tooltip.OnPointerExit(null);
+                        tooltip = null;
+                    }
                     foreach (object w in Frames(15)) yield return w;
                     foreach (object w in CaptureGc(photos, "palette-no-uses")) yield return w;
                     chemist.Descriptor.Resources.Restore(resource);
@@ -359,7 +370,7 @@ namespace KmgLoaderCompatHarness
                     trigger.ShowTooltipManual(true);
                     foreach (object w in Frames(25)) yield return w;
                     opened[pair.Key + "Texts"] = new JArray(VisibleTexts().Where(t => t.IndexOf("Cartridge", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                        t.IndexOf("infus", StringComparison.OrdinalIgnoreCase) >= 0 || t.IndexOf("Loaded", StringComparison.OrdinalIgnoreCase) >= 0).Distinct().Take(8));
+                        t.IndexOf("infus", StringComparison.OrdinalIgnoreCase) >= 0 || t.IndexOf("Loaded", StringComparison.OrdinalIgnoreCase) >= 0 || t.IndexOf("ordnance", StringComparison.OrdinalIgnoreCase) >= 0).Distinct().Take(16));
                     foreach (object w in CaptureGc(photos, pair.Key + "-tooltip")) yield return w;
                     trigger.ShowTooltipManual(false);
                 }

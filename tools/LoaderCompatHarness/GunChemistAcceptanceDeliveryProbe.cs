@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Kingmaker;
 using Kingmaker.Blueprints;
+using Kingmaker.Controllers.Combat;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.EntitySystem.Entities;
@@ -45,6 +46,21 @@ namespace KmgLoaderCompatHarness
             return null;
         }
 
+        private static JObject DeliveryActor(UnitEntityData unit, UnitEntityData target, BlueprintAbilityResource resource)
+        {
+            return new JObject
+            {
+                ["actor"] = unit.UniqueId, ["target"] = target.UniqueId, ["distance"] = Vector3.Distance(unit.Position, target.Position),
+                ["gameSeconds"] = Now(), ["mode"] = Game.Instance.CurrentMode.ToString(), ["paused"] = Game.Instance.IsPaused,
+                ["inCombat"] = unit.IsInCombat, ["canAct"] = unit.Descriptor.State.CanAct,
+                ["conditions"] = new JArray(Enum.GetValues(typeof(UnitCondition)).Cast<UnitCondition>()
+                    .Where(c => unit.Descriptor.State.HasCondition(c)).Select(c => c.ToString())),
+                ["buffs"] = new JArray(unit.Descriptor.Buffs.Enumerable.Select(b => b.Blueprint.name)),
+                ["uses"] = unit.Descriptor.Resources.GetResourceAmount(resource),
+                ["standardCooldown"] = unit.CombatState.Cooldown.StandardAction
+            };
+        }
+
         private BlueprintUnitFact NativeFireImmunity()
         {
             return ResourcesLibrary.GetBlueprints<BlueprintUnitFact>().OrderBy(value => value.AssetGuid, StringComparer.Ordinal)
@@ -67,8 +83,10 @@ namespace KmgLoaderCompatHarness
                 row["load"] = ProductReload(shooter, Ammo("BlackPowder"), Ammo("LeadBall"));
                 next.IsOn = false;
             }
+            row["actorBefore"] = DeliveryActor(shooter, target, resource);
             row["itemBefore"] = ItemProof(pistol);
             int damage = target.Descriptor.Damage;
+            int damageEvents = observer.Damage.Count;
             long live = Counter(GunChemistRuntimeType, "LiveDischarges");
             long deliveries = Counter(GunChemistRuntimeType, "Deliveries");
             int shots = observer.Shots.Count;
@@ -87,11 +105,19 @@ namespace KmgLoaderCompatHarness
             CancelNatural();
             // The game keeps running: the scenario's round waits are game-time waits.
             var made = observer.Shots.Skip(shots).Where(shot => shot.Key.Initiator == shooter).ToList();
+            row["actorAfter"] = DeliveryActor(shooter, target, resource);
+            row["started"] = order.IsStarted;
+            row["acted"] = order.IsActed;
+            row["finished"] = order.IsFinished;
             row["commandResult"] = order.Result.ToString();
             row["attackRolls"] = made.Count;
             row["naturals"] = new JArray(made.Select(shot => (int)shot.Key.Roll));
             row["critical"] = made.Any(shot => shot.Key.IsCriticalConfirmed);
             row["damageTaken"] = target.Descriptor.Damage - damage;
+            var applied = observer.Damage.Skip(damageEvents).OfType<JObject>().Where(evt =>
+                (bool?)evt["fromShooter"] == true && (string)evt["target"] == target.Blueprint.name && (string)evt["kind"] == "hitPoints").ToArray();
+            row["ownWeaponDamage"] = applied.Where(evt => (bool)evt["hasAttackRoll"]).Sum(evt => (int)evt["applied"]);
+            row["ownSeparateDamage"] = applied.Where(evt => !(bool)evt["hasAttackRoll"]).Sum(evt => (int)evt["applied"]);
             row["liveDischarges"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live;
             row["deliveries"] = Counter(GunChemistRuntimeType, "Deliveries") - deliveries;
             row["lastDelivery"] = (string)ProductStatic(GunChemistRuntimeType, "LastDelivery");
@@ -145,16 +171,16 @@ namespace KmgLoaderCompatHarness
                 Expect(swarmBlueprint != null, "no native diminutive swarm blueprint was found");
                 if (swarmBlueprint != null)
                 {
-                    UnitEntityData swarm = Game.Instance.EntityCreator.SpawnUnit(swarmBlueprint, spot, Quaternion.identity,
+                    UnitEntityData swarm = Game.Instance.EntityCreator.SpawnUnit(swarmBlueprint, chemist.Position + chemist.OrientationDirection * 12f, Quaternion.identity,
                         Game.Instance.State.LoadedAreaState.MainState);
                     spawned.Add(swarm);
                     observer.Units.Add(swarm);
-                    Game.Instance.IsPaused = false;
-                    yield return GameSeconds(0.5);
                     swarm.IsBrainActive = false;
                     swarm.Descriptor.State.AddCondition(UnitCondition.CantMove);
                     swarm.Descriptor.State.Immortality.Retain();
                     swarm.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
+                    Game.Instance.IsPaused = false;
+                    yield return GameSeconds(0.5);
                     rows["swarmEnemy"] = swarm.IsEnemy(chemist);
                     foreach (string label in new[] { "swarmOrdinary", "swarmExpired", "swarmLive" })
                     {
@@ -184,6 +210,11 @@ namespace KmgLoaderCompatHarness
                             foreach (object wait in DeliveryShot(chemist, swarm, pistol, resource, next, label == "swarmLive", 19, row))
                                 yield return wait;
                         Game.Instance.IsPaused = false;
+                        if ((int)row["attackRolls"] == 0)
+                        {
+                            findings.Add(label + ": no attack roll. See actor, command, load and clock snapshots.");
+                            yield break;
+                        }
                         yield return GameSeconds(6.5);
                     }
                     Expect((int)rows["swarmExpired"]["attackRolls"] == 1 && (int)rows["swarmExpired"]["damageTaken"] == 0 &&
@@ -193,7 +224,7 @@ namespace KmgLoaderCompatHarness
                         (long)rows["swarmOrdinary"]["liveDischarges"] == 0,
                         "swarm: the ordinary shot was not stopped by the native swarm rule");
                     Expect((long)rows["swarmLive"]["liveDischarges"] == 1 &&
-                        (int)rows["swarmLive"]["damageTaken"] > DeliveryTotal((JObject)rows["swarmLive"]) && DeliveryTotal((JObject)rows["swarmLive"]) > 0,
+                        (int)rows["swarmLive"]["ownWeaponDamage"] > 0 && (int)rows["swarmLive"]["ownSeparateDamage"] == DeliveryTotal((JObject)rows["swarmLive"]) && DeliveryTotal((JObject)rows["swarmLive"]) > 0,
                         "swarm: the live infused shot's base damage did not get past the swarm rule with its ordnance");
                     RemoveWitness(swarm);
                 }
@@ -208,7 +239,7 @@ namespace KmgLoaderCompatHarness
                 var fire = new JObject();
                 rows["fireImmune"] = fire;
                 foreach (object wait in DeliveryShot(chemist, immune, pistol, resource, next, true, 19, fire)) yield return wait;
-                Expect(immunity != null && (long)fire["liveDischarges"] == 1 && DeliveryTotal(fire) == 0 && (int)fire["damageTaken"] > 0,
+                Expect(immunity != null && (long)fire["liveDischarges"] == 1 && DeliveryTotal(fire) > 0 && (int)fire["ownSeparateDamage"] == 0 && (int)fire["ownWeaponDamage"] > 0,
                     "fire immunity: the ordnance was not stopped while the base damage applied");
                 RemoveWitness(immune);
                 Game.Instance.IsPaused = false;
@@ -237,11 +268,17 @@ namespace KmgLoaderCompatHarness
                 rows["vitalStrike"] = vitalRow;
                 if (vital != null)
                 {
+                    var threatHand = chemist.GetThreatHand();
+                    vitalRow["threatWeapon"] = threatHand?.MaybeWeapon?.Blueprint.name;
+                    bool usesPistol = ReferenceEquals(threatHand?.MaybeWeapon, pistol);
                     foreach (object wait in DeliveryShot(chemist, critTarget, pistol, resource, next, true, 19, vitalRow,
                         () => new UnitUseAbility(new AbilityData(vital), new Kingmaker.Utility.TargetWrapper(critTarget)))) yield return wait;
                     int vitalTotal = DeliveryTotal(vitalRow);
-                    Expect((long)vitalRow["deliveries"] == 1 && vitalTotal >= 8 && vitalTotal <= 28,
-                        "Vital Strike: the ordnance packet was missing, repeated or multiplied");
+                    if (usesPistol)
+                        Expect((long)vitalRow["deliveries"] == 1 && vitalTotal >= 8 && vitalTotal <= 28, "Vital Strike multiplied or lost ordnance");
+                    else
+                        Expect((long)vitalRow["deliveries"] == 0 && (int)vitalRow["itemAfter"]["loadedRounds"] == 1 &&
+                            (string)vitalRow["itemAfter"]["layerStatus"] == "Present", "melee-only Vital Strike consumed the pistol");
                 }
                 else Expect(false, "Vital Strike: the native ability was not available to the fixture");
                 RemoveWitness(critTarget);
@@ -250,7 +287,7 @@ namespace KmgLoaderCompatHarness
 
                 // Misfire thresholds: natural 1, live, with and without Chemical Stability.
                 var stability = (BlueprintFeature)Member(set, "ChemicalStability");
-                UnitEntityData misfireTarget = Dummy(chemist, spot);
+                UnitEntityData misfireTarget = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 6f);
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(0.5);
                 foreach (bool withStability in new[] { false, true })
@@ -264,7 +301,8 @@ namespace KmgLoaderCompatHarness
                 }
                 Expect((string)rows["naturalOneControl"]["itemAfter"]["condition"] != "Normal",
                     "control: a live natural 1 without Chemical Stability did not misfire");
-                Expect((string)rows["naturalOneChemicalStability"]["itemAfter"]["condition"] == "Normal",
+                Expect((int)rows["naturalOneChemicalStability"]["attackRolls"] == 1 && (int)rows["naturalOneChemicalStability"]["naturals"][0] == 1 &&
+                    (int)rows["naturalOneChemicalStability"]["itemAfter"]["loadedRounds"] == 0 && (string)rows["naturalOneChemicalStability"]["itemAfter"]["condition"] == "Normal",
                     "Chemical Stability: a live natural 1 misfired (the threshold is not zero)");
                 RemoveWitness(misfireTarget);
             }
