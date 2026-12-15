@@ -88,6 +88,17 @@ namespace KmgLoaderCompatHarness
             bool desktop = route == "desktop";
             try
             {
+                if (route == "blocked")
+                {
+                    foreach (bool livePrimary in new[] { true, false })
+                    {
+                        foreach (var wait in BlockedBrain(chemist, target, p1, p2, next, selector, resource,
+                            ammunition, rows, livePrimary)) yield return wait;
+                        Game.Instance.IsPaused = false;
+                        yield return GameSeconds(6.5);
+                    }
+                    yield break;
+                }
                 foreach (string name in desktop ? new[] { "primaryLive", "exchanged", "bothLive", "bothOrdinary", "expiredPrimary" } : new[] { "primaryLive", "exchanged" })
                 {
                     foreach (object wait in RestrictionCase(chemist, target, p1, p2, p3, next, selector, resource, name, rows, route))

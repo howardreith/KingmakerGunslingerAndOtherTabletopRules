@@ -369,6 +369,8 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistIcons": routine = GunChemistIcons(); break;
                     case "gunChemistFastOrdnanceBoundaries": routine = GunChemistFastOrdnanceBoundaries(); break;
                     case "gunChemistControllerHands": routine = GunChemistItemRestriction("controller"); break;
+                    case "gunChemistBlockedBrain": routine = GunChemistItemRestriction("blocked"); break;
+                    case "gunChemistCombinedAttacks": routine = GunChemistCombinedAttacks(); break;
                     case "gunChemistBrainHands": routine = GunChemistItemRestriction("brain"); break;
                     case "gunChemistStability": routine = GunChemistStability(); break;
                     case "gunChemistCorrelation": routine = GunChemistCorrelation(); break;
