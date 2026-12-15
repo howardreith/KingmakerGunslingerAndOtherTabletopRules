@@ -471,7 +471,6 @@ namespace KmgLoaderCompatHarness
             if (!actor.Descriptor.HasFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(RapidReloadPistolChoice)))
                 AddFeat(actor, RapidReloadPistolChoice);
             var next = chemist ? Toggle(actor) : null;
-            var selector = SelectionToggle(actor);
             Fight(actor, target);
             var modes = new List<string>();
             if (chemist) modes.AddRange(new[] { "twoPaid", "autoPaid", "ordinary", "spent", "fastPaid", "spentEnhanced" });
@@ -507,6 +506,15 @@ namespace KmgLoaderCompatHarness
                     var off = new ItemEntityWeapon(Firearm("Pistol"));
                     actor.Body.PrimaryHand.InsertItem(main);
                     actor.Body.SecondaryHand.InsertItem(off);
+                    // Refresh removes the fact on unequip. Each equipment set
+                    // needs its own selector, obtained after both insertions.
+                    var selector = SelectionToggle(actor);
+                    row["hasSelector"] = selector != null;
+                    if (selector == null)
+                    {
+                        Expect(false, key + " missing dual selector after equipping");
+                        continue;
+                    }
                     SetState(main, EmptyNormal());
                     SetState(off, EmptyNormal());
                     stock.Exactly(0, 0, 5);
