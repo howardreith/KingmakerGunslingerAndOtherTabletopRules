@@ -149,6 +149,36 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        internal static void SubmittedBackground()
+        {
+            object actor = new object(), item = new object(), spell = new object(), context = new object(), command = new object();
+            var ledger = new FirearmAttackOrderLedger();
+            long submission = ledger.Submit(actor);
+            bool current = ledger.MayResume(actor, item, 0, submission, null);
+            Assertions.True(ReloadCast.BackgroundAllowed(false, true, true, current), "AI submission without a player order");
+            var cast = new ReloadCast(command, actor, item, spell);
+            Assertions.Equal(ReloadSignal.Wait, cast.End(context, true), "AI command retired");
+            var purpose = cast.Claim(command, context, context, actor, item, spell, false, null);
+            Assertions.Equal(ReloadOccasion.Background, purpose, "no manual or opening permission");
+            foreach (var mode in new[] { InfusionMode.NextReload, InfusionMode.FullAttack })
+                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, purpose, true, true, false, true), "no purchase");
+            var store = new StateStore(FirearmState.CreateEmpty());
+            var stock = new Inventory(1, 1, 0, 0, 0);
+            var result = new FirearmReloadTransactionService().TryReloadRounds(store, stock,
+                FirearmStateRules.CreateForDefinition(FirearmDefinitions.CreateEarlyPistol()),
+                ReloadAmmunitionProfileCatalog.LooseBasic, 1, null);
+            Assertions.True(result.Succeeded && !store.Read().IsEmpty, "ordinary recovery");
+            Assertions.False(ReloadCast.BackgroundAllowed(true, true, true, current), "lost pending player order");
+            Assertions.False(ReloadCast.BackgroundAllowed(false, false, true, current), "auto-use removed");
+            Assertions.False(ReloadCast.BackgroundAllowed(false, true, false, current), "item changed");
+            ledger.Submit(actor);
+            Assertions.False(ReloadCast.BackgroundAllowed(false, true, true,
+                ledger.MayResume(actor, item, 0, submission, null)), "superseded background use");
+            ledger.Break(actor, item);
+            Assertions.False(ReloadCast.BackgroundAllowed(false, true, true,
+                ledger.MayResume(actor, item, ledger.Epoch(actor, item), ledger.Submission(actor), null)), "suppressed after break");
+        }
+
         internal static void FailedDelivery()
         {
             object command = new object(), actor = new object(), item = new object(), spell = new object(), c = new object();

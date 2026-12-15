@@ -2374,6 +2374,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.savant-eligibility", GunChemistResolutionTests.SavantAppliesOnlyToGunChemistsFromLevelTwo),
             Case("gun-chemist.savant-discriminating-check", GunChemistResolutionTests.DiscriminatingCheckFromTheMission),
             Case("gun-chemist.pr288-opening", GunChemistOrdnanceTests.OrderCommit),
+            Case("gun-chemist.c20-SubmittedBackground", GunChemistOrdnanceTests.SubmittedBackground),
             Case("gun-chemist.c19-FailedDelivery", GunChemistOrdnanceTests.FailedDelivery),
             Case("gun-chemist.c19-DeferredTarget", GunChemistOrdnanceTests.DeferredTarget),
             Case("gun-chemist.c19-ConditionalSingle", GunChemistOrdnanceTests.ConditionalSingle),

@@ -95,6 +95,13 @@ namespace KingmakerGunslinger.GunChemist
                 ReferenceEquals(Actor, actor) && ReferenceEquals(Spell, spell);
         }
 
+        // An AI use of the selected reload can have a submission receipt for
+        // suppression checks without ever accepting a player attack order.
+        internal static bool BackgroundAllowed(bool ownsOrder, bool selected, bool sameBinding, bool current)
+        {
+            return !ownsOrder && selected && sameBinding && current;
+        }
+
         internal ReloadOccasion Claim(object command, object actual, object supplied, object actor, object item,
             object spell, bool player, bool? opening)
         {

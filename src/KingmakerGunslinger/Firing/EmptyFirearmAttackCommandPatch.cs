@@ -295,7 +295,11 @@ namespace KingmakerGunslinger.Firing
                 binding != null && (binding.Preview || binding.Proposal))
                 return GunChemist.ReloadOccasion.Cancelled;
             bool? opening = PrecedesAttack(command, actor.Unit, weapon);
-            if (binding != null && !opening.HasValue) return GunChemist.ReloadOccasion.Cancelled;
+            if (binding != null && !opening.HasValue && !GunChemist.ReloadCast.BackgroundAllowed(
+                binding.Order != null, IsReloadAutoUse(actor.Unit),
+                ReferenceEquals(binding.Actor, actor.Unit) && ReferenceEquals(binding.Weapon, weapon),
+                NativeFirearmAttackOrder.MayResume(binding)))
+                return GunChemist.ReloadOccasion.Cancelled;
             return cast.Claim(command, command.ExecutionProcess?.Context, context, actor, weapon, spell,
                 command.CreatedByPlayer && binding == null, opening);
         }
