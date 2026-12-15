@@ -72,6 +72,31 @@ namespace KingmakerGunslinger.Gunsmithing
             }
         }
 
+        internal StarterRespecHistory CaptureRespecHistory()
+        {
+            lock (this)
+            {
+                EnsureValid();
+                return new StarterRespecHistory(_records.Select(r => new BatteredFirearmOwnershipRecord(
+                    new FirearmItemId(r.ItemId), new OriginatingUnitId(r.OwnerId))), _starterReceipts);
+            }
+        }
+
+        internal void RestoreRespecHistory(StarterRespecHistory prior)
+        {
+            lock (this)
+            {
+                var merged = prior.Merge(CaptureRespecHistory());
+                var records = merged.Records.Select(r => new BatteredFirearmOwnershipData(
+                    new FirearmItemId(r.ItemId), new OriginatingUnitId(r.OwnerId))).ToList();
+                var receipts = merged.Receipts.ToList();
+                Validate(records);
+                ValidateReceipts(receipts);
+                _records = records;
+                _starterReceipts = receipts;
+            }
+        }
+
         internal bool HasReceipt(OriginatingUnitId ownerId)
         {
             if (ownerId == null) throw new ArgumentNullException("ownerId");
