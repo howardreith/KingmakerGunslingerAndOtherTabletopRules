@@ -512,8 +512,8 @@ namespace KingmakerGunslinger.GunChemist
         /// </summary>
         internal static string AllowanceRefusal(UnitEntityData wielder, ItemEntityWeapon weapon)
         {
-            OrdnanceDischargeEvaluation evaluation = EvaluateShot(wielder, weapon);
-            return evaluation != null && evaluation.Decision == OrdnanceDischargeDecision.WithheldRoundAllowance
+            // Availability checks are observations. Only the actual discharge path may remove a stale layer.
+            return UsedAllowance(wielder) && PreviewLayer(weapon) != null
                 ? Name(wielder) + " already fired an infused shot this round." : null;
         }
 
@@ -642,7 +642,8 @@ namespace KingmakerGunslinger.GunChemist
             bool present = original != null && !original.Destroyed && original.IsInGame && original.Descriptor != null;
             Kingmaker.UnitLogic.UnitState state = present ? original.Descriptor.State : null;
             return FastOrdnanceRules.BoundaryOf(!ReferenceEquals(command.Target, original), present,
-                state != null && state.IsDead, state != null && state.IsUnconscious && !intent.TargetUnconsciousAtStart,
+                state != null && state.IsDead, FastOrdnanceRules.LostConsciousness(intent.TargetUnconsciousAtStart,
+                    state != null && state.IsUnconscious),
                 !present || command.IsUnitEnoughClose);
         }
 

@@ -78,14 +78,19 @@ namespace KingmakerGunslinger.Firing
             ItemEntity secondary = unit.Body.SecondaryHand == null ? null : unit.Body.SecondaryHand.MaybeItem;
             int limbs = unit.Body.AdditionalLimbs == null ? 0 : unit.Body.AdditionalLimbs.Count;
             bool hands = unit.Body.HandsAreEnabled;
-            bool changed = answer.ClassGrit != classGrit || !ReferenceEquals(answer.Primary, primary) ||
+            // The identity cache cannot see a paid layer expiring, supplies returning, a chamber being loaded
+            // or the wielder's marker expiring. For two pistols ask the same non-ordering feasibility question
+            // as the native factory on every decision. Continue to rate-limit reporting by actual state changes.
+            bool dual = Actions.ExactEquippedFirearmResolver.IsDualEarlyPistols(unit.Descriptor);
+            bool changed = dual || answer.ClassGrit != classGrit || !ReferenceEquals(answer.Primary, primary) ||
                 !ReferenceEquals(answer.Secondary, secondary) || answer.Limbs != limbs || answer.HandsEnabled != hands;
             double now = Time.realtimeSinceStartup;
             if (!AutomaticAttackPolicy.MustReevaluate(answer.Known, changed, now, answer.Evaluated)) return answer.Unavailable;
 
             Interlocked.Increment(ref _evaluations);
             string reason;
-            bool unavailable = FirearmUseEligibility.RefusesOrder(unit, out reason);
+            bool unavailable = FirearmUseEligibility.RefusesOrder(unit, out reason) ||
+                (dual && !DualFirearmAttackRuntime.MayConstructAttack(unit, out reason));
             bool report = AutomaticAttackPolicy.ReportsChange(answer.Known, answer.Unavailable, unavailable);
             answer.Known = true;
             answer.Unavailable = unavailable;
