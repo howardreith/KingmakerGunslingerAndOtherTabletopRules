@@ -26,6 +26,28 @@ namespace KingmakerGunslinger.GunChemist
             return result.ToArray();
         }
 
+        // All foreign rows, including opaque provider entries, retain their order and identity.
+        internal static T[] Archetypes<T>(T[] before, T own, bool publish, Func<T, string> identity,
+            Predicate<T> combined) where T : class
+        {
+            var entries = new List<T>();
+            foreach (T value in before)
+            {
+                if (ReferenceEquals(value, null))
+                    throw new InvalidOperationException("The Alchemist archetype catalog contains a null identity.");
+                if (ReferenceEquals(value, own)) continue;
+                if (string.Equals(identity(value), identity(own), StringComparison.Ordinal))
+                    throw new InvalidOperationException("The Alchemist archetype catalog contains a foreign Gun Chemist GUID.");
+                entries.Add(value);
+            }
+            if (publish)
+            {
+                int boundary = entries.FindIndex(combined);
+                entries.Insert(boundary < 0 ? entries.Count : boundary, own);
+            }
+            return entries.ToArray();
+        }
+
         internal static void Run(Action rollbackRegistry, Action<RegistrationJournal> register)
         {
             var changes = new RegistrationJournal();

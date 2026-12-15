@@ -68,13 +68,17 @@ namespace KingmakerGunslinger.Firing
         }
         internal bool IsSuppressed(object actor, object weapon)
         {
-            return actor != null && weapon != null &&
-                For(actor).Items.GetOrCreateValue(weapon).Suppressed;
+            Actor owner;
+            Damage damage;
+            return actor != null && weapon != null && actors.TryGetValue(actor, out owner) &&
+                owner.Items.TryGetValue(weapon, out damage) && damage.Suppressed;
         }
         internal bool RequiresOrder(object actor, object weapon)
         {
-            return actor != null && weapon != null &&
-                For(actor).Items.GetOrCreateValue(weapon).RequiresOrder;
+            Actor owner;
+            Damage damage;
+            return actor != null && weapon != null && actors.TryGetValue(actor, out owner) &&
+                owner.Items.TryGetValue(weapon, out damage) && damage.RequiresOrder;
         }
         internal Order Current(object actor)
         {

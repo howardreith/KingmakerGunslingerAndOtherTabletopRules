@@ -64,7 +64,7 @@ namespace KingmakerGunslinger.GunChemist
             bool spent = false;
             try
             {
-                caster.Resources.Spend(GunChemistRuntime.Blueprints.Resource, ClearMisfirePolicy.OrdnanceCost);
+                OrdnancePoolSettlement.Debit(caster, ClearMisfirePolicy.OrdnanceCost);
                 spent = true;
                 FirearmState after = FirearmStateMachine.Repair(before);
                 store.Replace(before, after);
@@ -81,6 +81,7 @@ namespace KingmakerGunslinger.GunChemist
                 throw;
             }
             System.Threading.Interlocked.Increment(ref _cleared);
+            GunChemistRuntime.ReconcileModes(caster);
             // Past the rollback boundary: Normal releases the misfire locks; nothing is ordered or fired here.
             Firing.BrokenSequenceSuppressionRuntime.OnCommittedRecovery(firearm.Weapon);
             GunChemistRuntime.Log("gunsmith.cleared", "unit=" + caster.CharacterName + ";item=" + firearm.Weapon.Blueprint.name +

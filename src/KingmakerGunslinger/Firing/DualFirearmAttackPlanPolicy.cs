@@ -88,6 +88,17 @@ namespace KingmakerGunslinger.Firing
         /// <summary>The pistol the shared Lightning Reload is planned for, if any.</summary>
         internal PlannedAttackHand? LightningHand { get; private set; }
 
+        // Contingent entries allow a reaction to change stock. They are not promised in the UI.
+        internal int AvailableCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (var source in Sources) if (source != PlannedShotSource.Contingent) count++;
+                return count;
+            }
+        }
+
         internal bool HasAttack { get { return Kept.Count > 0; } }
     }
 
@@ -106,8 +117,9 @@ namespace KingmakerGunslinger.Firing
             HandResources primary,
             HandResources secondary,
             int sharedReloads,
-            bool lightningAvailable)
+            bool lightningAvailable, bool primaryPaid = false, bool secondaryPaid = false, bool canRepeat = false)
         {
+            bool firedPaid = false;
             if (hands == null) throw new ArgumentNullException("hands");
             if (sharedReloads < 0) throw new ArgumentOutOfRangeException("sharedReloads");
             var kept = new List<int>();
@@ -131,6 +143,13 @@ namespace KingmakerGunslinger.Firing
                 bool isPrimary = hand == PlannedAttackHand.Primary;
                 HandResources resources = isPrimary ? primary : secondary;
                 if (!resources.Usable) continue;
+                if (isPrimary ? primaryPaid : secondaryPaid)
+                {
+                    if (firedPaid && !canRepeat) continue;
+                    firedPaid = true;
+                    if (isPrimary) primaryPaid = false;
+                    else secondaryPaid = false;
+                }
                 PlannedShotSource? source = null;
                 if (isPrimary && primaryLoaded > 0) { primaryLoaded--; source = PlannedShotSource.Loaded; }
                 else if (!isPrimary && secondaryLoaded > 0) { secondaryLoaded--; source = PlannedShotSource.Loaded; }

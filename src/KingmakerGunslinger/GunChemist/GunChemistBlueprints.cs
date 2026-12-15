@@ -48,6 +48,7 @@ namespace KingmakerGunslinger.GunChemist
         /// <summary>Every starred modifier toggle and the code it arms (Exploding Bullet and the conversions).</summary>
         internal readonly Dictionary<BlueprintActivatableAbility, int> ModifierCodes =
             new Dictionary<BlueprintActivatableAbility, int>();
+        internal readonly HashSet<BlueprintFeature> ReplacedBombChoices = new HashSet<BlueprintFeature>();
         internal readonly Dictionary<string, BlueprintFeature> ConversionFeatures =
             new Dictionary<string, BlueprintFeature>(StringComparer.Ordinal);
         internal readonly Dictionary<int, BlueprintActivatableAbility> ConversionToggles =
@@ -124,19 +125,22 @@ namespace KingmakerGunslinger.GunChemist
 
         internal const string OrdnanceName = "Alchemical Ordnance";
         internal const string OrdnanceDescription =
-            "A Gun Chemist can infuse a firearm's next load with alchemical ordnance. Arm Infuse Next Reload, then reload: " +
-            "the reload costs no extra action and spends one daily use (Alchemist level + Intelligence modifier). The loaded " +
-            "firearm keeps the infusion for a number of rounds equal to your Intelligence modifier, and at least until the end " +
-            "of your next turn. On a hit, the shot deals an extra floor((Alchemist level + 1) / 2)d6 + Intelligence modifier " +
-            "fire damage, which is never multiplied by a critical hit or Vital Strike. A miss or misfire wastes the infusion. " +
-            "Only one infused shot can be fired per round. Ordinary shots need no ordnance. Alchemical Ordnance replaces " +
-            "bombs and Throw Anything, and lets you fire firearms without the grit class feature.";
-        internal const string InfuseName = "Infuse Next Reload";
+            "Alchemical ordnance replaces bombs and counts as bombs for compatible Alchemist discoveries. Choose one " +
+            "starred discovery per infusion. Infusing a reload uses your selected ammunition and one daily use with no " +
+            "extra action. Daily uses equal your Alchemist level plus your Intelligence modifier.\n\n" +
+            "On a hit, a basic infusion adds 1d6 fire damage plus your Intelligence modifier, with another 1d6 at each " +
+            "odd Alchemist level after 1st. Critical hits and Vital Strike never multiply this damage. A miss or misfire " +
+            "spends the infusion. Normally you can fire one infused shot each round.\n\n" +
+            "An infusion lasts as many rounds as your Intelligence modifier, with a minimum of two. The ammunition " +
+            "stays loaded when it expires. Ordinary shots require no ordnance. Precise Bomb spares you, allies and " +
+            "neutral creatures from ordnance splash on Exploding Bullet, Scatter Shot and Dragon’s Breath. The " +
+            "underlying attack can still hurt them. This also replaces Throw Anything " +
+            "and lets you use firearms without grit.";
+        internal const string InfuseName = "Infuse Reloads";
         internal const string InfuseDescription =
-            "When active, your next successful reload of a firearm also infuses that load with alchemical ordnance and spends " +
-            "one use. The choice switches itself off once the infused reload is made. A firearm that is already loaded stays " +
-            "ordinary; arming this never changes a load that is already there. Switching it off costs nothing. Switching it " +
-            "on switches Infuse Full Attack off.";
+            "Infuse each manual reload or automatic opening reload for one daily use. Later reloads in a full attack " +
+            "stay ordinary. Ammunition already loaded stays as it is. After firing an infused shot, a new infusion " +
+            "may have to wait until next round. Stays on until you switch modes, turn it off or run out of uses.";
 
         internal static GunChemistBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry,
             BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing, RegistrationJournal changes)
@@ -145,6 +149,7 @@ namespace KingmakerGunslinger.GunChemist
             if (registry == null) throw new ArgumentNullException("registry");
             if (firearmProficiency == null) throw new ArgumentNullException("firearmProficiency");
             if (gunsmithing == null) throw new ArgumentNullException("gunsmithing");
+            Firing.FirearmAttackPreview.RegisterText();
             var set = new GunChemistBlueprintSet { Registration = changes };
             set.AlchemistClass = BlueprintLibraryLookup.RequireExact<BlueprintCharacterClass>(library,
                 AlchemistClassGuid, "native Alchemist class");
@@ -165,7 +170,7 @@ namespace KingmakerGunslinger.GunChemist
             set.InfuseNextReloadBuff = registry.Register<BlueprintBuff>(InfuseNextReloadBuffSymbol,
                 () => CreateHiddenBuff("KMG_GunChemist_InfuseNextReload_Buff", InfuseName, InfuseDescription));
             set.InfuseNextReload = registry.Register<BlueprintActivatableAbility>(InfuseNextReloadSymbol,
-                () => CreateInfuseToggle(set.InfuseNextReloadBuff, icon));
+                () => WithCounter(CreateInfuseToggle(set.InfuseNextReloadBuff, icon), set.Resource));
             set.PoolInitialized = registry.Register<BlueprintFeature>(PoolInitializedSymbol, CreatePoolInitializedMarker);
             set.Ordnance = registry.Register<BlueprintFeature>(OrdnanceSymbol,
                 () => CreateOrdnanceFeature(set.Resource, set.AlchemistClass, set.InfuseNextReload, set.PoolInitialized,
@@ -200,14 +205,14 @@ namespace KingmakerGunslinger.GunChemist
             set.ExplodingBulletToggle = registry.Register<BlueprintActivatableAbility>(ExplodingBulletToggleSymbol,
                 () => CreateModifierToggle("KMG_GunChemist_ExplodingBullet_ActivatableAbility",
                     "KMG.GunChemist.ExplodingBullet.Toggle", "Exploding Bullet",
-                    "When active, your next infusion carries Exploding Bullet (a starred modifier: only one can apply to an " +
+                    "While active, each infusion carries Exploding Bullet (a starred modifier: only one can apply to an " +
                     "infusion). On a direct hit, other creatures adjacent to the target take the minimum ordnance damage, " +
                     "Reflex half at the ordnance DC. Changing this never alters an infusion already loaded.",
                     set.ExplodingBulletToggleBuff, icon));
             set.ExplodingBullet = registry.Register<BlueprintFeature>(ExplodingBulletSymbol,
                 () => CreateDiscovery("KMG_GunChemist_ExplodingBullet_Feature", "KMG.GunChemist.ExplodingBullet",
                     "Exploding Bullet*",
-                    "Starred discovery (4th level). Arm Exploding Bullet before an infused reload: on a direct hit, other " +
+                    "Starred discovery (4th level). Explosive Bombs burns the direct target. Exploding Bullet splashes neighbors. You can learn both, but choose one star per infusion. On a direct hit, other " +
                     "creatures adjacent to the target take the minimum ordnance damage once each, Reflex half at the ordnance " +
                     "DC. The target takes no extra splash. Only one starred modifier can apply to an infusion.",
                     set.AlchemistClass, set.Ordnance, ExplodingBulletRules.MinimumAlchemistLevel, icon,
@@ -302,31 +307,26 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         internal const string FastOrdnanceDescription =
-            "Gun Chemist, 8th level. Within a genuine full attack, you may fire more than one infused shot: the first infused " +
-            "shot of the full attack (with this round's infused shot still unused) opens a chain, and later infused shots of " +
-            "the same full attack against the same target continue it. Each infused reload still costs one use. It grants no " +
-            "extra attack, reload discount, free hand or second standard action, and it ends with the full attack (completed, " +
-            "interrupted, cancelled, or the target lost). Arm Infuse Full Attack to infuse the reloads that full attack itself " +
-            "makes. Replaces Fast Bombs for the Gun Chemist.";
+            "At 8th level you can choose Fast Ordnance in place of Fast Bombs. You can fire more than one infused shot " +
+            "in the same full attack against the original target if your first infused shot was still available. " +
+            "Switch on Infuse Full Attack to infuse each eligible reload for one use. This grants no extra attacks " +
+            "and does not shorten reloads.";
         internal const string InfuseFullAttackDescription =
-            "When active, the next full attack you begin owns this intent: the reloads that full attack itself makes before " +
-            "a later attack (free reloads, such as Rapid Reload) are infused, one use each. It does not infuse the load " +
-            "already in the gun: to infuse the first shot, use Infuse Next Reload and reload first, then switch this on. An " +
-            "ordinary first round stays ordinary, reloads outside a full attack are never infused by this, and no reload is " +
-            "made after the last attack. It switches off when that full attack ends, even if it was interrupted before any " +
-            "reload, or when your uses run out. Switching it on switches Infuse Next Reload off, and switching Infuse Next " +
-            "Reload on switches it off. Requires Fast Ordnance.";
+            "Infuse opening and manual reloads, plus each legal reload between attacks in a full attack. Each costs " +
+            "one daily use. Ammunition already loaded stays as it is. For automatic follow-up reloads set Reload " +
+            "Firearm to auto-use and make sure reloading is free. Stays on until you switch modes, turn it off or " +
+            "run out of uses.";
 
-        /// <summary>Fast Ordnance (E6): the discovery and its Infuse Full Attack arm (one full attack).</summary>
+        /// <summary>Fast Ordnance (E6): the discovery and its persistent Infuse Full Attack preference.</summary>
         private static void RegisterFastOrdnance(BlueprintRegistry registry, GunChemistBlueprintSet set, Sprite icon)
         {
             set.InfuseFullAttackBuff = registry.Register<BlueprintBuff>(InfuseFullAttackBuffSymbol,
                 () => CreateHiddenBuff("KMG_GunChemist_InfuseFullAttack_Buff", "Infuse Full Attack",
-                    "Infuse Full Attack is armed for the next full attack."));
+                    InfuseFullAttackDescription));
             set.InfuseFullAttack = registry.Register<BlueprintActivatableAbility>(InfuseFullAttackSymbol,
-                () => CreateModifierToggle("KMG_GunChemist_InfuseFullAttack_ActivatableAbility",
+                () => WithCounter(CreateModifierToggle("KMG_GunChemist_InfuseFullAttack_ActivatableAbility",
                     "KMG.GunChemist.InfuseFullAttack", "Infuse Full Attack", InfuseFullAttackDescription,
-                    set.InfuseFullAttackBuff, icon));
+                    set.InfuseFullAttackBuff, icon), set.Resource));
             set.FastOrdnance = registry.Register<BlueprintFeature>(FastOrdnanceSymbol,
                 () => CreateDiscovery("KMG_GunChemist_FastOrdnance_Feature", "KMG.GunChemist.FastOrdnance", "Fast Ordnance",
                     FastOrdnanceDescription, set.AlchemistClass, set.Ordnance, FastOrdnanceRules.MinimumAlchemistLevel, icon,
@@ -410,6 +410,7 @@ namespace KingmakerGunslinger.GunChemist
 
         private static void AppendNoArchetype(BlueprintFeature feature, GunChemistBlueprintSet set, string name)
         {
+            set.ReplacedBombChoices.Add(feature);
             BlueprintComponent[] components = feature.ComponentsArray ?? Array.Empty<BlueprintComponent>();
             if (components.OfType<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteNoArchetype>().Any(value =>
                     ReferenceEquals(value.Archetype, set.Archetype)))
@@ -647,7 +648,7 @@ namespace KingmakerGunslinger.GunChemist
             archetype.name = "KMG_GunChemist_Archetype";
             archetype.LocalizedName = LocalizationService.Create("KMG.GunChemist.Name", "Gun Chemist");
             archetype.LocalizedDescription = LocalizationService.Create("KMG.GunChemist.Description",
-                "Gun chemists trade bombs for firearms. They infuse their loads with alchemical ordnance that burns on impact, " +
+                "Gun chemists replace bombs with alchemical ordnance, which counts as bombs for compatible discoveries. They " +
                 "craft special cartridges, and keep their extracts, mutagens and discoveries.");
             SetPrivate(archetype, "m_ParentClass", alchemist);
             SetPrivate(archetype, "m_Icon", icon);
@@ -734,6 +735,26 @@ namespace KingmakerGunslinger.GunChemist
                 LocalizationService.Create("KMG.GunChemist.AlchemicalOrdnance.Name", OrdnanceName),
                 LocalizationService.Create("KMG.GunChemist.AlchemicalOrdnance.Description", OrdnanceDescription), icon);
             return feature;
+        }
+
+        private static BlueprintActivatableAbility WithCounter(BlueprintActivatableAbility ability,
+            BlueprintAbilityResource resource)
+        {
+            ability.DeactivateImmediately = false;
+            var components = ability.ComponentsArray.ToList();
+            if (!components.OfType<InfuseNextReloadRestriction>().Any())
+            {
+                var restriction = ScriptableObject.CreateInstance<InfuseNextReloadRestriction>();
+                restriction.name = "$KMG_GunChemist_InfuseFullAttackRestriction";
+                components.Add(restriction);
+            }
+            var display = ScriptableObject.CreateInstance<ActivatableAbilityResourceLogic>();
+            display.name = "$KMG_GunChemist_OrdnanceRemaining";
+            display.RequiredResource = resource;
+            display.SpendType = ActivatableAbilityResourceLogic.ResourceSpendType.Never;
+            components.Add(display);
+            ability.ComponentsArray = components.ToArray();
+            return ability;
         }
 
         private static BlueprintActivatableAbility CreateInfuseToggle(BlueprintBuff buff, Sprite icon)

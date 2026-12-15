@@ -132,6 +132,7 @@ namespace KingmakerGunslinger.Firing
 
                     GunChemist.OrdnanceInfusionRecord live =
                         GunChemist.GunChemistRuntime.CommitShot(attackRoll, exactWeapon, ordnance);
+                    FirearmAttackPreview.Record(attackRoll, live != null);
                     GunChemist.CartridgeResolutionRuntime.RegisterDischarge(attackRoll, exactWeapon,
                         before.Repository.State.LoadedAmmunition);
                     if (!FirearmMisfireRuntime.TryRegisterEligibleAttack(

@@ -30,6 +30,30 @@ namespace KingmakerGunslinger.DomainTests
         // Native order at BAB +11 with Greater TWF: P0 S0 P5 S5 P10 S10 (Rapid Shot/haste add primary main attacks).
         private static readonly PlannedAttackHand[] GreaterTwfOrder = { P, S, P, S, P, S };
 
+        private static void AttainableFollowUps()
+        {
+            var order = new[] { P, P };
+            // Owner log 10207 and 10225. A miss still consumes the chamber.
+            foreach (bool live in new[] { false, true })
+            {
+                var move = DualFirearmAttackPlanPolicy.PlanFullAttack(order, Loaded(1), Unusable(), 11, false);
+                Assertions.Equal(1, move.AvailableCount, "Move reload limits the ordinary and live opener " + live);
+                Assertions.Equal(2, DualFirearmAttackPlanPolicy.PlanFullAttack(order, FreeReloads(1),
+                    Unusable(), 1, false).AvailableCount, "one paid inline reload");
+            }
+            foreach (bool fast in new[] { false, true })
+                Assertions.Equal(fast ? 2 : 1, DualFirearmAttackPlanPolicy.PlanFullAttack(
+                    new[] { S, P }, Loaded(1), Loaded(1), 0, false, true, true, fast).AvailableCount,
+                    "two paid chambers require repeat permission");
+            var reached = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder,
+                FreeReloads(1), FreeReloads(1), 1, false);
+            Assertions.Equal(3, reached.AvailableCount, "contingent attacks are not promised");
+            Assertions.Equal(2, DualFirearmAttackPlanPolicy.PlanFullAttack(new[] { P, S, P },
+                Lightning(0), Lightning(1), Plenty, true).AvailableCount, "one Lightning across both hands");
+            Assertions.Equal(1, DualFirearmAttackPlanPolicy.PlanFullAttack(new[] { P, S, P },
+                Unusable(), Loaded(1), Plenty, true).AvailableCount, "the other loaded hand survives");
+        }
+
         private static void DualPlanKeepsEveryAttackWhenBothPistolsCanFire()
         {
             DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, FreeReloads(1), FreeReloads(1), Plenty, false);

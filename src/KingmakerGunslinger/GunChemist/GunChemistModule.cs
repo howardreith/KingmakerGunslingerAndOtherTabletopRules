@@ -133,19 +133,37 @@ namespace KingmakerGunslinger.GunChemist
             return excluded;
         }
 
-        /// <summary>Appends the archetype once to the native Alchemist's archetype list (module on), never duplicating
+        internal static BlueprintArchetype[] Constituents(BlueprintArchetype candidate, BlueprintArchetype[] catalog)
+        {
+            foreach (var component in candidate.ComponentsArray ?? Array.Empty<BlueprintComponent>())
+            {
+                if (component == null) continue;
+                var type = component.GetType();
+                if (type.FullName != "ZFavoredClass.StackingArchetypes+CombineArchetypes" ||
+                    type.Assembly.GetName().Name != "ZFavoredClass") continue;
+                var field = type.GetField("archetypes", System.Reflection.BindingFlags.Public |
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                if (field == null || field.FieldType != typeof(BlueprintArchetype[])) continue;
+                var parts = (BlueprintArchetype[])field.GetValue(component);
+                if (parts == null || parts.Length < 2 || parts.Distinct().Count() != parts.Length ||
+                    parts.Any(part => part == null || ReferenceEquals(part, candidate) ||
+                        !catalog.Any(value => ReferenceEquals(value, part)))) continue;
+                return parts;
+            }
+            return Array.Empty<BlueprintArchetype>();
+        }
+
+        /// <summary>Inserts the archetype before the first verified combination once to the native Alchemist's archetype list (module on), never duplicating
         /// or replacing another identity.</summary>
         internal static bool Publish(BlueprintCharacterClass alchemist, BlueprintArchetype archetype, bool publish,
             RegistrationJournal changes)
         {
             BlueprintArchetype[] before = alchemist.Archetypes ?? Array.Empty<BlueprintArchetype>();
+            // Unity also treats a destroyed native object as null.
             if (before.Any(value => value == null))
                 throw new InvalidOperationException("The Alchemist archetype catalog contains a null identity.");
-            if (before.Any(value => !ReferenceEquals(value, archetype) &&
-                    string.Equals(value.AssetGuid, archetype.AssetGuid, StringComparison.Ordinal)))
-                throw new InvalidOperationException("The Alchemist archetype catalog contains a foreign Gun Chemist GUID.");
-            BlueprintArchetype[] after = before.Where(value => !ReferenceEquals(value, archetype)).ToArray();
-            if (publish) after = after.Concat(new[] { archetype }).ToArray();
+            BlueprintArchetype[] after = RegistrationJournal.Archetypes(before, archetype, publish,
+                value => value.AssetGuid, value => Constituents(value, before).Length >= 2);
             changes.Assign(alchemist.Archetypes, value => alchemist.Archetypes = value, after);
             return alchemist.Archetypes.Count(value => ReferenceEquals(value, archetype)) == 1;
         }

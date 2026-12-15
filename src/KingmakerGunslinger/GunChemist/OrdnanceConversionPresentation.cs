@@ -54,9 +54,8 @@ namespace KingmakerGunslinger.GunChemist
     internal static class GunChemistConversionText
     {
         private const string StarredNote =
-            " Starred: arm it with its toggle before an infused reload; only one starred modifier applies to an infusion, " +
-            "and changing it never alters a load already infused. For a Gun Chemist this replaces the bomb version of the " +
-            "discovery (no bomb is thrown).";
+            " Starred. Ordnance counts as bombs for this discovery and no bomb is thrown. Choose one star per infusion. " +
+            "Changing it leaves existing loads intact. The Infusion discovery shares extracts and is optional.";
 
         internal static string Discovery(string familyKey)
         {
@@ -76,7 +75,7 @@ namespace KingmakerGunslinger.GunChemist
                         "must succeed on a Fortitude save at the ordnance DC or be staggered for 1 round. The firearm's own " +
                         "damage is unchanged." + StarredNote;
                 case "dispelling-bomb":
-                    return "Gun Chemist, 6th level. Not starred: arm it with its toggle before an infused reload, alone or " +
+                    return "Gun Chemist, 6th level. Not starred. Direct hits only. Scatter and Dragon’s Breath cannot dispel. Use this unstarred choice alone or " +
                         "together with Force, Holy, Blinding, Tanglefoot, Choking or Cursed Bomb. The infusion then deals no " +
                         "alchemical damage; a direct hit instead makes one targeted dispel check (d20 + Alchemist level against " +
                         "11 + each spell effect's caster level, highest caster level first), ending at most one effect. The " +
@@ -104,7 +103,8 @@ namespace KingmakerGunslinger.GunChemist
                         "ordnance DC or suffer the chosen curse until it is removed. Splash recipients take only the minimum " +
                         "fire damage." + StarredNote;
                 case "explosive-bomb":
-                    return "An infusion armed with Explosive Bomb deals fire damage, and a creature hit directly catches " +
+                    return "Explosive Bombs burns the direct target. Exploding Bullet splashes neighbors. You can learn both. " +
+                        "An infusion armed with Explosive Bomb deals fire damage, and a creature hit directly catches " +
                         "fire, taking 1d6 fire damage each round until it succeeds on a Reflex save at the ordnance DC. A " +
                         "firearm has no bomb blast, so the larger radius creates no splash; splash recipients (Scatter Shot, " +
                         "Dragon's Breath) take only the minimum fire damage. Exploding Bullet is a separate starred choice and " +
@@ -117,7 +117,7 @@ namespace KingmakerGunslinger.GunChemist
         internal static string Toggle(OrdnanceConversion conversion)
         {
             if (conversion == null) throw new ArgumentNullException("conversion");
-            return "When active, your next infusion carries " + conversion.Title + " (a starred modifier: switching it on " +
+            return "While active, each infusion carries " + conversion.Title + " (a starred modifier: switching it on " +
                 "switches any other starred modifier off). With every starred modifier off, the infusion is plain fire. " +
                 (DispellingCompatibility.Compatible(conversion.Code)
                     ? "Dispelling Bomb can be armed with it. "
@@ -127,8 +127,8 @@ namespace KingmakerGunslinger.GunChemist
 
         internal static string DispellingToggle()
         {
-            return "When active, your next infusion carries Dispelling Bomb (not starred): no alchemical damage, one targeted " +
-                "dispel on a direct hit. It can be armed with Force, Holy, Blinding, Tanglefoot, Choking or Cursed Bomb; " +
+            return "Dispelling Bomb replaces alchemical damage. Scatter and Dragon’s Breath cannot dispel. A direct hit makes one targeted " +
+                "dispel check. It can be armed with Force, Holy, Blinding, Tanglefoot, Choking or Cursed Bomb; " +
                 "switching it on switches Acid Bomb, Explosive Bomb or Exploding Bullet off. Changing this never alters an " +
                 "infusion already loaded.";
         }

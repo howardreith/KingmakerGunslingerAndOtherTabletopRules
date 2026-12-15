@@ -183,7 +183,46 @@ namespace KingmakerGunslinger.DomainTests
 
         // ---- Intent and discharge decisions ----
 
-        internal static void ReloadIntentIsOneUseAndNeverImplicit()
+        internal static void SingleArchetypeOrder()
+        {
+            var first = new object();
+            var own = new object();
+            var wrapper = new object();
+            var unknown = new object();
+            var duplicateId = new object();
+            Func<object, string> guid = entry => ReferenceEquals(entry, own) ||
+                ReferenceEquals(entry, duplicateId) ? "own" : "foreign";
+            Predicate<object> marker = entry => ReferenceEquals(entry, wrapper);
+            var source = new[] { first, unknown, wrapper, unknown, own, own };
+            var ordered = RegistrationJournal.Archetypes(source, own, true, guid, marker);
+            Assertions.True(ordered.Length == 5 && ordered[0] == first && ordered[1] == unknown &&
+                ordered[2] == own && ordered[3] == wrapper && ordered[4] == unknown, "first verified combination only");
+            var again = RegistrationJournal.Archetypes(ordered, own, true, guid, marker);
+            var disabled = RegistrationJournal.Archetypes(again, own, false, guid, marker);
+            var noProvider = RegistrationJournal.Archetypes(source, own, true, guid, _ => false);
+            Assertions.True(again.Length == 5 && again[2] == own && noProvider[4] == own && disabled.Length == 4 &&
+                disabled[2] == wrapper && disabled[3] == unknown, "no duplicate, no provider, no foreign reorder");
+            foreach (var bad in new object[] { null, duplicateId })
+            {
+                bool failed = false;
+                try { RegistrationJournal.Archetypes(new[] { first, bad }, own, true, guid, marker); }
+                catch (InvalidOperationException) { failed = true; }
+                Assertions.True(failed, "foreign conflict or missing identity");
+            }
+            object[] live = source;
+            try
+            {
+                RegistrationJournal.Run(() => { }, journal =>
+                {
+                    journal.Assign(live, v => live = v, ordered);
+                    throw new InvalidOperationException("publication failure");
+                });
+            }
+            catch (InvalidOperationException) { }
+            Assertions.True(ReferenceEquals(source, live), "exact original array restored on failure");
+        }
+
+        internal static void ReloadPreferencePersistsUntilExhausted()
         {
             Assertions.Equal(OrdnanceReloadChoice.Ordinary, OrdnanceReloadPolicy.Decide(true, false, 10),
                 "intent off: ordinary, nothing spent");
@@ -192,11 +231,13 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(OrdnanceReloadChoice.Infuse, OrdnanceReloadPolicy.Decide(true, true, 1), "armed with a use");
             Assertions.Equal(OrdnanceReloadChoice.OrdinaryIntentExhausted, OrdnanceReloadPolicy.Decide(true, true, 0),
                 "armed without a use: ordinary, intent switched off");
-            Assertions.False(OrdnanceReloadPolicy.IntentRemainsArmed(OrdnanceReloadChoice.Infuse, true),
-                "a committed infused reload consumes the intent");
-            Assertions.True(OrdnanceReloadPolicy.IntentRemainsArmed(OrdnanceReloadChoice.Infuse, false),
+            Assertions.False(OrdnanceReloadPolicy.IntentRemainsArmed(OrdnanceReloadChoice.Infuse, 0),
+                "the last paid load clears the preference");
+            Assertions.True(OrdnanceReloadPolicy.IntentRemainsArmed(OrdnanceReloadChoice.Infuse, 3),
+                "a committed infused reload with uses left keeps the preference");
+            Assertions.True(OrdnanceReloadPolicy.IntentRemainsArmed(OrdnanceReloadChoice.Infuse, 1),
                 "a reload that loaded nothing keeps the armed intent");
-            Assertions.False(OrdnanceReloadPolicy.IntentRemainsArmed(OrdnanceReloadChoice.OrdinaryIntentExhausted, false),
+            Assertions.False(OrdnanceReloadPolicy.IntentRemainsArmed(OrdnanceReloadChoice.OrdinaryIntentExhausted, 0),
                 "an exhausted intent is switched off");
         }
 

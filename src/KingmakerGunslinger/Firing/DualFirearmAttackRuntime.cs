@@ -306,7 +306,7 @@ namespace KingmakerGunslinger.Firing
         }
 
         /// <summary>What one held pistol can draw on for a new command, from its live state and the unit's capabilities.</summary>
-        private static HandResources Resources(UnitEntityData actor, ItemEntityWeapon weapon, bool authorized, bool stale,
+        internal static HandResources Resources(UnitEntityData actor, ItemEntityWeapon weapon, bool authorized, bool stale,
             bool sequence, ref int sharedReloads)
         {
             ExactEquippedFirearmContext context;
@@ -332,7 +332,13 @@ namespace KingmakerGunslinger.Firing
                 units = lightning.ReloadPlan.Inventory.AvailableLoads(lightning.ReloadPlan.Profile);
             if (units > sharedReloads) sharedReloads = units;
             return new HandResources(context.Firearm.Repository.State.LoadedRounds, usable,
-                usable && free != null, usable && lightning != null);
+                usable && free != null && IsIterative(free.Plan.Profile),
+                usable && lightning != null && IsIterative(lightning.ReloadPlan.Profile));
+        }
+
+        private static bool IsIterative(Ammunition.ReloadAmmunitionProfile profile)
+        {
+            return profile != null && profile.SourceKind != Ammunition.ReloadAmmunitionSourceKind.DragonsBreathCartridge;
         }
 
         private static Planning Plan(UnitEntityData actor, ItemEntityWeapon primary, bool primaryAuthorized,
@@ -367,7 +373,7 @@ namespace KingmakerGunslinger.Firing
                 availability.Plan.Action == EffectiveReloadAction.Free ? availability : null;
         }
 
-        private static bool AutoUseReload(UnitEntityData actor)
+        internal static bool AutoUseReload(UnitEntityData actor)
         {
             return actor.AutoUseAbility != null && BlueprintBootstrap.ReloadTestMusketAbility != null &&
                 ReferenceEquals(actor.AutoUseAbility.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility);
@@ -377,7 +383,7 @@ namespace KingmakerGunslinger.Firing
         /// The free Lightning Reload of this exact pistol (Reload Firearm auto-use on, the deed granted, its shared
         /// once-per-round allowance unused, its action Free, a legally obtained hand), or null.
         /// </summary>
-        private static Deeds.LightningReloadAvailability FreeLightning(UnitEntityData actor, ItemEntityWeapon weapon, bool assumeEmpty)
+        internal static Deeds.LightningReloadAvailability FreeLightning(UnitEntityData actor, ItemEntityWeapon weapon, bool assumeEmpty)
         {
             if (actor == null || actor.Descriptor == null || weapon == null || !AutoUseReload(actor)) return null;
             var gunslinger = BlueprintBootstrap.GunslingerClass;
@@ -1004,7 +1010,7 @@ namespace KingmakerGunslinger.Firing
             if (States.TryGetValue(command, out skipped)) ForgetResolvedHolster(skipped);
             AttackIndexField.SetValue(command, (int)AttackIndexField.GetValue(command) + 1);
             Interlocked.Increment(ref _skipped);
-            Log("dual.attack-skipped", "hand=" + hand + ";reason=" + reason + ";item=" +
+            Log("dual.attack-skipped", FirearmAttackPreview.Detail(command, weapon) + ";hand=" + hand + ";reason=" + reason + ";item=" +
                 (weapon == null ? "none" : weapon.Blueprint.name));
         }
 

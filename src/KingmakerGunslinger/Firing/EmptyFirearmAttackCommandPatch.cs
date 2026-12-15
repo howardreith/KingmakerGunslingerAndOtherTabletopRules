@@ -190,6 +190,21 @@ namespace KingmakerGunslinger.Firing
             }
         }
 
+        internal static bool? PrecedesAttack(UnitUseAbility command, UnitEntityData actor,
+            Kingmaker.Items.ItemEntityWeapon item)
+        {
+            PendingAttack pending;
+            lock (PendingGate)
+                if (!Pending.TryGetValue(command, out pending)) return null;
+            return ReferenceEquals(pending.Executor, actor) && ReferenceEquals(pending.FirearmWeapon, item) &&
+                pending.Target != null && pending.Target.IsInGame && !pending.Target.Descriptor.State.IsDead &&
+                actor.CanAttack(pending.Target) && actor.Descriptor.State.CanAct && IsReloadAutoUse(actor) &&
+                GunChemist.AlchemicalCartridgeRuntime.SelectedSupply(actor.Descriptor) == pending.Supply &&
+                NativeFirearmAttackOrder.MayResume(NativeFirearmAttackOrder.Get(command)) &&
+                BrokenSequenceInterruptionPolicy.MayResumeCapturedAttack(pending.DegradationEpoch,
+                    BrokenSequenceSuppressionRuntime.GetDegradationEpoch(actor, item));
+        }
+
         internal static void TransferPendingReload(UnitUseAbility proposed, UnitUseAbility survivor)
         {
             if (proposed == null || survivor == null || ReferenceEquals(proposed, survivor)) return;
