@@ -125,6 +125,19 @@ namespace KmgLoaderCompatHarness
                 Expect(resisted == (key == "hit"), label + "mixed save control missing");
         }
 
+        private IEnumerable<object> CaptureDispelLog(JObject rows, JArray photos, bool paired)
+        {
+            string key = paired ? "pairedDispelLog" : "dispelLog";
+            const string log = "KingmakerGunslinger.Diagnostics.NativeCombatLog";
+            string exact = (string)ProductStatic(log, "LastMessage");
+            rows[key] = new JObject { ["message"] = exact, ["faults"] = Counter(log, "Faults") };
+            Expect(exact != null && exact.Contains("Dispelling Bomb") && exact.Contains("removed one effect") &&
+                exact.Contains("Blinding Bomb") == paired && !exact.Contains(" damage ("), key + ": incorrect native delivery message");
+            foreach (object w in Frames(18)) yield return w;
+            rows[key]["visible"] = new JArray(VisibleTexts().Where(t => t.Contains("Dispelling Bomb")).Distinct());
+            foreach (object w in CaptureGc(photos, key)) yield return w;
+        }
+
         private IEnumerator<object> GunChemistAcceptanceRiders()
         {
             Game.Instance.IsPaused = true;
@@ -336,6 +349,25 @@ namespace KmgLoaderCompatHarness
                 dispelRow["shooterOwnedKept"] = fromSpell(BlindSpellEffectGuid);
                 Expect((bool)dispelRow["creatorOwnGone"] && (bool)dispelRow["foreignKept"] && (bool)dispelRow["shooterOwnedKept"],
                     "transferred dispel: the creator's own effect was not dispelled automatically, or a creator-foreign effect was");
+
+                var photos = new JArray();
+                rows["screenshots"] = photos;
+                foreach (object w in CaptureDispelLog(rows, photos, false)) yield return w;
+
+                RemoveWitness(victim);
+                Game.Instance.IsPaused = false;
+                yield return GameSeconds(6.5);
+                var pairedTarget = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 5f);
+                yield return GameSeconds(0.5);
+                Pin(pairedTarget, true);
+                Game.Instance.IsPaused = true;
+                SpellEffectBy(chemist, pairedTarget, DazzledSpellEffectGuid, 25);
+                toggle(5).IsOn = true;
+                Owned(chemist, (BlueprintActivatableAbility)Member(set, "DispellingToggle")).IsOn = true;
+                PrepareLoad(chemist, pistol, resource, next, true);
+                rows["pairedLoad"] = ItemProof(pistol);
+                foreach (object w in FireHeld(chemist, pairedTarget, rows, "pairedShot")) yield return w;
+                foreach (object w in CaptureDispelLog(rows, photos, true)) yield return w;
             }
             finally
             {
