@@ -363,7 +363,8 @@ namespace KingmakerGunslinger.GunChemist
         private static void ExcludeFromNativeBombDiscoveries(LibraryScriptableObject library, GunChemistBlueprintSet set)
         {
             IEnumerable<string> guids = OrdnanceConversionCatalog.All.Select(value => value.NativeFeatureGuid).Distinct()
-                .Concat(new[] { OrdnanceConversionCatalog.BreathWeaponBombFeatureGuid,
+                .Concat(new[] { OrdnanceConversionCatalog.Dispelling.NativeFeatureGuid,
+                    OrdnanceConversionCatalog.BreathWeaponBombFeatureGuid,
                     OrdnanceConversionCatalog.ExtraBombsFeatureGuid });
             foreach (string guid in guids)
                 AppendNoArchetype(BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library, guid,
