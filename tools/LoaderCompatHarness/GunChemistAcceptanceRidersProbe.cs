@@ -142,7 +142,7 @@ namespace KmgLoaderCompatHarness
             foreach (object w in CaptureGc(photos, key)) yield return w;
         }
 
-        private IEnumerator<object> GunChemistAcceptanceRiders()
+        private IEnumerator<object> GunChemistAcceptanceRiders(bool cursesOnly = false)
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
@@ -175,7 +175,7 @@ namespace KmgLoaderCompatHarness
             yield return GameSeconds(0.5);
             try
             {
-                foreach (int test in new[] { 2, 3, 5, 6, 7, 11, 12, -5 })
+                foreach (int test in cursesOnly ? new int[0] : new[] { 2, 3, 5, 6, 7, 11, 12, -5 })
                 {
                     bool precise = test > 0;
                     int code = Math.Abs(test);
@@ -269,7 +269,7 @@ namespace KmgLoaderCompatHarness
                     yield return GameSeconds(6.5);
                 }
 
-                chemist.Descriptor.AddFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("5c396342f614dd644a48c3af08d79701"));
+                if (!cursesOnly) chemist.Descriptor.AddFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("5c396342f614dd644a48c3af08d79701"));
                 // Direct shots by the chemist: ongoing effects over following rounds, the four curses, a persisting curse choice.
                 var pistol = new ItemEntityWeapon(Firearm("Pistol"));
                 chemist.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(pistol);
@@ -279,8 +279,10 @@ namespace KmgLoaderCompatHarness
                 foreach (var plan in new[] { new KeyValuePair<string, int>("delayedAcid", 2), new KeyValuePair<string, int>("burning", 12),
                     new KeyValuePair<string, int>("curseDeterioration", 8), new KeyValuePair<string, int>("curseFeebleBody", 9),
                     new KeyValuePair<string, int>("curseIdiocy", 10), new KeyValuePair<string, int>("curseWeakness", 11),
-                    new KeyValuePair<string, int>("curseChoicePersists", 9) })
+                    new KeyValuePair<string, int>("curseChoicePersists", 9), new KeyValuePair<string, int>("curseIdiocySaved", 10) })
                 {
+                    bool curse = plan.Key.StartsWith("curse", StringComparison.Ordinal);
+                    if (cursesOnly && !curse) continue;
                     var row = new JObject();
                     rows["direct-" + plan.Key] = row;
                     UnitEntityData target = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 5f);
@@ -302,7 +304,29 @@ namespace KmgLoaderCompatHarness
                         row["toggleAfterLoad"] = "weakness";
                     }
                     int before = target.Descriptor.Damage;
-                    foreach (object wait in FireHeld(chemist, target, rows, "directShot-" + plan.Key)) yield return wait;
+                    // 063802Z correctly saved against Idiocy. Low Wisdom alone does not guarantee a failed save.
+                    bool save = plan.Key == "curseIdiocySaved";
+                    var checks = new CartridgeSaves();
+                    if (curse)
+                    {
+                        target.Descriptor.Stats.SaveWill.AddModifier(save ? 100 : -100, (GameLogicComponent)null,
+                            ModifierDescriptor.UntypedStackable);
+                        checks.Tracked.Add(target);
+                        Kingmaker.PubSubSystem.EventBus.Subscribe(checks);
+                    }
+                    try
+                    {
+                        foreach (object wait in FireHeld(chemist, target, rows, "directShot-" + plan.Key)) yield return wait;
+                    }
+                    finally { if (curse) Kingmaker.PubSubSystem.EventBus.Unsubscribe(checks); }
+                    if (curse)
+                    {
+                        row["saves"] = checks.Rows;
+                        row["target"] = target.UniqueId;
+                        Expect(checks.Rows.Count == 1 && checks.Count(target, "Will", 20) == 1 &&
+                            (bool)checks.Rows[0]["passed"] == save && (long)rows["directShot-" + plan.Key]["deliveriesDelta"] == 1,
+                            plan.Key + ": missing direct delivery or discriminating Will save");
+                    }
                     row["afterShot"] = RiderState(target, before);
                     int afterShot = target.Descriptor.Damage;
                     if (plan.Key == "delayedAcid" || plan.Key == "burning")
@@ -317,9 +341,9 @@ namespace KmgLoaderCompatHarness
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(6.5);
                 }
-                Expect((bool)rows["direct-delayedAcid"]["afterShot"]["delayedAcid"] && (int)rows["direct-delayedAcid"]["laterRounds"]["damage"] > 0,
+                if (!cursesOnly) Expect((bool)rows["direct-delayedAcid"]["afterShot"]["delayedAcid"] && (int)rows["direct-delayedAcid"]["laterRounds"]["damage"] > 0,
                     "delayed acid: the rider was not applied or dealt nothing in the following rounds");
-                Expect((bool)rows["direct-burning"]["afterShot"]["burning"] && (int)rows["direct-burning"]["laterRounds"]["damage"] > 0,
+                if (!cursesOnly) Expect((bool)rows["direct-burning"]["afterShot"]["burning"] && (int)rows["direct-burning"]["laterRounds"]["damage"] > 0,
                     "burning: the rider was not applied or dealt nothing in the following rounds");
                 string[] curses = { "curseDeterioration", "curseFeebleBody", "curseIdiocy", "curseWeakness" };
                 for (int index = 0; index < curses.Length; index++)
@@ -331,6 +355,11 @@ namespace KmgLoaderCompatHarness
                 string persisted = (string)rows["directShot-curseChoicePersists"]["lastDelivery"] ?? "";
                 Expect(persisted.Contains("conversion=cursed-bomb.feeble-body") && !(bool)rows["direct-curseChoicePersists"]["curseBuffs"][3],
                     "curse choice: the loaded item's Feeble Body was replaced by the toggle switched after loading");
+
+                Expect(!((JArray)rows["direct-curseIdiocySaved"]["curseBuffs"]).Any(value => (bool)value) &&
+                    ((string)rows["directShot-curseIdiocySaved"]["lastDelivery"] ?? "").Contains("rider=saved"),
+                    "a successful Will save must prevent the curse");
+                if (cursesOnly) yield break;
 
                 // Transferred own-spell dispel: creator A (the chemist), shooter B (the Gunslinger), and the casters.
                 foreach (ActivatableAbility armed in chemist.Descriptor.ActivatableAbilities.Enumerable.ToArray())
