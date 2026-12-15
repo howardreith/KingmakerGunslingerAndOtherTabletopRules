@@ -1,5 +1,21 @@
 # Gun Chemist: mission record
 
+**Correction review.** The [current acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) identifies the precise build and observations.
+The adaptation proposals below still need Howie's decision. Both special cartridges remain player-manufactured only.
+
+- Shared registration is reversible through publication. With the module disabled, saved identities remain resolvable
+  while the archetype and its discoveries are withheld from new choices. Shared Gunsmithing stays available.
+- The second infusion record format stores the fractional game tick within the starting second in the former
+  redundant minimum slot. Both deadlines use that fraction. First-format records keep their original integer deadline.
+  A shot already committed carries its delivery even if the deadline passes in flight.
+- Firing authority is checked before Scatter Shot can spend anything. Dead Shot keeps the live item and allowance
+  until the probes finish. A committed delivery spends its shot even on a miss.
+- A paid follow-up and an automatic infusion use the same sequence and target rule. The sequence remembers whether
+  its original target started unconscious even if Infuse Full Attack was off. New loss ends repeat permission.
+  The ordinary reload remains available when an unrelated prior discharge prevents a fresh infusion.
+- For dual weapons the brain checks feasibility on each availability request. The same equipped items can become
+  usable when the marker expires or an ordinary load becomes available.
+
 Contract: [docs/missions/GUN-CHEMIST-MISSION.md](missions/GUN-CHEMIST-MISSION.md) (verbatim owner mission of
 2026-12-13; [feasibility note](missions/GUN-CHEMIST-FEASIBILITY.md) kept for traceability). Workflow: in-thread
 development, one draft PR per effort, owner and Pro review. The agent-review controller is not used (owner

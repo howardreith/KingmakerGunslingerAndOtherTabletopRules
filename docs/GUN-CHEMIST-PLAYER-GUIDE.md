@@ -10,7 +10,8 @@ when an infusion runs out.
   enabled). You gain firearm proficiency, Gunsmithing, the Gunsmith class feature and Alchemical Ordnance.
 - **Your starter.** Like a Gunslinger, a new Gun Chemist receives one battered pistol with powder, balls and a
   Gunsmith's Kit. It is one starter per character, shared with Gunslinger levels.
-- **Firing.** You don't need grit to fire a firearm; Alchemical Ordnance is enough.
+- **Firing.** The Alchemical Ordnance feature lets you fire even when your daily pool is empty. A companion with
+  proficiency alone can equip and reload. To fire, including Scatter Shot, that companion needs class grit or Alchemical Ordnance.
 
 ## Your first craft: Flare or Dragon's Breath Cartridges
 
@@ -43,13 +44,21 @@ when an infusion runs out.
    modifier. It is never multiplied by a critical hit.
 4. **The limits.**
    - A miss or misfire wastes the infusion.
-   - Only one infused shot fires per round. A second infused gun waits, still loaded and still infused.
+   - Normally each wielder can fire one infused shot per round. A second infused gun waits with its original expiry time.
+     Fast Ordnance can allow another shot during the same full attack.
 5. **Modifiers.**
    - **Starred discoveries** (Exploding Bullet, Acid, Force, Holy, Blinding, Tanglefoot, Choking, Cursed or Explosive
      Bomb) give modifier choices. Cursed Bomb offers Deterioration, Feeble Body, Idiocy and Weakness. The starred choices exclude one another. Only
      one starred modifier applies to an infusion.
-   - **Dispelling Bomb** is not starred, so it can join some of them.
+   - **Dispelling Bomb** replaces the infusion's damage with an attempt to remove one spell effect. You can combine it
+     with Force, Holy, Blinding, Tanglefoot, Choking or Cursed Bomb. The combat log reports the dispel outcome separately.
    - Choose your modifiers before you reload. Changing them later never changes a gun that is already loaded.
+
+## Reading the weapon tooltip
+
+Look at **Misfire** on the equipped weapon for the current wielder's threshold. A stowed weapon shows **Base Misfire**.
+Chemical Stability can reduce the threshold to zero while your infusion is live. Handing a live round to a Gunslinger
+without Gun Chemist adds 4 to that wielder's threshold. Dragon's Breath uses the separate two-die rule above.
 
 ## After the infusion expires
 
@@ -70,4 +79,6 @@ when an infusion runs out.
     the reloads between attacks.
   - Infuse Full Attack doesn't infuse the automatic reload made before a full attack, and an ordinary first round stays
     ordinary.
-  - Switching on either infusion mode turns the other off. Once you spend the last use, eligible reloads can still load ordinary rounds. An interruption or a change of target ends automatic infusion for that attack.
+  - Switching on either infusion mode turns the other off. Once you spend the last use, eligible reloads can still load ordinary rounds. An interruption, a change of target or a target falling unconscious ends repeat permission.
+  - If you already fired an infused shot outside this attack, starting with an ordinary round keeps automatic reloads
+    ordinary while your limit applies. An already paid second infusion stays on its own item until it fires or expires.
