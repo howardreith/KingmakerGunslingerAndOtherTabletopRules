@@ -12,6 +12,38 @@ namespace KingmakerGunslinger.DomainTests
     {
         // ---- Formulas (mission sections 4, 5 and acceptance GC07, GC10) ----
 
+        internal static void PublicationRollback()
+        {
+            var foreign = new object();
+            var owned = new object();
+            var original = new[] { foreign };
+            object[] choices = original, grants = original;
+            object runtime = null;
+            bool published = false, removed = false;
+            Action<RegistrationJournal> install = journal =>
+            {
+                journal.Assign(grants, value => grants = value, new[] { grants[0], owned });
+                journal.Assign(runtime, value => runtime = value, owned);
+                journal.Assign(choices, value => choices = value, new[] { choices[0], owned });
+                journal.Assign(published, value => published = value, true);
+            };
+            try
+            {
+                RegistrationJournal.Run(() => removed = choices == original && grants == original && runtime == null &&
+                    !published, journal =>
+                {
+                    install(journal);
+                    Assertions.True(published && grants[1] == owned && choices[1] == owned, "failure after grants and choices");
+                    throw new InvalidOperationException("late failure");
+                });
+            }
+            catch (InvalidOperationException ex) { Assertions.Equal("late failure", ex.Message, "original failure"); }
+            Assertions.True(removed, "shared references restored before registry removal");
+            RegistrationJournal.Run(() => { throw new Exception("unexpected rollback"); }, install);
+            Assertions.True(published && choices.Length == 2 && choices[0] == foreign && choices[1] == owned &&
+                grants.Length == 2 && grants[0] == foreign && grants[1] == owned && runtime == owned, "single clean retry");
+        }
+
         internal static void FormulasMatchTheLevelEightExample()
         {
             // Level 8, Intelligence 18 (+4), no other bonuses: pool 12, ordnance 4d6 + 4, DC 18.
@@ -100,6 +132,30 @@ namespace KingmakerGunslinger.DomainTests
                 "a record without its creator is rejected");
             Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("c", new int[OrdnanceInfusionRecordCodec.SlotCount],
                 out rejection) == null, "all-zero (never written) slots are rejected");
+        }
+
+        internal static void FractionalDeadlineSurvivesRoundTrip()
+        {
+            string reason;
+            foreach (int intelligence in new[] { 1, 4 })
+            {
+                var record = OrdnanceInfusionRecord.Create("chemist", 8, intelligence, 0, 0, 100.9000001m);
+                decimal end = intelligence == 1 ? 112.9000001m : 124.9000001m;
+                var slots = OrdnanceInfusionRecordCodec.Encode(record);
+                var loaded = OrdnanceInfusionRecordCodec.TryDecode("chemist", slots, out reason);
+                Assertions.True(record.Equals(loaded), "fractional save/load " + reason);
+                Assertions.Equal((long)(end * TimeSpan.TicksPerSecond), loaded.Deadline.Ticks, "native ticks");
+                Assertions.False(loaded.IsExpiredAt(end - 0.0000001m), "live through the last tick");
+                Assertions.True(loaded.IsExpiredAt(end) && loaded.IsExpiredAt(end + 0.0000001m), "expiry boundary");
+                Assertions.Equal(1L, loaded.RemainingSecondsAt(end - 0.0000001m), "last partial second");
+                Assertions.Equal(0L, loaded.RemainingSecondsAt(end), "expired display");
+                slots[OrdnanceInfusionRecordCodec.MinimumOrFractionSlot] = (int)TimeSpan.TicksPerSecond;
+                Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("chemist", slots, out reason) == null, "invalid tick fraction");
+            }
+            var legacy = OrdnanceInfusionRecordCodec.TryDecode("old",
+                new[] { 1, 8, 4, 4, 18, 0, 0, 100, 112, 124 }, out reason);
+            Assertions.Equal(124m, legacy.ExpirySeconds, "legacy deadline is absolute");
+            Assertions.True(legacy.IsExpiredAt(124m), "legacy load never renews the infusion");
         }
 
         internal static void LifetimeHonoursTheFollowingTurnFloor()
