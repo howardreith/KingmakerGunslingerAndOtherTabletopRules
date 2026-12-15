@@ -257,7 +257,9 @@ namespace KingmakerGunslinger.Firing
         private static readonly FieldInfo Slot = AccessTools.Field(
             typeof(UnitAttack).GetNestedType("AttackInfo", BindingFlags.NonPublic | BindingFlags.Public), "Hand");
 
-        [HarmonyPatch(typeof(UnitAttack), "EnumerateAttacks")]
+        // EstimateFullAttacks calls the private combined-hands iterator. The
+        // public per-hand overload and the nested count iterator are distinct.
+        [HarmonyPatch(typeof(UnitAttack), "EnumerateAttacks", new[] { typeof(RuleCalculateAttacksCount) })]
         private static class ObserveOrder
         {
             private static void Postfix(object __result)
