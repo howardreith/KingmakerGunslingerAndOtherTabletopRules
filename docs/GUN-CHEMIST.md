@@ -1,6 +1,8 @@
 # Gun Chemist: mission record
 
-Current review · [PR #288 corrections and c16 evidence](evidence/gun-chemist/PR288.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). Native requalification is pending.
+Current review · [PR #288 corrections and evidence](evidence/gun-chemist/PR288-C18.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). The latest delivery correction awaits live verification.
+
+A new player order after a misfire can resume its own automatic reload once. A scheduled off-hand attack carries the native two-weapon penalty even when the primary cannot fire. A replacement target may receive a legal ordinary attack, while the original target’s automatic infusion and repeat permission end. A possible future grit recovery does not add guaranteed shots to the preview.
 
 **15 December playtest follow-up.** The [player guide](GUN-CHEMIST-PLAYER-GUIDE.md) describes the revised
 preferences, counter, attack availability and crafting actions. The [alpha notes](evidence/gun-chemist/FOLLOW-UP.md)

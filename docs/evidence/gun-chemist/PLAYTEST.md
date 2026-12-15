@@ -1,6 +1,6 @@
 # Gun Chemist playtest checkpoint · 15 December 2026
 
-> The [PR #288 correction checkpoint](PR288.md) records c16. The results below belong to the earlier playtest candidates.
+> The [latest PR #288 report](PR288-C18.md) follows the [c16 checkpoint](PR288.md). The results below belong to the earlier playtest candidates.
 
 The owner log records version 0.0.209. It does not identify an exact archive. Both stopped sequences
 (10207 and 10225) report a Move reload. The second follows a live paid opener, a miss and no misfire.

@@ -1,63 +1,58 @@
 # Gun Chemist · PR #288 worksheet
 
-The [c16 review](PR288.md) identifies the product and final observer. The full CSV in the local review packet preserves the original setup, expected result and historical status for each row. Native checks remain open on c16. No screenshot confers visual approval.
+The [c17 and c18 report](PR288-C18.md) separates the qualified builds, five failed c17 session verdicts and narrower observations. No c18 native pass or visual approval is implied. The local CSV retains the original scenario, actions, expectations, notes, c15 status and c16 review for all 41 rows.
 
-| Reference | Direct source in the private packet |
+| Key | Evidence in the private review packet |
 | --- | --- |
-| T | `pre_roll.log` and the package test run, registered `gun-chemist.` test names |
-| B | `baseline.log` against the c15 DLL |
-| R | `reader-final.txt` and the [compiled reader controls](../../../scripts/compatibility/loader-compat/Test-GunChemistReaders.ps1) |
-| L | `labels.txt` on the exact c16 DLL |
-| Q | `c16-package-review.json` |
-| I | `historical-c15/evidence/190912-01-icons.json` |
-| U | `historical-c15/evidence/191051-01-presentation.json#/presentation` |
-| F | `historical-c15/evidence/191310-01-fast-ordnance.json#/fullAttacks` |
-| D | `historical-c15/evidence/191721-01-dragons-breath-turn-based.json` |
-| P | `historical-c15/evidence/192042-01-player-follow-ups.json` |
-| C | P under `/fullAttacks/playerOrders` |
+| P1 and P2 | `native/20261215T220102Z-…-paid-hands` and `220656Z`, under `harness-result.json` → `kmgDeedLifecycle_paid-hands/orderControls` |
+| M1 and M2 | `220328Z` and `221231Z` mixed-brain evidence, under `kmgDeedLifecycle_mixed-brain/orderControls` |
+| B | `221609Z` combined-attacks evidence, under `kmgDeedLifecycle_combined-attacks/combined` |
+| T17 and T18 | `offline/c17-qualified-package.log` and `offline/c18-qualified-package.log`, including order ledger and Gun Chemist tests |
+| H18 | `offline/readers-pr18a.log` and [reader mutations](../../../scripts/compatibility/loader-compat/New-GunChemistReaderCases.py) |
+| Q17 and Q18 | `offline/c17-package-review.json` and `offline/c18-package-review.json` |
+| Numerical replay | `native-paid.log` and `Read-NativePaid.ps1`, run against P2 with its exact observer |
+| Historical | Original reference keys in `historical-c16/PR288-WORKSHEET.md`, with the [c16 report](PR288.md) and separate c15 capture index |
 
-Other named files are in the historical evidence, guide and capture folders. [GC08](FOLLOW-UP.md) documents the prior curse-choice control.
-
-| ID | c16 status | Evidence | Observation and remaining check |
+| ID | Review state | Evidence | Observation and remaining check |
 | --- | --- | --- | --- |
-| UI01 | Native open | U/archetype/archetypeRows + R ValidClassOrder | Toxicant, GC, then the first combination in the retained level-up screen. Mindchemist absent. Need exact provider settings, creation and respec. |
-| UI02 | Native open | T archetype-order, publication-rollback + R ValidClassOrder | Order and rollback controls passed offline. Check the late list in module-off, re-enabled and no-provider sessions. |
-| UI03 | Native open | U/actionBar/infuseTooltipTexts + L + T conversion-identities | Label and text controls only. Need actual loaded and future supply pairs on each action, both hands, level 1 and Fast text fit. |
-| AT01 | Native open | C/chemist-basic + C/chemist-paidMiss + R ValidClick | c15 L5 Int +3, no Paper and 19 Flare. Each Basic order recorded one single shot. Recheck actual cursor, binding and cooldown. |
-| AT02 | Native open | C/chemist-paperMiss + C/chemist-paidMiss + R ValidClick | c15 Paper recorded live miss then ordinary hit, one Paper and no use. Basic recorded only the miss. Missing command linkage and new UI readback. |
-| AT03 | Native open | C/gunslinger-basic + C/gunslinger-paper + T pr288-orders | Both classes recorded one Basic and two Paper shots. Recheck with legal alternative, no alternative and restored stock per actor. |
-| AT04 | Native open | T pr288-orders, cartridge-no-fallback + grid-c15.txt | Prior 48-case matrix retained. Recheck real Move opener with Standard available or spent and supply changes. |
-| AT05 | Native open | F/withoutFastOrdnance + C/chemist-paperMiss + T pr288-hands | Two distinct recorded c15 live then ordinary receipts. No extra use. Verify kept hands, penalties and actual roll linkage on c16. |
-| AT06 | Native open | F/chain + F/afterInterruptedNoRearm + T fast-ordnance-chain-continues | Two live receipts and one additional use in each old case. Verify same-target order, Flare, prepaid pair and last use. |
-| AT07 | Native open | C/chemist-autoOff + T pr288-orders | One c15 standard shot, two Paper and five uses remained. Recheck alternate auto-use, mixed slot and cursor. |
-| AT08 | Native open | T pr288-hands, cartridge-dragons-breath-reload + L | Check consumed Lightning, two hands, loaded cone versus selected Paper and the reverse in both modes. |
-| AT09 | Native open | T pr288-opening, pr288-hands, pr288-orders | Both hand orders, one spare and interrupted ledger covered offline. Need actual penalty, cancellation, ordinary opener and mixed AI executions. |
-| AT10 | Native open | C/chemist-paperMiss + T pr288-orders | Desktop handled input only. Need current AI, controller and turn-based orders plus post-break authorization. |
-| AT11 | Native open | T sequence-boundary, pr288-opening, pr288-orders | Replacement, loss, suppression and cached-order invalidation controls. Verify Haste, Rapid Shot, limbs and mid-order changes natively. |
-| OR01 | Native open | U/actionBar/poolCountdown + preview-readback.json | Both c15 counters showed 4 to 0 on L8 primed to four. Need genuine L1 Int +3, bottom and side bars, existing saves. |
-| OR02 | Native open | U/actionBar/nextAvailableWithNoUses + T pr288-opening | Modes disabled at zero on c15, paid round present. Recheck last use, final paid discharge and ordinary continuation. |
-| OR03 | Native open | T clear-misfire-decisions, uses-floor | Verify last-use Clear Misfire, load preservation, actual counter and rest. |
-| OR04 | Native open | T attachment-failure-rollback, attachment-refused-spends-nothing, cartridge-rollback | Transaction failures covered offline. Observe actual modes through failure, retry and cancellation. |
-| OR05 | Native open | U/actionBar/exclusiveOnScreen + T infusion-modes-exclusive | c15 mutual exclusion seen. Verify reverse switch and sustained mode across turns on c16. |
-| OR06 | Native open | F/ordinaryFirst + T infuse-full-attack, pr288-hands | Ordinary then live recorded on enhanced c15 case. Check both preferences with fresh ordinary and prepaid openers. |
-| OR07 | Native open | T pr288-opening, reload-intent + B F30 | Automatic versus deliberate purchase covered offline. Verify background, cancelled queue and no trailing refill. |
-| OR08 | Native open | F/afterPriorShot + T pr288-opening, withheld-keeps-layer | Prior c15 paid refusal spent nothing. Recheck spent-allowance empty opener in new command, both preferences and hands. |
-| OR09 | Native open | F/interruptedBeforeReload + F/afterInterruptedNoRearm + T sequence-boundary | c15 interruption spent no extra stock or use. Verify target loss, deferred reaction and recovery with new order. |
-| OR10 | Native open | T creator-respec-invalidates, starter-first-qualifying-transition + U/actionBar/paletteSlots | Verify fresh-process legacy and new bar hydration, level and stat changes, retrain, party switch and migration. |
-| OR11 | Native open | T fractional-deadline, expiry-drops-layer, reverse-order-transfer + L | Verify deadline, persistence, transfer and expired layered tooltip in native UI. |
-| DI01 | Native open | U/discoveries/rows + R ValidDiscoveryOffers, ValidBonusPair | 23 historical L2 rows including disabled entries. Need complete selection IDs, eligibility, ordinary control, favored leaves and Grand. |
-| DI02 | Native open | 191310-01-fast-ordnance.json#/endedBecause + P/fullAttacks/cue-1 | Old lookup failed. Narrower c15 observation has one ring, 23 direct and adjacent 8 or 4. Need bound event and burning comparison. |
-| DI03 | Native open | T precise-bomb-and-swarms, conversion-records | Test allies, non-enemies, enemies, both cones and transfer natively. |
-| DI04 | Native open | T conversion-catalog, conversion-branches, conversion-holy, conversion-records + FOLLOW-UP.md GC08 065332 | Earlier Feeble Body persisted correctly after switching to Weakness. Check all four choices, delayed effects, attribution and immunities. |
-| DI05 | Native open | T single-roll-targeted-dispel, conversion-identities + L | Need actual direct dispel and both cone warnings with and without mixed riders. |
-| DI06 | Native open | U/discoveries/rows + R ValidDiscoveryOffers | Visible selection does not establish effects. Verify fourteen unrelated options and provider additions. |
-| FX01 | Native open | D/turns/fire3 + captures/191721-dragons-breath-turn-based/gun-chemist-ui-dragon-3-fan.png | One historical fan. Need centered, undimmed opposing Scatter and Dragon views, normal zoom and empty cast. |
-| FX02 | Native open | D/turns/refused, fire1, fire2, fire3 + readers.txt | Reader correction preserved. Refusal and misfires had no fan. Successful cone gave 18 per witness. Need current mixed and all-save outcomes. |
-| FX03 | Native open | F/cue-ordinary, cue-0, cue-2, cue-3, cue-4 + P/fullAttacks/cue-1 + R ValidContact | Old counters and last strings support sampled kinds. No per-roll binding. Recheck all positive effects and actual visuals. |
-| FX04 | Native open | C/chemist-paperMiss + D/turns/fire1 + T outcome-cues + R ValidContact | No impacts on old missed shots. New miss and immunity controls need native data, plus expiry, swarm, Dead Shot and rendering faults. |
-| FX05 | Native open | F/cue-2/activeAfter + P/fullAttacks/cue-1/activeAfter + R ValidContact | Old sampled Active ended at zero. Verify pause, area transition, time changes, repeated effects and failure cleanup. |
-| AR01 | Offline | I/installed + Q iconHashes | Prior supplied artwork kept. Package audit checks the bytes of all 14 exports. Technical only. |
-| AR02 | Native open | I/consumers + I/gunslingerRecipes | c14 failure retained. c15 had 21 sprites and regular craft actions. Need old saved bar and new character. |
-| AR03 | Owner review | U/actionBar/recipeOnBar + guide/production-gun-chemist-playtest.png + Captures.html | Owner review of item versus recipe on dark and bright terrain, selected and old saved bars. |
-| AR04 | Native open | T cartridge-craft-costs-refusals, cartridge-no-fallback + I/gunslingerRecipes | Both special supplies remain player-manufactured only. Recheck rest, shared allowance and sale exclusion. |
-| VR01 | Offline | Q packageSha256, dllMvid + R + B + T | Focused development only. Five historical sessions preserved. No new guarded game run or release qualification. |
+| UI01 | Profile open | H18 ValidClassOrder and ValidProviderSettings | 1.3.1 has no stacking switch. Require both settings independently, plus Mindchemist, the first genuine combination, creation and retraining. |
+| UI02 | Offline | H18 structural mutations | Wrong provider, malformed wrapper, duplicates and misplaced entries rejected. Module transitions and native no-provider comparison pending. |
+| UI03 | Native open | Historical · U/actionBar/infuseTooltipTexts + L + T conversion-identities | Label and text controls only. Need actual loaded and future supply pairs on each action, both hands, level 1 and Fast text fit. |
+| AT01 | Native open | P2 visible cursor field | No active label in the dual fixture. Recheck the L5 single-item case without priming. |
+| AT02 | Native open | H18 ValidClick | Missing or unrelated roll identity rejected. The previous c15 click remains historical. |
+| AT03 | Partial | M2 single and other, P2 both classes | Four exact continuations and six ordinary recoveries. Gun Chemist charged no infusion in M2. Recheck the new cast binding. |
+| AT04 | Offline | T17 GritOpening | Free or Move opening reload requires Standard in turn-based mode. Check the actual spent action and cooldown grid. |
+| AT05 | Partial | P2 twoPaid and autoPaid | Paid primary only at +108. Paid then ordinary at +104 each on reversal. Cursor unresolved. |
+| AT06 | Partial | P2 fastPaid, B consciousOn and consciousOff | Two prepaid rolls and native −4. Same-target controls both allowed a repeat. Recheck final build. |
+| AT07 | Partial | M2 off | Mixed alternative and same-item recovery observed. Single player cursor pending. |
+| AT08 | Partial | P2 grit, regain and lightningOnRegainedGrit | At zero grit the empty factory rejected. One loaded round gave one roll without regain. The critical control got a later Lightning attack. Need exemption, Haste and Rapid Shot cursor transitions. |
+| AT09 | Partial | P2 autoPaid-reverse and numeric replay | Primary, secondary, primary kept. Index 2 contingent and skipped. Two receipts, one spare. Both classes passed bonus mutations. Cursor unresolved. |
+| AT10 | Partial | M2, P2, T17 ResumeConstruction | Player clicks and mixed brain observed. The corrected late delivery, controller and turn-based actual cost still need live checks. |
+| AT11 | Partial | B replacement, lossOn, lossOff and P2 gunslinger-replacement | The replacement paid repeat was denied. Ordinary replacement and live target change during handling remain open. |
+| OR01 | Partial | P2 autoPaid-normal | Final use moved 1 to 0. The true level-one +3 Intelligence counter and rest remain open. |
+| OR02 | Partial | P2 autoPaid-normal, M2 depleted | Final-use preference cleared. Depleted ammunition recovered. Check automatic ordinary fallback after daily-use exhaustion on the final build. |
+| OR03 | Native open | Historical · T clear-misfire-decisions, uses-floor | Verify last-use Clear Misfire, load preservation, actual counter and rest. |
+| OR04 | Partial | P2 spent cancel, T18 RetiredDelivery | Pre-start cancellation left the load and use untouched. Live interrupted wait and post-reaction checks pending. |
+| OR05 | Partial | P2 spent and spentEnhanced | Both preferences exercised. The persistent enhanced preference contaminated two B preloads. Setup corrected in H18. |
+| OR06 | Partial | P2 ordinary-normal and ordinary-reverse, B freeOrdinary | Both slot orientations observed. B entered freeOrdinary with a paid round and is invalid as a control. Repeat with checked ordinary preload. |
+| OR07 | Failed on c17 | M2 occasion and P2 manual | Automatic single-item continuation lost purchase at delivery. All four explicit preparations loaded ordinary. New execution-context binding awaits a guarded retest. |
+| OR08 | Partial | P2 spent both ways, M2 | Spent automatic dual opening stayed ordinary and preserved the other load. Manual future preparation must be rechecked. |
+| OR09 | Partial | B lossOff, lossOn, replacement and freshOrder | One live shot, one boundary, zero further use, unchanged item and deadline, fresh order discharged it. Need ordinary retarget and deferred handling. |
+| OR10 | Native open | Historical · T creator-respec-invalidates, starter-first-qualifying-transition + U/actionBar/paletteSlots | Verify fresh-process legacy and new bar hydration, level and stat changes, retrain, party switch and migration. |
+| OR11 | Partial | P2 retained loads and B freshOrder | Exact second-item deadlines survived a blocked step. Cold migration, transfer and expiration remain open. |
+| DI01 | Native open | Historical · U/discoveries/rows + R ValidDiscoveryOffers, ValidBonusPair | 23 historical L2 rows including disabled entries. Need complete selection IDs, eligibility, ordinary control, favored leaves and Grand. |
+| DI02 | Native open | Historical · 191310-01-fast-ordnance.json#/endedBecause + P/fullAttacks/cue-1 | Old lookup failed. Narrower c15 observation has one ring, 23 direct and adjacent 8 or 4. Need bound event and burning comparison. |
+| DI03 | Native open | Historical · T precise-bomb-and-swarms, conversion-records | Test allies, non-enemies, enemies, both cones and transfer natively. |
+| DI04 | Native open | Historical · T conversion-catalog, conversion-branches, conversion-holy, conversion-records + FOLLOW-UP.md GC08 065332 | Earlier Feeble Body persisted correctly after switching to Weakness. Check all four choices, delayed effects, attribution and immunities. |
+| DI05 | Native open | Historical · T single-roll-targeted-dispel, conversion-identities + L | Need actual direct dispel and both cone warnings with and without mixed riders. |
+| DI06 | Native open | Historical · U/discoveries/rows + R ValidDiscoveryOffers | Visible selection does not establish effects. Verify fourteen unrelated options and provider additions. |
+| FX01 | Native open | Historical · D/turns/fire3 + captures/191721-dragons-breath-turn-based/gun-chemist-ui-dragon-3-fan.png | One historical fan. Need centered, undimmed opposing Scatter and Dragon views, normal zoom and empty cast. |
+| FX02 | Native open | Historical · D/turns/refused, fire1, fire2, fire3 + readers.txt | Reader correction preserved. Refusal and misfires had no fan. Successful cone gave 18 per witness. Need current mixed and all-save outcomes. |
+| FX03 | Native open | Historical · F/cue-ordinary, cue-0, cue-2, cue-3, cue-4 + P/fullAttacks/cue-1 + R ValidContact | Old counters and last strings support sampled kinds. No per-roll binding. Recheck all positive effects and actual visuals. |
+| FX04 | Native open | Historical · C/chemist-paperMiss + D/turns/fire1 + T outcome-cues + R ValidContact | No impacts on old missed shots. New miss and immunity controls need native data, plus expiry, swarm, Dead Shot and rendering faults. |
+| FX05 | Native open | Historical · F/cue-2/activeAfter + P/fullAttacks/cue-1/activeAfter + R ValidContact | Old sampled Active ended at zero. Verify pause, area transition, time changes, repeated effects and failure cleanup. |
+| AR01 | Offline | Q18 iconHashes | Fourteen supplied exports matched their reference hashes. Visual review remains with Howie. |
+| AR02 | Native open | Historical · I/consumers + I/gunslingerRecipes | c14 failure retained. c15 had 21 sprites and regular craft actions. Need old saved bar and new character. |
+| AR03 | Owner review | Historical · U/actionBar/recipeOnBar + guide/production-gun-chemist-playtest.png + Captures.html | Owner review of item versus recipe on dark and bright terrain, selected and old saved bars. |
+| AR04 | Offline | T17 cartridge controls | Player manufacture only for Flare and Dragon’s Breath. No distribution changes. Rest and vendor negatives remain open. |
+| VR01 | Review checkpoint | Q17, Q18 and session table | Five c17 sessions restored exactly. All five have failed verdicts. No native result for the new product. |
