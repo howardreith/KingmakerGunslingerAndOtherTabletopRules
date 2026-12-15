@@ -10,16 +10,16 @@ namespace KingmakerGunslinger.GunChemist
     /// </summary>
     internal sealed class OrdnanceInfusionRecord : IEquatable<OrdnanceInfusionRecord>
     {
-        internal const int CurrentSchemaVersion = 1;
+        internal const int CurrentSchemaVersion = 2;
 
         /// <summary>No starred modifier was applied (the plain fire infusion).</summary>
         internal const int UnmodifiedCode = 0;
 
         internal OrdnanceInfusionRecord(int schemaVersion, string creatorId, int alchemistLevel,
             int intelligenceModifier, int dice, int saveDc, int modifierCode, int riderFlags,
-            long appliedSeconds, long minimumEndSeconds, long expirySeconds)
+            decimal appliedSeconds, decimal minimumEndSeconds, decimal expirySeconds)
         {
-            if (schemaVersion != CurrentSchemaVersion)
+            if (schemaVersion != 1 && schemaVersion != CurrentSchemaVersion)
                 throw new NotSupportedException("Unknown ordnance infusion schema " + schemaVersion + ".");
             if (string.IsNullOrWhiteSpace(creatorId))
                 throw new ArgumentException("An exact creator identity is required.", "creatorId");
@@ -63,9 +63,11 @@ namespace KingmakerGunslinger.GunChemist
         internal int SaveDc { get; private set; }
         internal int ModifierCode { get; private set; }
         internal int RiderFlags { get; private set; }
-        internal long AppliedSeconds { get; private set; }
-        internal long MinimumEndSeconds { get; private set; }
-        internal long ExpirySeconds { get; private set; }
+        internal decimal AppliedSeconds { get; private set; }
+        internal decimal MinimumEndSeconds { get; private set; }
+        internal decimal ExpirySeconds { get; private set; }
+
+        internal TimeSpan Deadline { get { return TimeSpan.FromTicks((long)(ExpirySeconds * TimeSpan.TicksPerSecond)); } }
 
         /// <summary>The direct extra fire packet's flat bonus (the creator's Intelligence modifier).</summary>
         internal int DamageBonus { get { return IntelligenceModifier; } }
@@ -75,7 +77,7 @@ namespace KingmakerGunslinger.GunChemist
 
         /// <summary>Creates the record for an infused reload committed at <paramref name="appliedSeconds"/> of game time.</summary>
         internal static OrdnanceInfusionRecord Create(string creatorId, int alchemistLevel, int intelligenceModifier,
-            int modifierCode, int riderFlags, long appliedSeconds)
+            int modifierCode, int riderFlags, decimal appliedSeconds)
         {
             OrdnanceLifetime lifetime = OrdnanceLifetimePolicy.Compute(appliedSeconds, intelligenceModifier);
             return new OrdnanceInfusionRecord(CurrentSchemaVersion, creatorId, alchemistLevel, intelligenceModifier,
@@ -84,14 +86,14 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         /// <summary>True from the expiry instant on. A shot committed before expiry keeps its own snapshot.</summary>
-        internal bool IsExpiredAt(long gameSeconds)
+        internal bool IsExpiredAt(decimal gameSeconds)
         {
             return gameSeconds >= ExpirySeconds;
         }
 
-        internal long RemainingSecondsAt(long gameSeconds)
+        internal long RemainingSecondsAt(decimal gameSeconds)
         {
-            return Math.Max(0L, ExpirySeconds - gameSeconds);
+            return (long)Math.Ceiling(Math.Max(0m, ExpirySeconds - gameSeconds));
         }
 
         public bool Equals(OrdnanceInfusionRecord other)
@@ -146,7 +148,9 @@ namespace KingmakerGunslinger.GunChemist
         internal const int ModifierSlot = 5;
         internal const int RiderSlot = 6;
         internal const int AppliedSlot = 7;
-        internal const int MinimumEndSlot = 8;
+        // Schema 1 stored the whole-second minimum here. Schema 2 stores the common tick
+        // fraction of all three timestamps. Durations are always whole rounds.
+        internal const int MinimumOrFractionSlot = 8;
         internal const int ExpirySlot = 9;
 
         internal static int[] Encode(OrdnanceInfusionRecord record)
@@ -161,7 +165,8 @@ namespace KingmakerGunslinger.GunChemist
             slots[ModifierSlot] = record.ModifierCode;
             slots[RiderSlot] = record.RiderFlags;
             slots[AppliedSlot] = Seconds(record.AppliedSeconds);
-            slots[MinimumEndSlot] = Seconds(record.MinimumEndSeconds);
+            slots[MinimumOrFractionSlot] = record.SchemaVersion == 1 ? Seconds(record.MinimumEndSeconds)
+                : (int)((record.AppliedSeconds % 1m) * TimeSpan.TicksPerSecond);
             slots[ExpirySlot] = Seconds(record.ExpirySeconds);
             return slots;
         }
@@ -176,16 +181,28 @@ namespace KingmakerGunslinger.GunChemist
                     " integer slots; " + SlotCount + " are required.";
                 return null;
             }
-            if (slots[SchemaSlot] != OrdnanceInfusionRecord.CurrentSchemaVersion)
+            if (slots[SchemaSlot] != 1 && slots[SchemaSlot] != OrdnanceInfusionRecord.CurrentSchemaVersion)
             {
                 rejection = "Unknown infusion schema " + slots[SchemaSlot].ToString(CultureInfo.InvariantCulture) + ".";
                 return null;
             }
             try
             {
+                decimal applied = slots[AppliedSlot];
+                decimal minimum = slots[MinimumOrFractionSlot];
+                decimal expiry = slots[ExpirySlot];
+                if (slots[SchemaSlot] == 2)
+                {
+                    int ticks = slots[MinimumOrFractionSlot];
+                    if (ticks < 0 || ticks >= TimeSpan.TicksPerSecond)
+                        throw new ArgumentOutOfRangeException("ticks");
+                    decimal fraction = ticks / (decimal)TimeSpan.TicksPerSecond;
+                    applied += fraction;
+                    expiry += fraction;
+                    minimum = applied + OrdnanceLifetimePolicy.MinimumRounds * OrdnanceLifetimePolicy.SecondsPerRound;
+                }
                 return new OrdnanceInfusionRecord(slots[SchemaSlot], creatorId, slots[LevelSlot], slots[IntelligenceSlot],
-                    slots[DiceSlot], slots[DcSlot], slots[ModifierSlot], slots[RiderSlot], slots[AppliedSlot],
-                    slots[MinimumEndSlot], slots[ExpirySlot]);
+                    slots[DiceSlot], slots[DcSlot], slots[ModifierSlot], slots[RiderSlot], applied, minimum, expiry);
             }
             catch (Exception exception)
             {
@@ -194,7 +211,7 @@ namespace KingmakerGunslinger.GunChemist
             }
         }
 
-        private static int Seconds(long value)
+        private static int Seconds(decimal value)
         {
             if (value < 0 || value > int.MaxValue) throw new ArgumentOutOfRangeException("value");
             return (int)value;
@@ -203,14 +220,14 @@ namespace KingmakerGunslinger.GunChemist
 
     internal sealed class OrdnanceLifetime
     {
-        internal OrdnanceLifetime(long minimumEndSeconds, long expirySeconds)
+        internal OrdnanceLifetime(decimal minimumEndSeconds, decimal expirySeconds)
         {
             MinimumEndSeconds = minimumEndSeconds;
             ExpirySeconds = expirySeconds;
         }
 
-        internal long MinimumEndSeconds { get; private set; }
-        internal long ExpirySeconds { get; private set; }
+        internal decimal MinimumEndSeconds { get; private set; }
+        internal decimal ExpirySeconds { get; private set; }
     }
 
     /// <summary>
@@ -225,11 +242,11 @@ namespace KingmakerGunslinger.GunChemist
         internal const int SecondsPerRound = 6;
         internal const int MinimumRounds = 2;
 
-        internal static OrdnanceLifetime Compute(long appliedSeconds, int intelligenceModifier)
+        internal static OrdnanceLifetime Compute(decimal appliedSeconds, int intelligenceModifier)
         {
             if (appliedSeconds < 0) throw new ArgumentOutOfRangeException("appliedSeconds");
-            long minimumEnd = appliedSeconds + MinimumRounds * SecondsPerRound;
-            long byIntelligence = appliedSeconds + Math.Max(0, intelligenceModifier) * (long)SecondsPerRound;
+            decimal minimumEnd = appliedSeconds + MinimumRounds * SecondsPerRound;
+            decimal byIntelligence = appliedSeconds + Math.Max(0, intelligenceModifier) * (long)SecondsPerRound;
             return new OrdnanceLifetime(minimumEnd, Math.Max(minimumEnd, byIntelligence));
         }
     }

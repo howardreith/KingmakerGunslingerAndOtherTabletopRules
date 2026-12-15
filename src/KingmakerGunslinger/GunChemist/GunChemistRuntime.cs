@@ -49,7 +49,7 @@ namespace KingmakerGunslinger.GunChemist
             if (set == null) throw new ArgumentNullException("set");
             if (_set != null && !ReferenceEquals(_set, set))
                 throw new InvalidOperationException("Gun Chemist runtime was already configured in this process.");
-            _set = set;
+            set.Registration.Assign(_set, previous => _set = previous, set);
         }
 
         // ---- Character queries ----
@@ -86,11 +86,11 @@ namespace KingmakerGunslinger.GunChemist
             return Math.Max(0, unit.Resources.GetResourceAmount(set.Resource));
         }
 
-        internal static long GameSeconds()
+        internal static decimal GameSeconds()
         {
             Game game = Game.Instance;
             return game == null || game.TimeController == null ? 0L :
-                (long)Math.Floor(game.TimeController.GameTime.TotalSeconds);
+                game.TimeController.GameTime.Ticks / (decimal)TimeSpan.TicksPerSecond;
         }
 
         // ---- Intent ----
@@ -381,6 +381,18 @@ namespace KingmakerGunslinger.GunChemist
             return record;
         }
 
+        /// <summary>Observe without consuming or dropping layers, opening chains or reserving an allowance.</summary>
+        internal static OrdnanceInfusionRecord PreviewLayer(ItemEntityWeapon weapon)
+        {
+            if (_set == null || weapon == null) return null;
+            var read = Carrier.Instance.Read(weapon);
+            if (read.Status != OrdnanceCarrierStatus.Present || read.Record == null ||
+                read.Record.IsExpiredAt(GameSeconds())) return null;
+            var creator = FindCreator(read.Record.CreatorId);
+            return OrdnanceCreatorPolicy.LayerStaysValid(creator != null, creator != null && IsGunChemist(creator.Descriptor))
+                ? read.Record : null;
+        }
+
         /// <summary>The live-ordnance misfire threshold adjustment for this wielder and loaded round.</summary>
         internal static int MisfireAdjustment(UnitEntityData wielder, OrdnanceInfusionRecord live,
             Firearms.AmmunitionId fired, Firearms.FirearmKind kind)
@@ -530,12 +542,13 @@ namespace KingmakerGunslinger.GunChemist
             // packet. It carries no attack roll, so it is never multiplied by a critical or Vital Strike. A converted
             // discovery changes its damage and adds its direct rider.
             int rolled, total;
-            string conversion;
+            DispelOutcome dispel;
+            string conversion, rider;
             int applied = OrdnanceConversionRuntime.DeliverDirect(shot.Wielder ?? attack.Initiator, target, record,
-                out rolled, out total, out conversion);
+                out rolled, out total, out conversion, out dispel, out rider);
             NativeCombatLog.Publish("gun-chemist", "delivery-log.failed",
                 OrdnancePresentation.ConvertedDelivery(Name(shot.Wielder), target.CharacterName, shot.ItemName,
-                    OrdnanceConversionCatalog.For(record.ModifierCode), record.Dice, record.DamageBonus, applied),
+                    OrdnanceConversionCatalog.For(record.ModifierCode), record.Dice, record.DamageBonus, applied, dispel, rider),
                 "Alchemical ordnance was delivered, but its combat-log line failed.");
             System.Threading.Interlocked.Increment(ref _deliveries);
             _lastDelivery = "creator=" + record.CreatorId + ";target=" + target.UniqueId + ";dice=" + record.Dice +
@@ -667,7 +680,7 @@ namespace KingmakerGunslinger.GunChemist
                 string rejection;
                 OrdnanceInfusionRecord record = OrdnanceInfusionRecordCodec.TryDecode(CreatorId(context), slots, out rejection);
                 if (record == null) return OrdnanceCarrierRead.Invalid(rejection);
-                if (Math.Abs(layers[0].EndTime.TotalSeconds - record.ExpirySeconds) > 1d)
+                if (layers[0].EndTime != record.Deadline)
                     return OrdnanceCarrierRead.Invalid("The infusion's native expiry disagrees with its record.");
                 return OrdnanceCarrierRead.Present(record);
             }
@@ -687,7 +700,7 @@ namespace KingmakerGunslinger.GunChemist
                 for (int index = 0; index < Shared.Length; index++) context[Shared[index]] = slots[Ranks.Length + index];
                 ItemEnchantment added = entity.AddEnchantment(_set.Infusion, context, null);
                 if (added == null) throw new InvalidOperationException("Kingmaker refused the infusion layer.");
-                added.EndTime = TimeSpan.FromSeconds(record.ExpirySeconds);
+                added.EndTime = record.Deadline;
             }
 
             public void Remove(object item)

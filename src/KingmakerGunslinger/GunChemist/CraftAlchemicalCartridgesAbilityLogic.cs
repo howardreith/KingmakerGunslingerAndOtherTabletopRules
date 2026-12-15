@@ -81,7 +81,7 @@ namespace KingmakerGunslinger.GunChemist
                 ModContext modContext;
                 if (ModContext.TryGet(out modContext)) modContext.Logger.Failure("gunsmithing",
                     "alchemical-cartridge-craft.failed",
-                    "Alchemical cartridge crafting failed; the transaction rolled back its owned state.", exception);
+                    AlchemicalCartridgeRules.FailureMessage(exception), exception);
             }
             yield return new AbilityDeliveryTarget(target);
         }

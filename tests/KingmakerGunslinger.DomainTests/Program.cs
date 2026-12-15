@@ -2334,12 +2334,14 @@ namespace KingmakerGunslinger.DomainTests
             Case("full-attack-reload.wrecked-ended", FullAttackAutoReloadInterruptsWreckedFirearm),
             Case("full-attack-reload.invalid-inputs", FullAttackAutoReloadRejectsInvalidInputs),
             Case("dual-pistols.plan-keeps-all-with-free-reloads", DualPlanKeepsEveryAttackWhenBothPistolsCanFire),
+            Case("gun-chemist.publication-rollback", GunChemistOrdnanceTests.PublicationRollback),
             Case("gun-chemist.formulas-level-eight", GunChemistOrdnanceTests.FormulasMatchTheLevelEightExample),
             Case("gun-chemist.dice-by-level", GunChemistOrdnanceTests.DiceGainOneAtEachOddLevel),
             Case("gun-chemist.uses-floor", GunChemistOrdnanceTests.DailyUsesFloorAtZero),
             Case("gun-chemist.savant-breakpoints", GunChemistOrdnanceTests.SavantBreakpointsAndCartridgeCap),
             Case("gun-chemist.record-codec-round-trip", GunChemistOrdnanceTests.RecordRoundTripsThroughTheSlotCodec),
             Case("gun-chemist.record-codec-rejects", GunChemistOrdnanceTests.CodecRejectsCorruptOrUnknownSlots),
+            Case("gun-chemist.fractional-deadline", GunChemistOrdnanceTests.FractionalDeadlineSurvivesRoundTrip),
             Case("gun-chemist.lifetime-floor", GunChemistOrdnanceTests.LifetimeHonoursTheFollowingTurnFloor),
             Case("gun-chemist.reload-intent", GunChemistOrdnanceTests.ReloadIntentIsOneUseAndNeverImplicit),
             Case("gun-chemist.discharge-table", GunChemistOrdnanceTests.DischargeDecisionTable),
@@ -3882,6 +3884,12 @@ namespace KingmakerGunslinger.DomainTests
             string brokenQualities = FirearmConditionPresentation.DescribeQualities(
                 pistol, FirearmStateMachine.ApplyMisfireDamage(
                     FirearmState.CreateEmpty()));
+            Assertions.True(normalQualities.Contains("Base Misfire"), "no invented wielder for an unheld item");
+            Assertions.True(FirearmConditionPresentation.DescribeQualities(pistol, FirearmState.CreateEmpty(), 0).Contains("Misfire 0,"),
+                "zero is a real effective threshold");
+            string dragonPreview = FirearmConditionPresentation.DescribeQualities(pistol, FirearmState.CreateEmpty(), 2, true);
+            Assertions.True(dragonPreview.Contains("either damage die") && !dragonPreview.Contains("Misfire 2"),
+                "Dragon's Breath has a raw-die rule instead of the ordinary threshold");
             Assertions.True(normalQualities.Contains("Firearm, Early, One-Handed") &&
                 normalQualities.Contains("Capacity 1") &&
                 normalQualities.Contains("Condition: Normal") &&

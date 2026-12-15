@@ -164,7 +164,7 @@ namespace KingmakerGunslinger.GunChemist
     internal static class OrdnanceInfusionService
     {
         internal static OrdnanceDischargeEvaluation Evaluate(IOrdnanceInfusionCarrier carrier, object item,
-            long nowSeconds, bool wielderUsedAllowanceThisRound, bool fastOrdnanceSequenceAllowsRepeat)
+            decimal nowSeconds, bool wielderUsedAllowanceThisRound, bool fastOrdnanceSequenceAllowsRepeat)
         {
             if (carrier == null) throw new ArgumentNullException("carrier");
             if (item == null) throw new ArgumentNullException("item");

@@ -148,6 +148,7 @@ namespace KingmakerGunslinger.Deeds
             FirearmState before = firearm.Firearm.Repository.State;
             FirearmState expectedCurrent = before;
             bool spent = false;
+            bool committed = false;
             try
             {
                 caster.Resources.Spend(gunslinger.Grit.Resource,
@@ -162,10 +163,12 @@ namespace KingmakerGunslinger.Deeds
                 FirearmItemStateSnapshot postDischarge = Transition(firearm,
                     expectedCurrent, discharge.After);
                 expectedCurrent = postDischarge.Repository.State;
-                // Gun Chemist mission: Dead Shot's several rolls are one discharge, so a live infusion is committed once
-                // here and delivered by the one delivery attack below (only on a hit).
-                GunChemist.OrdnanceInfusionRecord infusion = ordnance == null ? null :
-                    GunChemist.GunChemistRuntime.CommitConeShot(casterEntity, firearm.Weapon, ordnance);
+                // Only preview the layer for the probes. No removal or allowance mutation until the
+                // complete delivery is prepared. A probe exception can still safely undo the chamber and grit.
+                var infusion = ordnance != null && ordnance.Decision == GunChemist.OrdnanceDischargeDecision.LiveDischarge
+                    ? ordnance.Read.Record : null;
+                if (ordnance != null && ordnance.Decision == GunChemist.OrdnanceDischargeDecision.WithheldRoundAllowance)
+                    throw new InvalidOperationException("An infused Dead Shot cannot use a spent allowance.");
 
                 int threshold = global::KingmakerGunslinger.Misfires.EffectiveFirearmMisfirePolicy.Evaluate(
                     firearm.Definition.MisfireValue, firearm.EffectiveCondition,
@@ -233,10 +236,13 @@ namespace KingmakerGunslinger.Deeds
                     outcome.ThreatCount > 0 && deliveryHit,
                     outcome.ConfirmationPenalty ?? 0, Math.Max(1, outcome.BaseDamageDicePackets),
                     forcedConfirmationRoll, forcedPartyCriticals);
-                GunChemist.GunChemistRuntime.AttachToAttack(delivery, infusion, casterEntity, firearm.Weapon.Name);
                 DeadShotConfirmationRecord confirmation;
                 try
                 {
+                    GunChemist.GunChemistRuntime.AttachToAttack(delivery, infusion, casterEntity, firearm.Weapon.Name);
+                    // Misses and misfires spend the same one shot. Never refund a partially delivered attack.
+                    committed = true;
+                    GunChemist.GunChemistRuntime.CommitConeShot(casterEntity, firearm.Weapon, ordnance);
                     triggerDelivery(delivery);
                     confirmation = ConfirmationOf(delivery);
                 }
@@ -282,6 +288,7 @@ namespace KingmakerGunslinger.Deeds
             }
             catch
             {
+                if (committed) throw;
                 TryRollback(firearm, expectedCurrent, before);
                 if (spent) caster.Resources.Restore(gunslinger.Grit.Resource,
                     trueGrit.EffectiveCost);

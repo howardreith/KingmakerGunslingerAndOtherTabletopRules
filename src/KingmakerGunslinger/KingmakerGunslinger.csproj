@@ -1331,6 +1331,7 @@
     <Compile Include="Reloading\IFirearmReloadAttachment.cs" />
     <Compile Include="GunChemist\OrdnanceRules.cs" />
     <Compile Include="GunChemist\OrdnanceInfusionRecord.cs" />
+    <Compile Include="GunChemist\RegistrationJournal.cs" />
     <Compile Include="GunChemist\OrdnancePolicies.cs" />
     <Compile Include="GunChemist\OrdnanceInfusionService.cs" />
     <Compile Include="GunChemist\OrdnancePresentation.cs" />

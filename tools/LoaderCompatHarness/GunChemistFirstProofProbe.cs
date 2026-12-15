@@ -273,7 +273,7 @@ namespace KmgLoaderCompatHarness
             proof["record"] = record == null ? null : record.ToString();
             if (record != null)
                 proof["remainingSeconds"] = (long)record.GetType().GetMethod("RemainingSecondsAt", Any)
-                    .Invoke(record, new object[] { (long)Math.Floor(Now()) });
+                    .Invoke(record, new object[] { Game.Instance.TimeController.GameTime.Ticks / (decimal)TimeSpan.TicksPerSecond });
             proof["enchantments"] = new JArray(weapon.Enchantments.Select(value => value.Blueprint.name +
                 (value.IsTemporary ? "@" + Math.Round(value.EndTime.TotalSeconds, 1) : "")));
             proof["instanceHash"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(weapon);

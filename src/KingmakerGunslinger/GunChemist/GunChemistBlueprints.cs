@@ -24,6 +24,7 @@ namespace KingmakerGunslinger.GunChemist
 {
     internal sealed class GunChemistBlueprintSet
     {
+        internal RegistrationJournal Registration;
         internal BlueprintCharacterClass AlchemistClass;
         internal BlueprintArchetype Archetype;
         internal BlueprintFeature Ordnance;
@@ -130,13 +131,13 @@ namespace KingmakerGunslinger.GunChemist
             "ordinary; arming this never changes a load that is already there. Switching it off costs nothing.";
 
         internal static GunChemistBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry,
-            BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing)
+            BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing, RegistrationJournal changes)
         {
             if (library == null) throw new ArgumentNullException("library");
             if (registry == null) throw new ArgumentNullException("registry");
             if (firearmProficiency == null) throw new ArgumentNullException("firearmProficiency");
             if (gunsmithing == null) throw new ArgumentNullException("gunsmithing");
-            var set = new GunChemistBlueprintSet();
+            var set = new GunChemistBlueprintSet { Registration = changes };
             set.AlchemistClass = BlueprintLibraryLookup.RequireExact<BlueprintCharacterClass>(library,
                 AlchemistClassGuid, "native Alchemist class");
             BlueprintFeature throwAnything = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library,
@@ -206,13 +207,8 @@ namespace KingmakerGunslinger.GunChemist
             set.ModifierCodes[set.ExplodingBulletToggle] = OrdnanceModifierCodes.ExplodingBullet;
             set.PreciseBomb = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library,
                 OrdnanceConversionCatalog.PreciseBombGuid, "native Precise Bomb");
-            OrdnanceConversionRuntime.Configure(library);
             RegisterConversions(library, registry, set);
             Validate(set, throwAnything, bombs, poisonResistance, poisonImmunity, firearmProficiency, gunsmithing);
-            // Shared native lists change only after every Gun Chemist identity validated, so a failed start leaves them
-            // untouched.
-            PublishDiscoveries(library, new[] { set.ChemicalStability, set.ExplodingBullet }
-                .Concat(set.ConversionFeatures.Values).ToArray());
             ExcludeFromNativeFastBombs(library, set);
             ExcludeFromNativeBombDiscoveries(library, set);
             return set;
@@ -381,7 +377,8 @@ namespace KingmakerGunslinger.GunChemist
             exclusion.name = name;
             exclusion.CharacterClass = set.AlchemistClass;
             exclusion.Archetype = set.Archetype;
-            feature.ComponentsArray = components.Concat(new BlueprintComponent[] { exclusion }).ToArray();
+            set.Registration.Assign(feature.ComponentsArray, value => feature.ComponentsArray = value,
+                components.Concat(new BlueprintComponent[] { exclusion }).ToArray());
         }
 
         internal static IEnumerable<int> BombLevels()
@@ -451,18 +448,22 @@ namespace KingmakerGunslinger.GunChemist
             return ability;
         }
 
-        /// <summary>Appends the Gun Chemist discoveries to the native Discovery selection once (their own prerequisites keep
-        /// them to Gun Chemists); nothing else in the shared selection changes.</summary>
-        private static void PublishDiscoveries(LibraryScriptableObject library, params BlueprintFeature[] discoveries)
+        /// <summary>Stable identities hydrate in both modes. Offer new choices only when the module is active.</summary>
+        internal static void OfferDiscoveries(LibraryScriptableObject library, GunChemistBlueprintSet set, bool publish)
+        {
+            PublishDiscoveries(library, set.Registration, publish, new[] { set.ChemicalStability, set.ExplodingBullet }
+                .Concat(set.ConversionFeatures.Values).ToArray());
+        }
+
+        private static void PublishDiscoveries(LibraryScriptableObject library, RegistrationJournal changes,
+            bool publish, params BlueprintFeature[] discoveries)
         {
             BlueprintFeatureSelection selection = BlueprintLibraryLookup.RequireExact<BlueprintFeatureSelection>(library,
                 DiscoverySelectionGuid, "native Alchemist Discovery selection");
-            BlueprintFeature[] all = selection.AllFeatures ?? Array.Empty<BlueprintFeature>();
-            BlueprintFeature[] missing = discoveries.Where(value => !all.Contains(value)).ToArray();
-            if (missing.Length == 0) return;
-            selection.AllFeatures = all.Concat(missing).ToArray();
-            BlueprintFeature[] visible = selection.Features ?? Array.Empty<BlueprintFeature>();
-            selection.Features = visible.Concat(missing.Where(value => !visible.Contains(value))).ToArray();
+            changes.Assign(selection.AllFeatures, value => selection.AllFeatures = value,
+                RegistrationJournal.Choices(selection.AllFeatures, publish, discoveries));
+            changes.Assign(selection.Features, value => selection.Features = value,
+                RegistrationJournal.Choices(selection.Features, publish, discoveries));
         }
 
         private static BlueprintAbility CreateClearMisfire(Sprite icon)
