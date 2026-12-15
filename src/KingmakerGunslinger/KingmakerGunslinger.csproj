@@ -1337,6 +1337,7 @@
     <Compile Include="GunChemist\GunChemistComponents.cs" />
     <Compile Include="GunChemist\GunChemistBlueprints.cs" />
     <Compile Include="GunChemist\GunChemistRuntime.cs" />
+    <Compile Include="GunChemist\GunChemistCreatorRespecPatch.cs" />
     <Compile Include="GunChemist\GunChemistModule.cs" />
     <Compile Include="GunChemist\AlchemicalCartridgeRules.cs" />
     <Compile Include="GunChemist\AlchemicalCartridgeRuntime.cs" />
