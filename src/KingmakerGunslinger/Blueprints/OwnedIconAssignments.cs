@@ -52,6 +52,8 @@ namespace KingmakerGunslinger.Blueprints
         }
 
         private static readonly Binding[] Entries = {
+            new Binding("KMG.Gunsmithing.CraftBasicAmmunition", "craft-basic-ammunition", typeof(BlueprintAbility)),
+            new Binding("KMG.Gunsmithing.CraftPaperCartridges", "craft-paper-cartridges", typeof(BlueprintAbility)),
             // Gun Chemist mission art (E7): exact late consumers, bound by ApplyGunChemist.
             new Binding("KMG.GunChemist.AlchemicalOrdnance.Feature", "alchemical-ordnance", typeof(BlueprintFeature)),
             new Binding("KMG.GunChemist.InfuseNextReload.Ability", "alchemical-ordnance", typeof(BlueprintActivatableAbility)),
@@ -66,10 +68,10 @@ namespace KingmakerGunslinger.Blueprints
             new Binding("KMG.GunChemist.FastOrdnance.Feature", "fast-ordnance", typeof(BlueprintFeature)),
             new Binding("KMG.GunChemist.InfuseFullAttack.Ability", "fast-ordnance", typeof(BlueprintActivatableAbility)),
             new Binding("KMG.GunChemist.FlareCartridge", "flare-cartridge", typeof(BlueprintItem)),
-            new Binding("KMG.GunChemist.CraftFlareCartridges", "flare-cartridge", typeof(BlueprintAbility)),
+            new Binding("KMG.GunChemist.CraftFlareCartridges", "craft-flare-cartridges", typeof(BlueprintAbility)),
             new Binding("KMG.GunChemist.UseFlareCartridges", "flare-cartridge", typeof(BlueprintActivatableAbility)),
             new Binding("KMG.GunChemist.DragonsBreathCartridge", "dragons-breath-cartridge", typeof(BlueprintItem)),
-            new Binding("KMG.GunChemist.CraftDragonsBreathCartridges", "dragons-breath-cartridge", typeof(BlueprintAbility)),
+            new Binding("KMG.GunChemist.CraftDragonsBreathCartridges", "craft-dragons-breath-cartridges", typeof(BlueprintAbility)),
             new Binding("KMG.GunChemist.UseDragonsBreathCartridges", "dragons-breath-cartridge", typeof(BlueprintActivatableAbility)),
             new Binding("KMG.GunChemist.DragonsBreathCone", "dragons-breath-cone", typeof(BlueprintAbility)),
             new Binding("KMG.Summoning.Special.Bulette.Leap", "bulette-leap", typeof(BlueprintAbility)),

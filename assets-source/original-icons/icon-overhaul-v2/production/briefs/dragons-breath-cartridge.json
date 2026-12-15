@@ -1,10 +1,9 @@
 {
   "schemaVersion": 1,
   "key": "dragons-breath-cartridge",
-  "behavior": "Player-crafted Dragon’s Breath supply, matching craft action and ammunition preference.",
+  "behavior": "Player-crafted Dragon’s Breath supply and ammunition preference.",
   "implementationReferences": [
     "src/KingmakerGunslinger/GunChemist/AlchemicalCartridgeRuntime.cs",
-    "src/KingmakerGunslinger/GunChemist/CraftAlchemicalCartridgesAbilityLogic.cs",
     "src/KingmakerGunslinger/GunChemist/CartridgeResolutionRuntime.cs"
   ],
   "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/dragons-breath-cartridge.png",
@@ -30,7 +29,6 @@
     "dragons-breath-cone"
   ],
   "uiSurfaces": [
-    "action bar ability / tooltip",
     "action bar toggle / tooltip",
     "inventory / item tooltip"
   ],

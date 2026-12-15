@@ -139,8 +139,19 @@ class IconCatalogTests(unittest.TestCase):
         # The Gun Chemist mission adds its own reviewed group of painted concepts and their exact consumers.
         gun_chemist = {c["key"] for c in self.catalog["concepts"] if c.get("reviewGroup") == "gun-chemist"}
         gun_chemist_consumers = [c for c in self.catalog["consumers"] if c["concept"] in gun_chemist]
-        self.assertEqual(10, len(gun_chemist))
-        self.assertEqual(19, len(gun_chemist_consumers))
+        self.assertEqual(14, len(gun_chemist))
+        self.assertEqual(21, len(gun_chemist_consumers))
+        recipes = {
+            'KMG.Gunsmithing.CraftBasicAmmunition': ('8d7bb3a3e9444600b636fa58076a219b', 'craft-basic-ammunition'),
+            'KMG.Gunsmithing.CraftPaperCartridges': ('936ffac5400b46b3a72fe503e0947288', 'craft-paper-cartridges'),
+            'KMG.GunChemist.CraftFlareCartridges': ('a925d532c00d46d69056d38cce4813d5', 'craft-flare-cartridges'),
+            'KMG.GunChemist.CraftDragonsBreathCartridges': ('4aa939484d6e4300a4ca821780d8a731', 'craft-dragons-breath-cartridges'),
+        }
+        self.assertEqual(recipes, {c["symbol"]: (c["guid"], c["concept"]) for c in gun_chemist_consumers
+                                   if c["concept"].startswith("craft-")})
+        for donor in ("flare-cartridge", "dragons-breath-cartridge"):
+            self.assertEqual({"BlueprintItem", "BlueprintActivatableAbility"},
+                             {c["type"] for c in gun_chemist_consumers if c["concept"] == donor})
         self.assertEqual(104, mapping["paintedConceptCount"] - 1 - len(gun_chemist))
         self.assertEqual(165, mapping["paintedConsumerCount"] - len(turn_undead) - len(gun_chemist_consumers))
         self.assertEqual(9, sum(c["concept"] in {"crocodilian-sprint", "crocodilian-death-roll", "dire-crocodile-swallowed"}

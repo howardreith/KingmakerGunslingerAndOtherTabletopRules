@@ -488,6 +488,82 @@
       "approvedHash": "a7d5d81c98583fe604c4232806829dc3561af2fa88a2e801331674a0b95cebd2"
     },
     {
+      "key": "craft-basic-ammunition",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/craft-basic-ammunition.png",
+      "sourceSha256": "2eb9111e53538cbdddd626269d3feeb98dabe95c2564e82ec62c0128a610a046",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/craft-basic-ammunition.png",
+      "exportSha256": "692d04e4398710e7e176ef31c31ec3bd2a3740588380a57473112bbdba3fe87b",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/craft-basic-ammunition.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
+      "key": "craft-dragons-breath-cartridges",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/craft-dragons-breath-cartridges.png",
+      "sourceSha256": "167b236553d0689ce9e6402f74c3b7e8e1ba51db798e21563f698fe7f6d2ecc8",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/craft-dragons-breath-cartridges.png",
+      "exportSha256": "c12e11ddcd844f8ed8a0081a2007931673491e70021f0dcd5096e7db1066072a",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/craft-dragons-breath-cartridges.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
+      "key": "craft-flare-cartridges",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/craft-flare-cartridges.png",
+      "sourceSha256": "d7fa8e02576cf71555d9a89c95a696833021338cc131069e8c3655e05474c77f",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/craft-flare-cartridges.png",
+      "exportSha256": "922bd91ce9e6c00675c3bc3b1b7d25af0809af6efb7c13be5f926a640530f10f",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/craft-flare-cartridges.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
+      "key": "craft-paper-cartridges",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/craft-paper-cartridges.png",
+      "sourceSha256": "0e7d339cac2450b3ea896825599fdf7eb4b4344c90ffd84d85991a11e7a0b309",
+      "sourceSize": [
+        640,
+        640
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/craft-paper-cartridges.png",
+      "exportSha256": "c10d0cebef7b02aec6e395f264c5a6f1061ce164f055f60d590f25191b10fb62",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/craft-paper-cartridges.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "crocodilian-death-roll",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/crocodilian-death-roll.png",
       "sourceSha256": "bea6aea3640506d93061d816a0111e91299fca4d7d4073b9b248d5f6ba3d4cd9",
@@ -780,25 +856,6 @@
       }
     },
     {
-      "key": "fire-insight",
-      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/fire-insight.png",
-      "sourceSha256": "0ec3056912edf6a6b334b7000645a63b5eb36dc25c09e440213a538659811020",
-      "sourceSize": [
-        1254,
-        1254
-      ],
-      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/fire-insight.png",
-      "exportSha256": "573f9958eaa4453c766c66b5480faceddbc91a3d29ea624b9ed43d0b8e3f7c0d",
-      "exportSize": [
-        128,
-        128
-      ],
-      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/fire-insight.json",
-      "technicalStatus": "candidate-export",
-      "visualStatus": "approved",
-      "approvedHash": "573f9958eaa4453c766c66b5480faceddbc91a3d29ea624b9ed43d0b8e3f7c0d"
-    },
-    {
       "key": "fire-in-the-blood",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/fire-in-the-blood.png",
       "sourceSha256": "155c8dcd97f63456b47dcf3b2979675c41df825a990f45a6aa638d9daedfba93",
@@ -816,6 +873,25 @@
       "technicalStatus": "candidate-export",
       "visualStatus": "approved",
       "approvedHash": "8f260a07dbc9e9b4f585d694531f4731d259b797773b7aae0bdf4b7f7a42f2dc"
+    },
+    {
+      "key": "fire-insight",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/fire-insight.png",
+      "sourceSha256": "0ec3056912edf6a6b334b7000645a63b5eb36dc25c09e440213a538659811020",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/fire-insight.png",
+      "exportSha256": "573f9958eaa4453c766c66b5480faceddbc91a3d29ea624b9ed43d0b8e3f7c0d",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/fire-insight.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "approved",
+      "approvedHash": "573f9958eaa4453c766c66b5480faceddbc91a3d29ea624b9ed43d0b8e3f7c0d"
     },
     {
       "key": "firesight",
@@ -2117,25 +2193,6 @@
       "approvedHash": "2fbb25375275d0023232958b64ce45a674c5f921d54ef9a22c8534008b31a529"
     },
     {
-      "key": "unerring-weapon",
-      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/unerring-weapon.png",
-      "sourceSha256": "6b2782141f2c6f4b8c127d0cc4acd1fbee42abd51c4c38ddb883560538207418",
-      "sourceSize": [
-        1254,
-        1254
-      ],
-      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/unerring-weapon.png",
-      "exportSha256": "3b576a308a0f025fd14594b5faff232efd11297570a2be5c5d0b63cd99b467db",
-      "exportSize": [
-        128,
-        128
-      ],
-      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/unerring-weapon.json",
-      "technicalStatus": "candidate-export",
-      "visualStatus": "approved",
-      "approvedHash": "3b576a308a0f025fd14594b5faff232efd11297570a2be5c5d0b63cd99b467db"
-    },
-    {
       "key": "unerring-weapon-primary",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/unerring-weapon-primary.png",
       "sourceSha256": "9dee4a3ebf064b51b27bd62bdf8579da986c1ee27a4d0e10ab3936d749b3dfff",
@@ -2172,6 +2229,25 @@
       "technicalStatus": "candidate-export",
       "visualStatus": "approved",
       "approvedHash": "2330239826e42c2b5d46e1c61297173847ae6242882d0543329af60320d26f92"
+    },
+    {
+      "key": "unerring-weapon",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/unerring-weapon.png",
+      "sourceSha256": "6b2782141f2c6f4b8c127d0cc4acd1fbee42abd51c4c38ddb883560538207418",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/unerring-weapon.png",
+      "exportSha256": "3b576a308a0f025fd14594b5faff232efd11297570a2be5c5d0b63cd99b467db",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/unerring-weapon.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "approved",
+      "approvedHash": "3b576a308a0f025fd14594b5faff232efd11297570a2be5c5d0b63cd99b467db"
     },
     {
       "key": "use-off-hand-pistol",
