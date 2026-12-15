@@ -466,6 +466,44 @@ namespace KingmakerGunslinger.GunChemist
             lock (Gate) return Provenance.TryGetValue(attack, out record) ? record : null;
         }
 
+        internal static void CommitDeadShot(UnitEntityData wielder, ItemEntityWeapon weapon,
+            OrdnanceDischargeEvaluation evaluation)
+        {
+            if (evaluation == null) return;
+            if (evaluation.Decision != OrdnanceDischargeDecision.LiveDischarge)
+            {
+                OrdnanceInfusionService.CommitFiredShot(Carrier.Instance, weapon, evaluation);
+                return;
+            }
+            if (UsedAllowance(wielder))
+                throw new InvalidOperationException("The Dead Shot allowance changed while preparing delivery.");
+            // The existing context also works for a transferred layer whose creator is away.
+            // Never charge the creator again, change the saved encoding or restart its clock.
+            var layer = weapon.Enchantments.Single(e => e != null && ReferenceEquals(e.Blueprint, _set.Infusion));
+            var context = layer.ParentContext;
+            var deadline = layer.EndTime;
+            OrdnanceInfusionService.CommitPaidLayer(Carrier.Instance, weapon, evaluation,
+                () => {
+                    var restored = weapon.AddEnchantment(_set.Infusion, context, null);
+                    if (restored == null) throw new InvalidOperationException("The original layer could not be restored.");
+                    restored.EndTime = deadline;
+                },
+                () => {
+                    UseAllowance(wielder);
+                    if (!UsedAllowance(wielder))
+                        throw new InvalidOperationException("The Dead Shot allowance was refused.");
+                },
+                () => {
+                    var buffs = wielder.Descriptor.Buffs;
+                    foreach (var marker in buffs.RawFacts.OfType<Buff>()
+                        .Where(b => ReferenceEquals(b.Blueprint, _set.RoundMarker)).ToArray())
+                        buffs.RemoveFact(marker);
+                    if (UsedAllowance(wielder))
+                        throw new InvalidOperationException("The Dead Shot allowance could not be restored.");
+                });
+            System.Threading.Interlocked.Increment(ref _liveDischarges);
+        }
+
         /// <summary>
         /// A cone discharge (Dragon's Breath) has no weapon attack: a live infusion moves straight to the cone's resolution,
         /// using the wielder's round allowance, and the caller adds the minimum ordnance to each creature once.

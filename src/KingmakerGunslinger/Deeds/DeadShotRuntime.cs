@@ -240,9 +240,10 @@ namespace KingmakerGunslinger.Deeds
                 try
                 {
                     GunChemist.GunChemistRuntime.AttachToAttack(delivery, infusion, casterEntity, firearm.Weapon.Name);
-                    // Misses and misfires spend the same one shot. Never refund a partially delivered attack.
+                    // Complete both reversible debits before giving the engine the attack. From
+                    // that call onward the outcome is final, including misses and misfires.
+                    GunChemist.GunChemistRuntime.CommitDeadShot(casterEntity, firearm.Weapon, ordnance);
                     committed = true;
-                    GunChemist.GunChemistRuntime.CommitConeShot(casterEntity, firearm.Weapon, ordnance);
                     triggerDelivery(delivery);
                     confirmation = ConfirmationOf(delivery);
                 }
