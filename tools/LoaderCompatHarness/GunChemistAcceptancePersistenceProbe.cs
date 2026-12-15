@@ -385,14 +385,16 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>The real reload ability as a command on the caster itself, run to its end.</summary>
-        private IEnumerable<object> ReloadByCommand(UnitEntityData unit, BlueprintAbility ability, JObject row, bool cancelBeforeStart = false)
+        private IEnumerable<object> ReloadByCommand(UnitEntityData unit, BlueprintAbility ability, JObject row, bool cancelBeforeStart = false,
+            AbilityData shared = null, List<UnitUseAbility> copies = null)
         {
             Ability fact = unit.Descriptor.Abilities.GetAbility(ability);
             row["hasAbility"] = fact != null;
             if (fact == null) yield break;
-            var data = new AbilityData(fact);
+            var data = shared ?? new AbilityData(fact);
             row["availableForCast"] = data.IsAvailableForCast;
             var command = new UnitUseAbility(data, new TargetWrapper(unit)) { CreatedByPlayer = true };
+            copies?.Add(command);
             command.IgnoreCooldown(null);
             unit.CombatState.Cooldown.MoveAction = 0f;
             unit.CombatState.Cooldown.StandardAction = 0f;

@@ -105,6 +105,36 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>One native full attack command run to its end; <paramref name="onFrame"/> may act on every frame.</summary>
+        private static bool ValidReplacement19(JObject row)
+        {
+            var rolls = row["commits"] as JArray;
+            if ((bool?)row["finishedInTime"] != true || (string)row["commandResult"] != "Success" ||
+                (bool?)row["isFullAttack"] != true || (int?)row["attackRolls"] != 2 ||
+                (int?)row["commandHash"] == null || (string)row["actorId"] == null ||
+                rolls == null || rolls.Count != 2 || (string)row["originalTarget"] == null ||
+                (string)row["replacement"] == null || (string)row["originalTarget"] == (string)row["replacement"] ||
+                (int?)rolls[0]["roll"] == null || (int?)rolls[1]["roll"] == null ||
+                (int?)rolls[0]["roll"] == (int?)rolls[1]["roll"] ||
+                !((long?)rolls[0]["receipt"] > 0 && (long?)rolls[0]["receipt"] < (long?)rolls[1]["receipt"]) ||
+                (int?)rolls[0]["item"] == (int?)rolls[1]["item"] ||
+                !(row["itemsBefore"] is JArray) || row["itemsBefore"].Count() != 2 ||
+                !(row["itemsAfter"] is JArray) || row["itemsAfter"].Count() != 2) return false;
+            for (int i = 0; i < 2; i++)
+            {
+                var before = row["itemsBefore"][i];
+                var after = row["itemsAfter"][i];
+                var r = rolls[i];
+                if ((bool?)r["bound"] != true || (int?)r["command"] != (int?)row["commandHash"] ||
+                    (string)r["actor"] != (string)row["actorId"] || (int?)r["ordinal"] != i ||
+                    (string)r["slot"] != (i == 0 ? "main" : "off") || (string)r["result"] != "ordinary/1/0" ||
+                    (string)r["target"] != (string)row[i == 0 ? "originalTarget" : "replacement"] ||
+                    (int?)r["item"] == null || (int?)r["item"] != (int?)before["instanceHash"] ||
+                    (int?)r["item"] != (int?)after["instanceHash"] || (int?)before["loadedRounds"] != 1 ||
+                    (string)before["layerStatus"] != "Absent" || (int?)after["loadedRounds"] != 0) return false;
+            }
+            return true;
+        }
+
         private IEnumerable<object> BoundaryAttack(UnitEntityData shooter, UnitAttack command, JObject row, AmmunitionScope ammunition,
             ItemEntityWeapon[] items, Action<UnitAttack, JObject> onFrame = null, bool requeue = true)
         {
@@ -143,11 +173,33 @@ namespace KmgLoaderCompatHarness
                 }
                 return command.IsFinished || Time.realtimeSinceStartup > r0 + 15f;
             }, 90);
+            row["finishedInTime"] = command.IsFinished && Time.realtimeSinceStartup <= r0 + 15f;
             CancelNatural();
             Game.Instance.IsPaused = false;
             yield return GameSeconds(1.0);
             List<KeyValuePair<Kingmaker.RuleSystem.Rules.RuleAttackRoll, JObject>> made = observer.Shots.Skip(shots)
                 .Where(shot => shot.Key.Initiator == shooter).ToList();
+            row["actorId"] = shooter.UniqueId;
+            row["commits"] = new JArray(made.Select(pair =>
+            {
+                var roll = pair.Key;
+                var binding = Product(PreviewType).GetMethod("CommitBinding", Any).Invoke(null, new object[] { roll });
+                if (binding == null) return new JObject { ["bound"] = false };
+                var slot = Member(binding, "Slot");
+                return new JObject
+                {
+                    ["bound"] = ReferenceEquals(Member(binding, "Command"), command) &&
+                        ReferenceEquals(Member(binding, "Actor"), shooter) && ReferenceEquals(command.Executor, shooter) &&
+                        ReferenceEquals(Member(binding, "Item"), roll.Weapon) && ReferenceEquals(Member(binding, "Target"), roll.Target),
+                    ["command"] = Id19(Member(binding, "Command")), ["actor"] = roll.Initiator.UniqueId,
+                    ["roll"] = Id19(roll), ["receipt"] = (long)Member(binding, "Sequence"),
+                    ["ordinal"] = (int)Member(binding, "Index"), ["item"] = Id19(roll.Weapon),
+                    ["slot"] = ReferenceEquals(slot, shooter.Body.PrimaryHand) ? "main" :
+                        ReferenceEquals(slot, shooter.Body.SecondaryHand) ? "off" : "other",
+                    ["target"] = UnitName(roll.Target),
+                    ["result"] = (string)Product(PreviewType).GetMethod("Committed", Any).Invoke(null, new object[] { roll })
+                };
+            }));
             row["commandResult"] = command.Result.ToString();
             row["isFullAttack"] = command.IsFullAttack;
             row["plannedAttacks"] = command.AllAttacks.Count;

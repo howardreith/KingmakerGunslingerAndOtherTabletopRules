@@ -90,13 +90,19 @@ for index in (-1, 0, 1, 2, 3, 4):
 
 own = "9c4057e8cd07421181e4add54b8cfad3"
 profile = dict(provider=None, classOrder=[dict(id="a", name="Toxicant", parts=[]),
-               dict(id="b", name="Mindchemist", parts=[]), dict(id=own, name="GunChemist", parts=[])])
+               dict(id="ff0241438902440ba5726c9a8545d1e7", name="MindchemistArchetype", parts=[]), dict(id=own, name="GunChemist", parts=[])])
 check("ValidClassOrder", "no-provider", profile, [False])
 check("ValidClassOrder", "no-provider-as-stacking", profile, [True], False)
 profile.update(provider="ZFavoredClass@1.3.1", activeSettings={"enable_traits": True, "deity_for_everyone": True})
 check("ValidClassOrder", "no-wrapper", profile, [True], False)
-profile["classOrder"].append(dict(id="pair", name="combo", parts=["a", "b"],
+profile["classOrder"].append(dict(id="pair", name="combo", parts=["a", "ff0241438902440ba5726c9a8545d1e7"],
                                  wrapper="ZFavoredClass.StackingArchetypes+CombineArchetypes"))
+for name, rows in [
+ ("duplicate pair", profile["classOrder"]+[profile["classOrder"][3]]),
+ ("one-part", [dict(id="half", name="bad", parts=["a"], wrapper=profile["classOrder"][3]["wrapper"])] + profile["classOrder"]),
+ ("false predecessor", [profile["classOrder"][0],dict(profile["classOrder"][1],name="NotMindchemist")]+profile["classOrder"][2:])]:
+    check("ValidClassOrder", name, dict(profile,classOrder=rows), [True], False)
+
 check("ValidClassOrder", "stacking", profile, [True])
 reject("ValidClassOrder", "stacking", profile, [True], {"provider": "ZFavoredClass@0",
        "classOrder.1.name": "other", "classOrder.3.parts": ["a", "a"], "classOrder.3.wrapper": "unknown",
@@ -146,4 +152,41 @@ for name in ["commandId","actor","target","native","retained","sources","skipped
     missing=deepcopy(proof)
     del missing[name]
     check("ValidHand17", "missing-"+name, missing, [2,True], False)
+signal = dict(phase="signal", index=0, command=7, context=8, item=9, exact=True, ended=True, committed=False)
+decision = dict(signal, phase="decision", index=1, classification="Opening", intent=True, used=False)
+after = dict(signal, index=2, committed=True)
+late = dict(command=7, context=8, before=dict(instanceHash=9), events=[signal,decision,after],
+            heldUntilTick=True,tick=True, tickUses=5,uses=5,usesAfter=4,tickStock=dict(paperCartridges=1),
+            stock=dict(paperCartridges=1),tickResumed=0,initialResumed=0,tickCancelled=0,initialCancelled=0,
+            spentBefore=False,armedBefore=True,armedAfterClick=True,armedAfter=True)
+check("ValidRecovery19", "retired", late, [True,True])
+reject("ValidRecovery19", "retired", late, [True,True], {"events.1.ended":False, "heldUntilTick":False,
+    "tickResumed":1, "tickUses":4, "tickStock.paperCartridges":0, "events.1.context":7,
+    "events.0.item":8, "events.1.classification":"Manual", "events.2.committed":False,
+    "events.1.intent":False, "events.1.used":True,"armedBefore":False, "armedAfterClick":False,
+    "armedAfter":False, "usesAfter":5, "events":[signal,decision,decision,after]})
+commits = [dict(command=2,actor="actor",target=t,slot=h,ordinal=i,roll=i+9,receipt=i+1,
+                result="ordinary/1/0",item=10+i,bound=True) for i,(h,t) in enumerate([("main","a"),("off","b")])]
+boundary = dict(finishedInTime=True, commandResult="Success", isFullAttack=True, attackRolls=2,
+                commandHash=2,actorId="actor",originalTarget="a",replacement="b",commits=commits,
+                itemsBefore=[dict(instanceHash=10+i,loadedRounds=1,layerStatus="Absent") for i in (0,1)],
+                itemsAfter=[dict(instanceHash=10+i,loadedRounds=0) for i in (0,1)])
+check("ValidReplacement19","same command",boundary,[])
+reject("ValidReplacement19","replacement",boundary,[],{"finishedInTime":False,"commits.1.command":3,
+    "commits.1.receipt":1,"commits.1.roll":9,"commits.0.slot":"off","commits.1.actor":"other",
+    "commits.0.item":11,"commits.1.ordinal":0,"commits.1.bound":False,"attackRolls":3,
+    "commits":[dict(commits[0],target="b"),dict(commits[1],target="a")],"itemsAfter.0.loadedRounds":1,
+    "commits.1.result":"live/1/0"})
+label="1 shot · Main hand · Empty\nNext reload · Paper · Free\nOff hand · Loaded · Paper · Infused\nNext reload · Paper · Free\nOne infused shot per round."
+last=dict(actor="u", target="t", setup="EP", paper=True, freeMain=True, cursor=label, handled=True,
+          cursorReadback=dict(route="HandleHoverChange",selected=["u"],target="t",rawText=label,
+                              activeInHierarchy=True,gamepad=False),stock=dict(paperCartridges=1),
+          clickStock=dict(paperCartridges=1),uses=1,clickUses=1,clickStable=True)
+check("ValidLast19","one use before hover",last,[])
+reject("ValidLast19","last",last,[],{"uses":2,"clickUses":0,"clickStable":False,
+       "cursorReadback.route":"SetCursor","cursorReadback.activeInHierarchy":False,
+       "cursorReadback.selected":["other"],"clickStock.paperCartridges":0})
+for wrong in [label[:8],label.replace("Main hand","Off hand"),label.replace("Free","Move"),
+              label.replace("Paper","Basic"),label.replace("Infused","Ordinary"),label.split("\nOne")[0]]:
+    check("ValidLast19","changed text",dict(last,cursor=wrong,cursorReadback=dict(last["cursorReadback"],rawText=wrong)),[],False)
 print(json.dumps(cases))

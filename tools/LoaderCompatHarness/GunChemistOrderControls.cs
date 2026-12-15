@@ -48,15 +48,20 @@ namespace KmgLoaderCompatHarness
                     if (mixed)
                     {
                         var trace = Harmony12.HarmonyInstance.Create("KmgLoaderCompatHarness.Opening17");
+                        var signal = Product("KingmakerGunslinger.Firing.EmptyFirearmAttackCommandPatch").GetMethod("Signal", Any);
+                        var delivery = Product("KingmakerGunslinger.Reloading.ReloadTestMusketAbilityLogic").GetMethod("Deliver", Any);
                         var method = Product(GunChemistRuntimeType).GetMethod("Occasion", Any);
                         try
                         {
-                            trace.Patch(method, new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("ObserveOccasion17", Any)));
+                            trace.Patch(method, null, new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("ObserveOccasion17", Any)));
+                            trace.Patch(signal, null, new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("Signal19", Any)));
+                            trace.Patch(delivery, null, new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("Delay19", Any)));
                             foreach (object wait in Recover17(actor, target, stock, rows, chemist)) yield return wait;
                         }
                         finally
                         {
-                            trace.Unpatch(method, Harmony12.HarmonyPatchType.Prefix, trace.Id);
+                            foreach (var entry in new[] { method, signal, delivery })
+                                trace.Unpatch(entry, Harmony12.HarmonyPatchType.Postfix, trace.Id);
                             reloadWatch17 = null;
                             watchedActor17 = null;
                             watchedReload17 = null;
@@ -64,6 +69,7 @@ namespace KmgLoaderCompatHarness
                         actor.Body.PrimaryHand.InsertItem(item);
                         foreach (object wait in MixedBrainOrders(actor, target, item, stock, rows,
                             chemist ? "chemist" : "gunslinger")) yield return wait;
+                        foreach (var wait in Warnings19(actor, target, item, stock, chemist, rows)) yield return wait;
                     }
                     else
                     {
@@ -91,6 +97,7 @@ namespace KmgLoaderCompatHarness
                 try
                 {
                     foreach (var step in LightningRegainedCase(from, to, rows)) yield return step;
+                    foreach (var step in SingleRecovery19(from, to, rows)) yield return step;
                     var lightning = rows["lightningOnRegainedGrit"];
                     Expect((int)lightning["gritBefore"] == 0 && (bool)lightning["lightningUsedMarker"] &&
                         lightning["attackRolls"].Count() == 2 && (int)lightning["attackRolls"][0]["natural"] == 20 &&
@@ -99,6 +106,159 @@ namespace KmgLoaderCompatHarness
                         (int)lightning["ammunitionAfter"]["paperCartridges"] == 3, "Lightning after actual recovery");
                 }
                 finally { CancelNatural(); Restore(silenced); }
+            }
+        }
+
+        private IEnumerable<object> Warnings19(UnitEntityData actor, UnitEntityData target,
+            ItemEntityWeapon item, AmmunitionScope stock, bool chemist, JObject rows)
+        {
+            var type = Product("KingmakerGunslinger.Firing.AutomaticAttackAvailability");
+            var method = type.GetMethod("Unavailable", Any);
+            bool Blocked(UnitEntityData who) => (bool)method.Invoke(null, new object[] { who });
+            foreach (var mode in chemist ? new[] { "spent" } : new[] { "cone", "restricted" })
+            {
+                var unit = mode == "restricted" ? SpawnFriendly("ClassRefusal19", Near(3f, 3f)) : actor;
+                unit.IsBrainActive = false;
+                unit.AutoUseAbility = null;
+                unit.Commands.InterruptAll(true);
+                var weapon = unit == actor ? item : Equip(unit, Firearm("Pistol"));
+                var row = new JObject { ["actor"] = unit.UniqueId, ["mode"] = mode };
+                rows["warning-" + mode] = row;
+                Game.Instance.IsPaused = true;
+                if (unit == actor)
+                {
+                    actor.Body.PrimaryHand.InsertItem(item);
+                    SetRounds(item, true);
+                    Blocked(unit);
+                }
+                if (mode == "cone")
+                {
+                    var t = Product("KingmakerGunslinger.Firearms.FirearmState");
+                    var profile = ProductStatic("KingmakerGunslinger.Ammunition.ReloadAmmunitionProfileCatalog", "DragonsBreathCartridge");
+                    SetState(item, t.GetConstructors(Any).Single(c => c.GetParameters().Length == 4).Invoke(new object[] {
+                        t.GetField("CurrentSchemaVersion", Any).GetValue(null), 1, Member(profile, "LoadedAmmunition"),
+                        Enum.Parse(Product("KingmakerGunslinger.Firearms.FirearmCondition"), "Normal") }));
+                }
+                else if (chemist)
+                {
+                    stock.Exactly(2, 2, 0);
+                    PaperMode(actor, false);
+                    var ability = (BlueprintAbilityResource)Member(ProductStatic(GunChemistRuntimeType, "Blueprints"), "Resource");
+                    actor.Descriptor.Resources.Restore(ability);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        SetState(item, EmptyNormal());
+                        Toggle(actor).IsOn = true;
+                        ProductReload(actor, Ammo("BlackPowder"), Ammo("LeadBall"));
+                        if (i > 0) break;
+                        QueueNatural(19);
+                        try { Kingmaker.RuleSystem.Rulebook.Trigger(new RuleAttackWithWeapon(actor, target, item, 0)); }
+                        finally { CancelNatural(); }
+                    }
+                    row["used"] = UsedAllowance(actor);
+                }
+                else SetRounds(weapon, true);
+                row["item"] = ItemProof(weapon);
+                float start = UnityEngine.Time.realtimeSinceStartup;
+                yield return Until("separate warning interval", () => UnityEngine.Time.realtimeSinceStartup > start + 3.2f, 15);
+                long count = Counter(Eligibility17, "BannerCount");
+                Game.Instance.UI.SelectionManager.SelectUnit(unit.View, true, false, false);
+                Hover19(target, row, "hover");
+                row["preview"] = Counter(Eligibility17, "BannerCount") - count;
+                row["blocked"] = Blocked(unit) && Blocked(unit);
+                row["count"] = Counter(Eligibility17, "BannerCount") - count;
+                row["text"] = (string)ProductStatic(Eligibility17, "LastBanner");
+                row["recipient"] = (string)ProductStatic(Eligibility17, "LastBannerActor");
+                row["sender"] = (string)ProductStatic(Eligibility17, "LastBannerRoute");
+                string expected = mode == "cone" ? "Dragon’s Breath requires the cone action." :
+                    chemist ? "One infused shot per round." : "This character cannot fire this weapon right now.";
+                Expect((long)row["preview"] == 0 && (bool)row["blocked"] && (long)row["count"] == 1 &&
+                    (string)row["text"] == expected && (string)row["sender"] == "automatic-attack" &&
+                    (string)row["recipient"] == unit.UniqueId && (!chemist || UsedAllowance(actor)), mode + " warning attribution");
+                if (unit != actor) RemoveWitness(unit);
+                else SetState(item, EmptyNormal());
+            }
+        }
+
+        private IEnumerable<object> SingleRecovery19(UnityEngine.Vector3 from, UnityEngine.Vector3 to, JObject rows)
+        {
+            foreach (bool critical in new[] { false, true })
+            {
+                Game.Instance.IsPaused = true;
+                var row = new JObject();
+                rows[critical ? "singleRegain" : "singleDry"] = row;
+                var actor = DualWitness("SingleRecovery19", from, to, out var target, out var main, out var off, 7);
+                actor.Body.SecondaryHand.RemoveItem(false);
+                Level(target, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(FighterClass), null, 6);
+                LightningOnly(actor);
+                var pool = Blueprint<BlueprintAbilityResource>("grit");
+                var marker = (Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff)Member(
+                    Member(ProductStatic(Bootstrap, "GunslingerClass"), "LightningReload"), "UsedMarker");
+                using (var stock = new AmmunitionScope())
+                {
+                    Fight(actor, target);
+                    Game.Instance.IsPaused = false;
+                    yield return GameSeconds(1);
+                    Game.Instance.IsPaused = true;
+                    stock.Exactly(0, 0, 1);
+                    SetState(main, PaperLoaded());
+                    actor.Descriptor.Resources.Spend(pool, Grit(actor));
+                    actor.CombatState.Cooldown.StandardAction = actor.CombatState.Cooldown.MoveAction = 0f;
+                    Game.Instance.UI.SelectionManager.SelectUnit(actor.View, true, false, false);
+                    row["actorId"] = actor.UniqueId;
+                    row["targetId"] = target.UniqueId;
+                    row["itemBefore"] = ItemProof(main);
+                    row["grit"] = Grit(actor);
+                    row["maximum"] = pool.GetMaxAmount(actor.Descriptor);
+                    row["rapid"] = actor.Descriptor.HasFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(RapidReloadPistolChoice));
+                    row["cursor"] = Hover19(target, row, "cursor");
+                    row["promised"] = UnitAttack.EstimateFullAttacks(actor);
+                    row["earned"] = Order17(actor);
+                    row["baseAction"] = Member(Product(PreviewType).GetMethod("Describe", Any).Invoke(null,
+                        new object[] { actor, main }), "Action").ToString();
+                    row["stock"] = stock.Counts();
+                    int start = observer.Shots.Count;
+                    QueueNatural(critical ? 20 : 14);
+                    row["handled"] = new ClickUnitHandler().OnClick(target.View.gameObject, target.Position, 0);
+                    var attack = actor.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(x => !x.IsFinished);
+                    row["commandId"] = Id19(attack);
+                    bool seen = false;
+                    Game.Instance.IsPaused = false;
+                    double began = Now();
+                    yield return Until("unforced single-item recovery", () =>
+                    {
+                        if (!seen && observer.Shots.Skip(start).Any(x => x.Key.Initiator == actor))
+                        {
+                            seen = true;
+                            row["gritOnFirst"] = Grit(actor);
+                            row["standard"] = actor.CombatState.Cooldown.StandardAction;
+                            row["move"] = actor.CombatState.Cooldown.MoveAction;
+                            QueueNatural(14);
+                        }
+                        return attack != null && attack.IsFinished || Now() > began + 12;
+                    }, 70);
+                    CancelNatural();
+                    Game.Instance.IsPaused = true;
+                    var shots = observer.Shots.Skip(start).Where(x => x.Key.Initiator == actor).ToArray();
+                    row["rolls"] = DischargesSince(start, actor, main, attack);
+                    row["critical"] = shots.Length > 0 && shots[0].Key.IsCriticalConfirmed;
+                    row["full"] = attack?.IsFullAttack;
+                    row["forced"] = attack?.ForceFullAttack;
+                    row["native"] = attack?.AllAttacks?.Count;
+                    row["gritAfter"] = Grit(actor);
+                    row["stockAfter"] = stock.Counts();
+                    row["lightning"] = OnUnit(actor, marker) != null;
+                    int count = critical ? 2 : 1;
+                    Expect((int)row["grit"] == 0 && (int)row["maximum"] > 0 && !(bool)row["rapid"] &&
+                        (string)row["baseAction"] == "Move" && (int)row["promised"] == 1 && row["earned"].Count() == 2 &&
+                        (bool)row["handled"] && (bool?)row["forced"] == false && (bool?)row["full"] == true &&
+                        (int?)row["native"] == 2 && (bool)row["critical"] == critical && shots.Length == count &&
+                        (bool)row["lightning"] == critical && ((int?)row["gritOnFirst"] > 0) == critical &&
+                        (int)row["stock"]["paperCartridges"] == 1 && (int)row["stockAfter"]["paperCartridges"] == 2 - count &&
+                        row["rolls"].Count() == count && row["rolls"].Select((r,i) => BoundRoll(row,r,i,"ordinary")).All(v => v),
+                        "unforced single-item Lightning " + critical);
+                }
+                ReleaseWitness(actor, target);
             }
         }
 
@@ -133,7 +293,7 @@ namespace KmgLoaderCompatHarness
             var command = new UnitAttack(first) { ForceFullAttack = true };
             foreach (var w in BoundaryAttack(actor, command, row, stock, new[] { main, off })) yield return w;
             Plan17(command, row);
-            Expect((bool?)row["leftOriginal"] == true && (int)row["attackRolls"] == 2 &&
+            Expect(ValidReplacement19(row) && (bool?)row["leftOriginal"] == true && (int)row["attackRolls"] == 2 &&
                 RollTarget(row, 0) == first.UniqueId && RollTarget(row, 1) == replacement.UniqueId &&
                 row["itemsAfter"].All(i => (int)i["loadedRounds"] == 0),
                 "ordinary Gunslinger lost a legal replacement attack");
@@ -251,20 +411,42 @@ namespace KmgLoaderCompatHarness
                 new[] { typeof(UnitEntityData), typeof(ItemEntityWeapon), typeof(bool) }, null)
                 .Invoke(null, new object[] { actor, item, true }) != null;
 
-        private static string Cursor17(JObject row, string key)
+        // Paired native hover notifications. Do not prime an estimate or set cursor text.
+        private static string Hover19(UnitEntityData target, JObject row, string key)
         {
-            var visible = AttackCursorText();
-            var text = (UnityEngine.Component)Member(Kingmaker.UI.AbilityTarget.PCCursor.Instance, "Text");
-            var selected = Game.Instance.UI.SelectionManagerPC.SelectedUnits;
-            row[key + "Readback"] = new JObject
+            target.View.HandleHoverChange(true);
+            try
             {
-                ["selected"] = new JArray(selected.Select(unit => unit.UniqueId)),
-                ["gamepad"] = Game.Instance.IsControllerGamepad,
-                ["activeSelf"] = text.gameObject.activeSelf,
-                ["activeInHierarchy"] = text.gameObject.activeInHierarchy,
-                ["rawText"] = (string)Member(text, "text")
-            };
-            return visible;
+                var text = (UnityEngine.Component)Member(Kingmaker.UI.AbilityTarget.PCCursor.Instance, "Text");
+                var selected = Game.Instance.UI.SelectionManagerPC.SelectedUnits;
+                row[key + "Readback"] = new JObject
+                {
+                    ["selected"] = new JArray(selected.Select(unit => unit.UniqueId)),
+                    ["target"] = target.UniqueId, ["route"] = "HandleHoverChange",
+                    ["gamepad"] = Game.Instance.IsControllerGamepad,
+                    ["activeSelf"] = text.gameObject.activeSelf,
+                    ["activeInHierarchy"] = text.gameObject.activeInHierarchy,
+                    ["rawText"] = (string)Member(text, "text")
+                };
+                return text.gameObject.activeInHierarchy ? (string)Member(text, "text") : null;
+            }
+            finally { target.View.HandleHoverChange(false); }
+        }
+
+        private static bool ValidLast19(JObject row)
+        {
+            var ui = row["cursorReadback"];
+            const string expected = "1 shot · Main hand · Empty\nNext reload · Paper · Free\n" +
+                "Off hand · Loaded · Paper · Infused\nNext reload · Paper · Free\nOne infused shot per round.";
+            return ui != null && (string)ui["route"] == "HandleHoverChange" && (bool?)ui["gamepad"] == false &&
+                (bool?)ui["activeInHierarchy"] == true && (string)ui["rawText"] == expected &&
+                (string)row["cursor"] == expected && (string)row["actor"] != null &&
+                ui["selected"] is JArray && ui["selected"].Count() == 1 &&
+                (string)ui["selected"][0] == (string)row["actor"] && (string)row["target"] != null &&
+                (string)ui["target"] == (string)row["target"] && (bool?)row["handled"] == true &&
+                (int?)row["uses"] == 1 && (int?)row["clickUses"] == 1 && (bool?)row["clickStable"] == true &&
+                (int?)row["stock"]?["paperCartridges"] == 1 && JToken.DeepEquals(row["stock"], row["clickStock"]) &&
+                (string)row["setup"] == "EP" && (bool?)row["freeMain"] == true && (bool?)row["paper"] == true;
         }
 
         private static JArray Order17(UnitEntityData actor)
@@ -395,22 +577,100 @@ namespace KmgLoaderCompatHarness
         private static UnitEntityData watchedActor17;
         private static UnitUseAbility watchedReload17;
 
-        private static void ObserveOccasion17(UnitDescriptor __0, ItemEntityWeapon __1, Kingmaker.UnitLogic.Abilities.AbilityData __2)
+        private const string Factory19 = "KingmakerGunslinger.Firing.EmptyFirearmAttackCommandPatch";
+        private static int Id19(object value) => value == null ? 0 :
+            System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(value);
+
+        // Delay only the designated fixture iterator, never replace the delivery or its result.
+        private static void Delay19(Kingmaker.UnitLogic.Abilities.AbilityExecutionContext __0,
+            ref IEnumerator<Kingmaker.UnitLogic.Abilities.Components.Base.AbilityDeliveryTarget> __result)
         {
-            if (reloadWatch17 == null || __0.Unit != watchedActor17) return;
-            var cmd = watchedReload17;
-            var detail = new JObject { ["intent"] = Toggle(__0.Unit)?.IsOn, ["used"] = UsedAllowance(__0.Unit),
-                ["item"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(__1),
-                ["hasReload"] = cmd != null, ["started"] = cmd?.IsStarted, ["finished"] = cmd?.IsFinished,
-                ["createdByPlayer"] = cmd?.CreatedByPlayer, ["sameSpell"] = ReferenceEquals(cmd?.Spell, __2),
-                ["inRaw"] = cmd != null && __0.Unit.Commands.Raw.Contains(cmd) };
-            if (cmd != null)
+            if (reloadWatch17 != null && (bool?)reloadWatch17["delay"] == true && watchedReload17 != null &&
+                ReferenceEquals(__0.Ability, watchedReload17.Spell))
+                __result = Pause19(__result, reloadWatch17);
+        }
+
+        private static IEnumerator<Kingmaker.UnitLogic.Abilities.Components.Base.AbilityDeliveryTarget> Pause19(
+            IEnumerator<Kingmaker.UnitLogic.Abilities.Components.Base.AbilityDeliveryTarget> inner, JObject row)
+        {
+            using (inner)
             {
-                object precedes = Product("KingmakerGunslinger.Firing.EmptyFirearmAttackCommandPatch")
-                    .GetMethod("PrecedesAttack", Any).Invoke(null, new object[] { cmd, __0.Unit, __1 });
-                detail["precedes"] = precedes == null ? null : (JToken)(bool)precedes;
+                for (int f = 0; f < 120 && (bool?)row["tick"] != true; f++) yield return null;
+                row["heldUntilTick"] = (bool?)row["tick"] == true;
+                while (inner.MoveNext()) yield return inner.Current;
             }
-            reloadWatch17["occasion"] = detail;
+        }
+
+        private static void Signal19(UnitUseAbility __0)
+        {
+            if (reloadWatch17 == null || !ReferenceEquals(__0, watchedReload17)) return;
+            Trace19("signal", __0.ExecutionProcess?.Context, null);
+            var row = reloadWatch17;
+            if ((bool?)row["delay"] == true && __0.IsFinished && row["scheduled"] == null)
+            {
+                row["scheduled"] = true;
+                Game.Instance.ScheduleAction(() =>
+                {
+                    if (!ReferenceEquals(row, reloadWatch17)) return;
+                    row["tick"] = true;
+                    row["tickUses"] = Uses(watchedActor17);
+                    row["tickStock"] = new AmmunitionScope().Counts();
+                    row["tickResumed"] = Counter(Factory19, "AutoReloadResumedAttacks");
+                    row["tickCancelled"] = Counter(Factory19, "AutoReloadCanceledAttacks");
+                });
+            }
+        }
+
+        private static void ObserveOccasion17(UnitDescriptor __0, ItemEntityWeapon __1,
+            Kingmaker.UnitLogic.Abilities.AbilityData __2, Kingmaker.UnitLogic.Abilities.AbilityExecutionContext __3)
+        {
+            if (reloadWatch17 != null && __0.Unit == watchedActor17)
+                Trace19("decision", __3, __1);
+        }
+
+        private static void Trace19(string phase, Kingmaker.UnitLogic.Abilities.AbilityExecutionContext context, object item)
+        {
+            var cmd = watchedReload17;
+            var cast = cmd == null ? null : Product(Factory19).GetMethod("Cast", Any).Invoke(null, new object[] { cmd.Spell });
+            var events = (JArray)reloadWatch17["events"];
+            events.Add(new JObject
+            {
+                ["phase"] = phase, ["index"] = events.Count, ["frame"] = UnityEngine.Time.frameCount,
+                ["command"] = Id19(cmd), ["context"] = Id19(context),
+                ["item"] = Id19(item ?? (cast == null ? null : Member(cast, "Item"))),
+                ["exact"] = cast != null && context != null && ReferenceEquals(context, cmd.ExecutionProcess?.Context) &&
+                    ReferenceEquals(Member(cast, "Command"), cmd) && ReferenceEquals(context.Ability, cmd.Spell) &&
+                    ReferenceEquals(context.Caster, watchedActor17),
+                ["ended"] = cast != null && (bool)Member(cast, "Ended"),
+                ["committed"] = cast != null && (bool)Member(cast, "Committed"),
+                ["classification"] = cast == null ? null : Member(cast, "Classification").ToString(),
+                ["intent"] = Toggle(watchedActor17)?.IsOn, ["used"] = UsedAllowance(watchedActor17),
+                ["uses"] = Uses(watchedActor17)
+            });
+        }
+
+        private static bool ValidRecovery19(JObject row, bool chemist, bool late)
+        {
+            var ev = row["events"] as JArray;
+            if (ev == null || ev.Count < 3 || (int?)row["command"] == null || (int?)row["command"] == 0 ||
+                (int?)row["context"] == null || (int?)row["context"] == 0 || (int?)row["before"]?["instanceHash"] == null ||
+                ev.Where((e,i) => (int?)e["index"] != i || (bool?)e["exact"] != true ||
+                    (int?)e["command"] != (int?)row["command"] || (int?)e["context"] != (int?)row["context"] ||
+                    (int?)e["item"] != (int?)row["before"]["instanceHash"]).Any()) return false;
+            var decisions = ev.Where(e => (string)e["phase"] == "decision").ToArray();
+            if (decisions.Length != 1 || (string)decisions[0]["classification"] != "Opening" ||
+                (bool?)decisions[0]["committed"] != false || (bool?)ev.Last["ended"] != true ||
+                (bool?)ev.Last["committed"] != true || (string)ev.Last["phase"] != "signal") return false;
+            if (late && ((bool?)decisions[0]["ended"] != true || (bool?)ev[0]["ended"] != true ||
+                (bool?)ev[0]["committed"] != false || (string)ev[0]["phase"] != "signal" ||
+                (bool?)row["heldUntilTick"] != true || (bool?)row["tick"] != true ||
+                (int?)row["tickUses"] != (int?)row["uses"] || !JToken.DeepEquals(row["tickStock"], row["stock"]) ||
+                (long?)row["tickResumed"] != (long?)row["initialResumed"] ||
+                (long?)row["tickCancelled"] != (long?)row["initialCancelled"])) return false;
+            return !chemist || (bool?)row["spentBefore"] == false && (bool?)row["armedBefore"] == true &&
+                (bool?)row["armedAfterClick"] == true && (bool?)decisions[0]["intent"] == true &&
+                (bool?)decisions[0]["used"] == false && (int?)row["usesAfter"] > 0 &&
+                (int?)row["uses"] - (int?)row["usesAfter"] == 1 && (bool?)row["armedAfter"] == true;
         }
 
         private IEnumerable<object> Recover17(UnitEntityData actor, UnitEntityData target, AmmunitionScope stock,
@@ -454,6 +714,8 @@ namespace KmgLoaderCompatHarness
                     if (chemist) Toggle(actor).IsOn = true;
                     row["armedBefore"] = chemist && Toggle(actor).IsOn;
                     row["spentBefore"] = chemist && UsedAllowance(actor);
+                    row["events"] = new JArray();
+                    row["delay"] = chemist && !limb;
                     reloadWatch17 = row;
                     watchedActor17 = actor;
                     watchedReload17 = null;
@@ -468,6 +730,9 @@ namespace KmgLoaderCompatHarness
                     int start = observer.Shots.Count;
                     row["handled"] = new ClickUnitHandler().OnClick(target.View.gameObject, target.Position, 0);
                     var reload = actor.Commands.Raw.OfType<UnitUseAbility>().FirstOrDefault(x => !x.IsFinished);
+                    row["initialResumed"] = resumed;
+                    row["initialCancelled"] = cancelled;
+                    row["command"] = Id19(reload);
                     watchedReload17 = reload;
                     row["armedAfterClick"] = chemist && Toggle(actor).IsOn;
                     var get = Product(native).GetMethod("Get", Any);
@@ -489,12 +754,14 @@ namespace KmgLoaderCompatHarness
                     var command = order == null ? null : Member(order, "Owner") as UnitAttack;
                     row["resumed"] = Counter(factory, "AutoReloadResumedAttacks") - resumed;
                     row["cancelled"] = Counter(factory, "AutoReloadCanceledAttacks") - cancelled;
+                    row["context"] = Id19(reload?.ExecutionProcess?.Context);
                     row["reloadResult"] = reload?.Result.ToString();
                     row["after"] = ItemProof(item);
                     row["rolls"] = DischargesSince(start, actor, item, command);
                     row["stockAfter"] = stock.Counts();
                     row["usesAfter"] = chemist ? Uses(actor) : 0;
-                    Expect((int)row["misfire"] == 1 && (string)row["before"]["condition"] == "Broken" &&
+                    row["timingAndPreference"] = ValidRecovery19(row, chemist, chemist && !limb);
+                    Expect((bool)row["timingAndPreference"] && (int)row["misfire"] == 1 && (string)row["before"]["condition"] == "Broken" &&
                         (int)row["before"]["loadedRounds"] == 0 && (bool)row["alternative"] == limb &&
                         (bool)row["ready"] && (bool)row["handled"] && (bool)row["accepted"] &&
                         (long)row["resumed"] == 1 && (long)row["cancelled"] == 0 &&
@@ -635,7 +902,7 @@ namespace KmgLoaderCompatHarness
                     if (mode == "grit" || mode == "regain")
                     {
                         actor.Descriptor.Resources.Spend(grit, Grit(actor));
-                        row["zeroCursor"] = Cursor17(row, "zeroCursor");
+                        row["zeroCursor"] = Hover19(target, row, "zeroCursor");
                         row["zeroGrit"] = Grit(actor);
                         row["zeroFree"] = Free17(actor, off);
                         if (mode == "grit")
@@ -650,6 +917,8 @@ namespace KmgLoaderCompatHarness
                             ((string)row["zeroCursor"] ?? "").StartsWith(mode == "grit" ? "×0 " : "1 shot "),
                             key + " cannot promise future recovery");
                     }
+                    if (mode == "autoPaid" && !reverse)
+                        actor.Descriptor.Resources.Spend(pool, Math.Max(0, Uses(actor) - 1));
                     row["primary"] = ItemProof(main);
                     row["secondary"] = ItemProof(off);
                     row["class"] = ClassGrant17(actor);
@@ -666,7 +935,7 @@ namespace KmgLoaderCompatHarness
                     row["allowance"] = chemist && UsedAllowance(actor);
                     row["uses"] = chemist ? Uses(actor) : 0;
                     row["stock"] = stock.Counts();
-                    row["cursor"] = Cursor17(row, "cursor");
+                    row["cursor"] = Hover19(target, row, "cursor");
                     var before = Order17(actor);
                     row["beforeOrder"] = before;
                     foreach (var step in before)
@@ -686,11 +955,13 @@ namespace KmgLoaderCompatHarness
                         (string)before[2]["hand"] == "primary";
                     Expect(ready, key + " prerequisites");
                     if (!ready) continue;
-                    if (mode == "autoPaid" && !reverse)
-                    {
-                        actor.Descriptor.Resources.Spend(pool, Math.Max(0, Uses(actor) - 1));
-                        row["uses"] = Uses(actor);
-                    }
+                    row["clickUses"] = chemist ? Uses(actor) : 0;
+                    row["clickStock"] = stock.Counts();
+                    row["clickStable"] = (int)row["uses"] == (int)row["clickUses"] &&
+                        Game.Instance.UI.SelectionManagerPC.SelectedUnits.Count() == 1 &&
+                        ReferenceEquals(Game.Instance.UI.SelectionManagerPC.SelectedUnits.First(), actor) &&
+                        JToken.DeepEquals(row["primary"], ItemProof(main)) && JToken.DeepEquals(row["secondary"], ItemProof(off)) &&
+                        Grit(actor) == (int)row["grit"] && JToken.DeepEquals(row["stock"], row["clickStock"]);
                     int start = observer.Shots.Count;
                     long withheld = Counter(DualType17, "PenaltiesWithheld");
                     QueueNatural(19);
@@ -745,8 +1016,9 @@ namespace KmgLoaderCompatHarness
                         row["numerical"] = ValidHand17(row, expected, claim);
                         Expect((bool?)row["handled"] == true && (string)row["result"] == "Success" &&
                             (bool)row["numerical"], key + " order, numerical bonus or count");
-                        Expect(((string)row["cursor"] ?? "").StartsWith(expected == 2 ? "×2 " : "1 shot ", StringComparison.Ordinal),
-                            key + " cursor");
+                        row["visible"] = mode == "autoPaid" && !reverse ? ValidLast19(row) :
+                            ((string)row["cursor"] ?? "").StartsWith(expected == 2 ? "×2 " : "1 shot ", StringComparison.Ordinal);
+                        Expect((bool)row["visible"], key + " cursor");
                     }
                     if (mode == "autoPaid" && reverse)
                         Expect(row["retained"] is JArray && row["retained"].Values<int>().SequenceEqual(new[] { 0, 1, 2 }) &&
@@ -768,13 +1040,18 @@ namespace KmgLoaderCompatHarness
                             ProductStatic(Bootstrap, "ReloadTestMusketAbility");
                         var emptyItem = openOff ? off : main;
                         int balance = Uses(actor);
+                        var slotData = new Kingmaker.UnitLogic.Abilities.AbilityData(actor.Descriptor.Abilities.GetAbility(ability));
+                        var copies = new List<UnitUseAbility>();
                         foreach (bool cancelled in new[] { true, false })
                         {
                             var prep = new JObject { ["allowance"] = UsedAllowance(actor), ["uses"] = Uses(actor) };
                             row[cancelled ? "cancel" : "manual"] = prep;
                             prep["basicArmed"] = next.IsOn;
                             prep["fullArmed"] = FullAttackArm(actor)?.IsOn;
-                            foreach (var w in ReloadByCommand(actor, ability, prep, cancelled)) yield return w;
+                            foreach (var w in ReloadByCommand(actor, ability, prep, cancelled, slotData, copies)) yield return w;
+                            prep["privateCopy"] = !ReferenceEquals(slotData, copies.Last().Spell) &&
+                                (cancelled || !ReferenceEquals(copies.First().Spell, copies.Last().Spell));
+                            Expect((bool)prep["privateCopy"], key + " shared slot data escaped");
                             prep["item"] = ItemProof(emptyItem);
                             prep["usesAfter"] = Uses(actor);
                             prep["stock"] = stock.Counts();

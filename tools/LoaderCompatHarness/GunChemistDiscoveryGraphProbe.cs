@@ -190,16 +190,22 @@ namespace KmgLoaderCompatHarness
         private static bool ValidClassOrder(JObject profile, bool stacked)
         {
             var list = profile["classOrder"] as JArray;
-            if (list == null || list.Count(x => (string)x["id"] == GunChemistArchetypeGuid) != 1) return false;
+            if (list == null || list.Any(x => !(x is JObject) || x["id"]?.Type != JTokenType.String ||
+                    string.IsNullOrWhiteSpace((string)x["id"]) || !(x["parts"] is JArray)) ||
+                list.Select(x => (string)x["id"]).Distinct(StringComparer.OrdinalIgnoreCase).Count() != list.Count ||
+                list.Count(x => (string)x["id"] == GunChemistArchetypeGuid) != 1) return false;
             int own = list.IndexOf(list.First(x => (string)x["id"] == GunChemistArchetypeGuid));
-            int first = list.TakeWhile(x => !(x["parts"] is JArray) || x["parts"].Count() < 2).Count();
+            int first = list.TakeWhile(x => (x["wrapper"] == null || x["wrapper"].Type == JTokenType.Null) &&
+                x["parts"].Count() == 0).Count();
             if (!stacked) return profile["provider"]?.Type == JTokenType.Null && first == list.Count && own == first - 1;
             if ((string)profile["provider"] != "ZFavoredClass@1.3.1" || first == list.Count || own == 0 || own != first - 1 ||
                 list.Skip(first).Any(x => (string)x["wrapper"] != "ZFavoredClass.StackingArchetypes+CombineArchetypes" ||
                     x["parts"].Count() < 2 || x["parts"].Values<string>().Distinct().Count() != x["parts"].Count() ||
                     x["parts"].Values<string>().Any(id => id == GunChemistArchetypeGuid ||
                         !list.Take(first).Any(y => (string)y["id"] == id)))) return false;
-            return ((string)list[own - 1]["name"] ?? "").IndexOf("Mindchemist", StringComparison.OrdinalIgnoreCase) >= 0;
+            // TweakOrTreat 1.1.0's registered single, independent of localized display text.
+            return (string)list[own - 1]["id"] == "ff0241438902440ba5726c9a8545d1e7" &&
+                (string)list[own - 1]["name"] == "MindchemistArchetype";
         }
 
         private static bool ValidBonusPair(JArray rows, bool chemist)

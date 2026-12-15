@@ -178,7 +178,7 @@ namespace KmgLoaderCompatHarness
                     row["deadAfter"] = victim.Descriptor.State.IsDead;
                     if (ordinary)
                     {
-                        Expect((bool?)row["leftOriginal"] == true && (int)row["attackRolls"] == 2 &&
+                        Expect(ValidReplacement19(row) && (bool?)row["leftOriginal"] == true && (int)row["attackRolls"] == 2 &&
                             RollTarget(row, 0) == victim.UniqueId && RollTarget(row, 1) == target.UniqueId &&
                             (long)row["sequenceBoundaries"] == 1 && (long)row["liveDischarges"] == 0 &&
                             (int)row["usesSpent"] == 0 && row["itemsAfter"].All(i => (int)i["loadedRounds"] == 0),
