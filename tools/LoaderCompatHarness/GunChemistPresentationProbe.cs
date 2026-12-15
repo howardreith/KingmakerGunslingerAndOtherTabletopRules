@@ -65,6 +65,135 @@ namespace KmgLoaderCompatHarness
             return texts;
         }
 
+        private IEnumerable<object> CaptureRulesTip(TooltipTrigger trigger, string key, string expected,
+            JObject rows, JArray photos)
+        {
+            if (trigger == null) { Expect(false, "missing native tooltip " + key); yield break; }
+            try
+            {
+                trigger.ShowTooltipManual(true);
+                foreach (object w in Frames(26)) yield return w;
+                string[] facts = VisibleTexts().Select(Plain).Where(t => t != null &&
+                    (t.Contains("Misfire") || t.Contains("damage die") || t.Contains("per rest") ||
+                    t.Contains("Dragon's Breath") || t.Contains("Loaded:"))).Distinct().ToArray();
+                rows[key + "Texts"] = new JArray(facts);
+                foreach (object w in CaptureGc(photos, "rules-" + key)) yield return w;
+                Expect(facts.Any(t => t.Contains(expected)), key + " visible tooltip missing " + expected);
+            }
+            finally { trigger.ShowTooltipManual(false); trigger.OnPointerExit(null); }
+            foreach (object w in Frames(10)) yield return w;
+        }
+
+        private IEnumerable<object> InventoryRulesTip(UnitEntityData character, ItemEntity item, string key,
+            string expected, JObject rows, JArray photos)
+        {
+            SelectAsPlayer(character);
+            foreach (object w in Frames(15)) yield return w;
+            var opened = new JObject();
+            rows[key] = opened;
+            foreach (object w in OpenInventoryFor(character, opened)) yield return w;
+            foreach (object w in Frames(20)) yield return w;
+            try
+            {
+                var slot = StashSlot(item) ?? UnityEngine.Object.FindObjectsOfType<InventorySlotGc>()
+                    .FirstOrDefault(s => s.gameObject.activeInHierarchy && ReferenceEquals(s.Item, item));
+                if (slot == null) { Expect(false, key + " item slot missing"); yield break; }
+                if (slot == StashSlot(item)) RevealIconRow(slot.transform);
+                var trigger = slot.GetComponentInChildren<TooltipTrigger>(true) ?? slot.GetComponentInParent<TooltipTrigger>();
+                foreach (object w in CaptureRulesTip(trigger, key, expected, rows, photos)) yield return w;
+            }
+            finally { CloseServiceWindow(); }
+            foreach (object w in Frames(18)) yield return w;
+        }
+
+        private IEnumerator<object> GunChemistRulesUi()
+        {
+            var photos = new JArray();
+            var rows = new JObject { ["screenshots"] = photos };
+            Record["rulesUi"] = rows;
+            Game.Instance.IsPaused = true;
+            var chemist = StarterCompanion(Near(2f, 3f));
+            chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
+            Level(chemist, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
+                ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid), 8);
+            var set = ProductStatic(GunChemistRuntimeType, "Blueprints");
+            var resource = (BlueprintAbilityResource)Member(set, "Resource");
+            var stability = (BlueprintFeature)Member(set, "ChemicalStability");
+            if (!chemist.Descriptor.HasFact(stability)) chemist.Descriptor.AddFact(stability);
+            var next = Toggle(chemist);
+            var pistol = new ItemEntityWeapon(Firearm("Pistol"));
+            var hand = chemist.Body.HandsEquipmentSets[0].PrimaryHand;
+            hand.InsertItem(pistol);
+            chemist.Body.CurrentHandEquipmentSetIndex = 0;
+            chemist.View.HandsEquipment.UpdateAll();
+            var craft = Crafting();
+            var bag = Game.Instance.Player.Inventory;
+            using (var ammo = new AmmunitionScope())
+            {
+                ammo.Exactly(20, 20, 10);
+                bag.Add(craft.Kit, 1);
+                bag.Add(craft.Dragon, 5);
+                PaperMode(chemist, false);
+                PrepareLoad(chemist, pistol, resource, next, false);
+                SelectAsPlayer(chemist);
+                foreach (object w in Frames(32)) yield return w;
+                var group = ActionBarManager.Instance.Group.GroupElements.First(v => v.SlotType == ActionBarSlotType.Spell);
+                if (!group.ToggleState) group.OnClick();
+                foreach (object w in Frames(22)) yield return w;
+                var slots = group.GetComponentsInChildren<ActionBarGroupSlot>(false);
+                var recipes = new Dictionary<string, BlueprintAbility>
+                {
+                    ["basic"] = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("8d7bb3a3e9444600b636fa58076a219b"),
+                    ["paper"] = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("936ffac5400b46b3a72fe503e0947288"),
+                    ["flare"] = craft.CraftFlare, ["dragon"] = craft.CraftDragon
+                };
+                foreach (var recipe in recipes)
+                {
+                    var slot = slots.FirstOrDefault(s => ReferenceEquals(SlotFact(s), recipe.Value));
+                    var trigger = slot == null ? null : (TooltipTrigger)Member(slot, "Tooltip");
+                    foreach (object w in CaptureRulesTip(trigger, recipe.Key, "one batch per rest", rows, photos)) yield return w;
+                }
+                // Ask the native tooltip to render the actual owned feature, anchored on the crafting palette.
+                var anchor = slots.First(s => ReferenceEquals(SlotFact(s), craft.CraftFlare));
+                var feature = anchor.gameObject.AddComponent<TooltipTrigger>();
+                try
+                {
+                    feature.SetObject(craft.Gunsmithing);
+                    foreach (object w in CaptureRulesTip(feature, "feature", "one batch per rest", rows, photos)) yield return w;
+                }
+                finally { UnityEngine.Object.Destroy(feature); }
+                if (group.ToggleState) group.OnClick();
+                var kit = bag.Items.First(i => i.Blueprint == craft.Kit);
+                foreach (object w in InventoryRulesTip(chemist, kit, "kit", "one batch per rest", rows, photos)) yield return w;
+                foreach (object w in InventoryRulesTip(chemist, pistol, "ordinary", ", Misfire 1,", rows, photos)) yield return w;
+                PrepareLoad(chemist, pistol, resource, next, true);
+                rows["live"] = ItemProof(pistol);
+                foreach (object w in InventoryRulesTip(chemist, pistol, "stable", ", Misfire 0,", rows, photos)) yield return w;
+                Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(40));
+                foreach (object w in InventoryRulesTip(chemist, pistol, "expired", ", Misfire 1,", rows, photos)) yield return w;
+                PrepareLoad(chemist, pistol, resource, next, true);
+                hand.RemoveItem(false);
+                if (!bag.Contains(pistol)) bag.Add(pistol);
+                foreach (object w in InventoryRulesTip(chemist, pistol, "stowed", "Base Misfire 1,", rows, photos)) yield return w;
+                var other = StarterCompanion(Near(-3f, 2f));
+                Level(other, Blueprint<BlueprintCharacterClass>("class"), null, 1);
+                other.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(pistol);
+                other.Body.CurrentHandEquipmentSetIndex = 0;
+                other.View.HandsEquipment.UpdateAll();
+                rows["otherLive"] = ItemProof(pistol);
+                foreach (object w in InventoryRulesTip(other, pistol, "transferred", ", Misfire 5,", rows, photos)) yield return w;
+                var cone = new ItemEntityWeapon(Firearm("Blunderbuss"));
+                hand.InsertItem(cone);
+                SetState(cone, EmptyNormal());
+                var breath = Activatable(chemist, (BlueprintActivatableAbility)Member(Cartridges(), "UseDragonsBreath"));
+                breath.IsOn = true;
+                rows["breathLoad"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                breath.IsOn = false;
+                foreach (object w in InventoryRulesTip(chemist, cone, "breath", "natural 1 on either damage die", rows, photos)) yield return w;
+            }
+            Expect(photos.Count == 12 && photos.All(p => ((string)p).EndsWith(".png")), "F27 capture set incomplete");
+        }
+
         private IEnumerator<object> GunChemistPresentation()
         {
             var rows = new JObject();
