@@ -191,6 +191,40 @@ namespace KmgLoaderCompatHarness
                     .Where(c => c != null).Select(c => c.GetType().Name).Distinct()) };
         }
 
+        private static bool ValidContact(JObject row, int code, bool miss, bool immune)
+        {
+            var attempts = row["attempts"] as JArray;
+            if (attempts == null || attempts.Count == 0 || attempts.Count > 3 || (int?)row["activeAfter"] != 0 ||
+                (int?)row["failures"] != 0 || (int?)row["itemAfter"]?["loadedRounds"] != 0 ||
+                (int?)row["itemAfter"]?["instanceHash"] != (int?)row["item"]?["instanceHash"]) return false;
+            foreach (var previous in attempts.Take(attempts.Count - 1))
+                if ((bool?)previous["finished"] != true || (int?)previous["loadedRoundsAfter"] != 1 ||
+                    !(previous["discharges"] is JArray) || previous["discharges"].Any() ||
+                    (int?)previous["deliveries"] != 0 || (int?)previous["impacts"] != 0 ||
+                    (int?)previous["rings"] != 0) return false;
+            var last = attempts.Last as JObject;
+            var rolls = last?["discharges"] as JArray;
+            bool paid = code >= 0, delivered = paid && !miss;
+            bool visible = delivered && !immune;
+            int rings = visible && code == 1 ? 1 : 0;
+            if (last == null || (bool?)last["finished"] != true || (string)last["result"] != "Success" ||
+                (int?)last["loadedRoundsAfter"] != 0 || rolls == null || rolls.Count != 1 ||
+                !BoundRoll(last, rolls[0], 0, paid ? "live" : "ordinary")) return false;
+            var roll = rolls[0];
+            string kind = code == 2 ? "Acid" : code == 3 ? "Force" : code == 4 ? "Holy" : "Fire";
+            string expected = kind + "/" + (string)row["targetId"] + "/" + (string)row["actorId"] + "/" + code;
+            return (string)roll["actorId"] == (string)row["actorId"] &&
+                (string)roll["targetId"] == (string)row["targetId"] &&
+                (int?)roll["itemId"] == (int?)row["item"]?["instanceHash"] &&
+                (bool?)roll["observed"]?["hit"] == !miss && (bool?)roll["delivered"] == delivered &&
+                (int?)row["liveDischargesDelta"] == (paid ? 1 : 0) &&
+                (int?)row["deliveriesDelta"] == (delivered ? 1 : 0) && (int?)last["deliveries"] == (int?)row["deliveriesDelta"] &&
+                (int?)row["impactCount"] == (visible ? 1 : 0) && (int?)last["impacts"] == (int?)row["impactCount"] &&
+                (int?)row["rings"] == rings && (int?)last["rings"] == rings &&
+                (visible ? (int?)roll["applied"] > 0 && (string)roll["contact"] == expected &&
+                    (string)row["lastCue"] == expected : (int?)roll["applied"] == 0 && (string)roll["contact"] == null);
+        }
+
         private IEnumerable<object> ObserveContacts(UnitEntityData chemist, UnitEntityData target,
             ItemEntityWeapon pistol, BlueprintAbilityResource pool, ActivatableAbility next, object set, JObject rows, bool explosionOnly = false)
         {
@@ -205,12 +239,14 @@ namespace KmgLoaderCompatHarness
             foreach (BlueprintFeature feature in features.Values) chemist.Descriptor.AddFact(feature);
             chemist.Descriptor.AddFact((BlueprintFeature)Member(set, "ExplodingBullet"));
             var rig = UnityEngine.Object.FindObjectOfType<Kingmaker.View.CameraRig>();
+            int originalBonus = chemist.Stats.AdditionalAttackBonus.BaseValue;
             Vector3 was = rig == null ? Vector3.zero : rig.GetPosition();
             try
             {
                 if (rig != null) rig.ScrollToImmediately((chemist.Position + target.Position) * 0.5f);
                 foreach (int code in explosionOnly ? new[] { 1 } : new[] { -1, 0, 2, 3, 4, 1 })
                 {
+                    chemist.Stats.AdditionalAttackBonus.BaseValue = 100;
                     yield return GameSeconds(6.5);
                     // Exploding Bullet is a class discovery. Only converted discoveries live in this dictionary.
                     var toggle = code < 1 ? null : Owned(chemist, code == 1 ?
@@ -222,15 +258,41 @@ namespace KmgLoaderCompatHarness
                     string label = "cue-" + (code < 0 ? "ordinary" : code.ToString());
                     foreach (var wait in FireHeld(chemist, target, rows, label)) yield return wait;
                     rows[label]["rings"] = Convert.ToInt32(ProductStatic(CueType, "Rings")) - rings;
-                    Expect((int)rows[label]["rings"] == (code == 1 ? 1 : 0), "unexpected number of adjacent splash cues");
-                    Expect((int)rows[label]["activeAfter"] == 0 && (int)rows[label]["impactCount"] == (code < 0 ? 0 :
-                        (long)rows[label]["deliveriesDelta"] > 0 ? 1 : 0), label + " impact or lifetime mismatch");
+                    Expect(ValidContact((JObject)rows[label], code, false, false),
+                        label + " missing or unrelated delivery, effect or cleanup");
+                }
+                if (!explosionOnly)
+                {
+                    var immunity = NativeFireImmunity();
+                    if (immunity == null) throw new InvalidOperationException("No fire immunity control");
+                    foreach (bool miss in new[] { true, false })
+                    {
+                        yield return GameSeconds(6.5);
+                        var witness = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 5f);
+                        try
+                        {
+                            yield return GameSeconds(0.5);
+                            if (!miss) witness.Descriptor.AddFact(immunity);
+                            chemist.Stats.AdditionalAttackBonus.BaseValue = miss ? -100 : 100;
+                            PrepareLoad(chemist, pistol, pool, next, true);
+                            string label = miss ? "cue-miss" : "cue-immune";
+                            int rings = Convert.ToInt32(ProductStatic(CueType, "Rings"));
+                            foreach (var w in FireHeld(chemist, witness, rows, label)) yield return w;
+                            rows[label]["rings"] = Convert.ToInt32(ProductStatic(CueType, "Rings")) - rings;
+                            if (!miss) rows[label]["immunity"] = immunity.AssetGuid;
+                            Expect(ValidContact((JObject)rows[label], 0, miss, !miss), label + " control failed");
+                        }
+                        finally { RemoveWitness(witness); }
+                    }
                 }
             }
-            finally { if (rig != null) rig.ScrollToImmediately(was); }
+            finally
+            {
+                chemist.Stats.AdditionalAttackBonus.BaseValue = originalBonus;
+                if (rig != null) rig.ScrollToImmediately(was);
+            }
         }
 
-        // Native player order. No ForceFullAttack, cooldown bypass or synthetic order queue.
         private IEnumerable<object> PlayerFollowUps(JObject rows, AmmunitionScope stock, BlueprintFeature rapid)
         {
             var controls = new JObject();
@@ -280,11 +342,12 @@ namespace KmgLoaderCompatHarness
                     SetState(item, EmptyNormal());
                     ProductReload(unit, Ammo("BlackPowder"), Ammo("LeadBall"));
                     Game.Instance.UI.SelectionManager.SelectUnit(unit.View, true, false, false);
-                    int n = UnitAttack.EstimateFullAttacks(unit);
+                    // No estimate warm-up. Exercise the patched native cursor and read its actual TMP field.
+                    string displayed = AttackCursorText();
                     int available = paper && scenario != "autoOff" ? 2 : 1;
                     string label = (gunChemist ? "chemist-" : "gunslinger-") + scenario;
                     var row = new JObject { ["actorId"] = unit.UniqueId, ["targetId"] = foe.UniqueId,
-                        ["input"] = "ClickUnitHandler.OnClick", ["estimate"] = n, ["auto"] = unit.AutoUseAbility != null,
+                        ["input"] = "ClickUnitHandler.OnClick", ["cursor"] = displayed, ["auto"] = unit.AutoUseAbility != null,
                         ["supply"] = paper ? "paper" : "basic", ["flareBefore"] = inventory.Count(craft.Flare),
                         ["before"] = stock.Counts(), ["usesBefore"] = gunChemist ? Uses(unit) : 0, ["itemBefore"] = ItemProof(item),
                         ["standardBefore"] = unit.CombatState.Cooldown.StandardAction,
@@ -321,15 +384,16 @@ namespace KmgLoaderCompatHarness
                     row["planned"] = command == null ? null : new JArray(command.AllAttacks.Select(a => Hand(unit, a.Weapon)));
                     row["standardAfter"] = unit.CombatState.Cooldown.StandardAction;
                     row["moveAfter"] = unit.CombatState.Cooldown.MoveAction;
-                    var rolls = DischargesSince(shots, unit, item);
+                    row["commandResult"] = command?.Result.ToString();
+                    row["finished"] = command != null && command.IsFinished;
+                    row["acted"] = command != null && command.IsActed;
+                    row["interrupted"] = command == null ||
+                        command.Result == Kingmaker.UnitLogic.Commands.Base.UnitCommand.ResultType.Interrupt;
+                    row["action"] = command?.Type.ToString();
+                    row["flareAfter"] = inventory.Count(craft.Flare);
+                    var rolls = DischargesSince(shots, unit, item, command);
                     row["discharges"] = rolls;
-                    Expect(n == available && command != null && command.IsFinished && rolls.Count == available &&
-                        (available == 2 ? CommittedPair(row, paid ? "live" : "ordinary", "ordinary") :
-                        (string)rolls[0]["receipt"] == (paid ? "live" : "ordinary") + "/1/0") &&
-                        (!miss || (!(bool)rolls[0]["observed"]["hit"] && (int)row["impactCount"] == 0)) &&
-                        (int)row["usesBefore"] == (int)row["usesAfter"] && (!paid || toggle.IsOn) &&
-                        (int)row["before"]["paperCartridges"] - (int)row["after"]["paperCartridges"] == available - 1 &&
-                        inventory.Count(craft.Flare) == (int)row["flareBefore"], label + " preview or exact committed sequence");
+                    Expect(ValidClick(row, available, paid, miss), label + " cursor, command, action or discharge mismatch");
                 }
                 RemoveWitness(foe);
             }
@@ -357,22 +421,84 @@ namespace KmgLoaderCompatHarness
         }
 
         private const string PreviewType = "KingmakerGunslinger.Firing.FirearmAttackPreview";
-        private static bool CommittedPair(JObject row, string opener, string follow)
+        private static string AttackCursorText()
         {
-            var rolls = (JArray)row["discharges"];
-            return rolls.Count == 2 && (int)rolls[0]["rollId"] != (int)rolls[1]["rollId"] &&
-                (string)rolls[0]["receipt"] == opener + "/1/0" && (string)rolls[1]["receipt"] == follow + "/1/0";
+            var controller = Game.Instance.CursorController;
+            var method = controller.GetType().GetMethod("SetCursor", Any, null,
+                new[] { typeof(Texture2D), typeof(Sprite), typeof(bool), typeof(bool), typeof(string) }, null);
+            method.Invoke(controller, new object[] { Game.Instance.BlueprintRoot.Cursors.AttackCursor, null, false, false, "" });
+            var cursor = Kingmaker.UI.AbilityTarget.PCCursor.Instance;
+            var text = (Component)Member(cursor, "Text");
+            return text.gameObject.activeInHierarchy ? (string)Member(text, "text") : null;
         }
 
-        private JArray DischargesSince(int start, UnitEntityData shooter, ItemEntityWeapon item)
+        private static bool BoundRoll(JObject row, JToken roll, int ordinal, string layer)
+        {
+            return roll != null && (bool?)roll["bound"] == true && (int?)roll["ordinal"] == ordinal &&
+                (long?)roll["receiptId"] > 0 && (int?)roll["rollId"] != null &&
+                (string)roll["hand"] == "primary" && (string)roll["receipt"] == layer + "/1/0" &&
+                (int?)roll["commandId"] != null && (int?)roll["commandId"] == (int?)(row["command"] ?? row["commandId"]) &&
+                (string)roll["actorId"] != null && (string)roll["actorId"] == (string)row["actorId"] &&
+                (string)roll["targetId"] != null && (string)roll["targetId"] == (string)row["targetId"] &&
+                (int?)roll["itemId"] != null && (int?)roll["itemId"] == (int?)row["itemBefore"]?["instanceHash"];
+        }
+
+        private static bool CommittedPair(JObject row, string opener, string follow)
+        {
+            var rolls = row["discharges"] as JArray;
+            return rolls != null && rolls.Count == 2 && (string)row["commandResult"] == "Success" &&
+                BoundRoll(row, rolls[0], 0, opener) && BoundRoll(row, rolls[1], 1, follow) &&
+                (int)rolls[0]["rollId"] != (int)rolls[1]["rollId"] &&
+                (long)rolls[0]["receiptId"] != (long)rolls[1]["receiptId"];
+        }
+
+        private static bool ValidClick(JObject row, int expected, bool paid, bool miss)
+        {
+            var rolls = row["discharges"] as JArray;
+            string cursor = (string)row["cursor"];
+            string first = paid ? "live" : "ordinary";
+            bool full = expected == 2;
+            return (bool?)row["handled"] == true && (bool?)row["finished"] == true && (bool?)row["acted"] == true &&
+                (bool?)row["interrupted"] == false && (string)row["commandResult"] == "Success" &&
+                (bool?)row["full"] == full && (string)row["action"] == "Standard" &&
+                (double?)row["standardBefore"] == 0 && (double?)row["standardAfter"] > 0 &&
+                (double?)row["moveBefore"] == 0 && (double?)row["moveAfter"] == 0 &&
+                cursor != null && cursor.StartsWith(full ? "×2 · " : "1 shot · ", StringComparison.Ordinal) &&
+                row["planned"] is JArray && row["planned"].Count() == expected &&
+                row["planned"].All(x => (string)x == "primary") && rolls != null && rolls.Count == expected &&
+                (full ? CommittedPair(row, first, "ordinary") : BoundRoll(row, rolls[0], 0, first)) &&
+                (bool?)rolls[0]["observed"]?["hit"] == !miss && (!full || (bool?)rolls[1]["observed"]?["hit"] == true) &&
+                (!miss || (int?)row["impactCount"] == 0) && (int?)row["usesBefore"] != null &&
+                (int?)row["usesBefore"] == (int?)row["usesAfter"] && (!paid || (bool?)row["preference"] == true) &&
+                (int?)row["before"]?["paperCartridges"] - (int?)row["after"]?["paperCartridges"] == expected - 1 &&
+                (int?)row["flareBefore"] != null && (int?)row["flareBefore"] == (int?)row["flareAfter"] &&
+                (int?)row["itemAfter"]?["loadedRounds"] == 0 &&
+                (int?)row["itemBefore"]?["instanceHash"] == (int?)row["itemAfter"]?["instanceHash"];
+        }
+
+        private JArray DischargesSince(int start, UnitEntityData shooter, ItemEntityWeapon item, UnitAttack command)
         {
             var method = Product(PreviewType).GetMethod("Committed", Any);
             var result = new JArray();
             foreach (var pair in observer.Shots.Skip(start).Where(v =>
                 v.Key.Initiator == shooter && ReferenceEquals(v.Key.Weapon, item)))
             {
+                var binding = Product(PreviewType).GetMethod("CommitBinding", Any).Invoke(null, new object[] { pair.Key });
+                var owner = binding == null ? null : Member(binding, "Command");
+                bool bound = owner != null && ReferenceEquals(command, owner) &&
+                    ReferenceEquals(Member(binding, "Actor"), shooter) && ReferenceEquals(command.Executor, shooter) &&
+                    ReferenceEquals(Member(binding, "Target"), pair.Key.Target) &&
+                    ReferenceEquals(command.Target, pair.Key.Target) && ReferenceEquals(Member(binding, "Item"), item);
                 result.Add(new JObject
                 {
+                    ["bound"] = bound, ["ordinal"] = !bound ? -1 : (int)Member(binding, "Index"),
+                    ["commandId"] = !bound ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(owner),
+                    ["receiptId"] = !bound ? 0 : (long)Member(binding, "Sequence"),
+                    ["hand"] = !bound ? null : ReferenceEquals(Member(binding, "Slot"), shooter.Body.PrimaryHand)
+                        ? "primary" : ReferenceEquals(Member(binding, "Slot"), shooter.Body.SecondaryHand) ? "secondary" : "other",
+                    ["delivered"] = bound && (bool)Member(binding, "Delivered"),
+                    ["applied"] = !bound ? 0 : (int)Member(binding, "Applied"),
+                    ["contact"] = !bound ? null : (string)Member(binding, "Contact"),
                     ["rollId"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(pair.Key),
                     ["actorId"] = shooter.UniqueId, ["targetId"] = pair.Key.Target.UniqueId,
                     ["itemId"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(item),
@@ -435,7 +561,7 @@ namespace KmgLoaderCompatHarness
             row["commandResult"] = command.Result.ToString();
             row["isFullAttack"] = command.IsFullAttack;
             row["plannedAttacks"] = command.AllAttacks.Count;
-            row["discharges"] = DischargesSince(shots, shooter, pistol);
+            row["discharges"] = DischargesSince(shots, shooter, pistol, command);
             row["attackRolls"] = ((JArray)row["discharges"]).Count;
             row["paperSpent"] = paperBefore - Game.Instance.Player.Inventory.Count(paper);
             row["commandId"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(command);

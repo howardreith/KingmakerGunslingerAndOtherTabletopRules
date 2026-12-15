@@ -36,27 +36,27 @@ namespace KingmakerGunslinger.DomainTests
             // Owner log 10207 and 10225. A miss still consumes the chamber.
             foreach (bool live in new[] { false, true })
             {
-                var move = DualFirearmAttackPlanPolicy.PlanFullAttack(order, Loaded(1), Unusable(), 11, false);
+                var move = DualFirearmAttackPlanPolicy.PlanFullAttack(order, Loaded(1), Unusable(), 11, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
                 Assertions.Equal(1, move.AvailableCount, "Move reload limits the ordinary and live opener " + live);
                 Assertions.Equal(2, DualFirearmAttackPlanPolicy.PlanFullAttack(order, FreeReloads(1),
-                    Unusable(), 1, false).AvailableCount, "one paid inline reload");
+                    Unusable(), 1, false, default(KingmakerGunslinger.Firing.OrdnanceBudget)).AvailableCount, "one paid inline reload");
             }
             foreach (bool fast in new[] { false, true })
                 Assertions.Equal(fast ? 2 : 1, DualFirearmAttackPlanPolicy.PlanFullAttack(
-                    new[] { S, P }, Loaded(1), Loaded(1), 0, false, true, true, fast).AvailableCount,
+                    new[] { S, P }, Loaded(1), Loaded(1), 0, false, new OrdnanceBudget(true, true, false, fast, false, 0, 0)).AvailableCount,
                     "two paid chambers require repeat permission");
             var reached = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder,
-                FreeReloads(1), FreeReloads(1), 1, false);
+                FreeReloads(1), FreeReloads(1), 1, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.Equal(3, reached.AvailableCount, "contingent attacks are not promised");
             Assertions.Equal(2, DualFirearmAttackPlanPolicy.PlanFullAttack(new[] { P, S, P },
-                Lightning(0), Lightning(1), Plenty, true).AvailableCount, "one Lightning across both hands");
+                Lightning(0), Lightning(1), Plenty, true, default(KingmakerGunslinger.Firing.OrdnanceBudget)).AvailableCount, "one Lightning across both hands");
             Assertions.Equal(1, DualFirearmAttackPlanPolicy.PlanFullAttack(new[] { P, S, P },
-                Unusable(), Loaded(1), Plenty, true).AvailableCount, "the other loaded hand survives");
+                Unusable(), Loaded(1), Plenty, true, default(KingmakerGunslinger.Firing.OrdnanceBudget)).AvailableCount, "the other loaded hand survives");
         }
 
         private static void DualPlanKeepsEveryAttackWhenBothPistolsCanFire()
         {
-            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, FreeReloads(1), FreeReloads(1), Plenty, false);
+            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, FreeReloads(1), FreeReloads(1), Plenty, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.True(plan.Kept.SequenceEqual(new[] { 0, 1, 2, 3, 4, 5 }),
                 "With legal free reloads on both pistols every natively planned attack stays: " + string.Join(",", plan.Kept));
             Assertions.True(plan.OffHandAttackClaimed, "Kept attacks on both hands claim the off-hand attack.");
@@ -67,7 +67,7 @@ namespace KingmakerGunslinger.DomainTests
 
         private static void DualPlanLimitsEachPistolToItsOwnRounds()
         {
-            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, Loaded(1), Loaded(1), Plenty, false);
+            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, Loaded(1), Loaded(1), Plenty, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.True(plan.Kept.SequenceEqual(new[] { 0, 1 }),
                 "Two preloaded pistols without free reloads make exactly their first shots: " + string.Join(",", plan.Kept));
             Assertions.True(plan.OffHandAttackClaimed, "Both first shots claim the off-hand attack.");
@@ -77,7 +77,7 @@ namespace KingmakerGunslinger.DomainTests
         {
             // Primary loaded with a free reload, off hand empty with none: the off hand's three attacks are lost; the
             // primary keeps only its own three, and nothing moves across.
-            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, FreeReloads(1), Loaded(0), Plenty, false);
+            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, FreeReloads(1), Loaded(0), Plenty, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.True(plan.Kept.SequenceEqual(new[] { 0, 2, 4 }),
                 "Only the primary's own scheduled attacks stay: " + string.Join(",", plan.Kept));
             Assertions.False(plan.OffHandAttackClaimed,
@@ -86,7 +86,7 @@ namespace KingmakerGunslinger.DomainTests
 
         private static void DualPlanOffHandOnlyKeepsItsScheduledAttacks()
         {
-            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, Loaded(0), FreeReloads(1), Plenty, false);
+            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, Loaded(0), FreeReloads(1), Plenty, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.True(plan.Kept.SequenceEqual(new[] { 1, 3, 5 }),
                 "With the primary unable to fire, the off-hand pistol keeps every scheduled attack it can supply, with its " +
                 "native hand and penalties: " + string.Join(",", plan.Kept));
@@ -96,13 +96,13 @@ namespace KingmakerGunslinger.DomainTests
         private static void DualPlanSharesFiniteAmmunition()
         {
             // Both pistols empty, both with a legal free reload, one cartridge left: one shot, not two.
-            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, FreeReloads(0), FreeReloads(0), 1, false);
+            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, FreeReloads(0), FreeReloads(0), 1, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.True(Affordable(plan).SequenceEqual(new[] { 0 }),
                 "One shared cartridge supplies one scheduled attack: " + string.Join(",", Affordable(plan)));
             Assertions.False(plan.OffHandAttackClaimed, "An unaffordable off-hand attack claims no two-weapon penalty.");
             Assertions.True(plan.Kept.SequenceEqual(new[] { 0, 2, 4 }),
                 "Later main-hand slots stay contingent; without an off-hand claim no off-hand slot is kept: " + string.Join(",", plan.Kept));
-            DualFirearmAttackPlan two = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, FreeReloads(1), FreeReloads(1), 2, false);
+            DualFirearmAttackPlan two = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, FreeReloads(1), FreeReloads(1), 2, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.True(Affordable(two).SequenceEqual(new[] { 0, 1, 2, 3 }),
                 "Two loaded chambers plus two shared reloads supply four attacks in schedule order: " + string.Join(",", Affordable(two)));
             Assertions.True(two.Kept.SequenceEqual(new[] { 0, 1, 2, 3, 4, 5 }),
@@ -115,39 +115,39 @@ namespace KingmakerGunslinger.DomainTests
             // it goes to the off hand's first scheduled attack, once.
             HandResources primary = new HandResources(1, true, false, true);
             HandResources secondary = new HandResources(0, true, false, true);
-            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, primary, secondary, Plenty, true);
+            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, primary, secondary, Plenty, true, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.True(Affordable(plan).SequenceEqual(new[] { 0, 1 }),
                 "The primary's chamber, then the off hand via the one Lightning Reload: " + string.Join(",", Affordable(plan)));
             Assertions.Equal<PlannedAttackHand?>(S, plan.LightningHand, "Lightning Reload is planned for the off-hand pistol.");
             Assertions.Equal(PlannedShotSource.LightningReload, plan.Sources[1], "The off hand's shot is Lightning-supplied.");
-            DualFirearmAttackPlan none = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, Lightning(0), Lightning(0), 0, true);
+            DualFirearmAttackPlan none = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, Lightning(0), Lightning(0), 0, true, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.False(none.HasAttack, "Lightning Reload still needs ammunition.");
         }
 
         private static void DualPlanRefusesWhenNeitherPistolCanFire()
         {
-            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, Loaded(0), Loaded(0), Plenty, false);
+            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, Loaded(0), Loaded(0), Plenty, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.False(plan.HasAttack, "Neither pistol can fire, so the command makes no attack.");
             Assertions.Equal<PlannedAttackHand?>(null,
                 DualFirearmAttackPlanPolicy.SelectSingleAttack(Loaded(0), Loaded(0), Plenty, false), "No single attack either.");
-            Assertions.False(DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, Unusable(), Unusable(), Plenty, true).HasAttack,
+            Assertions.False(DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, Unusable(), Unusable(), Plenty, true, default(KingmakerGunslinger.Firing.OrdnanceBudget)).HasAttack,
                 "Wrecked or held-back pistols make no attack whatever their resources.");
         }
 
         private static void DualPlanKeepsOtherLimbsAndOrder()
         {
             var hands = new List<PlannedAttackHand> { P, S, P, PlannedAttackHand.Other };
-            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, Loaded(1), Loaded(1), Plenty, false);
+            DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, Loaded(1), Loaded(1), Plenty, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.True(plan.Kept.SequenceEqual(new[] { 0, 1, 3 }),
                 "Additional limbs are never filtered and native order is kept: " + string.Join(",", plan.Kept));
 
             // Neither pistol can fire (both empty, one with only a contingent reload route): the pistol slots go, but the
             // native attack that uses neither pistol keeps its place.
-            DualFirearmAttackPlan unusable = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, FreeReloads(0), Loaded(0), 0, false);
+            DualFirearmAttackPlan unusable = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, FreeReloads(0), Loaded(0), 0, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.True(unusable.HasAttack && unusable.Kept.SequenceEqual(new[] { 3 }) &&
                 unusable.Sources.SequenceEqual(new[] { PlannedShotSource.Other }),
                 "An independent limb attack survives two pistols that cannot fire: " + string.Join(",", unusable.Kept));
-            DualFirearmAttackPlan wrecked = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, Unusable(), Unusable(), Plenty, true);
+            DualFirearmAttackPlan wrecked = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, Unusable(), Unusable(), Plenty, true, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.True(wrecked.Kept.SequenceEqual(new[] { 3 }) && !wrecked.OffHandAttackClaimed,
                 "Two unusable pistols leave only the limb attack, with no off-hand claim.");
         }

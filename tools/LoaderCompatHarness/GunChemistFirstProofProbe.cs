@@ -154,6 +154,9 @@ namespace KmgLoaderCompatHarness
             shots[label] = row;
             bool observe = label.StartsWith("cue-", StringComparison.Ordinal);
             var frames = new JArray();
+            row["actorId"] = shooter.UniqueId;
+            row["targetId"] = target.UniqueId;
+            int failed = observe ? Convert.ToInt32(ProductStatic(CueType, "Failed")) : 0;
             int impacts = observe ? Convert.ToInt32(ProductStatic(CueType, "Impacts")) : 0;
             ItemEntityWeapon weapon = shooter.Body.PrimaryHand.MaybeWeapon;
             row["item"] = ItemProof(weapon);
@@ -164,6 +167,10 @@ namespace KmgLoaderCompatHarness
             row["attempts"] = attempts;
             for (int attempt = 1; attempt <= 3; attempt++)
             {
+                int shotStart = observer.Shots.Count;
+                int cueStart = observe ? Convert.ToInt32(ProductStatic(CueType, "Impacts")) : 0;
+                int ringStart = observe ? Convert.ToInt32(ProductStatic(CueType, "Rings")) : 0;
+                long deliveryStart = Counter(GunChemistRuntimeType, "Deliveries");
                 QueueNatural(19);
                 shooter.CombatState.Cooldown.StandardAction = 0f;
                 shooter.CombatState.Cooldown.MoveAction = 0f;
@@ -184,7 +191,19 @@ namespace KmgLoaderCompatHarness
                 yield return GameSeconds(2.0);
                 CancelNatural();
                 JObject state = FullState(weapon);
-                attempts.Add(new JObject { ["result"] = command.Result.ToString(), ["loadedRoundsAfter"] = state["loadedRounds"] });
+                var attemptRow = new JObject { ["result"] = command.Result.ToString(), ["finished"] = command.IsFinished,
+                    ["commandId"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(command),
+                    ["actorId"] = shooter.UniqueId, ["targetId"] = target.UniqueId, ["itemBefore"] = row["item"].DeepClone(),
+                    ["loadedRoundsAfter"] = state["loadedRounds"] };
+                attempts.Add(attemptRow);
+                if (observe)
+                {
+                    attemptRow["discharges"] = DischargesSince(shotStart, shooter, weapon, command);
+                    attemptRow["deliveries"] = Counter(GunChemistRuntimeType, "Deliveries") - deliveryStart;
+                    attemptRow["impacts"] = Convert.ToInt32(ProductStatic(CueType, "Impacts")) - cueStart;
+                    attemptRow["rings"] = Convert.ToInt32(ProductStatic(CueType, "Rings")) - ringStart;
+                    if (!command.IsFinished || attemptRow["discharges"].Any()) break;
+                }
                 row["commandResult"] = command.Result.ToString();
                 // A command the native combat start interrupted before the shot leaves the round loaded; try again.
                 if (state["loadedRounds"] != null && (int)state["loadedRounds"] == 0) break;
@@ -196,6 +215,7 @@ namespace KmgLoaderCompatHarness
                 row["activeAfter"] = Convert.ToInt32(ProductStatic(CueType, "Active"));
                 row["impactCount"] = Convert.ToInt32(ProductStatic(CueType, "Impacts")) - impacts;
                 row["lastCue"] = (string)ProductStatic(CueType, "Last");
+                row["failures"] = Convert.ToInt32(ProductStatic(CueType, "Failed")) - failed;
             }
             row["targetDamage"] = hpBefore - target.HPLeft;
             row["deliveriesDelta"] = Counter(GunChemistRuntimeType, "Deliveries") - deliveries;

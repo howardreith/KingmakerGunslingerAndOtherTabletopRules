@@ -1,6 +1,6 @@
 {
   "name": "gun-chemist-discovery-graph-stacking",
-  "description": "Recorded provider profile. Gun Chemist GC11 with Call of the Wild: the same discovery-graph audit after CotW's late patches.",
+  "description": "GC11 exact stacked provider profile. Requires active ZFavoredClass 1.3.1, verified combinations, Mindchemist and both Bonus Bombs leaves.",
   "ownerMods": [
     "CallOfTheWild",
     "CraftMagicItems",
@@ -35,8 +35,8 @@
           },
           {
             "op": "kmgDeedLifecycle",
-            "label": "gun-chemist-discovery-graph-cotw",
-            "match": "gunChemistDiscoveryGraph",
+            "label": "gun-chemist-discovery-graph-stacking",
+            "match": "gunChemistDiscoveryGraphStacking",
             "invariants": {
               "class": "abca4797366d4df0831a418eee39069a",
               "grit": "9876b3e744dd422b9c259d19861ad222",

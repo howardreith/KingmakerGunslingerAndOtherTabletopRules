@@ -262,6 +262,11 @@ namespace KmgLoaderCompatHarness
                 if (controller.State.SelectedClass != alchemist) yield break;
                 foreach (object w in Frames(30)) yield return w;
                 var items = UnityEngine.Object.FindObjectsOfType<CharBuildSelectorItem>().Where(item => item != null && item.gameObject.activeInHierarchy).ToList();
+                var ordered = items.Where(item => item.Archetype != null && item.CharacterClass == alchemist)
+                    .OrderByDescending(item => item.transform.position.y).ToList();
+                record["drawnIds"] = new JArray(ordered.Select(item => item.Archetype.AssetGuid));
+                record["catalogIds"] = new JArray(alchemist.Archetypes.Select(a => a.AssetGuid));
+                Expect(JToken.DeepEquals(record["drawnIds"], record["catalogIds"]), "drawn archetype order differs from catalog");
                 record["archetypeRows"] = new JArray(items.Where(item => item.Archetype != null).Select(item => item.Archetype.name));
                 CharBuildSelectorItem row = items.FirstOrDefault(item => item.Archetype == archetype);
                 record["gunChemistRow"] = row != null;
@@ -353,7 +358,7 @@ namespace KmgLoaderCompatHarness
                 var drawn = selector.SelectorLayerBody.SelectorItems.Where(r => r != null && r.gameObject.activeInHierarchy && r.Feature != null && r.Feature.Feature != null).ToList();
                 record["rows"] = new JArray(drawn.Select(r => new JObject
                 {
-                    ["name"] = r.Feature.Feature.Name, ["blueprint"] = r.Feature.Feature.name, ["selectable"] = r.Toggle.interactable,
+                    ["id"] = r.Feature.Feature.AssetGuid, ["name"] = r.Feature.Feature.Name, ["blueprint"] = r.Feature.Feature.name, ["selectable"] = r.Toggle.interactable,
                     ["drawnSprite"] = ((Image)Member(r, "m_ItemIcon")) != null && ((Image)Member(r, "m_ItemIcon")).sprite != null ? ((Image)Member(r, "m_ItemIcon")).sprite.name : null
                 }));
                 foreach (object w in CaptureGc(photos, "discoveries")) yield return w;

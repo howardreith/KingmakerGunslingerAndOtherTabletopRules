@@ -13,6 +13,8 @@ using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UI;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Commands;
+using KingmakerGunslinger.Ammunition;
+using Kingmaker.UnitLogic;
 using KingmakerGunslinger.Actions;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.GunChemist;
@@ -37,7 +39,8 @@ namespace KingmakerGunslinger.Firing
                 "No further shots.", "Reload unavailable.", "One infused shot per round.", "Dragon’s Breath requires the cone action.",
                 "No area dispel or alchemical damage. Only the splash rider applies.",
                 "No ordnance effect on a cone. Dispelling requires a direct hit.", "1 shot", "1 attack",
-                "Basic", "Infused", "Ordinary", "Expired", "Empty", "Off hand", "Free", "Move", "Standard",
+                "Main hand", "Loaded", "Next reload", "Reload, then 1 shot", "Reload only",
+                "No ammunition left.", "Other attack only.", "Basic", "Infused", "Ordinary", "Expired", "Empty", "Off hand", "Free", "Move", "Standard",
                 "Full round", "Unavailable", "Flare", "Paper", "Dragon’s Breath", "Free once", "No loose ammunition.",
                 "No paper cartridges.", "No flare cartridges.", "No dragon's breath cartridges." })
                 Text[value] = LocalizationService.Create("KMG.Firearm.Preview." +
@@ -71,6 +74,40 @@ namespace KingmakerGunslinger.Firing
         private static readonly ConditionalWeakTable<RuleAttackRoll, string> Discharges =
             new ConditionalWeakTable<RuleAttackRoll, string>();
 
+        private sealed class Binding
+        {
+            internal UnitAttack Command;
+            internal object Slot;
+            internal int Index;
+            internal object Item, Actor, Target;
+            internal long Sequence;
+            internal string Contact;
+            internal int Applied;
+            internal bool Delivered;
+
+        }
+
+        private static long _receipt;
+        private static readonly ConditionalWeakTable<RuleAttackRoll, Binding> Bindings =
+            new ConditionalWeakTable<RuleAttackRoll, Binding>();
+
+        internal static void RecordContact(RuleAttackRoll roll, UnitEntityData target, int applied, string contact)
+        {
+            Binding binding;
+            if (Bindings.TryGetValue(roll, out binding) && ReferenceEquals(binding.Target, target))
+            {
+                binding.Delivered = true;
+                binding.Applied = applied;
+                binding.Contact = contact;
+            }
+        }
+
+        internal static object CommitBinding(RuleAttackRoll roll)
+        {
+            Binding binding;
+            return Bindings.TryGetValue(roll, out binding) ? binding : null;
+        }
+
         internal static string Committed(RuleAttackRoll roll)
         {
             string value;
@@ -80,8 +117,20 @@ namespace KingmakerGunslinger.Firing
         internal static void Record(RuleAttackRoll roll, bool paid, int before, int after)
         {
             Discharges.GetValue(roll, _ => (paid ? "live" : "ordinary") + "/" + before + "/" + after);
-            UnitAttack command = GunChemistRuntime.FullAttackOf(roll);
+            var actor = roll.Initiator;
+            var attack = roll.RuleAttackWithWeapon;
+            if (attack == null || actor == null || actor.Commands == null) return;
+            var command = actor.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(c => ReferenceEquals(c.LastAttackRule, attack));
             if (command == null) return;
+            var step = command.PlannedAttack;
+            if (step != null && ReferenceEquals(step.Weapon, roll.Weapon) && ReferenceEquals(command.Target, roll.Target))
+                Bindings.GetValue(roll, _ => new Binding
+                {
+                    Command = command, Slot = step.Hand, Index = command.GetAttackIndex(),
+                    Actor = actor, Item = step.Weapon, Target = roll.Target,
+                    Sequence = System.Threading.Interlocked.Increment(ref _receipt)
+                });
+            if (!command.IsFullAttack) return;
             var entry = Events.GetValue(command, _ => new Progress());
             entry.Completed++;
             entry.LastPaid = paid;
@@ -131,7 +180,7 @@ namespace KingmakerGunslinger.Firing
             internal SelectedCartridgeSupply Supply;
             internal EffectiveReloadAction Action;
             internal bool Auto, Lightning, Available;
-            internal string Reason, Layer;
+            internal string Reason, Layer, Loaded;
             internal string Label
             {
                 get
@@ -140,7 +189,8 @@ namespace KingmakerGunslinger.Firing
                         Supply == SelectedCartridgeSupply.DragonsBreath ? "Dragon’s Breath" : Supply.ToString();
                     string cost = Action == EffectiveReloadAction.FullRound ? "Full round" :
                         Action == EffectiveReloadAction.Unknown ? "Unavailable" : Action.ToString();
-                    return T(Layer) + " · " + T(supply) + " · " + (Lightning && Action != EffectiveReloadAction.Free ?
+                    return (Loaded == null ? T(Layer) : T("Loaded") + " · " + T(Loaded) + " · " + T(Layer)) +
+                        "\n" + T("Next reload") + " · " + T(supply) + " · " + (Lightning && Action != EffectiveReloadAction.Free ?
                         T("Free once") + " (" + T(cost) + ")" : T(cost));
                 }
             }
@@ -159,6 +209,11 @@ namespace KingmakerGunslinger.Firing
                 Action = next.Plan == null ? EffectiveReloadAction.Unknown : next.Plan.Action,
                 Lightning = DualFirearmAttackRuntime.FreeLightning(actor, item, true) != null
             };
+            var loaded = CartridgeResolutionRuntime.LoadedProfile(item);
+            if (loaded != null)
+                info.Loaded = loaded.SourceKind == ReloadAmmunitionSourceKind.PaperCartridge ? "Paper" :
+                    loaded.SourceKind == ReloadAmmunitionSourceKind.FlareCartridge ? "Flare" :
+                    loaded.SourceKind == ReloadAmmunitionSourceKind.DragonsBreathCartridge ? "Dragon’s Breath" : "Basic";
             var live = GunChemistRuntime.PreviewLayer(item);
             info.Layer = live != null ? "Infused" : GunChemistRuntime.HasExpiredLayer(item) ? "Expired" :
                 next.Firearm == null || next.Firearm.Repository.State.IsEmpty ? "Empty" : "Ordinary";
@@ -172,37 +227,64 @@ namespace KingmakerGunslinger.Firing
             return info;
         }
 
-        internal static int Count(UnitEntityData actor, IList<ItemEntityWeapon> order, out string label)
+        internal static int Count(UnitEntityData actor, IList<ItemEntityWeapon> order, out string label, bool single = false)
         {
             label = null;
             if (actor == null || actor.Descriptor == null || BlueprintBootstrap.BasicAmmunition == null)
                 return order.Count;
             var items = FirearmUseEligibility.HeldFirearms(actor);
             if (items.Count == 0 || !order.Any(items.Contains) || !items.All(Hydrated)) return order.Count;
-            if (!FirearmUseEligibility.MayFire(actor)) return order.Count(x => !items.Contains(x));
             var main = items[0];
             var off = items.Count > 1 ? items[1] : null;
+            var info = Describe(actor, main);
+            bool turn = TurnBased.Controllers.CombatController.IsInTurnBasedCombat();
+            ExactEquippedFirearmContext firearm;
+            string ignored;
+            if (off == null && ExactEquippedFirearmResolver.TryResolve(actor.Descriptor, out firearm, out ignored))
+            {
+                // The cursor describes a new player order. It never claims one.
+                var decision = EmptyFirearmAttackCommandPatch.SingleDecision(actor, firearm, true,
+                    () => order.Any(item => !items.Contains(item)));
+                if (decision == EmptyFirearmCommandDisposition.UseOther ||
+                    !AutomaticAttackPolicy.SuppliesCommand(decision))
+                {
+                    int others = decision == EmptyFirearmCommandDisposition.UseOther ? order.Count(x => !items.Contains(x)) : 0;
+                    if (single) others = Math.Min(1, others);
+                    label = "×" + others + " · " + info.Label + "\n" +
+                        T(others > 0 ? "Other attack only." : info.Reason ?? "Reload unavailable.");
+                    return others;
+                }
+                if (decision == EmptyFirearmCommandDisposition.QueueReload &&
+                    (info.Action != EffectiveReloadAction.Free || info.Supply == SelectedCartridgeSupply.DragonsBreath))
+                {
+                    bool shot = info.Supply != SelectedCartridgeSupply.DragonsBreath &&
+                        AutomaticAttackPolicy.CanFollowOpeningReload(false, info.Action == EffectiveReloadAction.Move,
+                            turn, actor.HasStandardAction(), actor.HasFullRoundAction());
+                    label = T(shot ? "Reload, then 1 shot" : "Reload only") + "\n" + info.Label;
+                    return shot ? 1 : 0;
+                }
+            }
+            if (!FirearmUseEligibility.MayFire(actor)) return order.Count(x => !items.Contains(x));
             var hands = order.Select(item => ReferenceEquals(item, main) ? PlannedAttackHand.Primary :
                 off != null && ReferenceEquals(item, off) ? PlannedAttackHand.Secondary : PlannedAttackHand.Other).ToList();
             int stock = 0;
-            var first = DualFirearmAttackRuntime.Resources(actor, main, false, false, false, ref stock);
-            var second = DualFirearmAttackRuntime.Resources(actor, off, false, false, false, ref stock);
-            bool firstPaid = GunChemistRuntime.PreviewLayer(main) != null;
-            bool secondPaid = GunChemistRuntime.PreviewLayer(off) != null;
-            bool repeat = GunChemistRuntime.HasFastOrdnance(actor.Descriptor);
+            var first = DualFirearmAttackRuntime.Resources(actor, main, true, false, true, ref stock);
+            var second = DualFirearmAttackRuntime.Resources(actor, off, true, false, true, ref stock);
             var plan = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, first, second, stock,
-                first.LightningEligible || second.LightningEligible, firstPaid, secondPaid, repeat);
-            var info = Describe(actor, main);
+                first.LightningEligible || second.LightningEligible, GunChemistRuntime.Budget(actor, main, off));
             var other = off == null ? null : Describe(actor, off);
-            int count = plan.AvailableCount;
+            int count = single ? Math.Min(1, plan.AvailableCount) : plan.AvailableCount;
             bool mixed = hands.Contains(PlannedAttackHand.Other);
-            label = (count == 1 ? (T(mixed ? "1 attack" : "1 shot")) : "×" + count) + " · " + info.Label;
+            label = (count == 1 ? (T(mixed ? "1 attack" : "1 shot")) : "×" + count) + " · " +
+                (other == null ? "" : T("Main hand") + " · ") + info.Label;
             if (other != null) label += "\n" + T("Off hand") + " · " + other.Label;
-            if (count < order.Count)
+            if (count < order.Count && (!single || count == 0))
             {
-                string why = firstPaid && secondPaid && !repeat ? "One infused shot per round." :
-                    info.Reason ?? (other == null ? null : other.Reason) ??
-                    (stock == 0 ? "Reload unavailable." : "No further free reloads.");
+                var limiting = plan.LimitedHand == PlannedAttackHand.Secondary ? other : info;
+                string why = plan.Limit == AttackLimit.Paid ? "One infused shot per round." :
+                    plan.Limit == AttackLimit.Supply ? "No ammunition left." :
+                    plan.Limit == AttackLimit.Lightning ? "No further free reloads." :
+                    limiting.Reason ?? "Reload unavailable.";
                 label += "\n" + T(why);
             }
             return count;
@@ -223,19 +305,27 @@ namespace KingmakerGunslinger.Firing
                 var bp = __instance.Blueprint;
                 if (bp == null || __instance.Caster == null || BlueprintBootstrap.BasicAmmunition == null) return;
                 bool reload = ReferenceEquals(bp, BlueprintBootstrap.ReloadTestMusketAbility);
-                if (!reload && !bp.ComponentsArray.Any(c => c is Scatter.ScatterShotAbilityLogic ||
-                        c is DragonsBreathConeAbilityLogic)) return;
+                bool scatter = bp.ComponentsArray.Any(c => c is Scatter.ScatterShotAbilityLogic);
+                bool breath = bp.ComponentsArray.Any(c => c is DragonsBreathConeAbilityLogic);
+                if (!reload && !scatter && !breath) return;
                 var actor = __instance.Caster.Unit;
                 foreach (var item in FirearmUseEligibility.HeldFirearms(actor))
                 {
                     if (!Hydrated(item)) continue;
                     var info = Describe(actor, item);
-                    __result += "\n" + item.Name + " · " + info.Label;
-                    if (info.Reason != null) __result += " " + T(info.Reason);
+                    __result += "\n" + T(ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon, item) ?
+                        "Main hand" : "Off hand") + " · " + item.Name + " · " + info.Label;
+                    if (scatter)
+                    {
+                        var refusal = CartridgeResolutionRuntime.ScatterRefusal(item);
+                        if (refusal != null) { __result += " " + T(refusal); continue; }
+                    }
+                    if (breath && !CartridgeResolutionRuntime.HoldsDragonsBreath(item)) continue;
                     var live = GunChemistRuntime.PreviewLayer(item);
                     if (!reload && live != null && OrdnanceConversionDamage.ExchangesDamage(live.RiderFlags))
                         __result += "\n" + T(AreaWarning(live.ModifierCode));
-                    if (reload && GunChemistRuntime.DispellingArmed(actor.Descriptor) &&
+                    if (reload && info.Supply == SelectedCartridgeSupply.DragonsBreath &&
+                        GunChemistRuntime.DispellingArmed(actor.Descriptor) &&
                         (GunChemistRuntime.IntentArmed(actor.Descriptor) || GunChemistRuntime.InfuseFullAttackArmed(actor.Descriptor)))
                         __result += "\n" + T(AreaWarning(GunChemistRuntime.ArmedModifier(actor.Descriptor)));
                 }
@@ -249,6 +339,23 @@ namespace KingmakerGunslinger.Firing
             internal string Label;
             internal List<ItemEntityWeapon> Order;
             internal ItemEntityWeapon Primary, Secondary;
+            internal float Read;
+            internal int Signature;
+        }
+
+        // Cheap invalidation for effects and stance changes. The bounded fallback
+        // also covers other providers changing the earned list without a new fact.
+        private static int Signature(UnitEntityData actor)
+        {
+            int value = actor.Body.AdditionalLimbs == null ? 0 : actor.Body.AdditionalLimbs.Count;
+            unchecked
+            {
+                foreach (var buff in actor.Descriptor.Buffs.RawFacts)
+                    value = value * 31 + RuntimeHelpers.GetHashCode(buff);
+                foreach (var stance in actor.Descriptor.ActivatableAbilities.Enumerable)
+                    if (stance.IsOn) value = value * 31 + RuntimeHelpers.GetHashCode(stance);
+            }
+            return value;
         }
 
         [ThreadStatic] private static Estimate _reading;
@@ -292,6 +399,8 @@ namespace KingmakerGunslinger.Firing
                 if (order.Count > __result) return;
                 while (order.Count < __result) order.Add(null); // other limbs
                 reading.Order = order;
+                reading.Read = UnityEngine.Time.realtimeSinceStartup;
+                reading.Signature = Signature(reading.Actor);
                 reading.Primary = reading.Actor.Body.PrimaryHand.MaybeWeapon;
                 reading.Secondary = reading.Actor.Body.SecondaryHand.MaybeWeapon;
                 __result = Count(reading.Actor, order, out reading.Label);
@@ -319,6 +428,7 @@ namespace KingmakerGunslinger.Firing
                 bool single = turn && game.TurnBasedCombatController.CurrentTurn != null &&
                     !game.TurnBasedCombatController.CurrentTurn.EnabledFullAttack;
                 if (!Recent.TryGetValue(actor, out last) ||
+                    AutomaticAttackPolicy.RefreshOrder(last.Signature, Signature(actor), UnityEngine.Time.realtimeSinceStartup, last.Read) ||
                     !ReferenceEquals(last.Primary, actor.Body.PrimaryHand.MaybeWeapon) ||
                     !ReferenceEquals(last.Secondary, actor.Body.SecondaryHand.MaybeWeapon))
                 {
@@ -328,8 +438,7 @@ namespace KingmakerGunslinger.Firing
                     if (!Recent.TryGetValue(actor, out last)) return;
                 }
                 string label;
-                int count = Count(actor, last.Order, out label);
-                if (single && count > 1) return;
+                Count(actor, last.Order, out label, single);
                 if (label != null) text = label;
             }
         }

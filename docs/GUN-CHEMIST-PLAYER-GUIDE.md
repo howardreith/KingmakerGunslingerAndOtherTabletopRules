@@ -66,8 +66,8 @@ select one star per infusion. Precise Bomb spares you, allies and neutral creatu
 riders on Exploding Bullet, Scatter Shot and Dragon’s Breath. The underlying attack and Flare still affect them.
 
 Dispelling works only on a direct hit. On Scatter and Dragon’s Breath you give up alchemical damage and get
-no area dispel. Blinding, Tanglefoot or Choking can still affect splash recipients. Avoid buying a pure Dispelling
-infusion for a cone unless you intend to use a direct attack instead.
+no area dispel. Blinding, Tanglefoot or Choking can still affect splash recipients. For a direct dispel, load Basic, Paper or Flare.
+A loaded Dragon’s Breath cartridge can only fire through the cone action. Changing the selector affects the next reload.
 
 ## Before ordering an attack
 

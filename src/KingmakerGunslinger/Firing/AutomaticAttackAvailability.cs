@@ -95,17 +95,9 @@ namespace KingmakerGunslinger.Firing
             if (!unavailable && !dual && classGrit &&
                 ExactEquippedFirearmResolver.TryResolve(unit.Descriptor, out single, out ignored))
             {
-                var disposition = EmptyFirearmAttackCommandPatch.SingleDisposition(unit, single);
-                if (!AutomaticAttackPolicy.SuppliesCommand(disposition))
-                {
-                    // Counting attacks triggers a rule. Avoid it for the common single item
-                    // with no other weapon or additional limb.
-                    bool possibleAlternative = (primary != null && secondary != null) || limbs != 0;
-                    unavailable = !possibleAlternative || FirearmUseEligibility.OtherAttackSlot(unit) == null;
-                    if (unavailable) reason = disposition == EmptyFirearmCommandDisposition.RejectWrecked
-                        ? single.Firearm.ItemDisplayName + " is Wrecked."
-                        : single.Firearm.ItemDisplayName + " is unloaded.";
-                }
+                var disposition = EmptyFirearmAttackCommandPatch.SingleDecision(unit, single, false);
+                unavailable = !AutomaticAttackPolicy.SuppliesCommand(disposition);
+                if (unavailable) reason = single.Firearm.ItemDisplayName + ": " + disposition;
             }
             bool report = AutomaticAttackPolicy.ReportsChange(answer.Known, answer.Unavailable, unavailable);
             answer.Known = true;

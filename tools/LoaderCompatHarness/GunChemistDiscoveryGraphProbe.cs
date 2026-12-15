@@ -160,7 +160,74 @@ namespace KmgLoaderCompatHarness
             finally { RemoveWitness(ordinary); }
         }
 
-        private IEnumerator<object> GunChemistDiscoveryGraph()
+        // Independent native identities, including Fast, Breath, Extra and the
+        // single Cursed Bomb family. Disabled rows are still offered rows.
+        private static readonly string[] ReplacedDiscoveryIds =
+        {
+            "1ee30ffd28843b84282b04e5d4e8bc7b", "bfbaa0dd74b9909459e462cd8b091177",
+            "1747eefb19e4e6649be836c5ae4ccc60", "c3da68b2222768b4f9352fefd29ad15c",
+            "b3c99d01b29d836498595c1cfadc07aa", "b3c6cb76d5b11cf4c8314d7b1c7b9b8b",
+            "bf8f80f3a492e7946924e1cd9c4b0867", "1d0e812131f345742adca6431d5bc4fe",
+            "92085b99a3fd6e34b85f0e2bb67a17ba", "c186762d98c6a96459cc9302c6f49258",
+            "54c57ce67fa1d9044b1b3edc459e05e2", FastBombsFeatureGuid
+        };
+
+        private static bool ValidDiscoveryOffers(JToken view, bool chemist, string[] conversions)
+        {
+            var ids = view?["offeredIds"] as JArray;
+            var enabled = view?["selectableIds"] as JArray;
+            if (ids == null || enabled == null || !ids.Any() || conversions.Length != 9 ||
+                conversions.Distinct().Count() != conversions.Length) return false;
+            string[] offered = ids.Values<string>().ToArray();
+            string[] selectable = enabled.Values<string>().ToArray();
+            if (selectable.Any(id => !offered.Contains(id)) ||
+                conversions.Any(id => offered.Count(x => x == id) > 1 || selectable.Count(x => x == id) > 1)) return false;
+            if (chemist) return !offered.Any(ReplacedDiscoveryIds.Contains);
+            return !selectable.Any(conversions.Contains) && offered.Contains(ReplacedDiscoveryIds[0]);
+        }
+
+        private static bool ValidClassOrder(JObject profile, bool stacked)
+        {
+            var list = profile["classOrder"] as JArray;
+            if (list == null || list.Count(x => (string)x["id"] == GunChemistArchetypeGuid) != 1) return false;
+            int own = list.IndexOf(list.First(x => (string)x["id"] == GunChemistArchetypeGuid));
+            int first = list.TakeWhile(x => !(x["parts"] is JArray) || x["parts"].Count() < 2).Count();
+            if (!stacked) return profile["provider"]?.Type == JTokenType.Null && first == list.Count && own == first - 1;
+            if ((string)profile["provider"] != "ZFavoredClass@1.3.1" || !(profile["activeSettings"] is JObject) ||
+                !profile["activeSettings"].Any() || first == list.Count || own == 0 || own != first - 1 ||
+                list.Skip(first).Any(x => (string)x["wrapper"] != "ZFavoredClass.StackingArchetypes+CombineArchetypes" ||
+                    x["parts"].Count() < 2 || x["parts"].Values<string>().Distinct().Count() != x["parts"].Count() ||
+                    x["parts"].Values<string>().Any(id => id == GunChemistArchetypeGuid ||
+                        !list.Take(first).Any(y => (string)y["id"] == id)))) return false;
+            return ((string)list[own - 1]["name"] ?? "").IndexOf("Mindchemist", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool ValidBonusPair(JArray rows, bool chemist)
+        {
+            return rows.Count == 2 && new[] { "c505a41104f4478abc15b931f4155337", "ef3178904ea401132d5b9911273078ff" }
+                .All(id => rows.Count(x => (string)x["id"] == id && (bool?)x["guard"] == true &&
+                    (bool?)x["allows"] == !chemist) == 1);
+        }
+
+        // Only the enabled provider's effective boolean settings. Never copy paths or configuration files.
+        private static JObject ProviderSwitches(System.Reflection.Assembly assembly)
+        {
+            var settings = new JObject();
+            if (assembly == null) return settings;
+            foreach (var type in assembly.GetTypes().Where(t => t.Name == "Main" || t.Name == "StackingArchetypes"))
+                foreach (var field in type.GetFields(Any).Where(f => f.IsStatic))
+                {
+                    if (field.FieldType == typeof(bool)) settings[type.Name + "." + field.Name] = (bool)field.GetValue(null);
+                    if (field.Name.IndexOf("setting", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    var value = field.GetValue(null);
+                    if (value == null) continue;
+                    foreach (var flag in value.GetType().GetFields(Any).Where(f => f.FieldType == typeof(bool)))
+                        settings[field.Name + "." + flag.Name] = (bool)flag.GetValue(value);
+                }
+            return settings;
+        }
+
+        private IEnumerator<object> GunChemistDiscoveryGraph(bool stacked = false)
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
@@ -170,22 +237,30 @@ namespace KmgLoaderCompatHarness
             Record["graph"] = rows;
             rows["mods"] = new JArray(UnityModManagerNet.UnityModManager.modEntries.Where(entry => entry.Active)
                 .Select(entry => entry.Info.Id + "@" + entry.Info.Version));
+            var provider = UnityModManagerNet.UnityModManager.modEntries.SingleOrDefault(entry =>
+                entry.Active && entry.Info.Id == "ZFavoredClass");
+            rows["requestedProfile"] = stacked ? "stacking" : "no ZFavoredClass";
+            rows["provider"] = provider == null ? null : provider.Info.Id + "@" + provider.Info.Version;
+            rows["activeSettings"] = ProviderSwitches(provider?.Assembly);
             rows["archetypes"] = new JArray(alchemist.Archetypes.Select(value => value.name));
             var entriesInOrder = new JArray();
             rows["classOrder"] = entriesInOrder;
-            int boundary = -1;
             foreach (var candidate in alchemist.Archetypes)
             {
                 var wrapper = candidate.ComponentsArray.FirstOrDefault(c => c != null &&
+                    provider != null && c.GetType().Assembly == provider.Assembly &&
                     c.GetType().FullName == "ZFavoredClass.StackingArchetypes+CombineArchetypes");
                 var parts = wrapper?.GetType().GetField("archetypes", Any)?.GetValue(wrapper) as BlueprintArchetype[];
-                if (parts != null && parts.Length > 1 && boundary < 0) boundary = entriesInOrder.Count;
                 entriesInOrder.Add(new JObject { ["id"] = candidate.AssetGuid, ["name"] = candidate.name,
+                    ["wrapper"] = wrapper?.GetType().FullName,
                     ["parts"] = new JArray((parts ?? new BlueprintArchetype[0]).Select(x => x.AssetGuid)) });
             }
-            int own = Array.FindIndex(alchemist.Archetypes, a => a.AssetGuid == GunChemistArchetypeGuid);
-            Expect(own >= 0 && alchemist.Archetypes.Count(a => a.AssetGuid == GunChemistArchetypeGuid) == 1 &&
-                own == (boundary < 0 ? alchemist.Archetypes.Length : boundary) - 1, "Gun Chemist order on the final class list");
+            rows["profileMatched"] = ValidClassOrder(rows, stacked);
+            Expect((bool)rows["profileMatched"], stacked ?
+                "Exact stacked profile not observed. Check version, active settings, Mindchemist and wrappers." :
+                "Unexpected provider or misplaced Gun Chemist in control");
+            var conversionIds = converted.Select(feature => feature.AssetGuid).ToArray();
+            rows["conversionIds"] = new JArray(conversionIds);
             rows["providerChoices"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintFeature>().Where(f =>
                 f.name.IndexOf("Spike", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 f.name.IndexOf("BonusBomb", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -262,11 +337,13 @@ namespace KmgLoaderCompatHarness
                         var detail = RouteIdentity(leaf);
                         detail["allows"] = guard == null || guard.Check(null, unit.Descriptor, null);
                         bonus.Add(detail);
-                        Expect(guard != null && (bool)detail["allows"] == !chemistView, "wrong Bonus Bombs guard " + id);
+                        detail["guard"] = guard != null;
+                    Expect(guard != null && (bool)detail["allows"] == !chemistView, "wrong Bonus Bombs guard " + id);
                     }
                     var routes = new JArray();
                     row["nativeExclusions"] = routes;
-                    foreach (string id in new[] { "92085b99a3fd6e34b85f0e2bb67a17ba", FastBombsFeatureGuid,
+                    if (stacked) Expect(ValidBonusPair(bonus, chemistView), "missing or invalid Bonus Bombs pair");
+                foreach (string id in new[] { "92085b99a3fd6e34b85f0e2bb67a17ba", FastBombsFeatureGuid,
                         "c186762d98c6a96459cc9302c6f49258", "54c57ce67fa1d9044b1b3edc459e05e2" })
                     {
                         var native = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(id);
@@ -300,7 +377,32 @@ namespace KmgLoaderCompatHarness
                         }
                     AdvanceGraphUnit(unit, alchemist, 19);
                     row["at20"] = OfferedAtNextLevel(unit, alchemist, converted);
-                    row["bombsFact"] = HasGuid(unit, BombsFeatureGuid);
+                    if (fullRoster)
+                {
+                    foreach (int level in new[] { 2, 4, 6, 8, 10, 12, 16, 20 })
+                    {
+                        var selections = row["at" + level]["selections"] as JObject;
+                        var discoveries = selections?.Properties().Select(x => x.Value)
+                            .Where(x => (string)x["selectionGuid"] == "cd86c437488386f438dcc9ae727ea2a6").ToArray();
+                        Expect(discoveries != null && (level == 20 || discoveries.Length > 0),
+                            "missing discovery list at " + level);
+                        foreach (var discovery in discoveries ?? new JToken[0])
+                        {
+                            Expect(ValidDiscoveryOffers(discovery, chemistView, conversionIds), "wrong visible IDs at " + level);
+                            foreach (var conversion in converted)
+                            {
+                                var gate = conversion.ComponentsArray.OfType<PrerequisiteClassLevel>()
+                                    .FirstOrDefault(g => g.CharacterClass == alchemist);
+                                bool eligible = chemistView && (gate == null || level >= gate.Level) &&
+                                    !discovery["roster"].Any(x => (string)x["id"] == conversion.AssetGuid && (bool)x["owned"]);
+                                var visible = discovery["roster"].Where(x => (string)x["id"] == conversion.AssetGuid).ToArray();
+                                Expect(visible.Length <= 1 && visible.Count(x => (bool)x["available"]) == (eligible ? 1 : 0),
+                                    "eligibility mismatch at " + level + " for " + conversion.AssetGuid);
+                            }
+                        }
+                    }
+                }
+                row["bombsFact"] = HasGuid(unit, BombsFeatureGuid);
                     RemoveWitness(unit);
                 }
                 catch (Exception exception)

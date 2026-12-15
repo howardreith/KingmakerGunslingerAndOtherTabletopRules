@@ -118,7 +118,7 @@ namespace KingmakerGunslinger.GunChemist
         {
             if (conversion == null) throw new ArgumentNullException("conversion");
             return "While active, each infusion carries " + conversion.Title + " (a starred modifier: switching it on " +
-                "switches any other starred modifier off). With every starred modifier off, the infusion is plain fire. " +
+                "switches any other starred modifier off). With Dispelling Bomb and all starred modifiers off, the infusion deals plain fire damage. " +
                 (DispellingCompatibility.Compatible(conversion.Code)
                     ? "Dispelling Bomb can be armed with it. "
                     : "Dispelling Bomb cannot be armed with it (switching either on switches the other off). ") +

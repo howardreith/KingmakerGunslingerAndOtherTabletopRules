@@ -11,10 +11,32 @@ namespace KingmakerGunslinger.Firing
     /// </summary>
     internal static class AutomaticAttackPolicy
     {
+        // Querying this decision never consumes a proposal or releases suppression.
+        internal static EmptyFirearmCommandDisposition Resolve(EmptyFirearmCommandDisposition supply,
+            bool interrupted, bool freshPlayerOrder, bool restricted, System.Func<bool> hasAlternative)
+        {
+            var result = restricted ? EmptyFirearmCommandDisposition.RejectNoClassGrit :
+                interrupted && !freshPlayerOrder ? EmptyFirearmCommandDisposition.RejectInterrupted : supply;
+            return !SuppliesCommand(result) && hasAlternative()
+                ? EmptyFirearmCommandDisposition.UseOther : result;
+        }
+
         internal static bool SuppliesCommand(EmptyFirearmCommandDisposition disposition)
         {
-            return disposition == EmptyFirearmCommandDisposition.Allow ||
+            return disposition == EmptyFirearmCommandDisposition.UseOther ||
+                disposition == EmptyFirearmCommandDisposition.Allow ||
                 disposition == EmptyFirearmCommandDisposition.QueueReload;
+        }
+
+        internal static bool CanFollowOpeningReload(bool free, bool move, bool turnBased,
+            bool standard, bool fullRound)
+        {
+            return (free || move) && (!turnBased || (standard && (free || fullRound)));
+        }
+
+        internal static bool RefreshOrder(int oldState, int newState, float now, float read)
+        {
+            return oldState != newState || now < read || now - read >= 0.2f;
         }
 
         /// <summary>Real seconds a remembered answer stands while nothing it depends on has changed.</summary>

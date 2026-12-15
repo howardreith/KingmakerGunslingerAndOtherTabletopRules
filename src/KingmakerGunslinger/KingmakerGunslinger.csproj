@@ -1341,6 +1341,7 @@
     <Compile Include="Firing\FirearmAttackPreview.cs" />
     <Compile Include="GunChemist\GunChemistDiscoveryView.cs" />
     <Compile Include="GunChemist\OrdnanceCue.cs" />
+    <Compile Include="Firing\AttackReload.cs" />
     <Compile Include="GunChemist\GunChemistRuntime.cs" />
     <Compile Include="GunChemist\GunChemistCreatorRespecPatch.cs" />
     <Compile Include="GunChemist\GunChemistModule.cs" />

@@ -133,45 +133,61 @@ namespace KingmakerGunslinger.GunChemist
             if (basic != null && basic.IsOn && (empty || (full != null && full.IsOn))) basic.IsOn = false;
         }
 
-        private static ReloadOccasion Occasion(UnitDescriptor caster, ItemEntityWeapon weapon)
+        internal static ReloadOccasion Occasion(UnitDescriptor caster, ItemEntityWeapon weapon, AbilityData ability)
         {
-            if (caster.Unit == null || caster.Unit.Commands == null) return ReloadOccasion.Manual;
-            foreach (var cmd in caster.Unit.Commands.Raw.OfType<Kingmaker.UnitLogic.Commands.UnitUseAbility>())
-            {
-                if (!cmd.IsStarted || cmd.IsFinished || cmd.Spell == null ||
-                    !ReferenceEquals(cmd.Spell.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) continue;
-                bool? opening = Firing.EmptyFirearmAttackCommandPatch.PrecedesAttack(cmd, caster.Unit, weapon);
-                if (opening.HasValue) return opening.Value ? ReloadOccasion.Opening : ReloadOccasion.Background;
-                if (cmd.CreatedByPlayer) return ReloadOccasion.Manual;
-                // A stale manual target is not a queued attack. Only the
-                // pending order bound to this exact reload can authorize it.
-                return ReloadOccasion.Background;
-            }
-            return ReloadOccasion.Manual;
+            if (ability != null && caster.Unit != null && caster.Unit.Commands != null)
+                foreach (var cmd in caster.Unit.Commands.Raw.OfType<Kingmaker.UnitLogic.Commands.UnitUseAbility>())
+                {
+                    if (!cmd.IsStarted || cmd.IsFinished || !ReferenceEquals(cmd.Spell, ability)) continue;
+                    bool? opening = Firing.EmptyFirearmAttackCommandPatch.PrecedesAttack(cmd, caster.Unit, weapon);
+                    if (opening.HasValue) return opening.Value ? ReloadOccasion.Opening : ReloadOccasion.Cancelled;
+                    if (cmd.CreatedByPlayer) return ReloadOccasion.Manual;
+                }
+            return ReloadOccasion.Background;
         }
 
-        // ---- Reload ----
+        private static InfusionMode Preference(UnitDescriptor unit)
+        {
+            return InfuseFullAttackArmed(unit) ? InfusionMode.FullAttack :
+                IntentArmed(unit) ? InfusionMode.NextReload : InfusionMode.None;
+        }
+
+        // Both callers supply the earned full order before its first step. A previous
+        // command's spent allowance can never start a new Fast Ordnance chain.
+        internal static Firing.OrdnanceBudget Budget(UnitEntityData actor, ItemEntityWeapon main, ItemEntityWeapon off)
+        {
+            if (_set == null) return default(Firing.OrdnanceBudget);
+            return new Firing.OrdnanceBudget(PreviewLayer(main) != null, PreviewLayer(off) != null,
+                UsedAllowance(actor), HasFastOrdnance(actor.Descriptor), false, Preference(actor.Descriptor),
+                UsesRemaining(actor.Descriptor));
+        }
+
+        internal static bool CanFirePlanned(Kingmaker.UnitLogic.Commands.UnitAttack attack, ItemEntityWeapon item)
+        {
+            return PreviewLayer(item) == null || !UsedAllowance(attack.Executor) ||
+                MayRepeat(attack, ActiveSequence(attack, attack.Target));
+        }
 
         /// <summary>
         /// Prepares the reload of one exact item by this caster. Any leftover layer on an empty item is dropped first (it
         /// cannot describe a round that is no longer there). Returns the participant to pass to the reload transaction, or
         /// null for an ordinary reload.
         /// </summary>
-        internal static GunChemistReloadPlan PrepareReload(UnitDescriptor caster, ItemEntityWeapon weapon, bool itemIsEmpty)
+        internal static GunChemistReloadPlan PrepareReload(UnitDescriptor caster, ItemEntityWeapon weapon, bool itemIsEmpty,
+            ReloadOccasion occasion, Firing.AttackReload demand)
         {
             GunChemistBlueprintSet set = _set;
             if (set == null || caster == null || weapon == null) return GunChemistReloadPlan.Ordinary;
             if (OrdnanceInfusionService.DropStaleLayerBeforeLoad(Carrier.Instance, weapon, itemIsEmpty))
                 Log("reload.stale-layer-dropped", "item=" + weapon.Blueprint.name +
                     ";a leftover infusion layer on an empty firearm was dropped before loading");
-            var mode = InfuseFullAttackArmed(caster) ? InfusionMode.FullAttack :
-                IntentArmed(caster) ? InfusionMode.NextReload : InfusionMode.None;
-            var fullAttack = ReloadingFullAttack(caster);
+            var mode = Preference(caster);
+            var fullAttack = demand != null && occasion == ReloadOccasion.Inline ? demand.Command : null;
             var sequence = fullAttack == null ? null : ActiveSequence(fullAttack, fullAttack.Target);
             bool viaFullAttack = fullAttack != null;
             if (viaFullAttack && (!ReferenceEquals(fullAttack.PlannedAttack.Weapon, weapon) ||
                 !Firing.DualFirearmAttackRuntime.AutoUseReload(caster.Unit))) return GunChemistReloadPlan.Ordinary;
-            bool buy = InfuseFullAttackPolicy.ShouldBuy(mode, viaFullAttack ? ReloadOccasion.Inline : Occasion(caster, weapon),
+            bool buy = InfuseFullAttackPolicy.ShouldBuy(mode, occasion,
                 HasFastOrdnance(caster), sequence != null && sequence.OwnsIntent,
                 UsedAllowance(caster.Unit), MayRepeat(fullAttack, sequence));
             OrdnanceReloadChoice choice = OrdnanceReloadPolicy.Decide(IsGunChemist(caster), buy, UsesRemaining(caster));
@@ -643,7 +659,10 @@ namespace KingmakerGunslinger.GunChemist
             string conversion, rider;
             int applied = OrdnanceConversionRuntime.DeliverDirect(shot.Wielder ?? attack.Initiator, target, record,
                 out rolled, out total, out conversion, out dispel, out rider);
+            int previousImpacts = OrdnanceCue.Impacts;
             OrdnanceCue.Impact(target, record, applied, dispel);
+            Firing.FirearmAttackPreview.RecordContact(roll, target, applied,
+                OrdnanceCue.Impacts == previousImpacts + 1 ? OrdnanceCue.Last : null);
             NativeCombatLog.Publish("gun-chemist", "delivery-log.failed",
                 OrdnancePresentation.ConvertedDelivery(Name(shot.Wielder), target.CharacterName, shot.ItemName,
                     OrdnanceConversionCatalog.For(record.ModifierCode), record.Dice, record.DamageBonus, applied, dispel, rider),
@@ -775,17 +794,6 @@ namespace KingmakerGunslinger.GunChemist
                 return toggle != null && toggle.IsOn;
             }
             catch (Exception) { return false; }
-        }
-
-        /// <summary>The caster's running genuine full attack that is about to make a later iterative attack (the reload the
-        /// full attack itself requires), or null.</summary>
-        internal static Kingmaker.UnitLogic.Commands.UnitAttack ReloadingFullAttack(UnitDescriptor caster)
-        {
-            UnitEntityData unit = caster == null ? null : caster.Unit;
-            if (unit == null || unit.Commands == null) return null;
-            return unit.Commands.Raw.OfType<Kingmaker.UnitLogic.Commands.UnitAttack>().FirstOrDefault(command =>
-                command != null && command.IsFullAttack && command.IsStarted && !command.IsFinished &&
-                command.GetAttackIndex() >= 1 && command.PlannedAttack != null);
         }
 
         /// <summary>The genuine full attack whose current attack rule this roll belongs to, or null.</summary>

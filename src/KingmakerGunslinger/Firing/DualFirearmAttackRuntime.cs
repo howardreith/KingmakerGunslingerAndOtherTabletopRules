@@ -79,7 +79,8 @@ namespace KingmakerGunslinger.Firing
             internal UnitEntityData Actor;
             internal ItemEntityWeapon Primary, Secondary;
             internal DualOrder Order;
-            internal bool OffHandAttackClaimed, Refused, FullAttack;
+            internal UnitEntityData OriginalTarget;
+            internal bool TwoWeaponPenalty, OffHandAttackClaimed, Refused, FullAttack;
             internal readonly HashSet<ItemEntityWeapon> BrokeDuringCommand = new HashSet<ItemEntityWeapon>();
             internal PendingHandling Pending;
             // A holster whose reactions already resolved for the scheduled attack being started (the pistol it freed a hand
@@ -94,6 +95,7 @@ namespace KingmakerGunslinger.Firing
         /// <summary>A later attack's provoking handling, waiting for its reactions before the reload commits.</summary>
         private sealed class PendingHandling
         {
+            internal AttackReload Demand;
             internal ItemEntityWeapon Weapon;
             internal bool Lightning;
             internal FirearmHandlingTicket Ticket;
@@ -370,7 +372,7 @@ namespace KingmakerGunslinger.Firing
             ReloadTestMusketAvailability availability = ReloadTestMusketRuntime.EvaluateItem(actor.Descriptor, weapon,
                 BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, assumeEmpty);
             return availability.IsAvailable && availability.Plan != null &&
-                availability.Plan.Action == EffectiveReloadAction.Free ? availability : null;
+                availability.Plan.Action == EffectiveReloadAction.Free && IsIterative(availability.Plan.Profile) ? availability : null;
         }
 
         internal static bool AutoUseReload(UnitEntityData actor)
@@ -394,7 +396,8 @@ namespace KingmakerGunslinger.Firing
                 BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
                 lightning.UsedMarker, assumeEmpty);
             if (!availability.Decision.IsAvailable || availability.Decision.Action != Deeds.LightningReloadAction.Free ||
-                availability.Firearm == null || !ReferenceEquals(availability.Firearm.Weapon, weapon)) return null;
+                availability.Firearm == null || !ReferenceEquals(availability.Firearm.Weapon, weapon) ||
+                availability.ReloadPlan == null || !IsIterative(availability.ReloadPlan.Profile)) return null;
             // Freeing the loading hand must itself be legal (the deed's reload exception does not create a hand).
             ReloadTestMusketAvailability hands = ReloadTestMusketRuntime.EvaluateItem(actor.Descriptor, weapon,
                 BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, assumeEmpty);
@@ -468,7 +471,7 @@ namespace KingmakerGunslinger.Firing
                 return null;
             DualOrder order;
             if (!Orders.TryGetValue(command, out order)) order = null;
-            var state = new State { Actor = actor, Primary = primary.Weapon, Secondary = secondary.Weapon, Order = order };
+            var state = new State { OriginalTarget = command.Target, Actor = actor, Primary = primary.Weapon, Secondary = secondary.Weapon, Order = order };
             States.Remove(command);
             States.Add(command, state);
             foreach (ItemEntityWeapon item in new[] { state.Primary, state.Secondary })
@@ -506,7 +509,8 @@ namespace KingmakerGunslinger.Firing
                 Planning planning = Plan(state.Actor, state.Primary, Authorized(state, __instance, state.Primary),
                     state.Secondary, Authorized(state, __instance, state.Secondary), state.Order, true);
                 DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, planning.Primary,
-                    planning.Secondary, planning.SharedReloads, planning.LightningAvailable);
+                    planning.Secondary, planning.SharedReloads, planning.LightningAvailable,
+                    GunChemist.GunChemistRuntime.Budget(state.Actor, state.Primary, state.Secondary));
                 if (!plan.HasAttack)
                 {
                     // Keep the native list so the command can initialize; it is refused before any animation starts.
@@ -517,6 +521,7 @@ namespace KingmakerGunslinger.Firing
                 }
 
                 state.OffHandAttackClaimed = plan.OffHandAttackClaimed;
+                state.TwoWeaponPenalty = plan.TwoWeaponPenalty;
                 state.FullAttack = true;
                 if (plan.Kept.Count == __result.Count) return;
                 var kept = new List<AttackHandInfo>(plan.Kept.Count);
@@ -605,6 +610,13 @@ namespace KingmakerGunslinger.Firing
                     PendingHandling pending = state.Pending;
                     if (!pending.Ticket.Resolved && Now() < pending.Deadline && CanAct(state.Actor))
                         return Postpone(__instance, ref __result);
+                    if (!pending.Demand.Valid(state.Actor, pending.Weapon))
+                    {
+                        state.Pending = null;
+                        Log("dual.reload-cancelled", "hand=" + HandName(state, pending.Weapon));
+                        __result = false;
+                        return false;
+                    }
                     if (pending.Ticket.Resolved && pending.Ticket.Authorizes && (pending.Lightning || !pending.LoadingProvoked) &&
                         pending.Performed != null && pending.Performed.Decision == ReloadHandDecision.FreeHolsterAndDraw)
                     {
@@ -768,7 +780,8 @@ namespace KingmakerGunslinger.Firing
         private static void CommitPending(UnitAttack command, State state, PendingHandling pending)
         {
             AttackHandInfo planned = command.PlannedAttack;
-            if (planned == null || !ReferenceEquals(planned.Weapon, pending.Weapon)) return;
+            if (planned == null || !ReferenceEquals(planned.Weapon, pending.Weapon) ||
+                !pending.Demand.Valid(state.Actor, pending.Weapon)) return;
             FirearmReloadResult result = null;
             if (pending.Lightning)
             {
@@ -780,7 +793,7 @@ namespace KingmakerGunslinger.Firing
                 else if (FreeLightning(state.Actor, pending.Weapon, false) != null)
                     result = Deeds.LightningReloadRuntime.ExecuteInline(state.Actor, pending.Weapon,
                         BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
-                        BlueprintBootstrap.GunslingerClass.LightningReload.UsedMarker, false);
+                        BlueprintBootstrap.GunslingerClass.LightningReload.UsedMarker, false, pending.Demand);
             }
             else
             {
@@ -788,7 +801,7 @@ namespace KingmakerGunslinger.Firing
                 if (reload != null)
                     result = ReloadTestMusketRuntime.Commit(state.Actor.Descriptor,
                         BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, reload,
-                        pending.Performed);
+                        pending.Performed, pending.Demand);
                 else
                     // No longer a legal free reload (for example the ammunition was changed back during its reactions):
                     // nothing commits and the attack's reload is decided afresh.
@@ -805,11 +818,32 @@ namespace KingmakerGunslinger.Firing
 
         // The acting command is saved and restored around each OnAction so a nested attack resolution cannot drop or
         // leak the outer command's state.
-        private static void BeforeAction(UnitAttack __instance, out State __state)
+        private static bool BeforeAction(UnitAttack __instance, out State __state, ref UnitCommand.ResultType __result)
         {
             __state = _acting;
             State state;
             _acting = __instance != null && States.TryGetValue(__instance, out state) ? state : null;
+            if (_acting == null) return true;
+            state = _acting;
+            var step = __instance.PlannedAttack;
+            var slot = step == null ? null : step.Hand as HandSlot;
+            if (slot == null) return true;
+            var item = slot.IsPrimaryHand ? state.Primary : state.Secondary;
+            ExactEquippedFirearmContext current;
+            string reason;
+            // The animation may have started before an interruption or change of equipment.
+            // Never substitute the new item or issue a roll on a now-blocked paid layer.
+            if (ReferenceEquals(step.Weapon, item) && ReferenceEquals(slot.MaybeWeapon, item) &&
+                ReferenceEquals(__instance.Target, state.OriginalTarget) && state.OriginalTarget != null &&
+                state.OriginalTarget.IsInGame && !state.OriginalTarget.Descriptor.State.IsDead &&
+                CanAct(state.Actor) && FirearmUseEligibility.MayFire(state.Actor) &&
+                !HeldFor(state, __instance, item) &&
+                ExactEquippedFirearmResolver.TryResolveItem(state.Actor.Descriptor, item, out current, out reason) &&
+                current.EffectiveCondition != FirearmCondition.Wrecked && !current.Firearm.Repository.State.IsEmpty &&
+                !GunChemist.CartridgeResolutionRuntime.HoldsDragonsBreath(item) &&
+                GunChemist.GunChemistRuntime.CanFirePlanned(__instance, item)) return true;
+            __result = UnitCommand.ResultType.Interrupt;
+            return false;
         }
 
         private static void AfterAction(UnitAttack __instance, ref UnitCommand.ResultType __result, State __state)
@@ -895,6 +929,16 @@ namespace KingmakerGunslinger.Firing
                 }
 
                 bool loaded = !context.Firearm.Repository.State.IsEmpty;
+                if (!ReferenceEquals(command.Target, state.OriginalTarget) || command.Target == null ||
+                    !command.Target.IsInGame || command.Target.Descriptor.State.IsDead ||
+                    !FirearmUseEligibility.MayFire(state.Actor) ||
+                    loaded && (GunChemist.CartridgeResolutionRuntime.HoldsDragonsBreath(weapon) ||
+                        !GunChemist.GunChemistRuntime.CanFirePlanned(command, weapon)))
+                {
+                    Skip(command, "order-no-longer-legal", HandName(state, weapon), weapon);
+                    continue;
+                }
+                var demand = loaded || !execute ? null : new AttackReload(command, weapon);
                 bool held = HeldFor(state, command, weapon);
                 ReloadTestMusketAvailability reload = loaded ? null : LegalFreeReload(state.Actor, weapon);
                 DualFirearmContinuation decision = DualFirearmContinuationPolicy.Decide(
@@ -924,14 +968,15 @@ namespace KingmakerGunslinger.Firing
                         {
                             state.Pending = new PendingHandling
                             {
-                                Weapon = weapon, Lightning = false, Ticket = ticket, Deadline = Now() + ReactionWaitSeconds,
+                                Demand = demand, Weapon = weapon, Lightning = false, Ticket = ticket, Deadline = Now() + ReactionWaitSeconds,
                                 LoadingProvoked = !holster, Performed = ReloadHandling.From(reload)
                             };
                             return Step.Postponed;
                         }
                         // No foe could react: commit now, without provoking again.
                         FirearmReloadResult quiet = ReloadTestMusketRuntime.Commit(state.Actor.Descriptor,
-                            BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, reload);
+                            BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, reload,
+                            ReloadHandling.From(reload), demand);
                         if (quiet.Succeeded)
                         {
                             Reloaded(state);
@@ -940,7 +985,7 @@ namespace KingmakerGunslinger.Firing
                         }
                     }
                     FirearmReloadResult result = ReloadTestMusketRuntime.Execute(state.Actor.Descriptor,
-                        BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, reload);
+                        BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, reload, true, demand);
                     if (result.Succeeded)
                     {
                         Reloaded(state);
@@ -973,7 +1018,7 @@ namespace KingmakerGunslinger.Firing
                             Deeds.LightningReloadAvailability started = FreeLightning(state.Actor, weapon, false);
                             state.Pending = new PendingHandling
                             {
-                                Weapon = weapon, Lightning = true, Ticket = ticket, Deadline = Now() + ReactionWaitSeconds,
+                                Demand = demand, Weapon = weapon, Lightning = true, Ticket = ticket, Deadline = Now() + ReactionWaitSeconds,
                                 Performed = ReloadHandling.From(lightningHands),
                                 LightningProfile = LightningProfileOf(started)
                             };
@@ -981,7 +1026,7 @@ namespace KingmakerGunslinger.Firing
                         }
                         FirearmReloadResult quiet = Deeds.LightningReloadRuntime.ExecuteInline(state.Actor, weapon,
                             BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
-                            lightning.UsedMarker, false);
+                            lightning.UsedMarker, false, demand);
                         if (quiet.Succeeded)
                         {
                             Reloaded(state);
@@ -991,7 +1036,7 @@ namespace KingmakerGunslinger.Firing
                     }
                     FirearmReloadResult result = Deeds.LightningReloadRuntime.ExecuteInline(state.Actor, weapon,
                         BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
-                        lightning.UsedMarker);
+                        lightning.UsedMarker, true, demand);
                     if (result.Succeeded)
                     {
                         Reloaded(state);
@@ -1019,7 +1064,7 @@ namespace KingmakerGunslinger.Firing
         private static bool BeforeTwoWeaponPenalty(RuleCalculateAttackBonusWithoutTarget __0)
         {
             State state = _acting;
-            if (state == null || __0 == null || state.OffHandAttackClaimed) return true;
+            if (state == null || __0 == null || state.TwoWeaponPenalty) return true;
             var attack = __0.Reason == null ? null : __0.Reason.Rule as RuleAttackWithWeapon;
             if (attack == null || !attack.IsFullAttack || !ReferenceEquals(attack.Initiator, state.Actor)) return true;
             Interlocked.Increment(ref _penaltiesWithheld);

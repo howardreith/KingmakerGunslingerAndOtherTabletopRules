@@ -100,20 +100,19 @@ namespace KingmakerGunslinger.Firing
                         ref __result);
                 return true;
             }
-            BrokenSequenceConstructionDecision sequence =
-                BrokenSequenceInterruptionPolicy.EvaluateConstruction(
-                    BrokenSequenceSuppressionRuntime.IsSuppressed(
-                        executor, firearm.Weapon),
-                    NativeFirearmAttackOrder
-                        .ClaimConstruction(executor, __1, firearm.Weapon));
-            if (sequence == BrokenSequenceConstructionDecision.RejectInterrupted)
-                return Reject(executor, __1,
-                    EmptyFirearmCommandDisposition.RejectInterrupted,
-                    firearm.Firearm.ItemDisplayName +
-                    " broke during its attack sequence; issue a new attack order to fire it again.",
-                    ref __result);
-            EmptyFirearmCommandDisposition disposition = SingleDisposition(executor, firearm);
+            var disposition = SingleDecision(executor, firearm,
+                NativeFirearmAttackOrder.ClaimConstruction(executor, __1, firearm.Weapon));
             if (disposition == EmptyFirearmCommandDisposition.Allow) return true;
+            if (disposition == EmptyFirearmCommandDisposition.UseOther)
+            {
+                var alternative = new UnitAttack(__1);
+                Alternatives.Add(alternative, firearm.Weapon);
+                __result = alternative;
+                return false;
+            }
+            if (disposition == EmptyFirearmCommandDisposition.RejectInterrupted)
+                return Reject(executor, __1, disposition, firearm.Firearm.ItemDisplayName +
+                    " broke during its attack sequence. Issue a new attack order to fire it again.", ref __result);
             string message = disposition == EmptyFirearmCommandDisposition.QueueReload
                 ? firearm.Firearm.ItemDisplayName + " is unloaded; auto-reload will run."
                 : disposition == EmptyFirearmCommandDisposition.RejectWrecked
@@ -124,13 +123,34 @@ namespace KingmakerGunslinger.Firing
 
         // This query is also safe before the brain has chosen its action. Do not claim an
         // order, queue a reload or count a refusal until actual command construction.
-        internal static EmptyFirearmCommandDisposition SingleDisposition(UnitEntityData executor,
-            ExactEquippedFirearmContext firearm)
+        private static readonly ConditionalWeakTable<UnitAttack, Kingmaker.Items.ItemEntityWeapon> Alternatives =
+            new ConditionalWeakTable<UnitAttack, Kingmaker.Items.ItemEntityWeapon>();
+
+        internal static bool Alternative(UnitCommand command)
         {
+            Kingmaker.Items.ItemEntityWeapon ignored;
+            return command is UnitAttack && Alternatives.TryGetValue((UnitAttack)command, out ignored);
+        }
+
+        internal static EmptyFirearmCommandDisposition SingleDecision(UnitEntityData executor,
+            ExactEquippedFirearmContext firearm, bool freshPlayerOrder, Func<bool> other = null)
+        {
+            var orders = BrokenSequenceSuppressionRuntime.Orders;
+            var item = firearm.Weapon;
+            string denied;
+            bool restricted = FirearmUseEligibility.WithholdsShotsFrom(executor, item, out denied);
+            bool interrupted = orders.IsSuppressed(executor, item) || orders.RequiresOrder(executor, item);
             bool autoReload = IsReloadAutoUse(executor);
-            bool reloadLegal = autoReload && executor.GetAvailableAutoUseAbility() != null;
-            return EmptyFirearmAttackPolicy.Evaluate(true, false,
-                firearm.Firearm.Repository.State, autoReload, reloadLegal);
+            bool reloadLegal = autoReload && firearm.Firearm.Repository.State.IsEmpty &&
+                ReferenceEquals(executor.GetAvailableAutoUseAbility(), executor.AutoUseAbility);
+            var supply = firearm.EffectiveCondition == Firearms.FirearmCondition.Wrecked
+                ? EmptyFirearmCommandDisposition.RejectWrecked
+                : EmptyFirearmAttackPolicy.Evaluate(true, false,
+                    firearm.Firearm.Repository.State, autoReload, reloadLegal);
+            return AutomaticAttackPolicy.Resolve(supply, interrupted, freshPlayerOrder, restricted, other ?? (() =>
+                (executor.Body.PrimaryHand.MaybeItem != null && executor.Body.SecondaryHand.MaybeItem != null ||
+                executor.Body.AdditionalLimbs != null && executor.Body.AdditionalLimbs.Count != 0) &&
+                FirearmUseEligibility.OtherAttackSlot(executor) != null));
         }
 
         private static bool IsReloadAutoUse(UnitEntityData executor)

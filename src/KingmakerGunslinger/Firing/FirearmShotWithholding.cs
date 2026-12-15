@@ -120,6 +120,15 @@ namespace KingmakerGunslinger.Firing
                 : unit.Body.AdditionalLimbs.FirstOrDefault(limb => limb != null && limb.HasWeapon && limb.HasItem);
         }
 
+        private static bool Withhold(UnitAttack command, UnitEntityData actor, ItemEntityWeapon item, out string reason)
+        {
+            if (FirearmUseEligibility.WithholdsShotsFrom(actor, item, out reason)) return true;
+            if (!EmptyFirearmAttackCommandPatch.Alternative(command)) return false;
+            // An alternative order never authorizes a replacement firearm either.
+            reason = "This order uses the other available attack.";
+            return true;
+        }
+
         private static void AfterCreateFullAttack(UnitAttack __instance, ref List<AttackHandInfo> __result)
         {
             try
@@ -135,7 +144,7 @@ namespace KingmakerGunslinger.Firing
                 {
                     string itemReason = null;
                     bool withhold = FiresFirearm(attack.Hand) &&
-                        FirearmUseEligibility.WithholdsShotsFrom(actor, attack.Hand.MaybeWeapon, out itemReason);
+                        Withhold(__instance, actor, attack.Hand.MaybeWeapon, out itemReason);
                     if (withhold && firearm == null)
                     {
                         firearm = attack.Hand.MaybeWeapon;
@@ -178,7 +187,7 @@ namespace KingmakerGunslinger.Firing
                 if (actor == null || __result == null || __result.Count != 1 || !FiresFirearm(__result[0].Hand)) return;
                 ItemEntityWeapon firearm = __result[0].Hand.MaybeWeapon;
                 string reason;
-                if (!FirearmUseEligibility.WithholdsShotsFrom(actor, firearm, out reason)) return;
+                if (!Withhold(__instance, actor, firearm, out reason)) return;
                 WeaponSlot other = OtherAttackSlot(actor);
                 if (other == null)
                 {

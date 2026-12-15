@@ -65,7 +65,7 @@ namespace KingmakerGunslinger.GunChemist
         }
     }
 
-    internal enum ReloadOccasion { Manual, Opening, Inline, Background }
+    internal enum ReloadOccasion { Manual, Opening, Inline, Background, Cancelled }
 
     // Only a command that began with the enhanced preference can buy an inline
     // infusion. A paid round's use of the chain is independent of this decision.
