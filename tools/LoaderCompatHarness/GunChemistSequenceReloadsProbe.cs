@@ -224,6 +224,233 @@ namespace KmgLoaderCompatHarness
                     else Expect((long)row["liveDischarges"] == 2 && (long)row["chainShots"] == 1 &&
                         row["itemsAfter"].All(item => (int)item["loadedRounds"] == 0), mode + ": valid repeat lost");
                 }
+                foreach (var wait in PendingBoundary19(chemist, primary, secondary, target, ammo, rows)) yield return wait;
+            }
+        }
+
+        // Change only this disposable original target once the real handling reservation exists.
+        // Neither the reaction, the replacement selector nor the command result is supplied here.
+        private static UnitAttack pendingOrder19;
+        private static JObject pendingRow19;
+        private static object reservation19;
+        // Frame polling alone could miss a commit and a discharge on the settlement tick.
+        private static void ActionTime19(string kind, UnitEntityData actor)
+        {
+            if (pendingRow19 == null || pendingOrder19 == null || !ReferenceEquals(pendingOrder19.Executor, actor)) return;
+            bool settled = reservation19 != null && (bool)Member(reservation19, "Resolved");
+            ((JArray)pendingRow19["actions"]).Add(new JObject { ["kind"] = kind,
+                ["frame"] = UnityEngine.Time.frameCount, ["afterSettlement"] = settled });
+            if (!settled) pendingRow19["early"] = true;
+        }
+        private static void CommitTime19(UnitDescriptor __0) => ActionTime19("commit", __0.Unit);
+        private sealed class ActorTime19 : Kingmaker.PubSubSystem.IGlobalRulebookHandler<Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon>
+        {
+            public void OnEventAboutToTrigger(Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon evt) => ActionTime19("attack", evt.Initiator);
+            public void OnEventDidTrigger(Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon evt) { }
+        }
+
+        private static void LoseTarget19(UnitAttack __0)
+        {
+            if (!ReferenceEquals(__0, pendingOrder19) || reservation19 != null || pendingRow19 == null) return;
+            var state = Product(DualType17).GetMethod("PlanFor", Any).Invoke(null, new object[] { __0 });
+            var pending = state == null ? null : Member(state, "Pending");
+            if (pending == null) return;
+            var ticket = Member(pending, "Ticket");
+            if ((bool)Member(ticket, "Resolved") || (int)Member(ticket, "Reserved") != 1) return;
+            reservation19 = ticket;
+            var original = __0.Target;
+            pendingRow19["outstandingAtLoss"] = true;
+            pendingRow19["targetAtLoss"] = original.UniqueId;
+            pendingRow19["lossFrame"] = UnityEngine.Time.frameCount;
+            pendingRow19["itemAtLoss"] = ItemProof((ItemEntityWeapon)Member(pending, "Weapon"));
+            original.Descriptor.Damage = original.Descriptor.Stats.HitPoints.ModifiedValue + 200;
+            original.Position = __0.Executor.Position - __0.Executor.OrientationDirection * 60f;
+        }
+
+        private IEnumerable<object> PendingBoundary19(UnitEntityData chemist, ItemEntityWeapon first, ItemEntityWeapon second,
+            UnitEntityData distant, AmmunitionScope ammo, JObject rows)
+        {
+            distant.Position = chemist.Position - chemist.OrientationDirection * 70f;
+            var probe = Harmony12.HarmonyInstance.Create("KmgLoaderCompatHarness.Reservation19");
+            var postpone = Product(DualType17).GetMethod("Postpone", Any);
+            var commit = Product("KingmakerGunslinger.Reloading.ReloadTestMusketRuntime").GetMethods(Any)
+                .Single(m => m.Name == "Commit" && m.GetParameters().Length == 7);
+            try
+            {
+                probe.Patch(postpone, null, new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("LoseTarget19", Any)));
+                probe.Patch(commit, new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("CommitTime19", Any)));
+                foreach (string mode in new[] { "survive", "paid", "disable" })
+                {
+                    bool disable = mode == "disable", paid = mode == "paid";
+                    Game.Instance.IsPaused = true;
+                    var row = new JObject();
+                    rows["reaction-" + mode] = row;
+                    var actor = disable ? Gunslinger("ReactionWitness19", Near(4f, -4f), 7, 20) : chemist;
+                    var main = first;
+                    var off = second;
+                    if (disable)
+                    {
+                        actor.IsBrainActive = false;
+                        actor.Stats.AdditionalAttackBonus.BaseValue = 100;
+                        observer.Shooters.Add(actor);
+                        main = Equip(actor, Firearm("Pistol"));
+                        off = new ItemEntityWeapon(Firearm("Pistol"));
+                        actor.Body.SecondaryHand.InsertItem(off);
+                        HandlingFeats(actor);
+                        AddFeat(actor, RapidReloadPistolChoice);
+                        AddFeat(actor, TwoWeaponFightingFeat);
+                    }
+                    else
+                    {
+                        FullAttackArm(actor).IsOn = false;
+                        Toggle(actor).IsOn = false;
+                    }
+                    var victim = Killable(actor, actor.Position + actor.OrientationDirection * 5f);
+                    var foe = ThreateningFoe(actor, actor.Position + UnityEngine.Vector3.right * 1.25f, false);
+                    actor.Commands.InterruptAll(true);
+                    actor.AutoUseAbility = null;
+                    Game.Instance.IsPaused = false;
+                    yield return GameSeconds(6.5);
+                    foreach (var wait in Engage(actor, foe)) yield return wait;
+                    Game.Instance.IsPaused = true;
+                    Fight(actor, victim);
+                    ArmKillable(victim);
+                    SetState(main, EmptyNormal());
+                    SetState(off, EmptyNormal());
+                    PaperMode(actor, true);
+                    if (paid)
+                    {
+                        // Preload away from engagement, before the pending-demand control.
+                        foe.Position = actor.Position - UnityEngine.Vector3.right * 25;
+                        Game.Instance.IsPaused = false;
+                        yield return GameSeconds(1);
+                        Game.Instance.IsPaused = true;
+                        ammo.Exactly(0, 0, 2);
+                        var select = SelectionToggle(actor);
+                        var pool = (BlueprintAbilityResource)Member(ProductStatic(GunChemistRuntimeType, "Blueprints"), "Resource");
+                        actor.Descriptor.Resources.Restore(pool);
+                        Toggle(actor).IsOn = true;
+                        select.IsOn = true;
+                        row["paidLoad"] = ProductReload(actor, Ammo("BlackPowder"), Ammo("LeadBall"));
+                        select.IsOn = false;
+                        row["firstLoad"] = ProductReload(actor, Ammo("BlackPowder"), Ammo("LeadBall"));
+                        Toggle(actor).IsOn = false;
+                        QueueNatural(19);
+                        try { Kingmaker.RuleSystem.Rulebook.Trigger(new Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon(actor, foe, main, 0)); }
+                        finally { CancelNatural(); }
+                        foe.Position = actor.Position + UnityEngine.Vector3.right * 1.25f;
+                        Game.Instance.IsPaused = false;
+                        yield return GameSeconds(0.5);
+                        foreach (var wait in Engage(actor, foe)) yield return wait;
+                        Game.Instance.IsPaused = true;
+                        row["spent"] = UsedAllowance(actor);
+                    }
+                    else SetRounds(off, true);
+                    if (disable)
+                    {
+                        actor.Descriptor.State.Immortality.Release();
+                        actor.Descriptor.Damage = Math.Max(0, actor.Descriptor.Stats.HitPoints.ModifiedValue - 1);
+                    }
+                    else actor.Descriptor.Stats.HitPoints.AddModifier(500, (Kingmaker.Blueprints.GameLogicComponent)null,
+                        Kingmaker.Enums.ModifierDescriptor.None);
+                    AutoUseReload(actor);
+                    ammo.Exactly(0,0,1);
+                    foe.CombatState.AttackOfOpportunityCount = 1;
+                    row["foe"] = foe.UniqueId;
+                    row["free"] = Free17(actor, main);
+                    var counter = new RollCounter { Attacker = foe, Target = actor };
+                    var command = new UnitAttack(victim) { ForceFullAttack = true };
+                    pendingOrder19 = command;
+                    pendingRow19 = row;
+                    reservation19 = null;
+                    int observed = observer.Shots.Count;
+                    row["early"] = false;
+                    row["actions"] = new JArray();
+                    using (Kingmaker.PubSubSystem.EventBus.Subscribe(new ActorTime19()))
+                    using (Kingmaker.PubSubSystem.EventBus.Subscribe(counter))
+                    {
+                        Game.Instance.IsPaused = false;
+                        foreach (object w in BoundaryAttack(actor, command, row, ammo, new[] { main, off }, (cmd, sample) =>
+                        {
+                            if (reservation19 == null) return;
+                            if ((bool)Member(reservation19, "Resolved"))
+                            {
+                                if (sample["settledFrame"] == null) sample["settledFrame"] = UnityEngine.Time.frameCount;
+                                return;
+                            }
+                            sample["waiting"] = (int?)sample["waiting"] + 1 ?? 1;
+                            if ((int)ammo.Counts()["paperCartridges"] != 1 || (int)ItemProof(main)["loadedRounds"] != 0 ||
+                                observer.Shots.Skip(observed).Any(x => ReferenceEquals(x.Key.Initiator, actor))) sample["early"] = true;
+                        })) yield return w;
+                    }
+                    pendingOrder19 = null;
+                    pendingRow19 = null;
+                    Game.Instance.IsPaused = true;
+                    Plan17(command, row);
+                    if (reservation19 != null)
+                    {
+                        var entries = ((System.Collections.IEnumerable)Member(reservation19, "Entries")).Cast<object>();
+                        row["reactions"] = new JArray(entries.Select(entry => new JObject
+                        {
+                            ["foe"] = UnitName((UnitEntityData)Member(entry, "Foe")),
+                            ["target"] = UnitName((UnitEntityData)Member(entry, "Target")),
+                            ["outcome"] = Member(entry, "Outcome").ToString()
+                        }));
+                    }
+                    row["reactionRolls"] = counter.Count;
+                    row["settled"] = reservation19 != null && (bool)Member(reservation19, "Resolved");
+                    row["canAct"] = actor.Descriptor.State.CanAct;
+                    Expect((bool?)row["outstandingAtLoss"] == true && (bool)row["settled"] && !(bool)row["early"] &&
+                        (bool)row["free"] && (disable ? !row["actions"].Any() :
+                            row["actions"].Any(a => (string)a["kind"] == "commit") &&
+                            row["actions"].Any(a => (string)a["kind"] == "attack")) &&
+                        counter.Count == 1 && (string)row["targetAtLoss"] == victim.UniqueId &&
+                        (string)row["reactions"][0]["outcome"] == "Taken" &&
+                        (string)row["reactions"][0]["foe"] == foe.UniqueId &&
+                        (string)row["reactions"][0]["target"] == actor.UniqueId &&
+                        (bool?)row["finishedInTime"] == true && (int)row["usesSpent"] == 0 &&
+                        (disable ? !(bool)row["canAct"] && (int)row["attackRolls"] == 0 &&
+                            (int)row["ammunitionAfter"]["paperCartridges"] == 1 :
+                            (bool?)row["pendingCancelled"] == true && (int)row["attackRolls"] >= 1 &&
+                            row["commits"].All(x => (bool?)x["bound"] == true && (string)x["target"] == foe.UniqueId &&
+                                (string)x["result"] == "ordinary/1/0") && (int)row["ammunitionAfter"]["paperCartridges"] == 0),
+                        "pending target loss " + mode);
+                    if (paid)
+                    {
+                        var before = row["itemsBefore"][1];
+                        var after = row["itemsAfter"][1];
+                        Expect((bool)row["spent"] && (string)before["layerStatus"] == "Present" &&
+                            (int)before["instanceHash"] == (int)after["instanceHash"] &&
+                            (long?)before["deadlineTicks"] > 0 && (long?)before["deadlineTicks"] == (long?)after["deadlineTicks"] &&
+                            (string)before["record"] == (string)after["record"], "pending paid load changed");
+                    }
+                    actor.Commands.InterruptAll(true);
+                    actor.AutoUseAbility = null;
+                    if (disable)
+                    {
+                        actor.Descriptor.Damage = 0;
+                        actor.Descriptor.State.Immortality.Retain();
+                        observer.Shooters.Remove(actor);
+                        RemoveWitness(actor);
+                        observer.Units.Remove(actor);
+                        spawned.Remove(actor);
+                    }
+                    RemoveWitness(foe);
+                    observer.Units.Remove(foe);
+                    spawned.Remove(foe);
+                    RemoveWitness(victim);
+                    observer.Units.Remove(victim);
+                    spawned.Remove(victim);
+                }
+            }
+            finally
+            {
+                pendingOrder19 = null;
+                pendingRow19 = null;
+                reservation19 = null;
+                probe.Unpatch(commit, Harmony12.HarmonyPatchType.Prefix, probe.Id);
+                probe.Unpatch(postpone, Harmony12.HarmonyPatchType.Postfix, probe.Id);
+                CancelNatural();
             }
         }
 
