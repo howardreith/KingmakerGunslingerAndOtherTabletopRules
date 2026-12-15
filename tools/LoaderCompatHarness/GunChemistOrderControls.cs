@@ -108,6 +108,7 @@ namespace KmgLoaderCompatHarness
             var row = new JObject();
             rows["gunslinger-replacement"] = row;
             row["replacement"] = replacement.UniqueId;
+            row["isolated"] = IsolateAttackWitnesses(actor, replacement);
             var first = Killable(actor, replacement.Position - actor.OrientationDirection * 0.7f);
             var main = actor.Body.PrimaryHand.MaybeWeapon;
             var off = actor.Body.SecondaryHand.MaybeWeapon;
@@ -115,6 +116,17 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = false;
             yield return GameSeconds(6.5);
             row["victim"] = ArmKillable(first);
+            row["originalId"] = first.UniqueId;
+            row["actorCanAct"] = actor.Descriptor.State.CanAct;
+            row["canAttack"] = actor.CanAttack(first);
+            row["deadBefore"] = first.Descriptor.State.IsDead;
+            row["unconsciousBefore"] = first.Descriptor.State.IsUnconscious;
+            if (!(bool)row["actorCanAct"] || !(bool)row["canAttack"] || (bool)row["deadBefore"] ||
+                (bool)row["unconsciousBefore"] || first.HPLeft != 1)
+            {
+                Expect(false, "Gunslinger replacement invalid initial actor or victim");
+                yield break;
+            }
             SetRounds(main, true);
             SetRounds(off, true);
             stock.Exactly(0, 0, 0);
@@ -238,6 +250,22 @@ namespace KmgLoaderCompatHarness
             Product(DualType17).GetMethod("LegalFreeReload", Any, null,
                 new[] { typeof(UnitEntityData), typeof(ItemEntityWeapon), typeof(bool) }, null)
                 .Invoke(null, new object[] { actor, item, true }) != null;
+
+        private static string Cursor17(JObject row, string key)
+        {
+            var visible = AttackCursorText();
+            var text = (UnityEngine.Component)Member(Kingmaker.UI.AbilityTarget.PCCursor.Instance, "Text");
+            var selected = Game.Instance.UI.SelectionManagerPC.SelectedUnits;
+            row[key + "Readback"] = new JObject
+            {
+                ["selected"] = new JArray(selected.Select(unit => unit.UniqueId)),
+                ["gamepad"] = Game.Instance.IsControllerGamepad,
+                ["activeSelf"] = text.gameObject.activeSelf,
+                ["activeInHierarchy"] = text.gameObject.activeInHierarchy,
+                ["rawText"] = (string)Member(text, "text")
+            };
+            return visible;
+        }
 
         private static JArray Order17(UnitEntityData actor)
         {
@@ -607,7 +635,7 @@ namespace KmgLoaderCompatHarness
                     if (mode == "grit" || mode == "regain")
                     {
                         actor.Descriptor.Resources.Spend(grit, Grit(actor));
-                        row["zeroCursor"] = AttackCursorText();
+                        row["zeroCursor"] = Cursor17(row, "zeroCursor");
                         row["zeroGrit"] = Grit(actor);
                         row["zeroFree"] = Free17(actor, off);
                         if (mode == "grit")
@@ -638,7 +666,7 @@ namespace KmgLoaderCompatHarness
                     row["allowance"] = chemist && UsedAllowance(actor);
                     row["uses"] = chemist ? Uses(actor) : 0;
                     row["stock"] = stock.Counts();
-                    row["cursor"] = AttackCursorText();
+                    row["cursor"] = Cursor17(row, "cursor");
                     var before = Order17(actor);
                     row["beforeOrder"] = before;
                     foreach (var step in before)
@@ -712,9 +740,14 @@ namespace KmgLoaderCompatHarness
                             (int?)roll["bonus"] == (int)before[0]["base"] && (string)roll["targetId"] == target.UniqueId,
                             key + " true single");
                     }
-                    else Expect((bool?)row["handled"] == true && (string)row["result"] == "Success" &&
-                        ((string)row["cursor"] ?? "").StartsWith(expected == 2 ? "×2 " : "1 shot ", StringComparison.Ordinal) &&
-                        ValidHand17(row, expected, claim), key + " order, numerical bonus or count");
+                    else
+                    {
+                        row["numerical"] = ValidHand17(row, expected, claim);
+                        Expect((bool?)row["handled"] == true && (string)row["result"] == "Success" &&
+                            (bool)row["numerical"], key + " order, numerical bonus or count");
+                        Expect(((string)row["cursor"] ?? "").StartsWith(expected == 2 ? "×2 " : "1 shot ", StringComparison.Ordinal),
+                            key + " cursor");
+                    }
                     if (mode == "autoPaid" && reverse)
                         Expect(row["retained"] is JArray && row["retained"].Values<int>().SequenceEqual(new[] { 0, 1, 2 }) &&
                             row["contingent"].Values<int>().SequenceEqual(new[] { 2 }) &&
@@ -739,6 +772,8 @@ namespace KmgLoaderCompatHarness
                         {
                             var prep = new JObject { ["allowance"] = UsedAllowance(actor), ["uses"] = Uses(actor) };
                             row[cancelled ? "cancel" : "manual"] = prep;
+                            prep["basicArmed"] = next.IsOn;
+                            prep["fullArmed"] = FullAttackArm(actor)?.IsOn;
                             foreach (var w in ReloadByCommand(actor, ability, prep, cancelled)) yield return w;
                             prep["item"] = ItemProof(emptyItem);
                             prep["usesAfter"] = Uses(actor);

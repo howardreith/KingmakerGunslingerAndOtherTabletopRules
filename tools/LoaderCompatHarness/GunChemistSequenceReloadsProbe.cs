@@ -53,6 +53,10 @@ namespace KmgLoaderCompatHarness
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(6.5);
                     Game.Instance.IsPaused = true;
+                    // Both preferences persist across orders. Set the preload
+                    // policy before touching the item, independently of attack intent.
+                    FullAttackArm(chemist).IsOn = false;
+                    next.IsOn = false;
                     bool spent = mode.StartsWith("spent");
                     if (spent)
                     {
@@ -66,6 +70,14 @@ namespace KmgLoaderCompatHarness
                     SetState(primary, EmptyNormal());
                     next.IsOn = mode == "freeLive" || mode == "spentPaid";
                     row["reload"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                    row["prepared"] = ItemProof(primary);
+                    bool paid = mode == "freeLive" || mode == "spentPaid";
+                    if ((string)row["prepared"]["layerStatus"] != (paid ? "Present" : "Absent") ||
+                        (int)row["prepared"]["loadedRounds"] != 1)
+                    {
+                        Expect(false, mode + " wrong preload");
+                        continue;
+                    }
                     next.IsOn = false;
                     FullAttackArm(chemist).IsOn = true;
                     Game.Instance.IsPaused = false;
@@ -131,6 +143,8 @@ namespace KmgLoaderCompatHarness
                     row["unconsciousAtStart"] = victim.Descriptor.State.IsUnconscious;
                     row["target"] = victim.UniqueId;
                     chemist.Descriptor.Resources.Restore(resource);
+                    FullAttackArm(chemist).IsOn = false;
+                    next.IsOn = false;
                     ammo.Exactly(4, 4, 4);
                     foreach (bool off in new[] { false, true })
                     {
@@ -141,6 +155,15 @@ namespace KmgLoaderCompatHarness
                     }
                     selector.IsOn = false;
                     next.IsOn = false;
+                    var prepared = new JArray(ItemProof(primary), ItemProof(secondary));
+                    row["prepared"] = prepared;
+                    if (prepared.Any(p => (string)p["layerStatus"] != (ordinary ? "Absent" : "Present") ||
+                        (int)p["loadedRounds"] != 1))
+                    {
+                        Expect(false, mode + " wrong dual preloads");
+                        if (falls) victim.Position = chemist.Position - chemist.OrientationDirection * 50f;
+                        continue;
+                    }
                     ammo.Exactly(0, 0, 0);
                     FullAttackArm(chemist).IsOn = armed;
                     Game.Instance.IsPaused = false;
