@@ -191,6 +191,18 @@ namespace KingmakerGunslinger.Diagnostics
                     context.Logger.Failure("up-close-and-deadly", "delivery.failed",
                         "Up Close and Deadly failed closed when its shot resolved.", exception);
             }
+            try
+            {
+                // The shot's own alchemical ordnance snapshot is delivered after its weapon damage.
+                GunChemist.GunChemistRuntime.AfterResolve(__instance);
+            }
+            catch (Exception exception)
+            {
+                Bootstrap.ModContext context;
+                if (Bootstrap.ModContext.TryGet(out context))
+                    context.Logger.Failure("gun-chemist", "delivery.failed",
+                        "Alchemical ordnance failed closed when its shot resolved.", exception);
+            }
             FirearmGritRecoveryRuntime.AfterWeaponResolve(__instance);
         }
     }

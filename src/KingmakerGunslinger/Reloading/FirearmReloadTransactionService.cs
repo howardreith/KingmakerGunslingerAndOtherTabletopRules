@@ -63,6 +63,19 @@ namespace KingmakerGunslinger.Reloading
             ReloadAmmunitionProfile profile,
             int roundsPerAction)
         {
+            return TryReloadRounds(stateStore, inventory, rules, profile, roundsPerAction, null);
+        }
+
+        /// <param name="attachment">Optional participant committed inside the same transaction (the Gun Chemist's
+        /// infusion): validated before any write, committed after the loaded state verifies, rolled back with it.</param>
+        internal FirearmReloadResult TryReloadRounds(
+            IFirearmReloadStateStore stateStore,
+            IReloadAmmunitionInventory inventory,
+            FirearmStateRules rules,
+            ReloadAmmunitionProfile profile,
+            int roundsPerAction,
+            IFirearmReloadAttachment attachment)
+        {
             if (stateStore == null)
             {
                 throw new ArgumentNullException("stateStore");
@@ -114,6 +127,17 @@ namespace KingmakerGunslinger.Reloading
                     beforeInventory);
             }
 
+            if (attachment != null && attachment.Validate() != null)
+            {
+                return new FirearmReloadResult(
+                    FirearmReloadStatus.AttachmentRefused,
+                    beforeState,
+                    beforeState,
+                    profile,
+                    beforeInventory,
+                    beforeInventory);
+            }
+
             int roundsToLoad = Math.Min(roundsPerAction, rules.Capacity - beforeState.LoadedRounds);
             FirearmState loadedState = FirearmStateMachine.Load(
                 beforeState,
@@ -122,6 +146,7 @@ namespace KingmakerGunslinger.Reloading
                 roundsToLoad);
             bool inventoryMayHaveChanged = false;
             bool stateMayHaveChanged = false;
+            bool attachmentMayHaveChanged = false;
 
             try
             {
@@ -157,18 +182,44 @@ namespace KingmakerGunslinger.Reloading
                         "Shared inventory changed unexpectedly after the firearm state was written.");
                 }
 
-                return new FirearmReloadResult(
+                if (attachment != null)
+                {
+                    attachmentMayHaveChanged = true;
+                    attachment.Commit();
+                    if (stateStore.Read() != loadedState ||
+                        !afterConsumption.Equals(ReloadAmmunitionInventorySnapshot.Capture(inventory)))
+                    {
+                        throw new InvalidOperationException(
+                            "The reload attachment changed the firearm state or the shared inventory.");
+                    }
+                }
+
+                var loaded = new FirearmReloadResult(
                     FirearmReloadStatus.Loaded,
                     beforeState,
                     verifiedState,
                     profile,
                     beforeInventory,
                     verifiedInventory);
+                return attachment == null ? loaded : loaded.WithAttachmentCommitted();
             }
             catch (Exception operationException)
             {
                 Exception stateRollbackException = null;
                 Exception inventoryRollbackException = null;
+                Exception attachmentRollbackException = null;
+
+                if (attachmentMayHaveChanged)
+                {
+                    try
+                    {
+                        attachment.Rollback();
+                    }
+                    catch (Exception exception)
+                    {
+                        attachmentRollbackException = exception;
+                    }
+                }
 
                 if (stateMayHaveChanged)
                 {
@@ -195,12 +246,14 @@ namespace KingmakerGunslinger.Reloading
                 }
 
                 throw new FirearmReloadTransactionException(
-                    stateRollbackException == null && inventoryRollbackException == null
+                    stateRollbackException == null && inventoryRollbackException == null &&
+                        attachmentRollbackException == null
                         ? "Reload failed and both firearm state and ammunition were restored."
                         : "Reload failed and at least one rollback could not restore the exact pre-operation state.",
                     operationException,
                     stateRollbackException,
-                    inventoryRollbackException);
+                    inventoryRollbackException,
+                    attachmentRollbackException);
             }
         }
 

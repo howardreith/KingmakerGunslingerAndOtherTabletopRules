@@ -34,7 +34,17 @@ namespace KingmakerGunslinger.Firing
         internal static bool MayFire(UnitEntityData unit)
         {
             return unit == null || unit.Descriptor == null ||
-                FirearmUsePolicy.MayFire(unit.IsPlayerFaction, GritOwnership.HasClassGrit(unit.Descriptor));
+                FirearmUsePolicy.MayFire(unit.IsPlayerFaction, HasFiringAuthority(unit.Descriptor));
+        }
+
+        /// <summary>
+        /// Ordinary firing permission: class grit or the Gun Chemist's permanent Alchemical Ordnance. Every actual grit
+        /// benefit (deeds, recovery, grit feats) keeps asking <see cref="GritOwnership.HasClassGrit"/> alone.
+        /// </summary>
+        internal static bool HasFiringAuthority(Kingmaker.UnitLogic.UnitDescriptor unit)
+        {
+            return FirearmUsePolicy.HasFiringAuthority(GritOwnership.HasClassGrit(unit),
+                GunChemist.GunChemistRuntime.IsGunChemist(unit));
         }
 
         /// <summary>The exact mod firearm in either hand of the active weapon set (main hand first), or null.</summary>

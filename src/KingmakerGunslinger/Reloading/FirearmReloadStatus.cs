@@ -11,6 +11,8 @@ namespace KingmakerGunslinger.Reloading
         InsufficientPaperCartridge = 7,
         UnsupportedAmmunition = 8,
         /// <summary>The live hands now need a handling step (holstering the other pistol) this reload did not perform.</summary>
-        HandlingNotPerformed = 9
+        HandlingNotPerformed = 9,
+        /// <summary>A reload attachment (the Gun Chemist's infusion) refused before any write; nothing was loaded or spent.</summary>
+        AttachmentRefused = 10
     }
 }

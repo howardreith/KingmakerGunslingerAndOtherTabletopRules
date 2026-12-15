@@ -1,0 +1,495 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using KingmakerGunslinger.Ammunition;
+using KingmakerGunslinger.Firearms;
+using KingmakerGunslinger.GunChemist;
+using KingmakerGunslinger.Reloading;
+
+namespace KingmakerGunslinger.DomainTests
+{
+    internal static class GunChemistOrdnanceTests
+    {
+        // ---- Formulas (mission sections 4, 5 and acceptance GC07, GC10) ----
+
+        internal static void PublicationRollback()
+        {
+            var foreign = new object();
+            var owned = new object();
+            var original = new[] { foreign };
+            object[] choices = original, grants = original;
+            object runtime = null;
+            bool published = false, removed = false;
+            Action<RegistrationJournal> install = journal =>
+            {
+                journal.Assign(grants, value => grants = value, new[] { grants[0], owned });
+                journal.Assign(runtime, value => runtime = value, owned);
+                journal.Assign(choices, value => choices = value, new[] { choices[0], owned });
+                journal.Assign(published, value => published = value, true);
+            };
+            try
+            {
+                RegistrationJournal.Run(() => removed = choices == original && grants == original && runtime == null &&
+                    !published, journal =>
+                {
+                    install(journal);
+                    Assertions.True(published && grants[1] == owned && choices[1] == owned, "failure after grants and choices");
+                    throw new InvalidOperationException("late failure");
+                });
+            }
+            catch (InvalidOperationException ex) { Assertions.Equal("late failure", ex.Message, "original failure"); }
+            Assertions.True(removed, "shared references restored before registry removal");
+            RegistrationJournal.Run(() => { throw new Exception("unexpected rollback"); }, install);
+            Assertions.True(published && choices.Length == 2 && choices[0] == foreign && choices[1] == owned &&
+                grants.Length == 2 && grants[0] == foreign && grants[1] == owned && runtime == owned, "single clean retry");
+        }
+
+        internal static void FormulasMatchTheLevelEightExample()
+        {
+            // Level 8, Intelligence 18 (+4), no other bonuses: pool 12, ordnance 4d6 + 4, DC 18.
+            Assertions.Equal(12, OrdnanceRules.DailyUses(8, 4), "GC07 pool");
+            Assertions.Equal(4, OrdnanceRules.Dice(8), "GC07 dice");
+            Assertions.Equal(18, OrdnanceRules.SaveDc(8, 4), "GC07 ordnance DC");
+            Assertions.Equal(8, OrdnanceRules.MinimumDamage(8, 4), "GC08 Exploding Bullet splash at level 8 Int 18");
+            // Two infused hits on a legal +6/+1 full attack: 8d6 + 8, average 2 * (14 + 4) = 36 before defenses.
+            double average = 2 * (OrdnanceRules.Dice(8) * 3.5 + 4);
+            Assertions.True(Math.Abs(average - 36.0) < 1e-9, "GC07 two-hit average " + average);
+        }
+
+        internal static void DiceGainOneAtEachOddLevel()
+        {
+            int[] expected = { 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10 };
+            for (int level = 1; level <= 20; level++)
+                Assertions.Equal(expected[level - 1], OrdnanceRules.Dice(level), "dice at level " + level);
+            Assertions.Throws<ArgumentOutOfRangeException>(() => OrdnanceRules.Dice(0), "level 0 has no ordnance dice");
+        }
+
+        internal static void DailyUsesFloorAtZero()
+        {
+            Assertions.Equal(0, OrdnanceRules.DailyUses(1, -1), "1 + (-1)");
+            Assertions.Equal(0, OrdnanceRules.DailyUses(2, -4), "negative total floors at zero");
+            Assertions.Equal(0, OrdnanceRules.DailyUses(0, 5), "no Alchemist level, no uses");
+            Assertions.Equal(25, OrdnanceRules.DailyUses(20, 5), "20 + 5");
+            Assertions.Equal(0, OrdnanceRules.MinimumDamage(1, -3), "minimum damage never negative");
+        }
+
+        internal static void SavantBreakpointsAndCartridgeCap()
+        {
+            int[] levels = { 1, 2, 5, 8, 11, 14, 17, 20 };
+            int[] bonus = { 0, 1, 2, 3, 4, 5, 6, 7 };
+            int[] dc = { 15, 16, 17, 18, 19, 20, 21, 22 };
+            for (int i = 0; i < levels.Length; i++)
+            {
+                Assertions.Equal(bonus[i], OrdnanceRules.SavantBonus(levels[i]), "Savant at " + levels[i]);
+                Assertions.Equal(dc[i], OrdnanceRules.CartridgeDc(levels[i], true), "cartridge DC at " + levels[i]);
+                Assertions.Equal(15, OrdnanceRules.CartridgeDc(levels[i], false), "non-chemist cartridge DC at " + levels[i]);
+            }
+            Assertions.Equal(1, OrdnanceRules.SavantBonus(4), "Savant between breakpoints");
+            Assertions.Equal(22, OrdnanceRules.CartridgeDc(20, true), "cap 22");
+            // Mission section 5 discriminating check: level 8, Int 14 -> cartridge 18, ordnance 16; Int 20 -> 18 and 19.
+            Assertions.Equal(18, OrdnanceRules.CartridgeDc(8, true), "Int 14 cartridge DC");
+            Assertions.Equal(16, OrdnanceRules.SaveDc(8, 2), "Int 14 ordnance DC");
+            Assertions.Equal(6, OrdnanceRules.MinimumDamage(8, 2), "Int 14 minimum ordnance");
+            Assertions.Equal(19, OrdnanceRules.SaveDc(8, 5), "Int 20 ordnance DC");
+            Assertions.Equal(9, OrdnanceRules.MinimumDamage(8, 5), "Int 20 minimum ordnance");
+        }
+
+        // ---- Record, codec and lifetime ----
+
+        internal static void RecordRoundTripsThroughTheSlotCodec()
+        {
+            OrdnanceInfusionRecord record = OrdnanceInfusionRecord.Create("creator-1", 8, 4, 0, 0, 3600);
+            int[] slots = OrdnanceInfusionRecordCodec.Encode(record);
+            Assertions.Equal(OrdnanceInfusionRecordCodec.SlotCount, slots.Length, "slot count");
+            string rejection;
+            OrdnanceInfusionRecord decoded = OrdnanceInfusionRecordCodec.TryDecode("creator-1", slots, out rejection);
+            Assertions.True(decoded != null, "decode: " + rejection);
+            Assertions.True(record.Equals(decoded), "round trip: " + record + " vs " + decoded);
+            Assertions.Equal(4, decoded.Dice, "dice");
+            Assertions.Equal(18, decoded.SaveDc, "DC");
+            Assertions.Equal(3600 + 24, decoded.ExpirySeconds, "Int 4 lasts four rounds");
+        }
+
+        internal static void CodecRejectsCorruptOrUnknownSlots()
+        {
+            int[] good = OrdnanceInfusionRecordCodec.Encode(OrdnanceInfusionRecord.Create("c", 5, 3, 0, 0, 100));
+            string rejection;
+            int[] unknown = (int[])good.Clone();
+            unknown[OrdnanceInfusionRecordCodec.SchemaSlot] = 99;
+            Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("c", unknown, out rejection) == null &&
+                rejection.Contains("schema"), "unknown schema rejected: " + rejection);
+            int[] wrongDice = (int[])good.Clone();
+            wrongDice[OrdnanceInfusionRecordCodec.DiceSlot] = 9;
+            Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("c", wrongDice, out rejection) == null,
+                "dice inconsistent with the level are rejected");
+            int[] wrongDc = (int[])good.Clone();
+            wrongDc[OrdnanceInfusionRecordCodec.DcSlot] = 30;
+            Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("c", wrongDc, out rejection) == null,
+                "DC inconsistent with the values is rejected");
+            Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("c", new int[3], out rejection) == null,
+                "wrong slot count rejected");
+            Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("", good, out rejection) == null,
+                "a record without its creator is rejected");
+            Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("c", new int[OrdnanceInfusionRecordCodec.SlotCount],
+                out rejection) == null, "all-zero (never written) slots are rejected");
+        }
+
+        internal static void FractionalDeadlineSurvivesRoundTrip()
+        {
+            string reason;
+            foreach (int intelligence in new[] { 1, 4 })
+            {
+                var record = OrdnanceInfusionRecord.Create("chemist", 8, intelligence, 0, 0, 100.9000001m);
+                decimal end = intelligence == 1 ? 112.9000001m : 124.9000001m;
+                var slots = OrdnanceInfusionRecordCodec.Encode(record);
+                var loaded = OrdnanceInfusionRecordCodec.TryDecode("chemist", slots, out reason);
+                Assertions.True(record.Equals(loaded), "fractional save/load " + reason);
+                Assertions.Equal((long)(end * TimeSpan.TicksPerSecond), loaded.Deadline.Ticks, "native ticks");
+                Assertions.False(loaded.IsExpiredAt(end - 0.0000001m), "live through the last tick");
+                Assertions.True(loaded.IsExpiredAt(end) && loaded.IsExpiredAt(end + 0.0000001m), "expiry boundary");
+                Assertions.Equal(1L, loaded.RemainingSecondsAt(end - 0.0000001m), "last partial second");
+                Assertions.Equal(0L, loaded.RemainingSecondsAt(end), "expired display");
+                slots[OrdnanceInfusionRecordCodec.MinimumOrFractionSlot] = (int)TimeSpan.TicksPerSecond;
+                Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("chemist", slots, out reason) == null, "invalid tick fraction");
+            }
+            var legacy = OrdnanceInfusionRecordCodec.TryDecode("old",
+                new[] { 1, 8, 4, 4, 18, 0, 0, 100, 112, 124 }, out reason);
+            Assertions.Equal(124m, legacy.ExpirySeconds, "legacy deadline is absolute");
+            Assertions.True(legacy.IsExpiredAt(124m), "legacy load never renews the infusion");
+        }
+
+        internal static void LifetimeHonoursTheFollowingTurnFloor()
+        {
+            // Int modifier in rounds, never before two full rounds (the latest end of the creator's following turn).
+            int[] modifiers = { -2, 0, 1, 2, 3, 6 };
+            long[] expiries = { 112, 112, 112, 112, 118, 136 };
+            for (int i = 0; i < modifiers.Length; i++)
+            {
+                OrdnanceLifetime lifetime = OrdnanceLifetimePolicy.Compute(100, modifiers[i]);
+                Assertions.Equal(112L, lifetime.MinimumEndSeconds, "floor for Int " + modifiers[i]);
+                Assertions.Equal(expiries[i], lifetime.ExpirySeconds, "expiry for Int " + modifiers[i]);
+            }
+            OrdnanceInfusionRecord record = OrdnanceInfusionRecord.Create("c", 3, 3, 0, 0, 100);
+            Assertions.False(record.IsExpiredAt(117), "live just before expiry");
+            Assertions.True(record.IsExpiredAt(118), "expired at the expiry instant");
+            Assertions.Equal(7L, record.RemainingSecondsAt(111), "remaining time");
+            Assertions.Equal(0L, record.RemainingSecondsAt(500), "remaining never negative");
+        }
+
+        // ---- Intent and discharge decisions ----
+
+        internal static void ReloadIntentIsOneUseAndNeverImplicit()
+        {
+            Assertions.Equal(OrdnanceReloadChoice.Ordinary, OrdnanceReloadPolicy.Decide(true, false, 10),
+                "intent off: ordinary, nothing spent");
+            Assertions.Equal(OrdnanceReloadChoice.Ordinary, OrdnanceReloadPolicy.Decide(false, true, 10),
+                "not a Gun Chemist: ordinary");
+            Assertions.Equal(OrdnanceReloadChoice.Infuse, OrdnanceReloadPolicy.Decide(true, true, 1), "armed with a use");
+            Assertions.Equal(OrdnanceReloadChoice.OrdinaryIntentExhausted, OrdnanceReloadPolicy.Decide(true, true, 0),
+                "armed without a use: ordinary, intent switched off");
+            Assertions.False(OrdnanceReloadPolicy.IntentRemainsArmed(OrdnanceReloadChoice.Infuse, true),
+                "a committed infused reload consumes the intent");
+            Assertions.True(OrdnanceReloadPolicy.IntentRemainsArmed(OrdnanceReloadChoice.Infuse, false),
+                "a reload that loaded nothing keeps the armed intent");
+            Assertions.False(OrdnanceReloadPolicy.IntentRemainsArmed(OrdnanceReloadChoice.OrdinaryIntentExhausted, false),
+                "an exhausted intent is switched off");
+        }
+
+        internal static void DischargeDecisionTable()
+        {
+            Assertions.Equal(OrdnanceDischargeDecision.Ordinary, OrdnanceDischargePolicy.Decide(false, false, true, false),
+                "no infusion: ordinary even after the allowance was used");
+            Assertions.Equal(OrdnanceDischargeDecision.LiveDischarge, OrdnanceDischargePolicy.Decide(true, false, false, false),
+                "first live discharge this round");
+            Assertions.Equal(OrdnanceDischargeDecision.WithheldRoundAllowance,
+                OrdnanceDischargePolicy.Decide(true, false, true, false), "second live discharge this round is withheld");
+            Assertions.Equal(OrdnanceDischargeDecision.LiveDischarge, OrdnanceDischargePolicy.Decide(true, false, true, true),
+                "a Fast Ordnance sequence may repeat");
+            Assertions.Equal(OrdnanceDischargeDecision.ExpiredLayerDropped,
+                OrdnanceDischargePolicy.Decide(true, true, true, false), "expired layer drops, base round fires");
+            Assertions.True(OrdnanceDeliveryPolicy.DeliversDirectPacket(true, false), "hit delivers");
+            Assertions.False(OrdnanceDeliveryPolicy.DeliversDirectPacket(false, false), "miss consumes without packet");
+            Assertions.False(OrdnanceDeliveryPolicy.DeliversDirectPacket(true, true), "misfire consumes without packet");
+        }
+
+        // ---- The two-identical-items proof against the domain service (mission section 4, first proof) ----
+
+        internal static void TwoIdenticalItemsOnlyTheInfusedOneDeliversOnce()
+        {
+            var carrier = new MemoryCarrier();
+            var uses = new MemoryUses(12);
+            object ordinary = new PistolInstance("Battered Pistol");
+            object infused = new PistolInstance("Battered Pistol");
+            // Load the ordinary one normally; infuse only the other.
+            Load(ordinary, carrier, null);
+            OrdnanceInfusionRecord record = OrdnanceInfusionRecord.Create("chemist", 8, 4, 0, 0, 1000);
+            FirearmReloadResult infusedLoad = Load(infused, carrier, new OrdnanceInfusionAttachment(carrier, infused, record, uses));
+            Assertions.True(infusedLoad.Succeeded && infusedLoad.AttachmentCommitted, "infused reload committed");
+            Assertions.Equal(11, uses.Remaining, "exactly one use spent");
+            Assertions.Equal(OrdnanceCarrierStatus.Absent, carrier.Read(ordinary).Status, "ordinary item has no layer");
+
+            // Fire the ordinary one first: no live discharge, no change to the infused item.
+            OrdnanceDischargeEvaluation first = OrdnanceInfusionService.Evaluate(carrier, ordinary, 1003, false, false);
+            Assertions.Equal(OrdnanceDischargeDecision.Ordinary, first.Decision, "ordinary item fires ordinary");
+            Assertions.True(OrdnanceInfusionService.CommitFiredShot(carrier, ordinary, first) == null, "no snapshot");
+            Assertions.Equal(OrdnanceCarrierStatus.Present, carrier.Read(infused).Status, "infused item untouched");
+
+            // Fire the infused one: exactly one snapshot with the creator's values, then the layer is gone.
+            OrdnanceDischargeEvaluation second = OrdnanceInfusionService.Evaluate(carrier, infused, 1006, false, false);
+            Assertions.Equal(OrdnanceDischargeDecision.LiveDischarge, second.Decision, "infused item fires live");
+            OrdnanceInfusionRecord snapshot = OrdnanceInfusionService.CommitFiredShot(carrier, infused, second);
+            Assertions.True(record.Equals(snapshot), "the attack holds the exact record");
+            Assertions.Equal(OrdnanceCarrierStatus.Absent, carrier.Read(infused).Status, "layer cleared once");
+            OrdnanceDischargeEvaluation again = OrdnanceInfusionService.Evaluate(carrier, infused, 1007, true, false);
+            Assertions.Equal(OrdnanceDischargeDecision.Ordinary, again.Decision, "no second delivery from the same item");
+        }
+
+        internal static void ReverseOrderAndTransferKeepTheLayerOnTheItem()
+        {
+            var carrier = new MemoryCarrier();
+            var uses = new MemoryUses(3);
+            object a = new PistolInstance("Battered Pistol");
+            object b = new PistolInstance("Battered Pistol");
+            OrdnanceInfusionRecord record = OrdnanceInfusionRecord.Create("chemist", 1, 3, 0, 0, 50);
+            Load(a, carrier, new OrdnanceInfusionAttachment(carrier, a, record, uses));
+            Load(b, carrier, null);
+            // "Transfer": the record belongs to the item, so a different wielder sees the same record and creator values.
+            OrdnanceDischargeEvaluation fromA = OrdnanceInfusionService.Evaluate(carrier, a, 55, false, false);
+            Assertions.Equal(OrdnanceDischargeDecision.LiveDischarge, fromA.Decision, "infused fired first");
+            Assertions.Equal("chemist", fromA.Read.Record.CreatorId, "creator values travel with the item");
+            OrdnanceInfusionService.CommitFiredShot(carrier, a, fromA);
+            Assertions.Equal(OrdnanceDischargeDecision.Ordinary,
+                OrdnanceInfusionService.Evaluate(carrier, b, 56, true, false).Decision, "the other item stays ordinary");
+        }
+
+        internal static void ExpiredInfusionDropsOnlyTheLayer()
+        {
+            var carrier = new MemoryCarrier();
+            var uses = new MemoryUses(2);
+            object item = new PistolInstance("Pistol");
+            OrdnanceInfusionRecord record = OrdnanceInfusionRecord.Create("chemist", 2, 1, 0, 0, 0);
+            Load(item, carrier, new OrdnanceInfusionAttachment(carrier, item, record, uses));
+            OrdnanceDischargeEvaluation partial = OrdnanceInfusionService.Evaluate(carrier, item, 11, false, false);
+            Assertions.Equal(OrdnanceDischargeDecision.LiveDischarge, partial.Decision, "partially elapsed is still live");
+            OrdnanceDischargeEvaluation late = OrdnanceInfusionService.Evaluate(carrier, item, 12, false, false);
+            Assertions.Equal(OrdnanceDischargeDecision.ExpiredLayerDropped, late.Decision, "expired at its end");
+            Assertions.True(OrdnanceInfusionService.CommitFiredShot(carrier, item, late) == null, "no snapshot when expired");
+            Assertions.Equal(1, uses.Remaining, "no refund on expiry");
+            Assertions.Equal(OrdnanceCarrierStatus.Absent, carrier.Read(item).Status, "layer dropped");
+        }
+
+        internal static void WithheldShotKeepsTheLayer()
+        {
+            var carrier = new MemoryCarrier();
+            object item = new PistolInstance("Pistol");
+            Load(item, carrier, new OrdnanceInfusionAttachment(carrier, item,
+                OrdnanceInfusionRecord.Create("chemist", 4, 2, 0, 0, 0), new MemoryUses(5)));
+            OrdnanceDischargeEvaluation held = OrdnanceInfusionService.Evaluate(carrier, item, 1, true, false);
+            Assertions.Equal(OrdnanceDischargeDecision.WithheldRoundAllowance, held.Decision, "withheld");
+            Assertions.Throws<InvalidOperationException>(() => OrdnanceInfusionService.CommitFiredShot(carrier, item, held),
+                "a withheld shot never commits");
+            Assertions.Equal(OrdnanceCarrierStatus.Present, carrier.Read(item).Status, "layer preserved for a legal round");
+        }
+
+        internal static void InvalidMetadataPreservesTheBaseLoadAndDropsOnce()
+        {
+            var carrier = new MemoryCarrier();
+            object item = new PistolInstance("Pistol");
+            carrier.Corrupt(item);
+            OrdnanceDischargeEvaluation evaluation = OrdnanceInfusionService.Evaluate(carrier, item, 0, false, false);
+            Assertions.Equal(OrdnanceDischargeDecision.Ordinary, evaluation.Decision, "invalid layer fires as ordinary");
+            Assertions.True(evaluation.InvalidMetadata, "flagged for one log line");
+            OrdnanceInfusionService.CommitFiredShot(carrier, item, evaluation);
+            Assertions.Equal(OrdnanceCarrierStatus.Absent, carrier.Read(item).Status, "invalid layer dropped");
+        }
+
+        internal static void StaleLayerIsDroppedBeforeAnyLoad()
+        {
+            var carrier = new MemoryCarrier();
+            object item = new PistolInstance("Pistol");
+            carrier.Attach(item, OrdnanceInfusionRecord.Create("chemist", 1, 0, 0, 0, 0), null);
+            Assertions.False(OrdnanceInfusionService.DropStaleLayerBeforeLoad(carrier, item, false),
+                "a loaded item's layer is never touched by this guard");
+            Assertions.True(OrdnanceInfusionService.DropStaleLayerBeforeLoad(carrier, item, true),
+                "an empty item's leftover layer is dropped before an ordinary load could inherit it");
+            Assertions.Equal(OrdnanceCarrierStatus.Absent, carrier.Read(item).Status, "dropped");
+        }
+
+        // ---- Transaction atomicity ----
+
+        internal static void AttachmentFailureRestoresEverything()
+        {
+            var carrier = new MemoryCarrier { FailAttach = true };
+            var uses = new MemoryUses(4);
+            var inventory = new Inventory(5, 5);
+            object item = new PistolInstance("Pistol");
+            var store = new StateStore(FirearmState.CreateEmpty());
+            FirearmReloadTransactionException failure = Assertions.Throws<FirearmReloadTransactionException>(() =>
+                new FirearmReloadTransactionService().TryReloadRounds(store, inventory,
+                    FirearmStateRules.CreateForDefinition(FirearmDefinitions.CreateEarlyPistol()),
+                    ReloadAmmunitionProfileCatalog.LooseBasic, 1,
+                    new OrdnanceInfusionAttachment(carrier, item,
+                        OrdnanceInfusionRecord.Create("c", 3, 2, 0, 0, 0), uses)),
+                "an attachment failure fails the reload");
+            Assertions.True(failure.RollbackSucceeded, "rollback verified");
+            Assertions.Equal(FirearmState.CreateEmpty(), store.Read(), "item not loaded");
+            Assertions.Equal(5, inventory.Count(ReloadInventoryComponent.BlackPowderCharge), "powder restored");
+            Assertions.Equal(5, inventory.Count(ReloadInventoryComponent.LeadBall), "ball restored");
+            Assertions.Equal(4, uses.Remaining, "use restored");
+            Assertions.Equal(OrdnanceCarrierStatus.Absent, carrier.Read(item).Status, "no layer left");
+        }
+
+        internal static void RefusedAttachmentAndRejectedReloadSpendNothing()
+        {
+            var carrier = new MemoryCarrier();
+            object item = new PistolInstance("Pistol");
+            var empty = new MemoryUses(0);
+            var inventory = new Inventory(5, 5);
+            var store = new StateStore(FirearmState.CreateEmpty());
+            FirearmReloadResult refused = new FirearmReloadTransactionService().TryReloadRounds(store, inventory,
+                FirearmStateRules.CreateForDefinition(FirearmDefinitions.CreateEarlyPistol()),
+                ReloadAmmunitionProfileCatalog.LooseBasic, 1,
+                new OrdnanceInfusionAttachment(carrier, item, OrdnanceInfusionRecord.Create("c", 1, 1, 0, 0, 0), empty));
+            Assertions.Equal(FirearmReloadStatus.AttachmentRefused, refused.Status, "no use: refused before any write");
+            Assertions.Equal(5, inventory.Count(ReloadInventoryComponent.LeadBall), "nothing debited");
+            Assertions.Equal(FirearmState.CreateEmpty(), store.Read(), "nothing loaded");
+
+            var uses = new MemoryUses(3);
+            var noBalls = new Inventory(5, 0);
+            var attachment = new CountingAttachment(new OrdnanceInfusionAttachment(carrier, item,
+                OrdnanceInfusionRecord.Create("c", 1, 1, 0, 0, 0), uses));
+            FirearmReloadResult rejected = new FirearmReloadTransactionService().TryReloadRounds(store, noBalls,
+                FirearmStateRules.CreateForDefinition(FirearmDefinitions.CreateEarlyPistol()),
+                ReloadAmmunitionProfileCatalog.LooseBasic, 1, attachment);
+            Assertions.Equal(FirearmReloadStatus.InsufficientLeadBall, rejected.Status, "missing ammunition rejects first");
+            Assertions.Equal(0, attachment.Commits, "the attachment never commits on a rejected reload");
+            Assertions.Equal(3, uses.Remaining, "no use spent");
+        }
+
+        internal static void AttachmentThatTouchesTheLoadIsRejected()
+        {
+            var inventory = new Inventory(5, 5);
+            var store = new StateStore(FirearmState.CreateEmpty());
+            var meddler = new MeddlingAttachment(store);
+            Assertions.Throws<FirearmReloadTransactionException>(() =>
+                new FirearmReloadTransactionService().TryReloadRounds(store, inventory,
+                    FirearmStateRules.CreateForDefinition(FirearmDefinitions.CreateEarlyPistol()),
+                    ReloadAmmunitionProfileCatalog.LooseBasic, 1, meddler),
+                "an attachment may not change the base load");
+            Assertions.True(meddler.RolledBack, "its own rollback ran");
+            Assertions.Equal(5, inventory.Count(ReloadInventoryComponent.LeadBall), "inventory restored");
+        }
+
+        internal static void OrdinaryReloadIsUnchangedWithoutAnAttachment()
+        {
+            var inventory = new Inventory(2, 2);
+            var store = new StateStore(FirearmState.CreateEmpty());
+            FirearmReloadResult result = new FirearmReloadTransactionService().TryReloadRounds(store, inventory,
+                FirearmStateRules.CreateForDefinition(FirearmDefinitions.CreateEarlyPistol()),
+                ReloadAmmunitionProfileCatalog.LooseBasic, 1);
+            Assertions.True(result.Succeeded && !result.AttachmentCommitted, "ordinary reload, no attachment");
+            Assertions.Equal(1, inventory.Count(ReloadInventoryComponent.LeadBall), "one ball");
+        }
+
+        // ---- Fixtures ----
+
+        private static FirearmReloadResult Load(object item, MemoryCarrier carrier, IFirearmReloadAttachment attachment)
+        {
+            var store = new StateStore(FirearmState.CreateEmpty());
+            OrdnanceInfusionService.DropStaleLayerBeforeLoad(carrier, item, true);
+            return new FirearmReloadTransactionService().TryReloadRounds(store, new Inventory(10, 10),
+                FirearmStateRules.CreateForDefinition(FirearmDefinitions.CreateEarlyPistol()),
+                ReloadAmmunitionProfileCatalog.LooseBasic, 1, attachment);
+        }
+
+        /// <summary>Two instances with identical fields: only reference identity tells them apart.</summary>
+        private sealed class PistolInstance
+        {
+            internal PistolInstance(string blueprint) { Blueprint = blueprint; }
+            internal string Blueprint { get; private set; }
+            public override bool Equals(object obj) { var other = obj as PistolInstance; return other != null && other.Blueprint == Blueprint; }
+            public override int GetHashCode() { return Blueprint.GetHashCode(); }
+        }
+
+        private sealed class MemoryCarrier : IOrdnanceInfusionCarrier
+        {
+            private readonly ConditionalWeakTable<object, int[]> _slots = new ConditionalWeakTable<object, int[]>();
+            private readonly ConditionalWeakTable<object, string> _creators = new ConditionalWeakTable<object, string>();
+            internal bool FailAttach { get; set; }
+
+            public OrdnanceCarrierRead Read(object item)
+            {
+                int[] slots;
+                if (!_slots.TryGetValue(item, out slots)) return OrdnanceCarrierRead.Absent;
+                string creator;
+                _creators.TryGetValue(item, out creator);
+                string rejection;
+                OrdnanceInfusionRecord record = OrdnanceInfusionRecordCodec.TryDecode(creator, slots, out rejection);
+                return record == null ? OrdnanceCarrierRead.Invalid(rejection) : OrdnanceCarrierRead.Present(record);
+            }
+
+            public void Attach(object item, OrdnanceInfusionRecord record, object creator)
+            {
+                if (FailAttach) throw new InvalidOperationException("synthetic attach failure");
+                _slots.Remove(item); _creators.Remove(item);
+                _slots.Add(item, OrdnanceInfusionRecordCodec.Encode(record));
+                _creators.Add(item, record.CreatorId);
+            }
+
+            public void Remove(object item) { _slots.Remove(item); _creators.Remove(item); }
+
+            internal void Corrupt(object item) { _slots.Remove(item); _slots.Add(item, new int[] { 1, 2 }); }
+        }
+
+        private sealed class MemoryUses : IOrdnanceUses
+        {
+            internal MemoryUses(int remaining) { Remaining = remaining; }
+            public int Remaining { get; private set; }
+            public void Spend(int amount) { if (amount > Remaining) throw new InvalidOperationException(); Remaining -= amount; }
+            public void Restore(int amount) { Remaining += amount; }
+        }
+
+        private sealed class CountingAttachment : IFirearmReloadAttachment
+        {
+            private readonly IFirearmReloadAttachment _inner;
+            internal CountingAttachment(IFirearmReloadAttachment inner) { _inner = inner; }
+            internal int Commits { get; private set; }
+            public string Validate() { return _inner.Validate(); }
+            public void Commit() { Commits++; _inner.Commit(); }
+            public void Rollback() { _inner.Rollback(); }
+        }
+
+        private sealed class MeddlingAttachment : IFirearmReloadAttachment
+        {
+            private readonly StateStore _store;
+            internal MeddlingAttachment(StateStore store) { _store = store; }
+            internal bool RolledBack { get; private set; }
+            public string Validate() { return null; }
+            public void Commit() { _store.Force(FirearmState.CreateEmpty()); }
+            public void Rollback() { RolledBack = true; }
+        }
+
+        private sealed class Inventory : IReloadAmmunitionInventory
+        {
+            private readonly int[] _counts = new int[4];
+            internal Inventory(int powder, int balls) { _counts[1] = powder; _counts[2] = balls; }
+            public int Count(ReloadInventoryComponent component) { return _counts[(int)component]; }
+            public void Add(ReloadInventoryComponent component, int amount) { _counts[(int)component] += amount; }
+            public void Remove(ReloadInventoryComponent component, int amount)
+            { if (_counts[(int)component] < amount) throw new InvalidOperationException(); _counts[(int)component] -= amount; }
+        }
+
+        private sealed class StateStore : IFirearmReloadStateStore
+        {
+            private FirearmState _state;
+            internal StateStore(FirearmState state) { _state = state; }
+            public FirearmState Read() { return _state; }
+            public void Replace(FirearmState expectedCurrent, FirearmState replacement)
+            {
+                if (_state != expectedCurrent) throw new InvalidOperationException("stale state");
+                _state = replacement;
+            }
+            internal void Force(FirearmState state) { _state = state; }
+        }
+    }
+}

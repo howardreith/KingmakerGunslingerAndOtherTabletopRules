@@ -1328,6 +1328,17 @@
     <Compile Include="Reloading\FirearmReloadStatus.cs" />
     <Compile Include="Reloading\FirearmReloadTransactionException.cs" />
     <Compile Include="Reloading\FirearmReloadTransactionService.cs" />
+    <Compile Include="Reloading\IFirearmReloadAttachment.cs" />
+    <Compile Include="GunChemist\OrdnanceRules.cs" />
+    <Compile Include="GunChemist\OrdnanceInfusionRecord.cs" />
+    <Compile Include="GunChemist\RegistrationJournal.cs" />
+    <Compile Include="GunChemist\OrdnancePolicies.cs" />
+    <Compile Include="GunChemist\OrdnanceInfusionService.cs" />
+    <Compile Include="GunChemist\OrdnancePresentation.cs" />
+    <Compile Include="GunChemist\GunChemistComponents.cs" />
+    <Compile Include="GunChemist\GunChemistBlueprints.cs" />
+    <Compile Include="GunChemist\GunChemistRuntime.cs" />
+    <Compile Include="GunChemist\GunChemistModule.cs" />
     <Compile Include="Reloading\IFirearmReloadStateStore.cs" />
     <Compile Include="Reloading\ReloadRuntimeDiagnostics.cs" />
     <Compile Include="Reloading\ReloadTestMusketAbilityLogic.cs" />
