@@ -107,8 +107,9 @@ Turn-based launch (e7-c3, re-evaluated on its retained rows):
 - **Turn ended during an armed full attack.** The native turn end does not interrupt an executing full attack. It
   completed inside its own command: 2 rolls, 1 infusion, 1 use. The arm ended with it.
 
-Limits:
-- The two-pistol case did not reach a hand-specific infused reload (both pistols were preloaded and the plan kept one
+The following limits apply to the c3 run. Integrated c5 subsequently exercised one remaining use and two paid reloads in a four-attack, two-pistol sequence. See the [acceptance ledger](ACCEPTANCE.md).
+
+- The c3 two-pistol case did not reach a hand-specific infused reload (both pistols were preloaded and the plan kept one
   attack each).
 - Off-hand mixed loads under a full-attack reload stay covered by the shared planner's existing evidence.
 

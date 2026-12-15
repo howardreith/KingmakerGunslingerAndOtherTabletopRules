@@ -82,4 +82,4 @@ Observations (e5-c6), level-12 Gun Chemist (6d6+4, DC 20).
   - The good creature took 6 (saved cartridge, no ordnance).
   - The ally took 6 (cartridge only; Precise Bomb excluded it from the ordnance).
 
-Still not covered natively: a real swarm creature, CotW's altered discoveries, and the scatter splash riders.
+This E5 candidate did not exercise the native swarm, CotW discovery graph or scatter splash riders. The later integrated cases and their exact candidate identities are in the [acceptance ledger](ACCEPTANCE.md).

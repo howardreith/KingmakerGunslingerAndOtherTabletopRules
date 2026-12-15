@@ -12,12 +12,12 @@ The [GC01–GC12 acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) records 
 | Effort | Scope | State |
 |---|---|---|
 | E1 | Intake, ordnance domain layer, level-1 archetype, firing authority, item-owned infusion, infused reload, single-attack delivery, first proof | Draft PR #279; first proof PASS in game (c4) |
-| E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | Draft PR #282; native PASS |
+| E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | Draft PR #282. Both recipe and merchant controls passed. Integrated c8 preserved the spent crafting allowance through committed respec and cleared it on real rest |
 | E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | Draft PR #283; native PASS |
 | E4 | Class features and unique discoveries: Gunsmith (Clear Misfire) and the shared starter, Repeat Fire, transfer misfire rules, scatter and Dead Shot ordnance, order-level allowance, Chemical Stability, Exploding Bullet | Draft PR #284; native PASS |
-| E5 | The nine discovery conversions (starred modifiers and the unstarred Dispelling Bomb), Precise Bomb, swarms, native bomb-discovery, Breath Weapon Bomb, Extra Bombs and Ifrit exclusions | Draft PR #285; native PASS; review corrections accepted |
+| E5 | The nine discovery conversions (starred modifiers and the unstarred Dispelling Bomb), Precise Bomb, swarms, native bomb-discovery, Breath Weapon Bomb, Extra Bombs and Ifrit exclusions | Draft PR #285. Default, CotW, CMI and combined native graphs passed, including the explicit native Dispelling guard and both Ifrit leaves |
 | E6 | Fast Ordnance and Infuse Full Attack | Draft PR #286, including the F15–F18 observations and their qualifications |
-| E7 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Draft PR #287. Integrated acceptance and destination captures in the ledger. Owner visual review pending |
+| E7 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Draft PR #287. Frozen integrated c8 package, complete domain results, exact per-case native evidence and 21 c7 destination captures in the ledger. Owner visual review pending |
 
 ## Intake (2026-12-13)
 

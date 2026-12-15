@@ -18,7 +18,7 @@ when an infusion runs out.
 2. **Craft.** Use **Craft Flare Cartridges** (20 for 20 gp) or **Craft Dragon's Breath Cartridges** (20 for 80 gp) from
    the action bar.
 3. **One batch per rest.** Each crafter makes one batch of ammunition per rest, shared with the Paper Cartridge and
-   basic ammunition recipes. Resting lets that crafter make a new batch. You keep the cartridges you already made.
+   basic ammunition recipes. Retraining preserves a spent allowance. Resting lets that crafter make a new batch. You keep the cartridges you already made.
 4. **Where they come from.** Alchemical cartridges are never sold by merchants, never found as loot and cannot be sold;
    you make them yourself.
 

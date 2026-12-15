@@ -16,8 +16,4 @@ not yet captured; see "Not covered here".
 - **Installed files.** Each of the ten installed `assets/icons/<key>.png` files has exactly the canonical export's
   SHA-256, as recorded in the production manifest.
 
-Not covered here:
-- **Native UI captures.** Action bar, level-up, inventory, tooltip, feature slots, dark and parchment backgrounds,
-  disabled state and overlays have not been captured.
-- **Owner visual approval.** Status remains HumanReview NOT_PERFORMED_NONBLOCKING.
-- **The `gun-chemist` portrait.** Whether the archetype tooltip would show it is unchecked; it is archived only.
+The initial cache check established the bindings. Integrated c7 session 20261215T021133Z then recorded 21 actual 1920 × 1080 destination views, including the archetype tooltip, progression, discovery selection, availability states, selected infusion and supply controls, parchment item comparisons and a legal loaded cone preview. Cancelling the preview kept the exact load. The native archetype row and tooltip present selection chrome, text and statistics. The supplied portrait stays archived. Howie retains visual review. [Integrated acceptance ledger](ACCEPTANCE.md)
