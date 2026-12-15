@@ -31,6 +31,13 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void InfuseFullAttackInfusesOnlyTheFullAttacksOwnReloads()
         {
+            Assertions.False(FastOrdnanceRules.CanInfuseHere(true, true, false),
+                "prior use and an ordinary preload must preserve an ordinary follow-up");
+            Assertions.True(FastOrdnanceRules.CanInfuseHere(true, false, false), "first infusion with a free allowance");
+            Assertions.True(FastOrdnanceRules.CanInfuseHere(true, true, true), "repeat in this exact chain");
+            Assertions.False(FastOrdnanceRules.CanInfuseHere(false, false, true), "lost target ends spending even if free");
+            Assertions.False(FastOrdnanceRules.CanInfuseHere(false, true, true), "no repeat after the boundary");
+
             Assertions.True(InfuseFullAttackPolicy.InfusesReload(true, true, true, true),
                 "a reload the full attack makes before a later attack");
             Assertions.True(!InfuseFullAttackPolicy.InfusesReload(true, true, false, false),

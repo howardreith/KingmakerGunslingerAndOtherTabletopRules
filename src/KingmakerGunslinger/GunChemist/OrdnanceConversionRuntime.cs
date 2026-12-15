@@ -44,7 +44,7 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         /// <summary>Resolves every native blueprint the conversions use; a missing one fails Gun Chemist start closed.</summary>
-        internal static void Configure(LibraryScriptableObject library)
+        internal static void Configure(LibraryScriptableObject library, RegistrationJournal changes)
         {
             if (library == null) throw new ArgumentNullException("library");
             if (ParamsField == null) throw new InvalidOperationException("MechanicsContext.m_Params is unavailable.");
@@ -67,7 +67,7 @@ namespace KingmakerGunslinger.GunChemist
                 OrdnanceConversionCatalog.GluedBuffGuid, "native Tanglefoot glue");
             natives.Choking = BlueprintLibraryLookup.RequireExact<BlueprintBuff>(library,
                 OrdnanceConversionCatalog.ChokingBuffGuid, "native Choking Bomb nausea");
-            _natives = natives;
+            changes.Assign(_natives, value => _natives = value, natives);
         }
 
         internal static bool Configured { get { return _natives != null; } }
@@ -127,7 +127,7 @@ namespace KingmakerGunslinger.GunChemist
         /// rider. Returns the damage applied and a log summary.
         /// </summary>
         internal static int DeliverDirect(UnitEntityData wielder, UnitEntityData target, OrdnanceInfusionRecord record,
-            out int rolled, out int total, out string summary)
+            out int rolled, out int total, out string summary, out DispelOutcome outcome, out string rider)
         {
             OrdnanceConversion conversion = OrdnanceConversionCatalog.For(record.ModifierCode);
             rolled = conversion.DealsAlchemicalDamage ? RollDice(conversion, record.Dice) : 0;
@@ -137,12 +137,13 @@ namespace KingmakerGunslinger.GunChemist
             if (total > 0)
                 applied = Rulebook.Trigger(new RuleDealDamage(wielder, target,
                     new DamageBundle(Packet(conversion, record.Dice, total))) { Modifier = 1f }).Damage;
-            string rider = conversion.Direct == OrdnanceDirectRider.None ? "none" :
+            rider = conversion.Direct == OrdnanceDirectRider.None ? "none" :
                 DirectRider(conversion, wielder, target, record, alignment);
             bool dispelling = OrdnanceRiderFlags.Has(record.RiderFlags, OrdnanceRiderFlags.DispellingBomb);
+            outcome = dispelling ? DispelOutcome.Unavailable : DispelOutcome.None;
             string dispel = dispelling && _natives != null
                 ? Dispel(RiderContext(wielder, target, _natives.DispellingAbility, record), wielder, target, record.AlchemistLevel,
-                    record.CreatorId)
+                    record.CreatorId, out outcome)
                 : "none";
             summary = "conversion=" + conversion.Key + ";damage=" + (dispelling ? "exchanged" : conversion.Damage.ToString()) +
                 ";alignment=" + alignment + ";rider=" + rider + ";dispel=" + dispel;
@@ -277,7 +278,7 @@ namespace KingmakerGunslinger.GunChemist
         /// Nalfeshnee's targeted dispel does), and only an effect actually gone ends the dispel.
         /// </summary>
         private static string Dispel(MechanicsContext context, UnitEntityData wielder, UnitEntityData target, int casterLevel,
-            string dispellerId)
+            string dispellerId, out DispelOutcome outcome)
         {
             Buff[] ordered = target.Buffs.Enumerable
                 .Where(buff => buff != null && TargetedDispelPolicy.IsCandidate(buff.IsFromSpell, buff.IsNotDispelable))
@@ -290,6 +291,8 @@ namespace KingmakerGunslinger.GunChemist
             int removed = TargetedDispelPolicy.Resolve(casterLevel, d20,
                 ordered.Select(buff => buff.Context.Params.CasterLevel).ToArray(), own,
                 index => RemoveOne(context, wielder, target, ordered[index]));
+            outcome = removed >= 0 ? DispelOutcome.Removed :
+                ordered.Length == 0 ? DispelOutcome.NoEligibleEffect : DispelOutcome.Failed;
             return "d20=" + d20 + ";check=" + (casterLevel + d20) + ";eligible=" + ordered.Length + ";own=" +
                 own.Count(value => value) + ";removed=" + (removed < 0 ? "none" : ordered[removed].Blueprint.name + "@cl" +
                 ordered[removed].Context.Params.CasterLevel + (own[removed] ? ":own" : string.Empty));
