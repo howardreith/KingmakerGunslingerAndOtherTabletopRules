@@ -102,6 +102,30 @@ namespace KingmakerGunslinger.DomainTests
                 out rejection) == null, "all-zero (never written) slots are rejected");
         }
 
+        internal static void FractionalDeadlineSurvivesRoundTrip()
+        {
+            string reason;
+            foreach (int intelligence in new[] { 1, 4 })
+            {
+                var record = OrdnanceInfusionRecord.Create("chemist", 8, intelligence, 0, 0, 100.9000001m);
+                decimal end = intelligence == 1 ? 112.9000001m : 124.9000001m;
+                var slots = OrdnanceInfusionRecordCodec.Encode(record);
+                var loaded = OrdnanceInfusionRecordCodec.TryDecode("chemist", slots, out reason);
+                Assertions.True(record.Equals(loaded), "fractional save/load " + reason);
+                Assertions.Equal((long)(end * TimeSpan.TicksPerSecond), loaded.Deadline.Ticks, "native ticks");
+                Assertions.False(loaded.IsExpiredAt(end - 0.0000001m), "live through the last tick");
+                Assertions.True(loaded.IsExpiredAt(end) && loaded.IsExpiredAt(end + 0.0000001m), "expiry boundary");
+                Assertions.Equal(1L, loaded.RemainingSecondsAt(end - 0.0000001m), "last partial second");
+                Assertions.Equal(0L, loaded.RemainingSecondsAt(end), "expired display");
+                slots[OrdnanceInfusionRecordCodec.MinimumOrFractionSlot] = (int)TimeSpan.TicksPerSecond;
+                Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("chemist", slots, out reason) == null, "invalid tick fraction");
+            }
+            var legacy = OrdnanceInfusionRecordCodec.TryDecode("old",
+                new[] { 1, 8, 4, 4, 18, 0, 0, 100, 112, 124 }, out reason);
+            Assertions.Equal(124m, legacy.ExpirySeconds, "legacy deadline is absolute");
+            Assertions.True(legacy.IsExpiredAt(124m), "legacy load never renews the infusion");
+        }
+
         internal static void LifetimeHonoursTheFollowingTurnFloor()
         {
             // Int modifier in rounds, never before two full rounds (the latest end of the creator's following turn).
