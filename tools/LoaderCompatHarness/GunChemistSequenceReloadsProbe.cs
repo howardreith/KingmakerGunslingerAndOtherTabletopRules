@@ -72,7 +72,7 @@ namespace KmgLoaderCompatHarness
                     foreach (object wait in BoundaryAttack(chemist, new UnitAttack(target) { ForceFullAttack = true },
                         row, ammo, new[] { primary })) yield return wait;
                     row["markerAfter"] = UsedAllowance(chemist);
-                    Expect((bool)row["spentAtStart"] == spent && !(bool)row["armAfter"], mode + ": spent marker or arm");
+                    Expect((bool)row["spentAtStart"] == spent && (bool)row["armAfter"], mode + ": spent marker or arm");
                     if (mode == "spentPaid")
                     {
                         row["liveBefore"] = row["itemsBefore"][0];
@@ -150,7 +150,7 @@ namespace KmgLoaderCompatHarness
                     row["unconsciousAfter"] = victim.Descriptor.State.IsUnconscious;
                     row["deadAfter"] = victim.Descriptor.State.IsDead;
                     Expect(!(bool)row["unconsciousAtStart"] && (long)row["chainsOpened"] == 1 &&
-                        (long)row["fullAttackArms"] == (armed ? 1 : 0) && (int)row["usesSpent"] == 0 && !(bool)row["armAfter"] &&
+                        (long)row["fullAttackArms"] == (armed ? 1 : 0) && (int)row["usesSpent"] == 0 && (bool)row["armAfter"] == armed &&
                         row["itemsBefore"].All(item => (string)item["layerStatus"] == "Present"), mode + ": two paid preloads or command missing");
                     if (falls)
                     {
@@ -242,7 +242,7 @@ namespace KmgLoaderCompatHarness
                 Expect((int)row["itemsBefore"][0]["loadedRounds"] == 1 && (int)row["itemsBefore"][1]["loadedRounds"] == 1 &&
                     fired.Count(id => id == mainId) >= 2 && fired.Count(id => id == offId) >= 2 &&
                     (long)row["fullAttackInfusions"] == fired.Length - 2 && (long)row["liveDischarges"] == fired.Length - 2 &&
-                    (int)row["usesSpent"] == fired.Length - 2 && !(bool)row["armAfter"],
+                    (int)row["usesSpent"] == fired.Length - 2 && (bool)row["armAfter"],
                     "two hands: each exact pistol must discharge its preload, then a separately paid infused reload");
             }
         }

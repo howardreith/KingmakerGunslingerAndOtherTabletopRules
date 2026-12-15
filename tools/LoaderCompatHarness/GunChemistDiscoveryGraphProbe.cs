@@ -8,6 +8,7 @@ using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Prerequisites;
 using Kingmaker.Blueprints.Classes.Selection;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Class.LevelUp;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -46,6 +47,17 @@ namespace KmgLoaderCompatHarness
                 (name.IndexOf("DispellingBomb", StringComparison.OrdinalIgnoreCase) >= 0 && !name.StartsWith("KMG_", StringComparison.Ordinal));
         }
 
+        private static JObject RouteIdentity(BlueprintFeature feature)
+        {
+            return new JObject {
+                ["id"] = feature.AssetGuid, ["name"] = feature.name, ["display"] = feature.Name,
+                ["components"] = new JArray(feature.ComponentsArray.Where(c => c != null).Select(c => c.GetType().FullName)),
+                ["grants"] = new JArray(feature.ComponentsArray.OfType<Kingmaker.UnitLogic.FactLogic.AddFacts>()
+                    .SelectMany(c => c.Facts).Where(f => f != null).Select(f => f.AssetGuid)),
+                ["ranks"] = feature.Ranks
+            };
+        }
+
         /// <summary>Opens the next level-up (never committed) and lists each open selection's items.</summary>
         private static JObject OfferedAtNextLevel(UnitEntityData unit, BlueprintCharacterClass alchemist, HashSet<BlueprintFeature> converted)
         {
@@ -67,8 +79,27 @@ namespace KmgLoaderCompatHarness
                     var items = selection.ExtractSelectionItems(controller.Unit, controller.Preview)
                         .Where(item => item.Feature != null).ToList();
                     var selectable = items.Where(item => selection.CanSelect(controller.Preview, controller.State, state, item)).ToList();
+                    var roster = new JArray();
+                    foreach (var item in items)
+                    {
+                        var feature = item.Feature;
+                        if (selection.AssetGuid != "cd86c437488386f438dcc9ae727ea2a6" &&
+                            selection.name.IndexOf("Discovery", StringComparison.OrdinalIgnoreCase) < 0 &&
+                            selection.name != "FavoredClassAlchemistClassFeatureSelecion" &&
+                            !NativeBombRoute(feature) && !RequiresBombs(feature) &&
+                            feature.name.IndexOf("Spike", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                        var detail = RouteIdentity(feature);
+                        detail["available"] = selectable.Contains(item);
+                        detail["owned"] = controller.Preview.HasFact(feature);
+                        detail["route"] = converted.Contains(feature) ? "ordnance" : NativeBombRoute(feature) ?
+                            "bomb-only" : "native or provider";
+                        detail["failedPrerequisites"] = new JArray(feature.ComponentsArray.OfType<Prerequisite>()
+                            .Where(g => !g.Check(state, controller.Preview, controller.State)).Select(g => g.GetType().Name));
+                        roster.Add(detail);
+                    }
                     selections[selection.name + "#" + selections.Count] = new JObject
                     {
+                        ["selectionGuid"] = selection.AssetGuid, ["roster"] = roster,
                         ["offered"] = items.Count,
                         ["offeredIds"] = new JArray(items.Select(item => item.Feature.AssetGuid)),
                         ["selectableIds"] = new JArray(selectable.Select(item => item.Feature.AssetGuid)),
@@ -140,6 +171,27 @@ namespace KmgLoaderCompatHarness
             rows["mods"] = new JArray(UnityModManagerNet.UnityModManager.modEntries.Where(entry => entry.Active)
                 .Select(entry => entry.Info.Id + "@" + entry.Info.Version));
             rows["archetypes"] = new JArray(alchemist.Archetypes.Select(value => value.name));
+            var entriesInOrder = new JArray();
+            rows["classOrder"] = entriesInOrder;
+            int boundary = -1;
+            foreach (var candidate in alchemist.Archetypes)
+            {
+                var wrapper = candidate.ComponentsArray.FirstOrDefault(c => c != null &&
+                    c.GetType().FullName == "ZFavoredClass.StackingArchetypes+CombineArchetypes");
+                var parts = wrapper?.GetType().GetField("archetypes", Any)?.GetValue(wrapper) as BlueprintArchetype[];
+                if (parts != null && parts.Length > 1 && boundary < 0) boundary = entriesInOrder.Count;
+                entriesInOrder.Add(new JObject { ["id"] = candidate.AssetGuid, ["name"] = candidate.name,
+                    ["parts"] = new JArray((parts ?? new BlueprintArchetype[0]).Select(x => x.AssetGuid)) });
+            }
+            int own = Array.FindIndex(alchemist.Archetypes, a => a.AssetGuid == GunChemistArchetypeGuid);
+            Expect(own >= 0 && alchemist.Archetypes.Count(a => a.AssetGuid == GunChemistArchetypeGuid) == 1 &&
+                own == (boundary < 0 ? alchemist.Archetypes.Length : boundary) - 1, "Gun Chemist order on the final class list");
+            rows["providerChoices"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintFeature>().Where(f =>
+                f.name.IndexOf("Spike", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                f.name.IndexOf("BonusBomb", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                f.name.IndexOf("ExtraBomb", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                f.name.IndexOf("FastBomb", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                f.name.IndexOf("ExtraDiscovery", StringComparison.OrdinalIgnoreCase) >= 0).Select(RouteIdentity));
             var catalogs = new JArray();
             rows["loadedSelectionParents"] = catalogs;
             foreach (var selection in ResourcesLibrary.GetBlueprints<BlueprintFeatureSelection>().OrderBy(s => s.AssetGuid))
@@ -167,7 +219,21 @@ namespace KmgLoaderCompatHarness
                     unit.Descriptor.Stats.Intelligence.BaseValue = 18;
                     var ifrit = ResourcesLibrary.TryGetBlueprint<BlueprintRace>("556a2d9ae0c6401eaed87614a2caf539");
                     if (ifrit != null) unit.Descriptor.Progression.SetRace(ifrit);
-                    Level(unit, alchemist, configuration.Value, 8);
+                    bool chemistView = configuration.Value?.AssetGuid == GunChemistArchetypeGuid;
+                    bool fullRoster = chemistView || configuration.Value == null;
+                    if (fullRoster)
+                    {
+                        Level(unit, alchemist, configuration.Value, 1);
+                        foreach (int level in new[] { 2, 4, 6, 8 })
+                        {
+                            if (level != 2) AdvanceGraphUnit(unit, alchemist, level - 1);
+                            row["at" + level] = OfferedAtNextLevel(unit, alchemist, converted);
+                            if (chemistView) Expect(!row["at" + level]["bombRouteSelectable"].Any(),
+                                "forbidden native route offered at level " + level);
+                        }
+                        AdvanceGraphUnit(unit, alchemist, 8);
+                    }
+                    else Level(unit, alchemist, configuration.Value, 8);
                     row["at9"] = OfferedAtNextLevel(unit, alchemist, converted);
                     AdvanceGraphUnit(unit, alchemist, 9);
                     row["race"] = unit.Descriptor.Progression.Race?.AssetGuid;
@@ -185,6 +251,19 @@ namespace KmgLoaderCompatHarness
                     if (configuration.Value?.AssetGuid == GunChemistArchetypeGuid || configuration.Value == null)
                         Expect(ifrit != null && guards.Count == 2 && guards.All(g => (bool)g["guard"] &&
                             (bool)g["allows"] == (configuration.Value == null)), "Ifrit bomb-damage leaves: an absent or incorrect archetype guard");
+                    var bonus = new JArray();
+                    row["bonusBombsGuards"] = bonus;
+                    foreach (var id in new[] { "c505a41104f4478abc15b931f4155337", "ef3178904ea401132d5b9911273078ff" })
+                    {
+                        var leaf = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(id);
+                        if (leaf == null) continue;
+                        var guard = leaf.ComponentsArray.OfType<PrerequisiteNoArchetype>().SingleOrDefault(g =>
+                            g.Archetype?.AssetGuid == GunChemistArchetypeGuid);
+                        var detail = RouteIdentity(leaf);
+                        detail["allows"] = guard == null || guard.Check(null, unit.Descriptor, null);
+                        bonus.Add(detail);
+                        Expect(guard != null && (bool)detail["allows"] == !chemistView, "wrong Bonus Bombs guard " + id);
+                    }
                     var routes = new JArray();
                     row["nativeExclusions"] = routes;
                     foreach (string id in new[] { "92085b99a3fd6e34b85f0e2bb67a17ba", FastBombsFeatureGuid,
@@ -211,6 +290,14 @@ namespace KmgLoaderCompatHarness
                         Expect(!((JArray)row["ownedBombAbilities"]).Any() && !((JArray)row["ownedBombModes"]).Any() && !((JArray)row["ownedBombResources"]).Any(),
                             "Gun Chemist owns a native bomb ability or Fast Bombs mode");
                     row["at10"] = OfferedAtNextLevel(unit, alchemist, converted);
+                    if (fullRoster)
+                        foreach (int level in new[] { 12, 16 })
+                        {
+                            AdvanceGraphUnit(unit, alchemist, level - 1);
+                            row["at" + level] = OfferedAtNextLevel(unit, alchemist, converted);
+                            if (chemistView) Expect(!row["at" + level]["bombRouteSelectable"].Any(),
+                                "forbidden native route offered at level " + level);
+                        }
                     AdvanceGraphUnit(unit, alchemist, 19);
                     row["at20"] = OfferedAtNextLevel(unit, alchemist, converted);
                     row["bombsFact"] = HasGuid(unit, BombsFeatureGuid);

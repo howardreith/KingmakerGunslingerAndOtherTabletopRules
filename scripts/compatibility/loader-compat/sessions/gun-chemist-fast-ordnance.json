@@ -1,6 +1,6 @@
 {
   "name": "gun-chemist-fast-ordnance",
-  "description": "Gun Chemist effort 6: real full attacks by a level-8 Gun Chemist with Fast Ordnance, Rapid Reload and paper cartridges. Chain (two live shots, one chain, one full-attack infusion, arm off after); ordinary first round; a prior unrelated infused shot prevents a chain; without Fast Ordnance one live shot and an ordinary full-attack reload. Review F15/F16: the infusion modes exclude each other; an armed full attack interrupted before its first reload ends the arm without spending, and a later full attack without re-arming spends no ordnance.",
+  "description": "Separate real rolls and committed discharges for the paid and ordinary openers. Interrupt the command, keep its preference, verify the independent next command and distinguish the no-Fast reload.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"

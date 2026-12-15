@@ -392,7 +392,7 @@ namespace KmgLoaderCompatHarness
             if (fact == null) yield break;
             var data = new AbilityData(fact);
             row["availableForCast"] = data.IsAvailableForCast;
-            var command = new UnitUseAbility(data, new TargetWrapper(unit));
+            var command = new UnitUseAbility(data, new TargetWrapper(unit)) { CreatedByPlayer = true };
             command.IgnoreCooldown(null);
             unit.CombatState.Cooldown.MoveAction = 0f;
             unit.CombatState.Cooldown.StandardAction = 0f;
@@ -450,7 +450,7 @@ namespace KmgLoaderCompatHarness
                 foreach (object wait in ReloadByCommand(chemist, reload, row)) yield return wait;
                 row["after"] = ReloadSnapshot(chemist, pistol, next, ammo);
                 Expect((string)row["after"]["item"]["layerStatus"] == "Present" && (int)row["after"]["item"]["loadedRounds"] == 1 &&
-                    (int)row["before"]["uses"] - (int)row["after"]["uses"] == 1 && !(bool)row["after"]["intentArmed"] &&
+                    (int)row["before"]["uses"] - (int)row["after"]["uses"] == 1 && (bool)row["after"]["intentArmed"] &&
                     (int)row["before"]["ammunition"]["blackPowder"] - (int)row["after"]["ammunition"]["blackPowder"] == 1 &&
                     (int)row["before"]["ammunition"]["leadBalls"] - (int)row["after"]["ammunition"]["leadBalls"] == 1,
                     "manual reload: the item, ammunition, use and intent did not move together exactly once");
@@ -488,7 +488,7 @@ namespace KmgLoaderCompatHarness
                 row["after"] = ReloadSnapshot(chemist, pistol, next, ammo);
                 row["liveDischarges"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live;
                 Expect((int)row["before"]["uses"] - (int)row["after"]["uses"] == 1 && (long)row["liveDischarges"] == 1 &&
-                    !(bool)row["after"]["intentArmed"], "automatic reload: the auto-use reload was not infused once and fired live");
+                    (bool)row["after"]["intentArmed"], "automatic reload: the auto-use reload was not infused once and fired live");
                 chemist.AutoUseAbility = null;
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
@@ -581,7 +581,7 @@ namespace KmgLoaderCompatHarness
                 foreach (object wait in ReloadByCommand(chemist, lightningAbility, row)) yield return wait;
                 row["after"] = ReloadSnapshot(chemist, pistol, next, ammo);
                 Expect((int)row["after"]["item"]["loadedRounds"] == 1 && (string)row["after"]["item"]["layerStatus"] == "Present" &&
-                    (int)row["before"]["uses"] - (int)row["after"]["uses"] == 1 && !(bool)row["after"]["intentArmed"],
+                    (int)row["before"]["uses"] - (int)row["after"]["uses"] == 1 && (bool)row["after"]["intentArmed"],
                     "Lightning Reload: the multiclass Lightning path did not infuse exactly once");
             }
             finally

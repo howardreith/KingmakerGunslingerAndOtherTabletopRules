@@ -219,8 +219,8 @@ namespace KmgLoaderCompatHarness
                     RollTarget(row, 0) == UnitName(a) && RollTarget(row, 1) == UnitName(dummy),
                     "retarget (ordinary first): the same command did not kill A and continue against the dummy");
                 Expect((long)row["sequenceBoundaries"] == 1 && (long)row["fullAttackInfusions"] == 0 && (int)row["usesSpent"] == 0 &&
-                    (long)row["liveDischarges"] == 0 && (long)row["chainsOpened"] == 0 && !(bool)row["armAfter"],
-                    "retarget (ordinary first): the reload for the new target was infused or paid, or the arm stayed on");
+                    (long)row["liveDischarges"] == 0 && (long)row["chainsOpened"] == 0 && (bool)row["armAfter"],
+                    "retarget (ordinary first): the reload for the new target was infused or paid, or the preference cleared");
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
@@ -239,7 +239,7 @@ namespace KmgLoaderCompatHarness
                     RollTarget(row, 1) == UnitName(dummy),
                     "retarget (infused first): the same command did not continue against the dummy");
                 Expect((long)row["liveDischarges"] == 1 && (long)row["chainsOpened"] == 1 && (long)row["sequenceBoundaries"] == 1 &&
-                    (long)row["fullAttackInfusions"] == 0 && (int)row["usesSpent"] == 0 && !(bool)row["armAfter"],
+                    (long)row["fullAttackInfusions"] == 0 && (int)row["usesSpent"] == 0 && (bool)row["armAfter"],
                     "retarget (infused first): a second chain, an infused reload for the new target, or a debit happened");
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
@@ -259,8 +259,8 @@ namespace KmgLoaderCompatHarness
                     yield return wait;
                 dummy.Position = dummyAt;
                 Expect(RollTarget(row, 0) == UnitName(a) && (long)row["fullAttackInfusions"] == 0 &&
-                    (int)row["usesSpent"] == 0 && !(bool)row["armAfter"],
-                    "target loss: a reload was infused or paid after the only target died, or the arm stayed on");
+                    (int)row["usesSpent"] == 0 && (bool)row["armAfter"],
+                    "target loss: a reload was infused or paid after the only target died, or the preference cleared");
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
@@ -295,8 +295,8 @@ namespace KmgLoaderCompatHarness
                 Expect(row["interruptedAtAttackIndex"] != null && (string)row["commandResult"] == "Interrupt" &&
                     RollTargetCount(row) == 1 && (long)row["fullAttackInfusions"] == 1 && (int)row["usesSpent"] == 1 &&
                     (int)row["itemsAfter"][0]["loadedRounds"] == 1 && (string)row["itemsAfter"][0]["layerStatus"] == "Present" &&
-                    (string)row["itemsAfter"][0]["record"] == (string)row["itemAtInterrupt"]["record"] && !(bool)row["armAfter"],
-                    "interruption after a committed reload: the paid infused load was not kept intact, or the arm stayed on");
+                    (string)row["itemsAfter"][0]["record"] == (string)row["itemAtInterrupt"]["record"] && (bool)row["armAfter"],
+                    "interruption after a committed reload: the paid infused load was not kept intact, or the preference cleared");
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
@@ -309,10 +309,10 @@ namespace KmgLoaderCompatHarness
                 rows["exhaustion"] = row;
                 foreach (object wait in BoundaryAttack(chemist, new UnitAttack(dummy) { ForceFullAttack = true }, row, ammunition, held))
                     yield return wait;
-                Expect((int)row["usesAtStart"] == 0 && (long)row["exhaustions"] == 1 && (int)row["attackRolls"] == 2 &&
+                Expect((int)row["usesAtStart"] == 0 && !(bool)row["armOnAtZero"] && (long)row["exhaustions"] == 0 && (int)row["attackRolls"] == 2 &&
                     (long)row["liveDischarges"] == 0 && (int)row["usesSpent"] == 0 && !(bool)row["armAfter"] &&
                     (int)row["ammunitionBefore"]["paperCartridges"] - (int)row["ammunitionAfter"]["paperCartridges"] == 1,
-                    "exhaustion: the full attack did not stop infusing with one explanation and continue ordinarily (one paper used)");
+                    "exhaustion: the preference did not clear immediately or the two ordinary attacks failed (one paper used)");
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
@@ -349,7 +349,7 @@ namespace KmgLoaderCompatHarness
                 foreach (object wait in BoundaryAttack(chemist, new UnitAttack(dummy) { ForceFullAttack = true }, row, ammunition, held))
                     yield return wait;
                 Expect((long)row["fullAttackArms"] == 1 && (long)row["fullAttackInfusions"] == 1 && (int)row["usesSpent"] == 1 &&
-                    !(bool)row["armAfter"], "after the queued removal: the next full attack did not own the intent exactly once");
+                    (bool)row["armAfter"], "after the queued removal: the next full attack did not own the intent exactly once");
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
@@ -429,7 +429,7 @@ namespace KmgLoaderCompatHarness
                 // In RTwP the native queue may merge the new order into the running full attack (the same command, its target
                 // replaced: the F18 boundary) or interrupt it; either way the intent must not move to the new target.
                 Expect(replacement != null && (long)row["fullAttackArms"] <= 1 && (long)row["fullAttackInfusions"] == 0 &&
-                    (int)row["usesSpent"] == 0 && !(bool)row["armAfterReplacement"] &&
+                    (int)row["usesSpent"] == 0 && (bool)row["armAfterReplacement"] &&
                     ((string)row["commandResult"] == "Interrupt" || (long)row["sequenceBoundaries"] == 1),
                     "replacement: the replaced command kept the intent, or the replacement claimed it");
                 Game.Instance.IsPaused = false;
@@ -501,7 +501,7 @@ namespace KmgLoaderCompatHarness
                 new[] { p1, p2 })) yield return wait;
             Expect((int)row["attackRolls"] >= 2 && (int)row["usesSpent"] == (long)row["fullAttackInfusions"] &&
                 (long)row["liveDischarges"] <= 1 + (long)row["fullAttackInfusions"] && (long)row["chainsOpened"] <= 1 &&
-                !(bool)row["armAfter"],
+                (bool)row["armAfter"],
                 "two-pistol full attack: a use was spent without an infused reload, a live discharge was unpaid, or a second chain opened");
             SwitchSet(chemist, 0);
         }
@@ -578,7 +578,7 @@ namespace KmgLoaderCompatHarness
                     if (index == 0)
                     {
                         Expect((long)attack["fullAttackArms"] == 1 && (int)attack["attackRolls"] == 2 &&
-                            (long)attack["fullAttackInfusions"] == 1 && (int)attack["usesSpent"] == 1 && !(bool)attack["armAfter"],
+                            (long)attack["fullAttackInfusions"] == 1 && (int)attack["usesSpent"] == 1 && (bool)attack["armAfter"],
                             "turn-based: the armed full attack inside a real turn did not infuse its own reload once and end the arm");
                         if (controller.CurrentTurn == turn) turn.ForceToEnd(true);
                     }
@@ -588,7 +588,7 @@ namespace KmgLoaderCompatHarness
                         // Native: a full attack already executing in a turn-based turn is not interrupted by ending the turn; it
                         // completes inside its own command. Its own reload may be infused (one use each) and the arm must end
                         // with it, never carrying over to a later command or turn.
-                        Expect(attack["turnEndedAtAttackIndex"] != null && !(bool)attack["armAfter"] &&
+                        Expect(attack["turnEndedAtAttackIndex"] != null && (bool)attack["armAfter"] &&
                             (long)attack["fullAttackArms"] == 1 && (long)attack["fullAttackInfusions"] <= 1 &&
                             (int)attack["usesSpent"] == (long)attack["fullAttackInfusions"],
                             "turn-based: ending the real turn during an armed full attack left the arm on or paid outside the command");

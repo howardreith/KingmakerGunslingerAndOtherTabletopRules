@@ -151,6 +151,10 @@ namespace KmgLoaderCompatHarness
                     row["providersAllow"] = coneBlueprint.ComponentsArray
                         .OfType<Kingmaker.UnitLogic.Abilities.Components.Base.IAbilityAvailabilityProvider>()
                         .All(provider => provider.IsAvailableFor(data));
+                    int fans = Convert.ToInt32(ProductStatic(CueType, "Fans"));
+                    int failed = Convert.ToInt32(ProductStatic(CueType, "Failed"));
+                    var photos = new JArray();
+                    row["motion"] = photos;
                     long cones = Counter(ResolutionRuntimeType, "DragonsBreathCones");
                     long misfires = Counter(ResolutionRuntimeType, "DragonsBreathMisfires");
                     long withheld = Counter(GunChemistRuntimeType, "WithheldShots");
@@ -159,6 +163,14 @@ namespace KmgLoaderCompatHarness
                     var command = new UnitUseAbility(data, new TargetWrapper(aim));
                     chemist.Commands.Run(command);
                     float r0 = Time.realtimeSinceStartup;
+                    yield return Until("the Dragon's Breath order or release", () => command.IsFinished ||
+                        Convert.ToInt32(ProductStatic(CueType, "Fans")) != fans || Time.realtimeSinceStartup > r0 + 10f, 60);
+                    if (Convert.ToInt32(ProductStatic(CueType, "Fans")) != fans)
+                    {
+                        foreach (object w in CaptureGc(photos, "dragon-" + index + "-release")) yield return w;
+                        foreach (object w in Frames(3)) yield return w;
+                        foreach (object w in CaptureGc(photos, "dragon-" + index + "-fan")) yield return w;
+                    }
                     yield return Until("the Dragon's Breath order", () => command.IsFinished || Time.realtimeSinceStartup > r0 + 10f, 60);
                     for (int frame = 0; frame < 10; frame++) yield return null;
                     GunChemistDragonsBreathSeed.Pending = null;
@@ -168,6 +180,10 @@ namespace KmgLoaderCompatHarness
                     row["itemAfter"] = ItemProof(blunderbuss);
                     // The runtime counts a committed discharge before it rolls; a misfire also increments the misfire count.
                     row["conesDelta"] = Counter(ResolutionRuntimeType, "DragonsBreathCones") - cones;
+                    row["fanCount"] = Convert.ToInt32(ProductStatic(CueType, "Fans")) - fans;
+                    row["fxFailure"] = Convert.ToInt32(ProductStatic(CueType, "Failed")) - failed;
+                    Expect((int)row["fanCount"] == (long)row["conesDelta"] && (int)row["fxFailure"] == 0,
+                        "one fan required per successful discharge, none on misfire");
                     row["misfiresDelta"] = Counter(ResolutionRuntimeType, "DragonsBreathMisfires") - misfires;
                     row["withheldDelta"] = Counter(GunChemistRuntimeType, "WithheldShots") - withheld;
                     row["seedApplied"] = GunChemistDragonsBreathSeed.Applied - seeded;

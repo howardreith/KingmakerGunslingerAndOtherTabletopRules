@@ -435,8 +435,35 @@ namespace KmgLoaderCompatHarness
                             tooltip = null;
                         }
                     }
+                    // Inspect both native ResourceCount properties before, between and after
+                    // real reloads. This actor already has Fast, so prime the remaining pool to four.
+                    var countdown = new JArray();
+                    record["poolCountdown"] = countdown;
+                    chemist.Descriptor.Resources.Spend(resource, Uses(chemist) - 4);
+                    next.IsOn = true;
+                    for (int left = 4; left >= 0; left--)
+                    {
+                        foreach (object frame in Frames(12)) yield return frame;
+                        var point = new JObject { ["uses"] = Uses(chemist), ["basic"] = next.ResourceCount,
+                            ["enhanced"] = full?.ResourceCount, ["active"] = next.IsOn,
+                            ["enabled"] = next.IsAvailable, ["enhancedEnabled"] = full?.IsAvailable,
+                            ["item"] = ItemProof(pistol) };
+                        point["nativePalette"] = nextSlot?.MechanicSlot?.GetResource();
+                        point["enhancedPalette"] = slots.FirstOrDefault(s => SlotFact(s) == (object)full.Blueprint)?.MechanicSlot?.GetResource();
+                        countdown.Add(point);
+                        Expect(next.ResourceCount == left && full != null && full.ResourceCount == left &&
+                            next.IsOn == (left > 0) && !full.IsOn && next.IsAvailable == (left > 0) &&
+                            full.IsAvailable == (left > 0), "native remaining pool or preference at " + left);
+                        foreach (object w in CaptureGc(photos, "pool-" + left)) yield return w;
+                        if (left > 0)
+                        {
+                            SetState(pistol, EmptyNormal());
+                            ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                        }
+                    }
+                    Expect((string)ItemProof(pistol)["layerStatus"] == "Present", "the last paid round vanished at zero");
                     next.IsOn = false;
-                    chemist.Descriptor.Resources.Spend(resource, chemist.Descriptor.Resources.GetResourceAmount(resource));
+                    Expect(!full.IsOn && !next.IsAvailable, "exhaustion did not settle immediately");
                     record["nextAvailableWithNoUses"] = next.IsAvailable;
                     foreach (var entry in new[] { "CraftFlare", "CraftDragonsBreath", "UseFlare", "UseDragonsBreath" })
                     {
@@ -454,6 +481,8 @@ namespace KmgLoaderCompatHarness
                     foreach (object w in Frames(15)) yield return w;
                     foreach (object w in CaptureGc(photos, "palette-no-uses")) yield return w;
                     chemist.Descriptor.Resources.Restore(resource);
+                    Expect(!next.IsOn && !full.IsOn && next.ResourceCount == Uses(chemist) &&
+                        full.ResourceCount == Uses(chemist), "replenishment changed a preference or left stale counts");
                     var craftFixture = Crafting();
                     SetMoney(100);
                     if (inventory.Count(craftFixture.Kit) == 0) inventory.Add(craftFixture.Kit, 1);

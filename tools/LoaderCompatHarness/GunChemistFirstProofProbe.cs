@@ -22,7 +22,7 @@ namespace KmgLoaderCompatHarness
     /// Gun Chemist first proof (mission section 4). Setup: a real level-1 Gun Chemist (native level-up controller with the
     /// archetype; spawned from the real default-character blueprint so a fresh process can load it) holds two copies of
     /// the same pistol blueprint in weapon sets 0 and 1. The set-0 pistol is reloaded ordinarily and the set-1 pistol is
-    /// reloaded with Infuse Next Reload armed, both through the product's own reload transaction. The weapon sets then
+    /// reloaded with Infuse Reloads armed, both through the product's own reload transaction. The weapon sets then
     /// switch both ways and the session saves. Check (fresh process, that save): each item keeps its own loaded state and only
     /// the infused one carries the layer, with the creator's exact values; the ordinary one fires first and delivers no
     /// ordnance; the infused one then delivers exactly one ordnance packet and its layer is gone.
@@ -70,7 +70,7 @@ namespace KmgLoaderCompatHarness
             uses["afterOrdinaryReload"] = Uses(chemist);
             chemist.Body.CurrentHandEquipmentSetIndex = 1;
             ActivatableAbility toggle = Toggle(chemist);
-            Expect(toggle != null && !toggle.IsOn, "Infuse Next Reload is missing or on by default");
+            Expect(toggle != null && !toggle.IsOn, "Infuse Reloads is missing or on by default");
             toggle.IsOn = true;
             Record["intentArmedBeforeInfusedReload"] = toggle.IsOn;
             Record["infusedReload"] = ProductReload(chemist, powder, ball);
@@ -91,7 +91,7 @@ namespace KmgLoaderCompatHarness
             Record["gameSecondsAtSave"] = Now();
             Expect((int)uses["afterInfusedReload"] == (int)uses["afterOrdinaryReload"] - 1, "the infused reload did not spend exactly one use");
             Expect((int)uses["afterOrdinaryReload"] == (int)uses["start"], "the ordinary reload spent ordnance");
-            Expect(!(bool)Record["intentAfterInfusedReload"], "Infuse Next Reload stayed on after the infused reload");
+            Expect((bool)Record["intentAfterInfusedReload"], "Infuse Reloads did not persist after the infused reload");
             Expect((int)uses["start"] == 6, "a level-1 Gun Chemist with Intelligence 20 should start with 6 uses");
             Expect((string)((JObject)Record["afterReloads"])["infused"]["layerStatus"] == "Present", "the infused pistol carries no layer");
             Expect((string)((JObject)Record["afterReloads"])["ordinary"]["layerStatus"] == "Absent", "the ordinary pistol carries a layer");
@@ -152,6 +152,9 @@ namespace KmgLoaderCompatHarness
         {
             var row = new JObject();
             shots[label] = row;
+            bool observe = label.StartsWith("cue-", StringComparison.Ordinal);
+            var frames = new JArray();
+            int impacts = observe ? Convert.ToInt32(ProductStatic(CueType, "Impacts")) : 0;
             ItemEntityWeapon weapon = shooter.Body.PrimaryHand.MaybeWeapon;
             row["item"] = ItemProof(weapon);
             long deliveries = Counter(GunChemistRuntimeType, "Deliveries");
@@ -169,6 +172,14 @@ namespace KmgLoaderCompatHarness
                 command.IgnoreCooldown(null);
                 shooter.Commands.Run(command);
                 double started = Now();
+                if (observe)
+                {
+                    foreach (var w in CaptureGc(frames, label + "-" + attempt + "-start")) yield return w;
+                    yield return Until("impact or end", () => Convert.ToInt32(ProductStatic(CueType, "Active")) > 0 ||
+                        command.IsFinished || Now() > started + 7d, 60);
+                    row["activeAtContact"] = Convert.ToInt32(ProductStatic(CueType, "Active"));
+                    foreach (var w in CaptureGc(frames, label + "-" + attempt + "-contact")) yield return w;
+                }
                 yield return Until(label + ": the attack command to end", () => command.IsFinished || Now() >= started + 8d, 60);
                 yield return GameSeconds(2.0);
                 CancelNatural();
@@ -177,6 +188,14 @@ namespace KmgLoaderCompatHarness
                 row["commandResult"] = command.Result.ToString();
                 // A command the native combat start interrupted before the shot leaves the round loaded; try again.
                 if (state["loadedRounds"] != null && (int)state["loadedRounds"] == 0) break;
+            }
+            if (observe)
+            {
+                foreach (var w in CaptureGc(frames, label + "-after")) yield return w;
+                row["frames"] = frames;
+                row["activeAfter"] = Convert.ToInt32(ProductStatic(CueType, "Active"));
+                row["impactCount"] = Convert.ToInt32(ProductStatic(CueType, "Impacts")) - impacts;
+                row["lastCue"] = (string)ProductStatic(CueType, "Last");
             }
             row["targetDamage"] = hpBefore - target.HPLeft;
             row["deliveriesDelta"] = Counter(GunChemistRuntimeType, "Deliveries") - deliveries;

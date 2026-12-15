@@ -1,6 +1,6 @@
 {
   "name": "gun-chemist-acceptance-reloads",
-  "description": "Gun Chemist GC05: manual, cancelled, automatic, off-hand and multiclass Lightning reloads with Infuse Next Reload, an empty selected stack, an incompatible supply, occupied hands and a supply switched after loading.",
+  "description": "Gun Chemist GC05: manual, cancelled, automatic, off-hand and multiclass Lightning reloads with Infuse Reloads, an empty selected stack, an incompatible supply, occupied hands and a supply switched after loading.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
