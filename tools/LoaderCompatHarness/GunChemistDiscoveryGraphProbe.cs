@@ -183,6 +183,27 @@ namespace KmgLoaderCompatHarness
                     ((JArray)chemist["at10"]["bombRouteSelectable"]).Count == 0 && ((JArray)chemist["at20"]["bombRouteSelectable"]).Count == 0 &&
                     !(bool)chemist["bombsFact"], "the Gun Chemist is offered a native bomb route: " + chemist["at10"]["bombRouteSelectable"] + chemist["at20"]["bombRouteSelectable"]);
             }
+            var firearmsClass = Blueprint<BlueprintCharacterClass>("class");
+            var firearmControls = new JObject();
+            rows["gunslingerControls"] = firearmControls;
+            foreach (var archetype in new BlueprintArchetype[] { null }.Concat(firearmsClass.Archetypes))
+            {
+                var unit = SpawnFriendly("GunslingerGraph" + (++index), Near(-2f, 2f));
+                Level(unit, firearmsClass, archetype, 1);
+                var descriptor = DescribeLifecycle(unit);
+                firearmControls[archetype == null ? "base" : archetype.name] = descriptor;
+                descriptor["level"] = unit.Descriptor.Progression.GetClassLevel(firearmsClass);
+                descriptor["ownedArchetypes"] = new JArray(unit.Descriptor.Progression.Classes
+                    .Where(c => c.CharacterClass == firearmsClass).SelectMany(c => c.Archetypes).Select(a => a.AssetGuid));
+                int recipes = (bool)descriptor["gunsmithing"] ? 1 : 0;
+                Expect((int)descriptor["level"] == 1 && (archetype == null || ((JArray)descriptor["ownedArchetypes"]).Values<string>().Contains(archetype.AssetGuid)) &&
+                    !(bool)descriptor["ordnance"] && !(bool)descriptor["isGunChemist"] &&
+                    (int)descriptor["craftFlareFacts"] == recipes && (int)descriptor["craftDragonFacts"] == recipes &&
+                    (!(bool)descriptor["classGrit"] || (bool)descriptor["mayFire"]),
+                    "Gunslinger control changed grants or firing authority for " + (archetype == null ? "base" : archetype.name));
+                RemoveWitness(unit);
+                yield return null;
+            }
             JObject baseline = (JObject)rows["base"];
             Expect(baseline != null && baseline["error"] == null && ((JArray)baseline["at10"]["bombRouteSelectable"]).Count > 0,
                 "the base Alchemist control lost its native bomb offers (the exclusion must be the archetype's)");
