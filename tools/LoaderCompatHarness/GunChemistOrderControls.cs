@@ -47,7 +47,20 @@ namespace KmgLoaderCompatHarness
                     Expect(MayFire(actor), "qualified class fixture missing firing authority");
                     if (mixed)
                     {
-                        foreach (object wait in Recover17(actor, target, stock, rows, chemist)) yield return wait;
+                        var trace = Harmony12.HarmonyInstance.Create("KmgLoaderCompatHarness.Opening17");
+                        var method = Product(GunChemistRuntimeType).GetMethod("Occasion", Any);
+                        try
+                        {
+                            trace.Patch(method, new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("ObserveOccasion17", Any)));
+                            foreach (object wait in Recover17(actor, target, stock, rows, chemist)) yield return wait;
+                        }
+                        finally
+                        {
+                            trace.Unpatch(method, Harmony12.HarmonyPatchType.Prefix, trace.Id);
+                            reloadWatch17 = null;
+                            watchedActor17 = null;
+                            watchedReload17 = null;
+                        }
                         actor.Body.PrimaryHand.InsertItem(item);
                         foreach (object wait in MixedBrainOrders(actor, target, item, stock, rows,
                             chemist ? "chemist" : "gunslinger")) yield return wait;
@@ -163,6 +176,12 @@ namespace KmgLoaderCompatHarness
                 stock.Exactly(0, 0, 0);
                 actor.CombatState.Cooldown.StandardAction = actor.CombatState.Cooldown.MoveAction = 0f;
                 start = observer.Shots.Count;
+                // The preceding mixed attack deliberately displayed a different
+                // warning. Let its three-real-second throttle expire before this
+                // independent unavailable transition. Keep game time paused.
+                float lastMixed = UnityEngine.Time.realtimeSinceStartup;
+                yield return Until("mixed warning throttle", () =>
+                    UnityEngine.Time.realtimeSinceStartup - lastMixed > 3.2f, 15);
                 long banners = Counter(Eligibility17, "BannerCount");
                 AttackCursorText();
                 row["previewWarnings"] = Counter(Eligibility17, "BannerCount") - banners;
@@ -344,6 +363,28 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        private static JObject reloadWatch17;
+        private static UnitEntityData watchedActor17;
+        private static UnitUseAbility watchedReload17;
+
+        private static void ObserveOccasion17(UnitDescriptor __0, ItemEntityWeapon __1, Kingmaker.UnitLogic.Abilities.AbilityData __2)
+        {
+            if (reloadWatch17 == null || __0.Unit != watchedActor17) return;
+            var cmd = watchedReload17;
+            var detail = new JObject { ["intent"] = Toggle(__0.Unit)?.IsOn, ["used"] = UsedAllowance(__0.Unit),
+                ["item"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(__1),
+                ["hasReload"] = cmd != null, ["started"] = cmd?.IsStarted, ["finished"] = cmd?.IsFinished,
+                ["createdByPlayer"] = cmd?.CreatedByPlayer, ["sameSpell"] = ReferenceEquals(cmd?.Spell, __2),
+                ["inRaw"] = cmd != null && __0.Unit.Commands.Raw.Contains(cmd) };
+            if (cmd != null)
+            {
+                object precedes = Product("KingmakerGunslinger.Firing.EmptyFirearmAttackCommandPatch")
+                    .GetMethod("PrecedesAttack", Any).Invoke(null, new object[] { cmd, __0.Unit, __1 });
+                detail["precedes"] = precedes == null ? null : (JToken)(bool)precedes;
+            }
+            reloadWatch17["occasion"] = detail;
+        }
+
         private IEnumerable<object> Recover17(UnitEntityData actor, UnitEntityData target, AmmunitionScope stock,
             JObject rows, bool chemist)
         {
@@ -381,8 +422,13 @@ namespace KmgLoaderCompatHarness
                     Game.Instance.IsPaused = true;
                     actor.Commands.InterruptAll(true);
                     actor.CombatState.Cooldown.StandardAction = actor.CombatState.Cooldown.MoveAction = 0f;
-                    if (chemist) Toggle(actor).IsOn = true;
                     AutoUseReload(actor);
+                    if (chemist) Toggle(actor).IsOn = true;
+                    row["armedBefore"] = chemist && Toggle(actor).IsOn;
+                    row["spentBefore"] = chemist && UsedAllowance(actor);
+                    reloadWatch17 = row;
+                    watchedActor17 = actor;
+                    watchedReload17 = null;
                     row["ready"] = actor.GetAvailableAutoUseAbility() != null;
                     row["before"] = ItemProof(item);
                     row["stock"] = stock.Counts();
@@ -394,6 +440,8 @@ namespace KmgLoaderCompatHarness
                     int start = observer.Shots.Count;
                     row["handled"] = new ClickUnitHandler().OnClick(target.View.gameObject, target.Position, 0);
                     var reload = actor.Commands.Raw.OfType<UnitUseAbility>().FirstOrDefault(x => !x.IsFinished);
+                    watchedReload17 = reload;
+                    row["armedAfterClick"] = chemist && Toggle(actor).IsOn;
                     var get = Product(native).GetMethod("Get", Any);
                     var binding = reload == null ? null : get.Invoke(null, new object[] { reload });
                     var order = binding == null ? null : Member(binding, "Order");
@@ -408,6 +456,8 @@ namespace KmgLoaderCompatHarness
                     yield return GameSeconds(1.0);
                     CancelNatural();
                     Game.Instance.IsPaused = true;
+                    row["armedAfter"] = chemist && Toggle(actor).IsOn;
+                    reloadWatch17 = null;
                     var command = order == null ? null : Member(order, "Owner") as UnitAttack;
                     row["resumed"] = Counter(factory, "AutoReloadResumedAttacks") - resumed;
                     row["cancelled"] = Counter(factory, "AutoReloadCanceledAttacks") - cancelled;
