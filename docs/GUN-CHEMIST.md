@@ -5,6 +5,8 @@ Contract: [docs/missions/GUN-CHEMIST-MISSION.md](missions/GUN-CHEMIST-MISSION.md
 development, one draft PR per effort, owner and Pro review. The agent-review controller is not used (owner
 instruction, 2026-12-13). Merging, release, deployment and visual approval stay with the owner.
 
+The [GC01–GC12 acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) records the integrated runs, exact binaries, known failures and owner playtest route.
+
 ## Status by effort
 
 | Effort | Scope | State |
@@ -14,8 +16,8 @@ instruction, 2026-12-13). Merging, release, deployment and visual approval stay 
 | E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | Draft PR #283; native PASS |
 | E4 | Class features and unique discoveries: Gunsmith (Clear Misfire) and the shared starter, Repeat Fire, transfer misfire rules, scatter and Dead Shot ordnance, order-level allowance, Chemical Stability, Exploding Bullet | Draft PR #284; native PASS |
 | E5 | The nine discovery conversions (starred modifiers and the unstarred Dispelling Bomb), Precise Bomb, swarms, native bomb-discovery, Breath Weapon Bomb, Extra Bombs and Ifrit exclusions | Draft PR #285; native PASS; review corrections accepted |
-| E6 | Fast Ordnance and Infuse Full Attack | Draft PR (stacked on E5); native PASS |
-| E7 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | In progress: art integrated (candidate, owner review pending) |
+| E6 | Fast Ordnance and Infuse Full Attack | Draft PR #286, including the F15–F18 observations and their qualifications |
+| E7 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Draft PR #287. Integrated acceptance and destination captures in the ledger. Owner visual review pending |
 
 ## Intake (2026-12-13)
 
@@ -341,8 +343,7 @@ with the lab evidence.
 4. A negative Intelligence modifier can reduce the direct packet's total to zero; no packet is dealt then.
 5. Cartridge costs and values: 20 gp for 20 Flare (10 gp reference) and 80 gp for 20 Dragon's Breath (40 gp
    reference), per the mission's proposed table.
-6. Until the owner's paintings are bound (E7), the cartridges, recipes and selectors use interim native item icons:
-   Wand of Flare for Flare, Alchemist's Fire for Dragon's Breath.
+6. E7 replaced the interim cartridge, recipe and selector donor icons with the owner’s paintings. Their bindings and in-game captures are in the acceptance ledger.
 7. Converted discoveries are Gun Chemist discovery entries that keep the native names and icons. While leveling, a
    Gun Chemist also sees the native bomb version greyed (it requires Bombs), because the native list shows unavailable
    rows. Hiding that row would change the native discovery for everyone.
@@ -421,22 +422,8 @@ Native limits that remain:
 - The pure Gun Chemist creation path calls the transaction directly, because the native starting-item method only runs
   for the main character or a custom companion.
 
-## Deferred and open
+## Current review scope
 
-- Native E1 coverage is the first proof only. Reverse order, transfer, partial and expired lifetime, a withheld second
-  live shot and turn-based mode are covered by domain tests and scheduled natively with GC04/GC07 (E7).
-- The combat-log line names the fixture witness "-unit name not set-" (an unnamed default-character spawn); real
-  characters carry names.
-- Fast Ordnance and Infuse Full Attack: E6.
-- Art binding and exports, presentation and localization pass, player guide, GC01–GC12 acceptance: E7.
-- Art: the mission paintings are correctly bound in the running game (E7, candidate). Native UI captures and owner
-  visual review are pending. The retired `amateur-gunslinger` production files are archived under
-  `assets-source/original-icons/retired/amateur-gunslinger/` (owner and Pro decision, 2026-12-14). The exporter's strict
-  check is kept, and scoped exports run cleanly.
-- Greyed native bomb discovery rows stay visible to Gun Chemists while leveling (retained provisionally by the owner).
-- Native coverage of the own-spell dispel after a transfer (one character creates the infusion, another fires it) is
-  still an acceptance check. The native case so far used the same chemist; the domain rule and runtime already pass the
-  creator's identity.
-- The conversion observer's shot helper replaces a case's row on each attempt, so retry reasons are lost (Force needed
-  two attempts and Tanglefoot three in session 20261214T041220Z). The next edit to that helper keeps one record per
-  attempt.
+The [acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) supersedes the individual efforts’ scheduling notes. It records the transferred creator’s dispel, real swarm discharges, full-attack and mixed-hand controls, actor lifecycle, optional profiles and remaining limits. Historical runs keep their original verdicts and identities.
+
+The owner provisionally retained greyed native bomb discovery rows during leveling. The strict exporter and archived Amateur Gunslinger art remain part of the approved art arrangement. Final visual judgment and the proposed Kingmaker defaults above remain with the owner.

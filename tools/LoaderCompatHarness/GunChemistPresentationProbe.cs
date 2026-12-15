@@ -317,6 +317,22 @@ namespace KmgLoaderCompatHarness
                     foreach (object w in Frames(15)) yield return w;
                     foreach (object w in CaptureGc(photos, "palette-no-uses")) yield return w;
                     chemist.Descriptor.Resources.Restore(resource);
+                    var craftFixture = Crafting();
+                    SetMoney(100);
+                    if (inventory.Count(craftFixture.Kit) == 0) inventory.Add(craftFixture.Kit, 1);
+                    var crafted = new JObject { ["before"] = Balances(craftFixture, chemist) };
+                    record["recipeOnBar"] = crafted;
+                    foreach (object step in CraftByCommand(chemist, craftFixture.CraftFlare, crafted)) yield return step;
+                    crafted["after"] = Balances(craftFixture, chemist);
+                    var alternate = chemist.Descriptor.Abilities.GetAbility(craftFixture.CraftDragon);
+                    crafted["otherRecipeAvailable"] = alternate != null && new AbilityData(alternate).IsAvailableForCast;
+                    if (!activatable.ToggleState) activatable.OnClick();
+                    foreach (object w in Frames(15)) yield return w;
+                    var dragonMode = Activatable(chemist, (BlueprintActivatableAbility)Member(cartridges, "UseDragonsBreath"));
+                    dragonMode.IsOn = true;
+                    foreach (object w in Frames(15)) yield return w;
+                    foreach (object w in CaptureGc(photos, "selected-dragon-spent-crafting-allowance")) yield return w;
+                    dragonMode.IsOn = false;
                     if (activatable.ToggleState) activatable.OnClick();
                 }
                 if (spells != null)
@@ -383,10 +399,25 @@ namespace KmgLoaderCompatHarness
                 record["dragonsBreathAction"] = coneFact != null;
                 if (coneFact != null)
                 {
-                    game.SelectedAbilityHandler.SetAbility(new AbilityData(coneFact));
+                    // Select the native action with a compatible, loaded gun and cancel the preview.
+                    var gun = new ItemEntityWeapon(Firearm("Blunderbuss"));
+                    chemist.Body.HandsEquipmentSets[2].PrimaryHand.InsertItem(gun);
+                    chemist.Body.CurrentHandEquipmentSetIndex = 2;
+                    SetState(gun, EmptyNormal());
+                    var dragon = Activatable(chemist, (BlueprintActivatableAbility)Member(cartridges, "UseDragonsBreath"));
+                    dragon.IsOn = true;
+                    record["targetingLoad"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                    dragon.IsOn = false;
+                    var data = new AbilityData(coneFact);
+                    record["targetingAvailable"] = data.IsAvailableForCast;
+                    record["beforePreview"] = ItemProof(gun);
+                    game.SelectedAbilityHandler.SetAbility(data);
                     foreach (object w in Frames(20)) yield return w;
                     foreach (object w in CaptureGc(photos, "dragons-breath-targeting")) yield return w;
                     game.DefaultPointerController.ClearPointerMode();
+                    record["afterCancel"] = ItemProof(gun);
+                    Expect((bool)record["targetingAvailable"] && (int)record["beforePreview"]["loadedRounds"] == 1 &&
+                        JToken.DeepEquals(record["beforePreview"], record["afterCancel"]), "Dragon's Breath preview was unavailable or consumed its round");
                 }
             }
             finally

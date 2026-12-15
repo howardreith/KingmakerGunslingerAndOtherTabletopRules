@@ -46,7 +46,7 @@ when an infusion runs out.
    - Only one infused shot fires per round. A second infused gun waits, still loaded and still infused.
 5. **Modifiers.**
    - **Starred discoveries** (Exploding Bullet, Acid, Force, Holy, Blinding, Tanglefoot, Choking, Cursed or Explosive
-     Bomb) give modifier choices. Cursed Bomb offers four curses, and all the starred choices exclude one another. Only
+     Bomb) give modifier choices. Cursed Bomb offers Deterioration, Feeble Body, Idiocy and Weakness. The starred choices exclude one another. Only
      one starred modifier applies to an infusion.
    - **Dispelling Bomb** is not starred, so it can join some of them.
    - Choose your modifiers before you reload. Changing them later never changes a gun that is already loaded.
@@ -64,11 +64,11 @@ when an infusion runs out.
   Intelligence to Dragon's Breath damage.
 - **Repeat Fire** (6th level) gives Rapid Reload, or a combat feat if you already have Rapid Reload.
 - **Clear Misfire** (Gunsmith) clears the misfire of the gun you wield for one use, keeping its round and its infusion.
-- **Fast Ordnance** (8th level) lets you fire more than one infused shot within one full attack. Its **Infuse Full
+- **Fast Ordnance** (an optional discovery from 8th level) lets you fire more than one infused shot within one full attack. Its **Infuse Full
   Attack** toggle infuses the reloads that full attack makes between its attacks, one use each, and switches off when
   that full attack ends.
   - **To infuse the first shot,** switch on Infuse Next Reload and reload first. Then switch on Infuse Full Attack for
     the reloads between attacks.
   - Infuse Full Attack doesn't infuse the automatic reload made before a full attack, and an ordinary first round stays
     ordinary.
-  - The two infusion toggles exclude each other: switching one on switches the other off.
+  - Switching on either infusion mode turns the other off. Once you spend the last use, eligible reloads can still load ordinary rounds. An interruption or a change of target ends automatic infusion for that attack.

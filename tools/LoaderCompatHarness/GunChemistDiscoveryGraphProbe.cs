@@ -103,7 +103,31 @@ namespace KmgLoaderCompatHarness
                 {
                     UnitEntityData unit = SpawnFriendly("Graph" + (index++), Near(-2f - index * 0.5f, 3f));
                     unit.Descriptor.Stats.Intelligence.BaseValue = 18;
+                    var ifrit = ResourcesLibrary.TryGetBlueprint<BlueprintRace>("556a2d9ae0c6401eaed87614a2caf539");
+                    if (ifrit != null) unit.Descriptor.Progression.SetRace(ifrit);
                     Level(unit, alchemist, configuration.Value, 9);
+                    row["race"] = unit.Descriptor.Progression.Race?.AssetGuid;
+                    var guards = new JArray();
+                    row["ifritBombDamageGuards"] = guards;
+                    foreach (string id in new[] { "6d101f4776294ec78ac07b2bf8b1ace7", "c98af1a0630a452e8af968684e285183" })
+                    {
+                        var leaf = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(id);
+                        if (leaf == null) continue;
+                        var guard = leaf.ComponentsArray.OfType<PrerequisiteNoArchetype>().SingleOrDefault(
+                            g => g.Archetype != null && g.Archetype.AssetGuid == GunChemistArchetypeGuid);
+                        guards.Add(new JObject { ["leaf"] = id, ["guard"] = guard != null,
+                            ["allows"] = guard == null || guard.Check(null, unit.Descriptor, null) });
+                    }
+                    if (configuration.Value?.AssetGuid == GunChemistArchetypeGuid || configuration.Value == null)
+                        Expect(ifrit != null && guards.Count == 2 && guards.All(g => (bool)g["guard"] &&
+                            (bool)g["allows"] == (configuration.Value == null)), "Ifrit bomb-damage leaves: an absent or incorrect archetype guard");
+                    row["ownedBombAbilities"] = new JArray(unit.Descriptor.Abilities.Enumerable.Where(a =>
+                        a.Blueprint.name.IndexOf("Bomb", StringComparison.OrdinalIgnoreCase) >= 0).Select(a => a.Blueprint.name));
+                    row["ownedBombModes"] = new JArray(unit.Descriptor.ActivatableAbilities.Enumerable.Where(a =>
+                        a.Blueprint.name.IndexOf("FastBomb", StringComparison.OrdinalIgnoreCase) >= 0).Select(a => a.Blueprint.name));
+                    if (configuration.Value?.AssetGuid == GunChemistArchetypeGuid)
+                        Expect(!((JArray)row["ownedBombAbilities"]).Any() && !((JArray)row["ownedBombModes"]).Any(),
+                            "Gun Chemist owns a native bomb ability or Fast Bombs mode");
                     row["at10"] = OfferedAtNextLevel(unit, alchemist, converted);
                     Level9To19(unit, alchemist);
                     row["at20"] = OfferedAtNextLevel(unit, alchemist, converted);

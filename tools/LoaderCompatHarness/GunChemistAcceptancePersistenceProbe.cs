@@ -254,7 +254,7 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = false;
             yield return Until("the native set switch before firing P2", () => chemist.Body.CurrentHandEquipmentSetIndex == 1 &&
                 ReferenceEquals(chemist.Body.PrimaryHand.MaybeWeapon, chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeWeapon) &&
-                !chemist.Commands.Raw.Any(c => c != null && !c.IsFinished), 12);
+                !chemist.Commands.Raw.OfType<UnitSwitchHandEquipmentSet>().Any(c => !c.IsFinished), 12);
             foreach (object wait in FireHeld(chemist, target, shots, "ordinarySecond")) yield return wait;
             Game.Instance.IsPaused = false;
             yield return GameSeconds(6.5);
@@ -268,6 +268,27 @@ namespace KmgLoaderCompatHarness
             Expect((long)shots["transferred"]["liveDischargesDelta"] == 1 &&
                 ((string)shots["transferred"]["lastDelivery"] ?? "").Contains("creator=" + chemist.UniqueId),
                 "transfer: the Gunslinger's shot was not live with the chemist's record");
+        }
+
+        // Read older released-format tokens on their original physical pistols, before acting or saving.
+        private IEnumerator<object> GunChemistLegacyLoads(bool paper)
+        {
+            var unit = Game.Instance.Player.MainCharacter.Value;
+            var primary = unit.Body.PrimaryHand.MaybeItem as ItemEntityWeapon;
+            var secondary = unit.Body.SecondaryHand.MaybeItem as ItemEntityWeapon;
+            var first = ItemProof(primary);
+            var second = ItemProof(secondary);
+            Record["legacyLoads"] = new JObject { ["primary"] = first, ["secondary"] = second };
+            Expect(primary != null && secondary != null && !ReferenceEquals(primary, secondary) &&
+                primary.Blueprint == secondary.Blueprint, "legacy pistols were not a distinct pair");
+            string supply = paper ? "kmg.ammunition.paper-cartridge" : "kmg.debug.lead-ball";
+            Expect((int?)first["loadedRounds"] == 1 && (string)first["loadedAmmunition"] == supply &&
+                (string)first["condition"] == "Normal" && (string)first["layerStatus"] == "Absent", "legacy primary did not hydrate");
+            Expect((int?)second["loadedRounds"] == (paper ? 0 : 1) &&
+                (string)second["condition"] == (paper ? "Broken" : "Normal") &&
+                (paper || (string)second["loadedAmmunition"] == supply) && (string)second["layerStatus"] == "Absent",
+                "legacy secondary did not hydrate");
+            yield break;
         }
 
         private static bool ExactFirearm(ItemEntityWeapon item)
@@ -293,6 +314,12 @@ namespace KmgLoaderCompatHarness
             Expect(chemist != null && wielder != null, "module off: the saved units did not load");
             Expect(chemist != null && (int)rows["chemistHands"]["set1Primary"]["loadedRounds"] == 1,
                 "module off: an item's base load did not hydrate");
+            Expect(!(bool)rows["archetypePublished"], "module off: the archetype is still offered");
+            foreach (string supply in new[] { "kmg.ammunition.flare-cartridge", "kmg.ammunition.dragons-breath-cartridge" })
+                foreach (string condition in new[] { "Normal", "Broken" })
+                    Expect(((JArray)rows["inventory"]).Any(item => (string)item["loadedAmmunition"] == supply &&
+                        (string)item["condition"] == condition && (int?)item["loadedRounds"] == 1),
+                        "module off: missing " + condition + " " + supply);
             yield break;
         }
 
