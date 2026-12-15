@@ -189,4 +189,12 @@ reject("ValidLast19","last",last,[],{"uses":2,"clickUses":0,"clickStable":False,
 for wrong in [label[:8],label.replace("Main hand","Off hand"),label.replace("Free","Move"),
               label.replace("Paper","Basic"),label.replace("Infused","Ordinary"),label.split("\nOne")[0]]:
     check("ValidLast19","changed text",dict(last,cursor=wrong,cursorReadback=dict(last["cursorReadback"],rawText=wrong)),[],False)
+start = dict(spent=True,engaged=True,ready=True,free=True,paper=1,
+             main=dict(instanceHash=3,loadedRounds=0,layerStatus="Absent"),
+             off=dict(instanceHash=4,loadedRounds=1,layerStatus="Present",deadlineTicks=201,observedTicks=200))
+check("ValidPaidReactionStart21","paid pending reaction",start,[])
+reject("ValidPaidReactionStart21","start",start,[],{
+    "spent":False, "engaged":False, "ready":False, "free":False, "paper":0,
+    "main.loadedRounds":1, "off.loadedRounds":0, "off.layerStatus":"Absent",
+    "off.instanceHash":3, "off.deadlineTicks":200})
 print(json.dumps(cases))

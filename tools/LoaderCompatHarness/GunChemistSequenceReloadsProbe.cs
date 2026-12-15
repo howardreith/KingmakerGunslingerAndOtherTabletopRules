@@ -267,6 +267,19 @@ namespace KmgLoaderCompatHarness
             original.Position = __0.Executor.Position - __0.Executor.OrientationDirection * 60f;
         }
 
+        private static bool ValidPaidReactionStart21(JObject start)
+        {
+            var main = start["main"];
+            var off = start["off"];
+            return (bool?)start["spent"] == true && (bool?)start["engaged"] == true &&
+                (bool?)start["ready"] == true && (bool?)start["free"] == true &&
+                (int?)start["paper"] == 1 && (int?)main?["loadedRounds"] == 0 &&
+                (string)main?["layerStatus"] == "Absent" && (int?)off?["loadedRounds"] == 1 &&
+                (string)off?["layerStatus"] == "Present" && (int?)main?["instanceHash"] != null &&
+                (int?)off?["instanceHash"] != null && (int?)main["instanceHash"] != (int?)off["instanceHash"] &&
+                (long?)off["deadlineTicks"] > (long?)off["observedTicks"];
+        }
+
         private IEnumerable<object> PendingBoundary19(UnitEntityData chemist, ItemEntityWeapon first, ItemEntityWeapon second,
             UnitEntityData distant, AmmunitionScope ammo, JObject rows)
         {
@@ -306,12 +319,13 @@ namespace KmgLoaderCompatHarness
                         Toggle(actor).IsOn = false;
                     }
                     var victim = Killable(actor, actor.Position + actor.OrientationDirection * 5f);
-                    var foe = ThreateningFoe(actor, actor.Position + UnityEngine.Vector3.right * 1.25f, false);
+                    var foe = paid ? null : ThreateningFoe(actor, actor.Position + UnityEngine.Vector3.right * 1.25f, false);
                     actor.Commands.InterruptAll(true);
                     actor.AutoUseAbility = null;
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(6.5);
-                    foreach (var wait in Engage(actor, foe)) yield return wait;
+                    if (!paid)
+                        foreach (var wait in Engage(actor, foe)) yield return wait;
                     Game.Instance.IsPaused = true;
                     Fight(actor, victim);
                     ArmKillable(victim);
@@ -320,11 +334,8 @@ namespace KmgLoaderCompatHarness
                     PaperMode(actor, true);
                     if (paid)
                     {
-                        // Preload away from engagement, before the pending-demand control.
-                        foe.Position = actor.Position - UnityEngine.Vector3.right * 25;
-                        Game.Instance.IsPaused = false;
-                        yield return GameSeconds(1);
-                        Game.Instance.IsPaused = true;
+                        // Preload before the reacting foe exists. Establish its engagement
+                        // before starting the allowance clock, and never attack that foe in setup.
                         ammo.Exactly(0, 0, 2);
                         var select = SelectionToggle(actor);
                         var pool = (BlueprintAbilityResource)Member(ProductStatic(GunChemistRuntimeType, "Blueprints"), "Resource");
@@ -335,14 +346,21 @@ namespace KmgLoaderCompatHarness
                         select.IsOn = false;
                         row["firstLoad"] = ProductReload(actor, Ammo("BlackPowder"), Ammo("LeadBall"));
                         Toggle(actor).IsOn = false;
-                        QueueNatural(19);
-                        try { Kingmaker.RuleSystem.Rulebook.Trigger(new Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon(actor, foe, main, 0)); }
-                        finally { CancelNatural(); }
-                        foe.Position = actor.Position + UnityEngine.Vector3.right * 1.25f;
+                        foe = ThreateningFoe(actor, actor.Position + UnityEngine.Vector3.right * 1.25f, false);
+                        distant.Position = actor.Position - actor.OrientationDirection * 5f;
                         Game.Instance.IsPaused = false;
                         yield return GameSeconds(0.5);
                         foreach (var wait in Engage(actor, foe)) yield return wait;
                         Game.Instance.IsPaused = true;
+                        row["allowanceTarget"] = distant.UniqueId;
+                        row["beforeSpend"] = new JArray(ItemProof(main), ItemProof(off));
+                        QueueNatural(19);
+                        try { Kingmaker.RuleSystem.Rulebook.Trigger(new Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon(actor, distant, main, 0)); }
+                        finally
+                        {
+                            CancelNatural();
+                            distant.Position = actor.Position - actor.OrientationDirection * 70f;
+                        }
                         row["spent"] = UsedAllowance(actor);
                     }
                     else SetRounds(off, true);
@@ -358,6 +376,29 @@ namespace KmgLoaderCompatHarness
                     foe.CombatState.AttackOfOpportunityCount = 1;
                     row["foe"] = foe.UniqueId;
                     row["free"] = Free17(actor, main);
+                    if (paid)
+                    {
+                        var start = new JObject
+                        {
+                            ["spent"] = UsedAllowance(actor), ["engaged"] = actor.CombatState.IsEngaged,
+                            ["ready"] = foe.CombatState.CanActInCombat, ["free"] = (bool)row["free"],
+                            ["paper"] = (int)ammo.Counts()["paperCartridges"],
+                            ["main"] = ItemProof(main), ["off"] = ItemProof(off)
+                        };
+                        row["paidStart"] = start;
+                        if (!ValidPaidReactionStart21(start))
+                        {
+                            Expect(false, "paid pending reaction prerequisites missing");
+                            actor.AutoUseAbility = null;
+                            foreach (var unit in new[] { foe, victim })
+                            {
+                                RemoveWitness(unit);
+                                observer.Units.Remove(unit);
+                                spawned.Remove(unit);
+                            }
+                            continue;
+                        }
+                    }
                     var counter = new RollCounter { Attacker = foe, Target = actor };
                     var command = new UnitAttack(victim) { ForceFullAttack = true };
                     pendingOrder19 = command;
