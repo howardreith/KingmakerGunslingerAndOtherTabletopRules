@@ -180,7 +180,8 @@ namespace KingmakerGunslinger.DomainTests
         {
             // Owner-authorized refresh (2026-11-23, v0.0.195 release): Sprint 6 D1 (LIM-01, 634a6efdd3) deliberately
             // rewrote only comments in this file; vendor data unchanged.
-            AssertHash(Slice(Source("Blueprints/EasternWeaponCampaignBlueprints.cs"), "private static readonly EasternVendorSpec[] Vendors", "private static readonly EasternLootSpec[] Loot"), "49a0c0f3a27cb972f4c1307a27a52ae418ee1e091532b696859c95806997987b", "Eastern merchant contracts");
+            // Owner-requested refresh (2026-12-13): the campaign Tenebrous Depths Honest Guy stocks no Eastern weapons.
+            AssertHash(Slice(Source("Blueprints/EasternWeaponCampaignBlueprints.cs"), "private static readonly EasternVendorSpec[] Vendors", "private static readonly EasternLootSpec[] Loot"), "fd3f3e6c988d44d121fd98168e7f19d8f218dd934eaa2dea74f821ac4202f0f7", "Eastern merchant contracts");
         }
         internal static void RegionalSpearsAndNamedLootUnchanged()
         {
@@ -188,7 +189,9 @@ namespace KingmakerGunslinger.DomainTests
             // rewrote only comments in this file; vendor data unchanged.
             // Owner-requested refresh (2026-12-10): Moonlit Fork moved from the Hodag Lair greatclub pile to the
             // adventurer's body, with its former-source record; vendor data unchanged.
-            AssertHash(Source("Blueprints/ElvenBranchedSpearCampaignBlueprints.cs"), "98b0a4152ef6c064264f63183c004c375fd37d33422fb3dd2976626e83ec6dd1", "Blueprints/ElvenBranchedSpearCampaignBlueprints.cs");
+            // Owner-requested refresh (2026-12-13): the campaign Tenebrous Depths Honest Guy keeps only the +1 cold
+            // iron branched spear.
+            AssertHash(Source("Blueprints/ElvenBranchedSpearCampaignBlueprints.cs"), "7e84d9fbf29046efede43544b2141411856640a5683962bb7ee1fcc51282d409", "Blueprints/ElvenBranchedSpearCampaignBlueprints.cs");
         }
         // Owner acquisition decision (2026-11-12). Domain tests cannot load the
         // Kingmaker vendor types, so this pins the spec data. The registered-table
@@ -211,13 +214,18 @@ namespace KingmakerGunslinger.DomainTests
             }
             Assertions.True(Flat(Spec(eastern, "new EasternVendorSpec(\"f720440559fc00949900bfa1575196ac\"", "new EasternVendorSpec("))
                 .Contains("\"C11_OlegVendorTable\",EarlyGenericKinds(),"), "Oleg keeps ordinary/masterwork Eastern stock.");
-            foreach (string guid in new[] { ".StandaloneHonestGuyTableGuid", ".CampaignHonestGuyTableGuid" })
-            {
-                Assertions.True(Spec(eastern, guid, "new EasternVendorSpec(").Contains("AllGenericKinds()"),
-                    "Honest Guy keeps every generic Eastern weapon: " + guid);
-                Assertions.True(Spec(spear, guid, "new VendorSpec(").Contains("AllFoundationKinds()"),
-                    "Honest Guy keeps every generic spear: " + guid);
-            }
+            Assertions.True(Spec(eastern, ".StandaloneHonestGuyTableGuid", "new EasternVendorSpec(").Contains("AllGenericKinds()"),
+                "Standalone Honest Guy keeps every generic Eastern weapon.");
+            Assertions.True(Spec(spear, ".StandaloneHonestGuyTableGuid", "new VendorSpec(").Contains("AllFoundationKinds()"),
+                "Standalone Honest Guy keeps every generic spear.");
+            // Owner request (2026-12-13): the campaign Tenebrous Depths Honest Guy stocks
+            // no Eastern weapon and only the +1 cold iron branched spear.
+            Assertions.True(Flat(Spec(eastern, ".CampaignHonestGuyTableGuid", "new EasternVendorSpec("))
+                .Contains("ExpectedNames[2],newEasternWeaponGenericKind[0],newEasternWeaponNamedKind[0],true,"),
+                "Campaign Honest Guy regained Eastern stock.");
+            Assertions.True(Flat(Spec(spear, ".CampaignHonestGuyTableGuid", "new VendorSpec("))
+                .Contains("ExpectedNames[2],new[]{ElvenBranchedSpearItemKind.PlusOneColdIron},null,true,"),
+                "Campaign Honest Guy spear stock is not exactly the +1 cold iron spear.");
         }
         private static string Spec(string source, string start, string next)
         {
@@ -231,7 +239,8 @@ namespace KingmakerGunslinger.DomainTests
         { return new string(value.Where(c => !char.IsWhiteSpace(c)).ToArray()); }
         internal static void BtslUnchanged()
         {
-            AssertHash(Source("Blueprints/BeneathStolenLandsVendorBlueprints.cs"), "9cc28999f8b2426930c86897db554c1cae4e93d830be13e43bf1416f26c4d063", "Blueprints/BeneathStolenLandsVendorBlueprints.cs");
+            // Owner-requested refresh (2026-12-13): the campaign Tenebrous Depths Honest Guy keeps only the +1 Blunderbuss.
+            AssertHash(Source("Blueprints/BeneathStolenLandsVendorBlueprints.cs"), "acee7d509fad5ddbead8daa5782158f5d610ddd239f785609b4fed8fa3d94396", "Blueprints/BeneathStolenLandsVendorBlueprints.cs");
         }
         internal static void BetterVendorsCatalogScheduleAndLedgerUnchanged()
         {

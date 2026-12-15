@@ -46,6 +46,14 @@ namespace KingmakerGunslinger.Blueprints
                     StringComparison.Ordinal);
         }
 
+        internal static bool IsCampaignTable(string guid)
+        {
+            return string.Equals(guid, CampaignHonestGuyTableGuid,
+                    StringComparison.Ordinal) ||
+                string.Equals(guid, CampaignXellirenTableGuid,
+                    StringComparison.Ordinal);
+        }
+
         internal static bool IsXellirenTable(string guid)
         {
             return string.Equals(guid, StandaloneXellirenTableGuid,
@@ -66,6 +74,15 @@ namespace KingmakerGunslinger.Blueprints
                 magicFirearms.Require(MagicFirearmBlueprints.MusketPlus1Symbol).Item,
                 magicFirearms.Require(MagicFirearmBlueprints.BlunderbussPlus1Symbol).Item };
             int[] equipmentCounts = { 1, 1, 1, 1, 1, 1 };
+            // Owner request (2026-12-13): firearms are out of place in the main
+            // campaign, so the campaign Tenebrous Depths Honest Guy keeps only the
+            // +1 Blunderbuss. The standalone (roguelike) table keeps the full set.
+            // Existing campaign saves are left to native known-item reconciliation
+            // (owner decision): with stock history present, each removed row's
+            // published quantity (one copy) is subtracted from his saved stock.
+            BlueprintItem[] campaignEquipment = {
+                magicFirearms.Require(MagicFirearmBlueprints.BlunderbussPlus1Symbol).Item };
+            int[] campaignEquipmentCounts = { 1 };
             // The obsolete consumable Firearm Repair Kit and Firearm Overhaul Kit stay
             // in the owned set so previously injected rows are cleaned up, but only the
             // reusable Gunsmith's Kit remains offered.
@@ -86,8 +103,11 @@ namespace KingmakerGunslinger.Blueprints
                 {
                     string guid = TableGuids[tableIndex];
                     bool honestGuy = IsHonestGuyTable(guid);
-                    BlueprintItem[] items = honestGuy ? equipment : support;
-                    int[] counts = honestGuy ? equipmentCounts : supportCounts;
+                    bool campaign = IsCampaignTable(guid);
+                    BlueprintItem[] items = honestGuy ? (campaign ? campaignEquipment :
+                        equipment) : support;
+                    int[] counts = honestGuy ? (campaign ? campaignEquipmentCounts :
+                        equipmentCounts) : supportCounts;
                     BlueprintSharedVendorTable table = library.GetAllBlueprints()
                         .OfType<BlueprintSharedVendorTable>().SingleOrDefault(value =>
                             string.Equals(value.AssetGuid, guid, StringComparison.Ordinal));
@@ -135,7 +155,7 @@ namespace KingmakerGunslinger.Blueprints
                     publication.Validate(); publications.Add(publication);
                 }
                 logger.Info("acquisition", "btsl-vendors.published",
-                    "Published permanent equipment to Honest Guy and support supplies to Xelliren across " +
+                    "Published permanent equipment to Honest Guy (campaign: +1 Blunderbuss only) and support supplies to Xelliren across " +
                     publications.Count + " installed standalone/campaign BTSL vendor tables.");
                 return new BeneathStolenLandsVendorPublication(publications);
             }

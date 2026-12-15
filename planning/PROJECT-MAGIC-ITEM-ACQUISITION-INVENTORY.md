@@ -26,9 +26,10 @@ families.
   - Players can still sell any weapon to these merchants as ordinary trade.
 - **Resulting availability of the generic melee weapons.**
   - Ordinary and masterwork Wakizashi, Katana, Nodachi and Elven Branched Spear: Oleg (Act I).
-  - Cold iron and +1 variants: BTSL Honest Guy only. That is campaign Tenebrous Depths (`DLC3_VendorFirstTable`)
-    and standalone Beneath the Stolen Lands (`RogueLike_NPCVendorTable`), so it requires that DLC. No
-    base-campaign merchant sells them any more.
+  - Cold iron and +1 variants: BTSL Honest Guy only, so they require that DLC. No base-campaign merchant
+    sells them any more. Since 2026-12-13 (owner request) the campaign Tenebrous Depths Honest Guy
+    (`DLC3_VendorFirstTable`) sells only the +1 cold iron Elven Branched Spear of these; the standalone
+    Beneath the Stolen Lands Honest Guy (`RogueLike_NPCVendorTable`) still sells all of them.
   - +1 to +5 at the capital: only through the optional Better Vendors integration's progression catalog.
     The capital's baseline fixed stock is the three +1 firearms, ammunition and the Gunsmith's Kit. It has no
     Eastern or spear rows.
@@ -62,8 +63,8 @@ not yet released).**
   `Forest_GoodLoot01` / `NorthNarlmarchesRegionLair01` (Riverine Rise), is a project cleanup target.
   Boughkeeper's Old Mesa placement is unchanged.
 - **Oleg stocks no cold iron branched spears.** `C11_OlegVendorTable` now publishes only the ordinary and
-  masterwork Elven Branched Spear. Both cold iron variants remain registered items and stay in BTSL Honest
-  Guy stock. Their Dire Narlmarches and Pitax rows were withdrawn on 2026-11-12 (above).
+  masterwork Elven Branched Spear. Both cold iron variants remain registered items and stay in standalone
+  BTSL Honest Guy stock; the campaign Honest Guy keeps only the +1 cold iron spear (2026-12-13). Their Dire Narlmarches and Pitax rows were withdrawn on 2026-11-12 (above).
 - **Existing saves.** Both removals rely on the native known-item reconciliation of Kingmaker 2.1.7b,
   inspected in the installed `Assembly-CSharp`:
   - **Oleg.** `SharedVendorTables.GetTable` subtracts the removed fixed rows from Oleg's persisted
@@ -237,8 +238,10 @@ merchant-only midgame firearms. See the exact regional stock and purchase
 acceptance in [the firearm manual](../docs/RARE-FIREARMS-MANUAL-ACCEPTANCE.md).
 Model D generic stock remains Oleg's mundane firearms/ammunition, the capital's
 +1 firearms/ammunition/Gunsmith's Kit, and Bokken's ammunition. Generic Eastern
-and spear stock is Oleg's ordinary/masterwork rows plus the BTSL Honest Guy
-tables; the Dire Narlmarches and Pitax traders stock none since 2026-11-12. Better Vendors
+and spear stock is Oleg's ordinary/masterwork rows plus the standalone BTSL Honest
+Guy table; the campaign Tenebrous Depths Honest Guy keeps only the +1 cold iron spear
+and the +1 Blunderbuss of the mod's weapons since 2026-12-13, and the Dire Narlmarches
+and Pitax traders stock none since 2026-11-12. Better Vendors
 progression is an optional integration with its own qualification; its absence
 does not fail base-mod publication. Fixed stock can deplete and is not promised
 to regenerate.

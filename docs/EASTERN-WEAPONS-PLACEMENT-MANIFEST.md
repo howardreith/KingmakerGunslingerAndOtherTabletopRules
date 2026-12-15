@@ -8,8 +8,8 @@ Eastern weapon. Each loses 12 rows: ordinary, masterwork, cold iron and +1 Wakiz
 tables stay publication targets with empty desired stock, so stale project-owned rows are still removed.
 Current generic Eastern stock:
 - Oleg: the six ordinary and masterwork rows.
-- Each installed BTSL Honest Guy table: all 12.
-- The capital, the two regional traders and Xelliren: none.
+- The installed standalone (roguelike) BTSL Honest Guy table: all 12.
+- The capital, the two regional traders, the campaign Tenebrous Depths Honest Guy (since 2026-12-13) and Xelliren: none.
 
 No named Eastern weapon is sold; all 18 remain fixed world loot. Generic cold iron and +1 Eastern weapons
 therefore have no base-campaign merchant. The +1 to +5 capital progression exists only through the optional
@@ -43,8 +43,9 @@ unverified. Gate flags and check outcomes were not overridden.
 
 Generic merchant stock: Oleg has six mundane/masterwork family rows; the
 capital has zero mod-owned generic Eastern rows under Model D; Dire Narlmarches
-village and Pitax have zero since 2026-11-12 (formerly 12 each). Each installed
-Honest Guy BTSL table has 12; Xelliren tables have zero. None receives a named
+village and Pitax have zero since 2026-11-12 (formerly 12 each). The installed
+standalone Honest Guy BTSL table has 12; the campaign Honest Guy has zero since
+2026-12-13 (formerly 12); Xelliren tables have zero. None receives a named
 Eastern weapon. Native replenishment and prior serialized stock remain native;
 there is no guaranteed refresh.
 
@@ -107,11 +108,14 @@ formula.
 |---|---|---|---|
 | standalone Honest Guy | `RogueLike_NPCVendorTable` | `a6bae621a7bd96b4fb3c1511cd2f9fac` | all 12 generic items, once each |
 | standalone Xelliren | `RogueLike_DragonVendorTable` | `08e090bb2038e3d47be56d8752d5dcaf` | no Eastern weapon rows; exact stale-row cleanup |
-| campaign Honest Guy | `DLC3_VendorFirstTable` | `45f027c06962df249b8c014a4b4e95e3` | all 12 generic items, once each |
+| campaign Honest Guy | `DLC3_VendorFirstTable` | `45f027c06962df249b8c014a4b4e95e3` | none since 2026-12-13 (formerly all 12); exact stale-row cleanup |
 | campaign Xelliren | `DLC3_VendorSecondTable` | `420f1da6c2523f64eba810b9b484f60f` | no Eastern weapon rows; exact stale-row cleanup |
 
-When all installed tables are present this is exactly 24 singular rows across
-the two Honest Guy tables. DLC absence is a safe skip. Installed tables are
+When all installed tables are present this is exactly 12 singular rows, all on
+the standalone Honest Guy table. Existing campaign saves are left to native
+known-item reconciliation (owner decision, 2026-12-13): with stock history present,
+one copy per removed row is subtracted from his saved stock; extra matching copies
+remain (see `docs/BTSL-VENDOR-SUPPORT.md`). DLC absence is a safe skip. Installed tables are
 validated by exact GUID and name.
 No named Eastern weapon is placed in ordinary BTSL stock.
 

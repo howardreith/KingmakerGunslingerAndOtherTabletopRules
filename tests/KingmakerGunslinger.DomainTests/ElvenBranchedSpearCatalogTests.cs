@@ -409,8 +409,9 @@ namespace KingmakerGunslinger.DomainTests
 
             // Owner playtest repair (2026-11-11). Oleg's own table publishes
             // only the ordinary and masterwork spears. Since 2026-11-12 the
-            // Dire Narlmarches and Pitax traders publish none, so only the two
-            // Honest Guy tables keep the complete foundation set.
+            // Dire Narlmarches and Pitax traders publish none. Since 2026-12-13
+            // the campaign Honest Guy keeps only the +1 cold iron spear, so only
+            // the standalone Honest Guy table keeps the complete foundation set.
             string normalized = source.Replace("\r\n", "\n");
             int olegStart = normalized.IndexOf("new VendorSpec(\"f720440559fc00949900bfa1575196ac\"",
                 StringComparison.Ordinal);
@@ -425,9 +426,9 @@ namespace KingmakerGunslinger.DomainTests
                 "Oleg lost his ordinary or masterwork branched spear.");
             Assertions.False(oleg.Contains("ColdIron") || oleg.Contains("AllFoundationKinds"),
                 "Oleg still stocks a cold iron branched spear.");
-            Assertions.Equal(3, normalized.Split(new[] { "AllFoundationKinds()" },
+            Assertions.Equal(2, normalized.Split(new[] { "AllFoundationKinds()" },
                 StringSplitOptions.None).Length - 1,
-                "Complete foundation stock (definition plus the two Honest Guy tables) changed.");
+                "Complete foundation stock (definition plus the standalone Honest Guy table) changed.");
 
             // Thornstep is retired from acquisition: no active placement, its
             // exact former Riverine Rise source is a cleanup target, and its
@@ -494,6 +495,7 @@ namespace KingmakerGunslinger.DomainTests
                 "standalone BTSL",
                 "campaign Tenebrous Depths",
                 "AllFoundationKinds(), null, true",
+                "new[] { ElvenBranchedSpearItemKind.PlusOneColdIron }, null, true",
                 "support merchant cleanup",
                 "new ElvenBranchedSpearItemKind[0]",
                 "CreateIntegrated",
@@ -519,9 +521,10 @@ namespace KingmakerGunslinger.DomainTests
                 "KingmakerGunslinger", "RuntimeTesting", "RuntimeTestRunner.cs"));
             foreach (string token in new[] {
                 "btsl-spear-vendor-publication",
-                "btslSpearEntries == 12",
+                "btslSpearEntries == 7",
                 "invalidBtslSpearCounts == 0",
-                "btslEntries == 20",
+                "btslEntries == 15",
+                "expectedSpears.Contains(item)",
                 "btslRetiredKitRows == 0",
                 "boundaryVendorRows.Where(row => row.Group == \"spear\").All(row => row.Passed)" })
                 Assertions.True(runtime.Contains(token),
