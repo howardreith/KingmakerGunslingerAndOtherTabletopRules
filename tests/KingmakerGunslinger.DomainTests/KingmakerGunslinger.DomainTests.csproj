@@ -693,6 +693,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnanceRules.cs"><Link>GunChemist\OrdnanceRules.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\AlchemicalCartridgeRules.cs"><Link>GunChemist\AlchemicalCartridgeRules.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnanceInfusionRecord.cs"><Link>GunChemist\OrdnanceInfusionRecord.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\RegistrationJournal.cs"><Link>GunChemist\RegistrationJournal.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnancePolicies.cs"><Link>GunChemist\OrdnancePolicies.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnanceInfusionService.cs"><Link>GunChemist\OrdnanceInfusionService.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Reloading\IFirearmReloadAttachment.cs"><Link>Reloading\IFirearmReloadAttachment.cs</Link></Compile>

@@ -21,6 +21,16 @@ namespace KingmakerGunslinger.GunChemist
     /// </summary>
     internal static class AlchemicalCartridgeRules
     {
+        internal const string SharedAllowance = "Each crafter can make one batch per rest, shared across basic ammunition, " +
+            "Paper Cartridges, Flare Cartridges and Dragon's Breath Cartridges.";
+
+        internal static string FailureMessage(Exception failure)
+        {
+            return failure != null && failure.InnerException is AggregateException
+                ? "Alchemical cartridge crafting and compensation both failed. Inventory and gold may have changed."
+                : "Alchemical cartridge crafting failed. Check the transaction log for recovery details.";
+        }
+
         internal const int BatchSize = 20;
         internal const int FlareReferenceValue = 10;
         internal const int DragonsBreathReferenceValue = 40;

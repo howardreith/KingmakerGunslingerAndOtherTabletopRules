@@ -12,6 +12,38 @@ namespace KingmakerGunslinger.DomainTests
     {
         // ---- Formulas (mission sections 4, 5 and acceptance GC07, GC10) ----
 
+        internal static void PublicationRollback()
+        {
+            var foreign = new object();
+            var owned = new object();
+            var original = new[] { foreign };
+            object[] choices = original, grants = original;
+            object runtime = null;
+            bool published = false, removed = false;
+            Action<RegistrationJournal> install = journal =>
+            {
+                journal.Assign(grants, value => grants = value, new[] { grants[0], owned });
+                journal.Assign(runtime, value => runtime = value, owned);
+                journal.Assign(choices, value => choices = value, new[] { choices[0], owned });
+                journal.Assign(published, value => published = value, true);
+            };
+            try
+            {
+                RegistrationJournal.Run(() => removed = choices == original && grants == original && runtime == null &&
+                    !published, journal =>
+                {
+                    install(journal);
+                    Assertions.True(published && grants[1] == owned && choices[1] == owned, "failure after grants and choices");
+                    throw new InvalidOperationException("late failure");
+                });
+            }
+            catch (InvalidOperationException ex) { Assertions.Equal("late failure", ex.Message, "original failure"); }
+            Assertions.True(removed, "shared references restored before registry removal");
+            RegistrationJournal.Run(() => { throw new Exception("unexpected rollback"); }, install);
+            Assertions.True(published && choices.Length == 2 && choices[0] == foreign && choices[1] == owned &&
+                grants.Length == 2 && grants[0] == foreign && grants[1] == owned && runtime == owned, "single clean retry");
+        }
+
         internal static void FormulasMatchTheLevelEightExample()
         {
             // Level 8, Intelligence 18 (+4), no other bonuses: pool 12, ordnance 4d6 + 4, DC 18.

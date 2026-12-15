@@ -49,7 +49,7 @@ namespace KingmakerGunslinger.GunChemist
             if (set == null) throw new ArgumentNullException("set");
             if (_set != null && !ReferenceEquals(_set, set))
                 throw new InvalidOperationException("Gun Chemist runtime was already configured in this process.");
-            _set = set;
+            set.Registration.Assign(_set, previous => _set = previous, set);
         }
 
         // ---- Character queries ----

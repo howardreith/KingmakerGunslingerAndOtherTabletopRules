@@ -90,7 +90,8 @@ namespace KingmakerGunslinger.GunChemist
 
         // ---- Registration ----
 
-        internal static AlchemicalCartridgeBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry)
+        internal static AlchemicalCartridgeBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry,
+            RegistrationJournal changes)
         {
             BasicAmmunitionBlueprintSet ammunition = BlueprintBootstrap.BasicAmmunition;
             GunsmithingSupplyBlueprintSet supplies = BlueprintBootstrap.GunsmithingSupplies;
@@ -110,16 +111,12 @@ namespace KingmakerGunslinger.GunChemist
             set.CraftFlare = registry.Register<BlueprintAbility>(CraftFlareSymbol, () => CreateCraft(
                 "KMG_CraftFlareCartridges_Ability", "KMG.Crafting.FlareCartridges", "Craft Flare Cartridges",
                 "Once per rest, use a Gunsmith's Kit outside combat to pay 20 gp (10% of the reference value) and create 20 " +
-                "Flare Cartridges. This shares one entitlement with Craft Basic Firearm Ammunition, Craft Paper Cartridges and " +
-                "Craft Dragon's Breath Cartridges; choosing any recipe prevents the others until rest. A failed transaction " +
-                "consumes nothing.", set.Flare, supplies.GunsmithKit, crafting.UsedMarker));
+                "Flare Cartridges. " + AlchemicalCartridgeRules.SharedAllowance, set.Flare, supplies.GunsmithKit, crafting.UsedMarker));
             set.CraftDragonsBreath = registry.Register<BlueprintAbility>(CraftDragonsBreathSymbol, () => CreateCraft(
                 "KMG_CraftDragonsBreathCartridges_Ability", "KMG.Crafting.DragonsBreathCartridges",
                 "Craft Dragon's Breath Cartridges",
                 "Once per rest, use a Gunsmith's Kit outside combat to pay 80 gp (10% of the reference value) and create 20 " +
-                "Dragon's Breath Cartridges. This shares one entitlement with Craft Basic Firearm Ammunition, Craft Paper " +
-                "Cartridges and Craft Flare Cartridges; choosing any recipe prevents the others until rest. A failed " +
-                "transaction consumes nothing.", set.DragonsBreath, supplies.GunsmithKit, crafting.UsedMarker));
+                "Dragon's Breath Cartridges. " + AlchemicalCartridgeRules.SharedAllowance, set.DragonsBreath, supplies.GunsmithKit, crafting.UsedMarker));
             set.UseFlareMarker = registry.Register<BlueprintBuff>(UseFlareMarkerSymbol,
                 () => CreateMarker("KMG_UseFlareCartridges_MarkerBuff", "Use Flare Cartridges"));
             set.UseFlare = registry.Register<BlueprintActivatableAbility>(UseFlareSymbol, () => CreateSelector(
@@ -139,8 +136,8 @@ namespace KingmakerGunslinger.GunChemist
                     set.UseDragonsBreathMarker, set.DragonsBreath.Icon));
             Validate(set);
             ValidateDistinctSupplyIcons(set, ammunition, supplies);
-            _set = set;
-            AttachGrants(set);
+            AttachGrants(set, changes);
+            changes.Assign(_set, previous => _set = previous, set);
             return set;
         }
 
@@ -150,14 +147,14 @@ namespace KingmakerGunslinger.GunChemist
         /// missing granted fact to an existing holder, so current Gunsmithing holders gain both recipes once, and nothing
         /// grants an item or clears the crafted-this-rest marker.
         /// </summary>
-        private static void AttachGrants(AlchemicalCartridgeBlueprintSet set)
+        private static void AttachGrants(AlchemicalCartridgeBlueprintSet set, RegistrationJournal changes)
         {
             BlueprintFeature gunsmithing = BlueprintBootstrap.GunslingerClass == null ? null :
                 BlueprintBootstrap.GunslingerClass.Gunsmithing;
             if (gunsmithing == null) throw new InvalidOperationException("Gunsmithing is not initialized.");
             AddFacts grant = gunsmithing.ComponentsArray.OfType<AddFacts>().Single(value =>
                 string.Equals(value.name, GunsmithingBlueprints.MaintenanceGrantName, StringComparison.Ordinal));
-            Append(grant, set.CraftFlare, set.CraftDragonsBreath);
+            Append(changes, grant, set.CraftFlare, set.CraftDragonsBreath);
             if (grant.Facts.Length != 5)
                 throw new InvalidOperationException("Gunsmithing must grant exactly its three original facts (repair, basic " +
                     "ammunition, paper cartridges) followed by the two cartridge recipes.");
@@ -170,8 +167,8 @@ namespace KingmakerGunslinger.GunChemist
                 {
                     bool twoHanded = feature == BlueprintBootstrap.FirearmProficiency ||
                         ReferenceEquals(feature, BlueprintBootstrap.ScopedFirearmProficiencies.TwoHanded);
-                    if (twoHanded) Append(facts, set.UseFlare, set.UseDragonsBreath);
-                    else Append(facts, set.UseFlare);
+                    if (twoHanded) Append(changes, facts, set.UseFlare, set.UseDragonsBreath);
+                    else Append(changes, facts, set.UseFlare);
                 }
             }
         }
@@ -182,10 +179,11 @@ namespace KingmakerGunslinger.GunChemist
                 BlueprintBootstrap.ScopedFirearmProficiencies.TwoHanded };
         }
 
-        private static void Append(AddFacts grant, params BlueprintUnitFact[] facts)
+        private static void Append(RegistrationJournal changes, AddFacts grant, params BlueprintUnitFact[] facts)
         {
             BlueprintUnitFact[] current = grant.Facts ?? Array.Empty<BlueprintUnitFact>();
-            grant.Facts = current.Concat(facts.Where(fact => !current.Contains(fact))).ToArray();
+            changes.Assign(grant.Facts, value => grant.Facts = value,
+                current.Concat(facts.Where(fact => !current.Contains(fact))).ToArray());
         }
 
         private static Sprite DonorIcon(LibraryScriptableObject library, string guid)
