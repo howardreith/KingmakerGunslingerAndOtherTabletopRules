@@ -166,6 +166,7 @@ namespace KmgLoaderCompatHarness
             Type scatterRuntime = Product("KingmakerGunslinger.Scatter.ScatterShotRuntime");
             var rows = new JObject();
             Record["riders"] = rows;
+            rows["isolated"] = IsolateAttackWitnesses(chemist, slinger);
             Game.Instance.IsPaused = false;
             yield return GameSeconds(0.5);
             try

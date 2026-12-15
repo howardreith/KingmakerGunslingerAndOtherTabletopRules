@@ -16,6 +16,23 @@ namespace KmgLoaderCompatHarness
 {
     internal sealed partial class DeedLifecycleProbe
     {
+        // Unsaved combat fixtures only. Neutral prologue guests are outside PartyCharacters and
+        // were striking the one-hit witness before the observed command in 053904Z.
+        private static JArray IsolateAttackWitnesses(params UnitEntityData[] keep)
+        {
+            var isolated = new JArray();
+            foreach (var unit in Game.Instance.State.Units.Where(u => u != null && u.IsInGame &&
+                u.Descriptor != null && !keep.Contains(u) &&
+                (u.Position - keep[0].Position).sqrMagnitude < 45f * 45f).ToArray())
+            {
+                unit.IsBrainActive = false;
+                unit.Commands.InterruptAll(true);
+                unit.Descriptor.State.AddCondition(Kingmaker.UnitLogic.UnitCondition.CantAct);
+                isolated.Add(new JObject { ["unit"] = unit.Blueprint.name, ["id"] = unit.UniqueId });
+            }
+            return isolated;
+        }
+
         private IEnumerator<object> GunChemistCombinedAttacks()
         {
             Game.Instance.IsPaused = true;
@@ -23,17 +40,7 @@ namespace KmgLoaderCompatHarness
             var target = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 5f);
             var rows = new JObject();
             Record["combined"] = rows;
-            // Isolate this party member before combat starts. Other active companions can reach a 1 HP
-            // witness between command initialization and our first roll (c9 observed three such hits).
-            var disabled = new JArray();
-            foreach (var other in Game.Instance.Player.PartyCharacters.Select(entry => entry.Value)
-                .Where(other => other != null && other != chemist))
-            {
-                other.IsBrainActive = false;
-                other.Commands.InterruptAll(true);
-                disabled.Add(other.UniqueId);
-            }
-            rows["otherBrainsDisabled"] = disabled;
+            rows["otherBrainsDisabled"] = IsolateAttackWitnesses(chemist, target);
             using (var ammo = new AmmunitionScope())
             {
                 ammo.Exactly(30, 30, 30);
