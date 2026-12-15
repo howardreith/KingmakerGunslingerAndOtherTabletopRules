@@ -160,6 +160,14 @@ namespace KmgLoaderCompatHarness
                         ReferenceEquals(observer.Shots[first].Key.Weapon, livePrimary ? live : empty),
                         "blocked state or recovery not discriminated");
                     row["repeatRefusal"] = (long)row["rejected"] > 3 && (int)row["blocked"]["attempts"] > 3;
+                    Expect((int)row["blocked"]["offers"] == 0 && (int)row["blocked"]["attempts"] == 0 &&
+                        (long)row["rejected"] == 0 && (float)row["cooldown"] == 0 &&
+                        (long)row["brainCounters"]["attackActionWithheldFromBrain"] > 1 &&
+                        (int)row["afterRecovery"]["attempts"] > 0 &&
+                        (livePrimary ? (double)row["atRecovery"] >= 6 && (int)row["recoveredLive"]["loadedRounds"] == 0 :
+                            (bool)row["markerAtRecovery"] && (int)row["recoveredOther"]["loadedRounds"] == 0 &&
+                            (string)row["recoveredLive"]["layerStatus"] == "Present"),
+                        "the brain offered or constructed a blocked order, spent an action, or lost legal recovery");
                 }
                 finally
                 {
