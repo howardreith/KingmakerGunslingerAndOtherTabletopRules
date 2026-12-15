@@ -118,7 +118,7 @@
           {
             "op": "kmgModules",
             "label": "restarted",
-            "match": "",
+            "match": "Gunslinger=false",
             "expect": "gunslinger=false"
           },
           {
