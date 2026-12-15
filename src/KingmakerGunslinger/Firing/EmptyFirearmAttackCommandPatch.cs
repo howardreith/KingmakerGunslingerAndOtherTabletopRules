@@ -218,11 +218,21 @@ namespace KingmakerGunslinger.Firing
             PendingAttack pending;
             lock (PendingGate)
                 if (!Pending.TryGetValue(command, out pending)) return null;
+            return OpeningCurrent(command, pending, actor, item);
+        }
+
+        private static bool OpeningCurrent(UnitUseAbility command, PendingAttack pending, UnitEntityData actor,
+            Kingmaker.Items.ItemEntityWeapon item)
+        {
+            var binding = NativeFirearmAttackOrder.Get(command);
             return ReferenceEquals(pending.Executor, actor) && ReferenceEquals(pending.FirearmWeapon, item) &&
                 pending.Target != null && pending.Target.IsInGame && !pending.Target.Descriptor.State.IsDead &&
                 actor.CanAttack(pending.Target) && actor.Descriptor.State.CanAct && IsReloadAutoUse(actor) &&
                 GunChemist.AlchemicalCartridgeRuntime.SelectedSupply(actor.Descriptor) == pending.Supply &&
-                NativeFirearmAttackOrder.MayResume(NativeFirearmAttackOrder.Get(command)) &&
+                NativeFirearmAttackOrder.MayResume(binding) &&
+                (binding.Order == null || (ReferenceEquals(binding.Order.Owner, command) &&
+                    ReferenceEquals(binding.Order.CommandContainer, actor.Commands) &&
+                    ReferenceEquals(binding.Order.Target, pending.Target))) &&
                 BrokenSequenceInterruptionPolicy.MayResumeCapturedAttack(pending.DegradationEpoch,
                     BrokenSequenceSuppressionRuntime.GetDegradationEpoch(actor, item));
         }
@@ -253,9 +263,36 @@ namespace KingmakerGunslinger.Firing
                     out resolved, out reason) ? resolved.Weapon : null;
         }
 
+        internal static readonly GunChemist.RetiredReloads Retired = new GunChemist.RetiredReloads();
+
+        private static void RememberDelivery(UnitUseAbility command)
+        {
+            if (command.Result != UnitCommand.ResultType.Success || command.Spell == null ||
+                !ReferenceEquals(command.Spell.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility) ||
+                command.ExecutionProcess == null || command.Executor == null ||
+                NativeFirearmAttackOrder.SimulatingInput) return;
+            var binding = NativeFirearmAttackOrder.Get(command);
+            if (binding != null && (binding.Preview || binding.Proposal)) return;
+            var actor = command.Executor;
+            var item = ReloadQueuedPlanBinding.BoundItem(command.Spell);
+            PendingAttack pending;
+            lock (PendingGate) Pending.TryGetValue(command, out pending);
+            Func<bool> opening = null;
+            if (pending != null)
+            {
+                if (item != null && !ReferenceEquals(item, pending.FirearmWeapon)) return;
+                item = pending.FirearmWeapon;
+                opening = () => ReferenceEquals(binding, NativeFirearmAttackOrder.Get(command)) &&
+                    OpeningCurrent(command, pending, actor, item);
+            }
+            Retired.Record(command.ExecutionProcess.Context, actor.Descriptor, item, command.Spell,
+                command.CreatedByPlayer && binding == null, opening);
+        }
+
         private static void ReloadEndedPostfix(UnitUseAbility __instance)
         {
             // Native OnEnded(bool) controls event publication, not interruption.
+            RememberDelivery(__instance);
             CompletePending(__instance, __instance.Result != UnitCommand.ResultType.Success, true, false);
         }
 

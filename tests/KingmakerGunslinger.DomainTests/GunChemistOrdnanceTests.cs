@@ -101,6 +101,41 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(limited.TwoWeaponPenalty, "unaffordable off-hand");
         }
 
+        internal static void RetiredDelivery()
+        {
+            var casts = new RetiredReloads();
+            var context = new object();
+            var unit = new object();
+            var item = new object();
+            var spell = new object();
+            bool current = true;
+            casts.Record(context, unit, item, spell, false, () => current);
+            Assertions.Equal(ReloadOccasion.Background, casts.Take(new object(), unit, item, spell), "unrelated cast");
+            var opening = casts.Take(context, unit, item, spell);
+            Assertions.Equal(ReloadOccasion.Opening, opening, "command already removed from Raw");
+            Assertions.True(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.NextReload, opening,
+                false, false, false, false), "fresh automatic payment");
+            Assertions.False(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.NextReload, opening,
+                false, false, true, false), "spent automatic opening");
+            Assertions.Equal(ReloadOccasion.Background, casts.Take(context, unit, item, spell), "one delivery");
+            casts.Record(context, unit, item, spell, true, () => current);
+            current = false;
+            Assertions.Equal(ReloadOccasion.Cancelled, casts.Take(context, unit, item, spell), "superseded never becomes manual");
+            casts.Record(context, unit, item, spell, true, null);
+            var manual = casts.Take(context, unit, item, spell);
+            Assertions.Equal(ReloadOccasion.Manual, manual, "explicit retired cast");
+            Assertions.True(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.FullAttack, manual,
+                true, false, true, false), "explicit future purchase");
+            foreach (int change in new[] { 1, 2, 3 })
+            {
+                casts.Record(context, unit, item, spell, true, null);
+                Assertions.Equal(ReloadOccasion.Cancelled, casts.Take(context, change == 1 ? new object() : unit,
+                    change == 2 ? new object() : item, change == 3 ? new object() : spell), "identity changed");
+            }
+            casts.Record(context, unit, item, spell, false, null);
+            Assertions.Equal(ReloadOccasion.Background, casts.Take(context, unit, item, spell), "idle");
+        }
+
         internal static void ChangeBetweenSteps()
         {
             var original = new object();

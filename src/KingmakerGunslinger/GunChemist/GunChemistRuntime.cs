@@ -133,8 +133,11 @@ namespace KingmakerGunslinger.GunChemist
             if (basic != null && basic.IsOn && (empty || (full != null && full.IsOn))) basic.IsOn = false;
         }
 
-        internal static ReloadOccasion Occasion(UnitDescriptor caster, ItemEntityWeapon weapon, AbilityData ability)
+        internal static ReloadOccasion Occasion(UnitDescriptor caster, ItemEntityWeapon weapon, AbilityData ability,
+            Kingmaker.UnitLogic.Abilities.AbilityExecutionContext context = null)
         {
+            var retired = Firing.EmptyFirearmAttackCommandPatch.Retired.Take(context, caster, weapon, ability);
+            if (retired != ReloadOccasion.Background) return retired;
             if (ability != null && caster.Unit != null && caster.Unit.Commands != null)
                 foreach (var cmd in caster.Unit.Commands.Raw.OfType<Kingmaker.UnitLogic.Commands.UnitUseAbility>())
                 {

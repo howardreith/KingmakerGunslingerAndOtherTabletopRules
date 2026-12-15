@@ -65,6 +65,39 @@ namespace KingmakerGunslinger.GunChemist
         }
     }
 
+    // Execution may follow command retirement. The execution context is unique
+    // to this cast even when the caster reuses an auto-use AbilityData object.
+    internal sealed class RetiredReloads
+    {
+        private sealed class Cast
+        {
+            internal object Actor, Item, Spell;
+            internal bool Player;
+            internal System.Func<bool> Opening;
+        }
+
+        private readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Cast> casts =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<object, Cast>();
+
+        internal void Record(object context, object actor, object item, object spell, bool player,
+            System.Func<bool> opening)
+        {
+            if (context == null || actor == null || item == null || spell == null || (!player && opening == null)) return;
+            casts.GetValue(context, _ => new Cast { Actor = actor, Item = item, Spell = spell,
+                Player = player, Opening = opening });
+        }
+
+        internal ReloadOccasion Take(object context, object actor, object item, object spell)
+        {
+            Cast cast;
+            if (context == null || !casts.TryGetValue(context, out cast)) return ReloadOccasion.Background;
+            if (!casts.Remove(context) || !ReferenceEquals(actor, cast.Actor) ||
+                !ReferenceEquals(item, cast.Item) || !ReferenceEquals(spell, cast.Spell)) return ReloadOccasion.Cancelled;
+            if (cast.Opening != null) return cast.Opening() ? ReloadOccasion.Opening : ReloadOccasion.Cancelled;
+            return cast.Player ? ReloadOccasion.Manual : ReloadOccasion.Background;
+        }
+    }
+
     internal enum ReloadOccasion { Manual, Opening, Inline, Background, Cancelled }
 
     // Only a command that began with the enhanced preference can buy an inline
