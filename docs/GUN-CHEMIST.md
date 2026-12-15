@@ -1,5 +1,7 @@
 # Gun Chemist: mission record
 
+Current review · [PR #288 corrections and c16 evidence](evidence/gun-chemist/PR288.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). Native requalification is pending.
+
 **15 December playtest follow-up.** The [player guide](GUN-CHEMIST-PLAYER-GUIDE.md) describes the revised
 preferences, counter, attack availability and crafting actions. The [alpha notes](evidence/gun-chemist/FOLLOW-UP.md)
 and [acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) retain their original source and evidence identities.
