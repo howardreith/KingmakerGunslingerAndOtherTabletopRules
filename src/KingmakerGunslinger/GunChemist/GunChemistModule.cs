@@ -73,30 +73,26 @@ namespace KingmakerGunslinger.GunChemist
                 return "blocked: firearm proficiency or Gunsmithing is unavailable";
             string modDirectory = Path.GetDirectoryName(context.Assembly.Location);
             var registry = new BlueprintRegistry(library, BlueprintManifest.Load(modDirectory), context.Logger);
-            GunChemistBlueprintSet set;
-            try
+            RegistrationJournal.Run(registry.RollbackAll, changes =>
             {
-                set = GunChemistBlueprints.Register(library, registry, BlueprintBootstrap.FirearmProficiency,
-                    BlueprintBootstrap.GunslingerClass.Gunsmithing);
-                AlchemicalCartridgeRuntime.Register(library, registry);
-            }
-            catch
-            {
-                registry.RollbackAll();
-                throw;
-            }
-            GunChemistRuntime.Configure(set);
-            bool publish = context.FeatureModules.Active.Gunslinger;
-            Published = Publish(set.AlchemistClass, set.Archetype, publish);
-            context.Logger.Info("gun-chemist", "ready", "archetype=" + set.Archetype.AssetGuid + ";published=" +
-                Published + ";gunslingerModule=" + publish + ";alchemistArchetypes=" +
-                string.Join(",", set.AlchemistClass.Archetypes.Select(value => value.name).ToArray()));
+                var set = GunChemistBlueprints.Register(library, registry, BlueprintBootstrap.FirearmProficiency,
+                    BlueprintBootstrap.GunslingerClass.Gunsmithing, changes);
+                AlchemicalCartridgeRuntime.Register(library, registry, changes);
+                GunChemistRuntime.Configure(set);
+                bool publish = context.FeatureModules.Active.Gunslinger;
+                changes.Assign(Published, value => Published = value,
+                    Publish(set.AlchemistClass, set.Archetype, publish, changes));
+                context.Logger.Info("gun-chemist", "ready", "archetype=" + set.Archetype.AssetGuid + ";published=" +
+                    Published + ";gunslingerModule=" + publish + ";alchemistArchetypes=" +
+                    string.Join(",", set.AlchemistClass.Archetypes.Select(value => value.name).ToArray()));
+            });
             return "ready";
         }
 
         /// <summary>Appends the archetype once to the native Alchemist's archetype list (module on), never duplicating
         /// or replacing another identity.</summary>
-        internal static bool Publish(BlueprintCharacterClass alchemist, BlueprintArchetype archetype, bool publish)
+        internal static bool Publish(BlueprintCharacterClass alchemist, BlueprintArchetype archetype, bool publish,
+            RegistrationJournal changes)
         {
             BlueprintArchetype[] before = alchemist.Archetypes ?? Array.Empty<BlueprintArchetype>();
             if (before.Any(value => value == null))
@@ -106,7 +102,7 @@ namespace KingmakerGunslinger.GunChemist
                 throw new InvalidOperationException("The Alchemist archetype catalog contains a foreign Gun Chemist GUID.");
             BlueprintArchetype[] after = before.Where(value => !ReferenceEquals(value, archetype)).ToArray();
             if (publish) after = after.Concat(new[] { archetype }).ToArray();
-            alchemist.Archetypes = after;
+            changes.Assign(alchemist.Archetypes, value => alchemist.Archetypes = value, after);
             return alchemist.Archetypes.Count(value => ReferenceEquals(value, archetype)) == 1;
         }
     }

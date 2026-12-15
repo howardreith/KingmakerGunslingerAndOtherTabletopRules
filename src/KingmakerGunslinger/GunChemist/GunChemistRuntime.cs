@@ -49,7 +49,7 @@ namespace KingmakerGunslinger.GunChemist
             if (set == null) throw new ArgumentNullException("set");
             if (_set != null && !ReferenceEquals(_set, set))
                 throw new InvalidOperationException("Gun Chemist runtime was already configured in this process.");
-            _set = set;
+            set.Registration.Assign(_set, previous => _set = previous, set);
         }
 
         // ---- Character queries ----
@@ -80,11 +80,11 @@ namespace KingmakerGunslinger.GunChemist
             return Math.Max(0, unit.Resources.GetResourceAmount(set.Resource));
         }
 
-        internal static long GameSeconds()
+        internal static decimal GameSeconds()
         {
             Game game = Game.Instance;
             return game == null || game.TimeController == null ? 0L :
-                (long)Math.Floor(game.TimeController.GameTime.TotalSeconds);
+                game.TimeController.GameTime.Ticks / (decimal)TimeSpan.TicksPerSecond;
         }
 
         // ---- Intent ----
@@ -396,7 +396,7 @@ namespace KingmakerGunslinger.GunChemist
                 string rejection;
                 OrdnanceInfusionRecord record = OrdnanceInfusionRecordCodec.TryDecode(CreatorId(context), slots, out rejection);
                 if (record == null) return OrdnanceCarrierRead.Invalid(rejection);
-                if (Math.Abs(layers[0].EndTime.TotalSeconds - record.ExpirySeconds) > 1d)
+                if (layers[0].EndTime != record.Deadline)
                     return OrdnanceCarrierRead.Invalid("The infusion's native expiry disagrees with its record.");
                 return OrdnanceCarrierRead.Present(record);
             }
@@ -416,7 +416,7 @@ namespace KingmakerGunslinger.GunChemist
                 for (int index = 0; index < Shared.Length; index++) context[Shared[index]] = slots[Ranks.Length + index];
                 ItemEnchantment added = entity.AddEnchantment(_set.Infusion, context, null);
                 if (added == null) throw new InvalidOperationException("Kingmaker refused the infusion layer.");
-                added.EndTime = TimeSpan.FromSeconds(record.ExpirySeconds);
+                added.EndTime = record.Deadline;
             }
 
             public void Remove(object item)

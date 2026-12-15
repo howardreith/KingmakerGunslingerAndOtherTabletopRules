@@ -20,6 +20,7 @@ namespace KingmakerGunslinger.GunChemist
 {
     internal sealed class GunChemistBlueprintSet
     {
+        internal RegistrationJournal Registration;
         internal BlueprintCharacterClass AlchemistClass;
         internal BlueprintArchetype Archetype;
         internal BlueprintFeature Ordnance;
@@ -91,13 +92,13 @@ namespace KingmakerGunslinger.GunChemist
             "ordinary; arming this never changes a load that is already there. Switching it off costs nothing.";
 
         internal static GunChemistBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry,
-            BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing)
+            BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing, RegistrationJournal changes)
         {
             if (library == null) throw new ArgumentNullException("library");
             if (registry == null) throw new ArgumentNullException("registry");
             if (firearmProficiency == null) throw new ArgumentNullException("firearmProficiency");
             if (gunsmithing == null) throw new ArgumentNullException("gunsmithing");
-            var set = new GunChemistBlueprintSet();
+            var set = new GunChemistBlueprintSet { Registration = changes };
             set.AlchemistClass = BlueprintLibraryLookup.RequireExact<BlueprintCharacterClass>(library,
                 AlchemistClassGuid, "native Alchemist class");
             BlueprintFeature throwAnything = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library,
@@ -178,7 +179,8 @@ namespace KingmakerGunslinger.GunChemist
             exclusion.name = "$KMG_GunChemist_NoNativeFastBombs";
             exclusion.CharacterClass = set.AlchemistClass;
             exclusion.Archetype = set.Archetype;
-            fastBombs.ComponentsArray = components.Concat(new BlueprintComponent[] { exclusion }).ToArray();
+            set.Registration.Assign(fastBombs.ComponentsArray, value => fastBombs.ComponentsArray = value,
+                components.Concat(new BlueprintComponent[] { exclusion }).ToArray());
         }
 
         internal static IEnumerable<int> BombLevels()
