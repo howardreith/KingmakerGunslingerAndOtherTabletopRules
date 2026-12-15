@@ -37,7 +37,8 @@ namespace KingmakerGunslinger.Blueprints
             {
                 var value = ScriptableObject.CreateInstance<BlueprintFeature>();
                 value.name = "KMG_CraftedBasicAmmunition_ThisRest";
-                value.Ranks = 1; value.IsClassFeature = true; value.HideInUI = true;
+                // This once-per-rest receipt belongs to the crafter across native class rebuilds.
+                value.Ranks = 1; value.IsClassFeature = false; value.HideInUI = true;
                 value.ComponentsArray = Array.Empty<BlueprintComponent>(); return value;
             });
             BlueprintAbility ability = registry.Register<BlueprintAbility>(AbilitySymbol, () =>
