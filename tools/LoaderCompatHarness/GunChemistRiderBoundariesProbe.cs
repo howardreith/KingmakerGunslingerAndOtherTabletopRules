@@ -127,6 +127,11 @@ namespace KmgLoaderCompatHarness
                         row["direct"] = direct.UniqueId;
                         row["left"] = left.UniqueId;
                         row["right"] = right.UniqueId;
+                        if (flare)
+                        {
+                            left.Position = direct.Position + side * 6.08f;
+                            right.Position = direct.Position - side * 6.12f;
+                        }
                         right.Descriptor.Stats.Dexterity.BaseValue = 90;
                         Game.Instance.IsPaused = true;
                         var features = (IDictionary)Member(set, "ConversionFeatures");
@@ -134,7 +139,7 @@ namespace KmgLoaderCompatHarness
                         ActivatableAbility choice;
                         if (test == "choking")
                         {
-                            chemist.Descriptor.AddFact((BlueprintFeature)features[7]);
+                            chemist.Descriptor.AddFact((BlueprintFeature)features["choking-bomb"]);
                             choice = Owned(chemist, (BlueprintActivatableAbility)modes[7]);
                         }
                         else if (test == "exploding")

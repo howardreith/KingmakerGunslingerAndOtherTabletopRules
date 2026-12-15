@@ -1,0 +1,85 @@
+{
+  "name": "gun-chemist-playthrough",
+  "description": "Create a Gun Chemist, craft Flare, infuse and fire, reload the remaining batch, save and inspect the exact starter in a fresh process.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "playthrough-setup",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gun-chemist-acceptance-playthrough-setup",
+            "match": "gunChemistPlaythroughSetup",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600
+          },
+          {
+            "op": "saveGame",
+            "label": "gcpt",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "playthrough-check",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:gcpt",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gcpt"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gun-chemist-acceptance-playthrough-check",
+            "match": "gunChemistPlaythroughCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -72,6 +72,9 @@ namespace KmgLoaderCompatHarness
             ActivatableAbility next = Toggle(chemist);
             var rows = new JObject();
             Record["cartridgeEdges"] = rows;
+            var saveEvents = new CartridgeSaves();
+            rows["saveEvents"] = saveEvents.Rows;
+            Kingmaker.PubSubSystem.EventBus.Subscribe(saveEvents);
             Vector3 spot = chemist.Position + chemist.OrientationDirection * 5f;
             try
             {
@@ -97,6 +100,10 @@ namespace KmgLoaderCompatHarness
                     yield return GameSeconds(0.5);
                     target.Descriptor.Stats.Constitution.BaseValue = label == "flareSaved" ? 60 : 1;
                     near.Descriptor.Stats.Constitution.BaseValue = 1;
+                    saveEvents.Tracked.Add(target);
+                    saveEvents.Tracked.Add(near);
+                    row["targetId"] = target.UniqueId;
+                    row["nearId"] = near.UniqueId;
                     if (label == "flareMiss") target.Descriptor.Stats.AC.AddModifier(300, (GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
                     if (label == "flareImmune")
                     {
@@ -117,6 +124,8 @@ namespace KmgLoaderCompatHarness
                     foreach (object wait in FireHeld(chemist, target, rows, label + "Shot")) yield return wait;
                     row["halvedDelta"] = Counter(ResolutionRuntimeType, "FlareHalved") - halved;
                     row["resolution"] = (string)ProductStatic(ResolutionRuntimeType, "LastResolution");
+                    row["directSaves"] = saveEvents.Count(target, "Fortitude", 18);
+                    row["nearSaves"] = saveEvents.Count(near, "Fortitude", 18);
                     row["target"] = Conditions2(target);
                     row["near"] = Conditions2(near);
                     RemoveWitness(target);
@@ -127,8 +136,9 @@ namespace KmgLoaderCompatHarness
                 Expect((string)rows["flareSaved"]["target"] == "dazzled" && (string)rows["flareSaved"]["near"] == "dazzled" &&
                     (long)rows["flareSaved"]["halvedDelta"] == 1, "Flare saved: the direct target was not reduced to dazzled, or the hit was not halved once");
                 Expect((string)rows["flareMiss"]["target"] == "none" && (string)rows["flareMiss"]["near"] == "none" &&
-                    (long)rows["flareMiss"]["halvedDelta"] == 0, "Flare miss: a condition or a burst followed a miss");
+                    (long)rows["flareMiss"]["halvedDelta"] == 0 && (int)rows["flareMiss"]["directSaves"] == 0 && (int)rows["flareMiss"]["nearSaves"] == 0, "Flare miss: a condition or a burst followed a miss");
                 Expect(rows["flareImmune"]["immunityFact"].Type != JTokenType.Null && (string)rows["flareImmune"]["target"] != "blinded" &&
+                    (int)rows["flareImmune"]["directSaves"] == 1 && (int)rows["flareImmune"]["nearSaves"] == 1 &&
                     (string)rows["flareImmune"]["near"] == "dazzled", "Flare immunity: an immune target was blinded, or the burst failed");
 
                 // Dragon's Breath (uninfused): a failed and a saved creature in one cone, double ones, an empty cone.
@@ -247,6 +257,7 @@ namespace KmgLoaderCompatHarness
             }
             finally
             {
+                Kingmaker.PubSubSystem.EventBus.Unsubscribe(saveEvents);
                 ammo.Dispose();
                 Game.Instance.IsPaused = true;
             }

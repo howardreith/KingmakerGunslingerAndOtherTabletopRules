@@ -286,30 +286,58 @@ namespace KmgLoaderCompatHarness
                 yield return GameSeconds(6.5);
 
                 // Misfire thresholds: natural 1, live, with and without Chemical Stability.
-                var stability = (BlueprintFeature)Member(set, "ChemicalStability");
-                UnitEntityData misfireTarget = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 6f);
-                Game.Instance.IsPaused = false;
-                yield return GameSeconds(0.5);
-                foreach (bool withStability in new[] { false, true })
-                {
-                    if (withStability) chemist.Descriptor.AddFact(stability);
-                    var row = new JObject { ["chemicalStability"] = chemist.Descriptor.HasFact(stability) };
-                    rows[withStability ? "naturalOneChemicalStability" : "naturalOneControl"] = row;
-                    foreach (object wait in DeliveryShot(chemist, misfireTarget, pistol, resource, next, true, 1, row)) yield return wait;
-                    Game.Instance.IsPaused = false;
-                    yield return GameSeconds(6.5);
-                }
-                Expect((string)rows["naturalOneControl"]["itemAfter"]["condition"] != "Normal",
-                    "control: a live natural 1 without Chemical Stability did not misfire");
-                Expect((int)rows["naturalOneChemicalStability"]["attackRolls"] == 1 && (int)rows["naturalOneChemicalStability"]["naturals"][0] == 1 &&
-                    (int)rows["naturalOneChemicalStability"]["itemAfter"]["loadedRounds"] == 0 && (string)rows["naturalOneChemicalStability"]["itemAfter"]["condition"] == "Normal",
-                    "Chemical Stability: a live natural 1 misfired (the threshold is not zero)");
-                RemoveWitness(misfireTarget);
+                foreach (object step in StabilityRolls(rows, chemist, pistol, resource, next, set)) yield return step;
             }
             finally
             {
                 ammo.Dispose();
                 Game.Instance.IsPaused = true;
+            }
+        }
+
+        private IEnumerable<object> StabilityRolls(JObject rows, UnitEntityData chemist, ItemEntityWeapon pistol,
+            BlueprintAbilityResource resource, ActivatableAbility next, object set)
+        {
+            var stability = (BlueprintFeature)Member(set, "ChemicalStability");
+            foreach (bool stable in new[] { false, true })
+            {
+                Game.Instance.IsPaused = true;
+                var target = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 5f);
+                if (stable) chemist.Descriptor.AddFact(stability);
+                SetState(pistol, EmptyNormal());
+                chemist.Descriptor.Resources.Restore(resource);
+                next.IsOn = true;
+                var row = new JObject { ["route"] = "RuleAttackWithWeapon", ["target"] = target.UniqueId,
+                    ["chemicalStability"] = chemist.Descriptor.HasFact(stability),
+                    ["load"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall")),
+                    ["before"] = ItemProof(pistol) };
+                rows[stable ? "naturalOneChemicalStability" : "naturalOneControl"] = row;
+                var attack = new Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon(chemist, target, pistol, 0);
+                QueueNatural(1);
+                try { Kingmaker.RuleSystem.Rulebook.Trigger(attack); }
+                finally { CancelNatural(); }
+                row["natural"] = attack.AttackRoll == null ? (int?)null : (int)attack.AttackRoll.Roll;
+                row["after"] = ItemProof(pistol);
+                Expect((int?)row["natural"] == 1 && (string)row["before"]["layerStatus"] == "Present" &&
+                    (int)row["after"]["loadedRounds"] == 0 && (string)row["after"]["layerStatus"] == "Absent" &&
+                    (string)row["after"]["condition"] == (stable ? "Normal" : "Broken"), "actual natural one: item state disagrees with Chemical Stability");
+                RemoveWitness(target);
+                Game.Instance.IsPaused = false;
+                yield return GameSeconds(6.5);
+            }
+        }
+
+        private IEnumerator<object> GunChemistStability()
+        {
+            var actor = CartridgeChemist(18, out var pistol, out var unused);
+            object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
+            var rows = new JObject();
+            Record["stability"] = rows;
+            using (var ammo = new AmmunitionScope())
+            {
+                ammo.Exactly(8, 8, 0);
+                foreach (object step in StabilityRolls(rows, actor, pistol,
+                    (BlueprintAbilityResource)Member(set, "Resource"), Toggle(actor), set)) yield return step;
             }
         }
     }

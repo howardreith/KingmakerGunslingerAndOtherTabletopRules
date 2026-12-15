@@ -40,7 +40,7 @@ namespace KmgLoaderCompatHarness
         {
             if (feature == null) return false;
             string name = feature.name;
-            return feature.AssetGuid == FastBombsFeatureGuid || name.IndexOf("FastBomb", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            return feature.AssetGuid == "92085b99a3fd6e34b85f0e2bb67a17ba" || feature.AssetGuid == FastBombsFeatureGuid || name.IndexOf("FastBomb", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 name.IndexOf("BreathWeaponBomb", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 name.IndexOf("ExtraBomb", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 (name.IndexOf("DispellingBomb", StringComparison.OrdinalIgnoreCase) >= 0 && !name.StartsWith("KMG_", StringComparison.Ordinal));
@@ -121,12 +121,30 @@ namespace KmgLoaderCompatHarness
                     if (configuration.Value?.AssetGuid == GunChemistArchetypeGuid || configuration.Value == null)
                         Expect(ifrit != null && guards.Count == 2 && guards.All(g => (bool)g["guard"] &&
                             (bool)g["allows"] == (configuration.Value == null)), "Ifrit bomb-damage leaves: an absent or incorrect archetype guard");
+                    var routes = new JArray();
+                    row["nativeExclusions"] = routes;
+                    foreach (string id in new[] { "92085b99a3fd6e34b85f0e2bb67a17ba", FastBombsFeatureGuid,
+                        "c186762d98c6a96459cc9302c6f49258", "54c57ce67fa1d9044b1b3edc459e05e2" })
+                    {
+                        var native = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(id);
+                        if (native == null) { findings.Add("missing native choice " + id); continue; }
+                        var guard = native.ComponentsArray.OfType<PrerequisiteNoArchetype>()
+                            .SingleOrDefault(g => g.Archetype != null && g.Archetype.AssetGuid == GunChemistArchetypeGuid);
+                        routes.Add(new JObject { ["id"] = id, ["name"] = native.name, ["requiresBombs"] = RequiresBombs(native),
+                            ["gunChemistGuard"] = guard != null, ["guardAllowsUnit"] = guard == null || guard.Check(null, unit.Descriptor, null) });
+                        Expect(guard != null && guard.Check(null, unit.Descriptor, null) == (configuration.Value?.AssetGuid != GunChemistArchetypeGuid),
+                            "native exclusion missing or wrong on " + native.name);
+                    }
                     row["ownedBombAbilities"] = new JArray(unit.Descriptor.Abilities.Enumerable.Where(a =>
                         a.Blueprint.name.IndexOf("Bomb", StringComparison.OrdinalIgnoreCase) >= 0).Select(a => a.Blueprint.name));
+                    var bombResources = new JArray();
+                    foreach (var owned in unit.Descriptor.Resources)
+                        if (owned.name.IndexOf("Bomb", StringComparison.OrdinalIgnoreCase) >= 0) bombResources.Add(owned.name);
+                    row["ownedBombResources"] = bombResources;
                     row["ownedBombModes"] = new JArray(unit.Descriptor.ActivatableAbilities.Enumerable.Where(a =>
                         a.Blueprint.name.IndexOf("FastBomb", StringComparison.OrdinalIgnoreCase) >= 0).Select(a => a.Blueprint.name));
                     if (configuration.Value?.AssetGuid == GunChemistArchetypeGuid)
-                        Expect(!((JArray)row["ownedBombAbilities"]).Any() && !((JArray)row["ownedBombModes"]).Any(),
+                        Expect(!((JArray)row["ownedBombAbilities"]).Any() && !((JArray)row["ownedBombModes"]).Any() && !((JArray)row["ownedBombResources"]).Any(),
                             "Gun Chemist owns a native bomb ability or Fast Bombs mode");
                     row["at10"] = OfferedAtNextLevel(unit, alchemist, converted);
                     Level9To19(unit, alchemist);

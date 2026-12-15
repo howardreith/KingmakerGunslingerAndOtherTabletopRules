@@ -39,7 +39,7 @@ namespace KmgLoaderCompatHarness
             "pistol is put away for each load: a reload needs a free hand); the order is ClickUnitHandler.OnClick on the hostile " +
             "with the companion selected";
 
-        private IEnumerator<object> GunChemistItemRestriction()
+        private IEnumerator<object> GunChemistItemRestriction(string route = "desktop")
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
@@ -84,19 +84,22 @@ namespace KmgLoaderCompatHarness
             yield return GameSeconds(0.5);
             var rows = new JObject();
             Record["itemRestriction"] = rows;
+            Record["inputRoute"] = route;
+            bool desktop = route == "desktop";
             try
             {
-                foreach (string name in new[] { "primaryLive", "exchanged", "bothLive", "bothOrdinary", "expiredPrimary" })
+                foreach (string name in desktop ? new[] { "primaryLive", "exchanged", "bothLive", "bothOrdinary", "expiredPrimary" } : new[] { "primaryLive", "exchanged" })
                 {
-                    foreach (object wait in RestrictionCase(chemist, target, p1, p2, p3, next, selector, resource, name, rows))
+                    foreach (object wait in RestrictionCase(chemist, target, p1, p2, p3, next, selector, resource, name, rows, route))
                         yield return wait;
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(6.5);
                 }
-                foreach (object wait in NoAuthorityCase(target, rows)) yield return wait;
+                if (desktop) foreach (object wait in NoAuthorityCase(target, rows)) yield return wait;
             }
             finally
             {
+                chemist.IsBrainActive = false;
                 ammunition.Dispose();
                 Game.Instance.IsPaused = true;
             }
@@ -104,7 +107,7 @@ namespace KmgLoaderCompatHarness
             JObject primaryLive = (JObject)rows["primaryLive"], exchanged = (JObject)rows["exchanged"];
             JObject bothLive = (JObject)rows["bothLive"], bothOrdinary = (JObject)rows["bothOrdinary"];
             JObject expired = (JObject)rows["expiredPrimary"], authority = (JObject)rows["noFiringAuthority"];
-            foreach (JObject row in new[] { primaryLive, exchanged, bothLive, bothOrdinary, expired })
+            foreach (JObject row in new[] { primaryLive, exchanged, bothLive, bothOrdinary, expired }.Where(value => value != null))
                 Expect((long)row["preceding"]["liveDischarges"] == 1 && (bool)row["allowanceUsedAtOrder"],
                     (string)row["case"] + ": the preceding infused discharge was not live or the allowance was not used at the order");
             Expect((bool)primaryLive["orderAccepted"] && (int)primaryLive["rollsSecondary"] >= 1 && (int)primaryLive["rollsPrimary"] == 0 &&
@@ -113,6 +116,7 @@ namespace KmgLoaderCompatHarness
             Expect((bool)exchanged["orderAccepted"] && (int)exchanged["rollsPrimary"] >= 1 && (int)exchanged["rollsSecondary"] == 0 &&
                 (long)exchanged["liveDischarges"] == 0 && (long)exchanged["chemistWithheld"] == 0 && (int)exchanged["usesSpent"] == 0 &&
                 Kept(exchanged, "p2"), "exchanged: the ordinary main-hand attack was not made, or the live secondary fired, was debited or lost its load");
+            if (!desktop) yield break;
             Expect((int)bothLive["rollsPrimary"] + (int)bothLive["rollsSecondary"] == 0 && (long)bothLive["refusals"] >= 1 &&
                 (long)bothLive["liveDischarges"] == 0 && (int)bothLive["usesSpent"] == 0 && Kept(bothLive, "p1") && Kept(bothLive, "p2"),
                 "both live: the order was not refused whole, or a load was spent or lost");
@@ -178,7 +182,7 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerable<object> RestrictionCase(UnitEntityData chemist, UnitEntityData target, ItemEntityWeapon p1,
             ItemEntityWeapon p2, ItemEntityWeapon p3, ActivatableAbility next, ActivatableAbility selector,
-            BlueprintAbilityResource resource, string name, JObject rows)
+            BlueprintAbilityResource resource, string name, JObject rows, string route)
         {
             var row = new JObject { ["case"] = name };
             rows[name] = row;
@@ -239,7 +243,21 @@ namespace KmgLoaderCompatHarness
             chemist.CombatState.Cooldown.StandardAction = 0f;
             chemist.CombatState.Cooldown.MoveAction = 0f;
             Game.Instance.UI.SelectionManager.SelectUnit(chemist.View, true, false, false);
-            row["clickHandled"] = new ClickUnitHandler().OnClick(target.View.gameObject, target.Position, 0);
+            if (route == "controller")
+            {
+                chemist.Commands.InterruptAll(true);
+                chemist.CombatState.LeaveCombat();
+                target.CombatState.LeaveCombat();
+                row["allowanceUsedAtOrder"] = UsedAllowance(chemist);
+                using (var input = new ControllerInputScope(chemist)) input.Interact(target);
+            }
+            else if (route == "brain")
+            {
+                chemist.Commands.InterruptAll(true);
+                Fight(chemist, target);
+                chemist.IsBrainActive = true;
+            }
+            else row["clickHandled"] = new ClickUnitHandler().OnClick(target.View.gameObject, target.Position, 0);
             UnitAttack order = chemist.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(command => command != null && !command.IsFinished);
             row["orderAccepted"] = order != null;
             QueueNatural(19);
@@ -248,6 +266,11 @@ namespace KmgLoaderCompatHarness
             int seen = shots;
             yield return Until(name + ": the player's order", () =>
             {
+                if (route == "brain")
+                {
+                    if (order == null) order = chemist.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(c => !c.IsFinished);
+                    if (observer.Shots.Count > shots || !UsedAllowance(chemist)) return true;
+                }
                 if (observer.Shots.Count != seen)
                 {
                     seen = observer.Shots.Count;
@@ -258,6 +281,14 @@ namespace KmgLoaderCompatHarness
             CancelNatural();
             Game.Instance.IsPaused = true;
             var rolls = observer.Shots.Skip(shots).Select(shot => Hand(chemist, shot.Key.Weapon)).ToList();
+            if (route == "brain")
+            {
+                chemist.IsBrainActive = false;
+                row["orderAccepted"] = order != null || rolls.Count > 0;
+                row["allowanceAtObservation"] = UsedAllowance(chemist);
+                Expect((bool)row["allowanceAtObservation"], "AI did not resolve the mixed-hand plan within the original allowance");
+                chemist.Commands.InterruptAll(true);
+            }
             row["orderResult"] = order == null ? null : order.Result.ToString();
             row["isFullAttack"] = order != null && order.IsFullAttack;
             row["plannedHands"] = order == null ? null : new JArray(order.AllAttacks.Select(attack => Hand(chemist, attack.Weapon)));
