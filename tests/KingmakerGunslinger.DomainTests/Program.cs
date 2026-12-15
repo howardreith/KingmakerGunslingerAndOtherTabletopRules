@@ -2340,6 +2340,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.savant-breakpoints", GunChemistOrdnanceTests.SavantBreakpointsAndCartridgeCap),
             Case("gun-chemist.record-codec-round-trip", GunChemistOrdnanceTests.RecordRoundTripsThroughTheSlotCodec),
             Case("gun-chemist.record-codec-rejects", GunChemistOrdnanceTests.CodecRejectsCorruptOrUnknownSlots),
+            Case("gun-chemist.fractional-deadline", GunChemistOrdnanceTests.FractionalDeadlineSurvivesRoundTrip),
             Case("gun-chemist.lifetime-floor", GunChemistOrdnanceTests.LifetimeHonoursTheFollowingTurnFloor),
             Case("gun-chemist.reload-intent", GunChemistOrdnanceTests.ReloadIntentIsOneUseAndNeverImplicit),
             Case("gun-chemist.discharge-table", GunChemistOrdnanceTests.DischargeDecisionTable),
