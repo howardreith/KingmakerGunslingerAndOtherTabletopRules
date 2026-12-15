@@ -82,25 +82,22 @@ namespace KmgLoaderCompatHarness
                 if (phase == "setup")
                 {
                     var fresh = PersistentWitness(Near(3f, prior ? 2f : 0f));
-                    fresh.Descriptor.Stats.Intelligence.BaseValue = 18;
-                    fresh.Descriptor.Stats.Dexterity.BaseValue = 18;
-                    Level(fresh, alchemist, archetype, prior ? 4 : 5);
-                    fresh.Descriptor.CustomName = name;
                     fresh.IsBrainActive = false;
-                    if (prior)
+                    var levels = new JArray();
+                    row["levels"] = levels;
+                    // Use the same native CharGen and committed early levels as the existing lifecycle control.
+                    for (int level = 1; level <= 5; level++)
                     {
-                        var level = LevelUpController.StartWithoutAssigningStaticInstance(fresh.Descriptor, false, null, null,
-                            LevelUpState.CharBuildMode.LevelUp);
-                        try
-                        {
-                            if (!level.SelectClass(alchemist, false)) throw new InvalidOperationException("Level 5 refused");
-                            level.ApplyClassMechanics();
-                            RepeatPick(level, BasicFeatSelection, RapidReloadSelection, row, "priorFeat");
-                            RepeatPick(level, RapidReloadSelection, RapidReloadPistolChoice, row, "priorKind");
-                            RepeatFinish(level, row);
-                        }
-                        finally { if (row["committed"] == null) level.Cancel(); }
+                        var evidence = new JObject();
+                        levels.Add(evidence);
+                        Pick[] picks = prior && level == 5 ? new[] { new Pick(BasicFeatSelection, RapidReloadSelection),
+                            new Pick(RapidReloadSelection, RapidReloadPistolChoice) } : new Pick[0];
+                        LevelWith(fresh, alchemist, level, picks, evidence, false, level == 1 ? archetype : null);
+                        if (level == 1) fresh.Descriptor.Stats.Intelligence.BaseValue = 18;
+                        Expect((int)evidence["classLevelAfter"] == level && (bool)evidence["nativeLevelUpComplete"] &&
+                            evidence["picks"].All(x => (bool)x["offered"] && (bool)x["selected"]), "setup level " + level);
                     }
+                    fresh.Descriptor.CustomName = name;
                     row["intake"] = DescribeChemist(fresh);
                     row["pistol"] = RepeatCount(fresh, RapidReloadPistolChoice);
                     Expect((int)row["intake"]["alchemistLevel"] == 5 && (int)row["pistol"] == (prior ? 1 : 0),
@@ -169,6 +166,19 @@ namespace KmgLoaderCompatHarness
                         open.Properties().Any(p => p.Name.StartsWith("DiscoverySelection") && p.Value["selectableIds"].Any()),
                         "unrelated character lost discovery or gained Repeat Fire");
                     var basic = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>(BasicFeatSelection);
+                    // A fresh general feat chooser has no access to the class-only benefit in either state.
+                    var control = SpawnFriendly("OrdinaryFive", Near(-3f, 3f));
+                    try
+                    {
+                        Level(control, alchemist, null, 4);
+                        var feat = OfferedAtNextLevel(control, alchemist, converted);
+                        rows["ordinaryFeat"] = feat;
+                        var catalog = feat["selections"]["BasicFeatSelection#0"]["offeredIds"].Values<string>().ToArray();
+                        Expect(catalog.Count(id => id == RapidReloadSelection) == (enabled ? 1 : 0) &&
+                            !catalog.Contains(repeat.AssetGuid) && !catalog.Contains(alternative.AssetGuid) &&
+                            !catalog.Any(id => rapid.Contains(id)), "ordinary level-five feat publication");
+                    }
+                    finally { RemoveWitness(control); }
                     var publicRapid = basic.AllFeatures.Count(f => f.AssetGuid == RapidReloadSelection);
                     rows["publicRapid"] = publicRapid;
                     Expect(publicRapid == (enabled ? 1 : 0) && !basic.AllFeatures.Contains(repeat) &&
