@@ -67,6 +67,120 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        private IEnumerable<object> SingleBrain(UnitEntityData actor, UnitEntityData target, ItemEntityWeapon item,
+            ActivatableAbility next, ActivatableAbility selector, AmmunitionScope ammunition, JObject rows, bool automatic)
+        {
+            const string factory = "KingmakerGunslinger.Firing.EmptyFirearmAttackCommandPatch";
+            var row = new JObject { ["automatic"] = automatic };
+            rows[automatic ? "automatic" : "manual"] = row;
+            actor.Commands.InterruptAll(true);
+            actor.AutoUseAbility = null;
+            SetState(item, EmptyNormal());
+            ammunition.Exactly(1, 1, 0);
+            row["lastSupply"] = ammunition.Counts();
+            row["lastLoad"] = LoadHand(actor, next, selector, false, false);
+            row["loaded"] = ItemProof(item);
+            QueueNatural(19);
+            try { Kingmaker.RuleSystem.Rulebook.Trigger(new RuleAttackWithWeapon(actor, target, item, 0)); }
+            finally { CancelNatural(); }
+            if (automatic) AutoUseReload(actor);
+            row["before"] = ItemProof(item);
+            row["depleted"] = ammunition.Counts();
+            row["availableReload"] = actor.GetAvailableAutoUseAbility() != null;
+            bool onlyItem = ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon, item) &&
+                actor.Body.SecondaryHand.MaybeItem == null && actor.Body.AdditionalLimbs.Count == 0;
+            row["onlyItem"] = onlyItem;
+            row["autoSet"] = actor.AutoUseAbility != null;
+            Expect(onlyItem && MayFire(actor) && (int)row["loaded"]["loadedRounds"] == 1 &&
+                (int)row["before"]["loadedRounds"] == 0 && (actor.AutoUseAbility != null) == automatic &&
+                !(bool)row["availableReload"] && ((JObject)row["depleted"]).Properties().All(p => (int)p.Value == 0),
+                "single brain setup, supply or auto mode is not discriminating");
+            actor.CombatState.Cooldown.StandardAction = 0f;
+            actor.CombatState.Cooldown.MoveAction = 0f;
+            Fight(actor, target);
+            int first = observer.Shots.Count;
+            long rejected = Counter(factory, "Rejected"), replaced = Counter(factory, "AutoReloadReplacements");
+            var brain = BrainCounters.Read();
+            using (var window = new BrainWindow(actor))
+            {
+                actor.IsBrainActive = true;
+                try
+                {
+                    double start = Now();
+                    int frames = 0;
+                    var samples = new JArray();
+                    row["samples"] = samples;
+                    Game.Instance.IsPaused = false;
+                    while (Now() - start < 3.5 && frames < 3000)
+                    {
+                        yield return null;
+                        frames++;
+                        if (Now() - start >= (samples.Count + 1) * 0.5)
+                        {
+                            var sample = window.Counts();
+                            sample["time"] = Now() - start;
+                            sample["frame"] = frames;
+                            sample["standard"] = actor.CombatState.Cooldown.StandardAction;
+                            sample["move"] = actor.CombatState.Cooldown.MoveAction;
+                            samples.Add(sample);
+                        }
+                    }
+                    Game.Instance.IsPaused = true;
+                    row["blocked"] = window.Counts();
+                    row["brain"] = BrainCounters.Read().Since(brain);
+                    row["rejected"] = Counter(factory, "Rejected") - rejected;
+                    row["replaced"] = Counter(factory, "AutoReloadReplacements") - replaced;
+                    row["afterBlock"] = ItemProof(item);
+                    row["frames"] = frames;
+                    row["elapsed"] = Now() - start;
+                    row["blockedRolls"] = observer.Shots.Count - first;
+                    row["cooldown"] = actor.CombatState.Cooldown.StandardAction;
+                    row["move"] = actor.CombatState.Cooldown.MoveAction;
+                    row["autoStillSet"] = actor.AutoUseAbility != null;
+                    replaced = Counter(factory, "AutoReloadReplacements");
+                    long resumed = Counter(factory, "AutoReloadResumedAttacks");
+                    ammunition.Exactly(1, 1, 0);
+                    if (!automatic) row["ordinary"] = LoadHand(actor, next, selector, false, false);
+                    row["ready"] = ItemProof(item);
+                    row["legalReload"] = actor.GetAvailableAutoUseAbility() != null;
+                    row["readySupply"] = ammunition.Counts();
+                    QueueNatural(19);
+                    Game.Instance.IsPaused = false;
+                    yield return Until("single item brain recovery", () => observer.Shots.Count > first ||
+                        Now() - start > 21, 35);
+                    Game.Instance.IsPaused = true;
+                    row["recovered"] = window.Counts();
+                    row["after"] = ItemProof(item);
+                    row["supply"] = ammunition.Counts();
+                    row["replacement"] = Counter(factory, "AutoReloadReplacements") - replaced;
+                    row["resumed"] = Counter(factory, "AutoReloadResumedAttacks") - resumed;
+                    row["sameItem"] = ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon, item) &&
+                        observer.Shots.Count == first + 1 && ReferenceEquals(observer.Shots[first].Key.Weapon, item);
+                    row["recoveryTime"] = Now() - start;
+                    Expect((double)row["elapsed"] >= 3 && frames > 3 && (int)row["blocked"]["questions"] > 1 &&
+                        (int)row["blockedRolls"] == 0 && (float)row["cooldown"] == 0 && (float)row["move"] == 0 &&
+                        (long)row["replaced"] == 0 && (int)row["afterBlock"]["loadedRounds"] == 0 &&
+                        (bool)row["autoStillSet"] == automatic, "single item blocked control is incomplete");
+                    Expect((bool)row["sameItem"] && (bool)row["legalReload"] == automatic &&
+                        (int)row["ready"]["loadedRounds"] == (automatic ? 0 : 1) &&
+                        (int)row["after"]["loadedRounds"] == 0 &&
+                        ((JObject)row["supply"]).Properties().All(p => (int)p.Value == 0) &&
+                        (long)row["replacement"] == (automatic ? 1 : 0) &&
+                        (long)row["resumed"] == (automatic ? 1 : 0), "single item ordinary or automatic recovery failed");
+                    Expect((int)row["blocked"]["offers"] == 0 && (int)row["blocked"]["attempts"] == 0 &&
+                        (long)row["rejected"] == 0, "single item repeatedly offered or rejected an impossible order");
+                }
+                finally
+                {
+                    CancelNatural();
+                    actor.IsBrainActive = false;
+                    actor.AutoUseAbility = null;
+                    actor.Commands.InterruptAll(true);
+                    Game.Instance.IsPaused = true;
+                }
+            }
+        }
+
         private IEnumerable<object> BlockedBrain(UnitEntityData actor, UnitEntityData target, ItemEntityWeapon p1,
             ItemEntityWeapon p2, ActivatableAbility next, ActivatableAbility selector, BlueprintAbilityResource resource,
             AmmunitionScope ammunition, JObject rows, bool livePrimary)

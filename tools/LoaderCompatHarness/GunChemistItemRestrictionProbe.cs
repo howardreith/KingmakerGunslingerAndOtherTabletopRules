@@ -88,6 +88,22 @@ namespace KmgLoaderCompatHarness
             bool desktop = route == "desktop";
             try
             {
+                if (route == "single")
+                {
+                    Game.Instance.IsPaused = true;
+                    chemist.Body.SecondaryHand.RemoveItem(false);
+                    Record["setup"]["fixture"] = "one held Normal pistol, no secondary or limbs, last loose supply spent by a real rule before each interval";
+                    foreach (bool automatic in new[] { false, true })
+                    {
+                        foreach (var wait in SingleBrain(chemist, target, p1, next, selector, ammunition, rows, automatic))
+                            yield return wait;
+                        if (automatic) break;
+                        Game.Instance.IsPaused = false;
+                        yield return GameSeconds(6.5);
+                        Game.Instance.IsPaused = true;
+                    }
+                    yield break;
+                }
                 if (route == "blocked")
                 {
                     foreach (bool livePrimary in new[] { true, false })
