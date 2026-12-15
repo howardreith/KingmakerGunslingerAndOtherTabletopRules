@@ -2334,6 +2334,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("full-attack-reload.wrecked-ended", FullAttackAutoReloadInterruptsWreckedFirearm),
             Case("full-attack-reload.invalid-inputs", FullAttackAutoReloadRejectsInvalidInputs),
             Case("dual-pistols.plan-keeps-all-with-free-reloads", DualPlanKeepsEveryAttackWhenBothPistolsCanFire),
+            Case("gun-chemist.publication-rollback", GunChemistOrdnanceTests.PublicationRollback),
             Case("gun-chemist.formulas-level-eight", GunChemistOrdnanceTests.FormulasMatchTheLevelEightExample),
             Case("gun-chemist.dice-by-level", GunChemistOrdnanceTests.DiceGainOneAtEachOddLevel),
             Case("gun-chemist.uses-floor", GunChemistOrdnanceTests.DailyUsesFloorAtZero),
