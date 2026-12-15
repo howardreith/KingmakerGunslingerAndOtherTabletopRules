@@ -70,6 +70,7 @@ namespace KmgLoaderCompatHarness
                 controller.ApplyClassMechanics();
                 var selections = new JObject();
                 result["selections"] = selections;
+                result["ownedConversions"] = new JArray(converted.Where(c => controller.Preview.HasFact(c)).Select(c => c.AssetGuid));
                 var violations = new JArray();
                 result["bombRouteSelectable"] = violations;
                 foreach (FeatureSelectionState state in controller.State.Selections)
@@ -331,19 +332,23 @@ namespace KmgLoaderCompatHarness
                     foreach (var id in new[] { "c505a41104f4478abc15b931f4155337", "ef3178904ea401132d5b9911273078ff" })
                     {
                         var leaf = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(id);
-                        if (leaf == null) continue;
+                        if (leaf == null)
+                        {
+                            if (stacked) findings.Add("Missing Bonus Bombs leaf " + id);
+                            continue;
+                        }
                         var guard = leaf.ComponentsArray.OfType<PrerequisiteNoArchetype>().SingleOrDefault(g =>
                             g.Archetype?.AssetGuid == GunChemistArchetypeGuid);
                         var detail = RouteIdentity(leaf);
                         detail["allows"] = guard == null || guard.Check(null, unit.Descriptor, null);
                         bonus.Add(detail);
                         detail["guard"] = guard != null;
-                    Expect(guard != null && (bool)detail["allows"] == !chemistView, "wrong Bonus Bombs guard " + id);
+                        Expect(guard != null && (bool)detail["allows"] == !chemistView, "wrong Bonus Bombs guard " + id);
                     }
                     var routes = new JArray();
                     row["nativeExclusions"] = routes;
                     if (stacked) Expect(ValidBonusPair(bonus, chemistView), "missing or invalid Bonus Bombs pair");
-                foreach (string id in new[] { "92085b99a3fd6e34b85f0e2bb67a17ba", FastBombsFeatureGuid,
+                    foreach (string id in new[] { "92085b99a3fd6e34b85f0e2bb67a17ba", FastBombsFeatureGuid,
                         "c186762d98c6a96459cc9302c6f49258", "54c57ce67fa1d9044b1b3edc459e05e2" })
                     {
                         var native = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(id);
@@ -378,31 +383,31 @@ namespace KmgLoaderCompatHarness
                     AdvanceGraphUnit(unit, alchemist, 19);
                     row["at20"] = OfferedAtNextLevel(unit, alchemist, converted);
                     if (fullRoster)
-                {
-                    foreach (int level in new[] { 2, 4, 6, 8, 10, 12, 16, 20 })
                     {
-                        var selections = row["at" + level]["selections"] as JObject;
-                        var discoveries = selections?.Properties().Select(x => x.Value)
-                            .Where(x => (string)x["selectionGuid"] == "cd86c437488386f438dcc9ae727ea2a6").ToArray();
-                        Expect(discoveries != null && (level == 20 || discoveries.Length > 0),
-                            "missing discovery list at " + level);
-                        foreach (var discovery in discoveries ?? new JToken[0])
+                        foreach (int level in new[] { 2, 4, 6, 8, 10, 12, 16, 20 })
                         {
-                            Expect(ValidDiscoveryOffers(discovery, chemistView, conversionIds), "wrong visible IDs at " + level);
-                            foreach (var conversion in converted)
+                            var selections = row["at" + level]["selections"] as JObject;
+                            var discoveries = selections?.Properties().Select(x => x.Value)
+                                .Where(x => (string)x["selectionGuid"] == "cd86c437488386f438dcc9ae727ea2a6").ToArray();
+                            Expect(discoveries != null && (level == 20 || discoveries.Length > 0),
+                                "missing discovery list at " + level);
+                            foreach (var discovery in discoveries ?? new JToken[0])
                             {
-                                var gate = conversion.ComponentsArray.OfType<PrerequisiteClassLevel>()
-                                    .FirstOrDefault(g => g.CharacterClass == alchemist);
-                                bool eligible = chemistView && (gate == null || level >= gate.Level) &&
-                                    !discovery["roster"].Any(x => (string)x["id"] == conversion.AssetGuid && (bool)x["owned"]);
-                                var visible = discovery["roster"].Where(x => (string)x["id"] == conversion.AssetGuid).ToArray();
-                                Expect(visible.Length <= 1 && visible.Count(x => (bool)x["available"]) == (eligible ? 1 : 0),
-                                    "eligibility mismatch at " + level + " for " + conversion.AssetGuid);
+                                Expect(ValidDiscoveryOffers(discovery, chemistView, conversionIds), "wrong visible IDs at " + level);
+                                foreach (var conversion in converted)
+                                {
+                                    var gate = conversion.ComponentsArray.OfType<PrerequisiteClassLevel>()
+                                        .FirstOrDefault(g => g.CharacterClass == alchemist);
+                                    bool eligible = chemistView && (gate == null || level >= gate.Level) &&
+                                        !row["at" + level]["ownedConversions"].Values<string>().Contains(conversion.AssetGuid);
+                                    var visible = discovery["roster"].Where(x => (string)x["id"] == conversion.AssetGuid).ToArray();
+                                    Expect(visible.Length <= 1 && visible.Count(x => (bool)x["available"]) == (eligible ? 1 : 0),
+                                        "eligibility mismatch at " + level + " for " + conversion.AssetGuid);
+                                }
                             }
                         }
                     }
-                }
-                row["bombsFact"] = HasGuid(unit, BombsFeatureGuid);
+                    row["bombsFact"] = HasGuid(unit, BombsFeatureGuid);
                     RemoveWitness(unit);
                 }
                 catch (Exception exception)

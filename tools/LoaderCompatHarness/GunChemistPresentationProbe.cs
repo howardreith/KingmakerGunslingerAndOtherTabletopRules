@@ -362,6 +362,23 @@ namespace KmgLoaderCompatHarness
                     ["drawnSprite"] = ((Image)Member(r, "m_ItemIcon")) != null && ((Image)Member(r, "m_ItemIcon")).sprite != null ? ((Image)Member(r, "m_ItemIcon")).sprite.name : null
                 }));
                 foreach (object w in CaptureGc(photos, "discoveries")) yield return w;
+                var allConversions = ((System.Collections.IDictionary)Member(
+                    ProductStatic(GunChemistRuntimeType, "Blueprints"), "ConversionFeatures"))
+                    .Values.Cast<BlueprintFeature>().ToArray();
+                var visible = new JObject
+                {
+                    ["offeredIds"] = new JArray(drawn.Select(r => r.Feature.Feature.AssetGuid)),
+                    ["selectableIds"] = new JArray(drawn.Where(r => r.Toggle.interactable).Select(r => r.Feature.Feature.AssetGuid))
+                };
+                Expect(ValidDiscoveryOffers(visible, true, allConversions.Select(c => c.AssetGuid).ToArray()),
+                    "native level-two UI has a disabled duplicate, missing catalog or replaced discovery");
+                foreach (var option in allConversions)
+                {
+                    bool eligible = option.ComponentsArray.OfType<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteClassLevel>()
+                        .All(gate => gate.CharacterClass != alchemist || gate.Level <= 2);
+                    Expect(drawn.Count(r => r.Feature.Feature.AssetGuid == option.AssetGuid && r.Toggle.interactable) ==
+                        (eligible ? 1 : 0), "level-two eligibility for " + option.AssetGuid);
+                }
                 var converted = drawn.FirstOrDefault(r => r.Feature.Feature.name.StartsWith("KMG_GunChemist_", StringComparison.Ordinal));
                 if (converted != null)
                 {

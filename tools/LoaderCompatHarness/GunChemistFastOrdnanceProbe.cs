@@ -319,7 +319,7 @@ namespace KmgLoaderCompatHarness
                 foe.Descriptor.State.AddCondition(Kingmaker.UnitLogic.UnitCondition.CantMove);
                 foe.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, Kingmaker.Enums.ModifierDescriptor.None);
                 var haste = ResourcesLibrary.TryGetBlueprint<Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff>(NativeHasteBuff);
-                unit.Descriptor.AddBuff(haste, unit, TimeSpan.FromMinutes(3));
+                var hasteEffect = unit.Descriptor.AddBuff(haste, unit, TimeSpan.FromMinutes(3));
                 var ability = unit.Descriptor.Abilities.GetAbility((BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility"));
                 unit.AutoUseAbility = new AbilityData(ability);
                 var toggle = gunChemist ? Toggle(unit) : null;
@@ -395,6 +395,44 @@ namespace KmgLoaderCompatHarness
                     row["discharges"] = rolls;
                     Expect(ValidClick(row, available, paid, miss), label + " cursor, command, action or discharge mismatch");
                 }
+                // Same equipment throughout. Query the real cursor on each change in
+                // the paused frame, so a timer-only cache cannot satisfy this check.
+                var transitions = new JObject();
+                rows[gunChemist ? "chemistCursor" : "gunslingerCursor"] = transitions;
+                unit.AutoUseAbility = new AbilityData(ability);
+                if (toggle != null) toggle.IsOn = false;
+                unit.Commands.InterruptAll(true);
+                unit.CombatState.Cooldown.StandardAction = unit.CombatState.Cooldown.MoveAction = 0f;
+                stock.Exactly(0, 0, 4);
+                PaperMode(unit, true);
+                SetState(item, EmptyNormal());
+                ProductReload(unit, Ammo("BlackPowder"), Ammo("LeadBall"));
+                if (hasteEffect != null) unit.Descriptor.Buffs.RemoveFact(hasteEffect);
+                var rapidShot = FeatureNamed("RapidShotFeature", "RapidShot");
+                if (rapidShot == null) throw new InvalidOperationException("Rapid Shot fixture unavailable");
+                if (!unit.Descriptor.HasFact(rapidShot)) unit.Descriptor.Progression.Features.AddFeature(rapidShot);
+                var stance = unit.Descriptor.ActivatableAbilities.Enumerable.Single(a =>
+                    a.Blueprint.name.IndexOf("RapidShot", StringComparison.OrdinalIgnoreCase) >= 0);
+                stance.IsOn = false;
+                transitions["before"] = AttackCursorText();
+                var effect = unit.Descriptor.AddBuff(haste, unit, TimeSpan.FromMinutes(1));
+                transitions["haste"] = AttackCursorText();
+                stance.IsOn = true;
+                transitions["both"] = AttackCursorText();
+                stock.Exactly(0, 0, 1);
+                transitions["oneSpare"] = AttackCursorText();
+                stock.Exactly(0, 0, 3);
+                if (effect != null) unit.Descriptor.Buffs.RemoveFact(effect);
+                transitions["rapid"] = AttackCursorText();
+                stance.IsOn = false;
+                transitions["after"] = AttackCursorText();
+                Expect(((string)transitions["before"] ?? "").StartsWith("1 shot · ") &&
+                    ((string)transitions["haste"] ?? "").StartsWith("×2 · ") &&
+                    ((string)transitions["both"] ?? "").StartsWith("×3 · ") &&
+                    ((string)transitions["oneSpare"] ?? "").StartsWith("×2 · ") &&
+                    ((string)transitions["oneSpare"] ?? "").Contains("No ammunition left.") &&
+                    ((string)transitions["rapid"] ?? "").StartsWith("×2 · ") &&
+                    (string)transitions["after"] == (string)transitions["before"], "cursor order did not follow live effects");
                 RemoveWitness(foe);
             }
         }
