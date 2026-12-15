@@ -3,6 +3,7 @@ using Harmony12;
 using Kingmaker;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.UnitLogic;
+using Kingmaker.Utility;
 using Kingmaker.UnitLogic.Class.LevelUp;
 using Kingmaker.UnitLogic.Class.LevelUp.Actions;
 
@@ -74,15 +75,28 @@ namespace KingmakerGunslinger.Gunsmithing
             GunslingerLevelTransitionSnapshot transition = unit == null ? null :
                 GunslingerStartingFirearmGrantTransaction.CaptureTransition(
                     unit.Descriptor);
-            if (transition == null) return;
+            if (unit == null) return;
+            // Inspect this unit only. Respeccing a companion must not move the main
+            // character's ownership part onto the companion.
+            var part = unit.Get<UnitPartBatteredFirearmOwnership>();
+            var history = part == null || part.Count == 0 ? null : part.CaptureRespecHistory();
+            if (transition == null && history == null) return;
             Action continuation = successCallback;
             successCallback = () =>
             {
                 // Kingmaker invokes this only after the detached respec model
                 // has been copied back into the original player unit.
-                GunslingerStartingFirearmGrantTransaction.CompleteTransition(
-                    transition, unit.Descriptor);
-                if (continuation != null) continuation();
+                try
+                {
+                    if (history != null)
+                        unit.Ensure<UnitPartBatteredFirearmOwnership>().RestoreRespecHistory(history);
+                    GunslingerStartingFirearmGrantTransaction.CompleteTransition(
+                        transition, unit.Descriptor);
+                }
+                finally
+                {
+                    if (continuation != null) continuation();
+                }
             };
         }
     }
