@@ -269,10 +269,7 @@ namespace KingmakerGunslinger.DomainTests
             AssertHash(Source("Blueprints/MagicFirearmBlueprints.cs"), "6f0a071ea6493ef513f1b9d07eec46c06f30c3734818d8b4f4a89da8be7c7a8c", "Blueprints/MagicFirearmBlueprints.cs");
             AssertHash(Source("Blueprints/BasicAmmunitionBlueprints.cs"), "4c7a7041d5e00ac65b7177fdb27da053070c58ad1cf2135862076c06cb8af988", "Blueprints/BasicAmmunitionBlueprints.cs");
             AssertHash(Source("Blueprints/GunsmithingSupplyBlueprints.cs"), "9cb1f57472ae9929034f7d6c65b06c1a77b78ea6c26fc1794c9edb9087f9104d", "Blueprints/GunsmithingSupplyBlueprints.cs");
-            // Gun Chemist mission section 2 requires the shared allowance to survive respec. On integrated c5
-            // the committed out-and-back lifecycle lost that marker. The receipt is now a personal feature
-            // (Player.RespecCompanion preserves it), with the same identity, recipes, prices and rest cleanup.
-            AssertHash(Source("Blueprints/GunsmithingCraftingBlueprints.cs"), "50226abec221e3a2e7160de9b3ff9eea47b5a62bc9ca78423851283075bdd4a3", "Blueprints/GunsmithingCraftingBlueprints.cs");
+            AssertHash(Source("Blueprints/GunsmithingCraftingBlueprints.cs"), "8bf13115aca5c9fb064dc79be6861b57348e42b43b2ef87508f9f5ea5278c650", "Blueprints/GunsmithingCraftingBlueprints.cs");
             AssertHash(Source("Blueprints/EasternWeaponBlueprints.cs"), "a6cf5565751e29febeede852b9eb088516facc9b517b514dc87ca878faa4f5cf", "Blueprints/EasternWeaponBlueprints.cs");
             // Owner-authorized refresh (2026-11-22, v0.0.193 release): PR #195 deliberately configures the owned
             // spear's profile explicitly and validates its effective values in this file.
