@@ -394,6 +394,43 @@ namespace KmgLoaderCompatHarness
                 (bool)row["markerAtCommit"] && (long)row["deliveryTicks"] > (long)row["liveBefore"]["deadlineTicks"] &&
                 (int)row["afterRetry"]["loadedRounds"] == 0 && Grit(slinger) == (int)row["grit"] - 1,
                 "retry or committed delivery across expiry did not complete exactly once");
+
+            foreach (string control in new[] { "miss", "postDeliveryFault", "misfire" })
+            {
+                Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(8));
+                var test = new JObject();
+                row[control] = test;
+                var item = InfusedHandOver(chemist, slinger, "Pistol", resource, "Normal");
+                slinger.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"));
+                slinger.Stats.AdditionalAttackBonus.BaseValue = control == "miss" ? -100 : 100;
+                test["before"] = ItemProof(item);
+                test["grit"] = Grit(slinger);
+                test["creator"] = Uses(chemist);
+                long discharged = Counter(GunChemistRuntimeType, "LiveDischarges");
+                long landed = Counter(GunChemistRuntimeType, "Deliveries");
+                int die = control == "miss" ? 10 : control == "misfire" ? 1 : 19;
+                args[5] = new[] { die, die };
+                args[4] = new Action<Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon>(attack =>
+                {
+                    Kingmaker.RuleSystem.Rulebook.Trigger(attack);
+                    test["hit"] = attack.AttackRoll.IsHit;
+                    if (control == "postDeliveryFault") throw new InvalidOperationException("controlled after delivery");
+                });
+                try { execute.Invoke(null, args); }
+                catch (TargetInvocationException e) { test["error"] = e.InnerException.Message; }
+                test["after"] = ItemProof(item);
+                test["liveSpent"] = Counter(GunChemistRuntimeType, "LiveDischarges") - discharged;
+                test["delivered"] = Counter(GunChemistRuntimeType, "Deliveries") - landed;
+                test["allowance"] = UsedAllowance(slinger);
+                test["gritAfter"] = Grit(slinger);
+                bool post = control == "postDeliveryFault";
+                Expect((string)test["error"] == (post ? "controlled after delivery" : null) && (bool?)test["hit"] == post &&
+                    (long)test["liveSpent"] == 1 && (long)test["delivered"] == (post ? 1 : 0) && (bool)test["allowance"] &&
+                    (string)test["before"]["layerStatus"] == "Present" && (string)test["after"]["layerStatus"] == "Absent" &&
+                    (string)test["after"]["condition"] == (control == "misfire" ? "Broken" : "Normal") &&
+                    (int)test["after"]["loadedRounds"] == 0 && Uses(chemist) == (int)test["creator"] &&
+                    Grit(slinger) == (int)test["grit"] - 1, control + ": delivery commitment was not final");
+            }
         }
 
         private IEnumerator<object> GunChemistReviewOrders()
