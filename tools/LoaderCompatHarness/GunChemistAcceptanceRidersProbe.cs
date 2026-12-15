@@ -109,14 +109,18 @@ namespace KmgLoaderCompatHarness
             state["basePackets"] = weapon.Count;
             state["saves"] = saves.Count;
             state["preciseExcluded"] = excluded;
-            Expect(rolls.Count == 1 && ((JArray)row["nativeTargets"]).Values<string>().Contains(unit.UniqueId) &&
+            state["splashRiders"] = unit.Descriptor.Buffs.RawFacts.Count(f => f.Blueprint.AssetGuid == DazzledSpellEffectGuid ||
+                f.Blueprint.AssetGuid == EntangledRiderBuffGuid || f.Blueprint.AssetGuid == ChokingRiderBuffGuid);
+            Expect((int)state["splashRiders"] == (rider ? 1 : 0), label + "unexpected number of active splash riders");
+            Expect(rolls.Count == 1 && ((JArray)row["nativeTargets"]).Values<string>().Count(id => id == unit.UniqueId) == 1 &&
                 (bool)rolls[0]["hit"] == (key != "miss"), label + "absent, duplicate or incorrect roll in final plan");
             Expect(key != "large" || unit.Descriptor.State.Size == Size.Large, label + "not a native Large target");
             Expect(splash.Count == (damaging ? 1 : 0) && (!damaging || (int)splash[0]["beforeDifficulty"] == 10) &&
                 weapon.Count == (key == "miss" ? 0 : 1) && (int)state["damage"] == damage.Sum(d => (int)d["applied"]),
                 label + "wrong base or splash packets or total");
-            Expect(saves.Count == (savesHere ? 1 : 0) && (!savesHere || (string)saves[0]["type"] ==
-                (code == 7 ? "Fortitude" : "Reflex")), label + "wrong number or kind of saves");
+            Expect(saves.Count == (savesHere ? 1 : 0) && (!savesHere || ((string)saves[0]["type"] ==
+                (code == 7 ? "Fortitude" : "Reflex") && (string)saves[0]["caster"] == (string)row["shooter"] &&
+                (int)saves[0]["dc"] == 20)), label + "wrong number or kind of saves");
             Expect((bool)state["dazzled"] == (rider && code == 5) && (bool)state["entangled"] == (rider && code == 6) &&
                 (bool)state["nauseated"] == (rider && code == 7), label + "splash rider differs from this unit's own save");
             Expect(!(bool)state["delayedAcid"] && !(bool)state["prone"] && !(bool)state["glued"] && !(bool)state["cursed"] &&
@@ -205,6 +209,7 @@ namespace KmgLoaderCompatHarness
                             method.GetParameters().Length == 2 && method.GetParameters()[1].ParameterType == typeof(UnitEntityData))
                         .Invoke(resolver, new object[] { slinger, hit })).Cast<UnitEntityData>().Where(unit => unit != null).ToArray();
                     row["nativeTargets"] = new JArray(native.Select(unit => unit.UniqueId));
+                    row["shooter"] = slinger.UniqueId;
                     var units = new[] { hit, miss, large, ally };
                     var before = units.Select(unit => unit == null ? 0 : unit.Descriptor.Damage).ToArray();
                     var tape = new CartridgeSaves();
