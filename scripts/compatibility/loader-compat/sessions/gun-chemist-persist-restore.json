@@ -1,0 +1,95 @@
+{
+  "name": "gun-chemist-persist-restore",
+  "description": "F23 targeted re-enable check on the previously produced isolated gcp1 fixture. Disable, enable with restart pending, then inspect the same existing selection on a fresh start.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "Manual_1_gcp1.zks"
+  ],
+  "launches": [
+    {
+      "label": "disable-gunslinger",
+      "harness": {
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "initial",
+            "match": ""
+          },
+          {
+            "op": "ummPanel",
+            "label": "click-gunslinger",
+            "match": "KingmakerGunslinger",
+            "type": "Gunslinger",
+            "save": true,
+            "seconds": 3
+          },
+          {
+            "op": "kmgModules",
+            "label": "after-save",
+            "match": "",
+            "expect": "gunslinger=false"
+          }
+        ]
+      }
+    },
+    {
+      "label": "enable-gunslinger",
+      "harness": {
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "initial",
+            "match": "Gunslinger=false",
+            "expect": "gunslinger=false"
+          },
+          {
+            "op": "ummPanel",
+            "label": "click-gunslinger",
+            "match": "KingmakerGunslinger",
+            "type": "Gunslinger",
+            "save": true,
+            "seconds": 3
+          },
+          {
+            "op": "kmgModules",
+            "label": "after-save",
+            "match": "Gunslinger=false",
+            "expect": "gunslinger=true"
+          }
+        ]
+      }
+    },
+    {
+      "label": "persist-restored-choices",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "Manual_1_gcp1.zks",
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "restarted",
+            "match": "Gunslinger=true",
+            "expect": "gunslinger=true"
+          },
+          {
+            "op": "expectLoadedFrom",
+            "match": "gcp1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "restored-choices",
+            "match": "gunChemistRestoredChoices",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    }
+  ]
+}

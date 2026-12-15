@@ -146,7 +146,8 @@
           {
             "op": "kmgModules",
             "label": "initial",
-            "match": ""
+            "match": "Gunslinger=false",
+            "expect": "gunslinger=false"
           },
           {
             "op": "ummPanel",
@@ -159,7 +160,7 @@
           {
             "op": "kmgModules",
             "label": "after-save",
-            "match": "",
+            "match": "Gunslinger=false",
             "expect": "gunslinger=true"
           }
         ]
