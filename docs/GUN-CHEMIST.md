@@ -329,7 +329,7 @@ with the lab evidence.
 - Player guide: `docs/GUN-CHEMIST-PLAYER-GUIDE.md` (first craft, first infusion, expiry).
 - Provenance, decisions and hashes: `assets-source/original-icons/gun-chemist/README.md`. Family review sheet:
   `reports/icon-overhaul/production-gun-chemist.png`.
-- Visual status: HumanReview NOT_PERFORMED_NONBLOCKING (owner review pending). Native icon qualification is pending.
+- Visual status: HumanReview NOT_PERFORMED_NONBLOCKING (owner review pending). The native cache check passed for all 19 consumers. The integrated destination views are recorded in the acceptance ledger.
 
 ## Proposed Kingmaker defaults (no owner approval implied)
 
@@ -414,13 +414,7 @@ merged up the stack.
 | F16 (fourth review) | E6 | Infuse Next Reload and Infuse Full Attack are now exclusive, in both directions (the toggle-change handler); precedence remains only as a backstop. The descriptions explain the first-shot workflow. |
 | F13 (second review) | E5 | Targeted dispel succeeds automatically against the dispeller's own eligible spell effects, keeping descending order, one shared roll and at most one actual removal. The dispeller is the infusion's creator (the Alchemist level of the check), also when another character fires a transferred infusion. Tested with an own case and an identical foreign control; the native observer adds an own effect at caster level 25 below a foreign one at 26. |
 
-Native limits that remain:
-- Character creation and respec are exercised through the product's transaction with real party companions, not the
-  creation UI.
-- No native swarm creature is used.
-- CotW's altered discoveries are not loaded.
-- The pure Gun Chemist creation path calls the transaction directly, because the native starting-item method only runs
-  for the main character or a custom companion.
+These early E4 observations used companion starter transactions. The integrated lifecycle subsequently committed native creation and respec, fired at an actual CR1 Spider Swarm, and inspected the loaded CotW discovery graph. The ledger identifies the binary, the exact path and each control.
 
 ## Current review scope
 

@@ -18,7 +18,7 @@ when an infusion runs out.
 2. **Craft.** Use **Craft Flare Cartridges** (20 for 20 gp) or **Craft Dragon's Breath Cartridges** (20 for 80 gp) from
    the action bar.
 3. **One batch per rest.** Each crafter makes one batch of ammunition per rest, shared with the Paper Cartridge and
-   basic ammunition recipes. Resting resets it.
+   basic ammunition recipes. Resting lets that crafter make a new batch. You keep the cartridges you already made.
 4. **Where they come from.** Alchemical cartridges are never sold by merchants, never found as loot and cannot be sold;
    you make them yourself.
 
@@ -27,11 +27,11 @@ when an infusion runs out.
 - **Choose the cartridge.** Switch on **Use Flare Cartridges** or **Use Dragon's Breath Cartridges** before reloading.
   Only one cartridge choice is active at a time, and the choice applies to your next reload, not to a gun that is
   already loaded.
-- **Flare** works in an early pistol, musket or blunderbuss. A hit deals half the normal damage. The target makes a
+- **Flare** works in an early pistol, musket or blunderbuss. A hit halves the base weapon damage. A live infusion adds its own damage separately. The target makes a
   Fortitude save: on a failure it is blinded for 1 round, on a success dazzled. Other creatures within 20 feet make a
   Fortitude save or are dazzled for 1 round. A miss has no burst.
 - **Dragon's Breath** works only in a blunderbuss. Fire it with the **Dragon's Breath** action, a 15-foot cone: one shared
-  fire roll, and a Reflex save halves it. If either die shows a 1, it misfires and the gun breaks. Ordinary shots, Scatter
+  fire roll, and a Reflex save halves it. If either raw die shows a 1, resolve one misfire and no cone. The result depends on the gun’s condition. Ordinary shots, Scatter
   Shot and Dead Shot refuse a Dragon's Breath load.
 
 ## Your first infusion
@@ -53,9 +53,8 @@ when an infusion runs out.
 
 ## After the infusion expires
 
-- An infusion lasts as many rounds as your Intelligence modifier, and always at least until the end of your next turn.
-  Pausing stops the clock; resting and travel advance it.
-- When it expires, the gun stays loaded with its ordinary round, and the next shot fires normally. The used ordnance is
+- An infusion lasts as many six-second rounds as your Intelligence modifier, with a minimum of two rounds from reloading. Pausing stops the clock. Rest and travel advance it.
+- When it expires, the gun stays loaded with its original ammunition. A loaded cartridge keeps its own effect. The used ordnance is
   not refunded.
 
 ## Later options
