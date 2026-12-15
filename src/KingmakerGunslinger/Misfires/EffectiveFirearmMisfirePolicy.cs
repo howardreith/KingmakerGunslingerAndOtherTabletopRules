@@ -37,8 +37,11 @@ namespace KingmakerGunslinger.Misfires
             AmmunitionId loadedAmmunition, int favoredClassReduction)
         {
             int reduction = Enchantments.FirearmMisfireReductionResolver.Resolve(exactWeapon);
+            FirearmDefinition definition;
+            FirearmKind kind = Actions.ExactEquippedFirearmResolver.TryReadFirearmDefinition(exactWeapon, out definition)
+                ? definition.Kind : FirearmKind.Unknown;
             return EffectiveFirearmMisfireValuePolicy.Evaluate(baseValue, condition,
-                trained, loadedAmmunition, reduction, favoredClassReduction);
+                trained, loadedAmmunition, reduction, favoredClassReduction, kind);
         }
 
         internal static int EvaluateWithReduction(int baseValue,

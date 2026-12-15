@@ -154,10 +154,12 @@ namespace KingmakerGunslinger.Reloading
                     actualState.SchemaVersion, actualState.LoadedRounds,
                     actualState.LoadedAmmunition,
                     context.EffectiveCondition);
-            ReloadAmmunitionProfile profile = PaperCartridgeModeRuntime.IsActive(
-                caster, mode.Ability, mode.Marker) ?
-                ReloadAmmunitionProfileCatalog.PaperCartridge :
-                ReloadAmmunitionProfileCatalog.LooseBasic;
+            // The selected supply (Paper, Flare, Dragon's Breath or loose) for this future reload; a missing cartridge
+            // never switches supply, and an ambiguous selection refuses rather than guessing.
+            ReloadAmmunitionProfile profile = GunChemist.AlchemicalCartridgeRuntime.SelectedProfile(caster);
+            if (profile == null) return new ReloadTestMusketAvailability(false,
+                "Choose one cartridge supply.", weapon, firearm, inventory, null,
+                "reload.supply-ambiguous: more than one cartridge supply selector is on");
             FirearmReloadPlan plan = FirearmReloadPlanner.Evaluate(caster,
                 weapon, firearm.Definition, state, profile, inventory,
                 FastMusketRuntime.IsAvailable(caster), RapidReloadRuntime

@@ -32,6 +32,16 @@ namespace KingmakerGunslinger.Misfires
             bool trained, AmmunitionId loadedAmmunition,
             int exactWeaponReduction, int favoredClassReduction)
         {
+            return Evaluate(baseValue, condition, trained, loadedAmmunition,
+                exactWeaponReduction, favoredClassReduction, FirearmKind.Unknown);
+        }
+
+        /// <param name="kind">The firearm's kind, for a kind-specific ammunition modifier (Flare: +1 on a blunderbuss
+        /// instead of +2). Unknown uses the profile's base modifier.</param>
+        internal static int Evaluate(int baseValue, FirearmCondition condition,
+            bool trained, AmmunitionId loadedAmmunition,
+            int exactWeaponReduction, int favoredClassReduction, FirearmKind kind)
+        {
             if (exactWeaponReduction < 0)
                 throw new ArgumentOutOfRangeException("exactWeaponReduction");
             if (favoredClassReduction < 0)
@@ -39,7 +49,7 @@ namespace KingmakerGunslinger.Misfires
             int adjusted = GunTrainingPolicy.EffectiveMisfireValue(
                 baseValue, condition, trained);
             int ammunitionModifier = ReloadAmmunitionProfileCatalog
-                .Require(loadedAmmunition).MisfireModifier;
+                .Require(loadedAmmunition).MisfireModifierFor(kind);
             int unclamped = adjusted + ammunitionModifier - exactWeaponReduction;
             if (unclamped <= MinimumEffectiveValue)
                 return MinimumEffectiveValue;

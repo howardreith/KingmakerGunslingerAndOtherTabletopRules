@@ -77,6 +77,7 @@ namespace KingmakerGunslinger.GunChemist
             {
                 var set = GunChemistBlueprints.Register(library, registry, BlueprintBootstrap.FirearmProficiency,
                     BlueprintBootstrap.GunslingerClass.Gunsmithing, changes);
+                AlchemicalCartridgeRuntime.Register(library, registry, changes);
                 GunChemistRuntime.Configure(set);
                 bool publish = context.FeatureModules.Active.Gunslinger;
                 changes.Assign(Published, value => Published = value,

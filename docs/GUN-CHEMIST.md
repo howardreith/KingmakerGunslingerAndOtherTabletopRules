@@ -10,7 +10,7 @@ instruction, 2026-12-13). Merging, release, deployment and visual approval stay 
 | Effort | Scope | State |
 |---|---|---|
 | E1 | Intake, ordnance domain layer, level-1 archetype, firing authority, item-owned infusion, infused reload, single-attack delivery, first proof | Draft PR #279; first proof PASS in game (c4) |
-| E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | Not started |
+| E2 | Flare and Dragon's Breath supplies: items, recipes, shared crafting allowance, store exclusion, ammunition profiles, loaded tokens, cartridge selector | In progress (stacked on E1) |
 | E3 | Flare and Dragon's Breath resolutions, Cartridge Savant | Not started |
 | E4 | Remaining progression: Savant ranks and Poison Resistance/Immunity replacement, Repeat Fire, Gunsmith (Clear Misfire), starter, discoveries and conversions, Fast Ordnance, transfer, scatter, Dead Shot, swarms | Not started |
 | E5 | Art binding and exports, presentation and localization pass, player guide, native acceptance (GC01-GC12) | Not started |
@@ -86,6 +86,44 @@ class grit alone.
   engine's dice, so resistance applies once). It carries no attack roll, so it is never multiplied by a critical or
   Vital Strike. A miss or misfire spends the infusion with no packet.
 
+## E2 design (supplies)
+
+- **Profiles and identities.** Two new ammunition profiles: `kmg.ammunition.flare-cartridge` (early pistol, musket or
+  blunderbuss; misfire threshold +2, +1 on a blunderbuss, replacing the Paper modifier) and
+  `kmg.ammunition.dragons-breath-cartridge` (early blunderbuss only; no threshold adjustment, because its misfire is
+  its own two-die test in E3). Both carry the one-step cartridge reload benefit. They get distinct inventory
+  components, snapshot fields, debit, rollback and delta verification, plus four loaded-state tokens (Normal and Broken
+  for each). Existing loose and Paper identities and tokens are unchanged.
+- **Tokens and the bootstrap total.** The tokens register with the existing token set, so the item-state codec stays
+  complete when it is configured. The pinned bootstrap's registration total therefore gains exactly
+  `TokenCount - 6` (= 4). It is recorded as one attributed `authorizedFeatureEdits` hunk on the bootstrap's icon-catalog
+  record (mission section 2, "Update hard-coded counts ... bootstrap totals").
+- **Items, recipes and selectors** are late-registered with the Gun Chemist.
+  - Items: Flare (10 gp reference) and Dragon's Breath (40 gp); stackable, weight 0, no resale value.
+  - Recipes: Craft Flare Cartridges (20 gp for 20) and Craft Dragon's Breath Cartridges (80 gp for 20). They are
+    appended after Gunsmithing's three existing facts, which stay first and unchanged (five facts now, validated by
+    the late registration). Native AddFacts restores missing facts, so existing Gunsmithing holders gain both recipes
+    once, with no items and no marker change.
+  - Selectors: Use Flare Cartridges goes on firearm proficiency and both scoped proficiencies, next to Use Paper
+    Cartridges. Use Dragon's Breath Cartridges goes on the full and two-handed scope only.
+  - Exclusion: switching one supply on switches the other two off. If more than one reads on, the reload refuses with
+    "Choose one cartridge supply." rather than guessing. A missing cartridge never switches supply.
+- **Crafting** reuses `FirearmCraftingTransactionService.Complete` (one debit, one batch, one marker, exact
+  compensation) and the shared `KMG.Gunsmithing.CraftedThisRest` marker across all four recipes. Execution
+  revalidates a conscious, able, player-controlled party member, so an NPC, the AI, or a call from outside the UI is
+  refused.
+- **No store route.** Neither item is placed in any vendor table, loot, reward or starting grant. A narrow prefix on
+  `VendorLogic.AddForSell` keeps both out of the sell list; since the deal only moves sell-list items into store
+  stock, no merchant row or buyback can be created. Their sell price is 0 as a backstop. Every other item and sale is
+  untouched. Craft Magic Items registration is not extended. The retail icon mapping in `ProjectAssetIcons` is
+  untouched. The distinct-supply-icon rule is extended to both cartridges in the late validation, because the pinned
+  check runs before they exist.
+- **Reload selection** for every route (manual, automatic, full-attack, Lightning) comes from one resolver. A
+  captured automatic attack resumes only under the same selected supply. Lightning Reload treats any cartridge
+  (Paper, Flare, Dragon's Breath) as the free reload, as it already did for Paper.
+- Crafting documentation (`docs/GUNSMITHING-AMMUNITION-ADAPTATION.md`) is reconciled with the code: free and
+  instantaneous, not one minute.
+
 ## Proposed Kingmaker defaults (no owner approval implied)
 
 1. Lifetime lower bound "end of the creator's following turn" = two full rounds (12 s) of game time after the
@@ -96,6 +134,10 @@ class grit alone.
 3. An armed intent with no uses left reloads ordinarily and switches off with one explanation, rather than refusing
    the reload.
 4. A negative Intelligence modifier can reduce the direct packet's total to zero; no packet is dealt then.
+5. Cartridge costs and values: 20 gp for 20 Flare (10 gp reference) and 80 gp for 20 Dragon's Breath (40 gp
+   reference), per the mission's proposed table.
+6. Until the owner's paintings are bound (E5), the cartridges, recipes and selectors use interim native item icons:
+   Wand of Flare for Flare, Alchemist's Fire for Dragon's Breath.
 
 ## Validation ledger
 
@@ -107,6 +149,8 @@ class grit alone.
 | E1 guards | gun-chemist, the 17 updated guards' suites, firing, reload | focused filter (486 selected) | 486/486 PASS |
 | E1 native c1–c3 | first proof | `gun-chemist-first-proof`, owner-0.33.0 | c1 FAIL (pool 0), c2 FAIL (creator lookup), c3 PASS but rejected on inspection (ordinary shot never fired); each fixed, see [evidence](evidence/gun-chemist/E1-FIRST-PROOF.md) |
 | E1 native c4 | first proof: real level-1 Gun Chemist, two same-blueprint pistols, set switches, save, fresh process, ordinary then infused shot | session 20261213T214426Z, pkg `74180821…` | **PASS**: per-item layer survives the fresh process; ordinary shot 0 deliveries; infused shot exactly 1 (`1d6+5` → 8 fire); layer and round consumed |
+| E2 native | supplies: crafting economy and refusals, sale refusal, vendor/loot census, cartridge reloads and selectors, fresh-process persistence | session 20261214T001916Z, pkg `8ec32d6d…` | **PASS** after three fixed runs; see [evidence](evidence/gun-chemist/E2-SUPPLIES.md) |
+| E2 review F9 native | crafter without Gunsmithing refused with money, inventory and allowance unchanged; supplies regression | session 20261214T024435Z, e2-c5 `822fb4b10`, pkg `c0c94864…` | **PASS**; complete suite 3391/3391 |
 
 ## Deferred and open
 

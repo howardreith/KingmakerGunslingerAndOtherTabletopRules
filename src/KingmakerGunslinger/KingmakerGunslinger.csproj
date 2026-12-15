@@ -1339,6 +1339,9 @@
     <Compile Include="GunChemist\GunChemistBlueprints.cs" />
     <Compile Include="GunChemist\GunChemistRuntime.cs" />
     <Compile Include="GunChemist\GunChemistModule.cs" />
+    <Compile Include="GunChemist\AlchemicalCartridgeRules.cs" />
+    <Compile Include="GunChemist\AlchemicalCartridgeRuntime.cs" />
+    <Compile Include="GunChemist\CraftAlchemicalCartridgesAbilityLogic.cs" />
     <Compile Include="Reloading\IFirearmReloadStateStore.cs" />
     <Compile Include="Reloading\ReloadRuntimeDiagnostics.cs" />
     <Compile Include="Reloading\ReloadTestMusketAbilityLogic.cs" />

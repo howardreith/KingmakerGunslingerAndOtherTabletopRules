@@ -202,6 +202,12 @@ namespace KingmakerGunslinger.Actions
                 definition.Era == FirearmEra.Early && definition.Kind == FirearmKind.Pistol;
         }
 
+        /// <summary>The weapon type's single firearm definition, read-only.</summary>
+        internal static bool TryReadFirearmDefinition(ItemEntityWeapon weapon, out FirearmDefinition definition)
+        {
+            return TryReadDefinition(weapon, out definition);
+        }
+
         internal static bool IsMarkedFirearm(ItemEntityWeapon weapon)
         {
             FirearmDefinition definition;

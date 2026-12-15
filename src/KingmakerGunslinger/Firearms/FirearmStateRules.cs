@@ -83,8 +83,11 @@ namespace KingmakerGunslinger.Firearms
             {
                 definition.Reload.Ammunition
             };
-            if (ReloadAmmunitionProfileCatalog.PaperCartridge.IsCompatible(definition))
-                compatible.Add(ReloadAmmunitionProfileCatalog.PaperCartridge.LoadedAmmunition);
+            foreach (ReloadAmmunitionProfile cartridge in new[] {
+                ReloadAmmunitionProfileCatalog.PaperCartridge, ReloadAmmunitionProfileCatalog.FlareCartridge,
+                ReloadAmmunitionProfileCatalog.DragonsBreathCartridge })
+                if (cartridge.IsCompatible(definition))
+                    compatible.Add(cartridge.LoadedAmmunition);
             return new FirearmStateRules(definition.Capacity, compatible);
         }
 

@@ -217,8 +217,8 @@ namespace KingmakerGunslinger.Deeds
         private static LightningReloadAction ResolveAction(UnitDescriptor caster,
             ExactEquippedFirearmContext firearm, FirearmReloadPlan plan)
         {
-            if (plan != null && plan.Profile.SourceKind ==
-                ReloadAmmunitionSourceKind.PaperCartridge)
+            // Any cartridge (Paper, Flare, Dragon's Breath) carries the one-step reload benefit.
+            if (plan != null && plan.Profile.ReloadStepReduction > 0)
                 return LightningReloadAction.Free;
             return firearm != null && RapidReloadRuntime.HasMatchingChoice(caster,
                 firearm.Firearm.Definition.Kind)

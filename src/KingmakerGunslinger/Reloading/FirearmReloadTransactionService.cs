@@ -334,6 +334,20 @@ namespace KingmakerGunslinger.Reloading
                     : (FirearmReloadStatus?)null;
             }
 
+            if (profile.SourceKind == ReloadAmmunitionSourceKind.FlareCartridge)
+            {
+                return inventory.FlareCartridges < required
+                    ? FirearmReloadStatus.InsufficientFlareCartridge
+                    : (FirearmReloadStatus?)null;
+            }
+
+            if (profile.SourceKind == ReloadAmmunitionSourceKind.DragonsBreathCartridge)
+            {
+                return inventory.DragonsBreathCartridges < required
+                    ? FirearmReloadStatus.InsufficientDragonsBreathCartridge
+                    : (FirearmReloadStatus?)null;
+            }
+
             if (inventory.BlackPowderCharges < required)
             {
                 return FirearmReloadStatus.InsufficientBlackPowder;

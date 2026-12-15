@@ -2355,6 +2355,16 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.attachment-refused-spends-nothing", GunChemistOrdnanceTests.RefusedAttachmentAndRejectedReloadSpendNothing),
             Case("gun-chemist.attachment-may-not-touch-load", GunChemistOrdnanceTests.AttachmentThatTouchesTheLoadIsRejected),
             Case("gun-chemist.ordinary-reload-unchanged", GunChemistOrdnanceTests.OrdinaryReloadIsUnchangedWithoutAnAttachment),
+            Case("gun-chemist.cartridge-profiles", GunChemistCartridgeTests.ProfilesAreExact),
+            Case("gun-chemist.cartridge-compatibility", GunChemistCartridgeTests.CompatibilityIsDefinitionDriven),
+            Case("gun-chemist.cartridge-misfire-by-kind", GunChemistCartridgeTests.MisfireAdjustmentIsPerKindAndReplacesPaper),
+            Case("gun-chemist.cartridge-craft-costs-refusals", GunChemistCartridgeTests.CraftingCostsAndRefusals),
+            Case("gun-chemist.cartridge-supply-exclusive", GunChemistCartridgeTests.SupplySelectionIsExclusive),
+            Case("gun-chemist.cartridge-flare-reload", GunChemistCartridgeTests.FlareReloadDebitsOnlyFlare),
+            Case("gun-chemist.cartridge-dragons-breath-reload", GunChemistCartridgeTests.DragonsBreathReloadDebitsOnlyDragonsBreath),
+            Case("gun-chemist.cartridge-no-fallback", GunChemistCartridgeTests.MissingCartridgeNeverFallsBack),
+            Case("gun-chemist.cartridge-rollback", GunChemistCartridgeTests.FailedStateWriteRestoresCartridge),
+            Case("gun-chemist.cartridge-tokens", GunChemistCartridgeTests.TokensRoundTripNormalAndBroken),
             Case("dual-pistols.plan-limits-each-pistol", DualPlanLimitsEachPistolToItsOwnRounds),
             Case("dual-pistols.plan-never-transfers", DualPlanNeverTransfersAnEmptyPistolsAttacks),
             Case("dual-pistols.plan-off-hand-only-keeps-schedule", DualPlanOffHandOnlyKeepsItsScheduledAttacks),
@@ -7621,8 +7631,8 @@ namespace KingmakerGunslinger.DomainTests
 
         private static void TokenCatalogContainsFourDefinitions()
         {
-            Assertions.Equal(6, TokenCatalog().Definitions.Count,
-                "The capacity-one catalog must include four legacy and two paper states.");
+            Assertions.Equal(10, TokenCatalog().Definitions.Count,
+                "The capacity-one catalog must include four legacy, two paper and four Gun Chemist cartridge states.");
         }
 
         private static void TokenCatalogDefinitionsAreSorted()

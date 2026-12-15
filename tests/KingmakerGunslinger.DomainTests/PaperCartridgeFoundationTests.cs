@@ -406,7 +406,8 @@ namespace KingmakerGunslinger.DomainTests
                 FirearmStateTokenCatalog.PaperLoadedNormalTokenId }), "normal decode");
             Assertions.Equal(broken, catalog.Decode(new[] {
                 FirearmStateTokenCatalog.PaperBrokenLoadedTokenId }), "broken decode");
-            Assertions.Equal(6, catalog.Definitions.Count, "exact token total");
+            // Six original states plus the Gun Chemist mission's Flare and Dragon's Breath (normal and Broken) states.
+            Assertions.Equal(10, catalog.Definitions.Count, "exact token total");
         }
 
         internal static void OldTokensRemainExact()
@@ -647,9 +648,18 @@ namespace KingmakerGunslinger.DomainTests
             string reload = File.ReadAllText(Path.Combine(root, "src",
                 "KingmakerGunslinger", "Reloading",
                 "ReloadTestMusketRuntime.cs"));
-            Assertions.True(reload.Contains("PaperCartridgeModeRuntime.IsActive") &&
-                reload.Contains("ReloadAmmunitionProfileCatalog.PaperCartridge") &&
-                reload.Contains("ReloadAmmunitionProfileCatalog.LooseBasic"),
+            // Gun Chemist mission: reload selection moved to the one supply resolver shared by Paper, Flare and Dragon's
+            // Breath. It must stay native-toggle driven (the Paper activatable via PaperCartridgeModeRuntime.IsActive and
+            // the cartridge activatables' IsOn) and marker independent.
+            string supply = File.ReadAllText(Path.Combine(root, "src",
+                "KingmakerGunslinger", "GunChemist", "AlchemicalCartridgeRuntime.cs"));
+            string resolver = SourceSlice(supply.Replace("\r\n", "\n"),
+                "internal static SelectedCartridgeSupply SelectedSupply(UnitDescriptor unit)",
+                "private static SelectedCartridgeSupply SupplyOf");
+            Assertions.True(reload.Contains("AlchemicalCartridgeRuntime.SelectedProfile(caster)") &&
+                resolver.Contains("PaperCartridgeModeRuntime.IsActive") &&
+                resolver.Contains("AlchemicalCartridgeRules.ProfileFor(SelectedSupply(unit))") &&
+                !resolver.Contains("Buffs") && !resolver.Contains("RawFacts") && !resolver.Contains("HasFact"),
                 "reload selection remains native-toggle driven and marker independent");
         }
 
@@ -725,7 +735,7 @@ namespace KingmakerGunslinger.DomainTests
 
         private sealed class ReloadInventory : IReloadAmmunitionInventory
         {
-            private readonly int[] _counts = new int[4];
+            private readonly int[] _counts = new int[6];
             internal ReloadInventory(int powder, int balls, int paper)
             { _counts[1] = powder; _counts[2] = balls; _counts[3] = paper; }
             public int Count(ReloadInventoryComponent component) { return _counts[(int)component]; }
