@@ -56,5 +56,59 @@ Observations (e6-c4):
   - A later full attack without re-arming made 2 attacks with no arm binding, no full-attack infusion, no use spent and
     no live discharge.
 
-Still pending (not exercised natively): target loss mid-chain, uses running out with the arm on, a two-pistol full
-attack, and a cancelled or denied full attack.
+The cases listed as pending here were completed in the next section.
+
+## Review F18 and the remaining Fast Ordnance boundaries (completion milestone)
+
+**Defect F18 (review).** In RTwP the same `UnitAttack` can replace a dead target and make its next inline reload for the
+new one. The reload plan checked only that the command owned the intent, so it could pay an infusion for B after a live
+shot at A opened the chain, and the shot at B was then refused anyway.
+
+**Fixes.**
+- The intent is bound when the full attack starts executing, with its original target (the `OnStart` call of
+  `InitAttacks`). The `Init` call, also made for a queued command and for a native prediction (`UnitCommands.Temporary`
+  with a simulated click), binds nothing. That also closes a latent issue: a prediction's disposal interrupts its
+  command (`OnEnded`), which with an `Init` binding would have switched the player's arm off.
+- Before a full-attack reload is paid, the original target is checked (`FastOrdnanceRules.BoundaryOf`). A replaced, gone,
+  dead, newly unconscious or out-of-reach target ends the intent and closes the chain, with one warning. The reload
+  stays ordinary, committed loads stay on their items, and no second chain can use the first chain's allowance.
+- Exhaustion is counted (`FullAttackExhaustions`). Domain: `gun-chemist.sequence-boundary`.
+
+**Native (`gun-chemist-fast-ordnance-boundaries`, RTwP launch then turn-based launch).**
+
+| Session | Candidate | Package SHA-256 | Verdict | Notes |
+|---|---|---|---|---|
+| 20261214T213952Z | e6-c5 `4f63a677d` | `73d77327…` | FAIL (observer) | Killable targets were attacked before the engine's creation tick (SpawnUnit only queues): every command interrupted with no roll. |
+| 20261214T215437Z | e6-c6 `f0ddbb33b` | `5c4ceef4…` | FAIL (observer) | F18 held (retarget with ordinary and infused first shots, loss without replacement) and exhaustion held (re-evaluated). A non-provoking one-pistol free reload is made inside the next attack's own action, atomic with its shot, so the interruption came after the shot. A wrong ammunition key crashed the step. |
+| 20261214T223243Z | e7-c2 `7f440844d` | `6842c3bd…` | FAIL (observer) | Every boundary held. The denied order's factory returned no command (a null string reads back String-typed in JSON). The replacement was merged natively into the running full attack (target replaced, the F18 boundary). A failed step ended the launch, so the turn-based step did not run. |
+| 20261214T232130Z | e7-c3 `0ba26d03f` | `82e176c932fdeb048e5d9e5d98d83b073fbf72ac0c01815d063de61319aec4cf` | RTwP **PASS**; turn-based FAIL (observer), re-evaluated PASS | Below. A full attack already executing when its turn is ended completes natively. |
+
+Observations (e7-c3). The fixture is a level-8 Gun Chemist with Fast Ordnance, Rapid Reload (pistol) and paper
+cartridges; every attack is a forced natural 19.
+
+| Case | Result |
+|---|---|
+| F18: an ordinary first round kills A | The same command continued against B (2 rolls). The boundary (TargetReplaced) ended the intent before the reload: 0 full-attack infusions, 0 uses, 0 live discharges, arm off. |
+| F18: an infused first shot kills A | 1 live discharge and one chain on A. Then the boundary: no infusion for B, 0 uses spent after the preload, arm off. |
+| Target loss, no other enemy in reach | A fell unconscious and the native command kept attacking it (2 rolls). The boundary (TargetUnconscious) stopped any infusion: 0 uses, arm off. |
+| Interruption after a committed reload (provoking route: an armed enemy adjacent) | The reload committed at the next attack's start (1 full-attack infusion, 1 use), then the player-style cancel landed before the shot. The command ended `Interrupt` with 1 roll. The paid load stayed: rounds 1, layer present, the same record. Arm off. |
+| Uses running out (0 uses, arm on) | One exhaustion (switched off, explained once). Both attacks were made ordinarily, 1 paper cartridge was used, 0 live discharges. |
+| Queued full attack removed before it started | It was initialized and in the queue, never started. No arm bound, the arm stayed on, 0 uses. The next genuine full attack then owned it exactly once (1 infusion, 1 use, arm off). |
+| Order denied before execution (empty pistol, no ammunition) | The factory returned no command. No arm bound, arm still on, 0 uses. |
+| Cancelled before it started | Initialized, never started, `Interrupt`. No arm bound, arm still on, load kept. |
+| Native prediction (temporary command set) | Planned 2 attacks, never started, disposed (`Interrupt`). No arm bound, arm still on, 0 uses. |
+| Command replaced while armed | The native queue merged the new order into the running full attack (target replaced). The boundary ended the intent: no infusion, 0 uses, arm off. The new command never started separately. |
+| Two-pistol full attack, live primary and ordinary secondary | One attack from each pistol (distinct items). One live discharge and one chain, no infused reload, 0 uses, arm off. |
+
+Turn-based launch (e7-c3, re-evaluated on its retained rows):
+- **Armed full attack in a real turn.** One binding, 2 rolls, its own reload infused once (1 use), arm off after.
+- **Next real turn.** The round allowance was reset.
+- **Prediction inside the turn.** No binding, the arm stayed on, 0 uses.
+- **Turn ended during an armed full attack.** The native turn end does not interrupt an executing full attack. It
+  completed inside its own command: 2 rolls, 1 infusion, 1 use. The arm ended with it.
+
+Limits:
+- The two-pistol case did not reach a hand-specific infused reload (both pistols were preloaded and the plan kept one
+  attack each).
+- Off-hand mixed loads under a full-attack reload stay covered by the shared planner's existing evidence.
+
