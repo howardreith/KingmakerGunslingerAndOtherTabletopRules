@@ -357,11 +357,38 @@ namespace KmgLoaderCompatHarness
                     breath.IsOn=false;
                     PaperMode(actor,true);
                     foreach(var w in TooltipPage26(actor,level,rows,photos,true)) yield return w;
+
+                    // Verify both the live round and an independently quoted next purchase.
+                    // Keep the comparison with the uninfused cone above.
+                    foreach(BlueprintFeature feature in ((System.Collections.IDictionary)Member(set,"ConversionFeatures")).Values)
+                        actor.Descriptor.AddFact(feature);
+                    var choices=(System.Collections.IDictionary)Member(set,"ConversionToggles");
+                    var dispelling=Owned(actor,(BlueprintActivatableAbility)Member(set,"DispellingToggle"));
+                    var blinding=Owned(actor,(BlueprintActivatableAbility)choices[5]);
+                    Game.Instance.Player.Inventory.Add(craft.Dragon,6);
+                    foreach(bool paired in new[]{false,true})
+                    foreach(bool dragon in new[]{false,true})
+                    {
+                        var testItem=Equip(actor,Firearm("Blunderbuss"));
+                        SetState(testItem,EmptyNormal());
+                        PaperMode(actor,false);
+                        breath.IsOn=dragon;
+                        blinding.IsOn=paired;
+                        dispelling.IsOn=true;
+                        Toggle(actor).IsOn=true;
+                        int before=Uses(actor);
+                        string id=(paired?"paired":"alone")+(dragon?"-breath":"-scatter");
+                        rows[id+"-load"]=ProductReload(actor,Ammo("BlackPowder"),Ammo("LeadBall"));
+                        Expect(Uses(actor)==before-1 && dispelling.IsOn && blinding.IsOn==paired,
+                            "paid dispel preparation "+id);
+                        breath.IsOn=true;
+                        foreach(var w in TooltipPage26(actor,level,rows,photos,true,id)) yield return w;
+                    }
                 }
             }
         }
 
-        private IEnumerable<object> TooltipPage26(UnitEntityData actor,int level,JObject rows,JArray photos,bool cone)
+        private IEnumerable<object> TooltipPage26(UnitEntityData actor,int level,JObject rows,JArray photos,bool cone,string advice=null)
         {
             SelectAsPlayer(actor);
             foreach(var w in Frames(32)) yield return w;
@@ -374,9 +401,12 @@ namespace KmgLoaderCompatHarness
                 var names=cone ? new[]{"ReloadTestMusket","ScatterShot","GunChemist_DragonsBreathCone"} :
                     level==8 ? new[]{"ReloadTestMusket","GunChemist_InfuseFullAttack"} :
                     new[]{"ReloadTestMusket","GunChemist_InfuseNextReload"};
+                if(advice!=null)
+                    names=advice.EndsWith("-breath",StringComparison.Ordinal)
+                        ? new[]{"GunChemist_DragonsBreathCone"} : new[]{"ScatterShot","ReloadTestMusket"};
                 foreach(var name in names)
                 {
-                    string key=(cone?"cone":"level"+level)+"-"+name;
+                    string key=(advice??(cone?"cone":"level"+level))+"-"+name;
                     var unit=Kingmaker.UI.Selection.SelectionManager.Instance.GetSingleSelectedUnit();
                     var first=actor.Body.PrimaryHand.MaybeWeapon;
                     var second=actor.Body.SecondaryHand.MaybeWeapon;
@@ -408,6 +438,16 @@ namespace KmgLoaderCompatHarness
                             pair?"Paper · Infused":"Basic · Infused")) && words.Contains("Next reload · "+(pair?"Basic":"Paper")) &&
                             (!pair || words.Contains("Off hand") && words.Contains("Loaded · Basic · Ordinary") &&
                                 words.Split(new[]{"Next reload · Basic"},StringSplitOptions.None).Length==3);
+                        if(advice!=null)
+                        {
+                            const string standalone="No ordnance effect on a cone. Dispelling requires a direct hit.";
+                            const string combined="No area dispel or alchemical damage. Only the splash rider applies.";
+                            bool paired=advice.StartsWith("paired-",StringComparison.Ordinal);
+                            bool dragon=advice.EndsWith("-breath",StringComparison.Ordinal);
+                            matching=words.Contains("Main hand") && words.Contains("Loaded · "+(dragon?"Dragon’s Breath":"Basic")+" · Infused") &&
+                                words.Contains("Next reload · Dragon’s Breath") && words.Contains(paired?combined:standalone) &&
+                                !words.Contains(paired?standalone:combined);
+                        }
                         proof["matches"]=matching;
                         proof["textBounds"]=new JArray(visible.Select(t=>new JObject {
                             ["name"]=t.name,["size"]=t.fontSize,["truncated"]=t.isTextTruncated,
