@@ -65,6 +65,16 @@ namespace KmgLoaderCompatHarness
         {
             var row = new JObject { ["actor"]=unit.UniqueId };
             rows["counters"]=row;
+            var levelOne=StarterCompanion(Near(2f,2f));
+            levelOne.Descriptor.Stats.Intelligence.BaseValue=16;
+            Level(levelOne,ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
+                ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid),1);
+            levelOne.IsBrainActive=false;
+            row["levelOne"]=new JObject { ["intelligence"]=levelOne.Descriptor.Stats.Intelligence.ModifiedValue,
+                ["maximum"]=pool.GetMaxAmount(levelOne.Descriptor),["uses"]=Uses(levelOne),
+                ["display"]=Toggle(levelOne)?.ResourceCount };
+            Expect((int?)row["levelOne"]["intelligence"]==16 && (int?)row["levelOne"]["maximum"]==4 &&
+                Uses(levelOne)==4 && Toggle(levelOne)?.ResourceCount==4,"level 1 Int 16 balance");
             var photos = new JArray();
             row["photos"]=photos;
             Game.Instance.IsPaused=true;
@@ -79,6 +89,8 @@ namespace KmgLoaderCompatHarness
             if (next==null || full==null) { Expect(false,"missing preference"); yield break; }
             full.IsOn=false;
             int maximum=Uses(unit);
+            row["maximum"]=pool.GetMaxAmount(unit.Descriptor);
+            Expect(maximum>1 && maximum==(int)row["maximum"],"counter fixture initial maximum");
             unit.Descriptor.Resources.Spend(pool,Math.Max(0,maximum-1));
             next.IsOn=true;
             SelectAsPlayer(unit);
@@ -101,6 +113,8 @@ namespace KmgLoaderCompatHarness
                         row["inParty"]=Game.Instance.Player.PartyCharacters.Any(r=>r.Value==unit);
                         row["inCombat"]=unit.IsInCombat;
                         Expect((bool)row["inParty"] && !unit.IsInCombat,"rest requires an out-of-combat party member");
+                        if (!(bool)row["inParty"] || unit.IsInCombat || Game.Instance.Player.MainCharacter.Value.IsInCombat)
+                            yield break;
                         foreach(var w in RestOnce(row)) yield return w;
                         SelectAsPlayer(unit);
                         foreach(object w in Frames(24)) yield return w;
@@ -110,6 +124,11 @@ namespace KmgLoaderCompatHarness
                     var slots=menu.GetComponentsInChildren<ActionBarGroupSlot>(false);
                     var basic=slots.FirstOrDefault(s=>SlotFact(s)==(object)next.Blueprint);
                     var other=slots.FirstOrDefault(s=>SlotFact(s)==(object)full.Blueprint);
+                    if (point=="one" && basic?.MechanicSlot!=null && other?.MechanicSlot!=null)
+                    {
+                        unit.UISettings.SetSlot(basic.MechanicSlot,0);
+                        unit.UISettings.SetSlot(other.MechanicSlot,1);
+                    }
                     if(basic!=null) RevealIconRow(basic.transform);
                     foreach(object w in Frames(10)) yield return w;
                     int left=point=="one"?1:point=="zero"?0:maximum;
@@ -119,13 +138,72 @@ namespace KmgLoaderCompatHarness
                         ["fullPalette"]=other?.MechanicSlot?.GetResource(),
                         ["selected"]=Kingmaker.UI.Selection.SelectionManager.Instance.GetSingleSelectedUnit()==unit };
                     row[point]=data;
+                    data["nextBar"]=unit.UISettings.GetSlot(0,unit)?.GetResource();
+                    data["fullBar"]=unit.UISettings.GetSlot(1,unit)?.GetResource();
+                    Expect((int?)data["nextBar"]==left && (int?)data["fullBar"]==left,"bar "+point);
                     foreach(object w in CaptureGc(photos,"counter-"+point)) yield return w;
                     Expect((bool)data["selected"] && Uses(unit)==left && next.ResourceCount==left && full.ResourceCount==left &&
                         (int?)data["nextPalette"]==left && (int?)data["fullPalette"]==left &&
                         next.IsAvailable==(left>0) && full.IsAvailable==(left>0) && next.IsOn==(point=="one") && !full.IsOn &&
                         (point!="zero" || (string)row["paid"]["layerStatus"]=="Present") &&
                         (point!="rest" || (bool?)row["restSucceeded"]==true),"counter "+point);
+                    if (point=="zero")
+                    {
+                        if (menu.ToggleState) menu.OnClick();
+                        Game.Instance.IsPaused=false;
+                        yield return GameSeconds(6.5);
+                        var victim=Dummy(unit,unit.Position+unit.OrientationDirection*5f);
+                        try
+                        {
+                            foreach(var w in FireHeld(unit,victim,row,"lastPaid")) yield return w;
+                            Game.Instance.IsPaused=true;
+                            stock.Exactly(0,0,1);
+                            row["ordinaryReload"]=ProductReload(unit,Ammo("BlackPowder"),Ammo("LeadBall"));
+                            row["ordinaryItem"]=ItemProof(item);
+                            Game.Instance.IsPaused=false;
+                            yield return GameSeconds(6.5);
+                            foreach(var w in FireHeld(unit,victim,row,"ordinary")) yield return w;
+                            Expect((long?)row["lastPaid"]["liveDischargesDelta"]==1 &&
+                                (long?)row["ordinary"]["liveDischargesDelta"]==0 && Uses(unit)==0 &&
+                                (int?)row["ordinaryItem"]["loadedRounds"]==1 && (int?)ItemProof(item)["loadedRounds"]==0,
+                                "last paid load then ordinary play at zero");
+                        }
+                        finally { unit.Commands.InterruptAll(true); RemoveWitness(victim); }
+                        Game.Instance.IsPaused=false;
+                        yield return Until("party clear for rest",()=>!unit.IsInCombat &&
+                            !Game.Instance.Player.MainCharacter.Value.IsInCombat,30);
+                        Game.Instance.IsPaused=true;
+                    }
                 }
+                if(menu.ToggleState) menu.OnClick();
+                // This is a separate final debit after the actual rest. Keep the paid record intact.
+                stock.Exactly(0,0,1);
+                SetState(item,EmptyNormal());
+                next.IsOn=true;
+                ProductReload(unit,Ammo("BlackPowder"),Ammo("LeadBall"));
+                SetLoadedState(item,"Broken");
+                unit.Descriptor.Resources.Spend(pool,Math.Max(0,Uses(unit)-1));
+                var before=ItemProof(item);
+                var fact=unit.Descriptor.Abilities.GetAbility((BlueprintAbility)Member(
+                    ProductStatic(GunChemistRuntimeType,"Blueprints"),"ClearMisfire"));
+                var order=new Kingmaker.UnitLogic.Commands.UnitUseAbility(new AbilityData(fact),
+                    new Kingmaker.Utility.TargetWrapper(unit)){CreatedByPlayer=true};
+                var clear=new JObject{["before"]=before,["uses"]=Uses(unit)};
+                row["clear"]=clear;
+                unit.Commands.Run(order);
+                Game.Instance.IsPaused=false;
+                yield return Until("Clear Misfire last use",()=>order.IsFinished,25);
+                foreach(var w in Frames(10)) yield return w;
+                Game.Instance.IsPaused=true;
+                var after=ItemProof(item);
+                clear["after"]=after;
+                clear["usesAfter"]=Uses(unit);
+                clear["result"]=order.Result.ToString();
+                Expect((int)clear["uses"]==1 && (string)before["condition"]=="Broken" && (string)after["condition"]=="Normal" &&
+                    (string)before["layerStatus"]=="Present" && (string)after["layerStatus"]=="Present" &&
+                    (int)after["loadedRounds"]==1 && (string)before["loadedAmmunition"]==(string)after["loadedAmmunition"] &&
+                    (long?)before["deadlineTicks"]==(long?)after["deadlineTicks"] && (string)before["record"]==(string)after["record"] &&
+                    Uses(unit)==0 && !next.IsOn && !full.IsOn && !next.IsAvailable && !full.IsAvailable,"last use clear and live load");
             }
             finally { if(menu!=null && menu.ToggleState) menu.OnClick(); }
         }

@@ -68,18 +68,21 @@ namespace KmgLoaderCompatHarness
                 if (playerOnly)
                 {
                     // The paired order comparison can be run without the lower-level attack matrix.
-                    foreach (object step in PlayerFollowUps(rows, ammunition, rapid)) yield return step;
+                    foreach (object step in Round2Step("desktop",rows,()=>PlayerFollowUps(rows,ammunition,rapid))) yield return step;
                     // Counter and impact checks have their own outcomes and fixture.
-                    rows["desktopCompleted"]=rows["playerOrders"]?["chemist-basic"]?["handled"]?.Value<bool>()==true;
+                    rows["desktopCompleted"]=rows["desktopFault"]==null &&
+                        (bool?)rows["playerOrders"]?["chemist-basic"]?["handled"]==true;
                     Game.Instance.IsPaused = false;
                     ammunition.Exactly(20, 20, 20);
-                    foreach (object step in ObserveContacts(chemist, target, pistol, resource, nextReload, set, rows, true))
-                        yield return step;
+                    foreach (object step in Round2Step("impacts",rows,()=>
+                        ObserveContacts(chemist,target,pistol,resource,nextReload,set,rows,true))) yield return step;
+                    Expect(rows["impactsFault"]==null && rows["cue-1"]!=null,"missing independent impact observation");
                     RemoveWitness(target);
                     Game.Instance.IsPaused=false;
                     yield return Until("leave combat before counter rest",()=>!chemist.IsInCombat &&
                         !Game.Instance.Player.MainCharacter.Value.IsInCombat,30);
-                    foreach (var w in Counters22(chemist,pistol,resource,ammunition,rows)) yield return w;
+                    foreach (var w in Round2Step("party",rows,()=>Counters22(chemist,pistol,resource,ammunition,rows))) yield return w;
+                    Expect(rows["partyFault"]==null && rows["counters"]?["rest"]!=null,"missing independent rest observation");
                     Expect((bool)rows["desktopCompleted"],"desktop did not complete a Basic handler click");
                     yield break;
                 }
@@ -720,6 +723,8 @@ namespace KmgLoaderCompatHarness
                 unit.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(item);
                 SwitchSet(unit, 0);
                 var foe = SpawnHostile(unit, unit.Position + unit.OrientationDirection * 5f);
+                try
+                {
                 foe.IsBrainActive = false;
                 foe.Descriptor.State.AddCondition(Kingmaker.UnitLogic.UnitCondition.CantMove);
                 foe.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, Kingmaker.Enums.ModifierDescriptor.None);
@@ -872,7 +877,13 @@ namespace KmgLoaderCompatHarness
                     ((string)transitions["rapid"] ?? "").StartsWith("×2 · ") &&
                     (string)transitions["after"] == (string)transitions["before"], "cursor order did not follow live effects");
                 if(gunChemist) foreach(var w in Refusal22(unit,foe,stock,controls)) yield return w;
-                RemoveWitness(foe);
+                }
+                finally
+                {
+                    unit.Commands.InterruptAll(true);
+                    unit.AutoUseAbility=null;
+                    RemoveWitness(foe);
+                }
             }
         }
 
