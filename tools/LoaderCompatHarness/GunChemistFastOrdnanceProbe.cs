@@ -551,15 +551,24 @@ namespace KmgLoaderCompatHarness
             var a=ItemProof(main);
             var b=off==null?null:ItemProof(off);
             var order=Order17(actor);
-            var items=order.Select(s=>(string)s["hand"]=="primary"?main:
-                (string)s["hand"]=="secondary"?off:null).ToList();
-            object[] args={actor,items,null,false};
-            int count=(int)Product(PreviewType).GetMethod("Count",Any).Invoke(null,args);
+            // The public estimate includes the native additional-limb scan after
+            // EnumerateAttacks. Read the estimate it just published in this handler-only
+            // process. Never warm the cursor or enter this branch for a desktop test.
+            int count=UnitAttack.EstimateFullAttacks(actor);
+            object recent=Product(PreviewType).GetField("Recent",Any).GetValue(null);
+            object[] args={actor,null};
+            bool present=(bool)recent.GetType().GetMethod("TryGetValue").Invoke(recent,args);
+            var estimate=args[1];
+            string label=present?(string)Member(estimate,"Label"):null;
+            var nativeOrder=present?(IList<ItemEntityWeapon>)Member(estimate,"Order"):null;
+            var kinds=nativeOrder==null?new JArray():new JArray(nativeOrder.Select(x=>
+                x!=null && ReferenceEquals(x,main)?"primary":x!=null && ReferenceEquals(x,off)?"secondary":"other"));
             var stable=JToken.DeepEquals(before,HoverState22(actor,stock)) && SamePreviewItem(a,ItemProof(main)) &&
                 (off==null || SamePreviewItem(b,ItemProof(off)));
-            row[key+"Decision"]=new JObject { ["count"]=count,["label"]=(string)args[2],["order"]=order,
-                ["stable"]=stable,["route"]="Count / direct game handler",["visible"]=false };
-            Expect(stable && args[2]!=null,"read-only decision "+key);
+            row[key+"Decision"]=new JObject { ["count"]=count,["label"]=label,["order"]=order,["nativeOrder"]=kinds,
+                ["stable"]=stable,["route"]="EstimateFullAttacks / direct game handler",["visible"]=false };
+            Expect(stable && present && label!=null && ReferenceEquals(actor,Member(estimate,"Actor")) &&
+                kinds.Count>=order.Count,"read-only native estimate "+key);
         }
 
         private string DecisionText24(JObject row,string key)
@@ -711,6 +720,27 @@ namespace KmgLoaderCompatHarness
                 (bool?)row["clickStable"]==true && (bool?)row["paper"]==true && (bool?)row["freeMain"]==true &&
                 (int?)row["uses"]==1 && (int?)row["clickUses"]==1 && (int?)row["stock"]?["paperCartridges"]==1 &&
                 JToken.DeepEquals(row["stock"],row["clickStock"]));
+        }
+
+        private IEnumerable<object> ObserveStance26(UnitEntityData actor, Kingmaker.UnitLogic.ActivatableAbilities.ActivatableAbility stance,
+            bool enabled, bool hasted, JObject transitions, string step)
+        {
+            stance.IsOn=enabled;
+            // Native OnTurnOff may defer removing the buff until the next round.
+            // Always settle the native stance before starting the read-only sample.
+            Game.Instance.IsPaused=false;
+            double started=Now();
+            bool Applied() => actor.Descriptor.Buffs.RawFacts.Any(b=>b.Blueprint==stance.Blueprint.Buff);
+            yield return Until("Rapid Shot transition",()=>Applied()==enabled || Now()-started>7.5,18);
+            yield return GameSeconds(0.2);
+            Game.Instance.IsPaused=true;
+            var buffs=actor.Descriptor.Buffs.RawFacts.Select(b=>b.Blueprint).ToArray();
+            var sample=new JObject { ["toggle"]=stance.IsOn,["applied"]=Applied(),["elapsed"]=Now()-started,
+                ["haste"]=buffs.Any(b=>b.AssetGuid==NativeHasteBuff),
+                ["buffs"]=new JArray(buffs.Select(b=>b.name)) };
+            transitions[step+"Effects"]=sample;
+            Expect(stance.IsOn==enabled && Applied()==enabled && (bool)sample["haste"]==hasted,
+                "native effects not settled "+step);
         }
 
         private IEnumerable<object> Refusal22(UnitEntityData actor,UnitEntityData foe,AmmunitionScope stock,JObject rows)
@@ -931,8 +961,7 @@ namespace KmgLoaderCompatHarness
                     Expect(handlerOnly24 ? (bool)row["mechanics"] && (int?)row["cursorDecision"]["count"]==available :
                         (bool)row["visible"],label + " decision, command, action or discharge mismatch");
                 }
-                // Same equipment throughout. Query the real cursor on each change in
-                // the paused frame, so a timer-only cache cannot satisfy this check.
+                // Same equipment throughout. Sample after each native change has taken effect.
                 var transitions = new JObject();
                 rows[gunChemist ? "chemistCursor" : "gunslingerCursor"] = transitions;
                 unit.AutoUseAbility = new AbilityData(ability);
@@ -949,7 +978,7 @@ namespace KmgLoaderCompatHarness
                 if (!unit.Descriptor.HasFact(rapidShot)) unit.Descriptor.Progression.Features.AddFeature(rapidShot);
                 var stance = unit.Descriptor.ActivatableAbilities.Enumerable.Single(a =>
                     a.Blueprint.name.IndexOf("RapidShot", StringComparison.OrdinalIgnoreCase) >= 0);
-                stance.IsOn = false;
+                foreach(var w in ObserveStance26(unit,stance,false,false,transitions,"before")) yield return w;
                 using (var pointer = new Pointer22())
                     foreach (var w in Hover22(unit,foe,item,null,stock,transitions,"before",gunChemist?"chemist":"gunslinger",pointer))
                         yield return w;
@@ -957,7 +986,7 @@ namespace KmgLoaderCompatHarness
                 using (var pointer = new Pointer22())
                     foreach (var w in Hover22(unit,foe,item,null,stock,transitions,"haste",gunChemist?"chemist":"gunslinger",pointer))
                         yield return w;
-                stance.IsOn = true;
+                foreach(var w in ObserveStance26(unit,stance,true,true,transitions,"both")) yield return w;
                 using (var pointer = new Pointer22())
                     foreach (var w in Hover22(unit,foe,item,null,stock,transitions,"both",gunChemist?"chemist":"gunslinger",pointer))
                         yield return w;
@@ -970,7 +999,7 @@ namespace KmgLoaderCompatHarness
                 using (var pointer = new Pointer22())
                     foreach (var w in Hover22(unit,foe,item,null,stock,transitions,"rapid",gunChemist?"chemist":"gunslinger",pointer))
                         yield return w;
-                stance.IsOn = false;
+                foreach(var w in ObserveStance26(unit,stance,false,false,transitions,"after")) yield return w;
                 using (var pointer = new Pointer22())
                 {
                     foreach (var w in Hover22(unit,foe,item,null,stock,transitions,"after",gunChemist?"chemist":"gunslinger",pointer))

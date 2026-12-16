@@ -755,7 +755,13 @@ namespace KmgLoaderCompatHarness
                     var command = new UnitUseAbility(new AbilityData(actor.Descriptor.Abilities.GetAbility(reload)),
                         new TargetWrapper(actor)) { CreatedByPlayer = true };
                     row["price"] = command.Type.ToString();
-                    row["bound"] = ReferenceEquals(BoundTo(command.Spell), item);
+                    var cast = Product(Factory19).GetMethod("Cast",Any).Invoke(null,new object[] { command.Spell });
+                    var quote = Product("KingmakerGunslinger.Reloading.ReloadQueuedPlanBinding")
+                        .GetMethod("BoundItem",Any).Invoke(null,new object[] { command.Spell });
+                    row["selectorBound"] = ReferenceEquals(BoundTo(command.Spell), item);
+                    row["bound"] = cast != null && ReferenceEquals(quote, item) && ReferenceEquals(Member(cast,"Item"),item) &&
+                        ReferenceEquals(Member(cast,"Command"),command) && ReferenceEquals(Member(cast,"Spell"),command.Spell) &&
+                        ReferenceEquals(Member(cast,"Actor"),actor.Descriptor);
                     row["dual"] = ReferenceEquals(item,actor.Body.PrimaryHand.MaybeWeapon) &&
                         ReferenceEquals(off,actor.Body.SecondaryHand.MaybeWeapon);
                     HoldDispatch(true);
@@ -776,6 +782,8 @@ namespace KmgLoaderCompatHarness
                     row["settled"] = command.IsFinished && PendingReservations() == 0 &&
                         (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded);
                     row["rolls"] = counter.Count;
+                    row["committed"] = cast!=null && (bool)Member(cast,"Committed");
+                    row["occasion"] = cast==null ? null : Member(cast,"Classification").ToString();
                     row["offAfter"] = ItemProof(off);
                     row["after"] = ReloadSnapshot(actor, item, Toggle(actor), ammo);
                     row["same"] = ReferenceEquals(item,actor.Body.PrimaryHand.MaybeWeapon) &&
@@ -792,6 +800,7 @@ namespace KmgLoaderCompatHarness
                     Expect((bool)row["dual"] && (bool)row["same"] && (bool)row["bound"] && (bool)row["ticket"] &&
                         (bool)row["engaged"] && (int)row["available"] >= 2 && (int)row["atTicket"] == 0 &&
                         (bool)row["settled"] && counter.Count == (change ? 1 : 2) &&
+                        (bool)row["committed"]==!change && (change || (string)row["occasion"]=="Manual") &&
                         (bool)a["intentArmed"] && (int)b["uses"] - (int)a["uses"] == (change ? 0 : 1) && payload,
                         "ordinary holster, supply " + (change ? "changed" : "kept"));
                 }
