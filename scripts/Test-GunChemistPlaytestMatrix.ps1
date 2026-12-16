@@ -42,6 +42,7 @@ foreach ($mode in $modes) {
             $canOpen=($mode.ToString() -eq 'NextReload' -or ($fast -and $mode.ToString() -eq 'FullAttack'))
             $expected=switch ($context.ToString()) {
                 'Background' {$false}
+                'Cancelled' {$false}
                 'Manual' {$canOpen}
                 'Opening' {$canOpen -and !$spent}
                 'Inline' {$sequence -and $fast -and $mode.ToString() -eq 'FullAttack' -and ($repeat -or !$spent)}
@@ -51,5 +52,5 @@ foreach ($mode in $modes) {
         }
     }
 }
-if ($decisions -ne 192 -or $cases -ne 48) {throw 'Incomplete matrix'}
+if ($decisions -ne 240 -or $cases -ne 48) {throw 'Incomplete matrix'}
 "PASS $cases supply combinations and $decisions preference decisions. Product SHA256 $((Get-FileHash $ProductDll).Hash)"
