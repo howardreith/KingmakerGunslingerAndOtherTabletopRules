@@ -48,6 +48,10 @@ namespace KmgLoaderCompatHarness
                     Expect(MayFire(actor), "qualified class fixture missing firing authority");
                     if (mixed)
                     {
+                        // Keep the observed brain and its opponent. A party archer killed the
+                        // intended independent-click victim in M26 before the resumed roll.
+                        // Exclude bystanders before any AI order enters this disposable scene.
+                        rows[chemist ? "chemist-isolated" : "gunslinger-isolated"] = IsolateAttackWitnesses(actor, target);
                         var trace = Harmony12.HarmonyInstance.Create("KmgLoaderCompatHarness.Opening17");
                         var signal = Product("KingmakerGunslinger.Firing.EmptyFirearmAttackCommandPatch").GetMethod("Signal", Any);
                         var delivery = Product("KingmakerGunslinger.Reloading.ReloadTestMusketAbilityLogic").GetMethod("Deliver", Any);
@@ -1282,6 +1286,14 @@ namespace KmgLoaderCompatHarness
                         row["reactionRolls"] = counter.Count;
                         row["actorRolls"]=observer.Shots.Skip(shot).Count(p=>p.Key.Initiator==actor);
                         row["rolls"]=DischargesSince(shot,actor,item,resumed24);
+                        if (!focused)
+                        {
+                            row["victimHpAfter"] = victim22.HPLeft;
+                            row["resumedTargetAfter"] = resumed24?.Target?.UniqueId;
+                            row["nonActorHits"] = observer.Shots.Skip(shot).Count(p =>
+                                p.Key.Initiator != actor && p.Key.Target == victim22 && p.Key.IsHit);
+                            Expect((int)row["nonActorHits"] == 0, "foreign attack against the delayed victim " + mode);
+                        }
                         row["continuationValid"]=Continuation24(row);
                         for(int i=0;i<tickets22.Count;i++)
                             row["reservations"][i]["outcome"] = Member(tickets22[i],"Outcome").ToString();
