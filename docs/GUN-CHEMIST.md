@@ -1,6 +1,6 @@
 # Gun Chemist: mission record
 
-Current review · [PR #288 c22 and c23](evidence/gun-chemist/PR288-C22.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). C22 verified the paid reaction and a same-order transfer. C23 rejected both unquoted commands before action cost and stopped a confirmed stale target before reservation. The successor fixture, rendered cursor, party rest and exact Mindchemist screens remain open.
+Current review · [Gun Chemist development results](evidence/gun-chemist/PR288-FINAL.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). The accepted successor, real party rest, migrated slots and both five-provider class screens have native observations. Cursor and device evidence is tracked separately. [Earlier c22 and c23 results](evidence/gun-chemist/PR288-C22.md) retain the original timings and failures.
 
 A reload can schedule a continuation only when the exact delivery commits and the command succeeds. A superseded command cannot interrupt its successor. If the original target is lost while a reaction is outstanding, the old demand loses authority and the replacement must wait for settlement.
 
@@ -364,9 +364,9 @@ with the lab evidence.
 5. Cartridge costs and values: 20 gp for 20 Flare (10 gp reference) and 80 gp for 20 Dragon's Breath (40 gp
    reference), per the mission's proposed table.
 6. E7 replaced the interim cartridge, recipe and selector donor icons with the owner’s paintings. Their bindings and in-game captures are in the acceptance ledger.
-7. Converted discoveries are Gun Chemist discovery entries that keep the native names and icons. While leveling, a
-   Gun Chemist also sees the native bomb version greyed (it requires Bombs), because the native list shows unavailable
-   rows. Hiding that row would change the native discovery for everyone.
+7. In the Alchemist discovery selection, a Gun Chemist sees the ordnance versions under the native names and icons.
+   The Gun Chemist view filters the exact replaced bomb options. Ordinary Alchemists keep their original selection.
+   Unmet prerequisites and favored-class selections can still produce disabled rows.
 8. Dispelling Bomb on ordnance is unstarred and ends at most one spell effect with one check (tabletop targeted
    dispel; review F2, F3); it succeeds automatically against the infusion creator's own spells (review F13). The native
    thrown bomb tries every spell buff with a fresh roll each. Its coexistence rule
@@ -375,10 +375,13 @@ with the lab evidence.
 9. The scatter and Dragon's Breath ordnance minimum stays without a damage save (E4 default). A discovery's splash
    rider keeps its own native save.
 10. Choking Bomb on ordnance keeps the observed native prerequisite: no level requirement (installed 2.1.7b census).
-11. Infuse Full Attack arms only the reloads a full attack itself makes. The initial load of the first item uses Infuse
-    Next Reload (or an existing infusion). Infusing the reload the mod's automatic empty-firearm handling makes before a
-    full-attack order resumes is not attempted, because the resumed command's full-attack status is not yet known at
-    that reload.
+11. Infuse Reloads and Infuse Full Attack are persistent, mutually exclusive preferences. Each eligible purchase
+    spends one use from the same pool. Either mode can prepare a manual load, even after this round’s allowance
+    has been spent. Both can buy the opening reload of an accepted player order with an unused allowance.
+    Background reloads remain ordinary. Only Infuse Full Attack with Fast Ordnance can buy an eligible reload
+    within that same attack sequence. Neither mode grants an attack or makes a paid action free.
+    The last use turns both off. The paid round keeps its own effect and deadline. Rest restores availability
+    with both preferences off.
 
 ## Validation ledger
 

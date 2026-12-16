@@ -42,6 +42,8 @@ The separate **Infusion** discovery lets you share extracts. You can infuse ammu
 
 1. **Choose a mode.** Switch on **Infuse Reloads** for manual reloads and automatic opening reloads.
    The setting stays on between attacks. Switch it off for ordinary reloads. Changing modes leaves a loaded round intact.
+   You can prepare a paid round manually even if you already fired one this round. It keeps its own expiry time while
+   you wait. A background reload without your attack order uses ordinary ammunition and leaves your preference on.
 2. **Reload.** Each successful infusion costs the selected ammunition and one daily use, with no extra action.
    Both buttons show the same number of uses left. The maximum is Alchemist level plus Intelligence modifier, at least zero.
    Clear Misfire draws from this pool too. At zero both modes switch off. Your last paid shot still works.
@@ -77,6 +79,12 @@ and a legal loading hand, and set **Reload Firearm** to auto-use for a free foll
 an expensive supply for you. Dragon’s Breath uses its own cone action. An independently loaded legal hand can
 still fire. A reaction, misfire or lost target can change the result after the preview.
 
+Read each hand’s current load separately from the next supply and price. Selecting Paper while a paid Basic
+round is loaded keeps that Basic shot. If it misses, an earned second attack can use an ordinary Paper reload
+with **Infuse Reloads** on. The same miss can end the sequence if the next reload costs a Move.
+A Wrecked pistol cannot fire even when automatic reload is on. With two pistols, check the other hand
+and any alternative attack the character can actually make.
+
 The tool wallet marks a craft action. Its upper-right picture shows the product. The standalone item pictures
 identify inventory and ammunition selection. Both special cartridges are player-manufactured only.
 
@@ -99,7 +107,7 @@ without Gun Chemist adds 4 to that wielder's threshold. Dragon's Breath uses the
 - **Repeat Fire** (6th level) adds Rapid Reload for one firearm type alongside your normal discovery.
   If you already have Rapid Reload, choose another firearm type or a combat feat you qualify for.
   Existing Gun Chemists keep this class benefit when new Gunslinger content is switched off.
-  The [playtest notes](evidence/gun-chemist/FOLLOW-UP.md) describe the settings checks still needed.
+  See the [playtest worksheet](evidence/gun-chemist/PR288-WORKSHEET.md) for the settings tested.
 - **Clear Misfire** (Gunsmith) clears the misfire of the gun you wield for one use, keeping its round and its infusion.
 - **Fast Ordnance** is an optional level 8 discovery. It allows repeated infused shots within one full attack
   against the original target. **Infuse Full Attack** includes the opening reload and buys each eligible reload

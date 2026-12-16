@@ -1,65 +1,49 @@
-# Gun Chemist · PR #288 worksheet
+# Gun Chemist · PR #288 worksheet · 16 December 2026 UTC
 
-[Current c22–c23 results](PR288-C22.md) · [c19–c21](PR288-C21.md) · [c17 and c18](PR288-C18.md). Prior session IDs and outcomes are unchanged. The c23 private packet carries the original worksheet columns and the new observations. Historical paths below refer to the retained c21 packet.
+[Development results and run index](PR288-FINAL.md) · [c22 and c23](PR288-C22.md) · [c19 through c21](PR288-C21.md) · [c17 and c18](PR288-C18.md). The private ACCEPTANCE.csv retains the original requirements and prior dispositions.
 
-| Key | Evidence in the private review packet |
-| --- | --- |
-| B22 · M22 · U22 | Combined, mixed-brain and desktop player orders on c22. The private native folders include the actual fixtures, receipts and observation files. |
-| Q22 · Q23 | Development package identities, receipts, 14 icon checks, filtered test logs and reader mutations. |
-| D23 | The focused c23 delivery session used pr23b. pr23c is the compiled follow-up and has no native result. |
-| M19 and M20 | Mixed brain at 23:32:13 and 23:47:53 UTC. Same pr19b observer. M19 failed four recovery controls. M20 passed all six plus all four openings and the three warning cases. |
-| P19 | Paid hands at 23:36:12 UTC, pr19b. Numerical and visible evidence are separate. Overall FAIL. |
-| B20 | Combined attacks on c20 with pr19d. See the report for individual results and limits. |
-| T21 and Q19/Q20 | Focused production and domain checks on c21. Development package and identity checks on c19 and c20 only. |
-| P1 and P2 | `historical/native/20261215T220102Z-…-paid-hands` and `220656Z`, under `harness-result.json` → `kmgDeedLifecycle_paid-hands/orderControls` |
-| M1 and M2 | `220328Z` and `221231Z` mixed-brain evidence, under `kmgDeedLifecycle_mixed-brain/orderControls` |
-| B | `221609Z` combined-attacks evidence, under `kmgDeedLifecycle_combined-attacks/combined` |
-| T17 and T18 | `historical/c17-qualified-package.log` and `historical/c18-qualified-package.log`, including order ledger and Gun Chemist tests |
-| H18 | `historical/readers-pr18a.log` and [reader mutations](../../../scripts/compatibility/loader-compat/New-GunChemistReaderCases.py) |
-| Q17 and Q18 | `historical/c17-package-review.json` and `historical/c18-package-review.json` |
-| Numerical replay | `historical/native-paid.log` and `historical/Read-NativePaid.ps1`, run against P2 with its exact observer |
-| Historical | Original reference keys in `historical/historical-c16/PR288-WORKSHEET.md`, with the [c16 report](PR288.md) and separate c15 capture index |
+A pass covers the described observation. A handler, numerical result or palette screenshot cannot establish rendered attack-cursor behavior. The original wrapper verdicts remain in the run index. Owner decisions on gameplay adaptations, presentation and integration are pending.
 
-| ID | Review state | Evidence | Observation and remaining check |
+| Row | Current disposition | Evidence | Result and remaining check |
 | --- | --- | --- | --- |
-| UI01 | Profile open | F53 · pr23b | Exact five-provider graph still requires its native pass. Exclude both three-provider fixtures. Record creation and retraining screens in order, then no-provider and module transitions. |
-| UI02 | Offline | F53 · pr23b | Retain the three H18 negatives. The graph reader requires the exact Mindchemist ID. Blueprint order does not establish rendered order. |
-| UI03 | Native open | Historical · U/actionBar/infuseTooltipTexts + L + T conversion-identities | Label and text controls only. Need actual loaded and future supply pairs on each action, both hands, level 1 and Fast text fit. |
-| AT01 | Open | P19 · U22 | Basic and Paper miss rows started with the same paid Basic load. U22 acquired no target. Require the two hovered clicks, one and two bound rolls and zero new uses. |
-| AT02 | Open | P19 · U22 · pr23b | Neither inactive P19 samples nor failed U22 acquisition prove readable output. Require the held one-use hover and matching click in both orientations. |
-| AT03 | Partial | M22 transfer · D23 lost and valid | No commitment after confirmed target death. One late valid delivery. M22 preserved B. D23 had no accepted B. Repeat with pr23c and the free quoted action. |
-| AT04 | Partial | P19 · T21 ConditionalSingle | Move reload, Free only after recovery. Standard and Move cooldowns sampled on first roll. Verify turn-based cost, cooldown and truly one-shot downgrade. |
-| AT05 | Partial | P19 · pr23b | The reversed and normal numerics remain P19. Both complete label predicates passed offline controls. Obtain visible evidence. |
-| AT06 | Partial | P19 · fastPaid and B20 | Both paid conscious controls delivered two live rolls on the same target. P19 numeric bonus checks passed. Recheck cursor and turn-based costs. |
-| AT07 | Partial | M22 · U22 | All six recovery cases plus armed background passed. AI gave the expected reasons. U22 refusal rows acquired no target and cannot prove the visible advice. |
-| AT08 | Partial | P19 · U22 | The genuine critical restored grit and earned a second roll. Dry did not. Four zero-grit visual checks and effect transitions await successful pointer acquisition. |
-| AT09 | Partial | P19 · 24 numerical rows | Both classes passed ordered hand and bonus checks. P2 replay remains separate. Need the visible result and further style variants. |
-| AT10 | Partial | M22 · callback probe | Retired success and owner transfer observed. Forced stale execution after retarget can invalidate B in the isolated test. Check running queued commands and controller and turn-based behavior. |
-| AT11 | Partial | B22 · P19 · B20 | Ordinary replacements completed. B22 survivor, paid and incapacitated controls observed 2, 1 and 0 rolls after settlement. All three commands ended interrupted. |
-| OR01 | Partial | P19 · U22 counters | The level-eight palette and bar read one, then zero. U22 rest finished with zero on a spawned witness outside the party. Use the corrected party witness and retain the level-one +3 Intelligence control. |
-| OR02 | Partial | U22 · M22 | The last paid item remained live at zero and both preferences disabled. Armed AI used ordinary stock without changing the preference or pool. Rest and exhausted ordinary fallback still need their own party control. |
-| OR03 | Native open | Historical · T clear-misfire-decisions, uses-floor | Verify last-use Clear Misfire, load preservation, actual counter and rest. |
-| OR04 | Partial | M22 · P19 · D23 | Both initially unquoted orders interrupted before spending after restock. A changed Lightning quote let one ticket settle without a debit. Test an owner change during an ordinary holster. |
-| OR05 | Partial | M22 · B22 · P19 | Two player openings spent a use each. Armed AI spent none. Manual purchases in both modes retain their P19 identity. |
-| OR06 | Partial | P19 · B22 | Ordinary orientations passed P19 numerics. B22 preserved ordinary replacements and the paid off hand through settlement. |
-| OR07 | Partial | c17 FAIL · P19/M19 15 Dec · M20 15 Dec · M22 16 Dec UTC | All six purchases recovered on c19. Four manual uses moved 10 to 9 and two openings spent one each. M22 submission 20 preserved the same order after 19 failed. D23 accepted no B. Repeat with pr23c. The constructor copies the slot before binding. |
-| OR08 | Partial | P19 · M22 · D23 | Manual future preparations and four cancellations are P19. A changed Lightning quote during a reserved holster retained all stock. Test the manual multiclass path. |
-| OR09 | Partial | B22 · reaction-paid | B20 lacked a ticket. B22 loss at frame 7971 kept the same live Paper item and deadline, used one spare and spent no further uses. Confirm later expiry and persistence separately. |
-| OR10 | Native open | Historical · T creator-respec-invalidates, starter-first-qualifying-transition + U/actionBar/paletteSlots | Verify fresh-process legacy and new bar hydration, level and stat changes, retrain, party switch and migration. |
-| OR11 | Partial | B and B20 · freshOrder | Same item and deadline retained through refusal, then used once by a fresh command. Cold migration, transfer and expiration remain open. |
-| DI01 | Native open | Historical · U/discoveries/rows + R ValidDiscoveryOffers, ValidBonusPair | 23 historical L2 rows including disabled entries. Need complete selection IDs, eligibility, ordinary control, favored leaves and Grand. |
-| DI02 | Native open | Historical · 191310-01-fast-ordnance.json#/endedBecause + P/fullAttacks/cue-1 | Old lookup failed. Narrower c15 observation has one ring, 23 direct and adjacent 8 or 4. Need bound event and burning comparison. |
-| DI03 | Native open | Historical · T precise-bomb-and-swarms, conversion-records | Test allies, non-enemies, enemies, both cones and transfer natively. |
-| DI04 | Native open | Historical · T conversion-catalog, conversion-branches, conversion-holy, conversion-records + FOLLOW-UP.md GC08 065332 | Earlier Feeble Body persisted correctly after switching to Weakness. Check all four choices, delayed effects, attribution and immunities. |
-| DI05 | Native open | Historical · T single-roll-targeted-dispel, conversion-identities + L | Need actual direct dispel and both cone warnings with and without mixed riders. |
-| DI06 | Native open | Historical · U/discoveries/rows + R ValidDiscoveryOffers | Visible selection does not establish effects. Verify fourteen unrelated options and provider additions. |
-| FX01 | Native open | Historical · D/turns/fire3 + captures/191721-dragons-breath-turn-based/gun-chemist-ui-dragon-3-fan.png | One historical fan. Need centered, undimmed opposing Scatter and Dragon views, normal zoom and empty cast. |
-| FX02 | Native open | Historical · D/turns/refused, fire1, fire2, fire3 + readers.txt | Reader correction preserved. Refusal and misfires had no fan. Successful cone gave 18 per witness. Need current mixed and all-save outcomes. |
-| FX03 | Native open | Historical · F/cue-ordinary, cue-0, cue-2, cue-3, cue-4 + P/fullAttacks/cue-1 + R ValidContact | Old counters and last strings support sampled kinds. No per-roll binding. Recheck all positive effects and actual visuals. |
-| FX04 | Native open | Historical · C/chemist-paperMiss + D/turns/fire1 + T outcome-cues + R ValidContact | No impacts on old missed shots. New miss and immunity controls need native data, plus expiry, swarm, Dead Shot and rendering faults. |
-| FX05 | Native open | Historical · F/cue-2/activeAfter + P/fullAttacks/cue-1/activeAfter + R ValidContact | Old sampled Active ended at zero. Verify pause, area transition, time changes, repeated effects and failure cleanup. |
-| AR01 | Offline | Q19 · Q20 · Q22 · Q23 | Fourteen supplied exports matched the checked packages. Visual approval remains with Howie. |
-| AR02 | Native open | Historical · I/consumers + I/gunslingerRecipes | c14 failure retained. c15 had 21 sprites and regular craft actions. Need old saved bar and new character. |
-| AR03 | Owner review | Historical · U/actionBar/recipeOnBar + guide/production-gun-chemist-playtest.png + Captures.html | Owner review of item versus recipe on dark and bright terrain, selected and old saved bars. |
-| AR04 | Offline | Q22 · Q23 | No supply-route changes. Flare and Dragon’s Breath remain player-manufactured only. Vendor and rest negatives stay open. |
-| VR01 | Review checkpoint | Q22 · Q23 · session table | Original failures remain attached to their original bytes. B22 passed. M22, U22 and D23 failed overall. The latest observer pr23c is compiled only. |
+| UI01 | Pass | G26h · J26i · N26 · V26 · J27 | With all five providers the list shows Mindchemist, Gun Chemist, then Grenadier / Vivisectionist in both CharGen and Respec. Both class commits succeeded. Stock order also passed. |
+| UI02 | Pass on tested profiles | G26 · J26 · J26h failures → G26h · J26i · N26 · V26 · S26 | The screens matched all 17 catalog IDs and all four on the no-provider control. Disabling the module hid new entry, retained the earned option and blocked the new one. Re-enabling restored access. Module transition checks used the stock profile. |
+| UI03 | Pass on tested profile | TP26 failed → TP27 · Y26 · J26i · Y27 | Nine action tips at levels 1, 2 and 8 matched the active actor, current loads, next supply and mode prose. Both prices are visible on the two-item control. The long rules section scrolls. No attack-cursor inference. |
+| AT01 | Partial | A26 → A26e · U26 · U27 | Same paid Basic start. Basic gave one miss. Paper gave the miss then one ordinary hit for one Paper in the same command. Neither bought another infusion. Misses controlled. No physical hover or click evidence. |
+| AT02 | Partial | H26 · A26e | One use and both hand orientations matched the decision at handler entry. No real hovered click. |
+| AT03 | Pass | D24 failure → D26 · M26 | A withdrawn automatic Move opening no longer charges. The intentional manual control pays. Valid delayed Free owners pay and resume once. Dead target and automatic-off cases do neither. |
+| AT04 | Pass | T26 real time · T26g turns 2–6 · H26 | A genuine downgraded turn spent Standard and retained Move. Matched ordinary and armed full attacks took both. A genuine critical gained a second opportunity and the dry neighbor stopped at one. |
+| AT05 | Partial | H26 · P19 | Both full last-use decision strings matched. P19 failed visibility. No desktop replacement for those images. |
+| AT06 | Partial | H26 · B26 · T26g | Fast and conscious controls gave the expected paid sequence and price. No rendered targeting evidence. |
+| AT07 | Partial | M26 · A26e · H26 · M27 | Both classes recovered in all six AI controls. Warning recipients, seven single-item refusals or alternatives and five dual labels matched. The visible cursor remains open. |
+| AT08 | Partial | A26 → A26e · H26 | Haste, Rapid Shot and the spare limit matched after the native buff settled. All four zero-grit decisions, unforced regained-grit and dry controls passed. No visible matrix. |
+| AT09 | Partial | H26 · P19 | All 24 numerical hand, order and penalty rows passed, with complete handler labels. Rendered rows remain unverified. |
+| AT10 | Pass on reachable routes | D26 · B26 · M26 failed → M27 | No stale predecessor remained active, previous or queued at the delayed tick. B26 retargeted one surviving command. After isolating other actors, M27 bound the sole roll to its accepted successor and exact victim. |
+| AT11 | Pass | B20 failure → B22 · B26 | Ordinary replacement succeeded. The separate survival, paid and disabled cases ended interrupted after 2, 1 and 0 rolls, with no early action. |
+| OR01 | Pass | U22 failure → U24 · A26e · U27 | Level 1 and +3 Intelligence gave 4. At level 8 both palette and bar read 4, 3, 2, 1, 0, then 12 after one actual party rest. |
+| OR02 | Pass | A26e · M26 · T26g · M27 | Zero disabled both preferences. The last paid shot and ordinary play worked. After rest both modes were available and off. Armed background recovery kept all nine uses. |
+| OR03 | Pass | A26e · counters/clear | Clear Misfire took the final shared use and preserved the paid load. Both displayed counts reached zero. |
+| OR04 | Pass on reachable routes | D26 · R26e via pr26f | Ordinary and Lightning unquoted casts interrupted without action or spend. The reserved manual holster settled once after a quote change. The unchanged pair allowed loading. Two drawn pistols use the dual attack path. |
+| OR05 | Pass | M26 · H26 · D26 · M27 | Player openings and manual preparations paid once when eligible. Armed background recovery paid only stock and left the preference armed. |
+| OR06 | Pass on tested routes | T26 · T26g · K26 · B26 | Real-time interruptions, real turns, fallback at zero and a legal other hand worked. Controller handler only. A physical controller was not tested. |
+| OR07 | Pass on retest | c17 FAIL · M19/P19 on 15 Dec · D26/H26/M26 → M27 on 16 Dec UTC | Four manual purchases and two player openings reproduced. On M27, 21 kept 20’s order after A failed, 24 cancelled its own order and 26 held a distinct order. M26 retained the intervening kill. |
+| OR08 | Pass | H26 · R26 failure → R26e via pr26f | Four future manual purchases and cancellations plus multiclass Lightning and ordinary manual cases. The held paid neighbor made two reactions then one purchase. A changed quote retained all stock. |
+| OR09 | Pass | B26 · C26g · L26 · Y26 | The off hand kept the same live Paper round and deadline through loss and the main-hand payment. Cold load retained the deadline. Expiry observed separately. |
+| OR10 | Pass | C26 → C26g · O26 → L26 · E26 · S26 | Both prior one-shot choices defaulted off. New preferences persisted on separate actors. Saved slots and new placements, level and stat changes, party selection, both multiclass orders and retraining passed. |
+| OR11 | Pass | B26 · C26g · L26 · E26 · S26 | The paid item retained its record and absolute deadline through refusal and cold restart. Expiry preserved the round. Transfer and an absent creator were tested separately. |
+| DI01 | Pass on tested profiles | N26 · G26h | Stock and five-provider discovery graphs each accounted for the original 26 identities and the nine conversion IDs, Alchemist controls, favored choices and level 20 selections. |
+| DI02 | Pass | CV27 · RD27 · RB27 · A26e · X27 | Explosive Bomb delivered a direct burn and later damage. Exploding Bullet delivered 15 direct with 8/4 adjacent and no burn. The starred choices excluded each other. |
+| DI03 | Pass on tested recipients | CV27 · RD27 | Hostile, neutral and allied recipients were distinguished on Exploding Bullet and both cones. The transferred Scatter load spared the ally and neutral the adverse rider. The control without Precise affected them. Dragon’s Breath still dealt the cartridge component. |
+| DI04 | Pass on tested cases | RD27 · CU27 · RB27 · DR26 | All four failed Will saves gave exactly their own curse. The saved control gave none. Feeble Body survived selection of Weakness. Later acid and burning, Choking recovery and Flare immunity were observed. |
+| DI05 | Pass | CV27 · RD27 · W27 | A direct dispel removed one of three effects. The transferred case removed only the creator’s. Six visible warnings distinguish Dispelling alone and paired with Blinding on Scatter, Dragon’s Breath and future reload. |
+| DI06 | Partial | N26 · G26h · J26i | Fourteen non-bomb grants matched ordinary Alchemist on both profiles. The provider catalog is enumerated. This does not exercise every third-party effect. |
+| FX01 | Captured for review | RD27 · DR26 · TB26 | Compare the centered Scatter release and travel with the opposite Dragon cast. Both Dragon directions and an empty cone were recorded. Some frames include the scene chandelier, tutorial and combat text. No isolated reverse Scatter shot. |
+| FX02 | Pass | TB26 · DR26 | One fan on the successful turn and each successful cast including the empty cone. No fan on refusal or three misfires. Mixed saves gave 12/6 and the all-save pair gave 6/6. |
+| FX03 | Technical pass | X27 · RD27 | Real bound discharges, ordinary versus Fire, Acid, Force and Holy. Only Exploding Bullet added the ring. See the contact, Scatter and subsequent frames for visual review. |
+| FX04 | Pass | X27 · Z27 · DS27 · ST27 | No extra contact on a miss, immunity, ordinary or expired swarm shots. The live swarm shot and successful Dead Shot each emitted one effect. A forced render rejection still applied 23 damage. The retry rendered once. |
+| FX05 | Pass on tested transitions | X27 · Z27 · DR26 · DS27 · F26 | All ten comparison rows ended with zero active effects. The paused fan persisted and cleared after resume. An active cue cleared across the area transition. Fractional expiry boundaries passed. |
+| AR01 | Technical pass | Q26 · I26 · artwork25.json | Reproduced all 14 exports byte for byte. Native consumers and the unchanged item and selector assignments were checked. Owner visual review remains open. |
+| AR02 | Pass | I26 · C26g · O26 → L26 | Four recipe and two mode slots per character matched after both current and pre-change reload. The same six fresh placements were checked alongside each saved set. Earlier c14 failure retained. |
+| AR03 | Owner review | A26e · F26 · C26g · L26 · Y26 | The recipe bar was captured in the mansion and outdoors at Oleg’s, on the current save and after migration. Compare with inventory and selector art. Visual judgment stays with Howie. |
+| AR04 | Pass on tested paths | CRA27 · SH27 · CI27 · CC27 | The shared crafting allowance survived reload. Rest reset the markers without granting supply. Bokken, Oleg and the FirstVendorTable increment yielded neither cartridge. Both sale attempts failed with a positive Paper control on each profile. |
+| VR01 | Development checkpoint | Q27 · PR288-FINAL.md · private identities.json | All 3,444 selected without a filter. 3,442 primary passes, one separate loader pass, one platform N/A and zero failures. Every observed launch has a verified receipt. No release qualification. |

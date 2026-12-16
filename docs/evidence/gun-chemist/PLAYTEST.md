@@ -1,6 +1,8 @@
 # Gun Chemist playtest checkpoint · 15 December 2026
 
-> The [latest PR #288 report](PR288-C18.md) follows the [c16 checkpoint](PR288.md). The results below belong to the earlier playtest candidates.
+The [current development report](PR288-FINAL.md) and [41-row worksheet](PR288-WORKSHEET.md) track the 16 December follow-up to the original log. In the handler reproduction the loaded Basic shot missed in both cases. With loose supply selected, another reload would cost a Move. With Paper selected and the required free action and extra attack available, the same command fired an ordinary second shot for one Paper and no additional daily use. A rendered, physical hover remains a separate check.
+
+> The [c18 report](PR288-C18.md) follows the [c16 checkpoint](PR288.md). The results below belong to the earlier playtest candidates.
 
 The owner log records version 0.0.209. It does not identify an exact archive. Both stopped sequences
 (10207 and 10225) report a Move reload. The second follows a live paid opener, a miss and no misfire.
