@@ -1,11 +1,13 @@
 # Gun Chemist: mission record
 
-**[Second playtest and verification status](evidence/gun-chemist/PLAYTEST-2.md) · 16 December.** The selected Reload Firearm action now follows the current infusion
+**[Second playtest and current verification](evidence/gun-chemist/PR290.md) · 16 December.** The selected Reload Firearm action now follows the current infusion
 mode and discovery choices at each successful reload, including automatic preparation between encounters.
 A completed load keeps its own effects. The former uninfused background control now requires one purchase
 for a selected, armed automatic reload. Unrelated background activity cannot purchase an infusion.
 The custom target-hover panel is retired. Native targeting and the Reload Firearm ability tooltip remain.
 Gunsmithing grants one Craft Ammunition menu with the four existing recipes as pinnable variants.
+The wallet is granted separately so adding it does not replace the four recipe facts that earlier action bars reference.
+See the [original playtest record](evidence/gun-chemist/PLAYTEST-2.md) for the release reproduction and C1.
 Previous qualification records below describe their original builds.
 
 Stable release follow-up · [c28 corrections and test limits](evidence/gun-chemist/PR288-CLOSEOUT.md) · [Gun Chemist development results](evidence/gun-chemist/PR288-FINAL.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). The accepted successor, real party rest, migrated slots and both five-provider class screens have native observations. Cursor and device evidence is tracked separately. [Earlier c22 and c23 results](evidence/gun-chemist/PR288-C22.md) retain the original timings and failures.

@@ -2,6 +2,8 @@
 
 [Draft #290](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/290) · [Player guide](../../GUN-CHEMIST-PLAYER-GUIDE.md) · 16 December 2026
 
+**Historical C1 checkpoint.** Use the [PR #290 follow-up](PR290.md) for the replacement package, the old-slot regression, the corrected observers and guarded results.
+
 ## Changes under review
 
 * **Automatic use.** The slot selects Reload Firearm. The transaction reads the infusion and discovery selections for each new load. An unrelated background action has no authority to spend. An immediate attack opener still respects the firing allowance. A standalone selected reload can prepare a paid round for later. Inline purchases require the live full attack, its original target, the current mode and existing Fast Ordnance eligibility.

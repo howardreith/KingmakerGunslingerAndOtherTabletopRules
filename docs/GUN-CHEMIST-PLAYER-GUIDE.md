@@ -19,6 +19,7 @@ when an infusion runs out.
 2. **Open Craft Ammunition.** Look for the plain tool wallet in Abilities. It holds Basic Ammunition, Paper
    Cartridges, Flare Cartridges (20 for 20 gp) and Dragon's Breath Cartridges (20 for 80 gp). Choose a recipe
    to craft a batch. You can also drag a favorite recipe to its own action bar slot.
+   Existing recipe shortcuts continue to use the same allowance as the menu.
 3. **One batch per rest.** Each crafter makes one batch of ammunition per rest, shared with the Paper Cartridge and
    basic ammunition recipes. Retraining preserves a spent allowance. Resting lets that crafter make a new batch. You keep the cartridges you already made.
 4. **Where they come from.** Alchemical cartridges are never sold by merchants, never found as loot and cannot be sold;
@@ -116,6 +117,7 @@ without Gun Chemist adds 4 to that wielder's threshold. Dragon's Breath uses the
   against the original target. **Infuse Full Attack** includes the opening reload and buys each eligible reload
   between swings for one use. **Infuse Reloads** keeps those later reloads ordinary even if you know Fast Ordnance.
   The two modes exclude each other. Neither adds attacks or shortens a reload.
+  Changing a mode affects future purchases. A loaded round keeps its effect and original expiry time.
 - An ordinary first shot stays ordinary. A paid first shot costs nothing more to fire. Switching modes, changing
   weapons and starting another command never reset the round limit. Losing the original target or interrupting
   the attack ends that attack’s repeat permission. The selected mode stays on while you have uses left.
