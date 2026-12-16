@@ -440,8 +440,12 @@ namespace KmgLoaderCompatHarness
             var hi = RectTransformUtility.WorldToScreenPoint(cam,text.transform.TransformPoint(bounds.max));
             var selected = game.UI.SelectionManagerPC.SelectedUnits;
             var source = display.GetField("source",Any).GetValue(null) as UnitEntityData;
+            var panel=display.GetField("panel",Any).GetValue(null) as RectTransform;
+            bool intercepts=panel!=null && panel.GetComponentsInChildren<UnityEngine.UI.Graphic>(true).Any(g=>g.raycastTarget);
             return new JObject {
                 ["frame"]=Time.frameCount,["selected"]=new JArray(selected.Select(a=>a.UniqueId)),
+                ["panel"]=panel!=null && panel.gameObject.activeInHierarchy,["intercepts"]=intercepts,
+                ["clipped"]=text.isTextOverflowing,
                 ["actor"]=actor.UniqueId,["target"]=target.UniqueId,["hit"]=UnitName(Hit22()),
                 ["source"]=UnitName(source),["focused"]=Application.isFocused,["paused"]=game.IsPaused,
                 ["gamepad"]=game.IsControllerGamepad,["inGui"]=Kingmaker.Controllers.Clicks.PointerController.InGui,
@@ -625,7 +629,9 @@ namespace KmgLoaderCompatHarness
             ui["stable"]=JToken.DeepEquals(a,ui["stateAfter"]) && SamePreviewItem(ma,ItemProof(main)) &&
                 (off==null || SamePreviewItem(oa,ItemProof(off)));
             row[key+"Emitted"]=ui["emitted"];
-            ui["visible"]=Visible22(ui,actor.UniqueId,target.UniqueId,(string)ui["emitted"]);
+            ui["visible"]=Visible22(ui,actor.UniqueId,target.UniqueId,(string)ui["emitted"]) &&
+                (bool?)ui["intercepts"]==false && (bool?)after["intercepts"]==false &&
+                (bool?)ui["clipped"]==false && (bool?)after["clipped"]==false;
             row[key]=(bool)ui["visible"]?ui["text"].DeepClone():JValue.CreateNull();
         }
 
@@ -915,8 +921,48 @@ namespace KmgLoaderCompatHarness
                         yield return w;
                 stance.IsOn = false;
                 using (var pointer = new Pointer22())
+                {
                     foreach (var w in Hover22(unit,foe,item,null,stock,transitions,"after",gunChemist?"chemist":"gunslinger",pointer))
                         yield return w;
+                    if (!handlerOnly24 && (bool?)transitions["afterReadback"]?["visible"]==true && pointer.Ready())
+                    {
+                        // Use two different live acquisitions. No synthetic loss of
+                        // OS focus, gamepad toggling or pointer event injection.
+                        if(!gunChemist)
+                        {
+                            var main=Game.Instance.Player.MainCharacter.Value;
+                            Game.Instance.UI.SelectionManager.SelectUnit(main.View,true,false,false);
+                            foreach(var w in Frames(8)) yield return w;
+                            var check=Cursor22(unit,foe);
+                            transitions["selectionChange"]=check;
+                            Expect(check["selected"].Count()==1 && (string)check["selected"][0]==main.UniqueId &&
+                                !(bool)check["panel"],"previous cursor survived selection change");
+                            if(pointer.Ready()) Game.Instance.UI.SelectionManager.SelectUnit(unit.View,true,false,false);
+                        }
+                        else
+                        {
+                            Kingmaker.PubSubSystem.EventBus.RaiseEvent<Kingmaker.PubSubSystem.IServiceWindowUIHandler>(
+                                h=>h.HandleOpenInventory());
+                            foreach(var w in Frames(28)) yield return w;
+                            var inventoryWindow=UnityEngine.Object.FindObjectOfType<Kingmaker.UI.ServiceWindow.Inventory>();
+                            var check=Cursor22(unit,foe);
+                            transitions["inventoryOpen"]=check;
+                            check["shown"]=inventoryWindow!=null && inventoryWindow.IsShow;
+                            check["fullScreen"]=Kingmaker.UI.Group.GroupController.Instance?.FullScreenEnabled;
+                            Expect((bool)check["shown"] && (bool?)check["fullScreen"]==true && !(bool)check["panel"],
+                                "modal window did not hide previous cursor");
+                            if((bool)check["shown"] && pointer.Ready())
+                            {
+                                var tabs=UnityEngine.Object.FindObjectOfType<Kingmaker.UI.ServiceWindow.ServiceWindowTabs>();
+                                if(tabs!=null) tabs.GetType().GetMethod("Hide",Any, null, Type.EmptyTypes,null).Invoke(tabs,null);
+                                foreach(var w in Frames(25)) yield return w;
+                                check["closed"]=inventoryWindow==null || !inventoryWindow.IsShow;
+                                Expect((bool)check["closed"],"modal fixture still open");
+                            }
+                        }
+                        foreach(var w in Frames(8)) yield return w;
+                    }
+                }
                 Expect((DecisionText24(transitions,"before") ?? "").StartsWith("1 shot · ") &&
                     (DecisionText24(transitions,"haste") ?? "").StartsWith("×2 · ") &&
                     (DecisionText24(transitions,"both") ?? "").StartsWith("×3 · ") &&
