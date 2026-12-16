@@ -632,6 +632,14 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             var rows = new JObject();
             Record["orderControls"] = rows;
+            FindProjectileLane(out var at,out var destination);
+            var quiet=SilenceOthers();
+            try
+            {
+                foreach(bool lightning in new[]{false,true})
+                    foreach(var w in Quote22(at,lightning,rows)) yield return w;
+            }
+            finally { Restore(quiet); }
             var actor = StarterCompanion(Near(2f,3f));
             actor.Descriptor.Stats.Intelligence.BaseValue=18;
             actor.Descriptor.Stats.Dexterity.BaseValue=18;
@@ -651,7 +659,7 @@ namespace KmgLoaderCompatHarness
                 trace.Patch(signal,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("Signal19",Any)));
                 trace.Patch(deliver,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("Delay19",Any)));
                 using (var stock=new AmmunitionScope())
-                    foreach (var w in DelayedOwnership22(actor,stock,rows)) yield return w;
+                    foreach (var w in DelayedOwnership22(actor,stock,rows,true)) yield return w;
             }
             finally
             {
@@ -662,8 +670,6 @@ namespace KmgLoaderCompatHarness
                 watchedActor17=null;
             }
             FindProjectileLane(out var start,out var end);
-            foreach(bool lightning in new[]{false,true})
-                foreach(var w in Quote22(start,lightning,rows)) yield return w;
             foreach(string mode in new[]{"changed-during-holster","control"})
                 foreach(var w in LightningHolsterPriceCase(start,rows,mode)) yield return w;
             var stale=rows["lightningHolsterPrice-changed-during-holster"];
@@ -866,7 +872,7 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        private IEnumerable<object> DelayedOwnership22(UnitEntityData actor, AmmunitionScope stock, JObject rows)
+        private IEnumerable<object> DelayedOwnership22(UnitEntityData actor, AmmunitionScope stock, JObject rows, bool focused=false)
         {
             var item = new ItemEntityWeapon(Firearm("Pistol"));
             actor.Body.PrimaryHand.InsertItem(item);
@@ -881,10 +887,11 @@ namespace KmgLoaderCompatHarness
             {
                 probe.Patch(check,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("Authority22",Any)));
                 probe.Patch(provoke,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("Reservation22",Any)));
-                foreach (string mode in new[]{"lost","off","valid","transfer","cancelB","newOrder"})
+                foreach (string mode in focused ? new[]{"lost","valid","cancelB","newOrder"} :
+                    new[]{"lost","off","valid","transfer","cancelB","newOrder"})
                 {
                     var row = new JObject { ["mode"] = mode, ["events"] = new JArray(), ["reservations"] = new JArray(),
-                        ["trace"] = new JArray(), ["delay"] = true, ["foe"] = foe.UniqueId, ["actor"] = actor.UniqueId };
+                        ["trace"] = new JArray(), ["delay"] = true, ["actor"] = actor.UniqueId };
                     rows["deferred-" + mode] = row;
                     actor.AutoUseAbility = null;
                     actor.Commands.InterruptAll(true);
@@ -896,10 +903,11 @@ namespace KmgLoaderCompatHarness
                         spawned.Remove(foe);
                     }
                     foe=ThreateningFoe(actor,actor.Position + UnityEngine.Vector3.right * 1.25f,false);
+                    row["foe"]=foe.UniqueId;
                     foe.Descriptor.Stats.HitPoints.AddModifier(5000,(GameLogicComponent)null,Kingmaker.Enums.ModifierDescriptor.None);
                     actor.Descriptor.Resources.Restore(pool);
                     Game.Instance.IsPaused = false;
-                    yield return GameSeconds(6.5);
+                    yield return GameSeconds(focused && !UsedAllowance(actor) ? 0.6 : 6.5);
                     foreach (var w in Engage(actor,foe)) yield return w;
                     Game.Instance.IsPaused = true;
                     Fight(actor,victim22);
@@ -920,6 +928,16 @@ namespace KmgLoaderCompatHarness
                     row["fresh"] = !UsedAllowance(actor) && Toggle(actor).IsOn;
                     row["before"] = ItemProof(item);
                     row["stock"] = stock.Counts();
+                    if (focused && mode=="valid")
+                    {
+                        // One diagnostic control. Never gate the independent mechanical case on UI.
+                        using(var pointer=new Pointer22())
+                        {
+                            foreach(var w in Hover22(actor,victim22,item,null,stock,row,"cursor","delayed",pointer))
+                                yield return w;
+                            row["hoverMatched"]=ReferenceEquals(Hit22(),victim22);
+                        }
+                    }
                     tickets22.Clear();
                     watchedReload17 = successor22 = active22 = null;
                     watchedActor17 = actor;

@@ -451,6 +451,34 @@ namespace KmgLoaderCompatHarness
                         ["hit"]=UnitName(Hit22()),["pointer"]=Input.mousePosition.ToString()});
                     if (held) break;
                 }
+            // Some guarded desktops report Unity focus without a foreground
+            // player window. Never take focus. Pan the game camera beneath the
+            // actual stationary pointer instead, and still require its real hit.
+            if(!ready && Application.isFocused)
+            {
+                var mouse=Input.mousePosition;
+                foreach(float height in new[]{0.85f,0.4f,1.15f})
+                {
+                    if(!Application.isFocused || (Input.mousePosition-mouse).sqrMagnitude>1f) break;
+                    Vector3 a0=rig.Camera.ScreenToWorldPoint(new Vector3(mouse.x,mouse.y,1f));
+                    Vector3 a1=rig.Camera.ScreenToWorldPoint(new Vector3(mouse.x,mouse.y,50f));
+                    if(Mathf.Abs(a1.y-a0.y)<0.001f) break;
+                    var point=target.Position+Vector3.up*height;
+                    var intercept=a0+(a1-a0)*((point.y-a0.y)/(a1.y-a0.y));
+                    if((point-intercept).sqrMagnitude>35f*35f) break;
+                    rig.ScrollToImmediately(rig.GetPosition()+point-intercept);
+                    for(int i=0;i<15;i++)
+                    {
+                        yield return null;
+                        if(!ReferenceEquals(Hit22(),target)) { first=-1; continue; }
+                        if(first<0) first=Time.frameCount;
+                        if(Time.frameCount-first>=4) { held=true; break; }
+                    }
+                    attempts.Add(new JObject { ["route"]="camera",["height"]=height,["hit"]=UnitName(Hit22()),
+                        ["projected"]=rig.Camera.WorldToScreenPoint(point).ToString(),["frame"]=Time.frameCount });
+                    if(held) break;
+                }
+            }
             var ui = Cursor22(actor,target);
             row[key+"Readback"] = ui;
             ui["attempts"]=attempts;
