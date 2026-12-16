@@ -328,4 +328,38 @@ for changed in (False,True):
            "after.ammunition.paperCartridges":0})
     if not changed:
         reject("ManualHeld26",reason,row,[False],{"after.item.loadedAmmunition":"Paper","after.item.layerStatus":"Absent"})
+# One right-click, no originating attack order. Require the actual current item,
+# a new load of the selected kind, exactly one debit when armed and its discharge.
+for modifier in (-1, 0, 1, 2):
+    paid = modifier >= 0
+    active = dict(instanceHash=15, loadedRounds=1, loadedAmmunition="kmg.debug.lead-ball",
+                  layerStatus="Present" if paid else "Absent", record=f"actor=x;modifier={modifier};riders=0" if paid else None,
+                  deadlineTicks=56, observedTicks=9)
+    tx = dict(command=22, order=0, ai=True, same=True, committed=True, item=active,
+              origin="AutoUse", uses=9-int(paid))
+    empty = dict(instanceHash=15, loadedRounds=0)
+    row = dict(code=modifier, armed=paid, explode=modifier==1, acid=modifier==2, rolls=1, selected=True,
+               pendingOff=not paid, onBeforeDelivery=True, switchAfter=modifier==2, switched=True,
+               before=empty, after=deepcopy(empty), exactRoll=True, receipt=("live" if paid else "ordinary")+"/1/0",
+               stock=dict(leadBalls=1, blackPowder=1, paperCartridges=0), uses=9, usesAfter=tx["uses"],
+               stockAfter=dict(leadBalls=0, blackPowder=0, paperCartridges=0), inCombat=True,
+               transactions=[tx], afterChange=deepcopy(active))
+    name = "modifier-" + str(modifier)
+    check("AutomaticRound", name, row, [])
+    reject("AutomaticRound", name, row, [], {
+        "transactions":[], "transactions.0.command":0, "transactions.0.order":24,
+        "transactions.0.origin":"Background", "transactions.0.ai":False, "transactions.0.same":False,
+        "transactions.0.item.instanceHash":42, "transactions.0.committed":False, "transactions.0.uses":7,
+        "transactions.0.item.loadedAmmunition":"Paper", "inCombat":False, "selected":False,
+        "before.loadedRounds":1, "after.loadedRounds":1, "stockAfter":{}, "stock.leadBalls":2,
+        "stockAfter.blackPowder":1, "usesAfter":7, "rolls":2, "exactRoll":False, "receipt":"missing"})
+    reject("AutomaticRound", name, row, [], {"transactions":[tx, tx]})
+    if paid:
+        reject("AutomaticRound", name, row, [], {"transactions.0.item.deadlineTicks":9,
+               "transactions.0.item.record":"actor=x;modifier=8;riders=0"})
+    else:
+        reject("AutomaticRound", name, row, [], {"onBeforeDelivery":False})
+    if modifier == 2:
+        reject("AutomaticRound", name, row, [], {"switched":False, "afterChange.deadlineTicks":86,
+               "afterChange.record":"actor=x;modifier=1;riders=0"})
 print(json.dumps(cases))

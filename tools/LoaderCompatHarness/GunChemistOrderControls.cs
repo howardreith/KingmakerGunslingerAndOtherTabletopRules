@@ -413,7 +413,10 @@ namespace KmgLoaderCompatHarness
                 // Invoke the native right-click handler, without OS input or assigning AutoUseAbility.
                 typeof(ActionBarSlot).GetMethod("OnRightClick",Any).Invoke(slot,null);
                 record["selection"] = "ActionBarSlot.OnRightClick once";
+                record["screenshots"] = new JArray();
                 foreach (var w in Frames(10)) yield return w;
+                foreach (var w in CaptureGc((JArray)record["screenshots"], armFirst ? "selected-armed" : "selected-off"))
+                    yield return w;
             }
             finally { if (group.ToggleState) group.OnClick(); }
             var selected = actor.AutoUseAbility;
@@ -471,6 +474,9 @@ namespace KmgLoaderCompatHarness
                         row["usesAfter"] = Uses(actor);
                         row["stockAfter"] = stock.Counts();
                         row["selected"] = ReferenceEquals(actor.AutoUseAbility,selected);
+                        if (fight == 2 && code == 2)
+                            foreach (var w in CaptureGc((JArray)record["screenshots"], armFirst ? "second-armed" : "second-off"))
+                                yield return w;
                         Expect(AutomaticRound(row), "live auto-use " + armFirst + "/" + fight + "/" + code);
                         Game.Instance.IsPaused = false;
                         yield return GameSeconds(6.5);
@@ -509,10 +515,16 @@ namespace KmgLoaderCompatHarness
         private static bool AutomaticRound(JObject row)
         {
             int code = (int)row["code"], price = code < 0 ? 0 : 1;
-            var tx = (JArray)row["transactions"];
-            if(tx.Count != 1) return false;
+            var tx = row["transactions"] as JArray;
+            if (tx == null || tx.Count != 1 || (int?)row["rolls"] != 1) return false;
             var data = tx[0];
             var load = data["item"];
+            if ((int?)row["stock"]?["leadBalls"] != 1 || (int?)row["stock"]?["blackPowder"] != 1 ||
+                (int?)row["stock"]?["paperCartridges"] != 0 ||
+                (int?)row["stockAfter"]?["leadBalls"] != 0 || (int?)row["stockAfter"]?["blackPowder"] != 0 ||
+                (int?)row["stockAfter"]?["paperCartridges"] != 0 ||
+                load?["instanceHash"] == null || (int?)load["instanceHash"] != (int?)row["before"]?["instanceHash"] ||
+                (int?)load["instanceHash"] != (int?)row["after"]?["instanceHash"]) return false;
             if ((bool)row["pendingOff"] && (bool?)row["onBeforeDelivery"] != true) return false;
             if ((bool)row["switchAfter"] && ((bool?)row["switched"] != true ||
                 !SamePreviewItem((JObject)load,(JObject)row["afterChange"]))) return false;
