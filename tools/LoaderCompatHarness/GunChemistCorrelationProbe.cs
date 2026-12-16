@@ -54,6 +54,31 @@ namespace KmgLoaderCompatHarness
                 game.IsPaused = false;
                 yield return GameSeconds(2);
                 game.IsPaused = true;
+                // A separate uninfused cone discharge immediately before
+                // the actual transition. Carry the two original items unchanged.
+                var carryLight=new JObject();
+                row["areaEffect"]=carryLight;
+                var cone=new ItemEntityWeapon(Firearm("Blunderbuss"));
+                actor.Body.HandsEquipmentSets[2].PrimaryHand.InsertItem(cone);
+                SwitchSet(actor,2);
+                var dragon=Activatable(actor,(Kingmaker.UnitLogic.ActivatableAbilities.BlueprintActivatableAbility)
+                    Member(Cartridges(),"UseDragonsBreath"));
+                game.Player.Inventory.Add((BlueprintItem)Member(Cartridges(),"DragonsBreath"),1);
+                next.IsOn=false;
+                dragon.IsOn=true;
+                SetState(cone,EmptyNormal());
+                carryLight["load"]=ProductReload(actor,Ammo("BlackPowder"),Ammo("LeadBall"));
+                carryLight["before"]=ItemProof(cone);
+                int fans=Convert.ToInt32(ProductStatic(CueType,"Fans"));
+                UnityEngine.Random.InitState(SeedD6Pair(3,5));
+                Product(ResolutionRuntimeType).GetMethod("Execute",Any).Invoke(null,new object[]{actor,
+                    actor.Position+actor.OrientationDirection*4f});
+                carryLight["after"]=ItemProof(cone);
+                carryLight["fans"]=Convert.ToInt32(ProductStatic(CueType,"Fans"))-fans;
+                carryLight["activeAtLeave"]=Convert.ToInt32(ProductStatic(CueType,"Active"));
+                carryLight["outcome"]=(string)ProductStatic(ResolutionRuntimeType,"LastResolution");
+                dragon.IsOn=false;
+                SwitchSet(actor,0);
                 row["before"] = ItemProof(pistol);
                 row["otherBefore"] = ItemProof(plain);
                 row["usesBefore"] = Uses(actor);
@@ -67,6 +92,10 @@ namespace KmgLoaderCompatHarness
                 for (int frame = 0; frame < 10; frame++) yield return null;
                 row["mode"] = game.CurrentMode.ToString();
                 row["area"] = game.CurrentlyLoadedArea?.AssetGuid;
+                carryLight["activeAtEntry"]=Convert.ToInt32(ProductStatic(CueType,"Active"));
+                Expect((int)carryLight["before"]["loadedRounds"]==1 && (int)carryLight["after"]["loadedRounds"]==0 &&
+                    (int)carryLight["fans"]==1 && (int)carryLight["activeAtLeave"]==1 &&
+                    (int)carryLight["activeAtEntry"]==0,"fan cleanup on actual area transition");
                 if (game.CurrentMode != Kingmaker.GameModes.GameModeType.Default && game.CurrentMode != Kingmaker.GameModes.GameModeType.Pause ||
                     Kingmaker.UI.DialogMessageBox.Instance.IsShown) { findings.Add("Unexpected destination UI: " + game.CurrentMode); yield break; }
                 var holder = game.Player.Party.FirstOrDefault(u => u.UniqueId == actor.UniqueId);

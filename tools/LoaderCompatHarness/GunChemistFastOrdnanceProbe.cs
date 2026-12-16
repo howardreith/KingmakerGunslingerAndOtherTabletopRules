@@ -241,6 +241,55 @@ namespace KmgLoaderCompatHarness
                     (string)row["lastCue"] == expected : (int?)roll["applied"] == 0 && (string)roll["contact"] == null);
         }
 
+        private static int rejectedLight26;
+        private static void RejectLight26()
+        {
+            rejectedLight26++;
+            throw new InvalidOperationException("controlled disposable visual fault");
+        }
+
+        private IEnumerable<object> ContactFault26(UnitEntityData actor,UnitEntityData target,ItemEntityWeapon pistol,
+            BlueprintAbilityResource pool,ActivatableAbility next,JObject rows)
+        {
+            yield return GameSeconds(6.5);
+            actor.Stats.AdditionalAttackBonus.BaseValue=100;
+            PrepareLoad(actor,pistol,pool,next,true);
+            int uses=Uses(actor);
+            JArray Counts() => new JArray(new[]{"BlackPowder","LeadBall","PaperCartridge"}
+                .Select(key=>Game.Instance.Player.Inventory.Count(Ammo(key))));
+            var stock=Counts();
+            var show=Product(CueType).GetMethod("Show",Any);
+            var probe=Harmony12.HarmonyInstance.Create("KmgLoaderCompatHarness.LightFailure26");
+            rejectedLight26=0;
+            probe.Patch(show,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("RejectLight26",Any)));
+            try
+            {
+                foreach(var wait in FireHeld(actor,target,rows,"cue-rejected-render")) yield return wait;
+            }
+            finally { probe.Unpatch(show,Harmony12.HarmonyPatchType.Prefix,probe.Id); }
+            var row=(JObject)rows["cue-rejected-render"];
+            row["faultsInjected"]=rejectedLight26;
+            row["usesBefore"]=uses;
+            row["usesAfter"]=Uses(actor);
+            row["stockBefore"]=stock;
+            row["stockAfter"]=Counts();
+            var shots=((JArray)row["attempts"]).SelectMany(a=>a["discharges"]).ToArray();
+            var last=(JObject)row["attempts"].Last;
+            Expect(rejectedLight26==1 && (int)row["failures"]==1 && (int)row["activeAfter"]==0 &&
+                (int)row["impactCount"]==0 && (long)row["liveDischargesDelta"]==1 &&
+                (long)row["deliveriesDelta"]==1 && (int)row["itemAfter"]["loadedRounds"]==0 &&
+                (int)row["usesAfter"]==uses && JToken.DeepEquals(row["stockAfter"],stock) &&
+                shots.Length==1 && BoundRoll(last,shots[0],0,"live") && (bool)shots[0]["delivered"] &&
+                (int)shots[0]["applied"]>0 && (string)shots[0]["contact"]==null &&
+                (string)last["result"]=="Success","controlled rendering failure affected gameplay");
+            yield return GameSeconds(6.5);
+            PrepareLoad(actor,pistol,pool,next,true);
+            int rings=Convert.ToInt32(ProductStatic(CueType,"Rings"));
+            foreach(var wait in FireHeld(actor,target,rows,"cue-render-retry")) yield return wait;
+            rows["cue-render-retry"]["rings"]=Convert.ToInt32(ProductStatic(CueType,"Rings"))-rings;
+            Expect(ValidContact((JObject)rows["cue-render-retry"],0,false,false),"render recovery did not settle");
+        }
+
         private IEnumerable<object> ObserveContacts(UnitEntityData chemist, UnitEntityData target,
             ItemEntityWeapon pistol, BlueprintAbilityResource pool, ActivatableAbility next, object set, JObject rows, bool explosionOnly = false)
         {
@@ -264,6 +313,7 @@ namespace KmgLoaderCompatHarness
                 {
                     chemist.Stats.AdditionalAttackBonus.BaseValue = 100;
                     yield return GameSeconds(6.5);
+                    if(code==4) target.Descriptor.Alignment.Set(Kingmaker.Enums.Alignment.ChaoticEvil);
                     // Exploding Bullet is a class discovery. Only converted discoveries live in this dictionary.
                     var toggle = code < 1 ? null : Owned(chemist, code == 1 ?
                         (BlueprintActivatableAbility)Member(set, "ExplodingBulletToggle") : (BlueprintActivatableAbility)toggles[code]);
@@ -300,6 +350,7 @@ namespace KmgLoaderCompatHarness
                         }
                         finally { RemoveWitness(witness); }
                     }
+                    foreach(var w in ContactFault26(chemist,target,pistol,pool,next,rows)) yield return w;
                 }
             }
             finally

@@ -376,6 +376,8 @@ namespace KmgLoaderCompatHarness
                 ["creatorPool"] = Uses(chemist), ["marker"] = UsedAllowance(slinger) };
             rows["deadShot"] = row;
             bool fail = true;
+            int priorImpacts=Convert.ToInt32(ProductStatic(CueType,"Impacts"));
+            int priorRings=Convert.ToInt32(ProductStatic(CueType,"Rings"));
             long live = Counter(GunChemistRuntimeType, "LiveDischarges");
             long hits = Counter(GunChemistRuntimeType, "Deliveries");
             Action<Kingmaker.RuleSystem.Rules.RuleAttackRoll> probe = roll =>
@@ -455,6 +457,7 @@ namespace KmgLoaderCompatHarness
                     Grit(slinger) == (int)row["grit"] && Uses(chemist) == (int)row["creatorPool"] &&
                     UsedAllowance(slinger) == (bool)row["marker"], key + ": failed commitment did not preserve the paid shot");
             }
+            row["impactsBeforeRetry"]=Convert.ToInt32(ProductStatic(CueType,"Impacts"))-priorImpacts;
             execute.Invoke(null, args);
             row["afterRetry"] = ItemProof(gun);
             row["deliveryCalls"] = deliveries;
@@ -470,6 +473,14 @@ namespace KmgLoaderCompatHarness
             row["gritAfterRetry"] = Grit(slinger);
             row["liveSpent"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live;
             row["delivered"] = Counter(GunChemistRuntimeType, "Deliveries") - hits;
+            row["impactsAfterRetry"]=Convert.ToInt32(ProductStatic(CueType,"Impacts"))-priorImpacts;
+            row["ringsAfterRetry"]=Convert.ToInt32(ProductStatic(CueType,"Rings"))-priorRings;
+            row["activeAfter"]=Convert.ToInt32(ProductStatic(CueType,"Active"));
+            row["lastEffect"]=(string)ProductStatic(CueType,"Last");
+            Expect((int)row["impactsBeforeRetry"]==0 && (int)row["impactsAfterRetry"]==1 &&
+                (int)row["ringsAfterRetry"]==0 && (int)row["activeAfter"]==0 &&
+                (string)row["lastEffect"]=="Fire/"+target.UniqueId+"/"+chemist.UniqueId+"/0",
+                "Dead Shot probe or retry created an unbound visual");
             Expect(deliveries == 1 && (long)row["liveSpent"] == 1 && (long)row["delivered"] == 1 &&
                 (bool)row["markerAtCommit"] && (long)row["deliveryTicks"] > (long)row["liveBefore"]["deadlineTicks"] &&
                 (int)row["afterRetry"]["loadedRounds"] == 0 && Grit(slinger) == (int)row["grit"] - 1,
