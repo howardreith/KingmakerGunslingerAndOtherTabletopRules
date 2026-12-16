@@ -491,7 +491,10 @@ namespace KmgLoaderCompatHarness
                 if (controller.State.SelectedClass != alchemist) yield break;
                 foreach (object w in Frames(30)) yield return w;
                 var items = UnityEngine.Object.FindObjectsOfType<CharBuildSelectorItem>().Where(item => item != null && item.gameObject.activeInHierarchy).ToList();
-                var ordered = items.Where(item => item.Archetype != null && item.CharacterClass == alchemist)
+                // The native selector stores either a class or an archetype.
+                // Compare *all* active archetype rows in visual order, including
+                // any unexpected rows, to the selected Alchemist catalog.
+                var ordered = items.Where(item => item.Archetype != null)
                     .OrderByDescending(item => item.transform.position.y).ToList();
                 record["drawnIds"] = new JArray(ordered.Select(item => item.Archetype.AssetGuid));
                 record["catalogIds"] = new JArray(alchemist.Archetypes.Select(a => a.AssetGuid));
@@ -529,7 +532,9 @@ namespace KmgLoaderCompatHarness
                         ["y"]=new JArray(lo.y,hi.y),["visible"]=ok,["text"]=new JArray(texts.Select(t=>t.text)) });
                 }
                 record["neighborRows"]=visible;
-                record["visibleOrder"]=visible.Count==(stacked?3:2) && visible.All(v=>(bool)v["visible"]);
+                record["visibleOrder"]=index>0 && visible.Count==(stacked?3:2) &&
+                    (string)visible[1]["id"]==GunChemistArchetypeGuid &&
+                    visible.All(v=>(bool)v["visible"] && v["text"].Values<string>().Any(t=>!string.IsNullOrWhiteSpace(t)));
                 foreach (object w in CaptureGc(photos,kind+"-neighbors")) yield return w;
                 var image = (Image)Member(row, "m_ItemIcon");
                 record["rowDrawsPicture"] = image != null && image.isActiveAndEnabled && image.sprite != null;
