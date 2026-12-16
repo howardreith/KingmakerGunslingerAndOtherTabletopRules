@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using Kingmaker.UI.AbilityTarget;
+using Kingmaker.UI.Tooltip;
 using Harmony12;
 using Kingmaker;
 using Kingmaker.EntitySystem.Entities;
@@ -329,33 +330,55 @@ namespace KingmakerGunslinger.Firing
         {
             private static void Postfix(AbilityData __instance, ref string __result)
             {
-                var bp = __instance.Blueprint;
-                if (bp == null || __instance.Caster == null || BlueprintBootstrap.BasicAmmunition == null) return;
-                bool reload = ReferenceEquals(bp, BlueprintBootstrap.ReloadTestMusketAbility);
-                bool scatter = bp.ComponentsArray.Any(c => c is Scatter.ScatterShotAbilityLogic);
-                bool breath = bp.ComponentsArray.Any(c => c is DragonsBreathConeAbilityLogic);
-                if (!reload && !scatter && !breath) return;
-                var actor = __instance.Caster.Unit;
-                foreach (var item in FirearmUseEligibility.HeldFirearms(actor))
+                AppendHandDetails(__instance, ref __result);
+            }
+        }
+
+        // The 2.1.7b palette template reads the blueprint's description directly.
+        // Keep these lines on the current tooltip only. Blueprint-only views
+        // have no caster and must not inherit the selected character's equipment.
+        [HarmonyPatch(typeof(DescriptionTemplatesAbility), "AbilityDescription")]
+        private static class PaletteTooltip
+        {
+            private static void Prefix(DescriptionBricksBox box, TooltipData data)
+            {
+                if (box == null || data == null) return;
+                var ability = data.Ability?.Data ?? data.AbilityData;
+                string lines = string.Empty;
+                AppendHandDetails(ability, ref lines);
+                if (lines.Length != 0)
+                    box.Add(DescriptionTemplatesBase.Bricks.SimpleText).SetText(lines.TrimStart('\n'));
+            }
+        }
+
+        private static void AppendHandDetails(AbilityData ability, ref string text)
+        {
+            var bp = ability?.Blueprint;
+            if (bp == null || ability.Caster?.Unit?.Body == null || BlueprintBootstrap.BasicAmmunition == null) return;
+            bool reload = ReferenceEquals(bp, BlueprintBootstrap.ReloadTestMusketAbility);
+            bool scatter = bp.ComponentsArray?.Any(c => c is Scatter.ScatterShotAbilityLogic) == true;
+            bool breath = bp.ComponentsArray?.Any(c => c is DragonsBreathConeAbilityLogic) == true;
+            if (!reload && !scatter && !breath) return;
+            var actor = ability.Caster.Unit;
+            foreach (var item in FirearmUseEligibility.HeldFirearms(actor))
+            {
+                if (!Hydrated(item)) continue;
+                var info = Describe(actor, item);
+                text += "\n" + T(ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon, item) ?
+                    "Main hand" : "Off hand") + " · " + item.Name + " · " + info.Label;
+                if (scatter)
                 {
-                    if (!Hydrated(item)) continue;
-                    var info = Describe(actor, item);
-                    __result += "\n" + T(ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon, item) ?
-                        "Main hand" : "Off hand") + " · " + item.Name + " · " + info.Label;
-                    if (scatter)
-                    {
-                        var refusal = CartridgeResolutionRuntime.ScatterRefusal(item);
-                        if (refusal != null) { __result += " " + T(refusal); continue; }
-                    }
-                    if (breath && !CartridgeResolutionRuntime.HoldsDragonsBreath(item)) continue;
-                    var live = GunChemistRuntime.PreviewLayer(item);
-                    if (!reload && live != null && OrdnanceConversionDamage.ExchangesDamage(live.RiderFlags))
-                        __result += "\n" + T(AreaWarning(live.ModifierCode));
-                    if (reload && info.Supply == SelectedCartridgeSupply.DragonsBreath &&
-                        GunChemistRuntime.DispellingArmed(actor.Descriptor) &&
-                        (GunChemistRuntime.IntentArmed(actor.Descriptor) || GunChemistRuntime.InfuseFullAttackArmed(actor.Descriptor)))
-                        __result += "\n" + T(AreaWarning(GunChemistRuntime.ArmedModifier(actor.Descriptor)));
+                    var refusal = CartridgeResolutionRuntime.ScatterRefusal(item);
+                    if (refusal != null) { text += " " + T(refusal); continue; }
                 }
+                if (breath && !CartridgeResolutionRuntime.HoldsDragonsBreath(item)) continue;
+                var live = GunChemistRuntime.PreviewLayer(item);
+                if (!reload && live != null && OrdnanceConversionDamage.ExchangesDamage(live.RiderFlags))
+                    text += "\n" + T(AreaWarning(live.ModifierCode));
+                if (reload && info.Supply == SelectedCartridgeSupply.DragonsBreath &&
+                    GunChemistRuntime.DispellingArmed(actor.Descriptor) &&
+                    (GunChemistRuntime.IntentArmed(actor.Descriptor) || GunChemistRuntime.InfuseFullAttackArmed(actor.Descriptor)))
+                    text += "\n" + T(AreaWarning(GunChemistRuntime.ArmedModifier(actor.Descriptor)));
             }
         }
 
