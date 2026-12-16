@@ -419,6 +419,7 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistDiscoveryGraphStacking": routine = GunChemistDiscoveryGraph(true); break;
                     case "gunChemistAcceptanceCartridgeEdges": routine = GunChemistAcceptanceCartridgeEdges(); break;
                     case "gunChemistRulesUi": routine = GunChemistRulesUi(); break;
+                    case "gunChemistTooltips26": routine = GunChemistTooltips26(); break;
                     case "gunChemistPresentation": routine = GunChemistPresentation(); break;
                     case "gunChemistReviewStarter": routine = GunChemistReviewStarter(); break;
                     case "gunChemistReviewOrders": routine = GunChemistReviewOrders(); break;

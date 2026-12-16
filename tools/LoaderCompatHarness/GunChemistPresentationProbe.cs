@@ -310,6 +310,115 @@ namespace KmgLoaderCompatHarness
             foreach (object w in Frames(18)) yield return w;
         }
 
+        // Native palette tooltip requests only. This fixture never acquires the desktop pointer.
+        private IEnumerator<object> GunChemistTooltips26()
+        {
+            var rows = new JObject();
+            var photos = new JArray();
+            rows["captures"] = photos;
+            Record["actionTips"] = rows;
+            Game.Instance.IsPaused=true;
+            using (var ammo=new AmmunitionScope())
+            {
+                ammo.Exactly(16,16,16);
+                foreach(int level in new[] { 1, 2, 8 })
+                {
+                    var actor=StarterCompanion(Near(3f,level==8 ? -2f : (float)level));
+                    actor.Descriptor.Stats.Intelligence.BaseValue=18;
+                    Level(actor,ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
+                        ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid),level);
+                    var set=ProductStatic(GunChemistRuntimeType,"Blueprints");
+                    if(level==8) actor.Descriptor.AddFact((BlueprintFeature)Member(set,"FastOrdnance"));
+                    var pool=(BlueprintAbilityResource)Member(set,"Resource");
+                    actor.Descriptor.Resources.Restore(pool);
+                    var primary=Equip(actor,Firearm("Pistol"));
+                    SetState(primary,EmptyNormal());
+                    PaperMode(actor,level==8);
+                    Toggle(actor).IsOn=true;
+                    ProductReload(actor,Ammo("BlackPowder"),Ammo("LeadBall"));
+                    Toggle(actor).IsOn=false;
+                    PaperMode(actor,level!=8);
+                    if(level==8)
+                    {
+                        var other=new ItemEntityWeapon(Firearm("Pistol"));
+                        actor.Body.SecondaryHand.InsertItem(other);
+                        SetRounds(other,true);
+                        actor.View.HandsEquipment.UpdateAll();
+                    }
+                    foreach(var w in TooltipPage26(actor,level,rows,photos,false)) yield return w;
+                    if(level!=8) continue;
+                    var cone=Equip(actor,Firearm("Blunderbuss"));
+                    var craft=Crafting();
+                    Game.Instance.Player.Inventory.Add(craft.Dragon,2);
+                    var breath=Activatable(actor,(BlueprintActivatableAbility)Member(Cartridges(),"UseDragonsBreath"));
+                    breath.IsOn=true;
+                    SetState(cone,EmptyNormal());
+                    ProductReload(actor,Ammo("BlackPowder"),Ammo("LeadBall"));
+                    breath.IsOn=false;
+                    PaperMode(actor,true);
+                    foreach(var w in TooltipPage26(actor,level,rows,photos,true)) yield return w;
+                }
+            }
+        }
+
+        private IEnumerable<object> TooltipPage26(UnitEntityData actor,int level,JObject rows,JArray photos,bool cone)
+        {
+            SelectAsPlayer(actor);
+            foreach(var w in Frames(32)) yield return w;
+            var group=ActionBarManager.Instance.Group.GroupElements.First(v=>v.SlotType==ActionBarSlotType.ActivatableAbility);
+            if(!group.ToggleState) group.OnClick();
+            foreach(var w in Frames(25)) yield return w;
+            try
+            {
+                var slots=group.GetComponentsInChildren<ActionBarGroupSlot>(false);
+                var names=cone ? new[]{"ReloadTestMusket","ScatterShot","GunChemist_DragonsBreathCone"} :
+                    level==8 ? new[]{"ReloadTestMusket","GunChemist_InfuseFullAttack"} :
+                    new[]{"ReloadTestMusket","GunChemist_InfuseNextReload"};
+                foreach(var name in names)
+                {
+                    string key=(cone?"cone":"level"+level)+"-"+name;
+                    var unit=Kingmaker.UI.Selection.SelectionManager.Instance.GetSingleSelectedUnit();
+                    var first=actor.Body.PrimaryHand.MaybeWeapon;
+                    var second=actor.Body.SecondaryHand.MaybeWeapon;
+                    var proof=new JObject { ["selected"]=unit==actor,["uses"]=Uses(actor),
+                        ["primary"]=ItemProof(first),["secondary"]=ItemProof(second) };
+                    rows[key]=proof;
+                    var slot=slots.SingleOrDefault(s=>(SlotFact(s) as BlueprintScriptableObject)?.name.StartsWith(
+                        "KMG_"+name+"_",StringComparison.Ordinal)==true);
+                    if(slot==null) { Expect(false,"palette slot "+key); continue; }
+                    RevealIconRow(slot.transform);
+                    var trigger=(TooltipTrigger)Member(slot,"Tooltip");
+                    foreach(var w in Frames(12)) yield return w;
+                    try
+                    {
+                        trigger.ShowTooltipManual(true);
+                        foreach(var w in Frames(35)) yield return w;
+                        var visible=UnityEngine.Object.FindObjectsOfType<TMPro.TextMeshProUGUI>().Where(t=>t.isActiveAndEnabled &&
+                            !t.canvasRenderer.cull && !string.IsNullOrEmpty(t.text) &&
+                            (t.text.Contains("Next reload") || t.text.Contains("Infuse") || t.text.Contains("ordnance"))).ToArray();
+                        proof["visibleText"]=new JArray(visible.Select(t=>Plain(t.text)));
+                        proof["truncated"]=new JArray(visible.Where(t=>t.isTextTruncated).Select(t=>t.name));
+                        var words=string.Join(" ",visible.Select(t=>Plain(t.text)));
+                        bool pair=level==8 && !cone;
+                        bool mode=name.Contains("Infuse");
+                        bool matching=mode ? words.Contains(level==8?"Infuse Full Attack":"Infuse Reloads") :
+                            words.Contains("Main hand") && words.Contains("Loaded · "+(cone?"Dragon’s Breath · Ordinary":
+                            pair?"Paper · Infused":"Basic · Infused")) && words.Contains("Next reload · "+(pair?"Basic":"Paper")) &&
+                            (!pair || words.Contains("Off hand") && words.Contains("Loaded · Basic · Ordinary") &&
+                                words.Split(new[]{"Next reload · Basic"},StringSplitOptions.None).Length==3);
+                        proof["matches"]=matching;
+                        foreach(var w in CaptureGc(photos,"tip-"+key)) yield return w;
+                        Expect((bool)proof["selected"] && matching && !proof["truncated"].Any() &&
+                            (int)proof["uses"]==Uses(actor) && SamePreviewItem((JObject)proof["primary"],ItemProof(first)) &&
+                            (!pair || SamePreviewItem((JObject)proof["secondary"],ItemProof(second))),"visible palette tooltip "+key);
+                    }
+                    finally { trigger.ShowTooltipManual(false); trigger.OnPointerExit(null); }
+                    foreach(var w in Frames(12)) yield return w;
+                }
+            }
+            finally { if (group.ToggleState) group.OnClick(); }
+        }
+
         private IEnumerator<object> GunChemistRulesUi()
         {
             var photos = new JArray();

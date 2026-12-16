@@ -19,6 +19,21 @@ namespace KmgLoaderCompatHarness
 {
     internal sealed partial class DeedLifecycleProbe
     {
+        private IEnumerable<object> AreaBar26(UnitEntityData unit, JObject row, bool place)
+        {
+            Game.Instance.IsPaused = true;
+            var sample = new JObject();
+            row[place ? "barBefore" : "barAfter"] = sample;
+            BarSlots24(unit,0,place,sample);
+            SelectAsPlayer(unit);
+            var rig = UnityEngine.Object.FindObjectOfType<Kingmaker.View.CameraRig>();
+            if (rig!=null) rig.ScrollToImmediately(unit.Position);
+            foreach(var w in Frames(40)) yield return w;
+            sample["selected"]=Kingmaker.UI.Selection.SelectionManager.Instance.GetSingleSelectedUnit()==unit;
+            Expect((bool)sample["selected"],"recipe bar selection");
+            foreach(var w in CaptureGc((JArray)row["photos"],place?"craft-mansion":"craft-oleg")) yield return w;
+        }
+
         private IEnumerator<object> GunChemistAreaCarry()
         {
             var game = Game.Instance;
@@ -40,6 +55,8 @@ namespace KmgLoaderCompatHarness
             using (var ammo = new AmmunitionScope())
             {
                 ammo.Exactly(8, 8, 8);
+                row["photos"] = new JArray();
+                foreach (var w in AreaBar26(actor, row, true)) yield return w;
                 var made = new JObject();
                 row["craft"] = made;
                 foreach (object step in CraftByCommand(actor, craft.CraftFlare, made)) yield return step;
@@ -116,6 +133,8 @@ namespace KmgLoaderCompatHarness
                     (int)row["otherAfter"]["loadedRounds"] == 1 && (string)row["otherAfter"]["layerStatus"] == "Absent" &&
                     (int)row["usesAfter"] == (int)row["usesBefore"] && (long)row["moneyBefore"] == (long)row["moneyAfter"] &&
                     (bool)row["marker"], "area carry changed item ownership, lifetime, wallet, allowance or resource");
+
+                foreach (var w in AreaBar26(holder, row, false)) yield return w;
 
                 // Only use existing vendor parts on actual area actors. Story and dialog publication remain native.
                 var actors = new JArray();
