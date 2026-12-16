@@ -104,9 +104,9 @@ namespace KingmakerGunslinger.GunChemist
             return cast != null && (cast.Item == null || !ReferenceEquals(cast.Item, quotedItem));
         }
 
-        internal static bool OpeningWithdrawn(object pendingActor, object executor, bool stillSelected)
+        internal static bool OpeningWithdrawn(object pendingActor, object executor, bool stillSelected, bool lostTarget)
         {
-            return pendingActor != null && (!ReferenceEquals(pendingActor, executor) || !stillSelected);
+            return pendingActor != null && (!ReferenceEquals(pendingActor, executor) || !stillSelected || lostTarget);
         }
 
         internal static bool BackgroundAllowed(bool ownsOrder, bool selected, bool sameBinding, bool current)

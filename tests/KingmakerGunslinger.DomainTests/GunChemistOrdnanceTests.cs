@@ -216,11 +216,14 @@ namespace KingmakerGunslinger.DomainTests
         internal static void WithdrawnOpening()
         {
             var actor = new object();
-            Assertions.True(ReloadCast.OpeningWithdrawn(actor, actor, false), "disabled after acceptance");
-            Assertions.True(ReloadCast.OpeningWithdrawn(actor, new object(), true), "executor mismatch");
-            Assertions.False(ReloadCast.OpeningWithdrawn(actor, actor, true), "still selected");
-            Assertions.False(ReloadCast.OpeningWithdrawn(null, actor, false), "manual without auto-use");
-            Assertions.False(ReloadCast.OpeningWithdrawn(null, actor, true), "background");
+            Assertions.True(ReloadCast.OpeningWithdrawn(actor, actor, false, false), "disabled after acceptance");
+            Assertions.True(ReloadCast.OpeningWithdrawn(actor, new object(), true, false), "executor mismatch");
+            Assertions.False(ReloadCast.OpeningWithdrawn(actor, actor, true, false), "still selected");
+            Assertions.False(ReloadCast.OpeningWithdrawn(null, actor, false, false), "manual without auto-use");
+            Assertions.False(ReloadCast.OpeningWithdrawn(null, actor, true, false), "background");
+            Assertions.True(ReloadCast.OpeningWithdrawn(actor, actor, true, true), "dead enemy on an accepted auto opening");
+            Assertions.False(ReloadCast.OpeningWithdrawn(null, actor, false, true), "manual has no pending enemy");
+            Assertions.False(ReloadCast.OpeningWithdrawn(null, actor, true, true), "background has no pending enemy");
         }
 
         internal static void MissingOrderQuote()
@@ -253,6 +256,22 @@ namespace KingmakerGunslinger.DomainTests
             var paid = new HandResources(1, false, false, false);
             var held = new[] { PlannedAttackHand.Primary, PlannedAttackHand.Secondary };
             var limb = new[] { held[0], held[1], PlannedAttackHand.Other };
+            foreach (bool single in new[] { false, true })
+            {
+                var expectedCounts = single ? new[] { 0, 1, 1 } : new[] { 0, 1, 2 };
+                var order = new System.Collections.Generic.List<PlannedAttackHand>(held);
+                for (int i = 0; i < expectedCounts.Length; ++i)
+                {
+                    if (i > 0) order.Add(PlannedAttackHand.Other);
+                    string label;
+                    int count = AttackPreviewText.Denied(order, held, single, ready, live, x => x, out label);
+                    string key = "denied alternatives=" + i + " single=" + single;
+                    Assertions.Equal(expectedCounts[i], count, key);
+                    string prefix = expectedCounts[i] == 1 ? "1 attack" : "×" + expectedCounts[i];
+                    Assertions.Equal(prefix + " · Main hand · " + ready + "\nOff hand · " + live + "\n" +
+                        (i == 0 ? "This character cannot fire this weapon right now." : other), label, key + " label");
+                }
+            }
             foreach (string key in new[]{"bothOff","bothOn","denied","deniedLimb","main","off","spent","spentOff","empty","limb"})
             {
                 bool denied = key.StartsWith("denied", StringComparison.Ordinal);
@@ -265,7 +284,9 @@ namespace KingmakerGunslinger.DomainTests
                 var second = denied || right ? good : key == "spentOff" ? paid : key == "empty" ? dry : bad;
                 var plan = denied ? null : DualFirearmAttackPlanPolicy.PlanFullAttack(alternative ? limb : held,
                     first, second, 0, false, new OrdnanceBudget(key=="spent",key=="spentOff",spent,false,false,InfusionMode.NextReload,1));
-                int count = denied ? (alternative ? 1 : 0) : plan.AvailableCount;
+                string deniedLabel;
+                int count = denied ? AttackPreviewText.Denied(alternative ? limb : held, held, false, ready, ready,
+                    x => x, out deniedLabel) : plan.AvailableCount;
                 var why = AttackPreviewText.Limit(plan, alternative, both || key=="off", both || key=="main",
                     spent ? "One infused shot per round." : key=="bothOn" || key=="empty" ? none : off);
                 string expected = alternative ? other : denied ? "This character cannot fire this weapon right now." :

@@ -212,16 +212,16 @@ namespace KingmakerGunslinger.Firing
             }
         }
 
-        // The selection can be withdrawn after the opening reload has been
-        // accepted but before Tick charges its action. Test only the pending
-        // opening owned by this command. A manual copy can use the same slot.
+        // The reload targets the caster, so native target validation cannot see
+        // the enemy dying between acceptance and Tick. Only reject a lost target
+        // here. Range, authority and plan checks still run at delivery.
         internal static bool WithdrawnOpening(UnitUseAbility command)
         {
             PendingAttack pending;
             lock (PendingGate)
                 if (command == null || !Pending.TryGetValue(command, out pending)) return false;
             return GunChemist.ReloadCast.OpeningWithdrawn(pending.Executor, command.Executor,
-                IsReloadAutoUse(command.Executor));
+                IsReloadAutoUse(command.Executor), pending.Target?.Descriptor?.State.IsDead != false);
         }
 
         internal static bool? PrecedesAttack(UnitUseAbility command, UnitEntityData actor,

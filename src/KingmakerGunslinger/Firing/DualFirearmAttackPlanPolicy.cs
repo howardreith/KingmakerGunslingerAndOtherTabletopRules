@@ -8,6 +8,22 @@ namespace KingmakerGunslinger.Firing
     // before planning. Never infer an item's present condition from its next reload.
     internal static class AttackPreviewText
     {
+        // A denied firearm does not remove earned non-firearm entries. Single
+        // execution can select only one of them, even with several natural attacks.
+        internal static int Denied<T>(IList<T> order, ICollection<T> firearms, bool single,
+            string main, string off, Func<string, string> translate, out string label)
+        {
+            int count = 0;
+            foreach (var entry in order)
+            {
+                if (firearms.Contains(entry)) continue;
+                count++;
+                if (single) break;
+            }
+            label = Format(count, count > 0, main, off, Limit(null, count > 0, false, false, null), translate);
+            return count;
+        }
+
         internal static string Limit(DualFirearmAttackPlan plan, bool otherWhenDenied,
             bool mainWrecked, bool offWrecked, string handReason)
         {

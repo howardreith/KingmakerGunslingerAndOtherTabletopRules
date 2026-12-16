@@ -287,12 +287,7 @@ namespace KingmakerGunslinger.Firing
             }
             var other = off == null ? null : Describe(actor, off);
             if (!FirearmUseEligibility.MayFire(actor))
-            {
-                int others = order.Count(x => !items.Contains(x));
-                label = AttackPreviewText.Format(others, others > 0, info.Label, other?.Label,
-                    AttackPreviewText.Limit(null, others > 0, false, false, null), T);
-                return others;
-            }
+                return AttackPreviewText.Denied(order, items, single, info.Label, other?.Label, T, out label);
             var hands = order.Select(item => ReferenceEquals(item, main) ? PlannedAttackHand.Primary :
                 off != null && ReferenceEquals(item, off) ? PlannedAttackHand.Secondary : PlannedAttackHand.Other).ToList();
             int stock = 0;
