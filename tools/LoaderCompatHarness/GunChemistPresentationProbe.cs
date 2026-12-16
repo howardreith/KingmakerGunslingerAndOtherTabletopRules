@@ -395,18 +395,24 @@ namespace KmgLoaderCompatHarness
                         foreach(var w in Frames(35)) yield return w;
                         var visible=UnityEngine.Object.FindObjectsOfType<TMPro.TextMeshProUGUI>().Where(t=>t.isActiveAndEnabled &&
                             !t.canvasRenderer.cull && !string.IsNullOrEmpty(t.text) &&
-                            (t.text.Contains("Next reload") || t.text.Contains("Infuse") || t.text.Contains("ordnance"))).ToArray();
+                            (t.text.Contains("Next reload") || t.text.Contains("Infuse") || t.text.Contains("ordnance") ||
+                            t.text.Contains("Main hand") || t.text.Contains("Off hand"))).ToArray();
                         proof["visibleText"]=new JArray(visible.Select(t=>Plain(t.text)));
                         proof["truncated"]=new JArray(visible.Where(t=>t.isTextTruncated).Select(t=>t.name));
                         var words=string.Join(" ",visible.Select(t=>Plain(t.text)));
                         bool pair=level==8 && !cone;
                         bool mode=name.Contains("Infuse");
-                        bool matching=mode ? words.Contains(level==8?"Infuse Full Attack":"Infuse Reloads") :
+                        bool matching=mode ? words.Contains(level==8?"Infuse opening and manual reloads":"Infuse each manual reload") &&
+                            words.Contains("one daily use") && !words.Contains("Next reload · ") :
                             words.Contains("Main hand") && words.Contains("Loaded · "+(cone?"Dragon’s Breath · Ordinary":
                             pair?"Paper · Infused":"Basic · Infused")) && words.Contains("Next reload · "+(pair?"Basic":"Paper")) &&
                             (!pair || words.Contains("Off hand") && words.Contains("Loaded · Basic · Ordinary") &&
                                 words.Split(new[]{"Next reload · Basic"},StringSplitOptions.None).Length==3);
                         proof["matches"]=matching;
+                        proof["textBounds"]=new JArray(visible.Select(t=>new JObject {
+                            ["name"]=t.name,["size"]=t.fontSize,["truncated"]=t.isTextTruncated,
+                            ["width"]=t.rectTransform.rect.width,["height"]=t.rectTransform.rect.height,
+                            ["alpha"]=t.color.a*t.canvasRenderer.GetAlpha() }));
                         foreach(var w in CaptureGc(photos,"tip-"+key)) yield return w;
                         Expect((bool)proof["selected"] && matching && !proof["truncated"].Any() &&
                             (int)proof["uses"]==Uses(actor) && SamePreviewItem((JObject)proof["primary"],ItemProof(first)) &&
