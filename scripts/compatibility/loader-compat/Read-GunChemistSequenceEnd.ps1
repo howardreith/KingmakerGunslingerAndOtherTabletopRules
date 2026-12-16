@@ -47,13 +47,50 @@ function Test-ExhaustedPlanAfterSuccess($Row,[string]$Name) {
 }
 
 $raw = [Newtonsoft.Json.Linq.JObject]::Parse([IO.File]::ReadAllText((Resolve-Path -LiteralPath $ResultPath).Path))
+if ($raw['status'].ToString() -cne 'failed') { throw 'Expected the original failure.' }
 $probe = $raw['kmgDeedLifecycle_sequence-reloads']
-if ($raw['status'].ToString() -cne 'failed' -or $probe['script'].ToString() -cne 'gunChemistSequenceReloads') {
-    throw 'Expected the original failed sequence probe.'
+$iteratives = $raw['kmgDeedLifecycle_iteratives']
+if ($null -ne $probe -and $null -eq $iteratives -and $probe['script'].ToString() -ceq 'gunChemistSequenceReloads') {
+    $rows = $probe['sequenceReloads']
+} elseif ($null -eq $probe -and $null -ne $iteratives -and $iteratives['script'].ToString() -ceq 'gunChemistIteratives') {
+    $receipt = $type.GetMethod('NaturalIteratives',$flags)
+    $rows = $iteratives['iteratives']['level15']
+    $pair = $iteratives['iteratives']['level8']
+} else { throw 'Wrong or ambiguous sequence probe.' }
+
+function Test-SuccessfulPair($Row,[string]$Name) {
+    $args2 = [object[]]::new(2)
+    $args2[0] = $Row
+    $args2[1] = $Name
+    $args1 = [object[]]::new(1)
+    $args1[0] = $Row
+    if (!$receipt.Invoke($null,$args2) -or !$actions.Invoke($null,$args1)) { return $false }
+    $sample = $Row.ToString() | ConvertFrom-Json
+    $events = @($sample.lifecycle)
+    if ($sample.alchemistLevel -ne 8 -or $sample.valid -ne $true -or
+        $sample.commandResult -cne 'Success' -or $events.Count -ne 4) { return $false }
+    foreach ($i in 0,2) {
+        if ($events[$i].event -cne 'advance' -or $events[$i].started -ne $true -or
+            $events[$i].planRemaining -ne $true -or $events[$i+1].event -cne 'action') { return $false }
+    }
+    return $true
 }
 $count = 0
 foreach ($name in 'normal','full','armDuring','offDuring') {
-    $row = $probe['sequenceReloads'][$name]
+    $row = $rows[$name]
+    if ($null -ne $iteratives) {
+        if ($row['alchemistLevel'].ToString() -cne '15' -or !(Test-SuccessfulPair $pair[$name] $name)) {
+            throw "Missing the matched level 15 and 8 controls for $name"
+        }
+        foreach ($bad in 'commandResult','lifecycle[3].result','lifecycle[2].started','boundRolls[1].targetId') {
+            $copy = $pair[$name].DeepClone()
+            $value = if ($bad.EndsWith('.started')) { $false } else { 'Interrupt' }
+            $copy.SelectToken($bad).Replace([Newtonsoft.Json.Linq.JToken]::FromObject($value))
+            if (Test-SuccessfulPair $copy $name) { throw "Accepted $name $bad" }
+            $count++
+        }
+        "$name level 8 completed two actions with terminal Success."
+    }
     if (!(Test-ExhaustedPlanAfterSuccess $row $name)) { throw "Unexplained command ending in $name" }
     $events = $row['lifecycle']
     $last = $events.Count-3
