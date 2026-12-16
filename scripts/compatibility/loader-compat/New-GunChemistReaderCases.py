@@ -197,4 +197,39 @@ reject("ValidPaidReactionStart21","start",start,[],{
     "spent":False, "engaged":False, "ready":False, "free":False, "paper":0,
     "main.loadedRounds":1, "off.loadedRounds":0, "off.layerStatus":"Absent",
     "off.instanceHash":3, "off.deadlineTicks":200})
+paid = deepcopy(start)
+paid.update(held=True,engagedByFoe=True,threatens=True,budget=1,canAct=True,foe="foe")
+paid["off"].update(loadedAmmunition="kmg.ammunition.paper-cartridge",record="immutable")
+shot = dict(ordinal=0,receipt=51,slot="main",target="foe",result="ordinary/1/0",actor="pc",
+            bound=True,item=3,roll=46,command=42)
+event = dict(paidStart=paid,beforeSpend=[paid["main"],paid["off"]],heldBeforeSpend=True,
+             allowanceTarget="setup",foe="foe",victimId="original",actorId="pc",
+             itemsBefore=[paid["main"],paid["off"]],itemsAfter=[paid["main"],paid["off"]],
+             itemAtLoss=paid["main"],heldAtIssue=True,heldAtEnd=True,spent=True,finishedInTime=True,
+             isFullAttack=True,usesSpent=0,liveDischarges=0,reactionRolls=1,pendingCancelled=True,
+             settled=True,outstandingAtLoss=True,early=False,ticket=13,reserved=1,lossFrame=50,
+             settledFrame=54,originalTarget="original",targetAtLoss="original",
+             ammunitionBefore=dict(paperCartridges=1),ammunitionAfter=dict(paperCartridges=0),
+             attackRolls=1,commits=[shot],actions=[dict(kind="commit",frame=55,afterSettlement=True),
+             dict(kind="attack",frame=56,afterSettlement=True)],commandHash=42,mainReceipt=51,
+             reactions=[dict(outcome="Taken",foe="foe",target="pc")])
+# Independent snapshots, just as in the recorded JSON.
+event=json.loads(json.dumps(event))
+check("ValidPaidReaction22","paid hand retained",event,[])
+reject("ValidPaidReaction22","paid",event,[],{
+    "itemsAfter.1.loadedRounds":0, "itemsAfter.1.loadedAmmunition":"Basic",
+    "commits":[dict(shot,slot="off",item=4)],
+    "commits.0.item":4, "commits.0.slot":"off", "commits.0.command":45,"commits.0.actor":"other",
+    "commits.0.receipt":52,"commits.0.target":"original","commits.0.ordinal":1,
+    "commits.0.bound":False,"commits.0.result":"live/1/0","attackRolls":0,
+    "outstandingAtLoss":False,"targetAtLoss":"other","ticket":0,"reserved":0,
+    "reactions.0.foe":"other","reactions.0.outcome":"TimedOut","lossFrame":55,
+    "actions.0.afterSettlement":False,"actions.1.frame":52,"early":True,"ammunitionAfter.paperCartridges":1,
+    "usesSpent":1,"liveDischarges":1,"heldAtEnd":False,"paidStart.engagedByFoe":False,
+    "paidStart.threatens":False,"paidStart.canAct":False,"paidStart.budget":0,"paidStart.spent":False,
+    "allowanceTarget":"foe", "itemsAfter.1.deadlineTicks":205,"itemsAfter.1.observedTicks":201,
+    "itemsBefore.1.layerStatus":"Expired","itemsAfter.1.record":"","paidStart.off.instanceHash":5,
+    "beforeSpend.1.loadedRounds":0,"itemsAfter.0.instanceHash":5})
+check("ValidPaidReaction22","extra bound attack",
+      dict(event,attackRolls=2,commits=[shot,dict(shot,roll=47,receipt=52,ordinal=1)]),[],False)
 print(json.dumps(cases))
