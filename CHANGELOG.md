@@ -1,3 +1,10 @@
+## 0.0.210 - Gun Chemist
+
+- Choose Gun Chemist at your first Alchemist level with Gunslinger content enabled. Alchemical Ordnance replaces bombs. You can prepare one round, infuse opening reloads or use Fast Ordnance for eligible full attacks.
+- Craft Flare and Dragon's Breath Cartridges. Both are player-made only. The four ammunition recipes share one allowance per crafter per rest.
+- Reload tooltips separate each current load from its next supply and price. An automatic opening now stops before spending Move if its target has died. A single attack preview counts at most one eligible alternative.
+- All 7,957 previous blueprint entries are preserved. The 55 additions bring the total to 8,012. See the [player guide](docs/GUN-CHEMIST-PLAYER-GUIDE.md) and [release notes](docs/RELEASE-NOTES-0.0.210.md).
+
 ## 0.0.209 - Fewer mod weapons in the campaign Tenebrous Depths shop
 
 - In the main campaign, Honest Guy's Tenebrous Depths shop now sells only two of the mod's weapons: the +1 Blunderbuss and, with the Elven Branched Spear module on, the +1 Cold Iron Elven Branched Spear. The roguelike Honest Guy keeps the full set, and Xelliren still sells the ammunition and Gunsmith's Kit.
