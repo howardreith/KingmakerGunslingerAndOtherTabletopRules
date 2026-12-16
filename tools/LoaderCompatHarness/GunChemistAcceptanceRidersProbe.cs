@@ -189,6 +189,7 @@ namespace KmgLoaderCompatHarness
                     UnitEntityData miss = Dummy(slinger, ahead - side * 0.8f);
                     UnitEntityData large = LargeHostile(slinger, ahead + slinger.OrientationDirection * 1.6f);
                     UnitEntityData ally = SpawnFriendly("RiderAlly", ahead + slinger.OrientationDirection * 0.4f);
+                    var neutral=code==5 ? Neutral25(slinger,ahead-slinger.OrientationDirection*1.2f) : null;
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(0.5);
                     Game.Instance.IsPaused = true;
@@ -218,7 +219,10 @@ namespace KmgLoaderCompatHarness
                         .Invoke(resolver, new object[] { slinger, hit })).Cast<UnitEntityData>().Where(unit => unit != null).ToArray();
                     row["nativeTargets"] = new JArray(native.Select(unit => unit.UniqueId));
                     row["shooter"] = slinger.UniqueId;
-                    var units = new[] { hit, miss, large, ally };
+                    var units = new[] { hit, miss, large, ally, neutral }.Where(u=>u!=null).ToArray();
+                    row["relations"]=new JArray(units.Select(u=>Relations25(slinger,u)));
+                    if(code==5) Expect(neutral!=null && !slinger.IsEnemy(neutral) && !slinger.IsAlly(neutral) &&
+                        slinger.IsAlly(ally),"scatter requires ally and neutral from live wielder");
                     var before = units.Select(unit => unit == null ? 0 : unit.Descriptor.Damage).ToArray();
                     var tape = new CartridgeSaves();
                     foreach (var unit in units) { observer.Units.Add(unit); tape.Tracked.Add(unit); }
@@ -285,6 +289,11 @@ namespace KmgLoaderCompatHarness
                     CheckScatterRecipient(row, "miss", miss, code, false, precise);
                     CheckScatterRecipient(row, "large", large, code, false, precise);
                     CheckScatterRecipient(row, "ally", ally, code, true, precise);
+                    if(neutral!=null)
+                    {
+                        row["neutral"]=RiderState(neutral,before[4]);
+                        CheckScatterRecipient(row,"neutral",neutral,code,true,precise);
+                    }
                     foreach (UnitEntityData unit in units) if (unit != null) RemoveWitness(unit);
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(6.5);
