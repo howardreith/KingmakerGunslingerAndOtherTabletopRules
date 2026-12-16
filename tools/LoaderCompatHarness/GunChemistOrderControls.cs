@@ -650,6 +650,10 @@ namespace KmgLoaderCompatHarness
             observer.Shooters.Add(actor);
             observer.Units.Add(actor);
             SwitchSet(actor,0);
+            // Match Recover17's Paper action economics before constructing either owner.
+            var rapid = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(RapidReloadPistolChoice);
+            if (!actor.Descriptor.HasFact(rapid)) AddFeat(actor,RapidReloadPistolChoice);
+            rows["rapidPistol"]=actor.Descriptor.HasFact(rapid);
             rows["isolated"]=IsolateAttackWitnesses(actor);
             var signal=Product(Factory19).GetMethod("Signal",Any);
             var deliver=Product("KingmakerGunslinger.Reloading.ReloadTestMusketAbilityLogic").GetMethod("Deliver",Any);
@@ -819,6 +823,12 @@ namespace KmgLoaderCompatHarness
             var cmd = watchedReload17;
             var spell = cmd.Spell;
             string mode = (string)row["mode"];
+            row["priceAtTick"]=cmd.Type.ToString();
+            row["moveAtTick"]=actor.CombatState.Cooldown.MoveAction;
+            row["standardAtTick"]=actor.CombatState.Cooldown.StandardAction;
+            row["autoAvailableAtTick"]=actor.GetAvailableAutoUseAbility()!=null;
+            row["activeAtTick"]=new JArray(actor.Commands.Raw.Where(c=>c!=null && !c.IsFinished).Select(c=>Id19(c)));
+            row["queueAtTick"]=new JArray(actor.Commands.Queue.Select(c=>Id19(c)));
             row["atTick"] = Ownership22(cmd);
             row["endedAtTick"] = cmd.IsFinished && cmd.Result == Kingmaker.UnitLogic.Commands.Base.UnitCommand.ResultType.Success;
             row["tickItem"] = ItemProof(actor.Body.PrimaryHand.MaybeWeapon);
@@ -840,6 +850,9 @@ namespace KmgLoaderCompatHarness
                     successor22 = UnitAttack.CreateAttackCommand(actor, victim22) as UnitUseAbility;
                     if (successor22 != null) actor.Commands.Run(successor22);
                 }
+                row["candidatePresent"]=successor22!=null;
+                row["activeAfterSubmission"]=new JArray(actor.Commands.Raw.Where(c=>c!=null && !c.IsFinished).Select(c=>Id19(c)));
+                row["queueAfterSubmission"]=new JArray(actor.Commands.Queue.Select(c=>Id19(c)));
                 row["transfer"] = Ownership22(successor22);
                 if (successor22 != null)
                 {
@@ -887,7 +900,7 @@ namespace KmgLoaderCompatHarness
             {
                 probe.Patch(check,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("Authority22",Any)));
                 probe.Patch(provoke,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("Reservation22",Any)));
-                foreach (string mode in focused ? new[]{"lost","valid","cancelB","newOrder"} :
+                foreach (string mode in focused ? new[]{"lost","valid","transfer","cancelB","newOrder"} :
                     new[]{"lost","off","valid","transfer","cancelB","newOrder"})
                 {
                     var row = new JObject { ["mode"] = mode, ["events"] = new JArray(), ["reservations"] = new JArray(),
@@ -925,6 +938,8 @@ namespace KmgLoaderCompatHarness
                     Toggle(actor).IsOn = true;
                     Game.Instance.UI.SelectionManager.SelectUnit(actor.View,true,false,false);
                     row["uses"] = Uses(actor);
+                    row["freeAtIssue"]=Free17(actor,item);
+                    Expect((bool)row["freeAtIssue"], "match the free Paper opening control");
                     row["fresh"] = !UsedAllowance(actor) && Toggle(actor).IsOn;
                     row["before"] = ItemProof(item);
                     row["stock"] = stock.Counts();

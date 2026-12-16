@@ -315,13 +315,18 @@ namespace KmgLoaderCompatHarness
             [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out Rect rect);
             private Point original, sent;
             private bool moved;
+            internal string Status { get; private set; }
             private IntPtr window;
             internal bool Ready()
             {
                 uint pid;
                 window = GetForegroundWindow();
-                return Application.isFocused && window != IntPtr.Zero && GetWindowThreadProcessId(window,out pid) != 0 &&
-                    pid == (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+                if (!Application.isFocused) Status="unity-unfocused";
+                else if (window==IntPtr.Zero) Status="no-foreground-window";
+                else if (GetWindowThreadProcessId(window,out pid)==0) Status="unknown-window";
+                else if (pid!=(uint)System.Diagnostics.Process.GetCurrentProcess().Id) Status="different-foreground-process";
+                else { Status="own-foreground-window"; return true; }
+                return false;
             }
             private bool Ours()
             {
@@ -345,6 +350,12 @@ namespace KmgLoaderCompatHarness
                 if (moved && Ours() && GetForegroundWindow()==window) SetCursorPos(original.x,original.y);
                 moved=false;
             }
+        }
+
+        internal static bool HasControl23(JObject row)
+        {
+            return !string.IsNullOrWhiteSpace((string)row?["cursor"]) &&
+                (bool?)row["cursorReadback"]?["visible"]==true;
         }
 
         private static UnitEntityData Hit22()
@@ -483,6 +494,7 @@ namespace KmgLoaderCompatHarness
             row[key+"Readback"] = ui;
             ui["attempts"]=attempts;
             ui["moved"]=ready;
+            ui["desktop"]=pointer.Status;
             ui["first"]=first;
             var photos = new JArray();
             foreach(var w in CaptureGc(photos,name+"-"+key)) yield return w;
@@ -680,7 +692,7 @@ namespace KmgLoaderCompatHarness
                     using (var pointer = new Pointer22())
                     {
                         foreach(var w in Hover22(unit,foe,item,null,stock,row,"cursor",label,pointer)) yield return w;
-                        if (label=="gunslinger-basic" && (string.IsNullOrWhiteSpace((string)row["cursor"]) || (bool?)row["cursorReadback"]?["visible"]!=true))
+                        if (!HasControl23(row))
                         {
                             Expect(false,"Desktop control failed, inspect focus, hit and rendered hierarchy before matrix");
                             yield break;

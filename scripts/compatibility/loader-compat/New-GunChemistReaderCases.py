@@ -259,4 +259,9 @@ for orientation,expected in (
         changed[key]=wrong
         changed[readback].update(text=wrong,rawText=wrong,emitted=wrong)
         check("CompleteHands22",orientation+" altered output",changed,args,False)
+control = dict(cursor="one",cursorReadback=dict(visible=True))
+check("HasControl23","present",control,[])
+for text in [None,""," "]:
+    check("HasControl23","empty",dict(control,cursor=text),[],False)
+check("HasControl23","invisible",dict(control,cursorReadback=dict(visible=False)),[],False)
 print(json.dumps(cases))
