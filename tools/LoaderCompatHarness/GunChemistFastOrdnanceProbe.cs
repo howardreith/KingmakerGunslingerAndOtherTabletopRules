@@ -1003,17 +1003,6 @@ namespace KmgLoaderCompatHarness
         }
 
         private const string PreviewType = "KingmakerGunslinger.Firing.FirearmAttackPreview";
-        private static string AttackCursorText()
-        {
-            var controller = Game.Instance.CursorController;
-            var method = controller.GetType().GetMethod("SetCursor", Any, null,
-                new[] { typeof(Texture2D), typeof(Sprite), typeof(bool), typeof(bool), typeof(string) }, null);
-            method.Invoke(controller, new object[] { Game.Instance.BlueprintRoot.Cursors.AttackCursor, null, false, false, "" });
-            var cursor = Kingmaker.UI.AbilityTarget.PCCursor.Instance;
-            var text = (Component)Member(cursor, "Text");
-            return text.gameObject.activeInHierarchy ? (string)Member(text, "text") : null;
-        }
-
         private static bool BoundRoll(JObject row, JToken roll, int ordinal, string layer)
         {
             return roll != null && (bool?)roll["bound"] == true && (int?)roll["ordinal"] == ordinal &&

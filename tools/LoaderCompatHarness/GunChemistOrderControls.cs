@@ -372,7 +372,13 @@ namespace KmgLoaderCompatHarness
                 yield return Until("mixed warning throttle", () =>
                     UnityEngine.Time.realtimeSinceStartup - lastMixed > 3.2f, 15);
                 long banners = Counter(Eligibility17, "BannerCount");
-                AttackCursorText();
+                // The AI negative is a direct, silent preview decision. Never call
+                // SetCursor, including in a session which measures real hover.
+                var decision=new object[]{actor,new List<ItemEntityWeapon>{item},null,false};
+                row["previewCount"]=(int)Product(PreviewType).GetMethod("Count",Any).Invoke(null,decision);
+                row["previewLabel"]=(string)decision[2];
+                Expect((int)row["previewCount"]==0 && !string.IsNullOrEmpty((string)decision[2]),
+                    "absent blocked preview for "+mode);
                 row["previewWarnings"] = Counter(Eligibility17, "BannerCount") - banners;
                 using (var blocked = new BrainWindow(actor))
                 {
