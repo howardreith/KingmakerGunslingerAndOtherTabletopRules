@@ -547,7 +547,10 @@ namespace KmgLoaderCompatHarness
                         {
                             var slot = children.SingleOrDefault(s =>
                                 ((AbilityData)s.MechanicSlot.GetContentData()).Blueprint == recipe.Value);
-                            var trigger = slot == null ? null : (TooltipTrigger)Member(slot, "Tooltip");
+                            // Converted slots extend ActionBarSlot, not ActionBarGroupSlot.
+                            // Inspect the live component without assuming the palette field exists.
+                            var trigger = slot == null ? null : slot.GetComponentInChildren<TooltipTrigger>(true);
+                            rows[recipe.Key+"Trigger"] = trigger?.gameObject.name;
                             foreach (object w in CaptureRulesTip(trigger, recipe.Key, "one batch per rest", rows, photos)) yield return w;
                         }
                         var payment = new JObject();

@@ -601,6 +601,14 @@ namespace KmgLoaderCompatHarness
                 ["command"]=Id19(__instance), ["result"]=__result.ToString(), ["reloads"]=inlineSteps.Count });
         }
 
+        private static void FullAdvance(UnitAttack __instance, bool __result)
+        {
+            if (trackedFull == null || !ReferenceEquals(__instance,trackedFull)) return;
+            fullLifecycle.Add(new JObject { ["event"]="advance", ["frame"]=UnityEngine.Time.frameCount,
+                ["command"]=Id19(__instance), ["priorResult"]=__instance.Result.ToString(),
+                ["planRemaining"]=__instance.PlannedAttack != null, ["started"]=__result });
+        }
+
         private static void FullInterrupt(Kingmaker.UnitLogic.Commands.Base.UnitCommand __instance)
         {
             if (trackedFull == null || !ReferenceEquals(__instance,trackedFull)) return;
@@ -628,6 +636,26 @@ namespace KmgLoaderCompatHarness
         private static bool CompleteLiveSequence(JObject row, string name)
         {
             return (string)row["commandResult"] == "Success" && LiveSequenceReceipts(row,name);
+        }
+
+        // Keep this independent of the terminal command check. A native action can
+        // resolve successfully, then be interrupted while its animation is ending.
+        private static bool FullActionResults(JObject row)
+        {
+            var events = row["lifecycle"] as JArray;
+            int planned = (int?)row["plannedAttacks"] ?? 0;
+            int count = 0, frame = -1;
+            if (events == null || planned < 2 || ((int?)row["commandId"] ?? 0) == 0) return false;
+            foreach (var e in events)
+            {
+                if ((int?)e["command"] != (int?)row["commandId"] || !((int?)e["frame"] >= frame)) return false;
+                frame = (int)e["frame"];
+                if ((string)e["event"] == "interrupt" && count != planned) return false;
+                if ((string)e["event"] != "action") continue;
+                if ((int?)e["reloads"] != count || ++count > planned ||
+                    (string)e["result"] != (count == planned ? "Success" : "None")) return false;
+            }
+            return count == planned;
         }
 
         private static bool LiveSequenceReceipts(JObject row, string name)
@@ -696,11 +724,13 @@ namespace KmgLoaderCompatHarness
             var observerPatch = Harmony12.HarmonyInstance.Create("KmgLoaderCompatHarness.FullChoices");
             var settlement = Product(GunChemistRuntimeType).GetMethod("AfterReload",Any);
             var action = typeof(UnitAttack).GetMethod("OnAction",Any);
+            var advance = typeof(UnitAttack).GetMethod("TryStartNextAttack",Any);
             var interrupt = typeof(Kingmaker.UnitLogic.Commands.Base.UnitCommand).GetMethod("Interrupt",Any);
             observerPatch.Patch(settlement,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("ObserveFullPayment",Any)));
             try
             {
                 observerPatch.Patch(action,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("FullActionResult",Any)));
+                observerPatch.Patch(advance,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("FullAdvance",Any)));
                 observerPatch.Patch(interrupt,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("FullInterrupt",Any)));
                 foreach (var name in new[] {"normal", "full", "armDuring", "offDuring"})
                 {
@@ -742,6 +772,8 @@ namespace KmgLoaderCompatHarness
                     row["boundRolls"] = actual;
                     row["lifecycle"] = fullLifecycle;
                     row["receiptChecks"] = LiveSequenceReceipts(row,name);
+                    row["actionChecks"] = FullActionResults(row);
+                    Expect((bool)row["actionChecks"], "native action results "+name);
                     row["valid"] = CompleteLiveSequence(row,name);
                     Expect((bool)row["valid"], "inline live choice "+name);
                     trackedFull = null;
@@ -753,6 +785,7 @@ namespace KmgLoaderCompatHarness
                 inlineSteps = null;
                 fullLifecycle = null;
                 observerPatch.Unpatch(action,Harmony12.HarmonyPatchType.Postfix,observerPatch.Id);
+                observerPatch.Unpatch(advance,Harmony12.HarmonyPatchType.Postfix,observerPatch.Id);
                 observerPatch.Unpatch(interrupt,Harmony12.HarmonyPatchType.Prefix,observerPatch.Id);
                 mode.IsOn = next.IsOn = explode.IsOn = acid.IsOn = false;
                 observerPatch.Unpatch(settlement,Harmony12.HarmonyPatchType.Postfix,observerPatch.Id);

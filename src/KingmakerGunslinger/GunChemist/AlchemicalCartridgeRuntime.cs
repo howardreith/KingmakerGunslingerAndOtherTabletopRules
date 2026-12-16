@@ -179,9 +179,21 @@ namespace KingmakerGunslinger.GunChemist
             if (gunsmithing == null) throw new InvalidOperationException("Gunsmithing is not initialized.");
             AddFacts grant = gunsmithing.ComponentsArray.OfType<AddFacts>().Single(value =>
                 string.Equals(value.name, GunsmithingBlueprints.MaintenanceGrantName, StringComparison.Ordinal));
-            Append(changes, grant, set.CraftFlare, set.CraftDragonsBreath, set.CraftAmmunition);
-            if (grant.Facts.Length != 6 || grant.Facts[5] != set.CraftAmmunition)
-                throw new InvalidOperationException("Expected repair, four recipes and the crafting menu on Gunsmithing.");
+            // AddFacts.PostLoad deactivates and reapplies the entire component when
+            // its saved fact list changes. Removing the old recipe facts also clears
+            // their direct action-bar slots. Keep the released grant intact and let
+            // Fact.ActivateNewComponents add only the menu on existing characters.
+            Append(changes, grant, set.CraftFlare, set.CraftDragonsBreath);
+            if (grant.Facts.Length != 5 || grant.Facts[3] != set.CraftFlare || grant.Facts[4] != set.CraftDragonsBreath)
+                throw new InvalidOperationException("Expected repair and four recipes on Gunsmithing.");
+            var menuGrant = ScriptableObject.CreateInstance<AddFacts>();
+            menuGrant.name = "$KMG_GrantCraftAmmunitionMenu";
+            menuGrant.Facts = new BlueprintUnitFact[] { set.CraftAmmunition };
+            var components = gunsmithing.ComponentsArray;
+            if (components.Any(c => c.name == menuGrant.name))
+                throw new InvalidOperationException("Duplicate Craft Ammunition menu grant.");
+            changes.Assign(components, value => gunsmithing.ComponentsArray = value,
+                components.Concat(new BlueprintComponent[] { menuGrant }).ToArray());
 
             BlueprintActivatableAbility paper = BlueprintBootstrap.PaperCartridgeMode.Ability;
             foreach (BlueprintFeature feature in ProficiencyCarriers())

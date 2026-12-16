@@ -445,6 +445,15 @@ for dual in (False,True):
     reject("ValidWithdrawal",str(dual),row,[dual],{"initiallyActed":True,"bound":dual,"noOrder":False,"before.spare":19,"after.spareRounds":2,
           "acted":True,"after.move":3,"after.uses":8,"after.resumed":2,"after.inventory.leadBalls":0,
           "sameSlot":False,"manualItem.instanceHash":103,"off":0 if dual else 102,"manualPurpose":"AutoUse","manualResult":"Interrupt","manualUses":7})
+actions = [dict(event="action",frame=i+1,command=91,reloads=i,result="Success" if i==2 else "None") for i in range(3)]
+interrupt = dict(event="interrupt",frame=3,command=91)
+row = dict(plannedAttacks=3,commandId=91,lifecycle=actions)
+check("FullActionResults","resolved",row,[])
+check("FullActionResults","after resolution",dict(row,lifecycle=actions+[interrupt]),[])
+check("FullActionResults","interrupted early",dict(row,lifecycle=actions[:2]+[interrupt]+actions[2:]),[],False)
+reject("FullActionResults","incomplete",row,[],{"lifecycle":actions[:2],"lifecycle.0.result":"Success",
+    "lifecycle.2.result":"Interrupt","lifecycle.2.command":93,"lifecycle.2.frame":1,
+    "lifecycle.2.reloads":3,"plannedAttacks":2})
 mode_key = "GunChemist_InfuseNextReload"
 intro = "Infuse each manual reload and each automatic reload between attacks for one daily use."
 tail = "Later reloads in the same full attack stay ordinary. Already loaded rounds keep their effects. Normally you can fire one infused shot per round."

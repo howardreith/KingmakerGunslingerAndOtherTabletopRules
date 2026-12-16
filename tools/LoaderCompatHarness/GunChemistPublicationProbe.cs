@@ -40,10 +40,18 @@ namespace KmgLoaderCompatHarness
                 .ComponentsArray.OfType<AddFacts>().Single(x => x.name == "$KMG_GrantGunsmithingMaintenance");
         }
 
+        private static int MenuGrants()
+        {
+            return ((BlueprintFeature)Member(ProductStatic(Bootstrap, "GunslingerClass"), "Gunsmithing"))
+                .ComponentsArray.OfType<AddFacts>().Where(g => g.Facts != null)
+                .SelectMany(g => g.Facts).Count(f => f != null && f.AssetGuid == "ad3bd5d24e5844d89181eb660efad9c2");
+        }
+
         private static void FailPublication()
         {
             if (!tryingRegistration) return;
             RegistrationEvidence["grantsDuring"] = Maintenance().Facts.Length;
+            RegistrationEvidence["menuDuring"] = MenuGrants();
             RegistrationEvidence["configuredDuring"] = Pointers().All(x => x != null);
             throw new InvalidOperationException("controlled late publication failure");
         }
@@ -71,6 +79,7 @@ namespace KmgLoaderCompatHarness
                 row["sharedFeatures"] = features.Length;
                 row["sharedGrants"] = grants.Length;
                 row["grantsBefore"] = Maintenance().Facts.Length;
+                row["menuBefore"] = MenuGrants();
                 tryingRegistration = true;
                 try { Product(PublicationModule).GetMethod("Initialize", Any).Invoke(null, new object[] { __0, __1 }); }
                 catch (TargetInvocationException ex) { row["fault"] = ex.InnerException.Message; }
@@ -82,6 +91,7 @@ namespace KmgLoaderCompatHarness
                 row["componentChanges"] = features.Where((x, index) => !ReferenceEquals(x.ComponentsArray, components[index])).Count();
                 row["grantChanges"] = grants.Where((x, index) => !ReferenceEquals(x.Facts, facts[index])).Count();
                 row["grantsAfterFault"] = Maintenance().Facts.Length;
+                row["menuAfterFault"] = MenuGrants();
                 row["runtimeRestored"] = Pointers().Select((x, index) => ReferenceEquals(x, runtime[index])).All(x => x);
             }
             catch (Exception ex) { RegistrationEvidence["error"] = ex.ToString(); }
@@ -93,11 +103,14 @@ namespace KmgLoaderCompatHarness
             Record["publication"] = row;
             var grants = Maintenance().Facts;
             row["grantsAfterRetry"] = new JArray(grants.Select(x => x.AssetGuid));
+            row["menuAfterRetry"] = MenuGrants();
             row["configuredAfterRetry"] = Pointers().All(x => x != null);
             var choices = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>("cd86c437488386f438dcc9ae727ea2a6");
             var option = (BlueprintFeature)Member(ProductStatic(GunChemistRuntimeType, "Blueprints"), "ChemicalStability");
             row["ownedChoicesAfterRetry"] = choices.AllFeatures.Count(x => ReferenceEquals(x, option));
             Expect((bool?)row["completedAtInstall"] == false && (string)row["fault"] == "controlled late publication failure" && (bool)row["configuredDuring"] &&
+                (int?)row["menuBefore"] == 0 && (int?)row["menuDuring"] == 1 &&
+                (int?)row["menuAfterFault"] == 0 && (int?)row["menuAfterRetry"] == 1 &&
                 (int)row["grantsBefore"] == 3 && (int)row["grantsDuring"] == 5 && (int)row["grantsAfterFault"] == 3 &&
                 (bool)row["catalogRestored"] && (bool)row["registryRestored"] && (bool)row["runtimeRestored"] &&
                 (int)row["componentChanges"] == 0 && (int)row["grantChanges"] == 0 && grants.Length == 5 &&
