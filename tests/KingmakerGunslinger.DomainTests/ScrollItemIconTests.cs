@@ -101,8 +101,25 @@ namespace KingmakerGunslinger.DomainTests
             var gunChemist = new System.Collections.Generic.HashSet<string>(parsed["concepts"]
                 .Where(c => (string)c["reviewGroup"] == "gun-chemist").Select(c => (string)c["key"]));
             int gunChemistConsumers = parsed["consumers"].Count(c => gunChemist.Contains((string)c["concept"]));
-            Assertions.True(gunChemist.Count == 10 && gunChemistConsumers == 19,
-                "The Gun Chemist painted group is not its ten concepts and nineteen consumers.");
+            Assertions.True(gunChemist.Count == 14 && gunChemistConsumers == 21,
+                "Expected fourteen Gun Chemist concepts and twenty-one painted consumers.");
+            // The four crafting actions have their own art. The two special items
+            // and their selectors keep their original shared images.
+            foreach (string pair in new[] {
+                "KMG.Gunsmithing.CraftBasicAmmunition craft-basic-ammunition",
+                "KMG.Gunsmithing.CraftPaperCartridges craft-paper-cartridges",
+                "KMG.GunChemist.CraftFlareCartridges craft-flare-cartridges",
+                "KMG.GunChemist.CraftDragonsBreathCartridges craft-dragons-breath-cartridges",
+                "KMG.GunChemist.FlareCartridge flare-cartridge",
+                "KMG.GunChemist.UseFlareCartridges flare-cartridge",
+                "KMG.GunChemist.DragonsBreathCartridge dragons-breath-cartridge",
+                "KMG.GunChemist.UseDragonsBreathCartridges dragons-breath-cartridge" })
+            {
+                string[] parts = pair.Split(' ');
+                var match = parsed["consumers"].Single(c => (string)c["symbol"] == parts[0]);
+                Assertions.True(gunChemist.Contains(parts[1]) && (string)match["concept"] == parts[1],
+                    "Changed Gun Chemist painted consumer: " + parts[0]);
+            }
             Assertions.True((int)parsed["runtimeMapping"]["paintedConceptCount"] - 1 - gunChemist.Count == 104 &&
                 (int)parsed["runtimeMapping"]["paintedConsumerCount"] - turnUndeadConsumers - gunChemistConsumers == 165,
                 "Catalog painted counts changed beyond the Turn Undead and Gun Chemist concepts and their consumers.");
