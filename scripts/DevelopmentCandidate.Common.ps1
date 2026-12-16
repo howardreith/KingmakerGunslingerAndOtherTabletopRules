@@ -144,17 +144,27 @@ function Read-KmgDomainTestEvidence {
     $passed = [string[]]@($lines | Where-Object { $_ -cmatch '^PASS \S' } |
         ForEach-Object { $_.Substring(5) })
     $failed = @($lines | Where-Object { $_ -cmatch '^FAIL ' })
-    # A case the runner reports NOT APPLICABLE ran no assertion: it is never counted as passed, and only the loader
-    # reference case (deferred to Build-Local's exact compiler output) may be not applicable in selected evidence.
-    # The only accepted NOT APPLICABLE line is Build-Local's deferral of the loader reference case, with the runner's
-    # exact deferral reason (an unbound unfiltered run reports a different reason and is refused), at most once.
-    $deferralReason = 'deferred: Build-Local runs this case on its exact compiler output.'
-    $notApplicable = [string[]]@($lines | Where-Object { $_ -cmatch '^NOT APPLICABLE \S+: ' } | ForEach-Object {
-        $parts = $_.Substring(15) -split ': ', 2
-        if ($parts[0] -cne 'loader.production-dll-references-pinned-loader' -or $parts.Count -ne 2 -or $parts[1] -cne $deferralReason) {
-            throw "Selected domain-test evidence has a case that ran no assertion or was not deferred by Build-Local: $_"
+    # Never credit an N/A as an assertion. The named route still permits only
+    # the exact deferral to Build-Local's later test on the compiled DLL.
+    $loader = 'NOT APPLICABLE loader.production-dll-references-pinned-loader: deferred: Build-Local runs this case on its exact compiler output.'
+    $link = 'NOT APPLICABLE blueprints.ledger-symbolic-link: Windows did not grant permission to create a symbolic link.'
+    $omissions = @($lines | Where-Object { $_ -cmatch '^NOT APPLICABLE' })
+    $notApplicable = [string[]]@($omissions | ForEach-Object {
+        if ($_ -ceq $loader) {
+            'loader.production-dll-references-pinned-loader'
+        } elseif ($CompleteSuite -and $_ -ceq $link -and
+            [Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT -and
+            $omissions.Count -eq 2 -and $omissions -ccontains $loader -and
+            $lines -ccontains 'Not applicable (no assertion ran; not a pass): 2.' -and
+            $passed -ccontains 'blueprints.ledger-fits-the-loader-bound' -and
+            $passed -ccontains 'blueprints.ledger-bound-still-rejects' -and
+            $passed -ccontains 'blueprints.ledger-hard-link') {
+            # BlueprintManifestSizeTests emits this exact outcome only on
+            # CreateSymbolicLinkW error 1314. Keep it in the receipt for replay.
+            'blueprints.ledger-symbolic-link'
+        } else {
+            throw "Selected domain-test evidence has an unrecognized or unverified non-execution: $_"
         }
-        $parts[0]
     })
     # Every selected test has exactly one outcome: a name repeated among the passes, among the deferrals or across both
     # is refused.
