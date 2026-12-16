@@ -98,15 +98,80 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        private IEnumerable<object> WalletShortcut(UnitEntityData actor, bool produce, JObject row, JArray photos)
+        internal static bool PreWalletInput(JObject input)
+        {
+            return (string)input["name"] == "Manual_1_gcbar24.zks" &&
+                (string)input["sha256"] == "e984863614089eb83cf943d4e00a5d95031c047508fffe0798f7e44cebc8df95";
+        }
+
+        private static bool PaidRecipe(JObject row, bool paper)
+        {
+            return (bool?)row["fresh"] == true && (bool?)row["allReady"] == true &&
+                (int?)row["commands"] == 1 && ((int?)row["command"] ?? 0) != 0 &&
+                (bool?)row["exact"] == true && (bool?)row["finished"] == true &&
+                (string)row["terminal"] == "Success" && (bool?)row["used"] == true &&
+                (bool?)row["allBlocked"] == true && (long?)row["before"]?["money"] == 200 &&
+                (long?)row["after"]?["money"] == (paper ? 176 : 180) &&
+                (int?)row["after"]?["paper"] - (int?)row["before"]?["paper"] == (paper ? 20 : 0) &&
+                (int?)row["after"]?["flare"] - (int?)row["before"]?["flare"] == (paper ? 0 : 20) &&
+                (int?)row["after"]?["dragon"] - (int?)row["before"]?["dragon"] == 0;
+        }
+
+        private IEnumerable<object> PayFromSlot(UnitEntityData actor, ActionBarSlot slot, JObject evidence, bool paper)
+        {
+            var f = Crafting();
+            var bag = Game.Instance.Player.Inventory;
+            if (bag.Count(f.Kit) == 0) bag.Add(f.Kit,1);
+            // Keep enough for even the most expensive alternative after paying.
+            SetMoney(200);
+            var recipes = Recipes24();
+            var expected = paper ? recipes[1] : f.CraftFlare;
+            var menu = actor.Descriptor.Abilities.GetAbility(expected.Parent);
+            bool CanUse(BlueprintAbility bp) => new AbilityData(menu.Data,bp).IsAvailableForCast;
+            JObject State()
+            {
+                var s = Balances(f,actor);
+                s["paper"] = bag.Count(f.Paper);
+                return s;
+            }
+            evidence["fresh"] = !actor.Descriptor.HasFact(f.Marker);
+            evidence["before"] = State();
+            evidence["allReady"] = recipes.All(CanUse);
+            var source = slot?.MechanicSlot?.GetContentData() as AbilityData;
+            var previous = actor.Commands.Raw.Concat(actor.Commands.Queue).OfType<UnitUseAbility>().ToArray();
+            if (source == null || source.Blueprint != expected || source.Caster != actor.Descriptor)
+            {
+                Expect(false,"wrong saved or menu recipe");
+                yield break;
+            }
+            slot.OnClick();
+            var commands = actor.Commands.Raw.Concat(actor.Commands.Queue).OfType<UnitUseAbility>()
+                .Where(c=>!previous.Contains(c)).Distinct().ToArray();
+            var cmd = commands.FirstOrDefault();
+            evidence["commands"] = commands.Length;
+            evidence["command"] = Id19(cmd);
+            evidence["exact"] = cmd != null && cmd.Spell.Blueprint == expected && cmd.Executor == actor &&
+                cmd.Spell.Caster == actor.Descriptor;
+            Game.Instance.IsPaused = false;
+            yield return GameSeconds(2);
+            Game.Instance.IsPaused = true;
+            evidence["after"] = State();
+            evidence["finished"] = cmd?.IsFinished;
+            evidence["terminal"] = cmd?.Result.ToString();
+            evidence["used"] = actor.Descriptor.HasFact(f.Marker);
+            evidence["allBlocked"] = recipes.All(bp=>!CanUse(bp));
+            Expect(PaidRecipe(evidence,paper),paper?"Paper menu payment":"Flare shortcut payment");
+        }
+
+        private IEnumerable<object> WalletShortcut(UnitEntityData actor, bool produce, JObject row, JArray photos, bool priorWallet)
         {
             var f = Crafting();
             var bar = ActionBarManager.Instance;
             var menuFact = actor.Descriptor.Abilities.GetAbility(
                 ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("ad3bd5d24e5844d89181eb660efad9c2"));
-            const int index = 11;
+            int index = priorWallet ? 2 : 11;
             var evidence = new JObject { ["index"] = index, ["menu"] = menuFact?.Blueprint.AssetGuid };
-            row["wallet"] = evidence;
+            row[priorWallet ? "originalShortcut" : "wallet"] = evidence;
             var pin = bar.GetComponentsInChildren<ActionBarIndexSlot>(false)
                 .SingleOrDefault(s => (int)Member(s,"m_Index") == index);
             if (menuFact == null || pin == null) { Expect(false,"missing wallet or native bar slot"); yield break; }
@@ -170,26 +235,14 @@ namespace KmgLoaderCompatHarness
                 yield break;
             }
             if (produce) yield break;
-            var bag = Game.Instance.Player.Inventory;
-            if (bag.Count(f.Kit) == 0) bag.Add(f.Kit,1);
-            SetMoney(100);
-            evidence["before"] = Balances(f,actor);
-            pin.OnClick();
-            var cmd = actor.Commands.Raw.Concat(actor.Commands.Queue).OfType<UnitUseAbility>()
-                .FirstOrDefault(c=>c.Spell.Blueprint == f.CraftFlare);
-            evidence["command"] = Id19(cmd);
-            Game.Instance.IsPaused = false;
-            yield return GameSeconds(2);
-            Game.Instance.IsPaused = true;
-            evidence["after"] = Balances(f,actor);
-            evidence["terminal"] = cmd?.Result.ToString();
-            Expect(cmd != null && cmd.IsFinished && cmd.Result == UnitCommand.ResultType.Success &&
-                (long)evidence["after"]["money"] == 80 &&
-                (int)evidence["after"]["flare"] == (int)evidence["before"]["flare"] + 20 &&
-                actor.Descriptor.HasFact(f.Marker),"cold Flare shortcut payment");
-            var other = new AbilityData(menuFact.Data,f.CraftDragon);
-            evidence["otherAvailable"] = other.IsAvailableForCast;
-            Expect(!other.IsAvailableForCast,"other recipe ignored the same crafting allowance");
+            if (priorWallet && !(saved is MechanicActionBarSlotAbility))
+            {
+                Expect(false,"pre-wallet Flare is not the original direct ability");
+                yield break;
+            }
+            foreach (var w in CaptureGc(photos,(priorWallet?"original-":"dropped-")+actor.CharacterName.Replace(" ","-")))
+                yield return w;
+            foreach (var w in PayFromSlot(actor,pin,evidence,false)) yield return w;
         }
 
         private IEnumerator<object> GunChemistBars24(bool produce,bool legacy,bool priorWallet=false)
@@ -248,8 +301,8 @@ namespace KmgLoaderCompatHarness
                 }
                 SelectAsPlayer(actor);
                 foreach(var w in Frames(30)) yield return w;
-                if (!legacy && !priorWallet)
-                    foreach (var w in WalletShortcut(actor,produce,row,(JArray)rows["photos"])) yield return w;
+                if (!legacy)
+                    foreach (var w in WalletShortcut(actor,produce,row,(JArray)rows["photos"],priorWallet)) yield return w;
                 if(!produce) BarSlots24(actor,legacy || priorWallet ? 6 : 12,true,row);
                 foreach(var w in CaptureGc((JArray)rows["photos"],(produce?"source-":legacy?"legacy-":"loaded-")+
                     (enhanced?"full-bar":"reload-bar"))) yield return w;

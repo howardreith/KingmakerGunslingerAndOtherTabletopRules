@@ -385,6 +385,7 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistRepeatOff": routine = GunChemistRepeatFire("off"); break;
                     case "gunChemistRepeatRestored": routine = GunChemistRepeatFire("restored"); break;
                     case "gunChemistSelectedAutomatic": routine = GunChemistOrderControls(true,true); break;
+                    case "gunChemistMixedChoices": routine = GunChemistOrderControls(true,false,true); break;
                     case "gunChemistMixedBrain": routine = GunChemistOrderControls(true); break;
                     case "gunChemistDelivery23": routine = GunChemistDelivery23(); break;
                     case "gunChemistQuote23": routine = GunChemistQuote23(); break;

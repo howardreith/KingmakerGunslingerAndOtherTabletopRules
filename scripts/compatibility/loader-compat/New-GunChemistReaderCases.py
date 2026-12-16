@@ -337,8 +337,10 @@ for modifier in (-1, 0, 1, 2):
                   deadlineTicks=56, observedTicks=9)
     tx = dict(command=22, order=0, ai=True, same=True, committed=True, item=active,
               origin="AutoUse", uses=9-int(paid))
-    empty = dict(instanceHash=15, loadedRounds=0)
-    row = dict(code=modifier, armed=paid, explode=modifier==1, acid=modifier==2, rolls=1, selected=True,
+    tx.update(cast=42, context=23, actor="x", callbackItem=15, owned=True, castCommitted=True, frame=9)
+    begin = dict(cast=42, context=23, actor="x", command=22, quotedItem=15, frame=8)
+    empty = dict(instanceHash=15, loadedRounds=0, condition="Normal")
+    row = dict(code=modifier, begin=begin, natural=19, armed=paid, explode=modifier==1, acid=modifier==2, rolls=1, selected=True,
                pendingOff=not paid, onBeforeDelivery=True, switchAfter=modifier==2, switched=True,
                before=empty, after=deepcopy(empty), exactRoll=True, receipt=("live" if paid else "ordinary")+"/1/0",
                stock=dict(leadBalls=1, blackPowder=1, paperCartridges=0), uses=9, usesAfter=tx["uses"],
@@ -346,6 +348,16 @@ for modifier in (-1, 0, 1, 2):
                transactions=[tx], afterChange=deepcopy(active))
     name = "modifier-" + str(modifier)
     check("AutomaticRound", name, row, [])
+    cleanup = dict(tx, item=None, callbackItem=0, committed=False, same=False, frame=10)
+    settled = dict(row, transactions=[tx, cleanup])
+    check("AutomaticRound", name+" cleanup", settled, [])
+    reject("AutomaticRound", name+" cleanup", settled, [], {
+        "transactions":[cleanup], "transactions.0.committed":False, "transactions.0.castCommitted":False,
+        "transactions.1.committed":True, "transactions.1.item":active, "transactions.1.cast":43,
+        "transactions.1.actor":"y", "transactions.1.command":21, "transactions.1.context":24,
+        "transactions.1.callbackItem":15, "transactions.1.frame":7, "transactions.1.owned":False,
+        "transactions.0.actor":"y", "transactions.0.context":24, "transactions.0.cast":45,
+        "transactions.0.callbackItem":17, "natural":1, "after.condition":"Broken"})
     reject("AutomaticRound", name, row, [], {
         "transactions":[], "transactions.0.command":0, "transactions.0.order":24,
         "transactions.0.origin":"Background", "transactions.0.ai":False, "transactions.0.same":False,
@@ -362,4 +374,73 @@ for modifier in (-1, 0, 1, 2):
     if modifier == 2:
         reject("AutomaticRound", name, row, [], {"switched":False, "afterChange.deadlineTicks":86,
                "afterChange.record":"actor=x;modifier=1;riders=0"})
+
+for name in ("normal","full","armDuring","offDuring"):
+    full = name in ("full","offDuring")
+    repeats = name in ("full","armDuring")
+    paid = 2 if repeats else 0
+    shot = dict(commandId=11, actorId="a", targetId="t", itemId=10, bound=True, hand="primary")
+    rolls = [dict(shot,ordinal=i,receiptId=31+i,rollId=41+i,
+                  receipt=("live" if i<=paid else "ordinary")+"/1/0") for i in range(3)]
+    loaded = dict(instanceHash=10, loadedRounds=1, loadedAmmunition="kmg.ammunition.paper-cartridge",
+                  layerStatus="Present" if repeats else "Absent", record=";modifier=2;" if repeats else None,
+                  deadlineTicks=300, observedTicks=22)
+    steps = [dict(succeeded=True,costCommitted=repeats,frame=8+i,uses=9-min(i+1,paid),
+                  targetId="t",item=deepcopy(loaded)) for i in range(2)]
+    row = dict(bab=7,haste=True,onePistol=True,earnedOrder=[dict(hand="primary") for _ in range(3)],
+               finishedInTime=True,isFullAttack=True,commandResult="Success",plannedAttacks=3,attackRolls=3,
+               reloadsAtChange=0,fullBefore=full,nextBefore=not full,fullChanged=repeats,nextChanged=not repeats,
+               acidChanged=True,explodeChanged=False,changed=7,usesBefore=9,usesSpent=paid,
+               fullAttackInfusions=paid,liveDischarges=paid+1,ammunitionBefore=dict(paperCartridges=6),
+               ammunitionAfter=dict(paperCartridges=4),itemBefore=dict(instanceHash=10,loadedRounds=1,record=";modifier=1;"),
+               commandHash=11,commandId=11,actorId="a",targetId="t",reloads=steps,boundRolls=rolls)
+    check("CompleteLiveSequence",name,row,[name])
+    reject("CompleteLiveSequence",name,row,[name],{"commandResult":"Interrupt","finishedInTime":False,
+        "plannedAttacks":4,"attackRolls":4,"bab":11,"haste":False,"fullBefore":not full,"nextChanged":repeats,
+        "acidChanged":False,"boundRolls.1.commandId":12,"boundRolls.1.hand":"secondary","boundRolls.2.actorId":"b",
+        "boundRolls.1.targetId":"wrong","boundRolls.1.receiptId":31,"boundRolls.2.rollId":41,
+        "boundRolls.2.ordinal":1,"reloads.0.frame":2,"reloads.1.uses":3,"reloads.1.item.instanceHash":3})
+    for n in (2,4):
+        # Even a self-consistent payment and receipt count cannot change the earned count.
+        wrong = deepcopy(row)
+        debit = n-1 if repeats else 0
+        wrong.update(plannedAttacks=n,attackRolls=n,usesSpent=debit,liveDischarges=1+debit,fullAttackInfusions=debit)
+        wrong["ammunitionAfter"]["paperCartridges"]=7-n
+        wrong["reloads"]=[dict(steps[0],uses=9-min(i+1,debit)) for i in range(n-1)]
+        wrong["boundRolls"]=[dict(rolls[min(i,2)],ordinal=i,rollId=41+i,receiptId=31+i) for i in range(n)]
+        check("CompleteLiveSequence",name+str(n),wrong,[name],False)
+
+pin = dict(name="Manual_1_gcbar24.zks",sha256="e984863614089eb83cf943d4e00a5d95031c047508fffe0798f7e44cebc8df95")
+check("PreWalletInput","original",pin,[])
+reject("PreWalletInput","collision",pin,[],{"name":"unrelated.zks","sha256":"0"*64})
+for paper in (False, True):
+    row=dict(fresh=True,allReady=True,commands=1,command=77,exact=True,finished=True,terminal="Success",
+             before=dict(money=200,flare=1,paper=2,dragon=3),used=True,allBlocked=True,
+             after=dict(money=176 if paper else 180,flare=1 if paper else 21,paper=22 if paper else 2,dragon=3))
+    name="paper" if paper else "flare"
+    check("PaidRecipe",name,row,[paper])
+    reject("PaidRecipe",name,row,[paper],{"after.money":200,"after.flare":0,"after.paper":0,
+        "after.dragon":23,"commands":2,"exact":False,"used":False,"allBlocked":False,
+        "terminal":"Interrupt","finished":False,"allReady":False,"fresh":False})
+
+held = dict(frame=4,ticket=12,quoted=True,armed=True,before=False,after=True,stillReserved=True,command=9,item=15,
+            uses=8,stock=dict(paperCartridges=1))
+row = dict(duringReaction=held,afterA=dict(loadedRounds=1,layerStatus="Present",instanceHash=15,
+           loadedAmmunition="kmg.ammunition.paper-cartridge",record=";modifier=1;"),issue=dict(command=9),
+           itemHash=15,uses=8,usesAfterA=7,ticketSettled=True,commitFrame=7,stock=dict(paperCartridges=1),
+           stockAfterA=dict(paperCartridges=0))
+check("LiveReactionChoice","during",row,[])
+reject("LiveReactionChoice","during",row,[],{"duringReaction.stillReserved":False,"duringReaction.before":True,
+       "duringReaction.after":False,"duringReaction.quoted":False,"afterA.instanceHash":16,"ticketSettled":False,
+       "afterA.record":";modifier=0;","commitFrame":4,"usesAfterA":6,"stockAfterA.paperCartridges":1})
+for dual in (False,True):
+    state = dict(rounds=0,uses=9,standard=0,move=0,swift=0,resumed=1,inventory=dict(leadBalls=1,blackPowder=1))
+    row=dict(before=state,after=deepcopy(state),selected=True,initiallyActed=False,bound=not dual,noOrder=True,
+             quoted=True,brain=True,present=True,acted=False,finished=True,withdrawn=True,terminal="Interrupt",
+             rolls=0,gun=101,off=102 if dual else 0,sameSlot=True,manualResult="Success",manualActed=True,manualPurpose="Manual",manualUses=8,
+             manualItem=dict(instanceHash=101,loadedRounds=1,layerStatus="Present"),manualStock=dict(leadBalls=0,blackPowder=0))
+    check("ValidWithdrawal",str(dual),row,[dual])
+    reject("ValidWithdrawal",str(dual),row,[dual],{"initiallyActed":True,"bound":dual,"noOrder":False,
+          "acted":True,"after.move":3,"after.uses":8,"after.resumed":2,"after.inventory.leadBalls":0,
+          "sameSlot":False,"manualItem.instanceHash":103,"off":0 if dual else 102,"manualPurpose":"AutoUse","manualResult":"Interrupt","manualUses":7})
 print(json.dumps(cases))

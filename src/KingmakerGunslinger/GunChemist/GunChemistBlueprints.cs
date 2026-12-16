@@ -140,7 +140,8 @@ namespace KingmakerGunslinger.GunChemist
         internal const string InfuseDescription =
             "Infuse each manual reload and each automatic reload between attacks for one daily use. Right-click Reload Firearm " +
             "to reload automatically. Changes to your discoveries apply to the next reload. " +
-            "Only the opening shot of a full attack can be infused in this mode. You can fire one infused shot per round.";
+            "Later reloads in the same full attack stay ordinary. Already loaded rounds keep their effects. " +
+            "Normally you can fire one infused shot per round.";
 
         internal static GunChemistBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry,
             BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing, RegistrationJournal changes)

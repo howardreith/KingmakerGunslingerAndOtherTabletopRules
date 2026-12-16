@@ -433,7 +433,9 @@ namespace KmgLoaderCompatHarness
                         bool pair=level==8 && !cone;
                         bool mode=name.Contains("Infuse");
                         bool matching=mode ? words.Contains(level==8?"Infuse opening and manual reloads":"Infuse each manual reload") &&
-                            words.Contains("one daily use") && !words.Contains("Next reload · ") :
+                            words.Contains("one daily use") &&
+                            (!name.Contains("Infuse Reloads") || words.Contains("Already loaded rounds keep their effects.")) &&
+                            !words.Contains("Next reload · ") :
                             words.Contains("Main hand") && words.Contains("Loaded · "+(cone?"Dragon’s Breath · Ordinary":
                             pair?"Paper · Infused":"Basic · Infused")) && words.Contains("Next reload · "+(pair?"Basic":"Paper")) &&
                             (!pair || words.Contains("Off hand") && words.Contains("Loaded · Basic · Ordinary") &&
@@ -538,6 +540,11 @@ namespace KmgLoaderCompatHarness
                             var trigger = slot == null ? null : (TooltipTrigger)Member(slot, "Tooltip");
                             foreach (object w in CaptureRulesTip(trigger, recipe.Key, "one batch per rest", rows, photos)) yield return w;
                         }
+                        var payment = new JObject();
+                        rows["paperFromMenu"] = payment;
+                        var paperSlot = children.SingleOrDefault(s => ReferenceEquals(SlotFact(s),recipes["paper"]));
+                        foreach (var w in PayFromSlot(chemist,paperSlot,payment,true)) yield return w;
+                        foreach (var w in CaptureGc(photos,"paper-menu-payment")) yield return w;
                     }
                     finally { menu?.Hide(true); }
                 }

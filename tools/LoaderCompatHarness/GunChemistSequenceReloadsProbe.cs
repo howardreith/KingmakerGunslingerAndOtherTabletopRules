@@ -597,8 +597,60 @@ namespace KmgLoaderCompatHarness
             var item = trackedFull.Executor.Body.PrimaryHand.MaybeWeapon;
             inlineSteps.Add(new JObject { ["item"] = ItemProof(item), ["costCommitted"] = __1 != null && (bool)Member(__1,"AttachmentCommitted"),
                 ["succeeded"] = __1 != null && (bool)Member(__1,"Succeeded"),
-                ["uses"] = Uses(trackedFull.Executor), ["target"] = UnitName(trackedFull.Target),
+                ["uses"] = Uses(trackedFull.Executor), ["target"] = UnitName(trackedFull.Target), ["targetId"] = trackedFull.Target?.UniqueId,
                 ["frame"] = UnityEngine.Time.frameCount });
+        }
+
+        // This fixture has one equipped pistol, no other attack source and native Haste.
+        // Count iteratives from BAB before starting the command and cross-check the native rule.
+        private static bool CompleteLiveSequence(JObject row, string name)
+        {
+            int bab = (int?)row["bab"] ?? 0;
+            int earned = 1 + (bab-1)/5 + 1;
+            bool full = name == "full" || name == "offDuring";
+            bool repeats = name == "full" || name == "armDuring";
+            int paid = repeats ? earned-1 : 0;
+            var steps = row["reloads"] as JArray;
+            var rolls = row["boundRolls"] as JArray;
+            var order = row["earnedOrder"] as JArray;
+            if (bab < 6 || (bool?)row["haste"] != true || (bool?)row["onePistol"] != true ||
+                order == null || order.Count != earned || order.Any(o=>(string)o["hand"]!="primary") ||
+                (bool?)row["finishedInTime"] != true || (bool?)row["isFullAttack"] != true ||
+                (string)row["commandResult"] != "Success" || (int?)row["plannedAttacks"] != earned ||
+                (int?)row["attackRolls"] != earned || (int?)row["reloadsAtChange"] != 0 ||
+                (bool?)row["fullBefore"] != full || (bool?)row["nextBefore"] != !full ||
+                (bool?)row["fullChanged"] != repeats || (bool?)row["nextChanged"] != !repeats ||
+                (bool?)row["acidChanged"] != true || (bool?)row["explodeChanged"] != false ||
+                (int?)row["changed"] == null || ((int?)row["usesBefore"] ?? -1) < paid ||
+                (int?)row["usesSpent"] != paid || (long?)row["fullAttackInfusions"] != paid ||
+                (long?)row["liveDischarges"] != paid+1 || !((int?)row["ammunitionBefore"]?["paperCartridges"] -
+                    (int?)row["ammunitionAfter"]?["paperCartridges"] == earned-1) ||
+                !(((string)row["itemBefore"]?["record"] ?? "").Contains(";modifier=1;")) ||
+                (int?)row["itemBefore"]?["loadedRounds"] != 1 ||
+                (int?)row["commandHash"] != (int?)row["commandId"] || ((int?)row["commandId"] ?? 0) == 0 ||
+                rolls == null || rolls.Count != earned || steps == null || steps.Count != earned-1) return false;
+            long last = 0;
+            var seen = new HashSet<int>();
+            for (int i=0; i<earned; i++)
+            {
+                var roll = rolls[i];
+                if (!BoundRoll(row,roll,i,i<=paid?"live":"ordinary") ||
+                    (long)roll["receiptId"] <= last || !seen.Add((int)roll["rollId"])) return false;
+                last = (long)roll["receiptId"];
+                if (i==0) continue;
+                var t = steps[i-1];
+                if ((bool?)t["succeeded"] != true || (bool?)t["costCommitted"] != repeats ||
+                    !((int?)t["frame"] >= (int?)row["changed"]) ||
+                    (int?)t["uses"] != (int?)row["usesBefore"]-Math.Min(i,paid) ||
+                    (string)t["targetId"] != (string)row["targetId"] ||
+                    (int?)t["item"]?["instanceHash"] != (int?)row["itemBefore"]["instanceHash"] ||
+                    (int?)t["item"]?["loadedRounds"] != 1 ||
+                    (string)t["item"]?["loadedAmmunition"] != "kmg.ammunition.paper-cartridge" ||
+                    (string)t["item"]?["layerStatus"] != (repeats?"Present":"Absent") ||
+                    repeats && (!((string)t["item"]["record"]??"").Contains(";modifier=2;") ||
+                        !((long?)t["item"]["deadlineTicks"] > (long?)t["item"]["observedTicks"]))) return false;
+            }
+            return true;
         }
 
         private IEnumerable<object> LiveFullChoices(UnitEntityData actor, UnitEntityData target, ItemEntityWeapon gun,
@@ -627,11 +679,19 @@ namespace KmgLoaderCompatHarness
                     PrepareLoad(actor,gun,pool,next,true);
                     bool full = name == "full" || name == "offDuring";
                     if (full) mode.IsOn = true; else next.IsOn = true;
-                    var row = new JObject();
+                    var row = new JObject {
+                        ["bab"] = actor.Descriptor.Stats.BaseAttackBonus.ModifiedValue,
+                        ["haste"] = actor.Descriptor.Buffs.RawFacts.Any(b=>b.Blueprint.AssetGuid==NativeHasteBuff),
+                        ["onePistol"] = ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon,gun) &&
+                            actor.Body.SecondaryHand.MaybeItem == null,
+                        ["earnedOrder"] = Order17(actor), ["usesBefore"] = Uses(actor),
+                        ["fullBefore"] = mode.IsOn, ["nextBefore"] = next.IsOn,
+                        ["itemBefore"] = ItemProof(gun), ["targetId"] = target.UniqueId };
                     rows[name] = row;
                     int start = observer.Shots.Count;
                     inlineSteps = new JArray();
                     trackedFull = new UnitAttack(target) { ForceFullAttack = true };
+                    row["commandId"] = Id19(trackedFull);
                     foreach(var wait in BoundaryAttack(actor,trackedFull,row,ammo,new[] {gun}, (cmd, result) =>
                     {
                         if (result["changed"] != null || !observer.Shots.Skip(start).Any(p=>p.Key.Initiator==actor)) return;
@@ -640,27 +700,16 @@ namespace KmgLoaderCompatHarness
                         acid.IsOn = true;
                         if (name=="armDuring") mode.IsOn = true;
                         if (name=="offDuring") next.IsOn = true;
+                        result["nextChanged"] = next.IsOn;
+                        result["fullChanged"] = mode.IsOn;
+                        result["acidChanged"] = acid.IsOn;
+                        result["explodeChanged"] = explode.IsOn;
                     })) yield return wait;
                     row["reloads"] = inlineSteps;
                     var actual = DischargesSince(start,actor,gun,trackedFull);
                     row["boundRolls"] = actual;
-                    int n = (int)row["attackRolls"];
-                    int paid = name=="full" || name=="armDuring" ? n-1 : 0;
-                    Expect(n >= 3 && (int?)row["reloadsAtChange"] == 0 && inlineSteps.Count==n-1 &&
-                        actual.Count == n && actual.Select(r=>(long)r["receiptId"]).Distinct().Count()==n &&
-                        (int)row["usesSpent"]==paid && (long)row["fullAttackInfusions"]==paid &&
-                        (long)row["liveDischarges"]==paid+1 &&
-                        (int)row["ammunitionBefore"]["paperCartridges"]-(int)row["ammunitionAfter"]["paperCartridges"]==n-1 &&
-                        ((string)row["itemsBefore"][0]["record"]??"").Contains(";modifier=1;") &&
-                        inlineSteps.Select((t,i)=>(bool)t["succeeded"] && (bool)t["costCommitted"]==(i<paid) &&
-                            (int)t["uses"]==(int)inlineSteps[0]["uses"]-Math.Min(i,Math.Max(0,paid-1)) &&
-                            (string)t["target"]==UnitName(target) &&
-                            (int)t["item"]["loadedRounds"]==1 &&
-                            (i<paid ? ((string)t["item"]["record"]??"").Contains(";modifier=2;") :
-                                (string)t["item"]["layerStatus"]=="Absent")).All(v=>v) &&
-                        actual.Select((t,i)=>(bool)t["bound"] && (string)t["targetId"]==target.UniqueId &&
-                            (string)t["receipt"]==(i<=paid?"live/1/0":"ordinary/1/0")).All(v=>v),
-                        "inline live choice "+name);
+                    row["valid"] = CompleteLiveSequence(row,name);
+                    Expect((bool)row["valid"], "inline live choice "+name);
                     trackedFull = null;
                 }
             }

@@ -122,6 +122,20 @@ namespace KmgLoaderCompatHarness
             }
 
             string path = Path.Combine(Game.Instance.SaveManager.SavePath, request.Save);
+            if (request.Steps.Any(step => step.Match == "gunChemistPreWalletBars"))
+            {
+                var input = new JObject { ["name"] = request.Save };
+                using (var sha = System.Security.Cryptography.SHA256.Create())
+                using (var stream = File.OpenRead(path))
+                    input["sha256"] = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+                result["preWalletInput"] = input;
+                evidence.Event("preWalletInput", input.DeepClone());
+                if (!DeedLifecycleProbe.PreWalletInput(input))
+                {
+                    Finish(false, "Wrong pre-wallet fixture. Refused before loading the save.");
+                    return;
+                }
+            }
             if (request.Steps.Any(IsTurnColdReload))
             {
                 const string suffix = "_kmgturnundeadmid.zks";
