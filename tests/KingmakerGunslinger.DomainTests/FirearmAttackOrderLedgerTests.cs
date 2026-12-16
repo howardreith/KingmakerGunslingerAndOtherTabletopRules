@@ -31,6 +31,165 @@ namespace KingmakerGunslinger.DomainTests
                 State = FirearmStateMachine.Repair(State);
             }
         }
+        internal static void DelayedFailureAfterTransfer()
+        {
+            foreach (bool sameOrder in new[] { true, false })
+            {
+                var f = new Fixture();
+                f.Misfire();
+                var l = f.Ledger;
+                var previous = new object();
+                var next = new object();
+                var order = f.Accept();
+                Assertions.True(l.Own(order, previous), "first command accepted");
+                var successor = sameOrder ? order : f.Accept();
+                long serial = sameOrder ? l.Submit(f.Actor) : l.Submission(f.Actor);
+                Assertions.True(l.Own(successor, next), "successor retained");
+                l.Interrupted(order, previous);
+                l.Interrupted(order, previous);
+                Assertions.True(l.MayResume(f.Actor, f.Weapon, successor.Epoch, serial, successor) &&
+                    ReferenceEquals(successor.Owner, next), "predecessor cannot revoke successor");
+                l.Interrupted(successor, next);
+                Assertions.False(l.MayResume(f.Actor, f.Weapon, successor.Epoch, serial, successor),
+                    "genuine interruption still cancels");
+                Assertions.True(l.IsSuppressed(f.Actor, f.Weapon), "broken item suppressed again");
+            }
+        }
+
+        internal static void ResumeConstruction()
+        {
+            var f = new Fixture();
+            f.Misfire();
+            var order = f.Accept();
+            var owner = new object();
+            var container = new object();
+            var l = f.Ledger;
+            long serial = l.Submission(f.Actor);
+            l.Own(order, owner, container);
+            Assertions.True(l.MayResume(f.Actor, f.Weapon, order.Epoch, serial, order), "accepted callback");
+            foreach (bool alternative in new[] { true, false })
+            {
+                System.Func<EmptyFirearmCommandDisposition> decide = () => AutomaticAttackPolicy.Resolve(
+                    EmptyFirearmCommandDisposition.Allow, l.IsSuppressed(f.Actor, f.Weapon) ||
+                    l.RequiresOrder(f.Actor, f.Weapon), false, false, () => alternative,
+                    l.ClaimContinuation(f.Actor, f.Weapon, f.Target));
+                var expected = alternative ? EmptyFirearmCommandDisposition.UseOther :
+                    EmptyFirearmCommandDisposition.RejectInterrupted;
+                var result = l.Continue(order, f.Actor, f.Weapon, f.Target, order.Epoch, serial, owner, container, () =>
+                {
+                    Assertions.False(l.ClaimContinuation(f.Actor, f.Weapon, new object()), "wrong target");
+                    Assertions.Equal(EmptyFirearmCommandDisposition.Allow, decide(), "accepted successor");
+                    Assertions.Equal(expected, decide(), "single use");
+                    return owner;
+                });
+                Assertions.True(result == owner && l.RequiresOrder(f.Actor, f.Weapon), "order requirement retained");
+                Assertions.Equal(expected, decide(), "unbound work");
+            }
+            Assertions.Equal(EmptyFirearmCommandDisposition.RejectNoClassGrit,
+                AutomaticAttackPolicy.Resolve(EmptyFirearmCommandDisposition.Allow, true, false,
+                    true, () => true, true), "authorization never overrides restrictions or changes hands");
+            Assertions.Equal(EmptyFirearmCommandDisposition.RejectWrecked,
+                AutomaticAttackPolicy.Resolve(EmptyFirearmCommandDisposition.RejectWrecked, true, false,
+                    false, () => true, true), "wrecked is final");
+            System.Func<object> fail = () => { throw new System.ArgumentException(); };
+            try { l.Continue(order, f.Actor, f.Weapon, f.Target, order.Epoch, serial, owner, container, fail); }
+            catch (System.ArgumentException) { }
+            Assertions.False(l.ClaimContinuation(f.Actor, f.Weapon, f.Target), "exception cleaned up");
+            foreach (int change in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8 })
+            {
+                order = f.Accept();
+                l.Own(order, owner, container);
+                serial = l.Submission(f.Actor);
+                if (change == 0) l.Cancel(order);
+                if (change == 1) f.Accept();
+                if (change == 2) f.Misfire();
+                if (change == 3) l.Submit(f.Actor);
+                if (change == 4) l.Own(order, new object(), container);
+                if (change == 5) l.Retarget(order, owner, f.Target, new object());
+                var current = l.Current(f.Actor);
+                Assertions.True(l.Continue(order, change == 6 ? new object() : f.Actor,
+                    change == 7 ? new object() : f.Weapon, f.Target, order.Epoch, serial, owner,
+                    change == 8 ? new object() : container, fail) == null, "stale factory never invoked");
+                Assertions.True(l.Current(f.Actor) == current, "successor untouched");
+            }
+        }
+
+        internal static void PenaltyClaim()
+        {
+            var both = new[] { PlannedAttackHand.Primary, PlannedAttackHand.Secondary, PlannedAttackHand.Secondary };
+            foreach (bool wrecked in new[] { false, true })
+            {
+                var plan = DualFirearmAttackPlanPolicy.PlanFullAttack(both, new HandResources(0, !wrecked, false, false),
+                    new HandResources(1, true, true, false), 1, false, default(OrdnanceBudget));
+                Assertions.Equal(2, plan.AvailableCount, "both earned off-hand attacks");
+                Assertions.True(plan.TwoWeaponPenalty, "retain scheduled off-hand penalty");
+            }
+        }
+
+        internal static void GritOpening()
+        {
+            var hands = new[] { PlannedAttackHand.Primary, PlannedAttackHand.Secondary };
+            var zero = new HandResources(0, true, false, false);
+            var potential = new HandResources(0, true, false, false, true, true);
+            Assertions.False(zero.CanShoot(2, true), "live eligibility");
+            var dead = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, potential, potential, 2, true, default(OrdnanceBudget));
+            Assertions.Equal(0, dead.AvailableCount, "no opener at zero grit");
+            Assertions.Equal(0, dead.SuppliesSpent, "no imaginary debits");
+            foreach (bool lightning in new[] { true, false })
+            {
+                var held = new HandResources(0, true, false, false, !lightning, lightning);
+                var now = new HandResources(0, true, !lightning, lightning);
+                var loaded = new HandResources(1, true, false, false);
+                var budget = new OrdnanceBudget(false, false, false, true, false,
+                    KingmakerGunslinger.GunChemist.InfusionMode.FullAttack, 2);
+                var later = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, loaded, held, 2, false, budget);
+                Assertions.Equal(1, later.AvailableCount, "no guaranteed recovery");
+                Assertions.Equal(PlannedShotSource.Contingent, later.Sources[1], "live recheck survives");
+                Assertions.Equal(0, later.NewUses + later.SuppliesSpent, "no reservation");
+                Assertions.True(later.OffHandAttackClaimed && !held.CanShoot(1, true) && now.CanShoot(1, true),
+                    "only real regain or exemption enables a shot");
+                var immediate = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, now, now, 2, true, budget);
+                Assertions.Equal(lightning ? 1 : 2, immediate.AvailableCount, "Lightning once, free repeatable");
+                var reversed = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, held, loaded, 2, false, budget);
+                Assertions.Equal(1, reversed.Kept.Count, "no impossible opening placeholder");
+                Assertions.Equal(1, reversed.Kept[0], "other item opens");
+                Assertions.True(reversed.TwoWeaponPenalty, "off-hand only");
+            }
+            foreach (bool standard in new[] { false, true })
+            foreach (bool full in new[] { false, true })
+            {
+                Assertions.Equal(standard, AutomaticAttackPolicy.CanFollowOpeningReload(true, false, true, standard, full), "free");
+                Assertions.Equal(standard && full, AutomaticAttackPolicy.CanFollowOpeningReload(false, true, true, standard, full), "move");
+            }
+        }
+
+        internal static void RefusalText()
+        {
+            var seen = new System.Collections.Generic.HashSet<string>();
+            foreach (var reason in new[] { EmptyFirearmCommandDisposition.RejectInterrupted,
+                EmptyFirearmCommandDisposition.RejectWrecked, EmptyFirearmCommandDisposition.RejectUnloaded,
+                EmptyFirearmCommandDisposition.RejectNoClassGrit })
+            {
+                string label = AutomaticAttackPolicy.Refusal(reason);
+                Assertions.True(!string.IsNullOrEmpty(label) && !label.Contains("Reject") &&
+                    seen.Add(label), "specific player-facing reason");
+            }
+            Assertions.False(AutomaticAttackPolicy.ReportsChange(true, true, true), "idle");
+            Assertions.True(AutomaticAttackPolicy.ReportsChange(true, false, true), "new refusal");
+        }
+
+        internal static void PlanReceipt()
+        {
+            var hands = new[] { PlannedAttackHand.Primary, PlannedAttackHand.Secondary, PlannedAttackHand.Primary };
+            var p = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, new HandResources(0, true, true, false),
+                new HandResources(1, true, true, false), 1, false, default(OrdnanceBudget));
+            Assertions.Equal(2, p.AvailableCount, "two guaranteed");
+            Assertions.Equal(3, p.Kept.Count, "spare may be conserved");
+            Assertions.Equal(2, p.Kept[2], "original index");
+            Assertions.Equal(PlannedShotSource.Contingent, p.Sources[2], "no third promise");
+            Assertions.Equal(1, p.SuppliesSpent, "one spare");
+        }
+
         internal static void ProposalIsNotAcceptance()
         {
             var f = new Fixture();

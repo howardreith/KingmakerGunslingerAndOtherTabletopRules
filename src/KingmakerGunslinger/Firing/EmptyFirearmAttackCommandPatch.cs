@@ -1,6 +1,7 @@
 ﻿using System;
 using Harmony12;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.UnitLogic.Abilities;
@@ -100,31 +101,58 @@ namespace KingmakerGunslinger.Firing
                         ref __result);
                 return true;
             }
-            BrokenSequenceConstructionDecision sequence =
-                BrokenSequenceInterruptionPolicy.EvaluateConstruction(
-                    BrokenSequenceSuppressionRuntime.IsSuppressed(
-                        executor, firearm.Weapon),
-                    NativeFirearmAttackOrder
-                        .ClaimConstruction(executor, __1, firearm.Weapon));
-            if (sequence == BrokenSequenceConstructionDecision.RejectInterrupted)
-                return Reject(executor, __1,
-                    EmptyFirearmCommandDisposition.RejectInterrupted,
-                    firearm.Firearm.ItemDisplayName +
-                    " broke during its attack sequence; issue a new attack order to fire it again.",
-                    ref __result);
-            bool autoReload = IsReloadAutoUse(executor);
-            bool reloadLegal = autoReload &&
-                executor.GetAvailableAutoUseAbility() != null;
-            EmptyFirearmCommandDisposition disposition =
-                EmptyFirearmAttackPolicy.Evaluate(true, false,
-                    firearm.Firearm.Repository.State, autoReload, reloadLegal);
+            var disposition = SingleDecision(executor, firearm,
+                NativeFirearmAttackOrder.ClaimConstruction(executor, __1, firearm.Weapon),
+                continuation: BrokenSequenceSuppressionRuntime.Orders.ClaimContinuation(executor, firearm.Weapon, __1));
             if (disposition == EmptyFirearmCommandDisposition.Allow) return true;
+            if (disposition == EmptyFirearmCommandDisposition.UseOther)
+            {
+                var alternative = new UnitAttack(__1);
+                Alternatives.Add(alternative, firearm.Weapon);
+                __result = alternative;
+                return false;
+            }
+            if (disposition == EmptyFirearmCommandDisposition.RejectInterrupted)
+                return Reject(executor, __1, disposition, firearm.Firearm.ItemDisplayName +
+                    " broke during its attack sequence. Issue a new attack order to fire it again.", ref __result);
             string message = disposition == EmptyFirearmCommandDisposition.QueueReload
                 ? firearm.Firearm.ItemDisplayName + " is unloaded; auto-reload will run."
                 : disposition == EmptyFirearmCommandDisposition.RejectWrecked
                 ? firearm.Firearm.ItemDisplayName + " is Wrecked."
                 : firearm.Firearm.ItemDisplayName + " is unloaded.";
             return Reject(executor, __1, disposition, message, ref __result);
+        }
+
+        // This query is also safe before the brain has chosen its action. Do not claim an
+        // order, queue a reload or count a refusal until actual command construction.
+        private static readonly ConditionalWeakTable<UnitAttack, Kingmaker.Items.ItemEntityWeapon> Alternatives =
+            new ConditionalWeakTable<UnitAttack, Kingmaker.Items.ItemEntityWeapon>();
+
+        internal static bool Alternative(UnitCommand command)
+        {
+            Kingmaker.Items.ItemEntityWeapon ignored;
+            return command is UnitAttack && Alternatives.TryGetValue((UnitAttack)command, out ignored);
+        }
+
+        internal static EmptyFirearmCommandDisposition SingleDecision(UnitEntityData executor,
+            ExactEquippedFirearmContext firearm, bool freshPlayerOrder, Func<bool> other = null, bool continuation = false)
+        {
+            var orders = BrokenSequenceSuppressionRuntime.Orders;
+            var item = firearm.Weapon;
+            string denied;
+            bool restricted = FirearmUseEligibility.WithholdsShotsFrom(executor, item, out denied);
+            bool interrupted = orders.IsSuppressed(executor, item) || orders.RequiresOrder(executor, item);
+            bool autoReload = IsReloadAutoUse(executor);
+            bool reloadLegal = autoReload && firearm.Firearm.Repository.State.IsEmpty &&
+                ReferenceEquals(executor.GetAvailableAutoUseAbility(), executor.AutoUseAbility);
+            var supply = firearm.EffectiveCondition == Firearms.FirearmCondition.Wrecked
+                ? EmptyFirearmCommandDisposition.RejectWrecked
+                : EmptyFirearmAttackPolicy.Evaluate(true, false,
+                    firearm.Firearm.Repository.State, autoReload, reloadLegal);
+            return AutomaticAttackPolicy.Resolve(supply, interrupted, freshPlayerOrder, restricted, other ?? (() =>
+                (executor.Body.PrimaryHand.MaybeItem != null && executor.Body.SecondaryHand.MaybeItem != null ||
+                executor.Body.AdditionalLimbs != null && executor.Body.AdditionalLimbs.Count != 0) &&
+                FirearmUseEligibility.OtherAttackSlot(executor) != null), continuation);
         }
 
         private static bool IsReloadAutoUse(UnitEntityData executor)
@@ -184,6 +212,43 @@ namespace KingmakerGunslinger.Firing
             }
         }
 
+        // The reload targets the caster, so native target validation cannot see
+        // the enemy dying between acceptance and Tick. Only reject a lost target
+        // here. Range, authority and plan checks still run at delivery.
+        internal static bool WithdrawnOpening(UnitUseAbility command)
+        {
+            PendingAttack pending;
+            lock (PendingGate)
+                if (command == null || !Pending.TryGetValue(command, out pending)) return false;
+            return GunChemist.ReloadCast.OpeningWithdrawn(pending.Executor, command.Executor,
+                IsReloadAutoUse(command.Executor), pending.Target?.Descriptor?.State.IsDead != false);
+        }
+
+        internal static bool? PrecedesAttack(UnitUseAbility command, UnitEntityData actor,
+            Kingmaker.Items.ItemEntityWeapon item)
+        {
+            PendingAttack pending;
+            lock (PendingGate)
+                if (!Pending.TryGetValue(command, out pending)) return null;
+            return OpeningCurrent(command, pending, actor, item);
+        }
+
+        private static bool OpeningCurrent(UnitUseAbility command, PendingAttack pending, UnitEntityData actor,
+            Kingmaker.Items.ItemEntityWeapon item)
+        {
+            var binding = NativeFirearmAttackOrder.Get(command);
+            return ReferenceEquals(pending.Executor, actor) && ReferenceEquals(pending.FirearmWeapon, item) &&
+                pending.Target != null && pending.Target.IsInGame && !pending.Target.Descriptor.State.IsDead &&
+                actor.CanAttack(pending.Target) && actor.Descriptor.State.CanAct && IsReloadAutoUse(actor) &&
+                GunChemist.AlchemicalCartridgeRuntime.SelectedSupply(actor.Descriptor) == pending.Supply &&
+                NativeFirearmAttackOrder.MayResume(binding) &&
+                (binding.Order == null || (ReferenceEquals(binding.Order.Owner, command) &&
+                    ReferenceEquals(binding.Order.CommandContainer, actor.Commands) &&
+                    ReferenceEquals(binding.Order.Target, pending.Target))) &&
+                BrokenSequenceInterruptionPolicy.MayResumeCapturedAttack(pending.DegradationEpoch,
+                    BrokenSequenceSuppressionRuntime.GetDegradationEpoch(actor, item));
+        }
+
         internal static void TransferPendingReload(UnitUseAbility proposed, UnitUseAbility survivor)
         {
             if (proposed == null || survivor == null || ReferenceEquals(proposed, survivor)) return;
@@ -210,10 +275,87 @@ namespace KingmakerGunslinger.Firing
                     out resolved, out reason) ? resolved.Weapon : null;
         }
 
+        private static readonly ConditionalWeakTable<AbilityData, GunChemist.ReloadCast> Casts =
+            new ConditionalWeakTable<AbilityData, GunChemist.ReloadCast>();
+
+        // DualPistolCommandAbilityPatch clones slot data before pricing. Keep the
+        // receipt attached to that copy through command retirement and cleanup.
+        internal static void Register(UnitUseAbility command, object item)
+        {
+            var spell = command.Spell;
+            if (spell != null && spell.Caster != null)
+                Casts.Add(spell, new GunChemist.ReloadCast(command, spell.Caster, item, spell));
+        }
+
+        internal static GunChemist.ReloadCast Cast(AbilityData spell)
+        {
+            GunChemist.ReloadCast cast;
+            return spell != null && Casts.TryGetValue(spell, out cast) ? cast : null;
+        }
+
+        internal static GunChemist.ReloadOccasion Purpose(AbilityExecutionContext context,
+            UnitDescriptor actor, Kingmaker.Items.ItemEntityWeapon weapon, AbilityData spell)
+        {
+            return ResolveDelivery(context, actor, weapon, spell, true);
+        }
+
+        internal static bool MayDeliver(AbilityExecutionContext context, Kingmaker.Items.ItemEntityWeapon weapon)
+        {
+            return ResolveDelivery(context, context?.Caster?.Descriptor, weapon, context?.Ability, false) !=
+                GunChemist.ReloadOccasion.Cancelled;
+        }
+
+        private static GunChemist.ReloadOccasion ResolveDelivery(AbilityExecutionContext context,
+            UnitDescriptor actor, Kingmaker.Items.ItemEntityWeapon weapon, AbilityData spell, bool commit)
+        {
+            if (context == null || actor == null || actor.Unit == null || weapon == null || spell == null ||
+                !ReferenceEquals(context.Ability, spell) || !ReferenceEquals(context.Caster, actor.Unit) ||
+                !ReferenceEquals(spell.Caster, actor) || actor.State.IsDead || !actor.State.CanAct ||
+                NativeFirearmAttackOrder.SimulatingInput)
+                return GunChemist.ReloadOccasion.Cancelled;
+            var cast = Cast(spell);
+            if (cast == null) return GunChemist.ReloadOccasion.Background;
+            var command = (UnitUseAbility)cast.Command;
+            var binding = NativeFirearmAttackOrder.Get(command);
+            if (!ReferenceEquals(command.Executor, actor.Unit) || !ReferenceEquals(command.Spell, spell) ||
+                command.IsFinished && command.Result != UnitCommand.ResultType.Success ||
+                binding != null && (binding.Preview || binding.Proposal))
+                return GunChemist.ReloadOccasion.Cancelled;
+            bool? opening = PrecedesAttack(command, actor.Unit, weapon);
+            if (binding != null && !opening.HasValue && !GunChemist.ReloadCast.BackgroundAllowed(
+                binding.Order != null, IsReloadAutoUse(actor.Unit),
+                ReferenceEquals(binding.Actor, actor.Unit) && ReferenceEquals(binding.Weapon, weapon),
+                NativeFirearmAttackOrder.MayResume(binding)))
+                return GunChemist.ReloadOccasion.Cancelled;
+            if (!commit)
+                return cast.CanDeliver(command, command.ExecutionProcess?.Context, context, actor, weapon, spell, opening)
+                    ? GunChemist.ReloadOccasion.Background : GunChemist.ReloadOccasion.Cancelled;
+            return cast.Claim(command, command.ExecutionProcess?.Context, context, actor, weapon, spell,
+                command.CreatedByPlayer && binding == null, opening);
+        }
+
+        internal static void DeliveryEnded(AbilityExecutionContext context, object item, bool committed)
+        {
+            var cast = Cast(context?.Ability);
+            if (cast == null) return;
+            var command = (UnitUseAbility)cast.Command;
+            if (!cast.Matches(command, command.ExecutionProcess?.Context, context,
+                context.Caster?.Descriptor, context.Ability)) return;
+            Signal(command, cast.Delivered(context, item, committed));
+        }
+
         private static void ReloadEndedPostfix(UnitUseAbility __instance)
         {
-            // Native OnEnded(bool) controls event publication, not interruption.
-            CompletePending(__instance, __instance.Result != UnitCommand.ResultType.Success, true, false);
+            var cast = Cast(__instance.Spell);
+            if (cast == null || !ReferenceEquals(cast.Command, __instance)) return;
+            Signal(__instance, cast.End(__instance.ExecutionProcess?.Context,
+                __instance.Result == UnitCommand.ResultType.Success));
+        }
+
+        private static void Signal(UnitUseAbility command, GunChemist.ReloadSignal signal)
+        {
+            if (signal == GunChemist.ReloadSignal.Cancel || signal == GunChemist.ReloadSignal.Resume)
+                CompletePending(command, signal == GunChemist.ReloadSignal.Cancel, true, false);
         }
 
         internal static UnitCommand CompletePendingForRuntimeTest(UnitUseAbility command,
@@ -232,6 +374,7 @@ namespace KingmakerGunslinger.Firing
                     return null;
                 Pending.Remove(command);
                 pending.Binding = NativeFirearmAttackOrder.Get(command);
+                pending.Reload = command;
             }
             if (interrupted || (!runtimeObservedSuccess &&
                 command.Result != UnitCommand.ResultType.Success))
@@ -259,7 +402,11 @@ namespace KingmakerGunslinger.Firing
             UnitEntityData target = pending == null ? null : pending.Target;
             ExactEquippedFirearmContext resolved;
             string reason;
-            if (pending != null && !NativeFirearmAttackOrder.MayResume(pending.Binding))
+            if (pending != null && (!NativeFirearmAttackOrder.MayResume(pending.Binding) ||
+                pending.Binding.Order != null && (executor == null ||
+                    !ReferenceEquals(pending.Binding.Order.Owner, pending.Reload) ||
+                    !ReferenceEquals(pending.Binding.Order.CommandContainer, executor.Commands) ||
+                    !ReferenceEquals(pending.Binding.Order.Target, target))))
             {
                 // A newer command may already continue this same accepted
                 // order. Discard this callback without revoking its successor.
@@ -290,7 +437,12 @@ namespace KingmakerGunslinger.Firing
                 Interlocked.Increment(ref _autoReloadCanceledAttacks);
                 return null;
             }
-            UnitCommand attack = UnitAttack.CreateAttackCommand(executor, target);
+            var accepted = pending.Binding;
+            UnitCommand attack = accepted.Order == null
+                ? UnitAttack.CreateAttackCommand(executor, target)
+                : BrokenSequenceSuppressionRuntime.Orders.Continue(accepted.Order, executor,
+                    resolved.Weapon, target, pending.DegradationEpoch, accepted.Submission,
+                    pending.Reload, executor.Commands, () => UnitAttack.CreateAttackCommand(executor, target));
             if (attack == null)
             {
                 Interlocked.Increment(ref _autoReloadCanceledAttacks);
@@ -313,7 +465,7 @@ namespace KingmakerGunslinger.Firing
             // cooldown gate controls execution; native turn-end interruption
             // revokes ownership instead of creating a cross-turn retry.
             return TurnBasedAllowsAttackQueue(turnBased,
-                turn != null && ReferenceEquals(turn.Unit, executor));
+                turn != null && ReferenceEquals(turn.Unit, executor) && executor.HasStandardAction());
         }
 
         internal static bool TurnBasedAllowsAttackQueue(bool isTurnBased,
@@ -341,6 +493,7 @@ namespace KingmakerGunslinger.Firing
             internal GunChemist.SelectedCartridgeSupply Supply { get; private set; }
             internal int DegradationEpoch { get; private set; }
             internal NativeFirearmAttackOrder.Binding Binding;
+            internal UnitUseAbility Reload;
         }
     }
 }

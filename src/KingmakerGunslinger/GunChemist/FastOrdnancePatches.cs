@@ -8,7 +8,7 @@ namespace KingmakerGunslinger.GunChemist
 {
     /// <summary>
     /// A full attack's end (completion, interruption, denial or cancellation all pass through the native OnEnded): its
-    /// Fast Ordnance chain closes and Infuse Full Attack, armed for that one full attack, switches off. UnitAttack does not
+    /// Fast Ordnance chain closes. The reload preference survives. UnitAttack does not
     /// override OnEnded, so the base method is the exact boundary; every other command is ignored.
     /// </summary>
     [HarmonyPatch(typeof(UnitCommand), "OnEnded", new[] { typeof(bool) })]

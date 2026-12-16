@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "key": "craft-dragons-breath-cartridges",
+  "behavior": "Craft Dragon's Breath Cartridges is a recipe on the action bar. Its existing product appears above the shared tool wallet. Preserve the shared one-batch-per-rest limit.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Blueprints/OwnedIconAssignments.cs",
+    "src/KingmakerGunslinger/GunChemist/CraftAlchemicalCartridgesAbilityLogic.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/craft-dragons-breath-cartridges.png",
+  "sourceSha256": "167b236553d0689ce9e6402f74c3b7e8e1ba51db798e21563f698fe7f6d2ecc8",
+  "tool": "Built-in image_gen for the shared leather tool wallet. ImageMagick 7.1.1-43 offline composition using the existing product painting.",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/gunsmith-kit.png",
+      "role": "Reference for the leather case and brass detail."
+    },
+    {
+      "path": "assets/game/icons/gunsmithing.png",
+      "role": "Reference for the hammer and material treatment."
+    },
+    {
+      "path": "assets-source/original-icons/icon-overhaul-v2/production/sources/dragons-breath-cartridge.png",
+      "role": "Existing product pixels, cropped and scaled into the upper right."
+    }
+  ],
+  "prompt": "Create ONE polished hand-painted square transparent fantasy CRPG action icon, an edited, enlarged and clarified version of the first supplied reference (the old brown leather crafting case). The second reference is only a material and hammer style guide. This is the single shared crafting symbol, WITHOUT any corner badge. Remove the reference's outer picture frame, bars, corner decorations and green fringe completely. No text, no letters, no numbers, no backdrop or square. Make a striking, readable diagonal miniature oil painting of an open ochre conker-brown leather tool wallet, an open book of rustic artisan tools with several simple chunky antique steel implements tucked into warm chestnut leather pockets, clearly lit worn edges, golden brass clasps and stitching. Set a distinctive large silver steel craftsman's hammer with brown wooden grip diagonally across the near half of the case. The chunky gleaming metal head of the hammer sits on the left, the handle points down and to the right. It must be immediately recognizable as CRAFTING even tiny at 40 px. Keep large simple shapes, decisive dark outlines, rich deep umber occlusion and bright pale gold and silver glints lit from upper left, just like a painterly Kingmaker inventory icon, not flat clipart or a cartoon. Full view in three quarter perspective. Very important silhouette: push the subject into the lower LEFT of the square. Shape of the open kit like a broad L, left spine extending upward along the left and bottom half extending to the right, leaving the upper right roughly 45 percent by 45 percent square CLEAR transparent air for later layout. Keep all props INSIDE the outer edges of the canvas, with only a tiny safety margin. No secondary motif. No round badge. No border. No loose objects. No weapons or ammunition. Real transparent background. Offline composition for this action uses the supplied build-icons.sh layout. Teal packet with a copper dragon head facing up and left.",
+  "visualStatus": "production-awaiting-owner-review",
+  "subjectAndSilhouette": "Open leather tool wallet and diagonal hammer in the lower left. Teal packet with a copper dragon head facing up and left.",
+  "artFamily": "painted-magical",
+  "reviewGroup": "gun-chemist",
+  "confusedWith": [
+    "dragons-breath-cartridge",
+    "craft-basic-ammunition",
+    "craft-paper-cartridges",
+    "craft-flare-cartridges"
+  ],
+  "uiSurfaces": [
+    "action bar ability / tooltip"
+  ],
+  "exportProfile": "project-painted-128",
+  "forbiddenInterpretations": [
+    "Keep the inventory and selector paintings unchanged.",
+    "No picture frame, baked-in number, label, activation glow or state badge."
+  ]
+}

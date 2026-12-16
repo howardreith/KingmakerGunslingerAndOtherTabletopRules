@@ -49,7 +49,7 @@ namespace KingmakerGunslinger.Firing
         internal static long Unavailable { get { return Interlocked.Read(ref _unavailable); } }
         internal static long Failed { get { return Interlocked.Read(ref _failed); } }
 
-        private static readonly MethodInfo UpdateTargetMethod = AccessTools.Method(typeof(UnitAttack), "UpdateTarget");
+        internal static readonly MethodInfo UpdateTargetMethod = AccessTools.Method(typeof(UnitAttack), "UpdateTarget");
 
         internal static void Install(HarmonyInstance harmony)
         {
@@ -119,7 +119,8 @@ namespace KingmakerGunslinger.Firing
                     command.Executor.Descriptor, firearm.Weapon.Blueprint,
                     BlueprintBootstrap.BasicAmmunition.BlackPowder,
                     BlueprintBootstrap.BasicAmmunition.LeadBall);
-                normalAvailable = result.Availability.IsAvailable;
+                normalAvailable = result.Availability.IsAvailable && result.Availability.Plan != null &&
+                    result.Availability.Plan.Profile.SourceKind != Ammunition.ReloadAmmunitionSourceKind.DragonsBreathCartridge;
                 if (result.Availability.Plan != null) result.Action = result.Availability.Plan.Action;
             }
             bool exactAutoUse = command.Executor.AutoUseAbility != null &&
@@ -170,6 +171,7 @@ namespace KingmakerGunslinger.Firing
 
         private sealed class Waiting
         {
+            internal AttackReload Demand;
             internal FirearmHandlingTicket Ticket;
             internal ItemEntityWeapon Weapon;
             internal bool LoadingProvoked;
@@ -217,23 +219,28 @@ namespace KingmakerGunslinger.Firing
                                 again.Availability.HandDecision, again.Availability.OtherHandItem)))
                         {
                             Waits.Remove(command);
-                            return End(ref result, "full-attack.reload-no-longer-legal", "step=loading");
+                            return End(command, ref result, "full-attack.reload-no-longer-legal", "step=loading");
                         }
-                        waiting.LoadingProvoked = true;
+                        if (!waiting.Demand.Valid(actor, waiting.Weapon))
+                    {
+                        Waits.Remove(command);
+                        return End(command, ref result, "full-attack.reload-interrupted", "reason=order-changed");
+                    }
+                    waiting.LoadingProvoked = true;
                         waiting.Ticket = ReloadTestMusketRuntime.ProvokeReload(actor.Descriptor, again.Availability, true);
                         waiting.Guard = Now() + DualFirearmAttackRuntime.ReactionWaitSeconds;
                         if (!waiting.Ticket.Resolved) return DualFirearmAttackRuntime.Postpone(command, ref result);
                     }
                     Waits.Remove(command);
                     if (!waiting.Ticket.Resolved || !waiting.Ticket.Authorizes)
-                        return End(ref result, "full-attack.reload-reactions-unresolved", "reserved=" + waiting.Ticket.Reserved);
+                        return End(command, ref result, "full-attack.reload-reactions-unresolved", "reserved=" + waiting.Ticket.Reserved);
                     if (!CanAct(actor))
-                        return End(ref result, "full-attack.reload-interrupted", "reason=actor-cannot-act");
+                        return End(command, ref result, "full-attack.reload-interrupted", "reason=actor-cannot-act");
                     Assessment final = Assess(command);
                     if (final == null || final.Decision != FullAttackReloadDecision.Reload || final.Availability == null ||
                         !final.Availability.IsAvailable || !ReferenceEquals(final.Firearm.Weapon, waiting.Weapon))
-                        return End(ref result, "full-attack.reload-no-longer-legal", "step=commit");
-                    return Commit(command, final, "resolved", ref result, waiting.Performed);
+                        return End(command, ref result, "full-attack.reload-no-longer-legal", "step=commit");
+                    return Commit(command, final, "resolved", ref result, waiting.Demand, waiting.Performed);
                 }
 
                 // Only a supported early pistol's reload provokes, and only while the actor is engaged.
@@ -245,17 +252,18 @@ namespace KingmakerGunslinger.Firing
                 Assessment assessment = Assess(command);
                 if (assessment == null || assessment.DegradedByPrevious || !ProvokesNow(command, assessment)) return true;
                 Interlocked.Increment(ref _attempted);
-                bool holster = ReloadTestMusketRuntime.NeedsHolster(assessment.Availability);
+                var demand = new AttackReload(command, assessment.Firearm.Weapon);
+            bool holster = ReloadTestMusketRuntime.NeedsHolster(assessment.Availability);
                 FirearmHandlingTicket ticket = holster
                     ? ReloadTestMusketRuntime.ProvokeHolster(actor.Descriptor, assessment.Availability)
                     : ReloadTestMusketRuntime.ProvokeReload(actor.Descriptor, assessment.Availability, true);
                 if (ticket.Reserved == 0 && !holster)
                     // No foe could react: the reload commits now without provoking again.
-                    return Commit(command, assessment, "none-reserved", ref result);
+                    return Commit(command, assessment, "none-reserved", ref result, demand);
                 Waits.Remove(command);
                 Waits.Add(command, new Waiting
                 {
-                    Ticket = ticket, Weapon = assessment.Firearm.Weapon, LoadingProvoked = !holster,
+                    Demand = demand, Ticket = ticket, Weapon = assessment.Firearm.Weapon, LoadingProvoked = !holster,
                     Performed = ReloadHandling.From(assessment.Availability),
                     Guard = Now() + DualFirearmAttackRuntime.ReactionWaitSeconds
                 });
@@ -272,18 +280,18 @@ namespace KingmakerGunslinger.Firing
                     context.Logger.Failure("reload", "full-attack.reload-failed",
                         "The provoking reload before an iterative firearm attack failed; the remaining full attack ended before an empty shot.",
                         exception);
-                return End(ref result, "full-attack.reload-failed", "stage=start");
+                return End(command, ref result, "full-attack.reload-failed", "stage=start");
             }
         }
 
         private static bool Commit(UnitAttack command, Assessment assessment, string reactions, ref bool result,
-            ReloadHandling performed = null)
+            AttackReload demand, ReloadHandling performed = null)
         {
             FirearmReloadResult reload = ReloadTestMusketRuntime.Commit(command.Executor.Descriptor,
                 BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
-                assessment.Availability, performed ?? ReloadHandling.From(assessment.Availability));
+                assessment.Availability, performed ?? ReloadHandling.From(assessment.Availability), demand);
             if (!reload.Succeeded)
-                return End(ref result, "full-attack.reload-unavailable", "result=" + reload);
+                return End(command, ref result, "full-attack.reload-unavailable", "result=" + reload);
             Interlocked.Increment(ref _succeeded);
             Log("full-attack.reload-applied",
                 "weapon=" + assessment.Firearm.Firearm.ItemDisplayName +
@@ -295,11 +303,12 @@ namespace KingmakerGunslinger.Firing
             return true;
         }
 
-        private static bool End(ref bool result, string eventName, string detail)
+        private static bool End(UnitAttack command, ref bool result, string eventName, string detail)
         {
             result = false;
             Interlocked.Increment(ref _interrupted);
-            Log(eventName, detail + ";remainingFullAttackEnded=true");
+            FirearmAttackPreview.ExplainStop(command);
+            Log(eventName, detail + ";remainingFullAttackEnded=true;" + FirearmAttackPreview.Detail(command));
             return false;
         }
 
@@ -319,7 +328,7 @@ namespace KingmakerGunslinger.Firing
 
                 if (assessment.DegradedByPrevious)
                 {
-                    EndRemainingAttacks(ref __result,
+                    EndRemainingAttacks(__instance, ref __result,
                         "full-attack.ended-after-committed-break",
                         "weapon=" + firearm.Firearm.ItemDisplayName +
                         ";kind=" + firearm.Definition.Kind);
@@ -336,7 +345,7 @@ namespace KingmakerGunslinger.Firing
 
                 if (decision == FullAttackReloadDecision.EndFullAttack)
                 {
-                    EndRemainingAttacks(ref __result,
+                    EndRemainingAttacks(__instance, ref __result,
                         "full-attack.ended-before-empty-shot",
                         "weapon=" + firearm.Firearm.ItemDisplayName +
                         ";kind=" + firearm.Definition.Kind +
@@ -349,7 +358,7 @@ namespace KingmakerGunslinger.Firing
                 if (!availability.IsAvailable)
                 {
                     Interlocked.Increment(ref _unavailable);
-                    EndRemainingAttacks(ref __result,
+                    EndRemainingAttacks(__instance, ref __result,
                         "full-attack.reload-unavailable",
                         "weapon=" + firearm.Firearm.ItemDisplayName +
                         ";kind=" + firearm.Definition.Kind +
@@ -361,24 +370,21 @@ namespace KingmakerGunslinger.Firing
                 {
                     // A provoking reload resolves its reactions at the attack's start; one still needed here (the actor
                     // became engaged after this attack started) is not committed before its reactions.
-                    EndRemainingAttacks(ref __result,
+                    EndRemainingAttacks(__instance, ref __result,
                         "full-attack.reload-needs-reactions",
                         "weapon=" + firearm.Firearm.ItemDisplayName +
                         ";kind=" + firearm.Definition.Kind);
                     return false;
                 }
 
-                FirearmReloadResult result = decision ==
-                    FullAttackReloadDecision.LightningReload
-                    ? LightningReloadRuntime.ExecuteInline(__instance.Executor,
-                        BlueprintBootstrap.BasicAmmunition.BlackPowder,
-                        BlueprintBootstrap.BasicAmmunition.LeadBall,
-                        assessment.Lightning.UsedMarker)
-                    : ReloadTestMusketRuntime.Execute(
-                        __instance.Executor.Descriptor,
-                        firearm.Weapon.Blueprint,
-                        BlueprintBootstrap.BasicAmmunition.BlackPowder,
-                        BlueprintBootstrap.BasicAmmunition.LeadBall);
+                var demand = new AttackReload(__instance, firearm.Weapon);
+                FirearmReloadResult result = decision == FullAttackReloadDecision.LightningReload
+                    ? LightningReloadRuntime.ExecuteInline(__instance.Executor, firearm.Weapon,
+                        BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
+                        assessment.Lightning.UsedMarker, true, demand)
+                    : ReloadTestMusketRuntime.Execute(__instance.Executor.Descriptor,
+                        BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
+                        assessment.Availability, true, demand);
                 if (!result.Succeeded)
                     throw new InvalidOperationException(
                         "Free-action full-attack reload was rejected: " + result);
@@ -420,12 +426,13 @@ namespace KingmakerGunslinger.Firing
             return Prefix(command, ref result);
         }
 
-        private static void EndRemainingAttacks(
+        private static void EndRemainingAttacks(UnitAttack command,
             ref UnitCommand.ResultType result, string eventName, string detail)
         {
             result = UnitCommand.ResultType.Success;
             Interlocked.Increment(ref _interrupted);
-            Log(eventName, detail + ";remainingFullAttackEnded=true");
+            FirearmAttackPreview.ExplainStop(command);
+            Log(eventName, detail + ";remainingFullAttackEnded=true;" + FirearmAttackPreview.Detail(command));
         }
 
         private static void Log(string eventName, string message)

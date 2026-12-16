@@ -12,7 +12,7 @@ using UnityEngine;
 namespace KmgLoaderCompatHarness
 {
     /// <summary>
-    /// Gun Chemist effort 7: the mission paintings in the running game. Each of the nineteen exact consumers carries the
+    /// Gun Chemist effort 7: the mission paintings in the running game. Each of the twenty-one exact consumers carries the
     /// project sprite cached for its key (ProjectAssetIcons.RequireIcon, the same object), a 128 px sprite; and each
     /// installed assets/icons/&lt;key&gt;.png has the canonical export bytes.
     /// </summary>
@@ -32,11 +32,13 @@ namespace KmgLoaderCompatHarness
             { "8883c49f6f70416e8d738c0eeaff86e7", "exploding-bullet" }, // KMG.GunChemist.ExplodingBullet.Ability
             { "0f0b75f2f4774f4c9c0ceaf1f2f59fcf", "fast-ordnance" }, // KMG.GunChemist.FastOrdnance.Feature
             { "dba06ba51f644a30b3f298b685bade28", "fast-ordnance" }, // KMG.GunChemist.InfuseFullAttack.Ability
+            { "8d7bb3a3e9444600b636fa58076a219b", "craft-basic-ammunition" }, // KMG.Gunsmithing.CraftBasicAmmunition
+            { "936ffac5400b46b3a72fe503e0947288", "craft-paper-cartridges" }, // KMG.Gunsmithing.CraftPaperCartridges
             { "e6c23c180ca84b4aad231691849e7b90", "flare-cartridge" }, // KMG.GunChemist.FlareCartridge
-            { "a925d532c00d46d69056d38cce4813d5", "flare-cartridge" }, // KMG.GunChemist.CraftFlareCartridges
+            { "a925d532c00d46d69056d38cce4813d5", "craft-flare-cartridges" }, // KMG.GunChemist.CraftFlareCartridges
             { "3b60fba35ef64d409a9dcccb6cfee963", "flare-cartridge" }, // KMG.GunChemist.UseFlareCartridges
             { "62cbeeae3c1c4d25850be61f08ea1e74", "dragons-breath-cartridge" }, // KMG.GunChemist.DragonsBreathCartridge
-            { "4aa939484d6e4300a4ca821780d8a731", "dragons-breath-cartridge" }, // KMG.GunChemist.CraftDragonsBreathCartridges
+            { "4aa939484d6e4300a4ca821780d8a731", "craft-dragons-breath-cartridges" }, // KMG.GunChemist.CraftDragonsBreathCartridges
             { "d1be309f91f74f28beca4375b4fb610c", "dragons-breath-cartridge" }, // KMG.GunChemist.UseDragonsBreathCartridges
             { "555d7c13b79644fb9f953be34b9fc36d", "dragons-breath-cone" }, // KMG.GunChemist.DragonsBreathCone
         };
@@ -46,6 +48,10 @@ namespace KmgLoaderCompatHarness
             { "alchemical-ordnance", "74be9c765c8d113c49643f47b3e31e74fbef39b25ca595ad60b5f12f7cfd5613" },
             { "cartridge-savant", "2293fb3628de92d40df22b91cb03b8b3246d5c53645c1ccb55d97d732f1b371e" },
             { "chemical-stability", "03eef1f3a1a3ef40b8d78bf02bf7a697b8dd1ee8832e32cce244ea583920a937" },
+            { "craft-basic-ammunition", "692d04e4398710e7e176ef31c31ec3bd2a3740588380a57473112bbdba3fe87b" },
+            { "craft-paper-cartridges", "c10d0cebef7b02aec6e395f264c5a6f1061ce164f055f60d590f25191b10fb62" },
+            { "craft-flare-cartridges", "922bd91ce9e6c00675c3bc3b1b7d25af0809af6efb7c13be5f926a640530f10f" },
+            { "craft-dragons-breath-cartridges", "c12e11ddcd844f8ed8a0081a2007931673491e70021f0dcd5096e7db1066072a" },
             { "dragons-breath-cartridge", "1ffcfb8077f4162fd2e1dc0e705d171217b3b529a512eb65c190f725f58841de" },
             { "dragons-breath-cone", "aa580368295ca0162db60403e1b4e9cf488188e053c8f808f734402ae5bc08cf" },
             { "exploding-bullet", "80f65b98ac46fcdd04aa967ee7026b67b31f3b994ff5ac675d9b61869af45586" },
@@ -91,6 +97,19 @@ namespace KmgLoaderCompatHarness
                     installed[pair.Key] = hash;
                     Expect(hash == pair.Value, "installed " + pair.Key + ".png differs from the canonical export");
                 }
+            }
+            var slinger = SpawnFriendly("CraftIconControl", Near(-2f, 2f));
+            Level(slinger, Blueprint<Kingmaker.Blueprints.Classes.BlueprintCharacterClass>("class"), null, 1);
+            var regular = new JArray();
+            Record["gunslingerRecipes"] = regular;
+            foreach (string guid in new[] { "8d7bb3a3e9444600b636fa58076a219b", "936ffac5400b46b3a72fe503e0947288" })
+            {
+                var bp = ResourcesLibrary.TryGetBlueprint<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility>(guid);
+                var fact = slinger.Descriptor.Abilities.GetAbility(bp);
+                Expect(fact != null && ReferenceEquals(fact.Blueprint.Icon,
+                    icons.GetMethod("RequireIcon", Any).Invoke(null, new object[] { GunChemistIconConsumers[guid] })),
+                    "ordinary Gunslinger missing exact craft action " + guid);
+                regular.Add(guid);
             }
             yield break;
         }

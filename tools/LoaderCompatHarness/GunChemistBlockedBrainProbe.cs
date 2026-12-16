@@ -71,6 +71,7 @@ namespace KmgLoaderCompatHarness
             ActivatableAbility next, AmmunitionScope ammunition, JObject rows, bool automatic)
         {
             const string factory = "KingmakerGunslinger.Firing.EmptyFirearmAttackCommandPatch";
+            const string reloads = "KingmakerGunslinger.Reloading.ReloadRuntimeDiagnostics";
             var row = new JObject { ["automatic"] = automatic };
             rows[automatic ? "automatic" : "manual"] = row;
             actor.Commands.InterruptAll(true);
@@ -146,6 +147,11 @@ namespace KmgLoaderCompatHarness
                     row["ready"] = ItemProof(item);
                     row["legalReload"] = actor.GetAvailableAutoUseAbility() != null;
                     row["readySupply"] = ammunition.Counts();
+                    // Native auto-use may select Reload directly instead of asking the attack
+                    // factory to replace an order. Measure actual ability delivery either way.
+                    long loads = Counter(reloads, "Loaded");
+                    long loadAttempts = Counter(reloads, "Attempts");
+                    long loadFaults = Counter(reloads, "Faults");
                     QueueNatural(19);
                     Game.Instance.IsPaused = false;
                     yield return Until("single item brain recovery", () => observer.Shots.Count > first ||
@@ -153,6 +159,9 @@ namespace KmgLoaderCompatHarness
                     Game.Instance.IsPaused = true;
                     row["recovered"] = window.Counts();
                     row["recoveryRejected"] = Counter(factory, "Rejected") - rejected - (long)row["rejected"];
+                    row["reloadAttempts"] = Counter(reloads, "Attempts") - loadAttempts;
+                    row["reloadDeliveries"] = Counter(reloads, "Loaded") - loads;
+                    row["reloadFaults"] = Counter(reloads, "Faults") - loadFaults;
                     row["after"] = ItemProof(item);
                     row["supply"] = ammunition.Counts();
                     row["replacement"] = Counter(factory, "AutoReloadReplacements") - replaced;
@@ -170,9 +179,12 @@ namespace KmgLoaderCompatHarness
                         (int)row["ready"]["loadedRounds"] == (automatic ? 0 : 1) &&
                         (int)row["after"]["loadedRounds"] == 0 &&
                         ((JObject)row["supply"]).Properties().All(p => (int)p.Value == 0) &&
-                        (long)row["replacement"] == (automatic ? 1 : 0) &&
-                        (long)row["resumed"] == (automatic ? 1 : 0), "single item ordinary or automatic recovery failed");
+                        (long)row["reloadAttempts"] == (automatic ? 1 : 0) &&
+                        (long)row["reloadDeliveries"] == (automatic ? 1 : 0) && (long)row["reloadFaults"] == 0 &&
+                        (long)row["replacement"] <= (automatic ? 1 : 0) &&
+                        (long)row["resumed"] == (long)row["replacement"], "single item ordinary or automatic recovery failed");
                     Expect((int)row["blocked"]["offers"] == 0 && (int)row["blocked"]["attempts"] == 0 &&
+                        (int)row["blocked"]["nullResults"] == 0 && (long)row["brain"]["availabilityChangesLogged"] <= 1 &&
                         (long)row["rejected"] == 0, "single item repeatedly offered or rejected an impossible order");
                 }
                 finally

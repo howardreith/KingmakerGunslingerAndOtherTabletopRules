@@ -66,6 +66,8 @@ namespace KingmakerGunslinger.Reloading
                 !ReferenceEquals(ability.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return false;
             Kingmaker.Items.ItemEntityWeapon bound = ReloadQueuedPlanBinding.BoundItem(ability);
             EffectiveReloadAction action;
+            if (GunChemist.ReloadCast.MissingQuote(Firing.EmptyFirearmAttackCommandPatch.Cast(ability), bound))
+                return true;
             if (bound == null || !ReloadQueuedPlanBinding.TryBoundAction(ability, out action)) return false;
             ReloadTestMusketAvailability now = ReloadTestMusketRuntime.EvaluateItem(ability.Caster, bound,
                 BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall);
@@ -106,7 +108,7 @@ namespace KingmakerGunslinger.Reloading
             if (ability == null || plan == null || plan.Profile == null)
                 return false;
             Binding binding;
-            if (!Bindings.TryGetValue(ability, out binding)) return true;
+            if (!Bindings.TryGetValue(ability, out binding)) return Firing.EmptyFirearmAttackCommandPatch.Cast(ability) == null;
             // The queued reload is bound to its own caster, the exact firearm it targeted (a replacement, even of the
             // same profile, is not the item the player chose), the ammunition profile and the action it was priced at.
             // Another character's paper-cartridge toggle, or a toggle that leaves this caster's profile unchanged, does
@@ -116,10 +118,6 @@ namespace KingmakerGunslinger.Reloading
                 (binding.Item == null || ReferenceEquals(binding.Item, plan.ExactItem));
         }
 
-        internal static void Forget(AbilityData ability)
-        { if (ability != null) Bindings.Remove(ability); }
-
-        /// <summary>The action price this queued reload command was ordered at, when it has a binding.</summary>
         internal static bool TryBoundAction(AbilityData ability, out EffectiveReloadAction action)
         {
             Binding binding;
@@ -172,6 +170,17 @@ namespace KingmakerGunslinger.Reloading
                 __0 = ReloadAbilityPresentation.Command(action);
                 ReloadQueuedPlanBinding.Bind(__1, availability.Plan);
             }
+        }
+
+        private static void Postfix(UnitUseAbility __instance)
+        {
+            var spell = __instance.Spell;
+            if (spell == null || spell.Blueprint == null) return;
+            if (ReferenceEquals(spell.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility))
+                Firing.EmptyFirearmAttackCommandPatch.Register(__instance, ReloadQueuedPlanBinding.BoundItem(spell));
+            else if (BlueprintBootstrap.GunslingerClass != null &&
+                ReferenceEquals(spell.Blueprint, BlueprintBootstrap.GunslingerClass.LightningReload.Ability))
+                Firing.EmptyFirearmAttackCommandPatch.Register(__instance, Deeds.LightningReloadPresentation.PricedItem(spell));
         }
     }
 

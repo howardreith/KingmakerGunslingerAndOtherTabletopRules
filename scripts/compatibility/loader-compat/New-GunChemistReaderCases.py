@@ -1,0 +1,331 @@
+"""Build reader-only controls in memory. Added fields are synthetic, never native evidence."""
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+
+def evidence(filename, digest):
+    data = (Path(sys.argv[1]) / filename).read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("Unexpected historical input " + filename)
+    return json.loads(data)["fullAttacks"]
+
+
+click = evidence("192042-01-player-follow-ups.json", "4c053a55b18328f528189d26014f1b3b1d2b768f2e1c532bb928cca6cae63cd6")
+fast = evidence("191310-01-fast-ordnance.json", "d2dac0d5b9388d596d96ea95c667b795723d81c53946bfc246a73fadd26f713a")
+cases = []
+
+
+def check(reader, name, row, args, expected=True):
+    cases.append(dict(reader=reader, name=name, row=deepcopy(row), args=args, expected=expected))
+
+
+def reject(reader, name, row, args, mutations):
+    for field, value in mutations.items():
+        changed = deepcopy(row)
+        keys = field.split(".")
+        key = lambda part: int(part) if part.isdigit() else part
+        node = changed
+        for part in keys[:-1]:
+            node = node[key(part)]
+        assert node[key(keys[-1])] != value
+        node[key(keys[-1])] = value
+        check(reader, name + "/" + field, changed, args, False)
+
+
+for label, original in click["playerOrders"].items():
+    row = deepcopy(original)
+    count = 2 if label.endswith(("paper", "paperMiss")) else 1
+    args = [count, label in ("chemist-paidMiss", "chemist-paperMiss", "chemist-autoOff"), label.endswith("Miss")]
+    check("ValidClick", label + "/original-incomplete", row, args, False)
+    row.update(cursor=("×2" if count == 2 else "1 shot") + " · Loaded", action="Standard", acted=True, finished=True,
+               commandResult="Success", interrupted=False, flareAfter=row["flareBefore"])
+    for index, shot in enumerate(row["discharges"]):
+        shot.update(ordinal=index, hand="primary", commandId=row["command"], bound=True, receiptId=index + 1)
+    check("ValidClick", label + "/synthetic-completion", row, args)
+    if label == "chemist-paperMiss":
+        reject("ValidClick", label, row, args, {
+            "discharges": row["discharges"][:1], "discharges.1.commandId": -100,
+            "discharges.1.targetId": "elsewhere", "discharges.1.receiptId": 1, "discharges.1.observed.hit": False,
+            "discharges.1.ordinal": 0, "discharges.1.hand": "secondary", "discharges.1.itemId": 42,
+            "discharges.1.actorId": "other", "discharges.1.rollId": row["discharges"][0]["rollId"],
+            "discharges.0.observed.hit": True, "discharges.1.bound": False, "handled": False, "action": "Free",
+            "interrupted": True, "commandResult": "Interrupt", "moveAfter": 3, "standardAfter": 0,
+            "usesAfter": 99, "flareAfter": 13, "cursor": "1 shot", "full": False, "finished": False,
+            "after.paperCartridges": row["before"]["paperCartridges"]})
+
+
+for index in (-1, 0, 1, 2, 3, 4):
+    name = "cue-" + ("ordinary" if index < 0 else str(index))
+    row = deepcopy((click if index == 1 else fast)[name])
+    args = [index, False, False]
+    check("ValidContact", name + "/original-incomplete", row, args, False)
+    _, target, actor, _ = row["lastCue"].split("/")
+    row.update(actorId=actor, targetId=target, failures=0)
+    row.setdefault("rings", 0)  # the earlier five samples did not measure rings
+    paid = index >= 0
+    shot = dict(receiptId=1, ordinal=0, commandId=123, itemId=row["item"]["instanceHash"], rollId=99, hand="primary",
+                targetId=target, actorId=actor, bound=True, receipt=("live" if paid else "ordinary") + "/1/0",
+                observed={"hit": True}, delivered=paid, applied=int(paid), contact=row["lastCue"] if paid else None)
+    attempt = row["attempts"][0]
+    attempt.update(discharges=[shot], finished=True, commandId=123, actorId=actor, targetId=target,
+                   itemBefore=row["item"], rings=row["rings"], impacts=row["impactCount"], deliveries=row["deliveriesDelta"])
+    check("ValidContact", name + "/synthetic-completion", row, args)
+    if index == 2:
+        reject("ValidContact", name, row, args, {"attempts.0.discharges": [], "deliveriesDelta": 0,
+               "attempts.0.discharges.0.contact": row["lastCue"].replace("Acid", "Fire"),
+               "attempts.0.discharges.0.applied": 0, "lastCue": "other", "failures": 1,
+               "activeAfter": 1, "impactCount": 0, "rings": 1, "attempts.0.discharges.0.observed.hit": False})
+    if index == 0:
+        for miss in (True, False):
+            shot.update(applied=0, delivered=not miss, observed={"hit": not miss}, contact=None)
+            attempt.update(deliveries=int(not miss), impacts=0)
+            row.update(impactCount=0, deliveriesDelta=int(not miss))
+            check("ValidContact", "synthetic-miss" if miss else "synthetic-immunity", row, [0, miss, not miss])
+    if index == 1:
+        reject("ValidContact", name, row, args, {"rings": 0, "attempts.0.rings": 2})
+
+
+own = "9c4057e8cd07421181e4add54b8cfad3"
+profile = dict(provider=None, classOrder=[dict(id="a", name="Toxicant", parts=[]),
+               dict(id="ff0241438902440ba5726c9a8545d1e7", name="MindchemistArchetype", parts=[]), dict(id=own, name="GunChemist", parts=[])])
+check("ValidClassOrder", "no-provider", profile, [False])
+check("ValidClassOrder", "no-provider-as-stacking", profile, [True], False)
+profile.update(provider="ZFavoredClass@1.3.1", activeSettings={"enable_traits": True, "deity_for_everyone": True})
+check("ValidClassOrder", "no-wrapper", profile, [True], False)
+profile["classOrder"].append(dict(id="pair", name="combo", parts=["a", "ff0241438902440ba5726c9a8545d1e7"],
+                                 wrapper="ZFavoredClass.StackingArchetypes+CombineArchetypes"))
+for name, rows in [
+ ("duplicate pair", profile["classOrder"]+[profile["classOrder"][3]]),
+ ("one-part", [dict(id="half", name="bad", parts=["a"], wrapper=profile["classOrder"][3]["wrapper"])] + profile["classOrder"]),
+ ("false predecessor", [profile["classOrder"][0],dict(profile["classOrder"][1],name="NotMindchemist")]+profile["classOrder"][2:])]:
+    check("ValidClassOrder", name, dict(profile,classOrder=rows), [True], False)
+
+check("ValidClassOrder", "stacking", profile, [True])
+reject("ValidClassOrder", "stacking", profile, [True], {"provider": "ZFavoredClass@0",
+       "classOrder.1.name": "other", "classOrder.3.parts": ["a", "a"], "classOrder.3.wrapper": "unknown",
+       "classOrder.0.id": own})
+check("ValidProviderSettings", "both observed", profile, [])
+reject("ValidProviderSettings", "flags", profile, [], {
+    "activeSettings.enable_traits": False, "activeSettings.deity_for_everyone": False,
+    "activeSettings": {"test": True}, "provider": "other"})
+for changed in [None, {}, {"enable_traits": True}, {"deity_for_everyone": True}, {"enable_traits": "true", "deity_for_everyone": True}]:
+    row = dict(profile, activeSettings=changed)
+    check("ValidClassOrder", "structure independent", row, [True])
+    check("ValidProviderSettings", "unverified settings", row, [], False)
+leaves = [dict(id=key, guard=True, allows=False) for key in
+          ("c505a41104f4478abc15b931f4155337", "ef3178904ea401132d5b9911273078ff")]
+check("ValidBonusPair", "both leaves", leaves, [True])
+check("ValidBonusPair", "missing leaf", leaves[:1], [True], False)
+check("ValidBonusPair", "same leaf twice", [leaves[0]] * 2, [True], False)
+conversions = ["converted" + str(i) for i in range(9)]
+native = "1ee30ffd28843b84282b04e5d4e8bc7b"
+view = dict(offeredIds=conversions + ["other"], selectableIds=conversions[:2])
+check("ValidDiscoveryOffers", "converted", view, [True, conversions])
+reject("ValidDiscoveryOffers", "disabled duplicate", view, [True, conversions],
+       {"offeredIds": conversions + conversions[-1:]})
+reject("ValidDiscoveryOffers", "disabled replaced", view, [True, conversions],
+       {"offeredIds": conversions + [native]})
+check("ValidDiscoveryOffers", "ordinary", dict(offeredIds=[native], selectableIds=[native]), [False, conversions])
+# One spare, three original attacks, two committed. Deliberately keep all
+# counts fixed in the bonus and source mutations.
+steps = [dict(hand=h, penalty=p, base=101+p) for h,p in
+         [("primary",0), ("secondary",0), ("primary",-5)]]
+rolls = [dict(hand=steps[i]["hand"], ordinal=i, receiptId=i+1, sourceIndex=i,
+              commandId=8, itemId=21+i, actorId="a", targetId="b", bound=True, sources=1,
+              twf=-4, iterative=0, bonus=97) for i in (0,1)]
+proof = dict(native=[x["hand"] for x in steps], beforeOrder=steps, retained=[0,1,2], rolls=rolls,
+             commandId=8, actor="a", target="b", primary=dict(instanceHash=21), secondary=dict(instanceHash=22),
+             sources=["loaded","freereload","contingent"], skipped=[2], contingent=[2],
+             light=False, allRolls=2, promised=2, claim=True)
+check("ValidHand17", "scarce-three-for-two", proof, [2,True])
+reject("ValidHand17", "scarce", proof, [2,True], {
+    "rolls.1.bonus":98, "rolls.0.twf":-2, "rolls.0.sources":0, "rolls.1.iterative":-5,
+    "rolls.1.commandId":9, "rolls.1.targetId":"b2", "rolls.1.actorId":"a2",
+    "rolls.0.bound":False, "rolls.1.receiptId":1, "rolls.1.sourceIndex":2,
+    "rolls.1.itemId":21, "rolls.1.ordinal":0, "rolls.1.hand":"primary", "retained":[0,1],
+    "rolls":rolls + [rolls[0]], "skipped":[], "allRolls":3, "contingent":[], "claim":False,
+    "sources":["loaded","freereload","loaded"], "promised":3})
+for name in ["commandId","actor","target","native","retained","sources","skipped","rolls"]:
+    missing=deepcopy(proof)
+    del missing[name]
+    check("ValidHand17", "missing-"+name, missing, [2,True], False)
+signal = dict(phase="signal", index=0, command=7, context=8, item=9, exact=True, ended=True, committed=False)
+decision = dict(signal, phase="decision", index=1, classification="Opening", intent=True, used=False)
+after = dict(signal, index=2, committed=True)
+late = dict(command=7, context=8, before=dict(instanceHash=9), events=[signal,decision,after],
+            heldUntilTick=True,tick=True, tickUses=5,uses=5,usesAfter=4,tickStock=dict(paperCartridges=1),
+            stock=dict(paperCartridges=1),tickResumed=0,initialResumed=0,tickCancelled=0,initialCancelled=0,
+            spentBefore=False,armedBefore=True,armedAfterClick=True,armedAfter=True)
+check("ValidRecovery19", "retired", late, [True,True])
+reject("ValidRecovery19", "retired", late, [True,True], {"events.1.ended":False, "heldUntilTick":False,
+    "tickResumed":1, "tickUses":4, "tickStock.paperCartridges":0, "events.1.context":7,
+    "events.0.item":8, "events.1.classification":"Manual", "events.2.committed":False,
+    "events.1.intent":False, "events.1.used":True,"armedBefore":False, "armedAfterClick":False,
+    "armedAfter":False, "usesAfter":5, "events":[signal,decision,decision,after]})
+commits = [dict(command=2,actor="actor",target=t,slot=h,ordinal=i,roll=i+9,receipt=i+1,
+                result="ordinary/1/0",item=10+i,bound=True) for i,(h,t) in enumerate([("main","a"),("off","b")])]
+boundary = dict(finishedInTime=True, commandResult="Success", isFullAttack=True, attackRolls=2,
+                commandHash=2,actorId="actor",originalTarget="a",replacement="b",commits=commits,
+                itemsBefore=[dict(instanceHash=10+i,loadedRounds=1,layerStatus="Absent") for i in (0,1)],
+                itemsAfter=[dict(instanceHash=10+i,loadedRounds=0) for i in (0,1)])
+check("ValidReplacement19","same command",boundary,[])
+reject("ValidReplacement19","replacement",boundary,[],{"finishedInTime":False,"commits.1.command":3,
+    "commits.1.receipt":1,"commits.1.roll":9,"commits.0.slot":"off","commits.1.actor":"other",
+    "commits.0.item":11,"commits.1.ordinal":0,"commits.1.bound":False,"attackRolls":3,
+    "commits":[dict(commits[0],target="b"),dict(commits[1],target="a")],"itemsAfter.0.loadedRounds":1,
+    "commits.1.result":"live/1/0"})
+label="1 shot · Main hand · Empty\nNext reload · Paper · Free\nOff hand · Loaded · Paper · Infused\nNext reload · Paper · Free\nOne infused shot per round."
+last=dict(actor="u", target="t", setup="EP", paper=True, freeMain=True, cursor=label, handled=True,
+          cursorReadback=dict(route="HandleHoverChange",selected=["u"],target="t",rawText=label,
+                              activeInHierarchy=True,gamepad=False),stock=dict(paperCartridges=1),
+          clickStock=dict(paperCartridges=1),uses=1,clickUses=1,clickStable=True)
+check("ValidLast19","one use before hover",last,[])
+reject("ValidLast19","last",last,[],{"uses":2,"clickUses":0,"clickStable":False,
+       "cursorReadback.route":"SetCursor","cursorReadback.activeInHierarchy":False,
+       "cursorReadback.selected":["other"],"clickStock.paperCartridges":0})
+for wrong in [label[:8],label.replace("Main hand","Off hand"),label.replace("Free","Move"),
+              label.replace("Paper","Basic"),label.replace("Infused","Ordinary"),label.split("\nOne")[0]]:
+    check("ValidLast19","changed text",dict(last,cursor=wrong,cursorReadback=dict(last["cursorReadback"],rawText=wrong)),[],False)
+start = dict(spent=True,engaged=True,ready=True,free=True,paper=1,
+             main=dict(instanceHash=3,loadedRounds=0,layerStatus="Absent"),
+             off=dict(instanceHash=4,loadedRounds=1,layerStatus="Present",deadlineTicks=201,observedTicks=200))
+check("ValidPaidReactionStart21","paid pending reaction",start,[])
+reject("ValidPaidReactionStart21","start",start,[],{
+    "spent":False, "engaged":False, "ready":False, "free":False, "paper":0,
+    "main.loadedRounds":1, "off.loadedRounds":0, "off.layerStatus":"Absent",
+    "off.instanceHash":3, "off.deadlineTicks":200})
+paid = deepcopy(start)
+paid.update(held=True,engagedByFoe=True,threatens=True,budget=1,canAct=True,foe="foe")
+paid["off"].update(loadedAmmunition="kmg.ammunition.paper-cartridge",record="immutable")
+shot = dict(ordinal=0,receipt=51,slot="main",target="foe",result="ordinary/1/0",actor="pc",
+            bound=True,item=3,roll=46,command=42)
+event = dict(paidStart=paid,beforeSpend=[paid["main"],paid["off"]],heldBeforeSpend=True,
+             allowanceTarget="setup",foe="foe",victimId="original",actorId="pc",
+             itemsBefore=[paid["main"],paid["off"]],itemsAfter=[paid["main"],paid["off"]],
+             itemAtLoss=paid["main"],heldAtIssue=True,heldAtEnd=True,spent=True,finishedInTime=True,
+             isFullAttack=True,usesSpent=0,liveDischarges=0,reactionRolls=1,pendingCancelled=True,
+             settled=True,outstandingAtLoss=True,early=False,ticket=13,reserved=1,lossFrame=50,
+             settledFrame=54,originalTarget="original",targetAtLoss="original",
+             ammunitionBefore=dict(paperCartridges=1),ammunitionAfter=dict(paperCartridges=0),
+             attackRolls=1,commits=[shot],actions=[dict(kind="commit",frame=55,afterSettlement=True),
+             dict(kind="attack",frame=56,afterSettlement=True)],commandHash=42,mainReceipt=51,
+             reactions=[dict(outcome="Taken",foe="foe",target="pc")])
+# Independent snapshots, just as in the recorded JSON.
+event=json.loads(json.dumps(event))
+check("ValidPaidReaction22","paid hand retained",event,[])
+reject("ValidPaidReaction22","paid",event,[],{
+    "itemsAfter.1.loadedRounds":0, "itemsAfter.1.loadedAmmunition":"Basic",
+    "commits":[dict(shot,slot="off",item=4)],
+    "commits.0.item":4, "commits.0.slot":"off", "commits.0.command":45,"commits.0.actor":"other",
+    "commits.0.receipt":52,"commits.0.target":"original","commits.0.ordinal":1,
+    "commits.0.bound":False,"commits.0.result":"live/1/0","attackRolls":0,
+    "outstandingAtLoss":False,"targetAtLoss":"other","ticket":0,"reserved":0,
+    "reactions.0.foe":"other","reactions.0.outcome":"TimedOut","lossFrame":55,
+    "actions.0.afterSettlement":False,"actions.1.frame":52,"early":True,"ammunitionAfter.paperCartridges":1,
+    "usesSpent":1,"liveDischarges":1,"heldAtEnd":False,"paidStart.engagedByFoe":False,
+    "paidStart.threatens":False,"paidStart.canAct":False,"paidStart.budget":0,"paidStart.spent":False,
+    "allowanceTarget":"foe", "itemsAfter.1.deadlineTicks":205,"itemsAfter.1.observedTicks":201,
+    "itemsBefore.1.layerStatus":"Expired","itemsAfter.1.record":"","paidStart.off.instanceHash":5,
+    "beforeSpend.1.loadedRounds":0,"itemsAfter.0.instanceHash":5})
+check("ValidPaidReaction22","extra bound attack",
+      dict(event,attackRolls=2,commits=[shot,dict(shot,roll=47,receipt=52,ordinal=1)]),[],False)
+# Rendered evidence is stricter than the count or the emitted string alone.
+for orientation,expected in (
+        ("EP", label),
+        ("PE","×2 · Main hand · Loaded · Paper · Infused\nNext reload · Paper · Free\nOff hand · Empty\nNext reload · Paper · Free\nNo ammunition left."),
+        ("grit","×0 · Main hand · Empty\nNext reload · Paper · Free\nOff hand · Empty\nNext reload · Paper · Free\nBoth hands are occupied. Put one weapon away first to free a hand for reloading."),
+        ("regain","1 shot · Main hand · Loaded · Paper · Ordinary\nNext reload · Paper · Free\nOff hand · Empty\nNext reload · Paper · Free\nBoth hands are occupied. Put one weapon away first to free a hand for reloading.")):
+    key = "cursor" if orientation in ("EP","PE") else "zeroCursor"
+    args = [key,orientation if key=="zeroCursor" else "autoPaid"]
+    ui = dict(source="u",hit="t",cursorTarget="t",cursorType="AttackCursor",focused=True,inGui=False,
+              gamepad=False,selected=["u"],active=True,canvas=True,culled=False,alpha=1,onScreen=True,
+              emitted=expected,rawText=expected,text=expected,held=True,stable=True,image=True)
+    sample=dict(last,setup=orientation,zeroGrit=0)
+    sample[key]=expected
+    readback=key+"Readback"
+    sample[readback]=ui
+    check("CompleteHands22",orientation,sample,args)
+    reject("CompleteHands22",orientation,sample,args,
+           {readback+"."+k:v for k,v in dict(source="old",hit="b",cursorTarget="b",selected=["old"],
+            cursorType="other",focused=False,gamepad=True,active=False,held=False,stable=False,
+            canvas=False,culled=True,alpha=0,onScreen=False,image=False,inGui=True).items()})
+    for wrong in (expected.split(" · ")[0],expected.replace("Main hand","Off hand"),
+                  expected.replace("Next reload · Paper","Next reload · Basic"),expected.replace("Free","Move"),
+                  expected.replace("Empty","Loaded · Paper · Ordinary"),expected.rsplit("\n",1)[0]):
+        changed=deepcopy(sample)
+        changed[key]=wrong
+        changed[readback].update(text=wrong,rawText=wrong,emitted=wrong)
+        check("CompleteHands22",orientation+" altered output",changed,args,False)
+control = dict(cursor="one",cursorReadback=dict(visible=True))
+check("HasControl23","present",control,[])
+for text in [None,""," "]:
+    check("HasControl23","empty",dict(control,cursor=text),[],False)
+check("HasControl23","invisible",dict(control,cursorReadback=dict(visible=False)),[],False)
+# These pass through the same foreground pin and latched failure as disposal.
+pointer=dict(window=11,pid=7,focus=True,x=60,y=60)
+check("SafePointer24","stationary",pointer,[])
+reject("SafePointer24","abandon",pointer,[],dict(window=12,pid=8,focus=False,x=61,y=59))
+check("SafePointer24","foreign switch",dict(pointer,window=13,pid=9),[],False)
+quote=dict(completed=True,initiallyLegal=False,legal=True,registered=True,quote=False,repriced=True,
+           terminal="Interrupt",acted=False,committed=False,standard=0,move=0,swift=0,reactions=0,
+           before={"stock":1},after={"stock":1})
+pair={"quote-Lightning":deepcopy(quote),"quote-ordinary":deepcopy(quote)}
+check("QuotePair24","complete",pair,[])
+for key in pair:
+    check("QuotePair24","missing "+key,{k:r for k,r in pair.items() if k!=key},[],False)
+    check("QuotePair24","absent ability",dict(pair,**{key:dict(missingAbility=True)}),[],False)
+    reject("QuotePair24",key,pair,[],{key+"."+k:v for k,v in
+        dict(completed=False,legal=False,acted=True,committed=True,quote=True,standard=1,move=1,swift=1,reactions=1).items()})
+a=dict(exact=True,command=4,owner=4,binding=5,order=6,item=7,actor=8,target="v",container=9,price="Free",
+       accepted=True,cancelled=False,submission=10)
+b=dict(a,command=14,owner=14,binding=15,submission=11)
+continuation=dict(exact=True,order=6,command=22,reload=14,binding=15,submission=11)
+shot=dict(receipt="live/1/0",receiptId=23,commandId=22,itemId=7,actorId="u",targetId="v",hand="primary",bound=True)
+case=dict(mode="transfer",issue=a,transfer=b,actor="u",target="v",actorHash=8,itemHash=7,priceAtTick="Free",
+          freeAtIssue=True,retained=True,actorRolls=1,rolls=[shot],continuations=[continuation])
+check("Continuation24","same order",case,[])
+reject("Continuation24","correlation",case,[],{"rolls.0."+k:v for k,v in
+    dict(commandId=14,actorId="other",targetId="other",itemId=9,bound=False,hand="secondary",receiptId=0,receipt="").items()})
+reject("Continuation24","identity",case,[],{"actorRolls":2,"rolls":[],"rolls.0.receipt":None,"continuations":[],
+    "continuations.0.reload":4,"continuations.0.order":10,"continuations.0.submission":10,"continuations.0.binding":5,
+    "continuations.0.exact":False,"transfer.price":"Move","transfer.exact":False,"transfer.target":"other",
+    "transfer.order":9,"transfer.owner":4,"transfer.submission":10,"retained":False,"freeAtIssue":False,"priceAtTick":"Move"})
+check("Continuation24","duplicate",dict(case,rolls=[shot,shot]),[],False)
+check("Continuation24","two resumes",dict(case,continuations=[continuation,continuation]),[],False)
+new=dict(case,mode="newOrder",transfer=dict(b,order=16),continuations=[dict(continuation,order=16)],secondClick=True)
+check("Continuation24","independent",new,[])
+check("Continuation24","ignored",dict(new,secondClick=False),[],False)
+check("Continuation24","same",dict(case,mode="newOrder",secondClick=True),[],False)
+check("Continuation24","interrupted",dict(case,mode="cancelB",rolls=[],continuations=[],actorRolls=0),[])
+check("Continuation24","lost",dict(case,mode="lost",rolls=[],continuations=[],actorRolls=0),[])
+check("Continuation24","valid",dict(case,mode="valid",continuations=[dict(continuation,reload=4,binding=5,submission=10)]),[])
+check("CompleteHands22","decision without a frame",dict(last,cursorDecision=dict(label=label,stable=True),cursor=None),["cursor","autoPaid"],False)
+for mode,setup,why,count in [("wrecked","WO","This firearm is Wrecked.",2),("spent","EP","Test already fired an infused shot this round.",1),
+                             ("dry","EO","No paper cartridges.",1),("both","OO","No paper cartridges.",2)]:
+    loads={"W":"Empty","P":"Loaded · Paper · Infused","O":"Loaded · Paper · Ordinary","E":"Empty"}
+    expected=("1 shot" if count==1 else "×2")+" · Main hand · "+loads[setup[0]]+"\nNext reload · Paper · Free\nOff hand · "+loads[setup[1]]+"\nNext reload · Paper · Free\n"+why
+    readback=dict(ui,emitted=expected,rawText=expected,text=expected)
+    record=dict(actor="u",actorName="Test",target="t",cursorReadback=readback,setup=setup,cursor=expected)
+    check("PaidLabel24",mode,record,[mode,count])
+    reject("PaidLabel24",mode,record,[mode,count],{"cursorReadback.active":False,"cursorReadback.source":"v",
+           "cursor":expected.split(" · ")[0],"cursorReadback.emitted":"wrong","cursorReadback.hit":"old"})
+stock=dict(blackPowder=3,leadBalls=3,paperCartridges=3)
+empty=dict(instanceHash=7,loadedRounds=0,layerStatus="Absent",observedTicks=5)
+start=dict(item=empty,ammunition=stock,intentArmed=True,uses=11)
+loaded=dict(empty,loadedRounds=1,loadedAmmunition="kmg.ammunition.paper-cartridge",layerStatus="Present")
+end=dict(start,item=loaded,ammunition=dict(stock,paperCartridges=2),uses=10)
+for changed in (False,True):
+    row=dict(before=start,after=start.copy() if changed else end,dual=True,same=True,bound=True,ticket=True,engaged=True,
+             available=2,atTicket=0,settled=True,rolls=1 if changed else 2,committed=not changed,
+             occasion="Cancelled" if changed else "Manual")
+    reason="changed" if changed else "kept"
+    check("ManualHeld26",reason,row,[changed])
+    reject("ManualHeld26",reason,row,[changed],{"bound":False,"ticket":False,"atTicket":1,"rolls":0,"settled":False,
+           "committed":changed,"occasion":"Background","after.uses":7,"after.item.loadedRounds":3,
+           "after.ammunition.paperCartridges":0})
+    if not changed:
+        reject("ManualHeld26",reason,row,[False],{"after.item.loadedAmmunition":"Paper","after.item.layerStatus":"Absent"})
+print(json.dumps(cases))

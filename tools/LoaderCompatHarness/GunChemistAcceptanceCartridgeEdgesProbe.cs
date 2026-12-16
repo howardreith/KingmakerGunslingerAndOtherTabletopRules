@@ -144,6 +144,7 @@ namespace KmgLoaderCompatHarness
                 // Dragon's Breath (uninfused): a failed and a saved creature in one cone, double ones, an empty cone.
                 chemist.Body.CurrentHandEquipmentSetIndex = 1;
                 foreach (var plan in new[] { new KeyValuePair<string, int[]>("dragonSaves", new[] { 3, 5 }),
+                    new KeyValuePair<string, int[]>("dragonAllSave", new[]{4,5}),
                     new KeyValuePair<string, int[]>("dragonDoubleOnes", new[] { 1, 1 }), new KeyValuePair<string, int[]>("dragonEmptyCone", new[] { 4, 4 }) })
                 {
                     var row = new JObject();
@@ -151,6 +152,7 @@ namespace KmgLoaderCompatHarness
                     UnitEntityData fails = null, saves = null;
                     Vector3 aim = plan.Key == "dragonEmptyCone"
                         ? chemist.Position - chemist.OrientationDirection * 4f : chemist.Position + chemist.OrientationDirection * 4f;
+                    if(plan.Key=="dragonAllSave") aim=chemist.Position-chemist.OrientationDirection*4f;
                     if (plan.Key == "dragonEmptyCone")
                     {
                         // A cone pointed behind the shooter can still contain a party member.
@@ -168,11 +170,12 @@ namespace KmgLoaderCompatHarness
                     }
                     if (plan.Key != "dragonEmptyCone")
                     {
-                        fails = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 2.5f);
-                        saves = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 3.5f + new Vector3(0.6f, 0f, 0f));
+                        Vector3 direction=(aim-chemist.Position).normalized;
+                        fails = Dummy(chemist, chemist.Position + direction * 2.5f);
+                        saves = Dummy(chemist, chemist.Position + direction * 3.5f + new Vector3(0.6f, 0f, 0f));
                         Game.Instance.IsPaused = false;
                         yield return GameSeconds(0.5);
-                        fails.Descriptor.Stats.Dexterity.BaseValue = 1;
+                        fails.Descriptor.Stats.Dexterity.BaseValue = plan.Key=="dragonAllSave"?90:1;
                         saves.Descriptor.Stats.Dexterity.BaseValue = 90;
                     }
                     Game.Instance.IsPaused = true;
@@ -183,6 +186,21 @@ namespace KmgLoaderCompatHarness
                     long cones = Counter(ResolutionRuntimeType, "DragonsBreathCones");
                     long misfires = Counter(ResolutionRuntimeType, "DragonsBreathMisfires");
                     int[] taken = { fails == null ? 0 : fails.Descriptor.Damage, saves == null ? 0 : saves.Descriptor.Damage };
+                    var camera=UnityEngine.Object.FindObjectOfType<Kingmaker.View.CameraRig>();
+                    camera?.ScrollToImmediately((chemist.Position+aim)*.5f);
+                    var photos=new JArray();
+                    row["frames"]=photos;
+                    row["caster"]=chemist.UniqueId;
+                    row["origin"]=chemist.Position.ToString();
+                    row["aim"]=aim.ToString();
+                    row["loaded"]=ItemProof(blunderbuss);
+                    int fans=Convert.ToInt32(ProductStatic(CueType,"Fans"));
+                    int failures=Convert.ToInt32(ProductStatic(CueType,"Failed"));
+                    Game.Instance.IsPaused=false;
+                    foreach(var w in Frames(6)) yield return w;
+                    foreach(var w in CaptureGc(photos,plan.Key+"-ready")) yield return w;
+                    row["releaseFrame"]=Time.frameCount;
+                    row["paused"]=Game.Instance.IsPaused;
                     UnityEngine.Random.InitState(SeedD6Pair(plan.Value[0], plan.Value[1]));
                     string error = null;
                     try { Product(ResolutionRuntimeType).GetMethod("Execute", Any).Invoke(null, new object[] { chemist, aim }); }
@@ -191,6 +209,28 @@ namespace KmgLoaderCompatHarness
                     row["resolution"] = (string)ProductStatic(ResolutionRuntimeType, "LastResolution");
                     row["conesDelta"] = Counter(ResolutionRuntimeType, "DragonsBreathCones") - cones;
                     row["misfiresDelta"] = Counter(ResolutionRuntimeType, "DragonsBreathMisfires") - misfires;
+                    row["fanCount"]=Convert.ToInt32(ProductStatic(CueType,"Fans"))-fans;
+                    row["lastCue"]=(string)ProductStatic(CueType,"Last");
+                    row["classification"]=plan.Key=="dragonDoubleOnes"?"misfire":"success";
+                    foreach(var w in Frames(2)) yield return w;
+                    foreach(var w in CaptureGc(photos,plan.Key+"-release")) yield return w;
+                    if (plan.Key=="dragonSaves")
+                    {
+                        Game.Instance.IsPaused=true;
+                        row["activeAtPause"]=Convert.ToInt32(ProductStatic(CueType,"Active"));
+                        foreach(var w in Frames(18)) yield return w;
+                        row["activeDuringPause"]=Convert.ToInt32(ProductStatic(CueType,"Active"));
+                        Game.Instance.IsPaused=false;
+                        Expect((int)row["activeAtPause"]==1 && (int)row["activeDuringPause"]==1,"paused fan lifetime");
+                    }
+                    foreach(var w in Frames(4)) yield return w;
+                    foreach(var w in CaptureGc(photos,plan.Key+"-fan")) yield return w;
+                    yield return GameSeconds(1.0);
+                    row["activeAfter"]=Convert.ToInt32(ProductStatic(CueType,"Active"));
+                    row["fxFailure"]=Convert.ToInt32(ProductStatic(CueType,"Failed"))-failures;
+                    Expect(ValidFanReadback(row) && (int)row["activeAfter"]==0 && !(bool)row["paused"] &&
+                        ((int)row["fanCount"]==0 || ((string)row["lastCue"]??"").StartsWith("cone/"+chemist.UniqueId+"/")),
+                        "unpaused fan outcome "+plan.Key);
                     row["failsTaken"] = fails == null ? 0 : fails.Descriptor.Damage - taken[0];
                     row["savesTaken"] = saves == null ? 0 : saves.Descriptor.Damage - taken[1];
                     row["itemAfter"] = ItemProof(blunderbuss);
@@ -199,6 +239,8 @@ namespace KmgLoaderCompatHarness
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(6.5);
                 }
+                Expect((int)rows["dragonAllSave"]["failsTaken"]==6 && (int)rows["dragonAllSave"]["savesTaken"]==6,
+                    "two actual successful saves against 13");
                 Expect((long)rows["dragonSaves"]["conesDelta"] == 1 && (int)rows["dragonSaves"]["failsTaken"] == 12 &&
                     (int)rows["dragonSaves"]["savesTaken"] == 6, "Dragon's Breath saves: faces 3 and 5 with Savant +4 did not give 12 and 6");
                 Expect((long)rows["dragonDoubleOnes"]["misfiresDelta"] == 1 && (int)rows["dragonDoubleOnes"]["failsTaken"] == 0 &&

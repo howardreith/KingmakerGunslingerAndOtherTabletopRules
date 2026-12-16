@@ -592,10 +592,18 @@ namespace KingmakerGunslinger.DomainTests
             string ability = File.ReadAllText(Path.Combine(root, "src",
                 "KingmakerGunslinger", "Reloading",
                 "ReloadTestMusketAbilityLogic.cs"));
-            foreach (string token in new[] { "InvalidatePaperMode",
-                "ReloadQueuedPlanBinding", "Bindings.Add", "IsCurrent", "Forget" })
+            // The cast can outlive successful command retirement. Its quote lives
+            // on the private ability key until delivery, including a reaction wait.
+            foreach (string token in new[] { "InvalidatePaperMode", "ReloadQueuedPlanBinding",
+                "ConditionalWeakTable<AbilityData, Binding>", "Bindings.Add(ability",
+                "IsCurrent", "ReferenceEquals(binding.Caster, ability.Caster)",
+                "ReferenceEquals(binding.Item, plan.ExactItem)", "binding.Action == plan.Action",
+                "EmptyFirearmAttackCommandPatch.Cast(ability) == null" })
                 Assertions.True(presentation.Contains(token),
                     "reload queue coherence contract: " + token);
+            Assertions.False(presentation.Contains("ReloadQueuedPlanBinding.Forget(") ||
+                ability.Contains("ReloadQueuedPlanBinding.Forget("),
+                "Retiring a command must preserve its exact quote for delayed delivery.");
             foreach (string token in new[] { "ReloadQueuedPlanBinding.IsCurrent",
                 "ForQueuedPlanChange", "RecordUnavailable", "ability.unavailable" })
                 Assertions.True(ability.Contains(token),

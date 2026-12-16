@@ -196,6 +196,35 @@ try {
     @('PASS a', $deferred, 'Completed 2 tests; failures=0. Registered 2; elapsed 0.1s.') | Set-Content $evidenceLog
     $deferredEvidence = Read-KmgDomainTestEvidence -LogPath $evidenceLog -CompleteSuite
     Assert-That ($deferredEvidence.selected -eq 2 -and (@($deferredEvidence.notApplicable) -join ',') -ceq $loaderCase) 'complete-valid-deferral-accepted'
+    # The Windows platform exclusion is distinct from the mandatory loader retest.
+    $ledger = @('PASS blueprints.ledger-fits-the-loader-bound','PASS blueprints.ledger-bound-still-rejects','PASS blueprints.ledger-hard-link')
+    $denial = 'NOT APPLICABLE blueprints.ledger-symbolic-link: Windows did not grant permission to create a symbolic link.'
+    $unrunCount = 'Not applicable (no assertion ran; not a pass): 2.'
+    $completeFive = 'Completed 5 tests; failures=0. Registered 5; elapsed 0.1s.'
+    $linkLog = $ledger + @($denial,$deferred,$completeFive,$unrunCount)
+    $linkLog | Set-Content $evidenceLog
+    if ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) {
+        $platform = Read-KmgDomainTestEvidence -LogPath $evidenceLog -CompleteSuite
+        Assert-That ($platform.selected -eq 5 -and $platform.registered -eq 5 -and
+            ($platform.notApplicable -join ',') -ceq "blueprints.ledger-symbolic-link,$loaderCase" -and
+            $platform.passedNamesSha256 -ceq (Get-KmgUtf8Sha256 (($ledger | ForEach-Object { $_.Substring(5) } | Sort-Object) -join "`n"))) 'windows-denial-remains-inapplicable'
+    } else {
+        Assert-That ($null -ne (Get-Refusal { Read-KmgDomainTestEvidence -LogPath $evidenceLog -CompleteSuite })) 'windows-denial-nonwindows-refused'
+    }
+    @('KMG_TEST_FILTER=blueprints; selected 5 of 5 registered tests.') + $linkLog | Set-Content $evidenceLog
+    Assert-That ($null -ne (Get-Refusal { Read-KmgDomainTestEvidence -LogPath $evidenceLog -Filter 'blueprints' })) 'filtered-denial-refused'
+    foreach ($case in @(
+        @{Name='wrong-case'; Lines=($linkLog -replace 'ledger-symbolic-link:', 'ledger-other:')},
+        @{Name='other-error'; Lines=($linkLog -replace 'Windows did not grant permission', 'Failed')},
+        @{Name='missing-hard-link'; Lines=($linkLog -replace 'ledger-hard-link', 'fixture.pass')},
+        @{Name='missing-bound'; Lines=($linkLog -replace 'ledger-bound-still-rejects', 'fixture.pass')},
+        @{Name='changed-summary'; Lines=($linkLog -replace 'pass\): 2', 'pass): 1')},
+        @{Name='missing-loader'; Lines=($ledger + @($denial,'PASS fixture.pass',$completeFive,$unrunCount))},
+        @{Name='duplicate'; Lines=($ledger + @($denial,$denial,$deferred,'Completed 6 tests; failures=0. Registered 6; elapsed 0.1s.',$unrunCount))},
+        @{Name='conflict'; Lines=($ledger + @('PASS blueprints.ledger-symbolic-link',$denial,$deferred,'Completed 6 tests; failures=0. Registered 6; elapsed 0.1s.',$unrunCount))})) {
+        $case.Lines | Set-Content $evidenceLog
+        Assert-That ($null -ne (Get-Refusal { Read-KmgDomainTestEvidence -LogPath $evidenceLog -CompleteSuite })) "complete-platform-$($case.Name)-refused"
+    }
     # The receipt's recorded deferral list is compared with its log: equal is accepted, a different list is refused.
     @('PASS fixture.one', $deferred, 'Completed 2 tests; failures=0. Registered 2; elapsed 0.1s.') | Set-Content $layout.TestLogPath
     $deferralReceipt = Get-Receipt

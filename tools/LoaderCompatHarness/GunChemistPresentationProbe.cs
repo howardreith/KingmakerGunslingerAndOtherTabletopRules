@@ -40,6 +40,210 @@ namespace KmgLoaderCompatHarness
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
+        // Checks only. ItemProof includes the instant of sampling as well as the
+        // absolute expiry. Preserve the latter and every field of the actual load.
+        internal static bool SamePreviewItem(JObject before, JObject after)
+        {
+            if (before == null || after == null || before["instanceHash"] == null ||
+                before["observedTicks"] == null || after["observedTicks"] == null ||
+                (long)before["observedTicks"] > (long)after["observedTicks"] ||
+                ((string)before["layerStatus"] == "Present" && (before["deadlineTicks"] == null ||
+                    (long)after["observedTicks"] >= (long)before["deadlineTicks"]))) return false;
+            var comparison = (JObject)after.DeepClone();
+            comparison["observedTicks"] = before["observedTicks"].DeepClone();
+            if (before["remainingSeconds"] != null)
+            {
+                if (after["remainingSeconds"] == null || (long)after["remainingSeconds"] < 0 ||
+                    (long)after["remainingSeconds"] > (long)before["remainingSeconds"]) return false;
+                comparison["remainingSeconds"] = before["remainingSeconds"].DeepClone();
+            }
+            return JToken.DeepEquals(before, comparison);
+        }
+
+        private IEnumerable<object> Counters22(UnitEntityData unit, ItemEntityWeapon item, BlueprintAbilityResource pool,
+            AmmunitionScope stock, JObject rows)
+        {
+            var row = new JObject { ["actor"]=unit.UniqueId };
+            rows["counters"]=row;
+            var levelOne=StarterCompanion(Near(2f,2f));
+            levelOne.Descriptor.Stats.Intelligence.BaseValue=16;
+            Level(levelOne,ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
+                ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid),1);
+            levelOne.IsBrainActive=false;
+            row["levelOne"]=new JObject { ["intelligence"]=levelOne.Descriptor.Stats.Intelligence.ModifiedValue,
+                ["maximum"]=pool.GetMaxAmount(levelOne.Descriptor),["uses"]=Uses(levelOne),
+                ["display"]=Toggle(levelOne)?.ResourceCount };
+            Expect((int?)row["levelOne"]["intelligence"]==16 && (int?)row["levelOne"]["maximum"]==4 &&
+                Uses(levelOne)==4 && Toggle(levelOne)?.ResourceCount==4,"level 1 Int 16 balance");
+            var photos = new JArray();
+            row["photos"]=photos;
+            Game.Instance.IsPaused=true;
+            unit.Commands.InterruptAll(true);
+            unit.AutoUseAbility=null;
+            unit.Descriptor.Resources.Restore(pool);
+            PaperMode(unit,true);
+            stock.Exactly(0,0,4);
+            SetState(item,EmptyNormal());
+            var next=Toggle(unit);
+            var full=FullAttackArm(unit);
+            if (next==null || full==null) { Expect(false,"missing preference"); yield break; }
+            full.IsOn=false;
+            int maximum=Uses(unit);
+            row["maximum"]=pool.GetMaxAmount(unit.Descriptor);
+            Expect(maximum>1 && maximum==(int)row["maximum"],"counter fixture initial maximum");
+            unit.Descriptor.Resources.Spend(pool,Math.Max(0,maximum-4));
+            next.IsOn=true;
+            SelectAsPlayer(unit);
+            foreach(object w in Frames(24)) yield return w;
+            var bar = ActionBarManager.Instance;
+            var menu = bar?.Group.GroupElements.SingleOrDefault(s=>s.SlotType==ActionBarSlotType.ActivatableAbility);
+            if(menu==null) { Expect(false,"missing HUD palette"); yield break; }
+            try
+            {
+                foreach(string point in new[]{"four","three","two","one","zero","rest"})
+                {
+                    if(point=="three" || point=="two" || point=="one")
+                    {
+                        // A genuine manual purchase for a fresh held item. Preserve
+                        // each earlier paid item instead of clearing its layer.
+                        var main=unit.Body.PrimaryHand;
+                        int prior=Uses(unit);
+                        if(menu.ToggleState) menu.OnClick();
+                        if(point=="three") full.IsOn=true;
+                        if(point=="two") next.IsOn=true;
+                        var step=new JObject { ["prior"]=prior, ["afterSwitch"]=Uses(unit),
+                            ["full"]=full.IsOn, ["next"]=next.IsOn, ["beforeStock"]=stock.Counts() };
+                        row[point+"Purchase"]=step;
+                        main.RemoveItem(false);
+                        var spare=new ItemEntityWeapon(Firearm("Pistol"));
+                        main.InsertItem(spare);
+                        SetState(spare,EmptyNormal());
+                        step["reload"]=ProductReload(unit,Ammo("BlackPowder"),Ammo("LeadBall"));
+                        step["after"]=Uses(unit);
+                        step["loaded"]=ItemProof(spare);
+                        step["afterStock"]=stock.Counts();
+                        main.RemoveItem(false);
+                        main.InsertItem(item);
+                        Expect(ReferenceEquals(main.MaybeWeapon,item) && prior==(int)step["afterSwitch"] &&
+                            Uses(unit)==prior-1 && (string)step["loaded"]["layerStatus"]=="Present" &&
+                            (int)step["loaded"]["loadedRounds"]==1,"manual paid countdown "+point);
+                        foreach(object w in Frames(8)) yield return w;
+                    }
+                    if (point=="zero")
+                    {
+                        row["load"]=ProductReload(unit,Ammo("BlackPowder"),Ammo("LeadBall"));
+                        row["paid"]=ItemProof(item);
+                    }
+                    if(point=="rest")
+                    {
+                        if(menu.ToggleState) menu.OnClick();
+                        row["inParty"]=Game.Instance.Player.PartyCharacters.Any(r=>r.Value==unit);
+                        row["inCombat"]=unit.IsInCombat;
+                        Expect((bool)row["inParty"] && !unit.IsInCombat,"rest requires an out-of-combat party member");
+                        if (!(bool)row["inParty"] || unit.IsInCombat || Game.Instance.Player.MainCharacter.Value.IsInCombat)
+                            yield break;
+                        foreach(var w in RestOnce(row)) yield return w;
+                        SelectAsPlayer(unit);
+                        foreach(object w in Frames(24)) yield return w;
+                    }
+                    if(!menu.ToggleState) menu.OnClick();
+                    foreach(object w in Frames(20)) yield return w;
+                    var slots=menu.GetComponentsInChildren<ActionBarGroupSlot>(false);
+                    var basic=slots.FirstOrDefault(s=>SlotFact(s)==(object)next.Blueprint);
+                    var other=slots.FirstOrDefault(s=>SlotFact(s)==(object)full.Blueprint);
+                    if (point=="four" && basic?.MechanicSlot!=null && other?.MechanicSlot!=null)
+                    {
+                        unit.UISettings.SetSlot(basic.MechanicSlot,0);
+                        unit.UISettings.SetSlot(other.MechanicSlot,1);
+                    }
+                    if(basic!=null) RevealIconRow(basic.transform);
+                    foreach(object w in Frames(10)) yield return w;
+                    int left=point=="four"?4:point=="three"?3:point=="two"?2:point=="one"?1:point=="zero"?0:maximum;
+                    var data=new JObject { ["uses"]=Uses(unit),["next"]=next.ResourceCount,["full"]=full.ResourceCount,
+                        ["armed"]=next.IsOn,["enhanced"]=full.IsOn,["available"]=next.IsAvailable,
+                        ["otherAvailable"]=full.IsAvailable,["nextPalette"]=basic?.MechanicSlot?.GetResource(),
+                        ["fullPalette"]=other?.MechanicSlot?.GetResource(),
+                        ["selected"]=Kingmaker.UI.Selection.SelectionManager.Instance.GetSingleSelectedUnit()==unit };
+                    row[point]=data;
+                    data["nextBar"]=unit.UISettings.GetSlot(0,unit)?.GetResource();
+                    data["fullBar"]=unit.UISettings.GetSlot(1,unit)?.GetResource();
+                    Expect((int?)data["nextBar"]==left && (int?)data["fullBar"]==left,"bar "+point);
+                    foreach(object w in CaptureGc(photos,"counter-"+point)) yield return w;
+                    Expect((bool)data["selected"] && Uses(unit)==left && next.ResourceCount==left && full.ResourceCount==left &&
+                        (int?)data["nextPalette"]==left && (int?)data["fullPalette"]==left &&
+                        next.IsAvailable==(left>0) && full.IsAvailable==(left>0) && next.IsOn==(point=="four" || point=="two" || point=="one") && full.IsOn==(point=="three") &&
+                        (point!="zero" || (string)row["paid"]["layerStatus"]=="Present") &&
+                        (point!="rest" || (bool?)row["restSucceeded"]==true),"counter "+point);
+                    if (point=="zero")
+                    {
+                        if (menu.ToggleState) menu.OnClick();
+                        var exhaustedNext=unit.UISettings.GetSlot(0,unit);
+                        var exhaustedFull=unit.UISettings.GetSlot(1,unit);
+                        data["disabledNext"]=(bool)Member(exhaustedNext,"IsNotAvailable");
+                        data["disabledFull"]=(bool)Member(exhaustedFull,"IsNotAvailable");
+                        Expect((bool)Member(exhaustedNext,"IsNotAvailable") && (bool)Member(exhaustedFull,"IsNotAvailable"),"disabled at zero");
+                        Game.Instance.IsPaused=false;
+                        yield return GameSeconds(6.5);
+                        var victim=Dummy(unit,unit.Position+unit.OrientationDirection*5f);
+                        try
+                        {
+                            foreach(var w in FireHeld(unit,victim,row,"lastPaid")) yield return w;
+                            Game.Instance.IsPaused=true;
+                            stock.Exactly(0,0,1);
+                            row["ordinaryReload"]=ProductReload(unit,Ammo("BlackPowder"),Ammo("LeadBall"));
+                            row["ordinaryItem"]=ItemProof(item);
+                            Game.Instance.IsPaused=false;
+                            yield return GameSeconds(6.5);
+                            foreach(var w in FireHeld(unit,victim,row,"ordinary")) yield return w;
+                            Expect((long?)row["lastPaid"]["liveDischargesDelta"]==1 &&
+                                (long?)row["ordinary"]["liveDischargesDelta"]==0 && Uses(unit)==0 &&
+                                (int?)row["ordinaryItem"]["loadedRounds"]==1 && (int?)ItemProof(item)["loadedRounds"]==0,
+                                "last paid load then ordinary play at zero");
+                        }
+                        finally { unit.Commands.InterruptAll(true); RemoveWitness(victim); }
+                        Game.Instance.IsPaused=false;
+                        yield return Until("party clear for rest",()=>!unit.IsInCombat &&
+                            !Game.Instance.Player.MainCharacter.Value.IsInCombat,30);
+                        Game.Instance.IsPaused=true;
+                    }
+                }
+                if(menu.ToggleState) menu.OnClick();
+                // This is a separate final debit after the actual rest. Keep the paid record intact.
+                stock.Exactly(0,0,1);
+                SetState(item,EmptyNormal());
+                next.IsOn=true;
+                ProductReload(unit,Ammo("BlackPowder"),Ammo("LeadBall"));
+                SetLoadedState(item,"Broken");
+                unit.Descriptor.Resources.Spend(pool,Math.Max(0,Uses(unit)-1));
+                var before=ItemProof(item);
+                var fact=unit.Descriptor.Abilities.GetAbility((BlueprintAbility)Member(
+                    ProductStatic(GunChemistRuntimeType,"Blueprints"),"ClearMisfire"));
+                var order=new Kingmaker.UnitLogic.Commands.UnitUseAbility(new AbilityData(fact),
+                    new Kingmaker.Utility.TargetWrapper(unit)){CreatedByPlayer=true};
+                var clear=new JObject{["before"]=before,["uses"]=Uses(unit)};
+                row["clear"]=clear;
+                unit.Commands.Run(order);
+                Game.Instance.IsPaused=false;
+                yield return Until("Clear Misfire last use",()=>order.IsFinished,25);
+                foreach(var w in Frames(10)) yield return w;
+                Game.Instance.IsPaused=true;
+                var after=ItemProof(item);
+                clear["after"]=after;
+                clear["usesAfter"]=Uses(unit);
+                clear["result"]=order.Result.ToString();
+                clear["next"]=unit.UISettings.GetSlot(0,unit).GetResource();
+                clear["full"]=unit.UISettings.GetSlot(1,unit).GetResource();
+                Expect((int)clear["next"]==0 && (int)clear["full"]==0,"bar after Clear Misfire");
+                foreach(object w in CaptureGc(photos,"counter-clear")) yield return w;
+                Expect((int)clear["uses"]==1 && (string)before["condition"]=="Broken" && (string)after["condition"]=="Normal" &&
+                    (string)before["layerStatus"]=="Present" && (string)after["layerStatus"]=="Present" &&
+                    (int)after["loadedRounds"]==1 && (string)before["loadedAmmunition"]==(string)after["loadedAmmunition"] &&
+                    (long?)before["deadlineTicks"]==(long?)after["deadlineTicks"] && (string)before["record"]==(string)after["record"] &&
+                    Uses(unit)==0 && !next.IsOn && !full.IsOn && !next.IsAvailable && !full.IsAvailable,"last use clear and live load");
+            }
+            finally { if(menu!=null && menu.ToggleState) menu.OnClick(); }
+        }
+
         private IEnumerable<object> CaptureGc(JArray photos, string name)
         {
             if (string.IsNullOrEmpty(evidenceDirectory)) { photos.Add("NO-EVIDENCE-DIRECTORY:" + name); yield break; }
@@ -104,6 +308,161 @@ namespace KmgLoaderCompatHarness
             }
             finally { CloseServiceWindow(); }
             foreach (object w in Frames(18)) yield return w;
+        }
+
+        // Native palette tooltip requests only. This fixture never acquires the desktop pointer.
+        private IEnumerator<object> GunChemistTooltips26()
+        {
+            var rows = new JObject();
+            var photos = new JArray();
+            rows["captures"] = photos;
+            Record["actionTips"] = rows;
+            Game.Instance.IsPaused=true;
+            using (var ammo=new AmmunitionScope())
+            {
+                ammo.Exactly(16,16,16);
+                foreach(int level in new[] { 1, 2, 8 })
+                {
+                    var actor=StarterCompanion(Near(3f,level==8 ? -2f : (float)level));
+                    actor.Descriptor.Stats.Intelligence.BaseValue=18;
+                    Level(actor,ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
+                        ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid),level);
+                    var set=ProductStatic(GunChemistRuntimeType,"Blueprints");
+                    if(level==8) actor.Descriptor.AddFact((BlueprintFeature)Member(set,"FastOrdnance"));
+                    var pool=(BlueprintAbilityResource)Member(set,"Resource");
+                    actor.Descriptor.Resources.Restore(pool);
+                    var primary=Equip(actor,Firearm("Pistol"));
+                    SetState(primary,EmptyNormal());
+                    PaperMode(actor,level==8);
+                    Toggle(actor).IsOn=true;
+                    ProductReload(actor,Ammo("BlackPowder"),Ammo("LeadBall"));
+                    Toggle(actor).IsOn=false;
+                    PaperMode(actor,level!=8);
+                    if(level==8)
+                    {
+                        var other=new ItemEntityWeapon(Firearm("Pistol"));
+                        actor.Body.SecondaryHand.InsertItem(other);
+                        SetRounds(other,true);
+                        actor.View.HandsEquipment.UpdateAll();
+                    }
+                    foreach(var w in TooltipPage26(actor,level,rows,photos,false)) yield return w;
+                    if(level!=8) continue;
+                    var cone=Equip(actor,Firearm("Blunderbuss"));
+                    var craft=Crafting();
+                    Game.Instance.Player.Inventory.Add(craft.Dragon,2);
+                    var breath=Activatable(actor,(BlueprintActivatableAbility)Member(Cartridges(),"UseDragonsBreath"));
+                    breath.IsOn=true;
+                    SetState(cone,EmptyNormal());
+                    ProductReload(actor,Ammo("BlackPowder"),Ammo("LeadBall"));
+                    breath.IsOn=false;
+                    PaperMode(actor,true);
+                    foreach(var w in TooltipPage26(actor,level,rows,photos,true)) yield return w;
+
+                    // Verify both the live round and an independently quoted next purchase.
+                    // Keep the comparison with the uninfused cone above.
+                    foreach(BlueprintFeature feature in ((System.Collections.IDictionary)Member(set,"ConversionFeatures")).Values)
+                        actor.Descriptor.AddFact(feature);
+                    var choices=(System.Collections.IDictionary)Member(set,"ConversionToggles");
+                    var dispelling=Owned(actor,(BlueprintActivatableAbility)Member(set,"DispellingToggle"));
+                    var blinding=Owned(actor,(BlueprintActivatableAbility)choices[5]);
+                    Game.Instance.Player.Inventory.Add(craft.Dragon,6);
+                    foreach(bool paired in new[]{false,true})
+                    foreach(bool dragon in new[]{false,true})
+                    {
+                        var testItem=Equip(actor,Firearm("Blunderbuss"));
+                        SetState(testItem,EmptyNormal());
+                        PaperMode(actor,false);
+                        breath.IsOn=dragon;
+                        blinding.IsOn=paired;
+                        dispelling.IsOn=true;
+                        Toggle(actor).IsOn=true;
+                        int before=Uses(actor);
+                        string id=(paired?"paired":"alone")+(dragon?"-breath":"-scatter");
+                        rows[id+"-load"]=ProductReload(actor,Ammo("BlackPowder"),Ammo("LeadBall"));
+                        Expect(Uses(actor)==before-1 && dispelling.IsOn && blinding.IsOn==paired,
+                            "paid dispel preparation "+id);
+                        breath.IsOn=true;
+                        foreach(var w in TooltipPage26(actor,level,rows,photos,true,id)) yield return w;
+                    }
+                }
+            }
+        }
+
+        private IEnumerable<object> TooltipPage26(UnitEntityData actor,int level,JObject rows,JArray photos,bool cone,string advice=null)
+        {
+            SelectAsPlayer(actor);
+            foreach(var w in Frames(32)) yield return w;
+            var group=ActionBarManager.Instance.Group.GroupElements.First(v=>v.SlotType==ActionBarSlotType.ActivatableAbility);
+            if(!group.ToggleState) group.OnClick();
+            foreach(var w in Frames(25)) yield return w;
+            try
+            {
+                var slots=group.GetComponentsInChildren<ActionBarGroupSlot>(false);
+                var names=cone ? new[]{"ReloadTestMusket","ScatterShot","GunChemist_DragonsBreathCone"} :
+                    level==8 ? new[]{"ReloadTestMusket","GunChemist_InfuseFullAttack"} :
+                    new[]{"ReloadTestMusket","GunChemist_InfuseNextReload"};
+                if(advice!=null)
+                    names=advice.EndsWith("-breath",StringComparison.Ordinal)
+                        ? new[]{"GunChemist_DragonsBreathCone"} : new[]{"ScatterShot","ReloadTestMusket"};
+                foreach(var name in names)
+                {
+                    string key=(advice??(cone?"cone":"level"+level))+"-"+name;
+                    var unit=Kingmaker.UI.Selection.SelectionManager.Instance.GetSingleSelectedUnit();
+                    var first=actor.Body.PrimaryHand.MaybeWeapon;
+                    var second=actor.Body.SecondaryHand.MaybeWeapon;
+                    var proof=new JObject { ["selected"]=unit==actor,["uses"]=Uses(actor),
+                        ["primary"]=ItemProof(first),["secondary"]=ItemProof(second) };
+                    rows[key]=proof;
+                    var slot=slots.SingleOrDefault(s=>(SlotFact(s) as BlueprintScriptableObject)?.name.StartsWith(
+                        "KMG_"+name+"_",StringComparison.Ordinal)==true);
+                    if(slot==null) { Expect(false,"palette slot "+key); continue; }
+                    RevealIconRow(slot.transform);
+                    var trigger=(TooltipTrigger)Member(slot,"Tooltip");
+                    foreach(var w in Frames(12)) yield return w;
+                    try
+                    {
+                        trigger.ShowTooltipManual(true);
+                        foreach(var w in Frames(35)) yield return w;
+                        var visible=UnityEngine.Object.FindObjectsOfType<TMPro.TextMeshProUGUI>().Where(t=>t.isActiveAndEnabled &&
+                            !t.canvasRenderer.cull && !string.IsNullOrEmpty(t.text) &&
+                            (t.text.Contains("Next reload") || t.text.Contains("Infuse") || t.text.Contains("ordnance") ||
+                            t.text.Contains("Main hand") || t.text.Contains("Off hand"))).ToArray();
+                        proof["visibleText"]=new JArray(visible.Select(t=>Plain(t.text)));
+                        proof["truncated"]=new JArray(visible.Where(t=>t.isTextTruncated).Select(t=>t.name));
+                        var words=string.Join(" ",visible.Select(t=>Plain(t.text)));
+                        bool pair=level==8 && !cone;
+                        bool mode=name.Contains("Infuse");
+                        bool matching=mode ? words.Contains(level==8?"Infuse opening and manual reloads":"Infuse each manual reload") &&
+                            words.Contains("one daily use") && !words.Contains("Next reload · ") :
+                            words.Contains("Main hand") && words.Contains("Loaded · "+(cone?"Dragon’s Breath · Ordinary":
+                            pair?"Paper · Infused":"Basic · Infused")) && words.Contains("Next reload · "+(pair?"Basic":"Paper")) &&
+                            (!pair || words.Contains("Off hand") && words.Contains("Loaded · Basic · Ordinary") &&
+                                words.Split(new[]{"Next reload · Basic"},StringSplitOptions.None).Length==3);
+                        if(advice!=null)
+                        {
+                            const string standalone="No ordnance effect on a cone. Dispelling requires a direct hit.";
+                            const string combined="No area dispel or alchemical damage. Only the splash rider applies.";
+                            bool paired=advice.StartsWith("paired-",StringComparison.Ordinal);
+                            bool dragon=advice.EndsWith("-breath",StringComparison.Ordinal);
+                            matching=words.Contains("Main hand") && words.Contains("Loaded · "+(dragon?"Dragon’s Breath":"Basic")+" · Infused") &&
+                                words.Contains("Next reload · Dragon’s Breath") && words.Contains(paired?combined:standalone) &&
+                                !words.Contains(paired?standalone:combined);
+                        }
+                        proof["matches"]=matching;
+                        proof["textBounds"]=new JArray(visible.Select(t=>new JObject {
+                            ["name"]=t.name,["size"]=t.fontSize,["truncated"]=t.isTextTruncated,
+                            ["width"]=t.rectTransform.rect.width,["height"]=t.rectTransform.rect.height,
+                            ["alpha"]=t.color.a*t.canvasRenderer.GetAlpha() }));
+                        foreach(var w in CaptureGc(photos,"tip-"+key)) yield return w;
+                        Expect((bool)proof["selected"] && matching && !proof["truncated"].Any() &&
+                            (int)proof["uses"]==Uses(actor) && SamePreviewItem((JObject)proof["primary"],ItemProof(first)) &&
+                            (!pair || SamePreviewItem((JObject)proof["secondary"],ItemProof(second))),"visible palette tooltip "+key);
+                    }
+                    finally { trigger.ShowTooltipManual(false); trigger.OnPointerExit(null); }
+                    foreach(var w in Frames(12)) yield return w;
+                }
+            }
+            finally { if (group.ToggleState) group.OnClick(); }
         }
 
         private IEnumerator<object> GunChemistRulesUi()
@@ -208,38 +567,77 @@ namespace KmgLoaderCompatHarness
             Record["presentation"] = rows;
             var photos = new JArray();
             rows["screenshots"] = photos;
-            foreach (object w in Round2Step("archetype", rows, () => PresentationArchetype(rows, photos))) yield return w;
+            rows["mods"]=new JArray(UnityModManagerNet.UnityModManager.modEntries.Where(entry=>entry.Active)
+                .Select(entry=>entry.Info.Id+"@"+entry.Info.Version));
+            foreach (string kind in new[]{"creation","retraining"})
+            {
+                foreach (object w in Round2Step(kind, rows, () => PresentationArchetype(rows, photos,kind))) yield return w;
+                var view=rows[kind];
+                Expect(view!=null && (bool?)view["selectedArchetype"]==true && (bool?)view["matched"]==true &&
+                    (bool?)view["visibleOrder"]==true && rows[kind+"Fault"]==null,kind+" rendered archetype ordering");
+            }
             foreach (object w in Round2Step("discoveries", rows, () => PresentationDiscoveries(rows, photos))) yield return w;
             foreach (object w in Round2Step("actionBar", rows, () => PresentationActionBar(rows, photos))) yield return w;
         }
 
-        /// <summary>The class phase of the native level-up screen with the Alchemist chosen as a new class.</summary>
-        private IEnumerable<object> PresentationArchetype(JObject rows, JArray photos)
+        /// <summary>The first class page of the real creator and the disposable campaign actor’s native retraining.</summary>
+        private IEnumerable<object> PresentationArchetype(JObject rows, JArray photos, string kind)
         {
             var game = Game.Instance;
             var screen = game.UI.CharacterBuildController;
             var record = new JObject();
-            rows["archetype"] = record;
+            rows[kind]=record;
+            bool creation=kind=="creation";
+            bool stacked=UnityModManagerNet.UnityModManager.modEntries.Any(e=>e.Active && e.Info.Id=="ZFavoredClass");
             if (screen == null || screen.IsShow || screen.LevelUpController != null) { record["refused"] = "the build screen is unavailable"; yield break; }
             game.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
             var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
-            var fighter = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(IconFighterClass);
-            UnitEntityData unit = SpawnFriendly("ArchetypeView", Near(2f, 0f));
-            Level(unit, fighter, null, 1);
-            typeof(UnitProgressionData).GetProperty("Experience").SetValue(unit.Descriptor.Progression, game.BlueprintRoot.Progression.XPTable.GetBonus(2), null);
+            var original=game.Player.MainCharacter.Value;
+            UnitEntityData unit=creation ? new ChargenUnit(game.BlueprintRoot.DefaultPlayerCharacter).Unit : original;
+            if (creation && ReferenceEquals(unit,original)) throw new InvalidOperationException("creator requires a disposable unit");
             var oldUnit = screen.Unit;
             var oldController = game.UI.LevelUpController;
             LevelUpController controller = null;
             TooltipTrigger tooltip = null;
             try
             {
-                screen.HandleLevelUpStart(unit.Descriptor, null, () => { });
+                if (creation)
+                    screen.HandleLevelUpStart(unit.Descriptor,null,()=>{},LevelUpState.CharBuildMode.CharGen);
+                else game.Player.RespecCompanion(original,()=>{});
                 controller = screen.LevelUpController;
-                if (controller == null || !screen.IsShow) { record["refused"] = "the native level-up screen did not open"; yield break; }
-                foreach (object w in Frames(20)) yield return w;
-                screen.SetPhase((int)CharBPhase.Type.Class);
-                foreach (object w in Frames(15)) yield return w;
+                if (controller == null || !screen.IsShow) { record["refused"] = "the native build screen did not open"; yield break; }
+                record["mode"]=controller.State.Mode.ToString();
+                record["level"]=controller.State.NextLevel;
+                record["separate"]=!ReferenceEquals(controller.Unit.Unit,original);
+                if (controller.State.Mode!=(creation?LevelUpState.CharBuildMode.CharGen:LevelUpState.CharBuildMode.Respec) ||
+                    !(bool)record["separate"] || controller.State.NextLevel!=1) yield break;
+                foreach(object w in Frames(35)) yield return w;
+                // SetRace updates the phase's description, which doesn't exist on
+                // the portrait page. Follow the same phase sequence as native chargen.
+                var navigation = new JArray();
+                record["phases"] = navigation;
+                for(int step=0;step<8;step++)
+                {
+                    var phase=screen.CurrentPhase;
+                    navigation.Add(phase.ToString());
+                    if(phase==CharBPhase.Type.Class || phase==CharBPhase.Type.ClassInChargen) break;
+                    if(phase==CharBPhase.Type.Portrait && controller.State.CanSelectPortrait)
+                        screen.SetPortrait(game.BlueprintRoot.CharGen.Portraits.First(x=>x!=null));
+                    if(phase==CharBPhase.Type.Race)
+                    {
+                        if(controller.State.CanSelectGender) screen.SetGender(Gender.Female);
+                        foreach(object w in Frames(6)) yield return w;
+                        if(controller.State.CanSelectRace) screen.SetRace(original.Descriptor.Progression.Race ??
+                            game.BlueprintRoot.Progression.CharacterRaces.First());
+                        foreach(object w in Frames(12)) yield return w;
+                        if(controller.State.CanSelectRaceStat) screen.SetRacialBonus(Kingmaker.EntitySystem.Stats.StatType.Intelligence);
+                    }
+                    typeof(CharacterBuildController).GetMethod("SetupButton", Any).Invoke(screen, null);
+                    screen.ToNextPhase();
+                    foreach(object w in Frames(24)) yield return w;
+                    if(screen.CurrentPhase==phase) break;
+                }
                 var classRow = UnityEngine.Object.FindObjectsOfType<CharBuildSelectorItem>()
                     .FirstOrDefault(entry => entry.gameObject.activeInHierarchy && entry.CharacterClass == alchemist && entry.Archetype == null);
                 record["classRow"] = classRow != null;
@@ -248,12 +646,51 @@ namespace KmgLoaderCompatHarness
                 if (controller.State.SelectedClass != alchemist) yield break;
                 foreach (object w in Frames(30)) yield return w;
                 var items = UnityEngine.Object.FindObjectsOfType<CharBuildSelectorItem>().Where(item => item != null && item.gameObject.activeInHierarchy).ToList();
+                // The native selector stores either a class or an archetype.
+                // Compare *all* active archetype rows in visual order, including
+                // any unexpected rows, to the selected Alchemist catalog.
+                var ordered = items.Where(item => item.Archetype != null)
+                    .OrderByDescending(item => item.transform.position.y).ToList();
+                record["drawnIds"] = new JArray(ordered.Select(item => item.Archetype.AssetGuid));
+                record["catalogIds"] = new JArray(alchemist.Archetypes.Select(a => a.AssetGuid));
+                Expect(JToken.DeepEquals(record["drawnIds"], record["catalogIds"]), "drawn archetype order differs from catalog");
                 record["archetypeRows"] = new JArray(items.Where(item => item.Archetype != null).Select(item => item.Archetype.name));
                 CharBuildSelectorItem row = items.FirstOrDefault(item => item.Archetype == archetype);
                 record["gunChemistRow"] = row != null;
                 record["archetypeBlueprintIcon"] = archetype.Icon != null;
-                foreach (object w in CaptureGc(photos, "archetype-list")) yield return w;
+                foreach (object w in CaptureGc(photos, kind+"-archetype-list")) yield return w;
                 if (row == null) yield break;
+                ObserveProfile(record,alchemist,stacked);
+                record["matched"]=(bool)record["profileMatched"] && JToken.DeepEquals(record["drawnIds"],record["catalogIds"]);
+                RevealIconRow(row.transform);
+                foreach(object w in Frames(20)) yield return w;
+                int index=ordered.IndexOf(row);
+                var neighbors=ordered.Skip(Math.Max(0,index-1)).Take(stacked?3:2).ToArray();
+                var visible=new JArray();
+                foreach(var entry in neighbors)
+                {
+                    var rect=(RectTransform)entry.transform;
+                    var scroll=rect.GetComponentInParent<ScrollRect>();
+                    var canvas=rect.GetComponentInParent<Canvas>();
+                    var corners=new Vector3[4]; rect.GetWorldCorners(corners);
+                    var cam=canvas?.rootCanvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas?.worldCamera;
+                    var lo=RectTransformUtility.WorldToScreenPoint(cam,corners[0]);
+                    var hi=RectTransformUtility.WorldToScreenPoint(cam,corners[2]);
+                    var texts=entry.GetComponentsInChildren<TMPro.TextMeshProUGUI>(false);
+                    var ok=canvas!=null && canvas.isActiveAndEnabled && entry.isActiveAndEnabled &&
+                        lo.y>=0 && hi.y>lo.y && hi.y<=Screen.height &&
+                        (scroll?.viewport==null || corners.All(c=>scroll.viewport.rect.Contains(
+                            (Vector2)scroll.viewport.InverseTransformPoint(c),true)) ||
+                            (scroll.viewport.rect.yMin<=scroll.viewport.InverseTransformPoint(corners[0]).y &&
+                            scroll.viewport.rect.yMax>=scroll.viewport.InverseTransformPoint(corners[2]).y));
+                    visible.Add(new JObject { ["id"]=entry.Archetype.AssetGuid,["name"]=entry.Archetype.name,
+                        ["y"]=new JArray(lo.y,hi.y),["visible"]=ok,["text"]=new JArray(texts.Select(t=>t.text)) });
+                }
+                record["neighborRows"]=visible;
+                record["visibleOrder"]=index>0 && visible.Count==(stacked?3:2) &&
+                    (string)visible[1]["id"]==GunChemistArchetypeGuid &&
+                    visible.All(v=>(bool)v["visible"] && v["text"].Values<string>().Any(t=>!string.IsNullOrWhiteSpace(t)));
+                foreach (object w in CaptureGc(photos,kind+"-neighbors")) yield return w;
                 var image = (Image)Member(row, "m_ItemIcon");
                 record["rowDrawsPicture"] = image != null && image.isActiveAndEnabled && image.sprite != null;
                 record["rowImages"] = new JArray(row.GetComponentsInChildren<Image>(false).Where(value => value.sprite != null).Select(value => value.sprite.name));
@@ -262,13 +699,13 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in Frames(30)) yield return w;
                 record["descriptionTexts"] = new JArray(VisibleTexts().Where(text => text.IndexOf("Gun Chemist", StringComparison.OrdinalIgnoreCase) >= 0 ||
                     text.IndexOf("ordnance", StringComparison.OrdinalIgnoreCase) >= 0).Distinct().Take(10));
-                foreach (object w in CaptureGc(photos, "archetype-description")) yield return w;
+                foreach (object w in CaptureGc(photos, kind+"-archetype-description")) yield return w;
                 try { tooltip = (TooltipTrigger)Member(row, "m_TooltipTrigger"); } catch (MissingMemberException) { tooltip = null; }
                 if (tooltip != null)
                 {
                     tooltip.ShowTooltipManual(true);
                     foreach (object w in Frames(25)) yield return w;
-                    foreach (object w in CaptureGc(photos, "archetype-tooltip")) yield return w;
+                    foreach (object w in CaptureGc(photos, kind+"-archetype-tooltip")) yield return w;
                     tooltip.ShowTooltipManual(false);
                     tooltip = null;
                 }
@@ -281,7 +718,7 @@ namespace KmgLoaderCompatHarness
                 game.UI.LevelUpController = oldController;
                 screen.Unit = oldUnit;
             }
-            RemoveWitness(unit);
+            Expect(ReferenceEquals(game.Player.MainCharacter.Value,original),kind+" retained original");
         }
 
         /// <summary>The level-2 discovery selection of a Gun Chemist on the native screen (Show All).</summary>
@@ -339,10 +776,27 @@ namespace KmgLoaderCompatHarness
                 var drawn = selector.SelectorLayerBody.SelectorItems.Where(r => r != null && r.gameObject.activeInHierarchy && r.Feature != null && r.Feature.Feature != null).ToList();
                 record["rows"] = new JArray(drawn.Select(r => new JObject
                 {
-                    ["name"] = r.Feature.Feature.Name, ["blueprint"] = r.Feature.Feature.name, ["selectable"] = r.Toggle.interactable,
+                    ["id"] = r.Feature.Feature.AssetGuid, ["name"] = r.Feature.Feature.Name, ["blueprint"] = r.Feature.Feature.name, ["selectable"] = r.Toggle.interactable,
                     ["drawnSprite"] = ((Image)Member(r, "m_ItemIcon")) != null && ((Image)Member(r, "m_ItemIcon")).sprite != null ? ((Image)Member(r, "m_ItemIcon")).sprite.name : null
                 }));
                 foreach (object w in CaptureGc(photos, "discoveries")) yield return w;
+                var allConversions = ((System.Collections.IDictionary)Member(
+                    ProductStatic(GunChemistRuntimeType, "Blueprints"), "ConversionFeatures"))
+                    .Values.Cast<BlueprintFeature>().ToArray();
+                var visible = new JObject
+                {
+                    ["offeredIds"] = new JArray(drawn.Select(r => r.Feature.Feature.AssetGuid)),
+                    ["selectableIds"] = new JArray(drawn.Where(r => r.Toggle.interactable).Select(r => r.Feature.Feature.AssetGuid))
+                };
+                Expect(ValidDiscoveryOffers(visible, true, allConversions.Select(c => c.AssetGuid).ToArray()),
+                    "native level-two UI has a disabled duplicate, missing catalog or replaced discovery");
+                foreach (var option in allConversions)
+                {
+                    bool eligible = option.ComponentsArray.OfType<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteClassLevel>()
+                        .All(gate => gate.CharacterClass != alchemist || gate.Level <= 2);
+                    Expect(drawn.Count(r => r.Feature.Feature.AssetGuid == option.AssetGuid && r.Toggle.interactable) ==
+                        (eligible ? 1 : 0), "level-two eligibility for " + option.AssetGuid);
+                }
                 var converted = drawn.FirstOrDefault(r => r.Feature.Feature.name.StartsWith("KMG_GunChemist_", StringComparison.Ordinal));
                 if (converted != null)
                 {
@@ -435,8 +889,35 @@ namespace KmgLoaderCompatHarness
                             tooltip = null;
                         }
                     }
+                    // Inspect both native ResourceCount properties before, between and after
+                    // real reloads. This actor already has Fast, so prime the remaining pool to four.
+                    var countdown = new JArray();
+                    record["poolCountdown"] = countdown;
+                    chemist.Descriptor.Resources.Spend(resource, Uses(chemist) - 4);
+                    next.IsOn = true;
+                    for (int left = 4; left >= 0; left--)
+                    {
+                        foreach (object frame in Frames(12)) yield return frame;
+                        var point = new JObject { ["uses"] = Uses(chemist), ["basic"] = next.ResourceCount,
+                            ["enhanced"] = full?.ResourceCount, ["active"] = next.IsOn,
+                            ["enabled"] = next.IsAvailable, ["enhancedEnabled"] = full?.IsAvailable,
+                            ["item"] = ItemProof(pistol) };
+                        point["nativePalette"] = nextSlot?.MechanicSlot?.GetResource();
+                        point["enhancedPalette"] = slots.FirstOrDefault(s => SlotFact(s) == (object)full.Blueprint)?.MechanicSlot?.GetResource();
+                        countdown.Add(point);
+                        Expect(next.ResourceCount == left && full != null && full.ResourceCount == left &&
+                            next.IsOn == (left > 0) && !full.IsOn && next.IsAvailable == (left > 0) &&
+                            full.IsAvailable == (left > 0), "native remaining pool or preference at " + left);
+                        foreach (object w in CaptureGc(photos, "pool-" + left)) yield return w;
+                        if (left > 0)
+                        {
+                            SetState(pistol, EmptyNormal());
+                            ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                        }
+                    }
+                    Expect((string)ItemProof(pistol)["layerStatus"] == "Present", "the last paid round vanished at zero");
                     next.IsOn = false;
-                    chemist.Descriptor.Resources.Spend(resource, chemist.Descriptor.Resources.GetResourceAmount(resource));
+                    Expect(!full.IsOn && !next.IsAvailable, "exhaustion did not settle immediately");
                     record["nextAvailableWithNoUses"] = next.IsAvailable;
                     foreach (var entry in new[] { "CraftFlare", "CraftDragonsBreath", "UseFlare", "UseDragonsBreath" })
                     {
@@ -454,6 +935,8 @@ namespace KmgLoaderCompatHarness
                     foreach (object w in Frames(15)) yield return w;
                     foreach (object w in CaptureGc(photos, "palette-no-uses")) yield return w;
                     chemist.Descriptor.Resources.Restore(resource);
+                    Expect(!next.IsOn && !full.IsOn && next.ResourceCount == Uses(chemist) &&
+                        full.ResourceCount == Uses(chemist), "replenishment changed a preference or left stale counts");
                     var craftFixture = Crafting();
                     SetMoney(100);
                     if (inventory.Count(craftFixture.Kit) == 0) inventory.Add(craftFixture.Kit, 1);
@@ -554,7 +1037,7 @@ namespace KmgLoaderCompatHarness
                     game.DefaultPointerController.ClearPointerMode();
                     record["afterCancel"] = ItemProof(gun);
                     Expect((bool)record["targetingAvailable"] && (int)record["beforePreview"]["loadedRounds"] == 1 &&
-                        JToken.DeepEquals(record["beforePreview"], record["afterCancel"]), "Dragon's Breath preview was unavailable or consumed its round");
+                        SamePreviewItem((JObject)record["beforePreview"], (JObject)record["afterCancel"]), "Dragon's Breath preview was unavailable or consumed its round");
                 }
             }
             finally

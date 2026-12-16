@@ -1532,6 +1532,10 @@
     "gun-chemist-mission-pack": {
       "source": "assets-source/original-icons/gun-chemist/lineage.json",
       "scope": "Gun Chemist mission art (2026-12-13): eleven mission-supplied originals byte-preserved with hashes under assets-source/original-icons/gun-chemist/; ten prepared 640 px masters as production sources, canonical GDI+ exports; the gun-chemist portrait is archived only (the native archetype row is text-only); HumanReview NOT_PERFORMED_NONBLOCKING."
+    },
+    "gun-chemist-playtest": {
+      "source": "assets-source/original-icons/gun-chemist/crafting/README.md",
+      "scope": "Four owner-supplied tool wallet masters for crafting actions. Canonical GDI+ exports. HumanReview NOT_PERFORMED_NONBLOCKING."
     }
   },
   "concepts": [
@@ -5086,7 +5090,7 @@
       "key": "flare-cartridge",
       "name": "Flare Cartridge",
       "family": "painted-magical",
-      "sharingReason": "Item, craft action and ammunition selector share one painting, following Paper Cartridge.",
+      "sharingReason": "Item and ammunition selector share one painting. The recipe has a separate tool wallet.",
       "exportProfile": "project-painted-128",
       "assetAuthority": {
         "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
@@ -5109,7 +5113,7 @@
       "key": "dragons-breath-cartridge",
       "name": "Dragon's Breath Cartridge",
       "family": "painted-magical",
-      "sharingReason": "Item, craft action and ammunition selector share one painting, following Paper Cartridge.",
+      "sharingReason": "Item and ammunition selector share one painting. The recipe has a separate tool wallet.",
       "exportProfile": "project-painted-128",
       "assetAuthority": {
         "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
@@ -5149,6 +5153,98 @@
         "path": "assets/game/icons/dragons-breath-cone.png",
         "installedPath": "assets/icons/dragons-breath-cone.png",
         "cacheKey": "dragons-breath-cone"
+      }
+    },
+    {
+      "key": "craft-basic-ammunition",
+      "name": "Craft Basic Firearm Ammunition",
+      "family": "painted-magical",
+      "sharingReason": "One crafting action. The tool wallet identifies the recipe and the inset identifies its product.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "craft-basic-ammunition"
+      },
+      "technicalStatus": "Integrated for playtest. Native review pending.",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/craft-basic-ammunition.png",
+        "installedPath": "assets/icons/craft-basic-ammunition.png",
+        "cacheKey": "craft-basic-ammunition"
+      }
+    },
+    {
+      "key": "craft-paper-cartridges",
+      "name": "Craft Paper Cartridges",
+      "family": "painted-magical",
+      "sharingReason": "One crafting action. The tool wallet identifies the recipe and the inset identifies its product.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "craft-paper-cartridges"
+      },
+      "technicalStatus": "Integrated for playtest. Native review pending.",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/craft-paper-cartridges.png",
+        "installedPath": "assets/icons/craft-paper-cartridges.png",
+        "cacheKey": "craft-paper-cartridges"
+      }
+    },
+    {
+      "key": "craft-flare-cartridges",
+      "name": "Craft Flare Cartridges",
+      "family": "painted-magical",
+      "sharingReason": "One crafting action. The tool wallet identifies the recipe and the inset identifies its product.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "craft-flare-cartridges"
+      },
+      "technicalStatus": "Integrated for playtest. Native review pending.",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/craft-flare-cartridges.png",
+        "installedPath": "assets/icons/craft-flare-cartridges.png",
+        "cacheKey": "craft-flare-cartridges"
+      }
+    },
+    {
+      "key": "craft-dragons-breath-cartridges",
+      "name": "Craft Dragon's Breath Cartridges",
+      "family": "painted-magical",
+      "sharingReason": "One crafting action. The tool wallet identifies the recipe and the inset identifies its product.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "craft-dragons-breath-cartridges"
+      },
+      "technicalStatus": "Integrated for playtest. Native review pending.",
+      "visualReview": {
+        "status": "HumanReview: NOT_PERFORMED_NONBLOCKING",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "reviewGroup": "gun-chemist",
+      "runtimeExport": {
+        "path": "assets/game/icons/craft-dragons-breath-cartridges.png",
+        "installedPath": "assets/icons/craft-dragons-breath-cartridges.png",
+        "cacheKey": "craft-dragons-breath-cartridges"
       }
     }
   ],
@@ -13960,10 +14056,10 @@
       "module": "GunChemist",
       "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
       "surface": "action bar ability / tooltip",
-      "currentArt": "gun-chemist-mission-pack",
-      "concept": "flare-cartridge",
+      "currentArt": "gun-chemist-playtest",
+      "concept": "craft-flare-cartridges",
       "disposition": "original-required",
-      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "reason": "Owner-supplied action painting bound to this recipe only.",
       "technicalEvidence": "docs/GUN-CHEMIST.md"
     },
     {
@@ -14002,10 +14098,10 @@
       "module": "GunChemist",
       "publication": "Gun Chemist late registration (GunChemistModule); offered while the Gunslinger module is enabled; native qualification pending.",
       "surface": "action bar ability / tooltip",
-      "currentArt": "gun-chemist-mission-pack",
-      "concept": "dragons-breath-cartridge",
+      "currentArt": "gun-chemist-playtest",
+      "concept": "craft-dragons-breath-cartridges",
       "disposition": "original-required",
-      "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "reason": "Owner-supplied action painting bound to this recipe only.",
       "technicalEvidence": "docs/GUN-CHEMIST.md"
     },
     {
@@ -14034,6 +14130,34 @@
       "concept": "dragons-breath-cone",
       "disposition": "original-required",
       "reason": "Mission-supplied original painting (Gun Chemist mission section 7); exact late binding through OwnedIconAssignments.ApplyGunChemist.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.Gunsmithing.CraftBasicAmmunition",
+      "guid": "8d7bb3a3e9444600b636fa58076a219b",
+      "type": "BlueprintAbility",
+      "name": "Craft Basic Firearm Ammunition",
+      "module": "Gunsmithing",
+      "publication": "Regular Gunsmithing registration.",
+      "surface": "action bar ability / tooltip",
+      "currentArt": "gun-chemist-playtest",
+      "concept": "craft-basic-ammunition",
+      "disposition": "original-required",
+      "reason": "Owner-supplied action painting bound to this recipe only.",
+      "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.Gunsmithing.CraftPaperCartridges",
+      "guid": "936ffac5400b46b3a72fe503e0947288",
+      "type": "BlueprintAbility",
+      "name": "Craft Paper Cartridges",
+      "module": "Gunsmithing",
+      "publication": "Regular Gunsmithing registration.",
+      "surface": "action bar ability / tooltip",
+      "currentArt": "gun-chemist-playtest",
+      "concept": "craft-paper-cartridges",
+      "disposition": "original-required",
+      "reason": "Owner-supplied action painting bound to this recipe only.",
       "technicalEvidence": "docs/GUN-CHEMIST.md"
     }
   ],
@@ -14685,8 +14809,8 @@
     ],
     "source": "src/KingmakerGunslinger/Blueprints/OwnedIconAssignments.cs",
     "stage": "after existing registration/publication, immediately before BlueprintInitializationResult in InitializeCore",
-    "paintedConceptCount": 115,
-    "paintedConsumerCount": 193,
+    "paintedConceptCount": 119,
+    "paintedConsumerCount": 195,
     "additionalEmblemConcepts": [
       "crocodilian-sprint",
       "crocodilian-death-roll",
@@ -14705,7 +14829,7 @@
     "magicCircleStatus": "follow-up candidate; native verification pending; archived PR19 evidence applies only to its exact prior artifact",
     "turnUndeadStatus": "OwnedIconAssignments.ApplyTurnUndead defines the exact late sprite bindings. Native 062054Z and 061302Z show feat selection, the learned feat, the cleric palette and CotW submenu, the pinned action, tooltip and empty-resource state. Captures cover those surfaces. Other routes follow the shared binding evidence. Owner aesthetic approval remains pending (HumanReview NOT_PERFORMED_NONBLOCKING).",
     "dualPistolsStatus": "OwnedIconAssignments.ApplyLate binds the six current exact consumers (the four Amateur Gunslinger consumers were retired 2026-12-09) after GritFeatsModule, QuickDrawModule and DualPistolSelection register them. Native s4o (40c656a76, UMM 0.33.0): installed bytes equal the final exports; all ten consumers carry their sprites; feat list, trade choices, palette (toggle off/on, Feint), toggle tooltip and Feinted effect rendered with and without Proper Flanking 2. Owner approved the five exact exports 2026-12-08 (docs/evidence/dual-pistols/ICON-OWNER-APPROVAL.md).",
-    "gunChemistStatus": "OwnedIconAssignments.ApplyGunChemist binds the exact late Gun Chemist consumers after GunChemistModule registers them. Native icon qualification and owner aesthetic approval pending (HumanReview NOT_PERFORMED_NONBLOCKING)."
+    "gunChemistStatus": "The two Gunsmithing recipes bind at regular registration. The 19 late consumers include the other two recipes. HumanReview NOT_PERFORMED_NONBLOCKING."
   },
   "sprint25ExtensionAuthorization": "Current Sprint25 append: 21 identities after the preserved v0.0.157 prefix, pinned exactly by validate_expanded_summoning_sprint25158.py: one Brachiosaurus unit, three SNA VII-IX roots, nine private carriers and eight deterministic caller adapters. No Brachiosaurus Monster rows or template children. Product-native e8b00499 proved Elephant's missing high-rank Skill Focus completion (18 instead of21 Perception at11 ranks), justifying only the hidden chassis bd380912f7c74843966c363ab281c0c2 after the previously justified trample. Standard native modifier lifetime; no fake ranks, global feat change or independent icon. Elephant unit/type/weapons/eight roots and all accepted image bytes/assignments remain unchanged. Brachiosaurus's supplied original and128px export remain delegated to the expanded-summoning manifest; tramples retain native Overrun semantic reuse. Brachiosaurus stays suppressed until complete functional/public qualification. Prior ten/twenty-identity and reserved-chassis statements are dated registration history, not the current append authority. HumanReview remains NOT_PERFORMED_NONBLOCKING.",
   "sprint26ExtensionAuthorization": "Owner-authorized Sprint26 appends45 identities after the exact6916-entry released prefix: two units, six roots, nineteen private carriers (including its private jaw-origin projectile) and eighteen deterministic caller adapters. No prior identity, approved image or assignment changes. Two original medallions use the delegated summon pipeline; Leap owns an original emblem; Gorgon petrification/trample retain inspected native effect art. HumanReview NOT_PERFORMED_NONBLOCKING; native qualification pending.",

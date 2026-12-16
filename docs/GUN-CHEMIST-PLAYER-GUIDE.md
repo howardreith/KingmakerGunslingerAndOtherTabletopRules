@@ -37,9 +37,18 @@ when an infusion runs out.
 
 ## Your first infusion
 
-1. **Arm it.** Switch on **Infuse Next Reload**.
-2. **Reload.** The reload costs no extra action and spends one use of alchemical ordnance. You have Alchemist level plus
-   Intelligence modifier uses per day; resting restores them. Infuse Next Reload switches itself off afterwards.
+Alchemical ordnance replaces bombs and counts as bombs for compatible Alchemist discoveries.
+The separate **Infusion** discovery lets you share extracts. You can infuse ammunition without it.
+
+1. **Choose a mode.** Switch on **Infuse Reloads** for manual reloads and automatic opening reloads.
+   The setting stays on between attacks. Switch it off for ordinary reloads. Changing modes leaves a loaded round intact.
+   You can prepare a paid round manually even if you already fired one this round. It keeps its own expiry time while
+   you wait. A background reload without your attack order uses ordinary ammunition and leaves your preference on.
+2. **Reload.** Each successful infusion costs the selected ammunition and one daily use, with no extra action.
+   Both buttons show the same number of uses left. The maximum is Alchemist level plus Intelligence modifier, at least zero.
+   Clear Misfire draws from this pool too. At zero both modes switch off. Your last paid shot still works.
+   Rest restores uses and leaves the modes off. Check your preferences after loading an older save. A one-shot choice
+   from an earlier build defaults to off.
 3. **Fire.** On a hit, the shot adds alchemical fire: half your Alchemist level, rounded up, in d6, plus your Intelligence
    modifier. It is never multiplied by a critical hit.
 4. **The limits.**
@@ -53,6 +62,33 @@ when an infusion runs out.
    - **Dispelling Bomb** replaces the infusion's damage with an attempt to remove one spell effect. You can combine it
      with Force, Holy, Blinding, Tanglefoot, Choking or Cursed Bomb. The combat log reports the dispel outcome separately.
    - Choose your modifiers before you reload. Changing them later never changes a gun that is already loaded.
+
+Explosive Bombs burns the direct target. Exploding Bullet splashes nearby creatures. You can learn both and
+select one star per infusion. Precise Bomb spares you, allies and neutral creatures from ordnance splash and its
+riders on Exploding Bullet, Scatter Shot and Dragon’s Breath. The underlying attack and Flare still affect them.
+
+Dispelling works only on a direct hit. On Scatter and Dragon’s Breath you give up alchemical damage and get
+no area dispel. Blinding, Tanglefoot or Choking can still affect splash recipients. For a direct dispel, load Basic, Paper or Flare.
+A loaded Dragon’s Breath cartridge can only fire through the cone action. Changing the selector affects the next reload.
+
+## Before ordering an attack
+
+Check the attack count and reload cost when targeting. A pistol with matching Rapid Reload still takes a move
+action to reload with loose powder and ball. If you have another attack, select Paper or Flare, have stock
+and a legal loading hand, and set **Reload Firearm** to auto-use for a free follow-up. The game never selects
+an expensive supply for you. Dragon’s Breath uses its own cone action. An independently loaded legal hand can
+still fire. A reaction, misfire or lost target can change the result after the preview.
+
+Read each hand’s current load separately from the next supply and price. Selecting Paper while a paid Basic
+round is loaded keeps that Basic shot. If it misses, an earned second attack can use an ordinary Paper reload
+with **Infuse Reloads** on. The same miss can end the sequence if the next reload costs a Move.
+A Wrecked pistol cannot fire even when automatic reload is on. With two pistols, check the other hand
+and any alternative attack the character can actually make.
+
+If the enemy dies before an automatic opening reload acts, it stops without spending Move. A single attack can use at most one alternative when neither pistol can fire. For two loaded pistols, check the **Next reload** line for each hand. The generic casting-time field can say Free while the reload action is unavailable.
+
+The tool wallet marks a craft action. Its upper-right picture shows the product. The standalone item pictures
+identify inventory and ammunition selection. Both special cartridges are player-manufactured only.
 
 ## Reading the weapon tooltip
 
@@ -73,15 +109,14 @@ without Gun Chemist adds 4 to that wielder's threshold. Dragon's Breath uses the
 - **Repeat Fire** (6th level) adds Rapid Reload for one firearm type alongside your normal discovery.
   If you already have Rapid Reload, choose another firearm type or a combat feat you qualify for.
   Existing Gun Chemists keep this class benefit when new Gunslinger content is switched off.
-  The [playtest notes](evidence/gun-chemist/FOLLOW-UP.md) describe the settings checks still needed.
+  See the [playtest worksheet](evidence/gun-chemist/PR288-WORKSHEET.md) for the settings tested.
 - **Clear Misfire** (Gunsmith) clears the misfire of the gun you wield for one use, keeping its round and its infusion.
-- **Fast Ordnance** (an optional discovery from 8th level) lets you fire more than one infused shot within one full attack. Its **Infuse Full
-  Attack** toggle infuses the reloads that full attack makes between its attacks, one use each, and switches off when
-  that full attack ends.
-  - **To infuse the first shot,** switch on Infuse Next Reload and reload first. Then switch on Infuse Full Attack for
-    the reloads between attacks.
-  - Infuse Full Attack doesn't infuse the automatic reload made before a full attack, and an ordinary first round stays
-    ordinary.
-  - Switching on either infusion mode turns the other off. Once you spend the last use, eligible reloads can still load ordinary rounds. An interruption, a change of target or a target falling unconscious ends repeat permission.
-  - If you already fired an infused shot outside this attack, starting with an ordinary round keeps automatic reloads
-    ordinary while your limit applies. An already paid second infusion stays on its own item until it fires or expires.
+- **Fast Ordnance** is an optional level 8 discovery. It allows repeated infused shots within one full attack
+  against the original target. **Infuse Full Attack** includes the opening reload and buys each eligible reload
+  between swings for one use. **Infuse Reloads** keeps those later reloads ordinary even if you know Fast Ordnance.
+  The two modes exclude each other. Neither adds attacks or shortens a reload.
+- An ordinary first shot stays ordinary. A paid first shot costs nothing more to fire. Switching modes, changing
+  weapons and starting another command never reset the round limit. Losing the original target or interrupting
+  the attack ends that attack’s repeat permission. The selected mode stays on while you have uses left.
+- For a later round, you can manually prepare another infusion after firing. It waits on the original item
+  until the wielder can fire it or the infusion expires. Unattended reloads skip that extra charge.

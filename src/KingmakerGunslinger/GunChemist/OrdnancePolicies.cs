@@ -26,20 +26,14 @@ namespace KingmakerGunslinger.GunChemist
             return usesRemaining >= 1 ? OrdnanceReloadChoice.Infuse : OrdnanceReloadChoice.OrdinaryIntentExhausted;
         }
 
-        /// <summary>The intent survives a reload that loaded nothing (rejected, interrupted, rolled back) and is consumed only by
-        /// a committed infused reload. An exhausted intent is switched off.</summary>
-        internal static bool IntentRemainsArmed(OrdnanceReloadChoice choice, bool reloadCommitted)
+        // Only a settled empty pool clears the preference. A tentative debit can still roll back.
+        internal static bool IntentRemainsArmed(OrdnanceReloadChoice choice, int settledBalance)
         {
-            switch (choice)
-            {
-                case OrdnanceReloadChoice.Ordinary: return true;
-                case OrdnanceReloadChoice.Infuse: return !reloadCommitted;
-                case OrdnanceReloadChoice.OrdinaryIntentExhausted: return false;
-                default: throw new ArgumentOutOfRangeException("choice");
-            }
+            return settledBalance > 0 && choice != OrdnanceReloadChoice.OrdinaryIntentExhausted;
         }
     }
 
+    /// <summary>The decision about a loaded item, independent of future reload preferences.</summary>
     internal enum OrdnanceDischargeDecision
     {
         /// <summary>The fired item carries no live infusion: an ordinary shot, unaffected by ordnance.</summary>

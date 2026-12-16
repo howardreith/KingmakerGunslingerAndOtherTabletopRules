@@ -130,7 +130,9 @@ namespace KingmakerGunslinger.DomainTests
                 "Attack construction asks whether the order has an attack that is not a shot before refusing it.");
             string withholding = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/FirearmShotWithholding.cs");
             Assertions.True(withholding.Contains("\"CreateFullAttack\"") && withholding.Contains("\"CreateSingleAttack\"") &&
-                withholding.Contains("FirearmUsePolicy.KeptUnwithheld(withheld)") && withholding.Contains("FirearmUseEligibility.WithholdsShotsFrom(actor, attack.Hand.MaybeWeapon, out itemReason)"),
+                withholding.Contains("FirearmUsePolicy.KeptUnwithheld(withheld)") && withholding.Contains("Withhold(__instance, actor, attack.Hand.MaybeWeapon, out itemReason)") &&
+                withholding.Contains("FirearmUseEligibility.WithholdsShotsFrom(actor, item, out reason)") &&
+                withholding.Contains("EmptyFirearmAttackCommandPatch.Alternative(command)"),
                 "Shots are withheld where the native command builds its attack list.");
             Assertions.True(policy != null, "policy");
 

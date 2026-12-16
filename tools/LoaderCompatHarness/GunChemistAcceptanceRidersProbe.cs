@@ -189,6 +189,7 @@ namespace KmgLoaderCompatHarness
                     UnitEntityData miss = Dummy(slinger, ahead - side * 0.8f);
                     UnitEntityData large = LargeHostile(slinger, ahead + slinger.OrientationDirection * 1.6f);
                     UnitEntityData ally = SpawnFriendly("RiderAlly", ahead + slinger.OrientationDirection * 0.4f);
+                    var neutral=code==5 ? Neutral25(slinger,ahead-slinger.OrientationDirection*1.2f) : null;
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(0.5);
                     Game.Instance.IsPaused = true;
@@ -203,6 +204,14 @@ namespace KmgLoaderCompatHarness
                     Owned(chemist, (BlueprintActivatableAbility)toggles[code]).IsOn = true;
                     ItemEntityWeapon gun = InfusedHandOver(chemist, slinger, "Blunderbuss", resource, "Normal");
                     row["load"] = ItemProof(gun);
+                    var camera=UnityEngine.Object.FindObjectOfType<Kingmaker.View.CameraRig>();
+                    var comparison=new JArray();
+                    row["comparison"]=comparison;
+                    if(test==2 || test==5 || test==-5)
+                    {
+                        camera?.ScrollToImmediately((slinger.Position+hit.Position)*.5f);
+                        foreach(var w in Frames(8)) yield return w;
+                    }
                     // The runtime's own target plan.
                     object resolver = scatterRuntime.GetField("Targets", Any).GetValue(null);
                     var native = ((IEnumerable)resolver.GetType().GetMethods(Any).Single(method => method.Name == "Resolve" &&
@@ -210,7 +219,10 @@ namespace KmgLoaderCompatHarness
                         .Invoke(resolver, new object[] { slinger, hit })).Cast<UnitEntityData>().Where(unit => unit != null).ToArray();
                     row["nativeTargets"] = new JArray(native.Select(unit => unit.UniqueId));
                     row["shooter"] = slinger.UniqueId;
-                    var units = new[] { hit, miss, large, ally };
+                    var units = new[] { hit, miss, large, ally, neutral }.Where(u=>u!=null).ToArray();
+                    row["relations"]=new JArray(units.Select(u=>Relations25(slinger,u)));
+                    if(code==5) Expect(neutral!=null && !slinger.IsEnemy(neutral) && !slinger.IsAlly(neutral) &&
+                        slinger.IsAlly(ally),"scatter requires ally and neutral from live wielder");
                     var before = units.Select(unit => unit == null ? 0 : unit.Descriptor.Damage).ToArray();
                     var tape = new CartridgeSaves();
                     foreach (var unit in units) { observer.Units.Add(unit); tape.Tracked.Add(unit); }
@@ -225,6 +237,11 @@ namespace KmgLoaderCompatHarness
                     int[] forced = Enumerable.Repeat(19, Math.Max(1, native.Length)).ToArray();
                     string error = null;
                     Game.Instance.IsPaused = false;
+                    int fansBefore=Convert.ToInt32(ProductStatic(CueType,"Fans"));
+                    row["releaseFrame"]=Time.frameCount;
+                    row["paused"]=Game.Instance.IsPaused;
+                    row["origin"]=slinger.Position.ToString();
+                    row["aim"]=hit.Position.ToString();
                     try
                     {
                         scatterRuntime.GetMethods(Any).Single(method => method.Name == "Execute" &&
@@ -245,6 +262,14 @@ namespace KmgLoaderCompatHarness
                     // Splash is synchronous. The base projectile resolves on later game frames.
                     // Keep every actor present and observe both streams before comparing totals.
                     row["firedAt"] = Game.Instance.TimeController.GameTime.Ticks;
+                    if(test==2 || test==5 || test==-5)
+                    {
+                        foreach(var w in CaptureGc(comparison,"scatter-"+test+"-release")) yield return w;
+                        foreach(var w in Frames(3)) yield return w;
+                        foreach(var w in CaptureGc(comparison,"scatter-"+test+"-travel")) yield return w;
+                    }
+                    row["dragonFans"]=Convert.ToInt32(ProductStatic(CueType,"Fans"))-fansBefore;
+                    Expect((int)row["dragonFans"]==0,"scatter leaked Dragon fan");
                     yield return GameSeconds(1.25);
                     row["settledAt"] = Game.Instance.TimeController.GameTime.Ticks;
                     row["packets"] = new JArray(observer.Damage.Skip(damageIndex).Where(x =>
@@ -264,6 +289,11 @@ namespace KmgLoaderCompatHarness
                     CheckScatterRecipient(row, "miss", miss, code, false, precise);
                     CheckScatterRecipient(row, "large", large, code, false, precise);
                     CheckScatterRecipient(row, "ally", ally, code, true, precise);
+                    if(neutral!=null)
+                    {
+                        row["neutral"]=RiderState(neutral,before[4]);
+                        CheckScatterRecipient(row,"neutral",neutral,code,true,precise);
+                    }
                     foreach (UnitEntityData unit in units) if (unit != null) RemoveWitness(unit);
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(6.5);

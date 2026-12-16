@@ -51,7 +51,7 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         /// <summary>An automatic purchase needs a usable live shot in this exact sequence. A paid preload
-        /// still goes through the normal discharge decision. Explicit Infuse Next Reload is independent.</summary>
+        /// still goes through the normal discharge decision. Manual preparation is independent.</summary>
         internal static bool CanInfuseHere(bool activeOriginalTarget, bool allowanceUsed, bool mayRepeat)
         {
             return activeOriginalTarget && (!allowanceUsed || mayRepeat);
@@ -65,30 +65,117 @@ namespace KingmakerGunslinger.GunChemist
         }
     }
 
-    /// <summary>
-    /// Infuse Full Attack: armed for one full attack. It infuses a reload the full attack itself requires (the free
-    /// reload made before a planned later iterative attack of the same command), one use each. An already infused first
-    /// shot is accepted without a further charge, an ordinary preloaded first round stays ordinary, and a reload outside
-    /// a genuine full attack (or a speculative trailing one, which the full attack never makes) is never infused by it.
-    /// The intent belongs to the full attack that begins while it is armed and ends with that command (completed,
-    /// interrupted, denied or cancelled), whether or not it infused a reload (review F15); uses running out switches it off
-    /// with one explanation. It and Infuse Next Reload exclude each other (review F16). It is bound when the full attack
-    /// starts executing (a queued, previewed or never-started command claims nothing), and it ends at the original target's
-    /// boundary (death, loss, a new target or leaving reach) before another reload is paid (review F18).
-    /// </summary>
-    internal static class InfuseFullAttackPolicy
+    internal enum ReloadSignal { Wait, Cancel, Resume, Ignore }
+
+    // One per command-owned ability, never keyed by the slot or by the target.
+    // The end and transaction notifications can arrive in either order.
+    internal sealed class ReloadCast
     {
-        internal static bool InfusesReload(bool armed, bool hasFastOrdnance, bool insideGenuineFullAttack,
-            bool beforePlannedLaterAttack)
+        internal readonly object Command, Actor, Item, Spell;
+        internal object Context { get; private set; }
+        internal bool Ended { get; private set; }
+        internal bool Committed { get; private set; }
+        internal bool Terminal { get; private set; }
+        private bool claimed;
+        internal ReloadOccasion Classification { get; private set; } = ReloadOccasion.Cancelled;
+
+        internal ReloadCast(object command, object actor, object item, object spell)
         {
-            return armed && hasFastOrdnance && insideGenuineFullAttack && beforePlannedLaterAttack;
+            Command = command;
+            Actor = actor;
+            Item = item;
+            Spell = spell;
         }
 
-        /// <summary>A backstop only: the two modes are exclusive (review F16), so both are never armed together; if they
-        /// ever were, Infuse Next Reload's explicit one-use intent would apply to the very next load.</summary>
-        internal static bool UsesFullAttackIntent(bool nextReloadArmed, bool fullAttackApplies)
+        internal bool Matches(object command, object actual, object supplied, object actor, object spell)
         {
-            return !nextReloadArmed && fullAttackApplies;
+            return supplied != null && command != null && actor != null && spell != null &&
+                ReferenceEquals(Command, command) && ReferenceEquals(actual, supplied) &&
+                (Context == null || ReferenceEquals(Context, supplied)) &&
+                ReferenceEquals(Actor, actor) && ReferenceEquals(Spell, spell);
+        }
+
+        // An AI use of the selected reload can have a submission receipt for
+        // suppression checks without ever accepting a player attack order.
+        // A command created while no plan was available has a private cast
+        // but no quoted item. A slot or an inline evaluation has no cast.
+        internal static bool MissingQuote(ReloadCast cast, object quotedItem)
+        {
+            return cast != null && (cast.Item == null || !ReferenceEquals(cast.Item, quotedItem));
+        }
+
+        internal static bool OpeningWithdrawn(object pendingActor, object executor, bool stillSelected, bool lostTarget)
+        {
+            return pendingActor != null && (!ReferenceEquals(pendingActor, executor) || !stillSelected || lostTarget);
+        }
+
+        internal static bool BackgroundAllowed(bool ownsOrder, bool selected, bool sameBinding, bool current)
+        {
+            return !ownsOrder && selected && sameBinding && current;
+        }
+
+        // A handling step can provoke before the item transaction starts. Inspect
+        // the same authority each time without pinning context or spending a claim.
+        internal bool CanDeliver(object command, object actual, object supplied, object actor,
+            object item, object spell, bool? opening)
+        {
+            return !Terminal && !claimed && opening != false && item != null && ReferenceEquals(Item, item) &&
+                Matches(command, actual, supplied, actor, spell);
+        }
+
+        internal ReloadOccasion Claim(object command, object actual, object supplied, object actor, object item,
+            object spell, bool player, bool? opening)
+        {
+            if (!CanDeliver(command, actual, supplied, actor, item, spell, opening))
+                return ReloadOccasion.Cancelled;
+            Context = supplied;
+            claimed = true;
+            Classification = opening == true ? ReloadOccasion.Opening
+                : player ? ReloadOccasion.Manual : ReloadOccasion.Background;
+            return Classification;
+        }
+
+        internal ReloadSignal End(object context, bool success)
+        {
+            if (Terminal || Ended) return ReloadSignal.Ignore;
+            if (!success || context == null || (Context != null && !ReferenceEquals(Context, context)))
+                return Finish(false);
+            Context = context;
+            Ended = true;
+            return Committed ? Finish(true) : ReloadSignal.Wait;
+        }
+
+        internal ReloadSignal Delivered(object context, object item, bool success)
+        {
+            if (Terminal || Committed || context == null ||
+                Context != null && !ReferenceEquals(Context, context)) return ReloadSignal.Ignore;
+            if (!success || !claimed || Classification == ReloadOccasion.Cancelled || !ReferenceEquals(Item, item)) return Finish(false);
+            Committed = true;
+            return Ended ? Finish(true) : ReloadSignal.Wait;
+        }
+
+        private ReloadSignal Finish(bool resume)
+        {
+            Terminal = true;
+            return resume ? ReloadSignal.Resume : ReloadSignal.Cancel;
+        }
+    }
+
+    internal enum ReloadOccasion { Manual, Opening, Inline, Background, Cancelled }
+
+    // Only a command that began with the enhanced preference can buy an inline
+    // infusion. A paid round's use of the chain is independent of this decision.
+    internal static class InfuseFullAttackPolicy
+    {
+        internal static bool ShouldBuy(InfusionMode mode, ReloadOccasion occasion, bool fast,
+            bool originalSequence, bool allowanceSpent, bool canRepeat)
+        {
+            if (mode == InfusionMode.None || occasion == ReloadOccasion.Background) return false;
+            if (mode == InfusionMode.FullAttack && !fast) return false;
+            if (occasion == ReloadOccasion.Manual) return true;
+            if (occasion == ReloadOccasion.Opening) return !allowanceSpent;
+            return mode == InfusionMode.FullAttack && occasion == ReloadOccasion.Inline &&
+                FastOrdnanceRules.CanInfuseHere(originalSequence, allowanceSpent, canRepeat);
         }
     }
 
@@ -99,7 +186,7 @@ namespace KingmakerGunslinger.GunChemist
         FullAttack = 2,
     }
 
-    /// <summary>Infuse Next Reload and Infuse Full Attack are exclusive (mission section 6; review F16): switching either on
+    /// <summary>Infuse Reloads and Infuse Full Attack are exclusive (mission section 6; review F16): switching either on
     /// switches the other off.</summary>
     internal static class InfusionModePolicy
     {

@@ -18,6 +18,22 @@ namespace KingmakerGunslinger.GunChemist
         public BlueprintAbilityResource Resource;
         public BlueprintCharacterClass AlchemistClass;
 
+        public override void OnTurnOn()
+        {
+            Owner.Stats.Intelligence.OnChanged -= IntelligenceChanged;
+            Owner.Stats.Intelligence.OnChanged += IntelligenceChanged;
+        }
+
+        public override void OnTurnOff()
+        {
+            Owner.Stats.Intelligence.OnChanged -= IntelligenceChanged;
+        }
+
+        private void IntelligenceChanged(Kingmaker.EntitySystem.Stats.ModifiableValue value, int previous)
+        {
+            OrdnancePoolSettlement.Refresh(Owner);
+        }
+
         public void CalculateMaxResourceAmount(BlueprintAbilityResource resource, ref int bonus)
         {
             Fact fact = Fact;
@@ -43,8 +59,13 @@ namespace KingmakerGunslinger.GunChemist
 
         public void HandleUnitReapplyFeaturesOnLevelUp()
         {
-            if (Owner == null || Resource == null || InitializedMarker == null || Owner.HasFact(InitializedMarker))
+            if (Owner == null || Resource == null || InitializedMarker == null)
                 return;
+            if (Owner.HasFact(InitializedMarker))
+            {
+                OrdnancePoolSettlement.Refresh(Owner);
+                return;
+            }
             Owner.Resources.Restore(Resource);
             Owner.AddFact(InitializedMarker);
         }
@@ -55,15 +76,12 @@ namespace KingmakerGunslinger.GunChemist
     {
     }
 
-    /// <summary>
-    /// Infuse Next Reload can be switched on only by a Gun Chemist with an ordnance use left. Switching it off is always
-    /// possible; an armed intent whose last use was spent elsewhere is cleared, with an explanation, at the next reload.
-    /// </summary>
+    // Applied only to the two persistent modes.
     public sealed class InfuseNextReloadRestriction : ActivatableAbilityRestriction
     {
         public override bool IsAvailable()
         {
-            return Owner != null && (Fact != null && Fact.IsOn || GunChemistRuntime.UsesRemaining(Owner) >= 1);
+            return Owner != null && GunChemistRuntime.UsesRemaining(Owner) >= 1;
         }
     }
 }

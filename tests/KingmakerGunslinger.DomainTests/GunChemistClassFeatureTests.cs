@@ -180,15 +180,15 @@ namespace KingmakerGunslinger.DomainTests
                 KingmakerGunslinger.Firing.PlannedAttackHand.Secondary };
             var restricted = new KingmakerGunslinger.Firing.HandResources(1, false, false, false);
             var ordinary = new KingmakerGunslinger.Firing.HandResources(1, true, false, false);
-            var plan = KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.PlanFullAttack(hands, restricted, ordinary, 0, false);
+            var plan = KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.PlanFullAttack(hands, restricted, ordinary, 0, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.Equal(1, plan.Kept.Count, "restricted primary: one attack kept");
             Assertions.Equal(1, plan.Kept[0], "the off-hand attack, not a new attack");
             Assertions.True(plan.OffHandAttackClaimed, "the off-hand attack is the native off-hand attack");
-            plan = KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.PlanFullAttack(hands, ordinary, restricted, 0, false);
+            plan = KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.PlanFullAttack(hands, ordinary, restricted, 0, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.Equal(1, plan.Kept.Count, "restricted secondary: one attack kept");
             Assertions.Equal(0, plan.Kept[0], "the main-hand attack");
             Assertions.False(plan.OffHandAttackClaimed, "no off-hand attack is claimed");
-            plan = KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.PlanFullAttack(hands, restricted, restricted, 0, false);
+            plan = KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.PlanFullAttack(hands, restricted, restricted, 0, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.False(plan.HasAttack, "both restricted: nothing to plan");
             Assertions.Equal(KingmakerGunslinger.Firing.PlannedAttackHand.Secondary,
                 KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.SelectSingleAttack(restricted, ordinary, 0, false),

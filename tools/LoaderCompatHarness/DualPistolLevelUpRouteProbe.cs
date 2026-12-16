@@ -155,7 +155,8 @@ namespace KmgLoaderCompatHarness
 
         /// <summary>One native level with the planned selections; every pick records whether it was offered and taken.</summary>
         private static void LevelWith(UnitEntityData unit, BlueprintCharacterClass characterClass, int classLevel, Pick[] picks, JObject row,
-            bool multiclass = false, BlueprintArchetype archetype = null, bool cancelInsteadOfCommit = false)
+            bool multiclass = false, BlueprintArchetype archetype = null, bool cancelInsteadOfCommit = false,
+            bool finishAlchemist = false)
         {
             bool chargen = unit.Descriptor.Progression.CharacterLevel == 0;
             LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false, null, null,
@@ -204,6 +205,22 @@ namespace KmgLoaderCompatHarness
                         ["param"] = choice.Param != null && choice.Param.Blueprint != null ? choice.Param.Blueprint.name : null });
                 }
                 SpendSkills(controller);
+                if (finishAlchemist)
+                {
+                    // Class level 1 may have mandatory formulae in ExtraSelected.
+                    var spells=new JArray();
+                    row["formulae"]=spells;
+                    row["extraBefore"]=new JArray(controller.State.SpellSelections.Select(x=>x.ExtraSelected?.Count(s=>s==null)??0));
+                    for(int guard=0;guard<48 && !controller.State.IsComplete();guard++)
+                        if(!BrownFurProbe.ChooseCombinationSpell(controller,spells)) break;
+                    row["extraAfter"]=new JArray(controller.State.SpellSelections.Select(x=>x.ExtraSelected?.Count(s=>s==null)??0));
+                    if (!controller.State.IsComplete() && controller.State.CanSelectAlignment)
+                    {
+                        // A newly selected deity can constrain the original choice.
+                        foreach(var alignment in new[]{Alignment.TrueNeutral,Alignment.ChaoticEvil,Alignment.NeutralGood})
+                            if(controller.SelectAlignment(alignment) && controller.State.IsComplete()) break;
+                    }
+                }
                 row["unselectedSelectionsWithChoices"] = new JArray(controller.State.Selections.Where(s => !s.Selected &&
                     s.CanSelectAnything(controller.State, controller.Preview)).Select(s => (s.Selection as BlueprintScriptableObject)?.name));
                 row["exchangeSelectionPresent"] = controller.State.Selections.Any(s =>

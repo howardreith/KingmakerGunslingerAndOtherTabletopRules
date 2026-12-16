@@ -187,6 +187,8 @@ namespace KmgLoaderCompatHarness
                     rows["swarmEnemy"] = swarm.IsEnemy(chemist);
                     foreach (string label in new[] { "swarmOrdinary", "swarmExpired", "swarmLive" })
                     {
+                        int priorEffects=Convert.ToInt32(ProductStatic(CueType,"Impacts"));
+                        int priorRings=Convert.ToInt32(ProductStatic(CueType,"Rings"));
                         var row = new JObject();
                         rows[label] = row;
                         if (label == "swarmExpired")
@@ -219,6 +221,14 @@ namespace KmgLoaderCompatHarness
                             foreach (object wait in DeliveryShot(chemist, swarm, pistol, resource, next, label == "swarmLive", 19, row))
                                 yield return wait;
                         Game.Instance.IsPaused = false;
+                        row["effects"]=Convert.ToInt32(ProductStatic(CueType,"Impacts"))-priorEffects;
+                        row["lastEffect"]=(string)ProductStatic(CueType,"Last");
+                        row["rings"]=Convert.ToInt32(ProductStatic(CueType,"Rings"))-priorRings;
+                        row["activeAfter"]=Convert.ToInt32(ProductStatic(CueType,"Active"));
+                        Expect((int)row["effects"]==(label=="swarmLive"?1:0) && (int)row["rings"]==0 &&
+                            (int)row["activeAfter"]==0 && (label!="swarmLive" ||
+                            (string)row["lastEffect"]=="Fire/"+swarm.UniqueId+"/"+chemist.UniqueId+"/0"),
+                            "swarm effect "+label);
                         Expect((int)row["attackRolls"] == 1 && (bool)row["actualRolls"][0]["hit"] &&
                             (bool)row["actualRolls"][0]["exactItem"] && (string)row["actualRolls"][0]["target"] == swarm.UniqueId &&
                             (int)row["itemBefore"]["instanceHash"] == (int)row["itemAfter"]["instanceHash"] &&

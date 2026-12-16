@@ -119,7 +119,8 @@ namespace KingmakerGunslinger.Firing
             constructionClaimed = false;
             try { command = UnitAttack.CreateAttackCommand(actor, target); }
             finally { constructing = previous; constructionClaimed = previousClaimed; }
-            Track(command, actor, firearm.Weapon, proposal, true);
+            if (!EmptyFirearmAttackCommandPatch.Alternative(command))
+                Track(command, actor, firearm.Weapon, proposal, true);
             return command;
         }
         internal static UnitCommand CreateControllerAttack(UnitEntityData target,
@@ -182,8 +183,11 @@ namespace KingmakerGunslinger.Firing
                 return UnitUseAbility.CreateCastCommand(ability, target);
             }
             ExactEquippedFirearmContext firearm;
-            if (view == null || !Resolve(actor, view.EntityData, out firearm) ||
-                firearm.EffectiveCondition == FirearmCondition.Wrecked ||
+            if (view == null || !Resolve(actor, view.EntityData, out firearm)) return null;
+            var decision = EmptyFirearmAttackCommandPatch.SingleDecision(actor, firearm, true);
+            if (decision == EmptyFirearmCommandDisposition.Allow || decision == EmptyFirearmCommandDisposition.UseOther)
+                return CreateAttack(actor, view.EntityData);
+            if (decision != EmptyFirearmCommandDisposition.QueueReload ||
                 !ReferenceEquals(actor.GetAvailableAutoUseAbility(), ability)) return null;
             UnitCommand command = UnitUseAbility.CreateCastCommand(ability, target);
             Track(command, actor, firearm.Weapon,
@@ -274,7 +278,7 @@ namespace KingmakerGunslinger.Firing
         }
         internal static void Initialized(UnitCommand command, UnitEntityData actor)
         {
-            if (Get(command) != null || !(command is UnitAttack)) return;
+            if (Get(command) != null || !(command is UnitAttack) || EmptyFirearmAttackCommandPatch.Alternative(command)) return;
             ExactEquippedFirearmContext firearm;
             string reason;
             if (actor != null && FirearmUsePolicy.BindsFirearmOrder(FirearmUseEligibility.MayFire(actor)) &&
@@ -522,7 +526,7 @@ namespace KingmakerGunslinger.Firing
         {
             DualFirearmAttackRuntime.Interrupted(command);
             Binding binding = Get(command);
-            if (binding != null && !binding.Preview) Ledger.Cancel(binding.Order);
+            if (binding != null && !binding.Preview) Ledger.Interrupted(binding.Order, command);
         }
         internal static bool MayResume(Binding binding)
         {

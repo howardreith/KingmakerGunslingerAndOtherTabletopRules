@@ -188,7 +188,7 @@ namespace KingmakerGunslinger.Reloading
                 testMusket, blackPowder, leadBall);
             if (!availability.IsAvailable) throw new InvalidOperationException(
                 availability.TechnicalReason);
-            return Execute(caster, blackPowder, leadBall, availability);
+            return Execute(caster, blackPowder, leadBall, availability, true, null, GunChemist.ReloadOccasion.Manual);
         }
 
         internal static FirearmReloadResult Execute(UnitDescriptor caster,
@@ -201,11 +201,12 @@ namespace KingmakerGunslinger.Reloading
         /// <param name="reloadProvokes">False only for a verified nonprovoking exception (Lightning Reload).</param>
         internal static FirearmReloadResult Execute(UnitDescriptor caster,
             BlueprintItem blackPowder, BlueprintItem leadBall,
-            ReloadTestMusketAvailability availability, bool reloadProvokes)
+            ReloadTestMusketAvailability availability, bool reloadProvokes,
+            Firing.AttackReload demand = null, GunChemist.ReloadOccasion purpose = GunChemist.ReloadOccasion.Background)
         {
             Validate(caster, availability);
             ProvokeHandling(caster, availability, reloadProvokes, null);
-            return Commit(caster, blackPowder, leadBall, availability);
+            return Commit(caster, blackPowder, leadBall, availability, ReloadHandling.From(availability), demand, purpose);
         }
 
         /// <summary>
@@ -319,7 +320,8 @@ namespace KingmakerGunslinger.Reloading
         /// and the exact item it put away); a caller that commits a fresh evaluation passes the record from its provoked one.</param>
         internal static FirearmReloadResult Commit(UnitDescriptor caster,
             BlueprintItem blackPowder, BlueprintItem leadBall,
-            ReloadTestMusketAvailability availability, ReloadHandling performed)
+            ReloadTestMusketAvailability availability, ReloadHandling performed,
+            Firing.AttackReload demand = null, GunChemist.ReloadOccasion purpose = GunChemist.ReloadOccasion.Background)
         {
             Validate(caster, availability);
             var inventory = new KingmakerReloadAmmunitionInventory(
@@ -329,7 +331,9 @@ namespace KingmakerGunslinger.Reloading
                 FirearmRuntimeState.Service, availability.Weapon);
             ReloadHandDecision live = LiveHand(caster, availability);
             ItemEntity liveOther = OtherHandItem(caster, availability.Hand);
-            if (ReloadHandling.Changed(performed ?? ReloadHandling.From(availability), live, liveOther))
+            if (purpose == GunChemist.ReloadOccasion.Cancelled ||
+                demand != null && !demand.Valid(caster.Unit, availability.Weapon) ||
+                ReloadHandling.Changed(performed ?? ReloadHandling.From(availability), live, liveOther))
             {
                 FirearmState unchanged = stateStore.Read();
                 ReloadAmmunitionInventorySnapshot same = ReloadAmmunitionInventorySnapshot.Capture(inventory);
@@ -339,14 +343,15 @@ namespace KingmakerGunslinger.Reloading
                         (performed == null ? availability.HandDecision : performed.Decision) + ";liveHand=" + live +
                         ";otherHandItemChanged=" + (performed != null && !ReferenceEquals(performed.OtherHandItem, liveOther)) +
                         ";item=" + availability.Weapon.Blueprint.name +
-                        ";The hands changed during the reload; it did not load and spent nothing.");
+                        ";The order or hands changed during the reload; it did not load and spent nothing.");
                 return new FirearmReloadResult(FirearmReloadStatus.HandlingNotPerformed, unchanged, unchanged,
                     availability.Plan.Profile, same, same);
             }
             FirearmStateRules rules = FirearmStateRules.CreateForDefinition(
                 availability.Firearm.Definition);
             GunChemist.GunChemistReloadPlan ordnance = GunChemist.GunChemistRuntime.PrepareReload(
-                caster, availability.Weapon, stateStore.Read().IsEmpty);
+                caster, availability.Weapon, stateStore.Read().IsEmpty,
+                demand == null ? purpose : demand.Step.Occasion, demand);
             FirearmReloadResult result = null;
             try
             {

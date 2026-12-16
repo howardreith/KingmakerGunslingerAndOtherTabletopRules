@@ -1,6 +1,17 @@
 # Gun Chemist: mission record
 
-**Playtest alpha.** Read the [c11 follow-up](evidence/gun-chemist/FOLLOW-UP.md) for the build, changes and outstanding native tests. The [current acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) identifies the precise build and observations.
+Stable release follow-up · [c28 corrections and test limits](evidence/gun-chemist/PR288-CLOSEOUT.md) · [Gun Chemist development results](evidence/gun-chemist/PR288-FINAL.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). The accepted successor, real party rest, migrated slots and both five-provider class screens have native observations. Cursor and device evidence is tracked separately. [Earlier c22 and c23 results](evidence/gun-chemist/PR288-C22.md) retain the original timings and failures.
+
+If the captured enemy dies after acceptance but before the automatic opener acts, the pending command stops before it charges Move. Manual reloads still pay their quoted price.
+
+A reload can schedule a continuation only when the exact delivery commits and the command succeeds. A superseded command cannot interrupt its successor. If the original target is lost while a reaction is outstanding, the old demand loses authority and the replacement must wait for settlement.
+
+A new player order after a misfire can resume its own automatic reload once. A scheduled off-hand attack carries the native two-weapon penalty even when the primary cannot fire. A replacement target may receive a legal ordinary attack, while the original target’s automatic infusion and repeat permission end. A possible future grit recovery does not add guaranteed shots to the preview.
+
+**15 December playtest follow-up.** The [player guide](GUN-CHEMIST-PLAYER-GUIDE.md) describes the revised
+preferences, counter, attack availability and crafting actions. The [alpha notes](evidence/gun-chemist/FOLLOW-UP.md)
+and [acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) retain their original source and evidence identities.
+See [the playtest checkpoint](evidence/gun-chemist/PLAYTEST.md) for the new checks and limitations.
 The adaptation proposals below still need Howie's decision. Both special cartridges remain player-manufactured only.
 
 - Shared registration is reversible through publication. With the module disabled, saved identities remain resolvable
@@ -86,9 +97,10 @@ class grit alone.
 - **Pool.** Alchemist level + Intelligence modifier, floored at zero, through a native max-amount handler; restored
   by the normal daily mechanism. Because the native grant restores before that handler subscribes, a one-time initial
   restore at the first level-up reapplication fills it (the Grit initial-restore precedent, one hidden marker).
-- **Intent.** Infuse Next Reload is a native toggle, off by default, switchable on only with a use left. A committed
-  infused reload switches it off. An armed intent with no use left gives an ordinary reload, switches off and
-  explains once. A reload that loads nothing keeps it armed.
+- **Preference.** Infuse Reloads and Infuse Full Attack use the original native identities. A per-character
+  opt-in marker distinguishes persistent preferences from ambiguous legacy arms. Both resource components
+  display the pool with Never spending. Only the reload transaction and successful Clear Misfire spend.
+  A tentative last debit leaves the preference intact until settlement. Rest does not reactivate a cleared mode.
 - **Infused reload.** An `IFirearmReloadAttachment` joins the existing reload transaction in both funnels
   (`ReloadTestMusketRuntime.Commit`, which carries manual, automatic and full-attack reloads, and Lightning Reload).
   It is validated before any write and committed after the base load verifies: one use, one layer. Any failure
@@ -305,47 +317,41 @@ with the lab evidence.
     `UnitCommand.OnEnded`, which `UnitAttack` does not override. It also closes on target loss.
   - It grants no extra attack, reload discount, free hand or second standard action, and each infused reload still
     costs one use.
-- **Infuse Full Attack** (toggle, armed for one full attack).
-  - It infuses the reloads the full attack itself makes before a later iterative attack, through the existing free
-    full-attack reload path. A reload outside a genuine full attack is never infused by it, and the full attack makes
-    no trailing reload after its last attack, so ordnance is never spent just because auto-use is on.
-  - Infuse Next Reload keeps precedence for the very next load.
-  - An already infused first shot fires without a further charge, and an ordinary preloaded first round stays
-    ordinary.
-  - The arm belongs to the full attack that begins while it is on: a postfix on the native `UnitAttack.InitAttacks`,
-    which runs before the first attack can end the command, binds the intent to that exact command. Only that
-    command's own reloads are infused. Its end (completion, interruption before any reload, denial or cancellation)
-    switches the arm off. Uses running out also switch it off, with one explanation (review F15).
-  - Infuse Next Reload and Infuse Full Attack exclude each other: switching either on switches the other off. To
-    infuse the first shot, use Infuse Next Reload and reload first, then switch Infuse Full Attack on (review F16).
+- **Infuse Full Attack** includes the manual and automatic opening behavior of Infuse Reloads. It can also pay
+  for a legal inline reload in the original full attack. Only that command can claim repeat permission. A closed
+  sequence cannot rebind on a replan. Previously paid loads keep their own rules.
+- **Availability.** The engine’s ordered hands are assessed against exact items and shared finite stock.
+  A contingent later swing is excluded from the displayed count. A single loaded firearm with only one
+  attainable swing can use the native standard attack. The actual command rechecks availability after reactions.
 - **Allowance evaluation.** The ordinary discharge evaluation is chain-aware. Scatter Shot, Dead Shot and Dragon's
   Breath keep the one-per-round allowance (they are not full attacks).
 
 ## E7 design (art)
 
-- Ten mission paintings are integrated as candidate painted concepts in the review group `gun-chemist`:
+- The Gun Chemist review group now contains fourteen paintings.
 
   | Key | Consumers |
   |---|---|
-  | `alchemical-ordnance` | class feature, Infuse Next Reload |
+  | `alchemical-ordnance` | class feature, Infuse Reloads |
   | `ordnance-clear` | Gunsmith, Clear Misfire |
   | `cartridge-savant` | all ranks |
   | `repeat-fire` | the parent choice and its combat-feat option |
   | `chemical-stability` | discovery |
   | `exploding-bullet` | discovery, starred toggle |
   | `fast-ordnance` | discovery, Infuse Full Attack |
-  | `flare-cartridge` | item, craft action, selector |
-  | `dragons-breath-cartridge` | item, craft action, selector |
+  | `flare-cartridge` | item, selector |
+  | `dragons-breath-cartridge` | item, selector |
   | `dragons-breath-cone` | the directed action |
+  | Craft Basic, Paper, Flare and Dragon’s Breath | four individual tool wallet actions |
 
-- That is 19 exact consumers, bound late by `OwnedIconAssignments.ApplyGunChemist` from `GunChemistModule` after every
-  Gun Chemist identity validates. The bindings replace the interim donor sprites.
+- The 21 exact consumers include two regular Gunsmithing bindings and 19 late bindings. The recipe costs,
+  one batch per crafter per rest and player-only supply rules are unchanged.
 - Converted discoveries keep native icons. Hidden markers and buffs get no painting. The `gun-chemist` portrait is
   archived (the archetype row is text-only).
 - Player guide: `docs/GUN-CHEMIST-PLAYER-GUIDE.md` (first craft, first infusion, expiry).
 - Provenance, decisions and hashes: `assets-source/original-icons/gun-chemist/README.md`. Family review sheet:
-  `reports/icon-overhaul/production-gun-chemist.png`.
-- Visual status: HumanReview NOT_PERFORMED_NONBLOCKING (owner review pending). The native cache check passed for all 19 consumers. The integrated destination views are recorded in the acceptance ledger.
+  `reports/icon-overhaul/production-gun-chemist-playtest.png`.
+- Owner visual review remains open. The earlier 19-consumer result applies to its historical candidate only.
 
 ## Proposed Kingmaker defaults (no owner approval implied)
 
@@ -360,9 +366,9 @@ with the lab evidence.
 5. Cartridge costs and values: 20 gp for 20 Flare (10 gp reference) and 80 gp for 20 Dragon's Breath (40 gp
    reference), per the mission's proposed table.
 6. E7 replaced the interim cartridge, recipe and selector donor icons with the owner’s paintings. Their bindings and in-game captures are in the acceptance ledger.
-7. Converted discoveries are Gun Chemist discovery entries that keep the native names and icons. While leveling, a
-   Gun Chemist also sees the native bomb version greyed (it requires Bombs), because the native list shows unavailable
-   rows. Hiding that row would change the native discovery for everyone.
+7. In the Alchemist discovery selection, a Gun Chemist sees the ordnance versions under the native names and icons.
+   The Gun Chemist view filters the exact replaced bomb options. Ordinary Alchemists keep their original selection.
+   Unmet prerequisites and favored-class selections can still produce disabled rows.
 8. Dispelling Bomb on ordnance is unstarred and ends at most one spell effect with one check (tabletop targeted
    dispel; review F2, F3); it succeeds automatically against the infusion creator's own spells (review F13). The native
    thrown bomb tries every spell buff with a fresh roll each. Its coexistence rule
@@ -371,10 +377,13 @@ with the lab evidence.
 9. The scatter and Dragon's Breath ordnance minimum stays without a damage save (E4 default). A discovery's splash
    rider keeps its own native save.
 10. Choking Bomb on ordnance keeps the observed native prerequisite: no level requirement (installed 2.1.7b census).
-11. Infuse Full Attack arms only the reloads a full attack itself makes. The initial load of the first item uses Infuse
-    Next Reload (or an existing infusion). Infusing the reload the mod's automatic empty-firearm handling makes before a
-    full-attack order resumes is not attempted, because the resumed command's full-attack status is not yet known at
-    that reload.
+11. Infuse Reloads and Infuse Full Attack are persistent, mutually exclusive preferences. Each eligible purchase
+    spends one use from the same pool. Either mode can prepare a manual load, even after this round’s allowance
+    has been spent. Both can buy the opening reload of an accepted player order with an unused allowance.
+    Background reloads remain ordinary. Only Infuse Full Attack with Fast Ordnance can buy an eligible reload
+    within that same attack sequence. Neither mode grants an attack or makes a paid action free.
+    The last use turns both off. The paid round keeps its own effect and deadline. Rest restores availability
+    with both preferences off.
 
 ## Validation ledger
 

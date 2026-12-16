@@ -17,6 +17,11 @@ namespace KingmakerGunslinger.Firing
     /// </summary>
     internal static class FirearmUseEligibility
     {
+        internal static long BannerCount { get; private set; }
+        internal static string LastBanner { get; private set; }
+        internal static string LastBannerActor { get; private set; }
+        internal static string LastBannerRoute { get; private set; }
+
         private sealed class WarningClock
         {
             internal double? Last, LastLogged;
@@ -169,6 +174,10 @@ namespace KingmakerGunslinger.Firing
                 if (!FirearmUsePolicy.ShouldWarn(now, clock.Last)) return;
                 clock.Last = now;
                 UIUtility.SendWarning(reason);
+                LastBannerActor = unit.UniqueId;
+                LastBannerRoute = route;
+                LastBanner = reason;
+                BannerCount++;
             }
             catch (Exception exception)
             {

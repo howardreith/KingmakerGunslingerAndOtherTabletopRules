@@ -211,11 +211,16 @@ namespace KmgLoaderCompatHarness
             ActivatableAbility dispellingToggle = Owned(chemist, dispellingBlueprint);
             dispellingToggle.IsOn = true;
             bool withForce = dispellingToggle.IsOn && forceToggle.IsOn;
+            Record["areaAdviceWithForce"]=dispellingBlueprint.Description;
             acidToggle.IsOn = true;
             Record["exclusive"]["dispellingWithForce"] = withForce;
             Record["exclusive"]["acidSwitchesDispellingOff"] = acidToggle.IsOn && !dispellingToggle.IsOn && !forceToggle.IsOn;
             dispellingToggle.IsOn = true;
             Record["exclusive"]["dispellingSwitchesAcidOff"] = dispellingToggle.IsOn && !acidToggle.IsOn;
+            Record["areaAdviceAlone"]=dispellingBlueprint.Description;
+            foreach(string key in new[]{"areaAdviceWithForce","areaAdviceAlone"})
+                Expect(((string)Record[key]??"").Contains("Scatter and Dragon’s Breath cannot dispel.") &&
+                    ((string)Record[key]).Contains("direct hit"), "missing area warning "+key);
             Expect(withForce && (bool)Record["exclusive"]["acidSwitchesDispellingOff"] &&
                 (bool)Record["exclusive"]["dispellingSwitchesAcidOff"], "Dispelling's compatibility was not enforced");
             forceToggle.IsOn = false;
@@ -299,6 +304,9 @@ namespace KmgLoaderCompatHarness
             chemist.Descriptor.AddFact(exploding);
             UnitEntityData close = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 1.4f);
             UnitEntityData beside = Dummy(chemist, close.Position + new Vector3(1.0f, 0f, 0f));
+            var guest=Neutral25(chemist,close.Position-new Vector3(1f,0,0));
+            var friend=SpawnFriendly("PreciseFriend",close.Position+new Vector3(0,0,1f));
+            Pin(friend,true);
             yield return GameSeconds(0.3);
             ActivatableAbility explodingToggle = Owned(chemist, (BlueprintActivatableAbility)Member(set, "ExplodingBulletToggle"));
             chemist.Descriptor.Resources.Restore(resource);
@@ -306,9 +314,22 @@ namespace KmgLoaderCompatHarness
             intent.IsOn = true;
             if ((int)FullState(pistol)["loadedRounds"] > 0) SetState(pistol, EmptyNormal());
             ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+            int friendBefore=friend.Descriptor.Damage, guestBefore=guest?.Descriptor.Damage??0;
+            int firstPacket=observer.Damage.Count;
             foreach (object wait in FireHeld(chemist, close, shots, "precise")) yield return wait;
             string precise = (string)shots["precise"]["lastDelivery"] ?? string.Empty;
             shots["precise"]["besideName"] = beside.CharacterName;
+            shots["precise"]["positions"]=new JArray(Relations25(chemist,close),Relations25(chemist,beside),
+                Relations25(chemist,friend),Relations25(chemist,guest));
+            var adjacent=observer.Damage.Skip(firstPacket).Where(d=>(string)d["sourceId"]==chemist.UniqueId &&
+                !(bool)d["hasAttackRoll"]).ToArray();
+            shots["precise"]["adjacent"]=new JArray(adjacent);
+            Expect(guest!=null && !chemist.IsAlly(guest) && !chemist.IsEnemy(guest) && guest.IsInGame &&
+                chemist.IsAlly(friend) && chemist.IsEnemy(beside) && friend.Descriptor.Damage==friendBefore &&
+                guest.Descriptor.Damage==guestBefore && adjacent.Count(d=>(string)d["targetId"]==beside.UniqueId &&
+                (int)d["applied"]>0)==1 && !adjacent.Any(d=>(string)d["targetId"]==friend.UniqueId ||
+                (string)d["targetId"]==guest.UniqueId) && precise.Split(new[]{":precise-excluded"},StringSplitOptions.None).Length>=4,
+                "Precise Bullet recipients were not independently established");
             Expect(precise.Contains("explodingBullet=") && precise.Contains(chemist.CharacterName + ":precise-excluded"),
                 "Precise Bomb did not leave the shooter out of the Exploding Bullet splash");
             yield return GameSeconds(6.5);
@@ -320,6 +341,8 @@ namespace KmgLoaderCompatHarness
             // The Exploding Bullet dummies stand inside the cone's reach: removed so only the three cone creatures remain.
             RemoveWitness(close);
             RemoveWitness(beside);
+            RemoveWitness(friend);
+            if(guest!=null) RemoveWitness(guest);
             for (int frame = 0; frame < 5; frame++) yield return null;
             object cartridges = Cartridges();
             inventory.Add((BlueprintItem)Member(cartridges, "DragonsBreath"), 2);
@@ -336,8 +359,15 @@ namespace KmgLoaderCompatHarness
             UnitEntityData good = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 3.5f + new Vector3(0.6f, 0f, 0f));
             UnitEntityData ally = SpawnFriendly("ConeAlly", chemist.Position + chemist.OrientationDirection * 3f - new Vector3(0.6f, 0f, 0f));
             evil.Descriptor.Alignment.Set(Kingmaker.Enums.Alignment.ChaoticEvil);
+            var neutral=Neutral25(chemist,chemist.Position+chemist.OrientationDirection*2.6f+
+                Vector3.Cross(chemist.OrientationDirection,Vector3.up).normalized*1.3f);
+            if(neutral!=null) neutral.Descriptor.Alignment.Set(Kingmaker.Enums.Alignment.ChaoticEvil);
+            ally.Descriptor.Alignment.Set(Kingmaker.Enums.Alignment.ChaoticEvil);
             good.Descriptor.Alignment.Set(Kingmaker.Enums.Alignment.LawfulGood);
             yield return GameSeconds(0.3);
+            int neutralBefore=neutral?.Descriptor.Damage??0;
+            var relations=new JArray(Relations25(chemist,evil),Relations25(chemist,good),Relations25(chemist,ally),
+                Relations25(chemist,neutral));
             int[] taken = { evil.Descriptor.Damage, good.Descriptor.Damage, ally.Descriptor.Damage };
             UnityEngine.Random.InitState(SeedD6Pair(3, 5));
             string error = null;
@@ -359,6 +389,13 @@ namespace KmgLoaderCompatHarness
             // damage taken: each takes its cartridge packet (12, or 6 on a save); only the evil one adds 10 holy ordnance.
             int[] cone = ((JArray)Record["dragonsBreathHoly"]["damageTaken"]).Select(value => (int)value).ToArray();
             Func<int, bool> cartridgeOnly = amount => amount == 12 || amount == 6;
+            Record["dragonsBreathHoly"]["relations"]=relations;
+            int neutralDamage=(neutral?.Descriptor.Damage??0)-neutralBefore;
+            Record["dragonsBreathHoly"]["neutralDamage"]=neutralDamage;
+            Expect(neutral!=null && !chemist.IsAlly(neutral) && !chemist.IsEnemy(neutral) &&
+                chemist.IsAlly(ally) && chemist.IsEnemy(evil) && cartridgeOnly(neutralDamage) &&
+                resolution.Split(new[]{"precise-excluded"},StringSplitOptions.None).Length>=3,
+                "Holy cone missing confirmed neutral cartridge-only neighbor");
             Record["dragonsBreathHoly"]["checks"] = new JObject { ["evilOrdnance"] = cartridgeOnly(cone[0] - 10),
                 ["goodNoOrdnance"] = cartridgeOnly(cone[1]), ["allyNoOrdnance"] = cartridgeOnly(cone[2]) };
             Expect(System.Text.RegularExpressions.Regex.Matches(resolution, ":ordnance=10/10").Count == 1 &&
@@ -366,6 +403,44 @@ namespace KmgLoaderCompatHarness
                 cartridgeOnly(cone[2]),
                 "the Dragon's Breath ordnance did not follow the Holy splash branch with Precise Bomb");
             Game.Instance.IsPaused = true;
+        }
+
+        // A different faction alone is insufficient. Use only a disposable copy
+        // that the live wielder considers neither an enemy nor an ally.
+        private UnitEntityData Neutral25(UnitEntityData wielder, Vector3 at)
+        {
+            foreach (var faction in ResourcesLibrary.GetBlueprints<BlueprintUnit>()
+                .OrderBy(b => b.AssetGuid,StringComparer.Ordinal).Select(b => b.Faction)
+                .Where(f => f != null).Distinct())
+            {
+                var clone=UnityEngine.Object.Instantiate(Kingmaker.Blueprints.Root.BlueprintRoot.Instance.DefaultPlayerCharacter);
+                clone.name="KmgLoaderCompat_Neutral_"+(++unitIndex);
+                clone.Faction=faction;
+                clone.IsCheater=false;
+                clones.Add(clone);
+                var unit=Game.Instance.EntityCreator.SpawnUnit(clone,at,Quaternion.identity,Game.Instance.State.LoadedAreaState.MainState);
+                if(unit==null) continue;
+                unit.IsBrainActive=false;
+                if(unit.View!=null && !wielder.IsEnemy(unit) && !wielder.IsAlly(unit))
+                {
+                    spawned.Add(unit);
+                    observer.Units.Add(unit);
+                    Pin(unit,true);
+                    return unit;
+                }
+                Unqueue(unit);
+                unit.Dispose();
+            }
+            findings.Add("No neutral native faction witness");
+            return null;
+        }
+
+        private static JObject Relations25(UnitEntityData source,UnitEntityData unit)
+        {
+            if(unit==null) return null;
+            return new JObject { ["source"]=source.UniqueId,["id"]=unit.UniqueId,
+                ["faction"]=unit.Blueprint.Faction?.AssetGuid,["enemy"]=source.IsEnemy(unit),
+                ["ally"]=source.IsAlly(unit),["inGame"]=unit.IsInGame,["position"]=unit.Position.ToString() };
         }
 
         private static ActivatableAbility Owned(UnitEntityData unit, BlueprintActivatableAbility blueprint)

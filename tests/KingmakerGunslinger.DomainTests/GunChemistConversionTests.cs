@@ -218,7 +218,8 @@ namespace KingmakerGunslinger.DomainTests
                     (level == 0 || text.Contains(level + "th level")), "discovery text for " + family);
             }
             Assertions.True(GunChemistConversionText.Toggle(OrdnanceConversionCatalog.For(OrdnanceModifierCodes.Acid))
-                .Contains("plain fire"), "the toggle explains the unmodified state");
+                .Contains("With Dispelling Bomb and all starred modifiers off, the infusion deals plain fire damage."),
+                "the toggle explains the unmodified state including the independent Dispelling switch");
             Assertions.True(GunChemistConversionText.Discovery("explosive-bomb").Contains("Exploding Bullet"),
                 "the explosive exclusion is explained");
         }

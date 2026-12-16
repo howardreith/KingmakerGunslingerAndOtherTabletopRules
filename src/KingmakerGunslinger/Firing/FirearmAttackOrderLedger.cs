@@ -68,13 +68,17 @@ namespace KingmakerGunslinger.Firing
         }
         internal bool IsSuppressed(object actor, object weapon)
         {
-            return actor != null && weapon != null &&
-                For(actor).Items.GetOrCreateValue(weapon).Suppressed;
+            Actor owner;
+            Damage damage;
+            return actor != null && weapon != null && actors.TryGetValue(actor, out owner) &&
+                owner.Items.TryGetValue(weapon, out damage) && damage.Suppressed;
         }
         internal bool RequiresOrder(object actor, object weapon)
         {
-            return actor != null && weapon != null &&
-                For(actor).Items.GetOrCreateValue(weapon).RequiresOrder;
+            Actor owner;
+            Damage damage;
+            return actor != null && weapon != null && actors.TryGetValue(actor, out owner) &&
+                owner.Items.TryGetValue(weapon, out damage) && damage.RequiresOrder;
         }
         internal Order Current(object actor)
         {
@@ -138,6 +142,13 @@ namespace KingmakerGunslinger.Firing
             actor.Items.GetOrCreateValue(order.Weapon).RequiresOrder = false;
             Forget(order.Actor, order.Weapon);
             return true;
+        }
+        // A delayed failure belongs to the failed command. A later retained
+        // command can already own the same accepted order by this point.
+        internal void Interrupted(Order order, object command)
+        {
+            if (order != null && command != null && ReferenceEquals(order.Owner, command))
+                Cancel(order);
         }
         internal void Cancel(Order order)
         {
@@ -251,12 +262,61 @@ namespace KingmakerGunslinger.Firing
         {
             return actor == null ? 0 : For(actor).Submission;
         }
+        // Only the reload owner may lend its accepted order to the synchronous
+        // attack factory. Automatic work (even at the same target) has no ticket.
+        private sealed class Continuation
+        {
+            internal FirearmAttackOrderLedger Ledger;
+            internal Order Order;
+            internal object Target, Owner, Container;
+            internal long Submission;
+            internal bool Claimed;
+
+            internal bool Current()
+            {
+                return Ledger.MayResume(Order.Actor, Order.Weapon, Order.Epoch, Submission, Order) &&
+                    ReferenceEquals(Target, Order.Target) && ReferenceEquals(Owner, Order.Owner) &&
+                    ReferenceEquals(Container, Order.CommandContainer);
+            }
+        }
+
+        [ThreadStatic] private static Continuation constructing;
+
+        internal T Continue<T>(Order order, object actor, object weapon, object target, int epoch,
+            long submission, object owner, object container, Func<T> factory) where T : class
+        {
+            if (order == null || owner == null || container == null || order.Epoch != epoch ||
+                !ReferenceEquals(order.Actor, actor) || !ReferenceEquals(order.Weapon, weapon)) return null;
+            var ticket = new Continuation { Ledger = this, Order = order, Target = target,
+                Owner = owner, Container = container, Submission = submission };
+            if (!ticket.Current()) return null;
+            var previous = constructing;
+            constructing = ticket;
+            try
+            {
+                T result = factory();
+                return ticket.Claimed && ticket.Current() ? result : null;
+            }
+            finally { constructing = previous; }
+        }
+
+        internal bool ClaimContinuation(object actor, object weapon, object target)
+        {
+            var ticket = constructing;
+            if (ticket == null || ticket.Claimed || !ReferenceEquals(ticket.Ledger, this) ||
+                !ReferenceEquals(actor, ticket.Order.Actor) || !ReferenceEquals(weapon, ticket.Order.Weapon) ||
+                !ReferenceEquals(target, ticket.Target) || !ticket.Current()) return false;
+            ticket.Claimed = true;
+            return true;
+        }
+
         internal bool MayResume(object actor, object weapon, int epoch,
             long submission, Order order)
         {
             return actor != null && weapon != null && epoch == Epoch(actor, weapon) &&
                 submission == Submission(actor) && !IsSuppressed(actor, weapon) &&
-                (order == null ? !RequiresOrder(actor, weapon) : IsCurrent(order));
+                (order == null ? !RequiresOrder(actor, weapon) :
+                    IsCurrent(order) && ReferenceEquals(actor, order.Actor) && ReferenceEquals(weapon, order.Weapon));
         }
     }
 }

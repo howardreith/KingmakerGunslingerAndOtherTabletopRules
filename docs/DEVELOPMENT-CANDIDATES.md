@@ -71,6 +71,15 @@ This preserves `candidateKind=development` and `releaseQualification=false`;
 it does not reserve a version or authorize publication. Ordinary development
 still uses a named focused filter.
 
+On Windows the complete development receipt can also record the specific
+`blueprints.ledger-symbolic-link` platform exclusion for Windows error 1314.
+It requires the exact permission diagnostic, the runner's non-execution
+count, passing ledger size, rejection and hard-link controls and the exact
+loader deferral. Both names stay in `selectedTests.notApplicable` and outside
+the passing-name hash. The loader test runs separately on the compiler
+output. The symbolic-link case remains untested on that host. Named filters
+and release checks have no new exclusion.
+
 The build refuses a dirty tree, a purpose without a selected scope, a scope
 without a purpose, both scope options together, a blank or zero-test selection,
 filtered evidence offered as complete, any failed or inconsistent test

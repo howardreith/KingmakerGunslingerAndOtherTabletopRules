@@ -134,6 +134,24 @@ namespace KingmakerGunslinger.DomainTests
                 "Auto-reload without a legal reload must fail closed.");
         }
 
+        private static void AutomaticSingleAttackSupplyTransitions()
+        {
+            var empty = EmptyState();
+            var loaded = FirearmStateMachine.Load(empty,
+                new FirearmStateRules(1, new[] { BasicRound() }), BasicRound(), 1);
+            System.Func<FirearmState, bool, bool, bool> offered = (state, auto, legal) =>
+                AutomaticAttackPolicy.SuppliesCommand(
+                    EmptyFirearmAttackPolicy.Evaluate(true, false, state, auto, legal));
+            foreach (bool auto in new[] { false, true })
+            {
+                Assertions.True(offered(loaded, auto, false), "the last round can be fired");
+                Assertions.False(offered(empty, auto, false), "the empty item cannot supply a command without a legal reload");
+                Assertions.Equal(auto, offered(empty, auto, true), "only a legal enabled automatic reload supplies a command");
+                Assertions.True(offered(loaded, auto, false), "ordinary reload restores the attack");
+                Assertions.False(offered(FirearmStateMachine.Wreck(empty), auto, true), "a wrecked item stays blocked");
+            }
+        }
+
         private static void EmptyCommandAmbiguousRejects()
         {
             Assertions.Equal(EmptyFirearmCommandDisposition.RejectAmbiguous,

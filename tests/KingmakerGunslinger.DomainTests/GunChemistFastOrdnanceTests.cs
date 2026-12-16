@@ -38,21 +38,29 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(FastOrdnanceRules.CanInfuseHere(false, false, true), "lost target ends spending even if free");
             Assertions.False(FastOrdnanceRules.CanInfuseHere(false, true, true), "no repeat after the boundary");
 
-            Assertions.True(InfuseFullAttackPolicy.InfusesReload(true, true, true, true),
-                "a reload the full attack makes before a later attack");
-            Assertions.True(!InfuseFullAttackPolicy.InfusesReload(true, true, false, false),
-                "a reload outside a full attack (auto-use alone never spends ordnance)");
-            Assertions.True(!InfuseFullAttackPolicy.InfusesReload(true, true, true, false),
-                "no speculative trailing reload after the last attack");
-            Assertions.True(!InfuseFullAttackPolicy.InfusesReload(false, true, true, true), "not armed");
-            Assertions.True(!InfuseFullAttackPolicy.InfusesReload(true, false, true, true), "Fast Ordnance is required");
-            Assertions.True(!InfuseFullAttackPolicy.UsesFullAttackIntent(true, true),
-                "Infuse Next Reload takes the very next load first");
-            Assertions.True(InfuseFullAttackPolicy.UsesFullAttackIntent(false, true), "otherwise the full-attack arm applies");
-            Assertions.True(!InfuseFullAttackPolicy.UsesFullAttackIntent(false, false), "nothing applies");
+            foreach (var mode in new[] { InfusionMode.NextReload, InfusionMode.FullAttack })
+            {
+                Assertions.True(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Manual, true, false, true, false),
+                    "manual preparation is legal after an unrelated shot");
+                Assertions.True(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Opening, true, false, false, false),
+                    "either mode can buy the opening reload");
+                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Opening, true, false, true, false),
+                    "an unrelated spent allowance blocks unattended spending");
+                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Background, true, true, false, true),
+                    "no purchase without demand");
+                Assertions.Equal(mode == InfusionMode.FullAttack,
+                    InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Inline, true, true, false, false),
+                    "ordinary opener permits an enhanced inline infusion only");
+                Assertions.Equal(mode == InfusionMode.FullAttack,
+                    InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Inline, true, true, true, true),
+                    "paid opener does not double charge or enable a basic inline purchase");
+                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Inline, true, false, false, true),
+                    "an interrupted command never regains the original sequence");
+            }
+            Assertions.False(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.FullAttack, ReloadOccasion.Inline, false, true, false, false), "Fast is required");
+            Assertions.False(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.None, ReloadOccasion.Manual, true, true, false, true), "off is ordinary");
         }
 
-        /// <summary>Review F16: the two infusion modes exclude each other in both directions.</summary>
         internal static void InfusionModesAreExclusive()
         {
             Assertions.Equal(InfusionMode.FullAttack, InfusionModePolicy.OtherModeToSwitchOff(true, false),

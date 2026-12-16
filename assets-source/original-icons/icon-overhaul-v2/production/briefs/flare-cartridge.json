@@ -1,10 +1,9 @@
 {
   "schemaVersion": 1,
   "key": "flare-cartridge",
-  "behavior": "Player-crafted Flare supply, matching craft action and ammunition preference. Single-target hit with an area dazzle.",
+  "behavior": "Player-crafted Flare supply and ammunition preference. Single-target hit with an area dazzle.",
   "implementationReferences": [
     "src/KingmakerGunslinger/GunChemist/AlchemicalCartridgeRuntime.cs",
-    "src/KingmakerGunslinger/GunChemist/CraftAlchemicalCartridgesAbilityLogic.cs",
     "src/KingmakerGunslinger/GunChemist/CartridgeResolutionRuntime.cs"
   ],
   "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/flare-cartridge.png",
@@ -31,7 +30,6 @@
     "repeat-fire"
   ],
   "uiSurfaces": [
-    "action bar ability / tooltip",
     "action bar toggle / tooltip",
     "inventory / item tooltip"
   ],
