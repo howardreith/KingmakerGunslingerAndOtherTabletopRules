@@ -1,6 +1,6 @@
 # Gun Chemist: mission record
 
-**16 December playtest follow-up.** The selected Reload Firearm action now follows the current infusion
+**[Second playtest and verification status](evidence/gun-chemist/PLAYTEST-2.md) · 16 December.** The selected Reload Firearm action now follows the current infusion
 mode and discovery choices at each successful reload, including automatic preparation between encounters.
 A completed load keeps its own effects. The former uninfused background control now requires one purchase
 for a selected, armed automatic reload. Unrelated background activity cannot purchase an infusion.
