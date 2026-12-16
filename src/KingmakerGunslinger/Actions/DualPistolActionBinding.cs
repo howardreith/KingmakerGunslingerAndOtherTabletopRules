@@ -342,6 +342,8 @@ namespace KingmakerGunslinger.Actions
             try
             {
                 string reason = DualPistolActionBinding.InvalidOrderReason(use.Spell);
+                if (reason == null && Firing.EmptyFirearmAttackCommandPatch.WithdrawnOpening(use))
+                    reason = "automatic-opening-withdrawn";
                 if (reason == null) return true;
                 DualPistolActionBinding.Log("dual.order-cancelled", "reason=" + reason + ";ability=" + use.Spell.Blueprint.name);
                 use.Interrupt();

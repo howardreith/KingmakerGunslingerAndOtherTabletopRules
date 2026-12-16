@@ -213,6 +213,16 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        internal static void WithdrawnOpening()
+        {
+            var actor = new object();
+            Assertions.True(ReloadCast.OpeningWithdrawn(actor, actor, false), "disabled after acceptance");
+            Assertions.True(ReloadCast.OpeningWithdrawn(actor, new object(), true), "executor mismatch");
+            Assertions.False(ReloadCast.OpeningWithdrawn(actor, actor, true), "still selected");
+            Assertions.False(ReloadCast.OpeningWithdrawn(null, actor, false), "manual without auto-use");
+            Assertions.False(ReloadCast.OpeningWithdrawn(null, actor, true), "background");
+        }
+
         internal static void MissingOrderQuote()
         {
             var item = new object();
@@ -227,6 +237,49 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(ReloadCast.MissingQuote(priced, null), "lost plan");
             Assertions.True(ReloadCast.MissingQuote(priced, new object()), "replacement quote");
             Assertions.False(ReloadCast.MissingQuote(priced, item), "matching private command");
+        }
+
+        internal static void DualPreview()
+        {
+            const string empty = "Empty\nNext reload · Basic · Move";
+            const string ready = "Loaded · Paper · Ordinary\nNext reload · Basic · Move";
+            const string live = "Loaded · Paper · Infused\nNext reload · Basic · Move";
+            const string off = "Automatic reload is off.";
+            const string none = "No loose ammunition.";
+            const string other = "Other attack only.";
+            var good = new HandResources(1, true, false, false);
+            var bad = new HandResources(0, false, false, false);
+            var dry = new HandResources(0, true, false, false);
+            var paid = new HandResources(1, false, false, false);
+            var held = new[] { PlannedAttackHand.Primary, PlannedAttackHand.Secondary };
+            var limb = new[] { held[0], held[1], PlannedAttackHand.Other };
+            foreach (string key in new[]{"bothOff","bothOn","denied","deniedLimb","main","off","spent","spentOff","empty","limb"})
+            {
+                bool denied = key.StartsWith("denied", StringComparison.Ordinal);
+                bool alternative = key == "limb" || key == "deniedLimb";
+                bool both = key.StartsWith("both", StringComparison.Ordinal) || key == "limb";
+                bool left = key == "main" || key == "spentOff";
+                bool right = key == "off" || key == "spent";
+                bool spent = key == "spent" || key == "spentOff";
+                var first = denied || left ? good : key == "spent" ? paid : key == "empty" ? dry : bad;
+                var second = denied || right ? good : key == "spentOff" ? paid : key == "empty" ? dry : bad;
+                var plan = denied ? null : DualFirearmAttackPlanPolicy.PlanFullAttack(alternative ? limb : held,
+                    first, second, 0, false, new OrdnanceBudget(key=="spent",key=="spentOff",spent,false,false,InfusionMode.NextReload,1));
+                int count = denied ? (alternative ? 1 : 0) : plan.AvailableCount;
+                var why = AttackPreviewText.Limit(plan, alternative, both || key=="off", both || key=="main",
+                    spent ? "One infused shot per round." : key=="bothOn" || key=="empty" ? none : off);
+                string expected = alternative ? other : denied ? "This character cannot fire this weapon right now." :
+                    both ? "Both pistols are Wrecked." : spent ? "One infused shot per round." :
+                    key=="empty" ? none : "This firearm is Wrecked.";
+                string a = denied || left ? ready : key == "spent" ? live : empty;
+                string b = denied || right ? ready : key == "spentOff" ? live : empty;
+                Assertions.Equal((alternative ? "1 attack" : left || right ? "1 shot" : "×0") + " · Main hand · " +
+                    a + "\nOff hand · " + b + "\n" + expected, AttackPreviewText.Format(count, alternative, a, b, why, x=>x), key);
+                if (plan == null) continue;
+                Assertions.Equal(left || right || alternative, plan.HasAttack, key + " permission");
+                if (count == 1) Assertions.Equal(left ? 0 : right ? 1 : 2, plan.Kept[0], key + " earned slot");
+                Assertions.Equal(0, plan.NewUses + plan.SuppliesSpent, key + " no purchase");
+            }
         }
 
         internal static void CurrentAttackReason()

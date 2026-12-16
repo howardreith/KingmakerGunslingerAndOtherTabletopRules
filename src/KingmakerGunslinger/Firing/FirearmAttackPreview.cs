@@ -49,7 +49,7 @@ namespace KingmakerGunslinger.Firing
                 "No area dispel or alchemical damage. Only the splash rider applies.",
                 "No ordnance effect on a cone. Dispelling requires a direct hit.", "1 shot", "1 attack",
                 "Main hand", "Loaded", "Next reload", "Reload, then 1 shot", "Reload only",
-                "No ammunition left.", "Other attack only.", "Basic", "Infused", "Ordinary", "Expired", "Empty", "Off hand", "Free", "Move", "Standard",
+                "Both pistols are Wrecked.", "No ammunition left.", "Other attack only.", "Basic", "Infused", "Ordinary", "Expired", "Empty", "Off hand", "Free", "Move", "Standard",
                 "Full round", "Unavailable", "Flare", "Paper", "Dragon’s Breath", "Free once", "No loose ammunition.",
                 "No paper cartridges.", "No flare cartridges.", "No dragon's breath cartridges." })
                 Text[value] = LocalizationService.Create("KMG.Firearm.Preview." +
@@ -284,7 +284,14 @@ namespace KingmakerGunslinger.Firing
                     return shot ? 1 : 0;
                 }
             }
-            if (!FirearmUseEligibility.MayFire(actor)) return order.Count(x => !items.Contains(x));
+            var other = off == null ? null : Describe(actor, off);
+            if (!FirearmUseEligibility.MayFire(actor))
+            {
+                int others = order.Count(x => !items.Contains(x));
+                label = AttackPreviewText.Format(others, others > 0, info.Label, other?.Label,
+                    AttackPreviewText.Limit(null, others > 0, false, false, null), T);
+                return others;
+            }
             var hands = order.Select(item => ReferenceEquals(item, main) ? PlannedAttackHand.Primary :
                 off != null && ReferenceEquals(item, off) ? PlannedAttackHand.Secondary : PlannedAttackHand.Other).ToList();
             int stock = 0;
@@ -293,21 +300,20 @@ namespace KingmakerGunslinger.Firing
             var plan = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, first, second, stock,
                 first.LightningEligible || second.LightningEligible, GunChemistRuntime.Budget(actor, main, off));
             evaluated = plan;
-            var other = off == null ? null : Describe(actor, off);
             int count = single ? Math.Min(1, plan.AvailableCount) : plan.AvailableCount;
-            bool mixed = hands.Contains(PlannedAttackHand.Other);
-            label = (count == 1 ? (T(mixed ? "1 attack" : "1 shot")) : "×" + count) + " · " +
-                (other == null ? "" : T("Main hand") + " · ") + info.Label;
-            if (other != null) label += "\n" + T("Off hand") + " · " + other.Label;
+            string reason = null;
             if (count < order.Count && (!single || count == 0))
             {
                 var limiting = plan.LimitedHand == PlannedAttackHand.Secondary ? other : info;
-                string why = plan.Limit == AttackLimit.Paid ? "One infused shot per round." :
-                    plan.Limit == AttackLimit.Supply ? "No ammunition left." :
-                    plan.Limit == AttackLimit.Lightning ? "No further free reloads." :
-                    limiting.Reason ?? "Reload unavailable.";
-                label += "\n" + T(why);
+                ExactEquippedFirearmContext primary = null, secondary = null;
+                bool dual = off != null && ExactEquippedFirearmResolver.TryResolveDualEarlyPistols(
+                    actor.Descriptor, out primary, out secondary);
+                reason = AttackPreviewText.Limit(plan, false,
+                    dual && primary.EffectiveCondition == FirearmCondition.Wrecked,
+                    dual && secondary.EffectiveCondition == FirearmCondition.Wrecked, limiting.Reason);
             }
+            label = AttackPreviewText.Format(count, hands.Contains(PlannedAttackHand.Other),
+                info.Label, other?.Label, reason, T);
             return count;
         }
 

@@ -4,6 +4,47 @@ using KingmakerGunslinger.GunChemist;
 
 namespace KingmakerGunslinger.Firing
 {
+    // Presentation only. A missing plan here means class permission was denied
+    // before planning. Never infer an item's present condition from its next reload.
+    internal static class AttackPreviewText
+    {
+        internal static string Limit(DualFirearmAttackPlan plan, bool otherWhenDenied,
+            bool mainWrecked, bool offWrecked, string handReason)
+        {
+            if (plan == null) return otherWhenDenied ? "Other attack only." :
+                AutomaticAttackPolicy.OrderRefusal(false, false);
+            if (plan.AvailableCount > 0)
+            {
+                bool onlyOther = true;
+                foreach (var source in plan.Sources)
+                    if (source != PlannedShotSource.Other && source != PlannedShotSource.Contingent)
+                        onlyOther = false;
+                if (onlyOther) return "Other attack only.";
+            }
+            switch (plan.Limit)
+            {
+                case AttackLimit.Unusable:
+                    if (mainWrecked && offWrecked) return "Both pistols are Wrecked.";
+                    if (plan.LimitedHand == PlannedAttackHand.Secondary ? offWrecked : mainWrecked)
+                        return AutomaticAttackPolicy.Refusal(EmptyFirearmCommandDisposition.RejectWrecked);
+                    break;
+                case AttackLimit.Paid: return "One infused shot per round.";
+                case AttackLimit.Supply: return "No ammunition left.";
+                case AttackLimit.Lightning: return "No further free reloads.";
+            }
+            return handReason ?? "Reload unavailable.";
+        }
+
+        internal static string Format(int count, bool mixed, string main, string off, string reason,
+            Func<string, string> translate)
+        {
+            var heading = count == 1 ? translate(mixed ? "1 attack" : "1 shot") : "×" + count;
+            return heading + " · " + (off == null ? "" : translate("Main hand") + " · ") + main +
+                (off == null ? "" : "\n" + translate("Off hand") + " · " + off) +
+                (reason == null ? "" : "\n" + translate(reason));
+        }
+    }
+
     internal enum PlannedAttackHand
     {
         Primary = 0,
