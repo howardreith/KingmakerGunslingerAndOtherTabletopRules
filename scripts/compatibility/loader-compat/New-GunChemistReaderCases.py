@@ -394,6 +394,10 @@ for name in ("normal","full","armDuring","offDuring"):
                fullAttackInfusions=paid,liveDischarges=paid+1,ammunitionBefore=dict(paperCartridges=6),
                ammunitionAfter=dict(paperCartridges=4),itemBefore=dict(instanceHash=10,loadedRounds=1,record=";modifier=1;"),
                commandHash=11,commandId=11,actorId="a",targetId="t",reloads=steps,boundRolls=rolls)
+    iterative = dict(row,alchemistLevel=15,bab=11,haste=False)
+    check("NaturalIteratives",name,iterative,[name])
+    reject("NaturalIteratives",name,iterative,[name],{"alchemistLevel":8,"bab":6,"haste":True,
+        "plannedAttacks":2,"attackRolls":4,"boundRolls.2.targetId":"other","reloads.1.succeeded":False})
     check("LiveSequenceReceipts",name,dict(row,commandResult="Interrupt"),[name])
     reject("LiveSequenceReceipts",name,row,[name],{"boundRolls.2.commandId":0,"reloads.1.succeeded":False})
     check("CompleteLiveSequence",name,row,[name])

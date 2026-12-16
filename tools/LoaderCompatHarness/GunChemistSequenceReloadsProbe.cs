@@ -587,7 +587,7 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        // A single-pistol third attack needs haste. Two-pistol reloads need both handling feats and actual grit.
+        // At level eight a third attack needs Haste. A high-level control earns it from BAB alone.
         private static UnitAttack trackedFull;
         private static JArray inlineSteps;
 
@@ -631,8 +631,8 @@ namespace KmgLoaderCompatHarness
                 ["frame"] = UnityEngine.Time.frameCount });
         }
 
-        // This fixture has one equipped pistol, no other attack source and native Haste.
-        // Count iteratives from BAB before starting the command and cross-check the native rule.
+        // Keep the original hasted case strict. The separate pure-class controls
+        // use the same receipt checks but must earn every attack without Haste.
         private static bool CompleteLiveSequence(JObject row, string name)
         {
             return (string)row["commandResult"] == "Success" && LiveSequenceReceipts(row,name);
@@ -660,15 +660,27 @@ namespace KmgLoaderCompatHarness
 
         private static bool LiveSequenceReceipts(JObject row, string name)
         {
+            return (bool?)row["haste"] == true && CheckSequenceReceipts(row,name,1);
+        }
+
+        private static bool NaturalIteratives(JObject row,string name)
+        {
+            int level = (int?)row["alchemistLevel"] ?? 0;
+            return (level == 8 || level == 15) && (int?)row["bab"] == level*3/4 &&
+                (bool?)row["haste"] == false && CheckSequenceReceipts(row,name,0);
+        }
+
+        private static bool CheckSequenceReceipts(JObject row,string name,int bonus)
+        {
             int bab = (int?)row["bab"] ?? 0;
-            int earned = 1 + (bab-1)/5 + 1;
+            int earned = 1 + (bab-1)/5 + bonus;
             bool full = name == "full" || name == "offDuring";
             bool repeats = name == "full" || name == "armDuring";
             int paid = repeats ? earned-1 : 0;
             var steps = row["reloads"] as JArray;
             var rolls = row["boundRolls"] as JArray;
             var order = row["earnedOrder"] as JArray;
-            if (bab < 6 || (bool?)row["haste"] != true || (bool?)row["onePistol"] != true ||
+            if (bab < 6 || (bool?)row["onePistol"] != true ||
                 order == null || order.Count != earned || order.Any(o=>(string)o["hand"]!="primary") ||
                 (bool?)row["finishedInTime"] != true || (bool?)row["isFullAttack"] != true ||
                 (int?)row["plannedAttacks"] != earned ||
@@ -709,7 +721,7 @@ namespace KmgLoaderCompatHarness
         }
 
         private IEnumerable<object> LiveFullChoices(UnitEntityData actor, UnitEntityData target, ItemEntityWeapon gun,
-            BlueprintAbilityResource pool, AmmunitionScope ammo, JObject rows)
+            BlueprintAbilityResource pool, AmmunitionScope ammo, JObject rows, bool natural = false)
         {
             var set = ProductStatic(GunChemistRuntimeType,"Blueprints");
             var mode = FullAttackArm(actor);
@@ -741,6 +753,8 @@ namespace KmgLoaderCompatHarness
                     bool full = name == "full" || name == "offDuring";
                     if (full) mode.IsOn = true; else next.IsOn = true;
                     var row = new JObject {
+                        ["alchemistLevel"] = actor.Descriptor.Progression.GetClassLevel(
+                            ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid)),
                         ["bab"] = actor.Descriptor.Stats.BaseAttackBonus.ModifiedValue,
                         ["haste"] = actor.Descriptor.Buffs.RawFacts.Any(b=>b.Blueprint.AssetGuid==NativeHasteBuff),
                         ["onePistol"] = ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon,gun) &&
@@ -771,10 +785,12 @@ namespace KmgLoaderCompatHarness
                     var actual = DischargesSince(start,actor,gun,trackedFull);
                     row["boundRolls"] = actual;
                     row["lifecycle"] = fullLifecycle;
-                    row["receiptChecks"] = LiveSequenceReceipts(row,name);
+                    row["receiptChecks"] = natural ? NaturalIteratives(row,name) : LiveSequenceReceipts(row,name);
                     row["actionChecks"] = FullActionResults(row);
                     Expect((bool)row["actionChecks"], "native action results "+name);
-                    row["valid"] = CompleteLiveSequence(row,name);
+                    row["valid"] = natural
+                        ? (bool)row["receiptChecks"] && (bool)row["actionChecks"] && (string)row["commandResult"] == "Success"
+                        : CompleteLiveSequence(row,name);
                     Expect((bool)row["valid"], "inline live choice "+name);
                     trackedFull = null;
                 }
@@ -789,6 +805,31 @@ namespace KmgLoaderCompatHarness
                 observerPatch.Unpatch(interrupt,Harmony12.HarmonyPatchType.Prefix,observerPatch.Id);
                 mode.IsOn = next.IsOn = explode.IsOn = acid.IsOn = false;
                 observerPatch.Unpatch(settlement,Harmony12.HarmonyPatchType.Postfix,observerPatch.Id);
+            }
+        }
+
+        // An alternative timing witness for the hasted command's post-success interrupt.
+        // Same selection, payment and original-target assertions, no animation changes.
+        private IEnumerator<object> GunChemistIteratives()
+        {
+            var pairs = new JObject();
+            Record["iteratives"] = pairs;
+            foreach (int level in new[] { 15,8 })
+            {
+                Game.Instance.IsPaused = true;
+                var actor = BoundaryChemist(out var primary,out var resource,out var next,true,level);
+                var target = Dummy(actor,actor.Position + actor.OrientationDirection*5f);
+                var rows = new JObject { ["isolated"]=IsolateAttackWitnesses(actor,target) };
+                pairs["level"+level] = rows;
+                using (var ammo = new AmmunitionScope())
+                {
+                    ammo.Exactly(20,20,24);
+                    Game.Instance.IsPaused = false;
+                    yield return GameSeconds(0.5);
+                    PrepareLoad(actor,primary,resource,next,false);
+                    foreach (var w in FireHeld(actor,target,rows,"startCombat")) yield return w;
+                    foreach (var w in LiveFullChoices(actor,target,primary,resource,ammo,rows,true)) yield return w;
+                }
             }
         }
 
