@@ -376,38 +376,64 @@ namespace KmgLoaderCompatHarness
             Record["presentation"] = rows;
             var photos = new JArray();
             rows["screenshots"] = photos;
-            foreach (object w in Round2Step("archetype", rows, () => PresentationArchetype(rows, photos))) yield return w;
+            rows["mods"]=new JArray(UnityModManagerNet.UnityModManager.modEntries.Where(entry=>entry.Active)
+                .Select(entry=>entry.Info.Id+"@"+entry.Info.Version));
+            foreach (string kind in new[]{"creation","retraining"})
+            {
+                foreach (object w in Round2Step(kind, rows, () => PresentationArchetype(rows, photos,kind))) yield return w;
+                var view=rows[kind];
+                Expect(view!=null && (bool?)view["selectedArchetype"]==true && (bool?)view["matched"]==true &&
+                    (bool?)view["visibleOrder"]==true && rows[kind+"Fault"]==null,kind+" rendered archetype ordering");
+            }
             foreach (object w in Round2Step("discoveries", rows, () => PresentationDiscoveries(rows, photos))) yield return w;
             foreach (object w in Round2Step("actionBar", rows, () => PresentationActionBar(rows, photos))) yield return w;
         }
 
-        /// <summary>The class phase of the native level-up screen with the Alchemist chosen as a new class.</summary>
-        private IEnumerable<object> PresentationArchetype(JObject rows, JArray photos)
+        /// <summary>The first class page of the real creator and the disposable campaign actor’s native retraining.</summary>
+        private IEnumerable<object> PresentationArchetype(JObject rows, JArray photos, string kind)
         {
             var game = Game.Instance;
             var screen = game.UI.CharacterBuildController;
             var record = new JObject();
-            rows["archetype"] = record;
+            rows[kind]=record;
+            bool creation=kind=="creation";
+            bool stacked=UnityModManagerNet.UnityModManager.modEntries.Any(e=>e.Active && e.Info.Id=="ZFavoredClass");
             if (screen == null || screen.IsShow || screen.LevelUpController != null) { record["refused"] = "the build screen is unavailable"; yield break; }
             game.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
             var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
-            var fighter = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(IconFighterClass);
-            UnitEntityData unit = SpawnFriendly("ArchetypeView", Near(2f, 0f));
-            Level(unit, fighter, null, 1);
-            typeof(UnitProgressionData).GetProperty("Experience").SetValue(unit.Descriptor.Progression, game.BlueprintRoot.Progression.XPTable.GetBonus(2), null);
+            var original=game.Player.MainCharacter.Value;
+            UnitEntityData unit=creation ? new ChargenUnit(game.BlueprintRoot.DefaultPlayerCharacter).Unit : original;
+            if (creation && ReferenceEquals(unit,original)) throw new InvalidOperationException("creator requires a disposable unit");
             var oldUnit = screen.Unit;
             var oldController = game.UI.LevelUpController;
             LevelUpController controller = null;
             TooltipTrigger tooltip = null;
             try
             {
-                screen.HandleLevelUpStart(unit.Descriptor, null, () => { });
+                if (creation)
+                    screen.HandleLevelUpStart(unit.Descriptor,null,()=>{},LevelUpState.CharBuildMode.CharGen);
+                else game.Player.RespecCompanion(original,()=>{});
                 controller = screen.LevelUpController;
-                if (controller == null || !screen.IsShow) { record["refused"] = "the native level-up screen did not open"; yield break; }
-                foreach (object w in Frames(20)) yield return w;
-                screen.SetPhase((int)CharBPhase.Type.Class);
-                foreach (object w in Frames(15)) yield return w;
+                if (controller == null || !screen.IsShow) { record["refused"] = "the native build screen did not open"; yield break; }
+                record["mode"]=controller.State.Mode.ToString();
+                record["level"]=controller.State.NextLevel;
+                record["separate"]=!ReferenceEquals(controller.Unit.Unit,original);
+                if (controller.State.Mode!=(creation?LevelUpState.CharBuildMode.CharGen:LevelUpState.CharBuildMode.Respec) ||
+                    !(bool)record["separate"] || controller.State.NextLevel!=1) yield break;
+                foreach(object w in Frames(35)) yield return w;
+                if (controller.State.CanSelectPortrait) screen.SetPortrait(game.BlueprintRoot.CharGen.Portraits.First(x=>x!=null));
+                if (controller.State.CanSelectRace) screen.SetRace(original.Descriptor.Progression.Race ??
+                    game.BlueprintRoot.Progression.CharacterRaces.First());
+                foreach(object w in Frames(15)) yield return w;
+                screen.SetPhase((int)CharBPhase.Type.ClassInChargen);
+                foreach(object w in Frames(20)) yield return w;
+                if(!UnityEngine.Object.FindObjectsOfType<CharBuildSelectorItem>().Any(x=>x.isActiveAndEnabled &&
+                    x.CharacterClass==alchemist && x.Archetype==null))
+                {
+                    screen.SetPhase((int)CharBPhase.Type.Class);
+                    foreach(object w in Frames(15)) yield return w;
+                }
                 var classRow = UnityEngine.Object.FindObjectsOfType<CharBuildSelectorItem>()
                     .FirstOrDefault(entry => entry.gameObject.activeInHierarchy && entry.CharacterClass == alchemist && entry.Archetype == null);
                 record["classRow"] = classRow != null;
@@ -425,8 +451,37 @@ namespace KmgLoaderCompatHarness
                 CharBuildSelectorItem row = items.FirstOrDefault(item => item.Archetype == archetype);
                 record["gunChemistRow"] = row != null;
                 record["archetypeBlueprintIcon"] = archetype.Icon != null;
-                foreach (object w in CaptureGc(photos, "archetype-list")) yield return w;
+                foreach (object w in CaptureGc(photos, kind+"-archetype-list")) yield return w;
                 if (row == null) yield break;
+                ObserveProfile(record,alchemist,stacked);
+                record["matched"]=(bool)record["profileMatched"] && JToken.DeepEquals(record["drawnIds"],record["catalogIds"]);
+                RevealIconRow(row.transform);
+                foreach(object w in Frames(20)) yield return w;
+                int index=ordered.IndexOf(row);
+                var neighbors=ordered.Skip(Math.Max(0,index-1)).Take(stacked?3:2).ToArray();
+                var visible=new JArray();
+                foreach(var entry in neighbors)
+                {
+                    var rect=(RectTransform)entry.transform;
+                    var scroll=rect.GetComponentInParent<ScrollRect>();
+                    var canvas=rect.GetComponentInParent<Canvas>();
+                    var corners=new Vector3[4]; rect.GetWorldCorners(corners);
+                    var cam=canvas?.rootCanvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas?.worldCamera;
+                    var lo=RectTransformUtility.WorldToScreenPoint(cam,corners[0]);
+                    var hi=RectTransformUtility.WorldToScreenPoint(cam,corners[2]);
+                    var texts=entry.GetComponentsInChildren<TMPro.TextMeshProUGUI>(false);
+                    var ok=canvas!=null && canvas.isActiveAndEnabled && entry.isActiveAndEnabled &&
+                        lo.y>=0 && hi.y>lo.y && hi.y<=Screen.height &&
+                        (scroll?.viewport==null || corners.All(c=>scroll.viewport.rect.Contains(
+                            (Vector2)scroll.viewport.InverseTransformPoint(c),true)) ||
+                            (scroll.viewport.rect.yMin<=scroll.viewport.InverseTransformPoint(corners[0]).y &&
+                            scroll.viewport.rect.yMax>=scroll.viewport.InverseTransformPoint(corners[2]).y));
+                    visible.Add(new JObject { ["id"]=entry.Archetype.AssetGuid,["name"]=entry.Archetype.name,
+                        ["y"]=new JArray(lo.y,hi.y),["visible"]=ok,["text"]=new JArray(texts.Select(t=>t.text)) });
+                }
+                record["neighborRows"]=visible;
+                record["visibleOrder"]=visible.Count==(stacked?3:2) && visible.All(v=>(bool)v["visible"]);
+                foreach (object w in CaptureGc(photos,kind+"-neighbors")) yield return w;
                 var image = (Image)Member(row, "m_ItemIcon");
                 record["rowDrawsPicture"] = image != null && image.isActiveAndEnabled && image.sprite != null;
                 record["rowImages"] = new JArray(row.GetComponentsInChildren<Image>(false).Where(value => value.sprite != null).Select(value => value.sprite.name));
@@ -435,13 +490,13 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in Frames(30)) yield return w;
                 record["descriptionTexts"] = new JArray(VisibleTexts().Where(text => text.IndexOf("Gun Chemist", StringComparison.OrdinalIgnoreCase) >= 0 ||
                     text.IndexOf("ordnance", StringComparison.OrdinalIgnoreCase) >= 0).Distinct().Take(10));
-                foreach (object w in CaptureGc(photos, "archetype-description")) yield return w;
+                foreach (object w in CaptureGc(photos, kind+"-archetype-description")) yield return w;
                 try { tooltip = (TooltipTrigger)Member(row, "m_TooltipTrigger"); } catch (MissingMemberException) { tooltip = null; }
                 if (tooltip != null)
                 {
                     tooltip.ShowTooltipManual(true);
                     foreach (object w in Frames(25)) yield return w;
-                    foreach (object w in CaptureGc(photos, "archetype-tooltip")) yield return w;
+                    foreach (object w in CaptureGc(photos, kind+"-archetype-tooltip")) yield return w;
                     tooltip.ShowTooltipManual(false);
                     tooltip = null;
                 }
@@ -454,7 +509,7 @@ namespace KmgLoaderCompatHarness
                 game.UI.LevelUpController = oldController;
                 screen.Unit = oldUnit;
             }
-            RemoveWitness(unit);
+            Expect(ReferenceEquals(game.Player.MainCharacter.Value,original),kind+" retained original");
         }
 
         /// <summary>The level-2 discovery selection of a Gun Chemist on the native screen (Show All).</summary>

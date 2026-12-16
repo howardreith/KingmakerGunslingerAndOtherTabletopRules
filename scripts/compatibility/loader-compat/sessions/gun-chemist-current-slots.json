@@ -1,0 +1,85 @@
+{
+  "name": "gun-chemist-current-slots",
+  "description": "Save two current preferences, four recipe and two mode slots with paid items. Read again in a fresh process.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "persist-setup",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "bar-producer",
+            "match": "gunChemistBarProducer24",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600
+          },
+          {
+            "op": "saveGame",
+            "label": "gcbar24",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "persist-check",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:gcbar24",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gcbar24"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "bar-load",
+            "match": "gunChemistNewBars24",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    }
+  ]
+}

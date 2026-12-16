@@ -367,6 +367,9 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistClassFeatures": routine = GunChemistClassFeatures(); break;
                     case "gunChemistConversions": routine = GunChemistConversions(); break;
                     case "gunChemistFastOrdnance": routine = GunChemistFastOrdnance(); break;
+                    case "gunChemistBarProducer24": routine=GunChemistBars24(true,false); break;
+                    case "gunChemistNewBars24": routine=GunChemistBars24(false,false); break;
+                    case "gunChemistLegacyBars24": routine=GunChemistBars24(false,true); break;
                     case "gunChemistContacts24": routine=GunChemistFastOrdnance(false,true); break;
                     case "gunChemistPlayerMechanics24": handlerOnly24=true; routine=GunChemistFastOrdnance(true); break;
                     case "gunChemistHandMechanics24": handlerOnly24=true; routine=GunChemistOrderControls(false); break;

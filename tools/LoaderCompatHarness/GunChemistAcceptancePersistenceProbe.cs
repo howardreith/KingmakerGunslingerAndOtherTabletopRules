@@ -8,6 +8,7 @@ using Kingmaker.Blueprints.Items;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Enums;
 using Kingmaker.Items;
+using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
@@ -40,6 +41,122 @@ namespace KmgLoaderCompatHarness
     {
         private const string PersistChemistName = "GC Persist Chemist";
         private const string PersistWielderName = "GC Persist Wielder";
+
+        private BlueprintAbility[] Recipes24()
+        {
+            var craft=Crafting();
+            return new[] {ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("8d7bb3a3e9444600b636fa58076a219b"),
+                ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("936ffac5400b46b3a72fe503e0947288"),
+                craft.CraftFlare,craft.CraftDragon};
+        }
+
+        private void BarSlots24(UnitEntityData unit,int start,bool place,JObject row)
+        {
+            var slots=new JArray();
+            row["slots"+start]=slots;
+            foreach(var bp in Recipes24())
+            {
+                int index=start+slots.Count;
+                var fact=unit.Descriptor.Abilities.GetAbility(bp);
+                if (place && fact!=null)
+                    unit.UISettings.SetSlot(new MechanicActionBarSlotAbility{Unit=unit,Ability=new AbilityData(fact)},index);
+                var slot=unit.UISettings.GetSlot(index,unit) as MechanicActionBarSlotAbility;
+                var icon=slot?.GetIcon();
+                var sample=new JObject { ["index"]=index,["blueprint"]=slot?.Ability?.Blueprint?.AssetGuid,
+                    ["owner"]=ReferenceEquals(slot?.Ability?.Caster,unit.Descriptor),["fact"]=fact!=null,
+                    ["sprite"]=icon?.name,["correctArt"]=icon!=null && icon==bp.Icon };
+                slots.Add(sample);
+                Expect(fact!=null && (string)sample["blueprint"]==bp.AssetGuid && (bool)sample["owner"] &&
+                    (bool)sample["correctArt"],"recipe slot "+index+" "+bp.name);
+            }
+            foreach(var mode in new[]{Toggle(unit),FullAttackArm(unit)})
+            {
+                int index=start+slots.Count;
+                if(place && mode!=null) unit.UISettings.SetSlot(new MechanicActionBarSlotActivableAbility {
+                    Unit=unit,ActivatableAbility=mode}, index);
+                var slot=unit.UISettings.GetSlot(index,unit) as MechanicActionBarSlotActivableAbility;
+                var icon=slot?.GetIcon();
+                slots.Add(new JObject { ["index"]=index,["blueprint"]=slot?.ActivatableAbility?.Blueprint?.AssetGuid,
+                    ["instance"]=mode!=null && ReferenceEquals(slot?.ActivatableAbility,mode),["sprite"]=icon?.name,
+                    ["resource"]=slot?.GetResource(),["on"]=mode?.IsOn });
+                Expect(mode!=null && ReferenceEquals(slot?.ActivatableAbility,mode) && icon!=null &&
+                    icon==mode.Blueprint.Icon,"mode slot "+index);
+            }
+        }
+
+        private IEnumerator<object> GunChemistBars24(bool produce,bool legacy)
+        {
+            Game.Instance.IsPaused=true;
+            var set=ProductStatic(GunChemistRuntimeType,"Blueprints");
+            var pool=(BlueprintAbilityResource)Member(set,"Resource");
+            var rows=new JObject { ["produce"]=produce,["legacy"]=legacy,["photos"]=new JArray() };
+            Record["coldBars"]=rows;
+            using(var ammo = new AmmunitionScope())
+            foreach(bool enhanced in new[]{false,true})
+            {
+                string name=enhanced?"GC Bar Full":"GC Bar Reload";
+                var actor=produce?StarterCompanion(Near(3f,enhanced ? 2f : -2f)):NamedCharacter(name);
+                if(actor==null) { Expect(false,"missing "+name); continue; }
+                var row=new JObject();
+                rows[name]=row;
+                if(produce)
+                {
+                    actor.Descriptor.CustomName=name;
+                    actor.Descriptor.Stats.Intelligence.BaseValue=18;
+                    Level(actor,ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
+                        ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid),8);
+                    actor.Descriptor.AddFact((BlueprintFeature)Member(set,"FastOrdnance"));
+                    actor.IsBrainActive=false;
+                    actor.Descriptor.Resources.Restore(pool);
+                    var item=Equip(actor,Firearm("Pistol"));
+                    PaperMode(actor,true);
+                    ammo.Exactly(0,0,6);
+                    SetState(item,EmptyNormal());
+                    Toggle(actor).IsOn=true;
+                    row["load"]=ProductReload(actor,Ammo("BlackPowder"),Ammo("LeadBall"));
+                    Toggle(actor).IsOn=false;
+                    if(enhanced) FullAttackArm(actor).IsOn=true; else Toggle(actor).IsOn=true;
+                }
+                var held=actor.Body.PrimaryHand.MaybeWeapon;
+                row["actor"]=actor.UniqueId;
+                row["item"]=ItemProof(held);
+                row["uses"]=Uses(actor);
+                row["maximum"]=pool.GetMaxAmount(actor.Descriptor);
+                row["next"]=Toggle(actor)?.IsOn;
+                row["full"]=FullAttackArm(actor)?.IsOn;
+                row["party"]=Game.Instance.Player.PartyCharacters.Any(r=>r.Value==actor);
+                Expect((bool)row["party"] && (bool?)row["next"]==(!legacy && !enhanced) &&
+                    (bool?)row["full"]==(!legacy && enhanced) && (int)row["uses"]==(int)row["maximum"]-1 &&
+                    (string)row["item"]?["layerStatus"]=="Present" && (int?)row["item"]?["loadedRounds"]==1 &&
+                    (string)row["item"]?["loadedAmmunition"]=="Paper",name+" preference and paid item");
+                BarSlots24(actor,0,produce,row);
+                if(!produce) BarSlots24(actor,6,true,row);
+                SelectAsPlayer(actor);
+                foreach(var w in Frames(30)) yield return w;
+                foreach(var w in CaptureGc((JArray)rows["photos"],(produce?"source-":legacy?"legacy-":"loaded-")+
+                    (enhanced?"full-bar":"reload-bar"))) yield return w;
+                if(!produce)
+                {
+                    int balance=Uses(actor);
+                    actor.Descriptor.Stats.Intelligence.BaseValue+=4;
+                    row["raised"]=Uses(actor);
+                    row["raisedMax"]=pool.GetMaxAmount(actor.Descriptor);
+                    actor.Descriptor.Stats.Intelligence.BaseValue-=4;
+                    row["returned"]=Uses(actor);
+                    SelectAsPlayer(Game.Instance.Player.MainCharacter.Value);
+                    foreach(var w in Frames(5)) yield return w;
+                    row["away"]=Uses(actor);
+                    SelectAsPlayer(actor);
+                    foreach(var w in Frames(5)) yield return w;
+                    row["back"]=Uses(actor);
+                    Expect((int)row["raisedMax"]>(int)row["maximum"] && (int)row["raised"]==balance &&
+                        (int)row["returned"]==balance && (int)row["away"]==balance && (int)row["back"]==balance &&
+                        SamePreviewItem((JObject)row["item"],ItemProof(held)),name+" stat and party selection");
+                }
+            }
+            Game.Instance.IsPaused=false;
+            yield return GameSeconds(.3);
+        }
 
         private static JObject Items(UnitEntityData unit)
         {
