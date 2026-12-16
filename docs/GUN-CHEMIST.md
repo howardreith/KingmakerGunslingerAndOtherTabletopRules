@@ -1,6 +1,6 @@
 # Gun Chemist: mission record
 
-Current review · [PR #288 corrections and evidence](evidence/gun-chemist/PR288-C21.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). All six previously missed purchases were observed on c19. Mixed AI recovery passed on c20. The cursor and paid reaction still need native verification.
+Current review · [PR #288 c22 and c23](evidence/gun-chemist/PR288-C22.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). C22 verified the paid reaction and a same-order transfer. C23 rejected both unquoted commands before action cost and stopped a confirmed stale target before reservation. The successor fixture, rendered cursor, party rest and exact Mindchemist screens remain open.
 
 A reload can schedule a continuation only when the exact delivery commits and the command succeeds. A superseded command cannot interrupt its successor. If the original target is lost while a reaction is outstanding, the old demand loses authority and the replacement must wait for settlement.
 
