@@ -55,6 +55,10 @@ namespace KmgLoaderCompatHarness
         {
             var slots=new JArray();
             row["slots"+start]=slots;
+            // UnitUISettings.SetSlot is a direct array write. On a newly
+            // constructed companion, GetSlot creates and grows the native array.
+            // Do not populate a restored bar before inspecting its saved slots.
+            if (place) unit.UISettings.GetSlot(start+5,unit);
             foreach(var bp in Recipes24())
             {
                 int index=start+slots.Count;

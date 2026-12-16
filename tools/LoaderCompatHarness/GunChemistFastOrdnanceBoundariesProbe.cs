@@ -623,6 +623,7 @@ namespace KmgLoaderCompatHarness
                 dummy.JoinCombat();
                 UnitEntityData mainCharacter = game.Player.MainCharacter.Value;
                 mainCharacter.JoinCombat();
+                if (!dummy.Memory.Contains(mainCharacter)) dummy.Memory.Add(mainCharacter);
                 if (!dummy.Memory.Contains(chemist)) dummy.Memory.Add(chemist);
                 if (!chemist.Memory.Contains(dummy)) chemist.Memory.Add(dummy);
                 game.Player.UpdateIsInCombat();
@@ -635,15 +636,25 @@ namespace KmgLoaderCompatHarness
                     var row = new JObject();
                     turns[cases[index]] = row;
                     Func<bool> ready = () => controller.CurrentTurn?.Unit == chemist && !controller.WaitingForUI.Value &&
-                        controller.RoundNumber!=lastRound && controller.CurrentTurn.Status == TurnController.TurnStatus.Acting;
+                        controller.RoundNumber!=lastRound && (controller.CurrentTurn.Status == TurnController.TurnStatus.Preparing ||
+                        controller.CurrentTurn.Status == TurnController.TurnStatus.Acting);
+                    // The controller can remain Preparing until the player issues the command.
+                    var seen=new JArray();
+                    row["turnsSeenWhileWaiting"]=seen;
+                    string previousStatus=null;
                     yield return Until("the Gun Chemist's turn", () =>
                     {
                         TurnController current = controller.CurrentTurn;
+                        string status = current==null ? "none" : (current.Unit==chemist ? "chemist" :
+                            current.Unit==dummy ? "dummy" : "other") + "/" + current.Status + "/" +
+                            controller.RoundNumber + "/" + controller.WaitingForUI.Value;
+                        if(status!=previousStatus && seen.Count<40) { seen.Add(status); previousStatus=status; }
                         if (current != null && current.Unit != chemist &&
                             (current.Status == TurnController.TurnStatus.Acting || current.Status == TurnController.TurnStatus.Preparing))
                             current.ForceToEnd(true);
                         return ready();
                     }, 40);
+                    row["rosterHasActor"]=controller.SortedUnits.Contains(chemist);
                     if (!ready()) { findings.Add("turn-based: the Gun Chemist never got a usable turn"); yield break; }
                     TurnController turn = controller.CurrentTurn;
                     row["turnBased"] = CombatController.IsInTurnBasedCombat();
