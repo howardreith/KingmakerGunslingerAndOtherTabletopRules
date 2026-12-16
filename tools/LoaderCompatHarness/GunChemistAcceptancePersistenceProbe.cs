@@ -129,7 +129,7 @@ namespace KmgLoaderCompatHarness
                 Expect((bool)row["party"] && (bool?)row["next"]==(!legacy && !enhanced) &&
                     (bool?)row["full"]==(!legacy && enhanced) && (int)row["uses"]==(int)row["maximum"]-1 &&
                     (string)row["item"]?["layerStatus"]=="Present" && (int?)row["item"]?["loadedRounds"]==1 &&
-                    (string)row["item"]?["loadedAmmunition"]=="Paper",name+" preference and paid item");
+                    (string)row["item"]?["loadedAmmunition"]=="kmg.ammunition.paper-cartridge",name+" preference and paid item");
                 BarSlots24(actor,0,produce,row);
                 if(!produce) BarSlots24(actor,6,true,row);
                 SelectAsPlayer(actor);
@@ -789,23 +789,33 @@ namespace KmgLoaderCompatHarness
                     row["same"] = ReferenceEquals(item,actor.Body.PrimaryHand.MaybeWeapon) &&
                         ReferenceEquals(off,actor.Body.SecondaryHand.MaybeWeapon) &&
                         SamePreviewItem((JObject)row["off"],(JObject)row["offAfter"]);
-                    var b = row["before"];
-                    var a = row["after"];
-                    bool payload = change
-                        ? JToken.DeepEquals(b["ammunition"],a["ammunition"]) &&
-                            SamePreviewItem((JObject)b["item"],(JObject)a["item"])
-                        : (int)a["ammunition"]["paperCartridges"] == 2 && (int)a["ammunition"]["blackPowder"] == 3 &&
-                            (int)a["ammunition"]["leadBalls"] == 3 && (int)a["item"]["loadedRounds"] == 1 &&
-                            (string)a["item"]["loadedAmmunition"] == "Paper" && (string)a["item"]["layerStatus"] == "Present";
-                    Expect((bool)row["dual"] && (bool)row["same"] && (bool)row["bound"] && (bool)row["ticket"] &&
-                        (bool)row["engaged"] && (int)row["available"] >= 2 && (int)row["atTicket"] == 0 &&
-                        (bool)row["settled"] && counter.Count == (change ? 1 : 2) &&
-                        (bool)row["committed"]==!change && (change || (string)row["occasion"]=="Manual") &&
-                        (bool)a["intentArmed"] && (int)b["uses"] - (int)a["uses"] == (change ? 0 : 1) && payload,
+                    Expect(ManualHeld26(row, change),
                         "ordinary holster, supply " + (change ? "changed" : "kept"));
                 }
                 finally { HoldDispatch(false); }
             }
+        }
+
+        internal static bool ManualHeld26(JObject row, bool change)
+        {
+            var b = row?["before"];
+            var a = row?["after"];
+            if (a==null || b==null || (int?)b["item"]?["loadedRounds"]!=0 ||
+                (int?)b["ammunition"]?["paperCartridges"]!=3 || (int?)b["ammunition"]?["blackPowder"]!=3 ||
+                (int?)b["ammunition"]?["leadBalls"]!=3 || (bool?)b["intentArmed"]!=true ||
+                (int?)b["item"]?["instanceHash"]==null || (int?)b["item"]["instanceHash"]!=(int?)a["item"]?["instanceHash"])
+                return false;
+            bool payload = change
+                ? JToken.DeepEquals(b["ammunition"],a["ammunition"]) && SamePreviewItem(b["item"] as JObject,a["item"] as JObject)
+                : (int?)a["ammunition"]?["paperCartridges"]==2 && (int?)a["ammunition"]?["blackPowder"]==3 &&
+                    (int?)a["ammunition"]?["leadBalls"]==3 && (int?)a["item"]["loadedRounds"]==1 &&
+                    (string)a["item"]["loadedAmmunition"]=="kmg.ammunition.paper-cartridge" &&
+                    (string)a["item"]["layerStatus"]=="Present";
+            return (bool?)row["dual"]==true && (bool?)row["same"]==true && (bool?)row["bound"]==true &&
+                (bool?)row["ticket"]==true && (bool?)row["engaged"]==true && (int?)row["available"]>=2 &&
+                (int?)row["atTicket"]==0 && (bool?)row["settled"]==true && (int?)row["rolls"]==(change ? 1 : 2) &&
+                (bool?)row["committed"]==!change && (string)row["occasion"]==(change ? "Cancelled" : "Manual") &&
+                (bool?)a["intentArmed"]==true && (int?)b["uses"]-(int?)a["uses"]==(change ? 0 : 1) && payload;
         }
 
         /// <summary>Gunslinger 1 on top of the existing class, through the native level-up controller.</summary>

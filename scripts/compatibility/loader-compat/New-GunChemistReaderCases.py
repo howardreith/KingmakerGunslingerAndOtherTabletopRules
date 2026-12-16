@@ -312,4 +312,20 @@ for mode,setup,why,count in [("wrecked","WO","This firearm is Wrecked.",2),("spe
     check("PaidLabel24",mode,record,[mode,count])
     reject("PaidLabel24",mode,record,[mode,count],{"cursorReadback.active":False,"cursorReadback.source":"v",
            "cursor":expected.split(" · ")[0],"cursorReadback.emitted":"wrong","cursorReadback.hit":"old"})
+stock=dict(blackPowder=3,leadBalls=3,paperCartridges=3)
+empty=dict(instanceHash=7,loadedRounds=0,layerStatus="Absent",observedTicks=5)
+start=dict(item=empty,ammunition=stock,intentArmed=True,uses=11)
+loaded=dict(empty,loadedRounds=1,loadedAmmunition="kmg.ammunition.paper-cartridge",layerStatus="Present")
+end=dict(start,item=loaded,ammunition=dict(stock,paperCartridges=2),uses=10)
+for changed in (False,True):
+    row=dict(before=start,after=start.copy() if changed else end,dual=True,same=True,bound=True,ticket=True,engaged=True,
+             available=2,atTicket=0,settled=True,rolls=1 if changed else 2,committed=not changed,
+             occasion="Cancelled" if changed else "Manual")
+    reason="changed" if changed else "kept"
+    check("ManualHeld26",reason,row,[changed])
+    reject("ManualHeld26",reason,row,[changed],{"bound":False,"ticket":False,"atTicket":1,"rolls":0,"settled":False,
+           "committed":changed,"occasion":"Background","after.uses":7,"after.item.loadedRounds":3,
+           "after.ammunition.paperCartridges":0})
+    if not changed:
+        reject("ManualHeld26",reason,row,[False],{"after.item.loadedAmmunition":"Paper","after.item.layerStatus":"Absent"})
 print(json.dumps(cases))
