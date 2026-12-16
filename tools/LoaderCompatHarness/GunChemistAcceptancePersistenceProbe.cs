@@ -7,6 +7,7 @@ using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Items;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Enums;
+using Kingmaker.PubSubSystem;
 using Kingmaker.Items;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
@@ -702,11 +703,99 @@ namespace KmgLoaderCompatHarness
                 Expect((int)row["after"]["item"]["loadedRounds"] == 1 && (string)row["after"]["item"]["layerStatus"] == "Present" &&
                     (int)row["before"]["uses"] - (int)row["after"]["uses"] == 1 && (bool)row["after"]["intentArmed"],
                     "Lightning Reload: the multiclass Lightning path did not infuse exactly once");
+                // Two drawn early pistols take the dual UnitAttack route for a player attack.
+                // Hold a real ordinary *manual* holster ticket here, without manufacturing a pending attack order.
+                foreach (var wait in ManualHolster26(chemist, reload, ammo, rows)) yield return wait;
             }
             finally
             {
                 ammo.Dispose();
                 Game.Instance.IsPaused = true;
+            }
+        }
+
+        private IEnumerable<object> ManualHolster26(UnitEntityData actor, BlueprintAbility reload,
+            AmmunitionScope ammo, JObject rows)
+        {
+            actor.AutoUseAbility = null;
+            actor.Commands.InterruptAll(true);
+            actor.Descriptor.Stats.HitPoints.AddModifier(2000, (GameLogicComponent)null, ModifierDescriptor.None);
+            var item = Equip(actor, Firearm("Pistol"));
+            var off = new ItemEntityWeapon(Firearm("Pistol"));
+            actor.Body.SecondaryHand.InsertItem(off);
+            actor.View.HandsEquipment.UpdateAll();
+            SetRounds(off, true);
+            HandlingFeats(actor);
+            SelectionToggle(actor).IsOn = false;
+            var foe = ThreateningFoe(actor, actor.Position + Vector3.forward * 1.3f, true);
+            foreach (bool change in new[] { true, false })
+            {
+                var row = new JObject();
+                rows[change ? "manualHeldChanged" : "manualHeldKept"] = row;
+                Game.Instance.IsPaused = false;
+                yield return GameSeconds(6.5);
+                foreach (var w in Engage(actor, foe)) yield return w;
+                yield return GameSeconds(0.25);
+                Game.Instance.IsPaused = true;
+                Toggle(actor).IsOn = true;
+                SetState(item, EmptyNormal());
+                PaperMode(actor, true);
+                ammo.Exactly(3, 3, 3);
+                row["actor"] = actor.UniqueId;
+                row["foe"] = foe.UniqueId;
+                row["engaged"] = actor.CombatState.EngagedBy.Contains(foe) &&
+                    Kingmaker.Controllers.Combat.UnitEngagementExtension.IsEngage(foe, actor);
+                row["available"] = foe.CombatState.AttackOfOpportunityCount;
+                row["off"] = ItemProof(off);
+                row["before"] = ReloadSnapshot(actor, item, Toggle(actor), ammo);
+                var counter = new RollCounter { Attacker = foe, Target = actor };
+                using (EventBus.Subscribe(counter))
+                try
+                {
+                    var command = new UnitUseAbility(new AbilityData(actor.Descriptor.Abilities.GetAbility(reload)),
+                        new TargetWrapper(actor)) { CreatedByPlayer = true };
+                    row["price"] = command.Type.ToString();
+                    row["bound"] = ReferenceEquals(BoundTo(command.Spell), item);
+                    row["dual"] = ReferenceEquals(item,actor.Body.PrimaryHand.MaybeWeapon) &&
+                        ReferenceEquals(off,actor.Body.SecondaryHand.MaybeWeapon);
+                    HoldDispatch(true);
+                    actor.Commands.Run(command);
+                    Game.Instance.IsPaused = false;
+                    double start = Now();
+                    yield return Until("ordinary holster ticket", () => HolsterPending() || Now() > start + 9, 20);
+                    row["ticket"] = HolsterPending() && !LoadingPending() && PendingReservations() == 1;
+                    row["atTicket"] = counter.Count;
+                    row["ticketFrame"] = Time.frameCount;
+                    if (change && (bool)row["ticket"]) PaperMode(actor, false);
+                    HoldDispatch(false);
+                    yield return Until("ordinary holster delivery", () => command.IsFinished &&
+                        (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded) || Now() > start + 22, 42);
+                    yield return GameSeconds(1.5);
+                    Game.Instance.IsPaused = true;
+                    row["terminal"] = command.Result.ToString();
+                    row["settled"] = command.IsFinished && PendingReservations() == 0 &&
+                        (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded);
+                    row["rolls"] = counter.Count;
+                    row["offAfter"] = ItemProof(off);
+                    row["after"] = ReloadSnapshot(actor, item, Toggle(actor), ammo);
+                    row["same"] = ReferenceEquals(item,actor.Body.PrimaryHand.MaybeWeapon) &&
+                        ReferenceEquals(off,actor.Body.SecondaryHand.MaybeWeapon) &&
+                        SamePreviewItem((JObject)row["off"],(JObject)row["offAfter"]);
+                    var b = row["before"];
+                    var a = row["after"];
+                    bool payload = change
+                        ? JToken.DeepEquals(b["ammunition"],a["ammunition"]) &&
+                            SamePreviewItem((JObject)b["item"],(JObject)a["item"])
+                        : (int)a["ammunition"]["paperCartridges"] == 2 && (int)a["ammunition"]["blackPowder"] == 3 &&
+                            (int)a["ammunition"]["leadBalls"] == 3 && (int)a["item"]["loadedRounds"] == 1 &&
+                            (string)a["item"]["loadedAmmunition"] == "Paper" && (string)a["item"]["layerStatus"] == "Present";
+                    Expect((bool)row["dual"] && (bool)row["same"] && (bool)row["bound"] && (bool)row["ticket"] &&
+                        (bool)row["engaged"] && (int)row["available"] >= 2 && (int)row["atTicket"] == 0 &&
+                        (bool)row["settled"] && counter.Count == (change ? 1 : 2) &&
+                        (bool)a["intentArmed"] && (int)b["uses"] - (int)a["uses"] == (change ? 0 : 1) && payload,
+                        "ordinary holster, supply " + (change ? "changed" : "kept"));
+                }
+                finally { HoldDispatch(false); }
             }
         }
 
