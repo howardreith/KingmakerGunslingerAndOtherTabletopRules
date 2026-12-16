@@ -67,7 +67,14 @@ namespace KmgLoaderCompatHarness
                             actor.Body.PrimaryHand.InsertItem(item);
                             foreach (object wait in MixedBrainOrders(actor, target, item, stock, rows,
                                 chemist ? "chemist" : "gunslinger", selectedOnly)) yield return wait;
-                            if (chemist && !selectedOnly) foreach (var w in DelayedOwnership22(actor, stock, rows, false, choicesOnly)) yield return w;
+                            if (chemist && !selectedOnly)
+                            {
+                                // The focused route skipped Recover17, which normally grants the
+                                // matching feat for the Free Paper control. Leave the AI pairs alone.
+                                if (choicesOnly && !actor.Descriptor.HasFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(RapidReloadPistolChoice)))
+                                    AddFeat(actor,RapidReloadPistolChoice);
+                                foreach (var w in DelayedOwnership22(actor, stock, rows, false, choicesOnly)) yield return w;
+                            }
                         }
                         finally
                         {
@@ -1502,10 +1509,12 @@ namespace KmgLoaderCompatHarness
 
         private static JObject WithdrawalState(UnitEntityData actor)
         {
+            var spare = actor.Body.SecondaryHand.MaybeItem as ItemEntityWeapon;
             var cd = actor.CombatState.Cooldown;
             return new JObject { ["uses"] = Uses(actor), ["standard"] = cd.StandardAction, ["move"] = cd.MoveAction,
                 ["swift"] = cd.SwiftAction, ["opportunity"] = cd.AttackOfOpportunity, ["initiative"] = cd.Initiative,
                 ["inventory"] = new AmmunitionScope().Counts(),
+                ["spare"] = Id19(spare), ["spareRounds"] = spare == null ? 0 : (int)ItemProof(spare)["loadedRounds"],
                 ["resumed"] = Counter(Factory19,"AutoReloadResumedAttacks"),
                 ["rounds"] = ItemProof(actor.Body.PrimaryHand.MaybeWeapon)["loadedRounds"] };
         }
@@ -1551,6 +1560,7 @@ namespace KmgLoaderCompatHarness
                 (bool?)row["quoted"] == true && (bool?)row["brain"] == true && (bool?)row["present"] == true &&
                 (bool?)row["acted"] == false && (bool?)row["finished"] == true && (bool?)row["withdrawn"] == true &&
                 (string)row["terminal"] == "Interrupt" && (int?)row["rolls"] == 0 &&
+                (int?)before?["spare"] == (int?)row["off"] && (int?)before?["spareRounds"] == (dual?1:0) &&
                 (int?)before?["rounds"] == 0 && (int?)before["uses"] > 0 &&
                 (int?)before["inventory"]?["leadBalls"] == 1 && (int?)before["inventory"]?["blackPowder"] == 1 &&
                 before["move"] != null && before["standard"] != null && before["swift"] != null && before["resumed"] != null &&
@@ -1590,7 +1600,11 @@ namespace KmgLoaderCompatHarness
                         actor.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"));
                         var off = new ItemEntityWeapon(Firearm("Pistol"));
                         actor.Body.SecondaryHand.InsertItem(off);
-                        SetState(off,EmptyNormal());
+                        // Both empty with only Basic stock is refused by MayConstructAttack
+                        // before the brain can offer an action. Give it a legal alternative
+                        // and keep the preferred primary empty for the standalone auto cast.
+                        SetState(off,PaperLoaded());
+                        SelectionToggle(actor).IsOn = false;
                     }
                     var foe = Dummy(actor, actor.Position+actor.OrientationDirection*5f);
                     var row = new JObject { ["dual"] = dual, ["isolated"] = IsolateAttackWitnesses(actor,foe) };
@@ -1608,6 +1622,9 @@ namespace KmgLoaderCompatHarness
                         var data = actor.AutoUseAbility;
                         int start = observer.Shots.Count;
                         withdrawing = actor;
+                        row["availableAtIssue"] = data != null && ReferenceEquals(actor.GetAvailableAutoUseAbility(),data);
+                        row["initialState"] = WithdrawalState(actor);
+                        row["initialGrit"] = Grit(actor);
                         withdrawal = row;
                         double began = Now();
                         using (var window = new BrainWindow(actor))

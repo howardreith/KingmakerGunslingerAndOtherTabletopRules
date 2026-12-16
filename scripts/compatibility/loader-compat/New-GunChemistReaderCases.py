@@ -394,6 +394,8 @@ for name in ("normal","full","armDuring","offDuring"):
                fullAttackInfusions=paid,liveDischarges=paid+1,ammunitionBefore=dict(paperCartridges=6),
                ammunitionAfter=dict(paperCartridges=4),itemBefore=dict(instanceHash=10,loadedRounds=1,record=";modifier=1;"),
                commandHash=11,commandId=11,actorId="a",targetId="t",reloads=steps,boundRolls=rolls)
+    check("LiveSequenceReceipts",name,dict(row,commandResult="Interrupt"),[name])
+    reject("LiveSequenceReceipts",name,row,[name],{"boundRolls.2.commandId":0,"reloads.1.succeeded":False})
     check("CompleteLiveSequence",name,row,[name])
     reject("CompleteLiveSequence",name,row,[name],{"commandResult":"Interrupt","finishedInTime":False,
         "plannedAttacks":4,"attackRolls":4,"bab":11,"haste":False,"fullBefore":not full,"nextChanged":repeats,
@@ -434,13 +436,13 @@ reject("LiveReactionChoice","during",row,[],{"duringReaction.stillReserved":Fals
        "duringReaction.after":False,"duringReaction.quoted":False,"afterA.instanceHash":16,"ticketSettled":False,
        "afterA.record":";modifier=0;","commitFrame":4,"usesAfterA":6,"stockAfterA.paperCartridges":1})
 for dual in (False,True):
-    state = dict(rounds=0,uses=9,standard=0,move=0,swift=0,resumed=1,inventory=dict(leadBalls=1,blackPowder=1))
+    state = dict(spare=102 if dual else 0,spareRounds=int(dual),rounds=0,uses=9,standard=0,move=0,swift=0,resumed=1,inventory=dict(leadBalls=1,blackPowder=1))
     row=dict(before=state,after=deepcopy(state),selected=True,initiallyActed=False,bound=not dual,noOrder=True,
              quoted=True,brain=True,present=True,acted=False,finished=True,withdrawn=True,terminal="Interrupt",
              rolls=0,gun=101,off=102 if dual else 0,sameSlot=True,manualResult="Success",manualActed=True,manualPurpose="Manual",manualUses=8,
              manualItem=dict(instanceHash=101,loadedRounds=1,layerStatus="Present"),manualStock=dict(leadBalls=0,blackPowder=0))
     check("ValidWithdrawal",str(dual),row,[dual])
-    reject("ValidWithdrawal",str(dual),row,[dual],{"initiallyActed":True,"bound":dual,"noOrder":False,
+    reject("ValidWithdrawal",str(dual),row,[dual],{"initiallyActed":True,"bound":dual,"noOrder":False,"before.spare":19,"after.spareRounds":2,
           "acted":True,"after.move":3,"after.uses":8,"after.resumed":2,"after.inventory.leadBalls":0,
           "sameSlot":False,"manualItem.instanceHash":103,"off":0 if dual else 102,"manualPurpose":"AutoUse","manualResult":"Interrupt","manualUses":7})
 print(json.dumps(cases))
