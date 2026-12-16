@@ -302,4 +302,14 @@ check("Continuation24","same",dict(case,mode="newOrder",secondClick=True),[],Fal
 check("Continuation24","interrupted",dict(case,mode="cancelB",rolls=[],continuations=[],actorRolls=0),[])
 check("Continuation24","lost",dict(case,mode="lost",rolls=[],continuations=[],actorRolls=0),[])
 check("Continuation24","valid",dict(case,mode="valid",continuations=[dict(continuation,reload=4,binding=5,submission=10)]),[])
+check("CompleteHands22","decision without a frame",dict(last,cursorDecision=dict(label=label,stable=True),cursor=None),["cursor","autoPaid"],False)
+for mode,setup,why,count in [("wrecked","WO","This firearm is Wrecked.",2),("spent","EP","Test already fired an infused shot this round.",1),
+                             ("dry","EO","No paper cartridges.",1),("both","OO","No paper cartridges.",2)]:
+    loads={"W":"Empty","P":"Loaded · Paper · Infused","O":"Loaded · Paper · Ordinary","E":"Empty"}
+    expected=("1 shot" if count==1 else "×2")+" · Main hand · "+loads[setup[0]]+"\nNext reload · Paper · Free\nOff hand · "+loads[setup[1]]+"\nNext reload · Paper · Free\n"+why
+    readback=dict(ui,emitted=expected,rawText=expected,text=expected)
+    record=dict(actor="u",actorName="Test",target="t",cursorReadback=readback,setup=setup,cursor=expected)
+    check("PaidLabel24",mode,record,[mode,count])
+    reject("PaidLabel24",mode,record,[mode,count],{"cursorReadback.active":False,"cursorReadback.source":"v",
+           "cursor":expected.split(" · ")[0],"cursorReadback.emitted":"wrong","cursorReadback.hit":"old"})
 print(json.dumps(cases))

@@ -21,7 +21,7 @@ namespace KmgLoaderCompatHarness
     {
         private const string RapidReloadPistolFeat = "070f4f07b5164d8a82d647a93539746d";
 
-        private IEnumerator<object> GunChemistFastOrdnance(bool playerOnly = false)
+        private IEnumerator<object> GunChemistFastOrdnance(bool playerOnly = false,bool contactsOnly=false)
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
@@ -65,12 +65,17 @@ namespace KmgLoaderCompatHarness
             Record["fullAttacks"] = rows;
             try
             {
+                if (contactsOnly)
+                {
+                    foreach(var w in ObserveContacts(chemist,target,pistol,resource,nextReload,set,rows)) yield return w;
+                    yield break;
+                }
                 if (playerOnly)
                 {
-                    // The paired order comparison can be run without the lower-level attack matrix.
+                    rows["inputRoute"]=handlerOnly24?"handler only":"pointer hover and handler";
                     foreach (object step in Round2Step("desktop",rows,()=>PlayerFollowUps(rows,ammunition,rapid))) yield return step;
                     // Counter and impact checks have their own outcomes and fixture.
-                    rows["desktopCompleted"]=rows["desktopFault"]==null &&
+                    rows[handlerOnly24?"handlerCompleted":"desktopCompleted"]=rows["desktopFault"]==null &&
                         (bool?)rows["playerOrders"]?["chemist-basic"]?["handled"]==true;
                     Game.Instance.IsPaused = false;
                     ammunition.Exactly(20, 20, 20);
@@ -83,7 +88,7 @@ namespace KmgLoaderCompatHarness
                         !Game.Instance.Player.MainCharacter.Value.IsInCombat,30);
                     foreach (var w in Round2Step("party",rows,()=>Counters22(chemist,pistol,resource,ammunition,rows))) yield return w;
                     Expect(rows["partyFault"]==null && rows["counters"]?["rest"]!=null,"missing independent rest observation");
-                    Expect((bool)rows["desktopCompleted"],"desktop did not complete a Basic handler click");
+                    Expect((bool)rows[handlerOnly24?"handlerCompleted":"desktopCompleted"],"missing Basic handler click");
                     yield break;
                 }
                 // Warm-up: an ordinary single shot starts combat.
@@ -475,9 +480,42 @@ namespace KmgLoaderCompatHarness
                 ["banners"]=Counter(Eligibility17,"BannerCount")
             };
         }
+        private bool handlerOnly24;
+
+        private bool HandlerTarget24(Pointer22 pointer,UnitEntityData target)
+        {
+            return handlerOnly24 || pointer.Ready() && ReferenceEquals(Hit22(),target);
+        }
+
+        // The isolated handler fixture reads the decision directly using the
+        // engine's actual hand sequence. This is never emitted or rendered evidence.
+        private void Decision24(UnitEntityData actor,ItemEntityWeapon main,ItemEntityWeapon off,
+            AmmunitionScope stock,JObject row,string key)
+        {
+            var before=HoverState22(actor,stock);
+            var a=ItemProof(main);
+            var b=off==null?null:ItemProof(off);
+            var order=Order17(actor);
+            var items=order.Select(s=>(string)s["hand"]=="primary"?main:
+                (string)s["hand"]=="secondary"?off:null).ToList();
+            object[] args={actor,items,null,false};
+            int count=(int)Product(PreviewType).GetMethod("Count",Any).Invoke(null,args);
+            var stable=JToken.DeepEquals(before,HoverState22(actor,stock)) && SamePreviewItem(a,ItemProof(main)) &&
+                (off==null || SamePreviewItem(b,ItemProof(off)));
+            row[key+"Decision"]=new JObject { ["count"]=count,["label"]=(string)args[2],["order"]=order,
+                ["stable"]=stable,["route"]="Count / direct game handler",["visible"]=false };
+            Expect(stable && args[2]!=null,"read-only decision "+key);
+        }
+
+        private string DecisionText24(JObject row,string key)
+        {
+            return handlerOnly24 ? (string)row[key+"Decision"]?["label"] : (string)row[key];
+        }
+
         private IEnumerable<object> Hover22(UnitEntityData actor,UnitEntityData target, ItemEntityWeapon main,
             ItemEntityWeapon off,AmmunitionScope stock, JObject row,string key,string name,Pointer22 pointer)
         {
+            if (handlerOnly24) { Decision24(actor,main,off,stock,row,key); yield break; }
             var rig = UnityEngine.Object.FindObjectOfType<Kingmaker.View.CameraRig>();
             if (rig == null || rig.Camera == null) throw new InvalidOperationException("Missing desktop camera");
             if (!pointer.Ready())
@@ -593,6 +631,11 @@ namespace KmgLoaderCompatHarness
 
         internal static bool CompleteHands22(JObject row, string key, string mode)
         {
+            return MatchCompleteHands22(row,key,mode,false);
+        }
+
+        private static bool MatchCompleteHands22(JObject row, string key, string mode,bool decision)
+        {
             bool zero=key=="zeroCursor";
             bool reverse=(string)row["setup"]=="PE";
             bool grit=mode=="grit";
@@ -603,6 +646,8 @@ namespace KmgLoaderCompatHarness
                 reverse?"No ammunition left.":"One infused shot per round.";
             string expected=count+" · Main hand · "+a+"\nNext reload · Paper · Free\nOff hand · "+b+
                 "\nNext reload · Paper · Free\n"+why;
+            if (decision && row[key+"Decision"]!=null)
+                return (string)row[key+"Decision"]["label"]==expected && (bool?)row[key+"Decision"]["stable"]==true;
             return (string)row[key]==expected && Visible22((JObject)row[key+"Readback"],(string)row["actor"],
                 (string)row["target"],expected) && (zero ? (int?)row["zeroGrit"]==0 :
                 (string)row["setup"]==(reverse?"PE":"EP") && (bool?)row["handled"]==true &&
@@ -674,7 +719,7 @@ namespace KmgLoaderCompatHarness
                 using(var p = new Pointer22())
                 {
                     foreach(var w in Hover22(who,foe,item,null,stock,row,"cursor","refusal-"+mode,p)) yield return w;
-                    string label=(string)row["cursor"];
+                    string label=DecisionText24(row,"cursor");
                     long count=Counter(Eligibility17,"BannerCount");
                     row["blocked"]=(bool)blocked.Invoke(null,new object[]{who});
                     row["bannerDelta"]=Counter(Eligibility17,"BannerCount")-count;
@@ -683,14 +728,15 @@ namespace KmgLoaderCompatHarness
                         row["warning"]=(string)ProductStatic(Eligibility17,"LastBanner");
                         row["recipient"]=(string)ProductStatic(Eligibility17,"LastBannerActor");
                     }
-                    row["sameTarget"]=p.Ready() && ReferenceEquals(Hit22(),foe);
-                    row["handled"]=(bool)row["sameTarget"] && new Kingmaker.Controllers.Clicks.Handlers.ClickUnitHandler()
+                    row["sameTarget"]=!handlerOnly24 && p.Ready() && ReferenceEquals(Hit22(),foe);
+                    row["handled"]=(handlerOnly24 || (bool)row["sameTarget"]) && new Kingmaker.Controllers.Clicks.Handlers.ClickUnitHandler()
                         .OnClick(foe.View.gameObject,foe.Position,0);
                     row["queued"]=new JArray(who.Commands.Raw.Where(x=>x!=null && !x.IsFinished).Select(c=>c.GetType().Name));
                     row["accepted"]=row["queued"].Any();
-                    row["visual"]=label!=null && label.EndsWith("\n"+expected,StringComparison.Ordinal) &&
+                    row["reasonMatches"]=label!=null && label.EndsWith("\n"+expected,StringComparison.Ordinal) &&
                         label.Contains("\nNext reload · ") && (mode=="other"?!label.StartsWith("×0"):label.StartsWith("×0 · "));
-                    Expect((bool)row["visual"] && (bool)row["sameTarget"] && (bool)row["blocked"]==(mode!="other") &&
+                    row["visual"]=!handlerOnly24 && (bool)row["reasonMatches"];
+                    Expect((bool)row["reasonMatches"] && (handlerOnly24 || (bool)row["sameTarget"]) && (bool)row["blocked"]==(mode!="other") &&
                         (bool)row["accepted"]==(mode=="other") && (mode!="class" || !MayFire(who)) &&
                         (mode!="spent" || UsedAllowance(who)), "refusal "+mode);
                 }
@@ -768,13 +814,14 @@ namespace KmgLoaderCompatHarness
                     using (var pointer = new Pointer22())
                     {
                         foreach(var w in Hover22(unit,foe,item,null,stock,row,"cursor",label,pointer)) yield return w;
-                        if (!HasControl23(row))
+                        if (!handlerOnly24 && !HasControl23(row))
                         {
                             Expect(false,"Desktop control failed, inspect focus, hit and rendered hierarchy before matrix");
                             yield break;
                         }
-                        row["sameTarget"]=pointer.Ready() && ReferenceEquals(Hit22(),foe);
-                        row["handled"]=(bool)row["sameTarget"] && new Kingmaker.Controllers.Clicks.Handlers.ClickUnitHandler()
+                        row["inputRoute"]=handlerOnly24?"handler only":"pointer hover and handler";
+                        row["sameTarget"]=!handlerOnly24 && pointer.Ready() && ReferenceEquals(Hit22(),foe);
+                        row["handled"]=(handlerOnly24 || (bool)row["sameTarget"]) && new Kingmaker.Controllers.Clicks.Handlers.ClickUnitHandler()
                             .OnClick(foe.View.gameObject,foe.Position,0);
                     }
                     var command = unit.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(c => !c.IsFinished);
@@ -822,9 +869,10 @@ namespace KmgLoaderCompatHarness
                             (paper?"Paper · Free":"Basic · Move\nReloading takes a move action.");
                         row["expected"]=expected;
                         row["emittedCorrect"]=(string)row["cursorEmitted"]==expected;
-                        Expect((bool)row["emittedCorrect"] && (string)row["cursor"]==expected,label+" exact label");
+                        Expect(DecisionText24(row,"cursor")==expected && (handlerOnly24 || (bool)row["emittedCorrect"]),label+" exact label");
                     }
-                    Expect((bool)row["visible"],label + " cursor, command, action or discharge mismatch");
+                    Expect(handlerOnly24 ? (bool)row["mechanics"] && (int?)row["cursorDecision"]["count"]==available :
+                        (bool)row["visible"],label + " decision, command, action or discharge mismatch");
                 }
                 // Same equipment throughout. Query the real cursor on each change in
                 // the paused frame, so a timer-only cache cannot satisfy this check.
@@ -869,13 +917,13 @@ namespace KmgLoaderCompatHarness
                 using (var pointer = new Pointer22())
                     foreach (var w in Hover22(unit,foe,item,null,stock,transitions,"after",gunChemist?"chemist":"gunslinger",pointer))
                         yield return w;
-                Expect(((string)transitions["before"] ?? "").StartsWith("1 shot · ") &&
-                    ((string)transitions["haste"] ?? "").StartsWith("×2 · ") &&
-                    ((string)transitions["both"] ?? "").StartsWith("×3 · ") &&
-                    ((string)transitions["oneSpare"] ?? "").StartsWith("×2 · ") &&
-                    ((string)transitions["oneSpare"] ?? "").Contains("No ammunition left.") &&
-                    ((string)transitions["rapid"] ?? "").StartsWith("×2 · ") &&
-                    (string)transitions["after"] == (string)transitions["before"], "cursor order did not follow live effects");
+                Expect((DecisionText24(transitions,"before") ?? "").StartsWith("1 shot · ") &&
+                    (DecisionText24(transitions,"haste") ?? "").StartsWith("×2 · ") &&
+                    (DecisionText24(transitions,"both") ?? "").StartsWith("×3 · ") &&
+                    (DecisionText24(transitions,"oneSpare") ?? "").StartsWith("×2 · ") &&
+                    (DecisionText24(transitions,"oneSpare") ?? "").Contains("No ammunition left.") &&
+                    (DecisionText24(transitions,"rapid") ?? "").StartsWith("×2 · ") &&
+                    DecisionText24(transitions,"after") == DecisionText24(transitions,"before"), "cursor order did not follow live effects");
                 if(gunChemist) foreach(var w in Refusal22(unit,foe,stock,controls)) yield return w;
                 }
                 finally
