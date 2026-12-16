@@ -467,4 +467,12 @@ check("ModeTooltipMatches","full",dict(visibleText=["Infuse opening and manual r
 check("ModeTooltipMatches","wrong key",tooltip,["GunChemist_InfuseFullAttack"],False)
 check("ModeTooltipMatches","old ending",dict(visibleText=[intro]),[mode_key],False)
 check("ModeTooltipMatches","cut short",dict(visibleText=[intro+" "+tail[:-10]]),[mode_key],False)
+rules = ["gun-chemist-ui-rules-"+key+".png" for key in
+         ("basic","paper","flare","dragon","feature","kit","ordinary","stable","expired","stowed","transferred","breath")]
+menu = ["gun-chemist-ui-craft-ammunition-menu.png","gun-chemist-ui-paper-menu-payment.png"]
+check("RulesPhotoSet","wallet and rules",dict(screenshots=rules+menu),[])
+check("RulesPhotoSet","old set",dict(screenshots=rules),[],False)
+check("RulesPhotoSet","duplicate",dict(screenshots=rules+[menu[0]]*2),[],False)
+check("RulesPhotoSet","wrong image",dict(screenshots=rules+[menu[0],"unrelated.png"]),[],False)
+check("RulesPhotoSet","extra image",dict(screenshots=rules+menu+[menu[1]]),[],False)
 print(json.dumps(cases))

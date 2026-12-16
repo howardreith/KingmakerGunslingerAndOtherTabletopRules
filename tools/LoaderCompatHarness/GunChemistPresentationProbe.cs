@@ -477,6 +477,17 @@ namespace KmgLoaderCompatHarness
             finally { if (group.ToggleState) group.OnClick(); }
         }
 
+        private static bool RulesPhotoSet(JObject row)
+        {
+            var photos = row["screenshots"] as JArray;
+            if (photos == null) return false;
+            var expected = new[] { "craft-ammunition-menu", "paper-menu-payment",
+                "rules-basic", "rules-paper", "rules-flare", "rules-dragon", "rules-feature", "rules-kit",
+                "rules-ordinary", "rules-stable", "rules-expired", "rules-stowed", "rules-transferred", "rules-breath" };
+            var names = new HashSet<string>(expected.Select(key=>"gun-chemist-ui-"+key+".png"),StringComparer.Ordinal);
+            return photos.Count == names.Count && names.SetEquals(photos.Values<string>());
+        }
+
         private IEnumerator<object> GunChemistRulesUi()
         {
             var photos = new JArray();
@@ -602,7 +613,7 @@ namespace KmgLoaderCompatHarness
                 breath.IsOn = false;
                 foreach (object w in InventoryRulesTip(chemist, cone, "breath", "natural 1 on either damage die", rows, photos)) yield return w;
             }
-            Expect(photos.Count == 12 && photos.All(p => ((string)p).EndsWith(".png")), "F27 capture set incomplete");
+            Expect(RulesPhotoSet(rows), "F27 capture set incomplete");
         }
 
         private IEnumerator<object> GunChemistPresentation()
