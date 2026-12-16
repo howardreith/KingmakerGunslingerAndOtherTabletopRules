@@ -53,8 +53,9 @@ namespace KingmakerGunslinger.Deeds
             }
             // A command whose action or ammunition profile changed since it was priced is refused before anything is
             // offered: the holster's reaction is not provoked for a reload that would be refused.
-            string priceDetail;
-            if (!LightningReloadPresentation.MatchesPrice(context.Ability,
+            string priceDetail = null;
+            if (!Firing.EmptyFirearmAttackCommandPatch.MayDeliver(context, item) ||
+                !LightningReloadPresentation.MatchesPrice(context.Ability,
                 LightningReloadRuntime.Evaluate(caster, item, BlackPowder, LeadBall, UsedMarker, false), out priceDetail))
             {
                 Log("lightning.price-changed", priceDetail + ";stage=before-holster;The command's action or ammunition changed; nothing was provoked and Lightning Reload was not committed.");
@@ -93,7 +94,7 @@ namespace KingmakerGunslinger.Deeds
                     ";Lightning Reload was not committed.");
             else if (ticket != null && !ticket.Authorizes)
                 Log("lightning.handling-unresolved", "The holster reaction did not resolve; Lightning Reload was not committed.");
-            else if (!CanAct(context))
+            else if (!CanAct(context) || !Firing.EmptyFirearmAttackCommandPatch.MayDeliver(context, item))
                 Log("lightning.handling-interrupted", "The caster could not act after the holster reaction; Lightning Reload was not committed.");
             else if (!LightningReloadPresentation.MatchesPrice(context.Ability,
                 LightningReloadRuntime.Evaluate(caster, item, BlackPowder, LeadBall, UsedMarker, false), out priceDetail))

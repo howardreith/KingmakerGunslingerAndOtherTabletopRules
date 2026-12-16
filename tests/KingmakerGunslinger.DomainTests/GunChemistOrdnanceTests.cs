@@ -179,6 +179,60 @@ namespace KingmakerGunslinger.DomainTests
                 ledger.MayResume(actor, item, ledger.Epoch(actor, item), ledger.Submission(actor), null)), "suppressed after break");
         }
 
+        internal static void PreviewBeforeProvocation()
+        {
+            object actor = new object(), item = new object(), command = new object();
+            object context = new object(), spell = new object();
+            foreach (bool? opening in new bool?[] { true, null })
+            foreach (bool earlyEnd in new[] { true, false })
+            {
+                var cast = new ReloadCast(command, actor, item, spell);
+                if (earlyEnd) Assertions.Equal(ReloadSignal.Wait, cast.End(context, true), "retired");
+                Assertions.False(cast.CanDeliver(command, context, new object(), actor, item, spell, opening),
+                    "foreign delivery cannot reserve");
+                Assertions.False(cast.CanDeliver(command, context, context, actor, new object(), spell, opening),
+                    "swapped item cannot reserve");
+                for (int i = 0; i < 3; i++)
+                    Assertions.True(cast.CanDeliver(command, context, context, actor, item, spell, opening),
+                        "holster, loading and commit checks do not spend");
+                Assertions.False(cast.Committed || cast.Terminal, "preview is not a claim");
+                Assertions.Equal(opening == true ? ReloadOccasion.Opening : ReloadOccasion.Manual,
+                    cast.Claim(command, context, context, actor, item, spell, true, opening), "still authorized");
+                Assertions.False(cast.CanDeliver(command, context, context, actor, item, spell, opening), "no replay");
+            }
+            foreach (bool duringHolster in new[] { false, true })
+            {
+                var cast = new ReloadCast(command, actor, item, spell);
+                cast.End(context, true);
+                int reservations = 0;
+                if (cast.CanDeliver(command, context, context, actor, item, spell, duringHolster)) reservations++;
+                if (cast.CanDeliver(command, context, context, actor, item, spell, false)) reservations++;
+                Assertions.Equal(duringHolster ? 1 : 0, reservations, "no new reaction after loss");
+                Assertions.Equal(ReloadSignal.Cancel, cast.Delivered(context, item, false), "late failure");
+                Assertions.False(cast.CanDeliver(command, context, context, actor, item, spell, true), "terminal");
+            }
+        }
+
+        internal static void CurrentAttackReason()
+        {
+            const string off = "Automatic reload is off.";
+            foreach (bool alternative in new[] { false, true })
+            foreach (string test in new[] { "class", "wrecked", "cone", "spent", "empty", "depleted" })
+            {
+                bool blocked = test == "class" || test == "cone" || test == "spent";
+                var supply = blocked ? EmptyFirearmCommandDisposition.Allow :
+                    test == "wrecked" ? EmptyFirearmCommandDisposition.RejectWrecked : EmptyFirearmCommandDisposition.RejectUnloaded;
+                var decision = AutomaticAttackPolicy.Resolve(supply, false, true, blocked, () => alternative);
+                string expected = alternative ? "Other attack only." : test == "class" ?
+                    "This character cannot fire this weapon right now." : test == "wrecked" ? "This firearm is Wrecked." :
+                    test == "cone" ? "Dragon’s Breath requires the cone action." : test == "spent" ?
+                    "One infused shot per round." : test == "empty" ? off : "No loose ammunition.";
+                Assertions.Equal(alternative, AutomaticAttackPolicy.SuppliesCommand(decision), test);
+                Assertions.Equal(expected, AutomaticAttackPolicy.CurrentRefusal(decision, test != "class",
+                    test == "cone", test == "depleted" ? "No loose ammunition." : off), test + " reason");
+            }
+        }
+
         internal static void FailedDelivery()
         {
             object command = new object(), actor = new object(), item = new object(), spell = new object(), c = new object();

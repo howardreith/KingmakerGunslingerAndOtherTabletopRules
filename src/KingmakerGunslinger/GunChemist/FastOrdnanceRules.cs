@@ -102,14 +102,23 @@ namespace KingmakerGunslinger.GunChemist
             return !ownsOrder && selected && sameBinding && current;
         }
 
+        // A handling step can provoke before the item transaction starts. Inspect
+        // the same authority each time without pinning context or spending a claim.
+        internal bool CanDeliver(object command, object actual, object supplied, object actor,
+            object item, object spell, bool? opening)
+        {
+            return !Terminal && !claimed && opening != false && item != null && ReferenceEquals(Item, item) &&
+                Matches(command, actual, supplied, actor, spell);
+        }
+
         internal ReloadOccasion Claim(object command, object actual, object supplied, object actor, object item,
             object spell, bool player, bool? opening)
         {
-            if (Terminal || claimed || item == null || !ReferenceEquals(Item, item) ||
-                !Matches(command, actual, supplied, actor, spell)) return ReloadOccasion.Cancelled;
+            if (!CanDeliver(command, actual, supplied, actor, item, spell, opening))
+                return ReloadOccasion.Cancelled;
             Context = supplied;
             claimed = true;
-            Classification = opening.HasValue ? (opening.Value ? ReloadOccasion.Opening : ReloadOccasion.Cancelled)
+            Classification = opening == true ? ReloadOccasion.Opening
                 : player ? ReloadOccasion.Manual : ReloadOccasion.Background;
             return Classification;
         }

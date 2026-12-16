@@ -55,6 +55,19 @@ namespace KingmakerGunslinger.Firing
             return cone ? "Dragon’s Breath requires the cone action." : "One infused shot per round.";
         }
 
+        // The selected next reload describes future cost. Only an empty item
+        // can use that information to explain why this order cannot proceed.
+        internal static string CurrentRefusal(EmptyFirearmCommandDisposition disposition, bool authorized,
+            bool cone, string reloadReason)
+        {
+            if (disposition == EmptyFirearmCommandDisposition.UseOther) return "Other attack only.";
+            if (disposition == EmptyFirearmCommandDisposition.RejectNoClassGrit)
+                return OrderRefusal(authorized, cone);
+            if (disposition == EmptyFirearmCommandDisposition.RejectUnloaded && !string.IsNullOrEmpty(reloadReason))
+                return reloadReason;
+            return Refusal(disposition);
+        }
+
         internal static string Refusal(EmptyFirearmCommandDisposition disposition)
         {
             switch (disposition)

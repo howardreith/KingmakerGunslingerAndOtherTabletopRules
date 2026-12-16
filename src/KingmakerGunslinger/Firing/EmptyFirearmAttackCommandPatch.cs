@@ -284,13 +284,28 @@ namespace KingmakerGunslinger.Firing
         internal static GunChemist.ReloadOccasion Purpose(AbilityExecutionContext context,
             UnitDescriptor actor, Kingmaker.Items.ItemEntityWeapon weapon, AbilityData spell)
         {
+            return ResolveDelivery(context, actor, weapon, spell, true);
+        }
+
+        internal static bool MayDeliver(AbilityExecutionContext context, Kingmaker.Items.ItemEntityWeapon weapon)
+        {
+            return ResolveDelivery(context, context?.Caster?.Descriptor, weapon, context?.Ability, false) !=
+                GunChemist.ReloadOccasion.Cancelled;
+        }
+
+        private static GunChemist.ReloadOccasion ResolveDelivery(AbilityExecutionContext context,
+            UnitDescriptor actor, Kingmaker.Items.ItemEntityWeapon weapon, AbilityData spell, bool commit)
+        {
+            if (context == null || actor == null || actor.Unit == null || weapon == null || spell == null ||
+                !ReferenceEquals(context.Ability, spell) || !ReferenceEquals(context.Caster, actor.Unit) ||
+                !ReferenceEquals(spell.Caster, actor) || actor.State.IsDead || !actor.State.CanAct ||
+                NativeFirearmAttackOrder.SimulatingInput)
+                return GunChemist.ReloadOccasion.Cancelled;
             var cast = Cast(spell);
             if (cast == null) return GunChemist.ReloadOccasion.Background;
             var command = (UnitUseAbility)cast.Command;
             var binding = NativeFirearmAttackOrder.Get(command);
-            if (context == null || !ReferenceEquals(context.Ability, spell) ||
-                !ReferenceEquals(command.Executor, actor.Unit) || !ReferenceEquals(context.Caster, actor.Unit) ||
-                !ReferenceEquals(command.Spell, spell) || NativeFirearmAttackOrder.SimulatingInput ||
+            if (!ReferenceEquals(command.Executor, actor.Unit) || !ReferenceEquals(command.Spell, spell) ||
                 command.IsFinished && command.Result != UnitCommand.ResultType.Success ||
                 binding != null && (binding.Preview || binding.Proposal))
                 return GunChemist.ReloadOccasion.Cancelled;
@@ -300,6 +315,9 @@ namespace KingmakerGunslinger.Firing
                 ReferenceEquals(binding.Actor, actor.Unit) && ReferenceEquals(binding.Weapon, weapon),
                 NativeFirearmAttackOrder.MayResume(binding)))
                 return GunChemist.ReloadOccasion.Cancelled;
+            if (!commit)
+                return cast.CanDeliver(command, command.ExecutionProcess?.Context, context, actor, weapon, spell, opening)
+                    ? GunChemist.ReloadOccasion.Background : GunChemist.ReloadOccasion.Cancelled;
             return cast.Claim(command, command.ExecutionProcess?.Context, context, actor, weapon, spell,
                 command.CreatedByPlayer && binding == null, opening);
         }

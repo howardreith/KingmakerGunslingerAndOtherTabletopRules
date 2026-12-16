@@ -2375,6 +2375,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.savant-discriminating-check", GunChemistResolutionTests.DiscriminatingCheckFromTheMission),
             Case("gun-chemist.pr288-opening", GunChemistOrdnanceTests.OrderCommit),
             Case("firearm-order.delayed-predecessor", FirearmAttackOrderLedgerTests.DelayedFailureAfterTransfer),
+            Case("gun-chemist.c22-reaction-authority", GunChemistOrdnanceTests.PreviewBeforeProvocation),
+            Case("gun-chemist.c22-current-refusal", GunChemistOrdnanceTests.CurrentAttackReason),
             Case("gun-chemist.c20-SubmittedBackground", GunChemistOrdnanceTests.SubmittedBackground),
             Case("gun-chemist.c19-FailedDelivery", GunChemistOrdnanceTests.FailedDelivery),
             Case("gun-chemist.c19-DeferredTarget", GunChemistOrdnanceTests.DeferredTarget),

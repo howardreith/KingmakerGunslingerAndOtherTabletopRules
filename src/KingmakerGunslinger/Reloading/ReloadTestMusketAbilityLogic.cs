@@ -163,7 +163,8 @@ namespace KingmakerGunslinger.Reloading
                 if (!ReferenceEquals(now.Weapon, provoked.Weapon) || now.Plan == null || provoked.Plan == null ||
                     !ReferenceEquals(now.Plan.Profile, provoked.Plan.Profile) || now.Plan.Action != provoked.Plan.Action ||
                     ReloadTestMusketRuntime.HandlingAdded(provoked, now) ||
-                    !ReloadQueuedPlanBinding.IsCurrent(context.Ability, now.Plan))
+                    !ReloadQueuedPlanBinding.IsCurrent(context.Ability, now.Plan) ||
+                    !Firing.EmptyFirearmAttackCommandPatch.MayDeliver(context, now.Weapon))
                 {
                     RecordUnavailable(ReloadPlayerFacingReasonPolicy.ForQueuedPlanChange(),
                         "loading.not-provoked: the reload's item, ammunition or action changed during the holster reactions.");
@@ -220,7 +221,8 @@ namespace KingmakerGunslinger.Reloading
                     RecordUnavailable(availability.Reason, availability.TechnicalReason);
                     return null;
                 }
-                if (!ReloadQueuedPlanBinding.IsCurrent(context.Ability, availability.Plan))
+                if (!ReloadQueuedPlanBinding.IsCurrent(context.Ability, availability.Plan) ||
+                    !Firing.EmptyFirearmAttackCommandPatch.MayDeliver(context, availability.Weapon))
                 {
                     RecordUnavailable(ReloadPlayerFacingReasonPolicy.ForQueuedPlanChange(),
                         "The queued reload plan no longer matches the current paper-cartridge mode or target firearm.");
@@ -265,7 +267,8 @@ namespace KingmakerGunslinger.Reloading
                     !ReferenceEquals(availability.Plan.Profile, provoked.Plan.Profile) ||
                     availability.Plan.Action != provoked.Plan.Action ||
                     ReloadTestMusketRuntime.HandlingAdded(provoked, availability) ||
-                    !ReloadQueuedPlanBinding.IsCurrent(context.Ability, availability.Plan))
+                    !ReloadQueuedPlanBinding.IsCurrent(context.Ability, availability.Plan) ||
+                    !Firing.EmptyFirearmAttackCommandPatch.MayDeliver(context, availability.Weapon))
                 {
                     RecordUnavailable(ReloadPlayerFacingReasonPolicy.ForQueuedPlanChange(),
                         "The reload's item, ammunition or action changed while its reactions resolved.");
