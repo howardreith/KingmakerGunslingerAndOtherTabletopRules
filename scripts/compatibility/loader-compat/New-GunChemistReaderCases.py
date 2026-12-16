@@ -232,4 +232,31 @@ reject("ValidPaidReaction22","paid",event,[],{
     "beforeSpend.1.loadedRounds":0,"itemsAfter.0.instanceHash":5})
 check("ValidPaidReaction22","extra bound attack",
       dict(event,attackRolls=2,commits=[shot,dict(shot,roll=47,receipt=52,ordinal=1)]),[],False)
+# Rendered evidence is stricter than the count or the emitted string alone.
+for orientation,expected in (
+        ("EP", label),
+        ("PE","×2 · Main hand · Loaded · Paper · Infused\nNext reload · Paper · Free\nOff hand · Empty\nNext reload · Paper · Free\nNo ammunition left."),
+        ("grit","×0 · Main hand · Empty\nNext reload · Paper · Free\nOff hand · Empty\nNext reload · Paper · Free\nBoth hands are occupied. Put one weapon away first to free a hand for reloading."),
+        ("regain","1 shot · Main hand · Loaded · Paper · Ordinary\nNext reload · Paper · Free\nOff hand · Empty\nNext reload · Paper · Free\nBoth hands are occupied. Put one weapon away first to free a hand for reloading.")):
+    key = "cursor" if orientation in ("EP","PE") else "zeroCursor"
+    args = [key,orientation if key=="zeroCursor" else "autoPaid"]
+    ui = dict(source="u",hit="t",cursorTarget="t",cursorType="AttackCursor",focused=True,inGui=False,
+              gamepad=False,selected=["u"],active=True,canvas=True,culled=False,alpha=1,onScreen=True,
+              emitted=expected,rawText=expected,text=expected,held=True,stable=True,image=True)
+    sample=dict(last,setup=orientation,zeroGrit=0)
+    sample[key]=expected
+    readback=key+"Readback"
+    sample[readback]=ui
+    check("CompleteHands22",orientation,sample,args)
+    reject("CompleteHands22",orientation,sample,args,
+           {readback+"."+k:v for k,v in dict(source="old",hit="b",cursorTarget="b",selected=["old"],
+            cursorType="other",focused=False,gamepad=True,active=False,held=False,stable=False,
+            canvas=False,culled=True,alpha=0,onScreen=False,image=False,inGui=True).items()})
+    for wrong in (expected.split(" · ")[0],expected.replace("Main hand","Off hand"),
+                  expected.replace("Next reload · Paper","Next reload · Basic"),expected.replace("Free","Move"),
+                  expected.replace("Empty","Loaded · Paper · Ordinary"),expected.rsplit("\n",1)[0]):
+        changed=deepcopy(sample)
+        changed[key]=wrong
+        changed[readback].update(text=wrong,rawText=wrong,emitted=wrong)
+        check("CompleteHands22",orientation+" altered output",changed,args,False)
 print(json.dumps(cases))

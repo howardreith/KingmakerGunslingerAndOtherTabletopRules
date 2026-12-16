@@ -221,15 +221,20 @@ namespace KmgLoaderCompatHarness
                     row["grit"] = Grit(actor);
                     row["maximum"] = pool.GetMaxAmount(actor.Descriptor);
                     row["rapid"] = actor.Descriptor.HasFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(RapidReloadPistolChoice));
-                    row["cursor"] = Hover19(target, row, "cursor");
-                    row["promised"] = UnitAttack.EstimateFullAttacks(actor);
-                    row["earned"] = Order17(actor);
-                    row["baseAction"] = Member(Product(PreviewType).GetMethod("Describe", Any).Invoke(null,
-                        new object[] { actor, main }), "Action").ToString();
-                    row["stock"] = stock.Counts();
                     int start = observer.Shots.Count;
-                    QueueNatural(critical ? 20 : 14);
-                    row["handled"] = new ClickUnitHandler().OnClick(target.View.gameObject, target.Position, 0);
+                    using (var pointer = new Pointer22())
+                    {
+                        foreach(var w in Hover22(actor,target,main,null,stock,row,"cursor",critical?"singleRegain":"singleDry",pointer)) yield return w;
+                        const string exact="1 shot · Loaded · Paper · Ordinary\nNext reload · Paper · Move\nReloading takes a move action.";
+                        Expect((string)row["cursor"]==exact,"single zero-grit label");
+                        row["promised"] = UnitAttack.EstimateFullAttacks(actor);
+                        row["earned"] = Order17(actor);
+                        row["baseAction"] = Member(Product(PreviewType).GetMethod("Describe", Any).Invoke(null,
+                            new object[] { actor, main }), "Action").ToString();
+                        row["stock"] = stock.Counts();
+                        QueueNatural(critical ? 20 : 14);
+                        row["handled"] = ReferenceEquals(Hit22(),target) && new ClickUnitHandler().OnClick(target.View.gameObject, target.Position, 0);
+                    }
                     var attack = actor.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(x => !x.IsFinished);
                     row["commandId"] = Id19(attack);
                     bool seen = false;
@@ -1270,7 +1275,8 @@ namespace KmgLoaderCompatHarness
                     if (mode == "grit" || mode == "regain")
                     {
                         actor.Descriptor.Resources.Spend(grit, Grit(actor));
-                        row["zeroCursor"] = Hover19(target, row, "zeroCursor");
+                        using(var pointer = new Pointer22())
+                            foreach(var w in Hover22(actor,target,main,off,stock,row,"zeroCursor",key,pointer)) yield return w;
                         row["zeroGrit"] = Grit(actor);
                         row["zeroFree"] = Free17(actor, off);
                         if (mode == "grit")
@@ -1282,10 +1288,10 @@ namespace KmgLoaderCompatHarness
                             actor.Descriptor.Resources.Restore(grit, 1);
                         }
                         Expect((int)row["zeroGrit"] == 0 && !(bool)row["zeroFree"] &&
-                            ((string)row["zeroCursor"] ?? "").StartsWith(mode == "grit" ? "×0 " : "1 shot "),
+                            CompleteHands22(row,"zeroCursor",mode),
                             key + " cannot promise future recovery");
                     }
-                    if (mode == "autoPaid" && !reverse)
+                    if (mode == "autoPaid")
                         actor.Descriptor.Resources.Spend(pool, Math.Max(0, Uses(actor) - 1));
                     row["primary"] = ItemProof(main);
                     row["secondary"] = ItemProof(off);
@@ -1303,149 +1309,153 @@ namespace KmgLoaderCompatHarness
                     row["allowance"] = chemist && UsedAllowance(actor);
                     row["uses"] = chemist ? Uses(actor) : 0;
                     row["stock"] = stock.Counts();
-                    row["cursor"] = Hover19(target, row, "cursor");
-                    var before = Order17(actor);
-                    row["beforeOrder"] = before;
-                    foreach (var step in before)
-                        step["base"] = Base17(actor, target, (string)step["hand"] == "primary" ? main : off, (int)step["penalty"]);
-                    bool occupied = ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon, main) &&
-                        ReferenceEquals(actor.Body.SecondaryHand.MaybeWeapon, off);
-                    bool Matches(JToken p, char c) => (int)p["loadedRounds"] == (c == 'P' || c == 'O' ? 1 : 0) &&
-                        (string)p["layerStatus"] == (c == 'P' ? "Present" : "Absent") &&
-                        (string)p["condition"] == (c == 'W' ? "Wrecked" : "Normal");
-                    bool ready = occupied && (bool)row["class"] && (bool)row["paper"] && (bool)row["auto"] &&
-                        ((int)row["grit"] > 0) == (mode != "regain") && (bool)row["handling"] == (mode != "regain") &&
-                        (!empty || ((bool)row[openOff ? "freeOff" : "freeMain"] &&
-                            (mode == "spentEnhanced" ? FullAttackArm(actor).IsOn : next.IsOn))) &&
-                        (bool)row["allowance"] == spent && Matches(row["primary"], setup[0]) &&
-                        Matches(row["secondary"], setup[1]) && before.Count >= 3 &&
-                        (string)before[0]["hand"] == "primary" && (string)before[1]["hand"] == "secondary" &&
-                        (string)before[2]["hand"] == "primary";
-                    Expect(ready, key + " prerequisites");
-                    if (!ready) continue;
-                    row["clickUses"] = chemist ? Uses(actor) : 0;
-                    row["clickStock"] = stock.Counts();
-                    row["clickStable"] = (int)row["uses"] == (int)row["clickUses"] &&
-                        Game.Instance.UI.SelectionManagerPC.SelectedUnits.Count() == 1 &&
-                        ReferenceEquals(Game.Instance.UI.SelectionManagerPC.SelectedUnits.First(), actor) &&
-                        JToken.DeepEquals(row["primary"], ItemProof(main)) && JToken.DeepEquals(row["secondary"], ItemProof(off)) &&
-                        Grit(actor) == (int)row["grit"] && JToken.DeepEquals(row["stock"], row["clickStock"]);
-                    int start = observer.Shots.Count;
-                    long withheld = Counter(DualType17, "PenaltiesWithheld");
-                    QueueNatural(19);
-                    UnitAttack order;
-                    if (single)
+                    using (var pointer = new Pointer22())
                     {
-                        order = new UnitAttack(target) { IsSingleAttack = true };
-                        actor.Commands.Run(order);
-                    }
-                    else
-                    {
-                        row["handled"] = new ClickUnitHandler().OnClick(target.View.gameObject, target.Position, 0);
-                        order = actor.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(c => !c.IsFinished);
-                    }
-                    row["commandId"] = order == null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(order);
-                    Game.Instance.IsPaused = false;
-                    double began = Now();
-                    int seen = start;
-                    yield return Until(key, () =>
-                    {
-                        if (order == null) order = actor.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(c => !c.IsFinished);
-                        if (observer.Shots.Count > seen) { seen = observer.Shots.Count; QueueNatural(19); }
-                        return order != null && order.IsFinished || Now() - began > 12;
-                    }, 90);
-                    CancelNatural();
-                    Game.Instance.IsPaused = true;
-                    row["commandId"] = order == null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(order);
-                    Plan17(order, row);
-                    Rolls17(actor, order, main, off, start, row);
-                    row["result"] = order?.Result.ToString();
-                    row["full"] = order?.IsFullAttack;
-                    row["withheldPenalties"] = Counter(DualType17, "PenaltiesWithheld") - withheld;
-                    row["usesAfter"] = chemist ? Uses(actor) : 0;
-                    row["stockAfter"] = stock.Counts();
-                    row["mainAfter"] = ItemProof(main);
-                    row["offAfter"] = ItemProof(off);
-                    row["gritAfter"] = Grit(actor);
-                    int expected = spent || mode == "twoPaid" || mode == "autoPaid" && !reverse ||
-                        mode == "dry" || single || mode == "regain" ? 1 : 2;
-                    bool claim = !single && (inactive ? !reverse : spent ? reverse :
-                        mode == "regain" || expected == 2);
-                    if (single)
-                    {
-                        var roll = row["rolls"].First;
-                        Expect((bool?)row["full"] == false && (int)row["allRolls"] == 1 &&
-                            (bool?)roll?["bound"] == true && (int?)roll["twf"] == 0 &&
-                            (int?)roll["bonus"] == (int)before[0]["base"] && (string)roll["targetId"] == target.UniqueId,
-                            key + " true single");
-                    }
-                    else
-                    {
-                        row["numerical"] = ValidHand17(row, expected, claim);
-                        Expect((bool?)row["handled"] == true && (string)row["result"] == "Success" &&
-                            (bool)row["numerical"], key + " order, numerical bonus or count");
-                        row["visible"] = mode == "autoPaid" && !reverse ? ValidLast19(row) :
-                            ((string)row["cursor"] ?? "").StartsWith(expected == 2 ? "×2 " : "1 shot ", StringComparison.Ordinal);
-                        Expect((bool)row["visible"], key + " cursor");
-                    }
-                    if (mode == "autoPaid" && reverse)
-                        Expect(row["retained"] is JArray && row["retained"].Values<int>().SequenceEqual(new[] { 0, 1, 2 }) &&
-                            row["contingent"].Values<int>().SequenceEqual(new[] { 2 }) &&
-                            row["skipped"].Values<int>().SequenceEqual(new[] { 2 }), key + " missing scarce-stock step");
-                    int buys = mode == "autoPaid" && !reverse ? 1 : 0;
-                    if (buys == 1) Expect(!next.IsOn && (int)row["usesAfter"] == 0, key + " exhausted preference");
-                    Expect((int)row["uses"] - (int)row["usesAfter"] == buys &&
-                        (int)row["stockAfter"]["paperCartridges"] == (mode == "regain" ? spare : 0),
-                        key + " supply or ordnance debit");
-                    if (spent)
-                    {
-                        // Explicit future preparation remains legal with today's
-                        // allowance spent. Interrupt the first cast before commit.
-                        stock.Exactly(0, 0, 1);
-                        selector.IsOn = openOff;
-                        actor.AutoUseAbility = null;
-                        var ability = (Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility)
-                            ProductStatic(Bootstrap, "ReloadTestMusketAbility");
-                        var emptyItem = openOff ? off : main;
-                        int balance = Uses(actor);
-                        var slotData = new Kingmaker.UnitLogic.Abilities.AbilityData(actor.Descriptor.Abilities.GetAbility(ability));
-                        var copies = new List<UnitUseAbility>();
-                        foreach (bool cancelled in new[] { true, false })
+                        foreach(var w in Hover22(actor,target,main,off,stock,row,"cursor",key,pointer)) yield return w;
+                        var before = Order17(actor);
+                        row["beforeOrder"] = before;
+                        foreach (var step in before)
+                            step["base"] = Base17(actor, target, (string)step["hand"] == "primary" ? main : off, (int)step["penalty"]);
+                        bool occupied = ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon, main) &&
+                            ReferenceEquals(actor.Body.SecondaryHand.MaybeWeapon, off);
+                        bool Matches(JToken p, char c) => (int)p["loadedRounds"] == (c == 'P' || c == 'O' ? 1 : 0) &&
+                            (string)p["layerStatus"] == (c == 'P' ? "Present" : "Absent") &&
+                            (string)p["condition"] == (c == 'W' ? "Wrecked" : "Normal");
+                        bool ready = occupied && (bool)row["class"] && (bool)row["paper"] && (bool)row["auto"] &&
+                            ((int)row["grit"] > 0) == (mode != "regain") && (bool)row["handling"] == (mode != "regain") &&
+                            (!empty || ((bool)row[openOff ? "freeOff" : "freeMain"] &&
+                                (mode == "spentEnhanced" ? FullAttackArm(actor).IsOn : next.IsOn))) &&
+                            (bool)row["allowance"] == spent && Matches(row["primary"], setup[0]) &&
+                            Matches(row["secondary"], setup[1]) && before.Count >= 3 &&
+                            (string)before[0]["hand"] == "primary" && (string)before[1]["hand"] == "secondary" &&
+                            (string)before[2]["hand"] == "primary";
+                        Expect(ready, key + " prerequisites");
+                        if (!ready) continue;
+                        row["clickUses"] = chemist ? Uses(actor) : 0;
+                        row["clickStock"] = stock.Counts();
+                        row["clickStable"] = (int)row["uses"] == (int)row["clickUses"] &&
+                            Game.Instance.UI.SelectionManagerPC.SelectedUnits.Count() == 1 &&
+                            ReferenceEquals(Game.Instance.UI.SelectionManagerPC.SelectedUnits.First(), actor) &&
+                            SamePreviewItem((JObject)row["primary"], ItemProof(main)) && SamePreviewItem((JObject)row["secondary"], ItemProof(off)) &&
+                            Grit(actor) == (int)row["grit"] && JToken.DeepEquals(row["stock"], row["clickStock"]);
+                        int start = observer.Shots.Count;
+                        long withheld = Counter(DualType17, "PenaltiesWithheld");
+                        QueueNatural(19);
+                        UnitAttack order;
+                        if (single)
                         {
-                            var prep = new JObject { ["allowance"] = UsedAllowance(actor), ["uses"] = Uses(actor) };
-                            row[cancelled ? "cancel" : "manual"] = prep;
-                            prep["basicArmed"] = next.IsOn;
-                            prep["fullArmed"] = FullAttackArm(actor)?.IsOn;
-                            foreach (var w in ReloadByCommand(actor, ability, prep, cancelled, slotData, copies)) yield return w;
-                            prep["privateCopy"] = !ReferenceEquals(slotData, copies.Last().Spell) &&
-                                (cancelled || !ReferenceEquals(copies.First().Spell, copies.Last().Spell));
-                            Expect((bool)prep["privateCopy"], key + " shared slot data escaped");
-                            prep["item"] = ItemProof(emptyItem);
-                            prep["usesAfter"] = Uses(actor);
-                            prep["stock"] = stock.Counts();
-                            Expect((bool)prep["allowance"] && (bool?)prep["acted"] == !cancelled &&
-                                (int)prep["usesAfter"] == balance - (cancelled ? 0 : 1) &&
-                                (int)prep["stock"]["paperCartridges"] == (cancelled ? 1 : 0) &&
-                                (string)prep["item"]["layerStatus"] == (cancelled ? "Absent" : "Present"),
-                                key + " explicit preparation " + cancelled);
+                            order = new UnitAttack(target) { IsSingleAttack = true };
+                            actor.Commands.Run(order);
                         }
-                    }
-                    for (int i = 0; i < 2; i++)
-                    {
-                        string slot = i == 0 ? "primary" : "secondary";
-                        var prior = row[slot];
-                        var after = row[i == 0 ? "mainAfter" : "offAfter"];
-                        bool kept = setup[i] == 'P' && (spent || expected == 1 && i == 1);
-                        var receipts = row["rolls"].Where(r => (string)r["hand"] == slot).OrderBy(r => (int)r["ordinal"]).ToArray();
-                        int count = single || mode == "regain" ? (i == 0 ? 1 : 0) : inactive ?
-                            (setup[i] == 'O' ? expected : 0) : kept ? 0 : 1;
-                        Expect((int)prior["instanceHash"] == (int)after["instanceHash"] && receipts.Length == count &&
-                            (int)after["loadedRounds"] == (kept || single && i == 1 ? 1 : 0) &&
-                            (!kept || (string)prior["record"] == (string)after["record"] &&
-                                (long)prior["deadlineTicks"] == (long)after["deadlineTicks"]) &&
-                            receipts.Select((r, j) => (string)r["receipt"] ==
-                                (j == 0 && (setup[i] == 'P' || buys == 1 && i == 0) ? "live/1/0" : "ordinary/1/0")).All(x => x),
-                            key + " exact slot " + slot);
+                        else
+                        {
+                            row["handled"] = ReferenceEquals(Hit22(),target) && new ClickUnitHandler().OnClick(target.View.gameObject, target.Position, 0);
+                            order = actor.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(c => !c.IsFinished);
+                        }
+                        pointer.Dispose();
+                        row["commandId"] = order == null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(order);
+                        Game.Instance.IsPaused = false;
+                        double began = Now();
+                        int seen = start;
+                        yield return Until(key, () =>
+                        {
+                            if (order == null) order = actor.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(c => !c.IsFinished);
+                            if (observer.Shots.Count > seen) { seen = observer.Shots.Count; QueueNatural(19); }
+                            return order != null && order.IsFinished || Now() - began > 12;
+                        }, 90);
+                        CancelNatural();
+                        Game.Instance.IsPaused = true;
+                        row["commandId"] = order == null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(order);
+                        Plan17(order, row);
+                        Rolls17(actor, order, main, off, start, row);
+                        row["result"] = order?.Result.ToString();
+                        row["full"] = order?.IsFullAttack;
+                        row["withheldPenalties"] = Counter(DualType17, "PenaltiesWithheld") - withheld;
+                        row["usesAfter"] = chemist ? Uses(actor) : 0;
+                        row["stockAfter"] = stock.Counts();
+                        row["mainAfter"] = ItemProof(main);
+                        row["offAfter"] = ItemProof(off);
+                        row["gritAfter"] = Grit(actor);
+                        int expected = spent || mode == "twoPaid" || mode == "autoPaid" && !reverse ||
+                            mode == "dry" || single || mode == "regain" ? 1 : 2;
+                        bool claim = !single && (inactive ? !reverse : spent ? reverse :
+                            mode == "regain" || expected == 2);
+                        if (single)
+                        {
+                            var roll = row["rolls"].First;
+                            Expect((bool?)row["full"] == false && (int)row["allRolls"] == 1 &&
+                                (bool?)roll?["bound"] == true && (int?)roll["twf"] == 0 &&
+                                (int?)roll["bonus"] == (int)before[0]["base"] && (string)roll["targetId"] == target.UniqueId,
+                                key + " true single");
+                        }
+                        else
+                        {
+                            row["numerical"] = ValidHand17(row, expected, claim);
+                            Expect((bool?)row["handled"] == true && (string)row["result"] == "Success" &&
+                                (bool)row["numerical"], key + " order, numerical bonus or count");
+                            row["visible"] = mode == "autoPaid" ? CompleteHands22(row,"cursor",mode) :
+                                ((string)row["cursor"] ?? "").StartsWith(expected == 2 ? "×2 " : "1 shot ", StringComparison.Ordinal);
+                            Expect((bool)row["visible"], key + " cursor");
+                        }
+                        if (mode == "autoPaid" && reverse)
+                            Expect(row["retained"] is JArray && row["retained"].Values<int>().SequenceEqual(new[] { 0, 1, 2 }) &&
+                                row["contingent"].Values<int>().SequenceEqual(new[] { 2 }) &&
+                                row["skipped"].Values<int>().SequenceEqual(new[] { 2 }), key + " missing scarce-stock step");
+                        int buys = mode == "autoPaid" && !reverse ? 1 : 0;
+                        if (buys == 1) Expect(!next.IsOn && (int)row["usesAfter"] == 0, key + " exhausted preference");
+                        Expect((int)row["uses"] - (int)row["usesAfter"] == buys &&
+                            (int)row["stockAfter"]["paperCartridges"] == (mode == "regain" ? spare : 0),
+                            key + " supply or ordnance debit");
+                        if (spent)
+                        {
+                            // Explicit future preparation remains legal with today's
+                            // allowance spent. Interrupt the first cast before commit.
+                            stock.Exactly(0, 0, 1);
+                            selector.IsOn = openOff;
+                            actor.AutoUseAbility = null;
+                            var ability = (Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility)
+                                ProductStatic(Bootstrap, "ReloadTestMusketAbility");
+                            var emptyItem = openOff ? off : main;
+                            int balance = Uses(actor);
+                            var slotData = new Kingmaker.UnitLogic.Abilities.AbilityData(actor.Descriptor.Abilities.GetAbility(ability));
+                            var copies = new List<UnitUseAbility>();
+                            foreach (bool cancelled in new[] { true, false })
+                            {
+                                var prep = new JObject { ["allowance"] = UsedAllowance(actor), ["uses"] = Uses(actor) };
+                                row[cancelled ? "cancel" : "manual"] = prep;
+                                prep["basicArmed"] = next.IsOn;
+                                prep["fullArmed"] = FullAttackArm(actor)?.IsOn;
+                                foreach (var w in ReloadByCommand(actor, ability, prep, cancelled, slotData, copies)) yield return w;
+                                prep["privateCopy"] = !ReferenceEquals(slotData, copies.Last().Spell) &&
+                                    (cancelled || !ReferenceEquals(copies.First().Spell, copies.Last().Spell));
+                                Expect((bool)prep["privateCopy"], key + " shared slot data escaped");
+                                prep["item"] = ItemProof(emptyItem);
+                                prep["usesAfter"] = Uses(actor);
+                                prep["stock"] = stock.Counts();
+                                Expect((bool)prep["allowance"] && (bool?)prep["acted"] == !cancelled &&
+                                    (int)prep["usesAfter"] == balance - (cancelled ? 0 : 1) &&
+                                    (int)prep["stock"]["paperCartridges"] == (cancelled ? 1 : 0) &&
+                                    (string)prep["item"]["layerStatus"] == (cancelled ? "Absent" : "Present"),
+                                    key + " explicit preparation " + cancelled);
+                            }
+                        }
+                        for (int i = 0; i < 2; i++)
+                        {
+                            string slot = i == 0 ? "primary" : "secondary";
+                            var prior = row[slot];
+                            var after = row[i == 0 ? "mainAfter" : "offAfter"];
+                            bool kept = setup[i] == 'P' && (spent || expected == 1 && i == 1);
+                            var receipts = row["rolls"].Where(r => (string)r["hand"] == slot).OrderBy(r => (int)r["ordinal"]).ToArray();
+                            int count = single || mode == "regain" ? (i == 0 ? 1 : 0) : inactive ?
+                                (setup[i] == 'O' ? expected : 0) : kept ? 0 : 1;
+                            Expect((int)prior["instanceHash"] == (int)after["instanceHash"] && receipts.Length == count &&
+                                (int)after["loadedRounds"] == (kept || single && i == 1 ? 1 : 0) &&
+                                (!kept || (string)prior["record"] == (string)after["record"] &&
+                                    (long)prior["deadlineTicks"] == (long)after["deadlineTicks"]) &&
+                                receipts.Select((r, j) => (string)r["receipt"] ==
+                                    (j == 0 && (setup[i] == 'P' || buys == 1 && i == 0) ? "live/1/0" : "ordinary/1/0")).All(x => x),
+                                key + " exact slot " + slot);
+                        }
                     }
                 }
             }

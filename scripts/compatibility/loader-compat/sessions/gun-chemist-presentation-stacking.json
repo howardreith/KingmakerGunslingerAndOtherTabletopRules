@@ -1,6 +1,6 @@
 {
   "name": "gun-chemist-presentation-stacking",
-  "description": "Recorded provider profile. Gun Chemist GC12 native screens: archetype list, row, description and tooltip; level-2 discoveries; the selected companion's palettes and tooltips; inventory stacks and an infused pistol with tooltips; Dragon's Breath targeting. Screenshots for owner review.",
+  "description": "Legacy three-provider presentation control. Omits TweakOrTreat and RacesUnleashed. Exclude from exact Mindchemist acceptance.",
   "ownerMods": [
     "CallOfTheWild",
     "CraftMagicItems",

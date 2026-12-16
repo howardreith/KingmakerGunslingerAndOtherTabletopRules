@@ -51,7 +51,80 @@ namespace KmgLoaderCompatHarness
                     (long)after["observedTicks"] >= (long)before["deadlineTicks"]))) return false;
             var comparison = (JObject)after.DeepClone();
             comparison["observedTicks"] = before["observedTicks"].DeepClone();
+            if (before["remainingSeconds"] != null)
+            {
+                if (after["remainingSeconds"] == null || (long)after["remainingSeconds"] < 0 ||
+                    (long)after["remainingSeconds"] > (long)before["remainingSeconds"]) return false;
+                comparison["remainingSeconds"] = before["remainingSeconds"].DeepClone();
+            }
             return JToken.DeepEquals(before, comparison);
+        }
+
+        private IEnumerable<object> Counters22(UnitEntityData unit, ItemEntityWeapon item, BlueprintAbilityResource pool,
+            AmmunitionScope stock, JObject rows)
+        {
+            var row = new JObject { ["actor"]=unit.UniqueId };
+            rows["counters"]=row;
+            var photos = new JArray();
+            row["photos"]=photos;
+            Game.Instance.IsPaused=true;
+            unit.Commands.InterruptAll(true);
+            unit.AutoUseAbility=null;
+            unit.Descriptor.Resources.Restore(pool);
+            PaperMode(unit,true);
+            stock.Exactly(0,0,1);
+            SetState(item,EmptyNormal());
+            var next=Toggle(unit);
+            var full=FullAttackArm(unit);
+            if (next==null || full==null) { Expect(false,"missing preference"); yield break; }
+            full.IsOn=false;
+            int maximum=Uses(unit);
+            unit.Descriptor.Resources.Spend(pool,Math.Max(0,maximum-1));
+            next.IsOn=true;
+            SelectAsPlayer(unit);
+            foreach(object w in Frames(24)) yield return w;
+            var bar = ActionBarManager.Instance;
+            var menu = bar?.Group.GroupElements.SingleOrDefault(s=>s.SlotType==ActionBarSlotType.ActivatableAbility);
+            if(menu==null) { Expect(false,"missing HUD palette"); yield break; }
+            try
+            {
+                foreach(string point in new[]{"one","zero","rest"})
+                {
+                    if (point=="zero")
+                    {
+                        row["load"]=ProductReload(unit,Ammo("BlackPowder"),Ammo("LeadBall"));
+                        row["paid"]=ItemProof(item);
+                    }
+                    if(point=="rest")
+                    {
+                        if(menu.ToggleState) menu.OnClick();
+                        foreach(var w in RestOnce(row)) yield return w;
+                        SelectAsPlayer(unit);
+                        foreach(object w in Frames(24)) yield return w;
+                    }
+                    if(!menu.ToggleState) menu.OnClick();
+                    foreach(object w in Frames(20)) yield return w;
+                    var slots=menu.GetComponentsInChildren<ActionBarGroupSlot>(false);
+                    var basic=slots.FirstOrDefault(s=>SlotFact(s)==(object)next.Blueprint);
+                    var other=slots.FirstOrDefault(s=>SlotFact(s)==(object)full.Blueprint);
+                    if(basic!=null) RevealIconRow(basic.transform);
+                    foreach(object w in Frames(10)) yield return w;
+                    int left=point=="one"?1:point=="zero"?0:maximum;
+                    var data=new JObject { ["uses"]=Uses(unit),["next"]=next.ResourceCount,["full"]=full.ResourceCount,
+                        ["armed"]=next.IsOn,["enhanced"]=full.IsOn,["available"]=next.IsAvailable,
+                        ["otherAvailable"]=full.IsAvailable,["nextPalette"]=basic?.MechanicSlot?.GetResource(),
+                        ["fullPalette"]=other?.MechanicSlot?.GetResource(),
+                        ["selected"]=Kingmaker.UI.Selection.SelectionManager.Instance.GetSingleSelectedUnit()==unit };
+                    row[point]=data;
+                    foreach(object w in CaptureGc(photos,"counter-"+point)) yield return w;
+                    Expect((bool)data["selected"] && Uses(unit)==left && next.ResourceCount==left && full.ResourceCount==left &&
+                        (int?)data["nextPalette"]==left && (int?)data["fullPalette"]==left &&
+                        next.IsAvailable==(left>0) && full.IsAvailable==(left>0) && next.IsOn==(point=="one") && !full.IsOn &&
+                        (point!="zero" || (string)row["paid"]["layerStatus"]=="Present") &&
+                        (point!="rest" || (bool?)row["restSucceeded"]==true),"counter "+point);
+                }
+            }
+            finally { if(menu!=null && menu.ToggleState) menu.OnClick(); }
         }
 
         private IEnumerable<object> CaptureGc(JArray photos, string name)
