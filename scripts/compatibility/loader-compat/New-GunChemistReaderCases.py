@@ -445,4 +445,13 @@ for dual in (False,True):
     reject("ValidWithdrawal",str(dual),row,[dual],{"initiallyActed":True,"bound":dual,"noOrder":False,"before.spare":19,"after.spareRounds":2,
           "acted":True,"after.move":3,"after.uses":8,"after.resumed":2,"after.inventory.leadBalls":0,
           "sameSlot":False,"manualItem.instanceHash":103,"off":0 if dual else 102,"manualPurpose":"AutoUse","manualResult":"Interrupt","manualUses":7})
+mode_key = "GunChemist_InfuseNextReload"
+intro = "Infuse each manual reload and each automatic reload between attacks for one daily use."
+tail = "Later reloads in the same full attack stay ordinary. Already loaded rounds keep their effects. Normally you can fire one infused shot per round."
+tooltip = dict(visibleText=[intro+" "+tail])
+check("ModeTooltipMatches","next",tooltip,[mode_key])
+check("ModeTooltipMatches","full",dict(visibleText=["Infuse opening and manual reloads for one daily use"]),["GunChemist_InfuseFullAttack"])
+check("ModeTooltipMatches","wrong key",tooltip,["GunChemist_InfuseFullAttack"],False)
+check("ModeTooltipMatches","old ending",dict(visibleText=[intro]),[mode_key],False)
+check("ModeTooltipMatches","cut short",dict(visibleText=[intro+" "+tail[:-10]]),[mode_key],False)
 print(json.dumps(cases))

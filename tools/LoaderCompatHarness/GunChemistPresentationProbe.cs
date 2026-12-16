@@ -311,6 +311,19 @@ namespace KmgLoaderCompatHarness
         }
 
         // Native palette tooltip requests only. This fixture never acquires the desktop pointer.
+        // The caller passes the blueprint key, not the localized display name.
+        private static bool ModeTooltipMatches(JObject proof, string key)
+        {
+            var text = proof["visibleText"] as JArray;
+            if (text == null) return false;
+            var words = string.Join(" ",text.Values<string>());
+            if (words.Contains("Next reload · ") || !words.Contains("one daily use")) return false;
+            if (key == "GunChemist_InfuseFullAttack") return words.Contains("Infuse opening and manual reloads");
+            return key == "GunChemist_InfuseNextReload" && words.Contains("Infuse each manual reload") &&
+                words.Contains("Later reloads in the same full attack stay ordinary. Already loaded rounds keep their effects. " +
+                    "Normally you can fire one infused shot per round.");
+        }
+
         private IEnumerator<object> GunChemistTooltips26()
         {
             var rows = new JObject();
@@ -432,10 +445,7 @@ namespace KmgLoaderCompatHarness
                         var words=string.Join(" ",visible.Select(t=>Plain(t.text)));
                         bool pair=level==8 && !cone;
                         bool mode=name.Contains("Infuse");
-                        bool matching=mode ? words.Contains(level==8?"Infuse opening and manual reloads":"Infuse each manual reload") &&
-                            words.Contains("one daily use") &&
-                            (!name.Contains("Infuse Reloads") || words.Contains("Already loaded rounds keep their effects.")) &&
-                            !words.Contains("Next reload · ") :
+                        bool matching=mode ? ModeTooltipMatches(proof,name) :
                             words.Contains("Main hand") && words.Contains("Loaded · "+(cone?"Dragon’s Breath · Ordinary":
                             pair?"Paper · Infused":"Basic · Infused")) && words.Contains("Next reload · "+(pair?"Basic":"Paper")) &&
                             (!pair || words.Contains("Off hand") && words.Contains("Loaded · Basic · Ordinary") &&
