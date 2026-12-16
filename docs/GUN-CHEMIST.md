@@ -1,6 +1,8 @@
 # Gun Chemist: mission record
 
-Current review · [Gun Chemist development results](evidence/gun-chemist/PR288-FINAL.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). The accepted successor, real party rest, migrated slots and both five-provider class screens have native observations. Cursor and device evidence is tracked separately. [Earlier c22 and c23 results](evidence/gun-chemist/PR288-C22.md) retain the original timings and failures.
+Stable release follow-up · [c28 corrections and test limits](evidence/gun-chemist/PR288-CLOSEOUT.md) · [Gun Chemist development results](evidence/gun-chemist/PR288-FINAL.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). The accepted successor, real party rest, migrated slots and both five-provider class screens have native observations. Cursor and device evidence is tracked separately. [Earlier c22 and c23 results](evidence/gun-chemist/PR288-C22.md) retain the original timings and failures.
+
+If the captured enemy dies after acceptance but before the automatic opener acts, the pending command stops before it charges Move. Manual reloads still pay their quoted price.
 
 A reload can schedule a continuation only when the exact delivery commits and the command succeeds. A superseded command cannot interrupt its successor. If the original target is lost while a reaction is outstanding, the old demand loses authority and the replacement must wait for settlement.
 

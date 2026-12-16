@@ -1,6 +1,6 @@
 # Gun Chemist · PR #288 development review · 16 December 2026 UTC
 
-**Ready for private playtesting. Keep the draft open.** This is a development build at version 0.0.209. Cursor evidence still requires an interactive session. The [41-row worksheet](PR288-WORKSHEET.md) distinguishes observations, partial coverage and owner review. See the [player guide](../../GUN-CHEMIST-PLAYER-GUIDE.md) and [mission record](../../GUN-CHEMIST.md) for the current rules.
+**Historical c27 development checkpoint.** See the [subsequent corrections and stable release decision](PR288-CLOSEOUT.md). This is a development build at version 0.0.209. Cursor evidence still requires an interactive session. The [41-row worksheet](PR288-WORKSHEET.md) distinguishes observations, partial coverage and owner review. See the [player guide](../../GUN-CHEMIST-PLAYER-GUIDE.md) and [mission record](../../GUN-CHEMIST.md) for the current rules.
 
 | Review | Result and evidence |
 | --- | --- |

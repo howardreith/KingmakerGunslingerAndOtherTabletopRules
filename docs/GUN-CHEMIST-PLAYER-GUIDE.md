@@ -85,6 +85,8 @@ with **Infuse Reloads** on. The same miss can end the sequence if the next reloa
 A Wrecked pistol cannot fire even when automatic reload is on. With two pistols, check the other hand
 and any alternative attack the character can actually make.
 
+If the enemy dies before an automatic opening reload acts, it stops without spending Move. A single attack can use at most one alternative when neither pistol can fire. For two loaded pistols, check the **Next reload** line for each hand. The generic casting-time field can say Free while the reload action is unavailable.
+
 The tool wallet marks a craft action. Its upper-right picture shows the product. The standalone item pictures
 identify inventory and ammunition selection. Both special cartridges are player-manufactured only.
 
