@@ -798,14 +798,15 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerable<object> MovePrice24(UnitEntityData actor,AmmunitionScope stock,JObject rows)
         {
-            var target=Killable(actor,actor.Position+actor.OrientationDirection*5f);
             var item=Equip(actor,Firearm("Pistol"));
-            try
+            foreach (string mode in new[] {"disabledMove","manualMove","deadMove","liveMove"})
             {
-                foreach(bool manual in new[]{false,true})
+                bool manual=mode=="manualMove", dead=mode=="deadMove", live=mode=="liveMove";
+                var target=Killable(actor,actor.Position+actor.OrientationDirection*5f);
+                try
                 {
                     var row=new JObject();
-                    rows[manual?"manualMove":"disabledMove"]=row;
+                    rows[mode]=row;
                     Game.Instance.IsPaused=true;
                     actor.Commands.InterruptAll(true);
                     SetState(item,EmptyNormal());
@@ -828,40 +829,89 @@ namespace KmgLoaderCompatHarness
                     {
                         row["handled"]=new ClickUnitHandler().OnClick(target.View.gameObject,target.Position,0);
                         cmd=actor.Commands.Raw.Concat(actor.Commands.Queue).OfType<UnitUseAbility>().FirstOrDefault(c=>!c.IsFinished);
-                        actor.AutoUseAbility=null;
+                        if (mode=="disabledMove") actor.AutoUseAbility=null;
                     }
                     row["binding"]=Ownership22(cmd);
                     row["price"]=cmd?.Type.ToString();
                     row["initiallyActed"]=cmd?.IsActed;
                     row["before"]=stock.Counts();
-                    row["quoted"]=cmd!=null && Member(Product(Factory19).GetMethod("Cast",Any).Invoke(null,new object[]{cmd.Spell}),"Item")!=null;
                     if (cmd==null) { Expect(false,"missing Move command"); continue; }
+                    var cast=Product(Factory19).GetMethod("Cast",Any).Invoke(null,new object[]{cmd.Spell});
+                    row["quoted"]=cast!=null && ReferenceEquals(Member(cast,"Item"),item);
+                    row["commandTarget"]=UnitName(cmd.TargetUnit);
+                    row["actor"]=actor.UniqueId;
+                    row["enemy"]=target.UniqueId;
+                    row["issueFrame"]=UnityEngine.Time.frameCount;
+                    row["aliveAtIssue"]=!target.Descriptor.State.IsDead && target.IsInGame;
+                    row["uses"]=Uses(actor);
+                    int shots=observer.Shots.Count;
+                    long resumed=Counter(Factory19,"AutoReloadResumedAttacks");
+                    if (dead)
+                    {
+                        // Run the native life controller on this disposable witness while
+                        // commands are paused. Do not set the life-state field by hand.
+                        target.Descriptor.State.Immortality.Release();
+                        target.Descriptor.Damage=target.Descriptor.Stats.HitPoints.ModifiedValue+200;
+                        var life=typeof(Kingmaker.Controllers.Units.UnitLifeController);
+                        life.GetMethod("TickOnUnit",Any).Invoke(Activator.CreateInstance(life,true),new object[]{target});
+                    }
+                    row["lifeFrame"]=UnityEngine.Time.frameCount;
+                    row["life"]=target.Descriptor.State.LifeState.ToString();
+                    yield return null;
+                    row["releaseFrame"]=UnityEngine.Time.frameCount;
+                    row["deadAtRelease"]=target.Descriptor.State.IsDead;
+                    row["finishedBeforeRelease"]=cmd.IsFinished;
+                    row["actedBeforeRelease"]=cmd.IsActed;
+                    row["autoAtRelease"]=actor.AutoUseAbility!=null;
+                    row["sameQuote"]=ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon,item) &&
+                        cmd.Type.ToString()=="Move" && JToken.DeepEquals(row["before"],stock.Counts());
+                    row["ownerAtRelease"]=Ownership22(cmd);
+                    if(live) QueueNatural(19);
                     Game.Instance.IsPaused=false;
                     double start=Now();
                     yield return Until("Move order",()=>cmd.IsFinished || Now()>start+8,25);
+                    row["endFrame"]=UnityEngine.Time.frameCount;
                     row["move"]=actor.CombatState.Cooldown.MoveAction;
                     row["standard"]=actor.CombatState.Cooldown.StandardAction;
                     row["swift"]=actor.CombatState.Cooldown.SwiftAction;
                     row["terminal"]=cmd.Result.ToString();
                     row["acted"]=cmd.IsActed;
-                    yield return GameSeconds(.5);
+                    if(live) yield return Until("live Move continuation",()=>observer.Shots.Skip(shots).Any(p=>p.Key.Initiator==actor)||Now()>start+8,25);
+                    yield return GameSeconds(.6);
                     Game.Instance.IsPaused=true;
                     row["after"]=stock.Counts();
                     row["item"]=ItemProof(item);
-                    Expect((bool)row["quoted"] && (string)row["price"]=="Move" && (bool?)row["initiallyActed"]==false &&
-                        (manual ? cmd.IsActed && (int)row["item"]["loadedRounds"]==1 :
-                        (bool?)row["handled"]==true && (bool?)row["binding"]["exact"]==true &&
-                        !cmd.IsActed && (float)row["move"]==0 && (float)row["standard"]==0 && (float)row["swift"]==0 &&
-                        JToken.DeepEquals(row["before"],row["after"])),manual?"intentional manual Move":"disabled automatic Move");
+                    row["usesAfter"]=Uses(actor);
+                    row["resumes"]=Counter(Factory19,"AutoReloadResumedAttacks")-resumed;
+                    var rolls=observer.Shots.Skip(shots).Where(p=>p.Key.Initiator==actor).ToArray();
+                    row["incoming"]=observer.Shots.Skip(shots).Count(p=>p.Key.Target==actor);
+                    row["rolls"]=new JArray(rolls.Select(p=>new JObject {["target"]=UnitName(p.Key.Target),
+                        ["item"]=Id19(p.Key.Weapon),["receipt"]=(string)Product(PreviewType).GetMethod("Committed",Any).Invoke(null,new object[]{p.Key})}));
+                    bool valid=(bool)row["quoted"] && (string)row["price"]=="Move" &&
+                        (bool?)row["initiallyActed"]==false && !(bool)row["actedBeforeRelease"] &&
+                        (bool)row["aliveAtIssue"] && (bool)row["deadAtRelease"]==dead && (bool)row["sameQuote"] &&
+                        (bool)row["autoAtRelease"]==(dead||live) && (int)row["incoming"]==0 && Uses(actor)==(int)row["uses"] &&
+                        (manual || (bool?)row["handled"]==true && (bool?)row["binding"]["exact"]==true &&
+                         (bool?)row["binding"]["accepted"]==true && (string)row["binding"]["target"]==target.UniqueId &&
+                         (int)row["binding"]["item"]==Id19(item)) && (long)row["resumes"]==(live?1:0) &&
+                        rolls.Length==(live?1:0) && (int)row["item"]["loadedRounds"]==(manual?1:0);
+                    bool paid=manual||live;
+                    Expect(valid && cmd.IsFinished && cmd.IsActed==paid &&
+                        (paid ? (float)row["move"]>0 && (int)row["after"]["blackPowder"]==0 &&
+                            (int)row["after"]["leadBalls"]==0 && (!live || rolls[0].Key.Target==target &&
+                            rolls[0].Key.Weapon==item && (string)row["rolls"][0]["receipt"]=="ordinary/1/0") :
+                            (float)row["move"]==0 && (float)row["standard"]==0 && (float)row["swift"]==0 &&
+                            JToken.DeepEquals(row["before"],row["after"])),mode+" price and continuation");
                 }
-            }
-            finally
-            {
-                actor.Commands.InterruptAll(true);
-                actor.AutoUseAbility=null;
-                RemoveWitness(target);
-                observer.Units.Remove(target);
-                spawned.Remove(target);
+                finally
+                {
+                    CancelNatural();
+                    actor.Commands.InterruptAll(true);
+                    actor.AutoUseAbility=null;
+                    RemoveWitness(target);
+                    observer.Units.Remove(target);
+                    spawned.Remove(target);
+                }
             }
         }
 
@@ -1247,16 +1297,7 @@ namespace KmgLoaderCompatHarness
                     row["fresh"] = !UsedAllowance(actor) && Toggle(actor).IsOn;
                     row["before"] = ItemProof(item);
                     row["stock"] = stock.Counts();
-                    if (focused && mode=="valid")
-                    {
-                        // One diagnostic control. Never gate the independent mechanical case on UI.
-                        using(var pointer=new Pointer22())
-                        {
-                            foreach(var w in Hover22(actor,victim22,item,null,stock,row,"cursor","delayed",pointer))
-                                yield return w;
-                            row["hoverMatched"]=ReferenceEquals(Hit22(),victim22);
-                        }
-                    }
+                    // Desktop input belongs to the attended player fixture only.
                     tickets22.Clear();
                     watchedReload17 = successor22 = active22 = null;
                     watchedActor17 = actor;
