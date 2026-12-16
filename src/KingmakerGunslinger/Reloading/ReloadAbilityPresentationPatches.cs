@@ -66,6 +66,8 @@ namespace KingmakerGunslinger.Reloading
                 !ReferenceEquals(ability.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return false;
             Kingmaker.Items.ItemEntityWeapon bound = ReloadQueuedPlanBinding.BoundItem(ability);
             EffectiveReloadAction action;
+            if (GunChemist.ReloadCast.MissingQuote(Firing.EmptyFirearmAttackCommandPatch.Cast(ability), bound))
+                return true;
             if (bound == null || !ReloadQueuedPlanBinding.TryBoundAction(ability, out action)) return false;
             ReloadTestMusketAvailability now = ReloadTestMusketRuntime.EvaluateItem(ability.Caster, bound,
                 BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall);

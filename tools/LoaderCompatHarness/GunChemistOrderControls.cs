@@ -612,6 +612,69 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        private IEnumerator<object> GunChemistQuote23()
+        {
+            Game.Instance.IsPaused=true;
+            var rows=new JObject();
+            Record["orderControls"]=rows;
+            FindProjectileLane(out var from,out var to);
+            var silenced=SilenceOthers();
+            try
+            {
+                foreach(bool lightning in new[]{false,true})
+                    foreach(var w in Quote22(from,lightning,rows)) yield return w;
+            }
+            finally { Restore(silenced); }
+        }
+
+        private IEnumerator<object> GunChemistDelivery23()
+        {
+            Game.Instance.IsPaused = true;
+            var rows = new JObject();
+            Record["orderControls"] = rows;
+            var actor = StarterCompanion(Near(2f,3f));
+            actor.Descriptor.Stats.Intelligence.BaseValue=18;
+            actor.Descriptor.Stats.Dexterity.BaseValue=18;
+            Level(actor,ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
+                ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid),5);
+            actor.IsBrainActive=false;
+            actor.Stats.AdditionalAttackBonus.BaseValue=100;
+            observer.Shooters.Add(actor);
+            observer.Units.Add(actor);
+            SwitchSet(actor,0);
+            rows["isolated"]=IsolateAttackWitnesses(actor);
+            var signal=Product(Factory19).GetMethod("Signal",Any);
+            var deliver=Product("KingmakerGunslinger.Reloading.ReloadTestMusketAbilityLogic").GetMethod("Deliver",Any);
+            var trace=Harmony12.HarmonyInstance.Create("KmgLoaderCompatHarness.Observed23");
+            try
+            {
+                trace.Patch(signal,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("Signal19",Any)));
+                trace.Patch(deliver,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("Delay19",Any)));
+                using (var stock=new AmmunitionScope())
+                    foreach (var w in DelayedOwnership22(actor,stock,rows)) yield return w;
+            }
+            finally
+            {
+                trace.Unpatch(signal,Harmony12.HarmonyPatchType.Postfix,trace.Id);
+                trace.Unpatch(deliver,Harmony12.HarmonyPatchType.Postfix,trace.Id);
+                actor.Commands.InterruptAll(true);
+                actor.AutoUseAbility=null;
+                watchedActor17=null;
+            }
+            FindProjectileLane(out var start,out var end);
+            foreach(bool lightning in new[]{false,true})
+                foreach(var w in Quote22(start,lightning,rows)) yield return w;
+            foreach(string mode in new[]{"changed-during-holster","control"})
+                foreach(var w in LightningHolsterPriceCase(start,rows,mode)) yield return w;
+            var stale=rows["lightningHolsterPrice-changed-during-holster"];
+            var paid=rows["lightningHolsterPrice-control"];
+            Expect((int?)stale["pendingReservationsWhenChanged"]>0 && (int?)stale["reactionsWhenChanged"]==0 &&
+                (int?)stale["reactionsOnActor"]==1 && (bool?)stale["usedMarkerOn"]==false &&
+                JToken.DeepEquals(stale["ammunitionBefore"],stale["ammunitionAfter"]) &&
+                (int?)paid["reactionsOnActor"]==1 && (bool?)paid["usedMarkerOn"]==true &&
+                (int?)paid["ammunitionAfter"]?["paperCartridges"]==3,"Lightning reserved holster pair");
+        }
+
         private IEnumerable<object> Quote22(UnityEngine.Vector3 from, bool lightning, JObject rows)
         {
             Game.Instance.IsPaused = true;
@@ -675,7 +738,9 @@ namespace KmgLoaderCompatHarness
                     row["item"]=ItemProof(item);
                     row["spentWithoutQuote"]=!(bool)row["quote"] && (cmd.IsActed ||
                         (float)row["standard"]>0 || (float)row["move"]>0 || (float)row["swift"]>0);
-                    Expect(counter.Count==0 && !(bool)row["committed"] && JToken.DeepEquals(row["before"],row["after"]) &&
+                    Expect(!(bool)row["initiallyLegal"] && (bool)row["registered"] && !(bool)row["quote"] &&
+                        (bool)row["legal"] && (bool)row["repriced"] && (string)row["terminal"]=="Interrupt" &&
+                        counter.Count==0 && !(bool)row["committed"] && JToken.DeepEquals(row["before"],row["after"]) &&
                         !(bool)row["spentWithoutQuote"],"unquoted "+(lightning?"Lightning":"ordinary")+" action");
                 }
             }
@@ -781,7 +846,7 @@ namespace KmgLoaderCompatHarness
             }
             row["repriced"] = (bool)Product("KingmakerGunslinger.Reloading.ReloadAbilityPresentation")
                 .GetMethod("OrderRepriced", Any).Invoke(null,new object[]{spell});
-            Mark22("release",cmd,true);
+            Mark22("change",cmd,true);
         }
 
         private static void AfterDelayed22(JObject row)
@@ -806,7 +871,7 @@ namespace KmgLoaderCompatHarness
             var item = new ItemEntityWeapon(Firearm("Pistol"));
             actor.Body.PrimaryHand.InsertItem(item);
             actor.Descriptor.Stats.HitPoints.AddModifier(2000, (GameLogicComponent)null, Kingmaker.Enums.ModifierDescriptor.None);
-            var foe = ThreateningFoe(actor,actor.Position + UnityEngine.Vector3.right * 1.2f,false);
+            UnitEntityData foe = null;
             var pool = (BlueprintAbilityResource)Member(ProductStatic(GunChemistRuntimeType,"Blueprints"),"Resource");
             var probe = Harmony12.HarmonyInstance.Create("KmgLoaderCompatHarness.Authority22");
             var check = Product(Factory19).GetMethod("MayDeliver",Any);
@@ -824,6 +889,14 @@ namespace KmgLoaderCompatHarness
                     actor.AutoUseAbility = null;
                     actor.Commands.InterruptAll(true);
                     victim22 = Killable(actor,actor.Position + actor.OrientationDirection * 5f);
+                    if (foe!=null)
+                    {
+                        RemoveWitness(foe);
+                        observer.Units.Remove(foe);
+                        spawned.Remove(foe);
+                    }
+                    foe=ThreateningFoe(actor,actor.Position + UnityEngine.Vector3.right * 1.25f,false);
+                    foe.Descriptor.Stats.HitPoints.AddModifier(5000,(GameLogicComponent)null,Kingmaker.Enums.ModifierDescriptor.None);
                     actor.Descriptor.Resources.Restore(pool);
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(6.5);
@@ -889,7 +962,10 @@ namespace KmgLoaderCompatHarness
                             (mode!="cancelB" || (bool?)row["cancelledB"]?["cancelled"] == true);
                         row["ownershipValid"] = bOK;
                         int expected = active ? 1 : 0;
-                        Expect(bOK && (bool)row["handled"] && (bool?)row["endedAtTick"]==true &&
+                        Expect((mode!="lost" || (bool?)row["deadAtRelease"]==true) &&
+                            SamePreviewItem((JObject)row["tickItem"],(JObject)row["releaseItem"]) &&
+                            JToken.DeepEquals(row["stock"],row["releaseStock"]) &&
+                            bOK && (bool)row["handled"] && (bool?)row["endedAtTick"]==true &&
                             (bool?)row["issue"]["accepted"]==true && (bool?)row["heldUntilTick"]==true &&
                             (bool?)row["repriced"]==false && (bool)row["engaged"] && (bool)row["fresh"] &&
                             (int)row["budget"]==1 && (bool?)row["terminalA"]==true &&
@@ -924,9 +1000,12 @@ namespace KmgLoaderCompatHarness
                 probe.Unpatch(check,Harmony12.HarmonyPatchType.Postfix,probe.Id);
                 probe.Unpatch(provoke,Harmony12.HarmonyPatchType.Postfix,probe.Id);
                 CancelNatural();
-                RemoveWitness(foe);
-                observer.Units.Remove(foe);
-                spawned.Remove(foe);
+                if (foe != null)
+                {
+                    RemoveWitness(foe);
+                    observer.Units.Remove(foe);
+                    spawned.Remove(foe);
+                }
                 PaperMode(actor,false);
             }
         }
@@ -955,7 +1034,20 @@ namespace KmgLoaderCompatHarness
             {
                 for (int f = 0; f < 120 && (bool?)row["tick"] != true; f++) yield return null;
                 row["heldUntilTick"] = (bool?)row["tick"] == true;
-                if (ReferenceEquals(row, delayed22)) Change22(row);
+                if (ReferenceEquals(row, delayed22))
+                {
+                    Change22(row);
+                    if ((string)row["mode"]=="lost")
+                    {
+                        // Damage alone is not death until the life-state controller runs.
+                        for(int f=0;f<120 && !victim22.Descriptor.State.IsDead;f++) yield return null;
+                        row["deadAtRelease"]=victim22.Descriptor.State.IsDead;
+                    }
+                    row["releaseFrame"]=UnityEngine.Time.frameCount;
+                    row["releaseItem"]=ItemProof(watchedActor17.Body.PrimaryHand.MaybeWeapon);
+                    row["releaseStock"]=new AmmunitionScope().Counts();
+                    Mark22("release",watchedReload17,true);
+                }
                 while (inner.MoveNext())
                 {
                     if (ReferenceEquals(row, delayed22) && inner.Current != null && row["terminalA"] == null) AfterDelayed22(row);

@@ -213,6 +213,22 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        internal static void MissingOrderQuote()
+        {
+            var item = new object();
+            var actor = new object();
+            var command = new object();
+            var ability = new object();
+            var empty = new ReloadCast(command, actor, null, ability);
+            var priced = new ReloadCast(command, actor, item, ability);
+            Assertions.False(ReloadCast.MissingQuote(null, null), "unbound action slot");
+            Assertions.True(ReloadCast.MissingQuote(empty, null), "created without available stock");
+            Assertions.True(ReloadCast.MissingQuote(empty, item), "restocking cannot retroactively authorize");
+            Assertions.True(ReloadCast.MissingQuote(priced, null), "lost plan");
+            Assertions.True(ReloadCast.MissingQuote(priced, new object()), "replacement quote");
+            Assertions.False(ReloadCast.MissingQuote(priced, item), "matching private command");
+        }
+
         internal static void CurrentAttackReason()
         {
             const string off = "Automatic reload is off.";

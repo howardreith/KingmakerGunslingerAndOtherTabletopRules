@@ -63,7 +63,13 @@ namespace KingmakerGunslinger.Deeds
         internal static bool OrderRepriced(AbilityData ability)
         {
             Price price;
-            if (ability == null || ability.Caster == null || !Prices.TryGetValue(ability, out price)) return false;
+            if (ability == null || ability.Caster == null) return false;
+            if (!Prices.TryGetValue(ability, out price))
+                return BlueprintBootstrap.GunslingerClass != null &&
+                    ReferenceEquals(ability.Blueprint, BlueprintBootstrap.GunslingerClass.LightningReload.Ability) &&
+                    GunChemist.ReloadCast.MissingQuote(Firing.EmptyFirearmAttackCommandPatch.Cast(ability), null);
+            if (GunChemist.ReloadCast.MissingQuote(Firing.EmptyFirearmAttackCommandPatch.Cast(ability), price.Item))
+                return true;
             LightningReloadAbilityLogic logic = ability.Blueprint.ComponentsArray.OfType<LightningReloadAbilityLogic>().SingleOrDefault();
             if (logic == null) return false;
             LightningReloadAvailability now = LightningReloadRuntime.Evaluate(ability.Caster,

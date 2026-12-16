@@ -98,6 +98,9 @@ namespace KmgLoaderCompatHarness
                     if(point=="rest")
                     {
                         if(menu.ToggleState) menu.OnClick();
+                        row["inParty"]=Game.Instance.Player.PartyCharacters.Any(r=>r.Value==unit);
+                        row["inCombat"]=unit.IsInCombat;
+                        Expect((bool)row["inParty"] && !unit.IsInCombat,"rest requires an out-of-combat party member");
                         foreach(var w in RestOnce(row)) yield return w;
                         SelectAsPlayer(unit);
                         foreach(object w in Frames(24)) yield return w;

@@ -97,6 +97,13 @@ namespace KingmakerGunslinger.GunChemist
 
         // An AI use of the selected reload can have a submission receipt for
         // suppression checks without ever accepting a player attack order.
+        // A command created while no plan was available has a private cast
+        // but no quoted item. A slot or an inline evaluation has no cast.
+        internal static bool MissingQuote(ReloadCast cast, object quotedItem)
+        {
+            return cast != null && (cast.Item == null || !ReferenceEquals(cast.Item, quotedItem));
+        }
+
         internal static bool BackgroundAllowed(bool ownsOrder, bool selected, bool sameBinding, bool current)
         {
             return !ownsOrder && selected && sameBinding && current;

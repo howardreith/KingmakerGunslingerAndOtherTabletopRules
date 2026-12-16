@@ -30,7 +30,7 @@ namespace KmgLoaderCompatHarness
             if (set == null) throw new InvalidOperationException("the Gun Chemist did not start");
             var fastOrdnance = (BlueprintFeature)Member(set, "FastOrdnance");
             var resource = (BlueprintAbilityResource)Member(set, "Resource");
-            UnitEntityData chemist = PersistentWitness(Near(3f, 0f));
+            UnitEntityData chemist = playerOnly ? StarterCompanion(Near(3f, 0f)) : PersistentWitness(Near(3f, 0f));
             chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
             chemist.Descriptor.Stats.Dexterity.BaseValue = 18;
             Level(chemist, alchemist, archetype, 8);
@@ -74,6 +74,10 @@ namespace KmgLoaderCompatHarness
                     ammunition.Exactly(20, 20, 20);
                     foreach (object step in ObserveContacts(chemist, target, pistol, resource, nextReload, set, rows, true))
                         yield return step;
+                    RemoveWitness(target);
+                    Game.Instance.IsPaused=false;
+                    yield return Until("leave combat before counter rest",()=>!chemist.IsInCombat &&
+                        !Game.Instance.Player.MainCharacter.Value.IsInCombat,30);
                     foreach (var w in Counters22(chemist,pistol,resource,ammunition,rows)) yield return w;
                     yield break;
                 }
@@ -470,7 +474,7 @@ namespace KmgLoaderCompatHarness
                 (off==null || SamePreviewItem(oa,ItemProof(off)));
             row[key+"Emitted"]=ui["emitted"];
             ui["visible"]=Visible22(ui,actor.UniqueId,target.UniqueId,(string)ui["emitted"]);
-            row[key]=(bool)ui["visible"]?(string)ui["text"]:null;
+            row[key]=(bool)ui["visible"]?ui["text"].DeepClone():JValue.CreateNull();
         }
 
         internal static bool CompleteHands22(JObject row, string key, string mode)
@@ -648,7 +652,7 @@ namespace KmgLoaderCompatHarness
                     using (var pointer = new Pointer22())
                     {
                         foreach(var w in Hover22(unit,foe,item,null,stock,row,"cursor",label,pointer)) yield return w;
-                        if (label=="gunslinger-basic" && row["cursor"].Type==JTokenType.Null)
+                        if (label=="gunslinger-basic" && (string.IsNullOrWhiteSpace((string)row["cursor"]) || (bool?)row["cursorReadback"]?["visible"]!=true))
                         {
                             Expect(false,"Desktop control failed, inspect focus, hit and rendered hierarchy before matrix");
                             yield break;
