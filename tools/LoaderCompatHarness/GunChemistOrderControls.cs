@@ -1071,6 +1071,21 @@ namespace KmgLoaderCompatHarness
                 (string)r["hand"]=="primary" && (long?)r["receiptId"]>0 && (string)r["receipt"]=="live/1/0";
         }
 
+        private static JObject Container25(UnitEntityData actor)
+        {
+            JObject DescribeCommand(Kingmaker.UnitLogic.Commands.Base.UnitCommand command)
+            {
+                if(command==null) return null;
+                return new JObject { ["id"]=Id19(command),["class"]=command.GetType().Name,
+                    ["target"]=UnitName((command as UnitAttack)?.Target),["finished"]=command.IsFinished,
+                    ["acted"]=command.IsActed };
+            }
+            return new JObject { ["container"]=Id19(actor.Commands),
+                ["previous"]=DescribeCommand(actor.Commands.PreviousCommand),
+                ["active"]=new JArray(actor.Commands.Raw.Where(c=>c!=null).Select(c=>DescribeCommand(c))),
+                ["queue"]=new JArray(actor.Commands.Queue.Where(c=>c!=null).Select(c=>DescribeCommand(c))) };
+        }
+
         private static void Change22(JObject row)
         {
             var actor = watchedActor17;
@@ -1078,6 +1093,7 @@ namespace KmgLoaderCompatHarness
             var spell = cmd.Spell;
             string mode = (string)row["mode"];
             row["priceAtTick"]=cmd.Type.ToString();
+            row["retirementContainer"]=Container25(actor);
             row["moveAtTick"]=actor.CombatState.Cooldown.MoveAction;
             row["standardAtTick"]=actor.CombatState.Cooldown.StandardAction;
             row["autoAvailableAtTick"]=actor.GetAvailableAutoUseAbility()!=null;
@@ -1122,6 +1138,7 @@ namespace KmgLoaderCompatHarness
                 row["activeAfterSubmission"]=new JArray(actor.Commands.Raw.Where(c=>c!=null && !c.IsFinished).Select(c=>Id19(c)));
                 row["queueAfterSubmission"]=new JArray(actor.Commands.Queue.Select(c=>Id19(c)));
                 row["transfer"] = Ownership22(successor22);
+                row["replacementContainer"]=Container25(actor);
                 if (successor22 != null)
                 {
                     row["mergeOld"] = (bool)Product(OrderType22).GetMethod("MayMergeReload", Any)

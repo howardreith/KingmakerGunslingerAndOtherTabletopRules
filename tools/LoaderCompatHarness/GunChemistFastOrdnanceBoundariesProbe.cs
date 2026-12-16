@@ -162,10 +162,23 @@ namespace KmgLoaderCompatHarness
             command.IgnoreCooldown(null);
             shooter.Commands.Run(command);
             float r0 = Time.realtimeSinceStartup;
+            var lifecycle=new JArray();
+            row["containerChanges"]=lifecycle;
+            JObject previous=null;
             int seen = shots;
             yield return Until("the full attack to end", () =>
             {
                 if (onFrame != null && !command.IsFinished) onFrame(command, row);
+                if(lifecycle.Count<32)
+                {
+                    var current=Container25(shooter);
+                    if(!JToken.DeepEquals(previous,current))
+                    {
+                        lifecycle.Add(new JObject { ["frame"]=Time.frameCount,["container"]=current,
+                            ["command"]=Id19(command),["target"]=UnitName(command.Target) });
+                        previous=current;
+                    }
+                }
                 if (observer.Shots.Count != seen)
                 {
                     seen = observer.Shots.Count;
