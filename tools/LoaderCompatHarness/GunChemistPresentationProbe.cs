@@ -82,7 +82,7 @@ namespace KmgLoaderCompatHarness
             unit.AutoUseAbility=null;
             unit.Descriptor.Resources.Restore(pool);
             PaperMode(unit,true);
-            stock.Exactly(0,0,1);
+            stock.Exactly(0,0,4);
             SetState(item,EmptyNormal());
             var next=Toggle(unit);
             var full=FullAttackArm(unit);
@@ -91,7 +91,7 @@ namespace KmgLoaderCompatHarness
             int maximum=Uses(unit);
             row["maximum"]=pool.GetMaxAmount(unit.Descriptor);
             Expect(maximum>1 && maximum==(int)row["maximum"],"counter fixture initial maximum");
-            unit.Descriptor.Resources.Spend(pool,Math.Max(0,maximum-1));
+            unit.Descriptor.Resources.Spend(pool,Math.Max(0,maximum-4));
             next.IsOn=true;
             SelectAsPlayer(unit);
             foreach(object w in Frames(24)) yield return w;
@@ -100,8 +100,35 @@ namespace KmgLoaderCompatHarness
             if(menu==null) { Expect(false,"missing HUD palette"); yield break; }
             try
             {
-                foreach(string point in new[]{"one","zero","rest"})
+                foreach(string point in new[]{"four","three","two","one","zero","rest"})
                 {
+                    if(point=="three" || point=="two" || point=="one")
+                    {
+                        // A genuine manual purchase for a fresh held item. Preserve
+                        // each earlier paid item instead of clearing its layer.
+                        var main=unit.Body.PrimaryHand;
+                        int prior=Uses(unit);
+                        if(menu.ToggleState) menu.OnClick();
+                        if(point=="three") full.IsOn=true;
+                        if(point=="two") next.IsOn=true;
+                        var step=new JObject { ["prior"]=prior, ["afterSwitch"]=Uses(unit),
+                            ["full"]=full.IsOn, ["next"]=next.IsOn, ["beforeStock"]=stock.Counts() };
+                        row[point+"Purchase"]=step;
+                        main.RemoveItem(false);
+                        var spare=new ItemEntityWeapon(Firearm("Pistol"));
+                        main.InsertItem(spare);
+                        SetState(spare,EmptyNormal());
+                        step["reload"]=ProductReload(unit,Ammo("BlackPowder"),Ammo("LeadBall"));
+                        step["after"]=Uses(unit);
+                        step["loaded"]=ItemProof(spare);
+                        step["afterStock"]=stock.Counts();
+                        main.RemoveItem(false);
+                        main.InsertItem(item);
+                        Expect(ReferenceEquals(main.MaybeWeapon,item) && prior==(int)step["afterSwitch"] &&
+                            Uses(unit)==prior-1 && (string)step["loaded"]["layerStatus"]=="Present" &&
+                            (int)step["loaded"]["loadedRounds"]==1,"manual paid countdown "+point);
+                        foreach(object w in Frames(8)) yield return w;
+                    }
                     if (point=="zero")
                     {
                         row["load"]=ProductReload(unit,Ammo("BlackPowder"),Ammo("LeadBall"));
@@ -124,14 +151,14 @@ namespace KmgLoaderCompatHarness
                     var slots=menu.GetComponentsInChildren<ActionBarGroupSlot>(false);
                     var basic=slots.FirstOrDefault(s=>SlotFact(s)==(object)next.Blueprint);
                     var other=slots.FirstOrDefault(s=>SlotFact(s)==(object)full.Blueprint);
-                    if (point=="one" && basic?.MechanicSlot!=null && other?.MechanicSlot!=null)
+                    if (point=="four" && basic?.MechanicSlot!=null && other?.MechanicSlot!=null)
                     {
                         unit.UISettings.SetSlot(basic.MechanicSlot,0);
                         unit.UISettings.SetSlot(other.MechanicSlot,1);
                     }
                     if(basic!=null) RevealIconRow(basic.transform);
                     foreach(object w in Frames(10)) yield return w;
-                    int left=point=="one"?1:point=="zero"?0:maximum;
+                    int left=point=="four"?4:point=="three"?3:point=="two"?2:point=="one"?1:point=="zero"?0:maximum;
                     var data=new JObject { ["uses"]=Uses(unit),["next"]=next.ResourceCount,["full"]=full.ResourceCount,
                         ["armed"]=next.IsOn,["enhanced"]=full.IsOn,["available"]=next.IsAvailable,
                         ["otherAvailable"]=full.IsAvailable,["nextPalette"]=basic?.MechanicSlot?.GetResource(),
@@ -144,12 +171,17 @@ namespace KmgLoaderCompatHarness
                     foreach(object w in CaptureGc(photos,"counter-"+point)) yield return w;
                     Expect((bool)data["selected"] && Uses(unit)==left && next.ResourceCount==left && full.ResourceCount==left &&
                         (int?)data["nextPalette"]==left && (int?)data["fullPalette"]==left &&
-                        next.IsAvailable==(left>0) && full.IsAvailable==(left>0) && next.IsOn==(point=="one") && !full.IsOn &&
+                        next.IsAvailable==(left>0) && full.IsAvailable==(left>0) && next.IsOn==(point=="four" || point=="two" || point=="one") && full.IsOn==(point=="three") &&
                         (point!="zero" || (string)row["paid"]["layerStatus"]=="Present") &&
                         (point!="rest" || (bool?)row["restSucceeded"]==true),"counter "+point);
                     if (point=="zero")
                     {
                         if (menu.ToggleState) menu.OnClick();
+                        var exhaustedNext=unit.UISettings.GetSlot(0,unit);
+                        var exhaustedFull=unit.UISettings.GetSlot(1,unit);
+                        data["disabledNext"]=(bool)Member(exhaustedNext,"IsNotAvailable");
+                        data["disabledFull"]=(bool)Member(exhaustedFull,"IsNotAvailable");
+                        Expect((bool)Member(exhaustedNext,"IsNotAvailable") && (bool)Member(exhaustedFull,"IsNotAvailable"),"disabled at zero");
                         Game.Instance.IsPaused=false;
                         yield return GameSeconds(6.5);
                         var victim=Dummy(unit,unit.Position+unit.OrientationDirection*5f);
@@ -199,6 +231,10 @@ namespace KmgLoaderCompatHarness
                 clear["after"]=after;
                 clear["usesAfter"]=Uses(unit);
                 clear["result"]=order.Result.ToString();
+                clear["next"]=unit.UISettings.GetSlot(0,unit).GetResource();
+                clear["full"]=unit.UISettings.GetSlot(1,unit).GetResource();
+                Expect((int)clear["next"]==0 && (int)clear["full"]==0,"bar after Clear Misfire");
+                foreach(object w in CaptureGc(photos,"counter-clear")) yield return w;
                 Expect((int)clear["uses"]==1 && (string)before["condition"]=="Broken" && (string)after["condition"]=="Normal" &&
                     (string)before["layerStatus"]=="Present" && (string)after["layerStatus"]=="Present" &&
                     (int)after["loadedRounds"]==1 && (string)before["loadedAmmunition"]==(string)after["loadedAmmunition"] &&
