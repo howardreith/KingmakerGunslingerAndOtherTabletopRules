@@ -184,7 +184,7 @@ namespace KingmakerGunslinger.GunChemist
             if (viaFullAttack && (!ReferenceEquals(fullAttack.PlannedAttack.Weapon, weapon) ||
                 !Firing.DualFirearmAttackRuntime.AutoUseReload(caster.Unit))) return GunChemistReloadPlan.Ordinary;
             bool buy = InfuseFullAttackPolicy.ShouldBuy(mode, occasion,
-                HasFastOrdnance(caster), sequence != null && sequence.OwnsIntent,
+                HasFastOrdnance(caster), sequence != null,
                 UsedAllowance(caster.Unit), MayRepeat(fullAttack, sequence));
             OrdnanceReloadChoice choice = OrdnanceReloadPolicy.Decide(IsGunChemist(caster), buy, UsesRemaining(caster));
             if (choice != OrdnanceReloadChoice.Infuse)
@@ -263,19 +263,7 @@ namespace KingmakerGunslinger.GunChemist
         {
             GunChemistBlueprintSet set = _set;
             if (ability == null || ability.Owner == null || set == null) return;
-            if (!ability.IsOn)
-            {
-                if (ReferenceEquals(ability.Blueprint, set.InfuseFullAttack) &&
-                    ability.Owner.Unit != null && ability.Owner.Unit.Commands != null)
-                {
-                    foreach (var command in ability.Owner.Unit.Commands.Raw.OfType<Kingmaker.UnitLogic.Commands.UnitAttack>())
-                    {
-                        FullAttackSequence sequence;
-                        if (Sequences.TryGetValue(command, out sequence)) sequence.OwnsIntent = false;
-                    }
-                }
-                return;
-            }
+            if (!ability.IsOn) return;
             InfusionMode switchOff = InfusionModePolicy.OtherModeToSwitchOff(
                 ReferenceEquals(ability.Blueprint, set.InfuseNextReload),
                 set.InfuseFullAttack != null && ReferenceEquals(ability.Blueprint, set.InfuseFullAttack));
@@ -713,7 +701,6 @@ namespace KingmakerGunslinger.GunChemist
         {
             internal UnitEntityData Target;
             internal bool TargetUnconsciousAtStart;
-            internal bool OwnsIntent;
             internal bool Ended;
             internal int LiveShots;
         }
@@ -748,10 +735,9 @@ namespace KingmakerGunslinger.GunChemist
             System.Threading.Interlocked.Increment(ref _sequenceBoundaries);
             _lastBoundary = boundary + ";original=" + Name(sequence.Target) + ";current=" + Name(command.Target);
             UnitEntityData executor = command.Executor;
-            bool owned = sequence.OwnsIntent;
-            sequence.OwnsIntent = false;
+            bool armed = executor != null && InfuseFullAttackArmed(executor.Descriptor);
             Log("fast-ordnance.sequence-boundary", "unit=" + Name(executor) + ";boundary=" + _lastBoundary +
-                ";ownedIntent=" + owned);
+                ";armed=" + armed);
             return null;
         }
 
@@ -865,13 +851,13 @@ namespace KingmakerGunslinger.GunChemist
         internal static long FullAttackArms { get { return System.Threading.Interlocked.Read(ref _fullAttackArms); } }
 
         /// <summary>
-        /// A native full attack's sequence begins (its attacks are planned): when Infuse Full Attack is on, this exact
-        /// command owns the intent, whether or not it ever reloads (review F15).
+        /// Track the original target independently of the current mode. Each reload reads the live
+        /// preference, so switching it back on can never reopen a sequence that has ended.
         /// </summary>
         internal static void OnFullAttackInitialized(Kingmaker.UnitLogic.Commands.UnitAttack command)
         {
             // The native command plans its attacks at Init (also for a queued or previewed command) and again in OnStart.
-            // Only the started command claims the intent, once (a command removed before it starts claims nothing).
+            // Track the started command once. A queued or simulated command has no sequence.
             if (command == null || !command.IsStarted || !command.IsFullAttack || command.Executor == null) return;
             UnitDescriptor caster = command.Executor.Descriptor;
             if (!HasFastOrdnance(caster)) return;
@@ -883,7 +869,6 @@ namespace KingmakerGunslinger.GunChemist
                 if (Sequences.TryGetValue(command, out existing)) return;
                 Sequences.Add(command, new FullAttackSequence
                 {
-                    OwnsIntent = armed,
                     Target = target,
                     TargetUnconsciousAtStart = target != null && target.Descriptor != null && target.Descriptor.State.IsUnconscious
                 });

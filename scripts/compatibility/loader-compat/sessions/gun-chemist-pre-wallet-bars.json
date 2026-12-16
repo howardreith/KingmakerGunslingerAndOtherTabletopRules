@@ -1,0 +1,43 @@
+{
+  "name": "gun-chemist-pre-wallet-bars",
+  "description": "Cold read of the frozen pre-wallet current-slots disposable save on the current candidate.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "Manual_1_gcbar24.zks"
+  ],
+  "launches": [
+    {
+      "label": "persist-check",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_gcbar24.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "bar-migration",
+            "match": "gunChemistPreWalletBars",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    }
+  ]
+}

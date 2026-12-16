@@ -4,10 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
-using Kingmaker.UI.AbilityTarget;
 using Kingmaker.UI.Tooltip;
 using Harmony12;
 using Kingmaker;
@@ -260,7 +256,7 @@ namespace KingmakerGunslinger.Firing
             string ignored;
             if (off == null && ExactEquippedFirearmResolver.TryResolve(actor.Descriptor, out firearm, out ignored))
             {
-                // The cursor describes a new player order. It never claims one.
+                // Estimate a fresh player order without claiming one.
                 var decision = EmptyFirearmAttackCommandPatch.SingleDecision(actor, firearm, true,
                     () => order.Any(item => !items.Contains(item)));
                 if (decision == EmptyFirearmCommandDisposition.UseOther ||
@@ -383,27 +379,11 @@ namespace KingmakerGunslinger.Firing
             internal IEnumerable Attacks;
             internal string Label;
             internal List<ItemEntityWeapon> Order;
-            internal ItemEntityWeapon Primary, Secondary;
-            internal float Read;
-            internal int Signature;
-        }
-
-        // Cheap invalidation for effects and stance changes. The bounded fallback
-        // also covers other providers changing the earned list without a new fact.
-        private static int Signature(UnitEntityData actor)
-        {
-            int value = actor.Body.AdditionalLimbs == null ? 0 : actor.Body.AdditionalLimbs.Count;
-            unchecked
-            {
-                foreach (var buff in actor.Descriptor.Buffs.RawFacts)
-                    value = value * 31 + RuntimeHelpers.GetHashCode(buff);
-                foreach (var stance in actor.Descriptor.ActivatableAbilities.Enumerable)
-                    if (stance.IsOn) value = value * 31 + RuntimeHelpers.GetHashCode(stance);
-            }
-            return value;
         }
 
         [ThreadStatic] private static Estimate _reading;
+        // The native mechanics observer reads this diagnostic only after a real estimate.
+        // The game keeps its own cursor text and never triggers an extra estimate here.
         private static readonly ConditionalWeakTable<UnitEntityData, Estimate> Recent =
             new ConditionalWeakTable<UnitEntityData, Estimate>();
         private static readonly FieldInfo Slot = AccessTools.Field(
@@ -444,139 +424,8 @@ namespace KingmakerGunslinger.Firing
                 if (order.Count > __result) return;
                 while (order.Count < __result) order.Add(null); // other limbs
                 reading.Order = order;
-                reading.Read = UnityEngine.Time.realtimeSinceStartup;
-                reading.Signature = Signature(reading.Actor);
-                reading.Primary = reading.Actor.Body.PrimaryHand.MaybeWeapon;
-                reading.Secondary = reading.Actor.Body.SecondaryHand.MaybeWeapon;
                 __result = Count(reading.Actor, order, out reading.Label);
                 Recent.Add(reading.Actor, reading);
-            }
-        }
-
-        [HarmonyPatch(typeof(CursorController), "SetCursor")]
-        private static class Cursor
-        {
-            private static void Prefix(UnityEngine.Texture2D texture, ref string text)
-            {
-                DesktopLabel.Clear();
-                var game = Game.Instance;
-                if (game == null || game.BlueprintRoot == null || texture == null ||
-                    texture != game.BlueprintRoot.Cursors.AttackCursor) return;
-                var selected = game.UI == null || game.UI.SelectionManagerPC == null ?
-                    null : game.UI.SelectionManagerPC.SelectedUnits;
-                var actor = TurnBased.Controllers.CombatController.IsInTurnBasedCombat() ?
-                    TurnBased.Controllers.CombatController.CurrentUnit :
-                    selected != null && selected.Count == 1 ? selected.First() : null;
-                var item = FirearmUseEligibility.HeldFirearm(actor);
-                if (item == null || !Hydrated(item) || BlueprintBootstrap.BasicAmmunition == null) return;
-                Estimate last;
-                bool turn = TurnBased.Controllers.CombatController.IsInTurnBasedCombat();
-                bool single = turn && game.TurnBasedCombatController.CurrentTurn != null &&
-                    !game.TurnBasedCombatController.CurrentTurn.EnabledFullAttack;
-                if (!Recent.TryGetValue(actor, out last) ||
-                    AutomaticAttackPolicy.RefreshOrder(last.Signature, Signature(actor), UnityEngine.Time.realtimeSinceStartup, last.Read) ||
-                    !ReferenceEquals(last.Primary, actor.Body.PrimaryHand.MaybeWeapon) ||
-                    !ReferenceEquals(last.Secondary, actor.Body.SecondaryHand.MaybeWeapon))
-                {
-                    // RTwP normally skips the turn controller's initial estimate. Ask the engine
-                    // once on acquisition of a new weapon, using its ordinary estimate path.
-                    UnitAttack.EstimateFullAttacks(actor);
-                    if (!Recent.TryGetValue(actor, out last)) return;
-                }
-                string label;
-                Count(actor, last.Order, out label, single);
-                if (label == null) return;
-                text = label;
-                if (!turn && !game.IsControllerGamepad) DesktopLabel.Observe(actor, label);
-            }
-        }
-
-        // PCCursor.Update deliberately hides CursorTarget in normal real-time play.
-        // Keep the hardware pointer and native targeting hierarchy untouched. Show
-        // only the attack text that our normal cursor hook actually emitted.
-        [HarmonyPatch(typeof(PCCursor), "Update")]
-        private static class DesktopLabel
-        {
-            private static UnitEntityData source;
-            private static string emitted;
-            private static readonly FieldInfo Unit = AccessTools.Field(typeof(CursorController), "m_UnitData");
-            private static RectTransform panel;
-            private static TextMeshProUGUI caption;
-            private static Canvas canvas;
-
-            internal static void Observe(UnitEntityData actor, string value) { source = actor; emitted = value; }
-            internal static void Clear() { source = null; emitted = null; }
-
-            private static bool Visible(PCCursor cursor)
-            {
-                var game = Game.Instance;
-                if (source == null || emitted == null || game == null || cursor.Text == null ||
-                    game.IsControllerGamepad || TurnBased.Controllers.CombatController.IsInTurnBasedCombat() ||
-                    cursor.Text.gameObject.activeInHierarchy || cursor.Text.text != emitted ||
-                    !cursor.Text.gameObject.activeSelf || !Application.isFocused ||
-                    game.DefaultPointerController == null || Kingmaker.Controllers.Clicks.PointerController.InGui ||
-                    game.UI == null || game.UI.SelectionManagerPC == null ||
-                    Kingmaker.UI.Group.GroupController.Instance?.FullScreenEnabled == true ||
-                    game.CursorController == null || Unit == null) return false;
-                var selected = game.UI.SelectionManagerPC.SelectedUnits;
-                if (selected.Count != 1 || !ReferenceEquals(selected.First(), source)) return false;
-                var target = Unit.GetValue(game.CursorController) as UnitEntityData;
-                var hit = game.DefaultPointerController.PointerOn;
-                return target != null && target.View != null && hit != null &&
-                    hit.GetComponentInParent<Kingmaker.View.UnitEntityView>() == target.View &&
-                    FirearmUseEligibility.HeldFirearm(source) != null;
-            }
-
-            private static void Postfix(PCCursor __instance)
-            {
-                if (source == null && panel == null) return;
-                if (!Visible(__instance))
-                {
-                    if (panel != null && panel.gameObject.activeSelf) panel.gameObject.SetActive(false);
-                    return;
-                }
-                var root = __instance.GetComponentInParent<Canvas>() ?? __instance.Text.GetComponentsInParent<Canvas>(true).FirstOrDefault();
-                if (root == null) return;
-                root = root.rootCanvas;
-                if (panel == null || canvas != root)
-                {
-                    if (panel != null) UnityEngine.Object.Destroy(panel.gameObject);
-                    canvas = root;
-                    panel = (RectTransform)new GameObject("KMG.AttackPreview", typeof(RectTransform), typeof(Image)).transform;
-                    panel.SetParent(canvas.transform, false);
-                    var background = panel.GetComponent<Image>();
-                    background.raycastTarget = false;
-                    background.color = new Color(0.065f, 0.052f, 0.042f, 0.94f);
-                    var child = new GameObject("Label", typeof(RectTransform));
-                    child.transform.SetParent(panel, false);
-                    caption = child.AddComponent<TextMeshProUGUI>();
-                    caption.raycastTarget = false;
-                    caption.font = __instance.Text.font;
-                    caption.fontSize = 18f;
-                    caption.color = new Color(1f, .94f, .80f);
-                    caption.alignment = TextAlignmentOptions.Left;
-                    caption.enableWordWrapping = false;
-                    var rect = caption.rectTransform;
-                    rect.anchorMin = Vector2.zero;
-                    rect.anchorMax = Vector2.one;
-                    rect.offsetMin = new Vector2(12, 8);
-                    rect.offsetMax = -rect.offsetMin;
-                }
-                if (!panel.gameObject.activeSelf) panel.gameObject.SetActive(true);
-                if (caption.text != emitted)
-                {
-                    caption.text = emitted;
-                    panel.sizeDelta = new Vector2(Mathf.Ceil(caption.preferredWidth) + 26, Mathf.Ceil(caption.preferredHeight) + 18);
-                }
-                Vector2 point;
-                var parent = (RectTransform)canvas.transform;
-                if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, Input.mousePosition,
-                    canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, out point)) return;
-                float w = panel.rect.width * .5f, h = panel.rect.height * .5f;
-                var bounds = parent.rect;
-                float x = point.x + w * 2 + 26 < bounds.xMax ? point.x + w + 22 : point.x - w - 22;
-                panel.localPosition = new Vector3(Mathf.Clamp(x, bounds.xMin + w + 4, bounds.xMax - w - 4),
-                    Mathf.Clamp(point.y - h, bounds.yMin + h + 4, bounds.yMax - h - 4), 0);
             }
         }
 

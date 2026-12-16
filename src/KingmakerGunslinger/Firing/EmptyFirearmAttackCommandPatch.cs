@@ -212,16 +212,32 @@ namespace KingmakerGunslinger.Firing
             }
         }
 
-        // The reload targets the caster, so native target validation cannot see
-        // the enemy dying between acceptance and Tick. Only reject a lost target
-        // here. Range, authority and plan checks still run at delivery.
+        // Recheck automatic selection before action pricing and again before delivery.
+        // A manual reload may share the same bar slot. Only an opening has a pending enemy.
         internal static bool WithdrawnOpening(UnitUseAbility command)
         {
+            if (command == null) return false;
             PendingAttack pending;
-            lock (PendingGate)
-                if (command == null || !Pending.TryGetValue(command, out pending)) return false;
-            return GunChemist.ReloadCast.OpeningWithdrawn(pending.Executor, command.Executor,
-                IsReloadAutoUse(command.Executor), pending.Target?.Descriptor?.State.IsDead != false);
+            lock (PendingGate) Pending.TryGetValue(command, out pending);
+            if (pending != null)
+                return GunChemist.ReloadCast.OpeningWithdrawn(pending.Executor, command.Executor,
+                    IsReloadAutoUse(command.Executor), pending.Target?.Descriptor?.State.IsDead != false);
+            if (command.Spell == null || !ReferenceEquals(command.Spell.Blueprint,
+                BlueprintBootstrap.ReloadTestMusketAbility) || NativeFirearmAttackOrder.SimulatingInput) return false;
+            var cast = Cast(command.Spell);
+            var binding = NativeFirearmAttackOrder.Get(command);
+            return cast != null && ReferenceEquals(cast.Command, command) &&
+                (binding == null || (!binding.Preview && !binding.Proposal)) &&
+                AutoUseStatus(command, cast, binding) == GunChemist.ReloadOccasion.Cancelled;
+        }
+
+        private static GunChemist.ReloadOccasion AutoUseStatus(UnitUseAbility command, GunChemist.ReloadCast cast,
+            NativeFirearmAttackOrder.Binding binding)
+        {
+            var actor = command.Executor;
+            if (actor == null || !ReferenceEquals(command.Spell.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility))
+                return GunChemist.ReloadOccasion.Background;
+            return cast.AutoUseStatus(IsReloadAutoUse(actor), actor.IsPlayerFaction, binding != null, command.AiAction != null);
         }
 
         internal static bool? PrecedesAttack(UnitUseAbility command, UnitEntityData actor,
@@ -284,7 +300,8 @@ namespace KingmakerGunslinger.Firing
         {
             var spell = command.Spell;
             if (spell != null && spell.Caster != null)
-                Casts.Add(spell, new GunChemist.ReloadCast(command, spell.Caster, item, spell));
+                Casts.Add(spell, new GunChemist.ReloadCast(command, spell.Caster, item, spell,
+                    AutomaticReloadScope.Active && ReferenceEquals(spell.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)));
         }
 
         internal static GunChemist.ReloadCast Cast(AbilityData spell)
@@ -322,6 +339,10 @@ namespace KingmakerGunslinger.Firing
                 binding != null && (binding.Preview || binding.Proposal))
                 return GunChemist.ReloadOccasion.Cancelled;
             bool? opening = PrecedesAttack(command, actor.Unit, weapon);
+            // A player can enable Reload Firearm once and let the brain prepare later rounds.
+            // A dual auto-use cast can have a quote but no single-item order binding.
+            var autoUse = AutoUseStatus(command, cast, binding);
+            if (autoUse == GunChemist.ReloadOccasion.Cancelled) return GunChemist.ReloadOccasion.Cancelled;
             if (binding != null && !opening.HasValue && !GunChemist.ReloadCast.BackgroundAllowed(
                 binding.Order != null, IsReloadAutoUse(actor.Unit),
                 ReferenceEquals(binding.Actor, actor.Unit) && ReferenceEquals(binding.Weapon, weapon),
@@ -331,7 +352,7 @@ namespace KingmakerGunslinger.Firing
                 return cast.CanDeliver(command, command.ExecutionProcess?.Context, context, actor, weapon, spell, opening)
                     ? GunChemist.ReloadOccasion.Background : GunChemist.ReloadOccasion.Cancelled;
             return cast.Claim(command, command.ExecutionProcess?.Context, context, actor, weapon, spell,
-                command.CreatedByPlayer && binding == null, opening);
+                command.CreatedByPlayer && binding == null, opening, autoUse == GunChemist.ReloadOccasion.AutoUse);
         }
 
         internal static void DeliveryEnded(AbilityExecutionContext context, object item, bool committed)

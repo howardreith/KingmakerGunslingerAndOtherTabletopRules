@@ -1,5 +1,13 @@
 # Gun Chemist: mission record
 
+**16 December playtest follow-up.** The selected Reload Firearm action now follows the current infusion
+mode and discovery choices at each successful reload, including automatic preparation between encounters.
+A completed load keeps its own effects. The former uninfused background control now requires one purchase
+for a selected, armed automatic reload. Unrelated background activity cannot purchase an infusion.
+The custom target-hover panel is retired. Native targeting and the Reload Firearm ability tooltip remain.
+Gunsmithing grants one Craft Ammunition menu with the four existing recipes as pinnable variants.
+Previous qualification records below describe their original builds.
+
 Stable release follow-up · [c28 corrections and test limits](evidence/gun-chemist/PR288-CLOSEOUT.md) · [Gun Chemist development results](evidence/gun-chemist/PR288-FINAL.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). The accepted successor, real party rest, migrated slots and both five-provider class screens have native observations. Cursor and device evidence is tracked separately. [Earlier c22 and c23 results](evidence/gun-chemist/PR288-C22.md) retain the original timings and failures.
 
 If the captured enemy dies after acceptance but before the automatic opener acts, the pending command stops before it charges Move. Manual reloads still pay their quoted price.
@@ -317,11 +325,11 @@ with the lab evidence.
     `UnitCommand.OnEnded`, which `UnitAttack` does not override. It also closes on target loss.
   - It grants no extra attack, reload discount, free hand or second standard action, and each infused reload still
     costs one use.
-- **Infuse Full Attack** includes the manual and automatic opening behavior of Infuse Reloads. It can also pay
+- **Infuse Full Attack** includes the manual and automatic reloads covered by Infuse Reloads. It can also pay
   for a legal inline reload in the original full attack. Only that command can claim repeat permission. A closed
   sequence cannot rebind on a replan. Previously paid loads keep their own rules.
 - **Availability.** The engine’s ordered hands are assessed against exact items and shared finite stock.
-  A contingent later swing is excluded from the displayed count. A single loaded firearm with only one
+  A contingent later swing is excluded from the guaranteed attack count. A single loaded firearm with only one
   attainable swing can use the native standard attack. The actual command rechecks availability after reactions.
 - **Allowance evaluation.** The ordinary discharge evaluation is chain-aware. Scatter Shot, Dead Shot and Dragon's
   Breath keep the one-per-round allowance (they are not full attacks).
@@ -378,9 +386,9 @@ with the lab evidence.
    rider keeps its own native save.
 10. Choking Bomb on ordnance keeps the observed native prerequisite: no level requirement (installed 2.1.7b census).
 11. Infuse Reloads and Infuse Full Attack are persistent, mutually exclusive preferences. Each eligible purchase
-    spends one use from the same pool. Either mode can prepare a manual load, even after this round’s allowance
+    spends one use from the same pool. Either mode can prepare the next load manually or by auto-use, even after this round’s allowance
     has been spent. Both can buy the opening reload of an accepted player order with an unused allowance.
-    Background reloads remain ordinary. Only Infuse Full Attack with Fast Ordnance can buy an eligible reload
+    Other background reloads remain ordinary. Only Infuse Full Attack with Fast Ordnance can buy an eligible reload
     within that same attack sequence. Neither mode grants an attack or makes a paid action free.
     The last use turns both off. The paid round keeps its own effect and deadline. Rest restores availability
     with both preferences off.

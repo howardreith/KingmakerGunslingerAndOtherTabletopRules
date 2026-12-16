@@ -9,6 +9,9 @@ using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Enums;
 using Kingmaker.PubSubSystem;
 using Kingmaker.Items;
+using Kingmaker.UI.ActionBar;
+using Kingmaker.UI.DragNDrop;
+using UnityEngine.EventSystems;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
@@ -64,7 +67,13 @@ namespace KmgLoaderCompatHarness
                 int index=start+slots.Count;
                 var fact=unit.Descriptor.Abilities.GetAbility(bp);
                 if (place && fact!=null)
-                    unit.UISettings.SetSlot(new MechanicActionBarSlotAbility{Unit=unit,Ability=new AbilityData(fact)},index);
+                {
+                    // Keep direct facts on a legacy producer. Exercise the same child data the submenu pins on new bars.
+                    var parent=bp.Parent==null?null:unit.Descriptor.Abilities.GetAbility(bp.Parent);
+                    if (start!=0) Expect(parent!=null,"missing Craft Ammunition menu for a new shortcut");
+                    var action=parent==null?new AbilityData(fact):new AbilityData(parent.Data,bp);
+                    unit.UISettings.SetSlot(new MechanicActionBarSlotAbility{Unit=unit,Ability=action},index);
+                }
                 var slot=unit.UISettings.GetSlot(index,unit) as MechanicActionBarSlotAbility;
                 var icon=slot?.GetIcon();
                 var sample=new JObject { ["index"]=index,["blueprint"]=slot?.Ability?.Blueprint?.AssetGuid,
@@ -89,7 +98,101 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        private IEnumerator<object> GunChemistBars24(bool produce,bool legacy)
+        private IEnumerable<object> WalletShortcut(UnitEntityData actor, bool produce, JObject row, JArray photos)
+        {
+            var f = Crafting();
+            var bar = ActionBarManager.Instance;
+            var menuFact = actor.Descriptor.Abilities.GetAbility(
+                ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("ad3bd5d24e5844d89181eb660efad9c2"));
+            const int index = 11;
+            var evidence = new JObject { ["index"] = index, ["menu"] = menuFact?.Blueprint.AssetGuid };
+            row["wallet"] = evidence;
+            var pin = bar.GetComponentsInChildren<ActionBarIndexSlot>(false)
+                .SingleOrDefault(s => (int)Member(s,"m_Index") == index);
+            if (menuFact == null || pin == null) { Expect(false,"missing wallet or native bar slot"); yield break; }
+            if (produce)
+            {
+                var group = bar.Group.GroupElements.First(v => v.SlotType == ActionBarSlotType.ActivatableAbility);
+                if (!group.ToggleState) group.OnClick();
+                foreach (var wait in Frames(22)) yield return wait;
+                var top = group.GetComponentsInChildren<ActionBarGroupSlot>(false);
+                var wallet = top.SingleOrDefault(s => ReferenceEquals(SlotFact(s),menuFact.Blueprint));
+                var recipes = Recipes24();
+                Expect(!top.Any(s=>recipes.Any(b=>ReferenceEquals(b,SlotFact(s)))),"loose top-level recipe");
+                ActionBarSpellsGroup popup = null;
+                try
+                {
+                    if (wallet == null) { Expect(false,"no visible wallet"); yield break; }
+                    var before = Balances(f,actor);
+                    RevealIconRow(wallet.transform);
+                    wallet.OnToggleGroupClick();
+                    foreach(var wait in Frames(20)) yield return wait;
+                    popup = (ActionBarSpellsGroup)Member(wallet,"SubGroup");
+                    var children = popup == null ? new ActionBarSpontaneousConvertedSlot[0] :
+                        popup.GetComponentsInChildren<ActionBarSpontaneousConvertedSlot>(false)
+                        .Where(s=>s.MechanicSlot?.GetContentData() is AbilityData).ToArray();
+                    var visible = children.Select(s=>((AbilityData)s.MechanicSlot.GetContentData()).Blueprint).ToArray();
+                    evidence["children"] = new JArray(visible.Select(bp=>bp.AssetGuid));
+                    Expect(visible.SequenceEqual(recipes),"wallet recipe order");
+                    var child = children.SingleOrDefault(s=>ReferenceEquals(SlotFact(s),f.CraftFlare));
+                    if (child == null) { Expect(false,"Flare drag source missing"); yield break; }
+                    foreach(var wait in CaptureGc(photos,"wallet-"+actor.CharacterName.Replace(" ","-"))) yield return wait;
+                    var drag = DragNDropManager.Instance;
+                    var pointer = new PointerEventData(EventSystem.current) { position=pin.transform.position };
+                    drag.OnBeginDrag(pointer,child.gameObject);
+                    try
+                    {
+                        evidence["drag"] = DragNDropManager.IsDraggingSomething &&
+                            DragNDropManager.ItemBeingDragged == child.gameObject;
+                        drag.OnDrop(pointer,pin.gameObject);
+                    }
+                    finally { drag.OnEndDrag(pointer); }
+                    evidence["costFree"] = JToken.DeepEquals(before,Balances(f,actor));
+                    Expect((bool)evidence["drag"] && (bool)evidence["costFree"],"wallet opening or native drag cost");
+                }
+                finally
+                {
+                    if (popup != null && popup.gameObject.activeInHierarchy) popup.Hide(true);
+                    if (group.ToggleState) group.OnClick();
+                }
+                foreach(var wait in Frames(12)) yield return wait;
+            }
+            var saved = actor.UISettings.GetSlot(index,actor);
+            var action = saved?.GetContentData() as AbilityData;
+            evidence["type"] = saved?.GetType().Name;
+            evidence["child"] = action?.Blueprint.AssetGuid;
+            evidence["icon"] = saved?.GetIcon() == f.CraftFlare.Icon;
+            evidence["owner"] = ReferenceEquals(action?.Caster,actor.Descriptor);
+            if (action?.Blueprint != f.CraftFlare || !(bool)evidence["owner"] || !(bool)evidence["icon"] ||
+                !ReferenceEquals(SlotFact(pin),f.CraftFlare))
+            {
+                Expect(false,"native dropped shortcut before/after restart");
+                yield break;
+            }
+            if (produce) yield break;
+            var bag = Game.Instance.Player.Inventory;
+            if (bag.Count(f.Kit) == 0) bag.Add(f.Kit,1);
+            SetMoney(100);
+            evidence["before"] = Balances(f,actor);
+            pin.OnClick();
+            var cmd = actor.Commands.Raw.Concat(actor.Commands.Queue).OfType<UnitUseAbility>()
+                .FirstOrDefault(c=>c.Spell.Blueprint == f.CraftFlare);
+            evidence["command"] = Id19(cmd);
+            Game.Instance.IsPaused = false;
+            yield return GameSeconds(2);
+            Game.Instance.IsPaused = true;
+            evidence["after"] = Balances(f,actor);
+            evidence["terminal"] = cmd?.Result.ToString();
+            Expect(cmd != null && cmd.IsFinished && cmd.Result == UnitCommand.ResultType.Success &&
+                (long)evidence["after"]["money"] == 80 &&
+                (int)evidence["after"]["flare"] == (int)evidence["before"]["flare"] + 20 &&
+                actor.Descriptor.HasFact(f.Marker),"cold Flare shortcut payment");
+            var other = new AbilityData(menuFact.Data,f.CraftDragon);
+            evidence["otherAvailable"] = other.IsAvailableForCast;
+            Expect(!other.IsAvailableForCast,"other recipe ignored the same crafting allowance");
+        }
+
+        private IEnumerator<object> GunChemistBars24(bool produce,bool legacy,bool priorWallet=false)
         {
             Game.Instance.IsPaused=true;
             var set=ProductStatic(GunChemistRuntimeType,"Blueprints");
@@ -135,9 +238,19 @@ namespace KmgLoaderCompatHarness
                     (string)row["item"]?["layerStatus"]=="Present" && (int?)row["item"]?["loadedRounds"]==1 &&
                     (string)row["item"]?["loadedAmmunition"]=="kmg.ammunition.paper-cartridge",name+" preference and paid item");
                 BarSlots24(actor,0,produce,row);
-                if(!produce) BarSlots24(actor,6,true,row);
+
+                var wallet = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("ad3bd5d24e5844d89181eb660efad9c2");
+                if (!legacy || wallet != null)
+                {
+                    int grants = actor.Descriptor.Abilities.RawFacts.Count(fact => ReferenceEquals(fact.Blueprint,wallet));
+                    row["walletCount"] = grants;
+                    Expect(grants == 1, name+" missing or duplicate Craft Ammunition grant");
+                }
                 SelectAsPlayer(actor);
                 foreach(var w in Frames(30)) yield return w;
+                if (!legacy && !priorWallet)
+                    foreach (var w in WalletShortcut(actor,produce,row,(JArray)rows["photos"])) yield return w;
+                if(!produce) BarSlots24(actor,legacy || priorWallet ? 6 : 12,true,row);
                 foreach(var w in CaptureGc((JArray)rows["photos"],(produce?"source-":legacy?"legacy-":"loaded-")+
                     (enhanced?"full-bar":"reload-bar"))) yield return w;
                 if(!produce)

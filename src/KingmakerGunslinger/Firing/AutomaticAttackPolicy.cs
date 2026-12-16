@@ -35,11 +35,6 @@ namespace KingmakerGunslinger.Firing
             return (free || move) && (!turnBased || (standard && (free || fullRound)));
         }
 
-        internal static bool RefreshOrder(int oldState, int newState, float now, float read)
-        {
-            return oldState != newState || now < read || now - read >= 0.2f;
-        }
-
         /// <summary>Real seconds a remembered answer stands while nothing it depends on has changed.</summary>
         internal const double ReevaluateSeconds = 1d;
 

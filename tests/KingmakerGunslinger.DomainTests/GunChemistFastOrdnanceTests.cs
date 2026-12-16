@@ -59,6 +59,14 @@ namespace KingmakerGunslinger.DomainTests
             }
             Assertions.False(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.FullAttack, ReloadOccasion.Inline, false, true, false, false), "Fast is required");
             Assertions.False(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.None, ReloadOccasion.Manual, true, true, false, true), "off is ordinary");
+            foreach (var mode in new[] { InfusionMode.FullAttack, InfusionMode.None, InfusionMode.NextReload,
+                InfusionMode.FullAttack })
+            {
+                Assertions.Equal(mode == InfusionMode.FullAttack, InfuseFullAttackPolicy.ShouldBuy(mode,
+                    ReloadOccasion.Inline, true, true, true, true), "current mode on an open chain");
+                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Inline, true,
+                    false, true, true), "switching modes never reopens a lost target");
+            }
         }
 
         internal static void InfusionModesAreExclusive()

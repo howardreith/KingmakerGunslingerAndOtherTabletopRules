@@ -588,6 +588,91 @@ namespace KmgLoaderCompatHarness
         }
 
         // A single-pistol third attack needs haste. Two-pistol reloads need both handling feats and actual grit.
+        private static UnitAttack trackedFull;
+        private static JArray inlineSteps;
+
+        private static void ObserveFullPayment(object __0, object __1)
+        {
+            if (trackedFull == null || __0 == null || !ReferenceEquals(Member(__0,"FullAttack"),trackedFull)) return;
+            var item = trackedFull.Executor.Body.PrimaryHand.MaybeWeapon;
+            inlineSteps.Add(new JObject { ["item"] = ItemProof(item), ["costCommitted"] = __1 != null && (bool)Member(__1,"AttachmentCommitted"),
+                ["succeeded"] = __1 != null && (bool)Member(__1,"Succeeded"),
+                ["uses"] = Uses(trackedFull.Executor), ["target"] = UnitName(trackedFull.Target),
+                ["frame"] = UnityEngine.Time.frameCount });
+        }
+
+        private IEnumerable<object> LiveFullChoices(UnitEntityData actor, UnitEntityData target, ItemEntityWeapon gun,
+            BlueprintAbilityResource pool, AmmunitionScope ammo, JObject rows)
+        {
+            var set = ProductStatic(GunChemistRuntimeType,"Blueprints");
+            var mode = FullAttackArm(actor);
+            var next = Toggle(actor);
+            actor.Descriptor.AddFact((BlueprintFeature)Member(set,"ExplodingBullet"));
+            var explode = Owned(actor,(Kingmaker.UnitLogic.ActivatableAbilities.BlueprintActivatableAbility)Member(set,"ExplodingBulletToggle"));
+            var features = (System.Collections.IDictionary)Member(set,"ConversionFeatures");
+            var toggles = (System.Collections.IDictionary)Member(set,"ConversionToggles");
+            actor.Descriptor.AddFact((BlueprintFeature)features["acid-bomb"]);
+            foreach (var w in Frames(8)) yield return w;
+            var acid = Owned(actor,(Kingmaker.UnitLogic.ActivatableAbilities.BlueprintActivatableAbility)toggles[2]);
+            var observerPatch = Harmony12.HarmonyInstance.Create("KmgLoaderCompatHarness.FullChoices");
+            var settlement = Product(GunChemistRuntimeType).GetMethod("AfterReload",Any);
+            observerPatch.Patch(settlement,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("ObserveFullPayment",Any)));
+            try
+            {
+                foreach (var name in new[] {"normal", "full", "armDuring", "offDuring"})
+                {
+                    Game.Instance.IsPaused = false;
+                    yield return GameSeconds(6.5);
+                    explode.IsOn = true;
+                    PrepareLoad(actor,gun,pool,next,true);
+                    bool full = name == "full" || name == "offDuring";
+                    if (full) mode.IsOn = true; else next.IsOn = true;
+                    var row = new JObject();
+                    rows[name] = row;
+                    int start = observer.Shots.Count;
+                    inlineSteps = new JArray();
+                    trackedFull = new UnitAttack(target) { ForceFullAttack = true };
+                    foreach(var wait in BoundaryAttack(actor,trackedFull,row,ammo,new[] {gun}, (cmd, result) =>
+                    {
+                        if (result["changed"] != null || !observer.Shots.Skip(start).Any(p=>p.Key.Initiator==actor)) return;
+                        result["changed"] = UnityEngine.Time.frameCount;
+                        result["reloadsAtChange"] = inlineSteps.Count;
+                        acid.IsOn = true;
+                        if (name=="armDuring") mode.IsOn = true;
+                        if (name=="offDuring") next.IsOn = true;
+                    })) yield return wait;
+                    row["reloads"] = inlineSteps;
+                    var actual = DischargesSince(start,actor,gun,trackedFull);
+                    row["boundRolls"] = actual;
+                    int n = (int)row["attackRolls"];
+                    int paid = name=="full" || name=="armDuring" ? n-1 : 0;
+                    Expect(n >= 3 && (int?)row["reloadsAtChange"] == 0 && inlineSteps.Count==n-1 &&
+                        actual.Count == n && actual.Select(r=>(long)r["receiptId"]).Distinct().Count()==n &&
+                        (int)row["usesSpent"]==paid && (long)row["fullAttackInfusions"]==paid &&
+                        (long)row["liveDischarges"]==paid+1 &&
+                        (int)row["ammunitionBefore"]["paperCartridges"]-(int)row["ammunitionAfter"]["paperCartridges"]==n-1 &&
+                        ((string)row["itemsBefore"][0]["record"]??"").Contains(";modifier=1;") &&
+                        inlineSteps.Select((t,i)=>(bool)t["succeeded"] && (bool)t["costCommitted"]==(i<paid) &&
+                            (int)t["uses"]==(int)inlineSteps[0]["uses"]-Math.Min(i,Math.Max(0,paid-1)) &&
+                            (string)t["target"]==UnitName(target) &&
+                            (int)t["item"]["loadedRounds"]==1 &&
+                            (i<paid ? ((string)t["item"]["record"]??"").Contains(";modifier=2;") :
+                                (string)t["item"]["layerStatus"]=="Absent")).All(v=>v) &&
+                        actual.Select((t,i)=>(bool)t["bound"] && (string)t["targetId"]==target.UniqueId &&
+                            (string)t["receipt"]==(i<=paid?"live/1/0":"ordinary/1/0")).All(v=>v),
+                        "inline live choice "+name);
+                    trackedFull = null;
+                }
+            }
+            finally
+            {
+                trackedFull = null;
+                inlineSteps = null;
+                mode.IsOn = next.IsOn = explode.IsOn = acid.IsOn = false;
+                observerPatch.Unpatch(settlement,Harmony12.HarmonyPatchType.Postfix,observerPatch.Id);
+            }
+        }
+
         private IEnumerator<object> GunChemistSequenceReloads()
         {
             Game.Instance.IsPaused = true;
@@ -612,7 +697,11 @@ namespace KmgLoaderCompatHarness
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
                 var haste = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(NativeHasteBuff);
-                var buff = chemist.Descriptor.AddBuff(haste, chemist, TimeSpan.FromMinutes(1));
+                var buff = chemist.Descriptor.AddBuff(haste, chemist, TimeSpan.FromMinutes(3));
+                foreach (var w in LiveFullChoices(chemist,target,primary,resource,ammo,rows)) yield return w;
+                Game.Instance.IsPaused=false;
+                yield return GameSeconds(6.5);
+                ammo.Exactly(20,20,24);
                 PrepareLoad(chemist, primary, resource, next, false);
                 chemist.Descriptor.Resources.Spend(resource, Uses(chemist) - 1);
                 FullAttackArm(chemist).IsOn = true;

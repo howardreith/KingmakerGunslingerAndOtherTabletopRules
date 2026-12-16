@@ -509,15 +509,39 @@ namespace KmgLoaderCompatHarness
                     ["paper"] = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("936ffac5400b46b3a72fe503e0947288"),
                     ["flare"] = craft.CraftFlare, ["dragon"] = craft.CraftDragon
                 };
-                foreach (var recipe in recipes)
+                var parent = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("ad3bd5d24e5844d89181eb660efad9c2");
+                var anchor = slots.SingleOrDefault(s => ReferenceEquals(SlotFact(s), parent));
+                Expect(parent != null && anchor != null &&
+                    !slots.Any(s => recipes.Values.Any(bp => ReferenceEquals(SlotFact(s), bp))),
+                    "expected exactly one crafting menu and no top-level recipes");
+                if (anchor != null)
                 {
-                    var slot = slots.FirstOrDefault(s => ReferenceEquals(SlotFact(s), recipe.Value));
-                    if (slot != null) RevealIconRow(slot.transform);
-                    var trigger = slot == null ? null : (TooltipTrigger)Member(slot, "Tooltip");
-                    foreach (object w in CaptureRulesTip(trigger, recipe.Key, "one batch per rest", rows, photos)) yield return w;
+                    RevealIconRow(anchor.transform);
+                    anchor.OnToggleGroupClick();
+                    foreach (object w in Frames(20)) yield return w;
+                    var menu = (ActionBarSpellsGroup)Member(anchor, "SubGroup");
+                    try
+                    {
+                        var children = menu != null && menu.gameObject.activeInHierarchy
+                            ? menu.GetComponentsInChildren<ActionBarSpontaneousConvertedSlot>(false)
+                                .Where(s => s.MechanicSlot?.GetContentData() is AbilityData).ToArray()
+                            : new ActionBarSpontaneousConvertedSlot[0];
+                        var visible = children.Select(s => ((AbilityData)s.MechanicSlot.GetContentData()).Blueprint).ToArray();
+                        rows["craftMenu"] = new JArray(visible.Select(bp => bp.AssetGuid));
+                        Expect(visible.SequenceEqual(Recipes24()),
+                            "expected all four native crafting variants exactly once");
+                        foreach (object w in CaptureGc(photos, "craft-ammunition-menu")) yield return w;
+                        foreach (var recipe in recipes)
+                        {
+                            var slot = children.SingleOrDefault(s =>
+                                ((AbilityData)s.MechanicSlot.GetContentData()).Blueprint == recipe.Value);
+                            var trigger = slot == null ? null : (TooltipTrigger)Member(slot, "Tooltip");
+                            foreach (object w in CaptureRulesTip(trigger, recipe.Key, "one batch per rest", rows, photos)) yield return w;
+                        }
+                    }
+                    finally { menu?.Hide(true); }
                 }
                 // Ask the native tooltip to render the actual owned feature, anchored on the crafting palette.
-                var anchor = slots.FirstOrDefault(s => ReferenceEquals(SlotFact(s), craft.CraftFlare));
                 if (anchor != null)
                 {
                     RevealIconRow(anchor.transform);
@@ -919,7 +943,7 @@ namespace KmgLoaderCompatHarness
                     next.IsOn = false;
                     Expect(!full.IsOn && !next.IsAvailable, "exhaustion did not settle immediately");
                     record["nextAvailableWithNoUses"] = next.IsAvailable;
-                    foreach (var entry in new[] { "CraftFlare", "CraftDragonsBreath", "UseFlare", "UseDragonsBreath" })
+                    foreach (var entry in new[] { "CraftAmmunition", "UseFlare", "UseDragonsBreath" })
                     {
                         var slot = slots.FirstOrDefault(s => SlotFact(s) == Member(cartridges, entry));
                         if (slot == null) continue;
@@ -962,7 +986,7 @@ namespace KmgLoaderCompatHarness
                     var slots = spells.GetComponentsInChildren<ActionBarGroupSlot>(false);
                     record["abilitySlots"] = new JArray(slots.Select(s => SlotFact(s) is BlueprintScriptableObject ? ((BlueprintScriptableObject)SlotFact(s)).name : null).Where(n => n != null));
                     foreach (object w in CaptureGc(photos, "abilities")) yield return w;
-                    var craft = slots.FirstOrDefault(s => SlotFact(s) == (object)Member(cartridges, "CraftFlare"));
+                    var craft = slots.FirstOrDefault(s => SlotFact(s) == (object)Member(cartridges, "CraftAmmunition"));
                     if (craft != null)
                     {
                         try { tooltip = (TooltipTrigger)Member(craft, "Tooltip"); } catch (MissingMemberException) { tooltip = null; }
@@ -970,7 +994,7 @@ namespace KmgLoaderCompatHarness
                         {
                             tooltip.ShowTooltipManual(true);
                             foreach (object w in Frames(25)) yield return w;
-                            foreach (object w in CaptureGc(photos, "craft-flare-tooltip")) yield return w;
+                            foreach (object w in CaptureGc(photos, "craft-ammunition-tooltip")) yield return w;
                             tooltip.OnPointerExit(null);
                             tooltip = null;
                         }

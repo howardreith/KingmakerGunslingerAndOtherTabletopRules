@@ -6,7 +6,20 @@ $flags=[Reflection.BindingFlags]'Public,NonPublic,Instance,Static,DeclaredOnly'
 $engine=[Reflection.Assembly]::LoadFrom((Join-Path $ManagedDir 'Assembly-CSharp.dll'))
 $product=[Reflection.Assembly]::LoadFrom((Resolve-Path $ProductDll).Path)
 $preview='Firing.FirearmAttackPreview+'
-foreach ($name in @(($preview+'ObserveOrder'),($preview+'Tooltip'),($preview+'PaletteTooltip'),($preview+'EstimateCount'),($preview+'Cursor'),($preview+'StandardWhenLimited'),'GunChemist.GunChemistDiscoveryView','GunChemist.OrdnancePreferenceLoad','GunChemist.ClearMisfireCount')) {
+# Native attack cursors and their labels belong to the game. Neither custom rendering hook should be installed.
+$previewType=$product.GetType('KingmakerGunslinger.Firing.FirearmAttackPreview',$true)
+foreach ($nested in $previewType.GetNestedTypes($flags)) {
+    foreach ($patch in $nested.CustomAttributes | Where-Object {$_.AttributeType.FullName -eq 'Harmony12.HarmonyPatch'}) {
+        $target=$patch.ConstructorArguments
+        if ($target.Count -ge 2 -and $target[0].ArgumentType -eq [type] -and
+            (($target[0].Value.Name -eq 'CursorController' -and $target[1].Value -eq 'SetCursor') -or
+             ($target[0].Value.Name -eq 'PCCursor' -and $target[1].Value -eq 'Update'))) {
+            throw "Custom attack cursor binding still installed on $nested"
+        }
+    }
+}
+"PASS native attack cursor preserved"
+foreach ($name in @(($preview+'ObserveOrder'),($preview+'Tooltip'),($preview+'PaletteTooltip'),($preview+'EstimateCount'),($preview+'StandardWhenLimited'),'GunChemist.GunChemistDiscoveryView','GunChemist.OrdnancePreferenceLoad','GunChemist.ClearMisfireCount')) {
     $patch=$product.GetType(('KingmakerGunslinger.'+$name),$true)
     $attr=@($patch.CustomAttributes | Where-Object {$_.AttributeType.FullName -eq 'Harmony12.HarmonyPatch'})
     if ($attr.Count -ne 1) { throw "Missing patch on $name" }

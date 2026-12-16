@@ -14,9 +14,9 @@ namespace KingmakerGunslinger.GunChemist
     }
 
     /// <summary>
-    /// Whether an otherwise legal reload by this character is an infused one (mission section 4, "Reload"). The intent is
-    /// one-use and off by default; only the character's own explicit intent can spend ordnance, so automatic reloads
-    /// never drain uses without it.
+    /// Whether an otherwise legal reload by this character is an infused one (mission section 4, "Reload"). A mode stays
+    /// active until the character turns it off or spends the last use. The selected automatic reload
+    /// follows that same preference.
     /// </summary>
     internal static class OrdnanceReloadPolicy
     {

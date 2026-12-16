@@ -138,9 +138,9 @@ namespace KingmakerGunslinger.GunChemist
             "and lets you use firearms without grit.";
         internal const string InfuseName = "Infuse Reloads";
         internal const string InfuseDescription =
-            "Infuse each manual reload or automatic opening reload for one daily use. Later reloads in a full attack " +
-            "stay ordinary. Ammunition already loaded stays as it is. After firing an infused shot, a new infusion " +
-            "may have to wait until next round. Stays on until you switch modes, turn it off or run out of uses.";
+            "Infuse each manual reload and each automatic reload between attacks for one daily use. Right-click Reload Firearm " +
+            "to reload automatically. Changes to your discoveries apply to the next reload. " +
+            "Only the opening shot of a full attack can be infused in this mode. You can fire one infused shot per round.";
 
         internal static GunChemistBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry,
             BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing, RegistrationJournal changes)
@@ -312,10 +312,9 @@ namespace KingmakerGunslinger.GunChemist
             "Switch on Infuse Full Attack to infuse each eligible reload for one use. This grants no extra attacks " +
             "and does not shorten reloads.";
         internal const string InfuseFullAttackDescription =
-            "Infuse opening and manual reloads, plus each legal reload between attacks in a full attack. Each costs " +
-            "one daily use. Ammunition already loaded stays as it is. For automatic follow-up reloads set Reload " +
-            "Firearm to auto-use and make sure reloading is free. Stays on until you switch modes, turn it off or " +
-            "run out of uses.";
+            "Infuse opening and manual reloads, automatic reloads between attacks and eligible reloads during a full attack. " +
+            "Each infusion costs one daily use and uses your current choices. Loaded rounds stay as they are. " +
+            "For repeat shots against the same target, set Reload Firearm to auto-use and make sure reloading is free.";
 
         /// <summary>Fast Ordnance (E6): the discovery and its persistent Infuse Full Attack preference.</summary>
         private static void RegisterFastOrdnance(BlueprintRegistry registry, GunChemistBlueprintSet set, Sprite icon)

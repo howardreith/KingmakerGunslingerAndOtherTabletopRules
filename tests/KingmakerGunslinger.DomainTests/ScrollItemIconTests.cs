@@ -101,11 +101,12 @@ namespace KingmakerGunslinger.DomainTests
             var gunChemist = new System.Collections.Generic.HashSet<string>(parsed["concepts"]
                 .Where(c => (string)c["reviewGroup"] == "gun-chemist").Select(c => (string)c["key"]));
             int gunChemistConsumers = parsed["consumers"].Count(c => gunChemist.Contains((string)c["concept"]));
-            Assertions.True(gunChemist.Count == 14 && gunChemistConsumers == 21,
-                "Expected fourteen Gun Chemist concepts and twenty-one painted consumers.");
-            // The four crafting actions have their own art. The two special items
+            Assertions.True(gunChemist.Count == 15 && gunChemistConsumers == 22,
+                "Expected fifteen Gun Chemist concepts and twenty-two painted consumers.");
+            // The menu and the four crafting actions have their own art. The two special items
             // and their selectors keep their original shared images.
             foreach (string pair in new[] {
+                "KMG.GunChemist.CraftAmmunition craft-ammunition",
                 "KMG.Gunsmithing.CraftBasicAmmunition craft-basic-ammunition",
                 "KMG.Gunsmithing.CraftPaperCartridges craft-paper-cartridges",
                 "KMG.GunChemist.CraftFlareCartridges craft-flare-cartridges",

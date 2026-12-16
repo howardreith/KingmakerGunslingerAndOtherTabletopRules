@@ -369,11 +369,14 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistFastOrdnance": routine = GunChemistFastOrdnance(); break;
                     case "gunChemistBarProducer24": routine=GunChemistBars24(true,false); break;
                     case "gunChemistNewBars24": routine=GunChemistBars24(false,false); break;
+                    case "gunChemistPreWalletBars": routine=GunChemistBars24(false,false,true); break;
                     case "gunChemistLegacyBars24": routine=GunChemistBars24(false,true); break;
                     case "gunChemistContacts24": routine=GunChemistFastOrdnance(false,true); break;
-                    case "gunChemistPlayerMechanics24": handlerOnly24=true; routine=GunChemistFastOrdnance(true); break;
-                    case "gunChemistHandMechanics24": handlerOnly24=true; routine=GunChemistOrderControls(false); break;
+                    // Both old fixture names now use the same in-game handlers. No desktop input is required.
+                    case "gunChemistPlayerMechanics24":
                     case "gunChemistPlayerFollowUps": routine = GunChemistFastOrdnance(true); break;
+                    case "gunChemistHandMechanics24":
+                    case "gunChemistPaidHands": routine = GunChemistOrderControls(false); break;
                     case "gunChemistIcons": routine = GunChemistIcons(); break;
                     case "gunChemistFastOrdnanceBoundaries": routine = GunChemistFastOrdnanceBoundaries(); break;
                     case "gunChemistControllerHands": routine = GunChemistItemRestriction("controller"); break;
@@ -381,10 +384,10 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistRepeatOn": routine = GunChemistRepeatFire("on"); break;
                     case "gunChemistRepeatOff": routine = GunChemistRepeatFire("off"); break;
                     case "gunChemistRepeatRestored": routine = GunChemistRepeatFire("restored"); break;
+                    case "gunChemistSelectedAutomatic": routine = GunChemistOrderControls(true,true); break;
                     case "gunChemistMixedBrain": routine = GunChemistOrderControls(true); break;
                     case "gunChemistDelivery23": routine = GunChemistDelivery23(); break;
                     case "gunChemistQuote23": routine = GunChemistQuote23(); break;
-                    case "gunChemistPaidHands": routine = GunChemistOrderControls(false); break;
                     case "gunChemistSingleBrain": routine = GunChemistItemRestriction("single"); break;
                     case "gunChemistBlockedBrain": routine = GunChemistItemRestriction("blocked"); break;
                     case "gunChemistCombinedAttacks": routine = GunChemistCombinedAttacks(); break;
