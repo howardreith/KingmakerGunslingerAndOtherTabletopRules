@@ -69,7 +69,8 @@ namespace KmgLoaderCompatHarness
                 {
                     // The paired order comparison can be run without the lower-level attack matrix.
                     foreach (object step in PlayerFollowUps(rows, ammunition, rapid)) yield return step;
-                    if (rows["playerOrders"]["chemist-basic"] == null) yield break;
+                    // Counter and impact checks have their own outcomes and fixture.
+                    rows["desktopCompleted"]=rows["playerOrders"]?["chemist-basic"]?["handled"]?.Value<bool>()==true;
                     Game.Instance.IsPaused = false;
                     ammunition.Exactly(20, 20, 20);
                     foreach (object step in ObserveContacts(chemist, target, pistol, resource, nextReload, set, rows, true))
@@ -79,6 +80,7 @@ namespace KmgLoaderCompatHarness
                     yield return Until("leave combat before counter rest",()=>!chemist.IsInCombat &&
                         !Game.Instance.Player.MainCharacter.Value.IsInCombat,30);
                     foreach (var w in Counters22(chemist,pistol,resource,ammunition,rows)) yield return w;
+                    Expect((bool)rows["desktopCompleted"],"desktop did not complete a Basic handler click");
                     yield break;
                 }
                 // Warm-up: an ordinary single shot starts combat.
@@ -301,6 +303,44 @@ namespace KmgLoaderCompatHarness
 
         // Move only inside the foreground disposable player. Never synthesize a desktop
         // click or steal focus. Restore a pointer we still own after the native click.
+        // Only the first proven player window can own this interaction.
+        // Never rebase a failed interaction onto another app or a moved pointer.
+        private sealed class Foreground24
+        {
+            internal long Window;
+            internal uint Owner;
+            internal string Failure;
+            private int x, y;
+            internal bool Stop(string reason)
+            {
+                if (Failure == null) Failure = reason;
+                return false;
+            }
+            internal bool Check(long candidate, uint process, uint game, bool focused, int px, int py)
+            {
+                if (Failure != null) return false;
+                if (!focused) return Stop("unity-unfocused");
+                if (candidate == 0 || process == 0 || process != game) return Stop("foreign-or-unverified");
+                if (Window == 0) { Window=candidate; Owner=process; Sent(px,py); }
+                if (candidate != Window || process != Owner) return Stop("changed-window");
+                return px==x && py==y || Stop("pointer-moved");
+            }
+            internal void Sent(int px, int py) { x=px; y=py; }
+        }
+
+        internal static bool SafePointer24(JObject sample)
+        {
+            var state = new Foreground24();
+            if (!state.Check(11,7,7,true,50,50)) return false;
+            state.Sent(60,60);
+            bool second = state.Check((long)sample["window"],(uint)sample["pid"],7,
+                (bool)sample["focus"],(int)sample["x"],(int)sample["y"]);
+            // Simulate disposal after returning focus and the original sent position.
+            bool dispose = state.Check(11,7,7,true,60,60);
+            if (!second && dispose) throw new InvalidOperationException("Unsafe pointer restoration");
+            return second && dispose;
+        }
+
         private sealed class Pointer22 : IDisposable
         {
             [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
@@ -313,42 +353,45 @@ namespace KmgLoaderCompatHarness
             [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetCursorPos(int x,int y);
             [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref Point point);
             [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out Rect rect);
-            private Point original, sent;
-            private bool moved;
-            internal string Status { get; private set; }
-            private IntPtr window;
+            private readonly Foreground24 guard = new Foreground24();
+            private Point original;
+            private bool moved, disposed;
+            private static bool aborted;
+            internal string Status => guard.Failure ?? (aborted ? "interaction-aborted" : "own-foreground-window");
+            private bool Stop(string reason) { aborted=true; return guard.Stop(reason); }
             internal bool Ready()
             {
+                if (aborted || disposed) return false;
+                IntPtr candidate=GetForegroundWindow();
                 uint pid;
-                window = GetForegroundWindow();
-                if (!Application.isFocused) Status="unity-unfocused";
-                else if (window==IntPtr.Zero) Status="no-foreground-window";
-                else if (GetWindowThreadProcessId(window,out pid)==0) Status="unknown-window";
-                else if (pid!=(uint)System.Diagnostics.Process.GetCurrentProcess().Id) Status="different-foreground-process";
-                else { Status="own-foreground-window"; return true; }
-                return false;
-            }
-            private bool Ours()
-            {
                 Point now;
-                return GetCursorPos(out now) && now.x == sent.x && now.y == sent.y;
+                if (candidate==IntPtr.Zero || GetWindowThreadProcessId(candidate,out pid)==0 ||
+                    !GetCursorPos(out now)) return Stop("unverified-window-or-pointer");
+                bool first = guard.Window==0;
+                if (!guard.Check(candidate.ToInt64(),pid,(uint)System.Diagnostics.Process.GetCurrentProcess().Id,
+                    Application.isFocused,now.x,now.y) || GetForegroundWindow()!=candidate)
+                    return Stop("changed-window");
+                if (first) original=now;
+                return true;
             }
             internal bool Move(Vector3 point)
             {
                 Rect rect;
-                if (!Ready() || !GetClientRect(window,out rect) || (moved && !Ours()) ||
-                    (!moved && !GetCursorPos(out original))) return false;
+                if (!Ready()) return false;
+                var window=new IntPtr(guard.Window);
+                if (!GetClientRect(window,out rect) || Screen.width<=0 || Screen.height<=0) return Stop("client");
                 var p = new Point { x=Mathf.RoundToInt(point.x * rect.r / Screen.width),
                     y=Mathf.RoundToInt((Screen.height - 1 - point.y) * rect.b / Screen.height) };
-                if (p.x < 30 || p.y < 30 || p.x >= rect.r-30 || p.y >= rect.b-30 ||
-                    !ClientToScreen(window,ref p) || GetForegroundWindow()!=window || !SetCursorPos(p.x,p.y)) return false;
-                sent = p;
-                return moved = true;
+                if (p.x < 30 || p.y < 30 || p.x >= rect.r-30 || p.y >= rect.b-30) return false;
+                if (!ClientToScreen(window,ref p) || !Ready() || !SetCursorPos(p.x,p.y)) return Stop("move-refused");
+                guard.Sent(p.x,p.y);
+                moved=true;
+                return Ready();
             }
             public void Dispose()
             {
-                if (moved && Ours() && GetForegroundWindow()==window) SetCursorPos(original.x,original.y);
-                moved=false;
+                if (!disposed && moved && Ready() && !SetCursorPos(original.x,original.y)) Stop("restore-refused");
+                disposed=true;
             }
         }
 
@@ -434,6 +477,12 @@ namespace KmgLoaderCompatHarness
         {
             var rig = UnityEngine.Object.FindObjectOfType<Kingmaker.View.CameraRig>();
             if (rig == null || rig.Camera == null) throw new InvalidOperationException("Missing desktop camera");
+            if (!pointer.Ready())
+            {
+                row[key+"Readback"]=new JObject {["visible"]=false,["desktop"]=pointer.Status,["focused"]=Application.isFocused};
+                row[key]=JValue.CreateNull();
+                yield break;
+            }
             rig.ScrollToImmediately((actor.Position+target.Position)*0.5f);
             for(int i=0; i<4; i++) yield return null;
             var a = HoverState22(actor,stock);
@@ -442,35 +491,31 @@ namespace KmgLoaderCompatHarness
             var attempts = new JArray();
             // Leave the unit between observations so the normal input controller
             // has to acquire the new target and calculate its own estimate.
-            bool ready = pointer.Move(new Vector3(Screen.width*0.33f,Screen.height*0.66f,0));
-            for(int i=0; i<4; i++) yield return null;
+            bool parked = false;
+            bool left = false;
             int first = -1;
             bool held = false;
-            if (ready)
-                foreach(float height in new[]{0.85f,0.4f,1.15f,0.15f})
-                {
-                    if(!pointer.Move(rig.Camera.WorldToScreenPoint(target.Position+Vector3.up*height))) break;
-                    int acquired = 0;
-                    for (int i=0; i<15; i++)
-                    {
-                        yield return null;
-                        if (!ReferenceEquals(Hit22(),target)) { acquired=0; continue; }
-                        if (acquired++==0) first=Time.frameCount;
-                        if (Time.frameCount-first>=4) { held=true; break; }
-                    }
-                    attempts.Add(new JObject{["height"]=height,["frame"]=Time.frameCount,
-                        ["hit"]=UnitName(Hit22()),["pointer"]=Input.mousePosition.ToString()});
-                    if (held) break;
-                }
-            // Some guarded desktops report Unity focus without a foreground
-            // player window. Never take focus. Pan the game camera beneath the
-            // actual stationary pointer instead, and still require its real hit.
-            if(!ready && Application.isFocused)
+            var start = Input.mousePosition;
+            bool InViewport(Vector3 p) => p.x>60 && p.x<Screen.width-60 && p.y>100 && p.y<Screen.height-80;
+            bool InGame() => InViewport(Input.mousePosition) && !Kingmaker.Controllers.Clicks.PointerController.InGui &&
+                !Game.Instance.IsControllerGamepad && Kingmaker.UI.Group.GroupController.Instance?.FullScreenEnabled!=true;
+            bool Hidden()
+            {
+                var panel=Product(PreviewType+"+DesktopLabel").GetField("panel",Any).GetValue(null) as RectTransform;
+                return panel==null || !panel.gameObject.activeInHierarchy;
+            }
+            for (int i=0;i<3 && pointer.Ready();i++)
+            {
+                if (InGame() && Hit22()==null && Hidden()) { left=true; break; }
+                parked |= pointer.Move(new Vector3(Screen.width*(i==0 ? .33f : .63f),Screen.height*.63f,0));
+                for(int j=0;j<5 && pointer.Ready();j++) yield return null;
+            }
+            if (left && pointer.Ready())
             {
                 var mouse=Input.mousePosition;
-                foreach(float height in new[]{0.85f,0.4f,1.15f})
+                foreach(float height in new[]{.85f,.45f,1.15f,.15f})
                 {
-                    if(!Application.isFocused || (Input.mousePosition-mouse).sqrMagnitude>1f) break;
+                    if(!pointer.Ready() || !InGame() || (Input.mousePosition-mouse).sqrMagnitude>1f) break;
                     Vector3 a0=rig.Camera.ScreenToWorldPoint(new Vector3(mouse.x,mouse.y,1f));
                     Vector3 a1=rig.Camera.ScreenToWorldPoint(new Vector3(mouse.x,mouse.y,50f));
                     if(Mathf.Abs(a1.y-a0.y)<0.001f) break;
@@ -478,22 +523,48 @@ namespace KmgLoaderCompatHarness
                     var intercept=a0+(a1-a0)*((point.y-a0.y)/(a1.y-a0.y));
                     if((point-intercept).sqrMagnitude>35f*35f) break;
                     rig.ScrollToImmediately(rig.GetPosition()+point-intercept);
-                    for(int i=0;i<15;i++)
+                    first=-1;
+                    for(int i=0;i<15 && pointer.Ready();i++)
                     {
                         yield return null;
-                        if(!ReferenceEquals(Hit22(),target)) { first=-1; continue; }
+                        if(!InGame() || !ReferenceEquals(Hit22(),target)) { first=-1; continue; }
                         if(first<0) first=Time.frameCount;
                         if(Time.frameCount-first>=4) { held=true; break; }
                     }
                     attempts.Add(new JObject { ["route"]="camera",["height"]=height,["hit"]=UnitName(Hit22()),
-                        ["projected"]=rig.Camera.WorldToScreenPoint(point).ToString(),["frame"]=Time.frameCount });
+                        ["pointer"]=Input.mousePosition.ToString(),["projected"]=rig.Camera.WorldToScreenPoint(point).ToString(),
+                        ["frame"]=Time.frameCount });
                     if(held) break;
+                }
+                if (!held && pointer.Ready() && InGame())
+                {
+                    // The camera may be clamped near a boundary. Use the actual
+                    // projected unit, never a fabricated hit or collider.
+                    foreach(float height in new[]{.85f,.35f,1.25f})
+                    {
+                        var point=rig.Camera.WorldToScreenPoint(target.Position+Vector3.up*height);
+                        if(!InViewport(point) || !pointer.Move(point)) continue;
+                        parked=true;
+                        first=-1;
+                        for(int i=0;i<15 && pointer.Ready();i++)
+                        {
+                            yield return null;
+                            if(!InGame() || !ReferenceEquals(Hit22(),target)) { first=-1; continue; }
+                            if(first<0) first=Time.frameCount;
+                            if(Time.frameCount-first>=4) { held=true; break; }
+                        }
+                        attempts.Add(new JObject { ["route"]="projection",["height"]=height,["hit"]=UnitName(Hit22()),
+                            ["pointer"]=Input.mousePosition.ToString(),["projected"]=point.ToString(),["frame"]=Time.frameCount });
+                        if(held) break;
+                    }
                 }
             }
             var ui = Cursor22(actor,target);
             row[key+"Readback"] = ui;
             ui["attempts"]=attempts;
-            ui["moved"]=ready;
+            ui["moved"]=parked;
+            ui["left"]=left;
+            ui["startingPosition"]=start.ToString();
             ui["desktop"]=pointer.Status;
             ui["first"]=first;
             var photos = new JArray();
@@ -504,7 +575,7 @@ namespace KmgLoaderCompatHarness
             ui["after"]=after;
             ui["image"]=photos.Count==1 && ((string)photos[0]).EndsWith(".png") &&
                 ((string)photos[0]).StartsWith("gun-chemist-ui-");
-            ui["held"]=held && ReferenceEquals(Hit22(),target) && (int)after["frame"]>(int)ui["frame"] &&
+            ui["held"]=left && held && pointer.Ready() && ReferenceEquals(Hit22(),target) && (int)after["frame"]>(int)ui["frame"] &&
                 (string)ui["text"]==(string)after["text"] && (bool)after["active"] && (bool)after["focused"] &&
                 (bool)after["canvas"] && (bool)after["onScreen"] && (double)after["alpha"]>=.9 && !(bool)after["culled"] &&
                 (string)after["source"]==actor.UniqueId && (string)after["cursorTarget"]==target.UniqueId;
@@ -609,7 +680,7 @@ namespace KmgLoaderCompatHarness
                         row["warning"]=(string)ProductStatic(Eligibility17,"LastBanner");
                         row["recipient"]=(string)ProductStatic(Eligibility17,"LastBannerActor");
                     }
-                    row["sameTarget"]=ReferenceEquals(Hit22(),foe);
+                    row["sameTarget"]=p.Ready() && ReferenceEquals(Hit22(),foe);
                     row["handled"]=(bool)row["sameTarget"] && new Kingmaker.Controllers.Clicks.Handlers.ClickUnitHandler()
                         .OnClick(foe.View.gameObject,foe.Position,0);
                     row["queued"]=new JArray(who.Commands.Raw.Where(x=>x!=null && !x.IsFinished).Select(c=>c.GetType().Name));
@@ -697,7 +768,7 @@ namespace KmgLoaderCompatHarness
                             Expect(false,"Desktop control failed, inspect focus, hit and rendered hierarchy before matrix");
                             yield break;
                         }
-                        row["sameTarget"]=ReferenceEquals(Hit22(),foe);
+                        row["sameTarget"]=pointer.Ready() && ReferenceEquals(Hit22(),foe);
                         row["handled"]=(bool)row["sameTarget"] && new Kingmaker.Controllers.Clicks.Handlers.ClickUnitHandler()
                             .OnClick(foe.View.gameObject,foe.Position,0);
                     }

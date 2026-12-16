@@ -264,4 +264,42 @@ check("HasControl23","present",control,[])
 for text in [None,""," "]:
     check("HasControl23","empty",dict(control,cursor=text),[],False)
 check("HasControl23","invisible",dict(control,cursorReadback=dict(visible=False)),[],False)
+# These pass through the same foreground pin and latched failure as disposal.
+pointer=dict(window=11,pid=7,focus=True,x=60,y=60)
+check("SafePointer24","stationary",pointer,[])
+reject("SafePointer24","abandon",pointer,[],dict(window=12,pid=8,focus=False,x=61,y=59))
+check("SafePointer24","foreign switch",dict(pointer,window=13,pid=9),[],False)
+quote=dict(completed=True,initiallyLegal=False,legal=True,registered=True,quote=False,repriced=True,
+           terminal="Interrupt",acted=False,committed=False,standard=0,move=0,swift=0,reactions=0,
+           before={"stock":1},after={"stock":1})
+pair={"quote-Lightning":deepcopy(quote),"quote-ordinary":deepcopy(quote)}
+check("QuotePair24","complete",pair,[])
+for key in pair:
+    check("QuotePair24","missing "+key,{k:r for k,r in pair.items() if k!=key},[],False)
+    check("QuotePair24","absent ability",dict(pair,**{key:dict(missingAbility=True)}),[],False)
+    reject("QuotePair24",key,pair,[],{key+"."+k:v for k,v in
+        dict(completed=False,legal=False,acted=True,committed=True,quote=True,standard=1,move=1,swift=1,reactions=1).items()})
+a=dict(exact=True,command=4,owner=4,binding=5,order=6,item=7,actor=8,target="v",container=9,price="Free",
+       accepted=True,cancelled=False,submission=10)
+b=dict(a,command=14,owner=14,binding=15,submission=11)
+continuation=dict(exact=True,order=6,command=22,reload=14,binding=15,submission=11)
+shot=dict(receipt="live/1/0",receiptId=23,commandId=22,itemId=7,actorId="u",targetId="v",hand="primary",bound=True)
+case=dict(mode="transfer",issue=a,transfer=b,actor="u",target="v",actorHash=8,itemHash=7,priceAtTick="Free",
+          freeAtIssue=True,retained=True,actorRolls=1,rolls=[shot],continuations=[continuation])
+check("Continuation24","same order",case,[])
+reject("Continuation24","correlation",case,[],{"rolls.0."+k:v for k,v in
+    dict(commandId=14,actorId="other",targetId="other",itemId=9,bound=False,hand="secondary",receiptId=0,receipt="").items()})
+reject("Continuation24","identity",case,[],{"actorRolls":2,"rolls":[],"rolls.0.receipt":None,"continuations":[],
+    "continuations.0.reload":4,"continuations.0.order":10,"continuations.0.submission":10,"continuations.0.binding":5,
+    "continuations.0.exact":False,"transfer.price":"Move","transfer.exact":False,"transfer.target":"other",
+    "transfer.order":9,"transfer.owner":4,"transfer.submission":10,"retained":False,"freeAtIssue":False,"priceAtTick":"Move"})
+check("Continuation24","duplicate",dict(case,rolls=[shot,shot]),[],False)
+check("Continuation24","two resumes",dict(case,continuations=[continuation,continuation]),[],False)
+new=dict(case,mode="newOrder",transfer=dict(b,order=16),continuations=[dict(continuation,order=16)],secondClick=True)
+check("Continuation24","independent",new,[])
+check("Continuation24","ignored",dict(new,secondClick=False),[],False)
+check("Continuation24","same",dict(case,mode="newOrder",secondClick=True),[],False)
+check("Continuation24","interrupted",dict(case,mode="cancelB",rolls=[],continuations=[],actorRolls=0),[])
+check("Continuation24","lost",dict(case,mode="lost",rolls=[],continuations=[],actorRolls=0),[])
+check("Continuation24","valid",dict(case,mode="valid",continuations=[dict(continuation,reload=4,binding=5,submission=10)]),[])
 print(json.dumps(cases))
