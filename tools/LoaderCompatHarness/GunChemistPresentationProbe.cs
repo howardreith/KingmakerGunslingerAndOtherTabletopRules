@@ -458,17 +458,30 @@ namespace KmgLoaderCompatHarness
                 if (controller.State.Mode!=(creation?LevelUpState.CharBuildMode.CharGen:LevelUpState.CharBuildMode.Respec) ||
                     !(bool)record["separate"] || controller.State.NextLevel!=1) yield break;
                 foreach(object w in Frames(35)) yield return w;
-                if (controller.State.CanSelectPortrait) screen.SetPortrait(game.BlueprintRoot.CharGen.Portraits.First(x=>x!=null));
-                if (controller.State.CanSelectRace) screen.SetRace(original.Descriptor.Progression.Race ??
-                    game.BlueprintRoot.Progression.CharacterRaces.First());
-                foreach(object w in Frames(15)) yield return w;
-                screen.SetPhase((int)CharBPhase.Type.ClassInChargen);
-                foreach(object w in Frames(20)) yield return w;
-                if(!UnityEngine.Object.FindObjectsOfType<CharBuildSelectorItem>().Any(x=>x.isActiveAndEnabled &&
-                    x.CharacterClass==alchemist && x.Archetype==null))
+                // SetRace updates the phase's description, which doesn't exist on
+                // the portrait page. Follow the same phase sequence as native chargen.
+                var navigation = new JArray();
+                record["phases"] = navigation;
+                for(int step=0;step<8;step++)
                 {
-                    screen.SetPhase((int)CharBPhase.Type.Class);
-                    foreach(object w in Frames(15)) yield return w;
+                    var phase=screen.CurrentPhase;
+                    navigation.Add(phase.ToString());
+                    if(phase==CharBPhase.Type.Class || phase==CharBPhase.Type.ClassInChargen) break;
+                    if(phase==CharBPhase.Type.Portrait && controller.State.CanSelectPortrait)
+                        screen.SetPortrait(game.BlueprintRoot.CharGen.Portraits.First(x=>x!=null));
+                    if(phase==CharBPhase.Type.Race)
+                    {
+                        if(controller.State.CanSelectGender) screen.SetGender(Gender.Female);
+                        foreach(object w in Frames(6)) yield return w;
+                        if(controller.State.CanSelectRace) screen.SetRace(original.Descriptor.Progression.Race ??
+                            game.BlueprintRoot.Progression.CharacterRaces.First());
+                        foreach(object w in Frames(12)) yield return w;
+                        if(controller.State.CanSelectRaceStat) screen.SetRacialBonus(Kingmaker.EntitySystem.Stats.StatType.Intelligence);
+                    }
+                    typeof(CharacterBuildController).GetMethod("SetupButton", Any).Invoke(screen, null);
+                    screen.ToNextPhase();
+                    foreach(object w in Frames(24)) yield return w;
+                    if(screen.CurrentPhase==phase) break;
                 }
                 var classRow = UnityEngine.Object.FindObjectsOfType<CharBuildSelectorItem>()
                     .FirstOrDefault(entry => entry.gameObject.activeInHierarchy && entry.CharacterClass == alchemist && entry.Archetype == null);

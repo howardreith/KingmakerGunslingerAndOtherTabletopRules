@@ -244,7 +244,7 @@ namespace KmgLoaderCompatHarness
             var provider = UnityModManagerNet.UnityModManager.modEntries.SingleOrDefault(entry =>
                 entry.Active && entry.Info.Id == "ZFavoredClass");
             rows["requestedProfile"] = stacked ? "stacking" : "no ZFavoredClass";
-            rows["provider"] = provider == null ? null : provider.Info.Id + "@" + provider.Info.Version;
+            rows["provider"] = provider == null ? JValue.CreateNull() : new JValue(provider.Info.Id + "@" + provider.Info.Version);
             rows["activeSettings"] = ProviderSwitches(provider?.Assembly);
             rows["archetypes"] = new JArray(alchemist.Archetypes.Select(value => value.name));
             var entriesInOrder = new JArray();
@@ -256,7 +256,7 @@ namespace KmgLoaderCompatHarness
                     c.GetType().FullName == "ZFavoredClass.StackingArchetypes+CombineArchetypes");
                 var parts = wrapper?.GetType().GetField("archetypes", Any)?.GetValue(wrapper) as BlueprintArchetype[];
                 entriesInOrder.Add(new JObject { ["id"] = candidate.AssetGuid, ["name"] = candidate.name,
-                    ["wrapper"] = wrapper?.GetType().FullName,
+                    ["wrapper"] = wrapper==null ? JValue.CreateNull() : new JValue(wrapper.GetType().FullName),
                     ["parts"] = new JArray((parts ?? new BlueprintArchetype[0]).Select(x => x.AssetGuid)) });
             }
             rows["orderMatched"] = ValidClassOrder(rows, stacked);
@@ -566,7 +566,7 @@ namespace KmgLoaderCompatHarness
             var creation = new JObject();
             rows["creationProfile"] = creation;
             var fresh = StarterCompanion(Near(2f, 0f));
-            LevelWith(fresh, alchemist, 1, new Pick[0], creation, false, archetypeForProfile);
+            LevelWith(fresh, alchemist, 1, new Pick[0], creation, false, archetypeForProfile, finishAlchemist: true);
             ObserveProfile(creation, alchemist, stacked);
             creation["committed"] = (bool)DescribeLifecycle(fresh)["isGunChemist"];
             RemoveWitness(fresh);
