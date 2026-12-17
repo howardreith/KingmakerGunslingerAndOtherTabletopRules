@@ -56,8 +56,8 @@ namespace KingmakerGunslinger.DomainTests
                     shot.Decision, "no blocked opener");
                 OrdnanceInfusionService.CommitFiredShot(carrier, item, shot);
                 Assertions.Equal(OrdnanceCarrierStatus.Present, carrier.Read(other).Status, "other paid item preserved");
-                Assertions.True(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Manual, true, false, true, false),
-                    "deliberate preparation");
+                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Manual, true, false, true, false),
+                    "manual reload after a shot is ordinary");
                 Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Background, true, false, false, false),
                     "background refill");
             }
@@ -139,7 +139,7 @@ namespace KingmakerGunslinger.DomainTests
                     ReloadAmmunitionProfileCatalog.PaperCartridge, 1,
                     buy ? new OrdnanceInfusionAttachment(carrier, item, record, uses) : null);
                 Assertions.True(result.Succeeded && !store.Read().IsEmpty, "B committed");
-                Assertions.Equal(manual || !spent ? 1 : 2, uses.Remaining, "exact use debit");
+                Assertions.Equal(!spent ? 1 : 2, uses.Remaining, "exact use debit");
                 Assertions.Equal(0, stock.Count(ReloadInventoryComponent.PaperCartridge), "one supply");
                 Assertions.Equal(late ? ReloadSignal.Resume : ReloadSignal.Wait,
                     cast.Delivered(b, item, result.Succeeded), "delivery signal");
@@ -169,7 +169,7 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.Equal(ReloadOccasion.AutoUse, purpose, "selected refill without a pending attack");
                 Assertions.Equal(ReloadOccasion.Cancelled, cast.Claim(command, context, context, actor, item, slot,
                     false, null, selected), "the same cast cannot charge twice");
-                bool buy = InfuseFullAttackPolicy.ShouldBuy(modes[i], purpose, true, false, i == 1, false);
+                bool buy = InfuseFullAttackPolicy.ShouldBuy(modes[i], purpose, true, false, i == 2, false);
                 var choice = OrdnanceReloadPolicy.Decide(true, buy, uses.Remaining);
                 int modifier = i == 1 ? OrdnanceModifierCodes.ExplodingBullet : OrdnanceModifierCodes.Acid;
                 var record = OrdnanceInfusionRecord.Create("chemist", 8, 4, modifier, 0, 1000 + i);
@@ -460,6 +460,13 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(AttackReloadStep.MayResolve(original, replacement, true), "in flight");
             Assertions.False(AttackReloadStep.MayResolve(original, original, false), "fallen without replacement");
             Assertions.True(AttackReloadStep.MayResolve(replacement, replacement, true), "native new step");
+            var current = new AttackReloadStep(command, item, replacement, slot, 1);
+            Assertions.True(current.Matches(command, item, replacement, slot, 1, true, true, true), "fresh replacement ticket");
+            Assertions.False(current.Matches(new object(), item, replacement, slot, 1, true, true, true), "different command");
+            Assertions.False(current.Matches(command, item, replacement, new object(), 1, true, true, true), "different hand");
+            bool resumed = FastOrdnanceRules.ContinuesChain(true, true, true, true, true);
+            Assertions.True(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.FullAttack, ReloadOccasion.Inline,
+                true, true, true, resumed, true), "the real successor can repeat after a kill");
             bool repeat = FastOrdnanceRules.ContinuesChain(true, true, true, false, true);
             Assertions.False(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.FullAttack, ReloadOccasion.Inline,
                 true, false, false, repeat), "no new purchase");

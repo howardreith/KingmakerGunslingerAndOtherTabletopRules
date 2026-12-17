@@ -90,14 +90,14 @@ namespace KingmakerGunslinger.Firing
 
             Interlocked.Increment(ref _evaluations);
             string reason;
-            bool unavailable = FirearmUseEligibility.RefusesOrder(unit, out reason);
+            bool unavailable = FirearmUseEligibility.RefusesOrder(unit, out reason, out bool roundLimit);
             if (unavailable)
             {
                 diagnostic = reason;
                 reason = FirearmAttackPreview.T(AutomaticAttackPolicy.OrderRefusal(classGrit,
-                    reason == GunChemist.CartridgeResolutionRuntime.DragonsBreathRouteReason));
+                    classGrit && !roundLimit));
             }
-            else if (dual) unavailable = !DualFirearmAttackRuntime.MayConstructAttack(unit, out reason);
+            else if (dual) unavailable = !DualFirearmAttackRuntime.MayConstructAttack(unit, null, out reason, out roundLimit);
             ExactEquippedFirearmContext single;
             string ignored;
             if (!unavailable && !dual && classGrit &&
@@ -130,7 +130,7 @@ namespace KingmakerGunslinger.Firing
                         "unit=" + unit.CharacterName + ";classGrit=" + classGrit + ";" +
                         (unavailable ? "code=" + diagnostic + ";" + reason : "the attack action is available again"));
                 // The player is told once per change why the character stands idle (the usual warning interval applies).
-                if (unavailable) FirearmUseEligibility.Refused(unit, "automatic-attack", reason, false);
+                if (unavailable) FirearmUseEligibility.Refused(unit, "automatic-attack", reason, false, roundLimit);
             }
             return unavailable;
         }

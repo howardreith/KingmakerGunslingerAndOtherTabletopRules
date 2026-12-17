@@ -82,26 +82,35 @@ namespace KingmakerGunslinger.Firing
         /// </summary>
         internal static string ItemShotRefusal(UnitEntityData unit, ItemEntityWeapon firearm)
         {
+            return ItemRestriction(unit, firearm, out _);
+        }
+
+        internal static string ItemRestriction(UnitEntityData unit, ItemEntityWeapon firearm, out bool roundLimit)
+        {
+            roundLimit = false;
             if (unit == null || firearm == null) return null;
             if (GunChemist.CartridgeResolutionRuntime.HoldsDragonsBreath(firearm))
                 return GunChemist.CartridgeResolutionRuntime.DragonsBreathRouteReason;
-            return GunChemist.GunChemistRuntime.AllowanceRefusal(unit, firearm);
+            string reason = GunChemist.GunChemistRuntime.AllowanceRefusal(unit, firearm);
+            roundLimit = reason != null;
+            return reason;
         }
 
         /// <summary>
         /// True when this exact held firearm's shots are withheld from an order: its wielder may not fire at all, or the
         /// item itself is restricted (<see cref="ItemShotRefusal"/>). <paramref name="reason"/> is the player-facing reason.
         /// </summary>
-        internal static bool WithholdsShotsFrom(UnitEntityData unit, ItemEntityWeapon firearm, out string reason)
+        internal static bool WithholdsShotsFrom(UnitEntityData unit, ItemEntityWeapon firearm, out string reason, out bool roundLimit)
         {
             reason = null;
+            roundLimit = false;
             if (unit == null || firearm == null) return false;
             if (!MayFire(unit))
             {
                 reason = FirearmUsePolicy.DeniedMessage(unit.CharacterName, firearm.Name);
                 return true;
             }
-            reason = ItemShotRefusal(unit, firearm);
+            reason = ItemRestriction(unit, firearm, out roundLimit);
             return reason != null;
         }
 
@@ -115,6 +124,12 @@ namespace KingmakerGunslinger.Firing
         /// </summary>
         internal static bool DeniesFiring(UnitEntityData unit, out string reason)
         {
+            return FiringDenied(unit, out reason, out _);
+        }
+
+        internal static bool FiringDenied(UnitEntityData unit, out string reason, out bool roundLimit)
+        {
+            roundLimit = false;
             reason = null;
             System.Collections.Generic.List<ItemEntityWeapon> held = HeldFirearms(unit);
             if (held.Count == 0) return false;
@@ -123,11 +138,20 @@ namespace KingmakerGunslinger.Firing
             string first = null;
             foreach (ItemEntityWeapon firearm in held)
             {
-                string itemReason = mayFire ? ItemShotRefusal(unit, firearm) : null;
+                bool limited = false;
+                string itemReason = mayFire ? ItemRestriction(unit, firearm, out limited) : null;
                 restricted.Add(itemReason != null);
-                if (first == null) first = itemReason;
+                if (first == null && itemReason != null)
+                {
+                    first = itemReason;
+                    roundLimit = limited;
+                }
             }
-            if (!FirearmUsePolicy.DeniesEveryHeldFirearm(mayFire, restricted)) return false;
+            if (!FirearmUsePolicy.DeniesEveryHeldFirearm(mayFire, restricted))
+            {
+                roundLimit = false;
+                return false;
+            }
             reason = mayFire ? first : FirearmUsePolicy.DeniedMessage(unit.CharacterName, held[0].Name);
             return true;
         }
@@ -137,9 +161,9 @@ namespace KingmakerGunslinger.Firing
         /// other attack. Every input route asks this before it builds a command (native attack construction, the
         /// desktop click and the controller's interact), so the refusal costs no action, animation, roll or round.
         /// </summary>
-        internal static bool RefusesOrder(UnitEntityData unit, out string reason)
+        internal static bool RefusesOrder(UnitEntityData unit, out string reason, out bool roundLimit)
         {
-            return DeniesFiring(unit, out reason) &&
+            return FiringDenied(unit, out reason, out roundLimit) &&
                 FirearmUsePolicy.EvaluateOrder(true, false, OtherAttackSlot(unit) != null) == FirearmOrderUse.RefuseOrder;
         }
 
@@ -150,7 +174,7 @@ namespace KingmakerGunslinger.Firing
         }
 
         /// <summary>Records a refusal: logs it and shows the reason (throttled per character, never for previews).</summary>
-        internal static void Refused(UnitEntityData unit, string route, string reason, bool preview)
+        internal static void Refused(UnitEntityData unit, string route, string reason, bool preview, bool roundLimit = false)
         {
             System.Threading.Interlocked.Increment(ref _denied);
             ModContext context;
@@ -168,10 +192,10 @@ namespace KingmakerGunslinger.Firing
                 if (clock != null) { clock.LastLogged = now; clock.LoggedRoute = route; clock.Unlogged = 0; }
             }
             else clock.Unlogged++;
-            if (preview || unit == null || string.IsNullOrEmpty(reason)) return;
+            if (unit == null || string.IsNullOrEmpty(reason)) return;
             try
             {
-                if (!FirearmUsePolicy.ShouldWarn(now, clock.Last)) return;
+                if (!FirearmUsePolicy.ShowsRefusal(preview, roundLimit, now, clock.Last)) return;
                 clock.Last = now;
                 UIUtility.SendWarning(reason);
                 LastBannerActor = unit.UniqueId;

@@ -138,10 +138,9 @@ namespace KingmakerGunslinger.GunChemist
             "and lets you use firearms without grit.";
         internal const string InfuseName = "Infuse Reloads";
         internal const string InfuseDescription =
-            "Infuse each manual reload and each automatic reload between attacks for one daily use. Right-click Reload Firearm " +
-            "to reload automatically. Changes to your discoveries apply to the next reload. " +
-            "Later reloads in the same full attack stay ordinary. Already loaded rounds keep their effects. " +
-            "Normally you can fire one infused shot per round.";
+            "Infuse your first eligible manual or automatic reload each round for one daily use. Right-click Reload Firearm " +
+            "to reload automatically. Later reloads in the same full attack stay ordinary. Discovery changes apply to future loads. " +
+            "Already loaded rounds keep their effects. Normally you can fire one infused shot per round.";
 
         internal static GunChemistBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry,
             BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing, RegistrationJournal changes)
@@ -309,13 +308,13 @@ namespace KingmakerGunslinger.GunChemist
 
         internal const string FastOrdnanceDescription =
             "At 8th level you can choose Fast Ordnance in place of Fast Bombs. You can fire more than one infused shot " +
-            "in the same full attack against the original target if your first infused shot was still available. " +
+            "in one full attack, even across automatic target changes, if your first infused shot was still available. " +
             "Switch on Infuse Full Attack to infuse each eligible reload for one use. This grants no extra attacks " +
             "and does not shorten reloads.";
         internal const string InfuseFullAttackDescription =
-            "Infuse opening and manual reloads, automatic reloads between attacks and eligible reloads during a full attack. " +
-            "Each infusion costs one daily use and uses your current choices. Loaded rounds stay as they are. " +
-            "For repeat shots against the same target, set Reload Firearm to auto-use and make sure reloading is free.";
+            "Infuse the first eligible reload each round and each eligible reload for another shot of the same full attack, " +
+            "even after a kill. Each costs one daily use and uses your current discoveries. Loaded rounds keep their effects. " +
+            "For repeat shots, set Reload Firearm to auto-use and make sure reloading is free.";
 
         /// <summary>Fast Ordnance (E6): the discovery and its persistent Infuse Full Attack preference.</summary>
         private static void RegisterFastOrdnance(BlueprintRegistry registry, GunChemistBlueprintSet set, Sprite icon)
@@ -730,7 +729,9 @@ namespace KingmakerGunslinger.GunChemist
             initialRestore.name = "$KMG_GunChemist_OrdnanceInitialRestore";
             initialRestore.Resource = resource;
             initialRestore.InitializedMarker = initialized;
-            feature.ComponentsArray = new BlueprintComponent[] { add, amount, facts, initialRestore };
+            var turn = ScriptableObject.CreateInstance<OrdnanceTurnStart>();
+            turn.name = "$KMG_GunChemist_OrdnanceTurnStart";
+            feature.ComponentsArray = new BlueprintComponent[] { add, amount, facts, initialRestore, turn };
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create("KMG.GunChemist.AlchemicalOrdnance.Name", OrdnanceName),
                 LocalizationService.Create("KMG.GunChemist.AlchemicalOrdnance.Description", OrdnanceDescription), icon);

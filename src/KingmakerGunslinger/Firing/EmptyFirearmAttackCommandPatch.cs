@@ -74,9 +74,9 @@ namespace KingmakerGunslinger.Firing
             string useReason;
             if (FirearmUseEligibility.DeniesFiring(executor, out useReason))
             {
-                if (FirearmUseEligibility.RefusesOrder(executor, out useReason))
+                if (FirearmUseEligibility.RefusesOrder(executor, out useReason, out bool roundLimit))
                     return Reject(executor, __1, EmptyFirearmCommandDisposition.RejectNoClassGrit,
-                        useReason, ref __result);
+                        useReason, ref __result, roundLimit);
                 // The order has an attack that is not a shot (a sword in the other hand): it is built natively and each
                 // firearm shot is withheld from its attack list (FirearmUseEligibility). No reload is queued for it.
                 return true;
@@ -140,7 +140,7 @@ namespace KingmakerGunslinger.Firing
             var orders = BrokenSequenceSuppressionRuntime.Orders;
             var item = firearm.Weapon;
             string denied;
-            bool restricted = FirearmUseEligibility.WithholdsShotsFrom(executor, item, out denied);
+            bool restricted = FirearmUseEligibility.WithholdsShotsFrom(executor, item, out denied, out _);
             bool interrupted = orders.IsSuppressed(executor, item) || orders.RequiresOrder(executor, item);
             bool autoReload = IsReloadAutoUse(executor);
             bool reloadLegal = autoReload && firearm.Firearm.Repository.State.IsEmpty &&
@@ -165,7 +165,7 @@ namespace KingmakerGunslinger.Firing
 
         private static bool Reject(UnitEntityData executor, UnitEntityData target,
             EmptyFirearmCommandDisposition disposition, string message,
-            ref UnitCommand result)
+            ref UnitCommand result, bool roundLimit = false)
         {
             Interlocked.Increment(ref _rejected);
             if (disposition == EmptyFirearmCommandDisposition.QueueReload)
@@ -176,7 +176,7 @@ namespace KingmakerGunslinger.Firing
             // The class-grit refusal writes its own line (bounded per character and route); the other dispositions log here.
             if (disposition == EmptyFirearmCommandDisposition.RejectNoClassGrit)
                 FirearmUseEligibility.Refused(executor, "attack-construction", message,
-                    NativeFirearmAttackOrder.SimulatingInput);
+                    NativeFirearmAttackOrder.SimulatingInput, roundLimit);
             else if (ModContext.TryGet(out context))
                 context.Logger.Info("firearms", "attack.command-rejected",
                     message + " disposition=" + disposition);

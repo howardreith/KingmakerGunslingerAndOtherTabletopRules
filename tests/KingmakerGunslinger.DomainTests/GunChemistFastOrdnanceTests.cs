@@ -17,12 +17,43 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(!FastOrdnanceRules.OpensChain(true, true, true, false), "an open chain is not reopened");
         }
 
-        internal static void ChainContinuesOnlyForTheSameCommandAndTarget()
+        internal static void OnePurchaseBeforeDischarge()
+        {
+            foreach (var mode in new[] { InfusionMode.NextReload, InfusionMode.FullAttack })
+            foreach (var occasion in new[] { ReloadOccasion.Opening, ReloadOccasion.Manual, ReloadOccasion.AutoUse })
+            {
+                Assertions.True(InfuseFullAttackPolicy.ShouldBuy(mode, occasion, true, false, false, false),
+                    "fresh load " + occasion);
+                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, occasion, true, false, true, false),
+                    "spent allowance " + occasion);
+                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, occasion, true, false, false, false, true),
+                    "prior purchase before discharge, even after a mode/hand change " + occasion);
+            }
+            foreach (var mode in new[] { InfusionMode.NextReload, InfusionMode.FullAttack })
+            {
+                var budget = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, false, true, false, mode, 11);
+                Assertions.True(budget.Buy(0), "opening purchase");
+                Assertions.False(budget.Buy(0) || budget.Buy(1), "no second purchase before a shot");
+                Assertions.True(budget.Discharge(true), "buying did not spend the firing allowance");
+                for (int i = 1; i <= 2; i++)
+                {
+                    bool buy = budget.Buy(i);
+                    Assertions.Equal(mode == InfusionMode.FullAttack, buy, "remaining step");
+                    Assertions.True(budget.Discharge(buy), "legal replacement shot");
+                }
+                Assertions.Equal(mode == InfusionMode.FullAttack ? 8 : 10, budget.Uses, "three legal shots");
+                var plain = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, false, true, false, mode, 11);
+                Assertions.True(plain.Discharge(false), "ordinary preload");
+                Assertions.Equal(mode == InfusionMode.FullAttack, plain.Buy(1), "first actual reload is inline");
+            }
+        }
+
+        internal static void ChainContinuesForTheCurrentStep()
         {
             Assertions.True(FastOrdnanceRules.ContinuesChain(true, true, true, true, true), "same full attack, same target");
             Assertions.True(!FastOrdnanceRules.ContinuesChain(true, true, false, true, true),
                 "another command (or no open chain) keeps the one-per-round allowance");
-            Assertions.True(!FastOrdnanceRules.ContinuesChain(true, true, true, false, true), "target loss closes the chain");
+            Assertions.True(!FastOrdnanceRules.ContinuesChain(true, true, true, false, true), "no use while the target is invalid");
             Assertions.True(!FastOrdnanceRules.ContinuesChain(true, true, true, true, false),
                 "an ended, interrupted or cancelled command closes the chain");
             Assertions.True(!FastOrdnanceRules.ContinuesChain(true, false, true, true, true), "not a genuine full attack");
@@ -40,8 +71,8 @@ namespace KingmakerGunslinger.DomainTests
 
             foreach (var mode in new[] { InfusionMode.NextReload, InfusionMode.FullAttack })
             {
-                Assertions.True(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Manual, true, false, true, false),
-                    "manual preparation is legal after an unrelated shot");
+                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Manual, true, false, true, false),
+                    "manual reload is ordinary after an unrelated shot");
                 Assertions.True(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Opening, true, false, false, false),
                     "either mode can buy the opening reload");
                 Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Opening, true, false, true, false),
@@ -79,8 +110,8 @@ namespace KingmakerGunslinger.DomainTests
                 "any other toggle (a discovery modifier) switches neither mode off");
         }
 
-        /// <summary>Review F18: the automatic infusion belongs to the original target; the first boundary ends it.</summary>
-        internal static void SequenceBoundaryEndsAtTheOriginalTarget()
+        /// <summary>The observer distinguishes target changes from permanent command termination.</summary>
+        internal static void SequenceBoundaryClassifiesTargetChanges()
         {
             Assertions.False(FastOrdnanceRules.LostConsciousness(true, true), "unconscious at start is not new loss");
             Assertions.False(FastOrdnanceRules.LostConsciousness(true, false), "target woke up");

@@ -122,16 +122,21 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.WithholdsTwoWeaponPenalty(true, true, true),
                 "Attacks from both hands remain (a natural-limb shot withheld): the penalty stands.");
             Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.WithholdsTwoWeaponPenalty(false, true, false), "Nothing withheld.");
+            var banner = (System.Func<bool, bool, double, double?, bool>)KingmakerGunslinger.Firing.FirearmUsePolicy.ShowsRefusal;
+            Assertions.False(banner(false, true, 10, null), "a round refusal is silent even without a throttle");
+            Assertions.False(banner(true, false, 10, null), "preview is silent");
+            Assertions.True(banner(false, false, 10, null), "unrelated warning remains visible");
+            Assertions.False(banner(false, false, 10.1, 10), "unrelated warning remains throttled");
             string patch = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/EmptyFirearmAttackCommandPatch.cs");
             string eligibility = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/FirearmUseEligibility.cs");
-            Assertions.True(patch.Contains("FirearmUseEligibility.RefusesOrder(executor, out useReason)") &&
+            Assertions.True(patch.Contains("FirearmUseEligibility.RefusesOrder(executor, out useReason, out bool roundLimit)") &&
                 !patch.Contains("EvaluateUse(deniedUse, !deniedUse)") &&
                 eligibility.Contains("FirearmUsePolicy.EvaluateOrder(true, false, OtherAttackSlot(unit) != null) == FirearmOrderUse.RefuseOrder"),
                 "Attack construction asks whether the order has an attack that is not a shot before refusing it.");
             string withholding = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/FirearmShotWithholding.cs");
             Assertions.True(withholding.Contains("\"CreateFullAttack\"") && withholding.Contains("\"CreateSingleAttack\"") &&
-                withholding.Contains("FirearmUsePolicy.KeptUnwithheld(withheld)") && withholding.Contains("Withhold(__instance, actor, attack.Hand.MaybeWeapon, out itemReason)") &&
-                withholding.Contains("FirearmUseEligibility.WithholdsShotsFrom(actor, item, out reason)") &&
+                withholding.Contains("FirearmUsePolicy.KeptUnwithheld(withheld)") && withholding.Contains("Withhold(__instance, actor, attack.Hand.MaybeWeapon, out itemReason, out limited)") &&
+                withholding.Contains("FirearmUseEligibility.WithholdsShotsFrom(actor, item, out reason, out roundLimit)") &&
                 withholding.Contains("EmptyFirearmAttackCommandPatch.Alternative(command)"),
                 "Shots are withheld where the native command builds its attack list.");
             Assertions.True(policy != null, "policy");
@@ -160,7 +165,7 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(availability.Contains("[HarmonyPatch(typeof(BlueprintAiAction), \"IsAvailable\", new[] { typeof(DecisionContext) })]") &&
                 availability.Contains("\"Kingmaker.Controllers.Brain.Blueprints.BlueprintAiAttack\"") &&
                 availability.Contains("!AttackAction.IsInstanceOfType(__instance)") &&
-                availability.Contains("FirearmUseEligibility.RefusesOrder(unit, out reason)") &&
+                availability.Contains("FirearmUseEligibility.RefusesOrder(unit, out reason, out bool roundLimit)") &&
                 availability.Contains("AutomaticAttackPolicy.MustReevaluate(answer.Known, changed, now, answer.Evaluated)") &&
                 availability.Contains("answer.ClassGrit != classGrit") && availability.Contains("!ReferenceEquals(answer.Primary, primary)"),
                 "The native brain's availability question refuses the attack action, from a remembered answer keyed on class grit and the held items.");
@@ -183,14 +188,14 @@ namespace KingmakerGunslinger.DomainTests
             int controller = order.IndexOf("internal static UnitCommand CreateControllerAttack", System.StringComparison.Ordinal);
             string controllerBody = order.Substring(controller, order.IndexOf("internal static UnitCommand CreateAutoUse",
                 System.StringComparison.Ordinal) - controller);
-            Assertions.True(controllerBody.Contains("FirearmUseEligibility.RefusesOrder(actor, out useReason)") &&
+            Assertions.True(controllerBody.Contains("FirearmUseEligibility.RefusesOrder(actor, out useReason, out bool roundLimit)") &&
                 controllerBody.Contains("\"controller-attack\"") && controllerBody.Contains("return null;") &&
                 controllerBody.IndexOf("RefusesOrder", System.StringComparison.Ordinal) <
                     controllerBody.IndexOf("return new UnitAttack(target);", System.StringComparison.Ordinal),
                 "The controller route refuses a firearm-only order before it creates a command.");
             // Any other way a firearm-only command is built: stopped before its first attack starts.
-            Assertions.True(withholding.Contains("Refuse(__instance, actor, firearm, reason, \"full-attack\")") &&
-                withholding.Contains("Refuse(__instance, actor, firearm, reason, \"single-attack\")") &&
+            Assertions.True(withholding.Contains("Refuse(__instance, actor, firearm, reason, roundLimit, \"full-attack\")") &&
+                withholding.Contains("Refuse(__instance, actor, firearm, reason, roundLimit, \"single-attack\")") &&
                 withholding.Contains("\"TryStartNextAttack\"") && withholding.Contains("beforeStart.prioritiy = Priority.First"),
                 "A command with nothing but withheld shots is refused at its attack list and never starts an attack.");
             Assertions.True(order.Contains("firearm.EffectiveCondition != FirearmCondition.Wrecked") &&

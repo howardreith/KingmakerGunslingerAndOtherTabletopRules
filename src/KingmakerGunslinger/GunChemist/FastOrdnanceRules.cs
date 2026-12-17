@@ -1,14 +1,7 @@
 namespace KingmakerGunslinger.GunChemist
 {
-    /// <summary>
-    /// Fast Ordnance (mission section 6, level 8): repeated live discharges within one genuine full attack only. The
-    /// first live discharge of a full attack opens a chain bound to that exact command, and only when the wielder's round
-    /// allowance was still unused: a prior unrelated infused shot in the same round cannot start one. Later live
-    /// discharges of the same command against the same target continue it. The chain closes with the command (end,
-    /// interruption, denial or cancellation) and on target loss or a change of attack mode. It grants no extra attack,
-    /// reload discount, free hand or second standard action, and each infused reload still costs one use.
-    /// </summary>
-    /// <summary>Why a full attack's sequence against its original target ended (review F18).</summary>
+    // A target boundary invalidates a specific step. The executing command can
+    // acquire a new legal step without losing its earned full attack.
     internal enum SequenceBoundary
     {
         None,
@@ -34,11 +27,7 @@ namespace KingmakerGunslinger.GunChemist
             return hasFastOrdnance && genuineFullAttack && !chainAlreadyOpen && !allowanceUsedBeforeShot;
         }
 
-        /// <summary>
-        /// Review F18: where a full attack's sequence against its original target ends. The native command can keep running
-        /// after it (retargeting a dead or lost target and reloading inline for the new one), but the automatic infusion and
-        /// the chain belong to the original target: the first boundary found ends them before another reload is paid.
-        /// </summary>
+        // Diagnostic classification only. A stale ticket for A never authorizes B.
         internal static SequenceBoundary BoundaryOf(bool targetReplaced, bool targetPresent, bool targetDead,
             bool targetNewlyUnconscious, bool targetInReach)
         {
@@ -52,16 +41,16 @@ namespace KingmakerGunslinger.GunChemist
 
         /// <summary>An automatic purchase needs a usable live shot in this exact sequence. A paid preload
         /// still goes through the normal discharge decision. Manual preparation is independent.</summary>
-        internal static bool CanInfuseHere(bool activeOriginalTarget, bool allowanceUsed, bool mayRepeat)
+        internal static bool CanInfuseHere(bool currentStep, bool allowanceUsed, bool mayRepeat)
         {
-            return activeOriginalTarget && (!allowanceUsed || mayRepeat);
+            return currentStep && (!allowanceUsed || mayRepeat);
         }
 
         /// <summary>Whether a live discharge the round allowance would withhold may proceed inside an open chain.</summary>
         internal static bool ContinuesChain(bool hasFastOrdnance, bool genuineFullAttack, bool chainOpenForThisCommand,
-            bool sameTarget, bool commandStillRunning)
+            bool currentTarget, bool commandStillRunning)
         {
-            return hasFastOrdnance && genuineFullAttack && chainOpenForThisCommand && sameTarget && commandStillRunning;
+            return hasFastOrdnance && genuineFullAttack && chainOpenForThisCommand && currentTarget && commandStillRunning;
         }
     }
 
@@ -176,18 +165,18 @@ namespace KingmakerGunslinger.GunChemist
     internal enum ReloadOccasion { Manual, Opening, Inline, Background, Cancelled, AutoUse }
 
     // A selected standalone auto-reload prepares the next round just like a manual one.
-    // An opening or inline step must be usable now. Only the original sequence can repeat.
+    // An opening or inline step must be usable now. Only a running full attack can repeat.
     internal static class InfuseFullAttackPolicy
     {
         internal static bool ShouldBuy(InfusionMode mode, ReloadOccasion occasion, bool fast,
-            bool originalSequence, bool allowanceSpent, bool canRepeat)
+            bool activeSequence, bool allowanceSpent, bool canRepeat, bool purchased = false)
         {
             if (mode == InfusionMode.None || occasion == ReloadOccasion.Background) return false;
             if (mode == InfusionMode.FullAttack && !fast) return false;
-            if (occasion == ReloadOccasion.Manual || occasion == ReloadOccasion.AutoUse) return true;
-            if (occasion == ReloadOccasion.Opening) return !allowanceSpent;
+            if (occasion == ReloadOccasion.Manual || occasion == ReloadOccasion.AutoUse ||
+                occasion == ReloadOccasion.Opening) return !allowanceSpent && !purchased;
             return mode == InfusionMode.FullAttack && occasion == ReloadOccasion.Inline &&
-                FastOrdnanceRules.CanInfuseHere(originalSequence, allowanceSpent, canRepeat);
+                FastOrdnanceRules.CanInfuseHere(activeSequence, allowanceSpent || purchased, canRepeat);
         }
     }
 
