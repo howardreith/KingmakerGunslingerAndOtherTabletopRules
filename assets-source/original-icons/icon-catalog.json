@@ -802,12 +802,70 @@
       "scope": "Preserve exact baseline assignment logic. A hash gate is source evidence, not a substitute for live reference-equality checks.",
       "authorizedAssignmentEdits": [
         {
+          "before": "                    \"The subject gains a +1 deflection bonus to AC and a +1 resistance bonus on all saving throws. Half of the subject's finalized hit point damage is transferred to the originating caster while the link remains valid.\"),\n",
+          "after": "                    \"This creature gains a +1 deflection bonus to AC and a +1 resistance bonus on all saves. Half this creature’s hit point damage goes to the caster, rounded up. The bond lasts at any distance within the same area.\"),\n"
+        },
+        {
+          "before": "                    \"This spell wards one allied creature. The subject gains a +1 deflection bonus to AC and a +1 resistance bonus on all saving throws. You must be within close range to cast it; once the bond is established, half of the subject's finalized hit point damage is transferred to you regardless of how far apart you move. The bond ends if it expires or is dispelled, if either of you leaves the area, or if you die.\"),\n",
+          "after": "                    \"You bind your life to an ally within close range. The ally gains a +1 deflection bonus to AC and a +1 resistance bonus on all saves. You take half the ally’s hit point damage in their place, rounded up. The bond holds at any distance within the same area and ends if either of you leaves the area or you die.\"),\n"
+        },
+        {
           "before": "                    \"This spell wards one allied creature. The subject gains a +1 deflection bonus to AC and a +1 resistance bonus on all saving throws. While the subject remains within close range, half of its finalized hit point damage is transferred to you.\"),",
           "after": "                    // GS-AUD-0040. The approved contract (planning/EXPANDED-SUMMONING-MISSION.md:71) is that close range applies\n                    // when CASTING and an established bond then does NOT depend on distance. ShieldOtherLinkValidityPolicy\n                    // matches that: it computes close range but never compares a distance to it. Only this description was\n                    // stale. Do not reintroduce a post-cast range check; the \"post-cast-range-preservation\" runtime\n                    // assertion exists to protect the approved behaviour.\n                    \"This spell wards one allied creature. The subject gains a +1 deflection bonus to AC and a +1 resistance bonus on all saving throws. You must be within close range to cast it; once the bond is established, half of the subject's finalized hit point damage is transferred to you regardless of how far apart you move. The bond ends if it expires or is dispelled, if either of you leaves the area, or if you die.\"),"
         }
       ],
       "hashEncoding": "UTF-8 with LF newlines",
-      "authorization": "GS-AUD-0040 audit repair R06, campaign KMG-REP-20261112T130318Z. One player-facing description string plus an explanatory comment. No icon, sprite, monogram, texture or assignment change: the icon variable is passed through untouched, and the pinned sha256 above is unchanged and must still be reproduced after this hunk is reversed. Exactly one hunk is authorized; a missing, duplicated or unlisted change is rejected."
+      "authorization": "GS-AUD-0040 audit repair R06, campaign KMG-REP-20261112T130318Z. One player-facing description string plus an explanatory comment. No icon, sprite, monogram, texture or assignment change: the icon variable is passed through untouched, and the pinned sha256 above is unchanged and must still be reproduced after this hunk is reversed. Exactly one hunk is authorized; a missing, duplicated or unlisted change is rejected. PR #295 player-text review. Reverse the new descriptions first to preserve the earlier assignment check."
+    },
+    {
+      "path": "src/KingmakerGunslinger/Blueprints/FirearmFeatBlueprints.cs",
+      "sha256": "5528f2b8d42334e852a9d5f12d6bcbcb975046c420c8cb6b6212c1341a09388d",
+      "scope": "Preserve the entire v0.0.213 source outside the player text changes.",
+      "authorizedAssignmentEdits": [
+        {
+          "before": "                    \"Select a firearm type. Reloading that firearm uses the reduced action listed in its description. Prerequisite: Proficiency with the selected firearm type. Class-granted firearm proficiency satisfies this requirement.\",\n",
+          "after": "                    \"Choose a firearm type you are proficient with. Reloading the chosen weapon takes a move action for a pistol or a standard action for a musket or blunderbuss.\",\n"
+        },
+        {
+          "before": "                \"Gain a +1 bonus on attack rolls made with \" + kind + \" firearms.\";\n",
+          "after": "                WeaponDescription(0, kind);\n"
+        },
+        {
+          "before": "                    \"Gain the \" + DependentNames[family] + \" benefit with \" + kind + \" firearms only.\"), null);\n",
+          "after": "                    WeaponDescription(family + 1, kind)), null);\n"
+        },
+        {
+          "before": "                    \"You retain the registered firearm proficiencies granted by this legacy compatibility fact. It is not available to new characters.\"),\n",
+          "after": "                    \"You are proficient with firearms. To fire one, you also need the gunslinger’s Grit or the gun chemist’s Alchemical Ordnance class feature.\"),\n"
+        },
+        {
+          "before": "",
+          "after": "        internal static string Plural(FirearmKind kind)\n        {\n            return kind == FirearmKind.Blunderbuss ? \"blunderbusses\" : kind.ToString().ToLowerInvariant() + \"s\";\n        }\n\n        // The native selector publishes Weapon Focus followed by DependentNames in order.\n        internal static string WeaponDescription(int index, FirearmKind kind)\n        {\n            string weapons = Plural(kind);\n            switch (index)\n            {\n                case 0: return \"You gain a +1 bonus on attack rolls with \" + weapons + \".\";\n                case 1: return \"You gain an additional +1 bonus on attack rolls with \" + weapons + \". This stacks with Weapon Focus.\";\n                case 2: return \"You gain a +2 bonus on damage rolls with \" + weapons + \".\";\n                case 3: return \"You gain an additional +2 bonus on damage rolls with \" + weapons + \". This stacks with Weapon Specialization.\";\n                case 4: return \"Double the critical threat range of \" + weapons + \".\";\n                default: throw new ArgumentOutOfRangeException(\"index\");\n            }\n        }\n\n"
+        },
+        {
+          "before": "                ? \"Reload this early one-handed firearm as a move action.\"\n",
+          "after": "                ? \"You can reload a pistol as a move action.\"\n"
+        },
+        {
+          "before": "                    ? \"Reload this early two-handed firearm as a standard action.\"\n",
+          "after": "                    ? \"You can reload a \" + kind.ToString().ToLowerInvariant() + \" as a standard action.\"\n"
+        }
+      ],
+      "hashEncoding": "UTF-8 with LF newlines",
+      "authorization": "PR #295 player-text review. The paired Round 2 check also pins the revised file byte for byte."
+    },
+    {
+      "path": "src/KingmakerGunslinger/Blueprints/GunTrainingBlueprints.cs",
+      "sha256": "cd1d5cb477ae63c5357a1f61bb6ee9718e4b5cc338cf2d29c01a6a8e66053f0e",
+      "scope": "Preserve the entire v0.0.213 source outside the player text changes.",
+      "authorizedAssignmentEdits": [
+        {
+          "before": "                    \"Select one supported firearm type: Pistol, Musket or Blunderbuss. You add your Dexterity modifier to damage when firing that type, and its Broken-state misfire increase is reduced from 4 to 2. Each type can be trained only once. A Gunslinger gets this choice at levels 5, 9, 13 and 17; once all three types are trained, a remaining opportunity grants nothing more: no further type and no additional bonus. A Mysterious Stranger gets it at levels 9, 13 and 17 instead. A Pistolero or Musket Master never gets it: Pistol Training or Musket Training replaces it and gains a rank at levels 5, 9, 13 and 17.\"),\n",
+          "after": "                    \"Choose one type of firearm (pistol, musket or blunderbuss). Add your Dexterity modifier to damage with that type. If the weapon breaks, its misfire value increases by 2 instead of 4. You can choose each type only once.\\n\\nYou choose at levels 5, 9, 13 and 17. Once you know all three types, the fourth choice grants no additional bonus. A Mysterious Stranger chooses at levels 9, 13 and 17. Pistolero and Musket Master replace it with Pistol Training or Musket Training at levels 5, 9, 13 and 17.\"),\n"
+        }
+      ],
+      "hashEncoding": "UTF-8 with LF newlines",
+      "authorization": "PR #295 player-text review. The paired Round 2 check also pins the revised file byte for byte."
     }
   ],
   "protectedAssignmentRequirements": [
@@ -14634,8 +14692,20 @@
       "baselineSha256": "bc22787d2838a418dd22b656b87554a5e3be8d25c9f9b420c3d2a07e3410bc75",
       "before": "                result.Add(new FeatureUIData(feature, new FeatureParam(parameter),\n                    displayName, parameter.Description, parameter.Icon,\n                    displayName));",
       "after": "                // Match the native/eastern selector path. Only this UI entry\n                // uses text; the saved blueprint parameter and its sprite stay\n                // intact for selected-feature consumers with different contracts.\n                result.Add(new FeatureUIData(feature, new FeatureParam(parameter),\n                    displayName, parameter.Description, null,\n                    displayName.Substring(0, 1)));",
-      "authorization": "Icon overhaul v2 mission section 6; exact UI constructor only. Entire remaining source must match baseline. GS-AUD-0034 audit repair R08, campaign KMG-REP-20261112T130318Z. One selection-postfix body replaced by a delegation to Compatibility.SelectionBoundaryPreservation.Merge so a foreign mod's entries are preserved instead of discarded. Art-neutral: no icon, sprite, monogram or texture is referenced, and the Append methods that construct FeatureUIData with option.Monogram are untouched. The pinned baseline hash is unchanged and must still be reproduced after this hunk is reversed. Exactly one hunk is authorized; a missing, duplicated or unlisted change is rejected.",
+      "authorization": "Icon overhaul v2 mission section 6; exact UI constructor only. Entire remaining source must match baseline. GS-AUD-0034 audit repair R08, campaign KMG-REP-20261112T130318Z. One selection-postfix body replaced by a delegation to Compatibility.SelectionBoundaryPreservation.Merge so a foreign mod's entries are preserved instead of discarded. Art-neutral: no icon, sprite, monogram or texture is referenced, and the Append methods that construct FeatureUIData with option.Monogram are untouched. The pinned baseline hash is unchanged and must still be reproduced after this hunk is reversed. Exactly one hunk is authorized; a missing, duplicated or unlisted change is rejected. PR #295 player-text review. Reverse the new descriptions first to preserve the earlier assignment check.",
       "authorizedFeatureEdits": [
+        {
+          "before": "",
+          "after": "            int featIndex;\n"
+        },
+        {
+          "before": "",
+          "after": "                featIndex = Array.IndexOf(_native, feature);\n"
+        },
+        {
+          "before": "                    displayName, parameter.Description, null,\n",
+          "after": "                    displayName, FirearmFeatBlueprints.WeaponDescription(featIndex, kinds[index]), null,\n"
+        },
         {
           "before": "            IEnumerable<FeatureUIData> source = (__result ??\n                Enumerable.Empty<IFeatureSelectionItem>()).OfType<FeatureUIData>();\n            __result = NativeFirearmFeatIntegration.Append(__instance, source,\n                    previewUnit ?? beforeLevelUpUnit)\n                .Cast<IFeatureSelectionItem>();",
           "after": "            // GS-AUD-0034: filter only the entries this project understands\n            // and never discard another mod's implementation.\n            __result = Compatibility.SelectionBoundaryPreservation.Merge(\n                __result,\n                value => value is FeatureUIData,\n                understood => NativeFirearmFeatIntegration.Append(__instance,\n                        understood.Cast<FeatureUIData>(),\n                        previewUnit ?? beforeLevelUpUnit)\n                    .Cast<IFeatureSelectionItem>().ToArray());"
