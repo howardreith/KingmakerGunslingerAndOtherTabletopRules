@@ -464,8 +464,19 @@ for action, load in (("scatter", "Basic"), ("breath", "Dragon’s Breath")):
     for mode, accepted, rejected in (("paired", paired, alone), ("alone", alone, paired)):
         key = mode + "-" + action
         def cone(text, ammo=load):
-            return dict(visibleText=["Main hand · Loaded · " + ammo + " · Infused", "Next reload · Dragon’s Breath", text])
+            labels = ["Main hand · Loaded · " + ammo + " · Infused", "Next reload · Dragon’s Breath", text]
+            if action == "breath":
+                labels.append("If the infusion deals damage, add its minimum. Apply splash effects separately.")
+            return dict(visibleText=labels)
         check("ConeTooltipMatches", key, cone(accepted), [key])
+        if action == "breath":
+            prior = "An infusion adds its minimum damage and splash effects separately."
+            wrong = cone(accepted)
+            wrong["visibleText"][-1] = prior
+            check("ConeTooltipMatches", key + " unconditional damage", wrong, [key], False)
+            both = cone(accepted)
+            both["visibleText"].append(prior)
+            check("ConeTooltipMatches", key + " contradictory damage", both, [key], False)
         check("ConeTooltipMatches", key + " wrong load", cone(accepted, "Paper"), [key], False)
         for label, invalid in (("opposite", rejected), ("both", accepted + " " + rejected),
                                ("obsolete", "Dispelling requires a direct hit. This cone gains no benefit from the infusion."),

@@ -123,9 +123,10 @@ namespace KingmakerGunslinger.GunChemist
         internal const string OrdnanceDescription =
             "When you reload, you can infuse your shot at no extra action cost. You have a number of daily uses equal " +
             "to your alchemist level + your Intelligence modifier. An infusion lasts a number of rounds equal to your " +
-            "Intelligence modifier (minimum 2). Normally, you can infuse one reload and fire one infused shot per round, even when wielding two firearms. A miss or misfire " +
-            "uses up the infusion.\n\n" +
-            "A hit deals an extra 1d6 fire damage + your Intelligence modifier, plus 1d6 at 3rd level and every two " +
+            "Intelligence modifier (minimum 2). Each round, you can normally infuse one reload and fire one infused " +
+            "shot. Both hands share these limits. Firing a shot infused in an earlier round doesn’t prevent a new infusion. " +
+            "A miss or misfire uses up the infusion.\n\n" +
+            "On a hit, a basic infusion adds 1d6 fire damage + your Intelligence modifier, plus 1d6 at 3rd level and every two " +
             "levels thereafter. Critical hits and Vital Strike never multiply this damage. Scatter Shot and Dragon’s " +
             "Breath deal the minimum extra damage as splash damage. Precise Bomb protects you, allies and bystanders " +
             "from ordnance splash only.\n\n" +

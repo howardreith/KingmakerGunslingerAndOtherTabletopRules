@@ -263,7 +263,7 @@ namespace KingmakerGunslinger.GunChemist
             BlueprintUnitFactAccess.Resolve().Configure(cone,
                 LocalizationService.Create("KMG.GunChemist.DragonsBreathCone.Name", "Dragon's Breath"),
                 LocalizationService.Create("KMG.GunChemist.DragonsBreathCone.Description",
-                    "Fire a Dragon’s Breath Cartridge from your blunderbuss. Roll 2d6 for a 15-foot cone of fire. If either die rolls a 1, the gun misfires instead.\n\nEach creature in the cone takes the fire damage. A DC 15 Reflex save halves it. Cartridge Savant raises the DC and adds your Intelligence bonus to the damage. An infusion adds its minimum damage and splash effects separately."), icon);
+                    "Fire a Dragon’s Breath Cartridge from your blunderbuss. Roll 2d6 for a 15-foot cone of fire. If either die rolls a 1, the gun misfires instead.\n\nEach creature in the cone takes the fire damage. A DC 15 Reflex save halves it. Cartridge Savant raises the DC and adds your Intelligence bonus to the damage. If the infusion deals damage, add its minimum. Apply splash effects separately."), icon);
             cone.ComponentsArray = new BlueprintComponent[] {
                 DragonsBreathConeAbilityLogic.Create(scatter.ComponentsArray.OfType<Scatter.ScatterShotAbilityLogic>().Single()) };
             return cone;

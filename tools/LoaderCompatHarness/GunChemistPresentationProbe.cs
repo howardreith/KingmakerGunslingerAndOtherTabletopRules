@@ -383,6 +383,9 @@ namespace KmgLoaderCompatHarness
             var words = string.Join(" ", text.Values<string>());
             bool paired = advice.StartsWith("paired-", StringComparison.Ordinal);
             bool dragon = advice.EndsWith("-breath", StringComparison.Ordinal);
+            // The action description and the loaded-round preview appear on the same tooltip.
+            if (dragon && (!words.Contains("If the infusion deals damage, add its minimum. Apply splash effects separately.") ||
+                words.Contains("An infusion adds its minimum damage"))) return false;
             return words.Contains("Main hand") && words.Contains("Loaded · " + (dragon ? "Dragon’s Breath" : "Basic") + " · Infused") &&
                 words.Contains("Next reload · Dragon’s Breath") && words.Contains(paired ? combined : standalone) &&
                 !words.Contains(paired ? standalone : combined) && !words.Contains("no benefit from the infusion");
