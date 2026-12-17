@@ -1,3 +1,9 @@
+## 0.0.214 - Clearer player text
+
+- Rewrote 555 tooltips, descriptions, warnings and settings messages across the expansion in plain English. Localization keys, blueprint identities, saves and mechanics are unchanged.
+- Reload Firearm advises about Dispelling Bomb only when the next reload will actually buy an infusion, and a gun that cannot load the selected cartridge shows Unavailable instead of a cost.
+- Mostly Human, Unerring Weapon and the Helpful settings status describe what is actually available.
+
 ## 0.0.213 - Gun Chemist infusion on reload
 
 - Infuse Reloads charges for the first successful reload each round across both hands. With Fast Ordnance, Infuse Full Attack charges for each successful manual or selected automatic reload.
