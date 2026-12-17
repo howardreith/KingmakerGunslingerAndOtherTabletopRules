@@ -569,6 +569,63 @@ namespace KmgLoaderCompatHarness
                                 (string)shots[0]["contact"]=="Acid/"+witness.UniqueId+"/"+actor.UniqueId+"/2" &&
                                 (string)shots[1]["contact"]=="Fire/"+witness.UniqueId+"/"+actor.UniqueId+"/1";
                             Expect((bool)again["passed"],"paid carryover and first Basic reload in the second encounter");
+
+                            // Matched Full control, exactly three rounds available.
+                            // Observe past the next automatic opportunity while
+                            // the enemy survives. No fourth transaction can pay.
+                            follow=null;
+                            actor.IsBrainActive=false;
+                            actor.Commands.InterruptAll(true);
+                            CancelNatural();
+                            Game.Instance.IsPaused=false;
+                            yield return GameSeconds(6.6);
+                            Game.Instance.IsPaused=true;
+                            var control=new JObject();
+                            rows["threeOnly"]=control;
+                            stock.Exactly(0,0,3);
+                            SetState(gun,EmptyNormal());
+                            actor.Descriptor.Resources.Restore(pool);
+                            if(Uses(actor)>11)actor.Descriptor.Resources.Spend(pool,Uses(actor)-11);
+                            next.IsOn=false;
+                            full.IsOn=true;
+                            control["start"]=Uses(actor);
+                            control["selected"]=ReferenceEquals(actor.AutoUseAbility,selected);
+                            var dry=new FollowTrace{Actor=actor,Target=witness,Weapon=gun,Firearm=true,
+                                Stock=stock,Watch=observer,Counters=true};
+                            follow=dry;
+                            control["events"]=dry.Events;
+                            int beginDry=observer.Shots.Count;
+                            actor.IsBrainActive=true;
+                            QueueNatural(19);
+                            control["handled"]=new ClickUnitHandler().OnClick(witness.View.gameObject,witness.Position,0);
+                            int made=0;
+                            Game.Instance.IsPaused=false;
+                            double finish=Now()+10, cap=Time.realtimeSinceStartup+24;
+                            while(Now()<finish && Time.realtimeSinceStartup<cap)
+                            {
+                                yield return null;
+                                int count=observer.Shots.Skip(beginDry).Count(p=>p.Key.Initiator==actor);
+                                if(count!=made){made=count;if(made<3)QueueNatural(19);}
+                            }
+                            Game.Instance.IsPaused=true;
+                            var order=dry.Attacks.FirstOrDefault();
+                            var receipts=DischargesSince(beginDry,actor,gun,order,true);
+                            var paidLoads=dry.Events.Where(e=>(string)e["event"]=="reload").ToArray();
+                            control["receipts"]=receipts;
+                            control["end"]=dry.Snapshot(order);
+                            bool valid=(int)control["start"]==11 && (bool)control["selected"] && (bool)control["handled"] &&
+                                order!=null && order.IsFullAttack && order.IsFinished && made==3 && Now()>=finish &&
+                                paidLoads.Length==3 && receipts.Count==3 && Uses(actor)==8 &&
+                                (int)stock.Counts()["paperCartridges"]==0 && !witness.Descriptor.State.IsDead;
+                            var identity=new JObject{["command"]=Id19(order),["actorId"]=actor.UniqueId,
+                                ["targetId"]=witness.UniqueId,["itemBefore"]=row["itemBefore"]};
+                            for(int n=0;valid && n<3;n++)
+                                valid=BoundRoll(identity,receipts[n],n,"live") && (int?)receipts[n]["applied"]>0 &&
+                                    (bool?)paidLoads[n]["paid"]==true && (int?)paidLoads[n]["uses"]==10-n &&
+                                    (int?)paidLoads[n]["nextBar"]==10-n && (int?)paidLoads[n]["fullBar"]==10-n &&
+                                    LivePreparation(paidLoads[n]["item"]);
+                            control["passed"]=valid;
+                            Expect(valid,"three earned paid shots and no fourth debit without a reload");
                         }
                         if(!pilot && !miss)
                         {
