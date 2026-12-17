@@ -234,33 +234,7 @@ namespace KmgLoaderCompatHarness
                         row["liveBefore"] = row["itemsBefore"][1];
                         row["liveAfter"] = row["itemsAfter"][1];
                         bool replace=mode=="replacement";
-                        var bound=row["commits"] as JArray;
-                        var effects=row["paidSequence"] as JArray;
-                        bool legal=bound?.Count==(replace?2:1) && effects?.Count==bound.Count &&
-                            (int)row["attackRolls"]==bound.Count && (int)row["liveDischarges"]==bound.Count &&
-                            (int)row["deliveries"]==bound.Count && (long)row["chainShots"]==(replace?1:0);
-                        for(int i=0;legal && i<bound.Count;i++)
-                        {
-                            var shot=bound[i]; var effect=effects[i];
-                            var recipient=i==0?victim:target;
-                            legal=(bool?)shot["bound"]==true && (int?)shot["command"]==Id19(command) &&
-                                (int?)shot["ordinal"]==i && (string)shot["actor"]==chemist.UniqueId &&
-                                (int?)shot["item"]==(int?)prepared[i]["instanceHash"] &&
-                                (string)shot["slot"]==(i==0?"main":"off") && (string)shot["target"]==recipient.UniqueId &&
-                                (string)shot["result"]=="live/1/0" && (int?)row["itemsAfter"][i]["loadedRounds"]==0 &&
-                                (long?)effect["receiptId"]==(long?)shot["receipt"] && (int?)effect["rollId"]==(int?)shot["roll"] &&
-                                (string)effect["targetId"]==recipient.UniqueId && (bool?)effect["delivered"]==true &&
-                                (int?)effect["applied"]>0;
-                        }
-                        Expect(row["targetDamage"].Any(x=>(string)x["sourceId"]==chemist.UniqueId && (int)x["amount"]>0) &&
-                            row["targetDamage"].All(x=>(string)x["sourceId"]==chemist.UniqueId) &&
-                            !(bool)row["deadAfter"] && (bool)row["unconsciousAfter"] &&
-                            (bool?)row["leftOriginal"]==true && (int?)row["boundaryIndex"]==1 &&
-                            (long)row["sequenceBoundaries"]==1 && legal,mode+" exact A and optional B deliveries");
-                        Expect(replace ? (string)row["boundaryTarget"]==target.UniqueId &&
-                            (string)row["boundaryDecision"]=="resolved" :
-                            (string)row["boundaryDecision"]=="no-target" && SamePaid22(row["liveBefore"],row["liveAfter"]),
-                            mode+" replacement or protected offhand");
+                        Expect(PaidHandBoundary293(row,replace),mode+" bound delivery or offhand preservation");
                         victim.Position = chemist.Position - chemist.OrientationDirection * 50f;
                         if(mode=="lossOn")
                         {
@@ -282,6 +256,58 @@ namespace KmgLoaderCompatHarness
                 }
                 foreach (var wait in PendingBoundary19(chemist, primary, secondary, target, ammo, rows)) yield return wait;
             }
+        }
+
+        // SequenceBoundaries counts actual retargets. A falling unconscious can
+        // leave the native command pointing at A, with no legal replacement.
+        private static bool PaidHandBoundary293(JObject row,bool replace)
+        {
+            int n=replace?2:1;
+            var a=(string)row["target"]; var b=(string)row["replacement"];
+            var actor=(string)row["actorId"]; var command=(int?)row["commandHash"];
+            var shots=row["commits"] as JArray;
+            var effects=row["paidSequence"] as JArray;
+            var before=row["itemsBefore"] as JArray;
+            var after=row["itemsAfter"] as JArray;
+            var damage=row["targetDamage"] as JArray;
+            if(string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b) || a==b || string.IsNullOrEmpty(actor) ||
+                command==null || (string)row["originalTarget"]!=a || (bool?)row["unconsciousAtStart"]!=false ||
+                (bool?)row["unconsciousAfter"]!=true || (bool?)row["deadAfter"]!=false ||
+                (bool?)row["leftOriginal"]!=true || (int?)row["boundaryIndex"]!=1 ||
+                (int?)row["sequenceBoundaries"]!=n-1 || (int?)row["usesSpent"]!=0 ||
+                (int?)row["attackRolls"]!=n || (int?)row["liveDischarges"]!=n ||
+                (int?)row["deliveries"]!=n || (int?)row["chainShots"]!=n-1 ||
+                (bool?)row["finishedInTime"]!=true || shots?.Count!=n || effects?.Count!=n ||
+                before?.Count!=2 || after?.Count!=2 || (row["prepared"] as JArray)?.Count!=2 ||
+                (int?)before[0]["instanceHash"]==(int?)before[1]["instanceHash"] ||
+                (int?)row["preparationBalance"]-(int?)row["afterPreparation"]!=2 ||
+                damage==null || !damage.Any(x=>(int?)x["amount"]>0) ||
+                damage.Any(x=>(string)x["sourceId"]!=actor || (string)x["targetId"]!=a))return false;
+            for(int i=0;i<2;i++)
+            {
+                if(!SamePaid22(row["prepared"][i],before[i]) ||
+                    (int?)after[i]["instanceHash"]!=(int?)before[i]["instanceHash"])return false;
+                if(i>=n)break;
+                var c=shots[i];var e=effects[i];string target=i==0?a:b;
+                if((bool?)c["bound"]!=true || (bool?)e["bound"]!=true ||
+                    (int?)c["command"]!=command || (int?)e["commandId"]!=command ||
+                    (string)c["actor"]!=actor || (string)e["actorId"]!=actor ||
+                    (int?)c["ordinal"]!=i || (int?)e["ordinal"]!=i ||
+                    (int?)c["item"]!=(int?)before[i]["instanceHash"] || (int?)e["itemId"]!=(int?)c["item"] ||
+                    (string)c["slot"]!=(i==0?"main":"off") || (string)e["hand"]!=(i==0?"primary":"secondary") ||
+                    (string)c["target"]!=target || (string)e["targetId"]!=target ||
+                    (string)c["result"]!="live/1/0" || (string)e["receipt"]!="live/1/0" ||
+                    (int?)after[i]["loadedRounds"]!=0 || (long?)e["receiptId"]==null ||
+                    (long?)e["receiptId"]!=(long?)c["receipt"] || (int?)e["rollId"]==null ||
+                    (int?)e["rollId"]!=(int?)c["roll"] || (bool?)e["observed"]?["hit"]!=true ||
+                    (bool?)e["delivered"]!=true || ((int?)e["applied"]??0)<=0 ||
+                    (string)e["contact"]!="Fire/"+target+"/"+actor+"/0")return false;
+            }
+            string decision=(string)row["boundaryDecision"], selected=(string)row["boundaryTarget"];
+            if(replace)return decision=="resolved" && selected==b && (string)row["targetAfter"]==b &&
+                (long?)shots[0]["receipt"]<(long?)shots[1]["receipt"] && (int?)shots[0]["roll"]!=(int?)shots[1]["roll"];
+            return SamePaid22(before[1],after[1]) && (selected==null || selected==a) &&
+                (decision=="no-target" || (decision=="paid-repeat-denied" && selected==a && (string)row["targetAfter"]==a));
         }
 
         // Change only this disposable original target once the real handling reservation exists.

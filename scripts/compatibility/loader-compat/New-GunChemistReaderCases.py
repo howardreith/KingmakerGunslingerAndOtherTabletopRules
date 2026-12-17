@@ -524,4 +524,29 @@ if len(sys.argv) > 2:
         check("PurchaseTurnEnd", "early " + field, changed, [3], False)
     check("PurchaseTurnEnd", "stalled", dict(attack, advanced=False), [3], False)
 
+if len(sys.argv) > 3:
+    data = Path(sys.argv[3]).read_bytes()
+    if hashlib.sha256(data).hexdigest() != "0ce47dff74c92b3be0c893ef4b9dbb9feaf5108d70aaa6d05373089ffcfae46d":
+        raise ValueError("Unexpected pt3h combined result")
+    rows = json.loads(data)["kmgDeedLifecycle_combined-attacks"]["combined"]
+    for key in ("lossOn", "lossOff", "replacement"):
+        x = rows[key]
+        replaces = key == "replacement"
+        check("PaidHandBoundary293", key, x, [replaces])
+        for field in ("attackRolls", "usesSpent", "sequenceBoundaries"):
+            check("PaidHandBoundary293", key + field, dict(x, **{field: x[field]+1}), [replaces], False)
+        changed = deepcopy(x)
+        changed["paidSequence"][-1]["targetId"] = x["target"] if replaces else x["replacement"]
+        check("PaidHandBoundary293", key + " stale victim", changed, [replaces], False)
+        changed = deepcopy(x)
+        changed["itemsAfter"][1]["loadedRounds"] = int(replaces)
+        check("PaidHandBoundary293", key + " wrong offhand", changed, [replaces], False)
+        if replaces:
+            changed["commits"] = changed["commits"][:1]
+            changed["paidSequence"] = changed["paidSequence"][:1]
+        else:
+            changed = deepcopy(x)
+            changed["itemsAfter"][1]["deadlineTicks"] += 1
+        check("PaidHandBoundary293", key + " missing shot or renewed layer", changed, [replaces], False)
+
 print(json.dumps(cases))
