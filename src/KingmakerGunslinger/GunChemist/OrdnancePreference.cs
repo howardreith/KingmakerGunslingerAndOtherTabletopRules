@@ -15,14 +15,23 @@ namespace KingmakerGunslinger.GunChemist
     public sealed class UnitPartOrdnancePreference : UnitPart
     {
         [JsonProperty] internal bool Persistent;
-        // Successful purchases gate further preparations even before a shot.
+        // Basic shares the first purchase window across hands and modes.
         // Existing saves have no outstanding purchase deadline.
         [JsonProperty] internal long PurchaseUntilTicks;
     }
 
     public sealed class OrdnanceTurnStart : OwnedGameLogicComponent<UnitDescriptor>,
-        Kingmaker.PubSubSystem.ITurnBasedModeHandler
+        Kingmaker.PubSubSystem.ITurnBasedModeHandler, Kingmaker.PubSubSystem.IUnitBuffHandler
     {
+        public void HandleBuffDidAdded(Kingmaker.UnitLogic.Buffs.Buff buff) { }
+
+        public void HandleBuffDidRemoved(Kingmaker.UnitLogic.Buffs.Buff buff)
+        {
+            if (buff != null && ReferenceEquals(buff.Owner, Owner) &&
+                ReferenceEquals(buff.Blueprint, GunChemistRuntime.Blueprints?.RoundMarker))
+                Firing.EmptyFirearmAttackCommandPatch.AllowanceRestored(buff);
+        }
+
         public void HandleTurnStarted(Kingmaker.EntitySystem.Entities.UnitEntityData unit)
         {
             if (unit == null || Owner == null || !ReferenceEquals(unit.Descriptor, Owner) ||

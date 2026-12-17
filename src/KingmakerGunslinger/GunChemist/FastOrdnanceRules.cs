@@ -39,13 +39,6 @@ namespace KingmakerGunslinger.GunChemist
             return SequenceBoundary.None;
         }
 
-        /// <summary>An automatic purchase needs a usable live shot in this exact sequence. A paid preload
-        /// still goes through the normal discharge decision. Manual preparation is independent.</summary>
-        internal static bool CanInfuseHere(bool currentStep, bool allowanceUsed, bool mayRepeat)
-        {
-            return currentStep && (!allowanceUsed || mayRepeat);
-        }
-
         /// <summary>Whether a live discharge the round allowance would withhold may proceed inside an open chain.</summary>
         internal static bool ContinuesChain(bool hasFastOrdnance, bool genuineFullAttack, bool chainOpenForThisCommand,
             bool currentTarget, bool commandStillRunning)
@@ -63,6 +56,14 @@ namespace KingmakerGunslinger.GunChemist
         internal readonly object Command, Actor, Item, Spell;
         // Only the origin belongs to the command. The infusion and its modifiers are live preferences.
         internal readonly bool Automatic;
+        private bool fromSlot;
+
+        internal void FromSlot(object command, object actor, object spell)
+        {
+            if (!Automatic && !claimed && !Ended && !Terminal && ReferenceEquals(Command, command) &&
+                ReferenceEquals(Actor, actor) && ReferenceEquals(Spell, spell)) fromSlot = true;
+        }
+
         internal object Context { get; private set; }
         internal bool Ended { get; private set; }
         internal bool Committed { get; private set; }
@@ -132,7 +133,7 @@ namespace KingmakerGunslinger.GunChemist
             claimed = true;
             Classification = opening == true ? ReloadOccasion.Opening
                 : selectedAutoUse ? ReloadOccasion.AutoUse
-                : player ? ReloadOccasion.Manual : ReloadOccasion.Background;
+                : player || fromSlot ? ReloadOccasion.Manual : ReloadOccasion.Background;
             return Classification;
         }
 
@@ -164,19 +165,27 @@ namespace KingmakerGunslinger.GunChemist
 
     internal enum ReloadOccasion { Manual, Opening, Inline, Background, Cancelled, AutoUse }
 
-    // A selected standalone auto-reload prepares the next round just like a manual one.
-    // An opening or inline step must be usable now. Only a running full attack can repeat.
+    // Purchase is a property of a committed load. The right to discharge it
+    // belongs to its wielder and is evaluated independently at each shot.
     internal static class InfuseFullAttackPolicy
     {
         internal static bool ShouldBuy(InfusionMode mode, ReloadOccasion occasion, bool fast,
-            bool activeSequence, bool allowanceSpent, bool canRepeat, bool purchased = false)
+            bool currentStep, bool purchased)
         {
-            if (mode == InfusionMode.None || occasion == ReloadOccasion.Background) return false;
-            if (mode == InfusionMode.FullAttack && !fast) return false;
-            if (occasion == ReloadOccasion.Manual || occasion == ReloadOccasion.AutoUse ||
-                occasion == ReloadOccasion.Opening) return !allowanceSpent && !purchased;
-            return mode == InfusionMode.FullAttack && occasion == ReloadOccasion.Inline &&
-                FastOrdnanceRules.CanInfuseHere(activeSequence, allowanceSpent || purchased, canRepeat);
+            switch (occasion)
+            {
+                case ReloadOccasion.Manual:
+                case ReloadOccasion.AutoUse:
+                case ReloadOccasion.Opening:
+                    break;
+                case ReloadOccasion.Inline:
+                    if (!currentStep) return false;
+                    break;
+                default:
+                    return false;
+            }
+            return mode == InfusionMode.FullAttack ? fast :
+                mode == InfusionMode.NextReload && !purchased;
         }
     }
 

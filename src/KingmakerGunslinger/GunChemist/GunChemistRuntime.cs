@@ -178,13 +178,15 @@ namespace KingmakerGunslinger.GunChemist
                 return GunChemistReloadPlan.Ordinary;
             var mode = Preference(caster);
             var fullAttack = demand != null && occasion == ReloadOccasion.Inline ? demand.Command : null;
-            var sequence = fullAttack == null ? null : ActiveSequence(fullAttack, fullAttack.Target);
+            // AttackReload.Valid already checked command, target, ordinal, hand,
+            // weapon and supplies. Basic does not require the Fast tracker.
+            bool fast = HasFastOrdnance(caster);
+            bool currentStep = fullAttack != null && fullAttack.IsFullAttack &&
+                (!fast || ActiveSequence(fullAttack, fullAttack.Target) != null);
             bool viaFullAttack = fullAttack != null;
             if (viaFullAttack && (!ReferenceEquals(fullAttack.PlannedAttack.Weapon, weapon) ||
                 !Firing.DualFirearmAttackRuntime.AutoUseReload(caster.Unit))) return GunChemistReloadPlan.Ordinary;
-            bool buy = InfuseFullAttackPolicy.ShouldBuy(mode, occasion,
-                HasFastOrdnance(caster), sequence != null,
-                UsedAllowance(caster.Unit), MayRepeat(fullAttack, sequence), Purchased(caster));
+            bool buy = InfuseFullAttackPolicy.ShouldBuy(mode, occasion, fast, currentStep, Purchased(caster));
             if (mode != InfusionMode.None && IsGunChemist(caster))
                 Log("reload.infusion-decision", "unit=" + caster.Unit.UniqueId + ";occasion=" + occasion +
                     ";mode=" + mode + ";buy=" + buy + ";purchased=" + Purchased(caster) +
@@ -202,10 +204,10 @@ namespace KingmakerGunslinger.GunChemist
         internal static void AfterReload(GunChemistReloadPlan plan, FirearmReloadResult result)
         {
             if (plan == null || plan.Caster == null || plan.Choice == OrdnanceReloadChoice.Ordinary) return;
-            // Charge and inventory have both settled. A repeat within the same
-            // firing window never extends its deadline or blocks the paid shot.
+            // The first paid reload starts the shared purchase window even if a prior
+            // load already fired. Full purchases never move an active deadline.
             if (plan.Attachment != null && result != null && result.Succeeded && result.AttachmentCommitted &&
-                !UsedAllowance(plan.Caster.Unit) && !Purchased(plan.Caster))
+                !Purchased(plan.Caster))
                 plan.Caster.Ensure<UnitPartOrdnancePreference>().PurchaseUntilTicks =
                     Game.Instance.TimeController.GameTime.Ticks + TimeSpan.FromSeconds(OrdnanceLifetimePolicy.SecondsPerRound).Ticks;
             if (plan.FullAttack != null) AfterFullAttackReload(plan, result);
@@ -905,12 +907,14 @@ namespace KingmakerGunslinger.GunChemist
                 Game.Instance.TimeController.GameTime.Ticks < part.PurchaseUntilTicks;
         }
 
-        internal static bool UsedAllowance(UnitEntityData wielder)
+        internal static Buff ShotMarker(UnitEntityData wielder)
         {
-            GunChemistBlueprintSet set = _set;
-            return wielder != null && set != null && wielder.Descriptor.Buffs.RawFacts
-                .Any(fact => ReferenceEquals(fact.Blueprint, set.RoundMarker));
+            var set = _set;
+            return wielder == null || set == null ? null : wielder.Descriptor.Buffs.RawFacts
+                .OfType<Buff>().FirstOrDefault(fact => ReferenceEquals(fact.Blueprint, set.RoundMarker));
         }
+
+        internal static bool UsedAllowance(UnitEntityData wielder) => ShotMarker(wielder) != null;
 
         private static void UseAllowance(UnitEntityData wielder)
         {

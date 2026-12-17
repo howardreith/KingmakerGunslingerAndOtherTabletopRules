@@ -147,7 +147,7 @@ namespace KingmakerGunslinger.Firing
         internal bool Buy(int ordinal)
         {
             if (Uses <= 0 || !InfuseFullAttackPolicy.ShouldBuy(Mode, AttackReloadStep.Purpose(ordinal),
-                Fast, Fast, AllowanceSpent, Repeat, Purchased)) return false;
+                Fast, true, Purchased)) return false;
             Purchased = true;
             Uses--;
             return true;
@@ -315,7 +315,13 @@ namespace KingmakerGunslinger.Firing
                 HandResources resources = isPrimary ? primary : secondary;
                 bool loaded = (isPrimary ? primaryLoaded : secondaryLoaded) > 0;
                 bool paid = loaded && (isPrimary ? budget.PrimaryPaid : budget.SecondaryPaid);
-                if (!resources.Usable || !budget.Discharge(paid))
+                // Test both the load and the shot before reserving anything.
+                // A real paid preparation may be held for a later round.
+                var proposed = budget;
+                bool canReload = !loaded && reloads > 0 &&
+                    (resources.FreeReload || (lightning && resources.LightningEligible));
+                if (canReload) paid = proposed.Buy(ordinal);
+                if (!resources.Usable || !proposed.Discharge(paid))
                 {
                     if (limit == AttackLimit.None)
                     {
@@ -361,10 +367,10 @@ namespace KingmakerGunslinger.Firing
                 kept.Add(index);
                 if (loaded)
                 {
-                    if (isPrimary) budget.PrimaryPaid = false;
-                    else budget.SecondaryPaid = false;
+                    if (isPrimary) proposed.PrimaryPaid = false;
+                    else proposed.SecondaryPaid = false;
                 }
-                else if (budget.Buy(ordinal)) budget.Discharge(true);
+                budget = proposed;
                 ordinal++;
                 earlierShot = true;
                 sources.Add(source.Value);

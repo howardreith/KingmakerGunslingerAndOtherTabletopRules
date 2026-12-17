@@ -333,9 +333,13 @@ with the lab evidence.
     `UnitCommand.OnEnded`, which `UnitAttack` does not override. A gap during native target selection authorizes no purchase.
   - It grants no extra attack, reload discount, free hand or second standard action, and each infused reload still
     costs one use.
-- **Infuse Full Attack** includes the manual and automatic reloads covered by Infuse Reloads. It can also pay
-  for a legal inline reload in the original full attack. Only that command can claim repeat permission. A closed
-  sequence cannot rebind on a replan. Previously paid loads keep their own rules.
+- **Infuse Reloads** pays once per character on the first eligible reload, including a reload between shots.
+  Only a settled purchase starts this window. An older discharge cannot consume it. Switching modes or
+  hands does not clear it. Full purchases within the window leave its deadline unchanged.
+- **Infuse Full Attack** with Fast Ordnance pays on every successful manual or selected automatic reload,
+  including the first load after combat and preparations between orders. No target is needed to prepare.
+  Inline reloads still require an exact live step. Unbound work, unrelated AI and cancelled orders cannot pay.
+  Discharge retains the separate rule above. A held bullet keeps its original effect and deadline.
 - **Availability.** The engine’s ordered hands are assessed against exact items and shared finite stock.
   A contingent later swing is excluded from the guaranteed attack count. A single loaded firearm with only one
   attainable swing can use the native standard attack. The actual command rechecks availability after reactions.
@@ -394,10 +398,9 @@ with the lab evidence.
    rider keeps its own native save.
 10. Choking Bomb on ordnance keeps the observed native prerequisite: no level requirement (installed 2.1.7b census).
 11. Infuse Reloads and Infuse Full Attack are persistent, mutually exclusive preferences. Each eligible purchase
-    spends one use from the same pool. With a fresh allowance either mode can infuse a manual, selected automatic
-    or opening reload. A committed purchase reserves that opportunity across both hands. It does not spend the shot.
-    Other background reloads remain ordinary. Only Infuse Full Attack with Fast Ordnance can buy an eligible reload
-    within that same attack sequence. Neither mode grants an attack or makes a paid action free.
+    spends one use from the same pool. The owner's December 17 clarification supersedes the 0.0.212
+    preparation cap for Full and the ordinary automatic opener exception. Basic shares the first purchase
+    across both hands. Neither mode grants an attack or makes a paid action free.
     The last use turns both off. The paid round keeps its own effect and deadline. Rest restores availability
     with both preferences off.
 

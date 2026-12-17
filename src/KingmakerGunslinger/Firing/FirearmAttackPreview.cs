@@ -275,6 +275,11 @@ namespace KingmakerGunslinger.Firing
                     info.Supply != SelectedCartridgeSupply.DragonsBreath &&
                     AutomaticAttackPolicy.CanFollowOpeningReload(free, info.Action == EffectiveReloadAction.Move,
                         turn, actor.HasStandardAction(), actor.HasFullRoundAction());
+                if (decision == EmptyFirearmCommandDisposition.QueueReload && !free && shot)
+                {
+                    var forecast = GunChemistRuntime.Budget(actor, main, null);
+                    if (!forecast.Discharge(forecast.Buy(0))) shot = false;
+                }
                 if (decision == EmptyFirearmCommandDisposition.QueueReload && (!free || !shot))
                 {
                     label = T(shot ? "Reload, then 1 shot" : "Reload only") + "\n" + info.Label;
