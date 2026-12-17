@@ -4,6 +4,10 @@
 Infuse Reloads pays on the first successful reload of the round across both pistols.
 With Fast Ordnance, Infuse Full Attack pays for every successful manual or selected automatic reload.
 An existing paid round keeps its effect and deadline. Preparing a bullet grants no extra firing permission.
+[The follow-up comparison](evidence/gun-chemist/PR296-VERIFICATION.md) covers single attacks with an
+ordinary offhand, automatic orders and the current preference tooltips. A paid load can wait for
+a legal shot. Only an accepted real-time order can retain its target across that wait. An autonomous
+actor chooses a fresh action when it can fire again.
 
 **[Third playtest verification](evidence/gun-chemist/PLAYTEST-3.md) · 17 December.** The owner superseded F18.
 A legal replacement remains part of the running full attack. Individual reloads and shots still require the exact current target,
