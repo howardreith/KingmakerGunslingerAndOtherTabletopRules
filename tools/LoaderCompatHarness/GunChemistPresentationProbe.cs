@@ -506,7 +506,7 @@ namespace KmgLoaderCompatHarness
                         Toggle(actor).IsOn=true;
                         int before=Uses(actor);
                         string id=(paired?"paired":"alone")+(dragon?"-breath":"-scatter");
-                        foreach(var w in EligiblePreparation(actor,rows,id+"-window")) yield return w;
+                        foreach(var w in EligiblePreparation(actor,rows,id+"-window",tickNormally:true)) yield return w;
                         rows[id+"-load"]=ProductReload(actor,Ammo("BlackPowder"),Ammo("LeadBall"));
                         Expect(Uses(actor)==before-1 && dispelling.IsOn && blinding.IsOn==paired,
                             "paid dispel preparation "+id);

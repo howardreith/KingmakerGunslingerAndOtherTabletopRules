@@ -206,7 +206,7 @@ namespace KmgLoaderCompatHarness
             (bool)Product(GunChemistRuntimeType).GetMethod("Purchased",Any).Invoke(null,new object[]{actor.Descriptor});
 
         // Only the native clock advances. Do not touch the marker, purchase deadline or item lifetime.
-        private IEnumerable<object> EligiblePreparation(UnitEntityData actor,JObject row,string key)
+        private IEnumerable<object> EligiblePreparation(UnitEntityData actor,JObject row,string key,bool tickNormally=false)
         {
             bool paused=Game.Instance.IsPaused;
             var start=Game.Instance.TimeController.GameTime;
@@ -215,7 +215,7 @@ namespace KmgLoaderCompatHarness
             row[key]=proof;
             // Use the game's elapsed-time API for paused setup. A discharge buff
             // also requires the normal update loop to retire it.
-            if(bought && !fired && paused)
+            if(bought && !fired && paused && !tickNormally)
             {
                 Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(6.25));
                 proof["advancedWhilePaused"]=true;

@@ -96,6 +96,8 @@ namespace KmgLoaderCompatHarness
             UnitEntityData adjacentB = Dummy(chemist, target.Position + new Vector3(-1.2f, 0f, 0.3f));
             UnitEntityData distant = Dummy(chemist, target.Position + new Vector3(0f, 0f, 6f));
             yield return GameSeconds(0.3);
+            foreach(var w in EligiblePreparation(chemist,clear,"explodingWindow"))yield return w;
+            int beforeSecond=Uses(chemist);
             chemist.Body.CurrentHandEquipmentSetIndex = 1;
             ActivatableAbility explodingToggle = chemist.Descriptor.ActivatableAbilities.Enumerable.FirstOrDefault(value =>
                 ReferenceEquals(value.Blueprint, Member(set, "ExplodingBulletToggle")));
@@ -103,6 +105,10 @@ namespace KmgLoaderCompatHarness
             intent.IsOn = true;
             Record["explodingReload"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
             Record["explodingLayer"] = ItemProof(second);
+            Record["firstAtSecond"]=ItemProof(first);
+            Expect(beforeSecond-Uses(chemist)==1 && LivePreparation(Record["explodingLayer"]) &&
+                LivePreparation(Record["firstAtSecond"]) && (long?)Record["firstAtSecond"]["deadlineTicks"]==
+                (long?)clear["after"]["deadlineTicks"],"two class-feature preparations or original expiry");
             // Damage actually taken (the dummies' padded maximum makes hit-point deltas unreliable).
             int[] taken = { target.Descriptor.Damage, adjacentA.Descriptor.Damage, adjacentB.Descriptor.Damage, distant.Descriptor.Damage };
             var shots = new JObject();
