@@ -102,7 +102,7 @@ namespace KingmakerGunslinger.FeatureModules
             foreach (string change in _state.RestartChanges())
                 ImmediateModeGui.Label(change);
             ImmediateModeGui.Label("Elemental character trait changes take effect immediately.");
-            ImmediateModeGui.Label(_state.SpellVisibilityStatus);
+            ImmediateModeGui.Label(_state.SpellVisibilityStatus(ElementalSourceChooserRuntime.Active));
             ImmediateModeGui.Space(10f);
             DevelopmentUi.Draw(entry);
         }

@@ -1896,6 +1896,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("feature-settings.current-schema-no-migration-write", FeatureModuleSettingsTests.CurrentSchemaNeedsNoMigrationWrite),
             Case("feature-settings.show-original-summon-elemental", FeatureModuleSettingsTests.ShowOriginalSummonElementalDefaultsOffAndRoundTrips),
             Case("feature-settings.pending-and-saved", FeatureModuleSettingsTests.PendingAndSavedChoices),
+            Case("feature-settings.spell-visibility", FeatureModuleSettingsTests.SpellVisibilityFollowsRegisteredReplacement),
             Case("feature-settings.active-snapshot", FeatureModuleSettingsTests.ActiveSnapshotIsImmutable),
             Case("teleportation.blueprint-identities", TeleportationBlueprintContractTests.StableIdentities),
             Case("teleportation.blueprint-local-isolation", TeleportationBlueprintContractTests.BlueprintPresentationAndModuleIsolation),
@@ -2053,6 +2054,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("cord.project-icon-contract", AcadamaeCordPolicyTests.CordProjectIconContract),
             Case("cord.campaign-acquisition", AcadamaeCordPolicyTests.CordCampaignAcquisitionContract),
             Case("presentation.review-requirements", PlayerTextReviewTests.Requirements),
+            Case("presentation.review-borrowed-cards", PlayerTextReviewTests.BorrowedCards),
+            Case("presentation.review-cartridge-cards", PlayerTextReviewTests.CartridgeCards),
             Case("presentation.review-aid-and-cooldown", PlayerTextReviewTests.AidAndCooldown),
             Case("presentation.review-repair-and-training", PlayerTextReviewTests.RepairAndTraining),
             Case("presentation.review-scrolls", PlayerTextReviewTests.Scrolls),
@@ -3942,16 +3945,16 @@ namespace KingmakerGunslinger.DomainTests
             var breath = new FirearmState(FirearmState.CurrentSchemaVersion, 1,
                 ReloadAmmunitionProfileCatalog.DragonsBreathCartridge.LoadedAmmunition, FirearmCondition.Normal);
             string dragonPreview = FirearmConditionPresentation.DescribeQualities(
-                FirearmDefinitions.CreateEarlyBlunderbuss(), breath, 2, true);
+                FirearmDefinitions.CreateEarlyBlunderbuss(), breath);
             Assertions.True(dragonPreview.Contains("either damage die") && !dragonPreview.Contains("Misfire on a natural"),
                 "Dragon's Breath has a raw-die rule instead of the ordinary threshold");
             Assertions.True(normalQualities.Contains("Early firearm · One-Handed") &&
                 normalQualities.Contains("Capacity 1") &&
-                normalQualities.Contains("· Normal") &&
+                !normalQualities.Contains("· Normal") &&
                 !normalQualities.Contains("<null>"),
                 "Normal firearm qualities are incomplete.");
             Assertions.True(brokenQualities.EndsWith("Base misfire on a natural 1", StringComparison.Ordinal) &&
-                brokenQualities.Contains("· Broken") && !brokenQualities.Contains("<null>"),
+                !brokenQualities.Contains("· Broken") && !brokenQualities.Contains("<null>"),
                 "A stowed Broken pistol still has a base misfire value of 1.");
             var loadedBroken = new FirearmState(FirearmState.CurrentSchemaVersion, 1,
                 FirearmStateTokenCatalog.DiagnosticLeadBall, FirearmCondition.Broken);

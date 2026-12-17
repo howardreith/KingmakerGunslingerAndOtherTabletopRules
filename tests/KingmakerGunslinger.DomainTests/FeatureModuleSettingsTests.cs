@@ -438,6 +438,35 @@ namespace KingmakerGunslinger.DomainTests
             });
         }
 
+        internal static void SpellVisibilityFollowsRegisteredReplacement()
+        {
+            WithDirectory(path =>
+            {
+                File.WriteAllText(Path.Combine(path, FeatureModuleSettingsStore.FileName),
+                    "{\"schemaVersion\":12,\"expanded-summoning\":false}");
+                var state = FeatureModuleSettingsStore.Load(path);
+                const string visible = "Original Summon Elemental spells remain visible while Expanded Summoning is off.";
+                Assertions.Equal(visible, state.SpellVisibilityStatus(false), "Off with the option unchecked.");
+                state.SetShowOriginalSummonElemental(true);
+                Assertions.Equal(visible + " This change is unsaved.", state.SpellVisibilityStatus(false),
+                    "An inactive preference can be unsaved but cannot hide the originals.");
+                state.SetShowOriginalSummonElemental(false);
+                state.SetPending(true, true, true, true, true, true, true, true, true, true, true, true, true);
+                Assertions.Equal(visible, state.SpellVisibilityStatus(false), "A pending enable request changes no rows.");
+                FeatureModuleSettingsStore.Save(state);
+                Assertions.Equal(visible, state.SpellVisibilityStatus(false), "Saving is not activation.");
+                var restarted = FeatureModuleSettingsStore.Load(path);
+                Assertions.True(restarted.Active.ExpandedSummoning &&
+                    restarted.SpellVisibilityStatus(false).Contains("remain visible"), "Registration is required.");
+                Assertions.True(restarted.SpellVisibilityStatus(true).Contains("hidden"), "The active replacement hides originals.");
+                restarted.SetShowOriginalSummonElemental(true);
+                Assertions.True(restarted.SpellVisibilityStatus(true).Contains("shown") &&
+                    restarted.SpellVisibilityStatus(true).Contains("unsaved"), "The immediate option applies before saving.");
+                FeatureModuleSettingsStore.Save(restarted);
+                Assertions.False(restarted.SpellVisibilityStatus(true).Contains("unsaved"), "Saving clears the indicator.");
+            });
+        }
+
         internal static void PendingAndSavedChoices()
         {
             WithDirectory(path =>
@@ -455,7 +484,7 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.True(state.RestartChanges().SequenceEqual(new[] {
                     "Gunslinger — on now, off after restart if saved.",
                     "Turn Undead feat — on now, off after restart if saved." }), "Pending changes use display names.");
-                Assertions.True(state.SpellVisibilityStatus.Contains("unsaved"), "Spell list refresh is separate.");
+                Assertions.True(state.SpellVisibilityStatus(true).Contains("unsaved"), "Spell list refresh is separate.");
                 Directory.CreateDirectory(state.Path + ".tmp");
                 try { FeatureModuleSettingsStore.Save(state); }
                 catch (UnauthorizedAccessException) { }
@@ -465,7 +494,7 @@ namespace KingmakerGunslinger.DomainTests
                 FeatureModuleSettingsStore.Save(state);
                 Assertions.Equal("Gunslinger — on now, off after restart.", state.RestartChanges().First(),
                     "Only a successful write commits the restart choice.");
-                Assertions.False(state.SpellVisibilityStatus.Contains("unsaved"), "Visibility was saved.");
+                Assertions.False(state.SpellVisibilityStatus(true).Contains("unsaved"), "Visibility was saved.");
                 state.SetPendingTurnUndead(true);
                 Assertions.True(state.RestartChanges().Last().Contains("off after restart unless you save"),
                     "Reverting an already saved change still needs a save.");
@@ -652,7 +681,7 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(ui.Contains("Brown-Fur Transmuter requires Call of the Wild") &&
                 ui.Contains("FeatureModuleLabels.BrownFurTransmuter") && ui.Contains("_state.RestartChanges()") &&
                 !ui.Contains("Active now:") && !ui.Contains("Saved for next restart:") &&
-                ui.Contains("_state.SpellVisibilityStatus") && ui.Contains("take effect immediately") &&
+                ui.Contains("_state.SpellVisibilityStatus(ElementalSourceChooserRuntime.Active)") && ui.Contains("take effect immediately") &&
                 ui.Contains("brownFurStatus.Published") && ui.Contains("brownFurStatus.Availability") &&
                 ui.Contains("_state.Active.UrbanBarbarian") && ui.Contains("urbanCotw.InteroperabilityStatus") &&
                 ui.Contains("FeatureModuleLabels.BodyguardFeats") &&

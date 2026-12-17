@@ -13553,13 +13553,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                         blunderbuss && rifle,
                     "transactional FirearmAssetRuntime cache plus preserved native WeaponVisualParameters fallbacks"),
                 Assertion("firearm-description-and-qualities",
-                    "no placeholder/crossbow wording; qualities identify firearm, era, handedness, capacity, range, base misfire, and condition",
+                    "no placeholder/crossbow wording; qualities identify firearm, era, handedness, capacity, range and base misfire without repeating the header condition",
                     "descriptions=" + descriptionsRepaired + ";qualities=" + qualities,
                     descriptionsRepaired && !string.IsNullOrWhiteSpace(qualities) &&
                         qualities.Contains("Early firearm · One-Handed") &&
                         qualities.Contains("Capacity 1") &&
                         qualities.EndsWith("Base misfire on a natural 1", StringComparison.Ordinal) &&
-                        qualities.Contains("· Broken") && qualities.Contains("Range increment") &&
+                        !qualities.Contains("· Broken") && qualities.Contains("Range increment") &&
                         qualities.IndexOf("<null>",
                             StringComparison.OrdinalIgnoreCase) < 0,
                     "exact production descriptions, runtime item state, and ItemQualities patch presentation"),

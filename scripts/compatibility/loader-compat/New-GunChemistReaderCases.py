@@ -490,11 +490,48 @@ check("ModeTooltipMatches","old ending",dict(visibleText=[intro]),[mode_key],Fal
 check("ModeTooltipMatches","cut short",dict(visibleText=[intro+" "+tail[:-10]]),[mode_key],False)
 rules = ["gun-chemist-ui-rules-"+key+".png" for key in
          ("basic","paper","flare","dragon","feature","kit","empty","wrecked","broken","trained","broken-stowed","ordinary","stable","expired","stowed","transferred","breath")]
+new_cards = ["breath-stowed", "breath-reequipped", "breath-unloaded"]
+die_rule = "Dragon’s Breath misfires on a natural 1 on either damage die."
+dragon_load = "Loaded: Dragon's Breath Cartridge"
+ordinary_cone = "Base misfire on a natural 1–2"
+for key in ["breath"] + new_cards:
+    loaded = key != "breath-unloaded"
+    correct = die_rule if loaded else ordinary_cone
+    load_label = dragon_load if loaded else "Unloaded"
+    def breath_card(text, label=load_label):
+        return {key + "Texts": ["Capacity 1\nRange increment 10 ft. · " + text, label]}
+    check("BreathCardMatches", key, breath_card(correct), [key, loaded])
+    for bad in [ordinary_cone if loaded else die_rule, die_rule + " " + ordinary_cone, correct[:-3]]:
+        check("BreathCardMatches", key + " wrong risk", breath_card(bad), [key, loaded], False)
+    check("BreathCardMatches", key + " wrong load", breath_card(correct, "Unloaded" if loaded else dragon_load),
+          [key, loaded], False)
+for damaged in (False, True):
+    for loaded in (False, True):
+        for role in ("owner", "borrower", "stowed"):
+            key = "battered-" + ("broken-" if damaged else "normal-") + ("loaded-" if loaded else "empty-") + role
+            new_cards.append(key)
+            header = "Broken. Use Quick Clear." if damaged else "Normal"
+            borrow = "This wielder cannot fire it." if damaged else "This firearm counts as Broken for this wielder."
+            note = borrow if role == "borrower" else ""
+            risk = "Base misfire on a natural 1"
+            if loaded and role == "owner":
+                risk = "Misfire on a natural 1–5" if damaged else "Misfire on a natural 1"
+            if loaded and role == "borrower" and not damaged:
+                risk = "Misfire on a natural 1–5"
+            def pistol_card(warning=note, value=risk, physical=header, repeat=""):
+                return {key + "Texts": [physical, "Capacity 1" + repeat + "\nRange increment 20 ft. · " + value + "\n" + warning]}
+            args = [key, role, damaged, loaded]
+            check("BatteredCardMatches", key, pistol_card(), args)
+            check("BatteredCardMatches", key + " stale ownership", pistol_card("" if note else borrow), args, False)
+            check("BatteredCardMatches", key + " wrong risk", pistol_card(value="Misfire on a natural 1–3"), args, False)
+            check("BatteredCardMatches", key + " missing header", pistol_card(physical=""), args, False)
+            check("BatteredCardMatches", key + " repeated condition", pistol_card(repeat=" · " + header), args, False)
+rules.extend("gun-chemist-ui-rules-" + key + ".png" for key in new_cards)
 menu = ["gun-chemist-ui-craft-ammunition-menu.png","gun-chemist-ui-paper-menu-payment.png"]
 check("RulesPhotoSet","missing new views",dict(screenshots=rules+menu),[],False)
 menu += ["gun-chemist-ui-"+k+".png" for k in ("parent-palette","parent-bar","craft-bar-expanded","craft-disabled")]
 check("RulesPhotoSet","wallet and rules",dict(screenshots=rules+menu),[])
-for state in ("empty", "wrecked", "broken", "trained", "broken-stowed"):
+for state in ["empty", "wrecked", "broken", "trained", "broken-stowed"] + new_cards:
     check("RulesPhotoSet","missing "+state,dict(screenshots=[f for f in rules+menu if not f.endswith("-rules-"+state+".png")]),[],False)
 check("RulesPhotoSet","old set",dict(screenshots=rules),[],False)
 check("RulesPhotoSet","duplicate",dict(screenshots=rules+menu[:-1]+[menu[0]]),[],False)

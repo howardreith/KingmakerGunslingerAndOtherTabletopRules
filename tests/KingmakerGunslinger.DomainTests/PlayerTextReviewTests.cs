@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KingmakerGunslinger.Actions;
+using KingmakerGunslinger.Ammunition;
+using KingmakerGunslinger.Gunsmithing;
+using KingmakerGunslinger.Misfires;
 using KingmakerGunslinger.BodyguardFeats;
 using KingmakerGunslinger.Firearms;
 using KingmakerGunslinger.Diagnostics;
@@ -27,6 +30,59 @@ namespace KingmakerGunslinger.DomainTests
             foreach (string reason in new[] { "Load your blunderbuss first.", "The equipped Blunderbuss is Wrecked.",
                 "Use the Dragon’s Breath action.", "A flare requires a single target." })
                 Assertions.Equal(reason, FirearmUsePolicy.ScatterWarning(reason), "Keep the specific warning.");
+        }
+
+        internal static void BorrowedCards()
+        {
+            var pistol = FirearmDefinitions.CreateEarlyPistol();
+            foreach (bool loaded in new[] { false, true })
+            foreach (var physical in new[] { FirearmCondition.Normal, FirearmCondition.Broken })
+            {
+                var state = new FirearmState(FirearmState.CurrentSchemaVersion, loaded ? 1 : 0,
+                    loaded ? FirearmStateTokenCatalog.DiagnosticLeadBall : null, physical);
+                string header = FirearmConditionPresentation.Describe(physical, pistol);
+                string inventory = FirearmConditionPresentation.DescribeQualities(pistol, state);
+                Assertions.True(inventory.EndsWith("Base misfire on a natural 1", StringComparison.Ordinal) &&
+                    !inventory.Contains(physical.ToString()), "Only the header names the physical condition.");
+                Assertions.Equal(physical == FirearmCondition.Broken, header.Contains("Quick Clear"),
+                    "Only physical damage calls for repair.");
+                foreach (bool owner in new[] { true, false })
+                {
+                    var condition = BatteredFirearmUsePolicy.Evaluate(true, owner, physical, 0).EffectiveCondition;
+                    int? risk = loaded && condition != FirearmCondition.Wrecked
+                        ? (int?)EffectiveFirearmMisfireValuePolicy.Evaluate(pistol.MisfireValue, condition, false,
+                            state.LoadedAmmunition, 0) : null;
+                    string card = FirearmConditionPresentation.DescribeQualities(pistol, state, risk, condition);
+                    Assertions.Equal(!owner && physical == FirearmCondition.Normal,
+                        card.Contains("This firearm counts as Broken for this wielder."), "Explain a borrowed pistol.");
+                    Assertions.Equal(!owner && physical == FirearmCondition.Broken,
+                        card.Contains("This wielder cannot fire it."), "A physically broken borrowed pistol is unusable.");
+                    Assertions.Equal(loaded && condition == FirearmCondition.Broken,
+                        card.Contains("Misfire on a natural 1–5"), "The untrained penalty follows effective condition.");
+                    Assertions.Equal(!risk.HasValue, card.Contains("Base misfire"), "Only usable loads have live risk.");
+                    Assertions.False(card.Contains("Quick Clear"), "A change of wielder is not damage.");
+                }
+                Assertions.Equal(inventory, FirearmConditionPresentation.DescribeQualities(pistol, state),
+                    "Stowing removes the wielder's penalty.");
+                Assertions.True(state.Condition == physical && state.LoadedRounds == (loaded ? 1 : 0),
+                    "Reading the card does not change the gun.");
+            }
+        }
+
+        internal static void CartridgeCards()
+        {
+            var gun = FirearmDefinitions.CreateEarlyBlunderbuss();
+            var load = new FirearmState(FirearmState.CurrentSchemaVersion, 1,
+                ReloadAmmunitionProfileCatalog.DragonsBreathCartridge.LoadedAmmunition, FirearmCondition.Normal);
+            foreach (FirearmCondition? held in new FirearmCondition?[] { FirearmCondition.Normal, null, FirearmCondition.Normal })
+            {
+                string card = FirearmConditionPresentation.DescribeQualities(gun, load, null, held);
+                Assertions.True(card.Contains("Dragon’s Breath misfires on a natural 1 on either damage die.") &&
+                    !card.Contains("1–2"), "The die rule belongs to the loaded cartridge even without a wielder.");
+            }
+            string empty = FirearmConditionPresentation.DescribeQualities(gun, FirearmState.CreateEmpty());
+            Assertions.True(!empty.Contains("damage die") && empty.Contains("Base misfire on a natural 1–2"),
+                "Unloading restores the ordinary definition.");
         }
 
         internal static void RepairAndTraining()
