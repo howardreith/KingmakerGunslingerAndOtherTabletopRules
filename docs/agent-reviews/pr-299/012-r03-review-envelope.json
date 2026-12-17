@@ -1,0 +1,129 @@
+{
+  "B": "1e8488a793d6531af890e90d754465fc6585a8e6",
+  "H": "17250568056febb9e7b3eef834accc64adf8a399",
+  "M": "1e8488a793d6531af890e90d754465fc6585a8e6",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 102.5,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.177.4",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.3-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.3-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 466250,
+        "input_tokens": 529313,
+        "output_tokens": 3715,
+        "reasoning_output_tokens": 634,
+        "total_tokens": 533028
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.3-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a2866f-ecb2-7dc0-b02e-63c79bc583b7",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "issue-272-refusal-log-mission",
+    "sha256": "89da02feaf311ae8880c65e06e642d69e1f038c3cd04c642806ec10372f37e03"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-272-refusal-log-by-route-20261217182958-119e\\rounds\\r03\\envelope-1.json",
+  "pr": 299,
+  "project_sha256": "d4fa6b6f6cc11b162ac4134a4904b1f43c464beba8460e72ddb426fa8ed1f08b",
+  "protocol": "agent-review.v1",
+  "publication": "r03-review",
+  "published": [
+    {
+      "comment_id": 7825153145,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/299#issuecomment-7825153145"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-272-refusal-log-by-route-20261217182958-119e-r03-e80c53",
+  "response_sha256": "a2a1aee0d2db1176852f2bf3b78664fc2fff9c81a840841a7c59aed56e28f356",
+  "result": {
+    "candidate_commit": "17250568056febb9e7b3eef834accc64adf8a399",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "The candidate implements independent refusal logging per character and route while preserving the existing banner and gameplay paths. The controller-confirmed focused gate compiled production and passed all ten selected tests, including the regression. The documentation correction resolves R2-F1, and the previously corrected supplementary test counts remain accurate. No blocking findings remain.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "Verified the controller receipt and matching SHA-256 of its gate log for commit 17250568056febb9e7b3eef834accc64adf8a399. The focused pistolero-repairs gate completed in 2.6 seconds with exit code 0 and an unchanged worktree.",
+        "Confirmed production compilation and ten explicit PASS results from 3,462 registered tests, including firearm-shot-restricted-per-shot and firearm-use-requires-class-grit.",
+        "Ran git diff --check against the specified merge base successfully. Verified the candidate identity, merge base, mission SHA-256 and documentation-only changes since the combined product and regression-test commit."
+      ],
+      "inspected": [
+        "The complete feature diff, enrolled mission, repository instructions, developer report, prior findings ledger, transcript guide and controller gate evidence.",
+        "FirearmUsePolicy.cs, FirearmUseEligibility.cs, PistoleroRepairsTests.cs, domain test registration and both project compilation references.",
+        "Refusal callers for attack construction, controller input, automatic attacks, reloads, shot withholding and discharge backstops, plus the Pistolero and Gun Chemist diagnostic consumers.",
+        "The baseline logging implementation and corrected four-event example in docs/ISSUE-272-REFUSAL-LOG.md."
+      ],
+      "limitations": [
+        "The foreground transcript and lab-local raw reproduction and supplementary suite logs were unavailable in this snapshot. The tracked record describes the original 11-second failure, and the prior ledger preserves the supplementary suite observations.",
+        "Live GitHub issue status, PR body and push-wrapper execution were outside the permitted read-only review. The controller identifies draft PR #299 and the local remote-tracking branch points to the candidate.",
+        "No independent build or native execution was performed. Engine behavior, package validation and release qualification remain outside this development checkpoint."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "The baseline shared state explains the recorded 11-second failure. The candidate uses ordinal route keys, separate 64-bit repeat counts and the existing three-second and backwards-clock rule.",
+        "The production adapter preserves weak character ownership, unthrottled null-unit logging, diagnostic fields, separate refusal counters and the independent banner decision, including preview and round-limit suppression.",
+        "The correction changes only the explanatory record. The four-event example agrees with both implementations."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R2-F1",
+        "rationale": "Lines 16\u201319 of docs/ISSUE-272-REFUSAL-LOG.md remove the incorrect subset claim and explain that independent throttling can shift which refusal produces a line. For A at 0 seconds, B at 1, A at 2 and A at 3.5, the baseline emits at 0, 1 and 2, while the candidate emits at 0, 1 and 3.5. The corrected example is accurate and the validation counts remain unchanged."
+      }
+    ],
+    "request_id": "kmg-codex-272-refusal-log-by-route-20261217182958-119e-r03-e80c53",
+    "round": 3,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "Each character now tracks refusal timestamps and suppressed repeats independently for each exact route. The regression covers the complete mission sequence, including a second character, interval boundaries, repeat clearing and clock rewind. The focused gate passed 10/10. The supplementary record correctly distinguishes 3,461 passes from one not-applicable case.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Review draft PR #299 at https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/299 and decide whether to merge. Release remains separately controlled."
+      ],
+      "scope_reviewed": "Reviewed the full issue #272 change and R2-F1 correction, including attack construction, controller and desktop input, AI availability, automatic reload, attack-list filtering, discharge backstops, banner handling, diagnostic counters, harness consumers and regression coverage.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 3,
+  "validated_at": "2026-12-17T23:58:34Z",
+  "workflow_fingerprint": "9cf87671937905fb011edfc8b85e48ca497f013a0b9539503d094825a6d3c03c"
+}
