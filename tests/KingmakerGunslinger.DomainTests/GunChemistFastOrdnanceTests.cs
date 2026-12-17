@@ -80,6 +80,57 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        // One actor, one budget, switching weapons: only a gun that can load
+        // Dragon's Breath shows a cost or a promise for that reload.
+        internal static void ReloadPreviewNeedsALegalReload()
+        {
+            var dragon = KingmakerGunslinger.Ammunition.ReloadAmmunitionProfileCatalog.DragonsBreathCartridge;
+            var stock = new KingmakerGunslinger.Ammunition.ReloadAmmunitionInventorySnapshot(10, 10, 0, 0, 2);
+            System.Func<string, string> same = value => value;
+            var fresh = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, false, true, false,
+                InfusionMode.NextReload, 5, false);
+            var paid = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, false, true, false,
+                InfusionMode.NextReload, 5, true);
+            var barred = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, true, true, false,
+                InfusionMode.FullAttack, 5, true);
+            foreach (var gun in new[]
+            {
+                new { Name = "pistol", Definition = KingmakerGunslinger.Firearms.FirearmDefinitions.CreateEarlyPistol(), Legal = false },
+                new { Name = "musket", Definition = KingmakerGunslinger.Firearms.FirearmDefinitions.CreateEarlyMusket(), Legal = false },
+                new { Name = "blunderbuss", Definition = KingmakerGunslinger.Firearms.FirearmDefinitions.CreateEarlyBlunderbuss(), Legal = true },
+            })
+            {
+                var plan = KingmakerGunslinger.Reloading.FirearmReloadPlanner.Evaluate(new object(), new object(),
+                    gun.Definition, KingmakerGunslinger.Firearms.FirearmState.CreateEmpty(), dragon, stock, false, false, 1);
+                Assertions.Equal(gun.Legal, plan.IsAvailable, gun.Name + " can load Dragon's Breath");
+                Assertions.True(plan.Action != KingmakerGunslinger.Reloading.EffectiveReloadAction.Unknown,
+                    gun.Name + " keeps a nominal action even when rejected");
+                foreach (bool lightning in new[] { false, true })
+                {
+                    string cost = KingmakerGunslinger.Firing.AttackPreviewText.NextReloadCost(plan.IsAvailable,
+                        plan.Action, lightning, same);
+                    Assertions.Equal(!gun.Legal, cost == "Unavailable", gun.Name + " cost " + cost);
+                    Assertions.Equal(gun.Legal && lightning && plan.Action != KingmakerGunslinger.Reloading.EffectiveReloadAction.Free,
+                        cost.StartsWith("Free once", System.StringComparison.Ordinal), gun.Name + " free use " + cost);
+                }
+                foreach (var state in new[]
+                {
+                    new { Why = "fresh Basic", Budget = fresh, Buys = true },
+                    new { Why = "Basic already paid", Budget = paid, Buys = false },
+                    new { Why = "Full while firing is barred", Budget = barred, Buys = true },
+                })
+                {
+                    int uses = state.Budget.Uses;
+                    bool first = KingmakerGunslinger.Firing.OrdnanceBudget.NextReloadBuys(state.Budget);
+                    bool second = KingmakerGunslinger.Firing.OrdnanceBudget.NextReloadBuys(state.Budget);
+                    Assertions.True(first == state.Buys && second == state.Buys && state.Budget.Uses == uses,
+                        state.Why + ": reading twice forecasts the same purchase and spends nothing");
+                    Assertions.Equal(gun.Legal && state.Buys, KingmakerGunslinger.Firing.AttackPreviewText.PromisesReloadAdvice(
+                        plan.IsAvailable, true, true, first), gun.Name + ", " + state.Why);
+                }
+            }
+        }
+
         internal static void ChainContinuesForTheCurrentStep()
         {
             Assertions.True(FastOrdnanceRules.ContinuesChain(true, true, true, true, true), "same full attack, same target");

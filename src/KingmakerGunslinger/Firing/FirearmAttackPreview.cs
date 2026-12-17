@@ -210,11 +210,9 @@ namespace KingmakerGunslinger.Firing
                 {
                     string supply = Supply == SelectedCartridgeSupply.Loose ? "Basic" :
                         Supply == SelectedCartridgeSupply.DragonsBreath ? "Dragon’s Breath" : Supply.ToString();
-                    string cost = Action == EffectiveReloadAction.FullRound ? "Full round" :
-                        Action == EffectiveReloadAction.Unknown ? "Unavailable" : Action.ToString();
                     return (Loaded == null ? T(Layer) : T("Loaded") + " · " + T(Loaded) + " · " + T(Layer)) +
-                        "\n" + T("Next reload") + " · " + T(supply) + " · " + (Lightning && Action != EffectiveReloadAction.Free ?
-                        T("Free once") + " (" + T(cost) + ")" : T(cost));
+                        "\n" + T("Next reload") + " · " + T(supply) + " · " +
+                        AttackPreviewText.NextReloadCost(Available, Action, Lightning, T);
                 }
             }
         }
@@ -389,9 +387,11 @@ namespace KingmakerGunslinger.Firing
                 if (!reload && live != null && OrdnanceConversionDamage.ExchangesDamage(live.RiderFlags))
                     text += "\n" + T(AreaWarning(live.ModifierCode));
                 // The toggles alone are not a purchase. A Basic infusion already
-                // bought this round leaves the next reload ordinary.
-                if (reload && info.Supply == SelectedCartridgeSupply.DragonsBreath &&
-                    GunChemistRuntime.DispellingArmed(actor.Descriptor) && GunChemistRuntime.NextReloadBuys(actor))
+                // bought this round leaves the next reload ordinary, and a gun that
+                // cannot load the cartridge has no next reload to describe.
+                if (reload && AttackPreviewText.PromisesReloadAdvice(info.Available,
+                        info.Supply == SelectedCartridgeSupply.DragonsBreath,
+                        GunChemistRuntime.DispellingArmed(actor.Descriptor), GunChemistRuntime.NextReloadBuys(actor)))
                     text += "\n" + T(AreaWarning(GunChemistRuntime.ArmedModifier(actor.Descriptor)));
             }
         }

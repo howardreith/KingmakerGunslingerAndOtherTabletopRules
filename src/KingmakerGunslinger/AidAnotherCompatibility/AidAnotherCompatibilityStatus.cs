@@ -45,6 +45,8 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
         internal bool HelpfulPublished { get; private set; }
         internal string Detail { get; private set; }
 
+        internal const string InactiveTimeout = "pending-contract-timeout:";
+
         internal string CotwStatus
         { get { return "Call of the Wild: " + Cotw; } }
 
@@ -73,8 +75,13 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
                 if (cotwLoading || favoredLoading)
                     return "Helpful is waiting for " + (cotwLoading && favoredLoading ? "Call of the Wild and Favored Class" :
                         cotwLoading ? "Call of the Wild" : "Favored Class") + " to finish loading.";
-                if (Cotw == OptionalAidAnotherAvailability.Blocked) return "Helpful requires a compatible version of Call of the Wild.";
-                if (FavoredClass == OptionalAidAnotherAvailability.Blocked) return "Helpful requires a compatible version of Favored Class.";
+                // A mod that never became active is not a version problem.
+                if (Cotw == OptionalAidAnotherAvailability.Blocked)
+                    return Detail == InactiveTimeout + "cotw-not-active" ? "Helpful requires Call of the Wild to be active." :
+                        "Helpful requires a compatible version of Call of the Wild.";
+                if (FavoredClass == OptionalAidAnotherAvailability.Blocked)
+                    return Detail == InactiveTimeout + "favored-class-not-active" ? "Helpful requires Favored Class to be active." :
+                        "Helpful requires a compatible version of Favored Class.";
                 return "Helpful requires the Bodyguard module and character traits to be enabled.";
             }
         }

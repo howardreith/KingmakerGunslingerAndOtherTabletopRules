@@ -327,6 +327,14 @@ namespace KingmakerGunslinger.DomainTests
             })
                 Assertions.Equal(row.Text, new AidAnotherCompatibilityStatus(row.Cotw, row.Favored, null, false, false,
                     "fixture").PublicationStatus, "Helpful status for " + row.Cotw + "/" + row.Favored);
+            // An entry that never became active times out as Blocked; the remedy is to activate it.
+            Assertions.Equal("Helpful requires Favored Class to be active.", new AidAnotherCompatibilityStatus(C, B, null,
+                false, false, "pending-contract-timeout:favored-class-not-active").PublicationStatus, "inactive Favored Class");
+            Assertions.Equal("Helpful requires Call of the Wild to be active.", new AidAnotherCompatibilityStatus(B, B, null,
+                false, false, "pending-contract-timeout:cotw-not-active").PublicationStatus, "inactive Call of the Wild");
+            Assertions.Equal("Helpful requires a compatible version of Favored Class.", new AidAnotherCompatibilityStatus(C, B,
+                null, false, false, "pending-contract-timeout:favored-class-version").PublicationStatus,
+                "other timeouts keep the version advice");
         }
 
         internal static void GuardedRuntimeContractIsExact()

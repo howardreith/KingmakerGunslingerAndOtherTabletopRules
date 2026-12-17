@@ -130,7 +130,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Describe(evidence["bridge"], bridgeFailures), bridgeFailures.Count == 0,
                 "level-1 native Rogue visits; BlueprintFeatureSelection.CanSelect; Prerequisite.Check"));
             assertions.Add(Assertion("fcb-mostly-human-gunslinger-menus",
-                "with the integration on, a Mostly Human geniekin Gunslinger is offered the human grit counter in addition to its native counters and its standard control is not; with the integration off, no KMG favored-class leaf is offered to either",
+                "a Mostly Human geniekin Gunslinger is offered the human grit counter in addition to its native counters exactly when the committed publication includes them, and its standard control is not; every counter the profile routes is published; with the integration or first-party choices off, no such leaf is offered",
                 Describe(evidence["gunslingerMenus"], menuFailures), menuFailures.Count == 0,
                 "level-1 native Gunslinger visits; BlueprintFeatureSelection.CanSelect"));
             assertions.Add(Assertion("fcb-mostly-human-heritages",
@@ -677,6 +677,28 @@ namespace KingmakerGunslinger.RuntimeTesting
             return result;
         }
 
+        // A counter the profile routes (integration on, a scheduled route enabled)
+        // must be in the committed publication. Absent routes expect nothing.
+        private static JObject RequiredPublications(IEnumerable<FavoredClassLeafPair> pairs, bool integration,
+            IList<string> failures)
+        {
+            var publication = FavoredClassIntegrationCoordinator.Publication;
+            var profile = FavoredClassRuntime.Profile;
+            var row = new JObject { ["publications"] = true, ["integration"] = integration, ["profile"] = profile.ToString() };
+            foreach (FavoredClassLeafPair pair in pairs.Where(value => value != null))
+            {
+                bool routed = integration && pair.Effect.Rows.Select(FavoredClassCatalog.Row)
+                    .Any(source => source.IsScheduled && profile.Offers(source.Profile));
+                bool published = FavoredClassIntegrationCoordinator.PublishesEffect(pair.Effect.Id);
+                string skipped = publication == null ? "no-publication" : string.Join(",", publication.Skipped
+                    .Where(value => value.StartsWith(pair.Effect.Id + ":", StringComparison.Ordinal)).ToArray());
+                row[pair.Effect.Id] = "routed=" + routed + ";published=" + published + ";skipped=" + skipped;
+                if (routed && !published)
+                    failures.Add("Required publication missing: " + pair.Effect.Id + " (" + skipped + ").");
+            }
+            return row;
+        }
+
         // The access a trait description advertises. Mixed or partial wording is
         // never a valid state, so it matches none of the three.
         internal static MostlyHumanBonusAccess MostlyHumanAccessText(string description)
@@ -749,6 +771,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             FavoredClassLeafPair[] gunslingerPairs = context.Leaves.Pairs.Where(pair =>
                 pair.HostClassGuid == context.Leaves.GunslingerClassGuid).ToArray();
             var rows = new JArray();
+            rows.Add(RequiredPublications(new[] { grit, initiative }, integration, failures));
             foreach (ElementalMostlyHumanRaceBlueprints ancestry in context.MostlyHuman.Races)
                 foreach (BlueprintFeature choice in new[] { ancestry.Standard, ancestry.Trait })
                 {
@@ -785,9 +808,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                             if (advertised == MostlyHumanBonusAccess.GunslingerGrit && (!gritOffered || !gritPublished))
                                 failures.Add(ancestry.Definition.RaceName + " advertises human grit that is not offered.");
                         }
+                        // Expect only what the committed publication offers. A required
+                        // publication that is missing fails separately below.
                         var expected = new List<string>();
-                        if (integration && isTrait) expected.Add(grit.Effect.Id);
-                        if (integration && ancestry.Definition.Race == ElementalHeritageRace.Ifrit)
+                        if (isTrait && FavoredClassIntegrationCoordinator.PublishesEffect(grit.Effect.Id))
+                            expected.Add(grit.Effect.Id);
+                        if (ancestry.Definition.Race == ElementalHeritageRace.Ifrit &&
+                            FavoredClassIntegrationCoordinator.PublishesEffect(initiative.Effect.Id))
                             expected.Add(initiative.Effect.Id);
                         string[] ordered = expected.Distinct().OrderBy(value => value, StringComparer.Ordinal).ToArray();
                         if (!offered.SequenceEqual(ordered))
@@ -843,6 +870,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     .RequireExact<BlueprintCharacterClass>(BlueprintBootstrap.Library,
                         classPairs[0].HostClassGuid, classFamily);
                 BlueprintFeatureSelection bonus = context.Host.BonusSelectionFor(characterClass.AssetGuid);
+                rows.Add(RequiredPublications(expected.Select(id => classPairs.FirstOrDefault(pair =>
+                    pair.Effect.Id == id)), integration, failures));
                 foreach (ElementalHeritageBlueprints heritage in parent.Heritages.Choices())
                 {
                     var row = new JObject
@@ -874,8 +903,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         row["heritageFact"] = controller.Preview.HasFact(heritage.Marker);
                         if (!(bool)row["heritageSelected"] || !(bool)row["heritageFact"])
                             failures.Add(heritage.Definition.Id + " heritage was not applied");
-                        if (!integration)
-                            expected = new string[0];
+                        expected = expected.Where(FavoredClassIntegrationCoordinator.PublishesEffect).ToArray();
                         if (!offered.SequenceEqual(expected.OrderBy(value => value, StringComparer.Ordinal)))
                             failures.Add(heritage.Definition.Id + " offered " + string.Join(",", offered) +
                                 " expected " + string.Join(",", expected));

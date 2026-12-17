@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using KingmakerGunslinger.GunChemist;
+using KingmakerGunslinger.Reloading;
 
 namespace KingmakerGunslinger.Firing
 {
@@ -49,6 +50,25 @@ namespace KingmakerGunslinger.Firing
                 case AttackLimit.Lightning: return "No further free reloads.";
             }
             return handReason ?? "Reload unavailable.";
+        }
+
+        // A rejected plan keeps its nominal action. A reload the weapon cannot
+        // take has no cost and no free use, so it reads Unavailable.
+        internal static string NextReloadCost(bool available, EffectiveReloadAction action, bool lightning,
+            Func<string, string> translate)
+        {
+            if (!available || action == EffectiveReloadAction.Unknown) return translate("Unavailable");
+            string cost = action == EffectiveReloadAction.FullRound ? "Full round" : action.ToString();
+            return lightning && action != EffectiveReloadAction.Free ?
+                translate("Free once") + " (" + translate(cost) + ")" : translate(cost);
+        }
+
+        // Reload Firearm advice about the next cartridge: only for a reload this
+        // weapon can take, with Dispelling armed and a purchase actually forecast.
+        internal static bool PromisesReloadAdvice(bool available, bool dragonsBreathNext, bool dispellingArmed,
+            bool nextReloadBuys)
+        {
+            return available && dragonsBreathNext && dispellingArmed && nextReloadBuys;
         }
 
         internal static string Format(int count, bool mixed, string main, string off, string reason,

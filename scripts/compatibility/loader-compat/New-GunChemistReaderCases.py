@@ -519,11 +519,13 @@ check("ModeTooltipMatches","missing hands",dict(visibleText=[basic.replace("Both
 
 # Raw tooltip labels go through the same collection step as the live capture.
 # The earlier keyword filter dropped a separate stale label before matching.
-def captured(*texts, clipped=(), background=(), tooltips=1):
-    labels = [dict(name="Label%d" % i, text=t, truncated=i in clipped, culled=False, tooltip=True)
+# Only rendered labels supply required text; every label is searched for stale text.
+def captured(*texts, slot, clipped=(), culled=(), background=(), tooltips=1, owns=True):
+    labels = [dict(name="Label%d" % i, text=t, truncated=i in clipped, culled=i in culled, tooltip=True)
               for i, t in enumerate(texts)]
     labels += [dict(name="Background", text=t, truncated=False, culled=False, tooltip=False) for t in background]
-    return dict(tooltips=tooltips, labels=labels)
+    return dict(tooltips=tooltips, labels=labels, ownsTrigger=owns,
+                subjects=["KMG_" + slot + "_Ability", "KMG_Pistol_Item"])
 
 
 separate = [
@@ -532,21 +534,59 @@ separate = [
     ("full attack restriction", "You can also infuse each reload during the same full attack, even after a kill."),
 ]
 for key, title, current in [(mode_key, "Infuse Reloads", basic), (full_key, "Infuse Full Attack", full)]:
-    check("CapturedModeTooltipMatches", key + " clean", captured(title, current), [key])
+    mode = lambda *texts, **kw: captured(*texts, slot=kw.pop("slot", key), **kw)
+    check("CapturedModeTooltipMatches", key + " clean", mode(title, current), [key])
     stale = separate + ([("same target", "Only against the same target.")] if key == full_key else [])
     for label, line in stale:
-        check("CapturedModeTooltipMatches", key + " separate " + label, captured(title, current, line), [key], False)
-        check("CapturedModeTooltipMatches", key + " background " + label, captured(title, current, background=[line]), [key])
-    check("CapturedModeTooltipMatches", key + " clipped title", captured(title, current, clipped=(0,)), [key], False)
-    check("CapturedModeTooltipMatches", key + " rich text", captured("<b>" + title + "</b>", "<color=#fff>" + current + "</color>"), [key])
-    check("CapturedModeTooltipMatches", key + " two tooltips", captured(title, current, tooltips=2), [key], False)
-    check("CapturedModeTooltipMatches", key + " no tooltip", captured(tooltips=0), [key], False)
+        check("CapturedModeTooltipMatches", key + " separate " + label, mode(title, current, line), [key], False)
+        check("CapturedModeTooltipMatches", key + " culled " + label, mode(title, current, line, culled=(2,)), [key], False)
+        check("CapturedModeTooltipMatches", key + " background " + label, mode(title, current, background=[line]), [key])
+    check("CapturedModeTooltipMatches", key + " clipped title", mode(title, current, clipped=(0,)), [key], False)
+    check("CapturedModeTooltipMatches", key + " culled description", mode(title, current, culled=(1,)), [key], False)
+    check("CapturedModeTooltipMatches", key + " culled title only", mode(title, current, culled=(0,)), [key])
+    check("CapturedModeTooltipMatches", key + " rich text", mode("<b>" + title + "</b>", "<color=#fff>" + current + "</color>"), [key])
+    check("CapturedModeTooltipMatches", key + " two tooltips", mode(title, current, tooltips=2), [key], False)
+    check("CapturedModeTooltipMatches", key + " no tooltip", mode(tooltips=0), [key], False)
+    other = full_key if key == mode_key else mode_key
+    check("CapturedModeTooltipMatches", key + " other slot's tooltip", mode(title, current, slot=other), [key], False)
+    check("CapturedModeTooltipMatches", key + " stale tooltip data", mode(title, current, owns=False), [key], False)
 hands = "Main hand · Blunderbuss · Loaded · Basic · Infused · Next reload · Dragon’s Breath"
+prior_paired = "No area dispel or alchemical damage. Only the splash rider applies."
+prior_alone = "No ordnance effect on a cone. Dispelling requires a direct hit."
+scatter, reload = "ScatterShot", "ReloadTestMusket"
 for advice, line in (("alone-scatter", alone), ("paired-scatter", paired)):
-    check("CapturedConeTooltipMatches", advice + " loaded round", captured("Scatter Shot", hands, line), [advice, True])
-    check("CapturedConeTooltipMatches", advice + " ordinary next reload", captured("Reload Firearm", hands), [advice, False])
-    check("CapturedConeTooltipMatches", advice + " separate stale promise", captured("Reload Firearm", hands, line), [advice, False], False)
-    check("CapturedConeTooltipMatches", advice + " background promise", captured("Reload Firearm", hands, background=[line]), [advice, False])
+    check("CapturedConeTooltipMatches", advice + " loaded round", captured("Scatter Shot", hands, line, slot=scatter), [advice, True, scatter])
+    check("CapturedConeTooltipMatches", advice + " culled warning", captured("Scatter Shot", hands, line, slot=scatter, culled=(2,)), [advice, True, scatter], False)
+    check("CapturedConeTooltipMatches", advice + " clipped warning", captured("Scatter Shot", hands, line, slot=scatter, clipped=(2,)), [advice, True, scatter], False)
+    check("CapturedConeTooltipMatches", advice + " ordinary next reload", captured("Reload Firearm", hands, slot=reload), [advice, False, reload])
+    check("CapturedConeTooltipMatches", advice + " culled hand details", captured("Reload Firearm", hands, slot=reload, culled=(1,)), [advice, False, reload], False)
+    check("CapturedConeTooltipMatches", advice + " clipped hand details", captured("Reload Firearm", hands, slot=reload, clipped=(1,)), [advice, False, reload], False)
+    check("CapturedConeTooltipMatches", advice + " separate stale promise", captured("Reload Firearm", hands, line, slot=reload), [advice, False, reload], False)
+    check("CapturedConeTooltipMatches", advice + " culled stale promise", captured("Reload Firearm", hands, line, slot=reload, culled=(2,)), [advice, False, reload], False)
+    check("CapturedConeTooltipMatches", advice + " background promise", captured("Reload Firearm", hands, background=[line], slot=reload), [advice, False, reload])
+    # Scatter Shot's capture must not stand in for Reload Firearm, even with the same advice.
+    check("CapturedConeTooltipMatches", advice + " Scatter capture for Reload", captured("Scatter Shot", hands, line, slot=scatter), [advice, True, reload], False)
+    check("CapturedConeTooltipMatches", advice + " stale tooltip data", captured("Reload Firearm", hands, line, slot=reload, owns=False), [advice, True, reload], False)
+    for label, prior in (("prior paired", prior_paired), ("prior alone", prior_alone)):
+        check("CapturedConeTooltipMatches", advice + " ordinary reload with " + label, captured("Reload Firearm", hands, prior, slot=reload), [advice, False, reload], False)
+        check("CapturedConeTooltipMatches", advice + " loaded round with " + label, captured("Scatter Shot", hands, line, prior, slot=scatter), [advice, True, scatter], False)
+        check("ConeTooltipMatches", advice + " ordinary reload appended " + label, dict(visibleText=["Main hand · Blunderbuss · Loaded · Basic · Infused", "Next reload · Dragon’s Breath " + prior]), [advice, False], False)
+
+# Reload Firearm on an empty gun with Dragon's Breath selected and a fresh Basic purchase.
+def empty_hands(gun, cost):
+    return "Main hand · " + gun + " · Empty · Next reload · Dragon’s Breath · " + cost
+for gun in ("Pistol", "Musket"):
+    check("CapturedEmptyReloadMatches", gun + " impossible", captured("Reload Firearm", empty_hands(gun, "Unavailable"), slot=reload), [False])
+    check("CapturedEmptyReloadMatches", gun + " nominal cost", captured("Reload Firearm", empty_hands(gun, "Move"), slot=reload), [False], False)
+    check("CapturedEmptyReloadMatches", gun + " free once", captured("Reload Firearm", empty_hands(gun, "Free once (Move)"), slot=reload), [False], False)
+    check("CapturedEmptyReloadMatches", gun + " promised splash", captured("Reload Firearm", empty_hands(gun, "Unavailable"), paired, slot=reload), [False], False)
+    check("CapturedEmptyReloadMatches", gun + " prior splash", captured("Reload Firearm", empty_hands(gun, "Unavailable"), prior_paired, slot=reload), [False], False)
+    check("CapturedEmptyReloadMatches", gun + " culled hand details", captured("Reload Firearm", empty_hands(gun, "Unavailable"), slot=reload, culled=(1,)), [False], False)
+check("CapturedEmptyReloadMatches", "Blunderbuss legal", captured("Reload Firearm", empty_hands("Blunderbuss", "Standard"), paired, slot=reload), [True])
+check("CapturedEmptyReloadMatches", "Blunderbuss missing advice", captured("Reload Firearm", empty_hands("Blunderbuss", "Standard"), slot=reload), [True], False)
+check("CapturedEmptyReloadMatches", "Blunderbuss culled advice", captured("Reload Firearm", empty_hands("Blunderbuss", "Standard"), paired, slot=reload, culled=(2,)), [True], False)
+check("CapturedEmptyReloadMatches", "Blunderbuss unavailable", captured("Reload Firearm", empty_hands("Blunderbuss", "Unavailable"), paired, slot=reload), [True], False)
+check("CapturedEmptyReloadMatches", "Blunderbuss Scatter capture", captured("Scatter Shot", empty_hands("Blunderbuss", "Standard"), paired, slot=scatter), [True], False)
 rules = ["gun-chemist-ui-rules-"+key+".png" for key in
          ("basic","paper","flare","dragon","feature","kit","empty","wrecked","broken","trained","broken-stowed","ordinary","stable","expired","stowed","transferred","breath")]
 new_cards = ["breath-stowed", "breath-reequipped", "breath-unloaded"]

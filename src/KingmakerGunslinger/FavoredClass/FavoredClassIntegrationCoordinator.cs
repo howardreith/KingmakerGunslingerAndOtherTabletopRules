@@ -350,9 +350,15 @@ namespace KingmakerGunslinger.FavoredClass
         /// <summary>The committed publication offers our human Gunslinger grit bonus.</summary>
         internal static bool PublishesHumanGrit()
         {
+            return PublishesEffect(FavoredClassCatalog.EffectGrit);
+        }
+
+        /// <summary>The committed publication offers at least one leaf of this effect.</summary>
+        internal static bool PublishesEffect(string effectId)
+        {
             FavoredClassPublication live = Publication;
             return live != null && live.IsCommitted && live.Surfaces.Any(surface =>
-                surface.Pair.Effect.Id == FavoredClassCatalog.EffectGrit);
+                surface.Pair.Effect.Id == effectId);
         }
 
         /// <summary>
