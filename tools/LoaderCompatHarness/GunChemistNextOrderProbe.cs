@@ -75,7 +75,7 @@ namespace KmgLoaderCompatHarness
                     ["suppressed"]=Firearm && (bool)Query("IsSuppressed",Actor,Weapon),
                     ["requiresOrder"]=Firearm && (bool)Query("RequiresOrder",Actor,Weapon),
                     ["fullMode"]=FullAttackArm(Actor).IsOn, ["reloadMode"]=Toggle(Actor).IsOn,
-                    ["selected"]=Actor.AutoUseAbility!=null
+                    ["selected"]=Actor.AutoUseAbility!=null, ["allowanceSpent"]=UsedAllowance(Actor)
                 };
             }
 
@@ -103,6 +103,8 @@ namespace KmgLoaderCompatHarness
             if (!Observing(__instance)) return;
             var e = follow.Record("advance", __instance);
             e["entry"]=PlanAt(__instance);
+            e["animationSeconds"]=(float)Member(__instance,"m_AnimationsDuration");
+            e["ignoreCooldown"]=__instance.IsIgnoreCooldown;
             e["first"]=__0;
             e["priorResult"]=__instance.Result.ToString();
             e["originalRan"]=false;
@@ -235,20 +237,120 @@ namespace KmgLoaderCompatHarness
                 row["reloads"].All(e=>(bool?)e["succeeded"]==true && (bool?)e["paid"]==paid);
         }
 
+        private static bool RanPlan(JToken e, int index, bool present)
+        {
+            var state=e["entry"];
+            return (bool?)e["originalRan"]==true && (bool?)e["first"]==(index==0) &&
+                (bool?)e["started"]==present && (bool?)e["planRemaining"]==present &&
+                (int?)state?["count"]==3 && (int?)state["index"]==index &&
+                (bool?)state["remaining"]==present && ((int?)state["plan"]!=0)==present &&
+                (string)state["result"]==(present?"None":"Success") &&
+                JToken.DeepEquals(state,e["body"]) && JToken.DeepEquals(state,e["exit"]);
+        }
+
+        private static bool ChargedAfter(JObject row,JToken action)
+        {
+            // OnAction runs before native cooldown accounting. Require the
+            // acted command itself in the next recorded frame, never a later turn.
+            return (double?)action["standard"]==0 && row["changes"].Any(e=>
+                (int?)e["frame"]==(int?)action["frame"]+1 && (double?)e["standard"]>0 &&
+                e["commands"]["active"].Any(c=>(int?)c["id"]==(int?)action["command"] &&
+                    (string)c["class"]=="UnitAttack" && (bool?)c["acted"]==true));
+        }
+
         private static bool FollowNext(JObject row)
         {
             var events = row["lifecycle"].ToArray();
-            var after = events.SkipWhile(e=>(string)e["event"]!="ended" || (int?)e["command"]!=(int?)row["commandId"]).ToArray();
-            var next = after.FirstOrDefault(e=>(string)e["event"]=="action");
-            return after.Length>0 && next!=null && (int?)next["command"]!=(int?)row["commandId"] &&
-                (string)next["target"]==(string)row["targetId"] && next["rolls"]?.Count()==1 &&
-                (string)next["rolls"][0]["target"]==(string)row["targetId"] && (int?)next["victimHP"]>0 &&
-                (int?)next["rolls"][0]["weapon"]==(int?)row["itemId"] && (double?)next["standard"]>0 &&
-                events.All(e=>(bool?)e["suppressed"]==false) &&
-                (int?)row["final"]["victimHP"]>0 && (double?)row["elapsed"]>=10;
+            bool gun = row["itemBefore"]!=null;
+            var id=(int)row["commandId"];
+            var actions=events.Where(e=>(string)e["event"]=="action").ToArray();
+            var first=events.Where(e=>(int?)e["command"]==id).ToArray();
+            var advances=first.Where(e=>(string)e["event"]=="advance").ToArray();
+            if (id==0 || advances.Length!=3 || actions.Length<4 || actions.Length!=(int?)row["actorRolls"] ||
+                (string)row["commandResult"]!="Success" || (string)first.Last()["event"]!="ended" ||
+                (string)first.Last()["result"]!="Success" || (int?)first.Last()["victimHP"]<=0 ||
+                events.Any(e=>(string)e["event"]=="interrupt" || (bool?)e["suppressed"]!=false ||
+                    (bool?)e["originalCancelled"]!=false || (bool?)e["brain"]!=true) ||
+                (int?)row["final"]["victimHP"]<=0 || (double?)row["elapsed"]<10.5) return false;
+            for (int i=0;i<3;i++)
+                if (!RanPlan(advances[i],i,true) || (int?)actions[i]["command"]!=id ||
+                    (int?)advances[i]["frame"]>=(int?)actions[i]["frame"]) return false;
+            var next=actions[3];
+            int successor=(int)next["command"];
+            if (successor==id || successor==0 || (int?)first.Last()["frame"]>=(int?)next["frame"] ||
+                (double?)next["seconds"]-(double?)actions[0]["seconds"]<5.9 ||
+                !ChargedAfter(row,actions[0]) || !ChargedAfter(row,next) ||
+                !events.Any(e=>(int?)e["command"]==successor && (string)e["event"]=="advance" &&
+                    (int?)e["frame"]>(int?)first.Last()["frame"] && (int?)e["frame"]<(int?)next["frame"] &&
+                    RanPlan(e,0,true) && (double?)e["standard"]==0)) return false;
+            if (actions.Any(e=>(string)e["target"]!=(string)row["targetId"] || e["rolls"]?.Count()!=1 ||
+                (string)e["rolls"][0]["target"]!=(string)row["targetId"] ||
+                (string)e["rolls"][0]["actor"]!=(string)row["actorId"] ||
+                (int?)e["rolls"][0]["weapon"]!=(int?)row["itemId"]) ||
+                actions.Select(e=>(int)e["rolls"][0]["rollId"]).Distinct().Count()!=actions.Length) return false;
+            var reloads=events.Where(e=>(string)e["event"]=="reload").ToArray();
+            if (!gun) return reloads.Length==0 && JToken.DeepEquals(row["click"]["stock"],row["final"]["stock"]) &&
+                (int?)row["click"]["uses"]==(int?)row["final"]["uses"];
+            var click=row["click"];
+            var reload=events.Where(e=>(string)e["event"]=="ended" && (string)e["kind"]=="UnitUseAbility" &&
+                (int?)e["frame"]>(int?)first.Last()["frame"] && (int?)e["frame"]<(int?)next["frame"]).ToArray();
+            if (reload.Length!=1 || (string)reload[0]["result"]!="Success" ||
+                (long?)reload[0]["submission"]<=(long?)click["submission"] ||
+                (long?)next["submission"]<=(long?)reload[0]["submission"] ||
+                actions.Concat(reload).Any(e=>(int?)e["current"]!=(int?)click["order"] ||
+                    (int?)e["order"]!=(int?)click["order"] || (int?)e["owner"]!=(int?)e["command"] ||
+                    (bool?)e["accepted"]!=true) || actions.Any(e=>(bool?)e["exact"]!=true) ||
+                reloads.Length!=actions.Length-1 || row["allReceipts"]?.Count()!=actions.Length) return false;
+            int paper=(int)click["stock"]["paperCartridges"], uses=(int)click["uses"];
+            long last=0;
+            for(int i=0;i<actions.Length;i++)
+            {
+                var b=row["allReceipts"][i];
+                bool paid=(string)b["receipt"]=="live/1/0";
+                if ((int?)b["commandId"]!=(int?)actions[i]["command"] ||
+                    (int?)b["rollId"]!=(int?)actions[i]["rolls"][0]["rollId"] ||
+                    (long?)b["receiptId"]<=last || (int?)b["ordinal"]!=i%3 ||
+                    (string)b["hand"]!="primary" || (bool?)b["bound"]!=true ||
+                    (string)b["actorId"]!=(string)row["actorId"] || (string)b["targetId"]!=(string)row["targetId"] ||
+                    (int?)b["itemId"]!=(int?)row["itemId"] || (!paid && (string)b["receipt"]!="ordinary/1/0")) return false;
+                last=(long)b["receiptId"];
+                if (i==0) continue;
+                var r=reloads[i-1];
+                if (paid) uses--;
+                if ((bool?)r["succeeded"]!=true || (bool?)r["paid"]!=paid ||
+                    (int?)r["frame"]<=(int?)actions[i-1]["frame"] || (int?)r["frame"]>(int?)actions[i]["frame"] ||
+                    (int?)r["item"]["instanceHash"]!=(int?)row["itemId"] ||
+                    (int?)r["stock"]["paperCartridges"]!=--paper || (int?)r["uses"]!=uses ||
+                    (int?)actions[i]["uses"]!=uses || (int?)actions[i]["stock"]["paperCartridges"]!=paper) return false;
+            }
+            return (int?)row["final"]["uses"]==uses && (int?)row["final"]["stock"]["paperCartridges"]==paper;
         }
 
-        private IEnumerator<object> GunChemistNextOrder()
+        // Deliberately accelerated diagnostic only. No credit for an early interrupt.
+        private static bool PacingTrace(JObject row,bool ignore)
+        {
+            var events=row["lifecycle"].ToArray();
+            var advances=events.Where(e=>(string)e["event"]=="advance").ToArray();
+            var stops=events.Where(e=>(string)e["event"]=="interrupt").ToArray();
+            var actions=events.Where(e=>(string)e["event"]=="action").ToArray();
+            if ((bool?)row["forced"]!=true || (bool?)row["isFullAttack"]!=true ||
+                (int?)row["actorRolls"]!=3 || actions.Length!=3 || advances.Length<3 ||
+                advances.Any(e=>(bool?)e["ignoreCooldown"]!=ignore ||
+                    (double?)e["animationSeconds"]!=(ignore?3:6)) ||
+                (int?)row["bab"]!=11 || (bool?)row["haste"]!=false) return false;
+            for(int i=0;i<3;i++)
+                if (!RanPlan(advances[i],i,true) || (int?)advances[i]["frame"]>=(int?)actions[i]["frame"]) return false;
+            if (!ignore) return stops.Length==0 && advances.Length==3 && (string)row["commandResult"]=="Success";
+            if (stops.Length!=1 || advances.Length!=4 || !RanPlan(advances[3],3,false)) return false;
+            var stop=stops[0];
+            return (string)row["commandResult"]=="Interrupt" && (string)actions[2]["result"]=="Success" &&
+                (int?)advances[3]["frame"]>(int?)actions[2]["frame"] &&
+                (int?)stop["frame"]==(int?)advances[3]["frame"] && (int?)stop["command"]==(int?)row["commandId"] &&
+                (string)stop["priorResult"]=="Success" && (bool?)stop["finished"]==false &&
+                stop["stack"].Any(f=>(string)f["type"]==typeof(UnitAttack).FullName && (string)f["method"]=="OnTick");
+        }
+
+        private IEnumerator<object> GunChemistNextOrder(bool comparePacing=false)
         {
             Game.Instance.IsPaused = true;
             var rows = new JObject();
@@ -282,14 +384,22 @@ namespace KmgLoaderCompatHarness
                 harmony.Patch(payment,null,Hook("FollowPayment",Priority.Last-10));
                 using (var stock = new AmmunitionScope())
                 {
-                    foreach (string name in new[] {"crossbow","ordinary","infused"})
+                    var cases = comparePacing ? new[] {"crossbow","ordinary","infused","pacedBow","fastBow","pacedGun","fastGun"}
+                        : new[] {"crossbow","ordinary","infused"};
+                    foreach (string name in cases)
                     {
-                        bool firearm = name!="crossbow", paid = name=="infused";
+                        bool forced=name.StartsWith("paced") || name.StartsWith("fast");
+                        bool ignore=name.StartsWith("fast");
+                        bool firearm=name!="crossbow" && !name.EndsWith("Bow"), paid=name=="infused" || name.EndsWith("Gun");
                         var row = new JObject();
                         rows[name]=row;
                         actor.AutoUseAbility=null;
                         mode.IsOn=next.IsOn=explode.IsOn=acid.IsOn=false;
-                        if (!firearm) Equip(actor,Blueprint<BlueprintItemWeapon>("crossbow"));
+                        if (!firearm)
+                        {
+                            if (actor.Body.PrimaryHand.MaybeWeapon?.Blueprint!=Blueprint<BlueprintItemWeapon>("crossbow"))
+                                Equip(actor,Blueprint<BlueprintItemWeapon>("crossbow"));
+                        }
                         else if (!ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon,gun))
                             actor.Body.PrimaryHand.InsertItem(gun);
                         Fight(actor,target);
@@ -318,16 +428,22 @@ namespace KmgLoaderCompatHarness
                         row["targetId"]=target.UniqueId;
                         row["itemId"]=Id19(weapon);
                         row["weapon"]=weapon.Blueprint.name;
-                        row["input"]="ClickUnitHandler.OnClick once, software";
+                        row["input"]=forced?"direct diagnostic command":"ClickUnitHandler.OnClick once, software";
                         int start=observer.Shots.Count;
                         inlineSteps=new JArray();
                         var log = new FollowTrace { Actor=actor,Target=target,Weapon=weapon,
                             Firearm=firearm,Stock=stock,Watch=observer };
                         row["lifecycle"]=log.Events;
-                        actor.IsBrainActive=true;
+                        actor.IsBrainActive=!forced;
                         follow=log;
                         QueueNatural(19);
-                        row["handled"]=new ClickUnitHandler().OnClick(target.View.gameObject,target.Position,0);
+                        if (forced)
+                        {
+                            var diagnostic=new UnitAttack(target) { ForceFullAttack=true };
+                            if (ignore) diagnostic.IgnoreCooldown(null);
+                            actor.Commands.Run(diagnostic);
+                        }
+                        else row["handled"]=new ClickUnitHandler().OnClick(target.View.gameObject,target.Position,0);
                         var cmd=actor.Commands.Raw.Concat(actor.Commands.Queue).OfType<UnitAttack>()
                             .FirstOrDefault(c=>!c.IsFinished && c.Executor==actor && c.Target==target);
                         log.First=cmd;
@@ -384,12 +500,20 @@ namespace KmgLoaderCompatHarness
                             row["boundRolls"]=new JArray(receipts.Where(b=>(int)b["commandId"]==Id19(cmd)));
                             row["itemAfter"]=ItemProof(gun);
                         }
-                        row["acceptedCheck"]=FollowOpener(row,firearm,paid);
+                        if (!forced) row["acceptedCheck"]=FollowOpener(row,firearm,paid);
                         row["firstCheck"]=FollowFirst(row,firearm,paid);
-                        row["nextCheck"]=FollowNext(row);
-                        Expect((bool)row["acceptedCheck"],name+" acceptance");
+                        if (forced)
+                        {
+                            row["pacingCheck"]=PacingTrace(row,ignore);
+                            Expect((bool)row["pacingCheck"],name+" timing control");
+                        }
+                        else
+                        {
+                            row["nextCheck"]=FollowNext(row);
+                            Expect((bool)row["acceptedCheck"],name+" acceptance");
+                            Expect((bool)row["nextCheck"],name+" unassisted next shot");
+                        }
                         Expect((bool)row["firstCheck"],name+" first attack sequence");
-                        Expect((bool)row["nextCheck"],name+" unassisted next shot");
                         // Only after the full fixed observation period has ended.
                         follow=null;
                         CancelNatural();
