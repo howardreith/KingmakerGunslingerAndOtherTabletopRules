@@ -46,7 +46,8 @@ The separate **Infusion** discovery lets you share extracts. You can infuse ammu
    reloads. Both settings stay on between fights while you have uses left. Change your discovery, such as
    **Exploding Bullet**, whenever you like. Each reload uses your choices when it completes.
    Turning infusion off leaves automatic reload on. A round you already loaded keeps its original effects.
-2. **Reload.** Each successful infusion costs the selected ammunition and one daily use, with no extra action.
+2. **Reload.** Both modes can infuse your first eligible reload each round. Each infusion costs your chosen
+   ammunition and one daily use, with no extra action. A second pistol shares that limit even before you fire.
    Both buttons show the same number of uses left. The maximum is Alchemist level plus Intelligence modifier, at least zero.
    Clear Misfire draws from this pool too. At zero both modes switch off. Your last paid shot still works.
    Rest restores uses and leaves the modes off. Check your preferences after loading an older save. A one-shot choice
@@ -55,7 +56,7 @@ The separate **Infusion** discovery lets you share extracts. You can infuse ammu
    modifier. It is never multiplied by a critical hit.
 4. **The limits.**
    - A miss or misfire wastes the infusion.
-   - Normally each wielder can fire one infused shot per round. A second infused gun waits with its original expiry time.
+   - Normally each wielder can fire one infused shot per round. A second infused gun waits quietly with its original expiry time.
      Fast Ordnance can allow another shot during the same full attack.
 5. **Modifiers.**
    - **Starred discoveries** (Exploding Bullet, Acid, Force, Holy, Blinding, Tanglefoot, Choking, Cursed or Explosive
@@ -113,15 +114,18 @@ without Gun Chemist adds 4 to that wielder's threshold. Dragon's Breath uses the
   Existing Gun Chemists keep this class benefit when new Gunslinger content is switched off.
   See the [playtest worksheet](evidence/gun-chemist/PR288-WORKSHEET.md) for the settings tested.
 - **Clear Misfire** (Gunsmith) clears the misfire of the gun you wield for one use, keeping its round and its infusion.
-- **Fast Ordnance** is an optional level 8 discovery. It allows repeated infused shots within one full attack
-  against the original target. **Infuse Full Attack** includes the opening reload and buys each eligible reload
-  between swings for one use. **Infuse Reloads** keeps those later reloads ordinary even if you know Fast Ordnance.
-  The two modes exclude each other. Neither adds attacks or shortens a reload.
-  Changing a mode affects future purchases. A loaded round keeps its effect and original expiry time.
-- An ordinary first shot stays ordinary. A paid first shot costs nothing more to fire. Switching modes, changing
-  weapons and starting another command never reset the round limit. Losing the original target or interrupting
-  the attack ends that attack’s repeat permission. The selected mode stays on while you have uses left.
-- After firing, a manual or automatic reload between attacks can prepare an infusion for the next round.
-  It costs one use immediately and waits on that item until you can fire it or the infusion expires.
-  If you have already used this round’s infused shot, an automatic reload needed to start a new attack
+- **Fast Ordnance** is an optional level 8 discovery. In a full attack it lets you fire more infused rounds,
+  including when the game automatically picks a new enemy after a kill. You need an unused infused shot
+  to start this sequence. The sequence ends when the attack finishes or is interrupted.
+- **Infuse Full Attack** pays for eligible reloads between shots. Turn on automatic Reload Firearm and
+  make sure your reload is free. **Infuse Reloads** leaves those later loads ordinary. Neither adds attacks.
+- For example, start with 11 uses, an empty pistol and three earned attacks. With Paper Cartridges and
+  free reloads, Infuse Reloads leaves 10 uses. Infuse Full Attack leaves 10, then 9, then 8.
+  You spend three Paper Cartridges either way.
+- A preloaded ordinary shot stays ordinary. Full Attack can start paying at the next eligible reload.
+  Firing a paid shot costs nothing further. Switching modes or weapons never resets the round limit.
+  If you already used this round’s infused shot, a manual reload or a reload for another order
   loads an ordinary round so you can still attack.
+- During continuous fire, automatic reload can prepare an ordinary round before the next round begins.
+  Your next attack then opens with that ordinary shot. Infuse Full Attack can pay again on the next eligible
+  reload. Leave the mode on and check the current load before judging the first hit.

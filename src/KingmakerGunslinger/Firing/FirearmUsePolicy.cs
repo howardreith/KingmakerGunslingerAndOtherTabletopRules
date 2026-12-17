@@ -129,6 +129,11 @@ namespace KingmakerGunslinger.Firing
             return !sameRoute || ShouldWarn(now, lastLogged);
         }
 
+        internal static bool ShowsRefusal(bool preview, bool roundLimit, double now, double? lastWarned)
+        {
+            return !preview && !roundLimit && ShouldWarn(now, lastWarned);
+        }
+
         internal static bool ShouldWarn(double now, double? lastWarned)
         {
             return !lastWarned.HasValue || now < lastWarned.Value || now - lastWarned.Value >= WarningIntervalSeconds;

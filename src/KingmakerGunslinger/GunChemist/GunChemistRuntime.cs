@@ -11,7 +11,6 @@ using Kingmaker.Items;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.RuleSystem.Rules.Damage;
-using Kingmaker.UI.Common;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.ActivatableAbilities;
@@ -152,7 +151,7 @@ namespace KingmakerGunslinger.GunChemist
             if (_set == null) return default(Firing.OrdnanceBudget);
             return new Firing.OrdnanceBudget(PreviewLayer(main) != null, PreviewLayer(off) != null,
                 UsedAllowance(actor), HasFastOrdnance(actor.Descriptor), false, Preference(actor.Descriptor),
-                UsesRemaining(actor.Descriptor));
+                UsesRemaining(actor.Descriptor), Purchased(actor.Descriptor));
         }
 
         internal static bool CanFirePlanned(Kingmaker.UnitLogic.Commands.UnitAttack attack, ItemEntityWeapon item)
@@ -175,7 +174,7 @@ namespace KingmakerGunslinger.GunChemist
             if (OrdnanceInfusionService.DropStaleLayerBeforeLoad(Carrier.Instance, weapon, itemIsEmpty))
                 Log("reload.stale-layer-dropped", "item=" + weapon.Blueprint.name +
                     ";a leftover infusion layer on an empty firearm was dropped before loading");
-            if (demand != null && !Firing.DualFirearmAttackRuntime.OriginalOpportunity(demand.Command))
+            if (demand != null && !demand.Valid(caster.Unit, weapon))
                 return GunChemistReloadPlan.Ordinary;
             var mode = Preference(caster);
             var fullAttack = demand != null && occasion == ReloadOccasion.Inline ? demand.Command : null;
@@ -185,7 +184,11 @@ namespace KingmakerGunslinger.GunChemist
                 !Firing.DualFirearmAttackRuntime.AutoUseReload(caster.Unit))) return GunChemistReloadPlan.Ordinary;
             bool buy = InfuseFullAttackPolicy.ShouldBuy(mode, occasion,
                 HasFastOrdnance(caster), sequence != null,
-                UsedAllowance(caster.Unit), MayRepeat(fullAttack, sequence));
+                UsedAllowance(caster.Unit), MayRepeat(fullAttack, sequence), Purchased(caster));
+            if (mode != InfusionMode.None && IsGunChemist(caster))
+                Log("reload.infusion-decision", "unit=" + caster.Unit.UniqueId + ";occasion=" + occasion +
+                    ";mode=" + mode + ";buy=" + buy + ";purchased=" + Purchased(caster) +
+                    ";fired=" + UsedAllowance(caster.Unit) + ";target=" + fullAttack?.Target?.UniqueId);
             OrdnanceReloadChoice choice = OrdnanceReloadPolicy.Decide(IsGunChemist(caster), buy, UsesRemaining(caster));
             if (choice != OrdnanceReloadChoice.Infuse)
                 return new GunChemistReloadPlan(choice, null, caster, viaFullAttack ? fullAttack : null);
@@ -199,6 +202,12 @@ namespace KingmakerGunslinger.GunChemist
         internal static void AfterReload(GunChemistReloadPlan plan, FirearmReloadResult result)
         {
             if (plan == null || plan.Caster == null || plan.Choice == OrdnanceReloadChoice.Ordinary) return;
+            // Charge and inventory have both settled. A repeat within the same
+            // firing window never extends its deadline or blocks the paid shot.
+            if (plan.Attachment != null && result != null && result.Succeeded && result.AttachmentCommitted &&
+                !UsedAllowance(plan.Caster.Unit) && !Purchased(plan.Caster))
+                plan.Caster.Ensure<UnitPartOrdnancePreference>().PurchaseUntilTicks =
+                    Game.Instance.TimeController.GameTime.Ticks + TimeSpan.FromSeconds(OrdnanceLifetimePolicy.SecondsPerRound).Ticks;
             if (plan.FullAttack != null) AfterFullAttackReload(plan, result);
             else if (plan.Attachment != null && result != null && result.Succeeded && result.AttachmentCommitted)
             {
@@ -397,8 +406,6 @@ namespace KingmakerGunslinger.GunChemist
         {
             System.Threading.Interlocked.Increment(ref _withheld);
             string name = wielder == null ? "This character" : wielder.CharacterName;
-            Warn(name + " already fired an infused shot this round; " + (weapon == null ? "the firearm" : weapon.Name) +
-                " stays loaded and infused.");
             Log("discharge.withheld-round-allowance", "unit=" + name + ";item=" + (weapon == null ? "<null>" : weapon.Blueprint.name));
         }
 
@@ -701,7 +708,7 @@ namespace KingmakerGunslinger.GunChemist
         {
             internal UnitEntityData Target;
             internal bool TargetUnconsciousAtStart;
-            internal bool Ended;
+            internal UnitEntityData Actor;
             internal int LiveShots;
         }
 
@@ -712,33 +719,33 @@ namespace KingmakerGunslinger.GunChemist
         internal static long SequenceBoundaries { get { return System.Threading.Interlocked.Read(ref _sequenceBoundaries); } }
         internal static string LastBoundary { get { return _lastBoundary; } }
 
-        private static SequenceBoundary BoundaryOf(Kingmaker.UnitLogic.Commands.UnitAttack command, FullAttackSequence intent)
-        {
-            UnitEntityData original = intent.Target;
-            bool present = original != null && !original.Destroyed && original.IsInGame && original.Descriptor != null;
-            Kingmaker.UnitLogic.UnitState state = present ? original.Descriptor.State : null;
-            return FastOrdnanceRules.BoundaryOf(!ReferenceEquals(command.Target, original), present,
-                state != null && state.IsDead, FastOrdnanceRules.LostConsciousness(intent.TargetUnconsciousAtStart,
-                    state != null && state.IsUnconscious),
-                !present || command.IsUnitEnoughClose);
-        }
-
         private static FullAttackSequence ActiveSequence(Kingmaker.UnitLogic.Commands.UnitAttack command, UnitEntityData target)
         {
             FullAttackSequence sequence;
-            if (command == null || !Sequences.TryGetValue(command, out sequence) || sequence.Ended) return null;
-            SequenceBoundary boundary = ReferenceEquals(target, sequence.Target) ? BoundaryOf(command, sequence) :
-                SequenceBoundary.TargetReplaced;
-            if (boundary == SequenceBoundary.None) return sequence;
-            // Keep the closed record until the command ends. A replan cannot reacquire the intent or reopen the chain.
-            sequence.Ended = true;
-            System.Threading.Interlocked.Increment(ref _sequenceBoundaries);
-            _lastBoundary = boundary + ";original=" + Name(sequence.Target) + ";current=" + Name(command.Target);
-            UnitEntityData executor = command.Executor;
-            bool armed = executor != null && InfuseFullAttackArmed(executor.Descriptor);
-            Log("fast-ordnance.sequence-boundary", "unit=" + Name(executor) + ";boundary=" + _lastBoundary +
-                ";armed=" + armed);
-            return null;
+            if (command == null || !command.IsStarted || command.IsFinished || !command.IsFullAttack ||
+                !Sequences.TryGetValue(command, out sequence) || !ReferenceEquals(command.Executor, sequence.Actor) ||
+                !ReferenceEquals(command.Target, target)) return null;
+
+            // The native target may be absent or dead between actions. Neither a gap
+            // nor an old roll closes the command. Only a current valid step can use it.
+            bool replaced = !ReferenceEquals(sequence.Target, target);
+            bool present = target != null && !target.Destroyed && target.IsInGame && target.Descriptor != null;
+            var state = present ? target.Descriptor.State : null;
+            bool unconscious = state != null && state.IsUnconscious;
+            var boundary = FastOrdnanceRules.BoundaryOf(false, present, state == null || state.IsDead,
+                unconscious && (replaced || !sequence.TargetUnconsciousAtStart), present && command.IsUnitEnoughClose);
+            if (boundary != SequenceBoundary.None || !command.Executor.CanAttack(target)) return null;
+            if (replaced)
+            {
+                System.Threading.Interlocked.Increment(ref _sequenceBoundaries);
+                _lastBoundary = SequenceBoundary.TargetReplaced + ";previous=" + sequence.Target?.UniqueId +
+                    ";current=" + target.UniqueId;
+                Log("fast-ordnance.sequence-boundary", "unit=" + command.Executor.UniqueId +
+                    ";command=" + RuntimeHelpers.GetHashCode(command) + ";boundary=" + _lastBoundary);
+                sequence.Target = target;
+                sequence.TargetUnconsciousAtStart = unconscious;
+            }
+            return sequence;
         }
 
         internal static void ObserveTarget(Kingmaker.UnitLogic.Commands.UnitAttack command)
@@ -816,9 +823,8 @@ namespace KingmakerGunslinger.GunChemist
         private static void AdvanceChain(RuleAttackRoll roll, bool allowanceUsedBefore)
         {
             Kingmaker.UnitLogic.Commands.UnitAttack command = FullAttackOf(roll);
-            FullAttackSequence sequence;
-            if (command == null || !Sequences.TryGetValue(command, out sequence) || sequence.Ended ||
-                !ReferenceEquals(sequence.Target, roll.Target)) return;
+            var sequence = ActiveSequence(command, roll.Target);
+            if (sequence == null || !ReferenceEquals(command.Executor, roll.Initiator)) return;
             if (sequence.LiveShots > 0)
             {
                 sequence.LiveShots++;
@@ -851,7 +857,7 @@ namespace KingmakerGunslinger.GunChemist
         internal static long FullAttackArms { get { return System.Threading.Interlocked.Read(ref _fullAttackArms); } }
 
         /// <summary>
-        /// Track the original target independently of the current mode. Each reload reads the live
+        /// Track the started command independently of the current mode. Each reload reads the live
         /// preference, so switching it back on can never reopen a sequence that has ended.
         /// </summary>
         internal static void OnFullAttackInitialized(Kingmaker.UnitLogic.Commands.UnitAttack command)
@@ -869,7 +875,7 @@ namespace KingmakerGunslinger.GunChemist
                 if (Sequences.TryGetValue(command, out existing)) return;
                 Sequences.Add(command, new FullAttackSequence
                 {
-                    Target = target,
+                    Actor = command.Executor, Target = target,
                     TargetUnconsciousAtStart = target != null && target.Descriptor != null && target.Descriptor.State.IsUnconscious
                 });
             }
@@ -891,6 +897,13 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         // ---- Round allowance ----
+
+        private static bool Purchased(UnitDescriptor caster)
+        {
+            var part = caster?.Get<UnitPartOrdnancePreference>();
+            return part != null && part.PurchaseUntilTicks > 0 && Game.Instance?.TimeController != null &&
+                Game.Instance.TimeController.GameTime.Ticks < part.PurchaseUntilTicks;
+        }
 
         internal static bool UsedAllowance(UnitEntityData wielder)
         {
@@ -914,13 +927,6 @@ namespace KingmakerGunslinger.GunChemist
         // ---- Helpers ----
 
         private static string Name(UnitEntityData unit) { return unit == null ? "Someone" : unit.CharacterName; }
-
-        /// <summary>Player warning through the stable native helper (as FirearmUseEligibility does).</summary>
-        private static void Warn(string warning)
-        {
-            try { UIUtility.SendWarning(warning); }
-            catch (Exception exception) { Failure("warning.failed", "A Gun Chemist warning could not be shown.", exception); }
-        }
 
         internal static void Log(string code, string message)
         {

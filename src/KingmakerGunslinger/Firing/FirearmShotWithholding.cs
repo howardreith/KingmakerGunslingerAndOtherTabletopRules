@@ -120,9 +120,9 @@ namespace KingmakerGunslinger.Firing
                 : unit.Body.AdditionalLimbs.FirstOrDefault(limb => limb != null && limb.HasWeapon && limb.HasItem);
         }
 
-        private static bool Withhold(UnitAttack command, UnitEntityData actor, ItemEntityWeapon item, out string reason)
+        private static bool Withhold(UnitAttack command, UnitEntityData actor, ItemEntityWeapon item, out string reason, out bool roundLimit)
         {
-            if (FirearmUseEligibility.WithholdsShotsFrom(actor, item, out reason)) return true;
+            if (FirearmUseEligibility.WithholdsShotsFrom(actor, item, out reason, out roundLimit)) return true;
             if (!EmptyFirearmAttackCommandPatch.Alternative(command)) return false;
             // An alternative order never authorizes a replacement firearm either.
             reason = "This order uses the other available attack.";
@@ -140,15 +140,18 @@ namespace KingmakerGunslinger.Firing
                 var withheld = new List<bool>(__result.Count);
                 ItemEntityWeapon firearm = null;
                 string reason = null;
+                bool roundLimit = false;
                 foreach (AttackHandInfo attack in __result)
                 {
                     string itemReason = null;
+                    bool limited = false;
                     bool withhold = FiresFirearm(attack.Hand) &&
-                        Withhold(__instance, actor, attack.Hand.MaybeWeapon, out itemReason);
+                        Withhold(__instance, actor, attack.Hand.MaybeWeapon, out itemReason, out limited);
                     if (withhold && firearm == null)
                     {
                         firearm = attack.Hand.MaybeWeapon;
                         reason = itemReason;
+                        roundLimit = limited;
                     }
                     withheld.Add(withhold);
                 }
@@ -159,7 +162,7 @@ namespace KingmakerGunslinger.Firing
                     // Nothing but shots. Every input route refuses this order before a command exists; a command built
                     // some other way keeps its native list so it can initialize, and is stopped before its first attack
                     // starts (BeforeStartAttack): no animation, roll, round or action.
-                    Refuse(__instance, actor, firearm, reason, "full-attack");
+                    Refuse(__instance, actor, firearm, reason, roundLimit, "full-attack");
                     return;
                 }
                 var kept = new List<AttackHandInfo>(keep.Count);
@@ -170,7 +173,7 @@ namespace KingmakerGunslinger.Firing
                     kept.Add(new AttackHandInfo(original.Hand, original.AttackBonusPenalty, number));
                 }
                 Record(__instance, actor, kept.Any(attack => IsMainHand(attack.Hand)), kept.Any(attack => IsOffHand(attack.Hand)));
-                Report(actor, firearm, reason, "full-attack", __result.Count - kept.Count, kept.Count);
+                Report(actor, firearm, reason, roundLimit, "full-attack", __result.Count - kept.Count, kept.Count);
                 __result = kept;
             }
             catch (Exception exception)
@@ -187,16 +190,16 @@ namespace KingmakerGunslinger.Firing
                 if (actor == null || __result == null || __result.Count != 1 || !FiresFirearm(__result[0].Hand)) return;
                 ItemEntityWeapon firearm = __result[0].Hand.MaybeWeapon;
                 string reason;
-                if (!Withhold(__instance, actor, firearm, out reason)) return;
+                if (!Withhold(__instance, actor, firearm, out reason, out bool roundLimit)) return;
                 WeaponSlot other = OtherAttackSlot(actor);
                 if (other == null)
                 {
-                    Refuse(__instance, actor, firearm, reason, "single-attack");
+                    Refuse(__instance, actor, firearm, reason, roundLimit, "single-attack");
                     return;
                 }
                 __result = new List<AttackHandInfo> { new AttackHandInfo(other, 0, 0) };
                 Record(__instance, actor, IsMainHand(other), IsOffHand(other));
-                Report(actor, firearm, reason, "single-attack", 1, 1);
+                Report(actor, firearm, reason, roundLimit, "single-attack", 1, 1);
             }
             catch (Exception exception)
             {
@@ -213,7 +216,7 @@ namespace KingmakerGunslinger.Firing
             });
         }
 
-        private static void Refuse(UnitAttack command, UnitEntityData actor, ItemEntityWeapon firearm, string reason,
+        private static void Refuse(UnitAttack command, UnitEntityData actor, ItemEntityWeapon firearm, string reason, bool roundLimit,
             string route)
         {
             Commands.Remove(command);
@@ -221,7 +224,7 @@ namespace KingmakerGunslinger.Firing
             Interlocked.Increment(ref _refused);
             FirearmUseEligibility.Refused(actor, "attack-list:" + route,
                 reason ?? FirearmUsePolicy.DeniedMessage(actor.CharacterName, firearm == null ? null : firearm.Name),
-                NativeFirearmAttackOrder.SimulatingInput);
+                NativeFirearmAttackOrder.SimulatingInput, roundLimit);
         }
 
         /// <summary>
@@ -236,7 +239,7 @@ namespace KingmakerGunslinger.Firing
             return false;
         }
 
-        private static void Report(UnitEntityData actor, ItemEntityWeapon firearm, string reason, string route, int withheld,
+        private static void Report(UnitEntityData actor, ItemEntityWeapon firearm, string reason, bool roundLimit, string route, int withheld,
             int kept)
         {
             Interlocked.Add(ref _shots, withheld);
@@ -246,7 +249,7 @@ namespace KingmakerGunslinger.Firing
                     ";withheld=" + withheld + ";kept=" + kept + ";firearm=" + (firearm == null ? "none" : firearm.Blueprint.name));
             FirearmUseEligibility.Refused(actor, "shot-withheld:" + route,
                 reason ?? FirearmUsePolicy.DeniedMessage(actor.CharacterName, firearm == null ? null : firearm.Name),
-                NativeFirearmAttackOrder.SimulatingInput);
+                NativeFirearmAttackOrder.SimulatingInput, roundLimit);
         }
 
         // The acting command is saved and restored around each OnAction so a nested attack resolution keeps its own.

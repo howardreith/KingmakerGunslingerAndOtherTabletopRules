@@ -32,7 +32,7 @@ namespace KmgLoaderCompatHarness
             internal ItemEntityWeapon Weapon;
             internal UnitAttack First;
             internal object Order;
-            internal bool Firearm;
+            internal bool Firearm, Counters;
             internal AmmunitionScope Stock;
             internal readonly JArray Events = new JArray();
             internal readonly List<UnitAttack> Attacks = new List<UnitAttack>();
@@ -186,6 +186,11 @@ namespace KmgLoaderCompatHarness
             e["succeeded"]=__1!=null && (bool)Member(__1,"Succeeded");
             e["paid"]=__1!=null && (bool)Member(__1,"AttachmentCommitted");
             e["item"]=ItemProof(follow.Weapon);
+            if (follow.Counters)
+            {
+                e["nextBar"]=follow.Actor.UISettings.GetSlot(0,follow.Actor)?.GetResource();
+                e["fullBar"]=follow.Actor.UISettings.GetSlot(1,follow.Actor)?.GetResource();
+            }
             if (c!=null && ReferenceEquals(c,follow.First)) inlineSteps.Add(e.DeepClone());
         }
 

@@ -25,6 +25,51 @@ using UnityEngine;
 
 namespace KingmakerGunslinger.GunChemist
 {
+    // Converted slots are pooled. On every bind, hide our previous backing
+    // unless this exact variant belongs to Craft Ammunition. The sibling
+    // follows the popup's visibility and leaves the native icon and frame alone.
+    [HarmonyPatch(typeof(Kingmaker.UI.ActionBar.ActionBarSpontaneousConvertedSlot), "Set")]
+    internal static class CraftRecipeBacking
+    {
+        private const string Backing = "KMG_CraftRecipeBacking";
+
+        private static void Postfix(Kingmaker.UI.ActionBar.ActionBarSpontaneousConvertedSlot __instance,
+            Kingmaker.EntitySystem.Entities.UnitEntityData __0, Kingmaker.UnitLogic.Abilities.AbilityData __1)
+        {
+            var icon = __instance.Icon;
+            if (icon == null || icon.transform.parent == null) return;
+            var rect = icon.rectTransform;
+            var layer = rect.parent.Find(Backing) as RectTransform;
+            var menu = AlchemicalCartridgeRuntime.Blueprints?.CraftAmmunition;
+            bool recipe = __0 != null && __1 != null && menu != null &&
+                menu.ComponentsArray.OfType<AbilityVariants>().Any(group => group.Variants.Contains(__1.Blueprint));
+            if (!recipe)
+            {
+                if (layer != null) layer.gameObject.SetActive(false);
+                return;
+            }
+            if (layer == null)
+            {
+                var tile = new GameObject(Backing, typeof(RectTransform), typeof(UnityEngine.UI.Image),
+                    typeof(UnityEngine.UI.LayoutElement));
+                tile.GetComponent<UnityEngine.UI.LayoutElement>().ignoreLayout = true;
+                var image = tile.GetComponent<UnityEngine.UI.Image>();
+                image.color = new Color32(53, 24, 13, 255);
+                image.raycastTarget = false;
+                layer = (RectTransform)tile.transform;
+                layer.SetParent(rect.parent, false);
+            }
+            layer.anchorMin = rect.anchorMin;
+            layer.anchorMax = rect.anchorMax;
+            layer.pivot = rect.pivot;
+            layer.sizeDelta = rect.sizeDelta;
+            layer.anchoredPosition = rect.anchoredPosition;
+            layer.localScale = rect.localScale;
+            if (layer.GetSiblingIndex() > rect.GetSiblingIndex()) layer.SetSiblingIndex(rect.GetSiblingIndex());
+            layer.gameObject.SetActive(true);
+        }
+    }
+
     internal sealed class AlchemicalCartridgeBlueprintSet
     {
         internal BlueprintItem Flare;
@@ -280,6 +325,8 @@ namespace KingmakerGunslinger.GunChemist
             BlueprintUnitFactAccess.Resolve().Configure(menu, LocalizationService.Create(key + ".Name", "Craft Ammunition"),
                 LocalizationService.Create(key + ".Description", "Choose a recipe or drag it to your action bar. " +
                     AlchemicalCartridgeRules.SharedAllowance), icon);
+            menu.LocalizedDuration = LocalizationService.Create(key + ".Duration", "Instantaneous");
+            menu.LocalizedSavingThrow = LocalizationService.Create(key + ".Save", "None");
             menu.Type = AbilityType.Extraordinary;
             menu.Range = AbilityRange.Personal;
             menu.CanTargetSelf = true;

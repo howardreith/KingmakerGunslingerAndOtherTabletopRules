@@ -30,6 +30,8 @@ namespace KmgLoaderCompatHarness
             private readonly MethodInfo create = AccessTools.Method(typeof(UnitAttack), "CreateAttackCommand",
                 new[] { typeof(UnitEntityData), typeof(UnitEntityData) });
             internal int Questions, Offers, Attempts, Refused;
+            internal double? FirstOffer, FirstAttempt;
+            internal bool MarkerAtOffer, MarkerAtAttempt;
             internal BrainWindow(UnitEntityData unit)
             {
                 actor = unit;
@@ -46,12 +48,20 @@ namespace KmgLoaderCompatHarness
                 if (active == null || context == null || context.Unit != active.actor ||
                     __instance.GetType().Name != "BlueprintAiAttack") return;
                 active.Questions++;
-                if (__result) active.Offers++;
+                if (__result && active.Offers++==0)
+                {
+                    active.FirstOffer=Now();
+                    active.MarkerAtOffer=UsedAllowance(active.actor);
+                }
             }
             private static void Constructed(UnitEntityData __0, UnitCommand __result)
             {
                 if (active == null || __0 != active.actor) return;
-                active.Attempts++;
+                if(active.Attempts++==0)
+                {
+                    active.FirstAttempt=Now();
+                    active.MarkerAtAttempt=UsedAllowance(active.actor);
+                }
                 if (__result == null) active.Refused++;
             }
             public void Dispose()
@@ -210,8 +220,17 @@ namespace KmgLoaderCompatHarness
             SetState(p2, EmptyNormal());
             var row = new JObject();
             rows[livePrimary ? "livePrimary" : "liveSecondary"] = row;
-            row["loadPrimary"] = LoadHand(actor, next, selector, false, true);
-            row["loadSecondary"] = LoadHand(actor, next, selector, true, true);
+            int initial=Uses(actor);
+            foreach(var w in EligiblePreparation(actor,row,"firstWindow",tickNormally:true))yield return w;
+            row["loadPrimary"]=LoadHand(actor,next,SelectionToggle(actor),false,true);
+            row["firstPaid"]=ItemProof(p1);
+            foreach(var w in EligiblePreparation(actor,row,"secondWindow",tickNormally:true))yield return w;
+            row["loadSecondary"]=LoadHand(actor,next,SelectionToggle(actor),true,true);
+            selector=SelectionToggle(actor);
+            row["pair"]=new JArray(ItemProof(p1),ItemProof(p2));
+            Expect(Uses(actor)==initial-2 && Hands22(actor,p1,p2) && row["pair"].All(LivePreparation) &&
+                (long?)row["firstPaid"]["deadlineTicks"]==(long?)row["pair"][0]["deadlineTicks"],
+                "two distinct preparation windows for blocked brain");
             var live = livePrimary ? p1 : p2;
             var empty = livePrimary ? p2 : p1;
             QueueNatural(19);
@@ -279,9 +298,30 @@ namespace KmgLoaderCompatHarness
                     row["sameHands"] = ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon, p1) &&
                         ReferenceEquals(actor.Body.SecondaryHand.MaybeWeapon, p2);
                     Game.Instance.IsPaused = false;
-                    yield return Until("native recovery after blocked interval", () => observer.Shots.Count > first ||
-                        Now() - start > 12, 25);
+                    var recoverySamples=new JArray();
+                    row["recoverySamples"]=recoverySamples;
+                    double previous=-1;
+                    yield return Until("native recovery after blocked interval", () => {
+                        double elapsed=Now()-start;
+                        if(elapsed-previous>=0.25)
+                        {
+                            var entry=window.Counts();
+                            entry["elapsed"]=elapsed;
+                            entry["marker"]=UsedAllowance(actor);
+                            entry["standard"]=actor.CombatState.Cooldown.StandardAction;
+                            entry["move"]=actor.CombatState.Cooldown.MoveAction;
+                            entry["initiative"]=actor.CombatState.Cooldown.Initiative;
+                            entry["running"]=new JArray(actor.Commands.Raw.Where(c=>c!=null && !c.IsFinished).Select(c=>c.GetType().Name));
+                            recoverySamples.Add(entry);
+                            previous=elapsed;
+                        }
+                        return observer.Shots.Count>first || elapsed>12;
+                    },25);
                     row["afterRecovery"] = window.Counts();
+                    row["offerSeconds"]=window.FirstOffer-start;
+                    row["attemptSeconds"]=window.FirstAttempt-start;
+                    row["markerAtOffer"]=window.MarkerAtOffer;
+                    row["markerAtAttempt"]=window.MarkerAtAttempt;
                     row["firstRecoveryHand"] = observer.Shots.Count > first ? Hand(actor, observer.Shots[first].Key.Weapon) : null;
                     row["atRecovery"] = Now() - start;
                     row["markerAtRecovery"] = UsedAllowance(actor);
@@ -295,6 +335,8 @@ namespace KmgLoaderCompatHarness
                         (long)row["rejected"] == 0 && (float)row["cooldown"] == 0 &&
                         (long)row["brainCounters"]["attackActionWithheldFromBrain"] > 1 &&
                         (int)row["afterRecovery"]["attempts"] > 0 &&
+                        window.FirstOffer.HasValue && window.FirstAttempt.HasValue &&
+                        window.MarkerAtOffer==!livePrimary && window.MarkerAtAttempt==!livePrimary &&
                         (livePrimary ? (double)row["atRecovery"] >= 6 && (int)row["recoveredLive"]["loadedRounds"] == 0 :
                             (bool)row["markerAtRecovery"] && (int)row["recoveredOther"]["loadedRounds"] == 0 &&
                             (string)row["recoveredLive"]["layerStatus"] == "Present"),

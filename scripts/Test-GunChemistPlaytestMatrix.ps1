@@ -32,26 +32,28 @@ $contexts=[Enum]::GetValues($test.GetParameters()[1].ParameterType)
 $decisions=0
 foreach ($mode in $modes) {
     foreach ($context in $contexts) {
-        foreach ($i in 0..15) {
+        foreach ($i in 0..31) {
             $decisions++
             $fast=[bool]($i -band 1)
             $sequence=[bool]($i -band 2)
             $spent=[bool]($i -band 4)
             $repeat=[bool]($i -band 8)
-            $actual=$test.Invoke($null,@($mode,$context,$fast,$sequence,$spent,$repeat))
+            $purchased=[bool]($i -band 16)
+            $fresh=!$spent -and !$purchased
+            $actual=$test.Invoke($null,@($mode,$context,$fast,$sequence,$spent,$repeat,$purchased))
             $canOpen=($mode.ToString() -eq 'NextReload' -or ($fast -and $mode.ToString() -eq 'FullAttack'))
             $expected=switch ($context.ToString()) {
                 'Background' {$false}
                 'Cancelled' {$false}
-                'Manual' {$canOpen}
-                'AutoUse' {$canOpen}
-                'Opening' {$canOpen -and !$spent}
-                'Inline' {$sequence -and $fast -and $mode.ToString() -eq 'FullAttack' -and ($repeat -or !$spent)}
+                'Manual' {$canOpen -and $fresh}
+                'AutoUse' {$canOpen -and $fresh}
+                'Opening' {$canOpen -and $fresh}
+                'Inline' {$sequence -and $fast -and $mode.ToString() -eq 'FullAttack' -and ($repeat -or $fresh)}
                 default {throw "unexpected occasion $context"}
             }
             if ($actual -ne $expected) {throw "$mode $context inputs=$i expected $expected, received $actual"}
         }
     }
 }
-if ($decisions -ne 288 -or $cases -ne 48) {throw 'Incomplete matrix'}
+if ($decisions -ne 576 -or $cases -ne 48) {throw 'Incomplete matrix'}
 "PASS $cases supply combinations and $decisions preference decisions. Product SHA256 $((Get-FileHash $ProductDll).Hash)"

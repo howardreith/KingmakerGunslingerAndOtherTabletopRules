@@ -435,19 +435,27 @@ namespace KingmakerGunslinger.Firing
         /// </summary>
         internal static bool MayConstructAttack(UnitEntityData actor, UnitEntityData target, out string reason)
         {
+            return MayConstructAttack(actor, target, out reason, out _);
+        }
+
+        internal static bool MayConstructAttack(UnitEntityData actor, UnitEntityData target, out string reason,
+            out bool roundLimit)
+        {
+            roundLimit = false;
             reason = null;
             ExactEquippedFirearmContext primary, secondary;
             if (actor == null || !ExactEquippedFirearmResolver.TryResolveDualEarlyPistols(actor.Descriptor, out primary, out secondary))
                 return true;
             DualOrder previous = _constructing;
             if (target != null && previous == null) _constructing = Capture(actor, target);
-            try { return MayConstructAttackNow(actor, primary, secondary, out reason); }
+            try { return MayConstructAttackNow(actor, primary, secondary, out reason, out roundLimit); }
             finally { _constructing = previous; }
         }
 
         private static bool MayConstructAttackNow(UnitEntityData actor, ExactEquippedFirearmContext primary,
-            ExactEquippedFirearmContext secondary, out string reason)
+            ExactEquippedFirearmContext secondary, out string reason, out bool roundLimit)
         {
+            roundLimit = false;
             reason = null;
             // An attack that uses neither pistol (a natural or other limb the native full attack includes) can still be
             // made when neither pistol can fire.
@@ -458,8 +466,8 @@ namespace KingmakerGunslinger.Firing
                 planning.Secondary.CanShoot(planning.SharedReloads, planning.LightningAvailable)) return true;
             bool bothWrecked = primary.EffectiveCondition == FirearmCondition.Wrecked &&
                 secondary.EffectiveCondition == FirearmCondition.Wrecked;
-            string restricted = FirearmUseEligibility.ItemShotRefusal(actor, primary.Weapon) ??
-                FirearmUseEligibility.ItemShotRefusal(actor, secondary.Weapon);
+            string restricted = FirearmUseEligibility.ItemRestriction(actor, primary.Weapon, out roundLimit) ??
+                FirearmUseEligibility.ItemRestriction(actor, secondary.Weapon, out roundLimit);
             reason = restricted != null ? restricted + " The other pistol cannot fire now." : bothWrecked
                 ? "Both pistols are Wrecked."
                 : "Neither pistol can fire: both are unloaded (or held back after a misfire). Free a hand to reload.";
@@ -628,12 +636,8 @@ namespace KingmakerGunslinger.Firing
             return state.LeftOriginal;
         }
 
-        internal static bool OriginalOpportunity(UnitAttack command)
-        {
-            State state;
-            return !States.TryGetValue(command, out state) || !ObserveBoundary(command, state);
-        }
-
+        // LeftOriginal controls native replanning only. The current reload
+        // ticket, including the exact target and slot, is validated separately.
         private static bool LegalTarget(UnitAttack command, State state)
         {
             var target = command.Target;

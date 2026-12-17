@@ -127,12 +127,12 @@ namespace KingmakerGunslinger.Firing
     // layers and wielder state. Only the simulated balance is consumed here.
     internal struct OrdnanceBudget
     {
-        internal bool PrimaryPaid, SecondaryPaid, AllowanceSpent, Repeat, Fast;
+        internal bool PrimaryPaid, SecondaryPaid, AllowanceSpent, Repeat, Fast, Purchased;
         internal InfusionMode Mode;
         internal int Uses;
 
         internal OrdnanceBudget(bool primaryPaid, bool secondaryPaid, bool allowanceSpent,
-            bool fast, bool repeat, InfusionMode mode, int uses)
+            bool fast, bool repeat, InfusionMode mode, int uses, bool purchased = false)
         {
             PrimaryPaid = primaryPaid;
             SecondaryPaid = secondaryPaid;
@@ -141,12 +141,14 @@ namespace KingmakerGunslinger.Firing
             Repeat = fast && repeat;
             Mode = mode;
             Uses = uses;
+            Purchased = purchased;
         }
 
         internal bool Buy(int ordinal)
         {
             if (Uses <= 0 || !InfuseFullAttackPolicy.ShouldBuy(Mode, AttackReloadStep.Purpose(ordinal),
-                Fast, Fast, AllowanceSpent, Repeat)) return false;
+                Fast, Fast, AllowanceSpent, Repeat, Purchased)) return false;
+            Purchased = true;
             Uses--;
             return true;
         }

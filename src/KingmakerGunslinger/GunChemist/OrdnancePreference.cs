@@ -15,6 +15,32 @@ namespace KingmakerGunslinger.GunChemist
     public sealed class UnitPartOrdnancePreference : UnitPart
     {
         [JsonProperty] internal bool Persistent;
+        // Successful purchases gate further preparations even before a shot.
+        // Existing saves have no outstanding purchase deadline.
+        [JsonProperty] internal long PurchaseUntilTicks;
+    }
+
+    public sealed class OrdnanceTurnStart : OwnedGameLogicComponent<UnitDescriptor>,
+        Kingmaker.PubSubSystem.ITurnBasedModeHandler
+    {
+        public void HandleTurnStarted(Kingmaker.EntitySystem.Entities.UnitEntityData unit)
+        {
+            if (unit == null || Owner == null || !ReferenceEquals(unit.Descriptor, Owner) ||
+                !TurnBased.Controllers.CombatController.IsInTurnBasedCombat()) return;
+            var part = Owner.Get<UnitPartOrdnancePreference>();
+            if (part != null) part.PurchaseUntilTicks = 0;
+            var set = GunChemistRuntime.Blueprints;
+            if (set == null) return;
+            foreach (var buff in Owner.Buffs.RawFacts.OfType<Kingmaker.UnitLogic.Buffs.Buff>()
+                .Where(b => ReferenceEquals(b.Blueprint, set.RoundMarker)).ToArray())
+                Owner.Buffs.RemoveFact(buff);
+        }
+
+        public void HandleSurpriseRoundStarted() { }
+        public void HandleRoundStarted(int round) { }
+        public void HandleUnitControlChanged(Kingmaker.EntitySystem.Entities.UnitEntityData unit) { }
+        public void HandleUnitNotSurprised(Kingmaker.EntitySystem.Entities.UnitEntityData unit,
+            Kingmaker.RuleSystem.Rules.RuleSkillCheck perceptionCheck) { }
     }
 
     [HarmonyPatch(typeof(UnitDescriptor), "PostLoad")]
