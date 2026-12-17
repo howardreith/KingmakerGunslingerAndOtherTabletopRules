@@ -113,8 +113,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 "transaction=" + cancelled.Transaction.State, cancelled.Transaction.State == TeleportTransactionState.Cancelled &&
                 before == slots() && map.PartyLocation == origin.Blueprint && map.TravelData == null && !TeleportContextConfirmationPresenter.Pending, path));
             assertions.Add(Assertion("teleportation-ui-confirmation-odds", "selected caster, destination, resource and exact Viewed once d100 percentages",
-                confirmation, confirmation.Contains("On target: 76%") && confirmation.Contains("Off target: 12%") &&
-                confirmation.Contains("Similar location: 8%") && confirmation.Contains("Mishap: 4%") && confirmation.Contains("Ordinary visits: 1"), path));
+                confirmation, PlayerTextChecks.DesktopTeleport(confirmation), path));
 
             foreach (var spec in new[] {
                 new { Name = "teleport-on-target", Spell = TeleportSpellKind.Teleport, Source = TeleportCastSourceKind.Prepared, Target = target, Roll = 76, Outcome = TeleportOutcomeKind.OnTarget },
@@ -258,7 +257,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         damageBefore = originalDamage, damageAfter = travelers.Select(value => value.Damage).ToArray() });
                     var result = request.Transaction.Result;
                     assertions.Add(Assertion(repeated ? "teleportation-ui-repeated-mishap" : "teleportation-ui-mishap",
-                        "native contextual cast deals exact shared d10 damage to every living traveler, rerolls and spends once",
+                        "native contextual cast deals exact shared d10 damage to each traveler who is not dead, rerolls and spends once",
                         "transaction=" + request.Transaction.State + ";d10Count=" + dice.D10Count,
                         request.Transaction.State == TeleportTransactionState.Completed && result != null &&
                         result.Status == TeleportExecutionStatus.Arrived && result.Mishaps == (repeated ? 2 : 1) &&

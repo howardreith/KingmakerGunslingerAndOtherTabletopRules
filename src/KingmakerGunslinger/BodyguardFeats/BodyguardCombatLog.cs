@@ -35,14 +35,10 @@ namespace KingmakerGunslinger.BodyguardFeats
         internal static bool PublishInterception(string protector, string ally,
             string attacker, bool nextTurnSwiftDebt)
         {
-            string message = string.Format(CultureInfo.InvariantCulture,
-                "In Harm's Way: {0} intercepts {1}'s attack on {2}.{3}",
-                Normalize(protector, "The protector"),
-                Normalize(attacker, "The attacker"),
-                Normalize(ally, "the protected ally"), nextTurnSwiftDebt ?
-                    " This uses " + Normalize(protector, "the protector") + "’s next swift action." :
-                    string.Empty);
-            return Publish(message, "interception-log.failed");
+            var line = BodyguardLogText.Interception(protector, ally, attacker, nextTurnSwiftDebt);
+            _lastMessage = line.Text;
+            return Record(NativeCombatLog.Publish("bodyguard", "interception-log.failed", line,
+                "The combat reaction committed, but its native combat-log entry failed."));
         }
 
         internal static bool PublishImmediateUnavailable(string protector,
@@ -58,8 +54,13 @@ namespace KingmakerGunslinger.BodyguardFeats
         private static bool Publish(string message, string faultCode)
         {
             _lastMessage = message;
-            if (NativeCombatLog.Publish("bodyguard", faultCode, message,
-                    "The combat reaction committed, but its native combat-log entry failed."))
+            return Record(NativeCombatLog.Publish("bodyguard", faultCode, message,
+                "The combat reaction committed, but its native combat-log entry failed."));
+        }
+
+        private static bool Record(bool published)
+        {
+            if (published)
             {
                 Interlocked.Increment(ref _published);
                 return true;

@@ -93,12 +93,13 @@ namespace KingmakerGunslinger.DomainTests
         internal static void MishapsCoverLivingTravelersAndAccumulate()
         {
             var world = new World(); foreach (int roll in new[] { 97, 100, 1 }) world.Rolls.Enqueue(roll);
+            world.Hp.Add("Jaethal", 40); // An undead party member is still a traveler unless dead.
             world.DamageRolls.Enqueue(3); world.DamageRolls.Enqueue(7);
             var execution = new Execution(); var transaction = Cast(world, execution);
             Assertions.Equal(2, transaction.Result.Mishaps, "Two forced mishaps, then success.");
             Assertions.Equal(3, world.D100Calls, "Each mishap rerolls the same table.");
             Assertions.Equal(2, world.D10Calls, "One d10 for each mishap.");
-            Assertions.Equal("ally:3,ally:7,caster:3,mount:3,mount:7,pet:3,pet:7", string.Join(",", world.Damaged.OrderBy(value => value, StringComparer.Ordinal)), "One roll damages every living traveler, including pet/mount; dead/inactive excluded.");
+            Assertions.Equal("Jaethal:3,Jaethal:7,ally:3,ally:7,caster:3,mount:3,mount:7,pet:3,pet:7", string.Join(",", world.Damaged.OrderBy(value => value, StringComparer.Ordinal)), "One roll damages each active traveler including Jaethal, pet and mount. Dead or inactive travelers are excluded.");
             Assertions.Equal(-1, world.Hp["caster"], "No protective HP floor; death is possible.");
             Assertions.Equal(30, world.Hp["pet"], "Repeated damage accumulates.");
             Assertions.Equal(1, execution.Resource.SpendCalls, "Repeated mishaps consume no additional slot.");

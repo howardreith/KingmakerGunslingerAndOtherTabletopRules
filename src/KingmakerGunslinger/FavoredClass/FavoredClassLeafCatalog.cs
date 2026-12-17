@@ -192,7 +192,7 @@ namespace KingmakerGunslinger.FavoredClass
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectCompanionArmor,
                 "Ranger.CompanionNaturalArmor", "Animal Companion Armor",
                 "+1 natural armor for your animal companion",
-                "A replacement companion keeps this bonus. It stacks with natural armor and Barkskin. Requires Hunter’s Bond."),
+                "A replacement companion keeps this bonus. It stacks with natural armor and Barkskin."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectEidolonArmor,
                 "Summoner.EidolonNaturalArmor", "Eidolon Armor",
                 "+1 natural armor for your eidolon",

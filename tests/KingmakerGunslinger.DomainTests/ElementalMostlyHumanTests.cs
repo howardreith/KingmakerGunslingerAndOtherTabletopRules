@@ -43,12 +43,14 @@ namespace KingmakerGunslinger.DomainTests
                 ElementalMostlyHumanDefinition definition = ordered[index];
                 Assertions.Equal((ElementalHeritageRace)index, definition.Race, "Parent order.");
                 Assertions.Equal(languages[index], definition.ElementalLanguage, "Elemental language.");
-                Assertions.True(definition.TraitDescription.Contains("human (humanoid)") &&
-                    definition.TraitDescription.Contains(definition.RaceName + " (native outsider)") &&
-                    definition.TraitDescription.Contains("only one favored class bonus per level") &&
-                    definition.TraitDescription.Contains("no language system") &&
-                    definition.TraitDescription.Contains(languages[index]),
-                    definition.RaceName + " discloses the dual identity and the nonfunctional language part.");
+                string basic = definition.DescribeTrait(0);
+                Assertions.True(basic.Contains("both human and " + definition.RaceName.ToLowerInvariant()) &&
+                    !basic.Contains("favored class"), "Only dual identity before the host is ready.");
+                string available = definition.DescribeTrait(1);
+                Assertions.True(available.StartsWith(basic, StringComparison.Ordinal) &&
+                    available.Contains("choose human favored class bonuses") && available.Contains("one bonus per level"),
+                    "A host human bonus is enough even with our own integration off.");
+                Assertions.Equal(basic, definition.DescribeTrait(0), "Withdrawing access restores the original trait.");
                 Assertions.True(string.CompareOrdinal(
                     ElementalMostlyHumanPolicy.ForSymbol(definition.StandardSymbol).Guid,
                     ElementalMostlyHumanPolicy.ForSymbol(definition.TraitSymbol).Guid) < 0,

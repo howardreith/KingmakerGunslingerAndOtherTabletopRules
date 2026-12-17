@@ -8954,8 +8954,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 repair.Name == "Repair Firearm" &&
                 !reload.Description.Contains("Test Musket") &&
                 !repair.Description.Contains("Test Musket") &&
-                repair.Description.Contains("Gunsmith's Kit") &&
-                repair.Description.Contains("Wrecked") &&
+                PlayerTextChecks.Repair(repair.Description) &&
                 repair.ComponentsArray.OfType<RepairTestMusketAbilityLogic>()
                     .Count() == 1 &&
                 overhaul.Hidden && overhaul.ActionBarAutoFillIgnored &&
@@ -26546,11 +26545,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         StringComparison.OrdinalIgnoreCase) < 0 &&
                     featDescription.IndexOf("specialist wizard 1st level",
                         StringComparison.OrdinalIgnoreCase) < 0 &&
-                    prerequisiteText.IndexOf("Specialist Wizard level 1",
-                        StringComparison.Ordinal) >= 0 &&
-                    prerequisiteText.IndexOf(
-                        "Conjuration must not be a forbidden school",
-                        StringComparison.Ordinal) >= 0;
+                    PlayerTextChecks.Acadamae(prerequisiteText);
                 unit.Descriptor.AddFact(BlueprintBootstrap.AcadamaeGraduate);
 
                 acadamaeMode = unit.Descriptor.ActivatableAbilities.Enumerable
@@ -36083,7 +36078,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     gunslinger.QuickClear.MoveAbility.Icon.name == "KMG_Icon_quick-clear" &&
                     gunslinger.QuickClear.StandardAbility.Name.Contains("Quick Clear") &&
                     gunslinger.QuickClear.MoveAbility.Name.Contains("Quick Clear") &&
-                    standardLogic.GetReason().Contains("Wrecked firearms require Overhaul Firearm");
+                    standardLogic.GetReason() == "The firearm to clear must be broken.";
                 brokenAvailable = standardLogic.IsAvailableFor(standardData);
                 FirearmRuntimeState.Service.Set(weapon, new FirearmState(
                     FirearmState.CurrentSchemaVersion, 0, null,

@@ -187,11 +187,25 @@ namespace KingmakerGunslinger.ElementalRaces
             feature.ComponentsArray = new BlueprintComponent[] { grant };
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create(definition.TraitSymbol + ".Name", definition.TraitName),
-                LocalizationService.Create(definition.TraitSymbol + ".Description",
-                    definition.TraitDescription + (FavoredClass.FavoredClassRuntime.MechanicsEnabled
-                        ? " You can choose human favored class bonuses as well as your own, with one bonus per level." : "")),
+                LocalizationService.Create(definition.TraitSymbol + ".Description", definition.TraitDescription),
                 null);
             return feature;
+        }
+
+        // Registration precedes the host scan. Keep distinct localization entries so a
+        // later withdrawal can restore the original text without overwriting the pack.
+        internal static void RefreshTraitDescriptions(ElementalMostlyHumanBlueprintSet set, int humanBonusPrerequisites)
+        {
+            if (set == null) return;
+            BlueprintUnitFactAccess access = BlueprintUnitFactAccess.Resolve();
+            foreach (var ancestry in set.Races)
+            {
+                string description = ancestry.Definition.DescribeTrait(humanBonusPrerequisites);
+                if (ancestry.Trait.Description == description) continue;
+                string key = ancestry.Definition.TraitSymbol + ".Description" +
+                    (humanBonusPrerequisites > 0 ? ".WithHumanBonuses" : string.Empty);
+                access.SetDescription(ancestry.Trait, LocalizationService.Create(key, description));
+            }
         }
 
         private static BlueprintFeatureSelection CreateSelection(

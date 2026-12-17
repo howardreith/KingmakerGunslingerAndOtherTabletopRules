@@ -198,7 +198,7 @@ namespace KingmakerGunslinger.Blueprints
                 HeirloomNodachiOpportunityBonus>();
             bonus.name = "$KMG_HeirloomNodachi_AooBonus";
             return CreateFeature("KMG_HeirloomWeapon_Nodachi_AooBonus",
-                "Heirloom Weapon: Nodachi (AOO Bonus)",
+                "Heirloom Weapon: Nodachi (Attacks of Opportunity)",
                 "You gain a +1 trait bonus on attack rolls for attacks of opportunity with nodachis.", icon, proficient,
                 bonus);
         }
@@ -213,7 +213,7 @@ namespace KingmakerGunslinger.Blueprints
             carrier.name = "$KMG_HeirloomNodachi_CmbCarrier";
             carrier.Feature = hidden;
             return CreateFeature("KMG_HeirloomWeapon_Nodachi_CmbBonus",
-                "Heirloom Weapon: Nodachi (CMB Bonus)",
+                "Heirloom Weapon: Nodachi (Combat Maneuvers)",
                 "You gain a +2 trait bonus on combat maneuver checks while wielding a nodachi.", icon, proficient,
                 carrier);
         }

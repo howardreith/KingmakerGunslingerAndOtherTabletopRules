@@ -602,10 +602,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     intercepted.DamageKinds.Any(value => value.IndexOf(
                         "EnergyDamage", StringComparison.Ordinal) >= 0) &&
                     intercepted.CombatLogCount == 2 &&
-                    intercepted.CombatLogLastMessage.Contains(
-                        "In Harm's Way") &&
-                    intercepted.CombatLogLastMessage.Contains(
-                        "complete delivery") &&
+                    intercepted.CombatLogLastMessage.Contains("In Harm’s Way") &&
+                    intercepted.CombatLogLastMessage.Contains("intercept") &&
+                    intercepted.CombatLogLastMessage.Contains("attack on") &&
                     HasRider(intercepted, fixture.ProtectorOne) &&
                     fixture.HasRider(fixture.ProtectorOne) &&
                     !fixture.HasRider(fixture.Target) &&

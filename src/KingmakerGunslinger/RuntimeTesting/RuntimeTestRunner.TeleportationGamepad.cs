@@ -336,7 +336,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             var renderedMessage = CaptureTeleportGamepadRendered(cancel);
             TeleportInteractionAssert("confirmation-rendered-text", "native rendered modal contains the exact selected source/destination/odds and localized Cast/Cancel actions",
                 "message=" + cancel.Message, renderedMessage.Contains(cancel.Message, StringComparer.OrdinalIgnoreCase) && renderedMessage.Contains(TeleportationText.Get("Confirm", "Cast"), StringComparer.OrdinalIgnoreCase) &&
-                renderedMessage.Contains(TeleportationText.Get("Cancel", "Cancel"), StringComparer.OrdinalIgnoreCase) && cancel.Message.Contains("On target: 88%") && cancel.Message.Contains("Ordinary visits: 2"));
+                renderedMessage.Contains(TeleportationText.Get("Cancel", "Cancel"), StringComparer.OrdinalIgnoreCase) && PlayerTextChecks.ControllerTeleport(cancel.Message));
             InvokeTeleportGamepadInput(modal, "OnDeclineClicked"); yield return 0;
             TeleportInteractionAssert("confirmation-native-cancel", "native modal decline cancels the request with zero debit or movement and restores input layers",
                 "transaction=" + cancel.Transaction.State, cancel.Transaction.State == TeleportTransactionState.Cancelled && slots() == beforeSlots &&

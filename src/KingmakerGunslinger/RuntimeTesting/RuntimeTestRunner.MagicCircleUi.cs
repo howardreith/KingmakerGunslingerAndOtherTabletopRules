@@ -137,9 +137,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 throw new InvalidOperationException("Circle UI requires idle native desktop local-area UI with no active level-up preview, modal or service window.");
             bool enhanced = _context.FeatureModules.Active.ProtectionFromAlignmentControlImmunity;
             CircleUiAssert("startup-descriptions", "all twenty descriptions retain ordinary defenses and include added control protection only when enabled",
-                "sharedControlEnhancement=" + enhanced, BlueprintBootstrap.MagicCircles.All(circle =>
-                    new[] { circle.Spell.Description, circle.Delivery.Description, circle.Carrier.Description, circle.Recipient.Description, circle.Scroll.Description }
-                    .All(description => description.Contains("prevents new charm") == enhanced && description.Contains("+2 deflection") && description.Contains("+2 resistance"))));
+                "sharedControlEnhancement=" + enhanced, PlayerTextChecks.CircleDescriptions(
+                    BlueprintBootstrap.MagicCircles.SelectMany(circle => new[] { circle.Spell.Description,
+                        circle.Delivery.Description, circle.Carrier.Description, circle.Recipient.Description,
+                        circle.Scroll.Description }), enhanced));
             var units = game.State.Units.All.ToArray(); var areas = game.State.AreaEffects.All.ToArray();
             var buffs = units.Select(unit => unit.Buffs.Enumerable.ToArray()).ToArray();
             var positions = units.Select(unit => unit.Position).ToArray();

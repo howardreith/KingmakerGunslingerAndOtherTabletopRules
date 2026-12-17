@@ -149,7 +149,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
             string table = Format(text("OddsGroup", "On target {0}%\nOff target {1}%\nBadly off target {2}%\nMishap {3}%"),
                 on, off, far, mishap);
             return mishap == 0 ? table : table + "\n" +
-                text("MishapDamage", "Each mishap deals 1d10 damage to every living traveler and forces another roll.");
+                text("MishapDamage", "Each mishap deals 1d10 damage to the whole party, including pets. Roll again.");
         }
 
         internal static string PreservationWarning(TeleportScrollCostKind cost, Translate text)

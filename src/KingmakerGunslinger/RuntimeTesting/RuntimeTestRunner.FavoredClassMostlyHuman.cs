@@ -372,6 +372,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                         bool offered = fcb != null && humanLeaves.Any(leaf =>
                             FavoredClassLevelUpHarness.CanSelect(controller, fcb, leaf));
                         row["humanLeafOffered"] = offered;
+                        if (isTrait)
+                        {
+                            string description = ancestry.Trait.Description;
+                            row["traitDescription"] = description;
+                            if (description.Contains("choose human favored class bonuses") != offered ||
+                                description.Contains("one bonus per level") != offered)
+                                bridgeFailures.Add(ancestry.Definition.RaceName + " description disagrees with the Rogue choices");
+                        }
                         row["openRewardSelections"] = OpenHostBonusStates(controller, context.Host);
                         if (offered != isTrait)
                             bridgeFailures.Add(ancestry.Definition.RaceName + (isTrait ? " Mostly Human" :

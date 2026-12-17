@@ -60,6 +60,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                 "expected=" + expected + ";observed=" + status.Availability + ";detail=" + status.Detail,
                 status.Availability == expected, "UMM modEntries and FavoredClassIntegrationStatusRegistry"));
 
+            var ancestry = BlueprintBootstrap.MostlyHuman;
+            if (ancestry != null)
+            {
+                var scope = FavoredClass.Hooks.FavoredClassHostRaceBridge.Scope;
+                bool bonuses = host != null && host.Enabled && scope != null && scope.FavoredClassLeafPrerequisites > 0;
+                var descriptions = ancestry.Races.Select(race => race.Trait.Description).ToArray();
+                assertions.Add(Assertion("fcb-host-mostly-human-descriptions",
+                    "Each of the four traits advertises human bonuses only with human bonus choices.",
+                    string.Join(" | ", descriptions), descriptions.Length == 4 && descriptions.All(description =>
+                        description.Contains("choose human favored class bonuses") == bonuses &&
+                        description.Contains("one bonus per level") == bonuses), "Final traits and host bonus scope"));
+            }
             FavoredClassBlueprintSet leaves = BlueprintBootstrap.FavoredClassLeaves;
             var missing = new List<string>();
             int resolved = 0;

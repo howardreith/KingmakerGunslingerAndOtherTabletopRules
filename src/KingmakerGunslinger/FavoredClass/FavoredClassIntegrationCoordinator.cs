@@ -134,6 +134,7 @@ namespace KingmakerGunslinger.FavoredClass
             if (context == null)
                 return true;
             CompleteMostlyHumanIcons(context);
+            bool bridgeResolved = existing != null;
             FavoredClassPublication publication = null;
             try
             {
@@ -179,6 +180,7 @@ namespace KingmakerGunslinger.FavoredClass
                 // trait, not of the favored-class integration: its scope is
                 // prepared whenever the exact host is ready.
                 PrepareAncestryBridge(context, host);
+                bridgeResolved = true;
                 if (!profile.IntegrationEnabled)
                 {
                     FavoredClassRuntime.DeactivateHost("integration-disabled");
@@ -322,6 +324,22 @@ namespace KingmakerGunslinger.FavoredClass
                     ";the favored-class integration failed closed and rolled back; unrelated KMG modules remain active.",
                     exception);
                 return true;
+            }
+            finally
+            {
+                // Host race access survives disabling our own counters. Only count
+                // human bonus leaves, never unrelated human race prerequisites.
+                var scope = bridgeResolved ? Hooks.FavoredClassHostRaceBridge.Scope : null;
+                try
+                {
+                    ElementalRaces.ElementalMostlyHumanBlueprints.RefreshTraitDescriptions(
+                        BlueprintBootstrap.MostlyHuman, scope == null ? 0 : scope.FavoredClassLeafPrerequisites);
+                }
+                catch (Exception exception)
+                {
+                    context.Logger.Failure(Phase, "mostly-human.description-failed",
+                        "Could not refresh the Mostly Human trait descriptions.", exception);
+                }
             }
         }
 

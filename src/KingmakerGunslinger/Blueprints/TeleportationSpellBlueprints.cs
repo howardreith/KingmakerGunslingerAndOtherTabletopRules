@@ -46,7 +46,7 @@ namespace KingmakerGunslinger.Blueprints
             var donor = BlueprintLibraryLookup.RequireExact<BlueprintAbility>(library, DimensionDoorId, "native Dimension Door icon/presentation donor");
             if (donor.Icon == null) throw new InvalidOperationException("Dimension Door has no native icon.");
             var teleport = registry.Register<BlueprintAbility>(TeleportSymbol, () => Create(donor, "Teleport",
-                "On the world map, select a place your party has reached overland and choose “Cast Teleport”. Your party travels instantly but may arrive off target. The better you know the destination, the safer the journey. Each mishap deals 1d10 damage to every living traveler and forces another roll."));
+                "On the world map, select a place your party has reached overland and choose “Cast Teleport”. Your party travels instantly but may arrive off target. The better you know the destination, the safer the journey. Each mishap deals 1d10 damage to the whole party, including pets. Roll again."));
             var greater = registry.Register<BlueprintAbility>(GreaterTeleportSymbol, () => Create(donor, "Greater Teleport",
                 "On the world map, choose a place your party has reached overland. The whole party instantly arrives there without risk of a mishap or an off-target landing."));
             var recall = registry.Register<BlueprintAbility>(WordOfRecallSymbol, () => Create(donor, "Word of Recall",

@@ -57,6 +57,13 @@ namespace KingmakerGunslinger.ElementalRaces
 
         internal string TraitName { get { return "Mostly Human"; } }
 
+        internal string DescribeTrait(int humanBonusPrerequisites)
+        {
+            return TraitDescription + (humanBonusPrerequisites > 0
+                ? " You can choose human favored class bonuses as well as your own, with one bonus per level."
+                : string.Empty);
+        }
+
         internal string TraitDescription
         {
             get

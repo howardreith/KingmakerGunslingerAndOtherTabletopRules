@@ -486,7 +486,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ScrollsAssert("variant-rows-visibly-distinct",
                     "live native CL9 and CL13 variant rows carry distinct compact caster-level qualifiers",
                     "cl9=" + cl9Text.Replace("\n", " | ") + ";cl13=" + cl13Text.Replace("\n", " | "),
-                    cl9Text.Contains("CL 9") && cl13Text.Contains("CL 13") && cl9Text != cl13Text &&
+                    PlayerTextChecks.ScrollVariants(cl9Text, cl13Text) &&
                         !party.Any(value => cl9Text.Contains(value.CharacterName) || cl13Text.Contains(value.CharacterName)));
                 foreach (int tick in CaptureTeleportationSupportingScreenshot("desktop-scroll-variants")) yield return tick;
                 party[1].Inventory.Remove((BlueprintItem)variant, 1);
@@ -1048,7 +1048,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     sourceEvent.Invoke(); sourceEvent.Invoke();
                     ScrollsAssert("no-reader-at-click-unspent", "losing all eligible readers emits one honest no-reader notification and performs no native attempt",
                         "messages=" + string.Join("|", notifications.Text), notifications.Text.Count == 1 &&
-                        notifications.Text[0].Contains("No eligible traveling-party member") &&
+                        PlayerTextChecks.NoReader(notifications.Text[0]) &&
                         !party.Any(value => notifications.Text[0].Contains(value.CharacterName)) &&
                         TeleportationScrollAdapter.Stock(player.Party, scroll) == 3 && !TeleportContextConfirmationPresenter.Pending &&
                         ReferenceEquals(contextBefore, Game.Instance.Rulebook.Context));

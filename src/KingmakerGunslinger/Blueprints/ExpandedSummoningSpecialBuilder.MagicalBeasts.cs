@@ -47,7 +47,7 @@ namespace KingmakerGunslinger.Blueprints
             stone.ComponentsArray = new BlueprintComponent[] { condition, descriptor,
                 ScriptableObject.CreateInstance<GorgonPetrificationState>() };
             DescribeMagicalBeast(stone, prefix + "Petrification", "Gorgon Petrification",
-                "Each round, you can repeat the original Fortitude save to return to flesh. If another gorgon breath strikes you before you recover, only magic such as Stone to Flesh can restore you.", nativeStone.Icon);
+                "While the effect is temporary, repeat the Fortitude save each round to return to flesh. A second breath makes the petrification permanent and ends these saves. Magic such as Stone to Flesh can still restore you.", nativeStone.Icon);
             cooldown.name = InternalName(prefix + "Cooldown");
             cooldown.IsClassFeature = true;
             cooldown.Stacking = StackingType.Replace;
@@ -110,7 +110,7 @@ namespace KingmakerGunslinger.Blueprints
                 safe, available,
                 ExpandedSummoningAbilityBuilder.DeepCloneComponent(descriptor) };
             DescribeMagicalBeast(breath, prefix + "Breath", "Petrifying Breath",
-                "The gorgon breathes a 60-foot cone that cannot pass through allies. A creature that fails its Fortitude save turns to stone and can save again each round to recover. A second breath while petrified makes the effect permanent. The DC is 10 + half the gorgon’s racial Hit Dice + its Constitution modifier. The breath returns after 1d4+1 rounds.", nativeStone.Icon);
+                "The gorgon can aim its 60-foot cone only where it would strike no allies or bystanders. A creature that fails its Fortitude save turns to stone and can save again each round to recover. A second breath while petrified makes the effect permanent. The DC is 10 + half the gorgon’s racial Hit Dice + its Constitution modifier. The breath returns after 1d4+1 rounds.", nativeStone.Icon);
             unit.AddFacts = unit.AddFacts.Concat(new BlueprintUnitFact[] { breath }).ToArray();
             ConfigureUngulateTrample(library, bySymbol, Sprint26MagicalBeastRules.GorgonUnit,
                 prefix + "Trample", "gorgon");

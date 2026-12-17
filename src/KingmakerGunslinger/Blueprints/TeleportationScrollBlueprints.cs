@@ -45,7 +45,7 @@ namespace KingmakerGunslinger.Blueprints
             if (spells == null) throw new ArgumentNullException("spells");
             var teleport = registry.Register<BlueprintItemEquipmentUsable>(TeleportSymbol, () => Create(library,
                 TeleportDonorId, "Teleport", spells.Teleport, cost: 1125, casterLevel: 9, spellLevel: 5,
-                "On the world map, select a place you’ve reached overland and choose “Use Scroll of Teleport”. Familiar places are safer. You may arrive elsewhere, and each mishap deals 1d10 damage to every living traveler before you roll again."));
+                "On the world map, select a place you’ve reached overland and choose “Use Scroll of Teleport”. Familiar places are safer. You may arrive elsewhere. Each mishap deals 1d10 damage to the whole party, including pets. Roll again."));
             var greater = registry.Register<BlueprintItemEquipmentUsable>(GreaterTeleportSymbol, () => Create(library,
                 GreaterTeleportDonorId, "GreaterTeleport", spells.GreaterTeleport, cost: 2275, casterLevel: 13, spellLevel: 7,
                 "On the world map, select a place you’ve reached overland and choose “Use Scroll of Greater Teleport”. The spell takes your party there instantly and without error.", fallbackDonorId: GreaterTeleportNativeDonorId));

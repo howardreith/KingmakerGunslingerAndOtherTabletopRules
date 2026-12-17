@@ -1,4 +1,5 @@
 using KingmakerGunslinger.Spells.Teleportation;
+using KingmakerGunslinger.RuntimeTesting;
 
 namespace KingmakerGunslinger.DomainTests
 {
@@ -155,18 +156,27 @@ namespace KingmakerGunslinger.DomainTests
                 foreach (bool risk in new[] { first, !first })
                 {
                     string table = TeleportContextPresentation.Odds(risk ? 94 : 95, 3, 2, risk ? 1 : 0, lookup);
-                    Assertions.Equal(risk, table.Contains("1d10") && table.Contains("another roll"), "Only risky journeys repeat.");
+                    Assertions.Equal(risk, table.Contains("1d10") && table.Contains("Roll again."), "Only risky journeys repeat.");
                     string cost = TeleportContextPresentation.PreservationWarning(risk ? TeleportScrollCostKind.Charge :
                         TeleportScrollCostKind.Scroll, lookup);
                     Assertions.True(cost.Contains(risk ? "one charge unless preserved" : "one scroll unless preserved"),
                         "A cached price must still describe the correct resource.");
                 }
             }
+            string desktop = TeleportContextPresentation.Confirmation(
+                new WorldMapPointSpellAction(Point(visits: 1), Origin, Source(), false), TeleportFamiliarity.ViewedOnce, English);
+            Assertions.True(PlayerTextChecks.DesktopTeleport(desktop), "Desktop reads the built one-visit table.");
+            Assertions.False(PlayerTextChecks.DesktopTeleport(desktop.Replace("12%", "8%")), "Reject a duplicated percentage.");
+            Assertions.False(PlayerTextChecks.DesktopTeleport(desktop.Replace("visits 1", "visits 10")), "Reject ten visits.");
+            string controller = TeleportContextPresentation.Confirmation(
+                new WorldMapPointSpellAction(Point(visits: 2), Origin, Source(), false), TeleportFamiliarity.SeenCasually, English);
+            Assertions.True(PlayerTextChecks.ControllerTeleport(controller), "Controller reads the built two-visit table.");
+            Assertions.False(PlayerTextChecks.ControllerTeleport(controller.Replace("88%", "89%")), "Reject incorrect odds.");
             var row = new WorldMapPointSpellAction(Point(visits: 3), Origin, Source(), false);
             string value = TeleportContextPresentation.Confirmation(row, TeleportFamiliarity.StudiedCarefully, English);
             foreach (string expected in new[] { "Cast Teleport?", "Caster: caster-a", "Destination: A displayed name", "Available: 1 prepared",
                 "Studied carefully", "Overland visits 3", "On target 94%\nOff target 3%\nBadly off target 2%\nMishap 1%",
-                "Each mishap deals 1d10 damage to every living traveler and forces another roll.",
+                "Each mishap deals 1d10 damage to the whole party, including pets. Roll again.",
                 "This consumes one prepared Teleport." }) Assertions.True(value.Contains(expected), "Selected source/destination/table evidence: " + expected);
         }
         internal static void ExactSpellConfirmationHasNoDestinationOdds()
