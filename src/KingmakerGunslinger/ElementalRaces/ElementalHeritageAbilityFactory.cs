@@ -281,7 +281,7 @@ namespace KingmakerGunslinger.ElementalRaces
                 "Unerring Weapon"));
             SetEnchantment(result, "m_Description", LocalizationService.Create(
                 "KMG.ElementalRaces.Oread.Ironsoul.UnerringWeapon.Enchantment.Description",
-                "This exact weapon gains a +2 critical-confirmation bonus, plus +1 per four caster levels, to a maximum of +7."));
+                "This weapon grants +2 on rolls to confirm critical hits, plus 1 per four caster levels (maximum +7)."));
             SetEnchantment(result, "m_EnchantmentCost", 0);
             var logic = ScriptableObject.CreateInstance<
                 ElementalUnerringWeaponEnchantment>();
@@ -302,7 +302,15 @@ namespace KingmakerGunslinger.ElementalRaces
             choices.Variants = (BlueprintAbility[])variants.Clone();
             result.ComponentsArray = new BlueprintComponent[] { choices };
             ConfigureText(result, definition, icon);
+            // The parent tooltip shows the same duration as its hand choices.
+            result.LocalizedDuration = UnerringDuration(definition);
             return result;
+        }
+
+        private static Kingmaker.Localization.LocalizedString UnerringDuration(ElementalHeritageDefinition definition)
+        {
+            return LocalizationService.Create(LocalizationKey(definition, "Ability.Duration"),
+                "1 round per character level");
         }
 
         private static BlueprintAbility CreateUnerringVariant(
@@ -364,9 +372,7 @@ namespace KingmakerGunslinger.ElementalRaces
                 LocalizationService.Create(LocalizationKey(definition,
                     "Ability." + hand.Replace(" ", string.Empty) +
                     ".Description"), definition.SlaDescription), icon);
-            result.LocalizedDuration = LocalizationService.Create(
-                LocalizationKey(definition, "Ability.Duration"),
-                "1 round per character level");
+            result.LocalizedDuration = UnerringDuration(definition);
             return result;
         }
 

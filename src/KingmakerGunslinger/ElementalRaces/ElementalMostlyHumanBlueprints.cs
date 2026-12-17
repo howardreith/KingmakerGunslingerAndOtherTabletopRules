@@ -194,16 +194,17 @@ namespace KingmakerGunslinger.ElementalRaces
 
         // Registration precedes the host scan. Keep distinct localization entries so a
         // later withdrawal can restore the original text without overwriting the pack.
-        internal static void RefreshTraitDescriptions(ElementalMostlyHumanBlueprintSet set, int humanBonusPrerequisites)
+        internal static void RefreshTraitDescriptions(ElementalMostlyHumanBlueprintSet set, MostlyHumanBonusAccess bonuses)
         {
             if (set == null) return;
             BlueprintUnitFactAccess access = BlueprintUnitFactAccess.Resolve();
             foreach (var ancestry in set.Races)
             {
-                string description = ancestry.Definition.DescribeTrait(humanBonusPrerequisites);
+                string description = ancestry.Definition.DescribeTrait(bonuses);
                 if (ancestry.Trait.Description == description) continue;
                 string key = ancestry.Definition.TraitSymbol + ".Description" +
-                    (humanBonusPrerequisites > 0 ? ".WithHumanBonuses" : string.Empty);
+                    (bonuses == MostlyHumanBonusAccess.Full ? ".WithHumanBonuses" :
+                        bonuses == MostlyHumanBonusAccess.GunslingerGrit ? ".WithHumanGrit" : string.Empty);
                 access.SetDescription(ancestry.Trait, LocalizationService.Create(key, description));
             }
         }

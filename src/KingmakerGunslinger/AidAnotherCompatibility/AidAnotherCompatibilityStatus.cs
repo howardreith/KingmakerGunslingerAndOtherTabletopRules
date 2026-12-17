@@ -63,11 +63,18 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
         {
             get
             {
+                // A missing mod comes first: without Call of the Wild, Favored Class
+                // is reported Blocked although its own version may be fine.
                 if (HelpfulPublished) return "Helpful is available.";
+                if (Cotw == OptionalAidAnotherAvailability.Absent) return "Helpful requires Call of the Wild.";
+                if (FavoredClass == OptionalAidAnotherAvailability.Absent) return "Helpful requires Favored Class.";
+                bool cotwLoading = Cotw == OptionalAidAnotherAvailability.Pending;
+                bool favoredLoading = FavoredClass == OptionalAidAnotherAvailability.Pending;
+                if (cotwLoading || favoredLoading)
+                    return "Helpful is waiting for " + (cotwLoading && favoredLoading ? "Call of the Wild and Favored Class" :
+                        cotwLoading ? "Call of the Wild" : "Favored Class") + " to finish loading.";
                 if (Cotw == OptionalAidAnotherAvailability.Blocked) return "Helpful requires a compatible version of Call of the Wild.";
                 if (FavoredClass == OptionalAidAnotherAvailability.Blocked) return "Helpful requires a compatible version of Favored Class.";
-                if (Cotw != OptionalAidAnotherAvailability.Compatible) return "Helpful requires Call of the Wild.";
-                if (FavoredClass != OptionalAidAnotherAvailability.Compatible) return "Helpful requires Favored Class.";
                 return "Helpful requires the Bodyguard module and character traits to be enabled.";
             }
         }

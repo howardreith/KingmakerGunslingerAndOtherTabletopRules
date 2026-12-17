@@ -81,10 +81,13 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 evidence["graph"] = DescribeMostlyHumanGraph(mostlyHuman, races, graphFailures);
                 var context = new FcbMostlyHumanContext(host, leaves, mostlyHuman, races);
+                bool humanGrit = FavoredClassIntegrationCoordinator.PublishesHumanGrit();
+                evidence["humanGritPublished"] = humanGrit;
                 if (ready)
                 {
                     evidence["traitRefresh"] = ObserveMostlyHumanDescriptions(mostlyHuman,
-                        bridgeScope.FavoredClassLeafPrerequisites, bridgeFailures);
+                        ElementalMostlyHumanPolicy.BonusAccess(bridgeScope.FavoredClassLeafPrerequisites, humanGrit),
+                        bridgeFailures);
                     evidence["identity"] = RunMostlyHumanIdentity(context, committed, identityFailures,
                         bridgeFailures, evidence);
                     evidence["heritages"] = RunMostlyHumanHeritages(context, heritageFailures, integration);
@@ -96,6 +99,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     identityFailures.Add("Ancestry bridge unavailable.");
                     bridgeFailures.Add("Ancestry bridge unavailable.");
                     heritageFailures.Add("Ancestry bridge unavailable.");
+                    // Without the bridge, only our published grit choice may be advertised.
+                    evidence["traitRefresh"] = ObserveMostlyHumanDescriptions(mostlyHuman,
+                        ElementalMostlyHumanPolicy.BonusAccess(0, humanGrit), menuFailures);
                 }
                 evidence["gunslingerMenus"] = RunMostlyHumanGunslingerMenus(context, menuFailures, integration);
             }
@@ -671,10 +677,26 @@ namespace KingmakerGunslinger.RuntimeTesting
             return result;
         }
 
+        // The access a trait description advertises. Mixed or partial wording is
+        // never a valid state, so it matches none of the three.
+        internal static MostlyHumanBonusAccess MostlyHumanAccessText(string description)
+        {
+            if (description == null) return (MostlyHumanBonusAccess)(-1);
+            bool full = description.Contains("choose human favored class bonuses") &&
+                description.Contains("one bonus per level");
+            bool grit = description.Contains("As a gunslinger, you can choose the human grit bonus.") &&
+                description.Contains("You can choose only one favored class bonus per level.");
+            bool mentions = description.Contains("favored class") || description.Contains("grit");
+            if (full && !description.Contains("grit")) return MostlyHumanBonusAccess.Full;
+            if (grit && !description.Contains("choose human favored class bonuses") &&
+                !description.Contains("one bonus per level")) return MostlyHumanBonusAccess.GunslingerGrit;
+            return mentions ? (MostlyHumanBonusAccess)(-1) : MostlyHumanBonusAccess.None;
+        }
+
         // Exercise the same registered localized facts, without changing the host
         // or the ancestry permissions. Always put the original references back.
         private static JArray ObserveMostlyHumanDescriptions(ElementalMostlyHumanBlueprintSet set,
-            int prerequisites, IList<string> failures)
+            MostlyHumanBonusAccess live, IList<string> failures)
         {
             var access = BlueprintUnitFactAccess.Resolve();
             var traits = set.Races.Select(race => race.Trait).ToArray();
@@ -683,19 +705,27 @@ namespace KingmakerGunslinger.RuntimeTesting
             var rows = new JArray();
             try
             {
-                ElementalMostlyHumanBlueprints.RefreshTraitDescriptions(set, 0);
-                var withdrawn = traits.Select(trait => trait.Description).ToArray();
-                ElementalMostlyHumanBlueprints.RefreshTraitDescriptions(set, prerequisites);
+                // Each state on the same trait objects, then back to the live state.
+                var states = new[] { MostlyHumanBonusAccess.None, MostlyHumanBonusAccess.GunslingerGrit,
+                    MostlyHumanBonusAccess.Full };
+                var seen = new Dictionary<MostlyHumanBonusAccess, string[]>();
+                foreach (var state in states)
+                {
+                    ElementalMostlyHumanBlueprints.RefreshTraitDescriptions(set, state);
+                    seen[state] = traits.Select(trait => trait.Description).ToArray();
+                }
+                ElementalMostlyHumanBlueprints.RefreshTraitDescriptions(set, live);
                 for (int i = 0; i < traits.Length; i++)
                 {
                     string restored = traits[i].Description;
                     string race = set.Races[i].Definition.RaceName;
-                    rows.Add(new JObject { ["race"] = race, ["before"] = before[i],
-                        ["withdrawn"] = withdrawn[i], ["restored"] = restored });
-                    if (!ReferenceEquals(traits[i], set.Races[i].Trait) ||
-                        !before[i].Contains("choose human favored class bonuses") ||
-                        withdrawn[i].Contains("favored class") || !withdrawn[i].Contains("both human and") ||
-                        restored != before[i])
+                    var row = new JObject { ["race"] = race, ["live"] = live.ToString(), ["before"] = before[i],
+                        ["restored"] = restored };
+                    foreach (var state in states) row[state.ToString()] = seen[state][i];
+                    rows.Add(row);
+                    if (!ReferenceEquals(traits[i], set.Races[i].Trait) || MostlyHumanAccessText(before[i]) != live ||
+                        states.Any(state => MostlyHumanAccessText(seen[state][i]) != state) ||
+                        !seen[MostlyHumanBonusAccess.None][i].Contains("both human and") || restored != before[i])
                         failures.Add(race + " trait did not follow withdrawal and restoration of human choices.");
                 }
             }
@@ -711,6 +741,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool integration)
         {
             FavoredClassLeafPair grit = context.Leaves.Pair(FavoredClassCatalog.EffectGrit, null);
+            bool gritPublished = FavoredClassIntegrationCoordinator.PublishesHumanGrit();
             FavoredClassLeafPair initiative = context.Leaves.Pair(FavoredClassCatalog.EffectInitiative, null);
             BlueprintCharacterClass gunslinger = BlueprintLibraryLookup.RequireExact<BlueprintCharacterClass>(
                 BlueprintBootstrap.Library, context.Leaves.GunslingerClassGuid, "Gunslinger");
@@ -746,8 +777,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                             bool gritOffered = offered.Contains(grit.Effect.Id);
                             row["traitDescription"] = description;
                             row["humanGritOffered"] = gritOffered;
-                            if (gritOffered && !description.Contains("choose human favored class bonuses"))
+                            var advertised = MostlyHumanAccessText(description);
+                            row["advertised"] = advertised.ToString();
+                            if (gritOffered && advertised != MostlyHumanBonusAccess.Full &&
+                                advertised != MostlyHumanBonusAccess.GunslingerGrit)
                                 failures.Add(ancestry.Definition.RaceName + " offers human grit without explaining human access.");
+                            if (advertised == MostlyHumanBonusAccess.GunslingerGrit && (!gritOffered || !gritPublished))
+                                failures.Add(ancestry.Definition.RaceName + " advertises human grit that is not offered.");
                         }
                         var expected = new List<string>();
                         if (integration && isTrait) expected.Add(grit.Effect.Id);

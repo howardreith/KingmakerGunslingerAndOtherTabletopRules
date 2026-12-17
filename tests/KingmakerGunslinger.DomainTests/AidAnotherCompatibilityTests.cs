@@ -309,6 +309,24 @@ namespace KingmakerGunslinger.DomainTests
                     "traits disabled") && disabled.PublicationStatus.Contains(
                     "requires the Bodyguard module and character traits"),
                 "Traits-disabled compatibility status is ambiguous.");
+            var A = OptionalAidAnotherAvailability.Absent;
+            var P = OptionalAidAnotherAvailability.Pending;
+            var C = OptionalAidAnotherAvailability.Compatible;
+            var B = OptionalAidAnotherAvailability.Blocked;
+            foreach (var row in new[]
+            {
+                // The coordinator reports Favored Class Blocked whenever Call of the Wild is absent.
+                new { Cotw = A, Favored = B, Text = "Helpful requires Call of the Wild." },
+                new { Cotw = A, Favored = A, Text = "Helpful requires Call of the Wild." },
+                new { Cotw = C, Favored = A, Text = "Helpful requires Favored Class." },
+                new { Cotw = P, Favored = P, Text = "Helpful is waiting for Call of the Wild and Favored Class to finish loading." },
+                new { Cotw = P, Favored = C, Text = "Helpful is waiting for Call of the Wild to finish loading." },
+                new { Cotw = C, Favored = P, Text = "Helpful is waiting for Favored Class to finish loading." },
+                new { Cotw = C, Favored = B, Text = "Helpful requires a compatible version of Favored Class." },
+                new { Cotw = B, Favored = C, Text = "Helpful requires a compatible version of Call of the Wild." },
+            })
+                Assertions.Equal(row.Text, new AidAnotherCompatibilityStatus(row.Cotw, row.Favored, null, false, false,
+                    "fixture").PublicationStatus, "Helpful status for " + row.Cotw + "/" + row.Favored);
         }
 
         internal static void GuardedRuntimeContractIsExact()

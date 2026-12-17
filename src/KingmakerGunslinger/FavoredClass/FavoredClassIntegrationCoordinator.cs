@@ -329,11 +329,13 @@ namespace KingmakerGunslinger.FavoredClass
             {
                 // Host race access survives disabling our own counters. Only count
                 // human bonus leaves, never unrelated human race prerequisites.
+                // A failed bridge still leaves our own published human grit choice.
                 var scope = bridgeResolved ? Hooks.FavoredClassHostRaceBridge.Scope : null;
                 try
                 {
                     ElementalRaces.ElementalMostlyHumanBlueprints.RefreshTraitDescriptions(
-                        BlueprintBootstrap.MostlyHuman, scope == null ? 0 : scope.FavoredClassLeafPrerequisites);
+                        BlueprintBootstrap.MostlyHuman, ElementalRaces.ElementalMostlyHumanPolicy.BonusAccess(
+                            scope == null ? 0 : scope.FavoredClassLeafPrerequisites, PublishesHumanGrit()));
                 }
                 catch (Exception exception)
                 {
@@ -344,6 +346,14 @@ namespace KingmakerGunslinger.FavoredClass
         }
 
         private static bool _mostlyHumanIconsChecked;
+
+        /// <summary>The committed publication offers our human Gunslinger grit bonus.</summary>
+        internal static bool PublishesHumanGrit()
+        {
+            FavoredClassPublication live = Publication;
+            return live != null && live.IsCommitted && live.Surfaces.Any(surface =>
+                surface.Pair.Effect.Id == FavoredClassCatalog.EffectGrit);
+        }
 
         /// <summary>
         /// The Mostly Human racial trait's icons are completed after the

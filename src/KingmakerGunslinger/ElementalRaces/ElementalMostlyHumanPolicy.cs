@@ -57,11 +57,19 @@ namespace KingmakerGunslinger.ElementalRaces
 
         internal string TraitName { get { return "Mostly Human"; } }
 
-        internal string DescribeTrait(int humanBonusPrerequisites)
+        internal string DescribeTrait(MostlyHumanBonusAccess access)
         {
-            return TraitDescription + (humanBonusPrerequisites > 0
-                ? " You can choose human favored class bonuses as well as your own, with one bonus per level."
-                : string.Empty);
+            switch (access)
+            {
+                case MostlyHumanBonusAccess.Full:
+                    return TraitDescription +
+                        " You can choose human favored class bonuses as well as your own, with one bonus per level.";
+                case MostlyHumanBonusAccess.GunslingerGrit:
+                    return TraitDescription + " As a gunslinger, you can choose the human grit bonus. " +
+                        "You can choose only one favored class bonus per level.";
+                default:
+                    return TraitDescription;
+            }
         }
 
         internal string TraitDescription
@@ -72,6 +80,18 @@ namespace KingmakerGunslinger.ElementalRaces
                     RaceName.ToLowerInvariant() + " for effects that depend on race.";
             }
         }
+    }
+
+    /// <summary>
+    /// Which human favored class bonuses a Mostly Human geniekin can choose.
+    /// Full needs the host's human bonuses through the ancestry bridge. Without
+    /// the bridge, our own published Gunslinger grit choice is still offered.
+    /// </summary>
+    internal enum MostlyHumanBonusAccess
+    {
+        None = 0,
+        GunslingerGrit = 1,
+        Full = 2,
     }
 
     /// <summary>A committed identity of the Mostly Human block.</summary>
@@ -105,6 +125,12 @@ namespace KingmakerGunslinger.ElementalRaces
         internal const string Milestone = "Mostly Human companion trait";
         internal const int RaceCount = 4;
         internal const int IdentityCount = 1 + 3 * RaceCount;
+
+        internal static MostlyHumanBonusAccess BonusAccess(int hostHumanBonusPrerequisites, bool humanGritPublished)
+        {
+            return hostHumanBonusPrerequisites > 0 ? MostlyHumanBonusAccess.Full :
+                humanGritPublished ? MostlyHumanBonusAccess.GunslingerGrit : MostlyHumanBonusAccess.None;
+        }
 
         private static readonly ElementalMostlyHumanDefinition[] Definitions =
         {
