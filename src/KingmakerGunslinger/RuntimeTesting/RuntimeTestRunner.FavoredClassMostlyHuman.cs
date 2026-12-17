@@ -90,7 +90,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                         bridgeFailures);
                     evidence["identity"] = RunMostlyHumanIdentity(context, committed, identityFailures,
                         bridgeFailures, evidence);
-                    evidence["heritages"] = RunMostlyHumanHeritages(context, heritageFailures, integration);
+                    var heritagePublications = new JArray();
+                    evidence["heritagePublications"] = heritagePublications;
+                    evidence["heritages"] = RunMostlyHumanHeritages(context, heritageFailures, integration,
+                        heritagePublications);
                 }
                 else
                 {
@@ -103,7 +106,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     evidence["traitRefresh"] = ObserveMostlyHumanDescriptions(mostlyHuman,
                         ElementalMostlyHumanPolicy.BonusAccess(0, humanGrit), menuFailures);
                 }
-                evidence["gunslingerMenus"] = RunMostlyHumanGunslingerMenus(context, menuFailures, integration);
+                var menuPublications = new JArray();
+                evidence["gunslingerMenuPublications"] = menuPublications;
+                evidence["gunslingerMenus"] = RunMostlyHumanGunslingerMenus(context, menuFailures, integration,
+                    menuPublications);
             }
             catch (Exception exception)
             {
@@ -759,8 +765,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             return rows;
         }
 
+        // Visit rows hold only real level-up visits. Publication diagnostics go to their own evidence field.
         private JArray RunMostlyHumanGunslingerMenus(FcbMostlyHumanContext context, IList<string> failures,
-            bool integration)
+            bool integration, JArray publications)
         {
             FavoredClassLeafPair grit = context.Leaves.Pair(FavoredClassCatalog.EffectGrit, null);
             bool gritPublished = FavoredClassIntegrationCoordinator.PublishesHumanGrit();
@@ -771,7 +778,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             FavoredClassLeafPair[] gunslingerPairs = context.Leaves.Pairs.Where(pair =>
                 pair.HostClassGuid == context.Leaves.GunslingerClassGuid).ToArray();
             var rows = new JArray();
-            rows.Add(RequiredPublications(new[] { grit, initiative }, integration, failures));
+            publications.Add(RequiredPublications(new[] { grit, initiative }, integration, failures));
             foreach (ElementalMostlyHumanRaceBlueprints ancestry in context.MostlyHuman.Races)
                 foreach (BlueprintFeature choice in new[] { ancestry.Standard, ancestry.Trait })
                 {
@@ -783,11 +790,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                     {
                         controller = OpenMostlyHumanVisit(unit, ancestry.Race, gunslinger, ancestry, choice,
                             null, null, row);
-                        FavoredClassLevelUpHarness.ChooseFavoredClass(controller, gunslinger, row);
+                        row["choice"] = isTrait ? "trait" : "standard";
+                        bool chosen = FavoredClassLevelUpHarness.ChooseFavoredClass(controller, gunslinger, row) != null;
                         FavoredClassLevelUpHarness.FillOthers(controller,
                             new HashSet<string>(StringComparer.Ordinal) { bonus.AssetGuid });
                         FeatureSelectionState fcb = FavoredClassLevelUpHarness.FindOpenState(controller,
                             bonus.AssetGuid);
+                        // An empty offer counts only from an open bonus menu of the chosen class.
+                        row["favoredClassChosen"] = chosen;
+                        row["bonusMenuOpen"] = fcb != null;
+                        if (!chosen || fcb == null)
+                            failures.Add(ancestry.Definition.RaceName + (isTrait ? " Mostly Human" : " standard") +
+                                (chosen ? " bonus menu did not open" : " favored class choice failed"));
                         string[] offered = fcb == null ? new string[0] : gunslingerPairs.Where(pair =>
                             FavoredClassLevelUpHarness.CanSelect(controller, fcb, pair.Full) ||
                             (pair.Partial != null && FavoredClassLevelUpHarness.CanSelect(controller, fcb, pair.Partial)))
@@ -833,11 +847,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     rows.Add(row);
                 }
+            int visits = rows.OfType<JObject>().Select(row => (string)row["race"] + "/" + (string)row["choice"])
+                .Distinct().Count();
+            if (rows.Count != 8 || visits != 8)
+                failures.Add("expected 8 distinct Gunslinger visits, observed " + rows.Count + " (" + visits + " distinct)");
             return rows;
         }
 
         private JArray RunMostlyHumanHeritages(FcbMostlyHumanContext context, IList<string> failures,
-            bool integration)
+            bool integration, JArray publications)
         {
             var rows = new JArray();
             foreach (ElementalMostlyHumanRaceBlueprints ancestry in context.MostlyHuman.Races)
@@ -870,7 +888,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     .RequireExact<BlueprintCharacterClass>(BlueprintBootstrap.Library,
                         classPairs[0].HostClassGuid, classFamily);
                 BlueprintFeatureSelection bonus = context.Host.BonusSelectionFor(characterClass.AssetGuid);
-                rows.Add(RequiredPublications(expected.Select(id => classPairs.FirstOrDefault(pair =>
+                publications.Add(RequiredPublications(expected.Select(id => classPairs.FirstOrDefault(pair =>
                     pair.Effect.Id == id)), integration, failures));
                 foreach (ElementalHeritageBlueprints heritage in parent.Heritages.Choices())
                 {
@@ -886,11 +904,16 @@ namespace KingmakerGunslinger.RuntimeTesting
                     {
                         controller = OpenMostlyHumanVisit(unit, ancestry.Race, characterClass, ancestry,
                             ancestry.Standard, parent.Heritages, heritage.Marker, row);
-                        FavoredClassLevelUpHarness.ChooseFavoredClass(controller, characterClass, row);
+                        bool chosen = FavoredClassLevelUpHarness.ChooseFavoredClass(controller, characterClass, row) != null;
                         FavoredClassLevelUpHarness.FillOthers(controller,
                             new HashSet<string>(StringComparer.Ordinal) { bonus.AssetGuid });
                         FeatureSelectionState fcb = FavoredClassLevelUpHarness.FindOpenState(controller,
                             bonus.AssetGuid);
+                        row["favoredClassChosen"] = chosen;
+                        row["bonusMenuOpen"] = fcb != null;
+                        if (!chosen || fcb == null)
+                            failures.Add(heritage.Definition.Id + (chosen ? " bonus menu did not open" :
+                                " favored class choice failed"));
                         string[] offered = fcb == null ? new string[0] : classPairs.Where(pair =>
                             FavoredClassLevelUpHarness.CanSelect(controller, fcb, pair.Full) ||
                             (pair.Partial != null && FavoredClassLevelUpHarness.CanSelect(controller, fcb, pair.Partial)))
@@ -923,8 +946,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     rows.Add(row);
                 }
             }
-            if (rows.Count != 12)
-                failures.Add("expected 12 heritage visits, observed " + rows.Count);
+            int distinct = rows.OfType<JObject>().Select(row => (string)row["race"] + "/" + (string)row["heritage"])
+                .Distinct().Count();
+            if (rows.Count != 12 || distinct != 12)
+                failures.Add("expected 12 distinct heritage visits, observed " + rows.Count + " (" + distinct + " distinct)");
             return rows;
         }
     }

@@ -895,9 +895,45 @@ namespace KmgLoaderCompatHarness
             return rule.Result - rule.BonusSources.Where(Twf17).Sum(x => x.Bonus);
         }
 
+        // Rendered captures predate e65221bd9, when every hand label priced the nominal
+        // reload. Keep judging them as captured; current decisions use CurrentPaidLabel24.
         internal static bool PaidLabel24(JObject row,string mode,int count)
         {
             return MatchPaidLabel24(row,mode,count,false);
+        }
+
+        internal static bool CurrentPaidLabel24(JObject row,string mode,int count)
+        {
+            return MatchPaidLabel24(row,mode,count,true);
+        }
+
+        // The next-reload cost a hand label shows now, from the facts at the estimate:
+        // a Wrecked gun, no stock of the selected supply or no way to free a hand
+        // leaves no reload to price. Otherwise the fixture's reload costs `cost`.
+        internal static string ReloadCost24(char gun,int stock,bool handling,string cost="Free")
+        {
+            return gun=='W' || stock<=0 || !handling ? "Unavailable" : cost;
+        }
+
+        internal static string ExpectedRefusal24(string test)
+        {
+            // Every refusal fixture: Wrecked pistols, or no stock of the selected supply.
+            // The class case is not in paper mode and has no loose powder or balls.
+            bool wrecked=test!="class" && test!="empty";
+            int stock=test=="empty" || test=="class" ? 0 : 2;
+            string cost=ReloadCost24(wrecked?'W':'E',stock,true,test=="class"?"Standard":"Free");
+            string reason=test=="class"?"This character cannot fire this weapon right now.":
+                test=="empty"?"No paper cartridges.":test=="limb"?"Only non-firearm attacks are available.":"Both pistols are Wrecked.";
+            string load=test=="class"?"Loaded · Paper · Ordinary":"Empty";
+            string supply=test=="class"?"Basic":"Paper";
+            string state=load+"\nNext reload · "+supply+" · "+cost;
+            return (test=="limb"?"1 attack":"×0")+" · Main hand · "+state+"\nOff hand · "+state+"\n"+reason;
+        }
+
+        internal static bool Refusal24(JObject row,string test)
+        {
+            return (string)row["cursorDecision"]?["label"]==ExpectedRefusal24(test) &&
+                (bool?)row["cursorDecision"]?["stable"]==true;
         }
 
         private static bool MatchPaidLabel24(JObject row,string mode,int count,bool decision)
@@ -910,8 +946,12 @@ namespace KmgLoaderCompatHarness
                 mode.StartsWith("spent",StringComparison.Ordinal)?(string)row["actorName"]+" already fired an infused shot this round.":
                 mode=="grit"?"No ammunition left.":mode=="regain"?
                 "Free a hand to reload.":"No paper cartridges.";
+            int stock=(int?)row["stock"]?["paperCartridges"] ?? 0;
+            bool handling=(bool?)row["handling"]==true;
+            string Cost(char gun) => decision ? ReloadCost24(gun,stock,handling) : "Free";
             string expected=(count==1?"1 shot":"×"+count)+" · Main hand · "+Load(setup[0])+
-                "\nNext reload · Paper · Free\nOff hand · "+Load(setup[1])+"\nNext reload · Paper · Free\n"+why;
+                "\nNext reload · Paper · "+Cost(setup[0])+"\nOff hand · "+Load(setup[1])+"\nNext reload · Paper · "+
+                Cost(setup[1])+"\n"+why;
             row["expectedLabel"]=expected;
             if (decision && row["cursorDecision"]!=null)
                 return (string)row["cursorDecision"]["label"]==expected && (bool?)row["cursorDecision"]["stable"]==true &&
@@ -957,16 +997,9 @@ namespace KmgLoaderCompatHarness
                     Game.Instance.UI.SelectionManager.SelectUnit(who.View,true,false,false);
                     foreach(var w in Frames(5)) yield return w;
                     Decision24(who,main,off,stock,row,"cursor");
-                    string reason=test=="class"?"This character cannot fire this weapon right now.":
-                        test=="empty"?"No paper cartridges.":test=="limb"?"Only non-firearm attacks are available.":"Both pistols are Wrecked.";
-                    string load=test=="class"?"Loaded · Paper · Ordinary":"Empty";
-                    string supply=test=="class"?"Basic":"Paper";
-                    string cost=test=="class"?"Standard":"Free";
-                    string state=load+"\nNext reload · "+supply+" · "+cost;
-                    string label=(test=="limb"?"1 attack":"×0")+" · Main hand · "+state+
-                        "\nOff hand · "+state+"\n"+reason;
-                    row["expected"]=label;
-                    row["labelMatches"]=DecisionText24(row,"cursor")==label;
+                    row["stock"]=stock.Counts();
+                    row["expected"]=ExpectedRefusal24(test);
+                    row["labelMatches"]=Refusal24(row,test);
                     row["visible"]=false;
                     row["inputReady"]=Game.Instance.UI.SelectionManagerPC.SelectedUnits.Count()==1 &&
                         ReferenceEquals(Game.Instance.UI.SelectionManagerPC.SelectedUnits.First(),who);

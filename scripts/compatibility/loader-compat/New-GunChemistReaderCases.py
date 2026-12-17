@@ -520,12 +520,15 @@ check("ModeTooltipMatches","missing hands",dict(visibleText=[basic.replace("Both
 # Raw tooltip labels go through the same collection step as the live capture.
 # The earlier keyword filter dropped a separate stale label before matching.
 # Only rendered labels supply required text; every label is searched for stale text.
-def captured(*texts, slot, clipped=(), culled=(), background=(), tooltips=1, owns=True):
-    labels = [dict(name="Label%d" % i, text=t, truncated=i in clipped, culled=i in culled, tooltip=True)
-              for i, t in enumerate(texts)]
-    labels += [dict(name="Background", text=t, truncated=False, culled=False, tooltip=False) for t in background]
-    return dict(tooltips=tooltips, labels=labels, ownsTrigger=owns,
-                subjects=["KMG_" + slot + "_Ability", "KMG_Pistol_Item"])
+def captured(*texts, slot, clipped=(), culled=(), transparent=(), background=(), tooltips=1, owns=True,
+             shows=None, fact=None, buff=None):
+    labels = [dict(name="Label%d" % i, text=t, truncated=i in clipped, culled=i in culled,
+                   alpha=0.0 if i in transparent else 1.0, tooltip=True) for i, t in enumerate(texts)]
+    labels += [dict(name="Background", text=t, truncated=False, culled=False, alpha=1.0, tooltip=False) for t in background]
+    shown = "KMG_" + slot + "_Ability" if shows is None else shows
+    card = shown if fact is None else fact
+    return dict(tooltips=tooltips, labels=labels, ownsHover=owns, shows=shown, slotFact=card,
+                sameBlueprint=shown is not None and shown == card, buff=buff)
 
 
 separate = [
@@ -550,6 +553,15 @@ for key, title, current in [(mode_key, "Infuse Reloads", basic), (full_key, "Inf
     other = full_key if key == mode_key else mode_key
     check("CapturedModeTooltipMatches", key + " other slot's tooltip", mode(title, current, slot=other), [key], False)
     check("CapturedModeTooltipMatches", key + " stale tooltip data", mode(title, current, owns=False), [key], False)
+    # The hidden buff shares the prefix and description with its toggle.
+    hidden = "KMG_" + key + "_Buff"
+    toggle = "KMG_" + key + "_Ability"
+    check("CapturedModeTooltipMatches", key + " hidden buff shown", mode(title, current, shows=hidden, fact=toggle), [key], False)
+    check("CapturedModeTooltipMatches", key + " hidden buff alone", mode(title, current, shows="", buff=hidden), [key], False)
+    check("CapturedModeTooltipMatches", key + " buff beside toggle", mode(title, current, buff=hidden), [key], False)
+    check("CapturedModeTooltipMatches", key + " mismatched card", mode(title, current, fact="KMG_" + key + "_Other"), [key], False)
+    check("CapturedModeTooltipMatches", key + " transparent description", mode(title, current, transparent=(1,)), [key], False)
+    check("CapturedModeTooltipMatches", key + " transparent stale label", mode(title, current, separate[0][1], transparent=(2,)), [key], False)
 hands = "Main hand · Blunderbuss · Loaded · Basic · Infused · Next reload · Dragon’s Breath"
 prior_paired = "No area dispel or alchemical damage. Only the splash rider applies."
 prior_alone = "No ordnance effect on a cone. Dispelling requires a direct hit."
@@ -573,20 +585,81 @@ for advice, line in (("alone-scatter", alone), ("paired-scatter", paired)):
         check("ConeTooltipMatches", advice + " ordinary reload appended " + label, dict(visibleText=["Main hand · Blunderbuss · Loaded · Basic · Infused", "Next reload · Dragon’s Breath " + prior]), [advice, False], False)
 
 # Reload Firearm on an empty gun with Dragon's Breath selected and a fresh Basic purchase.
+# The equipped gun's own hand details must name it and end with the expected cost.
 def empty_hands(gun, cost):
-    return "Main hand · " + gun + " · Empty · Next reload · Dragon’s Breath · " + cost
+    return "Main hand · " + gun + " · Empty\nNext reload · Dragon’s Breath · " + cost
 for gun in ("Pistol", "Musket"):
-    check("CapturedEmptyReloadMatches", gun + " impossible", captured("Reload Firearm", empty_hands(gun, "Unavailable"), slot=reload), [False])
-    check("CapturedEmptyReloadMatches", gun + " nominal cost", captured("Reload Firearm", empty_hands(gun, "Move"), slot=reload), [False], False)
-    check("CapturedEmptyReloadMatches", gun + " free once", captured("Reload Firearm", empty_hands(gun, "Free once (Move)"), slot=reload), [False], False)
-    check("CapturedEmptyReloadMatches", gun + " promised splash", captured("Reload Firearm", empty_hands(gun, "Unavailable"), paired, slot=reload), [False], False)
-    check("CapturedEmptyReloadMatches", gun + " prior splash", captured("Reload Firearm", empty_hands(gun, "Unavailable"), prior_paired, slot=reload), [False], False)
-    check("CapturedEmptyReloadMatches", gun + " culled hand details", captured("Reload Firearm", empty_hands(gun, "Unavailable"), slot=reload, culled=(1,)), [False], False)
-check("CapturedEmptyReloadMatches", "Blunderbuss legal", captured("Reload Firearm", empty_hands("Blunderbuss", "Standard"), paired, slot=reload), [True])
-check("CapturedEmptyReloadMatches", "Blunderbuss missing advice", captured("Reload Firearm", empty_hands("Blunderbuss", "Standard"), slot=reload), [True], False)
-check("CapturedEmptyReloadMatches", "Blunderbuss culled advice", captured("Reload Firearm", empty_hands("Blunderbuss", "Standard"), paired, slot=reload, culled=(2,)), [True], False)
-check("CapturedEmptyReloadMatches", "Blunderbuss unavailable", captured("Reload Firearm", empty_hands("Blunderbuss", "Unavailable"), paired, slot=reload), [True], False)
-check("CapturedEmptyReloadMatches", "Blunderbuss Scatter capture", captured("Scatter Shot", empty_hands("Blunderbuss", "Standard"), paired, slot=scatter), [True], False)
+    args = [gun, "Unavailable", False]
+    check("CapturedEmptyReloadMatches", gun + " impossible", captured("Reload Firearm", empty_hands(gun, "Unavailable"), slot=reload), args)
+    check("CapturedEmptyReloadMatches", gun + " nominal cost", captured("Reload Firearm", empty_hands(gun, "Move"), slot=reload), args, False)
+    check("CapturedEmptyReloadMatches", gun + " free once", captured("Reload Firearm", empty_hands(gun, "Free once (Move)"), slot=reload), args, False)
+    check("CapturedEmptyReloadMatches", gun + " missing cost", captured("Reload Firearm", empty_hands(gun, ""), slot=reload), args, False)
+    check("CapturedEmptyReloadMatches", gun + " promised splash", captured("Reload Firearm", empty_hands(gun, "Unavailable"), paired, slot=reload), args, False)
+    check("CapturedEmptyReloadMatches", gun + " prior splash", captured("Reload Firearm", empty_hands(gun, "Unavailable"), prior_paired, slot=reload), args, False)
+    check("CapturedEmptyReloadMatches", gun + " culled hand details", captured("Reload Firearm", empty_hands(gun, "Unavailable"), slot=reload, culled=(1,)), args, False)
+    check("CapturedEmptyReloadMatches", gun + " promise recorded", captured("Reload Firearm", empty_hands(gun, "Unavailable"), slot=reload), [gun, "Unavailable", True], False)
+check("CapturedEmptyReloadMatches", "pistol capture read as musket", captured("Reload Firearm", empty_hands("Pistol", "Unavailable"), slot=reload), ["Musket", "Unavailable", False], False)
+check("CapturedEmptyReloadMatches", "musket capture read as pistol", captured("Reload Firearm", empty_hands("Musket", "Unavailable"), slot=reload), ["Pistol", "Unavailable", False], False)
+legal = ["Blunderbuss", "Standard", True]
+check("CapturedEmptyReloadMatches", "Blunderbuss legal", captured("Reload Firearm", empty_hands("Blunderbuss", "Standard"), paired, slot=reload), legal)
+check("CapturedEmptyReloadMatches", "Blunderbuss legal, advice in its own label", captured("Reload Firearm", empty_hands("Blunderbuss", "Standard") + "\n" + paired, slot=reload), legal)
+for label, cost in (("missing cost", ""), ("Unknown", "Unknown"), ("Full round", "Full round"), ("Unavailable", "Unavailable")):
+    check("CapturedEmptyReloadMatches", "Blunderbuss " + label, captured("Reload Firearm", empty_hands("Blunderbuss", cost) + "\n" + paired, slot=reload), legal, False)
+check("CapturedEmptyReloadMatches", "Blunderbuss missing advice", captured("Reload Firearm", empty_hands("Blunderbuss", "Standard"), slot=reload), legal, False)
+check("CapturedEmptyReloadMatches", "Blunderbuss culled advice", captured("Reload Firearm", empty_hands("Blunderbuss", "Standard"), paired, slot=reload, culled=(2,)), legal, False)
+check("CapturedEmptyReloadMatches", "Blunderbuss Scatter capture", captured("Scatter Shot", empty_hands("Blunderbuss", "Standard"), paired, slot=scatter), legal, False)
+check("CapturedEmptyReloadMatches", "pistol capture read as Blunderbuss", captured("Reload Firearm", empty_hands("Pistol", "Standard"), paired, slot=reload), legal, False)
+
+# Current dual-pistol decisions price each hand from the facts at the estimate.
+# Historical rendered captures above keep their captured prices.
+def hands24(count, setup, costs, why):
+    load = {"W": "Empty", "P": "Loaded · Paper · Infused", "O": "Loaded · Paper · Ordinary", "E": "Empty"}
+    return (count + " · Main hand · " + load[setup[0]] + "\nNext reload · Paper · " + costs[0] + "\nOff hand · " +
+            load[setup[1]] + "\nNext reload · Paper · " + costs[1] + "\n" + why)
+U, F = "Unavailable", "Free"
+for mode, setup, paper, handling, costs, why, count in [
+        ("wrecked", "WO", 1, True, (U, F), "This firearm is Wrecked.", 2),
+        ("wrecked", "OW", 1, True, (F, U), "This firearm is Wrecked.", 2),
+        ("dry", "OO", 0, True, (U, U), "No paper cartridges.", 2),
+        ("grit", "EE", 2, True, (F, F), "No ammunition left.", 2),
+        ("regain", "OE", 2, False, (U, U), "Free a hand to reload.", 1)]:
+    label = hands24("1 shot" if count == 1 else "×" + str(count), setup, costs, why)
+    row = dict(setup=setup, actorName="Test", stock=dict(paperCartridges=paper), handling=handling,
+               cursorDecision=dict(label=label, stable=True, count=count))
+    name = mode + " " + setup
+    check("CurrentPaidLabel24", name, row, [mode, count])
+    for wrong in ((F, F), (U, U), (costs[1], costs[0])):
+        if wrong != costs:
+            stale = deepcopy(row)
+            stale["cursorDecision"]["label"] = hands24("1 shot" if count == 1 else "×" + str(count), setup, wrong, why)
+            check("CurrentPaidLabel24", name + " priced " + "/".join(wrong), stale, [mode, count], False)
+    check("CurrentPaidLabel24", name + " unstable", dict(row, cursorDecision=dict(row["cursorDecision"], stable=False)), [mode, count], False)
+for key, mode, setup, paper, free, costs, why, count in [
+        ("zeroCursor", "grit", "EE", 2, False, (U, U), "Free a hand to reload.", "×0"),
+        ("zeroCursor", "regain", "OE", 2, False, (U, U), "Free a hand to reload.", "1 shot"),
+        ("cursor", "autoPaid", "EP", 1, True, (F, F), "One infused shot per round.", "1 shot"),
+        ("cursor", "autoPaid", "EP", 0, True, (U, U), "One infused shot per round.", "1 shot")]:
+    first = "Empty" if mode == "grit" else "Loaded · Paper · Ordinary" if key == "zeroCursor" else "Empty"
+    second = "Empty" if key == "zeroCursor" else "Loaded · Paper · Infused"
+    label = (count + " · Main hand · " + first + "\nNext reload · Paper · " + costs[0] + "\nOff hand · " + second +
+             "\nNext reload · Paper · " + costs[1] + "\n" + why)
+    row = {"setup": setup, "stock": dict(paperCartridges=paper), "handling": True, "zeroFree": free,
+           key + "Decision": dict(label=label, stable=True)}
+    check("CurrentHands22", key + " " + mode + " stock " + str(paper), row, [key, mode])
+    stale = deepcopy(row)
+    stale[key + "Decision"]["label"] = label.replace("· " + costs[0], "· " + (F if costs[0] == U else U))
+    check("CurrentHands22", key + " " + mode + " stock " + str(paper) + " old price", stale, [key, mode], False)
+for test, reason, count in [("both-off", "Both pistols are Wrecked.", "×0"), ("both-on", "Both pistols are Wrecked.", "×0"),
+                            ("empty", "No paper cartridges.", "×0"), ("limb", "Only non-firearm attacks are available.", "1 attack"),
+                            ("class", "This character cannot fire this weapon right now.", "×0")]:
+    load, supply = ("Loaded · Paper · Ordinary", "Basic") if test == "class" else ("Empty", "Paper")
+    def refusal(cost):
+        state = load + "\nNext reload · " + supply + " · " + cost
+        return count + " · Main hand · " + state + "\nOff hand · " + state + "\n" + reason
+    check("Refusal24", test, dict(cursorDecision=dict(label=refusal(U), stable=True)), [test])
+    check("Refusal24", test + " old price", dict(cursorDecision=dict(label=refusal("Standard" if test == "class" else F), stable=True)), [test], False)
+    check("Refusal24", test + " unstable", dict(cursorDecision=dict(label=refusal(U), stable=False)), [test], False)
+
 rules = ["gun-chemist-ui-rules-"+key+".png" for key in
          ("basic","paper","flare","dragon","feature","kit","empty","wrecked","broken","trained","broken-stowed","ordinary","stable","expired","stowed","transferred","breath")]
 new_cards = ["breath-stowed", "breath-reequipped", "breath-unloaded"]

@@ -472,9 +472,15 @@ namespace KmgLoaderCompatHarness
             return (string)row[key+"Decision"]?["label"];
         }
 
+        // Rendered captures predate e65221bd9 and keep their captured prices.
         internal static bool CompleteHands22(JObject row, string key, string mode)
         {
             return MatchCompleteHands22(row,key,mode,false);
+        }
+
+        internal static bool CurrentHands22(JObject row, string key, string mode)
+        {
+            return MatchCompleteHands22(row,key,mode,true);
         }
 
         private static bool MatchCompleteHands22(JObject row, string key, string mode,bool decision)
@@ -487,8 +493,13 @@ namespace KmgLoaderCompatHarness
             string count=zero?(grit?"×0":"1 shot"):reverse?"×2":"1 shot";
             string why=zero?"Free a hand to reload.":
                 reverse?"No ammunition left.":"One infused shot per round.";
-            string expected=count+" · Main hand · "+a+"\nNext reload · Paper · Free\nOff hand · "+b+
-                "\nNext reload · Paper · Free\n"+why;
+            // Current decisions price each hand from the facts at that estimate. At zero
+            // grit the recorded free-hand check is the handling; otherwise holstering is.
+            int stock=(int?)row["stock"]?["paperCartridges"] ?? 0;
+            bool handling=zero ? (bool?)row["zeroFree"]==true : (bool?)row["handling"]==true;
+            string cost=decision ? ReloadCost24('E',stock,handling) : "Free";
+            string expected=count+" · Main hand · "+a+"\nNext reload · Paper · "+cost+"\nOff hand · "+b+
+                "\nNext reload · Paper · "+cost+"\n"+why;
             if (decision && row[key+"Decision"]!=null)
                 return (string)row[key+"Decision"]["label"]==expected && (bool?)row[key+"Decision"]["stable"]==true;
             return (string)row[key]==expected && Visible22((JObject)row[key+"Readback"],(string)row["actor"],
