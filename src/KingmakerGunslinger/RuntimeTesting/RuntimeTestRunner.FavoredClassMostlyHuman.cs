@@ -49,17 +49,18 @@ namespace KingmakerGunslinger.RuntimeTesting
             FavoredClassBridgeScope bridgeScope = FavoredClassHostRaceBridge.Scope;
             // The racial trait works with the favored-class integration off;
             // only the KMG favored-class leaves depend on the integration.
-            bool ready = (integration ? status.Availability == FavoredClassIntegrationAvailability.Published :
+            bool menusAvailable = (integration ? status.Availability == FavoredClassIntegrationAvailability.Published :
                     status.Availability == FavoredClassIntegrationAvailability.IntegrationDisabled) &&
                 host != null && host.Decision.IsReady && leaves != null && mostlyHuman != null && races != null &&
-                FavoredClassRuntime.Profile.MostlyHuman && bridgeScope != null;
+                FavoredClassRuntime.Profile.MostlyHuman;
+            bool ready = menusAvailable && bridgeScope != null;
             assertions.Add(Assertion("fcb-mostly-human-ready",
                 "the exact host is ready, the Mostly Human trait is registered with its control on, and its ancestry bridge is scoped (with the favored-class integration on or off)",
                 status + ";mostlyHuman=" + (mostlyHuman != null) + ";profile=" + FavoredClassRuntime.Profile +
                     ";bridge=" + (bridgeScope == null ? "none" : bridgeScope.FavoredClassLeafPrerequisites + "+" +
                         bridgeScope.OtherHumanPrerequisites.Count),
                 ready, "FavoredClassIntegrationStatusRegistry, FavoredClassHostRaceBridge.Scope, FavoredClassRuntime.Profile"));
-            if (!ready)
+            if (!ready && !(menusAvailable && integration))
                 return CreateResult(RuntimeTestStatuses.Fail, assertions, null);
             object player = ReadExactMember(Kingmaker.Game.Instance, "Player");
             object state = ReadExactMember(Kingmaker.Game.Instance, "State");
@@ -80,10 +81,23 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 evidence["graph"] = DescribeMostlyHumanGraph(mostlyHuman, races, graphFailures);
                 var context = new FcbMostlyHumanContext(host, leaves, mostlyHuman, races);
-                evidence["identity"] = RunMostlyHumanIdentity(context, committed, identityFailures,
-                    bridgeFailures, evidence);
+                if (ready)
+                {
+                    evidence["traitRefresh"] = ObserveMostlyHumanDescriptions(mostlyHuman,
+                        bridgeScope.FavoredClassLeafPrerequisites, bridgeFailures);
+                    evidence["identity"] = RunMostlyHumanIdentity(context, committed, identityFailures,
+                        bridgeFailures, evidence);
+                    evidence["heritages"] = RunMostlyHumanHeritages(context, heritageFailures, integration);
+                }
+                else
+                {
+                    // A failed bridge must still fail this scenario. Collect the
+                    // separate Gunslinger choices before returning the failure.
+                    identityFailures.Add("Ancestry bridge unavailable.");
+                    bridgeFailures.Add("Ancestry bridge unavailable.");
+                    heritageFailures.Add("Ancestry bridge unavailable.");
+                }
                 evidence["gunslingerMenus"] = RunMostlyHumanGunslingerMenus(context, menuFailures, integration);
-                evidence["heritages"] = RunMostlyHumanHeritages(context, heritageFailures, integration);
             }
             catch (Exception exception)
             {
@@ -657,6 +671,42 @@ namespace KingmakerGunslinger.RuntimeTesting
             return result;
         }
 
+        // Exercise the same registered localized facts, without changing the host
+        // or the ancestry permissions. Always put the original references back.
+        private static JArray ObserveMostlyHumanDescriptions(ElementalMostlyHumanBlueprintSet set,
+            int prerequisites, IList<string> failures)
+        {
+            var access = BlueprintUnitFactAccess.Resolve();
+            var traits = set.Races.Select(race => race.Trait).ToArray();
+            var saved = traits.Select(trait => access.GetDescription(trait)).ToArray();
+            var before = traits.Select(trait => trait.Description).ToArray();
+            var rows = new JArray();
+            try
+            {
+                ElementalMostlyHumanBlueprints.RefreshTraitDescriptions(set, 0);
+                var withdrawn = traits.Select(trait => trait.Description).ToArray();
+                ElementalMostlyHumanBlueprints.RefreshTraitDescriptions(set, prerequisites);
+                for (int i = 0; i < traits.Length; i++)
+                {
+                    string restored = traits[i].Description;
+                    string race = set.Races[i].Definition.RaceName;
+                    rows.Add(new JObject { ["race"] = race, ["before"] = before[i],
+                        ["withdrawn"] = withdrawn[i], ["restored"] = restored });
+                    if (!ReferenceEquals(traits[i], set.Races[i].Trait) ||
+                        !before[i].Contains("choose human favored class bonuses") ||
+                        withdrawn[i].Contains("favored class") || !withdrawn[i].Contains("both human and") ||
+                        restored != before[i])
+                        failures.Add(race + " trait did not follow withdrawal and restoration of human choices.");
+                }
+            }
+            finally
+            {
+                for (int i = 0; i < traits.Length; i++)
+                    access.RestoreDescription(traits[i], saved[i]);
+            }
+            return rows;
+        }
+
         private JArray RunMostlyHumanGunslingerMenus(FcbMostlyHumanContext context, IList<string> failures,
             bool integration)
         {
@@ -690,6 +740,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                             .Select(pair => pair.Effect.Id).Distinct().OrderBy(value => value, StringComparer.Ordinal)
                             .ToArray();
                         row["offered"] = new JArray(offered);
+                        if (isTrait)
+                        {
+                            string description = ancestry.Trait.Description;
+                            bool gritOffered = offered.Contains(grit.Effect.Id);
+                            row["traitDescription"] = description;
+                            row["humanGritOffered"] = gritOffered;
+                            if (gritOffered && !description.Contains("choose human favored class bonuses"))
+                                failures.Add(ancestry.Definition.RaceName + " offers human grit without explaining human access.");
+                        }
                         var expected = new List<string>();
                         if (integration && isTrait) expected.Add(grit.Effect.Id);
                         if (integration && ancestry.Definition.Race == ElementalHeritageRace.Ifrit)
