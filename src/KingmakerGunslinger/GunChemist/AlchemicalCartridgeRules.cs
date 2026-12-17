@@ -21,8 +21,7 @@ namespace KingmakerGunslinger.GunChemist
     /// </summary>
     internal static class AlchemicalCartridgeRules
     {
-        internal const string SharedAllowance = "Each crafter can make one batch per rest, shared across basic ammunition, " +
-            "Paper Cartridges, Flare Cartridges and Dragon's Breath Cartridges.";
+        internal const string SharedAllowance = "Each gunsmith can craft one batch per rest across all ammunition recipes.";
 
         internal static string FailureMessage(Exception failure)
         {
@@ -50,7 +49,7 @@ namespace KingmakerGunslinger.GunChemist
             if (!hasGunsmithing) return "Requires the Gunsmithing feat.";
             if (inCombat) return "Cannot craft in combat.";
             if (!consciousAndAble) return "Cannot craft now.";
-            if (alreadyCraftedThisRest) return "Already crafted this rest.";
+            if (alreadyCraftedThisRest) return "You can craft more ammunition after resting.";
             if (!hasGunsmithKit) return "Need a Gunsmith's Kit.";
             if (!hasEnoughGold) return "Not enough gold.";
             return null;

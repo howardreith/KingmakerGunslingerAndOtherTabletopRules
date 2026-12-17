@@ -66,7 +66,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create("KMG.Gunslinger.Gunsmithing.Name", "Gunsmithing"),
                 LocalizationService.Create("KMG.Gunslinger.Gunsmithing.Description",
-                    "You can repair a Broken firearm to Normal with one full-round Repair Firearm action outside combat using a reusable Gunsmith's Kit; nothing is consumed and surviving loaded ammunition is preserved. Damaged carried firearms (including Wrecked ones) are also restored to Normal automatically after a completed full rest. Outside combat, each crafter can use the kit for one batch per rest. Choose 22 gp for 20 Black Powder Charges plus 20 Lead Balls, 24 gp for 20 Paper Cartridges, 20 gp for 20 Flare Cartridges or 80 gp for 20 Dragon's Breath Cartridges. Gunslingers gain this feature automatically at 1st level."), null);
+                    "With a Gunsmith’s Kit, you can repair a broken firearm as a full-round action or craft one batch per rest of any ammunition type. Both tasks require you to be out of combat.\n\nWhen you complete a full rest with your kit, you repair all broken and wrecked firearms the party carries."), null);
             return feature;
         }
     }

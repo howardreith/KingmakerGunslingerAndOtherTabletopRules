@@ -33,7 +33,7 @@ namespace KingmakerGunslinger.Reloading
     internal static class FirearmReloadHandPolicy
     {
         internal const string BlockedReason =
-            "Both hands are occupied. Put one weapon away first to free a hand for reloading.";
+            "Free a hand to reload.";
 
         internal static ReloadHandDecision Evaluate(
             bool firearmIsTwoHanded,

@@ -28,7 +28,7 @@ namespace KingmakerGunslinger.Blueprints
         internal const string AbilitySymbol = "KMG.Ammunition.UsePaperCartridges";
         internal const string DisplayName = "Use Paper Cartridges";
         internal const string Description =
-            "Select Paper Cartridges for future firearm reloads. Each cartridge replaces loose powder and shot, reduces reload time by one step, and increases that loaded shot's misfire value by 1. There is no fallback to loose ammunition when cartridges run out. Toggling this mode does not alter an already loaded chamber.";
+            "A paper cartridge holds black powder and shot in a twist of waxed paper. It reduces the time to reload an early firearm by one step but increases its misfire value by 1.\n\nA full-round action becomes a standard action, a standard action becomes a move action, and a move action becomes a free action.";
 
         internal static PaperCartridgeModeBlueprintSet Register(BlueprintRegistry registry,
             BasicAmmunitionBlueprintSet ammunition)

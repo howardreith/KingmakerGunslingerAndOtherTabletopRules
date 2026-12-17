@@ -115,7 +115,7 @@ namespace KingmakerGunslinger.Gunsmithing
             }
             if (ability.Caster.HasFact(m_UsedMarker))
             {
-                reason = "Already crafted this rest.";
+                reason = "You can craft more ammunition after resting.";
                 return false;
             }
             var player = Game.Instance == null ? null : Game.Instance.Player;

@@ -50,7 +50,23 @@ namespace KingmakerGunslinger.Firing
                 "Full round", "Unavailable", "Flare", "Paper", "Dragon’s Breath", "Free once", "No loose ammunition.",
                 "No paper cartridges.", "No flare cartridges.", "No dragon's breath cartridges." })
                 Text[value] = LocalizationService.Create("KMG.Firearm.Preview." +
-                    new string(value.Where(char.IsLetterOrDigit).ToArray()), value);
+                    new string(value.Where(char.IsLetterOrDigit).ToArray()), PreviewEnglish(value));
+        }
+
+        // Existing English tokens also identify released localization keys.
+        private static string PreviewEnglish(string value)
+        {
+            switch (value)
+            {
+                case "Expired": return "Infusion expired";
+                case "Dragon’s Breath requires the cone action.":
+                    return "Use the Dragon’s Breath action to fire this cartridge.";
+                case "No area dispel or alchemical damage. Only the splash rider applies.":
+                    return "Only the discovery’s splash effect applies. The cone cannot dispel or deal extra alchemical damage.";
+                case "No ordnance effect on a cone. Dispelling requires a direct hit.":
+                    return "Dispelling requires a direct hit. This cone gains no benefit from the infusion.";
+                default: return value;
+            }
         }
 
         internal static string T(string value)

@@ -23,13 +23,13 @@ namespace KingmakerGunslinger.Reloading
                 case FirearmReloadPlanStatus.MixedAmmunition:
                     return "That firearm has different ammunition loaded.";
                 case FirearmReloadPlanStatus.IncompatibleAmmunition:
-                    return "That ammunition cannot reload this firearm.";
+                    return "Choose ammunition that fits this firearm.";
                 default:
                     return "Cannot reload now.";
             }
         }
 
-        private static string MissingAmmunition(ReloadAmmunitionProfile profile)
+        internal static string MissingAmmunition(ReloadAmmunitionProfile profile)
         {
             switch (profile == null ? ReloadAmmunitionSourceKind.LooseBasic : profile.SourceKind)
             {
@@ -48,6 +48,12 @@ namespace KingmakerGunslinger.Reloading
 
         internal static void Remember(string reason)
         {
+            switch (reason)
+            {
+                case "No paper cartridges.": reason = "Out of paper cartridges. Turn off Use Paper Cartridges to load loose ammunition."; break;
+                case "No flare cartridges.": reason = "Out of flare cartridges. Turn off cartridges to load loose ammunition."; break;
+                case "No dragon's breath cartridges.": reason = "Out of Dragon’s Breath cartridges. Turn off cartridges to load loose ammunition."; break;
+            }
             _lastReason = PlayerFacingTextPolicy.IsScreenSafe(reason) ?
                 reason : "Cannot reload now.";
         }

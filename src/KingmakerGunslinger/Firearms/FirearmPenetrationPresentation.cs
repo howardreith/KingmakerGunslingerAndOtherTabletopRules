@@ -18,7 +18,7 @@ namespace KingmakerGunslinger.Firearms
                 ? "its first five range increments"
                 : "its first range increment";
             return string.Format(CultureInfo.InvariantCulture,
-                "{0} are resolved against touch AC out to {1:0} ft. ({2}), and against normal AC at greater distances.",
+                "{0} target touch AC within {2} (normally {1:0} ft.) and normal AC at greater distances.",
                 attacks, range, window);
         }
     }

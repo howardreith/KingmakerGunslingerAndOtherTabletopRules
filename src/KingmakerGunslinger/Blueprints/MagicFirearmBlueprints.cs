@@ -203,6 +203,8 @@ namespace KingmakerGunslinger.Blueprints
         {
             string penetration = FirearmPenetrationPresentation.Describe(
                 definition);
+            if (definition.Kind == FirearmKind.Blunderbuss)
+                penetration = "With Scatter Shot, this blunderbuss fires pellets in a 15-foot cone. " + penetration;
             return string.IsNullOrWhiteSpace(spec.Description) ? penetration :
                 spec.Description + " " + penetration;
         }

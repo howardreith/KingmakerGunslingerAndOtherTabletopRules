@@ -158,6 +158,18 @@ namespace KingmakerGunslinger.DomainTests
                 "Cannot craft now." })
                 Assertions.True(PlayerFacingTextPolicy.IsScreenSafe(message),
                     "A concise player reason was rejected: " + message);
+            foreach (var profile in new[] { ReloadAmmunitionProfileCatalog.LooseBasic,
+                ReloadAmmunitionProfileCatalog.PaperCartridge, ReloadAmmunitionProfileCatalog.FlareCartridge,
+                ReloadAmmunitionProfileCatalog.DragonsBreathCartridge })
+            {
+                string preview = ReloadPlayerFacingReasonPolicy.MissingAmmunition(profile);
+                ReloadPlayerFacingReasonPolicy.Remember(preview);
+                string warning = ReloadPlayerFacingReasonPolicy.CurrentOrFallback();
+                Assertions.True(preview.StartsWith("No ") && (profile == ReloadAmmunitionProfileCatalog.LooseBasic
+                    ? warning == "No loose ammunition."
+                    : warning.StartsWith("Out of ") && warning.Contains("load loose ammunition.")),
+                    "Keep the preview short and show the remedy on failure for " + profile.SourceKind);
+            }
             foreach (string diagnostic in new[] {
                 "Requires one unambiguous equipped firearm; unit=abc",
                 "System.InvalidOperationException: broken",
@@ -430,7 +442,7 @@ namespace KingmakerGunslinger.DomainTests
             foreach (string token in new[] { "KMG.Ammunition.PaperCartridge",
                 "Paper Cartridge", "PaperCartridgeCost = 12",
                 "PaperCartridgeWeight = 0f", "ComponentsArray = Array.Empty<BlueprintComponent>()",
-                "Reduces reload time by one step", "increases misfire by 1" })
+                "reduces the time to reload an early firearm by one step", "misfire value by 1 for that shot" })
                 Assertions.True(source.Contains(token), "paper item contract: " + token);
             Assertions.False(source.Contains("Dragon"), "no unrelated cartridge");
         }
@@ -552,7 +564,9 @@ namespace KingmakerGunslinger.DomainTests
             string mode = File.ReadAllText(Path.Combine(root, "src", "KingmakerGunslinger",
                 "Blueprints", "PaperCartridgeModeBlueprints.cs"));
             foreach (string token in new[] { "BlueprintActivatableAbility", "IsOnByDefault = false",
-                "AbilityActivationType.Immediately", "There is no fallback",
+                "AbilityActivationType.Immediately", "reload an early firearm by one step",
+                "misfire value by 1", "full-round action becomes a standard action",
+                "standard action becomes a move action", "move action becomes a free action",
                 "DeactivateIfCombatEnded = false", "HiddenInUi",
                 "marker.FxOnStart = new PrefabLink()",
                 "marker.FxOnRemove = new PrefabLink()",

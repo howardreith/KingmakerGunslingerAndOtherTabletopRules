@@ -78,10 +78,10 @@ namespace KingmakerGunslinger.DomainTests
                 !feature.Contains("overhaulAbility"),
                 "Gunsmithing must grant exactly one maintenance ability.");
             Assertions.True(
-                feature.Contains("repair a Broken firearm to Normal") &&
-                feature.Contains("outside combat") &&
-                feature.Contains("completed full rest") &&
-                feature.Contains("reusable Gunsmith's Kit"),
+                feature.Contains("repair a broken firearm as a full-round action") &&
+                feature.Contains("out of combat") && feature.Contains("one batch") &&
+                feature.Contains("complete a full rest with your kit") &&
+                feature.Contains("all broken and wrecked firearms"),
                 "The Gunsmithing feature text no longer describes out-of-combat Broken-only repair plus full-rest restoration.");
             string crafting = Read("src/KingmakerGunslinger/Blueprints",
                 "GunsmithingCraftingBlueprints.cs");
@@ -197,13 +197,12 @@ namespace KingmakerGunslinger.DomainTests
                 "GunsmithingSupplyBlueprints.cs");
             string kit = Read("src/KingmakerGunslinger/Blueprints",
                 "FirearmRepairKitBlueprints.cs");
-            Assertions.True(supply.Contains("Reusable tool") &&
-                supply.Contains("repair a Broken firearm") &&
-                supply.Contains("It is never consumed.") &&
-                supply.Contains("completed full rest"),
-                "The Gunsmith's Kit description no longer documents repair reuse and rest-only Wrecked recovery.");
-            Assertions.True(supply.Contains("Obsolete: no longer used or sold") &&
-                kit.Contains("Obsolete: no longer used or sold"),
+            Assertions.True(supply.Contains("reusable kit") &&
+                supply.Contains("repair broken firearms and craft ammunition outside combat") &&
+                supply.Contains("During a full rest the gunsmith also restores wrecked firearms"),
+                "The kit explains reuse, field repairs and full-rest recovery.");
+            Assertions.True(supply.Contains("old kit can no longer be used") &&
+                kit.Contains("old kit can no longer be used"),
                 "A retired consumable kit is not clearly marked obsolete.");
             Assertions.True(kit.Contains("BasicAmmunitionBlueprints.NativeDiamondDustGuid"),
                 "The obsolete kit lost its native template isolation.");

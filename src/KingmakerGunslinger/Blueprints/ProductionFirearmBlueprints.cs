@@ -202,19 +202,22 @@ namespace KingmakerGunslinger.Blueprints
         {
             string localizationStem = "KMG.Item." + spec.DisplayName.Replace(" ", string.Empty);
             string descriptionText = spec.Definition.IsScatter
-                ? "This firearm fires lead balls driven by black powder, or pellets in a 15-foot cone with Scatter Shot. It can misfire, and it must be reloaded to fire again."
-                : "This firearm fires lead balls driven by black powder. It can misfire, and it must be reloaded to fire again.";
-            descriptionText += " " + FirearmPenetrationPresentation.Describe(
-                spec.Definition);
+                ? "A blunderbuss fires a single lead ball or sprays pellets in a 15-foot cone with Scatter Shot. Like other early firearms, it can misfire. Reloading normally takes a full-round action."
+                : spec.Definition.Kind == FirearmKind.Pistol ? "This single-shot pistol fires a lead ball driven by black powder. Reloading normally takes a standard action."
+                : spec.Definition.Kind == FirearmKind.Musket
+                    ? "This single-shot musket fires a lead ball driven by black powder. Reloading normally takes a full-round action."
+                    : "This single-shot rifle fires a lead ball driven by black powder. Reloading normally takes a move action.";
             if (FirearmCapacityContainment.IsContainedLegacy(spec))
-                descriptionText += " Unsupported legacy firearm: this mod cannot keep track of a six-round cylinder, so it cannot be equipped.";
+                descriptionText = "This six-shot revolver cannot be equipped.";
+            else
+                descriptionText += " " + FirearmPenetrationPresentation.Describe(spec.Definition);
             var name = LocalizationService.Create(localizationStem + ".Name", spec.DisplayName);
             var description = LocalizationService.Create(
                 localizationStem + ".Description",
                 descriptionText);
             var flavor = LocalizationService.Create(
                 localizationStem + ".Flavor",
-                "Black powder, lead shot, and careful maintenance turn this mechanism into a formidable weapon.");
+                "A trace of burnt powder lingers in the barrel.");
 
             BlueprintWeaponType weaponType = registry.Register<BlueprintWeaponType>(
                 weaponTypeSymbol,

@@ -102,16 +102,16 @@ namespace KingmakerGunslinger.Gunsmithing
             }
 
             return restored == 0
-                ? "Full-rest firearm maintenance attempted damaged firearms but every restoration failed; nothing was changed."
+                ? "The party could not repair any damaged firearms during this rest."
                 : string.Format(
-                    "Full-rest maintenance restored {0} firearm{1} to Normal ({2} Broken, {3} Wrecked){4}.",
+                    "The party repaired {0} firearm{1} during the rest ({2} Broken, {3} Wrecked){4}.",
                     restored,
                     restored == 1 ? string.Empty : "s",
                     restoredBroken,
                     restoredWrecked,
                     failed == 0
                         ? string.Empty
-                        : "; " + failed + " restoration" +
+                        : ". " + failed + " repair" +
                             (failed == 1 ? string.Empty : "s") + " failed");
         }
 
@@ -126,11 +126,11 @@ namespace KingmakerGunslinger.Gunsmithing
 
             return status == CompletedRestMaintenanceStatus.NoRepairKit
                 ? string.Format(
-                    "{0} damaged carried firearm{1} could not be maintained: a reusable Gunsmith's Kit is required in the shared inventory.",
+                    "The party needs a Gunsmith's Kit to repair {0} damaged firearm{1}.",
                     damagedCarriedCount,
                     damagedCarriedCount == 1 ? string.Empty : "s")
                 : string.Format(
-                    "{0} damaged carried firearm{1} could not be maintained: no resting gunsmith has the Gunsmithing repair capability.",
+                    "No gunsmith rested with the party to repair {0} damaged firearm{1}.",
                     damagedCarriedCount,
                     damagedCarriedCount == 1 ? string.Empty : "s");
         }

@@ -306,7 +306,7 @@ namespace KmgLoaderCompatHarness
                     {
                         foreach(var w in Frames(sample==0 ? 26 : 12)) yield return w;
                         facts=VisibleTexts().Select(Plain).Where(t=>t!=null &&
-                            (t.Contains("Misfire") || t.Contains("damage die") || t.Contains("per rest") ||
+                            (t.Contains(expected) || t.Contains("Misfire") || t.Contains("damage die") || t.Contains("per rest") ||
                             t.Contains("Dragon's Breath") || t.Contains("Loaded:"))).Distinct().ToArray();
                         attempts.Add(new JObject { ["request"]=attempt+1,["frame"]=Time.frameCount,["text"]=new JArray(facts) });
                         if(facts.Any(t=>t.Contains(expected))) break;
@@ -319,7 +319,9 @@ namespace KmgLoaderCompatHarness
                 }
                 rows[key + "Texts"] = new JArray(facts);
                 foreach (object w in CaptureGc(photos, "rules-" + key)) yield return w;
-                Expect(facts.Any(t => t.Contains(expected)), key + " visible tooltip missing " + expected);
+                Expect(facts.Any(t => t.Contains(expected) &&
+                    (!expected.Contains("natural 1") || !t.Contains(expected + "–"))),
+                    key + " visible tooltip missing " + expected);
             }
             finally { trigger.ShowTooltipManual(false); trigger.OnPointerExit(null); }
             foreach (object w in Frames(10)) yield return w;
@@ -568,8 +570,8 @@ namespace KmgLoaderCompatHarness
                                 words.Split(new[]{"Next reload · Basic"},StringSplitOptions.None).Length==3);
                         if(advice!=null)
                         {
-                            const string standalone="No ordnance effect on a cone. Dispelling requires a direct hit.";
-                            const string combined="No area dispel or alchemical damage. Only the splash rider applies.";
+                            const string standalone="Dispelling requires a direct hit. This cone gains no benefit from the infusion.";
+                            const string combined="Only the discovery’s splash effect applies. The cone cannot dispel or deal extra alchemical damage.";
                             bool paired=advice.StartsWith("paired-",StringComparison.Ordinal);
                             bool dragon=advice.EndsWith("-breath",StringComparison.Ordinal);
                             matching=words.Contains("Main hand") && words.Contains("Loaded · "+(dragon?"Dragon’s Breath":"Basic")+" · Infused") &&
@@ -768,24 +770,24 @@ namespace KmgLoaderCompatHarness
                 }
                 if (group.ToggleState) group.OnClick();
                 var kit = bag.Items.First(i => i.Blueprint == craft.Kit);
-                foreach (object w in InventoryRulesTip(chemist, kit, "kit", "one batch per rest", rows, photos)) yield return w;
-                foreach (object w in InventoryRulesTip(chemist, pistol, "ordinary", ", Misfire 1,", rows, photos)) yield return w;
+                foreach (object w in InventoryRulesTip(chemist, kit, "kit", "repair broken firearms and craft ammunition", rows, photos)) yield return w;
+                foreach (object w in InventoryRulesTip(chemist, pistol, "ordinary", "· Misfire on a natural 1", rows, photos)) yield return w;
                 PrepareLoad(chemist, pistol, resource, next, true);
                 rows["live"] = ItemProof(pistol);
-                foreach (object w in InventoryRulesTip(chemist, pistol, "stable", ", Misfire 0,", rows, photos)) yield return w;
+                foreach (object w in InventoryRulesTip(chemist, pistol, "stable", "· Misfire value 0", rows, photos)) yield return w;
                 Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(40));
-                foreach (object w in InventoryRulesTip(chemist, pistol, "expired", ", Misfire 1,", rows, photos)) yield return w;
+                foreach (object w in InventoryRulesTip(chemist, pistol, "expired", "· Misfire on a natural 1", rows, photos)) yield return w;
                 PrepareLoad(chemist, pistol, resource, next, true);
                 hand.RemoveItem(false);
                 if (!bag.Contains(pistol)) bag.Add(pistol);
-                foreach (object w in InventoryRulesTip(chemist, pistol, "stowed", "Base Misfire 1,", rows, photos)) yield return w;
+                foreach (object w in InventoryRulesTip(chemist, pistol, "stowed", "Base misfire on a natural 1", rows, photos)) yield return w;
                 var other = StarterCompanion(Near(-3f, 2f));
                 Level(other, Blueprint<BlueprintCharacterClass>("class"), null, 1);
                 other.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(pistol);
                 other.Body.CurrentHandEquipmentSetIndex = 0;
                 other.View.HandsEquipment.UpdateAll();
                 rows["otherLive"] = ItemProof(pistol);
-                foreach (object w in InventoryRulesTip(other, pistol, "transferred", ", Misfire 5,", rows, photos)) yield return w;
+                foreach (object w in InventoryRulesTip(other, pistol, "transferred", "· Misfire on a natural 1–5", rows, photos)) yield return w;
                 var cone = new ItemEntityWeapon(Firearm("Blunderbuss"));
                 hand.InsertItem(cone);
                 SetState(cone, EmptyNormal());

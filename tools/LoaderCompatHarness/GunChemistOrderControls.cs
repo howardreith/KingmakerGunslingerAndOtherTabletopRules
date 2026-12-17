@@ -272,7 +272,7 @@ namespace KmgLoaderCompatHarness
                 row["text"] = (string)ProductStatic(Eligibility17, "LastBanner");
                 row["recipient"] = (string)ProductStatic(Eligibility17, "LastBannerActor");
                 row["sender"] = (string)ProductStatic(Eligibility17, "LastBannerRoute");
-                string expected = mode == "cone" ? "Dragon’s Breath requires the cone action." :
+                string expected = mode == "cone" ? "Use the Dragon’s Breath action to fire this cartridge." :
                     chemist ? "One infused shot per round." : "This character cannot fire this weapon right now.";
                 if (chemist)
                 {
@@ -909,7 +909,7 @@ namespace KmgLoaderCompatHarness
                 mode=="twoPaid"?"One infused shot per round.":
                 mode.StartsWith("spent",StringComparison.Ordinal)?(string)row["actorName"]+" already fired an infused shot this round.":
                 mode=="grit"?"No ammunition left.":mode=="regain"?
-                "Both hands are occupied. Put one weapon away first to free a hand for reloading.":"No paper cartridges.";
+                "Free a hand to reload.":"No paper cartridges.";
             string expected=(count==1?"1 shot":"×"+count)+" · Main hand · "+Load(setup[0])+
                 "\nNext reload · Paper · Free\nOff hand · "+Load(setup[1])+"\nNext reload · Paper · Free\n"+why;
             row["expectedLabel"]=expected;

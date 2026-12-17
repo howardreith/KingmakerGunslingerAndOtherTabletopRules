@@ -89,7 +89,7 @@ namespace KingmakerGunslinger.Actions
             {
                 return Rejected(
                     FirearmActionKind.Repair,
-                    "This firearm is Wrecked. A full rest is required.");
+                    "Take a full rest with a gunsmith and a Gunsmith's Kit to repair this wrecked firearm.");
             }
 
             if (state.Condition != FirearmCondition.Broken)

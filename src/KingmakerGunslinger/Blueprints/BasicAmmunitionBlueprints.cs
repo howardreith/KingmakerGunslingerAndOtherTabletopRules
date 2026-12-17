@@ -36,13 +36,13 @@ namespace KingmakerGunslinger.Blueprints
         private const string LeadBallDescription =
             "Use with a black powder charge to load early firearms.";
         internal const string PaperCartridgeDescription =
-            "Combines powder and shot for early firearms. Reduces reload time by one step and increases misfire by 1.";
+            "Using a paper cartridge reduces the time to reload an early firearm by one step and increases its misfire value by 1 for that shot.";
         private const string BlackPowderFlavor =
             "Keep dry, sealed, and well away from sparks.";
         private const string LeadBallFlavor =
             "Simple ammunition, cast to fit a firearm's bore.";
         private const string PaperCartridgeFlavor =
-            "A measured charge and projectile wrapped together for a faster load.";
+            "A paper wrapper sealed with beeswax holds a charge of black powder and a lead ball or a handful of pellets.";
 
         private const int BlackPowderCost = 10;
         private const int LeadBallCost = 1;

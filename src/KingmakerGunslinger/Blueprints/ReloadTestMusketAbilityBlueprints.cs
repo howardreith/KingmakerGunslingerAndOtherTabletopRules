@@ -25,9 +25,7 @@ namespace KingmakerGunslinger.Blueprints
             "KMG.Actions.ReloadStandard", "KMG.Actions.ReloadFullRound" };
 
         private const string Description =
-            "Left-click to manually reload the exact equipped firearm. Right-click enables or disables Kingmaker's automatic Reload Firearm use. " +
-            "Use Paper Cartridges selects cartridges for future reloads; when that mode is active, there is no fallback to loose Black Powder Charges and Lead Balls. " +
-            "The required action is determined from the firearm, Fast Musket, matching Rapid Reload, and the selected ammunition.";
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a free action.\n\nRight-click to turn automatic reloading on or off.";
 
         internal static BlueprintAbility Register(BlueprintRegistry registry,
             ModLogger logger, BlueprintItemWeapon iconSource,

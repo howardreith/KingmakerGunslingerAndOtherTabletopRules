@@ -236,8 +236,8 @@ check("ValidPaidReaction22","extra bound attack",
 for orientation,expected in (
         ("EP", label),
         ("PE","×2 · Main hand · Loaded · Paper · Infused\nNext reload · Paper · Free\nOff hand · Empty\nNext reload · Paper · Free\nNo ammunition left."),
-        ("grit","×0 · Main hand · Empty\nNext reload · Paper · Free\nOff hand · Empty\nNext reload · Paper · Free\nBoth hands are occupied. Put one weapon away first to free a hand for reloading."),
-        ("regain","1 shot · Main hand · Loaded · Paper · Ordinary\nNext reload · Paper · Free\nOff hand · Empty\nNext reload · Paper · Free\nBoth hands are occupied. Put one weapon away first to free a hand for reloading.")):
+        ("grit","×0 · Main hand · Empty\nNext reload · Paper · Free\nOff hand · Empty\nNext reload · Paper · Free\nFree a hand to reload."),
+        ("regain","1 shot · Main hand · Loaded · Paper · Ordinary\nNext reload · Paper · Free\nOff hand · Empty\nNext reload · Paper · Free\nFree a hand to reload.")):
     key = "cursor" if orientation in ("EP","PE") else "zeroCursor"
     args = [key,orientation if key=="zeroCursor" else "autoPaid"]
     ui = dict(source="u",hit="t",cursorTarget="t",cursorType="AttackCursor",focused=True,inGui=False,

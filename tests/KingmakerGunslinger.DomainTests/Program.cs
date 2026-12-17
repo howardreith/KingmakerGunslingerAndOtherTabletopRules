@@ -3898,38 +3898,42 @@ namespace KingmakerGunslinger.DomainTests
             string normal = FirearmConditionPresentation.Describe(FirearmCondition.Normal);
             string broken = FirearmConditionPresentation.Describe(FirearmCondition.Broken);
             string wrecked = FirearmConditionPresentation.Describe(FirearmCondition.Wrecked);
-            Assertions.True(normal.Contains("Normal") && normal.Contains("ordinary use"),
-                "Normal firearm condition presentation is not meaningful.");
+            Assertions.Equal("Normal", normal,
+                "The condition alone cannot establish whether the firearm is loaded.");
             Assertions.True(broken.Contains("Broken") && broken.Contains("increases by 4") &&
                 broken.Contains("Quick Clear") && broken.Contains("Repair Firearm"),
                 "Broken firearm condition presentation omits mechanical recovery guidance.");
             Assertions.True(wrecked.Contains("Wrecked") && wrecked.Contains("cannot fire or reload") &&
-                wrecked.Contains("Repair Firearm") &&
-                wrecked.Contains("Gunsmith's Kit") &&
+                wrecked.Contains("full rest") && wrecked.Contains("Gunsmithing") &&
+                wrecked.Contains("Gunsmith's Kit") && !wrecked.Contains("Repair Firearm") &&
                 !wrecked.Contains("minute") && !wrecked.Contains("Overhaul"),
-                "Wrecked firearm condition presentation omits unified recovery guidance.");
+                "A wrecked firearm requires a gunsmith and kit at rest, never field repair.");
             Assertions.Throws<ArgumentOutOfRangeException>(
                 () => FirearmConditionPresentation.Describe((FirearmCondition)99),
                 "Unknown firearm conditions must fail closed.");
             FirearmDefinition pistol = FirearmDefinitions.CreateEarlyPistol();
+            string pistolBroken = FirearmConditionPresentation.Describe(FirearmCondition.Broken, pistol);
+            string rifleBroken = FirearmConditionPresentation.Describe(FirearmCondition.Broken, FirearmDefinitions.CreateAdvancedRifle());
+            Assertions.True(pistolBroken.Contains("−2") && pistolBroken.Contains("explosion") &&
+                !rifleBroken.Contains("−2") && !rifleBroken.Contains("explosion"), "Broken penalties depend on the weapon.");
             string normalQualities = FirearmConditionPresentation.DescribeQualities(
                 pistol, FirearmState.CreateEmpty());
             string brokenQualities = FirearmConditionPresentation.DescribeQualities(
                 pistol, FirearmStateMachine.ApplyMisfireDamage(
                     FirearmState.CreateEmpty()));
-            Assertions.True(normalQualities.Contains("Base Misfire"), "no invented wielder for an unheld item");
-            Assertions.True(FirearmConditionPresentation.DescribeQualities(pistol, FirearmState.CreateEmpty(), 0).Contains("Misfire 0,"),
+            Assertions.True(normalQualities.Contains("Base misfire"), "no invented wielder for an unheld item");
+            Assertions.True(FirearmConditionPresentation.DescribeQualities(pistol, FirearmState.CreateEmpty(), 0).Contains("Misfire value 0"),
                 "zero is a real effective threshold");
             string dragonPreview = FirearmConditionPresentation.DescribeQualities(pistol, FirearmState.CreateEmpty(), 2, true);
-            Assertions.True(dragonPreview.Contains("either damage die") && !dragonPreview.Contains("Misfire 2"),
+            Assertions.True(dragonPreview.Contains("either damage die") && !dragonPreview.Contains("Misfire on a natural"),
                 "Dragon's Breath has a raw-die rule instead of the ordinary threshold");
-            Assertions.True(normalQualities.Contains("Firearm, Early, One-Handed") &&
+            Assertions.True(normalQualities.Contains("Early firearm · One-Handed") &&
                 normalQualities.Contains("Capacity 1") &&
-                normalQualities.Contains("Condition: Normal") &&
+                normalQualities.Contains("· Normal") &&
                 !normalQualities.Contains("<null>"),
                 "Normal firearm qualities are incomplete.");
-            Assertions.True(brokenQualities.Contains("Misfire 5") &&
-                brokenQualities.Contains("Condition: Broken") &&
+            Assertions.True(brokenQualities.Contains("Base misfire on a natural 1–5") &&
+                brokenQualities.Contains("· Broken") &&
                 !brokenQualities.Contains("<null>"),
                 "Broken firearm qualities are incomplete.");
             Assertions.Throws<ArgumentNullException>(() =>

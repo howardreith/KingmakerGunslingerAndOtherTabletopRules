@@ -12,7 +12,7 @@ namespace KingmakerGunslinger.Enchantments
     {
         internal const string Symbol = "KMG.Enchantments.Seeking";
         internal const string DisplayName = "Seeking";
-        internal const string Description = "Attacks made with this ranged weapon ignore miss chances caused by concealment. Seeking does not reveal unseen creatures or bypass other defenses.";
+        internal const string Description = "A seeking weapon ignores the miss chance from concealment. You must still be able to target the creature, and its other defenses still apply.";
 
         private const BindingFlags Fields = BindingFlags.Instance |
             BindingFlags.NonPublic;

@@ -485,7 +485,7 @@ namespace KmgLoaderCompatHarness
             string a=zero?(grit?"Empty":"Loaded · Paper · Ordinary"):reverse?"Loaded · Paper · Infused":"Empty";
             string b=zero||reverse?"Empty":"Loaded · Paper · Infused";
             string count=zero?(grit?"×0":"1 shot"):reverse?"×2":"1 shot";
-            string why=zero?"Both hands are occupied. Put one weapon away first to free a hand for reloading.":
+            string why=zero?"Free a hand to reload.":
                 reverse?"No ammunition left.":"One infused shot per round.";
             string expected=count+" · Main hand · "+a+"\nNext reload · Paper · Free\nOff hand · "+b+
                 "\nNext reload · Paper · Free\n"+why;
@@ -545,7 +545,7 @@ namespace KmgLoaderCompatHarness
                     SetState(item,t.GetConstructors(Any).Single(c=>c.GetParameters().Length==4).Invoke(new object[]{
                         t.GetField("CurrentSchemaVersion",Any).GetValue(null),1,Member(profile,"LoadedAmmunition"),
                         Enum.Parse(Product("KingmakerGunslinger.Firearms.FirearmCondition"),"Normal")}));
-                    expected="Dragon’s Breath requires the cone action.";
+                    expected="Use the Dragon’s Breath action to fire this cartridge.";
                 }
                 else if(mode=="spent")
                 {

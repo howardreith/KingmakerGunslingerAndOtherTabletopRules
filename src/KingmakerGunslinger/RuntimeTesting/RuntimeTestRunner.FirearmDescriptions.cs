@@ -16,10 +16,10 @@ namespace KingmakerGunslinger.RuntimeTesting
         private RuntimeTestResult RunFirearmDescriptionObservation()
         {
             var assertions = new List<RuntimeTestAssertion>();
-            const string direct = "This firearm fires lead balls driven by black powder. It can misfire, and it must be reloaded to fire again. ";
-            const string scatter = "This firearm fires lead balls driven by black powder, or pellets in a 15-foot cone with Scatter Shot. It can misfire, and it must be reloaded to fire again. ";
-            const string pistolRange = "Attacks with this firearm are resolved against touch AC out to 20 ft. (its first range increment), and against normal AC at greater distances.";
-            const string scatterRange = "Attacks with a lead ball are resolved against touch AC out to 10 ft. (its first range increment), and against normal AC at greater distances.";
+            const string direct = "This single-shot pistol fires a lead ball driven by black powder. Reloading normally takes a standard action. ";
+            const string scatter = "A blunderbuss fires a single lead ball or sprays pellets in a 15-foot cone with Scatter Shot. Like other early firearms, it can misfire. Reloading normally takes a full-round action. ";
+            const string pistolRange = "Attacks with this firearm target touch AC within its first range increment (normally 20 ft.) and normal AC at greater distances.";
+            const string scatterRange = "Attacks with a lead ball target touch AC within its first range increment (normally 10 ft.) and normal AC at greater distances.";
             BlueprintItemWeapon pistol = BlueprintBootstrap.ProductionFirearms.Pistol.Item;
             BlueprintItemWeapon blunderbuss = BlueprintBootstrap.ProductionFirearms.Blunderbuss.Item;
             BlueprintItemWeapon lastWord = BlueprintBootstrap.MagicFirearms.Require(MagicFirearmBlueprints.TheLastWordSymbol).Item;

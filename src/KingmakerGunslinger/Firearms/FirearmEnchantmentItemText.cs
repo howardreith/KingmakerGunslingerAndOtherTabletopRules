@@ -8,8 +8,8 @@ namespace KingmakerGunslinger.Firearms
     internal static class FirearmEnchantmentItemText
     {
         internal const string Reliable =
-            "This weapon's misfire value is 1 lower than it would otherwise be, to a minimum of 0. A natural 1 still misses.";
+            "This firearm’s misfire value decreases by 1, to a minimum of 0. A natural 1 still misses.";
         internal const string Seeking =
-            "This weapon's attacks ignore the miss chance from concealment. It grants no ability to see or target creatures the wielder could not otherwise target, and other defenses still apply.";
+            "Shots from this weapon ignore the miss chance from concealment. You must still be able to target the creature, and its other defenses still apply.";
     }
 }
