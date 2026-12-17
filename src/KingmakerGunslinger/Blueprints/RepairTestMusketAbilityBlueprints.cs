@@ -27,7 +27,7 @@ namespace KingmakerGunslinger.Blueprints
         internal const string ComponentName = "$KMG_RepairTestMusketLogic";
 
         private const string Description =
-            "Outside combat, spend a full-round action with a Gunsmith’s Kit to repair a broken firearm you wield. A wrecked firearm needs a full rest with a gunsmith and a kit.";
+            "Outside combat, spend a full-round action with a Gunsmith’s Kit to repair a broken firearm you wield. You keep the kit and any loaded ammunition. A wrecked firearm needs a full rest with a gunsmith and a kit.";
 
         internal static BlueprintAbility Register(
             BlueprintRegistry registry,

@@ -32,8 +32,9 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(ability.Contains("gunsmithKit.Icon ?? testMusket.Icon") &&
                 !ability.Contains("repairKit.Icon"),
                 "The repair ability builder must not source its icon from a consumable kit.");
-            Assertions.True(ability.Contains("Gunsmith's Kit") &&
-                ability.Contains("is preserved"),
+            Assertions.True(ability.Contains("with a Gunsmith’s Kit") &&
+                ability.Contains("keep the kit and any loaded ammunition") &&
+                ability.Contains("A wrecked firearm needs a full rest"),
                 "The repair description must name the reusable tool and ammunition preservation.");
             string wiring = Read("src/KingmakerGunslinger/Bootstrap",
                 "BlueprintBootstrap.cs");

@@ -238,12 +238,14 @@ namespace KingmakerGunslinger.DomainTests
                 "Gunsmithing failure reasons bypass the screen-text policy.");
             Assertions.True(blueprints.Contains("PaperAbilitySymbol") &&
                 blueprints.Contains("CraftPaperCartridgesAbilityLogic.Create") &&
-                blueprints.Contains("pay 24 gp") &&
+                blueprints.Contains("24 gp to make") &&
+                blueprints.Contains("20 Paper Cartridges.") &&
+                blueprints.Contains("GunChemist.AlchemicalCartridgeRules.SharedAllowance") &&
                 blueprints.Contains("Paper Cartridge craft cost must equal 24 gp."),
                 "paper recipe blueprint");
             Assertions.True(grants.Contains("Facts.Length != 3") &&
                 grants.Contains("paperCraftingAbility") &&
-                grants.Contains("24 gp for 20 Paper Cartridges"),
+                grants.Contains("one batch per rest of any ammunition type"),
                 "shared Gunsmithing grants");
             Assertions.True(sale.Contains("ammo.PaperCartridge"),
                 "paper zero resale");

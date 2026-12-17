@@ -138,7 +138,8 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.True(source.Contains(token),
                     "Eastern generic blueprint source contract is missing: " + token);
             Assertions.True(source.Contains(
-                    "A long cavalry blade designed for sweeping cuts."),
+                    "The long, narrow blade of a nodachi measures a full four feet.") &&
+                !source.Contains("brace against a charge"),
                 "Nodachi must override inherited Brace donor copy with concise local text.");
             string named = File.ReadAllText(Path.Combine(root, "src",
                 "KingmakerGunslinger", "Blueprints",

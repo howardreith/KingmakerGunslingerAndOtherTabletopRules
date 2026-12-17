@@ -467,15 +467,13 @@ namespace KingmakerGunslinger.DomainTests
                 "immunity, delivery, counter, maneuver }" })
                 Assertions.True(builder.Contains(token),
                     "Goblin Dog contact-allergy wiring is missing " + token + ".");
-            Assertions.True(abilities.Contains(
-                    "no Goblinoid subtype fact") &&
-                abilities.Contains(
-                    "exact enumerated set of native goblinoid unit types") &&
-                abilities.Contains(
-                    "natural weapon or unarmed attack deals damage to it") &&
-                abilities.Contains("attempts to grapple it") &&
-                abilities.Contains("Riding contact is omitted") &&
-                abilities.Contains("positive magical healing or remove disease"),
+            Assertions.True(abilities.Contains("wounded by a goblin dog’s bite") &&
+                abilities.Contains("wounding it with an unarmed strike or natural weapon") &&
+                abilities.Contains("attempting to grapple it") &&
+                abilities.Contains("DC 12 Fortitude save") &&
+                abilities.Contains("Kingmaker’s goblinoids are immune") &&
+                abilities.Contains("Magical healing that restores hit points or Remove Disease") &&
+                !abilities.Contains("Riding contact"),
                 "Goblin Dog summon tooltips must disclose every printed trigger, the bounded unit-type exemption and the removal routes.");
             foreach (string token in new[] {
                 "9545a5550d89feb47a84edaeb4e63d0b",

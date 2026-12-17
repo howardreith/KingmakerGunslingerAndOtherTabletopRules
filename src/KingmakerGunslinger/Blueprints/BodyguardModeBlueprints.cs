@@ -56,7 +56,7 @@ namespace KingmakerGunslinger.Blueprints
             "KMG.Feats.InHarmsWayImmediateChargedTurn";
         internal const string BodyguardDisplayName = "Use Bodyguard";
         internal const string BodyguardDescription =
-            "Automatically spend an attack of opportunity when an enemy you threaten attacks an adjacent ally. If your melee attack roll against AC 10 succeeds, your ally gains your Aid Another bonus to AC (normally +2) against that attack.";
+            "Automatically spend an attack of opportunity when an enemy you threaten attacks an adjacent ally. You spend the attack even if the roll fails. If your melee attack roll against AC 10 succeeds, your ally gains your Aid Another bonus to AC (normally +2) against that attack.";
         internal const string InHarmsWayDisplayName = "Use In Harm's Way";
         internal const string InHarmsWayDescription =
             "Requires Use Bodyguard. If an ally is hit despite your successful Bodyguard check, you automatically spend an immediate action to take all the damage and effects. You cannot do this while flat-footed. Acting outside your turn costs your next swift action.";

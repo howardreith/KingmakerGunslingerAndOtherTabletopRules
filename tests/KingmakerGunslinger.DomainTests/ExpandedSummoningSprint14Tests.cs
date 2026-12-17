@@ -269,9 +269,9 @@ namespace KingmakerGunslinger.DomainTests
                     "feature.ComponentsArray = Array.Empty<BlueprintComponent>()"))
                 throw new InvalidOperationException(
                     "Luminescence must carry no components.");
-            if (!builder.Contains("neither reveals nor conceals anything"))
+            if (!builder.Contains("Two glands above the beetle’s eyes shed a steady red glow."))
                 throw new InvalidOperationException(
-                    "Luminescence must say plainly that it does nothing.");
+                    "Luminescence describes only the visible glow, without promising detection.");
             NaturalSummonProfile beetle =
                 ExpandedSummoningNaturalProfiles.For("fire-beetle");
             if (!beetle.Facts.Contains("FireBeetleLuminescence"))

@@ -175,8 +175,8 @@ namespace KingmakerGunslinger.DomainTests
             })
                 Assertions.True(source.Contains(token),
                     "Bodyguard persistent-mode contract lacks: " + token);
-            Assertions.True(source.Contains("attack of opportunity is spent even if") &&
-                source.Contains("full damage and associated effects") &&
+            Assertions.True(source.Contains("You spend the attack even if the roll fails.") &&
+                source.Contains("spend an immediate action to take all the damage and effects") &&
                 !source.Contains("OnlyInCombat = true") &&
                 !source.Contains("IsOnByDefault = true"),
                 "Bodyguard mode presentation or defaults changed.");

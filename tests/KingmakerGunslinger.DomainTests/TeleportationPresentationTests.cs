@@ -165,7 +165,8 @@ namespace KingmakerGunslinger.DomainTests
             var row = new WorldMapPointSpellAction(Point(visits: 3), Origin, Source(), false);
             string value = TeleportContextPresentation.Confirmation(row, TeleportFamiliarity.StudiedCarefully, English);
             foreach (string expected in new[] { "Cast Teleport?", "Caster: caster-a", "Destination: A displayed name", "Available: 1 prepared",
-                "Studied carefully", "Overland visits 3", "On target  94%", "Off target  3%", "Badly off target  2%", "Mishap  1%",
+                "Studied carefully", "Overland visits 3", "On target 94%\nOff target 3%\nBadly off target 2%\nMishap 1%",
+                "Each mishap deals 1d10 damage to every living traveler and forces another roll.",
                 "This consumes one prepared Teleport." }) Assertions.True(value.Contains(expected), "Selected source/destination/table evidence: " + expected);
         }
         internal static void ExactSpellConfirmationHasNoDestinationOdds()

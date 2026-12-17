@@ -88,7 +88,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.Feat.AcadamaeGraduate.Name",
                     "Acadamae Graduate"),
                 LocalizationService.Create("KMG.Feat.AcadamaeGraduate.Description",
-                    "You mastered the art of swift summoning at the Acadamae. You can cast a prepared arcane Conjuration (Summoning) spell that takes a full-round action as a standard action. After each spell you cast this way, attempt a Fortitude save (DC 15 + spell level). On a failure, you become fatigued, or exhausted if already fatigued."),
+                    "You mastered the art of swift summoning at the Acadamae. Turn on Use Acadamae Graduate to cast a prepared arcane Conjuration (Summoning) spell that takes a full-round action as a standard action. After each spell you cast this way, attempt a Fortitude save (DC 15 + spell level). On a failure, you become fatigued, or exhausted if already fatigued."),
                 iconDonor.Icon);
             return feature;
         }
