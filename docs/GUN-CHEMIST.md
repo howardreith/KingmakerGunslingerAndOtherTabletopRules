@@ -1,6 +1,11 @@
 # Gun Chemist: mission record
 
-**[Second playtest and current verification](evidence/gun-chemist/PR290.md) · 16 December.** The selected Reload Firearm action now follows the current infusion
+**[Third playtest verification](evidence/gun-chemist/PLAYTEST-3.md) · 17 December.** The owner superseded F18.
+A legal replacement remains part of the running full attack. Individual reloads and shots still require the exact current target,
+item and hand. A successful infusion blocks a second standalone purchase that round, even before discharge. Ordinary loading remains available.
+A withheld paid shot keeps its expiry and no longer sends a round-limit banner.
+
+**[Second playtest](evidence/gun-chemist/PR290.md) · 16 December.** The selected Reload Firearm action now follows the current infusion
 mode and discovery choices at each successful reload, including automatic preparation between encounters.
 A completed load keeps its own effects. The former uninfused background control now requires one purchase
 for a selected, armed automatic reload. Unrelated background activity cannot purchase an infusion.
@@ -17,7 +22,7 @@ If the captured enemy dies after acceptance but before the automatic opener acts
 
 A reload can schedule a continuation only when the exact delivery commits and the command succeeds. A superseded command cannot interrupt its successor. If the original target is lost while a reaction is outstanding, the old demand loses authority and the replacement must wait for settlement.
 
-A new player order after a misfire can resume its own automatic reload once. A scheduled off-hand attack carries the native two-weapon penalty even when the primary cannot fire. A replacement target may receive a legal ordinary attack, while the original target’s automatic infusion and repeat permission end. A possible future grit recovery does not add guaranteed shots to the preview.
+A new player order after a misfire can resume its own automatic reload once. A scheduled off-hand attack carries the native two-weapon penalty even when the primary cannot fire. A valid replacement can receive the remaining paid or ordinary shots of the same full attack. A possible future grit recovery does not add guaranteed shots to the preview.
 
 **15 December playtest follow-up.** The [player guide](GUN-CHEMIST-PLAYER-GUIDE.md) describes the revised
 preferences, counter, attack availability and crafting actions. The [alpha notes](evidence/gun-chemist/FOLLOW-UP.md)
@@ -32,8 +37,8 @@ The adaptation proposals below still need Howie's decision. Both special cartrid
   A shot already committed carries its delivery even if the deadline passes in flight.
 - Firing authority is checked before Scatter Shot can spend anything. Dead Shot keeps the live item and allowance
   until the probes finish. A committed delivery spends its shot even on a miss.
-- A paid follow-up and an automatic infusion use the same sequence and target rule. The sequence remembers whether
-  its original target started unconscious even if Infuse Full Attack was off. New loss ends repeat permission.
+- Each new attack step checks the current target. A lost target invalidates its pending step. A fresh valid step
+  on the same full attack retains Fast Ordnance. A separate command must qualify independently.
   The ordinary reload remains available when an unrelated prior discharge prevents a fresh infusion.
 - For dual weapons the brain checks feasibility on each availability request. The same equipped items can become
   usable when the marker expires or an ordinary load becomes available.
@@ -323,9 +328,9 @@ with the lab evidence.
   - The first live discharge of a genuine native full attack (`UnitAttack.IsFullAttack`) opens a chain bound to that
     exact command, but only when the wielder's round allowance was still unused. A prior unrelated infused shot in the
     same round therefore cannot start one.
-  - Later live discharges of the same command against the same target continue the chain.
+  - Later live discharges of the same command continue the chain against each legal current target.
   - The chain closes with the command: completion, interruption, denial and cancellation all pass through the native
-    `UnitCommand.OnEnded`, which `UnitAttack` does not override. It also closes on target loss.
+    `UnitCommand.OnEnded`, which `UnitAttack` does not override. A gap during native target selection authorizes no purchase.
   - It grants no extra attack, reload discount, free hand or second standard action, and each infused reload still
     costs one use.
 - **Infuse Full Attack** includes the manual and automatic reloads covered by Infuse Reloads. It can also pay
@@ -389,8 +394,8 @@ with the lab evidence.
    rider keeps its own native save.
 10. Choking Bomb on ordnance keeps the observed native prerequisite: no level requirement (installed 2.1.7b census).
 11. Infuse Reloads and Infuse Full Attack are persistent, mutually exclusive preferences. Each eligible purchase
-    spends one use from the same pool. Either mode can prepare the next load manually or by auto-use, even after this round’s allowance
-    has been spent. Both can buy the opening reload of an accepted player order with an unused allowance.
+    spends one use from the same pool. With a fresh allowance either mode can infuse a manual, selected automatic
+    or opening reload. A committed purchase reserves that opportunity across both hands. It does not spend the shot.
     Other background reloads remain ordinary. Only Infuse Full Attack with Fast Ordnance can buy an eligible reload
     within that same attack sequence. Neither mode grants an attack or makes a paid action free.
     The last use turns both off. The paid round keeps its own effect and deadline. Rest restores availability
