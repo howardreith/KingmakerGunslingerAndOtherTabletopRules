@@ -154,6 +154,14 @@ namespace KingmakerGunslinger.GunChemist
                 UsesRemaining(actor.Descriptor), Purchased(actor.Descriptor));
         }
 
+        // Tooltip forecast for an explicit reload of an empty firearm. It reads the
+        // same purchase window and pool as PrepareReload and changes neither.
+        internal static bool NextReloadBuys(UnitEntityData actor)
+        {
+            if (_set == null || actor == null || !IsGunChemist(actor.Descriptor)) return false;
+            return Firing.OrdnanceBudget.NextReloadBuys(Budget(actor, null, null));
+        }
+
         // Attack preparation only. Explicit reload commands are allowed
         // to load and hold a paid round regardless of the firing marker.
         internal static bool CanFireAfterReload(Kingmaker.UnitLogic.Commands.UnitAttack command)

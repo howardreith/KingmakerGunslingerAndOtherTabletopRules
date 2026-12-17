@@ -51,6 +51,35 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        // Reload Firearm advice describes the next purchase, not the toggles.
+        internal static void ReloadPreviewForecastsThePurchase()
+        {
+            var B = InfusionMode.NextReload;
+            var F = InfusionMode.FullAttack;
+            // allowanceSpent, fast, mode, uses, purchased -> next reload buys
+            var rows = new[]
+            {
+                new { Spent = false, Fast = false, Mode = B, Uses = 3, Bought = true, Buys = false, Why = "Basic already paid this round" },
+                new { Spent = true, Fast = false, Mode = B, Uses = 3, Bought = true, Buys = false, Why = "Basic paid and fired" },
+                new { Spent = false, Fast = false, Mode = B, Uses = 3, Bought = false, Buys = true, Why = "Basic available" },
+                new { Spent = true, Fast = false, Mode = B, Uses = 3, Bought = false, Buys = true, Why = "carried round from an earlier purchase fired" },
+                new { Spent = true, Fast = true, Mode = F, Uses = 3, Bought = true, Buys = true, Why = "Full pays even while unable to fire" },
+                new { Spent = false, Fast = false, Mode = F, Uses = 3, Bought = false, Buys = false, Why = "Full without Fast Ordnance" },
+                new { Spent = false, Fast = true, Mode = B, Uses = 0, Bought = false, Buys = false, Why = "no uses left" },
+                new { Spent = false, Fast = true, Mode = InfusionMode.None, Uses = 3, Bought = false, Buys = false, Why = "toggles off" },
+            };
+            foreach (var row in rows)
+            {
+                var budget = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, row.Spent, row.Fast, false,
+                    row.Mode, row.Uses, row.Bought);
+                Assertions.Equal(row.Buys, KingmakerGunslinger.Firing.OrdnanceBudget.NextReloadBuys(budget), row.Why);
+                Assertions.Equal(row.Uses, budget.Uses, "forecast spends nothing: " + row.Why);
+                Assertions.Equal(row.Bought, budget.Purchased, "forecast opens no window: " + row.Why);
+                Assertions.Equal(row.Buys, KingmakerGunslinger.Firing.OrdnanceBudget.NextReloadBuys(budget),
+                    "repeated reading is stable: " + row.Why);
+            }
+        }
+
         internal static void ChainContinuesForTheCurrentStep()
         {
             Assertions.True(FastOrdnanceRules.ContinuesChain(true, true, true, true, true), "same full attack, same target");

@@ -153,6 +153,13 @@ namespace KingmakerGunslinger.Firing
             return true;
         }
 
+        // Presentation only. The struct is passed by value, so the forecast
+        // spends nothing. Purchase is independent of permission to fire.
+        internal static bool NextReloadBuys(OrdnanceBudget copy)
+        {
+            return copy.Buy(0);
+        }
+
         // Run on a speculative copy. An opening reload can pay even when
         // the wielder has to wait before discharging the resulting round.
         internal bool TryShot(bool primary, bool loaded, int ordinal)

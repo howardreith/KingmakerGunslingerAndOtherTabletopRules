@@ -468,20 +468,26 @@ for action, load in (("scatter", "Basic"), ("breath", "Dragon’s Breath")):
             if action == "breath":
                 labels.append("If the infusion deals damage, add its minimum. Apply splash effects separately.")
             return dict(visibleText=labels)
-        check("ConeTooltipMatches", key, cone(accepted), [key])
+        check("ConeTooltipMatches", key, cone(accepted), [key, True])
+        if action == "scatter":
+            # Reload Firearm after this round's Basic purchase: the next reload is ordinary.
+            quiet = cone("")
+            check("ConeTooltipMatches", key + " ordinary next reload", quiet, [key, False])
+            check("ConeTooltipMatches", key + " promise without purchase", cone(accepted), [key, False], False)
+            check("ConeTooltipMatches", key + " promise without purchase, other wording", cone(rejected), [key, False], False)
         if action == "breath":
             prior = "An infusion adds its minimum damage and splash effects separately."
             wrong = cone(accepted)
             wrong["visibleText"][-1] = prior
-            check("ConeTooltipMatches", key + " unconditional damage", wrong, [key], False)
+            check("ConeTooltipMatches", key + " unconditional damage", wrong, [key, True], False)
             both = cone(accepted)
             both["visibleText"].append(prior)
-            check("ConeTooltipMatches", key + " contradictory damage", both, [key], False)
-        check("ConeTooltipMatches", key + " wrong load", cone(accepted, "Paper"), [key], False)
+            check("ConeTooltipMatches", key + " contradictory damage", both, [key, True], False)
+        check("ConeTooltipMatches", key + " wrong load", cone(accepted, "Paper"), [key, True], False)
         for label, invalid in (("opposite", rejected), ("both", accepted + " " + rejected),
                                ("obsolete", "Dispelling requires a direct hit. This cone gains no benefit from the infusion."),
                                ("missing", ""), ("cut", accepted[:-6])):
-            check("ConeTooltipMatches", key + " " + label, cone(invalid), [key], False)
+            check("ConeTooltipMatches", key + " " + label, cone(invalid), [key, True], False)
 
 mode_key = "GunChemist_InfuseNextReload"
 intro = "Infuse your first eligible manual or automatic reload each round for one daily use."
@@ -509,6 +515,38 @@ for key, current, other, old in [(mode_key, basic, full, intro+" "+tail), (full_
 check("ModeTooltipMatches","old target",dict(visibleText=[full.replace("even after switching targets","against the same target")],truncated=[]),[full_key],False)
 check("ModeTooltipMatches","stale target appended",dict(visibleText=[full,"Only against the same target."],truncated=[]),[full_key],False)
 check("ModeTooltipMatches","missing hands",dict(visibleText=[basic.replace("Both hands share this limit. ","")],truncated=[]),[mode_key],False)
+
+
+# Raw tooltip labels go through the same collection step as the live capture.
+# The earlier keyword filter dropped a separate stale label before matching.
+def captured(*texts, clipped=(), background=(), tooltips=1):
+    labels = [dict(name="Label%d" % i, text=t, truncated=i in clipped, culled=False, tooltip=True)
+              for i, t in enumerate(texts)]
+    labels += [dict(name="Background", text=t, truncated=False, culled=False, tooltip=False) for t in background]
+    return dict(tooltips=tooltips, labels=labels)
+
+
+separate = [
+    ("wait", "If you’ve fired an infused shot this round, wait until next round to infuse another."),
+    ("ordinary follow-ups", "Later reloads in a full attack use ordinary ammunition."),
+    ("full attack restriction", "You can also infuse each reload during the same full attack, even after a kill."),
+]
+for key, title, current in [(mode_key, "Infuse Reloads", basic), (full_key, "Infuse Full Attack", full)]:
+    check("CapturedModeTooltipMatches", key + " clean", captured(title, current), [key])
+    stale = separate + ([("same target", "Only against the same target.")] if key == full_key else [])
+    for label, line in stale:
+        check("CapturedModeTooltipMatches", key + " separate " + label, captured(title, current, line), [key], False)
+        check("CapturedModeTooltipMatches", key + " background " + label, captured(title, current, background=[line]), [key])
+    check("CapturedModeTooltipMatches", key + " clipped title", captured(title, current, clipped=(0,)), [key], False)
+    check("CapturedModeTooltipMatches", key + " rich text", captured("<b>" + title + "</b>", "<color=#fff>" + current + "</color>"), [key])
+    check("CapturedModeTooltipMatches", key + " two tooltips", captured(title, current, tooltips=2), [key], False)
+    check("CapturedModeTooltipMatches", key + " no tooltip", captured(tooltips=0), [key], False)
+hands = "Main hand · Blunderbuss · Loaded · Basic · Infused · Next reload · Dragon’s Breath"
+for advice, line in (("alone-scatter", alone), ("paired-scatter", paired)):
+    check("CapturedConeTooltipMatches", advice + " loaded round", captured("Scatter Shot", hands, line), [advice, True])
+    check("CapturedConeTooltipMatches", advice + " ordinary next reload", captured("Reload Firearm", hands), [advice, False])
+    check("CapturedConeTooltipMatches", advice + " separate stale promise", captured("Reload Firearm", hands, line), [advice, False], False)
+    check("CapturedConeTooltipMatches", advice + " background promise", captured("Reload Firearm", hands, background=[line]), [advice, False])
 rules = ["gun-chemist-ui-rules-"+key+".png" for key in
          ("basic","paper","flare","dragon","feature","kit","empty","wrecked","broken","trained","broken-stowed","ordinary","stable","expired","stowed","transferred","breath")]
 new_cards = ["breath-stowed", "breath-reequipped", "breath-unloaded"]

@@ -388,9 +388,10 @@ namespace KingmakerGunslinger.Firing
                 var live = GunChemistRuntime.PreviewLayer(item);
                 if (!reload && live != null && OrdnanceConversionDamage.ExchangesDamage(live.RiderFlags))
                     text += "\n" + T(AreaWarning(live.ModifierCode));
+                // The toggles alone are not a purchase. A Basic infusion already
+                // bought this round leaves the next reload ordinary.
                 if (reload && info.Supply == SelectedCartridgeSupply.DragonsBreath &&
-                    GunChemistRuntime.DispellingArmed(actor.Descriptor) &&
-                    (GunChemistRuntime.IntentArmed(actor.Descriptor) || GunChemistRuntime.InfuseFullAttackArmed(actor.Descriptor)))
+                    GunChemistRuntime.DispellingArmed(actor.Descriptor) && GunChemistRuntime.NextReloadBuys(actor))
                     text += "\n" + T(AreaWarning(GunChemistRuntime.ArmedModifier(actor.Descriptor)));
             }
         }
