@@ -51,6 +51,127 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        // Reload Firearm advice describes the next purchase, not the toggles.
+        internal static void ReloadPreviewForecastsThePurchase()
+        {
+            var B = InfusionMode.NextReload;
+            var F = InfusionMode.FullAttack;
+            // allowanceSpent, fast, mode, uses, purchased -> next reload buys
+            var rows = new[]
+            {
+                new { Spent = false, Fast = false, Mode = B, Uses = 3, Bought = true, Buys = false, Why = "Basic already paid this round" },
+                new { Spent = true, Fast = false, Mode = B, Uses = 3, Bought = true, Buys = false, Why = "Basic paid and fired" },
+                new { Spent = false, Fast = false, Mode = B, Uses = 3, Bought = false, Buys = true, Why = "Basic available" },
+                new { Spent = true, Fast = false, Mode = B, Uses = 3, Bought = false, Buys = true, Why = "carried round from an earlier purchase fired" },
+                new { Spent = true, Fast = true, Mode = F, Uses = 3, Bought = true, Buys = true, Why = "Full pays even while unable to fire" },
+                new { Spent = false, Fast = false, Mode = F, Uses = 3, Bought = false, Buys = false, Why = "Full without Fast Ordnance" },
+                new { Spent = false, Fast = true, Mode = B, Uses = 0, Bought = false, Buys = false, Why = "no uses left" },
+                new { Spent = false, Fast = true, Mode = InfusionMode.None, Uses = 3, Bought = false, Buys = false, Why = "toggles off" },
+            };
+            foreach (var row in rows)
+            {
+                var budget = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, row.Spent, row.Fast, false,
+                    row.Mode, row.Uses, row.Bought);
+                Assertions.Equal(row.Buys, KingmakerGunslinger.Firing.OrdnanceBudget.NextReloadBuys(budget), row.Why);
+                Assertions.Equal(row.Uses, budget.Uses, "forecast spends nothing: " + row.Why);
+                Assertions.Equal(row.Bought, budget.Purchased, "forecast opens no window: " + row.Why);
+                Assertions.Equal(row.Buys, KingmakerGunslinger.Firing.OrdnanceBudget.NextReloadBuys(budget),
+                    "repeated reading is stable: " + row.Why);
+            }
+        }
+
+        // One actor, one budget, switching weapons: only a gun that can load
+        // Dragon's Breath shows a cost or a promise for that reload.
+        internal static void ReloadPreviewNeedsALegalReload()
+        {
+            var dragon = KingmakerGunslinger.Ammunition.ReloadAmmunitionProfileCatalog.DragonsBreathCartridge;
+            var stock = new KingmakerGunslinger.Ammunition.ReloadAmmunitionInventorySnapshot(10, 10, 0, 0, 2);
+            System.Func<string, string> same = value => value;
+            var fresh = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, false, true, false,
+                InfusionMode.NextReload, 5, false);
+            var paid = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, false, true, false,
+                InfusionMode.NextReload, 5, true);
+            var barred = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, true, true, false,
+                InfusionMode.FullAttack, 5, true);
+            foreach (var gun in new[]
+            {
+                new { Name = "pistol", Definition = KingmakerGunslinger.Firearms.FirearmDefinitions.CreateEarlyPistol(), Legal = false },
+                new { Name = "musket", Definition = KingmakerGunslinger.Firearms.FirearmDefinitions.CreateEarlyMusket(), Legal = false },
+                new { Name = "blunderbuss", Definition = KingmakerGunslinger.Firearms.FirearmDefinitions.CreateEarlyBlunderbuss(), Legal = true },
+            })
+            {
+                var plan = KingmakerGunslinger.Reloading.FirearmReloadPlanner.Evaluate(new object(), new object(),
+                    gun.Definition, KingmakerGunslinger.Firearms.FirearmState.CreateEmpty(), dragon, stock, false, false, 1);
+                Assertions.Equal(gun.Legal, plan.IsAvailable, gun.Name + " can load Dragon's Breath");
+                Assertions.True(plan.Action != KingmakerGunslinger.Reloading.EffectiveReloadAction.Unknown,
+                    gun.Name + " keeps a nominal action even when rejected");
+                foreach (bool lightning in new[] { false, true })
+                {
+                    string cost = KingmakerGunslinger.Firing.AttackPreviewText.NextReloadCost(plan.IsAvailable,
+                        plan.Action, lightning, same);
+                    Assertions.Equal(!gun.Legal, cost == "Unavailable", gun.Name + " cost " + cost);
+                    Assertions.Equal(gun.Legal && lightning && plan.Action != KingmakerGunslinger.Reloading.EffectiveReloadAction.Free,
+                        cost.StartsWith("Free once", System.StringComparison.Ordinal), gun.Name + " free use " + cost);
+                }
+                foreach (var state in new[]
+                {
+                    new { Why = "fresh Basic", Budget = fresh, Buys = true },
+                    new { Why = "Basic already paid", Budget = paid, Buys = false },
+                    new { Why = "Full while firing is barred", Budget = barred, Buys = true },
+                })
+                {
+                    int uses = state.Budget.Uses;
+                    bool first = KingmakerGunslinger.Firing.OrdnanceBudget.NextReloadBuys(state.Budget);
+                    bool second = KingmakerGunslinger.Firing.OrdnanceBudget.NextReloadBuys(state.Budget);
+                    Assertions.True(first == state.Buys && second == state.Buys && state.Budget.Uses == uses,
+                        state.Why + ": reading twice forecasts the same purchase and spends nothing");
+                    Assertions.Equal(gun.Legal && state.Buys, KingmakerGunslinger.Firing.AttackPreviewText.PromisesReloadAdvice(
+                        plan.IsAvailable, true, true, first), gun.Name + ", " + state.Why);
+                }
+            }
+        }
+
+        // The autoPaid fixture: main, off, main with one use and Basic only. The label
+        // reader cannot tell which purchase state the fixture made, so plan both here.
+        internal static void AutoPaidFixtureStatesPlanAsLabelled()
+        {
+            var order = new[] { KingmakerGunslinger.Firing.PlannedAttackHand.Primary,
+                KingmakerGunslinger.Firing.PlannedAttackHand.Secondary, KingmakerGunslinger.Firing.PlannedAttackHand.Primary };
+            System.Func<int, bool, KingmakerGunslinger.Firing.HandResources> hand = (rounds, free) =>
+                new KingmakerGunslinger.Firing.HandResources(rounds, true, free, false);
+            foreach (var row in new[]
+            {
+                // Infused main, empty off: this round's Basic purchase already made (the reversed fixture).
+                new { Why = "reversed, Basic paid", MainLoaded = 1, OffLoaded = 0, MainPaid = true, OffPaid = false, Bought = true,
+                    Paper = 1, MainFree = true, Shots = 2, Limit = KingmakerGunslinger.Firing.AttackLimit.Supply,
+                    Text = "No ammunition left.", Uses = 0, Spent = 1 },
+                // The same pistols with the window reopened: the off reload buys a shot it cannot fire.
+                new { Why = "reversed, Basic available", MainLoaded = 1, OffLoaded = 0, MainPaid = true, OffPaid = false, Bought = false,
+                    Paper = 1, MainFree = true, Shots = 1, Limit = KingmakerGunslinger.Firing.AttackLimit.Paid,
+                    Text = "One infused shot per round.", Uses = 0, Spent = 0 },
+                // Empty main, infused off, one spare: the main reload buys and fires; the off round must wait.
+                new { Why = "forward, one spare", MainLoaded = 0, OffLoaded = 1, MainPaid = false, OffPaid = true, Bought = false,
+                    Paper = 1, MainFree = true, Shots = 1, Limit = KingmakerGunslinger.Firing.AttackLimit.Paid,
+                    Text = "One infused shot per round.", Uses = 1, Spent = 1 },
+                // No paper: the main pistol cannot reload, so its own reason is shown and the off round fires.
+                new { Why = "forward, no paper", MainLoaded = 0, OffLoaded = 1, MainPaid = false, OffPaid = true, Bought = false,
+                    Paper = 0, MainFree = false, Shots = 1, Limit = KingmakerGunslinger.Firing.AttackLimit.Reload,
+                    Text = "No paper cartridges.", Uses = 0, Spent = 0 },
+            })
+            {
+                var budget = new KingmakerGunslinger.Firing.OrdnanceBudget(row.MainPaid, row.OffPaid, false, false, false,
+                    InfusionMode.NextReload, 1, row.Bought);
+                var plan = KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.PlanFullAttack(order,
+                    hand(row.MainLoaded, row.MainFree), hand(row.OffLoaded, true), row.Paper, false, budget);
+                Assertions.Equal(row.Shots, plan.AvailableCount, row.Why + ": shots");
+                Assertions.Equal(row.Limit, plan.Limit, row.Why + ": first limit");
+                Assertions.Equal(row.Text, KingmakerGunslinger.Firing.AttackPreviewText.Limit(plan, false, false, false,
+                    "No paper cartridges."), row.Why + ": reason");
+                Assertions.Equal(row.Uses, plan.NewUses, row.Why + ": projected uses");
+                Assertions.Equal(row.Spent, plan.SuppliesSpent, row.Why + ": projected paper");
+            }
+        }
+
         internal static void ChainContinuesForTheCurrentStep()
         {
             Assertions.True(FastOrdnanceRules.ContinuesChain(true, true, true, true, true), "same full attack, same target");

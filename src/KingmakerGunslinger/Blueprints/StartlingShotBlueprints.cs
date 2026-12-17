@@ -66,7 +66,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.StartlingShot.Buff.Name",
                     "Startled"),
                 LocalizationService.Create("KMG.StartlingShot.Buff.Description",
-                    "Flat-footed until the start of this creature's next turn."),
+                    "This creature loses its Dexterity bonus to AC for 1 round."),
                 null);
             return result;
         }
@@ -79,7 +79,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.StartlingShot.Ability.Name",
                     "Startling Shot"),
                 LocalizationService.Create("KMG.StartlingShot.Ability.Description",
-                    "While you have grit, intentionally miss an enemy with one loaded firearm shot. The shot deals no damage and leaves the target flat-footed until the start of its next turn."),
+                    "While you have at least 1 grit, you can deliberately fire wide as a standard action. The target loses its Dexterity bonus to AC for 1 round."),
                 null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Weapon;
@@ -93,6 +93,7 @@ namespace KingmakerGunslinger.Blueprints
             result.EffectOnEnemy = AbilityEffectOnUnit.Harmful;
             result.EffectOnAlly = AbilityEffectOnUnit.None;
             result.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Special;
+            result.LocalizedDuration = LocalizationService.Create("KMG.Presentation." + result.name + ".Duration", "1 round");
             result.ActionType = UnitCommand.CommandType.Standard;
             result.ResourceAssetIds = Array.Empty<string>();
             var logic = ScriptableObject.CreateInstance<StartlingShotAbilityLogic>();

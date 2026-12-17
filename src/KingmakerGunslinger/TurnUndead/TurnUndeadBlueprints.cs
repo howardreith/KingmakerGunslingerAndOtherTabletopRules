@@ -460,8 +460,7 @@ namespace KingmakerGunslinger.TurnUndead
                 SavingDcText(route, ability.GetComponent<ContextAbilityParamsCalculator>());
             var description = TryCreateChannelDescription(route, ability.name + ".Acquired.Description", price, dc) ??
                 TryCreateChannelDescription(route, "KMG.TurnUndead.AcquiredChannel.Description",
-                    "the uses required by your acquired channel from that channel's own pool (cost can vary)",
-                    "the save DC of your acquired channel") ??
+                    null, null) ??
                 safeDescription;
             fields.Configure(ability, fields.GetDisplayName(ability), description, ability.Icon);
         }
@@ -1369,10 +1368,10 @@ namespace KingmakerGunslinger.TurnUndead
                 // Resolve both required descriptions before constructing the saved Unity objects.
                 var featName = LocalizationService.Create("KMG.Feat.TurnUndead.Name", "Turn Undead", undoText);
                 var featDescription = LocalizationService.Create("KMG.Feat.TurnUndead.Description",
-                    "Requires an acquired ability to channel positive energy. As a standard action, spend the uses required by the acquired channel this action uses to turn undead within 30 feet. Each affected undead attempts a Will save against that channel's DC or flees for 1 minute. Intelligent undead can repeat the save each round. Selective Channel limits the burst to enemy undead. Turning has no healing or damage effect.", undoText);
+                    "As a standard action, use your ability to channel positive energy to drive away undead within 30 feet. Each must succeed at a Will save or flee for 1 minute. Intelligent undead can save again each round. With Selective Channel, only enemy undead are affected.\n\nUse the normal cost and save DC of the channel you choose. Turning neither heals nor harms.", undoText);
                 var fleeingName = LocalizationService.Create("KMG.TurnUndead.Fleeing.Name", "Turned", undoText);
                 var fleeingDescription = LocalizationService.Create("KMG.TurnUndead.Fleeing.Description",
-                    "This undead creature was turned by channeled positive energy and flees in panic. Intelligent undead attempt a new Will save each round to end the effect; mindless undead do not. The effect lasts 1 minute.", undoText);
+                    "This creature is frightened and flees for 1 minute. If intelligent, it can end the effect with a successful Will save each round.", undoText);
                 var fields = BlueprintUnitFactAccess.Resolve();
                 registry.Register(TurnUndeadSourceCatalog.FleeingBuffSymbol, () =>
                 {
@@ -2022,11 +2021,13 @@ namespace KingmakerGunslinger.TurnUndead
 
         private static LocalizedString CreateDescription(string key, string price, string savingDc, ICollection<Action> undo = null)
         {
-            return LocalizationService.Create(key,
-                "Spend " + price + ". Undead within 30 feet must succeed at a Will save against " +
-                savingDc + " or flee for 1 minute. Intelligent undead can save again each round to end the effect. " +
-                "With Selective Channel, only enemy undead are affected. This ability deals no damage and restores no hit points.",
-                undo);
+            string cost = price == null
+                ? "This use of Turn Undead has the same cost and save DC as the channel you chose. "
+                : "Spend " + price + ". ";
+            return LocalizationService.Create(key, cost +
+                "Undead within 30 feet must succeed at a Will save against " +
+                (savingDc ?? "that DC") + " or flee for 1 minute. Intelligent undead can save again each round. " +
+                "Selective Channel spares friendly and neutral undead. Turning neither heals nor harms.", undo);
         }
 
         private static string DescribeShippedPayment(TurnUndeadSourceContract contract, AbilityResourceLogic payment)

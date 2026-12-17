@@ -45,6 +45,8 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
         internal bool HelpfulPublished { get; private set; }
         internal string Detail { get; private set; }
 
+        internal const string InactiveTimeout = "pending-contract-timeout:";
+
         internal string CotwStatus
         { get { return "Call of the Wild: " + Cotw; } }
 
@@ -63,14 +65,24 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
         {
             get
             {
-                if (HelpfulPublished) return "compatible and Helpful published";
-                if (Cotw == OptionalAidAnotherAvailability.Blocked ||
-                    FavoredClass == OptionalAidAnotherAvailability.Blocked)
-                    return "blocked structural contract";
-                if (Cotw == OptionalAidAnotherAvailability.Compatible &&
-                    FavoredClass == OptionalAidAnotherAvailability.Compatible)
-                    return "compatible but module OFF or traits disabled; Helpful not published";
-                return "optional Helpful extension not published";
+                // A missing mod comes first: without Call of the Wild, Favored Class
+                // is reported Blocked although its own version may be fine.
+                if (HelpfulPublished) return "Helpful is available.";
+                if (Cotw == OptionalAidAnotherAvailability.Absent) return "Helpful requires Call of the Wild.";
+                if (FavoredClass == OptionalAidAnotherAvailability.Absent) return "Helpful requires Favored Class.";
+                bool cotwLoading = Cotw == OptionalAidAnotherAvailability.Pending;
+                bool favoredLoading = FavoredClass == OptionalAidAnotherAvailability.Pending;
+                if (cotwLoading || favoredLoading)
+                    return "Helpful is waiting for " + (cotwLoading && favoredLoading ? "Call of the Wild and Favored Class" :
+                        cotwLoading ? "Call of the Wild" : "Favored Class") + " to finish loading.";
+                // A mod that never became active is not a version problem.
+                if (Cotw == OptionalAidAnotherAvailability.Blocked)
+                    return Detail == InactiveTimeout + "cotw-not-active" ? "Helpful requires Call of the Wild to be active." :
+                        "Helpful requires a compatible version of Call of the Wild.";
+                if (FavoredClass == OptionalAidAnotherAvailability.Blocked)
+                    return Detail == InactiveTimeout + "favored-class-not-active" ? "Helpful requires Favored Class to be active." :
+                        "Helpful requires a compatible version of Favored Class.";
+                return "Helpful requires the Bodyguard module and character traits to be enabled.";
             }
         }
     }

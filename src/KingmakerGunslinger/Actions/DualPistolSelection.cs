@@ -33,11 +33,7 @@ namespace KingmakerGunslinger.Actions
         internal const string AbilitySymbol = "KMG.DualPistols.UseOffHandPistol";
         internal const string DisplayName = "Use Off-Hand Pistol";
         internal const string Description =
-            "While you hold two pistols, choose which one your explicit firearm actions use. When active, Reload Firearm, " +
-            "Quick Clear, Repair Firearm, Lightning Reload and firearm deeds that make one shot act on the pistol in your " +
-            "off hand. When inactive they act on the pistol in your main hand (reloading, clearing and repairing use the " +
-            "off-hand pistol when only it needs it). Attacks still use both pistols. During an attack, automatic " +
-            "reloading uses whichever pistol needs a legal reload for its next shot. This choice costs no action.";
+            "Use your off-hand pistol for Reload Firearm, Quick Clear, Repair Firearm, Lightning Reload and single-shot deeds. Switching is free.\n\nWith this off, you favor your main hand. If only the other pistol needs reloading, clearing or repair, you use that one. Normal attacks and automatic reloads still use both pistols as needed.";
         private const string IconDonorGuid = "ac8aaf29054f5b74eb18f2af950e752d"; // native Two-Weapon Fighting
 
         private static readonly object Gate = new object();

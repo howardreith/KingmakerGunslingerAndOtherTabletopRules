@@ -1,7 +1,4 @@
-using System;
-using System.Globalization;
 using System.Threading;
-using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.Diagnostics;
 
 namespace KingmakerGunslinger.BodyguardFeats
@@ -21,80 +18,40 @@ namespace KingmakerGunslinger.BodyguardFeats
             string attacker, int naturalRoll, int attackBonus, bool success,
             int armorClassContribution)
         {
-            string message = string.Format(CultureInfo.InvariantCulture,
-                "Bodyguard: {0} aids {1} against {2}. {3} + {4} = {5} vs AC 10 - {6}{7}.",
-                Normalize(protector, "The protector"),
-                Normalize(ally, "the ally"), Normalize(attacker, "the attacker"),
-                naturalRoll, attackBonus, naturalRoll + attackBonus,
-                success ? "success" : "failed", success ? " (+" +
-                    armorClassContribution.ToString(CultureInfo.InvariantCulture) +
-                    " AC)" : "");
-            return Publish(message, "attempt-log.failed");
+            return Publish(BodyguardLogText.Attempt(protector, ally, attacker, naturalRoll,
+                attackBonus, success, armorClassContribution), "attempt-log.failed");
         }
 
         internal static bool PublishInterception(string protector, string ally,
             string attacker, bool nextTurnSwiftDebt)
         {
-            string message = string.Format(CultureInfo.InvariantCulture,
-                "In Harm's Way: {0} intercepts {1}'s attack on {2}.{3}",
-                Normalize(protector, "The protector"),
-                Normalize(attacker, "The attacker"),
-                Normalize(ally, "the protected ally"), nextTurnSwiftDebt ?
-                    " Swift action owed." :
-                    string.Empty);
-            return Publish(message, "interception-log.failed");
+            return Publish(BodyguardLogText.Interception(protector, ally, attacker, nextTurnSwiftDebt),
+                "interception-log.failed");
         }
 
         internal static bool PublishImmediateUnavailable(string protector,
             string reason)
         {
-            string message = string.Format(CultureInfo.InvariantCulture,
-                "In Harm's Way unavailable for {0}: {1}",
-                Normalize(protector, "The protector"),
-                Explain(reason));
-            return Publish(message, "immediate-unavailable-log.failed");
+            return Publish(BodyguardLogText.ImmediateUnavailable(protector, reason),
+                "immediate-unavailable-log.failed");
         }
 
-        private static bool Publish(string message, string faultCode)
+        private static bool Publish(PlayerCombatLogLine message, string faultCode)
         {
-            _lastMessage = message;
-            if (NativeCombatLog.Publish("bodyguard", faultCode, message,
-                    "The combat reaction committed, but its native combat-log entry failed."))
+            _lastMessage = message.Text;
+            return Record(NativeCombatLog.Publish("bodyguard", faultCode, message,
+                "The combat reaction committed, but its native combat-log entry failed."));
+        }
+
+        private static bool Record(bool published)
+        {
+            if (published)
             {
                 Interlocked.Increment(ref _published);
                 return true;
             }
             Interlocked.Increment(ref _faults);
             return false;
-        }
-
-        private static string Normalize(string value, string fallback)
-        { return string.IsNullOrWhiteSpace(value) ? fallback : value.Trim(); }
-
-        private static string Explain(string reason)
-        {
-            switch (reason)
-            {
-                case "protector-flat-footed":
-                    return "it is flat-footed.";
-                case "immediate-debt-pending-next-turn":
-                    return "its next turn's swift action is already owed.";
-                case "immediate-debt-charged-turn":
-                    return "this turn's swift action is unavailable.";
-                case "swift-action-spent-this-turn":
-                    return "its swift action was already spent.";
-                case "swift-cooldown-active":
-                    return "the swift-action cooldown is active.";
-                case "protector-dead":
-                    return "it is dead.";
-                case "protector-unconscious":
-                    return "it is unconscious.";
-                case "protector-incapacitated":
-                case "protector-unable-to-act":
-                    return "it is incapacitated.";
-                default:
-                    return "the immediate action is unavailable.";
-            }
         }
     }
 }

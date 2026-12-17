@@ -136,7 +136,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintFeatureSelection rapidSelection = registry.Register<BlueprintFeatureSelection>(
                 RapidReloadSelectionSymbol, () => CreateRapidReloadSelection(
                     "Rapid Reload",
-                    "Select a firearm type. Reloading that firearm uses the reduced action listed in its description. Prerequisite: Proficiency with the selected firearm type. Class-granted firearm proficiency satisfies this requirement.",
+                    "Choose a firearm type you are proficient with. Reloading the chosen weapon takes a move action for a pistol or a standard action for a musket or blunderbuss.",
                     rapid, firearmProficiency, scopedProficiencies));
             var dependentSelections = new BlueprintFeatureSelection[DependentNames.Length];
             var dependentChoices = new BlueprintFeature[DependentNames.Length][];
@@ -252,7 +252,7 @@ namespace KingmakerGunslinger.Blueprints
                     proficiencyPrerequisite, bab, bonus };
             }
             string effect = rapid ? ReloadDescription(kind) :
-                "Gain a +1 bonus on attack rolls made with " + kind + " firearms.";
+                WeaponDescription(0, kind);
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create("KMG.Feats." + (rapid ? "RapidReload" : "WeaponFocus") + kind + ".Name",
                     (rapid ? "Rapid Reload (" : "Weapon Focus (") + kind + ")"),
@@ -307,7 +307,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create("KMG.Feats." + DependentSymbolStems[family] + kind + ".Name", name),
                 LocalizationService.Create("KMG.Feats." + DependentSymbolStems[family] + kind + ".Description",
-                    "Gain the " + DependentNames[family] + " benefit with " + kind + " firearms only."), null);
+                    WeaponDescription(family + 1, kind)), null);
             return feature;
         }
 
@@ -401,7 +401,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.Feats.EWPFirearms.Name",
                     "Exotic Weapon Proficiency (Firearms)"),
                 LocalizationService.Create("KMG.Feats.EWPFirearms.Description",
-                    "You retain the registered firearm proficiencies granted by this legacy compatibility fact. It is not available to new characters."),
+                    "You are proficient with firearms. To fire one, you also need the gunslinger’s Grit or the gun chemist’s Alchemical Ordnance class feature."),
                 null);
             return feature;
         }
@@ -426,12 +426,32 @@ namespace KingmakerGunslinger.Blueprints
             return selection;
         }
 
+        internal static string Plural(FirearmKind kind)
+        {
+            return kind == FirearmKind.Blunderbuss ? "blunderbusses" : kind.ToString().ToLowerInvariant() + "s";
+        }
+
+        // The native selector publishes Weapon Focus followed by DependentNames in order.
+        internal static string WeaponDescription(int index, FirearmKind kind)
+        {
+            string weapons = Plural(kind);
+            switch (index)
+            {
+                case 0: return "You gain a +1 bonus on attack rolls with " + weapons + ".";
+                case 1: return "You gain an additional +1 bonus on attack rolls with " + weapons + ". This stacks with Weapon Focus.";
+                case 2: return "You gain a +2 bonus on damage rolls with " + weapons + ".";
+                case 3: return "You gain an additional +2 bonus on damage rolls with " + weapons + ". This stacks with Weapon Specialization.";
+                case 4: return "Double the critical threat range of " + weapons + ".";
+                default: throw new ArgumentOutOfRangeException("index");
+            }
+        }
+
         private static string ReloadDescription(FirearmKind kind)
         {
             return kind == FirearmKind.Pistol
-                ? "Reload this early one-handed firearm as a move action."
+                ? "You can reload a pistol as a move action."
                 : kind == FirearmKind.Musket || kind == FirearmKind.Blunderbuss
-                    ? "Reload this early two-handed firearm as a standard action."
+                    ? "You can reload a " + kind.ToString().ToLowerInvariant() + " as a standard action."
                     : "Reload this advanced firearm as a free action.";
         }
     }

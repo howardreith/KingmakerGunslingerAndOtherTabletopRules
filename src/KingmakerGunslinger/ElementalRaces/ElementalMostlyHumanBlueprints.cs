@@ -187,10 +187,26 @@ namespace KingmakerGunslinger.ElementalRaces
             feature.ComponentsArray = new BlueprintComponent[] { grant };
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create(definition.TraitSymbol + ".Name", definition.TraitName),
-                LocalizationService.Create(definition.TraitSymbol + ".Description",
-                    definition.TraitDescription),
+                LocalizationService.Create(definition.TraitSymbol + ".Description", definition.TraitDescription),
                 null);
             return feature;
+        }
+
+        // Registration precedes the host scan. Keep distinct localization entries so a
+        // later withdrawal can restore the original text without overwriting the pack.
+        internal static void RefreshTraitDescriptions(ElementalMostlyHumanBlueprintSet set, MostlyHumanBonusAccess bonuses)
+        {
+            if (set == null) return;
+            BlueprintUnitFactAccess access = BlueprintUnitFactAccess.Resolve();
+            foreach (var ancestry in set.Races)
+            {
+                string description = ancestry.Definition.DescribeTrait(bonuses);
+                if (ancestry.Trait.Description == description) continue;
+                string key = ancestry.Definition.TraitSymbol + ".Description" +
+                    (bonuses == MostlyHumanBonusAccess.Full ? ".WithHumanBonuses" :
+                        bonuses == MostlyHumanBonusAccess.GunslingerGrit ? ".WithHumanGrit" : string.Empty);
+                access.SetDescription(ancestry.Trait, LocalizationService.Create(key, description));
+            }
         }
 
         private static BlueprintFeatureSelection CreateSelection(

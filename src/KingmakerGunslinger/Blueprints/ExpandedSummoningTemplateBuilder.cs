@@ -70,7 +70,11 @@ namespace KingmakerGunslinger.Blueprints
                     "." + band + ".Name", kind + " Template"),
                 LocalizationService.Create("KMG.ExpandedSummoning.Template." + kind +
                     "." + band + ".Description",
-                    kind + " resistances and alignment-bypassed damage reduction."),
+                    "This creature has resistance " + value + " to " +
+                    (celestial ? "acid, cold and electricity" : "cold and fire") +
+                    " and DR " + value + (celestial ? "/evil." : "/good.") +
+                    (SummonTemplateBandPolicy.GrantsSpellResistance(band)
+                        ? " Its spell resistance equals 5 + its CR." : "")),
                 null);
         }
 
@@ -96,8 +100,8 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.ExpandedSummoning.Smite." + kind +
                     ".Name", kind + " Smite Available"),
                 LocalizationService.Create("KMG.ExpandedSummoning.Smite." + kind +
-                    ".Description", "Consumed after the first successful attack " +
-                    "against an opposed-alignment creature."), null);
+                    ".Description", "Against " + (celestial ? "evil" : "good") +
+                    " creatures, the summoned creature adds its Charisma bonus to attack rolls. Its first weapon hit against such a foe deals extra damage equal to its Hit Dice and ends the smite."), null);
         }
 
         private static ContextValue Simple(int value)

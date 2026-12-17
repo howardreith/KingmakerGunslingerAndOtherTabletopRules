@@ -61,7 +61,7 @@ namespace KingmakerGunslinger.DomainTests
                 State(FirearmCondition.Wrecked), true, false);
             Assertions.False(decision.IsAvailable,
                 "A Wrecked firearm must never be field-repair eligible.");
-            Assertions.Equal("This firearm is Wrecked. A full rest is required.", decision.Reason,
+            Assertions.Equal("Take a full rest with a gunsmith and a Gunsmith's Kit to repair this wrecked firearm.", decision.Reason,
                 "Wrecked has one exact contextual rejection.");
         }
 

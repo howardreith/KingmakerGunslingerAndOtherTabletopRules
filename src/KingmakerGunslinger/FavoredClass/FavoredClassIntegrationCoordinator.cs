@@ -134,6 +134,7 @@ namespace KingmakerGunslinger.FavoredClass
             if (context == null)
                 return true;
             CompleteMostlyHumanIcons(context);
+            bool bridgeResolved = existing != null;
             FavoredClassPublication publication = null;
             try
             {
@@ -179,6 +180,7 @@ namespace KingmakerGunslinger.FavoredClass
                 // trait, not of the favored-class integration: its scope is
                 // prepared whenever the exact host is ready.
                 PrepareAncestryBridge(context, host);
+                bridgeResolved = true;
                 if (!profile.IntegrationEnabled)
                 {
                     FavoredClassRuntime.DeactivateHost("integration-disabled");
@@ -323,9 +325,41 @@ namespace KingmakerGunslinger.FavoredClass
                     exception);
                 return true;
             }
+            finally
+            {
+                // Host race access survives disabling our own counters. Only count
+                // human bonus leaves, never unrelated human race prerequisites.
+                // A failed bridge still leaves our own published human grit choice.
+                var scope = bridgeResolved ? Hooks.FavoredClassHostRaceBridge.Scope : null;
+                try
+                {
+                    ElementalRaces.ElementalMostlyHumanBlueprints.RefreshTraitDescriptions(
+                        BlueprintBootstrap.MostlyHuman, ElementalRaces.ElementalMostlyHumanPolicy.BonusAccess(
+                            scope == null ? 0 : scope.FavoredClassLeafPrerequisites, PublishesHumanGrit()));
+                }
+                catch (Exception exception)
+                {
+                    context.Logger.Failure(Phase, "mostly-human.description-failed",
+                        "Could not refresh the Mostly Human trait descriptions.", exception);
+                }
+            }
         }
 
         private static bool _mostlyHumanIconsChecked;
+
+        /// <summary>The committed publication offers our human Gunslinger grit bonus.</summary>
+        internal static bool PublishesHumanGrit()
+        {
+            return PublishesEffect(FavoredClassCatalog.EffectGrit);
+        }
+
+        /// <summary>The committed publication offers at least one leaf of this effect.</summary>
+        internal static bool PublishesEffect(string effectId)
+        {
+            FavoredClassPublication live = Publication;
+            return live != null && live.IsCommitted && live.Surfaces.Any(surface =>
+                surface.Pair.Effect.Id == effectId);
+        }
 
         /// <summary>
         /// The Mostly Human racial trait's icons are completed after the

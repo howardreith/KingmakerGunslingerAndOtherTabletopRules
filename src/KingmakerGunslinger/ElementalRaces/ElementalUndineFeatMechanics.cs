@@ -81,7 +81,7 @@ namespace KingmakerGunslinger.ElementalRaces
 
         public string GetReason()
         {
-            return "Requires an active racial Hydraulic Push and its shared daily use.";
+            return "You need an unused charge of your racial Hydraulic Push ability.";
         }
     }
 

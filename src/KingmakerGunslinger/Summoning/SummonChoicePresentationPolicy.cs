@@ -49,6 +49,36 @@ namespace KingmakerGunslinger.Summoning
 
     internal static class SummonChoicePresentationPolicy
     {
+        internal static string Description(string name, SummonMultiplicity quantity,
+            SummonChoiceTemplate template = SummonChoiceTemplate.None)
+        {
+            string creature = name.Split('(')[0].Trim().ToLowerInvariant();
+            if (name.StartsWith("Giant Ant (", StringComparison.Ordinal))
+                creature += " " + name.Substring(11).TrimEnd(')').ToLowerInvariant();
+            string count = quantity == SummonMultiplicity.One ? "one" :
+                quantity == SummonMultiplicity.OneD3 ? "1d3" : "1d4+1";
+            string kind = template == SummonChoiceTemplate.Celestial ? "celestial " :
+                template == SummonChoiceTemplate.Fiendish ? "fiendish " : "";
+            return "Summons " + count + " " + kind +
+                (quantity == SummonMultiplicity.One ? creature : Plural(creature)) +
+                " to fight at your side.";
+        }
+
+        private static string Plural(string creature)
+        {
+            switch (creature)
+            {
+                case "wolf": return "wolves";
+                case "dire wolf": return "dire wolves";
+                case "pony": return "ponies";
+                case "bogeyman": return "bogeymen";
+                case "succubus": return "succubi";
+                case "bison": case "aurochs": case "xill": return creature;
+                case "dretch": return "dretches";
+                default: return creature + (creature.EndsWith("s", StringComparison.Ordinal) ? "es" : "s");
+            }
+        }
+
         // Deliberate species mapping, including names intentionally kept whole.
         // No English word swapping, translated-name matching or sorting occurs.
         private static readonly SummonChoicePresentation[] Values = {

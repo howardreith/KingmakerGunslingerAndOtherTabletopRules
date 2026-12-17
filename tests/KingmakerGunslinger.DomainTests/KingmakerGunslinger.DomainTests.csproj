@@ -77,6 +77,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\Pol06ConversionObservationVerdict.cs"><Link>RuntimeTesting\Pol06ConversionObservationVerdict.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\SpiderEscapeObservationVerdict.cs"><Link>RuntimeTesting\SpiderEscapeObservationVerdict.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\SpiderCompletionVerdicts.cs"><Link>RuntimeTesting\SpiderCompletionVerdicts.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\PlayerTextChecks.cs"><Link>RuntimeTesting\PlayerTextChecks.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\SpiderSummonerPersistencePolicy.cs"><Link>RuntimeTesting\SpiderSummonerPersistencePolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\SummonReadinessAdmissionPolicy.cs"><Link>RuntimeTesting\SummonReadinessAdmissionPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\SummonReachRepresentation4Policy.cs"><Link>Summoning\SummonReachRepresentation4Policy.cs</Link></Compile>
@@ -487,6 +488,7 @@
     <Compile Include="TeleportationResourceTests.cs" />
     <Compile Include="TeleportationWorldMapTests.cs" />
     <Compile Include="TeleportationTravelerTests.cs" />
+    <Compile Include="PlayerTextReviewTests.cs" />
     <Compile Include="TeleportationPresentationTests.cs" />
     <Compile Include="TeleportationLayoutTests.cs" />
     <Compile Include="TeleportationScrollTests.cs" />
@@ -545,6 +547,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\BodyguardFeats\BodyguardAttackSelectionPolicy.cs"><Link>BodyguardFeats\BodyguardAttackSelectionPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\BodyguardFeats\ImmediateActionEconomyPolicy.cs"><Link>BodyguardFeats\ImmediateActionEconomyPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\BodyguardFeats\InHarmsWayCandidateGate.cs"><Link>BodyguardFeats\InHarmsWayCandidateGate.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\BodyguardFeats\BodyguardLogText.cs"><Link>BodyguardFeats\BodyguardLogText.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\BodyguardFeats\BodyguardInterceptionPolicy.cs"><Link>BodyguardFeats\BodyguardInterceptionPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\BodyguardFeats\BodyguardAttackFrame.cs"><Link>BodyguardFeats\BodyguardAttackFrame.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\BodyguardFeats\BodyguardAttemptCoordinator.cs"><Link>BodyguardFeats\BodyguardAttemptCoordinator.cs</Link></Compile>

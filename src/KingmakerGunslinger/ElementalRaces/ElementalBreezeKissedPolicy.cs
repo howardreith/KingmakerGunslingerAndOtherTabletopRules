@@ -3,12 +3,7 @@ namespace KingmakerGunslinger.ElementalRaces
     internal static class ElementalBreezeKissedPolicy
     {
         internal const int RangeFeet = 30;
-        internal const string Description = "While your winds are ready, gain a +2 racial bonus to AC against " +
-            "nonmagical ranged weapon attacks. Calm or renew the winds as a swift action. Once per ordinary rest, " +
-            "use a standard action to attempt a Bull Rush or Trip against one creature within 30 feet. " +
-            "Use your ordinary native combat maneuver bonus, not character level or a mental ability modifier. " +
-            "The attempt exhausts the winds and their AC bonus until ordinary rest, whether it succeeds or fails. " +
-            "Renewing calmed winds never restores an exhausted daily use. Magical attacks receive no AC bonus.";
+        internal const string Description = "Swirling winds grant you a +2 racial bonus to AC against nonmagical ranged weapon attacks. You can calm or renew them as a swift action.\n\nAs a standard action, unleash the winds to attempt a bull rush or trip against one creature within 30 feet using your CMB. Hit or miss, you lose the winds and their protection until you rest.";
 
         // Exact native feat actions and the inspected optional Pinpoint action.
         // Special alone is insufficient: Bow Spirit uses it for a magical attack.

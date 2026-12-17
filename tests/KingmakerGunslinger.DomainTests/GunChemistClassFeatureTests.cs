@@ -24,7 +24,7 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(ClearMisfireStatus.NotGunChemist, ClearMisfirePolicy.Decide(false, true, FirearmCondition.Broken, 3),
                 "not a Gun Chemist");
             Assertions.Equal(1, ClearMisfirePolicy.OrdnanceCost, "one use");
-            Assertions.Equal("The firearm to clear must be broken by a misfire.",
+            Assertions.Equal("Choose a firearm broken by a misfire.",
                 ClearMisfirePolicy.Reason(ClearMisfireStatus.NotBroken), "player-facing reason");
         }
 

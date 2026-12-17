@@ -472,9 +472,15 @@ namespace KmgLoaderCompatHarness
             return (string)row[key+"Decision"]?["label"];
         }
 
+        // Rendered captures predate e65221bd9 and keep their captured prices.
         internal static bool CompleteHands22(JObject row, string key, string mode)
         {
             return MatchCompleteHands22(row,key,mode,false);
+        }
+
+        internal static bool CurrentHands22(JObject row, string key, string mode)
+        {
+            return MatchCompleteHands22(row,key,mode,true);
         }
 
         private static bool MatchCompleteHands22(JObject row, string key, string mode,bool decision)
@@ -484,11 +490,19 @@ namespace KmgLoaderCompatHarness
             bool grit=mode=="grit";
             string a=zero?(grit?"Empty":"Loaded · Paper · Ordinary"):reverse?"Loaded · Paper · Infused":"Empty";
             string b=zero||reverse?"Empty":"Loaded · Paper · Infused";
-            string count=zero?(grit?"×0":"1 shot"):reverse?"×2":"1 shot";
-            string why=zero?"Both hands are occupied. Put one weapon away first to free a hand for reloading.":
+            // Current decisions price each hand from the facts at that estimate. At zero
+            // grit the recorded free-hand check is the handling; otherwise holstering is.
+            int stock=(int?)row["stock"]?["paperCartridges"] ?? 0;
+            // With no paper, the empty pistol's failed reload is the first limit and its
+            // own reason is shown; the loaded pistol still fires its one shot.
+            bool dry=decision && !zero && stock<=0;
+            string count=zero?(grit?"×0":"1 shot"):reverse && !dry?"×2":"1 shot";
+            string why=zero?"Free a hand to reload.":dry?"No paper cartridges.":
                 reverse?"No ammunition left.":"One infused shot per round.";
-            string expected=count+" · Main hand · "+a+"\nNext reload · Paper · Free\nOff hand · "+b+
-                "\nNext reload · Paper · Free\n"+why;
+            bool handling=zero ? (bool?)row["zeroFree"]==true : (bool?)row["handling"]==true;
+            string cost=decision ? ReloadCost24('E',stock,handling) : "Free";
+            string expected=count+" · Main hand · "+a+"\nNext reload · Paper · "+cost+"\nOff hand · "+b+
+                "\nNext reload · Paper · "+cost+"\n"+why;
             if (decision && row[key+"Decision"]!=null)
                 return (string)row[key+"Decision"]["label"]==expected && (bool?)row[key+"Decision"]["stable"]==true;
             return (string)row[key]==expected && Visible22((JObject)row[key+"Readback"],(string)row["actor"],
@@ -545,7 +559,7 @@ namespace KmgLoaderCompatHarness
                     SetState(item,t.GetConstructors(Any).Single(c=>c.GetParameters().Length==4).Invoke(new object[]{
                         t.GetField("CurrentSchemaVersion",Any).GetValue(null),1,Member(profile,"LoadedAmmunition"),
                         Enum.Parse(Product("KingmakerGunslinger.Firearms.FirearmCondition"),"Normal")}));
-                    expected="Dragon’s Breath requires the cone action.";
+                    expected="Use the Dragon’s Breath action to fire this cartridge.";
                 }
                 else if(mode=="spent")
                 {
@@ -571,7 +585,7 @@ namespace KmgLoaderCompatHarness
                 else
                 {
                     SetState(item,WreckedEmpty());
-                    expected=mode=="other"?"Other attack only.":"This firearm is Wrecked.";
+                    expected=mode=="other"?"Only non-firearm attacks are available.":"This firearm is Wrecked.";
                 }
                 int limb=mode=="other"?who.Body.AddAdditionalLimb(ResourcesLibrary.TryGetBlueprint<
                     Kingmaker.Blueprints.Items.Weapons.BlueprintItemWeapon>(NativeLargeBite)):-1;

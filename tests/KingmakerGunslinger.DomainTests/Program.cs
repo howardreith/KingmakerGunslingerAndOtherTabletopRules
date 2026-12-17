@@ -1727,6 +1727,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("alternate-summoning.composition-canonical-consistent", AlternateSummoningCompositionTests.CanonicalMustBeConsistent),
             Case("expanded-summoning.merge-conflicts", SummonPublicationPolicyTests.MergeDeduplicatesExistingAndRejectsConflicts),
             Case("expanded-summoning.native-reconciliation", SummonPublicationPolicyTests.NativeDuplicateCatalogIsExact),
+            Case("expanded-summoning.display-order-effects", SummonPublicationPolicyTests.SummonEffectsFollowThePublishedAbilities),
             Case("expanded-summoning.display-order", SummonPublicationPolicyTests.DisplayOrderIsQuantityThenCreatureName),
             Case("expanded-summoning.alphabetical-mephit-labels", SummonAlphabeticalMenuTests.FamilyFirstMephitsFollowTheirDisplayedNames),
             Case("alternate-summoning.alphabetical-every-family-tier", SummonAlphabeticalMenuTests.EveryAlternateMenuMatchesTheCanonicalOrder),
@@ -1894,6 +1895,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("feature-settings.successful-migration-write-persists", FeatureModuleSettingsTests.SuccessfulMigrationWriteStillPersists),
             Case("feature-settings.current-schema-no-migration-write", FeatureModuleSettingsTests.CurrentSchemaNeedsNoMigrationWrite),
             Case("feature-settings.show-original-summon-elemental", FeatureModuleSettingsTests.ShowOriginalSummonElementalDefaultsOffAndRoundTrips),
+            Case("feature-settings.pending-and-saved", FeatureModuleSettingsTests.PendingAndSavedChoices),
+            Case("feature-settings.spell-visibility", FeatureModuleSettingsTests.SpellVisibilityFollowsRegisteredReplacement),
             Case("feature-settings.active-snapshot", FeatureModuleSettingsTests.ActiveSnapshotIsImmutable),
             Case("teleportation.blueprint-identities", TeleportationBlueprintContractTests.StableIdentities),
             Case("teleportation.blueprint-local-isolation", TeleportationBlueprintContractTests.BlueprintPresentationAndModuleIsolation),
@@ -2050,6 +2053,14 @@ namespace KingmakerGunslinger.DomainTests
             Case("mission.acadamae-tracker-clears-stale-command", MissionRegressionTests.AcadamaeTrackerClearsStaleActiveCommand),
             Case("cord.project-icon-contract", AcadamaeCordPolicyTests.CordProjectIconContract),
             Case("cord.campaign-acquisition", AcadamaeCordPolicyTests.CordCampaignAcquisitionContract),
+            Case("presentation.review-requirements", PlayerTextReviewTests.Requirements),
+            Case("presentation.review-borrowed-cards", PlayerTextReviewTests.BorrowedCards),
+            Case("presentation.review-cartridge-cards", PlayerTextReviewTests.CartridgeCards),
+            Case("presentation.review-aid-and-cooldown", PlayerTextReviewTests.AidAndCooldown),
+            Case("presentation.review-repair-and-training", PlayerTextReviewTests.RepairAndTraining),
+            Case("presentation.review-scrolls", PlayerTextReviewTests.Scrolls),
+            Case("presentation.review-circles", PlayerTextReviewTests.Circles),
+            Case("presentation.review-interceptions", PlayerTextReviewTests.Interceptions),
             Case("presentation.player-text-policy", PlayerFacingPresentationAndDiscoverabilityTests.PlayerFacingTextPolicyRejectsLeaks),
             Case("armed-presentation.unassigned-text-never-accepted", ArmedPresentationRepairTests.UnassignedTextIsNeverAccepted),
             Case("armed-presentation.stored-text-must-resolve", ArmedPresentationRepairTests.StoredTextMustResolve),
@@ -2408,6 +2419,9 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.single-roll-targeted-dispel", GunChemistConversionTests.SingleRollTargetedDispel),
             Case("gun-chemist.fast-ordnance-chain-opens", GunChemistFastOrdnanceTests.ChainOpensOnlyInsideAFreshFullAttack),
             Case("gun-chemist.purchase-before-discharge", GunChemistFastOrdnanceTests.ChargeAtEachEligibleLoad),
+            Case("gun-chemist.reload-preview-forecast", GunChemistFastOrdnanceTests.ReloadPreviewForecastsThePurchase),
+            Case("gun-chemist.reload-preview-weapon", GunChemistFastOrdnanceTests.ReloadPreviewNeedsALegalReload),
+            Case("gun-chemist.autopaid-fixture-plans", GunChemistFastOrdnanceTests.AutoPaidFixtureStatesPlanAsLabelled),
             Case("gun-chemist.fast-ordnance-chain-continues", GunChemistFastOrdnanceTests.ChainContinuesForTheCurrentStep),
             Case("gun-chemist.infuse-full-attack", GunChemistFastOrdnanceTests.OnlyAuthorizedLoadsCanSpend),
             Case("gun-chemist.infusion-modes-exclusive", GunChemistFastOrdnanceTests.InfusionModesAreExclusive),
@@ -3900,40 +3914,66 @@ namespace KingmakerGunslinger.DomainTests
             string normal = FirearmConditionPresentation.Describe(FirearmCondition.Normal);
             string broken = FirearmConditionPresentation.Describe(FirearmCondition.Broken);
             string wrecked = FirearmConditionPresentation.Describe(FirearmCondition.Wrecked);
-            Assertions.True(normal.Contains("Normal") && normal.Contains("ordinary use"),
-                "Normal firearm condition presentation is not meaningful.");
+            Assertions.Equal("Normal", normal,
+                "The condition alone cannot establish whether the firearm is loaded.");
             Assertions.True(broken.Contains("Broken") && broken.Contains("increases by 4") &&
                 broken.Contains("Quick Clear") && broken.Contains("Repair Firearm"),
                 "Broken firearm condition presentation omits mechanical recovery guidance.");
             Assertions.True(wrecked.Contains("Wrecked") && wrecked.Contains("cannot fire or reload") &&
-                wrecked.Contains("Repair Firearm") &&
-                wrecked.Contains("Gunsmith's Kit") &&
+                wrecked.Contains("full rest") && wrecked.Contains("Gunsmithing") &&
+                wrecked.Contains("Gunsmith's Kit") && !wrecked.Contains("Repair Firearm") &&
                 !wrecked.Contains("minute") && !wrecked.Contains("Overhaul"),
-                "Wrecked firearm condition presentation omits unified recovery guidance.");
+                "A wrecked firearm requires a gunsmith and kit at rest, never field repair.");
             Assertions.Throws<ArgumentOutOfRangeException>(
                 () => FirearmConditionPresentation.Describe((FirearmCondition)99),
                 "Unknown firearm conditions must fail closed.");
             FirearmDefinition pistol = FirearmDefinitions.CreateEarlyPistol();
+            string pistolBroken = FirearmConditionPresentation.Describe(FirearmCondition.Broken, pistol);
+            string rifleBroken = FirearmConditionPresentation.Describe(FirearmCondition.Broken, FirearmDefinitions.CreateAdvancedRifle());
+            Assertions.True(pistolBroken.Contains("−2") && pistolBroken.Contains("explosion") &&
+                !rifleBroken.Contains("−2") && !rifleBroken.Contains("explosion"), "Broken penalties depend on the weapon.");
             string normalQualities = FirearmConditionPresentation.DescribeQualities(
                 pistol, FirearmState.CreateEmpty());
+            foreach (var condition in new[] { FirearmCondition.Normal, FirearmCondition.Broken, FirearmCondition.Wrecked })
+            {
+                var empty = new FirearmState(FirearmState.CurrentSchemaVersion, 0, null, condition);
+                Assertions.False(FirearmConditionPresentation.HasShot(empty), "Never evaluate a shot without a round.");
+                Assertions.True(FirearmConditionPresentation.DescribeQualities(pistol, empty)
+                    .EndsWith("Base misfire on a natural 1"), "An empty pistol reports its definition only.");
+            }
             string brokenQualities = FirearmConditionPresentation.DescribeQualities(
-                pistol, FirearmStateMachine.ApplyMisfireDamage(
-                    FirearmState.CreateEmpty()));
-            Assertions.True(normalQualities.Contains("Base Misfire"), "no invented wielder for an unheld item");
-            Assertions.True(FirearmConditionPresentation.DescribeQualities(pistol, FirearmState.CreateEmpty(), 0).Contains("Misfire 0,"),
+                pistol, FirearmStateMachine.ApplyMisfireDamage(FirearmState.CreateEmpty()));
+            var loaded = new FirearmState(FirearmState.CurrentSchemaVersion, 1,
+                FirearmStateTokenCatalog.DiagnosticLeadBall, FirearmCondition.Normal);
+            Assertions.True(FirearmConditionPresentation.DescribeQualities(pistol, loaded, 0).Contains("Misfire value 0"),
                 "zero is a real effective threshold");
-            string dragonPreview = FirearmConditionPresentation.DescribeQualities(pistol, FirearmState.CreateEmpty(), 2, true);
-            Assertions.True(dragonPreview.Contains("either damage die") && !dragonPreview.Contains("Misfire 2"),
+            var breath = new FirearmState(FirearmState.CurrentSchemaVersion, 1,
+                ReloadAmmunitionProfileCatalog.DragonsBreathCartridge.LoadedAmmunition, FirearmCondition.Normal);
+            string dragonPreview = FirearmConditionPresentation.DescribeQualities(
+                FirearmDefinitions.CreateEarlyBlunderbuss(), breath);
+            Assertions.True(dragonPreview.Contains("either damage die") && !dragonPreview.Contains("Misfire on a natural"),
                 "Dragon's Breath has a raw-die rule instead of the ordinary threshold");
-            Assertions.True(normalQualities.Contains("Firearm, Early, One-Handed") &&
+            Assertions.True(normalQualities.Contains("Early firearm · One-Handed") &&
                 normalQualities.Contains("Capacity 1") &&
-                normalQualities.Contains("Condition: Normal") &&
+                !normalQualities.Contains("· Normal") &&
                 !normalQualities.Contains("<null>"),
                 "Normal firearm qualities are incomplete.");
-            Assertions.True(brokenQualities.Contains("Misfire 5") &&
-                brokenQualities.Contains("Condition: Broken") &&
-                !brokenQualities.Contains("<null>"),
-                "Broken firearm qualities are incomplete.");
+            Assertions.True(brokenQualities.EndsWith("Base misfire on a natural 1", StringComparison.Ordinal) &&
+                !brokenQualities.Contains("· Broken") && !brokenQualities.Contains("<null>"),
+                "A stowed Broken pistol still has a base misfire value of 1.");
+            var loadedBroken = new FirearmState(FirearmState.CurrentSchemaVersion, 1,
+                FirearmStateTokenCatalog.DiagnosticLeadBall, FirearmCondition.Broken);
+            Assertions.True(FirearmConditionPresentation.HasShot(loadedBroken) &&
+                FirearmConditionPresentation.DescribeQualities(pistol, loadedBroken).EndsWith("Base misfire on a natural 1"),
+                "A loaded but stowed pistol has no wielder-specific modifiers.");
+            foreach (bool trained in new[] { true, false })
+            {
+                int threshold = EffectiveFirearmMisfireValuePolicy.Evaluate(pistol.MisfireValue,
+                    loadedBroken.Condition, trained, loadedBroken.LoadedAmmunition, 0);
+                string card = FirearmConditionPresentation.DescribeQualities(pistol, loadedBroken, threshold);
+                Assertions.True(card.EndsWith(trained ? "Misfire on a natural 1–3" : "Misfire on a natural 1–5"),
+                    "Training changes the effective Broken penalty, never the base.");
+            }
             Assertions.Throws<ArgumentNullException>(() =>
                 FirearmConditionPresentation.DescribeQualities(null,
                     FirearmState.CreateEmpty()),

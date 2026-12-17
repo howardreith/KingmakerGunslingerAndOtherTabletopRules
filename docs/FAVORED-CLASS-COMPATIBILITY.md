@@ -87,6 +87,15 @@ investments; KMG sizes its own leaves from `T = min(20, d * cap)` instead
 Kingmaker's `BlueprintFeature.MeetsPrerequisites` ANDs every `All`
 prerequisite and ORs every `Any` prerequisite, then requires both.
 
+## Elemental race bonuses in Kingmaker
+
+The ifrit inquisitor bonus applies to Intimidate checks against creatures
+with the fire subtype. The ifrit rogue bonus applies to attempts to demoralize.
+Kingmaker has no corresponding Knowledge (planes) check about the Plane of Fire
+or Acrobatics check for jumping. The oread fighter gains +1 CMD against bull
+rush per pick. Drag is unavailable. Choices adapted from Jon Brazer Enterprises
+include a credit in their descriptions.
+
 ## Generic and human rewards
 
 - Generic rewards for every scanned class: `FavoredClassBonusHitPointFeature`

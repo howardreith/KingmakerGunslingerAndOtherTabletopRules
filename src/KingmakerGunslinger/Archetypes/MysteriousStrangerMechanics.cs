@@ -61,7 +61,7 @@ namespace KingmakerGunslinger.Archetypes
                 Resource != null && ability.Caster.HasFact(ability.Blueprint) &&
                 IsAvailable(ability.Caster, Decision(ability.Caster));
         }
-        public string GetReason() { return "The deed is already armed or lacks its required resource."; }
+        public string GetReason() { return "This deed is unavailable."; }
         public override IEnumerator<AbilityDeliveryTarget> Deliver(
             AbilityExecutionContext context, TargetWrapper target)
         {

@@ -202,19 +202,18 @@ namespace KingmakerGunslinger.DomainTests
                 action.Contains("damage.Half = half;") &&
                 action.Contains("ReferenceEquals(caster.Blueprint, SourceUnit)"),
                 "Native multi-contact movement must use a full-round, speed-bound action with exact owner, enemy, size, per-round, exclusive automatic-AoO/Reflex, stopping and duplicate-suppression gates.");
-            Assertions.True(builder.Contains("automatically makes") &&
-                builder.Contains(
-                    "one at -4 before damage and receives no save") &&
-                builder.Contains("An attack that stops the trampler") &&
-                builder.Contains("prevents that contact's damage"),
+            Assertions.True(builder.Contains("A foe able to make a melee attack of opportunity does so first") &&
+                builder.Contains("at −4, with no save") &&
+                builder.Contains("If it stops you, it takes no damage and your trample ends.") &&
+                builder.Contains("Other foes can halve the damage"),
                 "The published tooltip must disclose the Kingmaker automatic-AoO adaptation.");
             Assertions.True(builder.Contains(
                     "UngulateStampedeRuntime.Register(unit, ability)") &&
                 builder.Contains("at least three allied") &&
-                builder.Contains("same combat round") &&
-                builder.Contains("remain mutually ") &&
-                builder.Contains("adjacent. In real time") &&
-                builder.Contains("Nearby idle creatures never count") &&
+                builder.Contains("creatures with Stampede trample while adjacent to one another") &&
+                builder.Contains("trample foes of their own size") &&
+                builder.Contains("at the same time in real time") &&
+                builder.Contains("during the same round in turn-based combat") &&
                 action.Contains(
                     "HarmonyPatch(typeof(UnitUseAbility), \"OnAction\")") &&
                 action.Contains(

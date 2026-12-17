@@ -27,6 +27,9 @@ namespace KingmakerGunslinger.Blueprints
 
     internal static class LightningReloadBlueprints
     {
+        private const string ReloadDescription =
+            "Once per round, while you have at least 1 grit, you can reload one chamber as a swift action without spending grit. With a cartridge or Rapid Reload for that firearm, the action is free. Reloading doesn’t provoke attacks of opportunity, but holstering a second pistol still does.";
+
         internal const string FeatureSymbol = "KMG.Deeds.LightningReloadFeature";
         internal const string AbilitySymbol = "KMG.Deeds.LightningReloadAbility";
         internal const string UsedMarkerSymbol = "KMG.Deeds.LightningReloadUsed";
@@ -63,7 +66,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.LightningReload.Used.Name",
                     "Lightning Reload Used"),
                 LocalizationService.Create("KMG.LightningReload.Used.Description",
-                    "You have used Lightning Reload this round. It is available again at the start of your next round."),
+                    "You can use Lightning Reload again next round."),
                 null);
             return result;
         }
@@ -77,7 +80,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.LightningReload.Ability.Name",
                     "Lightning Reload"),
                 LocalizationService.Create("KMG.LightningReload.Ability.Description",
-                    "While you have at least 1 grit, reload one chamber once per round without spending grit. This is a swift action with loose ammunition, free with matching Rapid Reload, and free when Use Paper Cartridges is active. Paper mode never falls back to loose ammunition."), null);
+                    ReloadDescription), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Personal;
             result.CanTargetSelf = true;
@@ -90,6 +93,7 @@ namespace KingmakerGunslinger.Blueprints
             result.EffectOnAlly = AbilityEffectOnUnit.Helpful;
             result.EffectOnEnemy = AbilityEffectOnUnit.None;
             result.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Self;
+            result.LocalizedDuration = LocalizationService.Create("KMG.Presentation." + result.name + ".Duration", "Instantaneous");
             result.ActionType = UnitCommand.CommandType.Swift;
             result.ResourceAssetIds = Array.Empty<string>();
             var logic = ScriptableObject.CreateInstance<LightningReloadAbilityLogic>();
@@ -114,7 +118,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.LightningReload.Feature.Name",
                     "Lightning Reload"),
                 LocalizationService.Create("KMG.LightningReload.Feature.Description",
-                    "While grit remains, reload one equipped firearm chamber once per round as a swift or free action according to Rapid Reload and the selected ammunition."), null);
+                    ReloadDescription), null);
             return result;
         }
 

@@ -447,8 +447,9 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.ExpandedSummoning." +
                     variant.StableKey + (templateBuff == null ? "" : celestial ?
                         ".Celestial" : ".Fiendish") + ".Description",
-                    "Summons " + variant.Creature.DisplayName +
-                    " through the native summon lifecycle." +
+                    SummonChoicePresentationPolicy.Description(variant.Creature.DisplayName,
+                        variant.Multiplicity, templateBuff == null ? SummonChoiceTemplate.None :
+                        celestial ? SummonChoiceTemplate.Celestial : SummonChoiceTemplate.Fiendish) +
                     CreatureRulesText(variant.Creature.Key)), native.Icon);
         }
 
@@ -508,19 +509,17 @@ namespace KingmakerGunslinger.Blueprints
                         variant.Multiplicity).Label),
                 LocalizationService.Create("KMG.ExpandedSummoning." +
                     variant.StableKey + ".Description",
-                    "Summons a celestial or fiendish " +
-                    variant.Creature.DisplayName + " based on the caster's " +
-                    "alignment. Neutral casters use their persistent " +
-                    "Fiendish Summoning mode." +
+                    SummonChoicePresentationPolicy.Description(variant.Creature.DisplayName, variant.Multiplicity) +
+                    " Good casters summon celestial creatures and evil casters summon fiendish ones. Neutral casters summon celestial creatures unless they choose Fiendish Summoning." +
                     CreatureRulesText(variant.Creature.Key)), native.Icon);
         }
 
         private static string CreatureRulesText(string creatureKey)
         {
             if (creatureKey == "dire-rat")
-                return " Its damaging bite exposes a target to native Filth Fever after a DC 11 Fortitude save.";
+                return " A creature wounded by the rat’s bite must succeed at a DC 11 Fortitude save or contract filth fever.";
             if (creatureKey == "goblin-dog")
-                return " It is immune to disease. Its dander causes a one-day allergic reaction (-2 Dexterity and -2 Charisma; Fortitude DC 12; nonstacking; positive magical healing or remove disease ends it) when its bite deals damage, when a natural weapon or unarmed attack deals damage to it, and when a creature attempts to grapple it. Goblinoid creatures are exempt; because Kingmaker has no Goblinoid subtype fact, the exemption is the exact enumerated set of native goblinoid unit types the installed library carries. Riding contact is omitted because mounted combat is out of scope.";
+                return " Goblin dogs are immune to disease. A creature wounded by a goblin dog’s bite, wounding it with an unarmed strike or natural weapon, or attempting to grapple it must make a DC 12 Fortitude save. On a failure, it takes a −2 penalty to Dexterity and Charisma for 1 day. The penalties don’t stack. Magical healing that restores hit points or Remove Disease ends the reaction. Kingmaker’s goblinoids are immune.";
             return string.Empty;
         }
 

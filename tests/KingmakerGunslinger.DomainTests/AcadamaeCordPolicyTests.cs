@@ -59,7 +59,7 @@ namespace KingmakerGunslinger.DomainTests
                 "AcadamaeGraduateBlueprints.cs"));
             Assertions.True(feature.Contains("grant.DoNotRestoreMissingFacts = false") &&
                 feature.Contains("grant.Facts = new BlueprintUnitFact[] { ability }") &&
-                feature.Contains("Activate Use Acadamae Graduate"),
+                feature.Contains("Turn on Use Acadamae Graduate"),
                 "Acadamae feat must restore and describe its native mode grant.");
 
             string casting = File.ReadAllText(Path.Combine(Environment.CurrentDirectory,
@@ -308,9 +308,9 @@ namespace KingmakerGunslinger.DomainTests
             string prerequisite = File.ReadAllText(Path.Combine(
                 Environment.CurrentDirectory, "src", "KingmakerGunslinger",
                 "Acadamae", "PrerequisiteAcadamaeGraduate.cs"));
-            Assertions.True(prerequisite.Contains("Specialist Wizard level 1") &&
+            Assertions.True(prerequisite.Contains("1st-level specialist wizard or higher") &&
                 prerequisite.Contains(
-                    "Conjuration must not be a forbidden school"),
+                    "Conjuration cannot be an opposition school"),
                 "Native prerequisite UI text must retain both eligibility requirements.");
         }
 

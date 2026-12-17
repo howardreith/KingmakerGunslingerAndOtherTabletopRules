@@ -165,7 +165,7 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(paired.Contains("failed to remove") && paired.Contains("saved against Blinding Bomb") &&
                 !paired.Contains("damage"), "independent rider and dispel outcomes");
             Assertions.True(OrdnancePresentation.ConvertedDelivery("A", "B", "C", blind, 4, 3, 0,
-                DispelOutcome.NoEligibleEffect, "blind:4r").Text.Contains("no eligible effect"), "no dispel target");
+                DispelOutcome.NoEligibleEffect, "blind:4r").Text.Contains("no spell to dispel"), "no dispel target");
             Assertions.True(OrdnancePresentation.ConvertedDelivery("A", "B", "C", basic, 4, 3, 0,
                 DispelOutcome.None, "none").Text.Contains("0 fire damage (4d6+3)"), "resisted fire remains damage");
 
@@ -207,21 +207,54 @@ namespace KingmakerGunslinger.DomainTests
             foreach (string symbol in symbols.Concat(new[] { "KMG.GunChemist.StarredModifier.Buff" }))
                 Assertions.True(manifest.Split(new[] { "\"" + symbol + "\"" }, StringSplitOptions.None).Length == 2,
                     "exactly one manifest identity for " + symbol);
-            Assertions.True(GunChemistConversionText.Discovery("dispelling-bomb").StartsWith("Gun Chemist, 6th level. Not starred") &&
-                GunChemistConversionText.Discovery("dispelling-bomb").Contains("one targeted dispel check"),
-                "Dispelling text: unstarred, one check");
+
+            string dispelling = GunChemistConversionText.Discovery(OrdnanceConversionCatalog.Dispelling.Key);
+            string dispelToggle = GunChemistConversionText.DispellingToggle();
+            Assertions.True(!dispelling.Contains("*") && !dispelToggle.Contains("*") &&
+                dispelling.Contains("alchemist level 6") && dispelling.Contains("1d20") &&
+                dispelling.Contains("DC 11") && dispelling.Contains("highest caster level first") &&
+                dispelling.Contains("own spells") && dispelToggle.Contains("one spell on a direct hit"),
+                "unstarred Dispelling uses one roll, honors the caster exception and ends at most one spell");
+            foreach (string text in new[] { dispelling, dispelToggle })
+                Assertions.True(text.Contains("Scatter Shot") && text.Contains("Dragon’s Breath") &&
+                    text.Contains("Acid Bomb") && text.Contains("Explosive Bombs") && text.Contains("Exploding Bullet"),
+                    "Dispelling describes its cone limits and three incompatible discoveries");
             foreach (string family in OrdnanceConversionCatalog.Families())
             {
                 string text = GunChemistConversionText.Discovery(family);
                 int level = OrdnanceConversionCatalog.Family(family)[0].MinimumLevel;
-                Assertions.True(text.Contains("Starred") && text.Contains("no bomb is thrown") &&
-                    (level == 0 || text.Contains(level + "th level")), "discovery text for " + family);
+                Assertions.True(text.Contains("*") && text.Contains("one starred discovery") &&
+                    (level == 0 ? !text.Contains("Requires alchemist level") : text.Contains("alchemist level " + level)),
+                    "star and level requirement for " + family);
             }
-            Assertions.True(GunChemistConversionText.Toggle(OrdnanceConversionCatalog.For(OrdnanceModifierCodes.Acid))
-                .Contains("With Dispelling Bomb and all starred modifiers off, the infusion deals plain fire damage."),
-                "the toggle explains the unmodified state including the independent Dispelling switch");
             Assertions.True(GunChemistConversionText.Discovery("explosive-bomb").Contains("Exploding Bullet"),
                 "the explosive exclusion is explained");
+
+            CheckToggle(OrdnanceModifierCodes.Acid, "1d6 acid damage", "one round later");
+            CheckToggle(OrdnanceModifierCodes.Force, "force damage", "d4s", "prone", "Reflex");
+            CheckToggle(OrdnanceModifierCodes.Holy, "evil", "half", "none to good", "staggers", "1 round", "Fortitude");
+            CheckToggle(OrdnanceModifierCodes.Blinding, "blinds", "1 minute", "Fortitude", "splash dazzles", "Reflex");
+            CheckToggle(OrdnanceModifierCodes.Tanglefoot, "entangle", "splash", "1 minute", "Reflex", "glues", "break free");
+            CheckToggle(OrdnanceModifierCodes.Choking, "replace", "nauseate", "splash", "1 round per ordnance die", "Fortitude");
+            CheckToggle(OrdnanceModifierCodes.CurseDeterioration, "−4", "attack rolls", "saving throws", "ability checks", "skill checks");
+            CheckToggle(OrdnanceModifierCodes.CurseFeebleBody, "−6", "Constitution");
+            CheckToggle(OrdnanceModifierCodes.CurseIdiocy, "−6", "Intelligence", "Wisdom", "Charisma");
+            CheckToggle(OrdnanceModifierCodes.CurseWeakness, "−6", "Strength", "Dexterity");
+            CheckToggle(OrdnanceModifierCodes.Explosive, "1d6 fire damage each round", "Reflex");
+        }
+
+        private static void CheckToggle(int code, params string[] effects)
+        {
+            OrdnanceConversion choice = OrdnanceConversionCatalog.For(code);
+            string text = GunChemistConversionText.Toggle(choice);
+            Assertions.True(text.Contains("*"), "starred choice " + choice.Key);
+            Assertions.Equal(!DispellingCompatibility.Compatible(code), text.Contains("Incompatible with Dispelling Bomb"),
+                "dispelling compatibility for " + choice.Key);
+            foreach (string effect in effects)
+                Assertions.True(text.Contains(effect), choice.Key + " missing " + effect);
+            if (choice.Direct == OrdnanceDirectRider.CurseOnFailedWill)
+                Assertions.True(text.Contains("Will") && text.Contains("until the curse is removed"),
+                    "curse save and duration for " + choice.Key);
         }
     }
 }

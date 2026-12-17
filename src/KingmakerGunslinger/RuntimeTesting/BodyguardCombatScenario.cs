@@ -211,7 +211,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     Contribution(failure) == 0 && failure.Hit &&
                     failure.HpLoss[0] > 0 &&
                     failure.CombatLogCount == 1 &&
-                    failure.CombatLogLastMessage.Contains("failure") &&
+                    failure.CombatLogLastMessage.EndsWith("vs AC 10 - failed.", StringComparison.Ordinal) &&
                     Same(failure.SwiftBefore, failure.SwiftAfter),
                 "native AoO count and attack damage recipient");
             Add(assertions, "bodyguard-ac-breakdown-failure",
@@ -571,8 +571,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     off.HpLoss[0] > 0 && off.HpLoss[1] == 0 &&
                     Same(off.SwiftBefore, off.SwiftAfter) &&
                     HasObservation(off, "decision=in-harms-way-mode-off") &&
-                    !off.CombatLogLastMessage.Contains(
-                        "no immediate action is available"),
+                    off.CombatLogCount == 1 &&
+                    off.CombatLogLastMessage.StartsWith("Bodyguard: ", StringComparison.Ordinal) &&
+                    off.CombatLogLastMessage.Contains("vs AC 10 - success"),
                 "live target HP and shared swift cooldown");
 
             stage = "in-harms-way-full-delivery";
@@ -602,10 +603,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                     intercepted.DamageKinds.Any(value => value.IndexOf(
                         "EnergyDamage", StringComparison.Ordinal) >= 0) &&
                     intercepted.CombatLogCount == 2 &&
-                    intercepted.CombatLogLastMessage.Contains(
-                        "In Harm's Way") &&
-                    intercepted.CombatLogLastMessage.Contains(
-                        "complete delivery") &&
+                    intercepted.CombatLogLastMessage.Contains("In Harm’s Way") &&
+                    intercepted.CombatLogLastMessage.Contains("intercept") &&
+                    intercepted.CombatLogLastMessage.Contains("attack on") &&
                     HasRider(intercepted, fixture.ProtectorOne) &&
                     fixture.HasRider(fixture.ProtectorOne) &&
                     !fixture.HasRider(fixture.Target) &&
@@ -646,8 +646,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     unavailable.HpLoss[1] == 0 &&
                     HasObservation(unavailable,
                         "decision=swift-cooldown-active") &&
-                    unavailable.CombatLogLastMessage.Contains(
-                        "no immediate action is available") &&
+                    unavailable.CombatLogCount == 2 &&
+                    unavailable.CombatLogLastMessage.EndsWith("must wait for a swift action.", StringComparison.Ordinal) &&
                     unavailable.RollTargetRestored &&
                     unavailable.WeaponTargetRestored,
                 "native UnitCombatState.Cooldown.SwiftAction");
@@ -909,7 +909,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     item.ToString("R")).ToArray()) + ";hpLoss=" +
                 string.Join("/", value.HpLoss) + ";" +
                 value.RuntimeCounters + ";combatLogs=" +
-                value.CombatLogCount + ";lastCombatLog=" +
+                value.CombatLogCount + ";published=" + value.CombatLogPublished + ";lastCombatLog=" +
                 value.CombatLogLastMessage + ";" + value.AidControl + ";" +
                 value.Rider;
         }

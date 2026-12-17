@@ -498,7 +498,11 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create(traitSymbol + ".Name",
                     displayName + " Combat Traits"),
                 LocalizationService.Create(traitSymbol + ".Description",
-                    "Adult giant weapon proficiency and summon-owned equipment."),
+                    token == "Ettin" ? "The ettin wields a flail in each hand and throws javelins at foes beyond its reach." :
+                    "This " + displayName.ToLowerInvariant() + " is trained to fight with its weapons and armor. " +
+                    (token == "StormGiant" ? "It can switch to a composite bow to strike distant foes." :
+                        "It can hurl rocks at distant enemies.") +
+                    (token == "StoneGiant" ? " It gains a +4 bonus to catch rocks and a +8 racial bonus on Stealth checks in rocky terrain." : "")),
                 null);
             var facts = new List<BlueprintUnitFact> { naturalArmor,
                 Feature(library, NativeGiantSubtype, "giant subtype"),

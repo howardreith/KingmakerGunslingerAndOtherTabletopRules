@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Kingmaker;
+using Kingmaker.Blueprints;
 using Kingmaker.Globalmap;
+using Kingmaker.Globalmap.Blueprints;
 using Kingmaker.Globalmap.State;
 using Kingmaker.Kingdom;
 using Kingmaker.PubSubSystem;
@@ -20,6 +22,15 @@ namespace KingmakerGunslinger.RuntimeTesting
 {
     internal sealed partial class RuntimeTestRunner
     {
+        private static bool MatchesTeleportArrival(string[] notices, TeleportExecutionResult result,
+            TeleportOutcomeKind expected)
+        {
+            if (result == null || result.Status != TeleportExecutionStatus.Arrived || result.Outcome != expected)
+                return false;
+            var location = ResourcesLibrary.TryGetBlueprint<BlueprintLocation>(result.DestinationId);
+            return PlayerTextChecks.Arrival(notices, expected, location == null ? null : (string)location.Name);
+        }
+
         private sealed class TeleportNotificationObserver : IWarningNotificationUIHandler, IDisposable
         {
             internal readonly List<string> Text = new List<string>();
@@ -113,8 +124,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 "transaction=" + cancelled.Transaction.State, cancelled.Transaction.State == TeleportTransactionState.Cancelled &&
                 before == slots() && map.PartyLocation == origin.Blueprint && map.TravelData == null && !TeleportContextConfirmationPresenter.Pending, path));
             assertions.Add(Assertion("teleportation-ui-confirmation-odds", "selected caster, destination, resource and exact Viewed once d100 percentages",
-                confirmation, confirmation.Contains("On target: 76%") && confirmation.Contains("Off target: 12%") &&
-                confirmation.Contains("Similar location: 8%") && confirmation.Contains("Mishap: 4%") && confirmation.Contains("Ordinary visits: 1"), path));
+                confirmation, PlayerTextChecks.DesktopTeleport(confirmation), path));
 
             foreach (var spec in new[] {
                 new { Name = "teleport-on-target", Spell = TeleportSpellKind.Teleport, Source = TeleportCastSourceKind.Prepared, Target = target, Roll = 76, Outcome = TeleportOutcomeKind.OnTarget },
@@ -154,7 +164,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 assertions.Add(Assertion("teleportation-ui-" + spec.Name + "-native-notification",
                     direct ? "no native warning publication for a successful direct spell" : "ordinary Teleport retains one outcome notification",
                     string.Join(" | ", notifications),
-                    direct ? notifications.Length == 0 : notifications.Length == 1 && notifications[0].Contains("Teleport:"), path));
+                    direct ? notifications.Length == 0 : MatchesTeleportArrival(notifications, transaction.Result, spec.Outcome), path));
                 captures.Add(new { step = spec.Name, direct, transaction = transaction.State.ToString(),
                     diagnostic = transaction.Diagnostic, result = execution.LastEvidence,
                     resource = execution.Resource == null ? null : execution.Resource.Evidence() });
@@ -251,14 +261,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     assertions.Add(Assertion("teleportation-ui-" + (repeated ? "repeated-mishap" : "mishap") + "-native-notification",
                         "ordinary Teleport retains one outcome warning after actual native mishap damage; it is not a scroll activation failure",
-                        string.Join(" | ", mishapNotifications), mishapNotifications.Length == 1 &&
-                        mishapNotifications[0].Contains("Teleport:") && !mishapNotifications[0].Contains("failed to activate"), path));
+                        string.Join(" | ", mishapNotifications), MatchesTeleportArrival(mishapNotifications,
+                            request.Transaction.Result, TeleportOutcomeKind.OnTarget), path));
                     captures.Add(new { step = repeated ? "repeated-mishap" : "mishap", transaction = request.Transaction.State.ToString(),
                         diagnostic = request.Transaction.Diagnostic, result = request.Execution.LastEvidence,
                         damageBefore = originalDamage, damageAfter = travelers.Select(value => value.Damage).ToArray() });
                     var result = request.Transaction.Result;
                     assertions.Add(Assertion(repeated ? "teleportation-ui-repeated-mishap" : "teleportation-ui-mishap",
-                        "native contextual cast deals exact shared d10 damage to every living traveler, rerolls and spends once",
+                        "native contextual cast deals exact shared d10 damage to each traveler who is not dead, rerolls and spends once",
                         "transaction=" + request.Transaction.State + ";d10Count=" + dice.D10Count,
                         request.Transaction.State == TeleportTransactionState.Completed && result != null &&
                         result.Status == TeleportExecutionStatus.Arrived && result.Mishaps == (repeated ? 2 : 1) &&

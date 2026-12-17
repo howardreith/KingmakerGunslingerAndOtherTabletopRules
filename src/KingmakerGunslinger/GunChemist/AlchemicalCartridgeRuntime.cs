@@ -115,16 +115,9 @@ namespace KingmakerGunslinger.GunChemist
         internal const string FlareName = "Flare Cartridge";
         internal const string DragonsBreathName = "Dragon's Breath Cartridge";
         internal const string FlareDescription =
-            "An alchemical cartridge for an early pistol, musket or blunderbuss, fired at a single target. It reloads one " +
-            "step faster than loose powder and ball and raises the misfire threshold by 2 (by 1 on a blunderbuss). A hit " +
-            "deals half normal damage and blinds the target for 1 round (Fortitude DC 15 reduces this to dazzled for 1 " +
-            "round); other creatures within 20 feet of the impact are dazzled for 1 round unless they succeed at a " +
-            "Fortitude DC 15 save. It cannot be bought or sold; a Gunsmith makes it with a Gunsmith's Kit.";
+            "This cartridge bursts in a flash of white light on impact. A hit deals half weapon damage and blinds the target for 1 round. A DC 15 Fortitude save reduces this to dazzled. Other creatures within 20 feet of the target are dazzled for 1 round unless they make the same save.\n\nA flare shortens reloading by one step and raises the misfire value by 2 for pistols and muskets or 1 for blunderbusses. A gunsmith can craft this cartridge. It cannot be bought or sold.";
         internal const string DragonsBreathDescription =
-            "An alchemical cartridge for an early blunderbuss. It reloads one step faster than loose powder and ball and is " +
-            "fired as a Dragon's Breath cone instead of a shot: roll 2d6 fire, and if either die shows 1 the blunderbuss " +
-            "misfires instead. Each creature in the cone may attempt a Reflex DC 15 save for half. It cannot be bought or " +
-            "sold; a Gunsmith makes it with a Gunsmith's Kit.";
+            "This cartridge turns a blunderbuss shot into a 15-foot cone of alchemical fire. Use Dragon’s Breath to deal 2d6 fire damage to each creature in the cone (Reflex DC 15 half). If either die rolls a 1, the gun misfires instead. The cartridge shortens reloading by one step. A gunsmith can craft this cartridge. It cannot be bought or sold.";
 
         private static AlchemicalCartridgeBlueprintSet _set;
 
@@ -166,12 +159,12 @@ namespace KingmakerGunslinger.GunChemist
                 DragonsBreathDescription, AlchemicalCartridgeRules.DragonsBreathReferenceValue, dragonsBreathIcon));
             set.CraftFlare = registry.Register<BlueprintAbility>(CraftFlareSymbol, () => CreateCraft(
                 "KMG_CraftFlareCartridges_Ability", "KMG.Crafting.FlareCartridges", "Craft Flare Cartridges",
-                "Once per rest, use a Gunsmith's Kit outside combat to pay 20 gp (10% of the reference value) and create 20 " +
+                "Outside combat, use a Gunsmith’s Kit and 20 gp to make 20 " +
                 "Flare Cartridges. " + AlchemicalCartridgeRules.SharedAllowance, set.Flare, supplies.GunsmithKit, crafting.UsedMarker));
             set.CraftDragonsBreath = registry.Register<BlueprintAbility>(CraftDragonsBreathSymbol, () => CreateCraft(
                 "KMG_CraftDragonsBreathCartridges_Ability", "KMG.Crafting.DragonsBreathCartridges",
                 "Craft Dragon's Breath Cartridges",
-                "Once per rest, use a Gunsmith's Kit outside combat to pay 80 gp (10% of the reference value) and create 20 " +
+                "Outside combat, use a Gunsmith’s Kit and 80 gp to make 20 " +
                 "Dragon's Breath Cartridges. " + AlchemicalCartridgeRules.SharedAllowance, set.DragonsBreath, supplies.GunsmithKit, crafting.UsedMarker));
             BlueprintAbility[] recipes = { crafting.BasicAbility, crafting.PaperAbility, set.CraftFlare, set.CraftDragonsBreath };
             set.CraftAmmunition = registry.Register<BlueprintAbility>(CraftAmmunitionSymbol, () =>
@@ -189,18 +182,14 @@ namespace KingmakerGunslinger.GunChemist
                 () => CreateMarker("KMG_UseFlareCartridges_MarkerBuff", "Use Flare Cartridges"));
             set.UseFlare = registry.Register<BlueprintActivatableAbility>(UseFlareSymbol, () => CreateSelector(
                 "KMG_UseFlareCartridges_ActivatableAbility", "KMG.Ammunition.UseFlareCartridges", "Use Flare Cartridges",
-                "When active, future reloads of an early pistol, musket or blunderbuss use Flare Cartridges. Paper, Flare and " +
-                "Dragon's Breath cartridges are mutually exclusive; with none selected, reloads use loose powder and ball. " +
-                "Changing this never changes what a firearm already holds, and a missing cartridge never switches supply.",
+                "Load a flare to strike a single creature. A hit deals half weapon damage and blinds the target for 1 round (Fortitude DC 15 reduces this to dazzled). Other creatures within 20 feet of the target are dazzled for 1 round (Fortitude DC 15 negates).\n\nA flare shortens reloading by one step but raises the misfire value by 2 for pistols and muskets or 1 for blunderbusses. Cartridge Savant raises the save DC.",
                 set.UseFlareMarker, set.Flare.Icon));
             set.UseDragonsBreathMarker = registry.Register<BlueprintBuff>(UseDragonsBreathMarkerSymbol,
                 () => CreateMarker("KMG_UseDragonsBreathCartridges_MarkerBuff", "Use Dragon's Breath Cartridges"));
             set.UseDragonsBreath = registry.Register<BlueprintActivatableAbility>(UseDragonsBreathSymbol, () =>
                 CreateSelector("KMG_UseDragonsBreathCartridges_ActivatableAbility", "KMG.Ammunition.UseDragonsBreathCartridges",
                     "Use Dragon's Breath Cartridges",
-                    "When active, future reloads of an early blunderbuss use Dragon's Breath Cartridges. Paper, Flare and " +
-                    "Dragon's Breath cartridges are mutually exclusive; with none selected, reloads use loose powder and ball. " +
-                    "Changing this never changes what a firearm already holds, and a missing cartridge never switches supply.",
+                    "Load your blunderbuss with a charge of alchemical fire. Use Dragon’s Breath to deal 2d6 fire damage in a 15-foot cone (Reflex DC 15 half). If either die rolls a 1, the gun misfires instead. The cartridge shortens reloading by one step. Cartridge Savant raises the save DC.",
                     set.UseDragonsBreathMarker, set.DragonsBreath.Icon));
             BlueprintAbility scatter = ScatterAbility();
             set.DragonsBreathCone = registry.Register<BlueprintAbility>(DragonsBreathConeSymbol,
@@ -270,14 +259,11 @@ namespace KingmakerGunslinger.GunChemist
         {
             BlueprintAbility cone = UnityEngine.Object.Instantiate(scatter);
             cone.name = "KMG_GunChemist_DragonsBreathCone_Ability";
+            cone.LocalizedSavingThrow = LocalizationService.Create("KMG.GunChemist.DragonsBreathCone.Save", "Reflex half");
             BlueprintUnitFactAccess.Resolve().Configure(cone,
                 LocalizationService.Create("KMG.GunChemist.DragonsBreathCone.Name", "Dragon's Breath"),
                 LocalizationService.Create("KMG.GunChemist.DragonsBreathCone.Description",
-                    "Fire the Dragon's Breath Cartridge loaded in your Blunderbuss as a 15-foot cone of flame. Roll 2d6 once for " +
-                    "the whole cone: if either die shows 1, the Blunderbuss misfires and no flame comes out. Otherwise each " +
-                    "creature in the cone takes that much fire damage, or half with a Reflex save (DC 15, raised by Cartridge " +
-                    "Savant). There is no attack roll, critical hit or weapon damage. A live alchemical ordnance infusion adds " +
-                    "its minimum damage to each creature."), icon);
+                    "Fire a Dragon’s Breath Cartridge from your blunderbuss. Roll 2d6 for a 15-foot cone of fire. If either die rolls a 1, the gun misfires instead.\n\nEach creature in the cone takes the fire damage. A DC 15 Reflex save halves it. Cartridge Savant raises the DC and adds your Intelligence bonus to the damage. If the infusion deals damage, add its minimum. Apply splash effects separately."), icon);
             cone.ComponentsArray = new BlueprintComponent[] {
                 DragonsBreathConeAbilityLogic.Create(scatter.ComponentsArray.OfType<Scatter.ScatterShotAbilityLogic>().Single()) };
             return cone;
@@ -323,7 +309,7 @@ namespace KingmakerGunslinger.GunChemist
             menu.name = "KMG_CraftAmmunition_Ability";
             const string key = "KMG.Crafting.Menu";
             BlueprintUnitFactAccess.Resolve().Configure(menu, LocalizationService.Create(key + ".Name", "Craft Ammunition"),
-                LocalizationService.Create(key + ".Description", "Choose a recipe or drag it to your action bar. " +
+                LocalizationService.Create(key + ".Description", "Outside combat, use a Gunsmith’s Kit to make ammunition. " +
                     AlchemicalCartridgeRules.SharedAllowance), icon);
             menu.LocalizedDuration = LocalizationService.Create(key + ".Duration", "Instantaneous");
             menu.LocalizedSavingThrow = LocalizationService.Create(key + ".Save", "None");

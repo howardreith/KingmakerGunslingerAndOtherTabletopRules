@@ -26,14 +26,8 @@ namespace KingmakerGunslinger.ElementalRaces
 
         internal static string Description(bool ooze)
         {
-            string dice = ooze ? "d4" : "d8";
-            return "Once per ordinary rest, use a standard action to breathe a 5-foot cone. " +
-                "It deals 1" + dice + " acid damage per two total character levels (maximum 5" + dice +
-                "). Reflex DC 10 + half your total character level + your current Constitution modifier halves the damage. " +
-                (ooze ? "A failed save also sickens the target for 3 rounds, even if acid resistance or immunity prevents damage. " : "") +
-                "Half levels round down: at level 1 there is no damage die. " +
-                (ooze ? "The failed-save sickened effect still applies. " : "") +
-                "This is a supernatural breath weapon, not a spell or a racial spell-like ability.";
+            return ooze ? "Once per rest, as a standard action, breathe a 5-foot cone of slime. It deals 1d4 acid damage per two character levels (maximum 5d4, no damage at 1st level) and sickens creatures for 3 rounds, even if they take no damage. A Reflex save halves the damage and prevents sickness (DC 10 + half your character level + your Constitution modifier)." :
+                "Once per rest, as a standard action, breathe a 5-foot cone of acid. It deals 1d8 acid damage per two character levels (maximum 5d8, no damage at 1st level). A Reflex save halves the damage (DC 10 + half your character level + your Constitution modifier).";
         }
     }
 }

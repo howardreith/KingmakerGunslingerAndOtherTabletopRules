@@ -240,8 +240,9 @@ namespace KingmakerGunslinger.Blueprints
             string key = "KMG.Spider." + placement.StableKey;
             BlueprintUnitFactAccess.Resolve().Configure(target,
                 LocalizationService.Create(key + ".Name", SummonChoicePresentationPolicy.For(placement.Species.Key, placement.Quantity).Label),
-                LocalizationService.Create(key + ".Description", "Summons " + placement.Species.DisplayName + (placement.Quantity == SummonMultiplicity.One ? "" : " in greater numbers") +
-                    " through the native summon lifecycle. Requires Spider Summoner."), icon);
+                LocalizationService.Create(key + ".Description",
+                    SummonChoicePresentationPolicy.Description(placement.Species.DisplayName, placement.Quantity) +
+                    " Spider Summoner raises the save DC of spider poison by 2. If a spider spins a web, the DC to escape it also increases by 2."), icon);
             AlternateSummoningAdapterBuilder.ResetComponentCaches(target);
             SummonSpawn[] spawns = SummonSignatureReader.Read(target).Spawns().ToArray();
             if (spawns.Length == 0 || spawns.Any(value => value.Unit != placement.Species.UnitGuid || !SpiderSummonerCatalog.QuantityExpressionMatches(value.CountDice, value.CountDiceCount.Kind, value.CountDiceCount.Value, value.CountBonus.Kind, placement.Quantity)))
@@ -266,7 +267,7 @@ namespace KingmakerGunslinger.Blueprints
             flags.SetValue(marker, Enum.Parse(flags.FieldType, "HiddenInUi"));
             BlueprintUnitFactAccess.Resolve().Configure(marker,
                 LocalizationService.Create("KMG.Spider.DcBonus.Name", "Spider Summoner"),
-                LocalizationService.Create("KMG.Spider.DcBonus.Description", "This summoned spider's poison save DCs and the difficulty of escaping its web are increased by 2."), null);
+                LocalizationService.Create("KMG.Spider.DcBonus.Description", "Spider Summoner raises the DC to resist this spider’s poison by 2. If the spider spins a web, the DC to escape it also increases by 2."), null);
             return marker;
         }
 

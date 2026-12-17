@@ -183,15 +183,15 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintAbility confusion = ConfigureGlabrezuAtWillSpell38(
                 library, symbols, p + "Confusion", NativeConfusion38,
                 "Confusion", GlabrezuRules38Policy.ConfusionSpellLevel,
-                "At will at caster level 14. The installed native spell owns its own targeting, duration, confused behaviour and Will save.");
+                "At will, the glabrezu can cast Confusion at caster level 14. Affected creatures that fail a Will save act unpredictably each round and may attack a nearby ally.");
             BlueprintAbility dispel = ConfigureGlabrezuAtWillSpell38(library,
                 symbols, p + "DispelMagic", NativeDispelMagicTarget38,
                 "Dispel Magic", GlabrezuRules38Policy.DispelMagicSpellLevel,
-                "At will at caster level 14. The installed native spell owns its own dispel check and effect selection.");
+                "At will, the glabrezu can try to end one ongoing spell on a creature with a caster level check at level 14.");
             BlueprintAbility mirror = ConfigureGlabrezuAtWillSpell38(library,
                 symbols, p + "MirrorImage", NativeMirrorImage38,
                 "Mirror Image", GlabrezuRules38Policy.MirrorImageSpellLevel,
-                "At will at caster level 14. The installed native spell owns its own image count, duration and loss behaviour.");
+                "At will, the glabrezu can cast Mirror Image at caster level 14. Illusory doubles can draw attacks in its place. A hit destroys the image it strikes.");
             parts.Add(AddResource(stunResource));
 
             var traits = Require<BlueprintFeature>(symbols, p + "Traits");
@@ -345,7 +345,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create(symbol + ".Name", "Rend"),
                 LocalizationService.Create(symbol + ".Description",
-                    "When both of this glabrezu's pincers hit the same creature in the same round, it tears the wound open for 2d8 plus one and a half times its Strength bonus - 2d8+15 for an unmodified glabrezu. One pincer, two pincers on different creatures, and a claw or the bite standing in for a pincer do not rend. It happens at most once a round, however many attacks the round contains, and the two hits may come from different attacks in that round."),
+                    "Once per round, if both pincers hit the same foe, the glabrezu tears it open for an extra 2d8 + one and a half times its Strength bonus, normally 2d8+15. The hits can come from separate attacks."),
                 null);
             return feature;
         }
@@ -506,7 +506,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create(symbol + ".Name",
                     "Power Word Stun"),
                 LocalizationService.Create(symbol + ".Description",
-                    "Once per summoning, at caster level 14: speak a word of power that stuns one creature within 60 feet, whether or not it can hear. There is no saving throw. The stun lasts 4d4 rounds against a creature at 50 or fewer current hit points, 2d4 rounds from 51 to 100, and 1d4 rounds from 101 to 150; a creature with 151 or more current hit points is unaffected entirely. Spell resistance applies, and it is a mind-affecting compulsion, so a creature immune to either is unaffected."),
+                    "Once per summoning, the glabrezu can stun a creature within 60 feet with a single word, even if it cannot hear. The duration depends on current hit points. At 50 hp or fewer it lasts 4d4 rounds, at 51–100 hp it lasts 2d4 rounds, and at 101–150 hp it lasts 1d4 rounds. Creatures above 150 hp are unaffected. This mind-affecting compulsion allows spell resistance but no save. Caster level 14."),
                 nativeStun.Icon);
             return ability;
         }

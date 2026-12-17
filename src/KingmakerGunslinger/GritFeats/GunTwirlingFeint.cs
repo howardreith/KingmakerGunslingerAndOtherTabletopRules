@@ -46,7 +46,7 @@ namespace KingmakerGunslinger.GritFeats
 
         public string GetReason()
         {
-            return "Requires a wielded one-handed firearm of a type you have Weapon Focus in.";
+            return "Wield a one-handed firearm for which you have Weapon Focus.";
         }
 
         internal static ItemEntityWeapon FocusedFirearm(UnitEntityData caster, BlueprintParametrizedFeature weaponFocus)

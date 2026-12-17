@@ -616,7 +616,7 @@ namespace KingmakerGunslinger.Blueprints
                 Uses = ExpandedSummoningSpecialProfiles.BebelithWebUses,
                 CasterHitDice = BebelithRulesPolicy.HitDice,
                 DisplayName = "Web",
-                Description = "The bebelith hurls a mass of sticky web at one foe within 60 feet: a ranged attack that, on a hit, leaves the foe entangled and held in place until it tears free. The web has 12 hit points as an object. Three uses per summoning.",
+                Description = "Three times per summoning, the bebelith can hurl a web at a foe its size or smaller within 60 feet. A successful ranged touch attack entangles the target and holds it in place for up to 10 rounds or until it breaks free.",
             });
             ConfigureBebelith(library, Require<BlueprintUnit>(bySymbol,
                 BebelithUnitSymbol), bebelithClaw, bebelithTraits,
@@ -987,9 +987,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Overrun"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Brachiosaurus.Overrun.Description",
-                    "Move through an opponent's space, forcing a combat "
-                        + "maneuver check. This is the ordinary overrun "
-                        + "maneuver and is not the creature's trample."),
+                    "Make an overrun combat maneuver to move through an opponent’s space. Beating its CMD by 5 or more also knocks it prone."),
                 // Repair R3 UI-05: art distinct from the effective Trample.
                 BrachiosaurusOverrunIcon(library, native));
             // Repair R3 UI-05/06: replace the rows CopyFields inherited from
@@ -1066,26 +1064,13 @@ namespace KingmakerGunslinger.Blueprints
                     creatureKey + ".Trample.Name", "Trample"),
                 LocalizationService.Create("KMG.ExpandedSummoning." +
                     creatureKey + ".Trample.Description",
-                    "As a full-round action, move up to twice speed through " +
-                    "smaller enemies. Each target takes " +
-                    rules.TrampleDiceCount + "d" + rules.TrampleDieSides +
-                    "+" + rules.TrampleBonus + " bludgeoning damage at most " +
-                    "once per round. On first contact, a target that can make " +
-                    "a legal melee attack of opportunity automatically makes " +
-                    "one at -4 before damage and receives no save. Otherwise " +
-                    "it attempts a Reflex DC " + rules.TrampleDc +
-                    " save for half. An attack that stops the trampler " +
-                    "prevents that contact's damage and ends the trample." +
+                    "As a full-round action, move up to twice your speed through smaller enemies. Each takes " +
+                    rules.TrampleDiceCount + "d" + rules.TrampleDieSides + "+" + rules.TrampleBonus +
+                    " bludgeoning damage once per round. A foe able to make a melee attack of opportunity does so first at −4, with no save. If it stops you, it takes no damage and your trample ends. Other foes can halve the damage with a DC " +
+                    rules.TrampleDc + " Reflex save." +
                     (rules.Stampede ?
-                        " Stampede activates only while at least three allied " +
-                        "creatures with Stampede each execute their own " +
-                        "Trample in the same combat round and remain mutually " +
-                        "adjacent. In real time all three commands must be " +
-                        "running together; in turn-based mode commands that " +
-                        "entered execution count through that native round. " +
-                        "While active, same-size enemies are eligible and the " +
-                        "save DC increases to " + (rules.TrampleDc + 2) +
-                        ". Nearby idle creatures never count." : "")),
+                        "\n\nIf at least three allied creatures with Stampede trample while adjacent to one another, they can trample foes of their own size and the save DC rises to " +
+                        (rules.TrampleDc + 2) + ". They must trample at the same time in real time, or during the same round in turn-based combat." : "")),
                 native.Icon);
             // Repair R3 UI-05/06: CopyFields inherited the native overrun's
             // Duration "Trample" and its maneuver description as the Saving
@@ -1512,12 +1497,12 @@ namespace KingmakerGunslinger.Blueprints
                 case "WindWall":
                     ConfigureWindWall(bySymbol, ability, prefix, token);
                     displayName = "Wind Wall";
-                    description = "A wall of wind around the mephit for 6 rounds: allies inside are sheltered - arrows and bolts aimed at them are deflected and miss, and other ranged weapons have a 30% miss chance. Once per summoning.";
+                    description = "Once per summoning, the mephit surrounds itself with a 15-foot-radius wall of wind for 6 rounds. Arrows and bolts fired at allies inside automatically miss. Other ranged weapons have a 30% miss chance.";
                     break;
                 case "ChillMetal":
                     ConfigureChillMetal(bySymbol, ability, prefix, token);
                     displayName = "Chill Metal";
-                    description = "One enemy within close range wearing or carrying metal: Will negates, or its metal freezes for seven rounds - 1d4 cold the second round, 2d4 the third to fifth, 1d4 the sixth (1 or 2 points for a creature carrying only a metal weapon). Once per summoning.";
+                    description = "Once per summoning, the mephit freezes one enemy’s metal armor or weapon at close range for 7 rounds. A Will save negates the effect and spell resistance applies. Metal armor deals 1d4 cold damage on rounds 2 and 6 and 2d4 each round on rounds 3–5. A metal weapon alone deals 1 damage on rounds 2 and 6 and 2 each round on rounds 3–5.";
                     break;
                 case "Pyrotechnics":
                     ConfigurePyrotechnics(library, bySymbol, ability, prefix, token);
@@ -1532,30 +1517,30 @@ namespace KingmakerGunslinger.Blueprints
                 case "Blur":
                     CloneMephitSpell(library, ability, MephitAirBlurGuid, "native mephit blur");
                     displayName = "Blur";
-                    description = "Blur, once per summoning.";
+                    description = "Once per summoning, the mephit can blur the target’s outline, giving attacks against it a 20% chance to miss from concealment. Caster level 6.";
                     break;
                 case "MagicMissile":
                     CloneMephitSpell(library, ability, MagicMissileGuid, "native magic missile");
                     displayName = "Magic Missile";
-                    description = "Magic missile, once per summoning.";
+                    description = "Once per summoning, the mephit can fire magical missiles that strike without an attack roll. Each missile deals 1d4+1 force damage. Spell resistance applies. Caster level 6.";
                     break;
                 case "AcidArrow":
                     CloneMephitSpell(library, ability, AcidArrowGuid, "native acid arrow");
                     displayName = "Acid Arrow";
-                    description = "Acid arrow, once per summoning.";
+                    description = "Once per summoning, the mephit can fire an arrow of acid as a ranged touch attack. A hit deals 2d4 acid damage and the acid continues to burn in later rounds. Caster level 6.";
                     break;
                 case "StinkingCloud":
                     CloneMephitSpell(library, ability, MephitWaterStinkingCloudGuid,
                         "native mephit stinking cloud");
                     MakeMephitCloudAllySafe(bySymbol, ability, prefix);
                     displayName = "Stinking Cloud";
-                    description = "A stinking cloud that nauseates only the mephit's enemies, once per summoning.";
+                    description = "Once per summoning, the mephit creates a noxious cloud. Only enemies in the cloud must make Fortitude saves against nausea. Caster level 6.";
                     break;
                 case "Glitterdust":
                     CloneMephitSpell(library, ability, GlitterdustGuid, "native glitterdust");
                     MakeGlitterdustEnemyOnly(ability);
                     displayName = "Glitterdust";
-                    description = "Glitterdust that blinds only the mephit's enemies, once per summoning.";
+                    description = "Once per summoning, the mephit showers enemies with glittering dust that reveals invisible creatures. A Will save prevents blindness. Allies are unaffected. Caster level 6.";
                     break;
                 case "Dehydrate":
                     ConfigureMephitBurst(ability, null,
@@ -1745,7 +1730,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintBuff state = Require<BlueprintBuff>(bySymbol, prefix + "ChillMetalState");
             ConfigureMephitState(state, prefix + "ChillMetalState",
                 "KMG.ExpandedSummoning." + token + ".ChillMetalState", "Chill Metal",
-                "The metal this creature wears or carries is freezing: cold damage at the start of each round for seven rounds - none the first, 1d4 the second, 2d4 the third to fifth, 1d4 the sixth, none the seventh; a creature carrying only a metal weapon takes 1 or 2 points instead.",
+                "Your metal armor or weapon freezes for 7 rounds. At the start of rounds 2 and 6, you take 1d4 cold damage. At the start of rounds 3–5, you take 2d4 cold damage. If only a weapon is affected, you take 1 damage on rounds 2 and 6 and 2 each round on rounds 3–5.",
                 ScriptableObject.CreateInstance<SummonChillMetalComponent>());
             ability.Type = AbilityType.SpellLike;
             ability.Parent = null;
@@ -1764,6 +1749,8 @@ namespace KingmakerGunslinger.Blueprints
             ability.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Point;
             ability.MaterialComponent = new BlueprintAbility.MaterialComponentData();
             ability.ResourceAssetIds = Array.Empty<string>();
+            ability.LocalizedSavingThrow = LocalizationService.Create("KMG.ExpandedSummoning." + token + ".ChillMetal.SavingThrow", "Will negates");
+            ability.LocalizedDuration = LocalizationService.Create("KMG.ExpandedSummoning." + token + ".ChillMetal.Duration", "7 rounds");
             var saved = ScriptableObject.CreateInstance<ContextActionConditionalSaved>();
             saved.Succeed = new ActionList { Actions = Array.Empty<GameAction>() };
             saved.Failed = new ActionList { Actions = new GameAction[] {
@@ -2143,7 +2130,7 @@ namespace KingmakerGunslinger.Blueprints
                     "KMG.ExpandedSummoning.Grapple.Hold.Name", "Holding"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Grapple.Hold.Description",
-                    "This summoned creature is holding a grappled foe. Each round it makes a grapple check to maintain the hold, dealing its natural attack damage on a success and releasing on a failure; the foe may attempt to break free each round."),
+                    "Each round, the creature makes a grapple check to maintain its hold. Success deals damage with the attack that seized the foe. Failure releases it. The foe can attempt to escape each round."),
                 null);
             var entangled = ScriptableObject.CreateInstance<AddCondition>();
             entangled.Condition = UnitCondition.Entangled;
@@ -2157,7 +2144,7 @@ namespace KingmakerGunslinger.Blueprints
                     "KMG.ExpandedSummoning.Grapple.Grappled.Name", "Held"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Grapple.Grappled.Description",
-                    "Held by a summoned creature: entangled and unable to move until the hold is broken."),
+                    "You are entangled and cannot move. Each round you can attempt to break free."),
                 null);
             BlueprintBuff nativeSwallowed = BlueprintLibraryLookup.RequireExact<
                 BlueprintBuff>(library, NativePurpleWormSwallowedGuid,
@@ -2190,7 +2177,7 @@ namespace KingmakerGunslinger.Blueprints
                     "KMG.ExpandedSummoning.Grapple.MultiHold.Name", "Holding"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Grapple.MultiHold.Description",
-                    "This summoned creature holds one or more grappled foes, one per bite. Each round it makes a grapple check per foe to maintain, dealing its bite's damage on a success - or engulfing a Medium or smaller foe it began the round holding - and releasing on a failure; each foe may attempt to break free each round."),
+                    "Each round, the creature makes a separate grapple check for each foe it holds. On a success it deals damage with the attack that seized that foe. On a failure it releases that foe. Each foe can attempt to escape once per round."),
                 null);
             BlueprintBuff multiHeld = Require<BlueprintBuff>(bySymbol, GrappleMultiHeldSymbol);
             var heldEntangled = ScriptableObject.CreateInstance<AddCondition>();
@@ -2207,14 +2194,14 @@ namespace KingmakerGunslinger.Blueprints
                     "KMG.ExpandedSummoning.Grapple.MultiHeld.Name", "Held"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Grapple.MultiHeld.Description",
-                    "Held in a summoned creature's jaws: entangled and unable to move until the hold is broken; a break-free attempt each round."),
+                    "You are entangled and cannot move. Each round you can attempt to break free."),
                 null);
             BlueprintBuff engulfed = Require<BlueprintBuff>(bySymbol, GiantFlytrapEngulfedSymbol);
             ConfigureEngulfed(engulfed);
 
             ConfigureGrabber(library, bySymbol, OwlbearUnitSymbol,
                 OwlbearCombatTraitsSymbol, "Owlbear", "Owlbear Grab",
-                "A claw hit lets the owlbear attempt to grab a foe no larger than itself.",
+                "When the owlbear hits with a claw, it can try to grab a foe its size or smaller.",
                 new GrabSpec { Additional = 2, Hold = hold, Grappled = grappled });
             ConfigureGrabber(library, bySymbol, ShamblingMoundUnitSymbol,
                 ShamblingMoundCombatTraitsSymbol, "ShamblingMound",
@@ -2225,7 +2212,7 @@ namespace KingmakerGunslinger.Blueprints
                     ConstrictBonus = ExpandedSummoningSpecialProfiles.ShamblingMoundConstrictBonus });
             ConfigureGrabber(library, bySymbol, GiantFlytrapUnitSymbol,
                 GiantFlytrapCombatTraitsSymbol, "GiantFlytrap", "Giant Flytrap Grab and Engulf",
-                "Each bite that hits lets the flytrap attempt to grab a foe no larger than itself, one foe per bite; a Medium or smaller foe it begins its turn holding can be engulfed on a successful grapple check, taking the bite's damage and then crushing and acid damage each round until it escapes.",
+                "When the flytrap hits with a bite, it can try to grab a foe its size or smaller. Each mouth can hold one foe. If the flytrap begins its turn holding a Medium or smaller foe, a successful grapple check deals bite damage and engulfs it. Each round inside, the foe takes 1d8+7 crushing damage and 2d6 acid damage until it escapes.",
                 new GrabSpec { Primary = true, Additional = 3,
                     MaxHeld = ExpandedSummoningSpecialProfiles.GiantFlytrapBiteCount,
                     Hold = multiHold, Grappled = multiHeld, Swallowed = engulfed,
@@ -2254,18 +2241,13 @@ namespace KingmakerGunslinger.Blueprints
             ConfigureGrabber(library, bySymbol, "KMG.Summoning.Unit.ConstrictorSnake",
                 "KMG.Summoning.Special.ConstrictorSnake.CombatTraits",
                 "ConstrictorSnake", "Constrictor Snake Grab and Constrict",
-                "A bite hit allows a grab against a foe no larger than the snake. " +
-                "A successful grab and each later successful maintain deal constrict damage " +
-                "(1d4+4 at baseline, with live size and Strength). Active holds reset cleanly on reload.",
+                "When the snake hits with its bite, it can attempt to grab a foe its size or smaller. It constricts the foe for 1d4+4 damage when it grabs it and each time it maintains the hold. This constriction damage varies with size and Strength.",
                 new GrabSpec { Primary = true, Hold = hold, Grappled = grappled,
                     ConstrictDice = 1, ConstrictDie = DiceType.D4, ConstrictBonus = 4,
                     LiveSerpentineConstrict = true });
             ConfigureGrabber(library, bySymbol, SalamanderUnitSymbol,
                 SalamanderCombatTraitsSymbol, "Salamander", "Salamander Heat and Constrict",
-                "The salamander's spear and tail deal an additional 1d6 fire damage. " +
-                "Only its tail can grab a foe no larger than itself. A successful grab and each " +
-                "later successful maintain also constrict (2d6+4 bludgeoning plus 1d6 fire at baseline, " +
-                "with live size and Strength). Active holds reset cleanly on reload.",
+                "The salamander’s spear and tail deal an extra 1d6 fire damage. A tail hit lets it grab a foe its size or smaller. Grabbing the foe or maintaining the hold deals 2d6+4 bludgeoning damage plus 1d6 fire damage. This constriction damage varies with size and Strength.",
                 new GrabSpec { Additional = 1, Hold = hold, Grappled = grappled,
                     ConstrictDice = ExpandedSummoningSpecialProfiles.SalamanderConstrictDice,
                     ConstrictDie = DiceType.D6, ConstrictBonus = ExpandedSummoningSpecialProfiles.SalamanderConstrictBonus,
@@ -2275,11 +2257,7 @@ namespace KingmakerGunslinger.Blueprints
             // No constrict: the stat block prints none.
             ConfigureGrabber(library, bySymbol, XillUnitSymbol,
                 XillCombatTraitsSymbol, "Xill", "Xill Grab and Paralysis",
-                "Each of the xill's four claws that hits may attempt to grab a foe no larger than itself. " +
-                "Its bite paralyzes on a failed Fortitude save - DC 16 for an unmodified xill, derived from " +
-                "its hit dice and live Constitution. The printed 1d4-hour paralysis is bounded to this " +
-                "summon's own lifetime. Its implant and planewalk are not represented. " +
-                "Active holds reset cleanly on reload.",
+                "Each claw can grab one foe the xill’s size or smaller on a hit. A creature bitten by the xill must succeed at a Fortitude save (normally DC 16) or be paralyzed until the xill disappears. The save DC depends on the xill’s Hit Dice and Constitution.",
                 new GrabSpec { Additional = XillRulesPolicy.ClawCount,
                     MaxHeld = XillRulesPolicy.ClawCount,
                     Hold = multiHold, Grappled = multiHeld });
@@ -2300,7 +2278,7 @@ namespace KingmakerGunslinger.Blueprints
             ConfigureGrabber(library, bySymbol, GiantAntSoldierUnitSymbol,
                 GiantAntSoldierTraitsSymbol, "GiantAntSoldier",
                 "Giant Ant Grab",
-                "A bite hit lets the soldier attempt to grab a foe no larger than itself. Its sting never grabs.",
+                "When the soldier hits with its bite, it can try to grab a foe its size or smaller.",
                 new GrabSpec { Primary = true, Hold = hold, Grappled = grappled });
             // Sprint 15: the Drone is the soldier with the advanced simple
             // template and wings, so its grab is the soldier's grab on a
@@ -2309,7 +2287,7 @@ namespace KingmakerGunslinger.Blueprints
             ConfigureGrabber(library, bySymbol, GiantAntDroneUnitSymbol,
                 GiantAntDroneTraitsSymbol, "GiantAntDrone",
                 "Giant Ant Grab",
-                "A bite hit lets the drone attempt to grab a foe no larger than itself. Its sting never grabs.",
+                "When the drone hits with its bite, it can try to grab a foe its size or smaller.",
                 new GrabSpec { Primary = true, Hold = hold, Grappled = grappled });
             // Sprint 20. The scorpion is the first creature here whose
             // GRABBING limbs are the ones the stat block leads with: its
@@ -2328,7 +2306,7 @@ namespace KingmakerGunslinger.Blueprints
             ConfigureGrabber(library, bySymbol, GiantScorpionUnitSymbol,
                 GiantScorpionTraitsSymbol, "GiantScorpion",
                 "Giant Scorpion Grab",
-                "Either claw that hits lets the scorpion attempt to grab a foe no larger than itself, and it can hold one foe in each claw. Its sting never grabs - the sting delivers its poison instead.",
+                "When the scorpion hits with a claw, it can try to grab a foe its size or smaller. Each claw can hold one foe.",
                 new GrabSpec { Primary = true,
                     Additional = GiantScorpionRulesPolicy.ClawCount - 1,
                     MaxHeld = GiantScorpionRulesPolicy.ClawCount,
@@ -2342,7 +2320,7 @@ namespace KingmakerGunslinger.Blueprints
             ConfigureGrabber(library, bySymbol, GiantCrabUnitSymbol,
                 GiantCrabTraitsSymbol, "GiantCrab",
                 "Giant Crab Grab",
-                "Either pincer that hits lets the crab attempt to grab a foe no larger than itself, and it can hold one foe in each. A held foe is crushed for 1d4 plus the crab's Strength each time that pincer keeps its grip.",
+                "When the crab hits with a pincer, it can try to grab a foe its size or smaller. Each pincer can hold one foe. The crab deals 1d4 + its Strength modifier in constriction damage when it grabs a foe and each time it maintains the hold.",
                 new GrabSpec { Primary = true,
                     Additional = GiantCrabRulesPolicy.ClawCount - 1,
                     MaxHeld = GiantCrabRulesPolicy.ClawCount,
@@ -2381,7 +2359,7 @@ namespace KingmakerGunslinger.Blueprints
             ConfigureGrabber(library, bySymbol, DireCrocodileUnitSymbol,
                 DireCrocodileCombatTraitsSymbol, "DireCrocodile",
                 "Dire Crocodile Grab, Death Roll and Swallow Whole",
-                "A bite hit lets the dire crocodile attempt to grab a foe no larger than itself. On a successful grapple check against a foe it began its turn holding it swallows a foe at least one size category smaller, or death rolls one too large to swallow for 3d6+19 and knocks it prone while keeping its hold. One check resolves one of the two.",
+                "When the crocodile hits with its bite, it can try to grab a foe its size or smaller. If it starts its turn holding that foe and succeeds at a grapple check, it swallows a smaller foe if it can. Otherwise it performs a death roll, normally dealing 3d6+19 damage and knocking the foe prone without letting go.",
                 new GrabSpec { Primary = true, Hold = hold, Grappled = grappled,
                     Swallowed = direSwallowed,
                     SwallowDelta = CrocodilianRulesPolicy.For("dire-crocodile")
@@ -2407,7 +2385,7 @@ namespace KingmakerGunslinger.Blueprints
                 CasterHitDice = ExpandedSummoningNaturalProfiles
                     .For("giant-spider").HitDice,
                 DisplayName = "Web",
-                Description = "The spider throws a web at one foe within 50 feet, no more than one size larger than itself: a ranged touch attack that, on a hit, leaves the foe entangled and held in place until it breaks free (up to ten rounds). Two uses per summoning.",
+                Description = "Twice per summoning, the spider can hurl a web at a foe within 50 feet and up to one size category larger. A ranged touch hit entangles the foe and holds it in place for up to 10 rounds or until it breaks free.",
                 OwnsTraits = true,
                 TraitsName = "Giant Spider Traits",
                 TraitsDescription = "Two webs for this summoning.",
@@ -2614,7 +2592,7 @@ namespace KingmakerGunslinger.Blueprints
                     "KMG.ExpandedSummoning.GiantFlytrap.Engulfed.Name", "Engulfed"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.GiantFlytrap.Engulfed.Description",
-                    "Engulfed by a summoned giant flytrap: 1d8+7 crushing damage and 2d6 acid each round, unable to act, with a break-free attempt each round."),
+                    "You cannot act and take 1d8+7 crushing damage and 2d6 acid damage each round. You take a −2 penalty to CMB and a −4 penalty to Dexterity. You can attempt to break free each round."),
                 null);
         }
 
@@ -2738,11 +2716,8 @@ namespace KingmakerGunslinger.Blueprints
                     "Swallowed Whole"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.DireCrocodile.Swallowed.Description",
-                    "Swallowed by a summoned dire crocodile: crushed for " +
-                    rules.SwallowDamage + " each round, unable to act, with a " +
-                    "break-free attempt each round. Kingmaker does not model " +
-                    "cutting one's way out, so the printed interior armour " +
-                    "class and hit points are not represented."),
+                    "You cannot act and take " + rules.SwallowDamage +
+                    " crushing damage each round. You can attempt to break free once per round."),
                 null);
         }
 
@@ -2884,10 +2859,8 @@ namespace KingmakerGunslinger.Blueprints
                     "KMG.ExpandedSummoning." + token + ".Sprint.Name", "Sprint"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning." + token + ".Sprint.Description",
-                    "Once per minute, as a swift action, it sprints: +" +
-                    rules.SprintBonusFeet + " feet of land speed for one " +
-                    "round. It cannot sprint again for " +
-                    rules.SprintCooldownRounds + " rounds."),
+                    "Once per minute as a swift action, the crocodile increases its land speed by " +
+                    rules.SprintBonusFeet + " feet for 1 round."),
                 null);
 
             ai.name = InternalName(aiSymbol);
@@ -3429,7 +3402,7 @@ namespace KingmakerGunslinger.Blueprints
                     displayName),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning." + token + ".CombatTraits.Description",
-                    description), null);
+                    description + " The attacker gains a +4 bonus on grapple checks and an additional +5 to maintain a hold."), null);
             unit.AddFacts = (unit.AddFacts ?? Array.Empty<BlueprintUnitFact>())
                 .Concat(new BlueprintUnitFact[] { traits }).ToArray();
         }
@@ -3525,7 +3498,7 @@ namespace KingmakerGunslinger.Blueprints
                     ".CombatTraits.Name", "Docile"),
                 LocalizationService.Create("KMG.ExpandedSummoning." + token +
                     ".CombatTraits.Description",
-                    "Unless trained for combat, this animal's hooves are secondary attacks: -5 on attack rolls and half its Strength bonus on damage."),
+                    "This animal’s hooves are secondary attacks. They take a −5 penalty on attack rolls and add half its Strength bonus to damage."),
                 null);
             unit.AddFacts = (unit.AddFacts ?? Array.Empty<BlueprintUnitFact>())
                 .Concat(new BlueprintUnitFact[] { traits }).ToArray();
@@ -4385,8 +4358,7 @@ namespace KingmakerGunslinger.Blueprints
             type.KnowledgeStat = StatType.SkillLoreReligion;
             type.Name = LocalizationService.Create("KMG.ExpandedSummoning.Salamander.UnitType.Name", "Salamander");
             type.Description = LocalizationService.Create("KMG.ExpandedSummoning.Salamander.UnitType.Description",
-                "A fiery extraplanar outsider with a humanoid upper body and a powerful constricting tail. " +
-                "Darkvision is unmodeled under the accepted passive-sense engine limitation.");
+                "A salamander’s fiery humanlike torso rises from a powerful, coiling tail.");
             type.Image = null;
             type.SignatureAbilities = Array.Empty<BlueprintUnitFact>();
             unit.Type = type;
@@ -4481,7 +4453,7 @@ namespace KingmakerGunslinger.Blueprints
                     "KMG.ExpandedSummoning.Xill.Paralysis.Name", "Paralyzed"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Xill.Paralysis.Description",
-                    "Paralyzed by a xill's bite. The printed duration is 1d4 hours; because a summoned xill exists for rounds, this condition is bounded to the summon's own lifetime rather than the printed hours."),
+                    "You are paralyzed until the xill disappears."),
                 null);
         }
 
@@ -4532,7 +4504,7 @@ namespace KingmakerGunslinger.Blueprints
                 "KMG.ExpandedSummoning.Xill.UnitType.Name", "Xill");
             type.Description = LocalizationService.Create(
                 "KMG.ExpandedSummoning.Xill.UnitType.Description",
-                "A four-armed insectoid outsider from the Ethereal Plane, which pins a foe with its claws and paralyzes it with a bite. Darkvision is unmodeled under the accepted passive-sense engine limitation, and its ethereal travel and egg-laying implant are not represented.");
+                "This four-armed hunter from the Ethereal Plane seizes prey in its claws and paralyzes it with a bite.");
             type.Image = null;
             type.SignatureAbilities = Array.Empty<BlueprintUnitFact>();
             unit.Type = type;
@@ -4695,7 +4667,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Succubus Domination"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Succubus.Domination.Description",
-                    "A bounded domination effect that ends when its summoned caster is missing."),
+                    "The succubus controls you for 3 rounds or until she disappears, whichever comes first."),
                 native.Icon);
         }
 
@@ -5087,7 +5059,7 @@ namespace KingmakerGunslinger.Blueprints
                     "KMG.ExpandedSummoning.Bebelith.RotState.Name", "Rot"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Bebelith.RotState.Description",
-                    "Abyssal rot: Fortitude DC 23; 2 Constitution damage each round for five total exposures; two consecutive successful saves cure it."),
+                    "Abyssal rot deals 2 Constitution damage each round for up to 5 rounds. Two consecutive successful Fortitude saves (normally DC 23) cure it."),
                 nativeBuff.Icon);
 
             BlueprintFeature nativeFeature = BlueprintLibraryLookup.RequireExact<
@@ -5164,7 +5136,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Penetrating Strike"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Bebelith.PenetratingStrike.Description",
-                    "A bebelith's natural weapons count as chaotic and magic, and as cold iron and good against demons. They never count as cold iron or good against anything else."),
+                    "The bebelith’s natural weapons count as chaotic and magic for overcoming damage reduction. Against chaotic evil outsiders, they also count as good and cold iron."),
                 null);
         }
 
@@ -5233,7 +5205,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Eight Legs"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Bebelith.TripDefense.Description",
-                    "A bebelith stands on eight legs and is hard to knock down: +12 to its combat maneuver defense against trip attempts, which is what its stat block prints."),
+                    "Its eight legs grant the bebelith a +12 bonus to CMD against trip attempts."),
                 null);
         }
 
@@ -5262,7 +5234,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Bebelith Stealth"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Bebelith.RacialSkills.Description",
-                    "A bebelith has a +8 racial bonus on Stealth checks. Its printed climb speed and Climb bonus have no Kingmaker equivalent and are omitted rather than substituted."),
+                    "The bebelith gains a +8 racial bonus on Stealth checks."),
                 null);
         }
 
@@ -5423,13 +5395,19 @@ namespace KingmakerGunslinger.Blueprints
                 naturalArmor, dr, sr, AddResource(sleepResource),
                 AddResource(danceResource), arrows
             };
+            ConfigurePixieTraitText(buff, false);
+        }
+
+        private static void ConfigurePixieTraitText(BlueprintBuff buff, bool hasDance)
+        {
             BlueprintUnitFactAccess.Resolve().Configure(buff,
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Pixie.CombatTraits.Name",
                     "Pixie Combat Traits"),
                 LocalizationService.Create(
-                    "KMG.ExpandedSummoning.Pixie.CombatTraits.Description",
-                    "DR 10/cold iron, spell resistance 15, sixteen no-damage sleep arrows (Will DC 15), and one use of irresistible dance."),
+                    hasDance ? "KMG.ExpandedSummoning.Pixie.CombatTraits.WithDance.Description" :
+                        "KMG.ExpandedSummoning.Pixie.CombatTraits.Description",
+                    SummonActionTooltipPolicy.PixieTraits(hasDance)),
                 null);
         }
 
@@ -5632,7 +5610,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.ExpandedSummoning.LanternArchon.Defenses.Name",
                     "Archon Defenses"),
                 LocalizationService.Create("KMG.ExpandedSummoning.LanternArchon.Defenses.Description",
-                    "Damage reduction 10/evil, archon poison resistance, and defenses against evil creatures."),
+                    "The archon has DR 10/evil, immunity to petrification and a +4 racial bonus on saves against poison. Against evil creatures it gains a +2 deflection bonus to AC and a +2 resistance bonus on saving throws."),
                 null);
         }
 

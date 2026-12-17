@@ -9,16 +9,10 @@ namespace KingmakerGunslinger.Rules
     internal static class UpCloseAndDeadlyPresentation
     {
         internal const string Description =
-            "As a free action, arm your next shot this turn with a one-handed firearm. A scatter shot cannot deliver this " +
-            "deed. When the shot resolves, spend 1 grit to deal extra precision damage. The extra damage is 1d6 at 1st " +
-            "level, 2d6 at 5th level, 3d6 at 10th level, 4d6 at 15th level, and 5d6 at 20th level. If you miss, you graze " +
-            "the target for half the rolled extra damage. This damage stacks with sneak attack and other precision damage " +
-            "and is never multiplied on a critical hit. The grit cost cannot be reduced.";
+            "As a free action, prepare your next single-target shot this turn with a one-handed firearm. When the shot resolves, spend 1 grit to deal 1d6 extra precision damage. Even a miss grazes the target for half this amount. Add 1d6 at 5th, 10th, 15th and 20th levels. This damage stacks with sneak attack and never multiplies on a critical hit. The cost cannot be reduced.";
 
         internal const string ArmedDescription =
-            "Your next shot this turn with a one-handed firearm (not a scatter shot) delivers Up Close and Deadly when it " +
-            "resolves: spend 1 grit for extra precision damage on a hit, or half the rolled extra damage on a miss. Arming " +
-            "it costs no action; it ends at the end of this turn if unused.";
+            "Your next single-target shot this turn with a one-handed firearm costs 1 grit when it resolves. It deals extra precision damage on a hit and half that extra damage on a miss.";
 
         /// <summary>
         /// The game's log font has no arrow glyph, so grit changes read "2 to 1".

@@ -42,9 +42,9 @@ namespace KingmakerGunslinger.GunChemist
                 case ClearMisfireStatus.Allowed: return "Ready to clear the misfire.";
                 case ClearMisfireStatus.NotGunChemist: return "Only a Gun Chemist can do this.";
                 case ClearMisfireStatus.NoFirearm: return "Equip the misfired firearm.";
-                case ClearMisfireStatus.NotBroken: return "The firearm to clear must be broken by a misfire.";
+                case ClearMisfireStatus.NotBroken: return "Choose a firearm broken by a misfire.";
                 case ClearMisfireStatus.Wrecked: return "A wrecked firearm cannot be cleared.";
-                case ClearMisfireStatus.NoOrdnance: return "No alchemical ordnance use remains.";
+                case ClearMisfireStatus.NoOrdnance: return "Out of Alchemical Ordnance.";
                 default: throw new ArgumentOutOfRangeException("status");
             }
         }

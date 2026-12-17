@@ -714,17 +714,18 @@ namespace KingmakerGunslinger.DomainTests
                 "StatType.Constitution, -2",
                 "DamageEnergyType.Electricity",
                 "SpellDescriptor.Electricity",
-                "Feather Step is Kingmaker's practical substitute for Feather Fall",
+                "Feather Step once per rest",
                 "ElementalRaceKind.Undine", "StatType.Strength, -2",
                 "DamageEnergyType.Cold", "SpellDescriptor.Cold",
-                "Kingmaker has no ordinary player swimming system",
-                "same creature-type interactions as its Aasimar and Tieflings",
-                "total character level"
+                "move through difficult terrain without slowing down for 10 minutes per character level",
+                "Undines have Keen Senses and cold resistance 5",
+                "Your combat maneuver bonus equals your character level"
             })
                 Assertions.True(catalog.Contains(token),
                     "Approved elemental race rule token is absent: " + token);
             Assertions.False(catalog.Contains("darkvision") ||
-                catalog.Contains("swim speed") || catalog.Contains("caster level bonus"),
+                catalog.Contains("swim speed") || catalog.Contains("caster level bonus") ||
+                catalog.Contains("Feather Fall") || catalog.Contains("Outsider type"),
                 "Deferred tabletop systems leaked into the base-race catalog.");
         }
 

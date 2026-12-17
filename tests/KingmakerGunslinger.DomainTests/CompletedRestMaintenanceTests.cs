@@ -129,15 +129,13 @@ namespace KingmakerGunslinger.DomainTests
                 "Aggregate restorations are reported precisely.");
             Assertions.True(
                 CompletedRestMaintenancePolicy.DescribeRestored(0, 0, 2)
-                    .Contains("every restoration failed") &&
+                    .Contains("could not repair any damaged firearms") &&
                 !CompletedRestMaintenancePolicy.DescribeRestored(0, 0, 2)
                     .Contains("restored 1"),
                 "Failures are reported without inventing successes.");
             Assertions.True(
                 CompletedRestMaintenancePolicy.DescribeRestored(1, 1, 1)
-                    .Contains("2 restorations failed") ||
-                CompletedRestMaintenancePolicy.DescribeRestored(1, 1, 1)
-                    .Contains("1 restoration failed"),
+                .Contains("2 firearms during the rest (1 Broken, 1 Wrecked). 1 repair failed."),
                 "Mixed outcomes name the failed count.");
             Assertions.True(
                 CompletedRestMaintenancePolicy.DescribeBlocked(

@@ -187,8 +187,7 @@ namespace KingmakerGunslinger.ElementalRaces
                 LocalizationService.Create(
                     "KMG.ElementalRaces." + race +
                     ".HeritageSelection.Description",
-                    "Choose exactly one " + race +
-                    " heritage. Existing pre-0.0.115 characters without a marker retain General heritage behavior."),
+                    "Choose your heritage. It determines your racial ability score adjustments, elemental affinity and spell-like ability."),
                 icon);
             return result;
         }

@@ -56,7 +56,7 @@ namespace KingmakerGunslinger.ElementalRaces
                 BlueprintBuff>(ElementalRaceIdentityCatalog.ElementalStrikeBuff,
                     () => CreateBuff(ElementalRaceIdentityCatalog
                         .ElementalStrikeBuff, "Elemental Strike",
-                        "Your qualifying weapon attacks deal the energy damage associated with your exact elemental race.", icon)));
+                        "Your weapon hits deal 1 extra point of energy damage, plus 1 per five character levels (maximum 5). Ifrits deal fire damage, oreads acid, sylphs electricity and undines cold.", icon)));
             ConfigureElementalStrike(strikeBuff, races);
             BlueprintAbility strikeAbility = Add(registered, registry.Register<
                 BlueprintAbility>(ElementalRaceIdentityCatalog
@@ -74,7 +74,7 @@ namespace KingmakerGunslinger.ElementalRaces
                 BlueprintBuff>(ElementalRaceIdentityCatalog.ScorchingWeaponsBuff,
                     () => CreateBuff(ElementalRaceIdentityCatalog
                         .ScorchingWeaponsBuff, "Scorching Weapons",
-                        "The exact manufactured metallic weapons selected when this effect began are temporarily empowered.", icon)));
+                        "The metal weapons you heated deal 1 extra point of fire damage on a hit, or 1d6 with Inner Flame. This benefit does not stack with other fire damage on the attack.", icon)));
             BlueprintAbility scorchingAbility = Add(registered,
                 registry.Register<BlueprintAbility>(
                     ElementalRaceIdentityCatalog.ScorchingWeaponsAbility,
@@ -88,7 +88,7 @@ namespace KingmakerGunslinger.ElementalRaces
                 BlueprintBuff>(ElementalRaceIdentityCatalog.BlazingAuraBuff,
                     () => CreateBuff(ElementalRaceIdentityCatalog
                         .BlazingAuraBuff, "Blazing Aura",
-                        "Any creature beginning its turn adjacent to you takes 1d6 fire damage.", icon)));
+                        "For 1 round, each other conscious creature, friend or foe, that begins its turn within 5 feet of you takes 1d6 fire damage.", icon)));
             BlueprintAbility auraAbility = Add(registered, registry.Register<
                 BlueprintAbility>(ElementalRaceIdentityCatalog.BlazingAuraAbility,
                     () => CreateBuffAbility(ElementalRaceIdentityCatalog
@@ -298,7 +298,11 @@ namespace KingmakerGunslinger.ElementalRaces
             string name, Sprite icon)
         {
             BlueprintAbility result = CreateAbility(symbol, name,
-                "Spend the active racial Hydraulic Push use to attempt this exact native combat maneuver using total character level plus the current best mental ability modifier.",
+                "Spend your one use of Hydraulic Push per rest to attempt " +
+                    (symbol == ElementalRaceIdentityCatalog.HydraulicBullRushAbility ? "a bull rush" :
+                     symbol == ElementalRaceIdentityCatalog.HydraulicDisarmAbility ? "a disarm" :
+                     symbol == ElementalRaceIdentityCatalog.HydraulicTripAbility ? "a trip" : "a dirty trick to blind the target") +
+                    " against an enemy at close range. Your CMB equals your character level plus the highest of your Intelligence, Wisdom and Charisma modifiers. Spell resistance applies.",
                 UnitCommand.CommandType.Standard, AbilityType.SpellLike,
                 AbilityRange.Close, icon);
             result.CanTargetSelf = false;
@@ -361,7 +365,9 @@ namespace KingmakerGunslinger.ElementalRaces
             result.ResourceAssetIds = Array.Empty<string>();
             result.ComponentsArray = Array.Empty<BlueprintComponent>();
             result.LocalizedDuration = LocalizationService.Create(
-                "KMG.ElementalRaces.Feats.Duration", "See description");
+                symbol == ElementalRaceIdentityCatalog.HydraulicManeuverAbility
+                    ? "KMG.ElementalRaces.Feats.HydraulicManeuver.Duration" : "KMG.ElementalRaces.Feats.Duration",
+                symbol == ElementalRaceIdentityCatalog.HydraulicManeuverAbility ? "Instantaneous" : "1 round");
             result.LocalizedSavingThrow = LocalizationService.Create(
                 "KMG.ElementalRaces.Feats.SavingThrow", "None");
             BlueprintUnitFactAccess.Resolve().Configure(result,
@@ -423,7 +429,7 @@ namespace KingmakerGunslinger.ElementalRaces
         {
             BlueprintBuff result = CreateBuff(ElementalRaceIdentityCatalog
                 .WingsOfAirBuff, "Wings of Air",
-                "Native Kingmaker flight benefits are active while you wear no armor or light armor.", icon);
+                "While wearing light armor or no armor, you gain a +3 dodge bonus to AC against melee attacks and ignore difficult terrain and ground effects.", icon);
             var armorClass = ScriptableObject.CreateInstance<
                 ACBonusAgainstAttacks>();
             armorClass.AgainstMeleeOnly = true;
@@ -769,7 +775,7 @@ namespace KingmakerGunslinger.ElementalRaces
                 "Scorching Weapons"));
             SetEnchantment(result, "m_Description", LocalizationService.Create(
                 "KMG.ElementalRaces.Feats.ScorchingWeapons.Enchantment.Description",
-                "This exact weapon was selected when Scorching Weapons was activated."));
+                "This weapon glows red-hot. Your hits deal 1 extra point of fire damage, or 1d6 with Inner Flame, unless the attack already deals fire damage."));
             SetEnchantment(result, "m_EnchantmentCost", 0);
             return result;
         }
@@ -835,27 +841,27 @@ namespace KingmakerGunslinger.ElementalRaces
             switch (id)
             {
                 case ElementalFeatId.ElementalStrike:
-                    return "As a swift action, empower qualifying weapon attacks for 1 round. They deal +1 race-linked energy damage, increasing by +1 at character levels 5, 10, 15, and 20 (maximum +5).";
+                    return "As a swift action, imbue your weapons with elemental power for 1 round. Each weapon hit deals 1 extra point of damage, increasing by 1 at character levels 5, 10, 15 and 20. Ifrits deal fire damage, oreads acid, sylphs electricity and undines cold.";
                 case ElementalFeatId.ScorchingWeapons:
-                    return "You gain a +2 racial bonus on saves against fire attacks and spells with the fire or light descriptor. As a swift action, select up to two currently held manufactured metallic weapons for 1 round; each deals 1 additional fire damage, which does not stack with another fire-damage weapon effect.";
+                    return "You gain a +2 racial bonus on saves against fire attacks and spells with the fire or light descriptor. As a swift action, heat up to two manufactured metal weapons you hold for 1 round. Each hit deals 1 extra point of fire damage unless it already deals fire damage.";
                 case ElementalFeatId.InnerFlame:
-                    return "Your Scorching Weapons save bonus becomes +4 and its weapon damage becomes 1d6 fire instead of +1. Kingmaker has no ordinary player-facing grapple state, so the printed grapple clause has no mechanical effect.";
+                    return "Scorching Weapons now grants a +4 racial bonus on saves against fire attacks and spells with the fire or light descriptor. The weapons you heat deal 1d6 extra fire damage on a hit instead of 1 point.";
                 case ElementalFeatId.BlazingAura:
-                    return "As a free action on your turn while Scorching Weapons is active, create a 1-round aura. Any creature beginning its turn adjacent to you takes 1d6 fire damage.";
+                    return "While Scorching Weapons is active, you can radiate heat for 1 round as a free action on your turn. Each other conscious creature, friend or foe, that begins its turn within 5 feet of you takes 1d6 fire damage.";
                 case ElementalFeatId.Firesight:
-                    return "You are immune to dazzled and can see through an exact catalog of fire and smoke effects. This does not negate unrelated concealment, fog, invisibility, displacement, blindness, darkness, Blur, or Mirror Image.";
+                    return "Your eyes are accustomed to the glare of fire. You are immune to the dazzled condition.";
                 case ElementalFeatId.AiryStep:
-                    return "You gain a +2 racial bonus on saves against air- or electricity-descriptor effects and effects that deal electricity damage, applied once per effect. Kingmaker has no ordinary falling-damage system, so the printed falling clause has no mechanical effect.";
+                    return "You gain a +2 racial bonus on saving throws against air and electricity effects, including attacks that deal electricity damage.";
                 case ElementalFeatId.WingsOfAir:
-                    return "Your Airy Step save bonus becomes +4. While wearing no armor or light armor, you gain Kingmaker's native flight abstraction: +3 dodge AC against melee attacks and immunity to difficult terrain and ground-descriptor effects. This does not grant free three-dimensional navigation or blanket trip, prone, or melee immunity.";
+                    return "Your Airy Step bonus increases to +4. In light armor or no armor, you soar above the ground, gaining a +3 dodge bonus to AC against melee attacks and immunity to difficult terrain and ground effects.";
                 case ElementalFeatId.CloudGazer:
-                    return "You ignore concealment from an exact catalog of fog, mist, and cloud effects within ordinary game sight range, but not smoke-only effects, darkness, blindness, invisibility, Blur, displacement, or Mirror Image.";
+                    return "You can see through Obscuring Mist. If the mist is the only thing concealing your target, your attacks ignore its miss chance.";
                 case ElementalFeatId.InnerBreath:
-                    return "You do not need to breathe and are immune only to inhaled poisons and effects that explicitly require respiration. This is not blanket poison, gas, cloud, disease, Fortitude, or hazard immunity.";
+                    return "You can go without breathing. Poisonous swamp gas cannot harm you, but Cloudkill and Stinking Cloud still can.";
                 case ElementalFeatId.HydraulicManeuver:
-                    return "When using your active racial Hydraulic Push, choose Bull Rush, Disarm, Trip, or native Dirty Trick (blind). Each option shares the same racial use, range, action, spell resistance, total-level scaling, and current best mental ability modifier. Kingmaker exposes no native Dirty Trick (dazzle) maneuver.";
+                    return "When you use your racial Hydraulic Push, you can attempt a bull rush, disarm, trip or dirty trick to blind your target. All four maneuvers share your one use of Hydraulic Push per rest.";
                 case ElementalFeatId.TritonPortal:
-                    return "As a full-round action, expend your active racial Hydraulic Push use to summon 1d3 Small Water Elementals for 1 round per total character level. The Kingmaker adaptation omits unavailable aquatic creature choices.";
+                    return "As a full-round action, spend your one use of Hydraulic Push per rest to summon 1d3 Small Water Elementals. They remain for 1 round per character level.";
                 default: throw new ArgumentOutOfRangeException("id");
             }
         }

@@ -81,7 +81,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
             if (!fresh.ReaderResolved)
             {
                 TeleportationCombatLog.Publish(TeleportationText.Get("ScrollReaderUnsupported",
-                    "The best scroll reader could not be determined with the party's current effects. Nothing was spent."), TeleportTransactionState.Invalidated);
+                    "The party’s current effects make it unclear who has the best chance of using this scroll. Nothing was spent."), TeleportTransactionState.Invalidated);
                 return;
             }
             if (TeleportBeginPolicy.IsDirect(fresh.Source.Spell)) OpenDirect(fresh, context, qualificationRolls);
@@ -96,9 +96,9 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 !TeleportationScrollAdapter.Enumerate(context.Player).Any(value =>
                     WorldMapPointSpellActionComposer.ScrollKey(value) == WorldMapPointSpellActionComposer.ScrollKey(action.Source)) ?
                 string.Format(CultureInfo.CurrentCulture, TeleportationText.Get("ScrollNoReader",
-                    "No eligible traveling-party member can activate the Scroll of {0}. Nothing was spent."),
+                    "No one in the party can use the Scroll of {0}. Nothing was spent."),
                     TeleportContextPresentation.SpellName(action.Source.Spell, TeleportationText.Get)) :
-                TeleportationText.Get("SourceUnavailable", "This spell source is no longer available. Nothing was spent.");
+                TeleportationText.Get("SourceUnavailable", "This spell or scroll is no longer available. Nothing was spent.");
             TeleportationCombatLog.Publish(message, TeleportTransactionState.Invalidated);
         }
 
@@ -340,6 +340,20 @@ namespace KingmakerGunslinger.Spells.Teleportation
             if (!_settled && Transaction != null) Transaction.Cancel();
             if (ReferenceEquals(_current, this)) _current = null;
         }
+        private string ObservedCost()
+        {
+            TeleportExpenditure spent = TeleportExpenditure.Ambiguous;
+            bool chargeOnly = false;
+            try
+            {
+                if (Execution.Resource != null) spent = Execution.Resource.ObserveExpenditure();
+                var scroll = Execution.Resource as TeleportationScrollCastResource;
+                if (scroll != null && spent == TeleportExpenditure.ExactlyOne) chargeOnly = scroll.ChargeOnlySpent;
+            }
+            catch { spent = TeleportExpenditure.Ambiguous; }
+            return TeleportContextPresentation.FailureCost(_action.Source, spent, chargeOnly, false, TeleportationText.Get);
+        }
+
         private void PublishResult()
         {
             string message;
@@ -347,9 +361,9 @@ namespace KingmakerGunslinger.Spells.Teleportation
             {
                 var result = Transaction.Result;
                 if (result.Status == TeleportExecutionStatus.NoLegalAlternate)
-                    message = TeleportationText.Get("Result.NoAlternate", "Teleport failed: no legal alternate destination exists. The party remains at its origin. The spell use was consumed.");
+                    message = TeleportationText.Get("Result.NoAlternate", "Teleport failed. With nowhere else to land, the party stayed where it was.") + " " + ObservedCost();
                 else if (result.Status == TeleportExecutionStatus.DefensiveMishapLimit)
-                    message = TeleportationText.Get("Result.MishapLimit", "Teleport failed after repeated mishaps. The party remains at its origin. The spell use was consumed.");
+                    message = TeleportationText.Get("Result.MishapLimit", "After repeated mishaps, the party remains where it started.") + " " + ObservedCost();
                 else if (TeleportContextPresentation.SuppressSuccessAnnouncement(_action.Source.Spell, result.Status))
                     // Structured diagnostics already recorded the verified arrival;
                     // only the player-facing success banner is suppressed.
@@ -376,11 +390,16 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 message = TeleportContextPresentation.ScrollActivationFailure(_action.Source.CasterName,
                     _action.Source.Spell, spent, TeleportationText.Get, chargeOnly);
             }
-            else message = Transaction.State == TeleportTransactionState.TechnicalFailureCompensated ?
-                TeleportationText.Get("Result.Compensated", "The cast could not complete. Its exact spell use was restored.") :
-                Transaction.State == TeleportTransactionState.TechnicalFailureSpent || Transaction.State == TeleportTransactionState.AmbiguousExpenditure ?
-                TeleportationText.Get("Result.Uncertain", "The cast encountered a technical failure. Check the party and the selected spellbook; the spell use could not be safely restored.") :
-                TeleportationText.Get("Result.Unspent", "The cast was canceled. No spell use was spent.");
+            else if (Transaction.State == TeleportTransactionState.TechnicalFailureCompensated)
+                message = TeleportationText.Get("Result.Compensated", "The spell failed.") + " " +
+                    TeleportContextPresentation.FailureCost(_action.Source, TeleportExpenditure.None, false, true, TeleportationText.Get);
+            else if (Transaction.State == TeleportTransactionState.TechnicalFailureSpent ||
+                Transaction.State == TeleportTransactionState.AmbiguousExpenditure)
+                message = (_action.Source.Kind == TeleportCastSourceKind.Scroll
+                    ? TeleportationText.Get("Result.UncertainScroll", "Teleportation was interrupted. Check your party and inventory before trying again.")
+                    : TeleportationText.Get("Result.Uncertain", "Teleportation was interrupted. Check your party and spellbook before trying again.")) +
+                    " " + ObservedCost();
+            else message = TeleportationText.Get("Result.Unspent", "Cast canceled. Nothing was spent.");
             if (message != null) TeleportationCombatLog.Publish(message, Transaction.State);
         }
     }

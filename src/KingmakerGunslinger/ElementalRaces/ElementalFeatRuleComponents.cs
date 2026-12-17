@@ -145,7 +145,7 @@ namespace KingmakerGunslinger.ElementalRaces
 
         public string GetReason()
         {
-            return "Scorching Weapons requires an Ifrit and cannot be activated again while its one-round effect is active.";
+            return "Only ifrits can use Scorching Weapons, and only while it is inactive.";
         }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(

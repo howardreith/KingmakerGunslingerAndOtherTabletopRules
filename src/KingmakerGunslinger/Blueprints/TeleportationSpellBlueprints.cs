@@ -46,11 +46,11 @@ namespace KingmakerGunslinger.Blueprints
             var donor = BlueprintLibraryLookup.RequireExact<BlueprintAbility>(library, DimensionDoorId, "native Dimension Door icon/presentation donor");
             if (donor.Icon == null) throw new InvalidOperationException("Dimension Door has no native icon.");
             var teleport = registry.Register<BlueprintAbility>(TeleportSymbol, () => Create(donor, "Teleport",
-                "While on the world map, select a previously visited location and choose Teleport from its destination actions. Familiarity determines whether you arrive exactly, arrive elsewhere, or suffer a mishap. Only currently available prepared uses or spell slots can be spent. Travel takes no world-map time and never enters the location's local area."));
+                "On the world map, select a place your party has reached overland and choose “Cast Teleport”. Your party travels instantly but may arrive off target. The better you know the destination, the safer the journey. Each mishap deals 1d10 damage to the whole party, including pets. Roll again."));
             var greater = registry.Register<BlueprintAbility>(GreaterTeleportSymbol, () => Create(donor, "Greater Teleport",
-                "Also known as Teleport Without Error. While on the world map, select a previously visited location and choose Greater Teleport from its destination actions. You arrive exactly at that world-map point. This consumes one available prepared use or spell slot, takes no travel time, and never enters the location's local area."));
+                "On the world map, choose a place your party has reached overland. The whole party instantly arrives there without risk of a mishap or an off-target landing."));
             var recall = registry.Register<BlueprintAbility>(WordOfRecallSymbol, () => Create(donor, "Word of Recall",
-                "While on the world map, select Oleg's Trading Post before establishing your capital, or select your capital afterward, and choose Word of Recall from its destination actions. You arrive exactly at that world-map point. This consumes one available prepared use or spell slot, takes no travel time, and never enters the location's local area."));
+                "Your party returns instantly to its sanctuary. On the world map, select Oleg’s Trading Post until you establish your capital. From then on, select your capital."));
             var result = new TeleportationSpellBlueprintSet(teleport, greater, recall);
             foreach (var spell in new[] { teleport, greater, recall }) Validate(spell);
             if (new[] { teleport.AssetGuid, greater.AssetGuid, recall.AssetGuid }.Distinct(StringComparer.Ordinal).Count() != IdentityCount)
@@ -144,6 +144,6 @@ namespace KingmakerGunslinger.Blueprints
             return true;
         }
         public string GetReason()
-        { return LocalizationService.Create("KMG.Teleportation.UseDestinationActions", "Select an eligible world-map destination to use this spell."); }
+        { return LocalizationService.Create("KMG.Teleportation.UseDestinationActions", "Select your destination on the world map, then choose the spell or scroll."); }
     }
 }

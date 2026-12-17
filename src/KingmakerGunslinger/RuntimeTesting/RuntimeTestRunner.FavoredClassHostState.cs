@@ -60,6 +60,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                 "expected=" + expected + ";observed=" + status.Availability + ";detail=" + status.Detail,
                 status.Availability == expected, "UMM modEntries and FavoredClassIntegrationStatusRegistry"));
 
+            var ancestry = BlueprintBootstrap.MostlyHuman;
+            if (ancestry != null)
+            {
+                var scope = FavoredClass.Hooks.FavoredClassHostRaceBridge.Scope;
+                bool bonuses = host != null && host.Enabled && scope != null && scope.FavoredClassLeafPrerequisites > 0;
+                bool grit = FavoredClassIntegrationCoordinator.PublishesHumanGrit();
+                var advertised = ElementalRaces.ElementalMostlyHumanPolicy.BonusAccess(bonuses ? 1 : 0, grit);
+                var descriptions = ancestry.Races.Select(race => race.Trait.Description).ToArray();
+                assertions.Add(Assertion("fcb-host-mostly-human-descriptions",
+                    "Each of the four traits advertises all human bonuses with the host's human choices, only the human grit bonus when that is our sole published human choice, and nothing otherwise.",
+                    "expected=" + advertised + ";bridgeBonuses=" + bonuses + ";humanGrit=" + grit + ";" +
+                        string.Join(" | ", descriptions), descriptions.Length == 4 && descriptions.All(description =>
+                        MostlyHumanAccessText(description) == advertised), "Final traits, host bonus scope and publication"));
+            }
             FavoredClassBlueprintSet leaves = BlueprintBootstrap.FavoredClassLeaves;
             var missing = new List<string>();
             int resolved = 0;

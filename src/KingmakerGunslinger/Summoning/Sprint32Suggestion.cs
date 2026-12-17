@@ -106,7 +106,7 @@ namespace KingmakerGunslinger.Summoning
             // including Logic-owned facts, without serializing a provider link.
             return fact != null && !Kingmaker.UnitLogic.UnitHelper.HasFact(caster.Descriptor, fact);
         }
-        public string GetReason() { return "Requires active CowWithHat's Custom Spells Suggestion support."; }
+        public string GetReason() { return "Suggestion requires CowWithHat’s Custom Spells to be active."; }
     }
 
     // The optional effect is our native-component clone. Removing its provider

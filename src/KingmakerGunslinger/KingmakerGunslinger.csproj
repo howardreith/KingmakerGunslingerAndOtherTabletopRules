@@ -179,6 +179,7 @@
     <Compile Include="RuntimeTesting\Pol06ConversionObservationVerdict.cs" />
     <Compile Include="RuntimeTesting\SpiderEscapeObservationVerdict.cs" />
     <Compile Include="RuntimeTesting\SpiderCompletionVerdicts.cs" />
+    <Compile Include="RuntimeTesting\PlayerTextChecks.cs" />
     <Compile Include="RuntimeTesting\SpiderSummonerPersistencePolicy.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SpiderSummonerPersistence.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.SpiderInterface.cs" />
@@ -878,6 +879,7 @@
     <Compile Include="BodyguardFeats\ImmediateActionEconomyRuntime.cs" />
     <Compile Include="BodyguardFeats\ImmediateActionEconomyPatches.cs" />
     <Compile Include="BodyguardFeats\InHarmsWayCandidateGate.cs" />
+    <Compile Include="BodyguardFeats\BodyguardLogText.cs" />
     <Compile Include="BodyguardFeats\BodyguardInterceptionPolicy.cs" />
     <Compile Include="BodyguardFeats\BodyguardAttackFrame.cs" />
     <Compile Include="BodyguardFeats\BodyguardAttemptCoordinator.cs" />

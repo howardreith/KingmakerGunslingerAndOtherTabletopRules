@@ -181,9 +181,7 @@ namespace KingmakerGunslinger.Blueprints
                 Feature(library, AirborneGuid, "accepted ordinary-map flight adaptation"), traits, courage, competence, fascinate };
             ConfigureGrabber(library, bySymbol, "KMG.Summoning.Unit.LillendAzata",
                 Lillend32Prefix + "GrabTraits", "LillendAzata", "Lillend Grab and Constrict",
-                "Only this lillend's tail grabs a foe no larger than itself. A successful grab and " +
-                "each later successful maintain deal 2d6+5 constrict at baseline, using live size " +
-                "and Strength. The accepted summon grapple lifecycle resets active holds on reload.",
+                "A tail hit lets the lillend attempt to grab a foe her size or smaller. She constricts it for 2d6+5 damage on a successful grab and each time she maintains the hold. This constriction damage varies with size and Strength.",
                 new GrabSpec { Additional = 1,
                     Hold = Require<BlueprintBuff>(bySymbol, GrappleHoldSymbol),
                     Grappled = Require<BlueprintBuff>(bySymbol, GrappleGrappledSymbol),
@@ -260,7 +258,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(toggle,
                 LocalizationService.Create(Lillend32Prefix + "Courage.Name", "Inspire Courage"),
                 LocalizationService.Create(Lillend32Prefix + "Courage.Description",
-                    "Start as a move action. Allies gain+2 competence to attacks and weapon damage and+2 morale against charm and fear. Maintaining the native performance spends one owned round each round."), nativeToggle.Icon);
+                    "The lillend begins singing as a move action. Allies gain a +2 competence bonus on attack rolls and weapon damage and a +2 morale bonus on saves against charm and fear. Each round costs 1 round of bardic performance."), nativeToggle.Icon);
             return toggle;
         }
 

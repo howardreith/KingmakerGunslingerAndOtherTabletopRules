@@ -37,8 +37,21 @@ namespace KingmakerGunslinger.DomainTests
                 "Split allocation name changed.");
             Assertions.Equal("KMG.UrbanBarbarian.Allocation.T8.S4.D2.C2",
                 first[12].Symbol, "Stable allocation symbol changed.");
-            Assertions.True(first.All(value => value.Description.Contains(value.Name)),
-                "An allocation description does not name its exact bonuses.");
+            foreach (ControlledRageAllocation choice in first)
+            {
+                string description = choice.Description;
+                Assertions.True(description.Contains("morale"), "Allocation bonuses must be typed.");
+                foreach (var stat in new[] {
+                    new { Name = "Strength", Amount = choice.Strength },
+                    new { Name = "Dexterity", Amount = choice.Dexterity },
+                    new { Name = "Constitution", Amount = choice.Constitution } })
+                {
+                    string effect = "+" + stat.Amount +
+                        (stat.Amount == choice.Total ? " morale bonus" : "") + " to " + stat.Name;
+                    Assertions.True(stat.Amount == 0 ? !description.Contains(stat.Name) : description.Contains(effect),
+                        "Wrong or omitted " + stat.Name + " in " + description);
+                }
+            }
         }
 
         internal static void AllocationIconVocabularyIsExactAndLegible()
@@ -241,7 +254,7 @@ namespace KingmakerGunslinger.DomainTests
                 duplicate.Diagnostic.Contains("core remains available") &&
                 duplicate.Diagnostic.Contains("unspecified-structural-check") &&
                 duplicate.InteroperabilityStatus.Contains(
-                    "optional bridge disabled"),
+                    "Call of the Wild integration is disabled"),
                 "Unqualified optional surface did not name core availability.");
         }
 

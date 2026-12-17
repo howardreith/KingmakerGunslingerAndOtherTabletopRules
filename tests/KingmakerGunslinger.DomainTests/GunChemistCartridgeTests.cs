@@ -76,8 +76,7 @@ namespace KingmakerGunslinger.DomainTests
                 "a second exception must warn about incomplete compensation");
             Assertions.False(AlchemicalCartridgeRules.FailureMessage(failure).Contains("rolled back"),
                 "no unconditional recovery claim");
-            foreach (string text in new[] { "Each crafter", "one batch per rest", "basic ammunition", "Paper Cartridges",
-                "Flare Cartridges", "Dragon's Breath Cartridges" })
+            foreach (string text in new[] { "Each gunsmith", "one batch per rest", "all ammunition recipes" })
                 Assertions.True(AlchemicalCartridgeRules.SharedAllowance.Contains(text), "shared recipe text " + text);
 
             Assertions.Equal(20, AlchemicalCartridgeRules.BatchCost(AlchemicalCartridgeRules.FlareReferenceValue),
@@ -96,7 +95,7 @@ namespace KingmakerGunslinger.DomainTests
                 AlchemicalCartridgeRules.CraftRefusal(true, true, true, true, false, true, true), "combat");
             Assertions.Equal("Cannot craft now.",
                 AlchemicalCartridgeRules.CraftRefusal(true, true, false, false, false, true, true), "unconscious or unable");
-            Assertions.Equal("Already crafted this rest.",
+            Assertions.Equal("You can craft more ammunition after resting.",
                 AlchemicalCartridgeRules.CraftRefusal(true, true, false, true, true, true, true), "one batch per rest, shared");
             Assertions.Equal("Need a Gunsmith's Kit.",
                 AlchemicalCartridgeRules.CraftRefusal(true, true, false, true, false, false, true), "kit");

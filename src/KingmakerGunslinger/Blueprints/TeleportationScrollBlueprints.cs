@@ -45,13 +45,13 @@ namespace KingmakerGunslinger.Blueprints
             if (spells == null) throw new ArgumentNullException("spells");
             var teleport = registry.Register<BlueprintItemEquipmentUsable>(TeleportSymbol, () => Create(library,
                 TeleportDonorId, "Teleport", spells.Teleport, cost: 1125, casterLevel: 9, spellLevel: 5,
-                "This scroll holds a single use of the strategic world-map Teleport. Use it by selecting a previously visited destination on the world map and choosing its scroll action."));
+                "On the world map, select a place you’ve reached overland and choose “Use Scroll of Teleport”. Familiar places are safer. You may arrive elsewhere. Each mishap deals 1d10 damage to the whole party, including pets. Roll again."));
             var greater = registry.Register<BlueprintItemEquipmentUsable>(GreaterTeleportSymbol, () => Create(library,
                 GreaterTeleportDonorId, "GreaterTeleport", spells.GreaterTeleport, cost: 2275, casterLevel: 13, spellLevel: 7,
-                "This scroll holds a single use of the strategic world-map Greater Teleport. Use it by selecting a previously visited destination on the world map and choosing its scroll action.", fallbackDonorId: GreaterTeleportNativeDonorId));
+                "On the world map, select a place you’ve reached overland and choose “Use Scroll of Greater Teleport”. The spell takes your party there instantly and without error.", fallbackDonorId: GreaterTeleportNativeDonorId));
             var recall = registry.Register<BlueprintItemEquipmentUsable>(WordOfRecallSymbol, () => Create(library,
                 WordOfRecallDonorId, "WordOfRecall", spells.WordOfRecall, cost: 1650, casterLevel: 11, spellLevel: 6,
-                "This scroll holds a single use of the strategic world-map Word of Recall. Use it by selecting your sanctuary destination on the world map and choosing its scroll action.", fallbackDonorId: WordOfRecallNativeDonorId));
+                "On the world map, select Oleg’s Trading Post until you establish your capital, then select your capital instead. Choose “Use Scroll of Word of Recall” to return the party there instantly.", fallbackDonorId: WordOfRecallNativeDonorId));
             Validate(teleport, spells.Teleport);
             Validate(greater, spells.GreaterTeleport);
             Validate(recall, spells.WordOfRecall);

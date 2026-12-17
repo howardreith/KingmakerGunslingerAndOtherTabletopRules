@@ -565,7 +565,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Giant Wasp Venom"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.GiantWasp.Venom.Description",
-                    "Injury poison: Fortitude DC 18; 1d2 Dexterity damage each round for six total exposures; one successful save cures it."),
+                    "This injury poison deals 1d2 Dexterity damage each round for up to 6 rounds. One successful Fortitude save (normally DC 18) ends it."),
                 nativeBuff.Icon);
 
             BlueprintFeature nativeFeature = BlueprintLibraryLookup.RequireExact<
@@ -669,7 +669,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Giant Scorpion Venom"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.GiantScorpion.Venom.Description",
-                    "Injury poison: Fortitude DC 15; 1d2 Strength damage each round for six total exposures; one successful save cures it."),
+                    "This injury poison deals 1d2 Strength damage each round for up to 6 rounds. One successful Fortitude save (normally DC 15) ends it."),
                 nativeBuff.Icon);
 
             BlueprintFeature nativeFeature = BlueprintLibraryLookup.RequireExact<
@@ -782,7 +782,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Eight Legs"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.GiantScorpion.TripDefense.Description",
-                    "A giant scorpion stands on eight legs and is hard to knock down: +12 to its combat maneuver defense against trip attempts, which is what its stat block prints."),
+                    "Its eight legs grant the giant scorpion a +12 bonus to CMD against trip attempts."),
                 null);
         }
 
@@ -821,7 +821,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Giant Scorpion Senses"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.GiantScorpion.RacialSkills.Description",
-                    "A giant scorpion has a +4 racial bonus on Perception and Stealth checks. Its printed +4 Climb bonus has no Kingmaker equivalent and is omitted rather than substituted."),
+                    "Giant scorpions gain a +4 racial bonus on Perception and Stealth checks."),
                 null);
         }
 
@@ -902,7 +902,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Eight Legs"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.GiantCrab.TripDefense.Description",
-                    "A giant crab stands low on eight legs and is hard to knock down: +12 to its combat maneuver defense against trip attempts, which is what its stat block prints."),
+                    "Low to the ground on eight legs, the giant crab gains a +12 bonus to CMD against trip attempts."),
                 null);
         }
 
@@ -932,7 +932,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Giant Crab Senses"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.GiantCrab.RacialSkills.Description",
-                    "A giant crab has a +4 racial bonus on Perception checks. Its printed +8 Swim bonus has no Kingmaker equivalent and is omitted rather than substituted."),
+                    "Giant crabs gain a +4 racial bonus on Perception checks."),
                 null);
         }
 
@@ -962,7 +962,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Giant Ant Venom"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.GiantAnt.Venom.Description",
-                    "Injury poison: Fortitude DC 14; 1d2 Strength damage each round for four total exposures; one successful save cures it."),
+                    "This injury poison deals 1d2 Strength damage each round for up to 4 rounds. One successful Fortitude save (normally DC 14) ends it."),
                 nativeBuff.Icon);
 
             BlueprintFeature nativeFeature = BlueprintLibraryLookup.RequireExact<
@@ -1037,7 +1037,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Luminescence"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.FireBeetle.Luminescence.Description",
-                    "A pair of glands above the beetle's eyes gives off a steady red glow. It is light and nothing else: Kingmaker does not model illumination, so the glow neither reveals nor conceals anything."),
+                    "Two glands above the beetle’s eyes shed a steady red glow."),
                 null);
         }
 
@@ -1093,7 +1093,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Giant Ant Senses"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.GiantAnt.RacialSkills.Description",
-                    "A giant ant has a +4 racial bonus on Perception checks. Its printed +4 Survival bonus has no Kingmaker equivalent and is omitted rather than substituted."),
+                    "Giant ants gain a +4 racial bonus on Perception checks."),
                 null);
         }
 
@@ -1250,7 +1250,7 @@ namespace KingmakerGunslinger.Blueprints
                     "KMG.ExpandedSummoning.DireApe.Rend.Name", "Rend"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.DireApe.Rend.Description",
-                    "When both of this dire ape's claws hit the same creature in one attack sequence, it tears the wound open for 1d4 plus one and a half times its Strength bonus - 1d4+6 for an unmodified dire ape. One claw, two claws on different creatures, a bite and a claw, and hits in separate commands or turns do not rend, and no sequence rends more than once."),
+                    "Once per attack sequence, if both claws hit the same foe, the ape rends it for an extra 1d4 + one and a half times its Strength bonus, normally 1d4+6."),
                 null);
         }
 
@@ -1268,7 +1268,7 @@ namespace KingmakerGunslinger.Blueprints
                 "Giant Scorpion");
             type.Description = LocalizationService.Create(
                 "KMG.ExpandedSummoning.GiantScorpion.UnitType.Description",
-                "A Large vermin that seizes a foe in two grasping claws and stings it over its own back. Mindless and immune to mind-affecting effects. Darkvision and tremorsense are unmodeled under the accepted passive-sense engine limitation, and the claws' shorter printed reach cannot be expressed beside the sting's.");
+                "A giant scorpion seizes prey in its claws and curls its venomous sting over its back. This Large, mindless vermin is immune to mind-affecting effects.");
             type.Image = null;
             type.SignatureAbilities = Array.Empty<BlueprintUnitFact>();
         }
@@ -1281,7 +1281,7 @@ namespace KingmakerGunslinger.Blueprints
                 "KMG.ExpandedSummoning.Girallon.UnitType.Name", "Girallon");
             type.Description = LocalizationService.Create(
                 "KMG.ExpandedSummoning.Girallon.UnitType.Description",
-                "A white-furred four-armed ape the size of a gorilla and far stronger, which tears a held foe apart with all four sets of claws at once. Darkvision, low-light vision and scent are unmodeled under the accepted passive-sense engine limitation.");
+                "This white-furred, four-armed ape is the size of a gorilla and far stronger. It rends its prey with all four clawed hands.");
             type.Image = null;
             type.SignatureAbilities = Array.Empty<BlueprintUnitFact>();
         }
@@ -1321,7 +1321,7 @@ namespace KingmakerGunslinger.Blueprints
                     "KMG.ExpandedSummoning.Girallon.Rend.Name", "Rend"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Girallon.Rend.Description",
-                    "When all four of this girallon's claws hit the same creature in one attack sequence, it tears the wound open for 1d4 plus one and a half times its Strength bonus - 1d4+6 for an unmodified girallon. Three claws, four claws on different creatures, a bite standing in for a claw, and hits in separate commands or turns do not rend, and no sequence rends more than once."),
+                    "Once per attack sequence, if all four claws hit the same foe, the girallon rends it for an extra 1d4 + one and a half times its Strength bonus, normally 1d4+6."),
                 null);
         }
 

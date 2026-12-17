@@ -50,7 +50,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.UtilityShot.StopBleeding.Name",
                     "Utility Shot — Stop Bleeding"),
                 LocalizationService.Create("KMG.UtilityShot.StopBleeding.Description",
-                    "While you have grit, fire one loaded chamber without an attack roll to end one bleed effect on yourself or an adjacent ally."), null);
+                    "As a standard action, fire a shot to stop one bleed effect on yourself or an ally within 5 feet. You need at least 1 grit. No attack roll is required."), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Touch;
             result.CanTargetSelf = true;
@@ -63,6 +63,7 @@ namespace KingmakerGunslinger.Blueprints
             result.EffectOnAlly = AbilityEffectOnUnit.Helpful;
             result.EffectOnEnemy = AbilityEffectOnUnit.None;
             result.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Touch;
+            result.LocalizedDuration = LocalizationService.Create("KMG.Presentation." + result.name + ".Duration", "Instantaneous");
             result.ActionType = UnitCommand.CommandType.Standard;
             result.ResourceAssetIds = Array.Empty<string>();
             result.ComponentsArray = new BlueprintComponent[] {
@@ -86,7 +87,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.UtilityShot.Feature.Name",
                     "Utility Shot"),
                 LocalizationService.Create("KMG.UtilityShot.Feature.Description",
-                    "Use a firearm shot to stop one adjacent creature's bleeding. Lock and unattended-object branches have no supported Kingmaker interaction."), null);
+                    "While you have at least 1 grit, you can fire a shot to stop one bleed effect on yourself or an ally within 5 feet."), null);
             return result;
         }
 

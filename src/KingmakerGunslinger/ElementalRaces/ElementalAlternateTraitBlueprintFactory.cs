@@ -158,14 +158,9 @@ namespace KingmakerGunslinger.ElementalRaces
             result.ComponentsArray = new BlueprintComponent[] { controller };
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create(Key(definition, "Retain.Name"),
-                    "No Additional " + SlotText(definition.Slot) +
-                    " Replacement"),
-                LocalizationService.Create(Key(definition,
-                    "Retain.Description"), "Keep the " +
-                    SlotText(definition.Slot).ToLowerInvariant() +
-                    " provided by the active " + definition.Race +
-                    " heritage unless another selected alternate trait " +
-                    "replaces it. This choice adds no further replacement."),
+                    "No further changes to " + SlotText(definition.Slot).ToLowerInvariant()),
+                LocalizationService.Create(Key(definition, "Retain.Description"),
+                    "Keep this trait unless another choice replaces it."),
                 icon);
             return result;
         }

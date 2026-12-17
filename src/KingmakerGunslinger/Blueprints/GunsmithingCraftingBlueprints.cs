@@ -47,7 +47,7 @@ namespace KingmakerGunslinger.Blueprints
                 BlueprintUnitFactAccess.Resolve().Configure(value,
                     LocalizationService.Create("KMG.Crafting.BasicAmmo.Name", "Craft Basic Firearm Ammunition"),
                     LocalizationService.Create("KMG.Crafting.BasicAmmo.Description",
-                        "Use a Gunsmith's Kit outside combat to pay 22 gp (10% of ordinary purchase value) and create " +
+                        "Outside combat, use a Gunsmith’s Kit and 22 gp to make " +
                         "20 Black Powder Charges and 20 Lead Balls. " + GunChemist.AlchemicalCartridgeRules.SharedAllowance), tool.Icon);
                 value.Type = AbilityType.Extraordinary; value.Range = AbilityRange.Personal;
                 value.CanTargetSelf = true; value.ActionType = UnitCommand.CommandType.Free;
@@ -71,7 +71,7 @@ namespace KingmakerGunslinger.Blueprints
                     LocalizationService.Create("KMG.Crafting.PaperCartridges.Name",
                         "Craft Paper Cartridges"),
                     LocalizationService.Create("KMG.Crafting.PaperCartridges.Description",
-                        "Use a Gunsmith's Kit outside combat to pay 24 gp (10% of ordinary purchase value) and create " +
+                        "Outside combat, use a Gunsmith’s Kit and 24 gp to make " +
                         "20 Paper Cartridges. " + GunChemist.AlchemicalCartridgeRules.SharedAllowance),
                     ammo.PaperCartridge.Icon);
                 value.Type = AbilityType.Extraordinary;

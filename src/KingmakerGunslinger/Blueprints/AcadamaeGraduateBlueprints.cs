@@ -88,7 +88,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.Feat.AcadamaeGraduate.Name",
                     "Acadamae Graduate"),
                 LocalizationService.Create("KMG.Feat.AcadamaeGraduate.Description",
-                    "Activate Use Acadamae Graduate to reduce an eligible prepared arcane Conjuration (Summoning) spell's casting time by one round, to a minimum of one standard action. After an accelerated spell is successfully cast, attempt a Fortitude save (DC 15 + spell level); failure causes Fatigued, or Exhausted if already Fatigued. Leave the mode off to cast normally without this save or fatigue risk."),
+                    "You mastered the art of swift summoning at the Acadamae. Turn on Use Acadamae Graduate to cast a prepared arcane Conjuration (Summoning) spell that takes a full-round action as a standard action. After each spell you cast this way, attempt a Fortitude save (DC 15 + spell level). On a failure, you become fatigued, or exhausted if already fatigued."),
                 iconDonor.Icon);
             return feature;
         }

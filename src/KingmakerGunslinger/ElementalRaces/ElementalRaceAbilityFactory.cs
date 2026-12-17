@@ -105,7 +105,7 @@ namespace KingmakerGunslinger.ElementalRaces
                 definition.SlaName + " Uses");
             resource.LocalizedDescription = LocalizationService.Create(
                 LocalizationKey(definition, "Resource.Description"),
-                "One use per ordinary rest.");
+                "One use per rest.");
             ConfigureBaseAmount(resource, 1);
             return resource;
         }

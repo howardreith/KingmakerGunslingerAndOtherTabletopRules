@@ -49,7 +49,7 @@ namespace KingmakerGunslinger.Acadamae
 
         public override string GetUIText()
         {
-            return "Specialist Wizard level 1; Conjuration must not be a forbidden school";
+            return "1st-level specialist wizard or higher. Conjuration cannot be an opposition school.";
         }
 
         private static BlueprintFeature SelectedFeature(LevelUpState state,

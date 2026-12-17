@@ -40,16 +40,6 @@ namespace KingmakerGunslinger.ElementalRaces
             return result;
         }
 
-        internal const string Description = "Once per ordinary rest, as a standard action, create a " +
-            "20-foot-radius supernatural aura centered on yourself for half your total character level in rounds " +
-            "(minimum 1). Other humanoids, including allies, within native line of effect attempt one Will save " +
-            "(DC 10 + half your total character level + your current Charisma modifier) when first exposed. " +
-            "A failed save fascinates them while inside the aura. Leaving suspends the effect; returning does not " +
-            "grant a new save or extend its original expiration. A successful save or an interruption prevents " +
-            "this activation from fascinating that creature again. Obvious perceived threats break fascination; " +
-            "a perceived hostile approach permits a new save. Sound alone does not trigger threat interruption. " +
-            "An ally can use Shake Free at touch range as a " +
-            "standard action. Fascination uses Kingmaker's native Fascinate condition behavior, not paralysis, " +
-            "stun or control of the target.";
+        internal const string Description = "Once per rest, as a standard action, surround yourself with an aura with a 20-foot radius for 1 round per two character levels (minimum 1). Other humanoids within the aura and line of effect, including allies, must make a Will save (DC 10 + half your character level + your Charisma modifier) or become fascinated while inside it. They cannot act and take −4 on Perception checks.\n\nLeaving and returning grants no new save. A hostile approach the creature notices allows another save. An obvious threat or an ally’s Shake Free action ends the fascination for that creature.";
     }
 }

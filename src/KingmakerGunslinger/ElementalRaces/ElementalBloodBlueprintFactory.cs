@@ -34,9 +34,7 @@ namespace KingmakerGunslinger.ElementalRaces
                 BlueprintUnitFactAccess.Resolve().Configure(buff,
                     LocalizationService.Create(symbol + ".Name", definition.Name),
                     LocalizationService.Create(symbol + ".Description",
-                        "Fast healing 2 for 1 round. Only hit points actually restored count " +
-                        "toward the daily limit of twice your total character level. " +
-                        "Repeated triggers refresh the duration without stacking the healing."), icon);
+                        "You regain 2 hit points per round, up to 2 hit points per character level each day. A new exposure refreshes the effect."), icon);
                 return ElementalComponentIdentity.Prepare(buff);
             });
         }

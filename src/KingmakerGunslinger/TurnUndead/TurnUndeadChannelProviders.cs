@@ -835,8 +835,8 @@ namespace KingmakerGunslinger.TurnUndead
         }
 
         public string GetReason() => Route == null && RetiredMenuOrigin != null
-            ? "The saved channel menu no longer grants this action."
-            : "Requires this positive channel and permission to use it.";
+            ? "This shortcut is out of date. Look for Turn Undead in your abilities."
+            : "You cannot use this source of Channel Positive Energy right now.";
     }
 
     // Both interfaces display the cast name above the caster. The rule and

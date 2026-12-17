@@ -33,7 +33,7 @@ namespace KingmakerGunslinger.Deeds
 
         public string GetReason()
         {
-            return "Requires positive grit, an unloaded non-Wrecked equipped firearm, the ammunition selected by Use Paper Cartridges, and no Lightning Reload use this round. Paper mode never falls back to loose ammunition.";
+            return "Lightning Reload is unavailable.";
         }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(

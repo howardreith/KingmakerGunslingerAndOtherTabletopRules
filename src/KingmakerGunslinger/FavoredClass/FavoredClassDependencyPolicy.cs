@@ -96,13 +96,11 @@ namespace KingmakerGunslinger.FavoredClass
             if (report.Unknown > 0)
                 parts.Add(report.Unknown.ToString(CultureInfo.InvariantCulture) +
                     " that Kingmaker Gunslinger cannot attribute to a mod");
-            return "Kingmaker Gunslinger: this save uses favored-class content that is not loaded. " +
-                report.Total.ToString(CultureInfo.InvariantCulture) + " of its blueprint references are missing: " +
-                string.Join(", ", parts.ToArray()) + ". Nothing was loaded and the save file was not changed. " +
-                "To recover, install and enable ZFavoredClass " + FavoredClassHostContract.VerifiedHostModVersion +
-                " with Call of the Wild 1.14.4c in Unity Mod Manager, restart the game and load this save again. " +
-                "Until then, do not save over it: its favored class choices exist only in that content. Your " +
-                "Kingmaker Gunslinger favored-class investments stay recorded in the save.";
+            return "This save could not load because favored class content is missing. Your save is unchanged. Do not overwrite it.\n\n" +
+                "Enable ZFavoredClass " + FavoredClassHostContract.VerifiedHostModVersion +
+                " and Call of the Wild 1.14.4c in Unity Mod Manager. Install either mod if missing, then restart the game and load this save again.\n\n" +
+                "Missing entries (" + report.Total.ToString(CultureInfo.InvariantCulture) + ")\n" +
+                string.Join("\n", parts.ToArray());
         }
 
         internal static string HostState(FavoredClassIntegrationAvailability availability)

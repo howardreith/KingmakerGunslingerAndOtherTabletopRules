@@ -41,7 +41,7 @@ namespace KingmakerGunslinger.Blueprints
             spell.CanTargetSelf = true; spell.EffectOnEnemy = spell.EffectOnAlly = AbilityEffectOnUnit.Harmful;
             spell.Hidden = false; spell.NeedEquipWeapons = false;
             spell.MaterialComponent = new BlueprintAbility.MaterialComponentData();
-            spell.LocalizedDuration = LocalizationService.Create(symbol + ".Duration", "1 round/level after immediate concentration release");
+            spell.LocalizedDuration = LocalizationService.Create(symbol + ".Duration", "1 round per caster level");
             spell.LocalizedSavingThrow = LocalizationService.Create(symbol + ".SavingThrow", "Will negates");
 
             var buff = Require<BlueprintBuff>(bySymbol, symbol + "Buff");
@@ -101,7 +101,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(spell,
                 LocalizationService.Create(symbol + ".Name", "Lullaby"),
                 LocalizationService.Create(symbol + ".Description",
-                    "Living creatures in a 10-foot burst become drowsy: -5 Perception and -2 Will against sleep. Will negates; spell resistance applies. This lillend releases concentration immediately, leaving one round per caster level (7 rounds at caster level 7)."), icon);
+                    "Living creatures in a 10-foot burst become drowsy for 1 round per caster level (normally 7 rounds), taking a −5 penalty on Perception checks and a −2 penalty on Will saves against sleep. A Will save negates the effect and spell resistance applies."), icon);
             return spell;
         }
     }

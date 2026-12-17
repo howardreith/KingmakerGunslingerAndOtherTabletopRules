@@ -233,7 +233,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(traits,
                 LocalizationService.Create(Astral31Prefix + "Traits.Name", "Astral Deva Traits"),
                 LocalizationService.Create(Astral31Prefix + "Traits.Description",
-                    "Angel: DR10/evil; acid, cold and petrification immunity; electricity and fire resistance10; +4 racial saves vs poison; SR25 and Uncanny Dodge. A distinct20-foot protective aura grants +4 deflection AC and +4 resistance saves against evil sources, the shared Magic Circle against Evil, and lesser-globe protection from level0-3 spells and SLAs cast from outside. Heal and Blade Barrier are each once per summoning; Cure Light Wounds and See Invisibility each have seven uses. Aid, Dispel Magic, Dispel Evil, Holy Aura, Holy Word, Holy Smite, self-only Invisibility, Remove Curse, Remove Disease and Remove Fear are at will. All SLAs are CL13. Change shape, caster travel, expensive Continual Flame, social Discern Lies and passive Detect Evil sensing are unavailable."), null);
+                    "The astral deva has DR 10/evil, spell resistance 25, immunity to acid, cold and petrification, resistance 10 to electricity and fire, a +4 racial bonus on saves against poison and Uncanny Dodge.\n\nIts Protective Aura shields everyone within 20 feet, including enemies, against evil and low-level magic cast from outside. It can use Heal and Blade Barrier once each and Cure Light Wounds and See Invisibility seven times each per summoning. It can cast Aid, Dispel Magic, Dispel Evil, Holy Aura, Holy Word, Holy Smite, Invisibility (self only), Remove Curse, Remove Disease and Remove Fear at will. Its caster level is 13."), null);
 
             var nativeBrain = BlueprintLibraryLookup.RequireExact<BlueprintBrain>(
                 library, DumbBrainGuid, "Astral ordinary attack fallback");
@@ -306,7 +306,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(ability,
                 LocalizationService.Create(symbol + ".Name", title),
                 LocalizationService.Create(symbol + ".Description",
-                    title + " at will at caster level13."), ability.Icon);
+                    SummonActionTooltipPolicy.AstralSpellDescription(suffix)), ability.Icon);
             return ability;
         }
 
@@ -379,7 +379,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Blinded for one round by this Astral Deva's Holy Smite."), icon);
             access.Configure(ability, title,
                 LocalizationService.Create(symbol + ".Description",
-                    "At will at caster level13, burst holy power in a20-foot radius at medium range. Good creatures are unaffected. Evil creatures take5d8 divine damage and are blinded for one round; evil outsiders instead take10d6. A Will save halves damage and prevents blindness. Neutral creatures take half damage, or one-quarter on a successful save, and are never blinded. Spell resistance applies."), icon);
+                    "At will, the deva releases a 20-foot burst of holy power at medium range. Evil creatures take 5d8 divine damage (10d6 for evil outsiders) and are blinded for 1 round. Neutral creatures take half damage and are never blinded. Good creatures are unharmed. A Will save halves damage and prevents blindness. Spell resistance applies. Caster level 13."), icon);
             return ability;
         }
 
@@ -391,7 +391,7 @@ namespace KingmakerGunslinger.Blueprints
         {
             return ConfigureDispelEvil31(library, bySymbol, unit,
                 Astral31Prefix, AbilityType.SpellLike,
-                "At will at caster level13, gain +4 deflection AC against attacks by evil creatures for 13 rounds and hold one melee touch with either discharge available until use. The touch either invokes Dismissal against an evil extraplanar creature (Will negates; spell resistance applies) or automatically removes one dispellable evil spell or evil-caster enchantment from a creature. A delivered touch discharges the ward.");
+                "At will, the deva gains a +4 deflection bonus to AC against evil creatures for up to 13 rounds (caster level 13). A melee touch ends the ward and either dismisses an evil extraplanar creature (Will negates, spell resistance applies) or automatically removes one dispellable effect from a creature. The effect must be an evil spell or an enchantment cast by an evil creature.");
         }
 
         // The two actual users share the same native ward/delivery graph.
@@ -606,7 +606,7 @@ namespace KingmakerGunslinger.Blueprints
                 native.Icon);
             access.Configure(held, title,
                 LocalizationService.Create(heldSymbol + ".Description",
-                    "Choose dismissal of an evil extraplanar creature or automatic removal of one eligible evil spell or enchantment when delivering this held melee touch."),
+                    "A melee touch either dismisses an evil extraplanar creature (Will negates, spell resistance applies) or automatically removes one dispellable effect. The effect must be an evil spell or an enchantment cast by an evil creature. Either use ends the ward."),
                 native.Icon);
             access.Configure(family, title,
                 LocalizationService.Create(familySymbol + ".Description",
@@ -698,7 +698,7 @@ namespace KingmakerGunslinger.Blueprints
                 native.Icon);
             access.Configure(feature, title,
                 LocalizationService.Create(Astral31Prefix + "StunFeature.Description",
-                    "When this Astral Deva hits one opponent twice with its warhammer in one round, that opponent must succeed at a Fortitude save (DC 10 + half the deva's racial Hit Dice + its live Strength modifier) or be stunned for 1d6 rounds. Each opponent can trigger this save only once per round."),
+                    "When the deva strikes a foe twice with its warhammer in one round, that foe must make a Fortitude save or be stunned for 1d6 rounds. Each foe saves at most once per round. The DC is 10 + half the deva’s racial Hit Dice + its Strength modifier."),
                 native.Icon);
         }
 
@@ -736,7 +736,7 @@ namespace KingmakerGunslinger.Blueprints
                 throw new InvalidOperationException("Astral protective aura must end on emitter death.");
             BlueprintUnitFactAccess.Resolve().Configure(carrier, AstralProtectiveAuraTitle(),
                 LocalizationService.Create(Astral31Prefix + "ProtectiveCarrier.Description",
-                    "A 20-foot angel aura protects every covered creature against evil sources and outside low-level magic."), null);
+                    SummonActionTooltipPolicy.ProtectiveAura(false, false)), null);
             // The recipient text is registered once by BindArchonMagicCircle,
             // after the canonical circle's startup configuration is known.
         }
@@ -746,14 +746,15 @@ namespace KingmakerGunslinger.Blueprints
             return LocalizationService.Create(Astral31Prefix + "ProtectiveAura.Name", "Astral Deva Protective Aura");
         }
 
-        private static void ConfigureAstralProtectiveRecipientText(BlueprintBuff recipient, bool circleControl)
+        private static void ConfigureAstralProtectiveRecipientText(BlueprintBuff carrier, BlueprintBuff recipient, bool circleControl)
         {
+            if (circleControl)
+                BlueprintUnitFactAccess.Resolve().Configure(carrier, AstralProtectiveAuraTitle(),
+                    LocalizationService.Create(Astral31Prefix + "ProtectiveCarrier.WithControl.Description",
+                        SummonActionTooltipPolicy.ProtectiveAura(false, true)), null);
             BlueprintUnitFactAccess.Resolve().Configure(recipient, AstralProtectiveAuraTitle(),
                 LocalizationService.Create(Astral31Prefix + "ProtectiveRecipient.Description",
-                    "+4 deflection AC and +4 resistance saves against evil sources. " +
-                    (circleControl ? "Like the deva's Magic Circle against Evil, the 20-foot aura prevents new charm, domination, and similar effects that would place a covered creature under the control of an evil creature. " +
-                        Spells.ProtectionFromAlignment.ProtectionFromAlignmentDescriptions.ExistingControlLimitation + " " : "") +
-                    "Like a lesser globe of invulnerability, level 0-3 spells and spell-like abilities cast from outside this deva's 20-foot aura cannot affect this creature, whether or not they allow spell resistance, and their areas exclude it."), null);
+                    SummonActionTooltipPolicy.ProtectiveAura(true, circleControl)), null);
         }
     }
 }

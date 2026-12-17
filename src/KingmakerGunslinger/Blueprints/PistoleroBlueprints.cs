@@ -45,6 +45,9 @@ namespace KingmakerGunslinger.Blueprints
 
     internal static class PistoleroBlueprints
     {
+        private const string TwinShotDescription =
+            "After hitting the same enemy twice on your turn with one-handed firearms, you can spend 1 grit as a free action to knock it prone. No save or combat maneuver check is required.";
+
         internal const string ArchetypeSymbol = "KMG.Archetypes.Pistolero";
         internal const string UpCloseSymbol =
             "KMG.Archetypes.UpCloseAndDeadly";
@@ -107,7 +110,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.TwinShotKnockdown.Ability.Name",
                     "Twin Shot Knockdown"),
                 LocalizationService.Create("KMG.TwinShotKnockdown.Ability.Description",
-                    "As a free action after two distinct one-handed firearm hits against this target during your current turn, spend 1 grit to knock it prone without a save or combat maneuver check."), null);
+                    TwinShotDescription), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Close;
             result.CanTargetEnemies = true;
@@ -132,7 +135,7 @@ namespace KingmakerGunslinger.Blueprints
         private static BlueprintFeature CreateTwinShotFeature(BlueprintAbility ability)
         {
             BlueprintFeature result = CreateFeature("Twin Shot Knockdown",
-                "After two distinct one-handed firearm hits against the same target during your turn, you may spend 1 grit to knock that target prone without a save or combat maneuver check.");
+                TwinShotDescription);
             var add = ScriptableObject.CreateInstance<AddFacts>();
             add.name = "$KMG_TwinShotKnockdown_Grant";
             add.Facts = new BlueprintUnitFact[] { ability };
@@ -159,7 +162,7 @@ namespace KingmakerGunslinger.Blueprints
             result.ComponentsArray = new BlueprintComponent[] { handler };
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.UpCloseAndDeadly.Armed.Name",
-                    "Up Close and Deadly Armed"),
+                    "Up Close and Deadly"),
                 LocalizationService.Create(
                     "KMG.UpCloseAndDeadly.Armed.Description",
                     UpCloseAndDeadlyPresentation.ArmedDescription), null);
@@ -228,7 +231,7 @@ namespace KingmakerGunslinger.Blueprints
                 "KMG.Pistolero.Name", "Pistolero");
             result.LocalizedDescription = LocalizationService.Create(
                 "KMG.Pistolero.Description",
-                "A one-handed firearm specialist who fights at close range with speed and precision. Pistol Training replaces Gun Training at levels 5, 9, 13 and 17 and gains a rank each time.");
+                "A pistolero thrives at close quarters. Even a miss can draw blood, and two hits can knock a foe to the ground. Pistol Training replaces Gun Training at levels 5, 9, 13 and 17.");
             result.OverrideAttributeRecommendations = true;
             result.RecommendedAttributes = new[] { StatType.Dexterity,
                 StatType.Wisdom };

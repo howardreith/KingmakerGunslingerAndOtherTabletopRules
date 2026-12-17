@@ -48,8 +48,14 @@ namespace KingmakerGunslinger.UrbanBarbarian
         {
             get
             {
-                return "While Controlled Rage is active, gain the selected " +
-                    "morale bonuses: " + Name + ".";
+                var bonuses = new System.Collections.Generic.List<string>();
+                if (Strength > 0) bonuses.Add("+" + Strength + " to Strength");
+                if (Dexterity > 0) bonuses.Add("+" + Dexterity + " to Dexterity");
+                if (Constitution > 0) bonuses.Add("+" + Constitution + " to Constitution");
+                if (bonuses.Count == 1)
+                    return "While raging, you gain a " + bonuses[0].Replace(" to ", " morale bonus to ") + ".";
+                return "While raging, you gain morale bonuses of " +
+                    string.Join(", ", bonuses.GetRange(0, bonuses.Count - 1).ToArray()) + " and " + bonuses[bonuses.Count - 1] + ".";
             }
         }
 

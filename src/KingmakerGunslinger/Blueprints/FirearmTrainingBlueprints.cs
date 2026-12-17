@@ -51,9 +51,8 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.Archetypes." +
                     name.Replace(" ", "") + ".Description",
                     "Add your Dexterity modifier to damage with " + family +
-                    " firearms. At ranks 2, 3, and 4, add another +1 damage. " +
-                    "While eligible firearms are Broken, their misfire value " +
-                    "increases by 2 instead of 4."), null);
+                    " firearms. This bonus increases by 1 at 9th, 13th and 17th levels. " +
+                    "A broken firearm of this type adds 2 to its misfire value instead of 4."), null);
             return feature;
         }
     }

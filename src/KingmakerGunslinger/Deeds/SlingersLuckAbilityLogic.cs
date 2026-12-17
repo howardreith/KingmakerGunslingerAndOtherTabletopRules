@@ -29,7 +29,7 @@ namespace KingmakerGunslinger.Deeds
         }
 
         public string GetReason()
-        { return "Slinger's Luck is already armed or lacks its fixed grit cost."; }
+        { return "Slinger’s Luck is unavailable."; }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(
             AbilityExecutionContext context, TargetWrapper target)

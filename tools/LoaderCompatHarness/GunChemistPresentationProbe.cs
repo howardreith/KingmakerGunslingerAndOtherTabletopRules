@@ -294,6 +294,14 @@ namespace KmgLoaderCompatHarness
             return texts;
         }
 
+        internal static bool MatchesRulesText(string text, string expected)
+        {
+            if (!text.Contains(expected)) return false;
+            if (!char.IsDigit(expected[expected.Length - 1])) return true;
+            return System.Text.RegularExpressions.Regex.IsMatch(text,
+                System.Text.RegularExpressions.Regex.Escape(expected) + @"(?![\d–-])");
+        }
+
         private IEnumerable<object> CaptureRulesTip(TooltipTrigger trigger, string key, string expected,
             JObject rows, JArray photos)
         {
@@ -313,7 +321,8 @@ namespace KmgLoaderCompatHarness
                     {
                         foreach(var w in Frames(sample==0 ? 26 : 12)) yield return w;
                         facts=VisibleTexts().Select(Plain).Where(t=>t!=null &&
-                            (t.Contains("Misfire") || t.Contains("damage die") || t.Contains("per rest") ||
+                            (t == "Normal" || t.StartsWith("Wrecked.") || t.StartsWith("Broken.") || t.Contains("Capacity 1") ||
+                            t.Contains(expected) || t.Contains("Misfire") || t.Contains("damage die") || t.Contains("per rest") ||
                             t.Contains("Dragon's Breath") || t.Contains("Loaded:"))).Distinct().ToArray();
                         attempts.Add(new JObject { ["request"]=attempt+1,["frame"]=Time.frameCount,["text"]=new JArray(facts) });
                         if(facts.Any(t=>t.Contains(expected))) break;
@@ -326,7 +335,8 @@ namespace KmgLoaderCompatHarness
                 }
                 rows[key + "Texts"] = new JArray(facts);
                 foreach (object w in CaptureGc(photos, "rules-" + key)) yield return w;
-                Expect(facts.Any(t => t.Contains(expected)), key + " visible tooltip missing " + expected);
+                Expect(facts.Any(t => MatchesRulesText(t, expected)),
+                    key + " visible tooltip missing " + expected);
             }
             finally { trigger.ShowTooltipManual(false); trigger.OnPointerExit(null); }
             foreach (object w in Frames(10)) yield return w;
@@ -364,6 +374,131 @@ namespace KmgLoaderCompatHarness
 
         // Native palette tooltip requests only. This fixture never acquires the desktop pointer.
         // The caller passes the blueprint key, not the localized display name.
+        // Earlier English for the cone advice. It must never appear beside, or instead of, the current text.
+        private static readonly string[] PriorConeAdvice =
+        {
+            "No area dispel or alchemical damage.", "Only the splash rider applies.",
+            "No ordnance effect on a cone.", "no benefit from the infusion",
+        };
+
+        private static bool AnyText(JArray text, params string[] parts) =>
+            text != null && text.Values<string>().Any(t => t != null && parts.Any(t.Contains));
+
+        // Required text counts only rendered labels (visibleText). Forbidden text is
+        // searched in every label of the tooltip (allText), rendered or not.
+        private static JArray AllText(JObject proof) => proof["allText"] as JArray ?? proof["visibleText"] as JArray;
+
+        private static bool Clipped(JObject proof) => (proof["truncated"] as JArray)?.Count > 0;
+
+        // `promised` is false when Reload Firearm forecasts an ordinary next reload:
+        // then neither the dispel nor the splash advice may appear.
+        private static bool ConeTooltipMatches(JObject proof, string advice, bool promised)
+        {
+            const string standalone = "Dispelling requires a direct hit. The cone deals no extra alchemical damage.";
+            const string combined = "The cone cannot dispel or deal extra alchemical damage. The discovery’s splash effect still applies.";
+            var text = proof["visibleText"] as JArray;
+            var all = AllText(proof);
+            if (text == null || Clipped(proof) || AnyText(all, PriorConeAdvice)) return false;
+            var words = string.Join(" ", text.Values<string>());
+            bool paired = advice.StartsWith("paired-", StringComparison.Ordinal);
+            bool dragon = advice.EndsWith("-breath", StringComparison.Ordinal);
+            // The action description and the loaded-round preview appear on the same tooltip.
+            if (dragon && (!words.Contains("If the infusion deals damage, add its minimum. Apply splash effects separately.") ||
+                AnyText(all, "An infusion adds its minimum damage"))) return false;
+            bool hands = words.Contains("Main hand") && words.Contains("Loaded · " + (dragon ? "Dragon’s Breath" : "Basic") + " · Infused") &&
+                words.Contains("Next reload · Dragon’s Breath");
+            if (!promised)
+                return hands && !AnyText(all, "Dispelling requires", "cannot dispel", "splash effect still applies");
+            return hands && words.Contains(paired ? combined : standalone) && !AnyText(all, paired ? standalone : combined);
+        }
+
+        // Reload Firearm on an empty gun with Dragon's Breath selected. Only a gun that
+        // can load the cartridge shows a cost and the paired advice. The equipped gun's
+        // own hand details must name it and end with the expected cost.
+        private static bool EmptyReloadMatches(JObject proof, string gun, string cost, bool legal)
+        {
+            const string combined = "The cone cannot dispel or deal extra alchemical damage. The discovery’s splash effect still applies.";
+            var text = proof["visibleText"] as JArray;
+            var all = AllText(proof);
+            if (text == null || string.IsNullOrEmpty(gun) || string.IsNullOrEmpty(cost) || Clipped(proof) ||
+                AnyText(all, PriorConeAdvice)) return false;
+            var hand = new System.Text.RegularExpressions.Regex(System.Text.RegularExpressions.Regex.Escape(
+                "Main hand · " + gun + " · Empty Next reload · Dragon’s Breath · " + cost) + @"(?=\s|$)");
+            if (!text.Values<string>().Any(t => t != null && hand.IsMatch(t))) return false;
+            var words = string.Join(" ", text.Values<string>());
+            if (!legal)
+                return cost == "Unavailable" && !AnyText(all, "Free once", "Dispelling requires", "cannot dispel", "splash effect");
+            return cost != "Unavailable" && words.Contains(combined) && !AnyText(all, "Dispelling requires");
+        }
+
+        // Every label under the one open tooltip, in layout order, plus which data it
+        // shows. There is no keyword filter: a separate stale sentence must reach the
+        // matcher and the clipping check. Identity uses the project's native hover check
+        // and the exact blueprint of the slot; opacity includes parent canvas groups.
+        private static JObject OpenTooltipLabels(TooltipTrigger trigger, ActionBarSlot slot, out TMPro.TextMeshProUGUI[] shown)
+        {
+            var tips = UnityEngine.Object.FindObjectsOfType<TooltipBase>().Where(t => t.isActiveAndEnabled).ToArray();
+            shown = tips.Length != 1 ? new TMPro.TextMeshProUGUI[0] :
+                tips[0].GetComponentsInChildren<TMPro.TextMeshProUGUI>(false).Where(t => t.isActiveAndEnabled)
+                    .OrderByDescending(t => t.rectTransform.TransformPoint(t.rectTransform.rect.center).y).ToArray();
+            var fully = Product("KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner")
+                .GetMethod("Cleanup2TooltipGraphicVisible", Any);
+            var labels = new JArray();
+            foreach (var t in shown)
+                labels.Add(new JObject { ["name"] = t.name, ["text"] = t.text, ["truncated"] = t.isTextTruncated,
+                    ["culled"] = t.canvasRenderer.cull, ["tooltip"] = true,
+                    ["alpha"] = t.color.a * t.canvasRenderer.GetAlpha() * t.GetComponentsInParent<CanvasGroup>(true)
+                        .Aggregate(1f, (product, group) => product * group.alpha),
+                    ["fullyVisible"] = fully != null && (bool)fully.Invoke(null, new object[] { t }) });
+            var data = trigger == null ? null : trigger.Data;
+            object shows = data == null ? null : (object)data.Ability?.Blueprint ?? (object)data.AbilityData?.Blueprint ??
+                data.ActivatableAbility?.Blueprint;
+            object fact = SlotFact(slot);
+            var owns = Product("KingmakerGunslinger.RuntimeTesting.NativeIconScreenEvidence").GetMethod("OwnsHover", Any);
+            return new JObject { ["tooltips"] = tips.Length, ["labels"] = labels,
+                ["ownsHover"] = owns != null && data != null && (bool)owns.Invoke(null, new object[] { trigger, data }),
+                ["shows"] = (shows as BlueprintScriptableObject)?.name, ["slotFact"] = (fact as BlueprintScriptableObject)?.name,
+                ["sameBlueprint"] = shows != null && ReferenceEquals(shows, fact), ["buff"] = data?.Buff?.Blueprint?.name };
+        }
+
+        // The collection step shared by the live capture and the offline controls.
+        // Only labels of exactly one open tooltip, natively owned by the hovered slot
+        // and showing that slot's own ability, count. Background labels never enter.
+        // Culled or transparent labels stay in allText for the stale-text check but
+        // cannot supply required text.
+        private static JObject TooltipText(JObject capture, string slot)
+        {
+            int tips = (int?)capture?["tooltips"] ?? 0;
+            string shows = (string)capture?["shows"];
+            bool owned = (bool?)capture?["ownsHover"] == true && (bool?)capture?["sameBlueprint"] == true &&
+                string.IsNullOrEmpty((string)capture?["buff"]) && shows != null && shows == (string)capture?["slotFact"] &&
+                shows.StartsWith("KMG_" + slot + "_", StringComparison.Ordinal);
+            var labels = ((capture?["labels"] as JArray) ?? new JArray()).OfType<JObject>()
+                .Where(l => (bool?)l["tooltip"] == true && !string.IsNullOrWhiteSpace(Plain((string)l["text"]))).ToArray();
+            Func<JObject, bool> rendered = l => (bool?)l["culled"] != true && ((double?)l["alpha"] ?? 1d) >= .99d;
+            Func<JObject, string> words = l => string.Join(" ",
+                Plain((string)l["text"]).Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+            var result = new JObject { ["tooltips"] = tips, ["owned"] = owned,
+                ["truncated"] = new JArray(labels.Where(l => (bool?)l["truncated"] == true).Select(l => (string)l["name"] ?? "")),
+                ["culled"] = new JArray(labels.Where(l => !rendered(l)).Select(l => (string)l["name"] ?? "")) };
+            if (tips == 1 && owned)
+            {
+                result["visibleText"] = new JArray(labels.Where(rendered).Select(words));
+                result["allText"] = new JArray(labels.Select(words));
+            }
+            return result;
+        }
+
+        // Offline readers: raw labels pass through the same collection step as the live capture.
+        private static bool CapturedModeTooltipMatches(JObject capture, string key) =>
+            ModeTooltipMatches(TooltipText(capture, key), key);
+
+        private static bool CapturedConeTooltipMatches(JObject capture, string advice, bool promised, string slot) =>
+            ConeTooltipMatches(TooltipText(capture, slot), advice, promised);
+
+        private static bool CapturedEmptyReloadMatches(JObject capture, string gun, string cost, bool legal) =>
+            EmptyReloadMatches(TooltipText(capture, "ReloadTestMusket"), gun, cost, legal);
+
         private static bool ModeTooltipMatches(JObject proof, string key)
         {
             var text = proof["visibleText"] as JArray;
@@ -375,12 +510,17 @@ namespace KmgLoaderCompatHarness
                 "A paid round stays loaded if you have to wait to fire it.";
             var words = text.Values<string>().Where(t => !string.IsNullOrEmpty(t))
                 .Select(t => string.Join(" ",t.Split((char[])null,StringSplitOptions.RemoveEmptyEntries))).ToArray();
-            if (words.Any(w => w.Contains("Next reload · ") || w.Contains("one daily use") ||
-                w.Contains("first eligible") || w.Contains("Later reloads in the same full attack"))) return false;
+            var every = AllText(proof).Values<string>().Where(t => !string.IsNullOrEmpty(t))
+                .Select(t => string.Join(" ",t.Split((char[])null,StringSplitOptions.RemoveEmptyEntries))).ToArray();
+            if (every.Any(w => w.Contains("same target") || w.Contains("Next reload · ") || w.Contains("one daily use") ||
+                w.Contains("first eligible") || w.Contains("Later reloads in the same full attack") ||
+                w.IndexOf("wait until next round to infuse", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                w.Contains("Later reloads in a full attack use ordinary ammunition") ||
+                w.Contains("infuse each reload during the same full attack"))) return false;
             bool isFull = key == "GunChemist_InfuseFullAttack";
             return (isFull || key == "GunChemist_InfuseNextReload") &&
                 words.Any(w => w.Contains(isFull ? full : basic)) &&
-                !words.Any(w => w.Contains(isFull ? basic : full));
+                !every.Any(w => w.Contains(isFull ? basic : full));
         }
 
         private static JObject ActiveCraftTooltip()
@@ -510,6 +650,7 @@ namespace KmgLoaderCompatHarness
                     foreach(bool paired in new[]{false,true})
                     foreach(bool dragon in new[]{false,true})
                     {
+                        actor.Descriptor.Resources.Restore(pool);
                         var testItem=Equip(actor,Firearm("Blunderbuss"));
                         SetState(testItem,EmptyNormal());
                         PaperMode(actor,false);
@@ -521,16 +662,53 @@ namespace KmgLoaderCompatHarness
                         string id=(paired?"paired":"alone")+(dragon?"-breath":"-scatter");
                         foreach(var w in EligiblePreparation(actor,rows,id+"-window",tickNormally:true)) yield return w;
                         rows[id+"-load"]=ProductReload(actor,Ammo("BlackPowder"),Ammo("LeadBall"));
-                        Expect(Uses(actor)==before-1 && dispelling.IsOn && blinding.IsOn==paired,
+                        Expect(Uses(actor)==before-1 && dispelling.IsOn && blinding.IsOn==paired && PreparationSpent(actor),
                             "paid dispel preparation "+id);
                         breath.IsOn=true;
-                        foreach(var w in TooltipPage26(actor,level,rows,photos,true,id)) yield return w;
+                        // Basic is spent for this round: the loaded round keeps its advice,
+                        // but the next reload would be ordinary.
+                        foreach(var w in TooltipPage26(actor,level,rows,photos,true,id,"paid",reloadBuys:false)) yield return w;
+                        if(dragon) continue;
+                        // Only the native clock closes the window. The loaded round outlives it.
+                        foreach(var w in EligiblePreparation(actor,rows,id+"-reopen",tickNormally:true)) yield return w;
+                        Expect(Toggle(actor).IsOn && !PreparationSpent(actor) && Uses(actor)==before-1,"Basic available again "+id);
+                        foreach(var w in TooltipPage26(actor,level,rows,photos,true,id,"open",reloadBuys:true)) yield return w;
+                        // Full pays for every eligible reload, even inside a paid window.
+                        var full=FullAttackArm(actor);
+                        Toggle(actor).IsOn=false;
+                        full.IsOn=true;
+                        breath.IsOn=false;
+                        var second=Equip(actor,Firearm("Blunderbuss"));
+                        SetState(second,EmptyNormal());
+                        rows[id+"-fullLoad"]=ProductReload(actor,Ammo("BlackPowder"),Ammo("LeadBall"));
+                        Expect(Uses(actor)==before-2 && full.IsOn && PreparationSpent(actor),"paid Full preparation "+id);
+                        breath.IsOn=true;
+                        foreach(var w in TooltipPage26(actor,level,rows,photos,true,id,"full",reloadBuys:true)) yield return w;
+                        full.IsOn=false;
+                    }
+                    // The same actor and fresh Basic purchase, switching guns: only the
+                    // blunderbuss can load Dragon's Breath, so only it shows a cost and advice.
+                    foreach(var w in EligiblePreparation(actor,rows,"empty-window",tickNormally:true)) yield return w;
+                    actor.Descriptor.Resources.Restore(pool);
+                    breath.IsOn=true;
+                    blinding.IsOn=true;
+                    dispelling.IsOn=true;
+                    Toggle(actor).IsOn=true;
+                    foreach(var kind in new[]{"Pistol","Musket","Blunderbuss"})
+                    {
+                        var gun=Equip(actor,Firearm(kind));
+                        SetState(gun,EmptyNormal());
+                        int before=Uses(actor);
+                        Expect(!PreparationSpent(actor) && Toggle(actor).IsOn,"fresh Basic before "+kind);
+                        foreach(var w in TooltipPage26(actor,level,rows,photos,true,"empty-"+kind.ToLowerInvariant())) yield return w;
+                        Expect(Uses(actor)==before && !PreparationSpent(actor),"reading "+kind+" bought nothing");
                     }
                 }
             }
         }
 
-        private IEnumerable<object> TooltipPage26(UnitEntityData actor,int level,JObject rows,JArray photos,bool cone,string advice=null)
+        private IEnumerable<object> TooltipPage26(UnitEntityData actor,int level,JObject rows,JArray photos,bool cone,string advice=null,
+            string phase=null,bool reloadBuys=true)
         {
             SelectAsPlayer(actor);
             foreach(var w in Frames(32)) yield return w;
@@ -544,16 +722,17 @@ namespace KmgLoaderCompatHarness
                     level==8 ? new[]{"ReloadTestMusket","GunChemist_InfuseFullAttack"} :
                     new[]{"ReloadTestMusket","GunChemist_InfuseNextReload"};
                 if(advice!=null)
-                    names=advice.EndsWith("-breath",StringComparison.Ordinal)
-                        ? new[]{"GunChemist_DragonsBreathCone"} : new[]{"ScatterShot","ReloadTestMusket"};
+                    names=advice.EndsWith("-breath",StringComparison.Ordinal) ? new[]{"GunChemist_DragonsBreathCone"} :
+                        advice.StartsWith("empty-",StringComparison.Ordinal) ? new[]{"ReloadTestMusket"} :
+                        new[]{"ScatterShot","ReloadTestMusket"};
                 foreach(var name in names)
                 {
-                    string key=(advice??(cone?"cone":"level"+level))+"-"+name;
+                    string key=(advice??(cone?"cone":"level"+level))+(phase==null?"":"-"+phase)+"-"+name;
                     var unit=Kingmaker.UI.Selection.SelectionManager.Instance.GetSingleSelectedUnit();
                     var first=actor.Body.PrimaryHand.MaybeWeapon;
                     var second=actor.Body.SecondaryHand.MaybeWeapon;
                     var proof=new JObject { ["selected"]=unit==actor,["uses"]=Uses(actor),
-                        ["primary"]=ItemProof(first),["secondary"]=ItemProof(second) };
+                        ["primary"]=ItemProof(first),["secondary"]=ItemProof(second),["purchased"]=PreparationSpent(actor) };
                     rows[key]=proof;
                     var slot=slots.SingleOrDefault(s=>(SlotFact(s) as BlueprintScriptableObject)?.name.StartsWith(
                         "KMG_"+name+"_",StringComparison.Ordinal)==true);
@@ -565,13 +744,17 @@ namespace KmgLoaderCompatHarness
                     {
                         trigger.ShowTooltipManual(true);
                         foreach(var w in Frames(35)) yield return w;
-                        var visible=UnityEngine.Object.FindObjectsOfType<TMPro.TextMeshProUGUI>().Where(t=>t.isActiveAndEnabled &&
-                            !t.canvasRenderer.cull && !string.IsNullOrEmpty(t.text) &&
-                            (t.text.Contains("Next reload") || t.text.Contains("Infuse") || t.text.Contains("ordnance") ||
-                            t.text.Contains("Main hand") || t.text.Contains("Off hand"))).ToArray();
-                        proof["visibleText"]=new JArray(visible.Select(t=>Plain(t.text)));
-                        proof["truncated"]=new JArray(visible.Where(t=>t.isTextTruncated).Select(t=>t.name));
-                        var words=string.Join(" ",visible.Select(t=>Plain(t.text)));
+                        TMPro.TextMeshProUGUI[] visible;
+                        var capture=OpenTooltipLabels(trigger,slot,out visible);
+                        proof["capture"]=capture;
+                        var text=TooltipText(capture,name);
+                        proof["tooltips"]=text["tooltips"];
+                        proof["visibleText"]=text["visibleText"];
+                        proof["truncated"]=text["truncated"];
+                        proof["culled"]=text["culled"];
+                        proof["owned"]=text["owned"];
+                        proof["allText"]=text["allText"];
+                        var words=string.Join(" ",(text["visibleText"] as JArray)?.Values<string>() ?? new string[0]);
                         bool pair=level==8 && !cone;
                         bool mode=name.Contains("Infuse");
                         bool matching=mode ? ModeTooltipMatches(proof,name) :
@@ -579,16 +762,21 @@ namespace KmgLoaderCompatHarness
                             pair?"Paper · Infused":"Basic · Infused")) && words.Contains("Next reload · "+(pair?"Basic":"Paper")) &&
                             (!pair || words.Contains("Off hand") && words.Contains("Loaded · Basic · Ordinary") &&
                                 words.Split(new[]{"Next reload · Basic"},StringSplitOptions.None).Length==3);
-                        if(advice!=null)
+                        // Scatter Shot and the cone read the loaded round. Reload Firearm
+                        // reads the forecast for the next purchase, so it can differ.
+                        bool empty=advice!=null && advice.StartsWith("empty-",StringComparison.Ordinal);
+                        bool legal=advice=="empty-blunderbuss";
+                        bool promised=empty ? legal : name!="ReloadTestMusket" || reloadBuys;
+                        proof["promised"]=promised;
+                        if (empty)
                         {
-                            const string standalone="No ordnance effect on a cone. Dispelling requires a direct hit.";
-                            const string combined="No area dispel or alchemical damage. Only the splash rider applies.";
-                            bool paired=advice.StartsWith("paired-",StringComparison.Ordinal);
-                            bool dragon=advice.EndsWith("-breath",StringComparison.Ordinal);
-                            matching=words.Contains("Main hand") && words.Contains("Loaded · "+(dragon?"Dragon’s Breath":"Basic")+" · Infused") &&
-                                words.Contains("Next reload · Dragon’s Breath") && words.Contains(paired?combined:standalone) &&
-                                !words.Contains(paired?standalone:combined);
+                            // An ordinary blunderbuss reload is a full round; Dragon's Breath saves one step.
+                            string cost=legal ? "Standard" : "Unavailable";
+                            proof["expectedGun"]=first?.Name;
+                            proof["expectedCost"]=cost;
+                            matching=EmptyReloadMatches(proof, first?.Name, cost, legal);
                         }
+                        else if (advice != null) matching = ConeTooltipMatches(proof, advice, promised);
                         proof["matches"]=matching;
                         proof["textBounds"]=new JArray(visible.Select(t=>new JObject {
                             ["name"]=t.name,["size"]=t.fontSize,["truncated"]=t.isTextTruncated,
@@ -596,7 +784,8 @@ namespace KmgLoaderCompatHarness
                             ["alpha"]=t.color.a*t.canvasRenderer.GetAlpha() }));
                         foreach(var w in CaptureGc(photos,"tip-"+key)) yield return w;
                         Expect((bool)proof["selected"] && matching && !proof["truncated"].Any() &&
-                            (int)proof["uses"]==Uses(actor) && SamePreviewItem((JObject)proof["primary"],ItemProof(first)) &&
+                            (int)proof["uses"]==Uses(actor) && (bool)proof["purchased"]==PreparationSpent(actor) &&
+                            SamePreviewItem((JObject)proof["primary"],ItemProof(first)) &&
                             (!pair || SamePreviewItem((JObject)proof["secondary"],ItemProof(second))),"visible palette tooltip "+key);
                     }
                     finally { trigger.ShowTooltipManual(false); trigger.OnPointerExit(null); }
@@ -606,6 +795,36 @@ namespace KmgLoaderCompatHarness
             finally { if (group.ToggleState) group.OnClick(); }
         }
 
+        private static bool BatteredCardMatches(JObject row, string key, string role, bool damaged, bool loaded)
+        {
+            var texts = row[key + "Texts"] as JArray;
+            if (texts == null) return false;
+            var visible = texts.Values<string>().Where(t => t != null).ToArray();
+            if (!visible.Any(t => damaged ? t.StartsWith("Broken.") && t.Contains("Quick Clear") : t == "Normal"))
+                return false;
+            bool borrowed = role == "borrower";
+            string risk = !loaded || role == "stowed" || (damaged && borrowed)
+                ? "Base misfire on a natural 1"
+                : (damaged || borrowed ? "· Misfire on a natural 1–5" : "· Misfire on a natural 1");
+            return visible.Any(t => t.Contains("Capacity 1") && MatchesRulesText(t, risk) &&
+                !t.Contains("· Normal") && !t.Contains("· Broken") && !t.Contains("Quick Clear") &&
+                t.Contains("This firearm counts as Broken for this wielder.") == (borrowed && !damaged) &&
+                t.Contains("This wielder cannot fire it.") == (borrowed && damaged));
+        }
+
+        private static bool BreathCardMatches(JObject row, string key, bool loaded)
+        {
+            var texts = row[key + "Texts"] as JArray;
+            if (texts == null) return false;
+            var visible = texts.Values<string>().Where(t => t != null).ToArray();
+            const string die = "Dragon’s Breath misfires on a natural 1 on either damage die.";
+            return visible.Any(t => t.Contains("Capacity 1") &&
+                (loaded ? t.Contains(die) && !t.Contains("1–2") :
+                    MatchesRulesText(t, "Base misfire on a natural 1–2") && !t.Contains("damage die"))) &&
+                visible.Any(t => t.Contains("Loaded: Dragon's Breath Cartridge")) == loaded &&
+                (loaded || !visible.Any(t => t.Contains("either damage die")));
+        }
+
         private static bool RulesPhotoSet(JObject row)
         {
             var photos = row["screenshots"] as JArray;
@@ -613,8 +832,14 @@ namespace KmgLoaderCompatHarness
             var expected = new[] { "craft-ammunition-menu", "paper-menu-payment",
                 "parent-palette", "parent-bar", "craft-bar-expanded", "craft-disabled",
                 "rules-basic", "rules-paper", "rules-flare", "rules-dragon", "rules-feature", "rules-kit",
-                "rules-ordinary", "rules-stable", "rules-expired", "rules-stowed", "rules-transferred", "rules-breath" };
+                "rules-empty", "rules-wrecked", "rules-broken", "rules-trained", "rules-broken-stowed",
+                "rules-ordinary", "rules-stable", "rules-expired", "rules-stowed", "rules-transferred", "rules-breath",
+                "rules-breath-stowed", "rules-breath-reequipped", "rules-breath-unloaded" };
             var names = new HashSet<string>(expected.Select(key=>"gun-chemist-ui-"+key+".png"),StringComparer.Ordinal);
+            foreach (string state in new[] { "normal", "broken" })
+            foreach (string load in new[] { "loaded", "empty" })
+            foreach (string role in new[] { "owner", "borrower", "stowed" })
+                names.Add("gun-chemist-ui-rules-battered-" + state + "-" + load + "-" + role + ".png");
             return photos.Count == names.Count && names.SetEquals(photos.Values<string>());
         }
 
@@ -781,24 +1006,71 @@ namespace KmgLoaderCompatHarness
                 }
                 if (group.ToggleState) group.OnClick();
                 var kit = bag.Items.First(i => i.Blueprint == craft.Kit);
-                foreach (object w in InventoryRulesTip(chemist, kit, "kit", "one batch per rest", rows, photos)) yield return w;
-                foreach (object w in InventoryRulesTip(chemist, pistol, "ordinary", ", Misfire 1,", rows, photos)) yield return w;
+                foreach (object w in InventoryRulesTip(chemist, kit, "kit", "repair broken firearms and craft ammunition", rows, photos)) yield return w;
+                foreach (object w in InventoryRulesTip(chemist, pistol, "ordinary", "· Misfire on a natural 1", rows, photos)) yield return w;
+                SetState(pistol, EmptyNormal());
+                foreach (object w in InventoryRulesTip(chemist, pistol, "empty", "Base misfire on a natural 1", rows, photos)) yield return w;
+                SetState(pistol, WreckedEmpty());
+                foreach (object w in InventoryRulesTip(chemist, pistol, "wrecked", "Base misfire on a natural 1", rows, photos)) yield return w;
+                Expect(rows["wreckedTexts"] is JArray && rows["wreckedTexts"].Values<string>()
+                    .Any(t => t != null && t.StartsWith("Wrecked. This firearm cannot fire or reload.")),
+                    "visible Wrecked header");
                 PrepareLoad(chemist, pistol, resource, next, true);
                 rows["live"] = ItemProof(pistol);
-                foreach (object w in InventoryRulesTip(chemist, pistol, "stable", ", Misfire 0,", rows, photos)) yield return w;
+                foreach (object w in InventoryRulesTip(chemist, pistol, "stable", "· Misfire value 0", rows, photos)) yield return w;
                 Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(40));
-                foreach (object w in InventoryRulesTip(chemist, pistol, "expired", ", Misfire 1,", rows, photos)) yield return w;
+                foreach (object w in InventoryRulesTip(chemist, pistol, "expired", "· Misfire on a natural 1", rows, photos)) yield return w;
                 PrepareLoad(chemist, pistol, resource, next, true);
                 hand.RemoveItem(false);
                 if (!bag.Contains(pistol)) bag.Add(pistol);
-                foreach (object w in InventoryRulesTip(chemist, pistol, "stowed", "Base Misfire 1,", rows, photos)) yield return w;
+                foreach (object w in InventoryRulesTip(chemist, pistol, "stowed", "Base misfire on a natural 1", rows, photos)) yield return w;
                 var other = StarterCompanion(Near(-3f, 2f));
                 Level(other, Blueprint<BlueprintCharacterClass>("class"), null, 1);
                 other.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(pistol);
                 other.Body.CurrentHandEquipmentSetIndex = 0;
                 other.View.HandsEquipment.UpdateAll();
                 rows["otherLive"] = ItemProof(pistol);
-                foreach (object w in InventoryRulesTip(other, pistol, "transferred", ", Misfire 5,", rows, photos)) yield return w;
+                foreach (object w in InventoryRulesTip(other, pistol, "transferred", "· Misfire on a natural 1–5", rows, photos)) yield return w;
+                // Keep the same physical pistol and origin through each owner, borrower and stash visit.
+                other.Body.PrimaryHand.RemoveItem(false);
+                var battered = new ItemEntityWeapon(Firearm("Pistol"));
+                ProductItems.BindBattered(battered, chemist);
+                foreach (bool damaged in new[] { false, true })
+                foreach (bool loaded in new[] { true, false })
+                {
+                    hand.InsertItem(battered);
+                    SetState(battered, StateOf(loaded ? 1 : 0, damaged ? "Broken" : "Normal"));
+                    var before = FullState(battered);
+                    string prefix = "battered-" + (damaged ? "broken-" : "normal-") + (loaded ? "loaded-" : "empty-");
+                    foreach (string role in new[] { "owner", "borrower", "stowed" })
+                    {
+                        if (role == "borrower")
+                        {
+                            hand.RemoveItem(false);
+                            other.Body.PrimaryHand.InsertItem(battered);
+                        }
+                        if (role == "stowed")
+                        {
+                            other.Body.PrimaryHand.RemoveItem(false);
+                            if (!bag.Contains(battered)) bag.Add(battered);
+                        }
+                        string key = prefix + role;
+                        foreach (object w in InventoryRulesTip(role == "owner" ? chemist : other,
+                            battered, key, "Capacity 1", rows, photos)) yield return w;
+                        Expect(BatteredCardMatches(rows, key, role, damaged, loaded), key + " condition and risk");
+                        Expect(JToken.DeepEquals(before, FullState(battered)) &&
+                            ReferenceEquals(ProductItems.BatteredOwner(battered), chemist), key + " unchanged item and owner");
+                    }
+                }
+                // Use a separate ordinary round, without the transferred infusion.
+                var broken = Equip(other, Firearm("Pistol"));
+                SetState(broken, StateOf(1, "Broken"));
+                foreach (object w in InventoryRulesTip(other, broken, "broken", "· Misfire on a natural 1–5", rows, photos)) yield return w;
+                other.Descriptor.Progression.Features.AddFeature(FeatureNamed("KMG_GunTraining_Pistol"));
+                foreach (object w in InventoryRulesTip(other, broken, "trained", "· Misfire on a natural 1–3", rows, photos)) yield return w;
+                other.Body.PrimaryHand.RemoveItem(false);
+                if (!bag.Contains(broken)) bag.Add(broken);
+                foreach (object w in InventoryRulesTip(other, broken, "broken-stowed", "Base misfire on a natural 1", rows, photos)) yield return w;
                 var cone = new ItemEntityWeapon(Firearm("Blunderbuss"));
                 hand.InsertItem(cone);
                 SetState(cone, EmptyNormal());
@@ -806,7 +1078,23 @@ namespace KmgLoaderCompatHarness
                 breath.IsOn = true;
                 rows["breathLoad"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
                 breath.IsOn = false;
-                foreach (object w in InventoryRulesTip(chemist, cone, "breath", "natural 1 on either damage die", rows, photos)) yield return w;
+                var loadedCone = FullState(cone);
+                foreach (string key in new[] { "breath", "breath-stowed", "breath-reequipped", "breath-unloaded" })
+                {
+                    if (key == "breath-stowed")
+                    {
+                        hand.RemoveItem(false);
+                        if (!bag.Contains(cone)) bag.Add(cone);
+                    }
+                    if (key == "breath-reequipped") hand.InsertItem(cone);
+                    bool loaded = key != "breath-unloaded";
+                    if (!loaded) SetState(cone, EmptyNormal());
+                    foreach (object w in InventoryRulesTip(chemist, cone, key,
+                        loaded ? "natural 1 on either damage die" : "Base misfire on a natural 1–2", rows, photos)) yield return w;
+                    Expect(BreathCardMatches(rows, key, loaded), key + " cartridge-specific risk");
+                    Expect(loaded ? JToken.DeepEquals(loadedCone, FullState(cone)) : (int)FullState(cone)["loadedRounds"] == 0,
+                        key + " preserved load");
+                }
             }
             Expect(RulesPhotoSet(rows), "F27 capture set incomplete");
         }

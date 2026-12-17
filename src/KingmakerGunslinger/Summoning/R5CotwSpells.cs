@@ -118,6 +118,6 @@ namespace KingmakerGunslinger.Summoning
             return Dance ? R5CotwSpells.DanceActive : R5CotwSpells.MistActive;
         }
 
-        public string GetReason() { return "Requires the active Call of the Wild implementation of this spell."; }
+        public string GetReason() { return "This spell requires Call of the Wild to be active."; }
     }
 }

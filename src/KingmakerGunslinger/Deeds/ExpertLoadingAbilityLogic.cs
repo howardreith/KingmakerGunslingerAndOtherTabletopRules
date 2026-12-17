@@ -25,7 +25,7 @@ namespace KingmakerGunslinger.Deeds
 
         public string GetReason()
         {
-            return "Expert Loading is already armed.";
+            return "Your next shot is already protected.";
         }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(

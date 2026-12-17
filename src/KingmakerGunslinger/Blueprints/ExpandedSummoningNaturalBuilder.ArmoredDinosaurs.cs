@@ -201,7 +201,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Trip (Ex)"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Stegosaurus.Trip.Description",
-                    "When this stegosaurus hits with its spiked tail, it makes one native trip combat maneuver against that creature. Failure never trips the stegosaurus in return."),
+                    "When the stegosaurus hits with its spiked tail, it attempts to trip its target. A failed attempt cannot trip the stegosaurus."),
                 null);
         }
     }

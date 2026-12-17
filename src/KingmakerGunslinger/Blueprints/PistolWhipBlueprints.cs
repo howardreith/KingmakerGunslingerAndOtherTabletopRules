@@ -115,7 +115,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.PistolWhip.Ability.Name", "Pistol-Whip"),
                 LocalizationService.Create("KMG.PistolWhip.Ability.Description",
-                    "Spend 1 grit as a standard action to strike an adjacent enemy with your equipped firearm. A hit also attempts to knock the target prone."), null);
+                    "As a standard action, spend 1 grit to strike an adjacent enemy with the butt of your firearm. A one-handed firearm deals 1d6 bludgeoning damage and a two-handed firearm deals 1d10. On a hit, you also attempt to trip the target."), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Touch;
             result.CanTargetEnemies = true;
@@ -125,6 +125,7 @@ namespace KingmakerGunslinger.Blueprints
             result.EffectOnEnemy = AbilityEffectOnUnit.Harmful;
             result.EffectOnAlly = AbilityEffectOnUnit.None;
             result.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Touch;
+            result.LocalizedDuration = LocalizationService.Create("KMG.Presentation." + result.name + ".Duration", "Instantaneous");
             result.ActionType = UnitCommand.CommandType.Standard;
             result.ResourceAssetIds = Array.Empty<string>();
             result.ComponentsArray = new BlueprintComponent[] {
@@ -145,7 +146,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.PistolWhip.Feature.Name", "Pistol-Whip"),
                 LocalizationService.Create("KMG.PistolWhip.Feature.Description",
-                    "Strike with an equipped firearm and attempt a trip maneuver."), null);
+                    "Spend 1 grit to make a melee attack with the butt of your firearm as a standard action. On a hit, you deal bludgeoning damage and attempt to trip the target."), null);
             return result;
         }
 

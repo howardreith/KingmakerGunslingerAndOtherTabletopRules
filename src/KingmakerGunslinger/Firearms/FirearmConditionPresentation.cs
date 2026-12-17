@@ -1,30 +1,45 @@
 using System;
 using System.Globalization;
+using KingmakerGunslinger.Ammunition;
 
 namespace KingmakerGunslinger.Firearms
 {
     internal static class FirearmConditionPresentation
     {
-        internal static string Describe(FirearmCondition condition)
+        internal static string Describe(FirearmCondition condition, FirearmDefinition definition = null)
         {
             switch (condition)
             {
                 case FirearmCondition.Normal:
-                    return "Firearm condition: Normal — ready for ordinary use.";
+                    return "Normal";
                 case FirearmCondition.Broken:
-                    return "Firearm condition: Broken — misfire value increases by 4; an early pistol also takes " +
-                        "−2 on attack and damage rolls and threatens a critical hit only on a natural 20, for ×2 damage. " +
-                        "It can still fire and reload; Quick Clear or Repair Firearm restores Normal.";
+                    return "Broken. The misfire value increases by 4, or by 2 with the appropriate firearm training." +
+                        (definition != null && definition.Era == FirearmEra.Early
+                            ? (definition.Kind == FirearmKind.Pistol
+                                ? " You take −2 on attack and damage rolls. Critical hits require a natural 20 and deal ×2 damage." : "") +
+                              " Another misfire can cause an explosion." : "") +
+                        " Use Quick Clear or Clear Misfire, or use Repair Firearm outside combat.";
                 case FirearmCondition.Wrecked:
-                    return "Firearm condition: Wrecked — it cannot fire or reload. " +
-                        "Repair Firearm with a reusable Gunsmith's Kit restores Normal.";
+                    return "Wrecked. This firearm cannot fire or reload. To repair it, complete a full rest with a Gunsmith's Kit and a party member who has Gunsmithing.";
                 default:
                     throw new ArgumentOutOfRangeException("condition");
             }
         }
 
+        internal static bool HasShot(FirearmState state)
+        {
+            return !state.IsEmpty && state.LoadedAmmunition != null &&
+                state.Condition != FirearmCondition.Wrecked;
+        }
+
+        internal static bool HoldsDragonsBreath(FirearmState state)
+        {
+            return !state.IsEmpty &&
+                ReloadAmmunitionProfileCatalog.DragonsBreathCartridge.LoadedAmmunition.Equals(state.LoadedAmmunition);
+        }
+
         internal static string DescribeQualities(FirearmDefinition definition,
-            FirearmState state, int? effective = null, bool dragonsBreath = false)
+            FirearmState state, int? effective = null, FirearmCondition? wielded = null)
         {
             if (definition == null) throw new ArgumentNullException("definition");
             if (state == null) throw new ArgumentNullException("state");
@@ -32,19 +47,24 @@ namespace KingmakerGunslinger.Firearms
                 definition.Kind == FirearmKind.Revolver
                     ? "One-Handed" : "Two-Handed";
             string range = definition.HasFixedRangeIncrement
-                ? definition.RangeIncrementFeet.ToString(
-                    CultureInfo.InvariantCulture) + " ft. Range"
+                ? "Range increment " + definition.RangeIncrementFeet.ToString(
+                    CultureInfo.InvariantCulture) + " ft."
                 : "Scatter Cone";
-            int misfire = effective ?? Math.Min(FirearmDefinition.MaximumMisfireValue,
-                definition.MisfireValue +
-                    (state.Condition == FirearmCondition.Broken ? 4 : 0));
-            string preview = dragonsBreath ? "Dragon's Breath misfires on a natural 1 on either damage die" :
-                (effective.HasValue ? "Misfire " : "Base Misfire ") + misfire.ToString(CultureInfo.InvariantCulture);
+            int misfire = effective ?? definition.MisfireValue;
+            string preview = HoldsDragonsBreath(state) ? "Dragon’s Breath misfires on a natural 1 on either damage die." :
+                (effective.HasValue ? "Misfire" : "Base misfire") +
+                (misfire == 0 ? " value 0" : misfire == 1 ? " on a natural 1" :
+                    " on a natural 1–" + misfire.ToString(CultureInfo.InvariantCulture));
+            // The header describes physical damage and its remedies. Only an
+            // ownership penalty belongs beside the wielder's shot estimate.
+            string difference = string.Empty;
+            if (wielded.HasValue && wielded.Value != state.Condition)
+                difference = wielded.Value == FirearmCondition.Wrecked
+                    ? "\nThis wielder cannot fire it."
+                    : "\nThis firearm counts as Broken for this wielder.";
             return string.Format(CultureInfo.InvariantCulture,
-                "Firearm, {0}, {1}, Capacity {2}, {3}, {4}, Condition: {5}. {6}",
-                definition.Era, handedness, definition.Capacity, range,
-                preview, state.Condition,
-                FirearmPenetrationPresentation.Describe(definition));
+                "{0} firearm · {1} · Capacity {2}\n{3} · {4}{5}",
+                definition.Era, handedness, definition.Capacity, range, preview, difference);
         }
     }
 }

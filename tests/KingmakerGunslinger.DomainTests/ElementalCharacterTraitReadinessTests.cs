@@ -164,13 +164,13 @@ namespace KingmakerGunslinger.DomainTests
         internal static void FieryExactNativeCarrier()
         { Has(Read("src/KingmakerGunslinger/ElementalRaces/UnpublishedRaceTraitFoundationFactory.cs"),"Take10ForSuccess","StatType.CheckIntimidate","toggle.Buff","UnitCommand.CommandType.Free"); Assertions.Equal(CharacterTraitNodeKind.ActivationBuff,Def(ElementalCharacterTraitId.FieryGlare).Node(CharacterTraitNodeKind.ActivationBuff).Kind,"Stable hidden activation carrier."); }
         internal static void FieryCopyHonest()
-        { Has(Def(ElementalCharacterTraitId.FieryGlare).Description,"whenever that would succeed","otherwise, they are rolled normally","during combat"); }
+        { Has(Def(ElementalCharacterTraitId.FieryGlare).Description,"whenever that would succeed","Otherwise, you roll normally","even in combat"); }
         internal static void StoicCompleteGraph()
         { var d=Def(ElementalCharacterTraitId.StoicDignity); Assertions.Equal(4,d.Nodes.Length,"Feature/provider/area/recipient."); Has(Factory,"stoic.Recipient","stoic.Area","stoic.Provider"); }
         internal static void StoicBonusAndRadiusPreserved()
         { Has(Read("src/KingmakerGunslinger/ElementalRaces/UnpublishedRaceTraitFoundationFactory.cs"),"10.Feet()","StoicDignitySaveBonus","bonus.AllyRecipient = true","$StoicDignitySelfSave","ContextConditionIsAlly"); Has(Read("src/KingmakerGunslinger/ElementalRaces/StoicDignityMechanics.cs"),"ModifierDescriptor.Trait","ModifierDescriptor.Morale"); }
         internal static void StoicCopyHonest()
-        { var d=Def(ElementalCharacterTraitId.StoicDignity); Has(d.Description,"While conscious","Other allies","10 feet","same effect","unrelated effect"); Has(d.Supplemental,"does not remove or suppress"); }
+        { var d=Def(ElementalCharacterTraitId.StoicDignity); Has(d.Description,"While you are conscious","your allies","10 feet","trait bonus","morale bonus","effects it does not already suffer"); Has(d.Supplemental,"does not remove or suppress"); }
         internal static void StoicHolderContext()
         { Has(Grant,"new MechanicsContext(Owner.Unit,Owner,Fact.Blueprint,null,new TargetWrapper(Owner.Unit))","Owner.Buffs.AddBuff(buff,source,null)"); Assertions.False(Grant.Contains("ScriptableObject.CreateInstance<AddFacts>"),"Native null-context AddFacts cannot deliver attached-area holder context."); }
         internal static void AerialExactWings()

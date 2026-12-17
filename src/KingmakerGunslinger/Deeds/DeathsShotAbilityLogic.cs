@@ -37,7 +37,7 @@ namespace KingmakerGunslinger.Deeds
                 !Actions.DualPistolActionBinding.HasUsableMarker(ability.Caster, ArmedMarker);
         }
         public string GetReason()
-        { return "Requires level 19, grit, and one loaded exact firearm."; }
+        { return "Death’s Shot is unavailable."; }
         public override IEnumerator<AbilityDeliveryTarget> Deliver(
             AbilityExecutionContext context, TargetWrapper target)
         {

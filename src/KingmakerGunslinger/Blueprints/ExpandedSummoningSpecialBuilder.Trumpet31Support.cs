@@ -34,10 +34,10 @@ namespace KingmakerGunslinger.Blueprints
             var access = BlueprintUnitFactAccess.Resolve();
             access.Configure(blind, LocalizationService.Create(Trumpet31Prefix + "BlindFight.Name", "Blind-Fight"),
                 LocalizationService.Create(Trumpet31Prefix + "BlindFight.Description",
-                    "In melee, reroll a failed concealment miss chance once and retain Blind-Fight's native defenses against unseen melee attackers. Ranged attacks gain no reroll or blindness AC compensation. This feat grants no gaze immunity."), nativeBlind.Icon);
+                    "In melee, the archon rerolls a failed concealment check once. It retains its Dexterity bonus against unseen melee attackers and ignores the AC penalty for blindness against melee attacks. This feat grants no immunity to gaze attacks."), nativeBlind.Icon);
             access.Configure(persuasive, LocalizationService.Create(Trumpet31Prefix + "Persuasive.Name", "Persuasive"),
                 LocalizationService.Create(Trumpet31Prefix + "Persuasive.Description",
-                    "+2 on Diplomacy and Intimidate, increasing to +4 for a skill with at least10 ranks. The archon's printed Diplomacy has14 ranks; its unlisted Intimidate has0. No Perception or Bluff bonus."), nativePersuasive.Icon);
+                    "The archon gains a +2 bonus on Diplomacy and Intimidate checks. The bonus rises to +4 for a skill with at least 10 ranks. The archon normally has 14 ranks in Diplomacy and none in Intimidate."), nativePersuasive.Icon);
             return new[] { blind, persuasive };
         }
     }

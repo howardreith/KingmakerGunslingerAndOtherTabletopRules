@@ -25,7 +25,7 @@ namespace KingmakerGunslinger.Firearms
 
             box.Add(DescriptionTemplatesBase.Bricks.CursiveText).SetText(
                 FirearmConditionPresentation.Describe(
-                    firearm.Repository.State.Condition));
+                    firearm.Repository.State.Condition, firearm.Definition));
         }
     }
 }

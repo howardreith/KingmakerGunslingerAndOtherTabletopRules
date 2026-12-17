@@ -11,7 +11,7 @@ namespace KingmakerGunslinger.Enchantments
     {
         internal const string Symbol = "KMG.Firearms.ReliableEnchantment";
         internal const string DisplayName = "Reliable";
-        internal const string Description = "This firearm reduces its misfire value by 1 after all other increases, to a minimum of 0. A misfire value of 0 prevents misfires, but a natural 1 is still a miss.";
+        internal const string Description = "After all increases, reduce the firearm’s misfire value by 1, to a minimum of 0. At 0, an attack roll cannot cause a misfire. A natural 1 still misses.";
         private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic;
 
         internal static BlueprintWeaponEnchantment Register(BlueprintRegistry registry)

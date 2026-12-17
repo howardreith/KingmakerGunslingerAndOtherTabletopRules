@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Reflection;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Prerequisites;
@@ -49,12 +48,8 @@ namespace KingmakerGunslinger.FavoredClass
         public override string GetUIText()
         {
             if (Divisor <= 1)
-                return "Favored class investment";
-            return PartialRole
-                ? string.Format(CultureInfo.InvariantCulture,
-                    "Favored class investment (not the {0}th of {0})", Divisor)
-                : string.Format(CultureInfo.InvariantCulture,
-                    "Favored class investment (completes {0} of {0})", Divisor);
+                return "Favored class bonus";
+            return PartialRole ? "Progress toward a favored class bonus" : "Completes a favored class bonus";
         }
 
         internal FavoredClassRate Rate
@@ -88,7 +83,7 @@ namespace KingmakerGunslinger.FavoredClass
 
         public override string GetUIText()
         {
-            return "Favored class race option";
+            return string.Empty; // The prerequisite has no character to resolve alternate ancestry permissions.
         }
     }
 

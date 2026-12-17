@@ -50,7 +50,24 @@ namespace KingmakerGunslinger.Firing
                 "Full round", "Unavailable", "Flare", "Paper", "Dragon’s Breath", "Free once", "No loose ammunition.",
                 "No paper cartridges.", "No flare cartridges.", "No dragon's breath cartridges." })
                 Text[value] = LocalizationService.Create("KMG.Firearm.Preview." +
-                    new string(value.Where(char.IsLetterOrDigit).ToArray()), value);
+                    new string(value.Where(char.IsLetterOrDigit).ToArray()), PreviewEnglish(value));
+        }
+
+        // Existing English tokens also identify released localization keys.
+        private static string PreviewEnglish(string value)
+        {
+            switch (value)
+            {
+                case "Other attack only.": return "Only non-firearm attacks are available.";
+                case "Expired": return "Infusion expired";
+                case "Dragon’s Breath requires the cone action.":
+                    return "Use the Dragon’s Breath action to fire this cartridge.";
+                case "No area dispel or alchemical damage. Only the splash rider applies.":
+                    return "The cone cannot dispel or deal extra alchemical damage. The discovery’s splash effect still applies.";
+                case "No ordnance effect on a cone. Dispelling requires a direct hit.":
+                    return "Dispelling requires a direct hit. The cone deals no extra alchemical damage.";
+                default: return value;
+            }
         }
 
         internal static string T(string value)
@@ -193,11 +210,9 @@ namespace KingmakerGunslinger.Firing
                 {
                     string supply = Supply == SelectedCartridgeSupply.Loose ? "Basic" :
                         Supply == SelectedCartridgeSupply.DragonsBreath ? "Dragon’s Breath" : Supply.ToString();
-                    string cost = Action == EffectiveReloadAction.FullRound ? "Full round" :
-                        Action == EffectiveReloadAction.Unknown ? "Unavailable" : Action.ToString();
                     return (Loaded == null ? T(Layer) : T("Loaded") + " · " + T(Loaded) + " · " + T(Layer)) +
-                        "\n" + T("Next reload") + " · " + T(supply) + " · " + (Lightning && Action != EffectiveReloadAction.Free ?
-                        T("Free once") + " (" + T(cost) + ")" : T(cost));
+                        "\n" + T("Next reload") + " · " + T(supply) + " · " +
+                        AttackPreviewText.NextReloadCost(Available, Action, Lightning, T);
                 }
             }
         }
@@ -371,9 +386,12 @@ namespace KingmakerGunslinger.Firing
                 var live = GunChemistRuntime.PreviewLayer(item);
                 if (!reload && live != null && OrdnanceConversionDamage.ExchangesDamage(live.RiderFlags))
                     text += "\n" + T(AreaWarning(live.ModifierCode));
-                if (reload && info.Supply == SelectedCartridgeSupply.DragonsBreath &&
-                    GunChemistRuntime.DispellingArmed(actor.Descriptor) &&
-                    (GunChemistRuntime.IntentArmed(actor.Descriptor) || GunChemistRuntime.InfuseFullAttackArmed(actor.Descriptor)))
+                // The toggles alone are not a purchase. A Basic infusion already
+                // bought this round leaves the next reload ordinary, and a gun that
+                // cannot load the cartridge has no next reload to describe.
+                if (reload && AttackPreviewText.PromisesReloadAdvice(info.Available,
+                        info.Supply == SelectedCartridgeSupply.DragonsBreath,
+                        GunChemistRuntime.DispellingArmed(actor.Descriptor), GunChemistRuntime.NextReloadBuys(actor)))
                     text += "\n" + T(AreaWarning(GunChemistRuntime.ArmedModifier(actor.Descriptor)));
             }
         }

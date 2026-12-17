@@ -468,7 +468,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.Gunslinger.Progression.Name", "Gunslinger"),
                 LocalizationService.Create("KMG.Gunslinger.Progression.Description",
-                    "Gunslinger class progression."), null);
+                    "A gunslinger learns new deeds at 1st, 3rd, 7th, 11th, 15th and 19th levels and gains a bonus feat every four levels. At 20th level, choose two deeds for True Grit."), null);
             return result;
         }
 

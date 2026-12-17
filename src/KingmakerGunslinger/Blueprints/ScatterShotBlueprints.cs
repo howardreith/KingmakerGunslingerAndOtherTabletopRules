@@ -44,7 +44,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.ScatterShot.Name", "Scatter Shot"),
                 LocalizationService.Create("KMG.ScatterShot.Description",
-                    "Fire one Blunderbuss pellet load in a 15-foot cone. Make a separate attack at -2 against each creature; the weapon misfires only if every attack roll misfires."), null);
+                    "Fire a blunderbuss loaded with loose ammunition or a paper cartridge. Make a separate attack at −2 against each creature in a 15-foot cone, including allies. The gun misfires only if every roll falls within its misfire range."), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Custom;
             result.CustomRange = new Feet(15f);

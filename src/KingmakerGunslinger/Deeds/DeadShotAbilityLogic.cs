@@ -22,7 +22,7 @@ namespace KingmakerGunslinger.Deeds
 
         public string GetReason()
         {
-            return "Requires 1 grit and one loaded, non-Wrecked, non-scatter firearm.";
+            return "Dead Shot is unavailable.";
         }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(

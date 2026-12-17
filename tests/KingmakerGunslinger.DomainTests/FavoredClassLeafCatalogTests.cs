@@ -146,7 +146,7 @@ namespace KingmakerGunslinger.DomainTests
                     Assertions.Equal(FavoredClassRankPolicy.FullCapacity(effect.Rate), full.Ranks,
                         effectId + " full capacity.");
                     Assertions.True(full.Description.Contains(effect.Rate.HasPartial
-                            ? "completes" : "Each selection grants"),
+                            ? "completes the bonus" : "Each choice grants"),
                         effectId + " full leaf must say what one selection grants.");
                     FavoredClassLeafSpec partial = leaves.SingleOrDefault(leaf =>
                         leaf.Role == FavoredClassInvestmentRole.Partial && leaf.TargetKey == targetKey);
@@ -156,9 +156,10 @@ namespace KingmakerGunslinger.DomainTests
                     {
                         Assertions.Equal(FavoredClassRankPolicy.PartialCapacity(effect.Rate), partial.Ranks,
                             effectId + " partial capacity.");
-                        Assertions.True(partial.Description.Contains(
-                            FavoredClassLeafCatalog.Family(effectId).ImmediateText == null
-                                ? "grants nothing by itself" : "at once"),
+                        Assertions.True(partial.Description.Contains("counts toward the next bonus") &&
+                            !partial.Description.Contains("completes the bonus") &&
+                            (partial.Description.Contains("immediately") ==
+                                (FavoredClassLeafCatalog.Family(effectId).ImmediateText != null)),
                             effectId + " partial leaf must disclose exactly what it grants.");
                         Assertions.True(partial.Name.EndsWith("(partial)", StringComparison.Ordinal),
                             effectId + " partial leaf name.");

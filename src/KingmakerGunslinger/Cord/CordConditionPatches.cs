@@ -87,7 +87,7 @@ namespace KingmakerGunslinger.Cord
             _resolvedSubstitutions++;
             int damage = DealNonlethalEquivalent(state, condition);
             PublishSubstitution(condition == CordConditionKind.Exhaustion
-                ? UnitCondition.Exhausted : UnitCondition.Fatigued, damage);
+                ? UnitCondition.Exhausted : UnitCondition.Fatigued, damage, state.Owner.Unit.CharacterName);
         }
 
         internal static bool HasExactEquippedCord(UnitState state)
@@ -143,23 +143,14 @@ namespace KingmakerGunslinger.Cord
             return _lastAppliedDamage;
         }
 
-        private static void PublishSubstitution(UnitCondition condition,
-            int damage)
+        private static void PublishSubstitution(UnitCondition condition, int damage, string wearer)
         {
-            string source = condition == UnitCondition.Exhausted ?
-                "exhaustion" : "fatigue";
-            // GS-AUD-0017. Kingmaker 2.1.7b has no usable native nonlethal
-            // damage path, so the owner-approved adaptation is untyped
-            // self-damage capped so the Cord can never reduce its wearer below
-            // 1 HP (README; CHANGELOG 0.0.75 calls it "nonlethal-equivalent").
-            // Saying plain "nonlethal damage" here invited the player to expect
-            // true nonlethal behaviour - separate healing, different DR and
-            // immunity interactions - which this is not. The wording now
-            // matches every other owner-approved text. The mechanic is
-            // unchanged: DirectDamage through RuleDealDamage, floored at 1 HP.
-            string message = string.Format(CultureInfo.InvariantCulture,
-                "Cord of Stubborn Resolve: {0} becomes {1} nonlethal-equivalent damage{2}.",
-                source, damage, damage == 0 ? " (1 HP floor)" : string.Empty);
+            string outcome = condition == UnitCondition.Exhausted ?
+                "The Cord of Stubborn Resolve reduces exhaustion to fatigue. " :
+                "The Cord of Stubborn Resolve prevents fatigue. ";
+            string message = outcome + (string.IsNullOrWhiteSpace(wearer) ? "The wearer" : wearer) +
+                (damage == 0 ? " takes no damage." :
+                    " takes " + damage.ToString(CultureInfo.InvariantCulture) + " damage.");
             if (NativeCombatLog.Publish("cord", "substitution-log.failed",
                     message,
                     "Cord substitution committed, but its native combat-log entry failed."))

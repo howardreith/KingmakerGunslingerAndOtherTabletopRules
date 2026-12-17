@@ -195,11 +195,11 @@ namespace KingmakerGunslinger.Blueprints
                 library, symbols, p + "CallLightning", NativeCallLightning39,
                 "Call Lightning",
                 NalfeshneeRules39Policy.CallLightningSpellLevel,
-                "At will at caster level 12. The installed native spell owns its own bolt supply, the actions each later bolt costs, its damage and its Reflex save; no unlimited free bolts are added and no weather system is introduced.");
+                "At will, the nalfeshnee can call down lightning at caster level 12. A Reflex save halves the electricity damage. Each later bolt costs a standard action and uses one of the spell’s remaining bolts.");
             BlueprintAbility slow = ConfigureNalfeshneeAtWillSpell39(library,
                 symbols, p + "Slow", NativeSlowSpell39, "Slow",
                 NalfeshneeRules39Policy.SlowSpellLevel,
-                "At will at caster level 12. The installed native spell owns its own target selection, Will save, spell resistance, duration and action penalties.");
+                "At will, the nalfeshnee can cast Slow at caster level 12. Creatures that fail a Will save move at half speed and can take only a move or a standard action each round. Spell resistance applies.");
             // DERIVED DISTANCES, not inherited range categories. The Sprint 38
             // finding applies to these two as much as to feeblemind and
             // greater dispel, which already carry their own: a range CATEGORY
@@ -227,7 +227,7 @@ namespace KingmakerGunslinger.Blueprints
 
             var traits = Require<BlueprintFeature>(symbols, p + "Traits");
             BindInfernalTraits35(traits, p, "Nalfeshnee",
-                "DR10/good; electricity and poison immunity; acid, cold and fire resistance 10; SR25. Three primary natural attacks - one bite and two claws - all at 15-foot reach, with the bite threatening a critical on 19-20. Unholy Nimbus is three times a day: a free action that bursts one round later in a 60-foot radius, and any non-demon caught there must make a Will save or be dazed for 1d10 rounds; at most one nimbus may be pending at a time. Feeblemind, greater dispel magic, call lightning and slow are at will; true seeing and unholy aura are constant. Kingmaker exposes one movement speed, so the 40-foot flying speed is used with airborne navigation and the printed 30-foot land speed is omitted. Greater teleport and nested summoning are excluded for every summon. Bluff, Diplomacy, Intimidate, Knowledge, Sense Motive, Use Magic Device, darkvision and telepathy have no supported summon consumer and are not modelled.",
+                "The nalfeshnee has DR 10/good, spell resistance 25, immunity to electricity and poison, and resistance 10 to acid, cold and fire. It flies at 40 feet. Its two claws and bite have 15-foot reach. The bite threatens a critical hit on 19–20.\n\nThree times a day as a free action, it can start an Unholy Nimbus. One round later creatures within 60 feet, including allies, must succeed at a Will save or be dazed for 1d10 rounds. Only demons summoned by Tabletop Expansion are exempt. The nalfeshnee can start another nimbus after the burst.\n\nIt can cast Feeblemind, Greater Dispel Magic, Call Lightning and Slow at will. True Seeing and Unholy Aura are always active.",
                 parts);
 
             unit.AddFacts = InfernalFacts36(library, traits).Concat(
@@ -636,7 +636,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(ability,
                 LocalizationService.Create(symbol + ".Name", "Unholy Nimbus"),
                 LocalizationService.Create(symbol + ".Description",
-                    "Three times per day as a free action, create a nimbus of unholy light. One round later it bursts in a 60-foot radius; any non-demon caught in the area must succeed on a Will save or be dazed for 1d10 rounds. At most one nimbus may be pending at a time: activating again while one is winding up is refused and costs no use. The burst catches allies as readily as enemies."),
+                    "Three times per day as a free action, the nalfeshnee surrounds itself with writhing light. One round later the light bursts. Creatures within 60 feet, including allies, must succeed at a Will save (normally DC 22) or be dazed for 1d10 rounds. Only demons summoned by Tabletop Expansion are exempt. The nalfeshnee must wait for the burst before starting another. Trying again before it bursts costs no use."),
                 // Repair R3 UI-04: native-semantic reuse of the Unholy Aura
                 // spell's art for the unholy-light nimbus.
                 ExpandedSummoningSpecialBuilder.NativeAbilityIcon(library,
@@ -645,7 +645,7 @@ namespace KingmakerGunslinger.Blueprints
             ability.LocalizedDuration = LocalizationService.Create(symbol + ".Duration",
                 "Bursts after 1 round; dazed 1d10 rounds");
             ability.LocalizedSavingThrow = LocalizationService.Create(symbol + ".SavingThrow",
-                "Will negates (non-demons)");
+                "Will negates (even for allies). Demons summoned by Tabletop Expansion are exempt.");
             return ability;
         }
 
@@ -714,7 +714,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Feeblemind"),
                 LocalizationService.Create(
                     p + "FeeblemindCondition.Description",
-                    "This creature's Intelligence and Charisma have collapsed. It cannot cast spells. The effect lasts until a heal spell removes it."),
+                    "Your Intelligence and Charisma plummet. You cannot cast spells until Heal removes this effect."),
                 null);
 
             // The real supported cure. Native Heal removes feeblemind by
@@ -791,7 +791,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(ability,
                 LocalizationService.Create(symbol + ".Name", "Feeblemind"),
                 LocalizationService.Create(symbol + ".Description",
-                    "At will at caster level 12. The target's Intelligence and Charisma collapse and it can no longer cast spells. A Will save negates, and an arcane caster takes a penalty on that save; spell resistance applies. The effect lasts until a heal spell removes it."),
+                    "At will, the nalfeshnee can cripple a creature’s Intelligence and Charisma and prevent it from casting spells until Heal removes the effect. A Will save negates the effect. Arcane spellcasters take a −4 penalty on this save. Spell resistance applies. Caster level 12."),
                 ability.Icon);
             return ability;
         }
@@ -937,7 +937,7 @@ namespace KingmakerGunslinger.Blueprints
             var ability = ConfigureNalfeshneeAtWillSpell39(library, symbols,
                 symbol, NativeGreaterDispelTarget39, "Greater Dispel Magic",
                 NalfeshneeRules39Policy.GreaterDispelMagicSpellLevel,
-                "At will at caster level 12. One dispel check is made and applied to the target's ongoing spell effects from the highest caster level down, removing up to three of them. A failed effect is not retried, and the check is not rerolled per effect.");
+                "At will, the nalfeshnee can dispel up to three spells affecting one creature. Make one caster level check at level 12 and compare it to each spell in turn, starting with the highest caster level.");
             var run = ability.GetComponents<AbilityEffectRunAction>().Single();
             if (!run.Actions.Actions.OfType<ContextActionDispelMagic>().Any())
                 throw new InvalidOperationException(

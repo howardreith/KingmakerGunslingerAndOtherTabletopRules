@@ -112,7 +112,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(ability,
                 LocalizationService.Create(symbol + ".Name", "Charm Monster"),
                 LocalizationService.Create(symbol + ".Description",
-                    "Charm any eligible living creature using the native Charm control behavior. Will negates; spell resistance applies. Duration: one day per caster level."), ability.Icon);
+                    "Charm one living creature for up to 1 day per caster level. A Will save negates the effect and spell resistance applies. The charm ends when the lillend disappears or if she or an apparent ally threatens the target."), ability.Icon);
             return ability;
         }
 
@@ -143,6 +143,7 @@ namespace KingmakerGunslinger.Blueprints
             ConfigureNamedResource(resource, Lillend32Prefix + "CharmPersonSlaResource", Lillend32Prefix + "CharmPersonSlaResource",
                 "Charm Person", "One innate use for this Lillend, independent of bard spell slots.", 1);
             Sprint29LimitedNativeSpell(library, sla, slaSymbol, "1af9d5995090e5a4185a30decf0959ad", 7, 1, resource, "Charm Person");
+            sla.LocalizedSavingThrow = LocalizationService.Create(slaSymbol + ".SavingThrow", "Will negates");
             BindFeyCelestialCharm32(sla, slaSymbol, bySymbol, DurationRate.Hours);
             var traits = Require<Kingmaker.Blueprints.Classes.BlueprintFeature>(bySymbol, Lillend32Prefix + "Traits");
             var parameters = ScriptableObject.CreateInstance<Sprint29GiantSpellLikeParameters>();

@@ -12,11 +12,7 @@ namespace KingmakerGunslinger.ElementalRaces
     /// Unknown effects fail closed.</summary>
     internal static class ElementalCrystallineFormPolicy
     {
-        internal const string Description = "Gain a +2 racial bonus to AC against rays. Once per ordinary rest, " +
-            "you may deflect one ray that would hit you. Enable Deflect Next Ray to opt in; enabling or canceling " +
-            "costs no action and spends no use. Deflection requires awareness, not being flat-footed, and one free " +
-            "hand, as Deflect Arrows does. It spends the use only on a successful deflection and then switches off. " +
-            "This does not deflect other ranged touch attacks, projectiles, lines, cones, or areas.";
+        internal const string Description = "Your crystalline skin grants a +2 racial bonus to AC against rays. Once per rest, you can deflect a ray that would hit you if you are aware of the attack, have a free hand and are not flat-footed. Turn on Deflect Next Ray at no action cost. Only a successful deflection spends the use.";
 
         private static readonly ReadOnlyCollection<string> NativeRays = Array.AsReadOnly(new[] {
             "17696c144a0194c478cbe402b496cb23", // Polar Ray

@@ -202,6 +202,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                         (pair.Partial != null && FavoredClassLevelUpHarness.CanSelect(controller, fcb, pair.Partial)))
                         .Select(pair => pair.Effect.Id).Distinct().ToArray();
                     row["offered"] = new JArray(offered);
+                    foreach (var pair in classPairs.Where(value => value.Effect.Id == FavoredClassCatalog.EffectCompanionArmor))
+                    {
+                        row["companionDescription"] = pair.Full.Description;
+                        if (pair.Full.Description.Contains("Requires Hunter") ||
+                            (pair.Partial != null && pair.Partial.Description.Contains("Requires Hunter")))
+                            failures.Add("The level-1 companion bonus incorrectly requires Hunter’s Bond now.");
+                    }
                     if (!offered.OrderBy(value => value, StringComparer.Ordinal).SequenceEqual(
                             entry.Item4.OrderBy(value => value, StringComparer.Ordinal)))
                         failures.Add(entry.Item1 + "/" + entry.Item2 + (entry.Item3 == null ? "" : "/" +

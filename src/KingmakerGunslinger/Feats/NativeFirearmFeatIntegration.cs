@@ -130,6 +130,7 @@ namespace KingmakerGunslinger.Feats
         {
             FeatureUIData[] existing = (source ?? Enumerable.Empty<FeatureUIData>())
                 .ToArray();
+            int featIndex;
             BlueprintFeature[] parameters;
             FirearmKind[] kinds;
             lock (Sync)
@@ -137,6 +138,7 @@ namespace KingmakerGunslinger.Feats
                 if (!_publicationEnabled || _native == null ||
                     Array.IndexOf(_native, feature) < 0)
                     return existing;
+                featIndex = Array.IndexOf(_native, feature);
                 parameters = (BlueprintFeature[])_publishedParameters.Clone();
                 kinds = (FirearmKind[])_publishedKinds.Clone();
             }
@@ -152,7 +154,7 @@ namespace KingmakerGunslinger.Feats
                 // uses text; the saved blueprint parameter and its sprite stay
                 // intact for selected-feature consumers with different contracts.
                 result.Add(new FeatureUIData(feature, new FeatureParam(parameter),
-                    displayName, parameter.Description, null,
+                    displayName, FirearmFeatBlueprints.WeaponDescription(featIndex, kinds[index]), null,
                     displayName.Substring(0, 1)));
             }
             return result.OrderBy(value => value == null ? string.Empty : value.Name,

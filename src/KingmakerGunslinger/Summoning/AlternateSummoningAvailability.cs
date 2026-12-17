@@ -111,7 +111,7 @@ namespace KingmakerGunslinger.Summoning
 
         public string GetReason()
         {
-            return "This summoning option is unavailable: its caller could not be adapted in this configuration.";
+            return "This summoning option is unavailable. Choose another creature from the spell menu.";
         }
     }
 }

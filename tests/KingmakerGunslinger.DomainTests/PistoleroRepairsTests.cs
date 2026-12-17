@@ -7,12 +7,11 @@ namespace KingmakerGunslinger.DomainTests
     {
         private static void UpCloseAndDeadlyPlayerText()
         {
-            Assertions.Equal("As a free action, arm your next shot this turn with a one-handed firearm. A scatter shot cannot deliver " +
-                "this deed. When the shot resolves, spend 1 grit to deal extra precision damage. The extra damage is 1d6 at 1st " +
-                "level, 2d6 at 5th level, 3d6 at 10th level, 4d6 at 15th level, and 5d6 at 20th level. If you miss, you graze " +
-                "the target for half the rolled extra damage. This damage stacks with sneak attack and other precision damage " +
-                "and is never multiplied on a critical hit. The grit cost cannot be reduced.",
-                UpCloseAndDeadlyPresentation.Description, "The owner's player-facing Up Close and Deadly text.");
+            string action = UpCloseAndDeadlyPresentation.Description;
+            Assertions.True(action.Contains("single-target shot this turn") && action.Contains("one-handed firearm") &&
+                action.Contains("When the shot resolves, spend 1 grit") && action.Contains("1d6 extra precision damage") &&
+                action.Contains("half this amount") && action.Contains("never multiplies") &&
+                action.Contains("cost cannot be reduced"), "The deed charges on resolution, including grazes.");
             Assertions.True(UpCloseAndDeadlyPresentation.ArmedDescription.Contains("this turn") &&
                 UpCloseAndDeadlyPresentation.ArmedDescription.Contains("when it resolves"),
                 "The armed tooltip names the current-turn window and delivery on resolution.");

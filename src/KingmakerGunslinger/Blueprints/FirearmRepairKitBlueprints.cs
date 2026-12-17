@@ -20,9 +20,9 @@ namespace KingmakerGunslinger.Blueprints
         internal const string DisplayName = "Firearm Repair Kit";
 
         private const string Description =
-            "Obsolete: no longer used or sold. Firearms are now repaired directly to Normal with a reusable Gunsmith's Kit.";
+            "This old kit can no longer be used. Gunsmiths now use a Gunsmith’s Kit.";
         private const string Flavor =
-            "Enough fitted parts for one emergency overhaul, not a complete repair.";
+            "A few mismatched springs and a badly worn file.";
         private const int Cost = 50;
         private const float Weight = 1.0f;
 

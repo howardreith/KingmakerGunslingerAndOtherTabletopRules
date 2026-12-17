@@ -103,6 +103,9 @@ identify inventory and ammunition selection. Both special cartridges are player-
 Look at **Misfire** on the equipped weapon for the current wielder's threshold. A stowed weapon shows **Base Misfire**.
 Chemical Stability can reduce the threshold to zero while your infusion is live. Handing a live round to a Gunslinger
 without Gun Chemist adds 4 to that wielder's threshold. Dragon's Breath uses the separate two-die rule above.
+An infused shot ignores a swarm’s resistance to weapon damage. If someone without Gun Chemist fires a live infusion
+and the gun explodes, each creature caught in the blast takes extra fire damage equal to the infusion’s damage dice
+plus its creator’s Intelligence modifier.
 
 ## After the infusion expires
 

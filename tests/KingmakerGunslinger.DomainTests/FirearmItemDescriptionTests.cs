@@ -52,13 +52,13 @@ namespace KingmakerGunslinger.DomainTests
             string reliable = FirearmEnchantmentItemText.Reliable;
             string seeking = FirearmEnchantmentItemText.Seeking;
             Assertions.True(reliable.Contains(
-                    "misfire value is 1 lower than it would otherwise be") &&
+                    "misfire value decreases by 1") &&
                 reliable.Contains("to a minimum of 0") &&
                 reliable.Contains("A natural 1 still misses."),
                 "The Reliable sentence lost its exact limits.");
             Assertions.True(seeking.Contains(
                     "ignore the miss chance from concealment") &&
-                seeking.Contains("could not otherwise target") &&
+                seeking.Contains("must still be able to target") &&
                 seeking.Contains("other defenses still apply"),
                 "The Seeking sentence lost its exact limits.");
             Assertions.False(reliable.Contains("never misfires") ||
@@ -81,7 +81,7 @@ namespace KingmakerGunslinger.DomainTests
             }
             string combined = FirearmEnchantmentItemText.Reliable + " " +
                 FirearmEnchantmentItemText.Seeking;
-            Assertions.True(combined.Contains("misfire value is 1 lower") &&
+            Assertions.True(combined.Contains("misfire value decreases by 1") &&
                 combined.Contains("miss chance from concealment"),
                 "The Last Word's combined property text is incomplete.");
             AssertCompose("The Last Word", combined, false);

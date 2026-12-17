@@ -30,7 +30,7 @@ namespace KingmakerGunslinger.UrbanBarbarian
 
         public string GetReason()
         {
-            return "Only a current-tier allocation can be changed, and not while Controlled Rage is active.";
+            return "Choose a different bonus from your current Controlled Rage menu while you are not raging.";
         }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(

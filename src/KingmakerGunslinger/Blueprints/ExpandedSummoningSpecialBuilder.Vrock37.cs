@@ -125,7 +125,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintAbility heroism = ConfigureVrockDailySpell37(library,
                 symbols, p + "Heroism", NativeHeroism37, "Heroism", 3,
                 heroismResource,
-                "Once per summoning at caster level 12. The installed native spell owns its own targeting, duration and morale bonus; this vrock simply has one use of it.");
+                "Once per summoning, the vrock can cast Heroism at caster level 12. The target gains a +2 morale bonus on attack rolls, saving throws and skill checks.");
             BlueprintAbilityResource mirrorResource =
                 ConfigureVrockDailyResource37(symbols,
                     p + "MirrorImageResource", "Mirror Image",
@@ -133,7 +133,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintAbility mirror = ConfigureVrockDailySpell37(library,
                 symbols, p + "MirrorImage", NativeMirrorImage37,
                 "Mirror Image", 2, mirrorResource,
-                "Once per summoning at caster level 12. The installed native spell owns its own image count, duration and loss behaviour; this vrock simply has one use of it.");
+                "Once per summoning, the vrock can cast Mirror Image at caster level 12. Illusory doubles move with it and can draw attacks in its place. A hit destroys the image it strikes.");
             var parameters = ScriptableObject.CreateInstance<
                 VrockRacialParameters37>();
             parameters.OwningBlueprint = unit;
@@ -146,7 +146,7 @@ namespace KingmakerGunslinger.Blueprints
 
             var traits = Require<BlueprintFeature>(symbols, p + "Traits");
             BindInfernalTraits35(traits, p, "Vrock",
-                "DR10/good; electricity and poison immunity; acid, cold and fire resistance 10; SR20. Five primary natural attacks — two claws, a bite and two talons — all at 10-foot reach. Stunning Screech is once per hour; spores are a free action every three rounds. Kingmaker exposes one movement speed, so the 50-foot flying speed is used with airborne navigation and the printed 30-foot land speed is omitted. Telekinesis and Dance of Ruin are not represented; greater teleport and nested summoning are excluded for every summon.",
+                "The vrock has DR 10/good, spell resistance 20, immunity to electricity and poison, and resistance 10 to acid, cold and fire. It flies at 50 feet. Its two claws, bite and two talons have 10-foot reach.\n\nOnce per hour it can stun creatures within 30 feet, including allies, with a screech. Only demons summoned by Tabletop Expansion are exempt. Every 3 rounds it can release spores as a free action. The spores can harm adjacent allies.",
                 parts);
             unit.AddFacts = InfernalFacts36(library, traits).Concat(
                 new BlueprintUnitFact[] {
@@ -396,11 +396,11 @@ namespace KingmakerGunslinger.Blueprints
                 "Stunning Screech");
             facts.Configure(ability, title,
                 LocalizationService.Create(symbol + ".Description",
-                    "Once per hour as a standard action, emit a shrill screech. Every creature except demons within a 30-foot radius must make a Fortitude save or be stunned for 1 round. The live supernatural DC is 10 + half racial Hit Dice + Constitution modifier (DC 21 at the adult profile), and spell resistance does not apply. Allies and bystanders are eligible targets: this is a true area effect, not an enemy-only one. You can order the screech yourself from the action bar under the ordinary standard-action and once-per-hour rules, and doing so can stun your own non-demon companions. Left to its own judgement the vrock is deliberately cautious and withholds the screech whenever a non-exempt ally or bystander stands in the radius, attacking or using another ability instead - so beside your party it will often not screech on its own. A search of this installation's loaded blueprints for subtype features found eighteen, including devils and daemons, and none naming demons, so the exemption is resolved from the exact set of this mod's own demons - Dretch, Shadow Demon, Succubus, Babau, Hezrou and Vrock. A demon belonging to the campaign or to another mod is not recognised and is not exempt."),
+                    "Once per hour as a standard action, the vrock unleashes a piercing shriek. Every creature within 30 feet, including allies, must succeed at a Fortitude save (normally DC 21) or be stunned for 1 round. Spell resistance does not apply.\n\nOnly demons summoned by Tabletop Expansion are exempt. Left to itself, the vrock waits until allies and bystanders are safe."),
                 icon);
             facts.Configure(stunned, title,
                 LocalizationService.Create(p + "Stunned.Description",
-                    "Stunned by one vrock screech for its own independently expiring round. Native stun immunity still applies, and another source's stun keeps its own ownership and duration."),
+                    "The vrock’s shriek stuns you for 1 round."),
                 native.Icon);
             return ability;
         }
@@ -515,7 +515,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create(p + "SporeVines.Name",
                     "Vrock Spores"),
                 LocalizationService.Create(p + "SporeVines.Description",
-                    "Thick green vines grow from vrock spores, dealing 1d4 damage each round for 10 rounds. Three things end the growth early: casting bless on this creature, any effect that removes disease, and gaining immunity to disease, which stops the vines at the start of the next round. Poison immunity does none of those, and Dispel Magic does not touch an extraordinary growth, and the printed holy-water counter is unavailable in this adaptation. Ordinary damage resistance still applies to each 1d4 tick."),
+                    "Green vines growing from the spores deal 1d4 damage each round for up to 10 rounds. Bless or an effect that removes disease destroys them. Gaining immunity to disease stops the growth at the start of the next round."),
                 ExpandedSummoningProjectIcons.Require("vrock"));
 
             BlueprintBuff cooldown = ConfigureVrockMarker37(symbols,
@@ -615,7 +615,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(ability,
                 LocalizationService.Create(symbol + ".Name", "Spores"),
                 LocalizationService.Create(symbol + ".Description",
-                    "A free action once every three rounds. Every adjacent creature takes 1d8 damage from the released spores, then 1d4 each round for 10 rounds as thick green vines grow. There is no save and no spell resistance, matching the printed extraordinary ability. Adjacency is measured from the actual footprints and is not the same as this vrock's 10-foot melee reach. A creature already immune to disease is not exposed at all and takes neither the 1d8 nor the vines. Once the vines are growing, casting bless destroys them, an effect that removes disease strips them, and immunity gained afterwards stops them at the start of the next round. Poison immunity does none of that, and Dispel Magic does not touch an extraordinary growth. The printed holy-water counter is unavailable in this adaptation. Allies are eligible, so the AI only releases spores when no ally is adjacent."),
+                    "Once every 3 rounds as a free action, the vrock showers adjacent creatures, including allies, with spores. They take 1d8 damage at once, then 1d4 each round for 10 rounds as vines sprout. No save or spell resistance applies. Immunity to disease protects against spores. Bless or an effect that removes disease destroys the vines. Left to itself, the vrock waits until no ally is adjacent."),
                 ExpandedSummoningProjectIcons.Require("vrock"));
             return ability;
         }

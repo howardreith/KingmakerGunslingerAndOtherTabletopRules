@@ -164,7 +164,7 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.False(source.Contains(redundant),
                     "Item source still repeats a normal-card trait: " + redundant);
             Assertions.True(source.Contains(
-                    "Usable with Weapon Finesse. Grants a +2 bonus on attacks of opportunity triggered by enemy movement.") &&
+                    "You can use Weapon Finesse with this spear. When an enemy’s movement provokes an attack of opportunity, you gain +2 on the attack roll.") &&
                 audit.Contains("| Moonlit Fork |") &&
                 audit.Contains("KMG.ElvenBranchedSpear.MoonlitFork.Description") &&
                 audit.Contains("## Magic firearms") &&

@@ -178,7 +178,7 @@ namespace KingmakerGunslinger.Blueprints
             for (int index = 0; index < circleControl.Length; index++)
                 circleControl[index].name = "$KMG_S3031_AstralAuraCircleControl_" + index;
             astralRecipient.ComponentsArray = astralRecipient.ComponentsArray.Concat(circleControl).ToArray();
-            ConfigureAstralProtectiveRecipientText(astralRecipient, circleControl.Length != 0);
+            ConfigureAstralProtectiveRecipientText(astralProtectiveCarrier, astralRecipient, circleControl.Length != 0);
             // Native Fact.PostLoad restores by unique component name, including
             // the exact applied carrier references. These three new private
             // features have never shipped; name their previously unnamed logic

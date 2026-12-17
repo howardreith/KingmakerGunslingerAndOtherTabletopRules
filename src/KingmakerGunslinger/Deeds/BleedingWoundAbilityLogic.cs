@@ -24,7 +24,7 @@ namespace KingmakerGunslinger.Deeds
 
         public string GetReason()
         {
-            return "This Bleeding Wound choice is already armed.";
+            return "Your next shot is already prepared to inflict this wound.";
         }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(

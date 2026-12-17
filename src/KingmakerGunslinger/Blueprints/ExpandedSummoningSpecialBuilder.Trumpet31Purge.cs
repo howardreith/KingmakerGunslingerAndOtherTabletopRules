@@ -73,7 +73,7 @@ namespace KingmakerGunslinger.Blueprints
             var access = BlueprintUnitFactAccess.Resolve();
             var title = LocalizationService.Create(Trumpet31Prefix + "Purge.Name", "Invisibility Purge");
             var description = LocalizationService.Create(Trumpet31Prefix + "Purge.Description",
-                "For 1 minute per caster level, a moving emanation extends 5 feet per caster level from you. All invisibility is suppressed inside, including allies' invisibility. Leaving restores invisibility whose original effect is still active. No save or spell resistance. This does not reveal ordinary Stealth.");
+                "For 1 minute per caster level, the archon suppresses magical invisibility within 5 feet per caster level, including allies’ invisibility. Creatures regain any remaining invisibility when they leave. Natural invisibility and ordinary Stealth are unaffected. No save or spell resistance applies.");
             foreach (var fact in new BlueprintUnitFact[] { spell, carrier, recipient })
                 access.Configure(fact, title, description, spell.Icon);
             spell.LocalizedDuration = LocalizationService.Create(Trumpet31Prefix + "Purge.Duration", "1 minute/level");

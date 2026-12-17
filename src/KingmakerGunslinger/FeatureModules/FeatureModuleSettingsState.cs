@@ -1,7 +1,26 @@
 using System;
+using System.Collections.Generic;
 
 namespace KingmakerGunslinger.FeatureModules
 {
+    internal static class FeatureModuleLabels
+    {
+        internal const string Gunslinger = "Gunslinger";
+        internal const string AcadamaeGraduate = "Acadamae Graduate and Cord of Stubborn Resolve";
+        internal const string ShieldOther = "Shield Other";
+        internal const string ExpandedSummoning = "Expanded Summoning";
+        internal const string ElvenBranchedSpears = "Elven Branched Spears";
+        internal const string EasternWeapons = "Eastern Weapons";
+        internal const string BrownFurTransmuter = "Brown-Fur Transmuter";
+        internal const string UrbanBarbarian = "Urban Barbarian";
+        internal const string BodyguardFeats = "Bodyguard, In Harm’s Way and Helpful";
+        internal const string ProtectionFromAlignmentControlImmunity = "Protection from Alignment control immunity";
+        internal const string ElementalRaces = "Elemental Races";
+        internal const string TeleportationSpells = "World-Map Teleportation Spells";
+        internal const string MagicCircleSpells = "Magic Circle Spells";
+        internal const string TurnUndead = "Turn Undead feat";
+    }
+
     internal sealed class FeatureModuleSettingsState
     {
         internal FeatureModuleSettingsState(FeatureModuleConfiguration active,
@@ -22,6 +41,7 @@ namespace KingmakerGunslinger.FeatureModules
             Path = path ?? string.Empty;
             Source = source ?? string.Empty;
             Recovered = recovered;
+            MarkSaved();
         }
 
         internal event Action ElementalCharacterTraitsChanged;
@@ -59,6 +79,68 @@ namespace KingmakerGunslinger.FeatureModules
 
         internal void SetShowOriginalSummonElemental(bool value)
         { ShowOriginalSummonElemental = value; }
+
+        // Pending is replaced, never mutated. A failed disk write must leave
+        // the last successfully saved configuration visible to the player.
+        private FeatureModuleConfiguration _saved;
+        private bool _savedTurnUndead;
+        private bool _savedOriginalSpells;
+
+        internal void MarkSaved()
+        {
+            _saved = Pending;
+            _savedTurnUndead = PendingTurnUndead;
+            _savedOriginalSpells = ShowOriginalSummonElemental;
+        }
+
+        private static string OnOff(bool enabled) { return enabled ? "on" : "off"; }
+
+        private static void AddChange(List<string> rows, string name, bool active, bool saved, bool pending)
+        {
+            if (active == saved && saved == pending) return;
+            string current = name + " — " + OnOff(active) + " now, ";
+            if (pending == saved)
+                rows.Add(current + OnOff(saved) + " after restart.");
+            else if (pending == active)
+                rows.Add(current + OnOff(saved) + " after restart unless you save this change.");
+            else
+                rows.Add(current + OnOff(pending) + " after restart if saved.");
+        }
+
+        internal IEnumerable<string> RestartChanges()
+        {
+            var rows = new List<string>();
+            AddChange(rows, FeatureModuleLabels.Gunslinger, Active.Gunslinger, _saved.Gunslinger, Pending.Gunslinger);
+            AddChange(rows, FeatureModuleLabels.AcadamaeGraduate, Active.AcadamaeGraduate, _saved.AcadamaeGraduate, Pending.AcadamaeGraduate);
+            AddChange(rows, FeatureModuleLabels.ShieldOther, Active.ShieldOther, _saved.ShieldOther, Pending.ShieldOther);
+            AddChange(rows, FeatureModuleLabels.ExpandedSummoning, Active.ExpandedSummoning, _saved.ExpandedSummoning, Pending.ExpandedSummoning);
+            AddChange(rows, FeatureModuleLabels.ElvenBranchedSpears, Active.ElvenBranchedSpears, _saved.ElvenBranchedSpears, Pending.ElvenBranchedSpears);
+            AddChange(rows, FeatureModuleLabels.EasternWeapons, Active.EasternWeapons, _saved.EasternWeapons, Pending.EasternWeapons);
+            AddChange(rows, FeatureModuleLabels.BrownFurTransmuter, Active.BrownFurTransmuter, _saved.BrownFurTransmuter, Pending.BrownFurTransmuter);
+            AddChange(rows, FeatureModuleLabels.UrbanBarbarian, Active.UrbanBarbarian, _saved.UrbanBarbarian, Pending.UrbanBarbarian);
+            AddChange(rows, FeatureModuleLabels.BodyguardFeats, Active.BodyguardFeats, _saved.BodyguardFeats, Pending.BodyguardFeats);
+            AddChange(rows, FeatureModuleLabels.ProtectionFromAlignmentControlImmunity, Active.ProtectionFromAlignmentControlImmunity, _saved.ProtectionFromAlignmentControlImmunity, Pending.ProtectionFromAlignmentControlImmunity);
+            AddChange(rows, FeatureModuleLabels.ElementalRaces, Active.ElementalRaces, _saved.ElementalRaces, Pending.ElementalRaces);
+            AddChange(rows, FeatureModuleLabels.TeleportationSpells, Active.TeleportationSpells, _saved.TeleportationSpells, Pending.TeleportationSpells);
+            AddChange(rows, FeatureModuleLabels.MagicCircleSpells, Active.MagicCircleSpells, _saved.MagicCircleSpells, Pending.MagicCircleSpells);
+            AddChange(rows, FeatureModuleLabels.TurnUndead, ActiveTurnUndead, _savedTurnUndead, PendingTurnUndead);
+            return rows;
+        }
+
+        internal string SpellVisibilityStatus(bool replacementActive)
+        {
+            string status;
+            if (!replacementActive)
+                status = Active.ExpandedSummoning
+                    ? "Original Summon Elemental spells remain visible while the replacement is unavailable."
+                    : "Original Summon Elemental spells remain visible while Expanded Summoning is off.";
+            else
+                status = "Original Summon Elemental spells are " +
+                    (Summoning.StandaloneElementalPresentationPolicy.OriginalRowsHidden(
+                        ShowOriginalSummonElemental, replacementActive) ? "hidden" : "shown") +
+                    " when you reopen the spell list.";
+            return status + (ShowOriginalSummonElemental == _savedOriginalSpells ? "" : " This change is unsaved.");
+        }
 
         internal void SetPending(bool gunslinger, bool acadamaeGraduate,
             bool shieldOther, bool expandedSummoning, bool elvenBranchedSpears,

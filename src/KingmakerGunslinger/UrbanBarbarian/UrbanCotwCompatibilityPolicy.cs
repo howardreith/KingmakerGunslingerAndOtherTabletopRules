@@ -32,10 +32,10 @@ namespace KingmakerGunslinger.UrbanBarbarian
             get
             {
                 if (Surface == UrbanCotwSurface.Absent)
-                    return "Not applicable  Call of the Wild not detected";
+                    return "Call of the Wild is optional for Urban Barbarian.";
                 return InteroperabilityQualified ?
-                    "Qualified  exact optional Rage interoperability detected" :
-                    "Unqualified  optional bridge disabled; Urban core remains available";
+                    "Urban Barbarian works with Call of the Wild’s rage abilities." :
+                    "Urban Barbarian is available, but its Call of the Wild integration is disabled.";
             }
         }
     }

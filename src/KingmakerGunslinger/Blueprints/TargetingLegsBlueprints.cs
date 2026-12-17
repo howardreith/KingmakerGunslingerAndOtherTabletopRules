@@ -45,7 +45,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.TargetingLegs.Ability.Name",
                     "Targeting — Legs"),
                 LocalizationService.Create("KMG.TargetingLegs.Ability.Description",
-                    "Spend 1 grit as a full-round action to make one firearm attack. On a hit, an eligible creature is damaged normally and knocked prone."), null);
+                    "As a full-round action, spend 1 grit to shoot at an enemy’s legs. On a hit, you deal normal damage and attempt to knock the target prone. Creatures immune to sneak attacks or trips cannot be knocked down this way."), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Weapon;
             result.CanTargetEnemies = true;

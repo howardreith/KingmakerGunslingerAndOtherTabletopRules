@@ -62,7 +62,7 @@ namespace KingmakerGunslinger.Scatter
 
         public string GetReason()
         {
-            return _reason ?? "Requires exactly one equipped, loaded, non-Wrecked Blunderbuss.";
+            return Firing.FirearmUsePolicy.ScatterWarning(_reason);
         }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(

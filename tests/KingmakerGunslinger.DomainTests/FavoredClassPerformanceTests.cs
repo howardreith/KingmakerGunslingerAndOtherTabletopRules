@@ -97,10 +97,10 @@ namespace KingmakerGunslinger.DomainTests
                 FavoredClassPerformanceTarget target = FavoredClassPerformanceManifest.For(leaf.TargetKey);
                 Assertions.True(leaf.Description.Contains("Oread") &&
                     leaf.Description.Contains("+5 feet to the radius of " + target.Title + " (" + target.BaseFeet +
-                        " feet natively)") &&
+                        " feet before bonuses)") &&
                     leaf.Description.Contains("Each performance keeps its own separate count") &&
-                    leaf.Description.Contains("limited to 6 steps") &&
-                    leaf.Description.Contains("that area's ring and your performance's description show your range"),
+                    leaf.Description.Contains("maximum bonus is +30 feet") &&
+                    leaf.Description.Contains("next time you begin the performance"),
                     leaf.Symbol + " discloses its step, native radius, counter, cap and presentation.");
                 Assertions.False(leaf.Description.Contains("keeps its standard size"),
                     leaf.Symbol + " never promises a range behind an unchanged ring.");

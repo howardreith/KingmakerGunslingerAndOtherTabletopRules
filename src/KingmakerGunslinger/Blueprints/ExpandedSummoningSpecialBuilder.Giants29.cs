@@ -409,8 +409,8 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(ability,
                 LocalizationService.Create(symbol + ".Name", title),
                 LocalizationService.Create(symbol + ".Description",
-                    title + " at caster level " + casterLevel + ", " +
-                    (frequency ?? "once per summoning") + "."), ability.Icon);
+                    SummonActionTooltipPolicy.LimitedSpellDescription(title) + " Usable " + (frequency ?? "once per summoning") +
+                    " at caster level " + casterLevel + "."), ability.Icon);
         }
 
         private static void Sprint29CallLightning(
@@ -444,7 +444,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create(boltSymbol + ".Name",
                     "Call Lightning Bolt"),
                 LocalizationService.Create(boltSymbol + ".Description",
-                    "Use one remaining bolt from this giant's active Call Lightning effect."),
+                    "Spend one of the storm giant’s remaining bolts to strike a target with lightning. A Reflex save halves the electricity damage."),
                 bolt.Icon);
             BlueprintBuff nativeState = BlueprintLibraryLookup.RequireExact<
                 BlueprintBuff>(library, nativeStateGuid,
@@ -760,7 +760,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create(Awesome29Feature + ".Name",
                     "Awesome Blow"),
                 LocalizationService.Create(Awesome29Feature +
-                    ".Description", "Grants the owned Awesome Blow action."),
+                    ".Description", "As a standard action, the giant can attempt a combat maneuver against a smaller corporeal foe. Success deals slam damage, knocks the foe prone and pushes it 10 feet."),
                 native.Icon);
         }
 

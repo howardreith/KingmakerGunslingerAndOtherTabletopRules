@@ -118,14 +118,14 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(text(FavoredClassCatalog.EffectBombDamage).Contains("never per die") &&
                 text(FavoredClassCatalog.EffectBombDamage).Contains("Vivisectionist"),
                 "Bomb damage discloses its scope and the replacing archetypes.");
-            Assertions.True(text(FavoredClassCatalog.EffectFireIntimidate).Contains("CRPG adaptation") &&
-                text(FavoredClassCatalog.EffectDemoralize).Contains("CRPG adaptation") &&
-                text(FavoredClassCatalog.EffectBullRushDragDefense).Contains("CRPG adaptation"),
-                "The three adaptations disclose their omitted portion.");
+            Assertions.True(text(FavoredClassCatalog.EffectFireIntimidate).Contains("Dialogue checks are unaffected") &&
+                text(FavoredClassCatalog.EffectDemoralize).Contains("Other Intimidate checks are unaffected") &&
+                text(FavoredClassCatalog.EffectBullRushDragDefense).Contains("against bull rush attempts"),
+                "The bonuses must remain limited to the checks that receive them.");
             string partialU04 = FavoredClassLeafCatalog.LeavesFor(FavoredClassCatalog.EffectGrappleStunning)
                 .Single(leaf => leaf.Role == FavoredClassInvestmentRole.Partial).Description;
-            Assertions.True(partialU04.Contains("+1 CMD against grapple at once") &&
-                !partialU04.Contains("grants nothing by itself"),
+            Assertions.True(partialU04.Contains("+1 to CMD against grapple attempts immediately") &&
+                partialU04.Contains("Every three selections"),
                 "The mixed-rate partial leaf discloses its immediate grapple defense.");
         }
 

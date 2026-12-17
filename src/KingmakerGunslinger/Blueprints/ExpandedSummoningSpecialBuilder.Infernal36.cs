@@ -259,7 +259,7 @@ namespace KingmakerGunslinger.Blueprints
                 p + "DispelMagic", NativeDispelMagicTarget36,
                 "Dispel Magic", 3, UnitCommand.CommandType.Standard,
                 InfernalRules36Policy.BabauDispelCasterLevel,
-                "At will at caster level 7, make the native dispel check against one creature's spell effects. The ability remains available to the player; AI selection requires a visible dispellable effect.");
+                "At will, the babau can attempt to remove one ongoing spell from a creature with a caster level check (caster level 7).");
             var parameters = ScriptableObject.CreateInstance<
                 Sprint29GiantSpellLikeParameters>();
             parameters.OwningBlueprint = unit;
@@ -439,7 +439,7 @@ namespace KingmakerGunslinger.Blueprints
             var nausea = ConfigureCondition36(library, symbols,
                 p + "HeldNauseated", NativeNauseated36,
                 "Hezrou Grapple Nausea",
-                "Poison: nausea from being held by this hezrou. A later successful round save ends it; after release it expires in one minute.",
+                "The hezrou’s poison nauseates you. While held, you can shake off the nausea with a Fortitude save each round. After release, the nausea lasts up to 1 minute.",
                 "hezrou", true);
             var held = ScriptableObject.CreateInstance<HezrouHeldNausea36>();
             held.OwningBlueprint = unit;
@@ -480,7 +480,7 @@ namespace KingmakerGunslinger.Blueprints
                 p + "Blasphemy", NativeBlasphemy36, "Blasphemy", 7,
                 UnitCommand.CommandType.Standard,
                 InfernalRules36Policy.HezrouSpellLikeCasterLevel,
-                "Once per summoning at caster level 13. The installed native spell owns non-evil eligibility, spell resistance, Will resolution and hit-dice-dependent effects.");
+                "Once per summoning, the hezrou can utter a blasphemy at caster level 13. Non-evil creatures in the area, including allies, can be dazed, weakened, paralyzed or killed depending on their Hit Dice. A Will save can lessen the effects. Spell resistance applies.");
             var blasphemyCost = ScriptableObject.CreateInstance<
                 AbilityResourceLogic>();
             blasphemyCost.RequiredResource = blasphemyResource;
@@ -648,15 +648,12 @@ namespace KingmakerGunslinger.Blueprints
                 library, NativeBlasphemy36,
                 "native evil burst presentation").Icon;
             string title = chaos ? "Chaos Hammer" : "Unholy Blight";
-            string primary = chaos ? "lawful" : "good";
-            string exempt = chaos ? "chaotic" : "evil";
             BlueprintUnitFactAccess.Resolve().Configure(ability,
                 LocalizationService.Create(symbol + ".Name", title),
                 LocalizationService.Create(symbol + ".Description",
-                    "At will at caster level " + casterLevel +
-                    ", burst power in a 20-foot radius at medium range. " +
-                    exempt + " creatures are unaffected; " + primary +
-                    " creatures take full alignment-sensitive damage and the condition only on a failed Will save; neutral creatures take half damage and no condition. Spell resistance applies. Allies are not automatically excluded."),
+                    (chaos ? "At will, release a 20-foot burst at medium range. Lawful creatures take 5d8 damage (10d6 for lawful outsiders) and are slowed for 1d6 rounds. Neutral creatures take half damage and are never slowed. Chaotic creatures are unharmed. A successful Will save halves damage and prevents slowing. Spell resistance applies. Allies can be struck. Caster level" :
+                        "At will, release a 20-foot burst at medium range. Good creatures take 5d8 damage (10d6 for good outsiders) and are sickened for 1d4 rounds. Neutral creatures take half damage and are never sickened. Evil creatures are unharmed. A successful Will save halves damage and prevents sickness. Spell resistance applies. Allies can be struck. Caster level") +
+                    " " + casterLevel + "."),
                 icon);
             return ability;
         }

@@ -68,7 +68,7 @@ namespace KingmakerGunslinger.Blueprints
                 SteadyAimSymbol, () => CreateSteadyFeature(steadyAbility));
             BlueprintFeature fast = registry.Register<BlueprintFeature>(
                 FastMusketSymbol, () => CreatePassive("Fast Musket",
-                    "While this deed is available, reload two-handed firearms as if they were one-handed firearms."));
+                    "While you have at least 1 grit, reloading a two-handed early firearm takes a standard action instead of a full-round action. Rapid Reload and cartridges can shorten it further."));
             BlueprintFeature deedTier = registry.Register<BlueprintFeature>(
                 DeedTierSymbol, () => CreatePassive("Musket Master Deeds",
                     "Deadeye, Steady Aim, and Quick Clear."));
@@ -99,9 +99,9 @@ namespace KingmakerGunslinger.Blueprints
             result.ComponentsArray = new BlueprintComponent[] { handler };
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.SteadyAim.Armed.Name",
-                    "Steady Aim Armed"),
+                    "Steady Aim"),
                 LocalizationService.Create("KMG.SteadyAim.Armed.Description",
-                    "Your next two-handed direct firearm shot this turn gains 10 feet to its effective range increment."), null);
+                    "Add 10 feet to the range increment of your next single-target shot with a two-handed firearm this turn."), null);
             return result;
         }
 
@@ -114,7 +114,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.SteadyAim.Ability.Name",
                     "Steady Aim"),
                 LocalizationService.Create("KMG.SteadyAim.Ability.Description",
-                    "As a move action while you have positive grit, arm your next two-handed direct firearm shot this turn. That shot treats its range increment as 10 feet longer. Scatter cones do not qualify. This spends no grit."), null);
+                    "While you have at least 1 grit, take a move action to steady your aim without spending grit. Add 10 feet to the range increment of your next single-target shot with a two-handed firearm this turn."), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Personal;
             result.CanTargetSelf = true;
@@ -145,7 +145,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintAbility ability)
         {
             BlueprintFeature result = CreatePassive("Steady Aim",
-                "As a move action while you have positive grit, arm your next two-handed direct firearm shot this turn to increase its range increment by 10 feet. This spends no grit.");
+                "While you have at least 1 grit, take a move action to steady your aim without spending grit. Add 10 feet to the range increment of your next single-target shot with a two-handed firearm this turn.");
             var add = ScriptableObject.CreateInstance<AddFacts>();
             add.name = "$KMG_SteadyAim_Grant";
             add.Facts = new BlueprintUnitFact[] { ability };
@@ -171,7 +171,7 @@ namespace KingmakerGunslinger.Blueprints
                 "KMG.MusketMaster.Name", "Musket Master");
             archetype.LocalizedDescription = LocalizationService.Create(
                 "KMG.MusketMaster.Description",
-                "A two-handed firearm specialist who masters long arms and rapid loading. Musket Training replaces Gun Training at levels 5, 9, 13 and 17 and gains a rank each time.");
+                "A musket master can pick off a distant foe and reload a musket as swiftly as a pistol. Musket Training replaces Gun Training at levels 5, 9, 13 and 17.");
             archetype.OverrideAttributeRecommendations = true;
             archetype.RecommendedAttributes = new[] { StatType.Dexterity,
                 StatType.Wisdom };

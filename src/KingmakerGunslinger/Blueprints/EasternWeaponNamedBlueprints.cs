@@ -185,17 +185,17 @@ namespace KingmakerGunslinger.Blueprints
             registry.Register<BlueprintBuff>(
                 WayfarersOathFactSymbol, () => Buff(
                     "KMG_WayfarersOath_Equipped", "Wayfarer's Oath",
-                    "+2 competence bonus to Initiative while Wayfarer's Oath is in the active equipment set.",
+                    "While wielding Wayfarer’s Oath, you gain a +2 competence bonus on initiative checks.",
                     true));
             BlueprintFeature wayfarerFact = registry.Register<BlueprintFeature>(
                 WayfarersOathFeatureSymbol, () => Feature(
                     "KMG_WayfarersOath_Equipped_Feature", "Wayfarer's Oath",
-                    "+2 competence bonus to Initiative while Wayfarer's Oath is in the active equipment set.",
+                    "While wielding Wayfarer’s Oath, you gain a +2 competence bonus on initiative checks.",
                     wayfarer));
             BlueprintBuff fallingBuff = registry.Register<BlueprintBuff>(
                 FallingPetalBuffSymbol, () => Buff(
                     "KMG_FallingPetal_AC_Buff", "Falling Petal",
-                    "+1 dodge bonus to Armor Class for 1 round while Falling Petal remains the active weapon.",
+                    "You gain a +1 dodge bonus to AC for 1 round while wielding Falling Petal.",
                     false, falling));
             registry.Register<BlueprintBuff>(
                 MoonlitCrossingFactSymbol, () => Buff(
@@ -205,7 +205,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintFeature moonlitFact = registry.Register<BlueprintFeature>(
                 MoonlitCrossingFeatureSymbol, () => Feature(
                     "KMG_MoonlitCrossing_Equipped_Feature", "Moonlit Crossing",
-                    "One-handed use grants +1 dodge AC; two-handed use grants +2 weapon damage.",
+                    "Wield Moonlit Crossing in one hand for a +1 dodge bonus to AC, or in two hands for +2 damage with this blade.",
                     moonlitArmor, moonlitDamage));
             BlueprintBuff mountainMarker = registry.Register<BlueprintBuff>(
                 MountainSunderMarkerSymbol, () => Buff(
@@ -224,17 +224,17 @@ namespace KingmakerGunslinger.Blueprints
             return new EasternWeaponNamedEnchantmentSet(
                 EffectEnchantment(registry, FallingPetalEnchantmentSymbol,
                     "Falling Petal's Poise",
-                    "A critical hit grants +1 dodge AC for 1 round, ending early if this weapon is no longer wielded.",
+                    "When you score a critical hit with Falling Petal, you gain a +1 dodge bonus to AC for 1 round while wielding it.",
                     EasternNamedWeaponEffectKind.FallingPetal,
                     buffs.FallingPetal, null, null),
                 EffectEnchantment(registry, MountainSunderEnchantmentSymbol,
                     "Mountain-Sunder",
-                    "Mighty Cleaving permits one additional Cleave attack. While Power Attack is active, the first hit each round deals 1d6 force damage.",
+                    "Mighty Cleaving lets you make one additional Cleave attack. Each round, your first hit with Mountain-Sunder while using Power Attack deals an extra 1d6 force damage.",
                     EasternNamedWeaponEffectKind.MountainSunder, null,
                     buffs.MountainSunderMarker, powerAttack),
                 EffectEnchantment(registry, UnfixedFormEnchantmentSymbol,
                     "Unfixed Form",
-                    "While polymorphed or changed from natural size, this weapon deals base damage as if it were one size category larger.",
+                    "While you are polymorphed or your size differs from your natural size, this blade deals base damage as if it were one size category larger.",
                     EasternNamedWeaponEffectKind.UnfixedForm, null, null,
                     null));
         }
@@ -331,16 +331,21 @@ namespace KingmakerGunslinger.Blueprints
         private static string Describe(EasternWeaponNamedSpec spec)
         {
             return spec.Kind == EasternWeaponNamedKind.WayfarersOath
-                ? "Grants a +2 competence bonus on Initiative while equipped."
+                ? "While wielding Wayfarer’s Oath, you gain a +2 competence bonus on initiative checks."
                 : spec.Kind == EasternWeaponNamedKind.FallingPetal
-                ? "A critical hit grants a +1 dodge bonus to AC for 1 round, ending early if you stop wielding it."
+                ? "When you score a critical hit with Falling Petal, you gain a +1 dodge bonus to AC for 1 round while wielding it."
                 : spec.Kind == EasternWeaponNamedKind.MoonlitCrossing
-                ? "One-handed use grants a +1 dodge bonus to AC. Two-handed use grants +2 weapon damage."
+                ? "Wield Moonlit Crossing in one hand for a +1 dodge bonus to AC, or in two hands for +2 damage with this blade."
                 : spec.Kind == EasternWeaponNamedKind.MountainSunder
-                ? "Mighty Cleaving allows one additional Cleave attack. While Power Attack is active, your first hit each round deals 1d6 force damage."
+                ? "Mighty Cleaving lets you make one additional Cleave attack. Each round, your first hit with Mountain-Sunder while using Power Attack deals an extra 1d6 force damage."
                 : spec.Kind == EasternWeaponNamedKind.UnfixedForm
-                ? "While polymorphed or not your natural size, deals base damage as if one size category larger."
-                : spec.Kind == EasternWeaponNamedKind.PaperLantern
+                ? "While you are polymorphed or your size differs from your natural size, this blade deals base damage as if it were one size category larger."
+                : EasternWeaponItemAccess.DescribeItem(EasternWeaponCatalog.RequireCategory(spec.Family));
+        }
+
+        internal static string Flavor(EasternWeaponNamedSpec spec)
+        {
+            return spec.Kind == EasternWeaponNamedKind.PaperLantern
                 ? "A warm shimmer travels along its polished edge."
                 : spec.Kind == EasternWeaponNamedKind.QuietCurrent
                 ? "Its polished edge moves like still water."
@@ -366,7 +371,7 @@ namespace KingmakerGunslinger.Blueprints
                 ? "Its dark steel recalls rain on stone."
                 : spec.Kind == EasternWeaponNamedKind.WorldTreeSeverer
                 ? "Its blade bears the shape of an ancient bough."
-                : "An eastern blade with a storied history.";
+                : string.Empty;
         }
 
         private static void AddEquipmentFact(BlueprintItemWeapon item,

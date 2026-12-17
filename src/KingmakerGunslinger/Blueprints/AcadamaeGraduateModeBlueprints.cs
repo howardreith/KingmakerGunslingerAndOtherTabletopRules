@@ -28,7 +28,7 @@ namespace KingmakerGunslinger.Blueprints
         internal const string AbilitySymbol = "KMG.Feats.UseAcadamaeGraduate";
         internal const string DisplayName = "Use Acadamae Graduate";
         internal const string Description =
-            "When active, eligible prepared arcane Conjuration (Summoning) spells that normally take a full-round action are cast as a standard action. Each accelerated cast requires a Fortitude save (DC 15 + spell level); failure causes fatigue. Turn this mode off to cast those spells using their normal casting time without the Acadamae save or fatigue risk.";
+            "While active, you cast prepared arcane Conjuration (Summoning) spells that normally take a full-round action as a standard action. After each accelerated cast, succeed at a Fortitude save (DC 15 + spell level) or become fatigued. If already fatigued, you become exhausted instead.";
 
         internal static AcadamaeGraduateModeBlueprintSet Register(
             BlueprintRegistry registry, Sprite icon)

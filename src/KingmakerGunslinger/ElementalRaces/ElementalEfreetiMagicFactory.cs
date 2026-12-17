@@ -51,10 +51,7 @@ namespace KingmakerGunslinger.ElementalRaces
         internal const string Prefix = "KMG.ElementalRaces.Traits.Ifrit.EfreetiMagic";
         internal const string EnlargeDonorGuid = "c60969e7f264e6d4b84a1499fdcf9039";
         internal const string ReduceDonorGuid = "4e0e9aba6447d514f88eff1464cc4763";
-        private const string Description = "Once per ordinary rest, choose Enlarge Person or Reduce Person. " +
-            "These spell-like abilities share one use, use your total character level as caster level " +
-            "and Charisma for saving throw DCs, and require no material components or arcane spell failure. " +
-            "Native person targeting includes this project's Ifrit and its heritages; no other spell's targeting is changed.";
+        private const string Description = "Once per rest, use either Enlarge Person or Reduce Person. You can target other ifrits. Your caster level equals your character level. Saving throws use Charisma.";
 
         internal static ElementalTraitDailyAbilityBlueprints Register(
             LibraryScriptableObject library, BlueprintRegistry registry, ElementalAlternateTraitId trait)

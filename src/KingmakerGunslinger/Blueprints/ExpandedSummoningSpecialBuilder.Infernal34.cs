@@ -160,7 +160,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(disease,
                 LocalizationService.Create(p + "DevilChills.Name", "Devil Chills"),
                 LocalizationService.Create(p + "DevilChills.Description",
-                    "Injury disease: onset 1d4 days, then 1d4 Strength damage daily; three consecutive Fortitude saves cure it. Ends when its summoned source or summoner leaves the area."),
+                    "After 1d4 days, the disease deals 1d4 Strength damage each day on a failed Fortitude save. Three consecutive successful saves cure it. The disease ends if the devil or its summoner leaves the area."),
                 ExpandedSummoningProjectIcons.Require("bearded-devil"));
             var wound = ConfigureInfernalWound34(library, symbols);
             var profile = ScriptableObject.CreateInstance<InfernalMartialProfile34>();
@@ -241,7 +241,7 @@ namespace KingmakerGunslinger.Blueprints
             controlled.ComponentsArray = new BlueprintComponent[] { ScriptableObject.CreateInstance<InfernalEffectLifetime34>() };
             BlueprintUnitFactAccess.Resolve().Configure(controlled,
                 LocalizationService.Create(p + "ControlledChains.Name", "Dancing Chains"),
-                LocalizationService.Create(p + "ControlledChains.Description", "This kyton's existing chains reach 25 feet. Attacks still require normal native attack commands and actions."),
+                LocalizationService.Create(p + "ControlledChains.Description", "The kyton’s four chains have a reach of 25 feet."),
                 ExpandedSummoningProjectIcons.Require("kyton-chain-devil"));
             var control = InfernalAbility34(symbols, p + "DancingChains", "Dancing Chains", false);
             var applyControl = ScriptableObject.CreateInstance<ContextActionApplyBuff>();
@@ -308,7 +308,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(ability,
                 LocalizationService.Create(symbol + ".Name", title), LocalizationService.Create(symbol + ".Description",
                     hostile ? "Choose a visible creature within 30 feet. Will negates; otherwise shaken for 1d3 rounds. Mind-affecting fear. Standard action."
-                        : "Standard action: control only this kyton's four existing chains, extending their reach from 10 to 25 feet. Activation makes no attacks. Ends with the summon or summoner leaving the area."),
+                        : "As a standard action, the kyton extends the reach of its four chains from 10 to 25 feet. The effect ends when the kyton or its summoner leaves the area."),
                 ExpandedSummoningProjectIcons.Require("kyton-chain-devil"));
             return ability;
         }

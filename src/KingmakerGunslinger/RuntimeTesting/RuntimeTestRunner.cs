@@ -8954,8 +8954,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 repair.Name == "Repair Firearm" &&
                 !reload.Description.Contains("Test Musket") &&
                 !repair.Description.Contains("Test Musket") &&
-                repair.Description.Contains("Gunsmith's Kit") &&
-                repair.Description.Contains("Wrecked") &&
+                PlayerTextChecks.Repair(repair.Description) &&
                 repair.ComponentsArray.OfType<RepairTestMusketAbilityLogic>()
                     .Count() == 1 &&
                 overhaul.Hidden && overhaul.ActionBarAutoFillIgnored &&
@@ -13501,8 +13500,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         FirearmState.CreateEmpty()));
                 FirearmItemStateSnapshot tooltipState =
                     FirearmRuntimeState.Service.GetOrCreate(tooltipItem);
-                qualities = FirearmConditionPresentation.DescribeQualities(
-                    tooltipState.Definition, tooltipState.Repository.State);
+                qualities = FirearmQualitiesTooltipPatch.Describe(tooltipItem, tooltipState);
             }
             finally
             {
@@ -13555,13 +13553,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                         blunderbuss && rifle,
                     "transactional FirearmAssetRuntime cache plus preserved native WeaponVisualParameters fallbacks"),
                 Assertion("firearm-description-and-qualities",
-                    "no placeholder/crossbow wording; qualities identify firearm, era, handedness, capacity, range, effective misfire, and condition",
+                    "no placeholder/crossbow wording; qualities identify firearm, era, handedness, capacity, range and base misfire without repeating the header condition",
                     "descriptions=" + descriptionsRepaired + ";qualities=" + qualities,
                     descriptionsRepaired && !string.IsNullOrWhiteSpace(qualities) &&
-                        qualities.Contains("Firearm, Early, One-Handed") &&
+                        qualities.Contains("Early firearm · One-Handed") &&
                         qualities.Contains("Capacity 1") &&
-                        qualities.Contains("Misfire 5") &&
-                        qualities.Contains("Condition: Broken") &&
+                        qualities.EndsWith("Base misfire on a natural 1", StringComparison.Ordinal) &&
+                        !qualities.Contains("· Broken") && qualities.Contains("Range increment") &&
                         qualities.IndexOf("<null>",
                             StringComparison.OrdinalIgnoreCase) < 0,
                     "exact production descriptions, runtime item state, and ItemQualities patch presentation"),
@@ -26547,11 +26545,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         StringComparison.OrdinalIgnoreCase) < 0 &&
                     featDescription.IndexOf("specialist wizard 1st level",
                         StringComparison.OrdinalIgnoreCase) < 0 &&
-                    prerequisiteText.IndexOf("Specialist Wizard level 1",
-                        StringComparison.Ordinal) >= 0 &&
-                    prerequisiteText.IndexOf(
-                        "Conjuration must not be a forbidden school",
-                        StringComparison.Ordinal) >= 0;
+                    PlayerTextChecks.Acadamae(prerequisiteText);
                 unit.Descriptor.AddFact(BlueprintBootstrap.AcadamaeGraduate);
 
                 acadamaeMode = unit.Descriptor.ActivatableAbilities.Enumerable
@@ -36084,7 +36078,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     gunslinger.QuickClear.MoveAbility.Icon.name == "KMG_Icon_quick-clear" &&
                     gunslinger.QuickClear.StandardAbility.Name.Contains("Quick Clear") &&
                     gunslinger.QuickClear.MoveAbility.Name.Contains("Quick Clear") &&
-                    standardLogic.GetReason().Contains("Wrecked firearms require Overhaul Firearm");
+                    standardLogic.GetReason() == "The firearm to clear must be broken.";
                 brokenAvailable = standardLogic.IsAvailableFor(standardData);
                 FirearmRuntimeState.Service.Set(weapon, new FirearmState(
                     FirearmState.CurrentSchemaVersion, 0, null,

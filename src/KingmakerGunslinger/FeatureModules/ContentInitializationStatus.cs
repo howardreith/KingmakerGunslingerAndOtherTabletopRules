@@ -12,7 +12,7 @@ namespace KingmakerGunslinger.FeatureModules
         internal const string Initialized = "Content: initialized.";
 
         internal const string Pending =
-            "Content: not initialized yet. Kingmaker has not finished loading its blueprints.";
+            "Kingmaker is still loading the mod’s content.";
 
         internal const string Failed =
             "Content: initialization failed. The mod is loaded, but its classes, items and spells are not available in this session. " +

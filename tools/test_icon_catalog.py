@@ -33,6 +33,32 @@ class IconCatalogTests(unittest.TestCase):
         errors = validate(ROOT, **documents)
         self.assertTrue(any(phrase in error for error in errors), errors)
 
+    def test_player_text_preserves_assignment_baselines(self):
+        # Keep the original Round 2 hashes independently of the revised source pins.
+        cases = [
+            ("FirearmFeatBlueprints.cs", "5528f2b8d42334e852a9d5f12d6bcbcb975046c420c8cb6b6212c1341a09388d", "Configure(selection,"),
+            ("GunTrainingBlueprints.cs", "cd1d5cb477ae63c5357a1f61bb6ee9718e4b5cc338cf2d29c01a6a8e66053f0e", "Configure(selection,"),
+            ("ShieldOtherBlueprints.cs", "45945a5c9370442dad1582e840e49dac184d3de9205b006bedc4ccf6f97e3673", "icon);"),
+        ]
+        for name, sha, token in cases:
+            with self.subTest(name=name):
+                record, = [r for r in self.catalog["protectedAssignmentFiles"] if r["path"].endswith("/" + name)]
+                self.assertEqual(sha, record["sha256"])
+                text = (ROOT / record["path"]).read_text(encoding="utf-8")
+                self.assertTrue(validator.assignment_edits_match(text, record))
+                changed = text.replace(token, "null);" if token == "icon);" else "Configure(other,", 1)
+                self.assertFalse(validator.assignment_edits_match(changed, record))
+                first = record["authorizedAssignmentEdits"][0]["after"]
+                self.assertFalse(validator.assignment_edits_match(text.replace(first, "", 1), record))
+                self.assertFalse(validator.assignment_edits_match(text + first, record))
+
+        native, = [r for r in self.catalog["authorizedPresentationDeltas"]
+                   if r["path"].endswith("/NativeFirearmFeatIntegration.cs")]
+        text = (ROOT / native["path"]).read_text(encoding="utf-8")
+        self.assertTrue(presentation_delta_matches(text, native))
+        changed = text.replace("kinds[index]), null,", "kinds[index]), parameter.Icon,", 1)
+        self.assertFalse(presentation_delta_matches(changed, native))
+
     def test_current_candidate_is_technically_consistent(self):
         self.assertEqual([], validate(ROOT))
 

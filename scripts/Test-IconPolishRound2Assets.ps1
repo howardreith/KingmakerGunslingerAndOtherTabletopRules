@@ -129,12 +129,14 @@ $protected = [ordered]@{
     'assets-source/original-models/eastern-weapons/world-tree-severer-icon-source.png' = 'cff3b5db26c709d15d47cd8af6cfe9da62c0c7c9ae7a681ce028a0efe85e3e33'
     'assets-source/original-models/elven-branched-spear/elven-branched-spear-icon.png' = 'ece96570240e97ec009914f42a569415b622282689276b8beeee258e95846960'
     'src/KingmakerGunslinger/Firearms/FirearmKind.cs' = 'e3a94f162f9b62cdbb4b1b5274d1a6d4aa43d4477d1099a1d5f709c45aaee911'
-    'src/KingmakerGunslinger/Blueprints/FirearmFeatBlueprints.cs' = '5528f2b8d42334e852a9d5f12d6bcbcb975046c420c8cb6b6212c1341a09388d'
+    # PR #295 updates feat and Gun Training descriptions. The icon catalog also
+    # reverses the exact edits and checks both original v0.0.213 source hashes.
+    'src/KingmakerGunslinger/Blueprints/FirearmFeatBlueprints.cs' = '778ea51c0284f0e525763d4b059340a570b0d95636d38589d04c78748f451042'
     # NativeFirearmFeatIntegration's explicitly authorized presentation delta is
     # checked against the original whole-file hash by validate_icon_catalog.py.
-    # The canonical gate rejects every change outside that exact constructor site.
+    # The canonical gate rejects every change outside the enumerated presentation and wording edits.
     # DEF-04 (2026-11-16, corrected after review 2026-11-17) changed only the Gun Training selection description text.
-    'src/KingmakerGunslinger/Blueprints/GunTrainingBlueprints.cs' = 'cd1d5cb477ae63c5357a1f61bb6ee9718e4b5cc338cf2d29c01a6a8e66053f0e'
+    'src/KingmakerGunslinger/Blueprints/GunTrainingBlueprints.cs' = 'd417afb4beb2c393615866bb1cb9bb4e723265803bae06dbe5a8096ddf89ef4e'
     # RISK-01 (S4 T5, 2026-11-17) changed only the legacy Advanced Revolver's player-fireable flag (containment as unsupported content).
     'src/KingmakerGunslinger/Firearms/ProductionFirearmCatalog.cs' = '3dc2c263d87931ea63922e5d53e8b9519d1c9639bb24bb7f7d4d9c4b48ad71f1'
     'src/KingmakerGunslinger/CraftMagicItemsCompatibility/CraftMagicItemsCompatibilityPolicy.cs' = '6236d4392435b397bf7312d58c1633bc9ab84a368ededc47abf30fd9e3b57ea3'

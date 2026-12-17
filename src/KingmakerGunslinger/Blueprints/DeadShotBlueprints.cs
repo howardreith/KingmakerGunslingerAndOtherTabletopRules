@@ -44,7 +44,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.DeadShot.Ability.Name", "Dead Shot"),
                 LocalizationService.Create("KMG.DeadShot.Ability.Description",
-                    "Spend 1 grit and one loaded chamber as a full-round action. Roll each BAB iterative against one target; every hit after the first adds the firearm's base damage dice, and the shot misfires only if every roll misfires."), null);
+                    "Spend 1 grit and a full-round action to fire one shot at a single foe. Roll once for each attack your base attack bonus grants. Each hit after the first adds the weapon’s base damage dice. The gun misfires only if every roll misfires. Use a non-scatter firearm loaded with loose ammunition or a paper cartridge."), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Weapon;
             result.CanTargetEnemies = true;

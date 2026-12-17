@@ -80,7 +80,7 @@ namespace KingmakerGunslinger.Blueprints
                 BlueprintUnitFactAccess.Resolve().Configure(buff,
                     LocalizationService.Create(symbol + ".Name", sleep ? "Sleep" : "Charm"),
                     LocalizationService.Create(symbol + ".Description",
-                        sleep ? "This summoned creature's control effect ends when its source disappears." :
+                        sleep ? "You are asleep. You wake when the creature that put you to sleep disappears." :
                         "Charm ends when its source disappears or its caster or an apparent ally threatens the subject."), native.Icon);
             }
         }
@@ -156,13 +156,14 @@ namespace KingmakerGunslinger.Blueprints
             CloneMephitSpell(library, spell, sleep ? "bb7ecad2d3d2c8247a38f44855c99061" :
                 "1af9d5995090e5a4185a30decf0959ad", "native Lillend owned control spell");
             spell.name = InternalName(symbol); spell.Parent = null; spell.Type = AbilityType.Spell;
+            spell.LocalizedSavingThrow = LocalizationService.Create(symbol + ".SavingThrow", "Will negates");
             if (sleep) BindFeyCelestialSleep32(spell, bySymbol);
             else BindFeyCelestialCharm32(spell, symbol, bySymbol, DurationRate.Hours);
             BlueprintUnitFactAccess.Resolve().Configure(spell,
                 LocalizationService.Create(symbol + ".Name", sleep ? "Sleep" : "Charm Person"),
                 LocalizationService.Create(symbol + ".Description", sleep ?
-                    "Native Sleep with a shared four-Hit-Dice budget. The effect ends when this summon disappears." :
-                    "Charm an eligible humanoid using native Charm behavior. Will negates; spell resistance applies. Duration: one hour per caster level, ending when this summon disappears."), spell.Icon);
+                    "Put enemies in a 10-foot radius to sleep, up to 4 Hit Dice in total. A Will save negates the effect and spell resistance applies. They wake when the lillend disappears." :
+                    "Charm one humanoid for up to 1 hour per caster level. A Will save negates the effect and spell resistance applies. The charm ends if the lillend disappears or if she or an apparent ally threatens the target."), spell.Icon);
             return spell;
         }
 
@@ -247,7 +248,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(spell,
                 LocalizationService.Create(symbol + ".Name", "Hold Person"),
                 LocalizationService.Create(symbol + ".Description",
-                    "Paralyze an eligible humanoid. Will negates; spell resistance applies. An automatic Will save each round ends the effect on success, without using an action. Lasts one round per caster level, ending when this summon disappears."), spell.Icon);
+                    "Paralyze one humanoid for up to 1 round per caster level, or until the lillend disappears. A Will save negates the effect. The target automatically saves again each round to break free. Spell resistance applies."), spell.Icon);
             AlternateSummoningAdapterBuilder.ResetComponentCaches(spell);
             return spell;
         }

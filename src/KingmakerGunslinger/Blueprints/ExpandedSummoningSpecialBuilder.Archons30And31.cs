@@ -50,11 +50,11 @@ namespace KingmakerGunslinger.Blueprints
             var access = BlueprintUnitFactAccess.Resolve();
             access.Configure(penalty, LocalizationService.Create(Archon3031 + "Penalty.Name", "Aura of Menace"),
                 LocalizationService.Create(Archon3031 + "Penalty.Description",
-                    "-2 on attacks, AC and saves until hitting this archon or 24 hours. Each archon keeps its own save and immunity."), null);
+                    "You take a −2 penalty to attack rolls, AC and saving throws for up to 24 hours. Hitting the archon that menaced you ends this penalty. Each archon’s aura has its own saving throw and immunity."), null);
             access.Configure(immunity, LocalizationService.Create(Archon3031 + "Immunity.Name", "Resisted Aura of Menace"),
                 LocalizationService.Create(Archon3031 + "Immunity.Description", "Immune to this archon's menace for 24 hours."), null);
             access.Configure(carrier, LocalizationService.Create(Archon3031 + "Carrier.Name", "Aura of Menace"),
-                LocalizationService.Create(Archon3031 + "Carrier.Description", "Hostile creatures within 20 feet save against this archon's menace."), null);
+                LocalizationService.Create(Archon3031 + "Carrier.Description", "Enemies within 20 feet must succeed at a Will save or take a −2 penalty to attack rolls, AC and saving throws for 24 hours or until they hit this archon. Saving or breaking free grants immunity to this archon’s aura for 24 hours."), null);
             var exposure = ScriptableObject.CreateInstance<ContextActionArchonMenace>();
             var trumpet = Require<BlueprintUnit>(bySymbol, Trumpet31Unit);
             exposure.Owners = new[] { lantern, hound, trumpet }; exposure.Penalty = penalty; exposure.Immunity = immunity;

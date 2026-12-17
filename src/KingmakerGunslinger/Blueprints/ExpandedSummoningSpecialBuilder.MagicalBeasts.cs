@@ -47,7 +47,7 @@ namespace KingmakerGunslinger.Blueprints
             stone.ComponentsArray = new BlueprintComponent[] { condition, descriptor,
                 ScriptableObject.CreateInstance<GorgonPetrificationState>() };
             DescribeMagicalBeast(stone, prefix + "Petrification", "Gorgon Petrification",
-                "Temporary stone permits a Fortitude save each round at the original breath DC. Another distinct gorgon breath while still petrified makes it permanent, without natural recovery saves. Stone to Flesh can remove it.", nativeStone.Icon);
+                "While the effect is temporary, repeat the Fortitude save each round to return to flesh. A second breath makes the petrification permanent and ends these saves. Magic such as Stone to Flesh can still restore you.", nativeStone.Icon);
             cooldown.name = InternalName(prefix + "Cooldown");
             cooldown.IsClassFeature = true;
             cooldown.Stacking = StackingType.Replace;
@@ -110,7 +110,7 @@ namespace KingmakerGunslinger.Blueprints
                 safe, available,
                 ExpandedSummoningAbilityBuilder.DeepCloneComponent(descriptor) };
             DescribeMagicalBeast(breath, prefix + "Breath", "Petrifying Breath",
-                "Breathe a 60-foot cone, Fortitude DC 10 + half racial HD + Constitution modifier. A failed first exposure petrifies temporarily with recovery saves each round; a distinct later breath while petrified makes it permanent. Recharges in 1d4+1 rounds. The cone cannot be aimed through allies.", nativeStone.Icon);
+                "The gorgon can aim its 60-foot cone only where it would strike no allies or bystanders. A creature that fails its Fortitude save turns to stone and can save again each round to recover. A second breath while petrified makes the effect permanent. The DC is 10 + half the gorgon’s racial Hit Dice + its Constitution modifier. The breath returns after 1d4+1 rounds.", nativeStone.Icon);
             unit.AddFacts = unit.AddFacts.Concat(new BlueprintUnitFact[] { breath }).ToArray();
             ConfigureUngulateTrample(library, bySymbol, Sprint26MagicalBeastRules.GorgonUnit,
                 prefix + "Trample", "gorgon");
@@ -139,7 +139,7 @@ namespace KingmakerGunslinger.Blueprints
             geometry.OwningBlueprint = unit;
             leap.ComponentsArray = leap.ComponentsArray.Concat(new BlueprintComponent[] { onCast, geometry }).ToArray();
             DescribeMagicalBeast(leap, prefix + "Leap", "Leap",
-                "Make a legal above-ground charge with at least 10 feet of movement and a DC 20 jump check. Success replaces the charge attack with four primary claws and no bite; failure retains only the ordinary single charge attack. The racial jump bonus and speed adjustment apply only to this check. No burrowing or teleportation.", null);
+                "After charging at least 10 feet, the bulette attempts a DC 20 jump check with its racial and speed bonuses. On a success it makes four primary claw attacks in place of its usual charge attack. On a failure it attacks normally.", null);
             unit.AddFacts = unit.AddFacts.Concat(new BlueprintUnitFact[] { leap }).ToArray();
             ConfigureMagicalBeastBrain(bySymbol, unit, prefix, "LeapAi", leap);
         }

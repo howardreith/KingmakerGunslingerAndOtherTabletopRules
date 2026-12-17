@@ -40,7 +40,7 @@ namespace KingmakerGunslinger.Deeds
         }
 
         public string GetReason()
-        { return "Requires Gunslinger level 15, 1 grit, and one equipped loaded, non-Wrecked firearm."; }
+        { return "Menacing Shot is unavailable."; }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(
             AbilityExecutionContext context, TargetWrapper target)

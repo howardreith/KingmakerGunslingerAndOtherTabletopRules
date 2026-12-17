@@ -50,12 +50,18 @@ namespace KingmakerGunslinger.Spells.Teleportation
             if (action.Source.Kind == TeleportCastSourceKind.Scroll)
                 return Uses(action.Source, text) + (action.Source.ScrollCost == TeleportScrollCostKind.Reusable ? " · " + text("ScrollReusable", "Reusable") :
                     action.Source.ScrollCost == TeleportScrollCostKind.Charge ? " · " + Format(text("ScrollCharges", "{0} charges each"), action.Source.ScrollCharges) : "") + (action.ScrollVariant > 0 ? " · " +
-                    Format(text("ScrollVariant", "Variant {0}: CL {1}, SL {2}"), action.ScrollVariant, action.Source.CasterLevel, action.Source.SpellLevel) : "");
+                    Format(text("ScrollVariant", "Scroll {0} · Caster level {1} · Spell level {2}"), action.ScrollVariant, action.Source.CasterLevel, action.Source.SpellLevel) : "");
             return Format(text("ActionDetail", "{0} · {1}"), Caster(action), Uses(action.Source, text));
         }
 
         internal static string CompactRow(WorldMapPointSpellAction action, Translate text)
         { return Title(action, text) + "\n" + Detail(action, text); }
+        internal static string ScrollReaderWarning(bool executable, Translate text)
+        {
+            return executable ? string.Empty : text("ScrollReaderUnsupportedRow",
+                "The party’s current effects make it unclear who has the best chance of using this scroll. Nothing was spent.");
+        }
+
         internal static string SettlementTeleportLabel(Translate text)
         { return text("SettlementTeleport", "Settlement Teleport"); }
         // Verified Greater Teleport and Recall arrivals announce nothing. Every
@@ -71,7 +77,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 spent == TeleportExpenditure.ExactlyOne ?
                 (chargeOnly ? text("Result.ScrollChargeConsumed", "One scroll charge was consumed. No teleport occurred.") :
                     text("Result.ScrollConsumed", "One scroll was consumed. No teleport occurred.")) :
-                text("Result.ScrollConsumptionUnknown", "Scroll consumption could not be verified. Check your inventory before trying again.");
+                text("Result.ScrollConsumptionUnknown", "The scroll may have been used. Check your inventory before trying again.");
             return Format(text("Result.ScrollActivationFailed", "{0} failed to activate the Scroll of {1}."),
                 reader, SpellName(spell, text)) + "\n" + outcome;
         }
@@ -85,15 +91,15 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 return Format(text("Result.Arrival.Named", "{0}: {1}. The party arrived at {2}."),
                     SpellName(spell, text), ArrivalOutcomeLabel(outcome, text), destinationName);
             if (outcome == TeleportOutcomeKind.OnTarget)
-                return Format(text("Result.Arrival.TargetLocation", "{0}: On target. The party arrived at the target location."),
+                return Format(text("Result.Arrival.TargetLocation", "{0} — On target."),
                     SpellName(spell, text));
-            return Format(text("Result.Arrival.SomewhereElse", "{0}: {1}. The party arrived somewhere else."),
+            return Format(text("Result.Arrival.SomewhereElse", "{0} — {1}."),
                 SpellName(spell, text), ArrivalOutcomeLabel(outcome, text));
         }
         private static string ArrivalOutcomeLabel(TeleportOutcomeKind outcome, Translate text)
         {
             return outcome == TeleportOutcomeKind.OffTarget ? text("Result.OffTarget", "Off target") :
-                outcome == TeleportOutcomeKind.SimilarLocation ? text("Result.Similar", "Similar location") :
+                outcome == TeleportOutcomeKind.SimilarLocation ? text("Result.Similar", "Badly off target") :
                 text("Result.OnTarget", "On target");
         }
         internal static string Confirmation(WorldMapPointSpellAction action, TeleportFamiliarity familiarity, Translate text)
@@ -127,9 +133,8 @@ namespace KingmakerGunslinger.Spells.Teleportation
                     case TeleportFamiliarity.SeenCasually: category = text("Familiarity.SeenCasually", "Seen casually"); break;
                     default: category = text("Familiarity.ViewedOnce", "Viewed once"); break;
                 }
-                sections.Add(Format(text("FamiliarityGroup", "Familiarity: {0}\nOrdinary visits: {1}"), category, action.Destination.OrdinaryArrivals));
-                sections.Add(Format(text("OddsGroup", "On target: {0}%\nOff target: {1}%\nSimilar location: {2}%\nMishap: {3}%"),
-                    odds.OnTargetPercent, odds.OffTargetPercent, odds.SimilarLocationPercent, odds.MishapPercent));
+                sections.Add(Format(text("FamiliarityGroup", "{0} · Overland visits {1}"), category, action.Destination.OrdinaryArrivals));
+                sections.Add(Odds(odds.OnTargetPercent, odds.OffTargetPercent, odds.SimilarLocationPercent, odds.MishapPercent, text));
             }
             else sections.Add(action.Source.Spell == TeleportSpellKind.GreaterTeleport ?
                 text("GreaterExact", "Greater Teleport arrives exactly at the selected world-map point.") :
@@ -137,7 +142,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
             if (action.Source.Kind == TeleportCastSourceKind.Scroll)
                 sections.Add(Format(text("ScrollCasterLevel", "Scroll caster level: {0}."), action.Source.CasterLevel.ToString(CultureInfo.InvariantCulture)) + "\n" +
                     (action.Source.ScrollCost == TeleportScrollCostKind.Reusable ? text("UsesReusableScroll", "This reusable scroll spends no charge or spell slot.") :
-                     action.Source.ScrollPreservationPossible ? text("UsesPreservableScroll", "Uses one scroll charge and no spell slot. Preservation effects may prevent consumption.") :
+                     action.Source.ScrollPreservationPossible ? PreservationWarning(action.Source.ScrollCost, text) :
                      action.Source.ScrollCost == TeleportScrollCostKind.Charge ? text("ConsumesScrollCharge", "This consumes one scroll charge and no spell slot.") :
                      Format(text("ConsumesScroll", "This consumes one {0} scroll and no spell slot."), spell)));
             else sections.Add(action.Source.Kind == TeleportCastSourceKind.Prepared ?
@@ -145,6 +150,53 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 Format(text("ConsumesSlot", "This consumes one {0} spell slot."), Level(action.Source.SpellLevel, text)));
             return sections;
         }
+        internal static string Odds(int on, int off, int far, int mishap, Translate text)
+        {
+            string table = Format(text("OddsGroup", "On target {0}%\nOff target {1}%\nBadly off target {2}%\nMishap {3}%"),
+                on, off, far, mishap);
+            return mishap == 0 ? table : table + "\n" +
+                text("MishapDamage", "Each mishap deals 1d10 damage to the whole party, including pets. Roll again.");
+        }
+
+        internal static string PreservationWarning(TeleportScrollCostKind cost, Translate text)
+        {
+            return cost == TeleportScrollCostKind.Charge
+                ? text("UsesPreservableCharge", "Uses one charge unless preserved. No spell slot is used.")
+                : text("UsesPreservableScroll", "Uses one scroll unless preserved. No spell slot is used.");
+        }
+
+        internal static string FailureCost(TeleportCastSourceSnapshot source, TeleportExpenditure spent,
+            bool chargeOnly, bool restored, Translate text)
+        {
+            bool scroll = source.Kind == TeleportCastSourceKind.Scroll;
+            bool prepared = source.Kind == TeleportCastSourceKind.Prepared;
+            if (restored)
+            {
+                if (!scroll) return prepared ? text("Result.RestoredPrepared", "Your prepared spell was restored.") :
+                    text("Result.RestoredSlot", "Your spell slot was restored.");
+                return source.ScrollCost == TeleportScrollCostKind.Charge ?
+                    text("Result.RestoredCharge", "Your scroll charge was restored.") :
+                    text("Result.RestoredScroll", "Your scroll was restored.");
+            }
+            if (spent == TeleportExpenditure.None)
+                return scroll ? text("Result.ScrollUnconsumed", "No scroll was consumed.") :
+                    text("Result.NoSpellUse", "No spell was spent.");
+            if (spent == TeleportExpenditure.ExactlyOne)
+            {
+                if (!scroll) return prepared ? text("Result.UsedPrepared", "The prepared spell was spent.") :
+                    text("Result.UsedSlot", "One spell slot was spent.");
+                return chargeOnly ? text("Result.UsedCharge", "One charge was used.") :
+                    text("Result.UsedScroll", "One scroll was used.");
+            }
+            if (!scroll) return prepared ? text("Result.UnknownPrepared", "Your prepared spell may have been spent.") :
+                text("Result.UnknownSlot", "A spell slot may have been spent.");
+            if (source.ScrollCost == TeleportScrollCostKind.Reusable)
+                return text("Result.CheckReusable", "Check the reusable scroll in your inventory.");
+            return source.ScrollCost == TeleportScrollCostKind.Charge ?
+                text("Result.UnknownCharge", "A scroll charge may have been spent.") :
+                text("Result.UnknownScroll", "The scroll may have been used.");
+        }
+
         private static string Level(int level, Translate text)
         {
             string[] levels = { "", "first-level", "second-level", "third-level", "fourth-level", "fifth-level", "sixth-level", "seventh-level", "eighth-level", "ninth-level" };

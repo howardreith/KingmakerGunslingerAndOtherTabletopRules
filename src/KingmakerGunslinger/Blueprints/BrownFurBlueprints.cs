@@ -104,7 +104,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintFeature powerful = registry.Register<BlueprintFeature>(
                 BrownFurIdentityCatalog.PowerfulChangeFeature,
                 () => CreateFeature("Powerful Change",
-                    "At 3rd level, a brown-fur transmuter can empower the physical and mental changes produced by her magic. Before casting, choose Strength, Dexterity, Constitution, Intelligence, Wisdom, or Charisma. While that score is armed, the next Transmutation spell cast from the brown-fur transmuter's Arcanist spellbook that grants a positive bonus to the chosen score can spend 1 point from her arcane reservoir to increase that spell's bonus to the chosen score by 2. At 20th level, the increase becomes 4.\n\nPowerful Change modifies the spell's original bonus and preserves its bonus type, so normal stacking rules still apply. Spells cast from items, spell-like abilities, supernatural abilities, and non-Arcanist spellbooks are not eligible. A spell that does not improve the chosen score does not spend a reservoir point or consume the selection. Only one ability score can be armed at a time.",
+                    "At 3rd level, you can strengthen an arcanist transmutation. Choose one ability score before casting. The next time a transmutation from your arcanist spellbook grants a bonus to that score, you spend 1 point from your arcane reservoir to increase the bonus by 2. Its type stays the same. At 20th level, the increase becomes 4. Only spells from your arcanist spellbook qualify. You spend nothing on a canceled or ineligible cast.",
                     scoreActivatables.Cast<BlueprintUnitFact>().ToArray(),
                     featureIcon));
             BlueprintBuff shareBuff = registry.Register<BlueprintBuff>(
@@ -119,12 +119,12 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintFeature share = registry.Register<BlueprintFeature>(
                 BrownFurIdentityCatalog.ShareFeature,
                 () => CreateFeature("Share Transmutation",
-                    "At 9th level, a brown-fur transmuter can spend 1 point from her arcane reservoir to cast a Personal-range Transmutation spell on a willing creature as a touch spell. While Share Transmutation is armed, clicking an eligible Personal-range Transmutation spell enters creature-target selection instead of immediately casting the spell on the brown-fur transmuter. At 20th level, the spell can instead target a willing creature within 30 feet.\n\nActivating or deactivating Share Transmutation costs nothing; the reservoir point is spent only when a qualifying spell is successfully cast. Canceling target selection spends no reservoir point and no spell slot. Item abilities, spell-like abilities, and supernatural abilities are not eligible.",
+                    "At 9th level, you can spend 1 point from your arcane reservoir to cast a transmutation with a range of personal on a willing creature you touch. At 20th level, you can choose a willing creature within 30 feet. Choose a spell from a spellbook. Item abilities and spell-like or supernatural abilities do not qualify. Canceling target selection costs no reservoir point or spell slot.",
                     new BlueprintUnitFact[] { shareAbility }, shareIcon));
             BlueprintFeature supremacy = registry.Register<BlueprintFeature>(
                 BrownFurIdentityCatalog.SupremacyFeature,
                 () => CreateFeature("Transmutation Supremacy",
-                    "Every genuine Transmutation spell you cast is Extended without changing its spell slot or casting time. A spell already affected by Extend is not extended again. Powerful Change increases bonuses by 4, and Share Transmutation reaches exactly 30 feet.",
+                    "At 20th level, your timed transmutation spells last twice as long without changing their spell slot or casting time. This benefit does not stack with Extend Spell. Powerful Change increases the chosen bonus by 4, and Share Transmutation has a range of 30 feet.",
                     null, contract.MagicalSupremacy.Icon ?? featureIcon));
             BlueprintArchetype archetype = registry.Register<BlueprintArchetype>(
                 BrownFurIdentityCatalog.Archetype,
@@ -148,7 +148,7 @@ namespace KingmakerGunslinger.Blueprints
                 "KMG.BrownFur.Name", DisplayName);
             archetype.LocalizedDescription = LocalizationService.Create(
                 "KMG.BrownFur.Description",
-                "Brown-fur transmuters master the alteration of living creatures. They can intensify ability-score bonuses, share Personal transmutations with willing creatures, and ultimately extend every transmutation they cast.");
+                "A brown-fur transmuter can lend an ally a bear’s strength or even its shape. She can heighten the ability bonuses her spells grant and share personal transmutations with others. In time, her transmutations last twice as long.");
             archetype.OverrideAttributeRecommendations = false;
             archetype.RecommendedAttributes = Array.Empty<StatType>();
             archetype.NotRecommendedAttributes = Array.Empty<StatType>();
@@ -291,7 +291,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintActivatableAbility ability = CreateActivatable(
                 "KMG_BrownFur_ShareTransmutation_Activatable",
                 "Share Transmutation",
-                "Arm Share Transmutation. Your next eligible Personal-range Transmutation spell becomes a targeted spell and costs 1 point from your arcane reservoir. Select a willing creature in touch range, or within 30 feet at 20th level. The spell does not cast until you select a valid target.\n\nThe toggle remains armed until a qualifying cast succeeds or you turn it off. Canceling target selection or attempting an ineligible spell spends nothing. Powerful Change can modify the same eligible Arcanist spell for a total cost of 2 reservoir points.",
+                "Your next personal transmutation can affect a willing creature you touch, or one within 30 feet at 20th level. This costs 1 point from your arcane reservoir, or 2 if you also use Powerful Change. Choose a spell from a spellbook. Canceling target selection costs nothing.",
                 buff, icon, reservoir);
             ability.Group = ActivatableAbilityGroup.None;
             return ability;
@@ -359,7 +359,7 @@ namespace KingmakerGunslinger.Blueprints
 
         private static string ToggleDescription(BrownFurAbilityScore score)
         {
-            return "Arm Powerful Change for " + score + ". Your next eligible Transmutation spell cast from your Arcanist spellbook that grants a positive " + score + " bonus spends 1 point from your arcane reservoir and increases that spell's " + score + " bonus by 2, or by 4 at 20th level. The original bonus type is preserved.\n\nThe toggle remains armed until a qualifying cast succeeds or you turn it off. Ineligible or canceled casts spend nothing and do not consume the selection.";
+            return "The next transmutation from your arcanist spellbook that grants a bonus to " + score + " costs 1 point from your arcane reservoir. Increase that bonus by 2, or by 4 at 20th level, keeping its original type. The choice lasts until a qualifying cast succeeds or you switch it off.";
         }
 
         private static Sprite ResolveNativeIcon(string guid, string purpose)

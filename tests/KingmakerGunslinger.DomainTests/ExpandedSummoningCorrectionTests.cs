@@ -353,7 +353,8 @@ namespace KingmakerGunslinger.DomainTests
                 "ExpandedSummoningSpecialBuilder.cs");
             RequireTokens("Engulf bundle", builder,
                 ".GiantFlytrapEngulfAcidDieSides,", ".GiantFlytrapEngulfAcidDiceCount)",
-                "1d8+7 crushing damage and 2d6 acid each round");
+                "1d8+7 crushing damage and 2d6 acid damage each round",
+                "You cannot act and take", "You can attempt to break free each round.");
 
             // 4. The Web names one projectile exactly.
             Assertions.False(builder.Contains("value.name.IndexOf(\"Web\", StringComparison.Ordinal)"),

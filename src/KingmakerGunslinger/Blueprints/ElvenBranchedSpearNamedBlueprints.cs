@@ -17,6 +17,12 @@ namespace KingmakerGunslinger.Blueprints
 {
     internal static class ElvenBranchedSpearNamedBlueprints
     {
+        private const string BoughkeeperEffect = "When you hit with an attack of opportunity, you gain a +1 dodge bonus to AC until the start of your next turn. The bonus applies only while you wield Boughkeeper.";
+        private const string ThornstepEffect = "Once per round, when you hit with an attack of opportunity provoked by movement, the target’s speed drops by 10 feet for 1 round.";
+        private const string VipersReachEffect = "Once per round, when you deal sneak attack damage with this spear, the target takes a −2 penalty on Reflex saves for 1 round.";
+        private const string BriarCrownedEffect = "Once per round, when you hit with an attack of opportunity, you automatically spend another attack of opportunity, if available, to strike the same foe at a −5 penalty.";
+        private const string FirstBranchEffect = "Once per round, when you hit with an attack of opportunity or deal sneak attack damage, the target must make a Fortitude save (DC 10 + half your character level + your Dexterity modifier). On a failure, it is entangled for 1 round. On a success, its speed drops by 10 feet for 1 round.";
+
         internal const string BoughkeeperEnchantmentSymbol =
             "KMG.ElvenBranchedSpear.BoughkeeperEnchantment";
         internal const string ThornstepEnchantmentSymbol =
@@ -124,7 +130,7 @@ namespace KingmakerGunslinger.Blueprints
                         BoughkeeperArmorClassBonus>();
                     component.name = "$KMG_Boughkeeper_AC";
                     return Buff("KMG_Boughkeeper_AC_Buff", "Boughkeeper",
-                        "+1 dodge bonus to Armor Class until the beginning of the wielder's next turn.",
+                        "While you wield Boughkeeper, you gain a +1 dodge bonus to AC until the start of your next turn.",
                         false, false, component);
                 });
             BlueprintBuff thornPenalty = registry.Register<BlueprintBuff>(
@@ -166,27 +172,27 @@ namespace KingmakerGunslinger.Blueprints
             return new NamedSpearEnchantmentSet(
                 RegisterEnchantment(registry, BoughkeeperEnchantmentSymbol,
                     "Boughkeeper's Guard",
-                    "A successful attack of opportunity grants +1 dodge AC until the beginning of the wielder's next turn.",
+                    BoughkeeperEffect,
                     NamedSpearKind.Boughkeeper, buffs.Boughkeeper, null, null,
                     null),
                 RegisterEnchantment(registry, ThornstepEnchantmentSymbol,
                     "Thornstep",
-                    "Once per round, a movement-provoked attack of opportunity hit reduces the target's speed by 10 feet for 1 round.",
+                    ThornstepEffect,
                     NamedSpearKind.Thornstep, buffs.ThornPenalty,
                     buffs.ThornMarker, null, null),
                 RegisterEnchantment(registry, VipersReachEnchantmentSymbol,
                     "Viper's Reach",
-                    "Once per round, a sneak attack that deals damage imposes a -2 Reflex penalty for 1 round.",
+                    VipersReachEffect,
                     NamedSpearKind.VipersReach, buffs.ViperPenalty,
                     buffs.ViperMarker, null, null),
                 RegisterEnchantment(registry, BriarCrownedEnchantmentSymbol,
                     "Briar-Crowned Fortuity",
-                    "Once per round after an attack of opportunity hit, expend another available attack of opportunity to attack the same target at -5.",
+                    BriarCrownedEffect,
                     NamedSpearKind.BriarCrownedSpear, null, buffs.BriarMarker,
                     null, null),
                 RegisterEnchantment(registry, FirstBranchEnchantmentSymbol,
                     "First Branch's Reprisal",
-                    "Once per round after an attack of opportunity hit or a sneak attack that deals damage, the target attempts a Fortitude save; failure Entangles it and success reduces speed by 10 feet for 1 round.",
+                    FirstBranchEffect,
                     NamedSpearKind.SpearOfTheFirstBranch, null,
                     buffs.FirstMarker, buffs.FirstPenalty, entangled));
         }
@@ -326,17 +332,17 @@ namespace KingmakerGunslinger.Blueprints
         private static string Describe(NamedSpearSpec spec)
         {
             string effect = spec.Kind == NamedSpearKind.Boughkeeper
-                ? " An attack of opportunity hit grants +1 dodge bonus to AC until the start of your next turn."
+                ? " " + BoughkeeperEffect
                 : spec.Kind == NamedSpearKind.Thornstep
-                ? " Once per round, an attack of opportunity triggered by enemy movement that hits reduces the target's speed by 10 feet for 1 round."
+                ? " " + ThornstepEffect
                 : spec.Kind == NamedSpearKind.VipersReach
-                ? " Once per round, a damaging sneak attack imposes a -2 penalty on Reflex saves for 1 round."
+                ? " " + VipersReachEffect
                 : spec.Kind == NamedSpearKind.BriarCrownedSpear
-                ? " Once per round after an attack of opportunity hit, expend another available attack of opportunity to attack that target at -5."
+                ? " " + BriarCrownedEffect
                 : spec.Kind == NamedSpearKind.SpearOfTheFirstBranch
-                ? " Once per round after an attack of opportunity hit or damaging sneak attack, the target makes a Fortitude save. Failure entangles it for 1 round; success reduces its speed by 10 feet for 1 round."
+                ? " " + FirstBranchEffect
                 : string.Empty;
-            return "Usable with Weapon Finesse. Grants a +2 bonus on attacks of opportunity triggered by enemy movement." + effect;
+            return "You can use Weapon Finesse with this spear. When an enemy’s movement provokes an attack of opportunity, you gain +2 on the attack roll." + effect;
         }
 
         private static void Validate(NamedSpearBlueprintEntry[] entries,

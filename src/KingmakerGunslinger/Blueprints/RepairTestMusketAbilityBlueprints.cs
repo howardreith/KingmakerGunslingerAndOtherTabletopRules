@@ -27,7 +27,7 @@ namespace KingmakerGunslinger.Blueprints
         internal const string ComponentName = "$KMG_RepairTestMusketLogic";
 
         private const string Description =
-            "Spend a full-round action outside combat to repair the exact equipped Broken firearm to Normal. Cannot be used during combat. Requires a reusable Gunsmith's Kit in the shared inventory; the kit is not consumed, nothing is spent, and ammunition still loaded in that firearm is preserved. A Wrecked firearm requires a completed full rest. This action does not replace the item.";
+            "Outside combat, spend a full-round action with a Gunsmith’s Kit to repair a broken firearm you wield. You keep the kit and any loaded ammunition. A wrecked firearm needs a full rest with a gunsmith and a kit.";
 
         internal static BlueprintAbility Register(
             BlueprintRegistry registry,
