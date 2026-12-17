@@ -367,14 +367,20 @@ namespace KmgLoaderCompatHarness
         private static bool ModeTooltipMatches(JObject proof, string key)
         {
             var text = proof["visibleText"] as JArray;
-            if (text == null) return false;
-            var words = string.Join(" ",text.Values<string>());
-            if (words.Contains("Next reload · ") || !words.Contains("one daily use")) return false;
-            if (key == "GunChemist_InfuseFullAttack")
-                return words.Contains("each eligible reload for another shot") && words.Contains("even after a kill");
-            return key == "GunChemist_InfuseNextReload" && words.Contains("first eligible manual or automatic reload each round") &&
-                words.Contains("Later reloads in the same full attack stay ordinary.") &&
-                words.Contains("Normally you can fire one infused shot per round.");
+            if (text == null || (proof["truncated"] as JArray)?.Count != 0) return false;
+            string basic = "Spend one use of alchemical ordnance on your first reload each round. Automatic reloads count. " +
+                "Both hands share this limit. Changing discoveries affects future reloads. Loaded rounds keep their effects.";
+            string full = "Spend one use of alchemical ordnance each time you reload, manually or automatically. " +
+                "During a full attack, you can fire multiple infused shots, even after switching targets. " +
+                "A paid round stays loaded if you have to wait to fire it.";
+            var words = text.Values<string>().Where(t => !string.IsNullOrEmpty(t))
+                .Select(t => string.Join(" ",t.Split((char[])null,StringSplitOptions.RemoveEmptyEntries))).ToArray();
+            if (words.Any(w => w.Contains("Next reload · ") || w.Contains("one daily use") ||
+                w.Contains("first eligible") || w.Contains("Later reloads in the same full attack"))) return false;
+            bool isFull = key == "GunChemist_InfuseFullAttack";
+            return (isFull || key == "GunChemist_InfuseNextReload") &&
+                words.Any(w => w.Contains(isFull ? full : basic)) &&
+                !words.Any(w => w.Contains(isFull ? basic : full));
         }
 
         private static JObject ActiveCraftTooltip()

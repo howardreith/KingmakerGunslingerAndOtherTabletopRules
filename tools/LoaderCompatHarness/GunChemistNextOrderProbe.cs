@@ -37,6 +37,7 @@ namespace KmgLoaderCompatHarness
             internal readonly JArray Events = new JArray();
             internal readonly List<UnitAttack> Attacks = new List<UnitAttack>();
             internal readonly Stack<JObject> Advances = new Stack<JObject>();
+            internal readonly Stack<JObject> BeforeShot = new Stack<JObject>();
             internal readonly Stack<int> Starts = new Stack<int>();
             internal Observer Watch;
             internal readonly object Ledger = ProductStatic(OrderType22,"Ledger");
@@ -139,13 +140,19 @@ namespace KmgLoaderCompatHarness
 
         private static void BeforeFollowAction(UnitAttack __instance)
         {
-            if (Observing(__instance)) follow.Starts.Push(follow.Watch.Shots.Count);
+            if (!Observing(__instance)) return;
+            follow.Starts.Push(follow.Watch.Shots.Count);
+            var before = follow.Snapshot(__instance);
+            if (follow.Firearm && __instance.PlannedAttack?.Weapon != null)
+                before["item"] = ItemProof(__instance.PlannedAttack.Weapon);
+            follow.BeforeShot.Push(before);
         }
 
         private static void FollowAction(UnitAttack __instance, UnitCommand.ResultType __result)
         {
             if (!Observing(__instance)) return;
             var e = follow.Record("action",__instance);
+            e["beforeShot"] = follow.BeforeShot.Pop();
             e["priorResult"]=__instance.Result.ToString();
             e["result"]=__result.ToString();
             e["reloads"]=inlineSteps.Count;

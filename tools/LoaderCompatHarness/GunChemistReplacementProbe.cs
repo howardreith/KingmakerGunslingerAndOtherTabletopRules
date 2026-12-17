@@ -496,7 +496,17 @@ namespace KmgLoaderCompatHarness
                                     ((string)l["item"]["record"])?.Contains(";modifier=2;")==true &&
                                     (long?)l["item"]["deadlineTicks"]>(long?)l["item"]["observedTicks"];
                             }
-                            row["ownerShape"]=paid && later?.Count==1 &&
+                            var shotsAfter=log.Events.Where(e=>(string)e["event"]=="action" &&
+                                (int?)e["command"]!=(int?)row["commandId"]).ToArray();
+                            var pre=shotsAfter.FirstOrDefault()?["beforeShot"];
+                            row["ownerShape"]=paid && later?.Count==1 && shotsAfter.Length==1 &&
+                                (bool?)pre?["allowanceSpent"]==false && (int?)pre["uses"]==8 &&
+                                (int?)pre["order"]==(int?)row["opening"]["order"] && (int?)pre["owner"]==(int?)pre["command"] &&
+                                (int?)pre["command"]==(int?)expected["commandId"] &&
+                                (int?)pre["item"]?["instanceHash"]==Id19(gun) &&
+                                (string)pre["item"]["record"]==(string)five[3]["item"]["record"] &&
+                                (long?)pre["item"]["deadlineTicks"]==(long?)five[3]["item"]["deadlineTicks"] &&
+                                (int?)pre["frame"]>(int?)five[3]["frame"] &&
                                 (bool?)five[3]["before"]?["origin"]?["selected"]==true &&
                                 (bool?)five[3]["before"]["origin"]["exact"]==true &&
                                 (bool?)five[3]["before"]["purchased"]==true && (bool?)five[3]["before"]["allowanceSpent"]==true &&
