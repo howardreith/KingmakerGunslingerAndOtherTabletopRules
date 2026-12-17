@@ -2448,6 +2448,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("dual-pistols.grit-publication-follows-module", GritFeatPublicationFollowsModule),
             Case("dual-pistols.grit-per-performer-feint", GritFeatPerPerformerFeint),
             Case("dual-pistols.broken-condition-penalty", BrokenConditionPenalty),
+            Case("firearm-orders.delayed-automatic-opening", FirearmAttackOrderLedgerTests.DelayedAutomaticOpening),
             Case("firearm-orders.c17-ResumeConstruction", FirearmAttackOrderLedgerTests.ResumeConstruction),
             Case("firearm-orders.c17-PenaltyClaim", FirearmAttackOrderLedgerTests.PenaltyClaim),
             Case("firearm-orders.c17-GritOpening", FirearmAttackOrderLedgerTests.GritOpening),

@@ -154,6 +154,16 @@ namespace KingmakerGunslinger.GunChemist
                 UsesRemaining(actor.Descriptor), Purchased(actor.Descriptor));
         }
 
+        // Attack preparation only. Explicit reload commands are allowed
+        // to load and hold a paid round regardless of the firing marker.
+        internal static bool CanFireAfterReload(Kingmaker.UnitLogic.Commands.UnitAttack command)
+        {
+            if (!UsedAllowance(command.Executor)) return true;
+            var budget = Budget(command.Executor, null, null);
+            budget.Repeat = MayRepeat(command, ActiveSequence(command, command.Target));
+            return budget.TryShot(true, false, command.GetAttackIndex());
+        }
+
         internal static bool CanFirePlanned(Kingmaker.UnitLogic.Commands.UnitAttack attack, ItemEntityWeapon item)
         {
             var sequence = ActiveSequence(attack, attack.Target);

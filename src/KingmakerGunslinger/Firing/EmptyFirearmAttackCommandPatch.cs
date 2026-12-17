@@ -463,6 +463,13 @@ namespace KingmakerGunslinger.Firing
             PendingAttack pending;
             if (marker == null || !Waiting.TryGetValue(marker, out pending)) return;
             Waiting.Remove(marker);
+            if (TurnBased.Controllers.CombatController.IsInTurnBasedCombat())
+            {
+                // Turn start removes this same marker. Never use that event
+                // as authority to carry a real-time attack into a new turn.
+                NativeFirearmAttackOrder.Interrupted(pending.Reload);
+                return;
+            }
             Kingmaker.Game.Instance?.ScheduleAction(() => ResumeAttack(pending));
         }
 
@@ -498,7 +505,8 @@ namespace KingmakerGunslinger.Firing
                     BrokenSequenceSuppressionRuntime.GetDegradationEpoch(
                         executor, resolved.Weapon)) ||
                 !TurnBasedAllowsAttackQueue(executor) ||
-                pending.Held != null && (!executor.IsInGame || !target.IsInGame ||
+                pending.Held != null && (TurnBased.Controllers.CombatController.IsInTurnBasedCombat() ||
+                    !executor.IsInGame || !target.IsInGame ||
                     !ReferenceEquals(pending.Slot, resolved.Weapon.HoldingSlot) ||
                     !pending.Held.Equals(GunChemist.GunChemistRuntime.PreviewLayer(resolved.Weapon)) ||
                     GunChemist.GunChemistRuntime.UsedAllowance(executor) ||
@@ -515,11 +523,14 @@ namespace KingmakerGunslinger.Firing
             var marker = GunChemist.GunChemistRuntime.ShotMarker(executor);
             if (marker != null && GunChemist.GunChemistRuntime.PreviewLayer(resolved.Weapon) is GunChemist.OrdnanceInfusionRecord paid)
             {
-                // A turn boundary must not revive an old attack. A held
-                // round stays on its weapon even when this order ends.
-                if (TurnBased.Controllers.CombatController.IsInTurnBasedCombat())
+                // No accepted player order means there is no owner to
+                // revoke on Stop. Leave the paid round for the brain's next
+                // independent decision instead of retaining its old target.
+                if (!BrokenSequenceSuppressionRuntime.Orders.MayWaitForAllowance(
+                    pending.Binding.Order, pending.Reload, executor.Commands,
+                    TurnBased.Controllers.CombatController.IsInTurnBasedCombat()))
                 {
-                    NativeFirearmAttackOrder.Invalidate(pending.Binding);
+                    NativeFirearmAttackOrder.Interrupted(pending.Reload);
                     Interlocked.Increment(ref _autoReloadCanceledAttacks);
                     return null;
                 }

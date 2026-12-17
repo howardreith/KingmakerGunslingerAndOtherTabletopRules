@@ -56,6 +56,32 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        internal static void DelayedAutomaticOpening()
+        {
+            var f = new Fixture();
+            var ledger = f.Ledger;
+            var serial = ledger.Submit(f.Actor);
+            Assertions.True(ledger.MayResume(f.Actor, f.Weapon, 0, serial, null),
+                "an immediate autonomous attack needs no player order");
+            // A real Stop has no accepted owner to cancel. Neither Stop nor
+            // an untracked move necessarily creates a new firearm submission.
+            ledger.Cancel(ledger.Current(f.Actor));
+            var owner = new object();
+            var container = new object();
+            Assertions.False(ledger.MayWaitForAllowance(null, owner, container, false),
+                "an ownerless opening must not retain its target until the firing marker expires");
+            var order = f.Accept();
+            ledger.Own(order, owner, container);
+            Assertions.True(ledger.MayWaitForAllowance(order, owner, container, false), "accepted real-time owner");
+            Assertions.False(ledger.MayWaitForAllowance(order, owner, container, true), "no cross-turn retry");
+            Assertions.False(ledger.MayWaitForAllowance(order, owner, new object(), false), "different container");
+            ledger.Own(order, new object(), container);
+            Assertions.False(ledger.MayWaitForAllowance(order, owner, container, false), "replaced command");
+            ledger.Own(order, owner, container);
+            ledger.Cancel(order);
+            Assertions.False(ledger.MayWaitForAllowance(order, owner, container, false), "Stop");
+        }
+
         internal static void ResumeConstruction()
         {
             var f = new Fixture();

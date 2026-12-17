@@ -124,6 +124,25 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.Equal(AttackLimit.Paid, plan.Limit, "paid round would be held");
                 Assertions.Equal(0, plan.SuppliesSpent + plan.NewUses, "nothing reserved");
                 Assertions.True(!plan.LightningHand.HasValue, "Lightning is still available");
+                var single = DualFirearmAttackPlanPolicy.SelectSingleAttack(
+                    reverse ? ordinary : blocked, reverse ? blocked : ordinary, 1, lightning, budget);
+                Assertions.True(single == (reverse ? PlannedAttackHand.Primary : PlannedAttackHand.Secondary),
+                    "a single attack uses the loaded ordinary pistol when a new paid load must wait");
+                Assertions.False(DualFirearmAttackPlanPolicy.SelectSingleAttack(blocked, blocked, 1, lightning, budget)
+                    .HasValue, "neither hand can supply a shot");
+                Assertions.True(budget.Uses == 2 && !budget.Purchased && budget.AllowanceSpent && !budget.Repeat,
+                    "selection spends nothing");
+                budget.Purchased = true;
+                var retry = DualFirearmAttackPlanPolicy.SelectSingleAttack(blocked, ordinary, 1, lightning, budget);
+                Assertions.True(retry == (mode == InfusionMode.NextReload ? PlannedAttackHand.Primary :
+                    PlannedAttackHand.Secondary), "Basic retry is ordinary, Full still charges");
+                budget.Purchased = false;
+                budget.AllowanceSpent = false;
+                Assertions.True(DualFirearmAttackPlanPolicy.SelectSingleAttack(blocked, ordinary, 1, lightning,
+                    budget) == PlannedAttackHand.Primary, "primary usable again after firing window clears");
+                budget.PrimaryPaid = budget.SecondaryPaid = budget.AllowanceSpent = true;
+                Assertions.False(DualFirearmAttackPlanPolicy.SelectSingleAttack(ordinary, ordinary, 1, lightning,
+                    budget).HasValue, "held loads cannot be replaced by an ordinary shot");
             }
         }
 

@@ -153,6 +153,14 @@ namespace KingmakerGunslinger.Firing
             return true;
         }
 
+        // Run on a speculative copy. An opening reload can pay even when
+        // the wielder has to wait before discharging the resulting round.
+        internal bool TryShot(bool primary, bool loaded, int ordinal)
+        {
+            if (loaded) return Discharge(primary ? PrimaryPaid : SecondaryPaid);
+            return Discharge(Buy(ordinal));
+        }
+
         internal bool Discharge(bool paid)
         {
             if (!paid) return true;
@@ -314,14 +322,12 @@ namespace KingmakerGunslinger.Firing
                 bool isPrimary = hand == PlannedAttackHand.Primary;
                 HandResources resources = isPrimary ? primary : secondary;
                 bool loaded = (isPrimary ? primaryLoaded : secondaryLoaded) > 0;
-                bool paid = loaded && (isPrimary ? budget.PrimaryPaid : budget.SecondaryPaid);
                 // Test both the load and the shot before reserving anything.
                 // A real paid preparation may be held for a later round.
                 var proposed = budget;
                 bool canReload = !loaded && reloads > 0 &&
                     (resources.FreeReload || (lightning && resources.LightningEligible));
-                if (canReload) paid = proposed.Buy(ordinal);
-                if (!resources.Usable || !proposed.Discharge(paid))
+                if (!resources.Usable || (loaded || canReload) && !proposed.TryShot(isPrimary, loaded, ordinal))
                 {
                     if (limit == AttackLimit.None)
                     {
@@ -416,10 +422,15 @@ namespace KingmakerGunslinger.Firing
         /// primary when it can, otherwise the off-hand pistol. Null when neither can.
         /// </summary>
         internal static PlannedAttackHand? SelectSingleAttack(HandResources primary, HandResources secondary,
-            int sharedReloads, bool lightningAvailable)
+            int sharedReloads, bool lightningAvailable, OrdnanceBudget budget)
         {
-            if (primary.CanShoot(sharedReloads, lightningAvailable)) return PlannedAttackHand.Primary;
-            if (secondary.CanShoot(sharedReloads, lightningAvailable)) return PlannedAttackHand.Secondary;
+            // The rejected primary must leave every resource available to
+            // the secondary, including Basic's first purchase and Lightning.
+            var trial = budget;
+            if (primary.CanShoot(sharedReloads, lightningAvailable) &&
+                trial.TryShot(true, primary.LoadedRounds > 0, 0)) return PlannedAttackHand.Primary;
+            if (secondary.CanShoot(sharedReloads, lightningAvailable) &&
+                budget.TryShot(false, secondary.LoadedRounds > 0, 0)) return PlannedAttackHand.Secondary;
             return null;
         }
     }
