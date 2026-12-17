@@ -56,6 +56,12 @@ namespace KingmakerGunslinger.Spells.Teleportation
 
         internal static string CompactRow(WorldMapPointSpellAction action, Translate text)
         { return Title(action, text) + "\n" + Detail(action, text); }
+        internal static string ScrollReaderWarning(bool executable, Translate text)
+        {
+            return executable ? string.Empty : text("ScrollReaderUnsupportedRow",
+                "The party’s current effects make it unclear who has the best chance of using this scroll. Nothing was spent.");
+        }
+
         internal static string SettlementTeleportLabel(Translate text)
         { return text("SettlementTeleport", "Settlement Teleport"); }
         // Verified Greater Teleport and Recall arrivals announce nothing. Every

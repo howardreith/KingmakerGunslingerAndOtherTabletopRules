@@ -108,6 +108,33 @@ namespace KingmakerGunslinger.DomainTests
                 TeleportScrollActivationChance.Unsupported("unverified active effect"), "variant");
             var row = Compose(Point(), new[] { known, unknown }).SpellActions.Single();
             Assertions.False(row.ReaderResolved, "Unscored activation behavior cannot silently choose a heuristic reader.");
+            int stock = row.Source.Uses;
+            const string binding = "TeleportContextPresentation.ScrollReaderWarning(executable, TeleportationText.Get)";
+            string runtimeDirectory = System.IO.Path.Combine(Environment.CurrentDirectory,
+                "src", "KingmakerGunslinger", "Spells", "Teleportation");
+            foreach (bool controllerFirst in new[] { true, false })
+            {
+                var cache = new System.Collections.Generic.Dictionary<string, string>();
+                TeleportContextPresentation.Translate lookup = (key, english) =>
+                {
+                    if (!cache.ContainsKey(key)) cache.Add(key, english);
+                    return cache[key];
+                };
+                foreach (bool controller in new[] { controllerFirst, !controllerFirst })
+                {
+                    string file = controller ? "WorldMapPointConsoleSpellActionRuntime.cs" : "WorldMapPointSpellActionRuntime.cs";
+                    string source = System.IO.File.ReadAllText(System.IO.Path.Combine(runtimeDirectory, file));
+                    Assertions.True(source.Contains(binding) && !source.Contains("ScrollReaderUnsupportedRow"),
+                        file + " must use the shared lookup without a private fallback.");
+                    string warning = TeleportContextPresentation.ScrollReaderWarning(row.ReaderResolved, lookup);
+                    Assertions.Equal(RuntimeTesting.PlayerTextChecks.UnsupportedScrollReader, warning,
+                        controller ? "Controller disabled row." : "Desktop disabled row.");
+                    Assertions.False(RuntimeTesting.PlayerTextChecks.NoReader(warning), "A tied group differs from a missing reader.");
+                    Assertions.Equal(stock, row.Source.Uses, "Displaying a disabled row spends nothing.");
+                }
+                Assertions.Equal("ScrollReaderUnsupportedRow", cache.Keys.Single(), "Both surfaces share one localization key.");
+                Assertions.Equal("", TeleportContextPresentation.ScrollReaderWarning(true, lookup), "A resolved row clears its warning.");
+            }
             var guaranteed = GroupReader("guaranteed", 2, "variant", 100);
             var resolved = Compose(Point(), new[] { known, unknown, guaranteed }).SpellActions.Single();
             Assertions.True(resolved.ReaderResolved && ReferenceEquals(guaranteed, resolved.Source), "A proven no-check success has the maximum possible activation chance.");

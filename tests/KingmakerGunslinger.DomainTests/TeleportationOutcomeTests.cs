@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KingmakerGunslinger.Spells.Teleportation;
+using KingmakerGunslinger.RuntimeTesting;
 
 namespace KingmakerGunslinger.DomainTests
 {
@@ -97,6 +98,10 @@ namespace KingmakerGunslinger.DomainTests
             world.DamageRolls.Enqueue(3); world.DamageRolls.Enqueue(7);
             var execution = new Execution(); var transaction = Cast(world, execution);
             Assertions.Equal(2, transaction.Result.Mishaps, "Two forced mishaps, then success.");
+            string notice = TeleportContextPresentation.ArrivalMessage(TeleportSpellKind.Teleport,
+                transaction.Result.Outcome, null, English);
+            Assertions.True(PlayerTextChecks.Arrival(new[] { notice }, TeleportOutcomeKind.OnTarget, null),
+                "After the reroll an unnamed arrival produces one on-target notice.");
             Assertions.Equal(3, world.D100Calls, "Each mishap rerolls the same table.");
             Assertions.Equal(2, world.D10Calls, "One d10 for each mishap.");
             Assertions.Equal("Jaethal:3,Jaethal:7,ally:3,ally:7,caster:3,mount:3,mount:7,pet:3,pet:7", string.Join(",", world.Damaged.OrderBy(value => value, StringComparer.Ordinal)), "One roll damages each active traveler including Jaethal, pet and mount. Dead or inactive travelers are excluded.");

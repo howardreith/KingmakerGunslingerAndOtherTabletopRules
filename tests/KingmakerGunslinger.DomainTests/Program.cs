@@ -2053,6 +2053,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("cord.project-icon-contract", AcadamaeCordPolicyTests.CordProjectIconContract),
             Case("cord.campaign-acquisition", AcadamaeCordPolicyTests.CordCampaignAcquisitionContract),
             Case("presentation.review-requirements", PlayerTextReviewTests.Requirements),
+            Case("presentation.review-aid-and-cooldown", PlayerTextReviewTests.AidAndCooldown),
+            Case("presentation.review-repair-and-training", PlayerTextReviewTests.RepairAndTraining),
             Case("presentation.review-scrolls", PlayerTextReviewTests.Scrolls),
             Case("presentation.review-circles", PlayerTextReviewTests.Circles),
             Case("presentation.review-interceptions", PlayerTextReviewTests.Interceptions),

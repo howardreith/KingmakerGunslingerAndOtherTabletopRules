@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KingmakerGunslinger.Actions;
 using KingmakerGunslinger.BodyguardFeats;
+using KingmakerGunslinger.Firearms;
 using KingmakerGunslinger.Diagnostics;
 using KingmakerGunslinger.Firing;
 using KingmakerGunslinger.RuntimeTesting;
@@ -25,6 +27,51 @@ namespace KingmakerGunslinger.DomainTests
             foreach (string reason in new[] { "Load your blunderbuss first.", "The equipped Blunderbuss is Wrecked.",
                 "Use the Dragon’s Breath action.", "A flare requires a single target." })
                 Assertions.Equal(reason, FirearmUsePolicy.ScatterWarning(reason), "Keep the specific warning.");
+        }
+
+        internal static void RepairAndTraining()
+        {
+            var wrecked = new FirearmState(FirearmState.CurrentSchemaVersion, 0, null, FirearmCondition.Wrecked);
+            var decision = FirearmActionPolicy.Evaluate(FirearmActionKind.Repair,
+                FirearmDefinitions.CreateEarlyPistol(), wrecked, true);
+            Assertions.False(decision.IsAvailable, "Wrecked firearms require rest.");
+            Assertions.Equal(PlayerTextChecks.WreckedRepair, decision.Reason, "Read the actual rejection.");
+            foreach (string missing in new[] { "a gunsmith and ", " and a Gunsmith's Kit" })
+                Assertions.False(decision.Reason.Replace(missing, "") == PlayerTextChecks.WreckedRepair,
+                    "Both the gunsmith and kit must appear.");
+            const string training = "Choose one type of firearm (pistol, musket or blunderbuss). " +
+                "You can choose each type only once. You choose at levels 5, 9, 13 and 17. " +
+                "Once you know all three types, the fourth choice grants no additional bonus. " +
+                "A Mysterious Stranger chooses at levels 9, 13 and 17. Pistolero and Musket Master " +
+                "replace it with Pistol Training or Musket Training at levels 5, 9, 13 and 17.";
+            Assertions.True(PlayerTextChecks.GunTraining(training), "Read types, limits and schedules.");
+            foreach (string missing in new[] { "musket or ", "only once", "no additional ", "9, ", "Pistol Training" })
+                Assertions.False(PlayerTextChecks.GunTraining(training.Replace(missing, "")), "Reject incomplete Gun Training.");
+        }
+
+        internal static void AidAndCooldown()
+        {
+            foreach (string name in new[] { "Trace", "Trace" + new string('x', 200) })
+            {
+                var sink = new Sink();
+                var service = new PlayerCombatLogPublicationService(sink);
+                Assertions.True(service.Publish(BodyguardLogText.Attempt(name, "Ally", "Enemy", 1, 4, false, 0), null),
+                    "A display name must not trigger the diagnostic filter.");
+                string failure = sink.Entries.Single();
+                Assertions.True(failure.StartsWith("Bodyguard: Trace", StringComparison.Ordinal) &&
+                    failure.EndsWith("1 + 4 = 5 vs AC 10 - failed.", StringComparison.Ordinal), "Failed aid reaches the sink.");
+                sink.Entries.Clear();
+                Assertions.True(service.Publish(BodyguardLogText.Attempt(name, "Ally", "Enemy", 18, 4, true, 2), null),
+                    "Publish ordinary successful aid.");
+                Assertions.True(sink.Entries.Single().EndsWith("success (+2 AC).", StringComparison.Ordinal),
+                    "A successful aid entry preserves the contribution.");
+                sink.Entries.Clear();
+                Assertions.True(service.Publish(BodyguardLogText.ImmediateUnavailable(name, "swift-cooldown-active"), null),
+                    "Publish an unavailable immediate action.");
+                string refusal = sink.Entries.Single();
+                Assertions.True(refusal.StartsWith("In Harm’s Way — Trace", StringComparison.Ordinal) &&
+                    refusal.EndsWith("must wait for a swift action.", StringComparison.Ordinal), "The swift cooldown is explicit.");
+            }
         }
 
         internal static void Scrolls()

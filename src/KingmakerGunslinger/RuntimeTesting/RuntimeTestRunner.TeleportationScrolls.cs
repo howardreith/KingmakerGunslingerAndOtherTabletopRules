@@ -1163,7 +1163,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         ";enabledRowsWithWarning=" + enabledWarnings.Count(value => value.Length > 0) +
                         ";rankableNotInteractable=" + rankableNotInteractable,
                     !unranked.ReaderResolved && !button.interactable && native != null &&
-                        !string.IsNullOrEmpty(warning) &&
+                        warning == PlayerTextChecks.UnsupportedScrollReader &&
                         !party.Any(value => warning.Contains(value.CharacterName)) &&
                         enabledWarnings.All(value => value.Length == 0) &&
                         rankableNotInteractable == 0);

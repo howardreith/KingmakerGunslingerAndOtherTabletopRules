@@ -473,10 +473,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             };
             string selection = text(gunslinger.GunTraining.Selection);
             result["gunTrainingSelection"] = selection;
-            foreach (string required in new[] { "Pistol, Musket or Blunderbuss", "only once", "5, 9, 13 and 17",
-                "grants nothing more", "9, 13 and 17", "Pistol Training", "Musket Training" })
-                if (selection == null || selection.IndexOf(required, StringComparison.Ordinal) < 0)
-                    failures.Add("Gun Training description lacks '" + required + "'");
+            if (!PlayerTextChecks.GunTraining(selection))
+                failures.Add("Gun Training must name all three types, one pick per type, the exhausted fourth pick and archetype schedules.");
             Action<string, BlueprintArchetype, string[]> archetypeText = (label, archetype, required) =>
             {
                 string value = archetype == null ? null : archetype.Description;

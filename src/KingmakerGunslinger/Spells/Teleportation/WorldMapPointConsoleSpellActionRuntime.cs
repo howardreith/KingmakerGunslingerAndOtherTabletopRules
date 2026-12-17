@@ -193,11 +193,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
             bool executable = row.Action != null && row.Action.ReaderResolved;
             row.Button.SetInteractable(executable);
             if (row.Clone == null) return;
-            string warning = executable ? string.Empty :
-                TeleportationText.Get("ScrollReaderUnsupportedRow",
-                    "No best scroll reader can be determined for this group with " +
-                    "the party's current effects, so this destination cannot be " +
-                    "cast from it. Nothing has been spent.");
+            string warning = TeleportContextPresentation.ScrollReaderWarning(executable, TeleportationText.Get);
             foreach (var pointer in row.Clone.GetComponentsInChildren<ButtonPF>(true))
                 if (!string.Equals(pointer.DisableWarningMessage, warning,
                         StringComparison.Ordinal))

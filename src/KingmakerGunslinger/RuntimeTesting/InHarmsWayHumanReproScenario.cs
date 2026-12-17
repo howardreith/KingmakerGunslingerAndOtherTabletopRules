@@ -211,8 +211,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                         unavailable.Hit && unavailable.VictimHpLoss > 0 &&
                         unavailable.ProtectorHpLoss == 0 &&
                         Has(unavailable, "decision=swift-cooldown-active") &&
-                        unavailable.CombatLogLast.Contains(
-                            "no immediate action is available"),
+                        unavailable.CombatLogLast.EndsWith(
+                            "must wait for a swift action.", StringComparison.Ordinal),
                     "native shared swift/immediate cooldown negative control");
             }
             catch (Exception exception)
