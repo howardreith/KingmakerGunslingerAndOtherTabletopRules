@@ -958,7 +958,7 @@ namespace KmgLoaderCompatHarness
                     foreach(var w in Frames(5)) yield return w;
                     Decision24(who,main,off,stock,row,"cursor");
                     string reason=test=="class"?"This character cannot fire this weapon right now.":
-                        test=="empty"?"No paper cartridges.":test=="limb"?"Other attack only.":"Both pistols are Wrecked.";
+                        test=="empty"?"No paper cartridges.":test=="limb"?"Only non-firearm attacks are available.":"Both pistols are Wrecked.";
                     string load=test=="class"?"Loaded · Paper · Ordinary":"Empty";
                     string supply=test=="class"?"Basic":"Paper";
                     string cost=test=="class"?"Standard":"Free";

@@ -459,11 +459,18 @@ reject("FullActionResults","incomplete",row,[],{"lifecycle":actions[:2],"lifecyc
     "lifecycle.2.result":"Interrupt","lifecycle.2.command":93,"lifecycle.2.frame":1,
     "lifecycle.2.reloads":3,"plannedAttacks":2})
 mode_key = "GunChemist_InfuseNextReload"
-intro = "Infuse your first eligible manual or automatic reload each round for one daily use."
-tail = "Later reloads in the same full attack stay ordinary. Already loaded rounds keep their effects. Normally you can fire one infused shot per round."
+intro = "Once per round, infuse a manual or automatic reload for one use of Alchemical Ordnance."
+tail = "Both hands share this limit. If you’ve fired an infused shot this round, wait until next round to infuse another. Later reloads in a full attack use ordinary ammunition. Right-click Reload Firearm to reload automatically."
+full = "This works like Infuse Reloads and replaces it. You can also infuse each reload during the same full attack, even after a kill. Each infusion costs one use of Alchemical Ordnance. Reloading must be a free action between shots. Right-click Reload Firearm to reload automatically."
 tooltip = dict(visibleText=[intro+" "+tail])
 check("ModeTooltipMatches","next",tooltip,[mode_key])
-check("ModeTooltipMatches","full",dict(visibleText=["Infuse the first eligible reload each round and each eligible reload for another shot of the same full attack, even after a kill. Each costs one daily use."]),["GunChemist_InfuseFullAttack"])
+full_key = "GunChemist_InfuseFullAttack"
+check("ModeTooltipMatches","full",dict(visibleText=[full]),[full_key])
+for label, invalid in [("old target",full.replace("even after a kill","against the same target")),
+                       ("preview",full+" Next reload · Paper"), ("cut full",full[:-4]),
+                       ("wrong price",full.replace("one use","two uses"))]:
+    check("ModeTooltipMatches",label,dict(visibleText=[invalid]),[full_key],False)
+check("ModeTooltipMatches","full on reloads",dict(visibleText=[full]),[mode_key],False)
 check("ModeTooltipMatches","wrong key",tooltip,["GunChemist_InfuseFullAttack"],False)
 check("ModeTooltipMatches","old ending",dict(visibleText=[intro]),[mode_key],False)
 check("ModeTooltipMatches","cut short",dict(visibleText=[intro+" "+tail[:-10]]),[mode_key],False)

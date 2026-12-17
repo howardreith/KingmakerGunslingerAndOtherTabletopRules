@@ -25,7 +25,7 @@ namespace KingmakerGunslinger.Firing
     internal static class FirearmUsePolicy
     {
         internal const string Requirement =
-            "firing a firearm requires the grit class feature (a Gunslinger level) or the Gun Chemist's Alchemical Ordnance";
+            "the Gunslinger’s Grit or the Gun Chemist’s Alchemical Ordnance class feature";
 
         /// <summary>Real seconds between repeated warnings for the same character (automatic attacks retry often).</summary>
         internal const double WarningIntervalSeconds = 3d;
@@ -116,8 +116,8 @@ namespace KingmakerGunslinger.Firing
 
         internal static string DeniedMessage(string characterName, string firearmName)
         {
-            return (string.IsNullOrEmpty(characterName) ? "This character" : characterName) + " cannot fire " +
-                (string.IsNullOrEmpty(firearmName) ? "a firearm" : firearmName) + ": " + Requirement + ".";
+            return (string.IsNullOrEmpty(characterName) ? "This character" : characterName) + " needs " +
+                Requirement + " to fire " + (string.IsNullOrEmpty(firearmName) ? "a firearm" : firearmName) + ".";
         }
 
         /// <summary>

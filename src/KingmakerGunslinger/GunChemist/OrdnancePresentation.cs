@@ -53,14 +53,14 @@ namespace KingmakerGunslinger.GunChemist
             if (dispel != DispelOutcome.None)
             {
                 string result = dispel == DispelOutcome.Removed ? "removed one effect" :
-                    dispel == DispelOutcome.NoEligibleEffect ? "found no eligible effect" :
+                    dispel == DispelOutcome.NoEligibleEffect ? "found no spell to dispel" :
                     dispel == DispelOutcome.Failed ? "failed to remove an effect" : "could not attempt a dispel";
                 string paired = conversion == null || conversion.Code == OrdnanceModifierCodes.Unmodified ? "" :
                     conversion.Code != OrdnanceModifierCodes.Blinding ? " Also used " + conversion.Title + "." :
                     rider == "saved" ? " The target saved against Blinding Bomb." :
                     rider != null && rider.IndexOf(':') > 0 &&
-                    !rider.EndsWith(":refused", System.StringComparison.Ordinal) ? " Blinding Bomb blinded the target." :
-                    " Blinding Bomb did not blind the target.";
+                    !rider.EndsWith(":refused", System.StringComparison.Ordinal) ? " The flash blinds the target." :
+                    " The flash fails to blind the target.";
                 return PlayerCombatLogLine.Compose("{0}'s Dispelling Bomb from {1} against {2} " + result + "." + paired,
                     shooter ?? "Someone", firearm ?? "a firearm", target ?? "the target");
             }

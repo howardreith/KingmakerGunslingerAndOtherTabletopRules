@@ -364,12 +364,14 @@ namespace KmgLoaderCompatHarness
             var text = proof["visibleText"] as JArray;
             if (text == null) return false;
             var words = string.Join(" ",text.Values<string>());
-            if (words.Contains("Next reload · ") || !words.Contains("one daily use")) return false;
+            if (words.Contains("Next reload · ") || !words.Contains("one use of Alchemical Ordnance") ||
+                !words.Contains("Right-click Reload Firearm to reload automatically.") || words.Contains("same target")) return false;
             if (key == "GunChemist_InfuseFullAttack")
-                return words.Contains("each eligible reload for another shot") && words.Contains("even after a kill");
-            return key == "GunChemist_InfuseNextReload" && words.Contains("first eligible manual or automatic reload each round") &&
-                words.Contains("Later reloads in the same full attack stay ordinary.") &&
-                words.Contains("Normally you can fire one infused shot per round.");
+                return words.Contains("each reload during the same full attack, even after a kill") &&
+                    words.Contains("free action between shots") && !words.Contains("Later reloads");
+            return key == "GunChemist_InfuseNextReload" && words.Contains("Once per round, infuse a manual or automatic reload") &&
+                words.Contains("Both hands share this limit.") && words.Contains("wait until next round") &&
+                words.Contains("Later reloads in a full attack use ordinary ammunition.");
         }
 
         private static JObject ActiveCraftTooltip()
@@ -556,7 +558,8 @@ namespace KmgLoaderCompatHarness
                         foreach(var w in Frames(35)) yield return w;
                         var visible=UnityEngine.Object.FindObjectsOfType<TMPro.TextMeshProUGUI>().Where(t=>t.isActiveAndEnabled &&
                             !t.canvasRenderer.cull && !string.IsNullOrEmpty(t.text) &&
-                            (t.text.Contains("Next reload") || t.text.Contains("Infuse") || t.text.Contains("ordnance") ||
+                            (t.text.Contains("Next reload") || t.text.Contains("Infuse") || t.text.Contains("ordnance") || t.text.Contains("Ordnance") ||
+                    t.text.Contains("Dispelling requires") || t.text.Contains("splash effect") || t.text.Contains("Right-click Reload Firearm") ||
                             t.text.Contains("Main hand") || t.text.Contains("Off hand"))).ToArray();
                         proof["visibleText"]=new JArray(visible.Select(t=>Plain(t.text)));
                         proof["truncated"]=new JArray(visible.Where(t=>t.isTextTruncated).Select(t=>t.name));

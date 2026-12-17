@@ -115,32 +115,27 @@ namespace KingmakerGunslinger.GunChemist
         internal const int PoisonImmunityLevel = 10;
         internal const string SavantName = "Cartridge Savant";
         internal const string SavantDescription =
-            "At 2nd level, a Gun Chemist adds +1 to the save DC of alchemical cartridges they fire (Flare and Dragon's " +
-            "Breath), increasing by 1 at 5th level and every three levels after (+7 at 20th), to a maximum DC of 22. They " +
-            "also add their Intelligence bonus to the damage of a cartridge that replaces normal weapon damage (Dragon's " +
-            "Breath), once per shot before saves. Neither benefit needs alchemical ordnance or applies to ordnance, Paper " +
-            "Cartridges, loose ammunition or ordinary weapon damage. This replaces poison resistance and poison immunity.";
+            "At 2nd level, the save DC of your Flare and Dragon’s Breath Cartridges increases by 1. It increases by 1 again at 5th level and every three levels thereafter, reaching DC 22 at 20th level. You also add your Intelligence bonus to Dragon’s Breath damage.\n\nThis replaces poison resistance and poison immunity.";
         // Interim donor until the owner-supplied alchemical-ordnance painting is bound (Gun Chemist art step).
         internal const string IconDonorGuid = "5fa0111ac60ed194db82d3110a9d0352"; // native BombStandart
 
         internal const string OrdnanceName = "Alchemical Ordnance";
         internal const string OrdnanceDescription =
-            "Alchemical ordnance replaces bombs and counts as bombs for compatible Alchemist discoveries. Choose one " +
-            "starred discovery per infusion. Infusing a reload uses your selected ammunition and one daily use with no " +
-            "extra action. Daily uses equal your Alchemist level plus your Intelligence modifier.\n\n" +
-            "On a hit, a basic infusion adds 1d6 fire damage plus your Intelligence modifier, with another 1d6 at each " +
-            "odd Alchemist level after 1st. Critical hits and Vital Strike never multiply this damage. A miss or misfire " +
-            "spends the infusion. Normally you can fire one infused shot each round.\n\n" +
-            "An infusion lasts as many rounds as your Intelligence modifier, with a minimum of two. The ammunition " +
-            "stays loaded when it expires. Ordinary shots require no ordnance. Precise Bomb spares you, allies and " +
-            "neutral creatures from ordnance splash on Exploding Bullet, Scatter Shot and Dragon’s Breath. The " +
-            "underlying attack can still hurt them. This also replaces Throw Anything " +
+            "When you reload, you can infuse your shot at no extra action cost. You have a number of daily uses equal " +
+            "to your alchemist level + your Intelligence modifier. An infusion lasts a number of rounds equal to your " +
+            "Intelligence modifier (minimum 2). Normally, you can infuse one reload and fire one infused shot per round, even when wielding two firearms. A miss or misfire " +
+            "uses up the infusion.\n\n" +
+            "A hit deals an extra 1d6 fire damage + your Intelligence modifier, plus 1d6 at 3rd level and every two " +
+            "levels thereafter. Critical hits and Vital Strike never multiply this damage. Scatter Shot and Dragon’s " +
+            "Breath deal the minimum extra damage as splash damage. Precise Bomb protects you, allies and bystanders " +
+            "from ordnance splash only.\n\n" +
+            "Ordnance counts as bombs for compatible alchemist discoveries. You can apply one starred discovery per " +
+            "infusion. The save DC is 10 + half your alchemist level + your Intelligence modifier.\n\n" +
+            "This ability replaces bombs and Throw Anything " +
             "and lets you use firearms without grit.";
         internal const string InfuseName = "Infuse Reloads";
         internal const string InfuseDescription =
-            "Infuse your first eligible manual or automatic reload each round for one daily use. Right-click Reload Firearm " +
-            "to reload automatically. Later reloads in the same full attack stay ordinary. Discovery changes apply to future loads. " +
-            "Already loaded rounds keep their effects. Normally you can fire one infused shot per round.";
+            "Once per round, infuse a manual or automatic reload for one use of Alchemical Ordnance. Both hands share this limit. If you’ve fired an infused shot this round, wait until next round to infuse another. Later reloads in a full attack use ordinary ammunition. Right-click Reload Firearm to reload automatically.";
 
         internal static GunChemistBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry,
             BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing, RegistrationJournal changes)
@@ -195,9 +190,7 @@ namespace KingmakerGunslinger.GunChemist
             set.ChemicalStability = registry.Register<BlueprintFeature>(ChemicalStabilitySymbol,
                 () => CreateDiscovery("KMG_GunChemist_ChemicalStability_Feature", "KMG.GunChemist.ChemicalStability",
                     "Chemical Stability",
-                    "When a Gun Chemist with this discovery fires a firearm loaded with live alchemical ordnance, the loaded " +
-                    "cartridge no longer raises the misfire threshold, which is instead reduced by 1 (to a minimum of 0). " +
-                    "Expired infusions and ordinary shots are unchanged. Dragon's Breath's own two-die misfire is not changed.",
+                    "When you fire an infused shot, ignore any increase to the firearm’s misfire value from the cartridge and reduce the value by 1 (minimum 0). Dragon’s Breath still misfires if either damage die rolls a 1.",
                     set.AlchemistClass, set.Ordnance, 0, icon));
             set.ExplodingBulletToggleBuff = registry.Register<BlueprintBuff>(ExplodingBulletToggleBuffSymbol,
                 () => CreateHiddenBuff("KMG_GunChemist_ExplodingBullet_Buff", "Exploding Bullet",
@@ -205,16 +198,12 @@ namespace KingmakerGunslinger.GunChemist
             set.ExplodingBulletToggle = registry.Register<BlueprintActivatableAbility>(ExplodingBulletToggleSymbol,
                 () => CreateModifierToggle("KMG_GunChemist_ExplodingBullet_ActivatableAbility",
                     "KMG.GunChemist.ExplodingBullet.Toggle", "Exploding Bullet",
-                    "While active, each infusion carries Exploding Bullet (a starred modifier: only one can apply to an " +
-                    "infusion). On a direct hit, other creatures adjacent to the target take the minimum ordnance damage, " +
-                    "Reflex half at the ordnance DC. Changing this never alters an infusion already loaded.",
+                    "* On a direct hit, your infused shot deals its minimum ordnance damage as fire damage to all other creatures within 5 feet of the target (Reflex half). Incompatible with Dispelling Bomb.",
                     set.ExplodingBulletToggleBuff, icon));
             set.ExplodingBullet = registry.Register<BlueprintFeature>(ExplodingBulletSymbol,
                 () => CreateDiscovery("KMG_GunChemist_ExplodingBullet_Feature", "KMG.GunChemist.ExplodingBullet",
                     "Exploding Bullet*",
-                    "Starred discovery (4th level). Explosive Bombs burns the direct target. Exploding Bullet splashes neighbors. You can learn both, but choose one star per infusion. On a direct hit, other " +
-                    "creatures adjacent to the target take the minimum ordnance damage once each, Reflex half at the ordnance " +
-                    "DC. The target takes no extra splash. Only one starred modifier can apply to an infusion.",
+                    "* Your infused bullets burst on impact. On a direct hit, each other creature within 5 feet of the target takes fire damage equal to your minimum ordnance damage (Reflex half).\n\nRequires alchemist level 4. Only one starred discovery can modify an infusion. Incompatible with Dispelling Bomb.",
                     set.AlchemistClass, set.Ordnance, ExplodingBulletRules.MinimumAlchemistLevel, icon,
                     set.ExplodingBulletToggle));
             set.ModifierCodes[set.ExplodingBulletToggle] = OrdnanceModifierCodes.ExplodingBullet;
@@ -307,14 +296,9 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         internal const string FastOrdnanceDescription =
-            "At 8th level you can choose Fast Ordnance in place of Fast Bombs. You can fire more than one infused shot " +
-            "in one full attack, even across automatic target changes, if your first infused shot was still available. " +
-            "Switch on Infuse Full Attack to infuse each eligible reload for one use. This grants no extra attacks " +
-            "and does not shorten reloads.";
+            "If you fire your first infused shot of the round during a full attack, you can fire more infused shots for the rest of that attack, even if you kill a foe and turn to another. Use Infuse Full Attack to infuse the reloads between shots.\n\nRequires alchemist level 8.";
         internal const string InfuseFullAttackDescription =
-            "Infuse the first eligible reload each round and each eligible reload for another shot of the same full attack, " +
-            "even after a kill. Each costs one daily use and uses your current discoveries. Loaded rounds keep their effects. " +
-            "For repeat shots, set Reload Firearm to auto-use and make sure reloading is free.";
+            "This works like Infuse Reloads and replaces it. You can also infuse each reload during the same full attack, even after a kill. Each infusion costs one use of Alchemical Ordnance. Reloading must be a free action between shots. Right-click Reload Firearm to reload automatically.";
 
         /// <summary>Fast Ordnance (E6): the discovery and its persistent Infuse Full Attack preference.</summary>
         private static void RegisterFastOrdnance(BlueprintRegistry registry, GunChemistBlueprintSet set, Sprite icon)
@@ -514,9 +498,7 @@ namespace KingmakerGunslinger.GunChemist
             BlueprintUnitFactAccess.Resolve().Configure(ability,
                 LocalizationService.Create("KMG.GunChemist.ClearMisfire.Name", "Clear Misfire"),
                 LocalizationService.Create("KMG.GunChemist.ClearMisfire.Description",
-                    "As a standard action, spend one use of alchemical ordnance to clear the misfire of the firearm you wield, " +
-                    "restoring it from Broken to Normal. A loaded round and any live infusion stay in place. It cannot fix a " +
-                    "Wrecked firearm. Quick Clear and Repair Firearm are unaffected."), icon);
+                    "As a standard action, spend one use of Alchemical Ordnance to clear a misfire from a broken firearm you wield. You keep the loaded round and any infusion. This cannot repair a wrecked firearm."), icon);
             ability.Type = AbilityType.Extraordinary;
             ability.Range = AbilityRange.Personal;
             ability.CanTargetSelf = true;
@@ -549,8 +531,7 @@ namespace KingmakerGunslinger.GunChemist
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create("KMG.GunChemist.Gunsmith.Name", "Gunsmith"),
                 LocalizationService.Create("KMG.GunChemist.Gunsmith.Description",
-                    "A Gun Chemist starts with a battered firearm, ammunition and a Gunsmith's Kit, like a Gunslinger (one " +
-                    "starter per character), and can spend alchemical ordnance to clear a misfired firearm (Clear Misfire)."),
+                    "You start with a battered firearm, ammunition and a Gunsmith’s Kit. You can spend one use of Alchemical Ordnance to clear a misfire as a standard action."),
                 icon);
             return feature;
         }
@@ -599,9 +580,7 @@ namespace KingmakerGunslinger.GunChemist
             BlueprintUnitFactAccess.Resolve().Configure(selection,
                 LocalizationService.Create("KMG.GunChemist.RepeatFire.Name", "Repeat Fire"),
                 LocalizationService.Create("KMG.GunChemist.RepeatFire.Description",
-                    "At 6th level, a Gun Chemist gains Rapid Reload with a firearm type of their choice. A Gun Chemist who " +
-                    "already has Rapid Reload can choose another firearm type or a combat feat for which they qualify instead. " +
-                    "This is in addition to the 6th-level discovery and every ordinary feat."), icon);
+                    "At 6th level, you gain Rapid Reload as a bonus feat for one type of firearm. If you already have Rapid Reload, you may choose another firearm type or take a combat feat you qualify for."), icon);
             return selection;
         }
 
@@ -647,8 +626,7 @@ namespace KingmakerGunslinger.GunChemist
             archetype.name = "KMG_GunChemist_Archetype";
             archetype.LocalizedName = LocalizationService.Create("KMG.GunChemist.Name", "Gun Chemist");
             archetype.LocalizedDescription = LocalizationService.Create("KMG.GunChemist.Description",
-                "Gun chemists replace bombs with alchemical ordnance, which counts as bombs for compatible discoveries. They " +
-                "craft special cartridges, and keep their extracts, mutagens and discoveries.");
+                "Where other alchemists throw bombs, a gun chemist infuses ammunition with volatile compounds. With the right discovery, a single shot can burn a foe, knock it down, or break a spell. Gun chemists still prepare extracts and brew mutagens.");
             SetPrivate(archetype, "m_ParentClass", alchemist);
             SetPrivate(archetype, "m_Icon", icon);
             archetype.OverrideAttributeRecommendations = false;

@@ -53,62 +53,51 @@ namespace KingmakerGunslinger.GunChemist
     /// <summary>Player-facing text of the converted discoveries (English source strings, localized by key).</summary>
     internal static class GunChemistConversionText
     {
-        private const string StarredNote =
-            " Starred. Ordnance counts as bombs for this discovery and no bomb is thrown. Choose one star per infusion. " +
-            "Changing it leaves existing loads intact. The Infusion discovery shares extracts and is optional.";
+        private const string StarredNote = "\n\n* Only one starred discovery can modify each infusion.";
 
         internal static string Discovery(string familyKey)
         {
             switch (familyKey)
             {
                 case "acid-bomb":
-                    return "An infusion armed with Acid Bomb deals acid damage instead of fire. A creature hit directly takes " +
-                        "1d6 more acid damage when the following round ends. Splash recipients (Scatter Shot, Dragon's Breath) " +
-                        "take the minimum as acid damage, without the lingering die." + StarredNote;
+                    return "Your ordnance deals acid damage in place of fire damage. On a direct hit, the acid eats into " +
+                        "the target for another 1d6 acid damage one round later." + StarredNote;
                 case "force-bomb":
-                    return "Gun Chemist, 8th level. An infusion armed with Force Bomb deals force damage with d4 dice instead " +
-                        "of d6 fire. A creature hit directly must succeed on a Reflex save at the ordnance DC or be knocked " +
-                        "prone. Splash recipients take the minimum as force damage and are not knocked prone." + StarredNote;
+                    return "Your ordnance deals force damage. Roll d4s in place of d6s. A direct hit knocks the target " +
+                        "prone unless it succeeds at a Reflex save.\n\nRequires alchemist level 8." + StarredNote;
                 case "holy-bomb":
-                    return "Gun Chemist, 8th level. An infusion armed with Holy Bomb deals holy (good) damage: none to good " +
-                        "creatures, full damage to evil creatures and half to everyone else. An evil creature hit directly " +
-                        "must succeed on a Fortitude save at the ordnance DC or be staggered for 1 round. The firearm's own " +
-                        "damage is unchanged." + StarredNote;
+                    return "Your ordnance deals holy damage. Evil creatures take full damage, neutral creatures take half, " +
+                        "and good creatures take none. An evil creature hit directly is staggered for 1 round unless it " +
+                        "succeeds at a Fortitude save.\n\nRequires alchemist level 8." + StarredNote;
                 case "dispelling-bomb":
-                    return "Gun Chemist, 6th level. Not starred. Direct hits only. Scatter and Dragon’s Breath cannot dispel. Use this unstarred choice alone or " +
-                        "together with Force, Holy, Blinding, Tanglefoot, Choking or Cursed Bomb. The infusion then deals no " +
-                        "alchemical damage; a direct hit instead makes one targeted dispel check (d20 + Alchemist level against " +
-                        "11 + each spell effect's caster level, highest caster level first), ending at most one effect. The " +
-                        "starred discovery's other riders still apply, and the firearm's own damage still lands. It cannot be " +
-                        "combined with Acid Bomb, Explosive Bomb or Exploding Bullet, whose effect is the alchemical damage. " +
-                        "For a Gun Chemist this replaces the bomb version of the discovery (no bomb is thrown).";
+                    return "Trade your ordnance damage for a chance to end one spell on a direct hit. Roll 1d20 + your " +
+                        "alchemist level against DC 11 + the spell’s caster level. Compare this roll to each spell, " +
+                        "highest caster level first, until one ends. Your own spells need no check.\n\n" +
+                        "Scatter Shot and Dragon’s Breath lose the extra damage but cannot dispel. " +
+                        "You can combine this unstarred discovery with any starred choice except Acid Bomb, " +
+                        "Explosive Bombs, or Exploding Bullet. The other effects of that choice still apply.\n\n" +
+                        "Requires alchemist level 6.";
                 case "blinding-bomb":
-                    return "Gun Chemist, 8th level. An infusion armed with Blinding Bomb deals fire damage. A creature hit " +
-                        "directly must succeed on a Fortitude save at the ordnance DC or be blinded for 1 minute. Splash " +
-                        "recipients that fail a Reflex save are dazzled for 1 minute. Flare Cartridges keep their own saves." +
-                        StarredNote;
+                    return "Your infused shot erupts in a flash. A direct hit blinds the target for 1 minute " +
+                        "(Fortitude negates). Creatures caught in the ordnance splash are dazzled for 1 minute " +
+                        "(Reflex negates).\n\nRequires alchemist level 8." + StarredNote;
                 case "tanglefoot-bomb":
-                    return "An infusion armed with Tanglefoot Bomb deals fire damage. A creature hit directly must succeed " +
-                        "on a Reflex save at the ordnance DC or be entangled and glued in place for 1 minute (it may try to " +
-                        "break free each round). Splash recipients that fail a Reflex save are entangled, but not glued, for " +
-                        "1 minute." + StarredNote;
+                    return "Your ordnance entangles creatures for 1 minute. A direct hit also glues " +
+                        "the target in place, though it can try to break free each round. Creatures caught in the " +
+                        "splash can still move. A successful Reflex save prevents both effects." + StarredNote;
                 case "choking-bomb":
-                    return "An infusion armed with Choking Bomb deals no alchemical damage. The creature hit directly and " +
-                        "each splash recipient must succeed on a Fortitude save at the ordnance DC or be nauseated for 1 round " +
-                        "per ordnance die; a new save each round ends it. The firearm's own damage still applies." +
-                        StarredNote;
+                    return "Your ordnance releases choking fumes in place of its usual damage. Creatures hit directly " +
+                        "or caught in the splash are nauseated for 1 round per ordnance die (Fortitude negates). " +
+                        "Affected creatures can repeat the save each round to end the nausea." + StarredNote;
                 case "cursed-bomb":
-                    return "Gun Chemist, 12th level. Choose one curse for each infusion: Deterioration, Feeble Body, Idiocy " +
-                        "or Weakness. A creature hit directly takes the fire damage and must succeed on a Will save at the " +
-                        "ordnance DC or suffer the chosen curse until it is removed. Splash recipients take only the minimum " +
-                        "fire damage." + StarredNote;
+                    return "A direct hit curses the target until the curse is removed (Will negates). Choose the curse " +
+                        "when you infuse the shot.\n\nDeterioration gives a −4 penalty on attack rolls, saving throws, " +
+                        "ability checks, and skill checks. Feeble Body reduces Constitution by 6. Idiocy reduces " +
+                        "Intelligence, Wisdom, and Charisma by 6. Weakness reduces Strength and Dexterity by 6.\n\n" +
+                        "Requires alchemist level 12." + StarredNote;
                 case "explosive-bomb":
-                    return "Explosive Bombs burns the direct target. Exploding Bullet splashes neighbors. You can learn both. " +
-                        "An infusion armed with Explosive Bomb deals fire damage, and a creature hit directly catches " +
-                        "fire, taking 1d6 fire damage each round until it succeeds on a Reflex save at the ordnance DC. A " +
-                        "firearm has no bomb blast, so the larger radius creates no splash; splash recipients (Scatter Shot, " +
-                        "Dragon's Breath) take only the minimum fire damage. Exploding Bullet is a separate starred choice and " +
-                        "cannot be combined with it." + StarredNote;
+                    return "A direct hit sets the target ablaze. It takes 1d6 fire damage each round until it succeeds " +
+                        "at a Reflex save. To splash nearby creatures instead, choose Exploding Bullet." + StarredNote;
                 default:
                     throw new ArgumentOutOfRangeException("familyKey", familyKey, "Unknown conversion family.");
             }
@@ -117,20 +106,57 @@ namespace KingmakerGunslinger.GunChemist
         internal static string Toggle(OrdnanceConversion conversion)
         {
             if (conversion == null) throw new ArgumentNullException("conversion");
-            return "While active, each infusion carries " + conversion.Title + " (a starred modifier: switching it on " +
-                "switches any other starred modifier off). With Dispelling Bomb and all starred modifiers off, the infusion deals plain fire damage. " +
-                (DispellingCompatibility.Compatible(conversion.Code)
-                    ? "Dispelling Bomb can be armed with it. "
-                    : "Dispelling Bomb cannot be armed with it (switching either on switches the other off). ") +
-                "Changing this never alters an infusion already loaded.";
+            return "* " + ToggleEffect(conversion.Code) + (DispellingCompatibility.Compatible(conversion.Code)
+                ? string.Empty : " Incompatible with Dispelling Bomb.");
+        }
+
+        private static string ToggleEffect(int code)
+        {
+            switch (code)
+            {
+                case OrdnanceModifierCodes.Acid:
+                    return "Your infusions deal acid damage. A direct hit deals an extra 1d6 acid damage one round later.";
+                case OrdnanceModifierCodes.Force:
+                    return "Your infusions deal force damage using d4s in place of d6s. A direct hit can knock the " +
+                        "target prone (Reflex negates).";
+                case OrdnanceModifierCodes.Holy:
+                    return "Your infusions deal full holy damage to evil creatures, half to neutral creatures, and " +
+                        "none to good creatures. A direct hit staggers an evil target for 1 round (Fortitude negates).";
+                case OrdnanceModifierCodes.Blinding:
+                    return "A direct hit blinds the target for 1 minute (Fortitude negates). Ordnance splash dazzles " +
+                        "creatures for 1 minute (Reflex negates).";
+                case OrdnanceModifierCodes.Tanglefoot:
+                    return "Your infusions entangle creatures hit directly or caught in the splash for 1 minute. " +
+                        "A direct hit also glues the target in place. It can try to break free each round. A successful Reflex save prevents both effects.";
+                case OrdnanceModifierCodes.Choking:
+                    return "Choking fumes replace your ordnance damage. They nauseate creatures hit directly or caught " +
+                        "in the splash for 1 round per ordnance die (Fortitude negates). Each round, a new save can end the nausea.";
+                case OrdnanceModifierCodes.CurseDeterioration:
+                    return Curse("−4 penalty on attack rolls, saving throws, ability checks, and skill checks");
+                case OrdnanceModifierCodes.CurseFeebleBody:
+                    return Curse("−6 penalty to Constitution");
+                case OrdnanceModifierCodes.CurseIdiocy:
+                    return Curse("−6 penalty to Intelligence, Wisdom, and Charisma");
+                case OrdnanceModifierCodes.CurseWeakness:
+                    return Curse("−6 penalty to Strength and Dexterity");
+                case OrdnanceModifierCodes.Explosive:
+                    return "A direct hit sets the target on fire for 1d6 fire damage each round until it succeeds " +
+                        "at a Reflex save.";
+                default:
+                    throw new ArgumentOutOfRangeException("code", code, "Unknown conversion choice.");
+            }
+        }
+
+        private static string Curse(string penalty)
+        {
+            return "On a direct hit, the target takes a " + penalty + " until the curse is removed (Will negates).";
         }
 
         internal static string DispellingToggle()
         {
-            return "Dispelling Bomb replaces alchemical damage. Scatter and Dragon’s Breath cannot dispel. A direct hit makes one targeted " +
-                "dispel check. It can be armed with Force, Holy, Blinding, Tanglefoot, Choking or Cursed Bomb; " +
-                "switching it on switches Acid Bomb, Explosive Bomb or Exploding Bullet off. Changing this never alters an " +
-                "infusion already loaded.";
+            return "Give up ordnance damage to try to dispel one spell on a direct hit. Scatter Shot and Dragon’s " +
+                "Breath lose the extra damage without dispelling. Incompatible with Acid Bomb, Explosive Bombs, " +
+                "and Exploding Bullet.";
         }
     }
 }

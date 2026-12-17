@@ -470,7 +470,7 @@ namespace KingmakerGunslinger.Firing
                 FirearmUseEligibility.ItemRestriction(actor, secondary.Weapon, out roundLimit);
             reason = restricted != null ? restricted + " The other pistol cannot fire now." : bothWrecked
                 ? "Both pistols are Wrecked."
-                : "Neither pistol can fire: both are unloaded (or held back after a misfire). Free a hand to reload.";
+                : "Neither pistol is ready. Reload an empty pistol, or give a new attack order after a misfire.";
             return false;
         }
 

@@ -58,6 +58,7 @@ namespace KingmakerGunslinger.Firing
         {
             switch (value)
             {
+                case "Other attack only.": return "Only non-firearm attacks are available.";
                 case "Expired": return "Infusion expired";
                 case "Dragon’s Breath requires the cone action.":
                     return "Use the Dragon’s Breath action to fire this cartridge.";

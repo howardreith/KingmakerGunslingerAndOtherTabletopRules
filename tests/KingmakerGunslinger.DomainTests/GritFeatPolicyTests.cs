@@ -96,7 +96,7 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(KingmakerGunslinger.Firing.EmptyFirearmCommandDisposition.Allow,
                 KingmakerGunslinger.Firing.EmptyFirearmAttackPolicy.EvaluateUse(false, false, false),
                 "Without a held firearm the rule does not apply (other weapons attack normally).");
-            Assertions.Equal("Valerie cannot fire Pistol: firing a firearm requires the grit class feature (a Gunslinger level) or the Gun Chemist's Alchemical Ordnance.",
+            Assertions.Equal("Valerie needs the Gunslinger’s Grit or the Gun Chemist’s Alchemical Ordnance class feature to fire Pistol.",
                 KingmakerGunslinger.Firing.FirearmUsePolicy.DeniedMessage("Valerie", "Pistol"), "The player-facing reason.");
             Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.ShouldWarn(10d, null), "The first refusal warns.");
             Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.ShouldWarn(11d, 10d),

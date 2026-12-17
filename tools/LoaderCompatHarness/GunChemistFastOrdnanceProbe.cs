@@ -571,7 +571,7 @@ namespace KmgLoaderCompatHarness
                 else
                 {
                     SetState(item,WreckedEmpty());
-                    expected=mode=="other"?"Other attack only.":"This firearm is Wrecked.";
+                    expected=mode=="other"?"Only non-firearm attacks are available.":"This firearm is Wrecked.";
                 }
                 int limb=mode=="other"?who.Body.AddAdditionalLimb(ResourcesLibrary.TryGetBlueprint<
                     Kingmaker.Blueprints.Items.Weapons.BlueprintItemWeapon>(NativeLargeBite)):-1;

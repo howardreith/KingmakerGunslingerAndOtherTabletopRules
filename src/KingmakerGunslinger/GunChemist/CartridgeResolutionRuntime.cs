@@ -81,7 +81,7 @@ namespace KingmakerGunslinger.GunChemist
             ReloadAmmunitionProfile profile = LoadedProfile(weapon);
             if (profile == null || !profile.IsAlchemicalCartridge) return null;
             return profile.SourceKind == ReloadAmmunitionSourceKind.DragonsBreathCartridge
-                ? DragonsBreathRouteReason : "Dead Shot cannot fire an alchemical cartridge.";
+                ? DragonsBreathRouteReason : "Dead Shot requires loose ammunition or a Paper Cartridge.";
         }
 
         internal static int CartridgeDc(UnitEntityData shooter)
@@ -208,7 +208,7 @@ namespace KingmakerGunslinger.GunChemist
             firearm = null;
             string reason;
             if (caster == null || !ExactEquippedFirearmResolver.TryResolveSelected(caster, out firearm, out reason))
-                return "Equip exactly one Blunderbuss.";
+                return "Equip a blunderbuss.";
             if (firearm.Definition.Kind != FirearmKind.Blunderbuss || !firearm.Definition.IsScatter)
                 return "Dragon's Breath needs a Blunderbuss.";
             if (firearm.EffectiveCondition == FirearmCondition.Wrecked) return "The Blunderbuss is Wrecked.";
