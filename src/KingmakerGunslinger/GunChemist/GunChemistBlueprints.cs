@@ -138,9 +138,8 @@ namespace KingmakerGunslinger.GunChemist
             "and lets you use firearms without grit.";
         internal const string InfuseName = "Infuse Reloads";
         internal const string InfuseDescription =
-            "Infuse your first eligible manual or automatic reload each round for one daily use. Right-click Reload Firearm " +
-            "to reload automatically. Later reloads in the same full attack stay ordinary. Discovery changes apply to future loads. " +
-            "Already loaded rounds keep their effects. Normally you can fire one infused shot per round.";
+            "Spend one use of alchemical ordnance on your first reload each round. Automatic reloads count. " +
+            "Both hands share this limit. Changing discoveries affects future reloads. Loaded rounds keep their effects.";
 
         internal static GunChemistBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry,
             BlueprintFeature firearmProficiency, BlueprintFeature gunsmithing, RegistrationJournal changes)
@@ -312,9 +311,9 @@ namespace KingmakerGunslinger.GunChemist
             "Switch on Infuse Full Attack to infuse each eligible reload for one use. This grants no extra attacks " +
             "and does not shorten reloads.";
         internal const string InfuseFullAttackDescription =
-            "Infuse the first eligible reload each round and each eligible reload for another shot of the same full attack, " +
-            "even after a kill. Each costs one daily use and uses your current discoveries. Loaded rounds keep their effects. " +
-            "For repeat shots, set Reload Firearm to auto-use and make sure reloading is free.";
+            "Spend one use of alchemical ordnance each time you reload, manually or automatically. " +
+            "During a full attack, you can fire multiple infused shots, even after switching targets. " +
+            "A paid round stays loaded if you have to wait to fire it.";
 
         /// <summary>Fast Ordnance (E6): the discovery and its persistent Infuse Full Attack preference.</summary>
         private static void RegisterFastOrdnance(BlueprintRegistry registry, GunChemistBlueprintSet set, Sprite icon)

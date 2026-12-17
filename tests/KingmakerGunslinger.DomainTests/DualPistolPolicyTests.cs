@@ -129,7 +129,7 @@ namespace KingmakerGunslinger.DomainTests
             DualFirearmAttackPlan plan = DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, Loaded(0), Loaded(0), Plenty, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.False(plan.HasAttack, "Neither pistol can fire, so the command makes no attack.");
             Assertions.Equal<PlannedAttackHand?>(null,
-                DualFirearmAttackPlanPolicy.SelectSingleAttack(Loaded(0), Loaded(0), Plenty, false), "No single attack either.");
+                DualFirearmAttackPlanPolicy.SelectSingleAttack(Loaded(0), Loaded(0), Plenty, false, default(KingmakerGunslinger.Firing.OrdnanceBudget)), "No single attack either.");
             Assertions.False(DualFirearmAttackPlanPolicy.PlanFullAttack(GreaterTwfOrder, Unusable(), Unusable(), Plenty, true, default(KingmakerGunslinger.Firing.OrdnanceBudget)).HasAttack,
                 "Wrecked or held-back pistols make no attack whatever their resources.");
         }
@@ -154,13 +154,13 @@ namespace KingmakerGunslinger.DomainTests
 
         private static void DualSingleAttackPrefersAPistolThatCanFire()
         {
-            Assertions.Equal<PlannedAttackHand?>(P, DualFirearmAttackPlanPolicy.SelectSingleAttack(Loaded(1), Loaded(1), Plenty, false),
+            Assertions.Equal<PlannedAttackHand?>(P, DualFirearmAttackPlanPolicy.SelectSingleAttack(Loaded(1), Loaded(1), Plenty, false, default(KingmakerGunslinger.Firing.OrdnanceBudget)),
                 "A single attack uses the primary pistol when it can fire.");
-            Assertions.Equal<PlannedAttackHand?>(S, DualFirearmAttackPlanPolicy.SelectSingleAttack(Loaded(0), Loaded(1), Plenty, false),
+            Assertions.Equal<PlannedAttackHand?>(S, DualFirearmAttackPlanPolicy.SelectSingleAttack(Loaded(0), Loaded(1), Plenty, false, default(KingmakerGunslinger.Firing.OrdnanceBudget)),
                 "A single attack uses the loaded off-hand pistol when the primary cannot fire.");
-            Assertions.Equal<PlannedAttackHand?>(S, DualFirearmAttackPlanPolicy.SelectSingleAttack(Loaded(0), Lightning(0), Plenty, true),
+            Assertions.Equal<PlannedAttackHand?>(S, DualFirearmAttackPlanPolicy.SelectSingleAttack(Loaded(0), Lightning(0), Plenty, true, default(KingmakerGunslinger.Firing.OrdnanceBudget)),
                 "A single attack can use the shared free Lightning Reload for the off-hand pistol.");
-            Assertions.Equal<PlannedAttackHand?>(null, DualFirearmAttackPlanPolicy.SelectSingleAttack(FreeReloads(0), FreeReloads(0), 0, false),
+            Assertions.Equal<PlannedAttackHand?>(null, DualFirearmAttackPlanPolicy.SelectSingleAttack(FreeReloads(0), FreeReloads(0), 0, false, default(KingmakerGunslinger.Firing.OrdnanceBudget)),
                 "Free reloads need ammunition.");
         }
 

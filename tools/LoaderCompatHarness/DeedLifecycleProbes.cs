@@ -412,6 +412,10 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistQuietLimit": routine = QuietLimit(); break;
                     case "gunChemistReplacementPreload": routine = ReplacementSeries(false,false,true); break;
                     case "gunChemistReplacementEdges": routine = ReplacementSeries(false,true); break;
+                    case "gunChemistReviewSingle": routine = Review296("single"); break;
+                    case "gunChemistReviewDelay": routine = Review296("delay"); break;
+                    case "gunChemistReviewEntry": routine = Review296("entry"); break;
+                    case "gunChemistManualPairs": routine = ReplacementSeries(true,manualOnly:true); break;
                     case "gunChemistReplacementPilot": routine = ReplacementSeries(true); break;
                     case "gunChemistReplacementSeries": routine = ReplacementSeries(false); break;
                     case "gunChemistOrderPacing": routine = GunChemistNextOrder(true); break;

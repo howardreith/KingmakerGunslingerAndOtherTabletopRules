@@ -27,6 +27,7 @@ foreach ($kind in 'Pistol','Musket','Blunderbuss') {
     }
 }
 $test=$a.GetType('KingmakerGunslinger.GunChemist.InfuseFullAttackPolicy',$true).GetMethod('ShouldBuy',$f)
+$fire=$a.GetType('KingmakerGunslinger.GunChemist.OrdnanceDischargePolicy',$true).GetMethod('Decide',$f)
 $modes=[Enum]::GetValues($test.GetParameters()[0].ParameterType)
 $contexts=[Enum]::GetValues($test.GetParameters()[1].ParameterType)
 $decisions=0
@@ -39,18 +40,22 @@ foreach ($mode in $modes) {
             $spent=[bool]($i -band 4)
             $repeat=[bool]($i -band 8)
             $purchased=[bool]($i -band 16)
-            $fresh=!$spent -and !$purchased
-            $actual=$test.Invoke($null,@($mode,$context,$fast,$sequence,$spent,$repeat,$purchased))
-            $canOpen=($mode.ToString() -eq 'NextReload' -or ($fast -and $mode.ToString() -eq 'FullAttack'))
+            $actual=$test.Invoke($null,@($mode,$context,$fast,$sequence,$purchased))
+            $chosen=($mode.ToString() -eq 'NextReload' -and !$purchased) -or
+                ($mode.ToString() -eq 'FullAttack' -and $fast)
             $expected=switch ($context.ToString()) {
                 'Background' {$false}
                 'Cancelled' {$false}
-                'Manual' {$canOpen -and $fresh}
-                'AutoUse' {$canOpen -and $fresh}
-                'Opening' {$canOpen -and $fresh}
-                'Inline' {$sequence -and $fast -and $mode.ToString() -eq 'FullAttack' -and ($repeat -or $fresh)}
+                'Manual' {$chosen}
+                'AutoUse' {$chosen}
+                'Opening' {$chosen}
+                'Inline' {$sequence -and $chosen}
                 default {throw "unexpected occasion $context"}
             }
+            $chain=$fast -and $sequence -and $repeat
+            $shot=$fire.Invoke($null,@([bool]$actual,$false,$spent,$chain))
+            $want=if (!$expected) {'Ordinary'} elseif ($spent -and !$chain) {'WithheldRoundAllowance'} else {'LiveDischarge'}
+            if ($shot.ToString() -ne $want) {throw "$mode $context inputs=$i shot expected $want, received $shot"}
             if ($actual -ne $expected) {throw "$mode $context inputs=$i expected $expected, received $actual"}
         }
     }

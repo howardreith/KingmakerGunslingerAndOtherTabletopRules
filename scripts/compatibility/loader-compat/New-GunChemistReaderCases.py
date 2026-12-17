@@ -461,12 +461,15 @@ reject("FullActionResults","incomplete",row,[],{"lifecycle":actions[:2],"lifecyc
 mode_key = "GunChemist_InfuseNextReload"
 intro = "Infuse your first eligible manual or automatic reload each round for one daily use."
 tail = "Later reloads in the same full attack stay ordinary. Already loaded rounds keep their effects. Normally you can fire one infused shot per round."
-tooltip = dict(visibleText=[intro+" "+tail])
-check("ModeTooltipMatches","next",tooltip,[mode_key])
-check("ModeTooltipMatches","full",dict(visibleText=["Infuse the first eligible reload each round and each eligible reload for another shot of the same full attack, even after a kill. Each costs one daily use."]),["GunChemist_InfuseFullAttack"])
-check("ModeTooltipMatches","wrong key",tooltip,["GunChemist_InfuseFullAttack"],False)
-check("ModeTooltipMatches","old ending",dict(visibleText=[intro]),[mode_key],False)
-check("ModeTooltipMatches","cut short",dict(visibleText=[intro+" "+tail[:-10]]),[mode_key],False)
+full_key = "GunChemist_InfuseFullAttack"
+basic = "Spend one use of alchemical ordnance on your first reload each round. Automatic reloads count. Both hands share this limit. Changing discoveries affects future reloads. Loaded rounds keep their effects."
+full = "Spend one use of alchemical ordnance each time you reload, manually or automatically. During a full attack, you can fire multiple infused shots, even after switching targets. A paid round stays loaded if you have to wait to fire it."
+previous = "Infuse the first eligible reload each round and each eligible reload for another shot of the same full attack, even after a kill. Each costs one daily use."
+for key, current, other, old in [(mode_key, basic, full, intro+" "+tail), (full_key, full, basic, previous)]:
+    check("ModeTooltipMatches",key,dict(visibleText=[current],truncated=[]),[key])
+    for why, words in [("obsolete", old), ("swapped",other), ("short",current[:-12]), ("contaminated",current+" "+old)]:
+        check("ModeTooltipMatches",key+" "+why,dict(visibleText=[words],truncated=[]),[key],False)
+    check("ModeTooltipMatches",key+" clipped",dict(visibleText=[current],truncated=["Description"]),[key],False)
 rules = ["gun-chemist-ui-rules-"+key+".png" for key in
          ("basic","paper","flare","dragon","feature","kit","ordinary","stable","expired","stowed","transferred","breath")]
 menu = ["gun-chemist-ui-craft-ammunition-menu.png","gun-chemist-ui-paper-menu-payment.png"]

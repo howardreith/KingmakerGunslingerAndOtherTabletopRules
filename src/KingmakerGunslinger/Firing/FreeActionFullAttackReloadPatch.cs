@@ -293,6 +293,11 @@ namespace KingmakerGunslinger.Firing
             if (!reload.Succeeded)
                 return End(command, ref result, "full-attack.reload-unavailable", "result=" + reload);
             Interlocked.Increment(ref _succeeded);
+            if (!GunChemist.GunChemistRuntime.CanFirePlanned(command, assessment.Firearm.Weapon))
+            {
+                result = false;
+                return false;
+            }
             Log("full-attack.reload-applied",
                 "weapon=" + assessment.Firearm.Firearm.ItemDisplayName +
                 ";kind=" + assessment.Firearm.Definition.Kind +
@@ -390,6 +395,11 @@ namespace KingmakerGunslinger.Firing
                         "Free-action full-attack reload was rejected: " + result);
 
                 Interlocked.Increment(ref _succeeded);
+                if (!GunChemist.GunChemistRuntime.CanFirePlanned(__instance, firearm.Weapon))
+                {
+                    __result = UnitCommand.ResultType.Success;
+                    return false;
+                }
                 Log("full-attack.reload-applied",
                     "weapon=" + firearm.Firearm.ItemDisplayName +
                     ";kind=" + firearm.Definition.Kind +

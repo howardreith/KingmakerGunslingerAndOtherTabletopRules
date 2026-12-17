@@ -1,5 +1,9 @@
 ﻿using System;
 using Harmony12;
+using Harmony12.ILCopying;
+using System.Reflection.Emit;
+using Kingmaker.UI.UnitSettings;
+using Kingmaker.Utility;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Commands;
@@ -15,6 +19,37 @@ using System.Runtime.CompilerServices;
 
 namespace KingmakerGunslinger.Firing
 {
+    // In 2.1.7b the self-target slot calls CreateCastCommand followed by
+    // UnitCommands.Run without setting CreatedByPlayer. Mark only the exact
+    // private reload command returned to this slot. Do not mutate the shared
+    // ability or confer player authority on other callers of the factory.
+    [HarmonyPatch(typeof(MechanicActionBarSlotAbility), nameof(MechanicActionBarSlotAbility.OnClick))]
+    internal static class ManualReloadSlotPatch
+    {
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var create = AccessTools.Method(typeof(UnitUseAbility), "CreateCastCommand",
+                new[] { typeof(AbilityData), typeof(TargetWrapper) });
+            foreach (var instruction in instructions)
+            {
+                if (instruction.opcode == OpCodes.Call && Equals(instruction.operand, create))
+                    instruction.operand = AccessTools.Method(typeof(ManualReloadSlotPatch), nameof(Create));
+                yield return instruction;
+            }
+        }
+
+        private static UnitCommand Create(AbilityData source, TargetWrapper target)
+        {
+            var command = UnitUseAbility.CreateCastCommand(source, target);
+            var use = command as UnitUseAbility;
+            var cast = EmptyFirearmAttackCommandPatch.Cast(use?.Spell);
+            if (cast != null && !NativeFirearmAttackOrder.SimulatingInput && source.Caster?.Unit?.IsPlayerFaction == true &&
+                ReferenceEquals(source.Caster.Unit, target.Unit) && ReferenceEquals(source.Blueprint, use.Spell.Blueprint))
+                cast.FromSlot(use, source.Caster, use.Spell);
+            return command;
+        }
+    }
+
     /// <summary>
     /// Rejects an empty firearm while UnitAttack.CreateAttackCommand is constructing
     /// the command, before a UnitAttack, animation, or attack rule exists.
@@ -417,6 +452,27 @@ namespace KingmakerGunslinger.Firing
             return ResumeAttack(pending);
         }
 
+        // A reload can finish before the prior shot's marker falls. Wake
+        // once on that exact marker, then go through the same ownership and
+        // target checks. Nothing polls the command queue or renews a layer.
+        private static readonly ConditionalWeakTable<Kingmaker.UnitLogic.Buffs.Buff, PendingAttack> Waiting =
+            new ConditionalWeakTable<Kingmaker.UnitLogic.Buffs.Buff, PendingAttack>();
+
+        internal static void AllowanceRestored(Kingmaker.UnitLogic.Buffs.Buff marker)
+        {
+            PendingAttack pending;
+            if (marker == null || !Waiting.TryGetValue(marker, out pending)) return;
+            Waiting.Remove(marker);
+            if (TurnBased.Controllers.CombatController.IsInTurnBasedCombat())
+            {
+                // Turn start removes this same marker. Never use that event
+                // as authority to carry a real-time attack into a new turn.
+                NativeFirearmAttackOrder.Interrupted(pending.Reload);
+                return;
+            }
+            Kingmaker.Game.Instance?.ScheduleAction(() => ResumeAttack(pending));
+        }
+
         private static UnitCommand ResumeAttack(PendingAttack pending)
         {
             UnitEntityData executor = pending == null ? null : pending.Executor;
@@ -448,7 +504,13 @@ namespace KingmakerGunslinger.Firing
                     pending.DegradationEpoch,
                     BrokenSequenceSuppressionRuntime.GetDegradationEpoch(
                         executor, resolved.Weapon)) ||
-                !TurnBasedAllowsAttackQueue(executor))
+                !TurnBasedAllowsAttackQueue(executor) ||
+                pending.Held != null && (TurnBased.Controllers.CombatController.IsInTurnBasedCombat() ||
+                    !executor.IsInGame || !target.IsInGame ||
+                    !ReferenceEquals(pending.Slot, resolved.Weapon.HoldingSlot) ||
+                    !pending.Held.Equals(GunChemist.GunChemistRuntime.PreviewLayer(resolved.Weapon)) ||
+                    GunChemist.GunChemistRuntime.UsedAllowance(executor) ||
+                    !FirearmUseEligibility.MayFire(executor)))
             {
                 // A defeated target completes a Normal firearm's order; any
                 // other failure, or a Broken firearm, cancels it as before.
@@ -456,6 +518,26 @@ namespace KingmakerGunslinger.Firing
                 if (!NativeFirearmAttackOrder.CompleteDefeated(binding))
                     NativeFirearmAttackOrder.Invalidate(binding);
                 Interlocked.Increment(ref _autoReloadCanceledAttacks);
+                return null;
+            }
+            var marker = GunChemist.GunChemistRuntime.ShotMarker(executor);
+            if (marker != null && GunChemist.GunChemistRuntime.PreviewLayer(resolved.Weapon) is GunChemist.OrdnanceInfusionRecord paid)
+            {
+                // No accepted player order means there is no owner to
+                // revoke on Stop. Leave the paid round for the brain's next
+                // independent decision instead of retaining its old target.
+                if (!BrokenSequenceSuppressionRuntime.Orders.MayWaitForAllowance(
+                    pending.Binding.Order, pending.Reload, executor.Commands,
+                    TurnBased.Controllers.CombatController.IsInTurnBasedCombat()))
+                {
+                    NativeFirearmAttackOrder.Interrupted(pending.Reload);
+                    Interlocked.Increment(ref _autoReloadCanceledAttacks);
+                    return null;
+                }
+                pending.Held = paid;
+                pending.Slot = resolved.Weapon.HoldingSlot;
+                Waiting.Remove(marker);
+                Waiting.Add(marker, pending);
                 return null;
             }
             var accepted = pending.Binding;
@@ -515,6 +597,8 @@ namespace KingmakerGunslinger.Firing
             internal int DegradationEpoch { get; private set; }
             internal NativeFirearmAttackOrder.Binding Binding;
             internal UnitUseAbility Reload;
+            internal GunChemist.OrdnanceInfusionRecord Held;
+            internal object Slot;
         }
     }
 }

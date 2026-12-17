@@ -191,9 +191,9 @@ namespace KingmakerGunslinger.DomainTests
             plan = KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.PlanFullAttack(hands, restricted, restricted, 0, false, default(KingmakerGunslinger.Firing.OrdnanceBudget));
             Assertions.False(plan.HasAttack, "both restricted: nothing to plan");
             Assertions.Equal(KingmakerGunslinger.Firing.PlannedAttackHand.Secondary,
-                KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.SelectSingleAttack(restricted, ordinary, 0, false),
+                KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.SelectSingleAttack(restricted, ordinary, 0, false, default(KingmakerGunslinger.Firing.OrdnanceBudget)),
                 "a single attack uses the ordinary pistol");
-            Assertions.False(KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.SelectSingleAttack(restricted, restricted, 0, false)
+            Assertions.False(KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.SelectSingleAttack(restricted, restricted, 0, false, default(KingmakerGunslinger.Firing.OrdnanceBudget))
                 .HasValue, "no single attack with both restricted");
         }
 

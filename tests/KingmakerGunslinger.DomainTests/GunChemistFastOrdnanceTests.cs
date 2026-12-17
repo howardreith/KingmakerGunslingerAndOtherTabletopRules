@@ -17,34 +17,37 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(!FastOrdnanceRules.OpensChain(true, true, true, false), "an open chain is not reopened");
         }
 
-        internal static void OnePurchaseBeforeDischarge()
+        internal static void ChargeAtEachEligibleLoad()
         {
             foreach (var mode in new[] { InfusionMode.NextReload, InfusionMode.FullAttack })
-            foreach (var occasion in new[] { ReloadOccasion.Opening, ReloadOccasion.Manual, ReloadOccasion.AutoUse })
             {
-                Assertions.True(InfuseFullAttackPolicy.ShouldBuy(mode, occasion, true, false, false, false),
-                    "fresh load " + occasion);
-                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, occasion, true, false, true, false),
-                    "spent allowance " + occasion);
-                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, occasion, true, false, false, false, true),
-                    "prior purchase before discharge, even after a mode/hand change " + occasion);
-            }
-            foreach (var mode in new[] { InfusionMode.NextReload, InfusionMode.FullAttack })
-            {
-                var budget = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, false, true, false, mode, 11);
-                Assertions.True(budget.Buy(0), "opening purchase");
-                Assertions.False(budget.Buy(0) || budget.Buy(1), "no second purchase before a shot");
-                Assertions.True(budget.Discharge(true), "buying did not spend the firing allowance");
-                for (int i = 1; i <= 2; i++)
-                {
-                    bool buy = budget.Buy(i);
-                    Assertions.Equal(mode == InfusionMode.FullAttack, buy, "remaining step");
-                    Assertions.True(budget.Discharge(buy), "legal replacement shot");
+                bool full = mode == InfusionMode.FullAttack;
+                foreach (var occasion in new[] { ReloadOccasion.Opening, ReloadOccasion.Manual, ReloadOccasion.AutoUse, ReloadOccasion.Inline })
+                foreach (bool shot in new[] { false, true })
+                foreach (bool bought in new[] { false, true })
+                    {
+                    bool buy = InfuseFullAttackPolicy.ShouldBuy(mode, occasion, true, true, bought);
+                    Assertions.Equal(full || !bought, buy, "reload " + occasion);
+                    var pair = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, shot, true, false, mode, 2, bought);
+                    Assertions.Equal(buy, pair.Buy(1), "prior discharge independent of purchase");
+                    Assertions.Equal(!shot || !buy, pair.Discharge(buy), "prior discharge still gates fire");
                 }
-                Assertions.Equal(mode == InfusionMode.FullAttack ? 8 : 10, budget.Uses, "three legal shots");
-                var plain = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, false, true, false, mode, 11);
-                Assertions.True(plain.Discharge(false), "ordinary preload");
-                Assertions.Equal(mode == InfusionMode.FullAttack, plain.Buy(1), "first actual reload is inline");
+                var budget = new KingmakerGunslinger.Firing.OrdnanceBudget(false, false, false, true, false, mode, 11);
+                for (int i = 0; i < 3; i++)
+                {
+                    bool paid = budget.Buy(i);
+                    Assertions.Equal(full || i == 0, paid, "three earned attacks");
+                    Assertions.True(budget.Discharge(paid), "legal replacement shot");
+                }
+                Assertions.Equal(full ? 8 : 10, budget.Uses, "nothing spent without a fourth load");
+                budget.Repeat = false;
+                Assertions.Equal(full, budget.Buy(0), "real fourth reload");
+                Assertions.Equal(full ? 7 : 10, budget.Uses, "pool after preparation");
+                Assertions.Equal(!full, budget.Discharge(full), "new command does not inherit repeat");
+                var prior = new KingmakerGunslinger.Firing.OrdnanceBudget(true, false, false, true, false, mode, 11);
+                Assertions.True(prior.Discharge(true) && prior.Buy(1), "prior round bullet cannot consume a new purchase");
+                prior.Mode = InfusionMode.NextReload;
+                Assertions.False(prior.Buy(2), "switching to Basic cannot grant another purchase");
             }
         }
 
@@ -60,43 +63,19 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(!FastOrdnanceRules.ContinuesChain(false, true, true, true, true), "Fast Ordnance is required");
         }
 
-        internal static void InfuseFullAttackInfusesOnlyTheFullAttacksOwnReloads()
+        internal static void OnlyAuthorizedLoadsCanSpend()
         {
-            Assertions.False(FastOrdnanceRules.CanInfuseHere(true, true, false),
-                "prior use and an ordinary preload must preserve an ordinary follow-up");
-            Assertions.True(FastOrdnanceRules.CanInfuseHere(true, false, false), "first infusion with a free allowance");
-            Assertions.True(FastOrdnanceRules.CanInfuseHere(true, true, true), "repeat in this exact chain");
-            Assertions.False(FastOrdnanceRules.CanInfuseHere(false, false, true), "lost target ends spending even if free");
-            Assertions.False(FastOrdnanceRules.CanInfuseHere(false, true, true), "no repeat after the boundary");
-
             foreach (var mode in new[] { InfusionMode.NextReload, InfusionMode.FullAttack })
             {
-                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Manual, true, false, true, false),
-                    "manual reload is ordinary after an unrelated shot");
-                Assertions.True(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Opening, true, false, false, false),
-                    "either mode can buy the opening reload");
-                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Opening, true, false, true, false),
-                    "an unrelated spent allowance blocks unattended spending");
-                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Background, true, true, false, true),
-                    "no purchase without demand");
-                Assertions.Equal(mode == InfusionMode.FullAttack,
-                    InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Inline, true, true, false, false),
-                    "ordinary opener permits an enhanced inline infusion only");
-                Assertions.Equal(mode == InfusionMode.FullAttack,
-                    InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Inline, true, true, true, true),
-                    "paid opener does not double charge or enable a basic inline purchase");
-                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Inline, true, false, false, true),
-                    "an interrupted command never regains the original sequence");
-            }
-            Assertions.False(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.FullAttack, ReloadOccasion.Inline, false, true, false, false), "Fast is required");
-            Assertions.False(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.None, ReloadOccasion.Manual, true, true, false, true), "off is ordinary");
-            foreach (var mode in new[] { InfusionMode.FullAttack, InfusionMode.None, InfusionMode.NextReload,
-                InfusionMode.FullAttack })
-            {
-                Assertions.Equal(mode == InfusionMode.FullAttack, InfuseFullAttackPolicy.ShouldBuy(mode,
-                    ReloadOccasion.Inline, true, true, true, true), "current mode on an open chain");
-                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Inline, true,
-                    false, true, true), "switching modes never reopens a lost target");
+                foreach (var occasion in new[] { ReloadOccasion.Background, ReloadOccasion.Cancelled })
+                    Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, occasion, true, true, false), "no authority");
+                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Inline, true, false, false),
+                    "a stale ticket cannot spend");
+                Assertions.Equal(mode == InfusionMode.NextReload,
+                    InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Inline, false, true, false),
+                    "Basic can pay without Fast for the first actual reload");
+                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.None, ReloadOccasion.Manual,
+                    true, true, false), "off is ordinary");
             }
         }
 

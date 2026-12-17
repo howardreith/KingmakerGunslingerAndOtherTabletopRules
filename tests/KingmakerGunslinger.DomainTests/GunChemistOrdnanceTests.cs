@@ -42,7 +42,7 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.False(step.Matches(command, item, target, slot, 1, true, true, true), "wrong ordinal");
                 Assertions.False(step.Matches(command, item, target, slot, 0, true, true, false), "auto switched off");
                 Assertions.True(step.Matches(command, item, target, slot, 0, true, true, true), "exact reentry");
-                bool buy = InfuseFullAttackPolicy.ShouldBuy(mode, step.Occasion, true, false, spent, false);
+                bool buy = InfuseFullAttackPolicy.ShouldBuy(mode, step.Occasion, true, false, false);
                 var loaded = new FirearmReloadTransactionService().TryReloadRounds(store, stock,
                     FirearmStateRules.CreateForDefinition(FirearmDefinitions.CreateEarlyPistol()),
                     ReloadAmmunitionProfileCatalog.PaperCartridge, 1,
@@ -50,15 +50,20 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.True(loaded.Succeeded && !store.Read().IsEmpty, "opener delivered");
                 Assertions.Equal(0, stock.Count(ReloadInventoryComponent.PaperCartridge), "one paper");
                 Assertions.Equal(1, stock.Count(ReloadInventoryComponent.FlareCartridge), "other stock untouched");
-                Assertions.Equal(spent ? 1 : 0, uses.Remaining, "allowance after reaction");
+                Assertions.Equal(0, uses.Remaining, "one successful debit even after an older discharge");
                 var shot = OrdnanceInfusionService.Evaluate(carrier, item, 1001, spent, false);
-                Assertions.Equal(spent ? OrdnanceDischargeDecision.Ordinary : OrdnanceDischargeDecision.LiveDischarge,
-                    shot.Decision, "no blocked opener");
+                Assertions.Equal(spent ? OrdnanceDischargeDecision.WithheldRoundAllowance : OrdnanceDischargeDecision.LiveDischarge,
+                    shot.Decision, "preparing a load never grants an immediate shot");
+                if (spent)
+                {
+                    Assertions.Equal(OrdnanceCarrierStatus.Present, carrier.Read(item).Status, "new paid bullet held");
+                    shot = OrdnanceInfusionService.Evaluate(carrier, item, 1007, false, false);
+                    Assertions.Equal(OrdnanceDischargeDecision.LiveDischarge, shot.Decision, "first legal shot");
+                }
                 OrdnanceInfusionService.CommitFiredShot(carrier, item, shot);
                 Assertions.Equal(OrdnanceCarrierStatus.Present, carrier.Read(other).Status, "other paid item preserved");
-                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Manual, true, false, true, false),
-                    "manual reload after a shot is ordinary");
-                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Background, true, false, false, false),
+                Assertions.Equal(0, uses.Remaining, "no charge on discharge");
+                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, ReloadOccasion.Background, true, false, false),
                     "background refill");
             }
         }
@@ -80,12 +85,12 @@ namespace KingmakerGunslinger.DomainTests
                     preference ? InfusionMode.NextReload : InfusionMode.None, 1);
                 var plan = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, reverse ? second : first,
                     reverse ? first : second, 1, false, budget);
-                int expected = spent ? (empty ? 1 : 0) : fast || empty && !preference ? 2 : 1;
+                int expected = spent ? (empty && !preference ? 1 : 0) : fast || empty && !preference ? 2 : 1;
                 Assertions.Equal(expected, plan.AvailableCount, "legal shots");
                 Assertions.Equal(expected, plan.Kept.Count, "kept ordinal count");
                 for (int i = 0; i < expected; i++) Assertions.Equal(i, plan.Kept[i], "native ordinal");
                 Assertions.Equal(expected == 2 || (reverse && expected == 1), plan.TwoWeaponPenalty, "scheduled off hand");
-                Assertions.Equal(empty ? 1 : 0, plan.SuppliesSpent, "shared stock");
+                Assertions.Equal(empty && (!preference || !spent) ? 1 : 0, plan.SuppliesSpent, "shared stock");
                 Assertions.Equal(empty && preference && !spent ? 1 : 0, plan.NewUses, "purchase only on eligible opener");
                 Assertions.Equal(1, budget.Uses, "preview cannot spend");
             }
@@ -99,6 +104,46 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(AttackLimit.Supply, limited.Limit, "actual depletion");
             Assertions.Equal(PlannedAttackHand.Secondary, limited.LimitedHand, "first limiting hand");
             Assertions.False(limited.TwoWeaponPenalty, "unaffordable off-hand");
+        }
+
+        internal static void HeldReloadDoesNotClaimHandOrStock()
+        {
+            foreach (bool lightning in new[] { false, true })
+            foreach (bool reverse in new[] { false, true })
+            foreach (var mode in new[] { InfusionMode.NextReload, InfusionMode.FullAttack })
+            {
+                var blocked = new HandResources(0, true, !lightning, lightning);
+                var ordinary = new HandResources(1, true, false, false);
+                var hands = new[] { PlannedAttackHand.Primary, PlannedAttackHand.Secondary };
+                var budget = new OrdnanceBudget(false, false, true, true, false, mode, 2);
+                var plan = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, reverse ? ordinary : blocked,
+                    reverse ? blocked : ordinary, 1, lightning, budget);
+                Assertions.Equal(1, plan.AvailableCount, "only the loaded ordinary hand can fire");
+                Assertions.Equal(reverse ? 0 : 1, plan.Kept[0], "native hand preserved");
+                Assertions.Equal(!reverse, plan.TwoWeaponPenalty, "no penalty for withheld offhand");
+                Assertions.Equal(AttackLimit.Paid, plan.Limit, "paid round would be held");
+                Assertions.Equal(0, plan.SuppliesSpent + plan.NewUses, "nothing reserved");
+                Assertions.True(!plan.LightningHand.HasValue, "Lightning is still available");
+                var single = DualFirearmAttackPlanPolicy.SelectSingleAttack(
+                    reverse ? ordinary : blocked, reverse ? blocked : ordinary, 1, lightning, budget);
+                Assertions.True(single == (reverse ? PlannedAttackHand.Primary : PlannedAttackHand.Secondary),
+                    "a single attack uses the loaded ordinary pistol when a new paid load must wait");
+                Assertions.False(DualFirearmAttackPlanPolicy.SelectSingleAttack(blocked, blocked, 1, lightning, budget)
+                    .HasValue, "neither hand can supply a shot");
+                Assertions.True(budget.Uses == 2 && !budget.Purchased && budget.AllowanceSpent && !budget.Repeat,
+                    "selection spends nothing");
+                budget.Purchased = true;
+                var retry = DualFirearmAttackPlanPolicy.SelectSingleAttack(blocked, ordinary, 1, lightning, budget);
+                Assertions.True(retry == (mode == InfusionMode.NextReload ? PlannedAttackHand.Primary :
+                    PlannedAttackHand.Secondary), "Basic retry is ordinary, Full still charges");
+                budget.Purchased = false;
+                budget.AllowanceSpent = false;
+                Assertions.True(DualFirearmAttackPlanPolicy.SelectSingleAttack(blocked, ordinary, 1, lightning,
+                    budget) == PlannedAttackHand.Primary, "primary usable again after firing window clears");
+                budget.PrimaryPaid = budget.SecondaryPaid = budget.AllowanceSpent = true;
+                Assertions.False(DualFirearmAttackPlanPolicy.SelectSingleAttack(ordinary, ordinary, 1, lightning,
+                    budget).HasValue, "held loads cannot be replaced by an ordinary shot");
+            }
         }
 
         internal static void RetiredDelivery()
@@ -133,13 +178,13 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.Equal(manual ? ReloadOccasion.Manual : ReloadOccasion.Opening, purpose, "B remains eligible");
                 Assertions.Equal(ReloadOccasion.Cancelled, cast.Claim(current, b, b, actor, item, spell, true, null), "replay");
                 var record = OrdnanceInfusionRecord.Create("chemist", 8, 4, 0, 0, 1000);
-                bool buy = InfuseFullAttackPolicy.ShouldBuy(mode, purpose, true, false, spent, false);
+                bool buy = InfuseFullAttackPolicy.ShouldBuy(mode, purpose, true, false, false);
                 var result = new FirearmReloadTransactionService().TryReloadRounds(store, stock,
                     FirearmStateRules.CreateForDefinition(FirearmDefinitions.CreateEarlyPistol()),
                     ReloadAmmunitionProfileCatalog.PaperCartridge, 1,
                     buy ? new OrdnanceInfusionAttachment(carrier, item, record, uses) : null);
                 Assertions.True(result.Succeeded && !store.Read().IsEmpty, "B committed");
-                Assertions.Equal(!spent ? 1 : 2, uses.Remaining, "exact use debit");
+                Assertions.Equal(1, uses.Remaining, "exact use debit");
                 Assertions.Equal(0, stock.Count(ReloadInventoryComponent.PaperCartridge), "one supply");
                 Assertions.Equal(late ? ReloadSignal.Resume : ReloadSignal.Wait,
                     cast.Delivered(b, item, result.Succeeded), "delivery signal");
@@ -169,7 +214,7 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.Equal(ReloadOccasion.AutoUse, purpose, "selected refill without a pending attack");
                 Assertions.Equal(ReloadOccasion.Cancelled, cast.Claim(command, context, context, actor, item, slot,
                     false, null, selected), "the same cast cannot charge twice");
-                bool buy = InfuseFullAttackPolicy.ShouldBuy(modes[i], purpose, true, false, i == 2, false);
+                bool buy = InfuseFullAttackPolicy.ShouldBuy(modes[i], purpose, true, false, false);
                 var choice = OrdnanceReloadPolicy.Decide(true, buy, uses.Remaining);
                 int modifier = i == 1 ? OrdnanceModifierCodes.ExplodingBullet : OrdnanceModifierCodes.Acid;
                 var record = OrdnanceInfusionRecord.Create("chemist", 8, 4, modifier, 0, 1000 + i);
@@ -205,6 +250,19 @@ namespace KingmakerGunslinger.DomainTests
                 false, false, true), "a lost opener cannot fall back to preparation");
             Assertions.Equal(ReloadOccasion.Opening, known.Claim(c, context2, context2, actor, item, slot,
                 false, true, true), "an accepted attack retains opening restrictions");
+            // The native self-target slot omits CreatedByPlayer. Only the
+            // returned command with its private spell receives that authority.
+            for (int i = 0; i < 5; i++)
+            {
+                var bar = new ReloadCast(c, actor, item, slot, i == 4);
+                bar.FromSlot(i == 1 ? new object() : c, i == 2 ? new object() : actor,
+                    i == 3 ? new object() : slot);
+                Assertions.Equal(i == 0 ? ReloadOccasion.Manual : ReloadOccasion.Background,
+                    bar.Claim(c, context2, context2, actor, item, slot, false, null),
+                    "bar authority pinned to the private non-automatic command");
+                Assertions.Equal(ReloadOccasion.Cancelled,
+                    bar.Claim(c, context2, context2, actor, item, slot, false, null), "bar replay");
+            }
             var manual = new ReloadCast(c, actor, item, slot);
             Assertions.Equal(ReloadOccasion.Background, manual.AutoUseStatus(true, true, false, false), "selected slot alone");
             Assertions.Equal(ReloadOccasion.AutoUse, manual.AutoUseStatus(true, true, false, true), "brain-created reload");
@@ -226,7 +284,7 @@ namespace KingmakerGunslinger.DomainTests
             var purpose = cast.Claim(command, context, context, actor, item, spell, false, null);
             Assertions.Equal(ReloadOccasion.Background, purpose, "no manual or opening permission");
             foreach (var mode in new[] { InfusionMode.NextReload, InfusionMode.FullAttack })
-                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, purpose, true, true, false, true), "no purchase");
+                Assertions.False(InfuseFullAttackPolicy.ShouldBuy(mode, purpose, true, true, false), "no purchase");
             var store = new StateStore(FirearmState.CreateEmpty());
             var stock = new Inventory(1, 1, 0, 0, 0);
             var result = new FirearmReloadTransactionService().TryReloadRounds(store, stock,
@@ -466,10 +524,10 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(current.Matches(command, item, replacement, new object(), 1, true, true, true), "different hand");
             bool resumed = FastOrdnanceRules.ContinuesChain(true, true, true, true, true);
             Assertions.True(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.FullAttack, ReloadOccasion.Inline,
-                true, true, true, resumed, true), "the real successor can repeat after a kill");
+                true, true, true), "the real successor can repeat after a kill");
             bool repeat = FastOrdnanceRules.ContinuesChain(true, true, true, false, true);
             Assertions.False(InfuseFullAttackPolicy.ShouldBuy(InfusionMode.FullAttack, ReloadOccasion.Inline,
-                true, false, false, repeat), "no new purchase");
+                true, false, false), "no new purchase");
             Assertions.Equal(OrdnanceDischargeDecision.Ordinary,
                 OrdnanceDischargePolicy.Decide(false, false, true, repeat), "ordinary continues");
             Assertions.Equal(OrdnanceDischargeDecision.WithheldRoundAllowance,

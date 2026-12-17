@@ -93,6 +93,10 @@ def check(key, x, *, historical=False):
         actions = actions[:6]
     require(len(x["receipts"]) == 3 and (4 if successor else 3) <= len(receipts) <= 6 and len(actions) == len(receipts)
             and len({r["receiptId"] for r in receipts}) == len(receipts), "missing or extra roll")
+    if not historical:
+        require(len(loads)>=len(receipts) and all(load.get("transaction") for load in loads) and
+                len(set(load["transaction"] for load in loads))==len(loads), "duplicate or missing transaction")
+    until = 0
     for i, roll in enumerate(receipts):
         event = actions[i]
         require(event["order"] == event["current"] == x["opening"]["order"]
@@ -104,11 +108,30 @@ def check(key, x, *, historical=False):
         if i < 3:
             effect = effects[i]
         else:
-            # The next opener in this fixture is loaded before the discharge
-            # marker expires. A later inline step is eligible on a fresh round.
+            # The first load for the next command precedes the old firing
+            # marker's expiry. Its own preparation clock is independent.
             if i == 3:
                 require(payment["allowanceSpent"] and payment["frame"] > actions[2]["frame"], "opening timing")
-            effect = 2 if i > 3 and key in ("durableFull", "replaceFull", "replaceOrdinary") else 0
+            full = key in ("durableFull", "replaceFull", "replaceOrdinary")
+            if historical:
+                effect = 2 if i > 3 and full else 0
+            else:
+                effect = 2 if full or (key.endswith("Basic") and payment["item"]["observedTicks"] >= until) else 0
+        if not historical:
+            before = payment["before"]
+            require(before["actor"] == x["actorId"] and before["hand"] == "main" and
+                    before["item"]["instanceHash"] == x["itemBefore"]["instanceHash"], "wrong load")
+            require(before["uses"] == before["nextBar"] == before["fullBar"] == balance and
+                    before["stock"]["paperCartridges"] == 24-i, "preparation state")
+            when = payment["item"]["observedTicks"]
+            require(before["purchased"] == (when < until), "purchase window")
+            if effect and when >= until:
+                until = when + 60_000_000
+            if i == 3:
+                origin = before["origin"]
+                require(origin and origin["occasion"] in ("Opening","AutoUse") and origin["exact"] and
+                        origin["selected"] and origin["command"] and origin["actor"]==x["actorId"] and
+                        origin["item"]==x["itemBefore"]["instanceHash"], "automatic origin")
         balance -= int(effect != 0)
         shot(x, actions[i], roll, payment, current if i < 3 else successor,
              x["targets"][min(i, 2)], i if i < 3 else i - 3, effect, balance, 23 - i)
@@ -118,10 +141,10 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("result", type=Path, nargs="+")
     parser.add_argument("--historical", action="store_true",
-                        help="allow the original nonlethal ordinary preload without a successor")
+                        help="use v0.0.212 ordinary successor rules and allow its historical partial preload")
     args = parser.parse_args()
     if args.historical:
-        print("Historical comparison only. An incomplete preload cannot qualify the final series.")
+        print("Historical v0.0.212 rules only. These observations cannot qualify the new reload policy.")
     rows = {}
     for path in args.result:
         data = path.read_bytes()
@@ -146,10 +169,16 @@ def main():
     for key in EXPECTED:
         if not rows[key].get("successorReceipts"):
             continue
-        for mutation in ("short", "duplicate", "order", "owner"):
+        for mutation in ("short", "duplicate", "order", "owner", "debit", "layer", "twice"):
             changed = deepcopy(rows[key])
             actions = [e for e in changed["events"] if e["event"] == "action"]
-            if mutation == "short":
+            if mutation in ("debit", "layer", "twice"):
+                load = [e for e in changed["events"] if e["event"] == "reload"][3]
+                if mutation == "layer":
+                    load["item"]["layerStatus"] = "Absent" if load["paid"] else "Present"
+                else:
+                    load["uses"] += 1 if mutation == "debit" else -1
+            elif mutation == "short":
                 changed["successorReceipts"] = changed["successorReceipts"][:1]
                 changed["events"] = changed["events"][:changed["events"].index(actions[3])+1]
             elif mutation == "duplicate":
@@ -159,7 +188,7 @@ def main():
             else:
                 actions[4][mutation] = 0
             try:
-                check(key, changed)
+                check(key, changed, historical=args.historical)
             except ValueError:
                 continue
             raise ValueError(f"accepted {mutation} successor in {key}")
@@ -168,7 +197,7 @@ def main():
         changed = deepcopy(rows["replaceFull"])
         changed["successorReceipts"][1][field] = value
         try:
-            check("replaceFull", changed)
+            check("replaceFull", changed, historical=args.historical)
         except ValueError:
             continue
         raise ValueError(f"accepted a bad successor {field}")
