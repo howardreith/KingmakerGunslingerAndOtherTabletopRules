@@ -11,6 +11,7 @@ using Kingmaker.ResourceLinks;
 using Kingmaker.UI.Common;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Abilities.Components;
 using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands.Base;
@@ -28,6 +29,7 @@ namespace KingmakerGunslinger.GunChemist
     {
         internal BlueprintItem Flare;
         internal BlueprintItem DragonsBreath;
+        internal BlueprintAbility CraftAmmunition;
         internal BlueprintAbility CraftFlare;
         internal BlueprintAbility CraftDragonsBreath;
         internal BlueprintActivatableAbility UseFlare;
@@ -48,6 +50,7 @@ namespace KingmakerGunslinger.GunChemist
     {
         internal const string FlareSymbol = "KMG.GunChemist.FlareCartridge";
         internal const string DragonsBreathSymbol = "KMG.GunChemist.DragonsBreathCartridge";
+        internal const string CraftAmmunitionSymbol = "KMG.GunChemist.CraftAmmunition";
         internal const string CraftFlareSymbol = "KMG.GunChemist.CraftFlareCartridges";
         internal const string CraftDragonsBreathSymbol = "KMG.GunChemist.CraftDragonsBreathCartridges";
         internal const string UseFlareSymbol = "KMG.GunChemist.UseFlareCartridges";
@@ -58,7 +61,7 @@ namespace KingmakerGunslinger.GunChemist
 
         internal static readonly string[] Symbols = {
             FlareSymbol, DragonsBreathSymbol, CraftFlareSymbol, CraftDragonsBreathSymbol, UseFlareMarkerSymbol,
-            UseFlareSymbol, UseDragonsBreathMarkerSymbol, UseDragonsBreathSymbol };
+            UseFlareSymbol, UseDragonsBreathMarkerSymbol, UseDragonsBreathSymbol, CraftAmmunitionSymbol };
 
         // Interim native donor icons until the owner's flare-cartridge and dragons-breath-cartridge paintings are bound.
         internal const string FlareIconDonorGuid = "b6308f8cbabd16143a82419cef8c63ff"; // native Wand of Flare
@@ -125,6 +128,18 @@ namespace KingmakerGunslinger.GunChemist
                 "Craft Dragon's Breath Cartridges",
                 "Once per rest, use a Gunsmith's Kit outside combat to pay 80 gp (10% of the reference value) and create 20 " +
                 "Dragon's Breath Cartridges. " + AlchemicalCartridgeRules.SharedAllowance, set.DragonsBreath, supplies.GunsmithKit, crafting.UsedMarker));
+            BlueprintAbility[] recipes = { crafting.BasicAbility, crafting.PaperAbility, set.CraftFlare, set.CraftDragonsBreath };
+            set.CraftAmmunition = registry.Register<BlueprintAbility>(CraftAmmunitionSymbol, () =>
+                CreateCraftMenu(recipes, supplies.GunsmithKit.Icon));
+            foreach (BlueprintAbility recipe in recipes)
+            {
+                if (recipe.Parent != null && recipe.Parent != set.CraftAmmunition)
+                    throw new InvalidOperationException("Crafting recipe already belongs to another menu: " + recipe.name);
+                // Retain the granted facts for saved shortcuts. Only the parent belongs on the main palette.
+                changes.Assign(recipe.Parent, value => recipe.Parent = value, set.CraftAmmunition);
+                changes.Assign(recipe.Hidden, value => recipe.Hidden = value, true);
+                changes.Assign(recipe.ActionBarAutoFillIgnored, value => recipe.ActionBarAutoFillIgnored = value, true);
+            }
             set.UseFlareMarker = registry.Register<BlueprintBuff>(UseFlareMarkerSymbol,
                 () => CreateMarker("KMG_UseFlareCartridges_MarkerBuff", "Use Flare Cartridges"));
             set.UseFlare = registry.Register<BlueprintActivatableAbility>(UseFlareSymbol, () => CreateSelector(
@@ -153,10 +168,9 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         /// <summary>
-        /// Appends the two recipes to Gunsmithing's existing grant (repair, basic, paper stay first and unchanged) and the
-        /// selectors to firearm proficiency's grants next to Use Paper Cartridges. Idempotent; native AddFacts restores a
-        /// missing granted fact to an existing holder, so current Gunsmithing holders gain both recipes once, and nothing
-        /// grants an item or clears the crafted-this-rest marker.
+        /// Keep the existing maintenance grant in order, including the individually pinnable recipe facts.
+        /// The menu is granted through Gunsmithing so existing holders gain it through native AddFacts.
+        /// The ammunition selectors still follow firearm proficiency.
         /// </summary>
         private static void AttachGrants(AlchemicalCartridgeBlueprintSet set, RegistrationJournal changes)
         {
@@ -165,10 +179,21 @@ namespace KingmakerGunslinger.GunChemist
             if (gunsmithing == null) throw new InvalidOperationException("Gunsmithing is not initialized.");
             AddFacts grant = gunsmithing.ComponentsArray.OfType<AddFacts>().Single(value =>
                 string.Equals(value.name, GunsmithingBlueprints.MaintenanceGrantName, StringComparison.Ordinal));
+            // AddFacts.PostLoad deactivates and reapplies the entire component when
+            // its saved fact list changes. Removing the old recipe facts also clears
+            // their direct action-bar slots. Keep the released grant intact and let
+            // Fact.ActivateNewComponents add only the menu on existing characters.
             Append(changes, grant, set.CraftFlare, set.CraftDragonsBreath);
-            if (grant.Facts.Length != 5)
-                throw new InvalidOperationException("Gunsmithing must grant exactly its three original facts (repair, basic " +
-                    "ammunition, paper cartridges) followed by the two cartridge recipes.");
+            if (grant.Facts.Length != 5 || grant.Facts[3] != set.CraftFlare || grant.Facts[4] != set.CraftDragonsBreath)
+                throw new InvalidOperationException("Expected repair and four recipes on Gunsmithing.");
+            var menuGrant = ScriptableObject.CreateInstance<AddFacts>();
+            menuGrant.name = "$KMG_GrantCraftAmmunitionMenu";
+            menuGrant.Facts = new BlueprintUnitFact[] { set.CraftAmmunition };
+            var components = gunsmithing.ComponentsArray;
+            if (components.Any(c => c.name == menuGrant.name))
+                throw new InvalidOperationException("Duplicate Craft Ammunition menu grant.");
+            changes.Assign(components, value => gunsmithing.ComponentsArray = value,
+                components.Concat(new BlueprintComponent[] { menuGrant }).ToArray());
 
             BlueprintActivatableAbility paper = BlueprintBootstrap.PaperCartridgeMode.Ability;
             foreach (BlueprintFeature feature in ProficiencyCarriers())
@@ -245,6 +270,29 @@ namespace KingmakerGunslinger.GunChemist
                 LocalizationService.Create(key + ".Flavor", string.Empty), referenceValue, 0f);
             access.SetIcon(clone, icon);
             return clone;
+        }
+
+        private static BlueprintAbility CreateCraftMenu(BlueprintAbility[] recipes, Sprite icon)
+        {
+            var menu = ScriptableObject.CreateInstance<BlueprintAbility>();
+            menu.name = "KMG_CraftAmmunition_Ability";
+            const string key = "KMG.Crafting.Menu";
+            BlueprintUnitFactAccess.Resolve().Configure(menu, LocalizationService.Create(key + ".Name", "Craft Ammunition"),
+                LocalizationService.Create(key + ".Description", "Choose a recipe or drag it to your action bar. " +
+                    AlchemicalCartridgeRules.SharedAllowance), icon);
+            menu.Type = AbilityType.Extraordinary;
+            menu.Range = AbilityRange.Personal;
+            menu.CanTargetSelf = true;
+            menu.ActionType = UnitCommand.CommandType.Free;
+            menu.SetIsFullRoundAction(false);
+            menu.NeedEquipWeapons = false;
+            menu.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Self;
+            // All costs and checks remain on the four original recipes.
+            var variants = ScriptableObject.CreateInstance<AbilityVariants>();
+            variants.name = "$KMG_CraftAmmunition_Recipes";
+            variants.Variants = recipes;
+            menu.ComponentsArray = new BlueprintComponent[] { variants };
+            return menu;
         }
 
         private static BlueprintAbility CreateCraft(string internalName, string key, string name, string description,

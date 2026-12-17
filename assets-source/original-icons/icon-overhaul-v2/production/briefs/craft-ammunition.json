@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "key": "craft-ammunition",
+  "behavior": "Craft Ammunition opens the four Gunsmithing recipes. Each recipe retains its own painting and can be pinned separately.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Blueprints/OwnedIconAssignments.cs",
+    "src/KingmakerGunslinger/GunChemist/AlchemicalCartridgeRuntime.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/craft-ammunition.png",
+  "sourceSha256": "3273304df46fe7bf1b9503914ea45614fb772e527c84c4e26e1b790a058fbe13",
+  "tool": "Built-in image_gen for the original shared tool wallet. Reuse the tracked master unchanged.",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/gunsmith-kit.png",
+      "role": "Reference for the leather case and brass detail."
+    },
+    {
+      "path": "assets/game/icons/gunsmithing.png",
+      "role": "Reference for the hammer and material treatment."
+    },
+    {
+      "path": "assets-source/original-icons/gun-chemist/crafting/craft-master.png",
+      "role": "Original shared wallet, no recipe inset."
+    }
+  ],
+  "prompt": "Create ONE polished hand-painted square transparent fantasy CRPG action icon, an edited, enlarged and clarified version of the first supplied reference (the old brown leather crafting case). The second reference is only a material and hammer style guide. This is the single shared crafting symbol, WITHOUT any corner badge. Remove the reference's outer picture frame, bars, corner decorations and green fringe completely. No text, no letters, no numbers, no backdrop or square. Make a striking, readable diagonal miniature oil painting of an open ochre conker-brown leather tool wallet, an open book of rustic artisan tools with several simple chunky antique steel implements tucked into warm chestnut leather pockets, clearly lit worn edges, golden brass clasps and stitching. Set a distinctive large silver steel craftsman's hammer with brown wooden grip diagonally across the near half of the case. The chunky gleaming metal head of the hammer sits on the left, the handle points down and to the right. It must be immediately recognizable as CRAFTING even tiny at 40 px. Keep large simple shapes, decisive dark outlines, rich deep umber occlusion and bright pale gold and silver glints lit from upper left, just like a painterly Kingmaker inventory icon, not flat clipart or a cartoon. Full view in three quarter perspective. Very important silhouette: push the subject into the lower LEFT of the square. Shape of the open kit like a broad L, left spine extending upward along the left and bottom half extending to the right, leaving the upper right roughly 45 percent by 45 percent square CLEAR transparent air for later layout. Keep all props INSIDE the outer edges of the canvas, with only a tiny safety margin. No secondary motif. No round badge. No border. No loose objects. No weapons or ammunition. Real transparent background.",
+  "visualStatus": "production-awaiting-owner-review",
+  "subjectAndSilhouette": "Open leather tool wallet and diagonal hammer in the lower left. Keep the upper right clear.",
+  "artFamily": "painted-magical",
+  "reviewGroup": "gun-chemist",
+  "confusedWith": [
+    "craft-basic-ammunition",
+    "craft-paper-cartridges",
+    "craft-flare-cartridges",
+    "craft-dragons-breath-cartridges"
+  ],
+  "uiSurfaces": [
+    "action bar ability / tooltip"
+  ],
+  "exportProfile": "project-painted-128",
+  "forbiddenInterpretations": [
+    "Keep the inventory and selector paintings unchanged.",
+    "No picture frame, baked-in number, label, activation glow or state badge."
+  ]
+}

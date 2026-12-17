@@ -44,6 +44,7 @@ foreach ($mode in $modes) {
                 'Background' {$false}
                 'Cancelled' {$false}
                 'Manual' {$canOpen}
+                'AutoUse' {$canOpen}
                 'Opening' {$canOpen -and !$spent}
                 'Inline' {$sequence -and $fast -and $mode.ToString() -eq 'FullAttack' -and ($repeat -or !$spent)}
                 default {throw "unexpected occasion $context"}
@@ -52,5 +53,5 @@ foreach ($mode in $modes) {
         }
     }
 }
-if ($decisions -ne 240 -or $cases -ne 48) {throw 'Incomplete matrix'}
+if ($decisions -ne 288 -or $cases -ne 48) {throw 'Incomplete matrix'}
 "PASS $cases supply combinations and $decisions preference decisions. Product SHA256 $((Get-FileHash $ProductDll).Hash)"

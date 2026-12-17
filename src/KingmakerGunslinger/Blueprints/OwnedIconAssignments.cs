@@ -68,6 +68,7 @@ namespace KingmakerGunslinger.Blueprints
             new Binding("KMG.GunChemist.FastOrdnance.Feature", "fast-ordnance", typeof(BlueprintFeature)),
             new Binding("KMG.GunChemist.InfuseFullAttack.Ability", "fast-ordnance", typeof(BlueprintActivatableAbility)),
             new Binding("KMG.GunChemist.FlareCartridge", "flare-cartridge", typeof(BlueprintItem)),
+            new Binding("KMG.GunChemist.CraftAmmunition", "craft-ammunition", typeof(BlueprintAbility)),
             new Binding("KMG.GunChemist.CraftFlareCartridges", "craft-flare-cartridges", typeof(BlueprintAbility)),
             new Binding("KMG.GunChemist.UseFlareCartridges", "flare-cartridge", typeof(BlueprintActivatableAbility)),
             new Binding("KMG.GunChemist.DragonsBreathCartridge", "dragons-breath-cartridge", typeof(BlueprintItem)),

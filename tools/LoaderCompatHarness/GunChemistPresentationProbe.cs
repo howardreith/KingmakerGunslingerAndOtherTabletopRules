@@ -311,6 +311,19 @@ namespace KmgLoaderCompatHarness
         }
 
         // Native palette tooltip requests only. This fixture never acquires the desktop pointer.
+        // The caller passes the blueprint key, not the localized display name.
+        private static bool ModeTooltipMatches(JObject proof, string key)
+        {
+            var text = proof["visibleText"] as JArray;
+            if (text == null) return false;
+            var words = string.Join(" ",text.Values<string>());
+            if (words.Contains("Next reload · ") || !words.Contains("one daily use")) return false;
+            if (key == "GunChemist_InfuseFullAttack") return words.Contains("Infuse opening and manual reloads");
+            return key == "GunChemist_InfuseNextReload" && words.Contains("Infuse each manual reload") &&
+                words.Contains("Later reloads in the same full attack stay ordinary. Already loaded rounds keep their effects. " +
+                    "Normally you can fire one infused shot per round.");
+        }
+
         private IEnumerator<object> GunChemistTooltips26()
         {
             var rows = new JObject();
@@ -432,8 +445,7 @@ namespace KmgLoaderCompatHarness
                         var words=string.Join(" ",visible.Select(t=>Plain(t.text)));
                         bool pair=level==8 && !cone;
                         bool mode=name.Contains("Infuse");
-                        bool matching=mode ? words.Contains(level==8?"Infuse opening and manual reloads":"Infuse each manual reload") &&
-                            words.Contains("one daily use") && !words.Contains("Next reload · ") :
+                        bool matching=mode ? ModeTooltipMatches(proof,name) :
                             words.Contains("Main hand") && words.Contains("Loaded · "+(cone?"Dragon’s Breath · Ordinary":
                             pair?"Paper · Infused":"Basic · Infused")) && words.Contains("Next reload · "+(pair?"Basic":"Paper")) &&
                             (!pair || words.Contains("Off hand") && words.Contains("Loaded · Basic · Ordinary") &&
@@ -463,6 +475,17 @@ namespace KmgLoaderCompatHarness
                 }
             }
             finally { if (group.ToggleState) group.OnClick(); }
+        }
+
+        private static bool RulesPhotoSet(JObject row)
+        {
+            var photos = row["screenshots"] as JArray;
+            if (photos == null) return false;
+            var expected = new[] { "craft-ammunition-menu", "paper-menu-payment",
+                "rules-basic", "rules-paper", "rules-flare", "rules-dragon", "rules-feature", "rules-kit",
+                "rules-ordinary", "rules-stable", "rules-expired", "rules-stowed", "rules-transferred", "rules-breath" };
+            var names = new HashSet<string>(expected.Select(key=>"gun-chemist-ui-"+key+".png"),StringComparer.Ordinal);
+            return photos.Count == names.Count && names.SetEquals(photos.Values<string>());
         }
 
         private IEnumerator<object> GunChemistRulesUi()
@@ -509,15 +532,47 @@ namespace KmgLoaderCompatHarness
                     ["paper"] = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("936ffac5400b46b3a72fe503e0947288"),
                     ["flare"] = craft.CraftFlare, ["dragon"] = craft.CraftDragon
                 };
-                foreach (var recipe in recipes)
+                var parent = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("ad3bd5d24e5844d89181eb660efad9c2");
+                var anchor = slots.SingleOrDefault(s => ReferenceEquals(SlotFact(s), parent));
+                Expect(parent != null && anchor != null &&
+                    !slots.Any(s => recipes.Values.Any(bp => ReferenceEquals(SlotFact(s), bp))),
+                    "expected exactly one crafting menu and no top-level recipes");
+                if (anchor != null)
                 {
-                    var slot = slots.FirstOrDefault(s => ReferenceEquals(SlotFact(s), recipe.Value));
-                    if (slot != null) RevealIconRow(slot.transform);
-                    var trigger = slot == null ? null : (TooltipTrigger)Member(slot, "Tooltip");
-                    foreach (object w in CaptureRulesTip(trigger, recipe.Key, "one batch per rest", rows, photos)) yield return w;
+                    RevealIconRow(anchor.transform);
+                    anchor.OnToggleGroupClick();
+                    foreach (object w in Frames(20)) yield return w;
+                    var menu = (ActionBarSpellsGroup)Member(anchor, "SubGroup");
+                    try
+                    {
+                        var children = menu != null && menu.gameObject.activeInHierarchy
+                            ? menu.GetComponentsInChildren<ActionBarSpontaneousConvertedSlot>(false)
+                                .Where(s => s.MechanicSlot?.GetContentData() is AbilityData).ToArray()
+                            : new ActionBarSpontaneousConvertedSlot[0];
+                        var visible = children.Select(s => ((AbilityData)s.MechanicSlot.GetContentData()).Blueprint).ToArray();
+                        rows["craftMenu"] = new JArray(visible.Select(bp => bp.AssetGuid));
+                        Expect(visible.SequenceEqual(Recipes24()),
+                            "expected all four native crafting variants exactly once");
+                        foreach (object w in CaptureGc(photos, "craft-ammunition-menu")) yield return w;
+                        foreach (var recipe in recipes)
+                        {
+                            var slot = children.SingleOrDefault(s =>
+                                ((AbilityData)s.MechanicSlot.GetContentData()).Blueprint == recipe.Value);
+                            // Converted slots extend ActionBarSlot, not ActionBarGroupSlot.
+                            // Inspect the live component without assuming the palette field exists.
+                            var trigger = slot == null ? null : slot.GetComponentInChildren<TooltipTrigger>(true);
+                            rows[recipe.Key+"Trigger"] = trigger?.gameObject.name;
+                            foreach (object w in CaptureRulesTip(trigger, recipe.Key, "one batch per rest", rows, photos)) yield return w;
+                        }
+                        var payment = new JObject();
+                        rows["paperFromMenu"] = payment;
+                        var paperSlot = children.SingleOrDefault(s => ReferenceEquals(SlotFact(s),recipes["paper"]));
+                        foreach (var w in PayFromSlot(chemist,paperSlot,payment,true)) yield return w;
+                        foreach (var w in CaptureGc(photos,"paper-menu-payment")) yield return w;
+                    }
+                    finally { menu?.Hide(true); }
                 }
                 // Ask the native tooltip to render the actual owned feature, anchored on the crafting palette.
-                var anchor = slots.FirstOrDefault(s => ReferenceEquals(SlotFact(s), craft.CraftFlare));
                 if (anchor != null)
                 {
                     RevealIconRow(anchor.transform);
@@ -558,7 +613,7 @@ namespace KmgLoaderCompatHarness
                 breath.IsOn = false;
                 foreach (object w in InventoryRulesTip(chemist, cone, "breath", "natural 1 on either damage die", rows, photos)) yield return w;
             }
-            Expect(photos.Count == 12 && photos.All(p => ((string)p).EndsWith(".png")), "F27 capture set incomplete");
+            Expect(RulesPhotoSet(rows), "F27 capture set incomplete");
         }
 
         private IEnumerator<object> GunChemistPresentation()
@@ -919,7 +974,7 @@ namespace KmgLoaderCompatHarness
                     next.IsOn = false;
                     Expect(!full.IsOn && !next.IsAvailable, "exhaustion did not settle immediately");
                     record["nextAvailableWithNoUses"] = next.IsAvailable;
-                    foreach (var entry in new[] { "CraftFlare", "CraftDragonsBreath", "UseFlare", "UseDragonsBreath" })
+                    foreach (var entry in new[] { "CraftAmmunition", "UseFlare", "UseDragonsBreath" })
                     {
                         var slot = slots.FirstOrDefault(s => SlotFact(s) == Member(cartridges, entry));
                         if (slot == null) continue;
@@ -962,7 +1017,7 @@ namespace KmgLoaderCompatHarness
                     var slots = spells.GetComponentsInChildren<ActionBarGroupSlot>(false);
                     record["abilitySlots"] = new JArray(slots.Select(s => SlotFact(s) is BlueprintScriptableObject ? ((BlueprintScriptableObject)SlotFact(s)).name : null).Where(n => n != null));
                     foreach (object w in CaptureGc(photos, "abilities")) yield return w;
-                    var craft = slots.FirstOrDefault(s => SlotFact(s) == (object)Member(cartridges, "CraftFlare"));
+                    var craft = slots.FirstOrDefault(s => SlotFact(s) == (object)Member(cartridges, "CraftAmmunition"));
                     if (craft != null)
                     {
                         try { tooltip = (TooltipTrigger)Member(craft, "Tooltip"); } catch (MissingMemberException) { tooltip = null; }
@@ -970,7 +1025,7 @@ namespace KmgLoaderCompatHarness
                         {
                             tooltip.ShowTooltipManual(true);
                             foreach (object w in Frames(25)) yield return w;
-                            foreach (object w in CaptureGc(photos, "craft-flare-tooltip")) yield return w;
+                            foreach (object w in CaptureGc(photos, "craft-ammunition-tooltip")) yield return w;
                             tooltip.OnPointerExit(null);
                             tooltip = null;
                         }

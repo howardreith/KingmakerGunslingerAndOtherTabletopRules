@@ -587,7 +587,252 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        // A single-pistol third attack needs haste. Two-pistol reloads need both handling feats and actual grit.
+        // At level eight a third attack needs Haste. A high-level control earns it from BAB alone.
+        private static UnitAttack trackedFull;
+        private static JArray inlineSteps;
+
+        // Record the native action result and any later interruption separately.
+        // A complete set of receipts is not evidence of a successful terminal result.
+        private static JArray fullLifecycle;
+        private static void FullActionResult(UnitAttack __instance, Kingmaker.UnitLogic.Commands.Base.UnitCommand.ResultType __result)
+        {
+            if (trackedFull == null || !ReferenceEquals(__instance,trackedFull)) return;
+            fullLifecycle.Add(new JObject { ["event"]="action", ["frame"]=UnityEngine.Time.frameCount,
+                ["command"]=Id19(__instance), ["result"]=__result.ToString(), ["reloads"]=inlineSteps.Count });
+        }
+
+        private static void FullAdvance(UnitAttack __instance, bool __result)
+        {
+            if (trackedFull == null || !ReferenceEquals(__instance,trackedFull)) return;
+            fullLifecycle.Add(new JObject { ["event"]="advance", ["frame"]=UnityEngine.Time.frameCount,
+                ["command"]=Id19(__instance), ["priorResult"]=__instance.Result.ToString(),
+                ["planRemaining"]=__instance.PlannedAttack != null, ["started"]=__result });
+        }
+
+        private static void FullInterrupt(Kingmaker.UnitLogic.Commands.Base.UnitCommand __instance)
+        {
+            if (trackedFull == null || !ReferenceEquals(__instance,trackedFull)) return;
+            var stack = new System.Diagnostics.StackTrace(false).GetFrames();
+            var callers = (stack ?? Array.Empty<System.Diagnostics.StackFrame>()).Select(f=>f.GetMethod())
+                .Where(m=>m != null && m.DeclaringType != null && m.DeclaringType.Namespace?.StartsWith("Kingmaker.") == true)
+                .Take(5).Select(m=>m.DeclaringType.Name+"."+m.Name);
+            fullLifecycle.Add(new JObject { ["event"]="interrupt", ["frame"]=UnityEngine.Time.frameCount,
+                ["command"]=Id19(__instance), ["priorResult"]=__instance.Result.ToString(),
+                ["finished"]=__instance.IsFinished, ["reloads"]=inlineSteps.Count, ["callers"]=new JArray(callers) });
+        }
+
+        private static void ObserveFullPayment(object __0, object __1)
+        {
+            if (trackedFull == null || __0 == null || !ReferenceEquals(Member(__0,"FullAttack"),trackedFull)) return;
+            var item = trackedFull.Executor.Body.PrimaryHand.MaybeWeapon;
+            inlineSteps.Add(new JObject { ["item"] = ItemProof(item), ["costCommitted"] = __1 != null && (bool)Member(__1,"AttachmentCommitted"),
+                ["succeeded"] = __1 != null && (bool)Member(__1,"Succeeded"),
+                ["uses"] = Uses(trackedFull.Executor), ["target"] = UnitName(trackedFull.Target), ["targetId"] = trackedFull.Target?.UniqueId,
+                ["frame"] = UnityEngine.Time.frameCount });
+        }
+
+        // Keep the original hasted case strict. The separate pure-class controls
+        // use the same receipt checks but must earn every attack without Haste.
+        private static bool CompleteLiveSequence(JObject row, string name)
+        {
+            return (string)row["commandResult"] == "Success" && LiveSequenceReceipts(row,name);
+        }
+
+        // Keep this independent of the terminal command check. A native action can
+        // resolve successfully, then be interrupted while its animation is ending.
+        private static bool FullActionResults(JObject row)
+        {
+            var events = row["lifecycle"] as JArray;
+            int planned = (int?)row["plannedAttacks"] ?? 0;
+            int count = 0, frame = -1;
+            if (events == null || planned < 2 || ((int?)row["commandId"] ?? 0) == 0) return false;
+            foreach (var e in events)
+            {
+                if ((int?)e["command"] != (int?)row["commandId"] || !((int?)e["frame"] >= frame)) return false;
+                frame = (int)e["frame"];
+                if ((string)e["event"] == "interrupt" && count != planned) return false;
+                if ((string)e["event"] != "action") continue;
+                if ((int?)e["reloads"] != count || ++count > planned ||
+                    (string)e["result"] != (count == planned ? "Success" : "None")) return false;
+            }
+            return count == planned;
+        }
+
+        private static bool LiveSequenceReceipts(JObject row, string name)
+        {
+            return (bool?)row["haste"] == true && CheckSequenceReceipts(row,name,1);
+        }
+
+        private static bool NaturalIteratives(JObject row,string name)
+        {
+            int level = (int?)row["alchemistLevel"] ?? 0;
+            return (level == 8 || level == 15) && (int?)row["bab"] == level*3/4 &&
+                (bool?)row["haste"] == false && CheckSequenceReceipts(row,name,0);
+        }
+
+        private static bool CheckSequenceReceipts(JObject row,string name,int bonus)
+        {
+            int bab = (int?)row["bab"] ?? 0;
+            int earned = 1 + (bab-1)/5 + bonus;
+            bool full = name == "full" || name == "offDuring";
+            bool repeats = name == "full" || name == "armDuring";
+            int paid = repeats ? earned-1 : 0;
+            var steps = row["reloads"] as JArray;
+            var rolls = row["boundRolls"] as JArray;
+            var order = row["earnedOrder"] as JArray;
+            if (bab < 6 || (bool?)row["onePistol"] != true ||
+                order == null || order.Count != earned || order.Any(o=>(string)o["hand"]!="primary") ||
+                (bool?)row["finishedInTime"] != true || (bool?)row["isFullAttack"] != true ||
+                (int?)row["plannedAttacks"] != earned ||
+                (int?)row["attackRolls"] != earned || (int?)row["reloadsAtChange"] != 0 ||
+                (bool?)row["fullBefore"] != full || (bool?)row["nextBefore"] != !full ||
+                (bool?)row["fullChanged"] != repeats || (bool?)row["nextChanged"] != !repeats ||
+                (bool?)row["acidChanged"] != true || (bool?)row["explodeChanged"] != false ||
+                (int?)row["changed"] == null || ((int?)row["usesBefore"] ?? -1) < paid ||
+                (int?)row["usesSpent"] != paid || (long?)row["fullAttackInfusions"] != paid ||
+                (long?)row["liveDischarges"] != paid+1 || !((int?)row["ammunitionBefore"]?["paperCartridges"] -
+                    (int?)row["ammunitionAfter"]?["paperCartridges"] == earned-1) ||
+                !(((string)row["itemBefore"]?["record"] ?? "").Contains(";modifier=1;")) ||
+                (int?)row["itemBefore"]?["loadedRounds"] != 1 ||
+                (int?)row["commandHash"] != (int?)row["commandId"] || ((int?)row["commandId"] ?? 0) == 0 ||
+                rolls == null || rolls.Count != earned || steps == null || steps.Count != earned-1) return false;
+            long last = 0;
+            var seen = new HashSet<int>();
+            for (int i=0; i<earned; i++)
+            {
+                var roll = rolls[i];
+                if (!BoundRoll(row,roll,i,i<=paid?"live":"ordinary") ||
+                    (long)roll["receiptId"] <= last || !seen.Add((int)roll["rollId"])) return false;
+                last = (long)roll["receiptId"];
+                if (i==0) continue;
+                var t = steps[i-1];
+                if ((bool?)t["succeeded"] != true || (bool?)t["costCommitted"] != repeats ||
+                    !((int?)t["frame"] >= (int?)row["changed"]) ||
+                    (int?)t["uses"] != (int?)row["usesBefore"]-Math.Min(i,paid) ||
+                    (string)t["targetId"] != (string)row["targetId"] ||
+                    (int?)t["item"]?["instanceHash"] != (int?)row["itemBefore"]["instanceHash"] ||
+                    (int?)t["item"]?["loadedRounds"] != 1 ||
+                    (string)t["item"]?["loadedAmmunition"] != "kmg.ammunition.paper-cartridge" ||
+                    (string)t["item"]?["layerStatus"] != (repeats?"Present":"Absent") ||
+                    repeats && (!((string)t["item"]["record"]??"").Contains(";modifier=2;") ||
+                        !((long?)t["item"]["deadlineTicks"] > (long?)t["item"]["observedTicks"]))) return false;
+            }
+            return true;
+        }
+
+        private IEnumerable<object> LiveFullChoices(UnitEntityData actor, UnitEntityData target, ItemEntityWeapon gun,
+            BlueprintAbilityResource pool, AmmunitionScope ammo, JObject rows, bool natural = false)
+        {
+            var set = ProductStatic(GunChemistRuntimeType,"Blueprints");
+            var mode = FullAttackArm(actor);
+            var next = Toggle(actor);
+            actor.Descriptor.AddFact((BlueprintFeature)Member(set,"ExplodingBullet"));
+            var explode = Owned(actor,(Kingmaker.UnitLogic.ActivatableAbilities.BlueprintActivatableAbility)Member(set,"ExplodingBulletToggle"));
+            var features = (System.Collections.IDictionary)Member(set,"ConversionFeatures");
+            var toggles = (System.Collections.IDictionary)Member(set,"ConversionToggles");
+            actor.Descriptor.AddFact((BlueprintFeature)features["acid-bomb"]);
+            foreach (var w in Frames(8)) yield return w;
+            var acid = Owned(actor,(Kingmaker.UnitLogic.ActivatableAbilities.BlueprintActivatableAbility)toggles[2]);
+            var observerPatch = Harmony12.HarmonyInstance.Create("KmgLoaderCompatHarness.FullChoices");
+            var settlement = Product(GunChemistRuntimeType).GetMethod("AfterReload",Any);
+            var action = typeof(UnitAttack).GetMethod("OnAction",Any);
+            var advance = typeof(UnitAttack).GetMethod("TryStartNextAttack",Any);
+            var interrupt = typeof(Kingmaker.UnitLogic.Commands.Base.UnitCommand).GetMethod("Interrupt",Any);
+            observerPatch.Patch(settlement,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("ObserveFullPayment",Any)));
+            try
+            {
+                observerPatch.Patch(action,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("FullActionResult",Any)));
+                observerPatch.Patch(advance,null,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("FullAdvance",Any)));
+                observerPatch.Patch(interrupt,new Harmony12.HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("FullInterrupt",Any)));
+                foreach (var name in new[] {"normal", "full", "armDuring", "offDuring"})
+                {
+                    Game.Instance.IsPaused = false;
+                    yield return GameSeconds(6.5);
+                    explode.IsOn = true;
+                    PrepareLoad(actor,gun,pool,next,true);
+                    bool full = name == "full" || name == "offDuring";
+                    if (full) mode.IsOn = true; else next.IsOn = true;
+                    var row = new JObject {
+                        ["alchemistLevel"] = actor.Descriptor.Progression.GetClassLevel(
+                            ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid)),
+                        ["bab"] = actor.Descriptor.Stats.BaseAttackBonus.ModifiedValue,
+                        ["haste"] = actor.Descriptor.Buffs.RawFacts.Any(b=>b.Blueprint.AssetGuid==NativeHasteBuff),
+                        ["onePistol"] = ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon,gun) &&
+                            actor.Body.SecondaryHand.MaybeItem == null,
+                        ["earnedOrder"] = Order17(actor), ["usesBefore"] = Uses(actor),
+                        ["fullBefore"] = mode.IsOn, ["nextBefore"] = next.IsOn,
+                        ["itemBefore"] = ItemProof(gun), ["targetId"] = target.UniqueId };
+                    rows[name] = row;
+                    int start = observer.Shots.Count;
+                    inlineSteps = new JArray();
+                    fullLifecycle = new JArray();
+                    trackedFull = new UnitAttack(target) { ForceFullAttack = true };
+                    row["commandId"] = Id19(trackedFull);
+                    foreach(var wait in BoundaryAttack(actor,trackedFull,row,ammo,new[] {gun}, (cmd, result) =>
+                    {
+                        if (result["changed"] != null || !observer.Shots.Skip(start).Any(p=>p.Key.Initiator==actor)) return;
+                        result["changed"] = UnityEngine.Time.frameCount;
+                        result["reloadsAtChange"] = inlineSteps.Count;
+                        acid.IsOn = true;
+                        if (name=="armDuring") mode.IsOn = true;
+                        if (name=="offDuring") next.IsOn = true;
+                        result["nextChanged"] = next.IsOn;
+                        result["fullChanged"] = mode.IsOn;
+                        result["acidChanged"] = acid.IsOn;
+                        result["explodeChanged"] = explode.IsOn;
+                    })) yield return wait;
+                    row["reloads"] = inlineSteps;
+                    var actual = DischargesSince(start,actor,gun,trackedFull);
+                    row["boundRolls"] = actual;
+                    row["lifecycle"] = fullLifecycle;
+                    row["receiptChecks"] = natural ? NaturalIteratives(row,name) : LiveSequenceReceipts(row,name);
+                    row["actionChecks"] = FullActionResults(row);
+                    Expect((bool)row["actionChecks"], "native action results "+name);
+                    row["valid"] = natural
+                        ? (bool)row["receiptChecks"] && (bool)row["actionChecks"] && (string)row["commandResult"] == "Success"
+                        : CompleteLiveSequence(row,name);
+                    Expect((bool)row["valid"], "inline live choice "+name);
+                    trackedFull = null;
+                }
+            }
+            finally
+            {
+                trackedFull = null;
+                inlineSteps = null;
+                fullLifecycle = null;
+                observerPatch.Unpatch(action,Harmony12.HarmonyPatchType.Postfix,observerPatch.Id);
+                observerPatch.Unpatch(advance,Harmony12.HarmonyPatchType.Postfix,observerPatch.Id);
+                observerPatch.Unpatch(interrupt,Harmony12.HarmonyPatchType.Prefix,observerPatch.Id);
+                mode.IsOn = next.IsOn = explode.IsOn = acid.IsOn = false;
+                observerPatch.Unpatch(settlement,Harmony12.HarmonyPatchType.Postfix,observerPatch.Id);
+            }
+        }
+
+        // An alternative timing witness for the hasted command's post-success interrupt.
+        // Same selection, payment and original-target assertions, no animation changes.
+        private IEnumerator<object> GunChemistIteratives()
+        {
+            var pairs = new JObject();
+            Record["iteratives"] = pairs;
+            foreach (int level in new[] { 15,8 })
+            {
+                Game.Instance.IsPaused = true;
+                var actor = BoundaryChemist(out var primary,out var resource,out var next,true,level);
+                var target = Dummy(actor,actor.Position + actor.OrientationDirection*5f);
+                var rows = new JObject { ["isolated"]=IsolateAttackWitnesses(actor,target) };
+                pairs["level"+level] = rows;
+                using (var ammo = new AmmunitionScope())
+                {
+                    ammo.Exactly(20,20,24);
+                    Game.Instance.IsPaused = false;
+                    yield return GameSeconds(0.5);
+                    PrepareLoad(actor,primary,resource,next,false);
+                    foreach (var w in FireHeld(actor,target,rows,"startCombat")) yield return w;
+                    foreach (var w in LiveFullChoices(actor,target,primary,resource,ammo,rows,true)) yield return w;
+                }
+            }
+        }
+
         private IEnumerator<object> GunChemistSequenceReloads()
         {
             Game.Instance.IsPaused = true;
@@ -612,7 +857,11 @@ namespace KmgLoaderCompatHarness
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
                 var haste = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(NativeHasteBuff);
-                var buff = chemist.Descriptor.AddBuff(haste, chemist, TimeSpan.FromMinutes(1));
+                var buff = chemist.Descriptor.AddBuff(haste, chemist, TimeSpan.FromMinutes(3));
+                foreach (var w in LiveFullChoices(chemist,target,primary,resource,ammo,rows)) yield return w;
+                Game.Instance.IsPaused=false;
+                yield return GameSeconds(6.5);
+                ammo.Exactly(20,20,24);
                 PrepareLoad(chemist, primary, resource, next, false);
                 chemist.Descriptor.Resources.Spend(resource, Uses(chemist) - 1);
                 FullAttackArm(chemist).IsOn = true;

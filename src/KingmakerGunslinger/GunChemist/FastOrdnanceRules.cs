@@ -72,6 +72,8 @@ namespace KingmakerGunslinger.GunChemist
     internal sealed class ReloadCast
     {
         internal readonly object Command, Actor, Item, Spell;
+        // Only the origin belongs to the command. The infusion and its modifiers are live preferences.
+        internal readonly bool Automatic;
         internal object Context { get; private set; }
         internal bool Ended { get; private set; }
         internal bool Committed { get; private set; }
@@ -79,12 +81,13 @@ namespace KingmakerGunslinger.GunChemist
         private bool claimed;
         internal ReloadOccasion Classification { get; private set; } = ReloadOccasion.Cancelled;
 
-        internal ReloadCast(object command, object actor, object item, object spell)
+        internal ReloadCast(object command, object actor, object item, object spell, bool automatic = false)
         {
             Command = command;
             Actor = actor;
             Item = item;
             Spell = spell;
+            Automatic = automatic;
         }
 
         internal bool Matches(object command, object actual, object supplied, object actor, object spell)
@@ -114,6 +117,14 @@ namespace KingmakerGunslinger.GunChemist
             return !ownsOrder && selected && sameBinding && current;
         }
 
+        // The caller checks any submitted binding before this point. An available slot alone
+        // never shows that the game issued the cast through automatic reload.
+        internal ReloadOccasion AutoUseStatus(bool selected, bool playerFaction, bool hasBinding, bool aiCommand)
+        {
+            if (!playerFaction || !(hasBinding || Automatic || aiCommand)) return ReloadOccasion.Background;
+            return selected ? ReloadOccasion.AutoUse : ReloadOccasion.Cancelled;
+        }
+
         // A handling step can provoke before the item transaction starts. Inspect
         // the same authority each time without pinning context or spending a claim.
         internal bool CanDeliver(object command, object actual, object supplied, object actor,
@@ -124,13 +135,14 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         internal ReloadOccasion Claim(object command, object actual, object supplied, object actor, object item,
-            object spell, bool player, bool? opening)
+            object spell, bool player, bool? opening, bool selectedAutoUse = false)
         {
             if (!CanDeliver(command, actual, supplied, actor, item, spell, opening))
                 return ReloadOccasion.Cancelled;
             Context = supplied;
             claimed = true;
             Classification = opening == true ? ReloadOccasion.Opening
+                : selectedAutoUse ? ReloadOccasion.AutoUse
                 : player ? ReloadOccasion.Manual : ReloadOccasion.Background;
             return Classification;
         }
@@ -161,10 +173,10 @@ namespace KingmakerGunslinger.GunChemist
         }
     }
 
-    internal enum ReloadOccasion { Manual, Opening, Inline, Background, Cancelled }
+    internal enum ReloadOccasion { Manual, Opening, Inline, Background, Cancelled, AutoUse }
 
-    // Only a command that began with the enhanced preference can buy an inline
-    // infusion. A paid round's use of the chain is independent of this decision.
+    // A selected standalone auto-reload prepares the next round just like a manual one.
+    // An opening or inline step must be usable now. Only the original sequence can repeat.
     internal static class InfuseFullAttackPolicy
     {
         internal static bool ShouldBuy(InfusionMode mode, ReloadOccasion occasion, bool fast,
@@ -172,7 +184,7 @@ namespace KingmakerGunslinger.GunChemist
         {
             if (mode == InfusionMode.None || occasion == ReloadOccasion.Background) return false;
             if (mode == InfusionMode.FullAttack && !fast) return false;
-            if (occasion == ReloadOccasion.Manual) return true;
+            if (occasion == ReloadOccasion.Manual || occasion == ReloadOccasion.AutoUse) return true;
             if (occasion == ReloadOccasion.Opening) return !allowanceSpent;
             return mode == InfusionMode.FullAttack && occasion == ReloadOccasion.Inline &&
                 FastOrdnanceRules.CanInfuseHere(originalSequence, allowanceSpent, canRepeat);

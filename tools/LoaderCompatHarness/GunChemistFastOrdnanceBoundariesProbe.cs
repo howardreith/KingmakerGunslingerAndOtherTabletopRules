@@ -38,7 +38,7 @@ namespace KmgLoaderCompatHarness
             "a killable disposable hostile (immortality released, 1 hp left); every attack roll a forced natural 19";
 
         private UnitEntityData BoundaryChemist(out ItemEntityWeapon pistol, out BlueprintAbilityResource resource,
-            out ActivatableAbility nextReload, bool companion)
+            out ActivatableAbility nextReload, bool companion, int level = 8)
         {
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
             var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
@@ -48,7 +48,7 @@ namespace KmgLoaderCompatHarness
             UnitEntityData chemist = companion ? StarterCompanion(Near(3f, 0f)) : PersistentWitness(Near(3f, 0f));
             chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
             chemist.Descriptor.Stats.Dexterity.BaseValue = 18;
-            Level(chemist, alchemist, archetype, 8);
+            Level(chemist, alchemist, archetype, level);
             chemist.Descriptor.AddFact((BlueprintFeature)Member(set, "FastOrdnance"));
             var rapid = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(RapidReloadPistolFeat);
             if (rapid != null && !chemist.Descriptor.HasFact(rapid)) chemist.Descriptor.Progression.Features.AddFeature(rapid);

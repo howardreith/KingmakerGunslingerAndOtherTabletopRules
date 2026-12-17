@@ -488,6 +488,25 @@
       "approvedHash": "a7d5d81c98583fe604c4232806829dc3561af2fa88a2e801331674a0b95cebd2"
     },
     {
+      "key": "craft-ammunition",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/craft-ammunition.png",
+      "sourceSha256": "3273304df46fe7bf1b9503914ea45614fb772e527c84c4e26e1b790a058fbe13",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/craft-ammunition.png",
+      "exportSha256": "0101f9defa869def07ffe9f981c4dfc0e71ef4f28c7e1938beb1befb720a1f60",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/craft-ammunition.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "craft-basic-ammunition",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/craft-basic-ammunition.png",
       "sourceSha256": "2eb9111e53538cbdddd626269d3feeb98dabe95c2564e82ec62c0128a610a046",

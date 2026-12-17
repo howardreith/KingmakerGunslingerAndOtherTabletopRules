@@ -16,8 +16,10 @@ when an infusion runs out.
 ## Your first craft: Flare or Dragon's Breath Cartridges
 
 1. **Prepare.** Keep a Gunsmith's Kit in the party inventory, and be out of combat.
-2. **Craft.** Use **Craft Flare Cartridges** (20 for 20 gp) or **Craft Dragon's Breath Cartridges** (20 for 80 gp) from
-   the action bar.
+2. **Open Craft Ammunition.** Look for the plain tool wallet in Abilities. It holds Basic Ammunition, Paper
+   Cartridges, Flare Cartridges (20 for 20 gp) and Dragon's Breath Cartridges (20 for 80 gp). Choose a recipe
+   to craft a batch. You can also drag a favorite recipe to its own action bar slot.
+   Existing recipe shortcuts continue to use the same allowance as the menu.
 3. **One batch per rest.** Each crafter makes one batch of ammunition per rest, shared with the Paper Cartridge and
    basic ammunition recipes. Retraining preserves a spent allowance. Resting lets that crafter make a new batch. You keep the cartridges you already made.
 4. **Where they come from.** Alchemical cartridges are never sold by merchants, never found as loot and cannot be sold;
@@ -40,10 +42,10 @@ when an infusion runs out.
 Alchemical ordnance replaces bombs and counts as bombs for compatible Alchemist discoveries.
 The separate **Infusion** discovery lets you share extracts. You can infuse ammunition without it.
 
-1. **Choose a mode.** Switch on **Infuse Reloads** for manual reloads and automatic opening reloads.
-   The setting stays on between attacks. Switch it off for ordinary reloads. Changing modes leaves a loaded round intact.
-   You can prepare a paid round manually even if you already fired one this round. It keeps its own expiry time while
-   you wait. A background reload without your attack order uses ordinary ammunition and leaves your preference on.
+1. **Choose a mode.** Turn on **Infuse Reloads**. Right-click **Reload Firearm** once if you want automatic
+   reloads. Both settings stay on between fights while you have uses left. Change your discovery, such as
+   **Exploding Bullet**, whenever you like. Each reload uses your choices when it completes.
+   Turning infusion off leaves automatic reload on. A round you already loaded keeps its original effects.
 2. **Reload.** Each successful infusion costs the selected ammunition and one daily use, with no extra action.
    Both buttons show the same number of uses left. The maximum is Alchemist level plus Intelligence modifier, at least zero.
    Clear Misfire draws from this pool too. At zero both modes switch off. Your last paid shot still works.
@@ -73,11 +75,11 @@ A loaded Dragon’s Breath cartridge can only fire through the cone action. Chan
 
 ## Before ordering an attack
 
-Check the attack count and reload cost when targeting. A pistol with matching Rapid Reload still takes a move
+Check **Reload Firearm** for the next supply and its cost. A pistol with matching Rapid Reload still takes a move
 action to reload with loose powder and ball. If you have another attack, select Paper or Flare, have stock
 and a legal loading hand, and set **Reload Firearm** to auto-use for a free follow-up. The game never selects
 an expensive supply for you. Dragon’s Breath uses its own cone action. An independently loaded legal hand can
-still fire. A reaction, misfire or lost target can change the result after the preview.
+still fire. A reaction, misfire or lost target can interrupt the attack.
 
 Read each hand’s current load separately from the next supply and price. Selecting Paper while a paid Basic
 round is loaded keeps that Basic shot. If it misses, an earned second attack can use an ordinary Paper reload
@@ -87,7 +89,7 @@ and any alternative attack the character can actually make.
 
 If the enemy dies before an automatic opening reload acts, it stops without spending Move. A single attack can use at most one alternative when neither pistol can fire. For two loaded pistols, check the **Next reload** line for each hand. The generic casting-time field can say Free while the reload action is unavailable.
 
-The tool wallet marks a craft action. Its upper-right picture shows the product. The standalone item pictures
+The plain tool wallet opens the crafting menu. Each recipe has a small product picture in the upper right. The standalone item pictures
 identify inventory and ammunition selection. Both special cartridges are player-manufactured only.
 
 ## Reading the weapon tooltip
@@ -115,8 +117,11 @@ without Gun Chemist adds 4 to that wielder's threshold. Dragon's Breath uses the
   against the original target. **Infuse Full Attack** includes the opening reload and buys each eligible reload
   between swings for one use. **Infuse Reloads** keeps those later reloads ordinary even if you know Fast Ordnance.
   The two modes exclude each other. Neither adds attacks or shortens a reload.
+  Changing a mode affects future purchases. A loaded round keeps its effect and original expiry time.
 - An ordinary first shot stays ordinary. A paid first shot costs nothing more to fire. Switching modes, changing
   weapons and starting another command never reset the round limit. Losing the original target or interrupting
   the attack ends that attack’s repeat permission. The selected mode stays on while you have uses left.
-- For a later round, you can manually prepare another infusion after firing. It waits on the original item
-  until the wielder can fire it or the infusion expires. Unattended reloads skip that extra charge.
+- After firing, a manual or automatic reload between attacks can prepare an infusion for the next round.
+  It costs one use immediately and waits on that item until you can fire it or the infusion expires.
+  If you have already used this round’s infused shot, an automatic reload needed to start a new attack
+  loads an ordinary round so you can still attack.

@@ -6,13 +6,15 @@ using System.Security.Cryptography;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Blueprints.Items;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Abilities.Components;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace KmgLoaderCompatHarness
 {
     /// <summary>
-    /// Gun Chemist effort 7: the mission paintings in the running game. Each of the twenty-one exact consumers carries the
+    /// Gun Chemist effort 7: the mission paintings in the running game. Each of the twenty-two exact consumers carries the
     /// project sprite cached for its key (ProjectAssetIcons.RequireIcon, the same object), a 128 px sprite; and each
     /// installed assets/icons/&lt;key&gt;.png has the canonical export bytes.
     /// </summary>
@@ -32,6 +34,7 @@ namespace KmgLoaderCompatHarness
             { "8883c49f6f70416e8d738c0eeaff86e7", "exploding-bullet" }, // KMG.GunChemist.ExplodingBullet.Ability
             { "0f0b75f2f4774f4c9c0ceaf1f2f59fcf", "fast-ordnance" }, // KMG.GunChemist.FastOrdnance.Feature
             { "dba06ba51f644a30b3f298b685bade28", "fast-ordnance" }, // KMG.GunChemist.InfuseFullAttack.Ability
+            { "ad3bd5d24e5844d89181eb660efad9c2", "craft-ammunition" }, // KMG.GunChemist.CraftAmmunition
             { "8d7bb3a3e9444600b636fa58076a219b", "craft-basic-ammunition" }, // KMG.Gunsmithing.CraftBasicAmmunition
             { "936ffac5400b46b3a72fe503e0947288", "craft-paper-cartridges" }, // KMG.Gunsmithing.CraftPaperCartridges
             { "e6c23c180ca84b4aad231691849e7b90", "flare-cartridge" }, // KMG.GunChemist.FlareCartridge
@@ -48,6 +51,7 @@ namespace KmgLoaderCompatHarness
             { "alchemical-ordnance", "74be9c765c8d113c49643f47b3e31e74fbef39b25ca595ad60b5f12f7cfd5613" },
             { "cartridge-savant", "2293fb3628de92d40df22b91cb03b8b3246d5c53645c1ccb55d97d732f1b371e" },
             { "chemical-stability", "03eef1f3a1a3ef40b8d78bf02bf7a697b8dd1ee8832e32cce244ea583920a937" },
+            { "craft-ammunition", "0101f9defa869def07ffe9f981c4dfc0e71ef4f28c7e1938beb1befb720a1f60" },
             { "craft-basic-ammunition", "692d04e4398710e7e176ef31c31ec3bd2a3740588380a57473112bbdba3fe87b" },
             { "craft-paper-cartridges", "c10d0cebef7b02aec6e395f264c5a6f1061ce164f055f60d590f25191b10fb62" },
             { "craft-flare-cartridges", "922bd91ce9e6c00675c3bc3b1b7d25af0809af6efb7c13be5f926a640530f10f" },
@@ -99,13 +103,23 @@ namespace KmgLoaderCompatHarness
                 }
             }
             var slinger = SpawnFriendly("CraftIconControl", Near(-2f, 2f));
+            var menu = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("ad3bd5d24e5844d89181eb660efad9c2");
+            Record["unrelatedHasWallet"] = slinger.Descriptor.Abilities.GetAbility(menu) != null;
+            Expect(!(bool)Record["unrelatedHasWallet"],"unrelated character received crafting menu");
             Level(slinger, Blueprint<Kingmaker.Blueprints.Classes.BlueprintCharacterClass>("class"), null, 1);
             var regular = new JArray();
             Record["gunslingerRecipes"] = regular;
-            foreach (string guid in new[] { "8d7bb3a3e9444600b636fa58076a219b", "936ffac5400b46b3a72fe503e0947288" })
+            var recipes = new[] { "8d7bb3a3e9444600b636fa58076a219b", "936ffac5400b46b3a72fe503e0947288",
+                "a925d532c00d46d69056d38cce4813d5", "4aa939484d6e4300a4ca821780d8a731" };
+            var variants = menu?.ComponentsArray.OfType<AbilityVariants>().SingleOrDefault();
+            Expect(menu != null && slinger.Descriptor.Abilities.GetAbility(menu) != null &&
+                !menu.Hidden && menu.ComponentsArray.Length == 1 && variants != null &&
+                variants.Variants.Select(v => v.AssetGuid).SequenceEqual(recipes), "ordinary Gunslinger crafting menu");
+            foreach (string guid in recipes)
             {
-                var bp = ResourcesLibrary.TryGetBlueprint<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility>(guid);
+                var bp = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(guid);
                 var fact = slinger.Descriptor.Abilities.GetAbility(bp);
+                Expect(bp.Parent == menu && bp.Hidden && bp.ActionBarAutoFillIgnored, "duplicate craft action " + guid);
                 Expect(fact != null && ReferenceEquals(fact.Blueprint.Icon,
                     icons.GetMethod("RequireIcon", Any).Invoke(null, new object[] { GunChemistIconConsumers[guid] })),
                     "ordinary Gunslinger missing exact craft action " + guid);

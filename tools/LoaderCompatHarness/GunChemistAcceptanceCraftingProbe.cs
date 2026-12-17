@@ -95,7 +95,11 @@ namespace KmgLoaderCompatHarness
             Ability fact = crafter.Descriptor.Abilities.GetAbility(recipe);
             row["hasRecipe"] = fact != null;
             if (fact == null) yield break;
-            var data = new AbilityData(fact);
+            var parent = recipe.Parent == null ? null : crafter.Descriptor.Abilities.GetAbility(recipe.Parent);
+            row["recipeMenu"] = parent?.Blueprint.AssetGuid;
+            Expect((string)row["recipeMenu"] == "ad3bd5d24e5844d89181eb660efad9c2", "missing native Craft Ammunition menu");
+            if (parent == null) yield break;
+            var data = new AbilityData(parent.Data, recipe);
             row["availableForCast"] = data.IsAvailableForCast;
             var command = new UnitUseAbility(data, new TargetWrapper(crafter));
             Game.Instance.IsPaused = false;

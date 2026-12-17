@@ -2381,6 +2381,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.dual-preview", GunChemistOrdnanceTests.DualPreview),
             Case("gun-chemist.c22-current-refusal", GunChemistOrdnanceTests.CurrentAttackReason),
             Case("gun-chemist.c20-SubmittedBackground", GunChemistOrdnanceTests.SubmittedBackground),
+            Case("gun-chemist.selected-automatic-reload", GunChemistOrdnanceTests.SelectedAutomaticReload),
             Case("gun-chemist.c19-FailedDelivery", GunChemistOrdnanceTests.FailedDelivery),
             Case("gun-chemist.c19-DeferredTarget", GunChemistOrdnanceTests.DeferredTarget),
             Case("gun-chemist.c19-ConditionalSingle", GunChemistOrdnanceTests.ConditionalSingle),

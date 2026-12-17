@@ -149,6 +149,71 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        internal static void SelectedAutomaticReload()
+        {
+            // Keep one right-click selection while changing modes and modifiers on consecutive reloads.
+            object actor = new object(), slot = new object();
+            var item = new PistolInstance("same");
+            var uses = new MemoryUses(2);
+            var stock = new Inventory(0, 0, 5, 0, 0);
+            var carrier = new MemoryCarrier();
+            var modes = new[] { InfusionMode.None, InfusionMode.NextReload, InfusionMode.None,
+                InfusionMode.FullAttack, InfusionMode.FullAttack };
+            int[] balances = { 2, 1, 1, 0, 0 };
+            for (int i = 0; i < modes.Length; i++)
+            {
+                object command = new object(), context = new object();
+                var cast = new ReloadCast(command, actor, item, slot, i == 3);
+                bool selected = cast.AutoUseStatus(true, true, i != 3, false) == ReloadOccasion.AutoUse;
+                var purpose = cast.Claim(command, context, context, actor, item, slot, false, null, selected);
+                Assertions.Equal(ReloadOccasion.AutoUse, purpose, "selected refill without a pending attack");
+                Assertions.Equal(ReloadOccasion.Cancelled, cast.Claim(command, context, context, actor, item, slot,
+                    false, null, selected), "the same cast cannot charge twice");
+                bool buy = InfuseFullAttackPolicy.ShouldBuy(modes[i], purpose, true, false, i == 1, false);
+                var choice = OrdnanceReloadPolicy.Decide(true, buy, uses.Remaining);
+                int modifier = i == 1 ? OrdnanceModifierCodes.ExplodingBullet : OrdnanceModifierCodes.Acid;
+                var record = OrdnanceInfusionRecord.Create("chemist", 8, 4, modifier, 0, 1000 + i);
+                var store = new StateStore(FirearmState.CreateEmpty());
+                var result = new FirearmReloadTransactionService().TryReloadRounds(store, stock,
+                    FirearmStateRules.CreateForDefinition(FirearmDefinitions.CreateEarlyPistol()),
+                    ReloadAmmunitionProfileCatalog.PaperCartridge, 1, choice == OrdnanceReloadChoice.Infuse
+                        ? new OrdnanceInfusionAttachment(carrier, item, record, uses) : null);
+                bool paid = i == 1 || i == 3;
+                Assertions.True(result.Succeeded && result.AttachmentCommitted == paid, "current toggle at reload");
+                Assertions.Equal(balances[i], uses.Remaining, "one debit per live preparation");
+                Assertions.Equal(4 - i, stock.Count(ReloadInventoryComponent.PaperCartridge), "one selected supply");
+                if (paid)
+                    Assertions.Equal(modifier, carrier.Read(item).Record.ModifierCode, "modifier at this reload");
+                else
+                    Assertions.Equal(OrdnanceCarrierStatus.Absent, carrier.Read(item).Status, "ordinary refill");
+                if (i == 1)
+                    Assertions.Equal(OrdnanceDischargeDecision.WithheldRoundAllowance,
+                        OrdnanceInfusionService.Evaluate(carrier, item, 1002, true, false).Decision,
+                        "a preparation never grants another shot this round");
+                var shot = OrdnanceInfusionService.Evaluate(carrier, item, 1007 + i, false, false);
+                Assertions.Equal(paid ? OrdnanceDischargeDecision.LiveDischarge : OrdnanceDischargeDecision.Ordinary,
+                    shot.Decision, "next legal shot");
+                OrdnanceInfusionService.CommitFiredShot(carrier, item, shot);
+            }
+
+            object c = new object(), context2 = new object();
+            var known = new ReloadCast(c, actor, item, slot, true);
+            Assertions.Equal(ReloadOccasion.Cancelled, known.AutoUseStatus(false, true, false, false), "withdrawn dual refill");
+            Assertions.Equal(ReloadOccasion.Cancelled, known.AutoUseStatus(false, true, true, false), "withdrawn bound refill");
+            Assertions.Equal(ReloadOccasion.Background, known.AutoUseStatus(true, false, true, true), "foreign AI");
+            Assertions.Equal(ReloadOccasion.Cancelled, known.Claim(c, context2, context2, actor, item, slot,
+                false, false, true), "a lost opener cannot fall back to preparation");
+            Assertions.Equal(ReloadOccasion.Opening, known.Claim(c, context2, context2, actor, item, slot,
+                false, true, true), "an accepted attack retains opening restrictions");
+            var manual = new ReloadCast(c, actor, item, slot);
+            Assertions.Equal(ReloadOccasion.Background, manual.AutoUseStatus(true, true, false, false), "selected slot alone");
+            Assertions.Equal(ReloadOccasion.AutoUse, manual.AutoUseStatus(true, true, false, true), "brain-created reload");
+            Assertions.Equal(ReloadOccasion.Cancelled, manual.AutoUseStatus(false, true, false, true), "withdrawn AI refill");
+            Assertions.Equal(ReloadOccasion.Background, manual.AutoUseStatus(false, true, false, false), "manual exempt");
+            Assertions.Equal(ReloadOccasion.Manual, manual.Claim(c, context2, context2, actor, item, slot,
+                true, null, false), "explicit manual use of the same slot");
+        }
+
         internal static void SubmittedBackground()
         {
             object actor = new object(), item = new object(), spell = new object(), context = new object(), command = new object();
@@ -448,9 +513,6 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(AutomaticAttackPolicy.CanFollowOpeningReload(false, true, true, true, true), "move plus standard");
             Assertions.False(AutomaticAttackPolicy.CanFollowOpeningReload(false, true, true, false, false), "reload only");
             Assertions.False(AutomaticAttackPolicy.CanFollowOpeningReload(false, true, true, true, false), "move spent");
-            Assertions.True(AutomaticAttackPolicy.RefreshOrder(1, 2, 3, 3), "stance changed");
-            Assertions.False(AutomaticAttackPolicy.RefreshOrder(1, 1, 3.1f, 3), "no render loop rule");
-            Assertions.True(AutomaticAttackPolicy.RefreshOrder(1, 1, 3.25f, 3), "provider refresh");
         }
 
         internal static void PublicationRollback()

@@ -72,10 +72,10 @@ namespace KmgLoaderCompatHarness
                 }
                 if (playerOnly)
                 {
-                    rows["inputRoute"]=handlerOnly24?"handler only":"pointer hover and handler";
-                    foreach (object step in Round2Step("desktop",rows,()=>PlayerFollowUps(rows,ammunition,rapid))) yield return step;
+                    rows["inputRoute"]="handler only";
+                    foreach (object step in Round2Step("handler",rows,()=>PlayerFollowUps(rows,ammunition,rapid))) yield return step;
                     // Counter and impact checks have their own outcomes and fixture.
-                    rows[handlerOnly24?"handlerCompleted":"desktopCompleted"]=rows["desktopFault"]==null &&
+                    rows["handlerCompleted"]=rows["handlerFault"]==null &&
                         (bool?)rows["playerOrders"]?["chemist-basic"]?["handled"]==true;
                     Game.Instance.IsPaused = false;
                     ammunition.Exactly(20, 20, 20);
@@ -88,7 +88,7 @@ namespace KmgLoaderCompatHarness
                         !Game.Instance.Player.MainCharacter.Value.IsInCombat,30);
                     foreach (var w in Round2Step("party",rows,()=>Counters22(chemist,pistol,resource,ammunition,rows))) yield return w;
                     Expect(rows["partyFault"]==null && rows["counters"]?["rest"]!=null,"missing independent rest observation");
-                    Expect((bool)rows[handlerOnly24?"handlerCompleted":"desktopCompleted"],"missing Basic handler click");
+                    Expect((bool)rows["handlerCompleted"],"missing Basic handler click");
                     yield break;
                 }
                 // Warm-up: an ordinary single shot starts combat.
@@ -360,10 +360,8 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        // Move only inside the foreground disposable player. Never synthesize a desktop
-        // click or steal focus. Restore a pointer we still own after the native click.
-        // Only the first proven player window can own this interaction.
-        // Never rebase a failed interaction onto another app or a moved pointer.
+        // Keep the original in-memory guard and readers for regression checks of archived
+        // desktop evidence. Live tests no longer take desktop input or move a pointer.
         private sealed class Foreground24
         {
             internal long Window;
@@ -400,115 +398,12 @@ namespace KmgLoaderCompatHarness
             return second && dispose;
         }
 
-        private sealed class Pointer22 : IDisposable
-        {
-            [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
-            private struct Point { internal int x,y; }
-            [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
-            private struct Rect { internal int l,t,r,b; }
-            [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
-            [System.Runtime.InteropServices.DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
-            [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetCursorPos(out Point point);
-            [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetCursorPos(int x,int y);
-            [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref Point point);
-            [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out Rect rect);
-            private readonly Foreground24 guard = new Foreground24();
-            private Point original;
-            private bool moved, disposed;
-            private static bool aborted;
-            internal string Status => guard.Failure ?? (aborted ? "interaction-aborted" : "own-foreground-window");
-            private bool Stop(string reason) { aborted=true; return guard.Stop(reason); }
-            internal bool Ready()
-            {
-                if (aborted || disposed) return false;
-                IntPtr candidate=GetForegroundWindow();
-                uint pid;
-                Point now;
-                if (candidate==IntPtr.Zero || GetWindowThreadProcessId(candidate,out pid)==0 ||
-                    !GetCursorPos(out now)) return Stop("unverified-window-or-pointer");
-                bool first = guard.Window==0;
-                if (!guard.Check(candidate.ToInt64(),pid,(uint)System.Diagnostics.Process.GetCurrentProcess().Id,
-                    Application.isFocused,now.x,now.y) || GetForegroundWindow()!=candidate)
-                    return Stop("changed-window");
-                if (first) original=now;
-                return true;
-            }
-            internal bool Move(Vector3 point)
-            {
-                Rect rect;
-                if (!Ready()) return false;
-                var window=new IntPtr(guard.Window);
-                if (!GetClientRect(window,out rect) || Screen.width<=0 || Screen.height<=0) return Stop("client");
-                var p = new Point { x=Mathf.RoundToInt(point.x * rect.r / Screen.width),
-                    y=Mathf.RoundToInt((Screen.height - 1 - point.y) * rect.b / Screen.height) };
-                if (p.x < 30 || p.y < 30 || p.x >= rect.r-30 || p.y >= rect.b-30) return false;
-                if (!ClientToScreen(window,ref p) || !Ready() || !SetCursorPos(p.x,p.y)) return Stop("move-refused");
-                guard.Sent(p.x,p.y);
-                moved=true;
-                return Ready();
-            }
-            public void Dispose()
-            {
-                if (!disposed && moved && Ready() && !SetCursorPos(original.x,original.y)) Stop("restore-refused");
-                disposed=true;
-            }
-        }
-
         internal static bool HasControl23(JObject row)
         {
             return !string.IsNullOrWhiteSpace((string)row?["cursor"]) &&
                 (bool?)row["cursorReadback"]?["visible"]==true;
         }
 
-        private static UnitEntityData Hit22()
-        {
-            var hit = Game.Instance.DefaultPointerController?.PointerOn;
-            return hit == null ? null : hit.GetComponentInParent<Kingmaker.View.UnitEntityView>()?.EntityData;
-        }
-        private static JObject Cursor22(UnitEntityData actor, UnitEntityData target)
-        {
-            var game = Game.Instance;
-            var native = Kingmaker.UI.AbilityTarget.PCCursor.Instance.Text;
-            var display = Product(PreviewType + "+DesktopLabel");
-            var text = display.GetField("caption",Any).GetValue(null) as TMPro.TextMeshProUGUI;
-            if (native.gameObject.activeInHierarchy || text == null) text = native;
-            var canvas = text.canvas;
-            var chain = new JArray();
-            float alpha = text.color.a * text.canvasRenderer.GetAlpha();
-            bool enabled = canvas != null && canvas.isActiveAndEnabled;
-            for(var tr = text.transform; tr != null; tr = tr.parent)
-            {
-                var group = tr.GetComponent<CanvasGroup>();
-                if (group != null && group.enabled) alpha *= group.alpha;
-                var c = tr.GetComponent<Canvas>();
-                if (c != null && !c.isActiveAndEnabled) enabled = false;
-                chain.Add(new JObject{["name"]=tr.name,["active"]=tr.gameObject.activeInHierarchy,
-                    ["alpha"]=group?.alpha,["canvas"]=c?.enabled});
-            }
-            var cam = canvas == null || canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-            var bounds = text.textBounds;
-            var lo = RectTransformUtility.WorldToScreenPoint(cam,text.transform.TransformPoint(bounds.min));
-            var hi = RectTransformUtility.WorldToScreenPoint(cam,text.transform.TransformPoint(bounds.max));
-            var selected = game.UI.SelectionManagerPC.SelectedUnits;
-            var source = display.GetField("source",Any).GetValue(null) as UnitEntityData;
-            var panel=display.GetField("panel",Any).GetValue(null) as RectTransform;
-            bool intercepts=panel!=null && panel.GetComponentsInChildren<UnityEngine.UI.Graphic>(true).Any(g=>g.raycastTarget);
-            return new JObject {
-                ["frame"]=Time.frameCount,["selected"]=new JArray(selected.Select(a=>a.UniqueId)),
-                ["panel"]=panel!=null && panel.gameObject.activeInHierarchy,["intercepts"]=intercepts,
-                ["clipped"]=text.isTextOverflowing,
-                ["actor"]=actor.UniqueId,["target"]=target.UniqueId,["hit"]=UnitName(Hit22()),
-                ["source"]=UnitName(source),["focused"]=Application.isFocused,["paused"]=game.IsPaused,
-                ["gamepad"]=game.IsControllerGamepad,["inGui"]=Kingmaker.Controllers.Clicks.PointerController.InGui,
-                ["cursorTarget"]=UnitName((UnitEntityData)Member(game.CursorController,"m_UnitData")),
-                ["position"]=Input.mousePosition.ToString(),["ancestors"]=chain,
-                ["cursorType"]=source==null?"unconfirmed":"AttackCursor",["nativeActive"]=native.gameObject.activeInHierarchy,
-                ["active"]=text.isActiveAndEnabled,["canvas"]=enabled,["alpha"]=alpha,["culled"]=text.canvasRenderer.cull,
-                ["rawText"]=native.text,["text"]=text.text,["emitted"]=(string)display.GetField("emitted",Any).GetValue(null),
-                ["bounds"]=new JArray(lo.x,lo.y,hi.x,hi.y),["screen"]=new JArray(Screen.width,Screen.height),
-                ["onScreen"]=hi.x>lo.x && hi.y>lo.y && lo.x>=0 && lo.y>=0 && hi.x<=Screen.width && hi.y<=Screen.height
-            };
-        }
         internal static bool Visible22(JObject ui, string actor, string target, string expected)
         {
             return !string.IsNullOrEmpty(actor) && !string.IsNullOrEmpty(target) && !string.IsNullOrEmpty(expected) &&
@@ -535,13 +430,6 @@ namespace KmgLoaderCompatHarness
                 ["banners"]=Counter(Eligibility17,"BannerCount")
             };
         }
-        private bool handlerOnly24;
-
-        private bool HandlerTarget24(Pointer22 pointer,UnitEntityData target)
-        {
-            return handlerOnly24 || pointer.Ready() && ReferenceEquals(Hit22(),target);
-        }
-
         // The isolated handler fixture reads the decision directly using the
         // engine's actual hand sequence. This is never emitted or rendered evidence.
         private void Decision24(UnitEntityData actor,ItemEntityWeapon main,ItemEntityWeapon off,
@@ -552,8 +440,7 @@ namespace KmgLoaderCompatHarness
             var b=off==null?null:ItemProof(off);
             var order=Order17(actor);
             // The public estimate includes the native additional-limb scan after
-            // EnumerateAttacks. Read the estimate it just published in this handler-only
-            // process. Never warm the cursor or enter this branch for a desktop test.
+            // EnumerateAttacks. Read the estimate it just published.
             int count=UnitAttack.EstimateFullAttacks(actor);
             object recent=Product(PreviewType).GetField("Recent",Any).GetValue(null);
             object[] args={actor,null};
@@ -573,126 +460,7 @@ namespace KmgLoaderCompatHarness
 
         private string DecisionText24(JObject row,string key)
         {
-            return handlerOnly24 ? (string)row[key+"Decision"]?["label"] : (string)row[key];
-        }
-
-        private IEnumerable<object> Hover22(UnitEntityData actor,UnitEntityData target, ItemEntityWeapon main,
-            ItemEntityWeapon off,AmmunitionScope stock, JObject row,string key,string name,Pointer22 pointer)
-        {
-            if (handlerOnly24) { Decision24(actor,main,off,stock,row,key); yield break; }
-            var rig = UnityEngine.Object.FindObjectOfType<Kingmaker.View.CameraRig>();
-            if (rig == null || rig.Camera == null) throw new InvalidOperationException("Missing desktop camera");
-            if (!pointer.Ready())
-            {
-                row[key+"Readback"]=new JObject {["visible"]=false,["desktop"]=pointer.Status,["focused"]=Application.isFocused};
-                row[key]=JValue.CreateNull();
-                yield break;
-            }
-            rig.ScrollToImmediately((actor.Position+target.Position)*0.5f);
-            for(int i=0; i<4; i++) yield return null;
-            var a = HoverState22(actor,stock);
-            var ma=ItemProof(main);
-            var oa=off==null?null:ItemProof(off);
-            var attempts = new JArray();
-            // Leave the unit between observations so the normal input controller
-            // has to acquire the new target and calculate its own estimate.
-            bool parked = false;
-            bool left = false;
-            int first = -1;
-            bool held = false;
-            var start = Input.mousePosition;
-            bool InViewport(Vector3 p) => p.x>60 && p.x<Screen.width-60 && p.y>100 && p.y<Screen.height-80;
-            bool InGame() => InViewport(Input.mousePosition) && !Kingmaker.Controllers.Clicks.PointerController.InGui &&
-                !Game.Instance.IsControllerGamepad && Kingmaker.UI.Group.GroupController.Instance?.FullScreenEnabled!=true;
-            bool Hidden()
-            {
-                var panel=Product(PreviewType+"+DesktopLabel").GetField("panel",Any).GetValue(null) as RectTransform;
-                return panel==null || !panel.gameObject.activeInHierarchy;
-            }
-            for (int i=0;i<3 && pointer.Ready();i++)
-            {
-                if (InGame() && Hit22()==null && Hidden()) { left=true; break; }
-                parked |= pointer.Move(new Vector3(Screen.width*(i==0 ? .33f : .63f),Screen.height*.63f,0));
-                for(int j=0;j<5 && pointer.Ready();j++) yield return null;
-            }
-            if (left && pointer.Ready())
-            {
-                var mouse=Input.mousePosition;
-                foreach(float height in new[]{.85f,.45f,1.15f,.15f})
-                {
-                    if(!pointer.Ready() || !InGame() || (Input.mousePosition-mouse).sqrMagnitude>1f) break;
-                    Vector3 a0=rig.Camera.ScreenToWorldPoint(new Vector3(mouse.x,mouse.y,1f));
-                    Vector3 a1=rig.Camera.ScreenToWorldPoint(new Vector3(mouse.x,mouse.y,50f));
-                    if(Mathf.Abs(a1.y-a0.y)<0.001f) break;
-                    var point=target.Position+Vector3.up*height;
-                    var intercept=a0+(a1-a0)*((point.y-a0.y)/(a1.y-a0.y));
-                    if((point-intercept).sqrMagnitude>35f*35f) break;
-                    rig.ScrollToImmediately(rig.GetPosition()+point-intercept);
-                    first=-1;
-                    for(int i=0;i<15 && pointer.Ready();i++)
-                    {
-                        yield return null;
-                        if(!InGame() || !ReferenceEquals(Hit22(),target)) { first=-1; continue; }
-                        if(first<0) first=Time.frameCount;
-                        if(Time.frameCount-first>=4) { held=true; break; }
-                    }
-                    attempts.Add(new JObject { ["route"]="camera",["height"]=height,["hit"]=UnitName(Hit22()),
-                        ["pointer"]=Input.mousePosition.ToString(),["projected"]=rig.Camera.WorldToScreenPoint(point).ToString(),
-                        ["frame"]=Time.frameCount });
-                    if(held) break;
-                }
-                if (!held && pointer.Ready() && InGame())
-                {
-                    // The camera may be clamped near a boundary. Use the actual
-                    // projected unit, never a fabricated hit or collider.
-                    foreach(float height in new[]{.85f,.35f,1.25f})
-                    {
-                        var point=rig.Camera.WorldToScreenPoint(target.Position+Vector3.up*height);
-                        if(!InViewport(point) || !pointer.Move(point)) continue;
-                        parked=true;
-                        first=-1;
-                        for(int i=0;i<15 && pointer.Ready();i++)
-                        {
-                            yield return null;
-                            if(!InGame() || !ReferenceEquals(Hit22(),target)) { first=-1; continue; }
-                            if(first<0) first=Time.frameCount;
-                            if(Time.frameCount-first>=4) { held=true; break; }
-                        }
-                        attempts.Add(new JObject { ["route"]="projection",["height"]=height,["hit"]=UnitName(Hit22()),
-                            ["pointer"]=Input.mousePosition.ToString(),["projected"]=point.ToString(),["frame"]=Time.frameCount });
-                        if(held) break;
-                    }
-                }
-            }
-            var ui = Cursor22(actor,target);
-            row[key+"Readback"] = ui;
-            ui["attempts"]=attempts;
-            ui["moved"]=parked;
-            ui["left"]=left;
-            ui["startingPosition"]=start.ToString();
-            ui["desktop"]=pointer.Status;
-            ui["first"]=first;
-            var photos = new JArray();
-            foreach(var w in CaptureGc(photos,name+"-"+key)) yield return w;
-            yield return null;
-            var after = Cursor22(actor,target);
-            ui["photos"]=photos;
-            ui["after"]=after;
-            ui["image"]=photos.Count==1 && ((string)photos[0]).EndsWith(".png") &&
-                ((string)photos[0]).StartsWith("gun-chemist-ui-");
-            ui["held"]=left && held && pointer.Ready() && ReferenceEquals(Hit22(),target) && (int)after["frame"]>(int)ui["frame"] &&
-                (string)ui["text"]==(string)after["text"] && (bool)after["active"] && (bool)after["focused"] &&
-                (bool)after["canvas"] && (bool)after["onScreen"] && (double)after["alpha"]>=.9 && !(bool)after["culled"] &&
-                (string)after["source"]==actor.UniqueId && (string)after["cursorTarget"]==target.UniqueId;
-            ui["before"]=a;
-            ui["stateAfter"]=HoverState22(actor,stock);
-            ui["stable"]=JToken.DeepEquals(a,ui["stateAfter"]) && SamePreviewItem(ma,ItemProof(main)) &&
-                (off==null || SamePreviewItem(oa,ItemProof(off)));
-            row[key+"Emitted"]=ui["emitted"];
-            ui["visible"]=Visible22(ui,actor.UniqueId,target.UniqueId,(string)ui["emitted"]) &&
-                (bool?)ui["intercepts"]==false && (bool?)after["intercepts"]==false &&
-                (bool?)ui["clipped"]==false && (bool?)after["clipped"]==false;
-            row[key]=(bool)ui["visible"]?ui["text"].DeepClone():JValue.CreateNull();
+            return (string)row[key+"Decision"]?["label"];
         }
 
         internal static bool CompleteHands22(JObject row, string key, string mode)
@@ -803,30 +571,26 @@ namespace KmgLoaderCompatHarness
                 rows["refusal-"+mode]=row;
                 float then=Time.realtimeSinceStartup;
                 yield return Until("separate refusal",()=>Time.realtimeSinceStartup-then>3.2f,12);
-                using(var p = new Pointer22())
+                Decision24(who,item,null,stock,row,"cursor");
+                string label=DecisionText24(row,"cursor");
+                long count=Counter(Eligibility17,"BannerCount");
+                row["blocked"]=(bool)blocked.Invoke(null,new object[]{who});
+                row["bannerDelta"]=Counter(Eligibility17,"BannerCount")-count;
+                if ((long)row["bannerDelta"]>0)
                 {
-                    foreach(var w in Hover22(who,foe,item,null,stock,row,"cursor","refusal-"+mode,p)) yield return w;
-                    string label=DecisionText24(row,"cursor");
-                    long count=Counter(Eligibility17,"BannerCount");
-                    row["blocked"]=(bool)blocked.Invoke(null,new object[]{who});
-                    row["bannerDelta"]=Counter(Eligibility17,"BannerCount")-count;
-                    if ((long)row["bannerDelta"]>0)
-                    {
-                        row["warning"]=(string)ProductStatic(Eligibility17,"LastBanner");
-                        row["recipient"]=(string)ProductStatic(Eligibility17,"LastBannerActor");
-                    }
-                    row["sameTarget"]=!handlerOnly24 && p.Ready() && ReferenceEquals(Hit22(),foe);
-                    row["handled"]=(handlerOnly24 || (bool)row["sameTarget"]) && new Kingmaker.Controllers.Clicks.Handlers.ClickUnitHandler()
-                        .OnClick(foe.View.gameObject,foe.Position,0);
-                    row["queued"]=new JArray(who.Commands.Raw.Where(x=>x!=null && !x.IsFinished).Select(c=>c.GetType().Name));
-                    row["accepted"]=row["queued"].Any();
-                    row["reasonMatches"]=label!=null && label.EndsWith("\n"+expected,StringComparison.Ordinal) &&
-                        label.Contains("\nNext reload · ") && (mode=="other"?!label.StartsWith("×0"):label.StartsWith("×0 · "));
-                    row["visual"]=!handlerOnly24 && (bool)row["reasonMatches"];
-                    Expect((bool)row["reasonMatches"] && (handlerOnly24 || (bool)row["sameTarget"]) && (bool)row["blocked"]==(mode!="other") &&
-                        (bool)row["accepted"]==(mode=="other") && (mode!="class" || !MayFire(who)) &&
-                        (mode!="spent" || UsedAllowance(who)), "refusal "+mode);
+                    row["warning"]=(string)ProductStatic(Eligibility17,"LastBanner");
+                    row["recipient"]=(string)ProductStatic(Eligibility17,"LastBannerActor");
                 }
+                row["handled"]=new Kingmaker.Controllers.Clicks.Handlers.ClickUnitHandler()
+                    .OnClick(foe.View.gameObject,foe.Position,0);
+                row["queued"]=new JArray(who.Commands.Raw.Where(x=>x!=null && !x.IsFinished).Select(c=>c.GetType().Name));
+                row["accepted"]=row["queued"].Any();
+                row["reasonMatches"]=label!=null && label.EndsWith("\n"+expected,StringComparison.Ordinal) &&
+                    label.Contains("\nNext reload · ") && (mode=="other"?!label.StartsWith("×0"):label.StartsWith("×0 · "));
+                row["visual"]=false;
+                Expect((bool)row["reasonMatches"] && (bool)row["blocked"]==(mode!="other") &&
+                    (bool)row["accepted"]==(mode=="other") && (mode!="class" || !MayFire(who)) &&
+                    (mode!="spent" || UsedAllowance(who)), "refusal "+mode);
                 who.Commands.InterruptAll(true);
                 if (limb>=0) who.Body.RemoveAdditionalLimb(limb);
             }
@@ -885,7 +649,6 @@ namespace KmgLoaderCompatHarness
                     SetState(item, EmptyNormal());
                     ProductReload(unit, Ammo("BlackPowder"), Ammo("LeadBall"));
                     Game.Instance.UI.SelectionManager.SelectUnit(unit.View, true, false, false);
-                    // No estimate warm-up. Exercise the patched native cursor and read its actual TMP field.
                     if (miss) PaperMode(unit, paper);
                     int available = paper && scenario != "autoOff" ? 2 : 1;
                     string label = (gunChemist ? "chemist-" : "gunslinger-") + scenario;
@@ -898,19 +661,10 @@ namespace KmgLoaderCompatHarness
                     controls[label] = row;
                     int shots = observer.Shots.Count;
                     int effects = Convert.ToInt32(ProductStatic(CueType, "Impacts"));
-                    using (var pointer = new Pointer22())
-                    {
-                        foreach(var w in Hover22(unit,foe,item,null,stock,row,"cursor",label,pointer)) yield return w;
-                        if (!handlerOnly24 && !HasControl23(row))
-                        {
-                            Expect(false,"Desktop control failed, inspect focus, hit and rendered hierarchy before matrix");
-                            yield break;
-                        }
-                        row["inputRoute"]=handlerOnly24?"handler only":"pointer hover and handler";
-                        row["sameTarget"]=!handlerOnly24 && pointer.Ready() && ReferenceEquals(Hit22(),foe);
-                        row["handled"]=(handlerOnly24 || (bool)row["sameTarget"]) && new Kingmaker.Controllers.Clicks.Handlers.ClickUnitHandler()
-                            .OnClick(foe.View.gameObject,foe.Position,0);
-                    }
+                    Decision24(unit,item,null,stock,row,"cursor");
+                    row["inputRoute"]="handler only";
+                    row["handled"]=new Kingmaker.Controllers.Clicks.Handlers.ClickUnitHandler()
+                        .OnClick(foe.View.gameObject,foe.Position,0);
                     var command = unit.Commands.Raw.OfType<UnitAttack>().FirstOrDefault(c => !c.IsFinished);
                     int seen = shots;
                     QueueNatural(19);
@@ -949,17 +703,16 @@ namespace KmgLoaderCompatHarness
                     var rolls = DischargesSince(shots, unit, item, command);
                     row["discharges"] = rolls;
                     row["mechanics"]=ClickMechanics22(row,available,paid,miss);
-                    row["visible"]=ValidClick(row,available,paid,miss);
+                    row["visible"]=false;
                     if (miss)
                     {
                         string expected=(paper?"×2":"1 shot")+" · Loaded · Basic · Infused\nNext reload · "+
                             (paper?"Paper · Free":"Basic · Move\nReloading takes a move action.");
                         row["expected"]=expected;
-                        row["emittedCorrect"]=(string)row["cursorEmitted"]==expected;
-                        Expect(DecisionText24(row,"cursor")==expected && (handlerOnly24 || (bool)row["emittedCorrect"]),label+" exact label");
+                        Expect(DecisionText24(row,"cursor")==expected,label+" exact label");
                     }
-                    Expect(handlerOnly24 ? (bool)row["mechanics"] && (int?)row["cursorDecision"]["count"]==available :
-                        (bool)row["visible"],label + " decision, command, action or discharge mismatch");
+                    Expect((bool)row["mechanics"] && (int?)row["cursorDecision"]["count"]==available,
+                        label + " decision, command, action or discharge mismatch");
                 }
                 // Same equipment throughout. Sample after each native change has taken effect.
                 var transitions = new JObject();
@@ -979,77 +732,25 @@ namespace KmgLoaderCompatHarness
                 var stance = unit.Descriptor.ActivatableAbilities.Enumerable.Single(a =>
                     a.Blueprint.name.IndexOf("RapidShot", StringComparison.OrdinalIgnoreCase) >= 0);
                 foreach(var w in ObserveStance26(unit,stance,false,false,transitions,"before")) yield return w;
-                using (var pointer = new Pointer22())
-                    foreach (var w in Hover22(unit,foe,item,null,stock,transitions,"before",gunChemist?"chemist":"gunslinger",pointer))
-                        yield return w;
+                Decision24(unit,item,null,stock,transitions,"before");
                 var effect = unit.Descriptor.AddBuff(haste, unit, TimeSpan.FromMinutes(1));
-                using (var pointer = new Pointer22())
-                    foreach (var w in Hover22(unit,foe,item,null,stock,transitions,"haste",gunChemist?"chemist":"gunslinger",pointer))
-                        yield return w;
+                Decision24(unit,item,null,stock,transitions,"haste");
                 foreach(var w in ObserveStance26(unit,stance,true,true,transitions,"both")) yield return w;
-                using (var pointer = new Pointer22())
-                    foreach (var w in Hover22(unit,foe,item,null,stock,transitions,"both",gunChemist?"chemist":"gunslinger",pointer))
-                        yield return w;
+                Decision24(unit,item,null,stock,transitions,"both");
                 stock.Exactly(0, 0, 1);
-                using (var pointer = new Pointer22())
-                    foreach (var w in Hover22(unit,foe,item,null,stock,transitions,"oneSpare",gunChemist?"chemist":"gunslinger",pointer))
-                        yield return w;
+                Decision24(unit,item,null,stock,transitions,"oneSpare");
                 stock.Exactly(0, 0, 3);
                 if (effect != null) unit.Descriptor.Buffs.RemoveFact(effect);
-                using (var pointer = new Pointer22())
-                    foreach (var w in Hover22(unit,foe,item,null,stock,transitions,"rapid",gunChemist?"chemist":"gunslinger",pointer))
-                        yield return w;
+                Decision24(unit,item,null,stock,transitions,"rapid");
                 foreach(var w in ObserveStance26(unit,stance,false,false,transitions,"after")) yield return w;
-                using (var pointer = new Pointer22())
-                {
-                    foreach (var w in Hover22(unit,foe,item,null,stock,transitions,"after",gunChemist?"chemist":"gunslinger",pointer))
-                        yield return w;
-                    if (!handlerOnly24 && (bool?)transitions["afterReadback"]?["visible"]==true && pointer.Ready())
-                    {
-                        // Use two different live acquisitions. No synthetic loss of
-                        // OS focus, gamepad toggling or pointer event injection.
-                        if(!gunChemist)
-                        {
-                            var main=Game.Instance.Player.MainCharacter.Value;
-                            Game.Instance.UI.SelectionManager.SelectUnit(main.View,true,false,false);
-                            foreach(var w in Frames(8)) yield return w;
-                            var check=Cursor22(unit,foe);
-                            transitions["selectionChange"]=check;
-                            Expect(check["selected"].Count()==1 && (string)check["selected"][0]==main.UniqueId &&
-                                !(bool)check["panel"],"previous cursor survived selection change");
-                            if(pointer.Ready()) Game.Instance.UI.SelectionManager.SelectUnit(unit.View,true,false,false);
-                        }
-                        else
-                        {
-                            Kingmaker.PubSubSystem.EventBus.RaiseEvent<Kingmaker.PubSubSystem.IServiceWindowUIHandler>(
-                                h=>h.HandleOpenInventory());
-                            foreach(var w in Frames(28)) yield return w;
-                            var inventoryWindow=UnityEngine.Object.FindObjectOfType<Kingmaker.UI.ServiceWindow.Inventory>();
-                            var check=Cursor22(unit,foe);
-                            transitions["inventoryOpen"]=check;
-                            check["shown"]=inventoryWindow!=null && inventoryWindow.IsShow;
-                            check["fullScreen"]=Kingmaker.UI.Group.GroupController.Instance?.FullScreenEnabled;
-                            Expect((bool)check["shown"] && (bool?)check["fullScreen"]==true && !(bool)check["panel"],
-                                "modal window did not hide previous cursor");
-                            if((bool)check["shown"] && pointer.Ready())
-                            {
-                                var tabs=UnityEngine.Object.FindObjectOfType<Kingmaker.UI.ServiceWindow.ServiceWindowTabs>();
-                                if(tabs!=null) tabs.GetType().GetMethod("Hide",Any, null, Type.EmptyTypes,null).Invoke(tabs,null);
-                                foreach(var w in Frames(25)) yield return w;
-                                check["closed"]=inventoryWindow==null || !inventoryWindow.IsShow;
-                                Expect((bool)check["closed"],"modal fixture still open");
-                            }
-                        }
-                        foreach(var w in Frames(8)) yield return w;
-                    }
-                }
+                Decision24(unit,item,null,stock,transitions,"after");
                 Expect((DecisionText24(transitions,"before") ?? "").StartsWith("1 shot · ") &&
                     (DecisionText24(transitions,"haste") ?? "").StartsWith("×2 · ") &&
                     (DecisionText24(transitions,"both") ?? "").StartsWith("×3 · ") &&
                     (DecisionText24(transitions,"oneSpare") ?? "").StartsWith("×2 · ") &&
                     (DecisionText24(transitions,"oneSpare") ?? "").Contains("No ammunition left.") &&
                     (DecisionText24(transitions,"rapid") ?? "").StartsWith("×2 · ") &&
-                    DecisionText24(transitions,"after") == DecisionText24(transitions,"before"), "cursor order did not follow live effects");
+                    DecisionText24(transitions,"after") == DecisionText24(transitions,"before"), "attack count did not follow live effects");
                 if(gunChemist) foreach(var w in Refusal22(unit,foe,stock,controls)) yield return w;
                 }
                 finally
