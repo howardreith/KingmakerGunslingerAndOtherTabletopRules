@@ -21,7 +21,7 @@ namespace KmgLoaderCompatHarness
     {
         private const string RapidReloadPistolFeat = "070f4f07b5164d8a82d647a93539746d";
 
-        private IEnumerator<object> GunChemistFastOrdnance(bool playerOnly = false,bool contactsOnly=false)
+        private IEnumerator<object> GunChemistFastOrdnance(bool playerOnly = false,bool contactsOnly=false,bool countersOnly=false)
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
@@ -65,6 +65,15 @@ namespace KmgLoaderCompatHarness
             Record["fullAttacks"] = rows;
             try
             {
+                if(countersOnly)
+                {
+                    RemoveWitness(target);
+                    yield return Until("leave combat before counter rest",()=>!chemist.IsInCombat &&
+                        !Game.Instance.Player.MainCharacter.Value.IsInCombat,30);
+                    foreach(var w in Counters22(chemist,pistol,resource,ammunition,rows)) yield return w;
+                    Expect(rows["counters"]?["rest"]!=null,"missing party rest");
+                    yield break;
+                }
                 if (contactsOnly)
                 {
                     foreach(var w in ObserveContacts(chemist,target,pistol,resource,nextReload,set,rows)) yield return w;

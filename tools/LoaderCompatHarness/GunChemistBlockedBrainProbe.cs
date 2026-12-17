@@ -210,8 +210,17 @@ namespace KmgLoaderCompatHarness
             SetState(p2, EmptyNormal());
             var row = new JObject();
             rows[livePrimary ? "livePrimary" : "liveSecondary"] = row;
-            row["loadPrimary"] = LoadHand(actor, next, selector, false, true);
-            row["loadSecondary"] = LoadHand(actor, next, selector, true, true);
+            int initial=Uses(actor);
+            foreach(var w in EligiblePreparation(actor,row,"firstWindow"))yield return w;
+            row["loadPrimary"]=LoadHand(actor,next,SelectionToggle(actor),false,true);
+            row["firstPaid"]=ItemProof(p1);
+            foreach(var w in EligiblePreparation(actor,row,"secondWindow"))yield return w;
+            row["loadSecondary"]=LoadHand(actor,next,SelectionToggle(actor),true,true);
+            selector=SelectionToggle(actor);
+            row["pair"]=new JArray(ItemProof(p1),ItemProof(p2));
+            Expect(Uses(actor)==initial-2 && Hands22(actor,p1,p2) && row["pair"].All(LivePreparation) &&
+                (long?)row["firstPaid"]["deadlineTicks"]==(long?)row["pair"][0]["deadlineTicks"],
+                "two distinct preparation windows for blocked brain");
             var live = livePrimary ? p1 : p2;
             var empty = livePrimary ? p2 : p1;
             QueueNatural(19);

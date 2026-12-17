@@ -1,6 +1,6 @@
 {
   "name": "gun-chemist-paid-hands",
-  "description": "Controlled player orders for exact dual loads, shared supply and prior or fresh allowance.",
+  "description": "Controlled player orders for exact dual loads, shared supply, prior or fresh allowance, cancelled cast, same-round ordinary retry and later paid manual preparation.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"

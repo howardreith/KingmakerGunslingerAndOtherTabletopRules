@@ -83,7 +83,7 @@ namespace KmgLoaderCompatHarness
             unit.AutoUseAbility=null;
             unit.Descriptor.Resources.Restore(pool);
             PaperMode(unit,true);
-            stock.Exactly(0,0,4);
+            stock.Exactly(0,0,5);
             SetState(item,EmptyNormal());
             var next=Toggle(unit);
             var full=FullAttackArm(unit);
@@ -119,11 +119,27 @@ namespace KmgLoaderCompatHarness
                         var spare=new ItemEntityWeapon(Firearm("Pistol"));
                         main.InsertItem(spare);
                         SetState(spare,EmptyNormal());
+                        foreach(var w in EligiblePreparation(unit,step,"window")) yield return w;
                         step["reload"]=ProductReload(unit,Ammo("BlackPowder"),Ammo("LeadBall"));
                         step["after"]=Uses(unit);
                         step["loaded"]=ItemProof(spare);
                         step["afterStock"]=stock.Counts();
                         main.RemoveItem(false);
+                        if(point=="three")
+                        {
+                            var retry=new ItemEntityWeapon(Firearm("Pistol"));
+                            main.InsertItem(retry);
+                            SetState(retry,EmptyNormal());
+                            step["purchased"]=PreparationSpent(unit);
+                            step["retry"]=ProductReload(unit,Ammo("BlackPowder"),Ammo("LeadBall"));
+                            step["retryItem"]=ItemProof(retry);
+                            step["retryStock"]=stock.Counts();
+                            Expect((bool)step["purchased"] && Uses(unit)==prior-1 &&
+                                (int)step["retryItem"]["loadedRounds"]==1 && (string)step["retryItem"]["layerStatus"]=="Absent" &&
+                                (int)step["retryStock"]["paperCartridges"]==(int)step["afterStock"]["paperCartridges"]-1,
+                                "same-round manual retry should load ordinary Paper");
+                            main.RemoveItem(false);
+                        }
                         main.InsertItem(item);
                         Expect(ReferenceEquals(main.MaybeWeapon,item) && prior==(int)step["afterSwitch"] &&
                             Uses(unit)==prior-1 && (string)step["loaded"]["layerStatus"]=="Present" &&
@@ -132,6 +148,7 @@ namespace KmgLoaderCompatHarness
                     }
                     if (point=="zero")
                     {
+                        foreach(var w in EligiblePreparation(unit,row,"lastWindow")) yield return w;
                         row["load"]=ProductReload(unit,Ammo("BlackPowder"),Ammo("LeadBall"));
                         row["paid"]=ItemProof(item);
                     }
@@ -353,6 +370,48 @@ namespace KmgLoaderCompatHarness
                 words.Contains("Normally you can fire one infused shot per round.");
         }
 
+        private static JObject ActiveCraftTooltip()
+        {
+            var tips=new JArray();
+            foreach(var tip in UnityEngine.Object.FindObjectsOfType<TooltipBase>())
+            {
+                if(!tip.isActiveAndEnabled)continue;
+                var fields=new JArray();
+                foreach(var c in tip.GetComponentsInChildren<Graphic>(false)
+                    .Where(c=>c.isActiveAndEnabled && (c.GetType().Name=="TextMeshProUGUI" || c is Text))
+                    .OrderByDescending(c=>c.rectTransform.TransformPoint(c.rectTransform.rect.center).y))
+                {
+                    var raw=c.GetType().GetProperty("text")?.GetValue(c,null) as string;
+                    if(!string.IsNullOrWhiteSpace(raw))fields.Add(raw);
+                }
+                if(fields.Count>0)tips.Add(new JObject { ["type"]=tip.GetType().Name, ["raw"]=fields });
+            }
+            return new JObject { ["active"]=tips };
+        }
+
+        private static bool CraftParentFields(JObject proof)
+        {
+            var tips=proof["active"] as JArray;
+            if(tips==null)return false;
+            int matches=0;
+            foreach(var tip in tips)
+            {
+                if(!(tip["raw"] is JArray fields))return false;
+                var raw=fields.Values<string>().ToArray();
+                // Check raw placeholders before stripping rich text. The native tooltip
+                // lays out a heading, its value, then the following heading in Y order.
+                if(!raw.Any(x=>x!=null && x.Contains("Choose a recipe")))continue;
+                if(raw.Any(x=>x==null || x.IndexOf("<null>",StringComparison.OrdinalIgnoreCase)>=0))return false;
+                var lines=raw.Select(Plain).Where(x=>x.Length>0).ToList();
+                int d=lines.FindIndex(x=>x.Equals("Duration",StringComparison.OrdinalIgnoreCase));
+                if(!lines.Contains("Craft Ammunition") || d<0 || d+4>=lines.Count ||
+                    lines[d+1]!="Instantaneous" || !lines[d+2].Equals("Saving Throw",StringComparison.OrdinalIgnoreCase) ||
+                    lines[d+3]!="None" || !lines[d+4].Equals("Spell resistance",StringComparison.OrdinalIgnoreCase))return false;
+                matches++;
+            }
+            return matches==1;
+        }
+
         private IEnumerable<object> CraftParentTip(ActionBarSlot slot, string key, JObject rows, JArray photos)
         {
             var trigger=slot==null ? null : (TooltipTrigger)Member(slot,"Tooltip");
@@ -361,11 +420,9 @@ namespace KmgLoaderCompatHarness
             {
                 trigger.ShowTooltipManual(true);
                 foreach(var w in Frames(32)) yield return w;
-                string[] lines=VisibleTexts().Select(Plain).Where(t=>!string.IsNullOrEmpty(t)).ToArray();
-                rows[key]=new JArray(lines.Where(t=>t.Contains("Craft Ammunition") || t.Contains("Instantaneous") ||
-                    t=="None" || t.Contains("<null>") || t.Contains("Choose a recipe")));
-                Expect(lines.Any(t=>t.Contains("Craft Ammunition")) && lines.Any(t=>t.Contains("Instantaneous")) &&
-                    lines.Any(t=>t.Trim()=="None") && !lines.Any(t=>t.Contains("<null>")),key+" visible fields");
+                var fields=ActiveCraftTooltip();
+                rows[key]=fields;
+                Expect(CraftParentFields(fields),key+" visible fields");
                 foreach(var w in CaptureGc(photos,key)) yield return w;
             }
             finally { trigger.ShowTooltipManual(false); trigger.OnPointerExit(null); }
@@ -449,6 +506,7 @@ namespace KmgLoaderCompatHarness
                         Toggle(actor).IsOn=true;
                         int before=Uses(actor);
                         string id=(paired?"paired":"alone")+(dragon?"-breath":"-scatter");
+                        foreach(var w in EligiblePreparation(actor,rows,id+"-window")) yield return w;
                         rows[id+"-load"]=ProductReload(actor,Ammo("BlackPowder"),Ammo("LeadBall"));
                         Expect(Uses(actor)==before-1 && dispelling.IsOn && blinding.IsOn==paired,
                             "paid dispel preparation "+id);
@@ -1090,8 +1148,10 @@ namespace KmgLoaderCompatHarness
                         foreach (object w in CaptureGc(photos, "pool-" + left)) yield return w;
                         if (left > 0)
                         {
+                            foreach(var w in EligiblePreparation(chemist,point,"window")) yield return w;
                             SetState(pistol, EmptyNormal());
-                            ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                            point["reload"]=ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                            Expect(Uses(chemist)==left-1 && LivePreparation(ItemProof(pistol)), "countdown payment "+left);
                         }
                     }
                     Expect((string)ItemProof(pistol)["layerStatus"] == "Present", "the last paid round vanished at zero");

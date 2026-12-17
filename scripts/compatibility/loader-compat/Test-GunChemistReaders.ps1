@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][string]$ManagedDir,
     [Parameter(Mandatory)][string]$Harness,
     [Parameter(Mandatory)][string]$EvidenceDir,
+    [string]$TurnResult,
     [string]$Python = 'python'
 )
 $ErrorActionPreference = 'Stop'
@@ -10,7 +11,9 @@ foreach ($file in 'Newtonsoft.Json.dll', 'Assembly-CSharp.dll', 'UnityModManager
     [void][Reflection.Assembly]::LoadFrom((Join-Path $ManagedDir $file))
 }
 $type = [Reflection.Assembly]::LoadFrom($Harness).GetType('KmgLoaderCompatHarness.DeedLifecycleProbe',$true)
-$json = & $Python (Join-Path $PSScriptRoot 'New-GunChemistReaderCases.py') $EvidenceDir
+$extra = @()
+if ($TurnResult) { $extra += $TurnResult }
+$json = & $Python (Join-Path $PSScriptRoot 'New-GunChemistReaderCases.py') $EvidenceDir @extra
 if ($LASTEXITCODE) { throw 'Reader controls could not be generated' }
 $cases = [Newtonsoft.Json.Linq.JArray]::Parse($json)
 $count = 0

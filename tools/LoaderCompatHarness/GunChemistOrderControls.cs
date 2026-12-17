@@ -2307,16 +2307,7 @@ namespace KmgLoaderCompatHarness
                     SetState(off, EmptyNormal());
                     stock.Exactly(0, 0, 5);
                     bool openOff = reverse && empty;
-                    if (spent)
-                    {
-                        selector.IsOn = openOff;
-                        next.IsOn = true;
-                        row["priorLoad"] = ProductReload(actor, Ammo("BlackPowder"), Ammo("LeadBall"));
-                        next.IsOn = false;
-                        QueueNatural(19);
-                        try { Kingmaker.RuleSystem.Rulebook.Trigger(new RuleAttackWithWeapon(actor, target, openOff ? off : main, 0)); }
-                        finally { CancelNatural(); }
-                    }
+                    int initial=chemist?Uses(actor):0;
                     string setup = inactive ? (mode == "dry" ? "EO" : "WO") :
                         mode == "grit" ? "EE" : mode == "regain" ? "OE" : ordinary ? "OO" :
                         mode == "ordinary" ? "OP" : empty ? "EP" : "PP";
@@ -2331,10 +2322,35 @@ namespace KmgLoaderCompatHarness
                         {
                             selector.IsOn = i == 1;
                             if (next != null) next.IsOn = setup[i] == 'P';
+                            if(setup[i]=='P')foreach(var w in EligiblePreparation(actor,row,"window"+i))yield return w;
                             row["load" + i] = ProductReload(actor, Ammo("BlackPowder"), Ammo("LeadBall"));
+                            row["prepared"+i]=ItemProof(item);
                             if (next != null) next.IsOn = false;
                         }
                     }
+                    // Prepare the protected hand first. The hand that must be empty
+                    // at issue is a separate paid donor in the following window.
+                    if(spent)
+                    {
+                        foreach(var w in EligiblePreparation(actor,row,"donorWindow"))yield return w;
+                        selector.IsOn=openOff;
+                        next.IsOn=true;
+                        row["priorLoad"]=ProductReload(actor,Ammo("BlackPowder"),Ammo("LeadBall"));
+                        next.IsOn=false;
+                        row["donor"]=ItemProof(openOff?off:main);
+                        QueueNatural(19);
+                        try { Kingmaker.RuleSystem.Rulebook.Trigger(new RuleAttackWithWeapon(actor,target,openOff?off:main,0)); }
+                        finally { CancelNatural(); }
+                        Expect(LivePreparation(row["donor"]) && UsedAllowance(actor),key+" donor not spent");
+                    }
+                    if(mode=="autoPaid")foreach(var w in EligiblePreparation(actor,row,"openingWindow"))yield return w;
+                    row["initialUses"]=initial;
+                    row["preparedUses"]=chemist?Uses(actor):0;
+                    row["preparedStock"]=stock.Counts();
+                    Expect((int)row["preparedUses"]==initial-setup.Count(c=>c=='P')-(spent?1:0) &&
+                        (int)row["preparedStock"]["paperCartridges"]==5-setup.Count(c=>c=='P' || c=='O')-(spent?1:0) &&
+                        (setup[0]!='P' || SamePaid22(row["prepared0"],ItemProof(main))) &&
+                        (setup[1]!='P' || SamePaid22(row["prepared1"],ItemProof(off))),key+" exact paid preloads");
                     selector.IsOn = false;
                     AutoUseReload(actor);
                     if (mode == "spentEnhanced") FullAttackArm(actor).IsOn = true;
@@ -2477,8 +2493,8 @@ namespace KmgLoaderCompatHarness
                             key + " supply or ordnance debit");
                         if (spent)
                         {
-                            // Explicit future preparation remains legal with today's
-                            // allowance spent. Interrupt the first cast before commit.
+                            // While spent, cancellation is free and a committed manual
+                            // preparation is ordinary. Reuse the slot in a fresh window too.
                             stock.Exactly(0, 0, 1);
                             selector.IsOn = openOff;
                             actor.AutoUseAbility = null;
@@ -2502,11 +2518,31 @@ namespace KmgLoaderCompatHarness
                                 prep["usesAfter"] = Uses(actor);
                                 prep["stock"] = stock.Counts();
                                 Expect((bool)prep["allowance"] && (bool?)prep["acted"] == !cancelled &&
-                                    (int)prep["usesAfter"] == balance - (cancelled ? 0 : 1) &&
+                                    (int)prep["usesAfter"] == balance &&
                                     (int)prep["stock"]["paperCartridges"] == (cancelled ? 1 : 0) &&
-                                    (string)prep["item"]["layerStatus"] == (cancelled ? "Absent" : "Present"),
+                                    (int?)prep["item"]["loadedRounds"]==(cancelled?0:1) &&
+                                    (string)prep["item"]["layerStatus"]=="Absent",
                                     key + " explicit preparation " + cancelled);
                             }
+                            foreach(var w in EligiblePreparation(actor,row,"manualWindow"))yield return w;
+                            var original=ItemProof(openOff?main:off);
+                            QueueNatural(19);
+                            try { Kingmaker.RuleSystem.Rulebook.Trigger(new RuleAttackWithWeapon(actor,target,emptyItem,0)); }
+                            finally { CancelNatural(); }
+                            Expect(!UsedAllowance(actor) && (int)ItemProof(emptyItem)["loadedRounds"]==0,key+" ordinary setup discharge");
+                            stock.Exactly(0,0,1);
+                            selector.IsOn=openOff;
+                            var fresh=new JObject();
+                            row["manualFresh"]=fresh;
+                            foreach(var w in ReloadByCommand(actor,ability,fresh,false,slotData,copies))yield return w;
+                            fresh["item"]=ItemProof(emptyItem);
+                            fresh["usesAfter"]=Uses(actor);
+                            fresh["stock"]=stock.Counts();
+                            Expect((bool?)fresh["acted"]==true && Uses(actor)==balance-1 &&
+                                (int)fresh["stock"]["paperCartridges"]==0 && SamePaid22(original,ItemProof(openOff?main:off)) &&
+                                LivePreparation(fresh["item"]) && copies.Count==3 && copies.Take(2).All(x=>!ReferenceEquals(x.Spell,copies[2].Spell)) &&
+                                !ReferenceEquals(copies[2].Spell,slotData),
+                                key+" fresh manual payment or command copy");
                         }
                         for (int i = 0; i < 2; i++)
                         {

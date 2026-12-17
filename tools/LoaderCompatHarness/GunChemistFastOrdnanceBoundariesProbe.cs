@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Harmony12;
+using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
@@ -603,7 +605,74 @@ namespace KmgLoaderCompatHarness
             SwitchSet(chemist, 0);
         }
 
-        private IEnumerator<object> GunChemistFastOrdnanceTurnBased(bool comparePurchases = false)
+        // Legacy rows can establish paid delivery but cannot date an interrupt.
+        private static bool PurchaseTurnProof(JObject row, string key)
+        {
+            var a=row["attack"] as JObject;
+            var shots=row["receipts"] as JArray;
+            var commits=a?["commits"] as JArray;
+            var actor=(string)row["turnOwner"];
+            var first=(string)row["first"];
+            var other=(string)row["other"];
+            int? item=(int?)row["loaded"]?["instanceHash"], command=(int?)a?["commandHash"];
+            int before=key=="opening"?11:key=="repeat"?10:key=="kill"?7:key=="ordinary"?4:-1;
+            int paid=key=="opening"?1:key=="ordinary"?0:3;
+            if(before<0 || shots?.Count!=3 || commits?.Count!=3 || !item.HasValue || !command.HasValue ||
+                string.IsNullOrEmpty(actor) || string.IsNullOrEmpty(first) || string.IsNullOrEmpty(other) ||
+                (first!=other)!=(key=="kill") || (bool?)row["victimGone"]!=(key=="kill") ||
+                (bool?)row["turnBased"]!=true || (bool?)row["spentAtStart"]!=false ||
+                (bool?)row["fullAtIssue"]!=true || (int?)row["earned"]!=3 || (bool?)row["startsEmpty"]!=true ||
+                (bool?)row["prediction"]?["unitClickHandlerSelected"]!=true ||
+                (int?)row["usesBefore"]!=before || (int?)row["usesAfterLoad"]!=before-Math.Min(1,paid) ||
+                (int?)row["usesAfter"]!=before-paid || (int?)row["paperSpent"]!=3 ||
+                (int?)row["loaded"]["loadedRounds"]!=1 || (string)row["loaded"]["loadedAmmunition"]!="kmg.ammunition.paper-cartridge" ||
+                (bool?)a["realTurn"]!=true || (bool?)a["acted"]!=true || (bool?)a["forcedFull"]!=false ||
+                (bool?)a["isFullAttack"]!=true || (bool?)a["finishedInTime"]!=true ||
+                (int?)a["attackRolls"]!=3 || (int?)a["deliveries"]!=paid || (int?)a["liveDischarges"]!=paid ||
+                (string)a["actorId"]!=actor || (string)a["originalTarget"]!=first ||
+                (int?)a["itemsBefore"]?[0]?["instanceHash"]!=item ||
+                (int?)a["ammunitionBefore"]?["paperCartridges"]-(int?)a["ammunitionAfter"]?["paperCartridges"]!=2 ||
+                (a["rollItems"] as JArray)?.Count!=3 || (a["rollTargets"] as JArray)?.Count!=3) return false;
+            var ids=new HashSet<int>();
+            long previous=0;
+            for(int i=0;i<3;i++)
+            {
+                var s=shots[i]; var c=commits[i];
+                bool live=i<paid;
+                var target=i==0?first:other;
+                var result=live?"live/1/0":"ordinary/1/0";
+                if((bool?)s["bound"]!=true || (bool?)c["bound"]!=true || (int?)s["ordinal"]!=i || (int?)c["ordinal"]!=i ||
+                    (int?)s["commandId"]!=command || (int?)c["command"]!=command || (string)s["actorId"]!=actor ||
+                    (string)c["actor"]!=actor || (int?)s["itemId"]!=item || (int?)c["item"]!=item ||
+                    (string)s["hand"]!="primary" || (string)c["slot"]!="main" || (int?)a["rollItems"][i]!=item ||
+                    (string)s["targetId"]!=target || (string)c["target"]!=target || (string)a["rollTargets"][i]!=target ||
+                    (string)s["receipt"]!=result || (string)c["result"]!=result || (bool?)s["observed"]?["hit"]!=true ||
+                    (bool?)s["delivered"]!=live || (live?((int?)s["applied"]??0)<=0:(int?)s["applied"]!=0) ||
+                    (string)s["contact"]!=(live?"Fire/"+target+"/"+actor+"/0":null) ||
+                    (int?)s["rollId"]==null || (int?)c["roll"]!=(int?)s["rollId"] || !ids.Add((int)s["rollId"]) ||
+                    ((long?)s["receiptId"]??0)<=previous || (long?)c["receipt"]!=(long?)s["receiptId"]) return false;
+                previous=(long)s["receiptId"];
+            }
+            return true;
+        }
+
+        private static Action<UnitCommand,string> purchaseEvent;
+        private static void PurchaseInterrupt(UnitCommand __instance) => purchaseEvent?.Invoke(__instance,"interrupt");
+        private static void PurchaseEnded(UnitCommand __instance) => purchaseEvent?.Invoke(__instance,"ended");
+
+        private static bool PurchaseTurnEnd(JObject a, int paid)
+        {
+            var events=a["terminal"] as JArray;
+            var result=(string)a["commandResult"];
+            return (result=="Interrupt" || result=="Success") && (bool?)a["finishedInTime"]==true &&
+                (bool?)a["advanced"]==true && (bool?)a["acted"]==true && (bool?)a["realTurn"]==true &&
+                (bool?)a["forcedFull"]==false && (bool?)a["isFullAttack"]==true &&
+                (int?)a["attackRolls"]==3 && events!=null && events.Any(e=>(string)e["kind"]=="ended") &&
+                (result!="Interrupt" || events.Any(e=>(string)e["kind"]=="interrupt")) &&
+                events.All(e=>(int?)e["rolls"]==3 && (int?)e["deliveries"]==paid);
+        }
+
+        private IEnumerator<object> GunChemistFastOrdnanceTurnBased(bool comparePurchases = false, bool rangedControl = false)
         {
             Game game = Game.Instance;
             CombatController controller = game.TurnBasedCombatController;
@@ -615,6 +684,13 @@ namespace KmgLoaderCompatHarness
             var ammunition = new AmmunitionScope();
             ammunition.Exactly(20, 20, 20);
             UnitEntityData dummy = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 4f);
+            // A swap inside the turn spends Move. Equip the comparison weapon before initiative.
+            if(rangedControl)
+            {
+                chemist.AutoUseAbility=null;
+                FullAttackArm(chemist).IsOn=nextReload.IsOn=false;
+                Equip(chemist,Blueprint<BlueprintItemWeapon>("crossbow"));
+            }
             var turns = new JObject();
             Record["turnBased"] = turns;
             try
@@ -637,7 +713,8 @@ namespace KmgLoaderCompatHarness
                         NativeHasteBuff),chemist,TimeSpan.FromMinutes(3));
                     chemist.IsBrainActive=true;
                 }
-                var cases=comparePurchases ? new[]{"opening","repeat","kill"} :
+                var cases=rangedControl ? new[]{"crossbow","next"} :
+                    comparePurchases ? new[]{"opening","repeat","kill","ordinary","next"} :
                     new[]{"armedFullAttack","nextTurn","moveLimited","noInfusion","exhausted"};
                 int lastRound=-1;
                 for (int index = 0; index < cases.Length; index++)
@@ -671,6 +748,14 @@ namespace KmgLoaderCompatHarness
                     lastRound=controller.RoundNumber;
                     if(comparePurchases)
                     {
+                        row["hasStandard"]=chemist.HasStandardAction();
+                        Expect((bool)row["hasStandard"] && turn.Unit==chemist,cases[index]+" unusable turn");
+                        if(cases[index]=="next")
+                        {
+                            row["turnOwner"]=turn.Unit.UniqueId;
+                            row["budget"]=States(turn);
+                            break;
+                        }
                         var first=dummy;
                         if (index==2)
                         {
@@ -686,17 +771,20 @@ namespace KmgLoaderCompatHarness
                         row["turnOwner"]=turn.Unit.UniqueId;
                         row["fullAllowed"]=turn.EnabledFullAttack;
                         var full=FullAttackArm(chemist);
-                        if(index==0)
+                        if(index==0 && !rangedControl)
                         {
                             chemist.Descriptor.Resources.Restore(resource);
                             if(Uses(chemist)>11) chemist.Descriptor.Resources.Spend(resource,Uses(chemist)-11);
                             nextReload.IsOn=true;
                         }
                         if(index==1) full.IsOn=true;
+                        if(index==3) full.IsOn=nextReload.IsOn=false;
+                        bool bow=rangedControl;
+                        var held=chemist.Body.PrimaryHand.MaybeWeapon;
                         row["usesBefore"]=Uses(chemist);
                         var stockBefore=ammunition.Counts();
                         row["startsEmpty"]=(int?)ItemProof(pistol)["loadedRounds"]==0;
-                        row["load"]=ProductReload(chemist,Ammo("BlackPowder"),Ammo("LeadBall"));
+                        if(!bow) row["load"]=ProductReload(chemist,Ammo("BlackPowder"),Ammo("LeadBall"));
                         row["usesAfterLoad"]=Uses(chemist);
                         row["loaded"]=ItemProof(pistol);
                         // Without a hovered enemy the native controller defaults to
@@ -705,7 +793,7 @@ namespace KmgLoaderCompatHarness
                         SelectAsPlayer(chemist);
                         row["prediction"]=R6NativeHoverPrediction(chemist,first,turn);
                         row["fullAtIssue"]=turn.EnabledFullAttack;
-                        row["earned"]=Order17(chemist).Count;
+                        if(!bow) row["earned"]=Order17(chemist).Count;
                         var cmd=UnitAttack.CreateAttackCommand(chemist,first) as UnitAttack;
                         if (cmd==null || turn!=controller.CurrentTurn || !CombatController.IsInTurnBasedCombat())
                         {
@@ -715,7 +803,36 @@ namespace KmgLoaderCompatHarness
                         int start=observer.Shots.Count;
                         var observed=new JObject();
                         row["attack"]=observed;
-                        foreach(var w in BoundaryAttack(chemist,cmd,observed,ammunition,new[]{pistol})) yield return w;
+                        var trace=new JArray();
+                        observed["terminal"]=trace;
+                        var beforeDelivery=Counter(GunChemistRuntimeType,"Deliveries");
+                        purchaseEvent=(command,kind)=>{
+                            if(!ReferenceEquals(command,cmd))return;
+                            trace.Add(new JObject { ["kind"]=kind,["frame"]=Time.frameCount,["result"]=cmd.Result.ToString(),
+                                ["turn"]=turn.Status.ToString(),["deliveries"]=Counter(GunChemistRuntimeType,"Deliveries")-beforeDelivery,
+                                ["rolls"]=observer.Shots.Skip(start).Count(x=>x.Key.Initiator==chemist),
+                                ["stack"]=new System.Diagnostics.StackTrace(false).ToString() });
+                        };
+                        var harmony=HarmonyInstance.Create("KmgLoaderCompatHarness.PurchaseTurns");
+                        var interrupt=typeof(UnitCommand).GetMethod("Interrupt",Any);
+                        var end=typeof(UnitCommand).GetMethod("OnEnded",Any);
+                        try
+                        {
+                            harmony.Patch(interrupt,new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("PurchaseInterrupt",Any)));
+                            harmony.Patch(end,null,new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("PurchaseEnded",Any)));
+                            foreach(var w in BoundaryAttack(chemist,cmd,observed,ammunition,bow?new ItemEntityWeapon[0]:new[]{pistol}))
+                                yield return w;
+                        }
+                        finally
+                        {
+                            purchaseEvent=null;
+                            harmony.Unpatch(interrupt,HarmonyPatchType.All,harmony.Id);
+                            harmony.Unpatch(end,HarmonyPatchType.All,harmony.Id);
+                        }
+                        float until=Time.realtimeSinceStartup+6f;
+                        while(controller.CurrentTurn==turn && Time.realtimeSinceStartup<until) yield return null;
+                        observed["advanced"]=controller.CurrentTurn!=turn;
+                        observed["settledFrame"]=Time.frameCount;
                         var rolls=new JArray(DischargesSince(start,chemist,pistol,cmd,true).Where(e=>(bool)e["bound"]));
                         row["receipts"]=rolls;
                         row["usesAfter"]=Uses(chemist);
@@ -723,23 +840,21 @@ namespace KmgLoaderCompatHarness
                         row["victimGone"]=first.Descriptor.State.IsUnconscious || first.Descriptor.State.IsDead;
                         row["first"]=first.UniqueId;
                         row["other"]=dummy.UniqueId;
-                        bool valid=(bool)row["turnBased"] && !(bool)row["spentAtStart"] && !cmd.IsIgnoreCooldown &&
-                            (bool)row["fullAtIssue"] && (int)row["earned"]==3 && (bool)row["startsEmpty"] &&
-                            (bool?)row["prediction"]["unitClickHandlerSelected"]==true &&
-                            (bool)observed["realTurn"] && (bool)observed["acted"] && cmd.IsFullAttack &&
-                            (int)row["usesBefore"]-(int)row["usesAfterLoad"]==1 && (int)row["paperSpent"]==rolls.Count &&
-                            rolls.Count==(int)observed["attackRolls"] && (int)row["usesBefore"]-Uses(chemist)==(index==0?1:rolls.Count) &&
-                            (index==2 ? (bool)row["victimGone"] && rolls.Count>=1 && rolls.Count<=3 : rolls.Count==3);
-                        for(int i=0;i<rolls.Count;i++)
-                        {
-                            bool paid=i==0 || index!=0;
-                            var shot=rolls[i];
-                            valid &= (string)shot["targetId"]==(i==0?first.UniqueId:dummy.UniqueId) &&
-                                (int)shot["ordinal"]==i && (string)shot["receipt"]==(paid?"live":"ordinary")+"/1/0" &&
-                                (bool)shot["delivered"]==paid && (paid?(int)shot["applied"]>0:(int)shot["applied"]==0);
-                        }
-                        Expect(valid,cases[index]+" native turn payment or delivery");
-                        if(controller.CurrentTurn==turn) turn.ForceToEnd(true);
+                        var made=observer.Shots.Skip(start).Where(x=>x.Key.Initiator==chemist).ToList();
+                        row["weapon"]=held?.Blueprint.name;
+                        row["weaponId"]=Id19(held);
+                        row["nativeRolls"]=new JArray(made.Select(x=>new JObject {
+                            ["roll"]=Id19(x.Key), ["item"]=Id19(x.Key.Weapon), ["actor"]=x.Key.Initiator.UniqueId,
+                            ["target"]=x.Key.Target.UniqueId, ["hit"]=x.Key.IsHit }));
+                        row["deliveryPass"]=bow ?
+                            held?.Blueprint==Blueprint<BlueprintItemWeapon>("crossbow") && made.Count==3 &&
+                            made.All(x=>x.Key.Weapon==held && x.Key.Target==dummy && x.Key.IsHit) &&
+                            (int)row["paperSpent"]==0 && Uses(chemist)==(int)row["usesBefore"] && rolls.Count==0 :
+                            held==pistol && PurchaseTurnProof(row,cases[index]);
+                        row["progressionPass"]=PurchaseTurnEnd(observed,bow?0:index==0?1:index<3?3:0);
+                        Expect(!cmd.IsIgnoreCooldown && (bool)row["deliveryPass"],cases[index]+" native turn payment or delivery");
+                        Expect((bool)row["progressionPass"],cases[index]+" turn settlement or early interrupt");
+                        if(controller.CurrentTurn==turn)yield break;
                         continue;
                     }
                     if(index>=2)

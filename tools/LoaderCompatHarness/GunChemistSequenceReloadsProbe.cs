@@ -58,20 +58,49 @@ namespace KmgLoaderCompatHarness
                     FullAttackArm(chemist).IsOn = false;
                     next.IsOn = false;
                     bool spent = mode.StartsWith("spent");
-                    if (spent)
-                    {
-                        PrepareLoad(chemist, primary, resource, next, true);
-                        QueueNatural(19);
-                        try { Kingmaker.RuleSystem.Rulebook.Trigger(new Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon(chemist, target, primary, 0)); }
-                        finally { CancelNatural(); }
-                    }
-                    var row = new JObject { ["spentAtStart"] = UsedAllowance(chemist) };
+                    // The protected round must predate the separate allowance shot.
+                    var row = new JObject();
                     rows[mode] = row;
-                    SetState(primary, EmptyNormal());
-                    next.IsOn = mode == "freeLive" || mode == "spentPaid";
-                    row["reload"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
-                    row["prepared"] = ItemProof(primary);
                     bool paid = mode == "freeLive" || mode == "spentPaid";
+                    if (mode=="spentPaid")
+                    {
+                        var donor=new ItemEntityWeapon(Firearm("Pistol"));
+                        PrepareLoad(chemist,primary,resource,next,true);
+                        row["protected"]=ItemProof(primary);
+                        int prior=Uses(chemist);
+                        foreach(var w in EligiblePreparation(chemist,row,"donorWindow"))yield return w;
+                        var slot=chemist.Body.PrimaryHand;
+                        slot.RemoveItem(false);
+                        slot.InsertItem(donor);
+                        SetState(donor,EmptyNormal());
+                        next.IsOn=true;
+                        row["donor"]=ProductReload(chemist,Ammo("BlackPowder"),Ammo("LeadBall"));
+                        next.IsOn=false;
+                        row["donorPaid"]=ItemProof(donor);
+                        Expect(LivePreparation(row["protected"]) && LivePreparation(row["donorPaid"]) &&
+                            Uses(chemist)==prior-1 && ReferenceEquals(slot.MaybeWeapon,donor),"independent paid donor");
+                        QueueNatural(19);
+                        try { Kingmaker.RuleSystem.Rulebook.Trigger(new Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon(chemist,target,donor,0)); }
+                        finally { CancelNatural(); }
+                        slot.RemoveItem(false);
+                        slot.InsertItem(primary);
+                        Expect(SamePaid22(row["protected"],ItemProof(primary)), "donor changed the protected round");
+                    }
+                    else
+                    {
+                        if(spent)
+                        {
+                            PrepareLoad(chemist, primary, resource, next, true);
+                            QueueNatural(19);
+                            try { Kingmaker.RuleSystem.Rulebook.Trigger(new Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon(chemist,target,primary,0)); }
+                            finally { CancelNatural(); }
+                        }
+                        SetState(primary, EmptyNormal());
+                        next.IsOn=paid;
+                        row["reload"]=ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
+                    }
+                    row["spentAtStart"]=UsedAllowance(chemist);
+                    row["prepared"]=ItemProof(primary);
                     if ((string)row["prepared"]["layerStatus"] != (paid ? "Present" : "Absent") ||
                         (int)row["prepared"]["loadedRounds"] != 1)
                     {
@@ -146,8 +175,11 @@ namespace KmgLoaderCompatHarness
                     FullAttackArm(chemist).IsOn = false;
                     next.IsOn = false;
                     ammo.Exactly(4, 4, 4);
+                    int preparationBalance=Uses(chemist);
+                    row["preparationBalance"]=preparationBalance;
                     foreach (bool off in new[] { false, true })
                     {
+                        if(!ordinary)foreach(var w in EligiblePreparation(chemist,row,off?"offWindow":"mainWindow"))yield return w;
                         SetState(off ? secondary : primary, EmptyNormal());
                         selector.IsOn = off;
                         next.IsOn = !ordinary;
@@ -157,6 +189,11 @@ namespace KmgLoaderCompatHarness
                     next.IsOn = false;
                     var prepared = new JArray(ItemProof(primary), ItemProof(secondary));
                     row["prepared"] = prepared;
+                    row["afterPreparation"]=Uses(chemist);
+                    row["preparationStock"]=ammo.Counts();
+                    Expect(Hands22(chemist,primary,secondary) && Uses(chemist)==preparationBalance-(ordinary?0:2) &&
+                        (int)row["preparationStock"]["paperCartridges"]==2 && (ordinary || prepared.All(LivePreparation)),
+                        mode+" exact preload identity, cost and lifetime");
                     if (prepared.Any(p => (string)p["layerStatus"] != (ordinary ? "Absent" : "Present") ||
                         (int)p["loadedRounds"] != 1))
                     {
@@ -167,10 +204,13 @@ namespace KmgLoaderCompatHarness
                     ammo.Exactly(0, 0, 0);
                     FullAttackArm(chemist).IsOn = armed;
                     Game.Instance.IsPaused = false;
+                    int shotStart=observer.Shots.Count;
                     var command = new UnitAttack(victim) { ForceFullAttack = true };
                     foreach (object wait in BoundaryAttack(chemist, command,
                         row, ammo, new[] { primary, secondary })) yield return wait;
                     Plan17(command, row);
+                    row["paidSequence"]=new JArray(new[]{primary,secondary}.SelectMany(item=>
+                        DischargesSince(shotStart,chemist,item,command,true)).OrderBy(x=>(int)x["ordinal"]));
                     row["replacement"] = target.UniqueId;
                     row["targetDamage"] = new JArray(observer.Damage.Skip(firstPacket)
                         .Where(x => (string)x["targetId"] == victim.UniqueId));
@@ -193,32 +233,48 @@ namespace KmgLoaderCompatHarness
                     {
                         row["liveBefore"] = row["itemsBefore"][1];
                         row["liveAfter"] = row["itemsAfter"][1];
-                        Expect(row["targetDamage"].Any(x => (string)x["sourceId"] == chemist.UniqueId &&
-                            (int)x["amount"] > 0) && row["targetDamage"].All(x => (string)x["sourceId"] == chemist.UniqueId) &&
-                            !(bool)row["deadAfter"] && RollTarget(row, 0) == victim.UniqueId &&
-                            (int)row["attackRolls"] == 1 && (bool?)row["leftOriginal"] == true &&
-                            (int?)row["boundaryIndex"] == 1 &&
-                            ((string)row["boundaryDecision"] == "paid-repeat-denied" ||
-                                (mode != "replacement" && (string)row["boundaryDecision"] == "no-target")) &&
-                            (mode != "replacement" || (string)row["boundaryTarget"] == target.UniqueId),
-                            mode + ": target loss not isolated to this shooter's hit");
-                        Expect((bool)row["unconsciousAfter"] && (long)row["liveDischarges"] == 1 &&
-                            (long)row["chainShots"] == 0 && Kept(row, "live") &&
-                            JToken.DeepEquals(row["liveBefore"]["deadlineTicks"], row["liveAfter"]["deadlineTicks"]) &&
-                            (long)row["sequenceBoundaries"] == 1, mode + ": live repeat after losing original target");
+                        bool replace=mode=="replacement";
+                        var bound=row["commits"] as JArray;
+                        var effects=row["paidSequence"] as JArray;
+                        bool legal=bound?.Count==(replace?2:1) && effects?.Count==bound.Count &&
+                            (int)row["attackRolls"]==bound.Count && (int)row["liveDischarges"]==bound.Count &&
+                            (int)row["deliveries"]==bound.Count && (long)row["chainShots"]==(replace?1:0);
+                        for(int i=0;legal && i<bound.Count;i++)
+                        {
+                            var shot=bound[i]; var effect=effects[i];
+                            var recipient=i==0?victim:target;
+                            legal=(bool?)shot["bound"]==true && (int?)shot["command"]==Id19(command) &&
+                                (int?)shot["ordinal"]==i && (string)shot["actor"]==chemist.UniqueId &&
+                                (int?)shot["item"]==(int?)prepared[i]["instanceHash"] &&
+                                (string)shot["slot"]==(i==0?"main":"off") && (string)shot["target"]==recipient.UniqueId &&
+                                (string)shot["result"]=="live/1/0" && (int?)row["itemsAfter"][i]["loadedRounds"]==0 &&
+                                (long?)effect["receiptId"]==(long?)shot["receipt"] && (int?)effect["rollId"]==(int?)shot["roll"] &&
+                                (string)effect["targetId"]==recipient.UniqueId && (bool?)effect["delivered"]==true &&
+                                (int?)effect["applied"]>0;
+                        }
+                        Expect(row["targetDamage"].Any(x=>(string)x["sourceId"]==chemist.UniqueId && (int)x["amount"]>0) &&
+                            row["targetDamage"].All(x=>(string)x["sourceId"]==chemist.UniqueId) &&
+                            !(bool)row["deadAfter"] && (bool)row["unconsciousAfter"] &&
+                            (bool?)row["leftOriginal"]==true && (int?)row["boundaryIndex"]==1 &&
+                            (long)row["sequenceBoundaries"]==1 && legal,mode+" exact A and optional B deliveries");
+                        Expect(replace ? (string)row["boundaryTarget"]==target.UniqueId &&
+                            (string)row["boundaryDecision"]=="resolved" :
+                            (string)row["boundaryDecision"]=="no-target" && SamePaid22(row["liveBefore"],row["liveAfter"]),
+                            mode+" replacement or protected offhand");
                         victim.Position = chemist.Position - chemist.OrientationDirection * 50f;
-                        if (mode == "replacement")
+                        if(mode=="lossOn")
                         {
                             yield return GameSeconds(6.5);
+                            target.Position=at;
                             var fresh = new JObject();
                             row["freshOrder"] = fresh;
                             foreach (object w in BoundaryAttack(chemist, new UnitAttack(target) { ForceFullAttack = true },
                                 fresh, ammo, new[] { primary, secondary })) yield return w;
-                            Expect((int)fresh["attackRolls"] == 1 && RollTarget(fresh, 0) == target.UniqueId &&
-                                (long)fresh["liveDischarges"] == 1 && (int)fresh["usesSpent"] == 0 &&
-                                (int)fresh["itemsAfter"][1]["loadedRounds"] == 0 &&
-                                JToken.DeepEquals(row["liveAfter"]["deadlineTicks"], fresh["itemsBefore"][1]["deadlineTicks"]),
-                                "next order did not consume preserved second load");
+                            Expect((int)fresh["attackRolls"]==1 && RollTarget(fresh,0)==target.UniqueId &&
+                                (long)fresh["liveDischarges"]==1 && (int)fresh["usesSpent"]==0 &&
+                                (int)fresh["itemsAfter"][1]["loadedRounds"]==0 &&
+                                SamePaid22(row["liveAfter"],fresh["itemsBefore"][1]),
+                                "fresh order did not consume the preserved load");
                         }
                     }
                     else Expect((long)row["liveDischarges"] == 2 && (long)row["chainShots"] == 1 &&
@@ -420,9 +476,14 @@ namespace KmgLoaderCompatHarness
                         actor.Descriptor.Resources.Restore(pool);
                         Toggle(actor).IsOn = true;
                         select.IsOn = true;
+                        int initial=Uses(actor);
                         row["paidLoad"] = ProductReload(actor, Ammo("BlackPowder"), Ammo("LeadBall"));
+                        row["offFirst"]=ItemProof(off);
+                        foreach(var w in EligiblePreparation(actor,row,"mainWindow"))yield return w;
                         select.IsOn = false;
                         row["firstLoad"] = ProductReload(actor, Ammo("BlackPowder"), Ammo("LeadBall"));
+                        Expect(Uses(actor)==initial-2 && SamePaid22(row["offFirst"],ItemProof(off)) &&
+                            LivePreparation(ItemProof(main)), "two paid reaction preparations");
                         Toggle(actor).IsOn = false;
                         foe = ThreateningFoe(actor, actor.Position + UnityEngine.Vector3.right * 1.25f, false);
                         distant.Position = actor.Position - actor.OrientationDirection * 5f;

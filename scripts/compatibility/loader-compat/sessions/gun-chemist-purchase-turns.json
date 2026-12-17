@@ -1,6 +1,6 @@
 {
   "name": "gun-chemist-purchase-turns",
-  "description": "Three real turns, ordinary and repeat purchases with a native Haste attack, followed by a kill.",
+  "description": "Native Haste turns with paid opening, repeat and A/B/B kill, ordinary pistol control, then a usable next turn.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"

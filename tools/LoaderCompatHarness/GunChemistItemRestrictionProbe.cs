@@ -35,7 +35,7 @@ namespace KmgLoaderCompatHarness
         private const string ItemRestrictionFixture =
             "a level-8 Gun Chemist party companion (Int 18, Dex 18, attack bonus +100), two Normal pistols, 20 powder and 20 " +
             "balls; a disposable hostile 5 m away (cannot move, +5000 hp); the preceding infused discharge is the native attack " +
-            "rule (RuleAttackWithWeapon) with one of the two pistols, which is then reloaded to its case state (the other hand's " +
+            "rule (RuleAttackWithWeapon) with a third pistol held after preparing both test items (the other hand's " +
             "pistol is put away for each load: a reload needs a free hand); the order is ClickUnitHandler.OnClick on the hostile " +
             "with the companion selected";
 
@@ -202,6 +202,42 @@ namespace KmgLoaderCompatHarness
             return result;
         }
 
+        private static bool PreparationSpent(UnitEntityData actor) =>
+            (bool)Product(GunChemistRuntimeType).GetMethod("Purchased",Any).Invoke(null,new object[]{actor.Descriptor});
+
+        // Only the native clock advances. Do not touch the marker, purchase deadline or item lifetime.
+        private IEnumerable<object> EligiblePreparation(UnitEntityData actor,JObject row,string key)
+        {
+            bool paused=Game.Instance.IsPaused;
+            var start=Game.Instance.TimeController.GameTime;
+            bool bought=PreparationSpent(actor), fired=UsedAllowance(actor);
+            var proof=new JObject { ["bought"]=bought, ["fired"]=fired, ["startTicks"]=start.Ticks };
+            row[key]=proof;
+            // Use the game's elapsed-time API for paused setup. A discharge buff
+            // also requires the normal update loop to retire it.
+            if(bought && !fired && paused)
+            {
+                Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(6.25));
+                proof["advancedWhilePaused"]=true;
+            }
+            else if(bought || fired)
+            {
+                try
+                {
+                    Game.Instance.IsPaused=false;
+                    yield return GameSeconds(6.25);
+                }
+                finally { Game.Instance.IsPaused=paused; }
+            }
+            proof["endTicks"]=Game.Instance.TimeController.GameTime.Ticks;
+            proof["eligible"]=!PreparationSpent(actor) && !UsedAllowance(actor);
+            Expect((bool)proof["eligible"],key+" preparation allowance did not reopen");
+        }
+
+        private static bool LivePreparation(JToken proof) =>
+            (int?)proof["loadedRounds"]==1 && (string)proof["layerStatus"]=="Present" &&
+            !string.IsNullOrEmpty((string)proof["record"]) && (long?)proof["deadlineTicks"]>(long?)proof["observedTicks"];
+
         private static bool UsedAllowance(UnitEntityData unit)
         {
             return (bool)Product(GunChemistRuntimeType).GetMethod("UsedAllowance", Any).Invoke(null, new object[] { unit });
@@ -217,15 +253,17 @@ namespace KmgLoaderCompatHarness
             chemist.Descriptor.Resources.Restore(resource);
             SetState(p1, EmptyNormal());
             SetState(p2, EmptyNormal());
-            // No weapon-set switch (in combat a switch is applied later and counts as a move, which made the order a single
-            // attack built on the other set). The preceding real infused discharge comes from one of the two pistols itself
-            // (the donor), through the native attack rule with that exact item, and the donor is then reloaded to its state.
-            bool finalP1Live = name == "primaryLive" || name == "bothLive";
-            bool finalP2Live = name == "exchanged" || name == "bothLive";
-            bool donorIsP2 = name == "primaryLive" || name == "expiredPrimary";
-            ItemEntityWeapon donor = donorIsP2 ? p2 : p1;
-            row["donor"] = donorIsP2 ? "p2" : "p1";
-            row["loadP1"] = LoadHand(chemist, next, selector, false, !donorIsP2 || finalP1Live || name == "expiredPrimary");
+            // Prepare both test hands before firing. A third exact held pistol pays
+            // for and spends the discharge without changing either tested layer.
+            selector=SelectionToggle(chemist);
+            bool finalP1Live=name=="primaryLive" || name=="bothLive";
+            bool finalP2Live=name=="exchanged" || name=="bothLive";
+            var donor=p3;
+            int initial=Uses(chemist);
+            row["usesBeforeSetup"]=initial;
+            foreach(var w in EligiblePreparation(chemist,row,"primaryWindow"))yield return w;
+            row["loadP1"]=LoadHand(chemist,next,selector,false,finalP1Live || name=="expiredPrimary");
+            row["preparedP1"]=ItemProof(p1);
             if (name == "expiredPrimary")
             {
                 long remaining = (long)ItemProof(p1)["remainingSeconds"];
@@ -237,7 +275,19 @@ namespace KmgLoaderCompatHarness
                 Game.Instance.IsPaused = true;
                 row["p1LayerAfterAdvance"] = ItemProof(p1)["layerStatus"];
             }
-            row["loadP2"] = LoadHand(chemist, next, selector, true, donorIsP2 || finalP2Live);
+            foreach(var w in EligiblePreparation(chemist,row,"secondaryWindow"))yield return w;
+            row["loadP2"]=LoadHand(chemist,next,SelectionToggle(chemist),true,finalP2Live);
+            row["preparedP2"]=ItemProof(p2);
+            foreach(var w in EligiblePreparation(chemist,row,"donorWindow"))yield return w;
+            var slot=chemist.Body.PrimaryHand;
+            slot.RemoveItem(false);
+            slot.InsertItem(donor);
+            SetState(donor,EmptyNormal());
+            row["donorLoad"]=LoadHand(chemist,next,SelectionToggle(chemist),false,true);
+            row["donor"]=ItemProof(donor);
+            row["usesAfterSetup"]=Uses(chemist);
+            Expect(Uses(chemist)==initial-1-(finalP1Live || name=="expiredPrimary"?1:0)-(finalP2Live?1:0) &&
+                LivePreparation(row["donor"]) && ReferenceEquals(slot.MaybeWeapon,donor),name+" donor cost or identity");
             long live0 = Counter(GunChemistRuntimeType, "LiveDischarges");
             QueueNatural(19);
             var preceding = new RuleAttackWithWeapon(chemist, target, donor, 0);
@@ -250,7 +300,17 @@ namespace KmgLoaderCompatHarness
                 ["liveDischarges"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live0,
                 ["donorAfter"] = ItemProof(donor)
             };
-            row["reloadDonor"] = LoadHand(chemist, next, selector, donorIsP2, donorIsP2 ? finalP2Live : finalP1Live);
+            slot.RemoveItem(false);
+            slot.InsertItem(p1);
+            selector=SelectionToggle(chemist);
+            bool LiveMatch(JToken original,ItemEntityWeapon item)
+            {
+                var current=ItemProof(item);
+                return LivePreparation(current) && (long?)current["deadlineTicks"]==(long?)original["deadlineTicks"] &&
+                    (string)current["record"]==(string)original["record"] && (int?)original["instanceHash"]==Id19(item);
+            }
+            Expect(Hands22(chemist,p1,p2) && (!finalP1Live || LiveMatch(row["preparedP1"],p1)) &&
+                (!finalP2Live || LiveMatch(row["preparedP2"],p2)),name+" protected hands before order");
             row["p1Loaded"] = ItemProof(p1);
             row["p2Loaded"] = ItemProof(p2);
 

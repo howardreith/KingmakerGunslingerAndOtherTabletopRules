@@ -1,6 +1,6 @@
 {
   "name": "gun-chemist-item-restriction",
-  "description": "Review F17: an item restriction denies its own pistol only. A level-8 Gun Chemist companion with two Normal pistols; a real preceding infused discharge (set-1 pistol) uses the round allowance; the player's click order then keeps the ordinary pistol's attack and withholds the live one with its load, layer and duration intact. Exchanged hands, both-live (refused whole), both-ordinary, expired-layer and no-firing-authority controls.",
+  "description": "Review F17: an item restriction denies its own pistol only. A level-8 Gun Chemist companion with two Normal pistols; a real preceding infused discharge (third donor pistol after preparing both test items) uses the round allowance; the player's click order then keeps the ordinary pistol's attack and withholds the live one with its load, layer and duration intact. Exchanged hands, both-live (refused whole), both-ordinary, expired-layer and no-firing-authority controls.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"

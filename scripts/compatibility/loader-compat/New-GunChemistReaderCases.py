@@ -477,4 +477,51 @@ check("RulesPhotoSet","old set",dict(screenshots=rules),[],False)
 check("RulesPhotoSet","duplicate",dict(screenshots=rules+menu[:-1]+[menu[0]]),[],False)
 check("RulesPhotoSet","wrong image",dict(screenshots=rules+menu[:-1]+["unrelated.png"]),[],False)
 check("RulesPhotoSet","extra image",dict(screenshots=rules+menu+[menu[1]]),[],False)
+
+parent = ["Craft Ammunition", "Duration", "<b>Instantaneous</b>", "Saving Throw", "None", "Spell resistance", "Choose a recipe"]
+for i, value in ((-1, ""), (2, "<null>Instantaneous"), (4, "None<null>"), (2, "None"), (4, "Instantaneous"), (0, "Other")):
+    sample = list(parent)
+    if i >= 0:
+        sample[i] = value
+    check("CraftParentFields", "parent " + str(i) + value,
+          dict(active=[dict(raw=sample), dict(raw=["Instantaneous", "None"])]), [], i < 0)
+
+if len(sys.argv) > 2:
+    data = Path(sys.argv[2]).read_bytes()
+    if hashlib.sha256(data).hexdigest() != "9955ff74588df402dc13a901893522c2de4d6be3944dce5c96049bde703f51f1":
+        raise ValueError("Unexpected pt3d purchase-turns result")
+    turns = json.loads(data)["kmgDeedLifecycle_purchase-turns"]["turnBased"]
+    for name in ("opening", "repeat", "kill"):
+        check("PurchaseTurnProof", "pt3d " + name, turns[name], [name])
+    kill = turns["kill"]
+    for count in (1, 2):
+        row = deepcopy(kill)
+        row["usesAfter"] = 7-count
+        row["paperSpent"] = count
+        row["receipts"] = row["receipts"][:count]
+        attack = row["attack"]
+        for field in ("attackRolls", "deliveries", "liveDischarges"):
+            attack[field] = count
+        attack["ammunitionAfter"]["paperCartridges"] += 3-count
+        for field in ("commits", "rollItems", "rollTargets"):
+            attack[field] = attack[field][:count]
+        check("PurchaseTurnProof", "matched truncation " + str(count), row, ["kill"], False)
+    for field, value in dict(delivered=False, targetId=kill["first"], applied=0, contact=None, actorId="other",
+                             ordinal=1, rollId=kill["receipts"][0]["rollId"], receiptId=kill["receipts"][1]["receiptId"],
+                             itemId=44, commandId=55, hand="secondary", bound=False).items():
+        row = deepcopy(kill)
+        row["receipts"][2][field] = value
+        check("PurchaseTurnProof", "bad final " + field, row, ["kill"], False)
+    row = deepcopy(kill)
+    row["attack"]["finishedInTime"] = False
+    check("PurchaseTurnProof", "timeout", row, ["kill"], False)
+    attack = dict(kill["attack"], advanced=True, terminal=[dict(kind=k, rolls=3, deliveries=3)
+                                                           for k in ("interrupt", "ended")])
+    check("PurchaseTurnEnd", "late", attack, [3])
+    for field in ("rolls", "deliveries"):
+        changed = deepcopy(attack)
+        changed["terminal"][0][field] = 2
+        check("PurchaseTurnEnd", "early " + field, changed, [3], False)
+    check("PurchaseTurnEnd", "stalled", dict(attack, advanced=False), [3], False)
+
 print(json.dumps(cases))

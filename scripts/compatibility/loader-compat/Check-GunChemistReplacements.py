@@ -54,9 +54,11 @@ def shot(x, action, roll, load, command, target, ordinal, effect, balance, paper
             and roll.get("contact") == (f"{contact}/{target}/{actor}/{effect}" if paid else None), "delivery")
 
 
-def check(key, x):
+def check(key, x, *, historical=False):
     require(x["handled"] and x["fullAttack"] and x["earned"] == x["firstRolls"] == 3
             and x["result"] == "Success" and not x["forced"] and not x["ignoreCooldown"], "first command")
+    require(x.get("passed") is True or (historical and key=="replaceOrdinary" and not x["deadA"]),
+            "original row failure")
     current = x["commandId"]
     successor = (x.get("next") or {}).get("command")
     require(x["opening"]["accepted"] and x["opening"]["command"] == x["opening"]["owner"]
@@ -79,6 +81,10 @@ def check(key, x):
     # The longer preload sample may already be observing the third
     # command. Only trim it after both earlier commands have ended.
     receipts = x["receipts"] + x.get("successorReceipts", [])
+    partial = historical and key == "replaceOrdinary" and not x["deadA"] and not successor
+    require(len(x.get("successorReceipts", [])) in ((0,) if partial else (2, 3)), "successor coverage")
+    require(all(r["rollId"] for r in receipts) and
+            len({r["rollId"] for r in receipts}) == len(receipts), "duplicate roll")
     if len(actions) > len(receipts):
         cutoff = actions[len(receipts)]["frame"]
         ended = {e["command"] for e in x["events"] if e["event"] == "ended" and e["frame"] < cutoff}
@@ -88,6 +94,12 @@ def check(key, x):
     require(len(x["receipts"]) == 3 and (4 if successor else 3) <= len(receipts) <= 6 and len(actions) == len(receipts)
             and len({r["receiptId"] for r in receipts}) == len(receipts), "missing or extra roll")
     for i, roll in enumerate(receipts):
+        event = actions[i]
+        require(event["order"] == event["current"] == x["opening"]["order"]
+                and event["owner"] == event["command"] and not event["originalCancelled"],
+                "action owner or order")
+        if i < 3:
+            require(x["actions"][i] == event and x["loads"][i] == loads[i], "summary mismatch")
         payment = loads[i]
         if i < 3:
             effect = effects[i]
@@ -105,7 +117,11 @@ def check(key, x):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("result", type=Path, nargs="+")
+    parser.add_argument("--historical", action="store_true",
+                        help="allow the original nonlethal ordinary preload without a successor")
     args = parser.parse_args()
+    if args.historical:
+        print("Historical comparison only. An incomplete preload cannot qualify the final series.")
     rows = {}
     for path in args.result:
         data = path.read_bytes()
@@ -114,7 +130,7 @@ def main():
         (record,) = [v for k, v in doc.items() if k.startswith("kmgDeedLifecycle_")]
         for key, row in record["replacement"].items():
             if key == "replaceOrdinary" and "passed" in row:
-                check(key, row)
+                check(key, row, historical=args.historical)
                 print(key, "strict row", row["passed"], "death A", row["deadA"],
                       "three shots checked, observed successor rolls", len(row.get("successorReceipts", [])))
                 if key in rows and not row["deadA"]:
@@ -125,8 +141,28 @@ def main():
                 require(key not in rows, "duplicate complete case")
                 rows[key] = row
     for key in EXPECTED:
-        check(key, rows[key])
+        check(key, rows[key], historical=args.historical)
         print(key, "first three plus", len(rows[key].get("successorReceipts", [])), "successor shots")
+    for key in EXPECTED:
+        if not rows[key].get("successorReceipts"):
+            continue
+        for mutation in ("short", "duplicate", "order", "owner"):
+            changed = deepcopy(rows[key])
+            actions = [e for e in changed["events"] if e["event"] == "action"]
+            if mutation == "short":
+                changed["successorReceipts"] = changed["successorReceipts"][:1]
+                changed["events"] = changed["events"][:changed["events"].index(actions[3])+1]
+            elif mutation == "duplicate":
+                duplicate = changed["receipts"][0]["rollId"]
+                actions[4]["rolls"][0]["rollId"] = duplicate
+                changed["successorReceipts"][1]["rollId"] = duplicate
+            else:
+                actions[4][mutation] = 0
+            try:
+                check(key, changed)
+            except ValueError:
+                continue
+            raise ValueError(f"accepted {mutation} successor in {key}")
     for field, value in [("delivered", False), ("targetId", "wrong"), ("commandId", 0),
                          ("contact", None), ("applied", 0), ("receipt", "ordinary/1/0")]:
         changed = deepcopy(rows["replaceFull"])
