@@ -10,6 +10,7 @@ using Kingmaker.Items;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UI.SettingsUI;
 using Kingmaker.UI.UnitSettings;
+using Kingmaker.UI.ActionBar;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
@@ -36,8 +37,8 @@ namespace KmgLoaderCompatHarness
                 ["canAct"]=actor.Descriptor.State.CanAct, ["combat"]=actor.IsInCombat,
                 ["actor"]=actor.UniqueId, ["uses"]=Uses(actor), ["paper"]=stock.Counts()["paperCartridges"],
                 ["command"]=Id19(cmd), ["kind"]=cmd?.Type.ToString(), ["started"]=cmd?.IsStarted,
-                ["owns"]=cmd!=null && cmd.Executor==actor, ["inSlot"]=actor.Commands.Raw.Contains(cmd),
-                ["queued"]=actor.Commands.Queue.Contains(cmd), ["ended"]=cmd?.IsFinished, ["acted"]=cmd?.IsActed,
+                ["owns"]=cmd!=null && cmd.Executor==actor, ["inSlot"]=cmd!=null && actor.Commands.Raw.Contains(cmd),
+                ["queued"]=cmd!=null && actor.Commands.Queue.Contains(cmd), ["ended"]=cmd?.IsFinished, ["acted"]=cmd?.IsActed,
                 ["result"]=cmd?.Result.ToString(), ["item"]=Id19(gun),
                 ["primary"]=ReferenceEquals(gun,actor.Body.PrimaryHand.MaybeWeapon), ["layer"]=ItemProof(gun)
             };
@@ -48,11 +49,22 @@ namespace KmgLoaderCompatHarness
         {
             actor.AutoUseAbility=null;
             actor.IsBrainActive=false;
-            var spell=actor.Descriptor.Abilities.GetAbility((BlueprintAbility)ProductStatic(Bootstrap,"ReloadTestMusketAbility"));
-            actor.UISettings.SetSlot(new MechanicActionBarSlotAbility { Unit=actor,Ability=new AbilityData(spell) },2);
-            var button=actor.UISettings.GetSlot(2,actor);
+            // Bind the selected companion's UI before using its saved bar.
+            // Reuse the real palette slot exactly as the isolated pairs do.
             SelectAsPlayer(actor);
             foreach(var wait in Frames(30))yield return wait;
+            var reload=(BlueprintAbility)ProductStatic(Bootstrap,"ReloadTestMusketAbility");
+            var group=ActionBarManager.Instance.Group.GroupElements.First(g=>g.SlotType==ActionBarSlotType.ActivatableAbility);
+            if(!group.ToggleState)group.OnClick();
+            foreach(var wait in Frames(20))yield return wait;
+            var palette=group.GetComponentsInChildren<ActionBarGroupSlot>(false).Single(s=>ReferenceEquals(SlotFact(s),reload));
+            RevealIconRow(palette.transform);
+            actor.UISettings.SetSlot(new MechanicActionBarSlotActivableAbility {Unit=actor,ActivatableAbility=Toggle(actor)},0);
+            actor.UISettings.SetSlot(new MechanicActionBarSlotActivableAbility {Unit=actor,ActivatableAbility=FullAttackArm(actor)},1);
+            actor.UISettings.SetSlot(palette.MechanicSlot,2);
+            if(group.ToggleState)group.OnClick();
+            var button=actor.UISettings.GetSlot(2,actor);
+            row["slot"]=button.GetType().Name;
             actor.Descriptor.AddBuff(ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(NativeHasteBuff),actor,TimeSpan.FromMinutes(2));
             Fight(actor,victim);
             Game.Instance.IsPaused=false;
@@ -80,7 +92,7 @@ namespace KmgLoaderCompatHarness
             row["before"]=start;
             button.OnClick();
             var command=actor.Commands.Raw.Concat(actor.Commands.Queue).OfType<UnitUseAbility>()
-                .FirstOrDefault(c=>!c.IsFinished && c.Spell.Blueprint==spell.Blueprint);
+                .FirstOrDefault(c=>!c.IsFinished && c.Spell.Blueprint==reload);
             row["issue"]=Entry296(actor,gun,stock,command);
             double end=Time.realtimeSinceStartup+18, last=-1;
             Game.Instance.IsPaused=false;
