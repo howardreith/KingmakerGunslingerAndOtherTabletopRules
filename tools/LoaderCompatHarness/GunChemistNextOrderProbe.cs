@@ -185,7 +185,11 @@ namespace KmgLoaderCompatHarness
             var e = follow.Record("reload",c);
             e["succeeded"]=__1!=null && (bool)Member(__1,"Succeeded");
             e["paid"]=__1!=null && (bool)Member(__1,"AttachmentCommitted");
-            e["item"]=ItemProof(follow.Weapon);
+            e["item"]=ItemProof(loadWeapon??follow.Weapon);
+            e["transaction"]=Id19(__1);
+            e["before"]=pendingLoad;
+            pendingLoad=null;
+            loadWeapon=null;
             if (follow.Counters)
             {
                 e["nextBar"]=follow.Actor.UISettings.GetSlot(0,follow.Actor)?.GetResource();

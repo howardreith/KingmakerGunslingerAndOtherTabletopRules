@@ -83,7 +83,7 @@ namespace KmgLoaderCompatHarness
             unit.AutoUseAbility=null;
             unit.Descriptor.Resources.Restore(pool);
             PaperMode(unit,true);
-            stock.Exactly(0,0,5);
+            stock.Exactly(0,0,6);
             SetState(item,EmptyNormal());
             var next=Toggle(unit);
             var full=FullAttackArm(unit);
@@ -92,7 +92,7 @@ namespace KmgLoaderCompatHarness
             int maximum=Uses(unit);
             row["maximum"]=pool.GetMaxAmount(unit.Descriptor);
             Expect(maximum>1 && maximum==(int)row["maximum"],"counter fixture initial maximum");
-            unit.Descriptor.Resources.Spend(pool,Math.Max(0,maximum-4));
+            unit.Descriptor.Resources.Spend(pool,Math.Max(0,maximum-5));
             next.IsOn=true;
             SelectAsPlayer(unit);
             foreach(object w in Frames(24)) yield return w;
@@ -101,16 +101,16 @@ namespace KmgLoaderCompatHarness
             if(menu==null) { Expect(false,"missing HUD palette"); yield break; }
             try
             {
-                foreach(string point in new[]{"four","three","two","one","zero","rest"})
+                foreach(string point in new[]{"five","four","three","two","one","zero","rest"})
                 {
-                    if(point=="three" || point=="two" || point=="one")
+                    if(point=="four" || point=="three" || point=="two" || point=="one")
                     {
                         // A genuine manual purchase for a fresh held item. Preserve
                         // each earlier paid item instead of clearing its layer.
                         var main=unit.Body.PrimaryHand;
                         int prior=Uses(unit);
                         if(menu.ToggleState) menu.OnClick();
-                        if(point=="three") full.IsOn=true;
+                        if(point=="four") full.IsOn=true;
                         if(point=="two") next.IsOn=true;
                         var step=new JObject { ["prior"]=prior, ["afterSwitch"]=Uses(unit),
                             ["full"]=full.IsOn, ["next"]=next.IsOn, ["beforeStock"]=stock.Counts() };
@@ -119,13 +119,18 @@ namespace KmgLoaderCompatHarness
                         var spare=new ItemEntityWeapon(Firearm("Pistol"));
                         main.InsertItem(spare);
                         SetState(spare,EmptyNormal());
-                        foreach(var w in EligiblePreparation(unit,step,"window")) yield return w;
+                        if(point=="three")
+                        {
+                            step["purchased"]=PreparationSpent(unit);
+                            Expect((bool)step["purchased"] && full.IsOn,"Full retry lost the original window");
+                        }
+                        else foreach(var w in EligiblePreparation(unit,step,"window")) yield return w;
                         step["reload"]=ProductReload(unit,Ammo("BlackPowder"),Ammo("LeadBall"));
                         step["after"]=Uses(unit);
                         step["loaded"]=ItemProof(spare);
                         step["afterStock"]=stock.Counts();
                         main.RemoveItem(false);
-                        if(point=="three")
+                        if(point=="two")
                         {
                             var retry=new ItemEntityWeapon(Firearm("Pistol"));
                             main.InsertItem(retry);
@@ -135,9 +140,11 @@ namespace KmgLoaderCompatHarness
                             step["retryItem"]=ItemProof(retry);
                             step["retryStock"]=stock.Counts();
                             Expect((bool)step["purchased"] && Uses(unit)==prior-1 &&
-                                (int)step["retryItem"]["loadedRounds"]==1 && (string)step["retryItem"]["layerStatus"]=="Absent" &&
+                                (int)step["retryItem"]["loadedRounds"]==1 &&
+                                (string)step["retryItem"]["layerStatus"]=="Absent" &&
+                                SamePaid22(step["loaded"],ItemProof(spare)) &&
                                 (int)step["retryStock"]["paperCartridges"]==(int)step["afterStock"]["paperCartridges"]-1,
-                                "same-round manual retry should load ordinary Paper");
+                                "same-round retry must respect current mode "+point);
                             main.RemoveItem(false);
                         }
                         main.InsertItem(item);
@@ -169,14 +176,14 @@ namespace KmgLoaderCompatHarness
                     var slots=menu.GetComponentsInChildren<ActionBarGroupSlot>(false);
                     var basic=slots.FirstOrDefault(s=>SlotFact(s)==(object)next.Blueprint);
                     var other=slots.FirstOrDefault(s=>SlotFact(s)==(object)full.Blueprint);
-                    if (point=="four" && basic?.MechanicSlot!=null && other?.MechanicSlot!=null)
+                    if (point=="five" && basic?.MechanicSlot!=null && other?.MechanicSlot!=null)
                     {
                         unit.UISettings.SetSlot(basic.MechanicSlot,0);
                         unit.UISettings.SetSlot(other.MechanicSlot,1);
                     }
                     if(basic!=null) RevealIconRow(basic.transform);
                     foreach(object w in Frames(10)) yield return w;
-                    int left=point=="four"?4:point=="three"?3:point=="two"?2:point=="one"?1:point=="zero"?0:maximum;
+                    int left=point=="five"?5:point=="four"?4:point=="three"?3:point=="two"?2:point=="one"?1:point=="zero"?0:maximum;
                     var data=new JObject { ["uses"]=Uses(unit),["next"]=next.ResourceCount,["full"]=full.ResourceCount,
                         ["armed"]=next.IsOn,["enhanced"]=full.IsOn,["available"]=next.IsAvailable,
                         ["otherAvailable"]=full.IsAvailable,["nextPalette"]=basic?.MechanicSlot?.GetResource(),
@@ -189,7 +196,7 @@ namespace KmgLoaderCompatHarness
                     foreach(object w in CaptureGc(photos,"counter-"+point)) yield return w;
                     Expect((bool)data["selected"] && Uses(unit)==left && next.ResourceCount==left && full.ResourceCount==left &&
                         (int?)data["nextPalette"]==left && (int?)data["fullPalette"]==left &&
-                        next.IsAvailable==(left>0) && full.IsAvailable==(left>0) && next.IsOn==(point=="four" || point=="two" || point=="one") && full.IsOn==(point=="three") &&
+                        next.IsAvailable==(left>0) && full.IsAvailable==(left>0) && next.IsOn==(point=="five" || point=="two" || point=="one") && full.IsOn==(point=="four" || point=="three") &&
                         (point!="zero" || (string)row["paid"]["layerStatus"]=="Present") &&
                         (point!="rest" || (bool?)row["restSucceeded"]==true),"counter "+point);
                     if (point=="zero")

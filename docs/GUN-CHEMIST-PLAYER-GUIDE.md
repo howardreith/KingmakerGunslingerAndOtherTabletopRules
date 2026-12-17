@@ -86,8 +86,10 @@ an expensive supply for you. Dragon’s Breath uses its own cone action. An inde
 still fire. A reaction, misfire or lost target can interrupt the attack.
 
 Read each hand’s current load separately from the next supply and price. Selecting Paper while a paid Basic
-round is loaded keeps that Basic shot. If it misses, an earned second attack can use an ordinary Paper reload
-with **Infuse Reloads** on. The same miss can end the sequence if the next reload costs a Move.
+round is loaded keeps that Basic shot. With **Infuse Reloads**, a free Paper reload in the same
+purchase window is ordinary. If the Basic load came from an earlier round, the first Paper reload
+can itself be infused. Without Fast Ordnance that paid round must wait if you already fired an infused
+shot this round. A Move-priced reload can also end the sequence after a miss.
 A Wrecked pistol cannot fire even when automatic reload is on. With two pistols, check the other hand
 and any alternative attack the character can actually make.
 
