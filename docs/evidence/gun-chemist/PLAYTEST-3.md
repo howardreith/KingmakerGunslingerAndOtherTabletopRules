@@ -2,6 +2,8 @@
 
 17 December 2026 UTC · Private development candidate for owner review. The revised Fast Ordnance rule supersedes F18. [Player guide](../../GUN-CHEMIST-PLAYER-GUIDE.md) · [Mission](../../GUN-CHEMIST.md)
 
+[PR #293 verification follow-up](PR293-VERIFICATION.md) covers the stricter turn and successor checks, separate paid preparations, matrix and tooltip evidence. The original results below remain historical.
+
 ## Final comparison
 
 **Seven of seven real-time cases passed together on C1 with pt3e.** One automatic selection covered the run. The checker verified 21 initial shots and 15 subsequent shots with separate command identities. The amounts below are direct **ordnance** damage only. A zero can be an ordinary hit.

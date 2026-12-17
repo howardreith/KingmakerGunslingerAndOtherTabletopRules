@@ -126,3 +126,6 @@ without Gun Chemist adds 4 to that wielder's threshold. Dragon's Breath uses the
   Firing a paid shot costs nothing further. Switching modes or weapons never resets the round limit.
   If you already used this round’s infused shot, a manual reload or a reload for another order
   loads an ordinary round so you can still attack.
+- During continuous fire, automatic reload can prepare an ordinary round before the next round begins.
+  Your next attack then opens with that ordinary shot. Infuse Full Attack can pay again on the next eligible
+  reload. Leave the mode on and check the current load before judging the first hit.
