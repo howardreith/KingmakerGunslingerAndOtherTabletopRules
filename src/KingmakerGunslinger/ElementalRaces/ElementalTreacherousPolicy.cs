@@ -11,9 +11,6 @@ namespace KingmakerGunslinger.ElementalRaces
         {
             return legalGroundContact && touchReachable && lineOfEffect && continuousGroundPath;
         }
-        internal const string Description = "Once per ordinary rest, as a standard action, touch a walkable ground location " +
-            "to turn a 10-foot-radius patch into difficult terrain. The patch lasts 1 minute per total character level. " +
-            "It deals no damage and allows no saving throw. This Kingmaker adaptation also works on built floors, " +
-            "including wood and worked stone. The location must be within touch reach along an unblocked ground path.";
+        internal const string Description = "Once per rest, as a standard action, touch the ground or a floor. The surface shifts into difficult terrain in a 10-foot radius for 1 minute per character level.";
     }
 }

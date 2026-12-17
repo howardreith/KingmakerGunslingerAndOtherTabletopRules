@@ -155,9 +155,8 @@ namespace KingmakerGunslinger.ElementalRaces
                 LocalizationService.Create(LocalizationKey(definition,
                     "Affinity.Name"), affinityName),
                 LocalizationService.Create(LocalizationKey(definition,
-                    "Affinity.Description"), "+1 racial bonus to spell DC " +
-                    "for spells with the " + definition.Affinity +
-                    " descriptor. This does not increase caster level."), null);
+                    "Affinity.Description"), "The saving throw DC of " + definition.Affinity.ToString().ToLowerInvariant() +
+                    " spells you cast from your spellbook increases by 1."), null);
             return ElementalComponentIdentity.Prepare(feature);
         }
 

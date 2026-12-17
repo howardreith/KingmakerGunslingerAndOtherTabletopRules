@@ -26,7 +26,7 @@ namespace KingmakerGunslinger.ElementalRaces
             return caster != null && Resource != null && caster.Descriptor.Resources != null &&
                 caster.Descriptor.Resources.GetResourceAmount(Resource) > 0;
         }
-        public string GetReason() { return "The winds are exhausted until ordinary rest."; }
+        public string GetReason() { return "The winds will return when you rest."; }
     }
 
     [Serializable]

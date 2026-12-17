@@ -63,13 +63,13 @@ namespace KingmakerGunslinger.DomainTests
             string text = FavoredClassDependencyPolicy.Compose(report);
             foreach (string token in new[]
             {
-                "3 of its blueprint references are missing",
+                "Missing entries (3)",
                 "1 from Favored Class (ZFavoredClass 1.3.1, which is disabled in Unity Mod Manager)",
                 "1 from Call of the Wild 1.14.4c",
                 "1 that Kingmaker Gunslinger cannot attribute to a mod",
-                "Nothing was loaded and the save file was not changed.",
-                "install and enable ZFavoredClass 1.3.1 with Call of the Wild 1.14.4c in Unity Mod Manager",
-                "do not save over it"
+                "Your save is unchanged.",
+                "Enable ZFavoredClass 1.3.1 and Call of the Wild 1.14.4c in Unity Mod Manager",
+                "Do not overwrite it"
             })
                 Assertions.True(text.Contains(token), "Warning text: " + token);
             Assertions.Equal("not installed or not loaded",

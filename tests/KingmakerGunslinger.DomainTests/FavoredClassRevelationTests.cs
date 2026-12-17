@@ -84,7 +84,7 @@ namespace KingmakerGunslinger.DomainTests
                     leaf.Symbol + " has a committed identity.");
                 Assertions.True(leaf.Description.Contains("Each revelation keeps its own separate count") &&
                     leaf.Description.Contains("Ifrit") && leaf.Description.Contains("Sylph") &&
-                    leaf.Description.Contains("so do the abilities and forms the revelation itself gains at later oracle levels") &&
+                    leaf.Description.Contains("includes new abilities and forms gained at higher levels") &&
                     leaf.Description.Contains("It never grants another revelation or revelation choice") &&
                     !leaf.Description.Contains("still gained at your actual oracle level") &&
                     !leaf.Description.Contains("Still at your actual oracle level") &&

@@ -279,7 +279,10 @@ namespace KingmakerGunslinger.ElementalRaces
             value.ResourceAssetIds = Array.Empty<string>();
             BlueprintUnitFactAccess.Resolve().Configure(value,
                 LocalizationService.Create(Prefix + "." + suffix + ".Name", title),
-                LocalizationService.Create(Prefix + "." + suffix + ".Description", ElementalNereidPolicy.Description), icon);
+                LocalizationService.Create(Prefix + "." + suffix + ".Description",
+                    suffix == "FascinatedBuff" ? "You are fascinated. You cannot act and take −4 on Perception checks. An ally can use Shake Free as a standard action to end the effect by touching you." :
+                    suffix == "AssistanceBuff" ? "You can use Shake Free to free a fascinated ally within reach." :
+                    ElementalNereidPolicy.Description), icon);
             return value;
         }
         private static BlueprintAbility Ability(string suffix, string title, bool personal, Sprite icon,

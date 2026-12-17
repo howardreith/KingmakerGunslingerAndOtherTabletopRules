@@ -132,80 +132,80 @@ namespace KingmakerGunslinger.FavoredClass
                 "Grit", "+1 maximum grit", null),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectMisfire, "Gunslinger.Misfire",
                 "Misfire", null,
-                "The reduction applies to every firearm of the chosen type, including replacements, and never lowers a misfire value below 1; a value another rule already reduced to 0 stays 0."),
+                "This bonus cannot reduce a misfire value below 1. An existing 0 stays 0."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectFirearmConfirmation,
                 "Gunslinger.FirearmConfirmation", "Firearm Critical Confirmation",
                 "+1 on rolls to confirm critical hits with firearm attacks",
-                "It does not stack with Critical Focus: only the amount by which this bonus exceeds Critical Focus's bonus is added. It never changes threat range, critical multipliers or ordinary attack rolls."),
+                "If you have Critical Focus, use the higher bonus."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectPistolWhip, "Gunslinger.PistolWhip",
                 "Pistol-Whip", "+1 on the Pistol-Whip attack roll",
-                "Pistol-Whip is a 3rd-level deed; earlier investments take effect when it is gained. It does not affect firearm shots, damage or the trip attempt."),
+                "You may start before learning Pistol-Whip at 3rd level. This improves only the attack roll, leaving damage and the trip attempt unchanged."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectHalflingNimble,
                 "Gunslinger.HalflingNimble", "Nimble", "+1 Nimble dodge bonus to AC",
-                "The bonus follows Nimble's own conditions (light or no armor; lost whenever the Dexterity bonus to AC is lost). Nimble is gained at Gunslinger level 2; earlier investments take effect then. Not available to a Mysterious Stranger, whose archetype replaces Nimble."),
+                "This starts when you gain Nimble at level 2 and applies only while Nimble does. A Mysterious Stranger replaces Nimble and cannot choose this bonus."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectHalflingDodge,
                 "Gunslinger.HalflingDodge", "Gunslinger's Dodge",
                 "+1 to the dodge bonus granted by Gunslinger's Dodge",
-                "It applies only while Gunslinger's Dodge grants its own bonus. Not available to a Musket Master, whose archetype replaces Gunslinger's Dodge."),
+                "This applies only while the deed is active. A Musket Master replaces Gunslinger’s Dodge and cannot choose this bonus."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectDrowNimble,
                 "Gunslinger.DrowNimble", "Nimble (Drow)", "+1 Nimble dodge bonus to AC",
-                "The bonus follows Nimble's own conditions (light or no armor; lost whenever the Dexterity bonus to AC is lost). Nimble is gained at Gunslinger level 2; earlier investments take effect then. Not available to a Mysterious Stranger, whose archetype replaces Nimble."),
+                "This starts when you gain Nimble at level 2 and applies only while Nimble does. A Mysterious Stranger replaces Nimble and cannot choose this bonus."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectInitiative,
                 "Gunslinger.Initiative", "Gunslinger Initiative",
                 "+1 to the Gunslinger Initiative bonus",
-                "It applies only while Gunslinger Initiative applies (at least 1 grit, or its True Grit option). Gunslinger Initiative is a 3rd-level deed; earlier investments take effect when it is gained."),
+                "This 3rd-level deed requires at least 1 grit unless you choose it for True Grit."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectDirtyTrickTrip,
                 "Gunslinger.DirtyTrickTrip", "Dirty Trick and Trip",
                 "+1 CMB for dirty trick and trip combat maneuvers",
-                "It applies to every dirty trick and trip attempt, not only firearm-delivered maneuvers."),
+                    null),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectBombDamage,
-                "Alchemist.BombDamage", "Bomb Damage", "+1 damage with bombs",
-                "It is added once to each damage roll of a bomb, where the bomb's own Intelligence bonus applies (direct hit and splash), never per die or to lingering acid or explosive follow-up damage. Not available to archetypes that replace bombs (Vivisectionist; Call of the Wild's Toxicant)."),
+                "Alchemist.BombDamage", "Bomb Damage", "+1 bomb damage",
+                "Add this once to direct and splash damage from the initial explosion, never per die or to lingering damage. Archetypes that replace bombs, such as Vivisectionist and Toxicant, cannot choose this bonus."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectFireIntimidate,
                 "Inquisitor.FireIntimidate", "Intimidate (Fire Creatures)",
                 "+1 on Intimidate checks against creatures of the fire subtype",
-                "It applies only to Intimidate checks made against a specific creature that has the fire subtype, such as demoralizing it; dialogue checks and other creatures are unaffected."),
+                "Dialogue checks are unaffected."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectDemoralize,
                 "Rogue.Demoralize", "Demoralize",
                 "+1 on Intimidate checks made to demoralize",
-                "It applies only to the Intimidate check of a demoralize action; other Intimidate checks are unaffected."),
+                "Other Intimidate checks are unaffected."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectBullRushDragDefense,
-                "Fighter.BullRushDefense", "Bull Rush Defense", "+1 CMD against bull rush",
-                "It applies only when this character is the target of a bull rush."),
+                "Fighter.BullRushDefense", "Bull Rush Defense", "+1 to CMD against bull rush attempts",
+                    null),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectUnarmedConfirmation,
                 "Monk.UnarmedConfirmation", "Unarmed Critical Confirmation",
                 "+1 on rolls to confirm critical hits with unarmed strikes",
-                "It does not stack with Critical Focus: only the amount by which this bonus exceeds Critical Focus's bonus is added. Natural attacks and weapons are not unarmed strikes, and threat range and multipliers never change."),
+                "If you have Critical Focus, use the higher bonus. This does not affect natural weapons."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectAquaticPenetration,
                 "Cleric.AquaticPenetration", "Spell Penetration (Water Creatures)",
                 "+1 on checks to overcome the spell resistance of aquatic or water-subtype creatures",
-                "It changes nothing else: caster level, spell DCs and checks against other creatures are unaffected."),
+                    null),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectGrappleStunning,
                 "Monk.GrappleStunning", "Grapple Defense and Stunning Fist",
-                "+1 additional Stunning Fist attempt per day",
-                "Stunning Fist attempts are added only while this character has Stunning Fist (an archetype that replaces it, such as Call of the Wild's Zen Archer, gains none); grabs that make no combat maneuver check are unaffected.",
-                "+1 CMD against grapple"),
+                "one extra use of Stunning Fist per day",
+                "The extra use requires Stunning Fist. Grabs without a maneuver check are unaffected.",
+                "+1 to CMD against grapple attempts"),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectPaladinAuras,
                 "Paladin.AuraAllyBonus", "Aura Bonus for Allies",
-                "+1 to the saving throw bonus your Aura of Courage and Aura of Resolve grant allies",
-                "It is part of the aura's own morale bonus, applies only while that aura applies (Courage from 3rd level, Resolve from 8th), and never changes the aura's range, your own immunities or other saves; where two paladins' auras overlap, the game still applies only the higher morale bonus. Not available to an archetype that replaces both auras, such as Divine Hunter."),
+                "+1 to the morale bonus on saves your Aura of Courage and Aura of Resolve grant allies",
+                "Each aura improves when you gain it. Overlapping morale bonuses use the higher value. You must retain at least one of these auras."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectCompanionArmor,
                 "Ranger.CompanionNaturalArmor", "Animal Companion Armor",
-                "+1 natural armor bonus for your animal companion",
-                "It moves to a replacement companion, stacks with the companion's own natural armor and with Barkskin, and never changes your own AC. Not available to an archetype that replaces Hunter's Bond, such as Flamewarden, Freebooter or Stormwalker."),
+                "+1 natural armor for your animal companion",
+                "A replacement companion keeps this bonus. It stacks with natural armor and Barkskin. Requires Hunter’s Bond."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectEidolonArmor,
                 "Summoner.EidolonNaturalArmor", "Eidolon Armor",
-                "+1 natural armor bonus for your eidolon",
-                "It applies to your current eidolon, stacks with its own natural armor and never changes your own AC. The Summoner is provided by Call of the Wild."),
+                "+1 natural armor for your eidolon",
+                "This stacks with your eidolon’s natural armor. Summoner requires Call of the Wild."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectSelectedBloodlinePower,
                 "Sorcerer.BloodlinePower", "Bloodline Power", null,
-                "Only the chosen power's own level-based values change: Elemental Ray's damage bonus; Elemental Blast's damage dice, save DC, caster level checks and the extra daily uses it gains at 17th and 20th level; and Elemental Resistance's step from 10 to 20 at 9th level. You must already have the power. It never grants a power early, and never changes other powers, spells, spell slots, other caster level checks, BAB or saves. The efreeti and djinni bloodlines do not exist in this game."),
+                "You must already have the chosen power."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectSelectedRevelation,
                 "Oracle.Revelation", "Revelation", null,
-                "Every value the chosen revelation computes from oracle level (damage dice, durations, bonuses and their level steps, uses per day, save DCs and caster level) uses your oracle level plus the earned steps, and so do the abilities and forms the revelation itself gains at later oracle levels. You must already have the revelation. It never grants another revelation or revelation choice, never satisfies a level prerequisite, and never changes other revelations, spells, spell slots, BAB or saves. The Oracle is provided by Call of the Wild."),
+                "This includes new abilities and forms gained at higher levels. You must already have the revelation. It never grants another revelation or revelation choice. Oracle requires Call of the Wild."),
             new FavoredClassLeafFamily(FavoredClassCatalog.EffectPerformanceRange,
                 "Bard.PerformanceRange", "Performance Range", null,
-                "It widens only your own area of the chosen performance, from the next time you start it and when a save is loaded; that area's ring and your performance's description show your range, and its other rules are unchanged. You must already have the performance. One-shot, personal and masterpiece performances, Discordant Voice, Storm Call (its text and area disagree) and Mockery (it names a single target) are not choices."),
+                "The increase applies the next time you begin the performance."),
         };
 
         /// <summary>
@@ -215,7 +215,7 @@ namespace KingmakerGunslinger.FavoredClass
         private static readonly FavoredClassTargetSpec[] PerformanceTargets = FavoredClassPerformanceManifest.All
             .Select(target => new FavoredClassTargetSpec(target.Key, target.Title,
                 "+5 feet to the radius of " + target.Title + " (" + target.BaseFeet.ToString(
-                    System.Globalization.CultureInfo.InvariantCulture) + " feet natively)", null,
+                    System.Globalization.CultureInfo.InvariantCulture) + " feet before bonuses)", null,
                 target.Published
                     ? (target.Provider ? "This performance is provided by Call of the Wild." : null)
                     : "Not offered: " + target.Exclusion + "."))
@@ -292,10 +292,10 @@ namespace KingmakerGunslinger.FavoredClass
         /// </summary>
         private static readonly FavoredClassTargetSpec[] FirearmTargets =
         {
-            new FavoredClassTargetSpec("Pistol", "Pistol", "-1 misfire value with pistols"),
-            new FavoredClassTargetSpec("Musket", "Musket", "-1 misfire value with muskets"),
+            new FavoredClassTargetSpec("Pistol", "Pistol", "−1 to the misfire value of pistols"),
+            new FavoredClassTargetSpec("Musket", "Musket", "−1 to the misfire value of muskets"),
             new FavoredClassTargetSpec("Blunderbuss", "Blunderbuss",
-                "-1 misfire value with blunderbusses"),
+                "−1 to the misfire value of blunderbusses"),
         };
 
         /// <summary>Effects whose leaves this candidate registers, in registration order.</summary>
@@ -420,38 +420,36 @@ namespace KingmakerGunslinger.FavoredClass
             FavoredClassRate rate = effect.Rate;
             string step = target == null ? family.StepText : target.StepText;
             string routes = RouteText(effect, target == null ? null : target.RowIds);
-            string cap = rate.CapSteps.HasValue
-                ? string.Format(CultureInfo.InvariantCulture,
-                    " The bonus is limited to {0} steps; this choice closes when the limit is reached.",
-                    rate.CapSteps.Value)
-                : string.Empty;
-            string counter = target == null ? string.Empty : CounterText(effect.TargetKind);
             string pick;
             if (!rate.HasPartial)
-                pick = "Each selection grants " + step + ".";
-            else if (role == FavoredClassInvestmentRole.Full && family.ImmediateText != null)
-                pick = string.Format(CultureInfo.InvariantCulture,
-                    "This selection grants {0} at once and completes {1} investments, granting {2}. The number of completed steps equals this feature's rank.",
-                    family.ImmediateText, rate.Divisor, step);
-            else if (role == FavoredClassInvestmentRole.Full)
-                pick = string.Format(CultureInfo.InvariantCulture,
-                    "This selection completes {0} investments and grants {1}. The number of completed steps equals this feature's rank.",
-                    rate.Divisor, step);
-            else if (family.ImmediateText != null)
-                pick = string.Format(CultureInfo.InvariantCulture,
-                    "This selection grants {0} at once and is one investment toward the next {1}; every {2} investments complete that step. Its rank counts every partial investment made.",
-                    family.ImmediateText, step, OrdinalWord(rate.Divisor));
+                pick = "Each choice grants " + step + ".";
             else
-                pick = string.Format(CultureInfo.InvariantCulture,
-                    "This selection is one investment toward the next {0}; every {1} investments complete a step. A partial investment grants nothing by itself, and its rank counts every partial investment made.",
-                    step, OrdinalWord(rate.Divisor));
-            string conditions = family.Conditions == null ? string.Empty : " " + family.Conditions;
-            string note = target == null || target.Note == null ? string.Empty : " " + target.Note;
-            string adaptation = effect.OmittedPortion == null
-                ? string.Empty
-                : " CRPG adaptation: " + effect.OmittedPortion;
-            return "Favored class bonus (" + routes + "): " + effect.Summary + " " + pick + counter +
-                cap + conditions + note + adaptation;
+            {
+                string frequency = "Every " + OrdinalWord(rate.Divisor) + " selections grant " + step + ". ";
+                string immediate = family.ImmediateText == null ? string.Empty :
+                    "Each choice grants " + family.ImmediateText + " immediately. ";
+                pick = immediate + frequency + (role == FavoredClassInvestmentRole.Full
+                    ? "This choice completes the bonus." : "This choice counts toward the next bonus.");
+            }
+            if (rate.CapSteps.HasValue)
+            {
+                bool range = effect.TargetKind == FavoredClassTargetKind.Performance;
+                int maximum = rate.CapSteps.Value * (range ? 5 : 1);
+                pick += " The maximum bonus is +" + maximum.ToString(CultureInfo.InvariantCulture) +
+                    (range ? " feet." : effect.TargetKind == FavoredClassTargetKind.BloodlinePower ? " levels." : ".");
+            }
+            if (target != null)
+            {
+                pick += CounterText(effect.TargetKind);
+                if (effect.TargetKind == FavoredClassTargetKind.BloodlinePower)
+                    pick += target.Key.EndsWith("Ray", StringComparison.Ordinal) ? " This increases the ray’s damage bonus." :
+                        target.Key.EndsWith("Blast", StringComparison.Ordinal)
+                        ? " This improves damage, save DC and caster level checks. You gain extra uses at effective levels 17 and 20."
+                        : " Your resistance rises from 10 to 20 at effective level 9.";
+                if (target.Note != null) pick += " " + target.Note;
+            }
+            if (family.Conditions != null) pick += " " + family.Conditions;
+            return pick + "\n\n" + routes;
         }
 
         private static string CounterText(FavoredClassTargetKind kind)
@@ -459,13 +457,13 @@ namespace KingmakerGunslinger.FavoredClass
             switch (kind)
             {
                 case FavoredClassTargetKind.FirearmType:
-                    return " Each firearm type keeps its own separate count of investments.";
+                    return " Each firearm type keeps its own separate count.";
                 case FavoredClassTargetKind.Revelation:
-                    return " Each revelation keeps its own separate count of investments.";
+                    return " Each revelation keeps its own separate count.";
                 case FavoredClassTargetKind.Performance:
-                    return " Each performance keeps its own separate count of investments.";
+                    return " Each performance keeps its own separate count.";
                 default:
-                    return " Each bloodline power keeps its own separate count of investments.";
+                    return " Each bloodline power keeps its own separate count.";
             }
         }
 

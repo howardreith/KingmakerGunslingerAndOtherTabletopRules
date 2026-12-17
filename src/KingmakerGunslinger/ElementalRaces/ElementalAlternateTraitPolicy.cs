@@ -114,9 +114,8 @@ namespace KingmakerGunslinger.ElementalRaces
             SelectionSymbol = stem + "Selection";
             RetainMarkerSymbol = stem + ".Retain";
             Name = race + " " + SlotName(slot) + " Trait";
-            Description = "Retain the base " + SlotName(slot).ToLowerInvariant() +
-                " trait or choose one alternate racial trait that replaces it. " +
-                "Options that also replace another slot cannot be combined with an overlapping choice.";
+            Description = "Keep your " + SlotName(slot).ToLowerInvariant() +
+                " or trade it for one of the options below. Two choices cannot replace the same trait.";
         }
 
         internal ElementalHeritageRace Race { get; private set; }
@@ -277,15 +276,15 @@ namespace KingmakerGunslinger.ElementalRaces
                     ElementalRacialTraitSlot.RacialSpellLikeAbility),
                 T(ElementalAlternateTraitId.FireInTheBlood,
                     ElementalHeritageRace.Ifrit, "Fire in the Blood",
-                    "Fire damage triggers fast healing 2 for 1 round, up to 2 hit points per character level each day.",
+                    "When you would take fire damage, you gain fast healing 2 for 1 round, even if your resistance prevents all the damage. You can regain up to 2 hit points per character level each day this way.",
                     ElementalRacialTraitSlot.ElementalAffinity),
                 T(ElementalAlternateTraitId.EfreetiMagic,
                     ElementalHeritageRace.Ifrit, "Efreeti Magic",
-                    "Once per ordinary rest, choose Enlarge Person or Reduce Person as a spell-like ability. Both choices share one use, use total character level as caster level and Charisma for saving throw DCs, and retain native person targeting including this project's Ifrit heritages.",
+                    "Once per rest, you can use either Enlarge Person or Reduce Person, even on another ifrit. Your caster level equals your character level. Saving throws use Charisma.",
                     ElementalRacialTraitSlot.RacialSpellLikeAbility),
                 T(ElementalAlternateTraitId.ForgeHardened,
                     ElementalHeritageRace.Ifrit, "Forge-Hardened",
-                    "+2 racial bonus on saves against fatigue and exhaustion; Kingmaker has no Craft (armor or weapons) skill.",
+                    "You gain a +2 racial bonus on saving throws against fatigue and exhaustion.",
                     ElementalRacialTraitSlot.RacialSpellLikeAbility),
                 T(ElementalAlternateTraitId.FireInsight,
                     ElementalHeritageRace.Ifrit, "Fire Insight",
@@ -306,7 +305,7 @@ namespace KingmakerGunslinger.ElementalRaces
                     ElementalRacialTraitSlot.EnergyResistance),
                 T(ElementalAlternateTraitId.StoneInTheBlood,
                     ElementalHeritageRace.Oread, "Stone in the Blood",
-                    "Acid damage triggers fast healing 2 for 1 round, up to 2 hit points per character level each day.",
+                    "When you would take acid damage, you gain fast healing 2 for 1 round, even if your resistance prevents all the damage. You can regain up to 2 hit points per character level each day this way.",
                     ElementalRacialTraitSlot.ElementalAffinity),
                 T(ElementalAlternateTraitId.TreacherousEarth,
                     ElementalHeritageRace.Oread, "Treacherous Earth",
@@ -332,7 +331,7 @@ namespace KingmakerGunslinger.ElementalRaces
                     ElementalRacialTraitSlot.RacialSpellLikeAbility),
                 T(ElementalAlternateTraitId.StormInTheBlood,
                     ElementalHeritageRace.Sylph, "Storm in the Blood",
-                    "Electricity damage triggers fast healing 2 for 1 round, up to 2 hit points per character level each day.",
+                    "When you would take electricity damage, you gain fast healing 2 for 1 round, even if your resistance prevents all the damage. You can regain up to 2 hit points per character level each day this way.",
                     ElementalRacialTraitSlot.ElementalAffinity),
                 T(ElementalAlternateTraitId.ThunderousResilience,
                     ElementalHeritageRace.Sylph, "Thunderous Resilience",

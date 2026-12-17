@@ -75,7 +75,7 @@ namespace KingmakerGunslinger.ElementalRaces
                 value.ResourceAssetIds = Array.Empty<string>();
                 BlueprintUnitFactAccess.Resolve().Configure(value,
                     LocalizationService.Create(Prefix + ".CalmedBuff.Name", "Breeze-Kissed: Winds Calmed"),
-                    LocalizationService.Create(Prefix + ".CalmedBuff.Description", "Your voluntary calm suppresses the wind defense. Renew the winds as a swift action while a daily gust remains."), icon);
+                    LocalizationService.Create(Prefix + ".CalmedBuff.Description", "Your winds no longer protect you. If you have a gust remaining, use Renew Winds as a swift action to regain their protection."), icon);
                 return ElementalComponentIdentity.Prepare(value);
             });
             graph.Gust = registry.Register<BlueprintAbility>(Prefix + ".Gust", () => {
@@ -117,6 +117,16 @@ namespace KingmakerGunslinger.ElementalRaces
                 return ElementalComponentIdentity.Prepare(value);
             });
             return graph;
+        }
+
+        private static string WindDescription(string suffix)
+        {
+            if (suffix == "CalmWinds" || suffix == "RenewWinds")
+                return "As a swift action, " + (suffix == "CalmWinds" ? "suppress" : "restore") +
+                    " your +2 racial bonus to AC against nonmagical ranged weapon attacks.";
+            string maneuver = suffix == "BullRush" ? "a bull rush" : suffix == "Trip" ? "a trip" : "a bull rush or trip";
+            return "As a standard action, use the wind to attempt " + maneuver +
+                " against a creature within 30 feet using your CMB. You lose the +2 AC bonus against nonmagical ranged weapons until you rest, even if the attempt fails.";
         }
 
         private static BlueprintAbility Gust(string suffix, string name, CombatManeuver type,
@@ -192,7 +202,7 @@ namespace KingmakerGunslinger.ElementalRaces
             value.LocalizedSavingThrow = LocalizationService.Create(Prefix + ".SavingThrow", "None");
             BlueprintUnitFactAccess.Resolve().Configure(value,
                 LocalizationService.Create(symbol + ".Name", name),
-                LocalizationService.Create(symbol + ".Description", ElementalBreezeKissedPolicy.Description), icon);
+                LocalizationService.Create(symbol + ".Description", WindDescription(suffix)), icon);
             return value;
         }
     }

@@ -188,7 +188,8 @@ namespace KingmakerGunslinger.ElementalRaces
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create(definition.TraitSymbol + ".Name", definition.TraitName),
                 LocalizationService.Create(definition.TraitSymbol + ".Description",
-                    definition.TraitDescription),
+                    definition.TraitDescription + (FavoredClass.FavoredClassRuntime.MechanicsEnabled
+                        ? " You can choose human favored class bonuses as well as your own, with one bonus per level." : "")),
                 null);
             return feature;
         }

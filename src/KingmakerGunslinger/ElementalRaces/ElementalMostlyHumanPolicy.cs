@@ -39,9 +39,7 @@ namespace KingmakerGunslinger.ElementalRaces
         {
             get
             {
-                return "Choose whether this " + RaceName + " is mostly human. Either " +
-                    "choice keeps every " + RaceName + " racial trait, heritage and " +
-                    "alternate trait.";
+                return "Choose whether you also count as human for effects that depend on race. You keep your elemental heritage either way.";
             }
         }
 
@@ -51,8 +49,9 @@ namespace KingmakerGunslinger.ElementalRaces
         {
             get
             {
-                return "Your elemental ancestry shows plainly. You count as a " + RaceName +
-                    " (native outsider) for effects related to race.";
+                return "Your elemental ancestry is unmistakable. You count as " +
+                    (Race == ElementalHeritageRace.Sylph ? "a " : "an ") +
+                    RaceName.ToLowerInvariant() + " for effects that depend on race.";
             }
         }
 
@@ -62,17 +61,8 @@ namespace KingmakerGunslinger.ElementalRaces
         {
             get
             {
-                return "Your elemental heritage shows only faintly, and you can pass for " +
-                    "human. You count as both a human (humanoid) and a " + RaceName +
-                    " (native outsider) for effects related to race, such as the human " +
-                    "favored class bonus choices when the Favored Class mod is installed. " +
-                    "You still receive only one favored class bonus per level. Every " +
-                    RaceName + " racial trait, heritage and alternate trait is kept, and " +
-                    "your ability scores do not change. Kingmaker already treats geniekin " +
-                    "as humanoids for spells such as Hold Person, so that is unchanged. " +
-                    "The tabletop trait also changes whether you automatically speak " +
-                    ElementalLanguage + "; Kingmaker has no language system, so that part " +
-                    "has no effect.";
+                return "Few people notice your elemental ancestry. You count as both human and " +
+                    RaceName.ToLowerInvariant() + " for effects that depend on race.";
             }
         }
     }

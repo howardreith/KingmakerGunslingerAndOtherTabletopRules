@@ -67,7 +67,7 @@ namespace KingmakerGunslinger.ElementalRaces
 
         public string GetReason()
         {
-            return "Blazing Aura is available only to an Ifrit on the user's turn while Scorching Weapons is active.";
+            return "Use Blazing Aura on your turn while Scorching Weapons is active.";
         }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(
