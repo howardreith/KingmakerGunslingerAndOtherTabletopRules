@@ -310,6 +310,14 @@ namespace KingmakerGunslinger.Firing
             return true;
         }
 
+        // Immediate autonomous actions need no order. A delayed attack
+        // must remain revocable by Stop, ownership transfer or a new order.
+        internal bool MayWaitForAllowance(Order order, object owner, object container, bool turnBased)
+        {
+            return !turnBased && owner != null && container != null && IsCurrent(order) &&
+                ReferenceEquals(owner, order.Owner) && ReferenceEquals(container, order.CommandContainer);
+        }
+
         internal bool MayResume(object actor, object weapon, int epoch,
             long submission, Order order)
         {

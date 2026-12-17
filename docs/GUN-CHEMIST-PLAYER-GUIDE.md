@@ -46,8 +46,11 @@ The separate **Infusion** discovery lets you share extracts. You can infuse ammu
    reloads. Both settings stay on between fights while you have uses left. Change your discovery, such as
    **Exploding Bullet**, whenever you like. Each reload uses your choices when it completes.
    Turning infusion off leaves automatic reload on. A round you already loaded keeps its original effects.
-2. **Reload.** Both modes can infuse your first eligible reload each round. Each infusion costs your chosen
-   ammunition and one daily use, with no extra action. A second pistol shares that limit even before you fire.
+2. **Reload.** **Infuse Reloads** spends one daily use on your first successful reload each round.
+   That reload can be between shots, even if you started the attack with a round from earlier.
+   Both pistols share the limit. With Fast Ordnance, **Infuse Full Attack** spends one use on every
+   successful reload, including a second pistol, reloads between attacks and a reload after combat.
+   Manual and automatic reloads count. You can load a round without an enemy nearby.
    Both buttons show the same number of uses left. The maximum is Alchemist level plus Intelligence modifier, at least zero.
    Clear Misfire draws from this pool too. At zero both modes switch off. Your last paid shot still works.
    Rest restores uses and leaves the modes off. Check your preferences after loading an older save. A one-shot choice
@@ -83,8 +86,10 @@ an expensive supply for you. Dragon’s Breath uses its own cone action. An inde
 still fire. A reaction, misfire or lost target can interrupt the attack.
 
 Read each hand’s current load separately from the next supply and price. Selecting Paper while a paid Basic
-round is loaded keeps that Basic shot. If it misses, an earned second attack can use an ordinary Paper reload
-with **Infuse Reloads** on. The same miss can end the sequence if the next reload costs a Move.
+round is loaded keeps that Basic shot. With **Infuse Reloads**, a free Paper reload in the same
+purchase window is ordinary. If the Basic load came from an earlier round, the first Paper reload
+can itself be infused. Without Fast Ordnance that paid round must wait if you already fired an infused
+shot this round. A Move-priced reload can also end the sequence after a miss.
 A Wrecked pistol cannot fire even when automatic reload is on. With two pistols, check the other hand
 and any alternative attack the character can actually make.
 
@@ -117,15 +122,14 @@ without Gun Chemist adds 4 to that wielder's threshold. Dragon's Breath uses the
 - **Fast Ordnance** is an optional level 8 discovery. In a full attack it lets you fire more infused rounds,
   including when the game automatically picks a new enemy after a kill. You need an unused infused shot
   to start this sequence. The sequence ends when the attack finishes or is interrupted.
-- **Infuse Full Attack** pays for eligible reloads between shots. Turn on automatic Reload Firearm and
-  make sure your reload is free. **Infuse Reloads** leaves those later loads ordinary. Neither adds attacks.
-- For example, start with 11 uses, an empty pistol and three earned attacks. With Paper Cartridges and
-  free reloads, Infuse Reloads leaves 10 uses. Infuse Full Attack leaves 10, then 9, then 8.
+- To reload between shots, turn on automatic Reload Firearm and make sure reloading is free.
+  Neither mode grants extra attacks, ammunition or a discount on actions.
+- Start with 11 uses, an empty pistol and three earned attacks in a fresh round. With free Paper reloads,
+  Infuse Reloads leaves 10 uses. Infuse Full Attack leaves 10, then 9, then 8.
   You spend three Paper Cartridges either way.
-- A preloaded ordinary shot stays ordinary. Full Attack can start paying at the next eligible reload.
-  Firing a paid shot costs nothing further. Switching modes or weapons never resets the round limit.
-  If you already used this round’s infused shot, a manual reload or a reload for another order
-  loads an ordinary round so you can still attack.
-- During continuous fire, automatic reload can prepare an ordinary round before the next round begins.
-  Your next attack then opens with that ordinary shot. Infuse Full Attack can pay again on the next eligible
-  reload. Leave the mode on and check the current load before judging the first hit.
+- A fourth reload with Full on leaves 7 uses, even if combat has ended. If you started with an ordinary
+  round already loaded, firing it costs nothing. Two reloads during that attack, one between orders
+  and one after combat take you from 11 to 10, 9, 8 and 7.
+- Preparing a bullet and firing it have separate limits. If you already fired an infused shot, a new
+  order may have to wait. The paid round stays in its gun with its original effect and expiry.
+  Firing it costs nothing further. Changing hands or modes never resets either limit.

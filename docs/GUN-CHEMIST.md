@@ -1,8 +1,17 @@
 # Gun Chemist: mission record
 
+**[Charge on reload](evidence/gun-chemist/RELOADS.md) · 17 December, after 0.0.212.**
+Infuse Reloads pays on the first successful reload of the round across both pistols.
+With Fast Ordnance, Infuse Full Attack pays for every successful manual or selected automatic reload.
+An existing paid round keeps its effect and deadline. Preparing a bullet grants no extra firing permission.
+[The follow-up comparison](evidence/gun-chemist/PR296-VERIFICATION.md) covers single attacks with an
+ordinary offhand, automatic orders and the current preference tooltips. A paid load can wait for
+a legal shot. Only an accepted real-time order can retain its target across that wait. An autonomous
+actor chooses a fresh action when it can fire again.
+
 **[Third playtest verification](evidence/gun-chemist/PLAYTEST-3.md) · 17 December.** The owner superseded F18.
 A legal replacement remains part of the running full attack. Individual reloads and shots still require the exact current target,
-item and hand. A successful infusion blocks a second standalone purchase that round, even before discharge. Ordinary loading remains available.
+item and hand. The 0.0.212 limit on standalone Full purchases is historical. The clarification above supersedes it.
 A withheld paid shot keeps its expiry and no longer sends a round-limit banner.
 
 **[Second playtest](evidence/gun-chemist/PR290.md) · 16 December.** The selected Reload Firearm action now follows the current infusion
@@ -127,8 +136,8 @@ class grit alone.
   ammunition identity stays in the separate state token. Before any reload loads an empty item, a leftover layer is
   dropped, so an ordinary load can never inherit one.
 - **Discharge.** At the attack roll, a live layer on the fired item moves to that exact `RuleAttackWithWeapon` as an
-  immutable snapshot, and the wielder's one-round marker is set. A second live shot in the same round is withheld
-  before it fires: forced miss, nothing consumed, the item keeps its round and layer. An expired or invalid layer is
+  immutable snapshot, and the wielder's one-round marker is set. Outside a continuing Fast Ordnance sequence,
+  the wielder must wait before firing another live shot. Its gun keeps both the round and its infusion. An expired or invalid layer is
   dropped (logged once) and the base round fires ordinarily.
 - **Delivery.** In the resolve postfix, after the weapon damage, one fire packet of `Nd6 + Int` (pre-rolled with the
   engine's dice, so resistance applies once). It carries no attack roll, so it is never multiplied by a critical or
@@ -333,9 +342,13 @@ with the lab evidence.
     `UnitCommand.OnEnded`, which `UnitAttack` does not override. A gap during native target selection authorizes no purchase.
   - It grants no extra attack, reload discount, free hand or second standard action, and each infused reload still
     costs one use.
-- **Infuse Full Attack** includes the manual and automatic reloads covered by Infuse Reloads. It can also pay
-  for a legal inline reload in the original full attack. Only that command can claim repeat permission. A closed
-  sequence cannot rebind on a replan. Previously paid loads keep their own rules.
+- **Infuse Reloads** pays once per character on the first eligible reload, including a reload between shots.
+  Only a settled purchase starts this window. An older discharge cannot consume it. Switching modes or
+  hands does not clear it. Full purchases within the window leave its deadline unchanged.
+- **Infuse Full Attack** with Fast Ordnance pays on every successful manual or selected automatic reload,
+  including the first load after combat and preparations between orders. No target is needed to prepare.
+  Inline reloads still require an exact live step. Unbound work, unrelated AI and cancelled orders cannot pay.
+  Discharge retains the separate rule above. A held bullet keeps its original effect and deadline.
 - **Availability.** The engine’s ordered hands are assessed against exact items and shared finite stock.
   A contingent later swing is excluded from the guaranteed attack count. A single loaded firearm with only one
   attainable swing can use the native standard attack. The actual command rechecks availability after reactions.
@@ -394,10 +407,9 @@ with the lab evidence.
    rider keeps its own native save.
 10. Choking Bomb on ordnance keeps the observed native prerequisite: no level requirement (installed 2.1.7b census).
 11. Infuse Reloads and Infuse Full Attack are persistent, mutually exclusive preferences. Each eligible purchase
-    spends one use from the same pool. With a fresh allowance either mode can infuse a manual, selected automatic
-    or opening reload. A committed purchase reserves that opportunity across both hands. It does not spend the shot.
-    Other background reloads remain ordinary. Only Infuse Full Attack with Fast Ordnance can buy an eligible reload
-    within that same attack sequence. Neither mode grants an attack or makes a paid action free.
+    spends one use from the same pool. The owner's December 17 clarification supersedes the 0.0.212
+    preparation cap for Full and the ordinary automatic opener exception. Basic shares the first purchase
+    across both hands. Neither mode grants an attack or makes a paid action free.
     The last use turns both off. The paid round keeps its own effect and deadline. Rest restores availability
     with both preferences off.
 

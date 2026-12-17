@@ -1,3 +1,9 @@
+## 0.0.213 - Gun Chemist infusion on reload
+
+- Infuse Reloads charges for the first successful reload each round across both hands. With Fast Ordnance, Infuse Full Attack charges for each successful manual or selected automatic reload.
+- A single attack can choose an ordinary loaded pistol when the other pistol would prepare a round that cannot fire yet.
+- A paid round keeps its effect and expiry. An autonomous opening can no longer revive a stale target when firing permission returns.
+
 ## 0.0.212 - Gun Chemist full attacks
 
 - Fast Ordnance keeps Infuse Full Attack active across automatic target changes within the same full attack. Switching weapons or modes preserves the round limit.

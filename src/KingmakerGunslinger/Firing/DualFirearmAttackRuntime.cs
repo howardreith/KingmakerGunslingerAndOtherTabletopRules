@@ -462,8 +462,16 @@ namespace KingmakerGunslinger.Firing
             if (OtherLimb(actor) != null) return true;
             Planning planning = Plan(actor, primary.Weapon, ConstructionAuthorizes(actor, primary.Weapon),
                 secondary.Weapon, ConstructionAuthorizes(actor, secondary.Weapon));
+            if (DualFirearmAttackPlanPolicy.SelectSingleAttack(planning.Primary, planning.Secondary,
+                planning.SharedReloads, planning.LightningAvailable,
+                GunChemist.GunChemistRuntime.Budget(actor, primary.Weapon, secondary.Weapon)).HasValue) return true;
             if (planning.Primary.CanShoot(planning.SharedReloads, planning.LightningAvailable) ||
-                planning.Secondary.CanShoot(planning.SharedReloads, planning.LightningAvailable)) return true;
+                planning.Secondary.CanShoot(planning.SharedReloads, planning.LightningAvailable))
+            {
+                roundLimit = true;
+                reason = actor.CharacterName + " already fired an infused shot this round.";
+                return false;
+            }
             bool bothWrecked = primary.EffectiveCondition == FirearmCondition.Wrecked &&
                 secondary.EffectiveCondition == FirearmCondition.Wrecked;
             string restricted = FirearmUseEligibility.ItemRestriction(actor, primary.Weapon, out roundLimit) ??
@@ -580,7 +588,8 @@ namespace KingmakerGunslinger.Firing
                 Planning planning = Plan(state.Actor, state.Primary, Authorized(state, __instance, state.Primary),
                     state.Secondary, Authorized(state, __instance, state.Secondary), state.Order);
                 PlannedAttackHand? hand = DualFirearmAttackPlanPolicy.SelectSingleAttack(planning.Primary,
-                    planning.Secondary, planning.SharedReloads, planning.LightningAvailable);
+                    planning.Secondary, planning.SharedReloads, planning.LightningAvailable,
+                    GunChemist.GunChemistRuntime.Budget(state.Actor, state.Primary, state.Secondary));
                 if (!hand.HasValue)
                 {
                     // Neither pistol can fire: the native single attack's own fallback, a limb that is not a hand.
@@ -693,6 +702,17 @@ namespace KingmakerGunslinger.Firing
                         __result = false;
                         return false;
                     }
+                    // The preference and both round limits may have changed
+                    // during handling. Replan before another reaction or debit.
+                    if (!GunChemist.GunChemistRuntime.CanFireAfterReload(__instance))
+                    {
+                        state.Pending = null;
+                        ForgetResolvedHolster(state);
+                    }
+                }
+                if (state.Pending != null)
+                {
+                    PendingHandling pending = state.Pending;
                     if (pending.Ticket.Resolved && pending.Ticket.Authorizes && (pending.Lightning || !pending.LoadingProvoked) &&
                         pending.Performed != null && pending.Performed.Decision == ReloadHandDecision.FreeHolsterAndDraw)
                     {
@@ -1033,7 +1053,8 @@ namespace KingmakerGunslinger.Firing
                 }
 
                 bool loaded = !context.Firearm.Repository.State.IsEmpty;
-                bool blockedPaid = loaded && !GunChemist.GunChemistRuntime.CanFirePlanned(command, weapon);
+                bool blockedPaid = loaded ? !GunChemist.GunChemistRuntime.CanFirePlanned(command, weapon)
+                    : !GunChemist.GunChemistRuntime.CanFireAfterReload(command);
                 if (blockedPaid && state.LeftOriginal) state.BoundaryDecision = "paid-repeat-denied";
                 if (!LegalTarget(command, state) || !FirearmUseEligibility.MayFire(state.Actor) ||
                     blockedPaid || loaded && GunChemist.CartridgeResolutionRuntime.HoldsDragonsBreath(weapon))
@@ -1083,6 +1104,7 @@ namespace KingmakerGunslinger.Firing
                         if (quiet.Succeeded)
                         {
                             Reloaded(state);
+                            if (!GunChemist.GunChemistRuntime.CanFirePlanned(command, weapon)) continue;
                             Log("dual.reload-before-attack", "hand=" + context.Hand + ";rounds=" + quiet.RoundsLoaded);
                             return Step.Ready;
                         }
@@ -1092,6 +1114,7 @@ namespace KingmakerGunslinger.Firing
                     if (result.Succeeded)
                     {
                         Reloaded(state);
+                        if (!GunChemist.GunChemistRuntime.CanFirePlanned(command, weapon)) continue;
                         Log("dual.reload-before-attack", "hand=" + context.Hand + ";rounds=" + result.RoundsLoaded +
                             ";handling=" + reload.HandDecision);
                         return Step.Ready;
@@ -1133,6 +1156,7 @@ namespace KingmakerGunslinger.Firing
                         if (quiet.Succeeded)
                         {
                             Reloaded(state);
+                            if (!GunChemist.GunChemistRuntime.CanFirePlanned(command, weapon)) continue;
                             Log("dual.lightning-reload-before-attack", "hand=" + context.Hand + ";rounds=" + quiet.RoundsLoaded);
                             return Step.Ready;
                         }
@@ -1143,6 +1167,7 @@ namespace KingmakerGunslinger.Firing
                     if (result.Succeeded)
                     {
                         Reloaded(state);
+                        if (!GunChemist.GunChemistRuntime.CanFirePlanned(command, weapon)) continue;
                         Log("dual.lightning-reload-before-attack", "hand=" + context.Hand + ";rounds=" + result.RoundsLoaded);
                         return Step.Ready;
                     }
