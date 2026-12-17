@@ -223,7 +223,14 @@ namespace KmgLoaderCompatHarness
                     Game.Instance.IsPaused=false;
                     double until=Time.realtimeSinceStartup+4;
                     while(Time.realtimeSinceStartup<until && n==log.Events.Count(e=>(string)e["event"]=="reload"))
+                    {
                         yield return null;
+                        if(Game.Instance.IsPaused && actor.IsInCombat && click["combatPause"]==null)
+                        {
+                            click["combatPause"]=Time.frameCount;
+                            Game.Instance.IsPaused=false;
+                        }
+                    }
                     Game.Instance.IsPaused=true;
                     foreach(var w in Frames(6))yield return w;
                     click["end"]=Now();
@@ -302,6 +309,12 @@ namespace KmgLoaderCompatHarness
                     if(group.ToggleState) group.OnClick();
                     if(pilot)
                     {
+                        // Let automatic combat entry and its native pause happen
+                        // before submitting the first of the two manual commands.
+                        Fight(actor,survivor);
+                        Game.Instance.IsPaused=false;
+                        foreach(var w in Frames(15)) yield return w;
+                        Game.Instance.IsPaused=true;
                         rows["input"]="MechanicActionBarSlotAbility.OnClick";
                         foreach(var w in BarPairs(actor,gun,survivor,next,full,actor.UISettings.GetSlot(2,actor),stock,rows))yield return w;
                         full.IsOn=next.IsOn=false;
@@ -409,7 +422,8 @@ namespace KmgLoaderCompatHarness
                             if(pilot && seen==3 && current==4 && row["lastTarget"]==null)
                                 row["lastTarget"]=ArmKillable(survivor);
                             commits=current;
-                            if(pilot && seen==4 && !actor.IsInCombat && survivor.Descriptor.State.IsDead) break;
+                            if(pilot && seen==4 && !actor.IsInCombat && survivor.Descriptor.State.IsDead &&
+                                !UsedAllowance(actor) && !PreparationSpent(actor)) break;
                         }
                         Game.Instance.IsPaused=true;
                         if(pilot)
@@ -493,6 +507,59 @@ namespace KmgLoaderCompatHarness
                                 (int?)later[0]["applied"]>0 && (string)later[0]["contact"]=="Acid/"+survivor.UniqueId+"/"+actor.UniqueId+"/2" &&
                                 (string)row["finalRound"]["record"]==(string)five[4]["item"]["record"];
                             Expect((bool)row["ownerShape"],"one inter-order discharge followed by one post-combat attachment");
+                        }
+                        if(pilot && (bool?)row["ownerShape"]==true)
+                        {
+                            follow=null;
+                            var again=new JObject();
+                            rows["secondEncounter"]=again;
+                            actor.IsBrainActive=false;
+                            full.IsOn=false; next.IsOn=true;
+                            acid.IsOn=false; explode.IsOn=true;
+                            foreach(var w in EligiblePreparation(actor,again,"fresh",true)) yield return w;
+                            var witness=Dummy(actor,centre+direction*6.3f);
+                            foreach(var w in Frames(16))yield return w;
+                            Fight(actor,witness);
+                            again["preload"]=ItemProof(gun);
+                            again["sameSelection"]=ReferenceEquals(actor.AutoUseAbility,selected);
+                            var two=new FollowTrace{Actor=actor,Target=witness,Weapon=gun,Firearm=true,
+                                Stock=stock,Watch=observer,Counters=true};
+                            again["events"]=two.Events;
+                            follow=two;
+                            int prior=observer.Shots.Count;
+                            actor.IsBrainActive=true;
+                            QueueNatural(19);
+                            again["handled"]=new ClickUnitHandler().OnClick(witness.View.gameObject,witness.Position,0);
+                            Game.Instance.IsPaused=false;
+                            double wall=Time.realtimeSinceStartup+15;
+                            int seenAgain=0;
+                            while(Time.realtimeSinceStartup<wall && seenAgain<3)
+                            {
+                                yield return null;
+                                if(Game.Instance.IsPaused && actor.IsInCombat) Game.Instance.IsPaused=false;
+                                int hits=observer.Shots.Skip(prior).Count(e=>e.Key.Initiator==actor);
+                                if(hits!=seenAgain){ seenAgain=hits; QueueNatural(19); }
+                            }
+                            foreach(var w in Frames(8))yield return w;
+                            Game.Instance.IsPaused=true;
+                            var first=two.Attacks.FirstOrDefault();
+                            var shots=new JArray(DischargesSince(prior,actor,gun,first,true).Where(e=>(bool)e["bound"]));
+                            again["receipts"]=shots;
+                            var reloads=two.Events.Where(e=>(string)e["event"]=="reload").ToArray();
+                            var bound=new JObject{["commandId"]=Id19(first),["actorId"]=actor.UniqueId,
+                                ["targetId"]=witness.UniqueId,["itemBefore"]=again["preload"]};
+                            again["passed"]=(bool)again["sameSelection"] && (bool)again["handled"] &&
+                                (string)again["preload"]["record"]==(string)row["finalRound"]["record"] &&
+                                (long?)again["preload"]["deadlineTicks"]==(long?)row["finalRound"]["deadlineTicks"] &&
+                                shots.Count==3 && reloads.Length==2 && (bool?)reloads[0]["paid"]==true &&
+                                (bool?)reloads[1]["paid"]==false && (int?)reloads[0]["uses"]==6 &&
+                                (int?)reloads[1]["uses"]==6 && (int?)reloads[1]["stock"]["paperCartridges"]==17 &&
+                                BoundRoll(bound,shots[0],0,"live") && BoundRoll(bound,shots[1],1,"live") &&
+                                BoundRoll(bound,shots[2],2,"ordinary") && (int?)shots[0]["applied"]>0 &&
+                                (int?)shots[1]["applied"]>0 && (int?)shots[2]["applied"]==0 &&
+                                (string)shots[0]["contact"]=="Acid/"+witness.UniqueId+"/"+actor.UniqueId+"/2" &&
+                                (string)shots[1]["contact"]=="Fire/"+witness.UniqueId+"/"+actor.UniqueId+"/1";
+                            Expect((bool)again["passed"],"paid carryover and first Basic reload in the second encounter");
                         }
                         if(!pilot && !miss)
                         {
