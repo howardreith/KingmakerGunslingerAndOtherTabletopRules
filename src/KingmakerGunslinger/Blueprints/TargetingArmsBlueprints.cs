@@ -45,7 +45,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.TargetingArms.Ability.Name",
                     "Targeting — Arms"),
                 LocalizationService.Create("KMG.TargetingArms.Ability.Description",
-                    "Spend 1 grit as a full-round action to make one firearm attack that deals no damage. On a hit, an eligible target cannot use its main-hand item for one round."), null);
+                    "As a full-round action, spend 1 grit to shoot at an enemy’s arm. The shot deals no damage. On a hit, the target cannot use its main-hand item for 1 round. Creatures immune to sneak attacks are unaffected."), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Weapon;
             result.CanTargetEnemies = true;

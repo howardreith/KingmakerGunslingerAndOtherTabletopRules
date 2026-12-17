@@ -79,18 +79,7 @@ namespace KingmakerGunslinger.GritFeats
         }
 
         internal const string GunTwirlingDescription =
-            "You can spend 1 grit point to feint as a standard action using a one-handed firearm of a type you have " +
-            "Weapon Focus in, against a creature within 30 feet that can see you. Make a Bluff check against 10 + the " +
-            "target's base attack bonus + Wisdom modifier, or, if the target is trained in Perception (Kingmaker's " +
-            "Sense Motive), 10 + its Perception if higher. The check is 4 harder against a nonhumanoid and 8 harder " +
-            "against a creature of animal Intelligence; mindless creatures cannot be feinted. On a success the target " +
-            "is denied its Dexterity bonus against your next melee attack before the end of your next turn; feinting " +
-            "with a firearm does not extend this to ranged attacks (Ranged Feint does). Feints by different " +
-            "characters against the same target are kept separately. The grit is spent even if the check fails; an " +
-            "invalid target spends nothing. The feint fires no shot and needs no loaded firearm.\n" +
-            "In addition, while you have Quick Draw and at least 1 grit point, you can holster a one-handed firearm as a " +
-            "free action. This spends no grit and does not shorten reloading.\n" +
-            "Prerequisites: Dazzling Display, Weapon Focus, grit class feature.";
+            "Spend 1 grit as a standard action to feint with a one-handed firearm for which you have Weapon Focus. If you succeed at a Bluff check against a foe within 30 feet who can see you, it loses its Dexterity bonus to AC against your next melee attack before the end of your next turn.\n\nWith Ranged Feint, that attack can be ranged. You spend the grit even if the check fails. You need no ammunition.\n\nWith Quick Draw and at least 1 grit, you can also holster a one-handed firearm as a free action. Holstering still provokes attacks of opportunity.\n\nThe DC is 10 + the target’s base attack bonus + its Wisdom modifier, or 10 + its Perception bonus if trained and higher. Increase the DC by 4 for nonhumanoids or by 8 for creatures with Intelligence 1–2. Mindless creatures are immune.\n\nRequires Dazzling Display, Weapon Focus and the grit class feature.";
 
         internal static void Install(ModContext context)
         {
@@ -304,9 +293,7 @@ namespace KingmakerGunslinger.GritFeats
                 Route(combat, gunslinger.CharacterClass, "$KMG_ExtraGrit_Route"), extraBonus };
             fields.Configure(set.ExtraGrit, LocalizationService.Create("KMG.Feat.ExtraGrit.Name", "Extra Grit"),
                 LocalizationService.Create("KMG.Feat.ExtraGrit.Description",
-                    "You gain 2 extra grit points at the start of each day, and your maximum grit increases by 2.\n" +
-                    "Special: a character with gunslinger levels can take this feat more than once; its effects stack.\n" +
-                    "Prerequisite: grit class feature."), gritIcon);
+                    "Increase your starting and maximum grit by 2. Gunslingers can take this feat more than once. Its effects stack. Requires the grit class feature."), gritIcon);
 
             // Retired keep/trade choices. A completed trade keeps its Extra Grit (the trade fact's AddFacts) so a saved
             // trade loses nothing; the choices themselves are never offered again.
@@ -330,7 +317,7 @@ namespace KingmakerGunslinger.GritFeats
             set.FeintTarget.ComponentsArray = new BlueprintComponent[] { effect };
             fields.Configure(set.FeintTarget, LocalizationService.Create("KMG.Buff.GunTwirlingFeint.Name", "Feinted"),
                 LocalizationService.Create("KMG.Buff.GunTwirlingFeint.Description",
-                    "Denied its Dexterity bonus against the feinting gunslinger's next melee attack."), twirlIcon);
+                    "This creature loses its Dexterity bonus to AC against the gunslinger’s next melee attack. The feint expires at the end of the gunslinger’s next turn. With Ranged Feint, a ranged attack also qualifies."), twirlIcon);
 
             var resource = Component<AbilityResourceLogic>("$KMG_GunTwirling_Grit");
             resource.RequiredResource = set.Grit;
@@ -345,7 +332,7 @@ namespace KingmakerGunslinger.GritFeats
             logic.GreaterFeintBuff = greaterFeintBuff;
             set.Feint.ComponentsArray = new BlueprintComponent[] { resource, firearm, targetCheck, logic };
             fields.Configure(set.Feint, LocalizationService.Create("KMG.Ability.GunTwirlingFeint.Name", "Gun Twirling Feint"),
-                LocalizationService.Create("KMG.Ability.GunTwirlingFeint.Description", GunTwirlingDescription), twirlIcon);
+                LocalizationService.Create("KMG.Ability.GunTwirlingFeint.Description", "Spend 1 grit to feint with a one-handed firearm for which you have Weapon Focus. Choose a foe within 30 feet who can see you. On a successful Bluff check, the foe loses its Dexterity bonus to AC against your next melee attack before the end of your next turn. With Ranged Feint, that attack can be ranged. Mindless creatures are immune. You spend the grit even if the check fails."), twirlIcon);
 
             var focus = Component<PrerequisiteFeature>("$KMG_GunTwirling_WeaponFocus");
             focus.Feature = weaponFocus;

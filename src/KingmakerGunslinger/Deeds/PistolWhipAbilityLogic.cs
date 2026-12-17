@@ -38,7 +38,7 @@ namespace KingmakerGunslinger.Deeds
 
         public string GetReason()
         {
-            return "Requires 1 grit and exactly one equipped non-Wrecked firearm.";
+            return "Pistol-Whip is unavailable.";
         }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(

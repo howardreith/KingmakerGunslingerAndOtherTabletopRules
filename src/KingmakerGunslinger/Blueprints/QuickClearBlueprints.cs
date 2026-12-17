@@ -46,8 +46,8 @@ namespace KingmakerGunslinger.Blueprints
             result.name = "KMG_QuickClear_" + mode;
             string suffix = mode == QuickClearMode.Standard ? "Standard" : "Move";
             string detail = mode == QuickClearMode.Standard ?
-                "As a standard action, remove Broken without spending grit; requires at least 1 grit." :
-                "Spend 1 grit to remove Broken as a move action.";
+                "While you have at least 1 grit, you can clear a misfire as a standard action without spending grit. This removes the broken condition from your firearm." :
+                "Spend 1 grit to clear a misfire as a move action, removing the broken condition from your firearm.";
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.QuickClear." + suffix + ".Name", "Quick Clear — " + suffix),
                 LocalizationService.Create("KMG.QuickClear." + suffix + ".Description", detail), null);
@@ -57,6 +57,7 @@ namespace KingmakerGunslinger.Blueprints
             result.NeedEquipWeapons = false; result.EffectOnAlly = AbilityEffectOnUnit.Helpful;
             result.EffectOnEnemy = AbilityEffectOnUnit.None;
             result.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Self;
+            result.LocalizedDuration = LocalizationService.Create("KMG.Presentation." + result.name + ".Duration", "Instantaneous");
             result.ActionType = action; result.ResourceAssetIds = Array.Empty<string>();
             result.ComponentsArray = new BlueprintComponent[] { QuickClearAbilityLogic.Create(mode) };
             return result;

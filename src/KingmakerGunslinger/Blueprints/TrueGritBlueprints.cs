@@ -86,6 +86,30 @@ namespace KingmakerGunslinger.Blueprints
             return new TrueGritBlueprintSet(selection, choices, deeds);
         }
 
+        private static string ChoiceDescription(TrueGritChoice choice)
+        {
+            switch (choice.Deed)
+            {
+                case TrueGritDeed.QuickClear:
+                    return "You can clear a misfire as a standard action even at 0 grit. If you have at least 1 grit, you can clear it as a move action without spending grit.";
+                case TrueGritDeed.CheatDeath:
+                    return "Cheat Death now leaves you with 1 grit. You must still have at least 1 grit for it to save you.";
+                case TrueGritDeed.SteadyAim:
+                    return "Steady Aim no longer requires unspent grit to take aim.";
+                case TrueGritDeed.GunslingerInitiative:
+                case TrueGritDeed.StopBleeding:
+                case TrueGritDeed.StartlingShot:
+                case TrueGritDeed.LightningReload:
+                case TrueGritDeed.Evasive:
+                case TrueGritDeed.FastMusket:
+                    return choice.DisplayName + " works even when you have no grit left.";
+                case TrueGritDeed.StunningShot:
+                    return "Stunning Shot costs 1 grit instead of 2.";
+                default:
+                    return choice.DisplayName + " costs 1 less grit. If this reduces the cost to 0, you still need at least 1 grit to use it.";
+            }
+        }
+
         private static BlueprintFeature CreateChoice(TrueGritChoice choice)
         {
             var feature = ScriptableObject.CreateInstance<BlueprintFeature>();
@@ -98,8 +122,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.TrueGrit." + choice.Deed + ".Name",
                     "True Grit: " + choice.DisplayName),
                 LocalizationService.Create("KMG.TrueGrit." + choice.Deed +
-                    ".Description", "Reduce the grit cost of " +
-                    choice.DisplayName + " by 1, following the True Grit rules."),
+                    ".Description", ChoiceDescription(choice)),
                 null);
             return feature;
         }
@@ -152,7 +175,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.TrueGrit.Selection.Name",
                     "True Grit"),
                 LocalizationService.Create("KMG.TrueGrit.Selection.Description",
-                    "Select two different deeds. Each selected deed costs 1 fewer grit, minimum 0."),
+                    "Choose two different deeds. Each costs 1 less grit. If the cost drops to 0, you still need at least 1 grit to use the deed. If a deed normally requires grit without spending it, you can use it even at 0 grit."),
                 null);
             return selection;
         }

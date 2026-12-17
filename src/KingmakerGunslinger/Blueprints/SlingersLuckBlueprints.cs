@@ -99,11 +99,10 @@ namespace KingmakerGunslinger.Blueprints
             // Shown on the gunslinger until the armed roll is rerolled.
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.SlingersLuck." + suffix +
-                    ".Armed.Name", "Slinger's Luck Armed - " + label),
+                    ".Armed.Name", "Slinger's Luck — " + label),
                 LocalizationService.Create("KMG.SlingersLuck." + suffix +
                     ".Armed.Description", "Your next " + label.ToLowerInvariant() +
-                    " is armed with Slinger's Luck. When you roll it, you spend exactly " +
-                    cost + " grit to reroll and always keep the second result, even if lower. This effect ends after that reroll."),
+                    " costs " + cost + " grit and is rolled twice. You must keep the second result."),
                 null);
             return result;
         }
@@ -120,9 +119,8 @@ namespace KingmakerGunslinger.Blueprints
                     "Slinger's Luck - " + label),
                 LocalizationService.Create("KMG.SlingersLuck." +
                     label.Replace(" ", "") + ".Description",
-                    "Arm the next " + label.ToLowerInvariant() +
-                    " reroll. It spends exactly " + cost +
-                    " grit and always keeps the second result, even if lower."),
+                    "As a free action, prepare to reroll your next " + label.ToLowerInvariant() +
+                    ". When you make the roll, spend " + cost + " grit and use the second result, even if it is worse. This cost cannot be reduced."),
                 null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Personal;
@@ -135,6 +133,8 @@ namespace KingmakerGunslinger.Blueprints
             result.EffectOnAlly = AbilityEffectOnUnit.Helpful;
             result.EffectOnEnemy = AbilityEffectOnUnit.None;
             result.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Self;
+            result.LocalizedDuration = LocalizationService.Create("KMG.Presentation." + result.name + ".Duration", "Next " + label.ToLowerInvariant());
+            result.LocalizedSavingThrow = LocalizationService.Create("KMG.Presentation." + result.name + ".SavingThrow", "None");
             result.ActionType = UnitCommand.CommandType.Free;
             result.ResourceAssetIds = Array.Empty<string>();
             var logic = ScriptableObject.CreateInstance<SlingersLuckAbilityLogic>();

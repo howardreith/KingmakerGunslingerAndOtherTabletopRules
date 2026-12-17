@@ -39,7 +39,7 @@ namespace KingmakerGunslinger.Deeds
         }
 
         public string GetReason()
-        { return "Requires level 19, 2 grit, and one equipped loaded, non-Wrecked firearm."; }
+        { return "Stunning Shot is unavailable."; }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(
             AbilityExecutionContext context, TargetWrapper target)

@@ -24,7 +24,7 @@ namespace KingmakerGunslinger.Deeds
 
         public string GetReason()
         {
-            return "Requires positive grit and exactly one equipped loaded, non-Wrecked firearm.";
+            return "Startling Shot is unavailable.";
         }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(

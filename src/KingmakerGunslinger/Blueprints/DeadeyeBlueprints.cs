@@ -77,9 +77,9 @@ namespace KingmakerGunslinger.Blueprints
             result.Stacking = StackingType.Replace;
             result.ComponentsArray = Array.Empty<BlueprintComponent>();
             BlueprintUnitFactAccess.Resolve().Configure(result,
-                LocalizationService.Create("KMG.Deadeye.Armed.Name", "Deadeye Armed"),
+                LocalizationService.Create("KMG.Deadeye.Armed.Name", "Deadeye"),
                 LocalizationService.Create("KMG.Deadeye.Armed.Description",
-                    "Your next firearm attack targets touch AC even beyond the weapon's first range increment. Normal range penalties still apply. This effect ends after 1 round or after that firearm attack, even if it misses."), null);
+                    "Your next firearm attack within 1 round targets touch AC even beyond the first range increment. Normal range penalties apply."), null);
             return result;
         }
 
@@ -91,7 +91,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.Deadeye.Ability.Name", "Deadeye"),
                 LocalizationService.Create("KMG.Deadeye.Ability.Description",
-                    "As a free action, spend 1 grit to gain Deadeye Armed for 1 round. Your next firearm attack targets touch AC even beyond the weapon's first range increment. Normal range penalties still apply. The effect ends after that firearm attack, even if it misses."), null);
+                    "As a free action, spend 1 grit to target touch AC with your next firearm attack within 1 round, even beyond the first range increment. Normal range penalties apply."), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Personal;
             result.CanTargetSelf = true;
@@ -144,7 +144,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.Deadeye.Feature.Name", "Deadeye"),
                 LocalizationService.Create("KMG.Deadeye.Feature.Description",
-                    "As a free action, spend 1 grit. For 1 round, your next firearm attack targets touch AC even beyond the weapon's first range increment. Normal range penalties still apply. The effect ends after that firearm attack, even if it misses."), null);
+                    "As a free action, spend 1 grit to target touch AC with your next firearm attack within 1 round, even beyond the first range increment. Normal range penalties apply."), null);
             return result;
         }
 

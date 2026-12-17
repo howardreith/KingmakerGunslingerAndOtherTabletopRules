@@ -52,6 +52,8 @@ namespace KingmakerGunslinger.Blueprints
             result.CanTargetFriends = result.CanTargetEnemies =
                 result.CanTargetPoint = false;
             result.SpellResistance = false;
+            result.LocalizedDuration = LocalizationService.Create("KMG.Presentation." + result.name + ".Duration", "1 round per gunslinger level");
+            result.LocalizedSavingThrow = LocalizationService.Create("KMG.Presentation." + result.name + ".SavingThrow", "Will partial");
             result.ActionType = UnitCommand.CommandType.Standard;
             result.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Special;
             result.ResourceAssetIds = Array.Empty<string>();
@@ -68,7 +70,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.MenacingShot.Ability.Name",
                     "Menacing Shot"),
                 LocalizationService.Create("KMG.MenacingShot.Ability.Description",
-                    "Spend 1 grit and one loaded firearm chamber to subject every living creature within 30 feet, including allies and yourself, to the native Fear effect. Will negates Frightened but leaves the creature Shaken for 1 round. DC is 10 + half Gunslinger level + Wisdom modifier."), null);
+                    "Spend 1 grit as a standard action to fire into the air. All living creatures within 30 feet, including you and your allies, are frightened for 1 round per gunslinger level. A successful Will save (DC 10 + half your gunslinger level + your Wisdom modifier) leaves a creature shaken for 1 round instead."), null);
             return result;
         }
 

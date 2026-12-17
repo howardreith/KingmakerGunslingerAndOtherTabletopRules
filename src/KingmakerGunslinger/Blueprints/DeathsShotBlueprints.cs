@@ -82,28 +82,34 @@ namespace KingmakerGunslinger.Blueprints
             // Shown on the gunslinger until the next firearm attack.
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.DeathsShot.Armed.Name",
-                    "Death's Shot Armed"),
+                    "Death's Shot"),
                 LocalizationService.Create("KMG.DeathsShot.Armed.Description",
-                    "Your next firearm attack is armed with Death's Shot. If it is a confirmed critical hit, you spend 1 grit and the target must succeed at a Fortitude save or die. This effect ends after that firearm attack, even if it misses."),
+                    "If your next shot with the selected firearm confirms a critical hit, spend 1 grit. The target must succeed at a Fortitude save or die."),
                 null);
             return result;
         }
+        private const string DeathsShotDescription =
+            "As a free action, take aim at a vital spot. If your next shot with the selected firearm scores a critical hit, spend 1 grit. The target must pass a Fortitude save (DC 10 + half your gunslinger level + your Dexterity modifier) or die. You cannot regain grit while this deed is prepared.";
+
         private static BlueprintAbility CreateAbility(BlueprintBuff marker,
             BlueprintAbilityResource grit, BlueprintCharacterClass gunslingerClass)
         {
             var result = ScriptableObject.CreateInstance<BlueprintAbility>();
             result.name = "KMG_DeathsShot_Ability"; result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Personal; result.CanTargetSelf = true;
+            result.LocalizedDuration = LocalizationService.Create("KMG.Presentation." + result.name + ".Duration", "Next firearm attack");
             result.ActionType = UnitCommand.CommandType.Free;
             result.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Self;
             var logic = ScriptableObject.CreateInstance<DeathsShotAbilityLogic>();
             logic.ArmedMarker = marker; logic.Grit = grit;
             logic.GunslingerClass = gunslingerClass;
             result.ComponentsArray = new BlueprintComponent[] { logic };
+            result.LocalizedSavingThrow = LocalizationService.Create(
+                "KMG.Presentation." + result.name + ".SavingThrow", "Fortitude negates");
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.DeathsShot.Ability.Name", "Death's Shot"),
                 LocalizationService.Create("KMG.DeathsShot.Ability.Description",
-                    "Arm the next firearm attack. A confirmed critical may spend 1 grit; Fortitude negates death."), null);
+                    DeathsShotDescription), null);
             return result;
         }
         private static BlueprintFeature CreateFeature(BlueprintAbility ability)
@@ -117,7 +123,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.DeathsShot.Feature.Name", "Death's Shot"),
                 LocalizationService.Create("KMG.DeathsShot.Feature.Description",
-                    "On an armed confirmed firearm critical, spend 1 grit to force a Fortitude save against death."), null);
+                    DeathsShotDescription), null);
             return result;
         }
     }

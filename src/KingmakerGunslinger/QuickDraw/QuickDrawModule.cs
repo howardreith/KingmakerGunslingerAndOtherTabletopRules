@@ -65,8 +65,7 @@ namespace KingmakerGunslinger.QuickDraw
         // One description for both versions (owner wording, 2026-12-08): the fallback feat and, with Proper Flanking 2,
         // the provider's own feat, whose name, identity and art are kept.
         internal const string Description =
-            "Drawing any weapon is a free action. A weapon-set change still costs a move action if it puts away a " +
-            "weapon, unless another ability makes that holster free.";
+            "Drawing a weapon is a free action. Switching weapon sets costs a move action if you must put away a weapon, unless you can stow it for free.";
 
         internal static void Install(ModContext context)
         {

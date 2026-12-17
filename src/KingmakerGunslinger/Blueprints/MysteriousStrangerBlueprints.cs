@@ -61,6 +61,13 @@ namespace KingmakerGunslinger.Blueprints
     internal static class MysteriousStrangerBlueprints
     {
         internal const string ArchetypeSymbol="KMG.Archetypes.MysteriousStranger";
+        private const string FortuneDescription =
+            "As a free action, ignore the next misfire on an ordinary firearm attack this round. You can prevent a number of misfires per day equal to your Charisma bonus.";
+        private const string ClippingDescription =
+            "As a free action, turn a near miss into a glancing blow. The next time you miss with a firearm this round, spend 1 grit to deal half normal damage. Dead Shot cannot trigger this deed.";
+        private const string FocusedAimDescription =
+            "As a swift action, spend 1 grit to add your Charisma modifier (minimum +1) to firearm damage for 1 round. With Dead Shot, apply this bonus once per hit.";
+
         internal static MysteriousStrangerBlueprintSet Register(BlueprintRegistry registry,
             BlueprintCharacterClass cls, GritBlueprintSet baseGrit,
             BlueprintFeature quickClear, BlueprintFeature[] nimble,
@@ -70,28 +77,28 @@ namespace KingmakerGunslinger.Blueprints
                 ()=>GritBlueprints.CreateAlternateFeature(baseGrit.Resource, cls,
                     baseGrit.InitializedMarker, StatType.Charisma, "Mysterious Stranger Grit"));
             BlueprintBuff focusedBuff=registry.Register<BlueprintBuff>("KMG.Archetypes.FocusedAimBuff",
-                ()=>CreateBuff("FocusedAim", "Focused Aim", "Until the end of your turn, add your Charisma modifier (minimum +1) to firearm damage rolls. When you use Dead Shot, add this bonus once for each of Dead Shot's attack rolls that hits. For example, with Charisma +3 and two Dead Shot hits, Focused Aim adds +6 damage to that shot.", new FocusedAimDamage()));
+                ()=>CreateBuff("FocusedAim", "Focused Aim", "For 1 round, add your Charisma modifier (minimum +1) to firearm damage. With Dead Shot, apply this bonus once per hit.", new FocusedAimDamage()));
             BlueprintAbility focusedAbility=registry.Register<BlueprintAbility>("KMG.Archetypes.FocusedAimAbility",
-                ()=>CreateArmAbility("Focused Aim", focusedBuff, baseGrit.Resource, 1, true));
+                ()=>CreateArmAbility("Focused Aim", focusedBuff, baseGrit.Resource, 1, true, FocusedAimDescription));
             BlueprintFeature focused=registry.Register<BlueprintFeature>("KMG.Archetypes.FocusedAimFeature",
-                ()=>CreateGrant("Focused Aim", "As a swift action, spend 1 grit. Until the end of your turn, add your Charisma modifier (minimum +1) to firearm damage rolls. When you use Dead Shot, add this bonus once for each of Dead Shot's attack rolls that hits.", focusedAbility));
+                ()=>CreateGrant("Focused Aim", FocusedAimDescription, focusedAbility));
             var lucky=new BlueprintFeature[5];
             for(int i=0;i<5;i++){int rank=i+1; lucky[i]=registry.Register<BlueprintFeature>(
                 "KMG.Archetypes.Lucky"+rank, ()=>CreateLucky(rank));}
             BlueprintAbilityResource fortuneResource=registry.Register<BlueprintAbilityResource>(
                 "KMG.Archetypes.StrangersFortuneResource", ()=>GritBlueprints.CreateAttributeResource("Stranger's Fortune", StatType.Charisma));
             BlueprintBuff fortuneBuff=registry.Register<BlueprintBuff>("KMG.Archetypes.StrangersFortuneArmed",
-                ()=>CreateBuff("StrangersFortune", "Stranger's Fortune Armed", "Your next firearm misfire this round is ignored, consuming one daily use only when the misfire occurs.", null));
+                ()=>CreateBuff("StrangersFortune", "Stranger's Fortune", "The next time an ordinary firearm attack misfires this round, you spend one daily use to ignore the misfire.", null));
             BlueprintAbility fortuneAbility=registry.Register<BlueprintAbility>("KMG.Archetypes.StrangersFortuneAbility",
-                ()=>CreateArmAbility("Stranger's Fortune", fortuneBuff, fortuneResource, 1, false));
+                ()=>CreateArmAbility("Stranger's Fortune", fortuneBuff, fortuneResource, 1, false, FortuneDescription));
             BlueprintFeature fortune=registry.Register<BlueprintFeature>("KMG.Archetypes.StrangersFortuneFeature",
-                ()=>CreateResourceGrant("Stranger's Fortune", "A number of times per day equal to your Charisma bonus, arm this free action to ignore your next firearm misfire.", fortuneAbility, fortuneResource));
+                ()=>CreateResourceGrant("Stranger's Fortune", FortuneDescription, fortuneAbility, fortuneResource));
             BlueprintBuff clippingBuff=registry.Register<BlueprintBuff>("KMG.Archetypes.ClippingShotArmed",
-                ()=>CreateBuff("ClippingShot", "Clipping Shot Armed", "If your next qualifying firearm attack this round misses, spend exactly 1 grit to deal half normal damage. Dead Shot is excluded.", new ClippingShotAttackHandler{Grit=baseGrit.Resource}));
+                ()=>CreateBuff("ClippingShot", "Clipping Shot", "The next time you miss with a firearm this round, you spend 1 grit to deal half normal damage. Dead Shot is excluded.", new ClippingShotAttackHandler{Grit=baseGrit.Resource}));
             BlueprintAbility clippingAbility=registry.Register<BlueprintAbility>("KMG.Archetypes.ClippingShotAbility",
-                ()=>CreateArmAbility("Clipping Shot", clippingBuff, baseGrit.Resource, 1, false));
+                ()=>CreateArmAbility("Clipping Shot", clippingBuff, baseGrit.Resource, 1, false, ClippingDescription));
             BlueprintFeature clipping=registry.Register<BlueprintFeature>("KMG.Archetypes.ClippingShotFeature",
-                ()=>CreateGrant("Clipping Shot", "Arm this deed as a free action. If your next firearm attack this round misses, spend exactly 1 grit and deal half normal damage. Dead Shot is excluded.", clippingAbility));
+                ()=>CreateGrant("Clipping Shot", ClippingDescription, clippingAbility));
             BlueprintArchetype archetype=registry.Register<BlueprintArchetype>(ArchetypeSymbol,
                 ()=>CreateArchetype(cls, baseGrit.Feature, grit, quickClear, focused,
                     nimble, lucky, gunTraining, fortune, bleedingWound, clipping));
@@ -109,7 +116,7 @@ namespace KingmakerGunslinger.Blueprints
         {
             var a=ScriptableObject.CreateInstance<BlueprintArchetype>(); a.name="KMG_MysteriousStranger_Archetype";
             a.LocalizedName=LocalizationService.Create("KMG.MysteriousStranger.Name","Mysterious Stranger");
-            a.LocalizedDescription=LocalizationService.Create("KMG.MysteriousStranger.Description","A force-of-personality gunslinger who relies on Charisma, luck, and an unwillingness to give up. Gun Training comes at levels 9, 13 and 17 instead of 5, 9, 13 and 17, so each of the three choices trains a firearm type.");
+            a.LocalizedDescription=LocalizationService.Create("KMG.MysteriousStranger.Description","A mysterious stranger relies on luck and a steady aim. Charisma determines your grit and the bonus from Focused Aim. At 5th level, you gain Stranger’s Fortune. Gun Training comes at levels 9, 13 and 17.\n\nAt 1st level, you learn Deadeye, Gunslinger’s Dodge and Focused Aim. At 11th level, you learn Clipping Shot, Expert Loading and Lightning Reload.");
             a.OverrideAttributeRecommendations=true;a.RecommendedAttributes=new[]{StatType.Dexterity,StatType.Charisma};a.NotRecommendedAttributes=Array.Empty<StatType>();
             typeof(BlueprintArchetype).GetField("m_ParentClass",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(a,cls);
             a.RemoveFeatures=new[]{Entry(1,baseGrit,quickClear),Entry(2,nimble[0]),Entry(5,training),Entry(6,nimble[1]),Entry(10,nimble[2]),Entry(11,bleeding),Entry(14,nimble[3]),Entry(18,nimble[4])};
@@ -119,7 +126,7 @@ namespace KingmakerGunslinger.Blueprints
         private static LevelEntry Entry(int level,params BlueprintFeatureBase[] f){return new LevelEntry{Level=level,Features=f.ToList()};}
         private static BlueprintFeature CreateLucky(int rank){var f=ScriptableObject.CreateInstance<BlueprintFeature>();f.name="KMG_Lucky_"+rank;f.Ranks=1;f.IsClassFeature=true;var b=ScriptableObject.CreateInstance<AddStatBonus>();b.Stat=StatType.SaveWill;b.Value=rank;b.Descriptor=ModifierDescriptor.Luck;f.ComponentsArray=new BlueprintComponent[]{b};BlueprintUnitFactAccess.Resolve().Configure(f,LocalizationService.Create("KMG.Lucky."+rank+".Name","Lucky +"+rank),LocalizationService.Create("KMG.Lucky."+rank+".Description","Gain a +"+rank+" luck bonus on Will saving throws."),null);return f;}
         private static BlueprintBuff CreateBuff(string name,string display,string description,BlueprintComponent component){var b=ScriptableObject.CreateInstance<BlueprintBuff>();b.name="KMG_"+name+"_Buff";b.Stacking=StackingType.Replace;b.IsClassFeature=true;b.FxOnStart=new Kingmaker.ResourceLinks.PrefabLink();b.FxOnRemove=new Kingmaker.ResourceLinks.PrefabLink();b.ResourceAssetIds=Array.Empty<string>();b.ComponentsArray=component==null?Array.Empty<BlueprintComponent>():new[]{component};BlueprintUnitFactAccess.Resolve().Configure(b,LocalizationService.Create("KMG."+name+".Buff.Name",display),LocalizationService.Create("KMG."+name+".Buff.Description",description),null);return b;}
-        private static BlueprintAbility CreateArmAbility(string name,BlueprintBuff marker,BlueprintAbilityResource resource,int cost,bool spend){var a=ScriptableObject.CreateInstance<BlueprintAbility>();a.name="KMG_"+name.Replace(" ","").Replace("'","")+"_Ability";a.Type=AbilityType.Extraordinary;a.Range=AbilityRange.Personal;a.CanTargetSelf=true;a.CanTargetPoint=a.CanTargetEnemies=a.CanTargetFriends=false;a.SpellResistance=false;a.ActionType=name=="Focused Aim"?UnitCommand.CommandType.Swift:UnitCommand.CommandType.Free;a.Animation=UnitAnimationActionCastSpell.CastAnimationStyle.Self;a.ResourceAssetIds=Array.Empty<string>();a.LocalizedDuration=LocalizationService.Create("KMG."+name+".Ability.Duration","Until the end of your turn");a.LocalizedSavingThrow=LocalizationService.Create("KMG."+name+".Ability.SavingThrow","None");var logic=ScriptableObject.CreateInstance<ArmMysteriousStrangerDeed>();logic.Marker=marker;logic.Resource=resource;logic.Cost=cost;logic.SpendOnActivation=spend;logic.UsesFocusedAimTrueGrit=name=="Focused Aim";a.ComponentsArray=new BlueprintComponent[]{logic};string description=name=="Focused Aim"?"As a swift action, spend 1 grit. Until the end of your turn, add your Charisma modifier (minimum +1) to firearm damage rolls. When you use Dead Shot, add this bonus once for each of Dead Shot's attack rolls that hits. For example, with Charisma +3 and two Dead Shot hits, Focused Aim adds +6 damage to that shot.":"Activate "+name+" for your next qualifying firearm event this round.";BlueprintUnitFactAccess.Resolve().Configure(a,LocalizationService.Create("KMG."+name+".Ability.Name",name),LocalizationService.Create("KMG."+name+".Ability.Description",description),null);return a;}
+        private static BlueprintAbility CreateArmAbility(string name,BlueprintBuff marker,BlueprintAbilityResource resource,int cost,bool spend,string description){var a=ScriptableObject.CreateInstance<BlueprintAbility>();a.name="KMG_"+name.Replace(" ","").Replace("'","")+"_Ability";a.Type=AbilityType.Extraordinary;a.Range=AbilityRange.Personal;a.CanTargetSelf=true;a.CanTargetPoint=a.CanTargetEnemies=a.CanTargetFriends=false;a.SpellResistance=false;a.ActionType=name=="Focused Aim"?UnitCommand.CommandType.Swift:UnitCommand.CommandType.Free;a.Animation=UnitAnimationActionCastSpell.CastAnimationStyle.Self;a.ResourceAssetIds=Array.Empty<string>();a.LocalizedDuration=LocalizationService.Create("KMG."+name+".Ability.Duration","1 round");a.LocalizedSavingThrow=LocalizationService.Create("KMG."+name+".Ability.SavingThrow","None");var logic=ScriptableObject.CreateInstance<ArmMysteriousStrangerDeed>();logic.Marker=marker;logic.Resource=resource;logic.Cost=cost;logic.SpendOnActivation=spend;logic.UsesFocusedAimTrueGrit=name=="Focused Aim";a.ComponentsArray=new BlueprintComponent[]{logic};BlueprintUnitFactAccess.Resolve().Configure(a,LocalizationService.Create("KMG."+name+".Ability.Name",name),LocalizationService.Create("KMG."+name+".Ability.Description",description),null);return a;}
         private static BlueprintFeature CreateGrant(string name,string description,BlueprintAbility ability){var f=ScriptableObject.CreateInstance<BlueprintFeature>();f.name="KMG_"+name.Replace(" ","").Replace("'","")+"_Feature";f.Ranks=1;f.IsClassFeature=true;var add=ScriptableObject.CreateInstance<AddFacts>();add.Facts=new BlueprintUnitFact[]{ability};f.ComponentsArray=new BlueprintComponent[]{add};BlueprintUnitFactAccess.Resolve().Configure(f,LocalizationService.Create("KMG."+name+".Feature.Name",name),LocalizationService.Create("KMG."+name+".Feature.Description",description),null);return f;}
         private static BlueprintFeature CreateResourceGrant(string name,string description,BlueprintAbility ability,BlueprintAbilityResource resource){var f=CreateGrant(name,description,ability);var add=ScriptableObject.CreateInstance<AddAbilityResources>();add.Resource=resource;add.RestoreAmount=true;add.Amount=0;f.ComponentsArray=f.ComponentsArray.Concat(new BlueprintComponent[]{add,new GritResourceAmountBonus{Resource=resource,Attribute=StatType.Charisma,Minimum=0}}).ToArray();return f;}
     }

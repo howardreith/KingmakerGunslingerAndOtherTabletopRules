@@ -41,7 +41,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.Nimble." + rank + ".Name",
                     "Nimble +" + rank),
                 LocalizationService.Create("KMG.Nimble." + rank + ".Description",
-                    "Gain a cumulative +" + rank + " dodge bonus to AC while wearing light or no armor. This bonus is lost whenever the Dexterity bonus to AC is lost."), null);
+                    "While unarmored or in light armor, you gain a +" + rank + " dodge bonus to AC. You lose this bonus whenever you lose your Dexterity bonus to AC."), null);
             return result;
         }
     }

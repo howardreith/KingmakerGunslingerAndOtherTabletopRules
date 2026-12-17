@@ -20,7 +20,7 @@ namespace KingmakerGunslinger.Deeds
         }
 
         public string GetReason()
-        { return "Requires 1 grit and one loaded, non-Wrecked firearm."; }
+        { return "Targeting is unavailable."; }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(
             AbilityExecutionContext context, TargetWrapper target)

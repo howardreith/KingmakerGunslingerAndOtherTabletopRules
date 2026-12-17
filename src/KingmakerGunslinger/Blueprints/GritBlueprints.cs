@@ -59,7 +59,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create("KMG." + displayName + ".Name", displayName),
                 LocalizationService.Create("KMG." + displayName + ".Description",
-                    "At the start of each day, your grit equals your Charisma modifier (minimum 1)."), null);
+                    "You start each day with grit equal to your Charisma modifier (minimum 1). Spend grit to perform deeds.\n\nIn combat, regain 1 grit when you confirm a critical hit with a firearm and 1 when a shot reduces a creature to 0 HP or below. Helpless creatures, creatures outside combat and those below half your level grant no grit. You cannot regain grit while Death’s Shot is prepared."), null);
             return feature;
         }
 
@@ -132,7 +132,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create("KMG.Gunslinger.Grit.Feature.Name", "Grit"),
                 LocalizationService.Create("KMG.Gunslinger.Grit.Feature.Description",
-                    "At the start of each day, a Gunslinger has grit equal to their Wisdom modifier (minimum 1). Grit is spent to perform deeds."),
+                    "You start each day with grit equal to your Wisdom modifier (minimum 1). Spend grit to perform deeds.\n\nIn combat, regain 1 grit when you confirm a critical hit with a firearm and 1 when a shot reduces a creature to 0 HP or below. Helpless creatures, creatures outside combat and those below half your level grant no grit. You cannot regain grit while Death’s Shot is prepared."),
                 null);
             return feature;
         }

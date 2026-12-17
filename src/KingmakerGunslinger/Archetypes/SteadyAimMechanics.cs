@@ -43,7 +43,7 @@ namespace KingmakerGunslinger.Archetypes
         }
 
         public string GetReason()
-        { return "Steady Aim is already armed or requires positive grit."; }
+        { return "Steady Aim is unavailable."; }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(
             AbilityExecutionContext context, TargetWrapper target)

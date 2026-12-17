@@ -13,11 +13,11 @@ namespace KingmakerGunslinger.Blueprints
             "KMG.Presentation.DeedsLevel19" };
         internal static readonly int[] Levels = { 1, 7, 11, 15, 19 };
         internal static readonly string[] Descriptions = {
-            "Deadeye, Gunslinger's Dodge, and Quick Clear.",
-            "Dead Shot, Startling Shot, and Targeting deeds.",
-            "Bleeding Wound, Expert Loading, and Lightning Reload.",
-            "Evasive, Menacing Shot, and Slinger's Luck.",
-            "Cheat Death, Death's Shot, and Stunning Shot." };
+            "You learn Deadeye, Gunslinger's Dodge, and Quick Clear. A Mysterious Stranger learns Focused Aim instead of Quick Clear.",
+            "You learn Dead Shot, Startling Shot, and Targeting deeds.",
+            "You learn Bleeding Wound, Expert Loading, and Lightning Reload. A Mysterious Stranger learns Clipping Shot instead of Bleeding Wound.",
+            "You learn Menacing Shot and Slinger’s Luck. While you have at least 1 grit, Evasive grants you Evasion, Uncanny Dodge and Improved Uncanny Dodge.",
+            "You learn Death’s Shot and Stunning Shot. If damage would reduce you to 0 HP or below while you have grit, Cheat Death automatically spends all your remaining grit to leave you at 1 HP. True Grit can reduce this cost." };
 
         internal static BlueprintFeature[] Register(BlueprintRegistry registry)
         {
@@ -41,7 +41,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.Deeds.Level" + level + ".Name",
                     "Gunslinger Deeds — Level " + level),
                 LocalizationService.Create("KMG.Deeds.Level" + level + ".Description",
-                    description + " Individual deed abilities remain available in the action bar."),
+                    description),
                 null);
             return result;
         }

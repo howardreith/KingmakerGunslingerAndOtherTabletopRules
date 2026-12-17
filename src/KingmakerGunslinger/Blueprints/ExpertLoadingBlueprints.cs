@@ -57,9 +57,9 @@ namespace KingmakerGunslinger.Blueprints
             // firearm attack, so it carries its own name and description.
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.ExpertLoading.Armed.Name",
-                    "Expert Loading Armed"),
+                    "Expert Loading"),
                 LocalizationService.Create("KMG.ExpertLoading.Armed.Description",
-                    "Your next firearm attack is armed with Expert Loading. If it misfires with a Broken early firearm that would explode, you spend 1 grit to keep the firearm Broken and prevent the explosion. This effect ends after that firearm attack."),
+                    "If your next shot would cause a broken early firearm to explode, you spend 1 grit to prevent the explosion. The firearm remains broken."),
                 null);
             return result;
         }
@@ -72,7 +72,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.ExpertLoading.Ability.Name",
                     "Expert Loading"),
                 LocalizationService.Create("KMG.ExpertLoading.Ability.Description",
-                    "As a free action, arm your next firearm attack. If a misfire with a Broken early firearm would make it explode, spend 1 grit to keep it Broken and prevent the explosion."), null);
+                    "As a free action, guard against a misfire on your next shot. If a broken early firearm would explode, spend 1 grit to prevent the explosion. The firearm remains broken."), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Personal;
             result.CanTargetSelf = true;
@@ -85,6 +85,7 @@ namespace KingmakerGunslinger.Blueprints
             result.EffectOnAlly = AbilityEffectOnUnit.Helpful;
             result.EffectOnEnemy = AbilityEffectOnUnit.None;
             result.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Self;
+            result.LocalizedDuration = LocalizationService.Create("KMG.Presentation." + result.name + ".Duration", "Next firearm attack");
             result.ActionType = UnitCommand.CommandType.Free;
             result.ResourceAssetIds = Array.Empty<string>();
             var logic = ScriptableObject.CreateInstance<ExpertLoadingAbilityLogic>();

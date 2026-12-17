@@ -75,7 +75,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.TargetingHead.Ability.Name",
                     "Targeting — Head"),
                 LocalizationService.Create("KMG.TargetingHead.Ability.Description",
-                    "Spend 1 grit as a full-round action to make one firearm attack. On a hit, a creature not immune to sneak attacks is confused for 1 round."), null);
+                    "As a full-round action, spend 1 grit to aim for the head. A hit confuses the target for 1 round unless it is immune to sneak attacks."), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Weapon;
             result.CanTargetEnemies = true;

@@ -45,7 +45,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.TargetingTorso.Ability.Name",
                     "Targeting — Torso"),
                 LocalizationService.Create("KMG.TargetingTorso.Ability.Description",
-                    "Spend 1 grit as a full-round action to make one firearm attack that threatens a critical on 19–20 against a creature not immune to sneak attacks."), null);
+                    "As a full-round action, spend 1 grit to aim for the torso. This shot threatens a critical hit on a roll of 19 or 20 unless the target is immune to sneak attacks."), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Weapon;
             result.CanTargetEnemies = true;

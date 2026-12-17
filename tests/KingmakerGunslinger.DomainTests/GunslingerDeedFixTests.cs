@@ -49,11 +49,10 @@ namespace KingmakerGunslinger.DomainTests
             string training = Source("Blueprints", "GunTrainingBlueprints.cs");
             foreach (string required in new[]
             {
-                "Pistol, Musket or Blunderbuss", "trained only once",
-                "levels 5, 9, 13 and 17", "a remaining opportunity grants nothing more",
-                "no further type and no additional bonus",
-                "A Mysterious Stranger gets it at levels 9, 13 and 17",
-                "Pistol Training or Musket Training replaces it"
+                "pistol, musket or blunderbuss", "each type only once", "increases by 2 instead of 4",
+                "levels 5, 9, 13 and 17", "fourth choice grants no additional bonus",
+                "A Mysterious Stranger chooses at levels 9, 13 and 17",
+                "Pistol Training or Musket Training"
             })
                 Assertions.True(training.Contains(required),
                     "The Gun Training description must state: " + required);
@@ -62,7 +61,7 @@ namespace KingmakerGunslinger.DomainTests
             // The ranked-replacement sentence must carry its own schedule: it
             // follows the Mysterious Stranger's 9/13/17, so a back-reference
             // ("each of those levels") would read as 9/13/17.
-            const string rankedLead = "A Pistolero or Musket Master never gets it:";
+            const string rankedLead = "Pistolero and Musket Master replace it";
             int rankedStart = training.IndexOf(rankedLead, StringComparison.Ordinal);
             Assertions.True(rankedStart >= 0 &&
                 training.IndexOf(rankedLead, rankedStart + 1, StringComparison.Ordinal) < 0,
@@ -70,7 +69,7 @@ namespace KingmakerGunslinger.DomainTests
             int rankedEnd = training.IndexOf('.', rankedStart);
             string ranked = rankedEnd < 0 ? "" : training.Substring(rankedStart, rankedEnd - rankedStart + 1);
             Assertions.Equal(
-                "A Pistolero or Musket Master never gets it: Pistol Training or Musket Training replaces it and gains a rank at levels 5, 9, 13 and 17.",
+                "Pistolero and Musket Master replace it with Pistol Training or Musket Training at levels 5, 9, 13 and 17.",
                 ranked, "The ranked replacements must state their own 5/9/13/17 schedule.");
             Assertions.True(Source("Blueprints", "MysteriousStrangerBlueprints.cs")
                     .Contains("Gun Training comes at levels 9, 13 and 17"),

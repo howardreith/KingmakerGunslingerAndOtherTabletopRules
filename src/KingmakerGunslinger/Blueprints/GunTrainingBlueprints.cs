@@ -121,7 +121,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.GunTraining.Selection.Name",
                     "Gun Training"),
                 LocalizationService.Create("KMG.GunTraining.Selection.Description",
-                    "Select one supported firearm type: Pistol, Musket or Blunderbuss. You add your Dexterity modifier to damage when firing that type, and its Broken-state misfire increase is reduced from 4 to 2. Each type can be trained only once. A Gunslinger gets this choice at levels 5, 9, 13 and 17; once all three types are trained, a remaining opportunity grants nothing more: no further type and no additional bonus. A Mysterious Stranger gets it at levels 9, 13 and 17 instead. A Pistolero or Musket Master never gets it: Pistol Training or Musket Training replaces it and gains a rank at levels 5, 9, 13 and 17."),
+                    "Choose one type of firearm (pistol, musket or blunderbuss). Add your Dexterity modifier to damage with that type. If the weapon breaks, its misfire value increases by 2 instead of 4. You can choose each type only once.\n\nYou choose at levels 5, 9, 13 and 17. Once you know all three types, the fourth choice grants no additional bonus. A Mysterious Stranger chooses at levels 9, 13 and 17. Pistolero and Musket Master replace it with Pistol Training or Musket Training at levels 5, 9, 13 and 17."),
                 null);
             return selection;
         }

@@ -43,7 +43,7 @@ namespace KingmakerGunslinger.Archetypes
         }
 
         public string GetReason()
-        { return "Up Close and Deadly is already armed or requires 1 grit."; }
+        { return "Up Close and Deadly is unavailable."; }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(
             AbilityExecutionContext context, TargetWrapper target)

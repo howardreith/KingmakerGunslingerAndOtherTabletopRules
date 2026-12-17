@@ -100,6 +100,19 @@ namespace KingmakerGunslinger.Blueprints
                 bleeds);
         }
 
+        private static string BleedAmount(BleedingWoundKind kind, bool victim)
+        {
+            return kind == BleedingWoundKind.HitPoints
+                ? (victim ? "bleed damage equal to the shooter's Dexterity bonus" : "bleed damage equal to your Dexterity bonus")
+                : "1 point of " + BleedTargets[(int)kind] + " damage";
+        }
+
+        private static string WoundDescription(BleedingWoundKind kind, int cost)
+        {
+            return "If your next shot hits a living creature vulnerable to sneak attacks, spend " + cost +
+                " grit. The target takes " + BleedAmount(kind, false) + " each round until the bleeding stops.";
+        }
+
         private static BlueprintBuff CreateMarker(BleedingWoundKind kind)
         {
             var result = ScriptableObject.CreateInstance<BlueprintBuff>();
@@ -113,9 +126,9 @@ namespace KingmakerGunslinger.Blueprints
             int cost = kind == BleedingWoundKind.HitPoints ? 1 : 2;
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.BleedingWound." + kind +
-                    ".Armed.Name", "Bleeding Wound Armed — " + Labels[(int)kind]),
+                    ".Armed.Name", "Bleeding Wound — Next Shot (" + Labels[(int)kind] + ")"),
                 LocalizationService.Create("KMG.BleedingWound." + kind +
-                    ".Armed.Description", "Your next firearm attack is armed with Bleeding Wound. On an eligible hit, you spend " + cost + " grit and the target takes ongoing bleed damage to " + BleedTargets[(int)kind] + ". This effect ends after that firearm attack, even if it misses."),
+                    ".Armed.Description", WoundDescription(kind, cost)),
                 null);
             return result;
         }
@@ -140,7 +153,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.BleedingWound." + kind +
                     ".Buff.Name", "Bleeding Wound — " + Labels[(int)kind]),
                 LocalizationService.Create("KMG.BleedingWound." + kind +
-                    ".Buff.Description", "Takes recurring bleed damage each round until the bleeding is removed."),
+                    ".Buff.Description", "This creature takes " + BleedAmount(kind, true) + " each round until the bleeding stops."),
                 null);
             return result;
         }
@@ -155,7 +168,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.BleedingWound." + kind +
                     ".Ability.Name", "Bleeding Wound — " + Labels[(int)kind]),
                 LocalizationService.Create("KMG.BleedingWound." + kind +
-                    ".Ability.Description", "As a free action, arm your next firearm attack. On an eligible hit, spend " + cost + " grit to inflict recurring " + Labels[(int)kind] + " bleed."), null);
+                    ".Ability.Description", "As a free action, aim for a vital spot. " + WoundDescription(kind, cost)), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Personal;
             result.CanTargetSelf = true;
@@ -168,6 +181,7 @@ namespace KingmakerGunslinger.Blueprints
             result.EffectOnAlly = AbilityEffectOnUnit.Helpful;
             result.EffectOnEnemy = AbilityEffectOnUnit.None;
             result.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Self;
+            result.LocalizedDuration = LocalizationService.Create("KMG.Presentation." + result.name + ".Duration", "Next firearm attack");
             result.ActionType = UnitCommand.CommandType.Free;
             result.ResourceAssetIds = Array.Empty<string>();
             var logic = ScriptableObject.CreateInstance<BleedingWoundAbilityLogic>();
@@ -192,7 +206,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.BleedingWound.Feature.Name",
                     "Bleeding Wound"),
                 LocalizationService.Create("KMG.BleedingWound.Feature.Description",
-                    "Arm a firearm shot to spend grit and inflict recurring hit-point or ability-score bleed on an eligible hit."), null);
+                    "Prepare your next shot to cause bleeding. On a hit, spend 1 grit for hit point damage or 2 grit for Strength, Dexterity or Constitution damage."), null);
             return result;
         }
 

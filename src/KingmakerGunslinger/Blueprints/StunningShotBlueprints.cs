@@ -81,12 +81,15 @@ namespace KingmakerGunslinger.Blueprints
             // Shown on the gunslinger until the next firearm attack.
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.StunningShot.Armed.Name",
-                    "Stunning Shot Armed"),
+                    "Stunning Shot"),
                 LocalizationService.Create("KMG.StunningShot.Armed.Description",
-                    "Your next firearm attack is armed with Stunning Shot. On an eligible hit, you spend 2 grit and the target must succeed at a Fortitude save or be Stunned for 1 round. This effect ends after that firearm attack, even if it misses."),
+                    "If your next shot with the selected firearm hits a creature vulnerable to critical hits, spend 2 grit. The target must succeed at a Fortitude save or be stunned for 1 round."),
                 null);
             return result;
         }
+
+        private const string StunningShotDescription =
+            "As a free action, prepare a stunning shot. If your next shot with the selected firearm hits a creature vulnerable to critical hits, spend 2 grit. The target must succeed at a Fortitude save (DC 10 + half your gunslinger level + your Wisdom modifier) or be stunned for 1 round.";
 
         private static BlueprintAbility CreateAbility(BlueprintBuff marker,
             BlueprintAbilityResource grit, BlueprintCharacterClass gunslingerClass)
@@ -103,6 +106,7 @@ namespace KingmakerGunslinger.Blueprints
             result.EffectOnAlly = AbilityEffectOnUnit.Helpful;
             result.EffectOnEnemy = AbilityEffectOnUnit.None;
             result.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Self;
+            result.LocalizedDuration = LocalizationService.Create("KMG.Presentation." + result.name + ".Duration", "Next firearm attack");
             result.ActionType = UnitCommand.CommandType.Free;
             result.ResourceAssetIds = Array.Empty<string>();
             var logic = ScriptableObject.CreateInstance<StunningShotAbilityLogic>();
@@ -110,11 +114,13 @@ namespace KingmakerGunslinger.Blueprints
             logic.ArmedMarker = marker; logic.Grit = grit;
             logic.GunslingerClass = gunslingerClass;
             result.ComponentsArray = new BlueprintComponent[] { logic };
+            result.LocalizedSavingThrow = LocalizationService.Create(
+                "KMG.Presentation." + result.name + ".SavingThrow", "Fortitude negates");
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.StunningShot.Ability.Name",
                     "Stunning Shot"),
                 LocalizationService.Create("KMG.StunningShot.Ability.Description",
-                    "Arm your next firearm attack. On an eligible hit, spend 2 grit; Fortitude negates being Stunned for 1 round."), null);
+                    StunningShotDescription), null);
             return result;
         }
 
@@ -132,7 +138,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.StunningShot.Feature.Name",
                     "Stunning Shot"),
                 LocalizationService.Create("KMG.StunningShot.Feature.Description",
-                    "Spend 2 grit after a firearm hit to attempt to Stun a target that is not immune to critical hits."), null);
+                    StunningShotDescription), null);
             return result;
         }
 

@@ -103,7 +103,7 @@ namespace KingmakerGunslinger.GritFeats
 
         public override string GetUIText()
         {
-            return "Taken again only with Gunslinger levels";
+            return "At least 1 gunslinger level to take this feat again";
         }
     }
 
@@ -126,7 +126,7 @@ namespace KingmakerGunslinger.GritFeats
 
         public override string GetUIText()
         {
-            return "Grit feat (Gunslinger bonus feat or general feat)";
+            return "Choose as a general feat or a gunslinger bonus feat";
         }
     }
 }
