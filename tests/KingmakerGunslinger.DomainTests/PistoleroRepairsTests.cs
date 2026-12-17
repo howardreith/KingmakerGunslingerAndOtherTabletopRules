@@ -91,6 +91,27 @@ namespace KingmakerGunslinger.DomainTests
             public void Add(string message) { Lines.Add(message); }
         }
 
+        private static void RefusalLogsAreIndependentByRoute()
+        {
+            const string attack = "attack-construction", controller = "controller-attack";
+            var log = new KingmakerGunslinger.Firing.FirearmRefusalLog();
+            long repeats;
+            Assertions.True(log.TryLog(attack, 10d, out repeats) && repeats == 0, "First attack refusal.");
+            Assertions.False(log.TryLog(attack, 10.5d, out repeats), "Count the repeated attack.");
+            Assertions.True(log.TryLog(controller, 11d, out repeats) && repeats == 0,
+                "The controller must not inherit the attack route's repeat.");
+            Assertions.False(log.TryLog(attack, 11.5d, out repeats), "Switching back must not bypass the interval.");
+            Assertions.False(log.TryLog(controller, 12d, out repeats), "Count the controller repeat separately.");
+            var other = new KingmakerGunslinger.Firing.FirearmRefusalLog();
+            Assertions.True(other.TryLog(attack, 12d, out repeats) && repeats == 0, "Another character logs independently.");
+            Assertions.True(log.TryLog(attack, 13d, out repeats) && repeats == 2,
+                "At three seconds only the two suppressed attack refusals are reported.");
+            Assertions.True(log.TryLog(controller, 14d, out repeats) && repeats == 1,
+                "The controller still has its own pending repeat.");
+            Assertions.True(log.TryLog(attack, 16d, out repeats) && repeats == 0, "Reported repeats are cleared.");
+            Assertions.True(log.TryLog(attack, 1d, out repeats) && repeats == 0, "A backwards clock permits a fresh line.");
+        }
+
         private static void FirearmShotIsRestrictedPerShot()
         {
             var policy = typeof(KingmakerGunslinger.Firing.FirearmUsePolicy);
@@ -155,11 +176,7 @@ namespace KingmakerGunslinger.DomainTests
                 KingmakerGunslinger.Firing.AutomaticAttackPolicy.ReportsChange(true, true, false) &&
                 KingmakerGunslinger.Firing.AutomaticAttackPolicy.ReportsChange(true, false, true),
                 "A change of answer is reported once; an unchanged answer is not reported again.");
-            Assertions.True(KingmakerGunslinger.Firing.FirearmUsePolicy.ShouldLog(10d, null, true) &&
-                !KingmakerGunslinger.Firing.FirearmUsePolicy.ShouldLog(10.5d, 10d, true) &&
-                KingmakerGunslinger.Firing.FirearmUsePolicy.ShouldLog(10.5d, 10d, false) &&
-                KingmakerGunslinger.Firing.FirearmUsePolicy.ShouldLog(13d, 10d, true),
-                "A refusal repeated on the same route inside the interval is counted, not logged again.");
+            RefusalLogsAreIndependentByRoute();
             string availability = ThirdPlaytestSource("src/KingmakerGunslinger/Firing/AutomaticAttackAvailability.cs");
             Assertions.True(availability.Contains("[HarmonyPatch(typeof(BlueprintAiAction), \"IsAvailable\", new[] { typeof(DecisionContext) })]") &&
                 availability.Contains("\"Kingmaker.Controllers.Brain.Blueprints.BlueprintAiAttack\"") &&
@@ -168,8 +185,8 @@ namespace KingmakerGunslinger.DomainTests
                 availability.Contains("AutomaticAttackPolicy.MustReevaluate(answer.Known, changed, now, answer.Evaluated)") &&
                 availability.Contains("answer.ClassGrit != classGrit") && availability.Contains("!ReferenceEquals(answer.Primary, primary)"),
                 "The native brain's availability question refuses the attack action, from a remembered answer keyed on class grit and the held items.");
-            Assertions.True(eligibility.Contains("FirearmUsePolicy.ShouldLog(now, clock.LastLogged") && eligibility.Contains("repeatsNotLogged="),
-                "Refusal log lines are bounded per character and route and carry the count of repeats.");
+            Assertions.True(eligibility.Contains("clock.Log.TryLog(route, now, out repeats)") && eligibility.Contains("repeatsNotLogged="),
+                "Refusal lines go through the per-character, per-route log tested above and carry the count of repeats.");
 
             // The surviving attack does not depend on the unused pistol (a Wrecked or held-back pistol beside a sword).
             Assertions.False(KingmakerGunslinger.Firing.FirearmUsePolicy.BindsFirearmOrder(false),

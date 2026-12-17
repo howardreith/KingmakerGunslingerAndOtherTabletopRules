@@ -126,15 +126,6 @@ namespace KingmakerGunslinger.Firing
                 Requirement + " to fire " + (string.IsNullOrEmpty(firearmName) ? "a firearm" : firearmName) + ".";
         }
 
-        /// <summary>
-        /// A refusal that repeats for the same character on the same route within the warning interval is counted, not
-        /// logged again: the next logged line carries how many were not written.
-        /// </summary>
-        internal static bool ShouldLog(double now, double? lastLogged, bool sameRoute)
-        {
-            return !sameRoute || ShouldWarn(now, lastLogged);
-        }
-
         internal static bool ShowsRefusal(bool preview, bool roundLimit, double now, double? lastWarned)
         {
             return !preview && !roundLimit && ShouldWarn(now, lastWarned);
@@ -143,6 +134,41 @@ namespace KingmakerGunslinger.Firing
         internal static bool ShouldWarn(double now, double? lastWarned)
         {
             return !lastWarned.HasValue || now < lastWarned.Value || now - lastWarned.Value >= WarningIntervalSeconds;
+        }
+    }
+
+    /// <summary>Diagnostic log for one character. The on-screen warning has its own clock.</summary>
+    internal sealed class FirearmRefusalLog
+    {
+        private sealed class RouteClock
+        {
+            internal double? LastLogged;
+            internal long Unlogged;
+        }
+
+        private readonly Dictionary<string, RouteClock> _routes =
+            new Dictionary<string, RouteClock>(System.StringComparer.Ordinal);
+        private readonly RouteClock _unnamed = new RouteClock();
+
+        /// <summary>Only an emitted line consumes the pending repeats for its own route.</summary>
+        internal bool TryLog(string route, double now, out long repeats)
+        {
+            RouteClock clock = _unnamed;
+            if (route != null && !_routes.TryGetValue(route, out clock))
+            {
+                clock = new RouteClock();
+                _routes.Add(route, clock);
+            }
+            repeats = 0;
+            if (!FirearmUsePolicy.ShouldWarn(now, clock.LastLogged))
+            {
+                clock.Unlogged++;
+                return false;
+            }
+            repeats = clock.Unlogged;
+            clock.LastLogged = now;
+            clock.Unlogged = 0;
+            return true;
         }
     }
 }

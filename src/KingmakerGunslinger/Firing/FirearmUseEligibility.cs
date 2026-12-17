@@ -24,9 +24,8 @@ namespace KingmakerGunslinger.Firing
 
         private sealed class WarningClock
         {
-            internal double? Last, LastLogged;
-            internal string LoggedRoute;
-            internal long Unlogged;
+            internal double? Last;
+            internal readonly FirearmRefusalLog Log = new FirearmRefusalLog();
         }
         private static readonly ConditionalWeakTable<UnitEntityData, WarningClock> Clocks =
             new ConditionalWeakTable<UnitEntityData, WarningClock>();
@@ -181,17 +180,16 @@ namespace KingmakerGunslinger.Firing
             ModContext.TryGet(out context);
             WarningClock clock = unit == null ? null : Clocks.GetOrCreateValue(unit);
             double now = Time.realtimeSinceStartup;
-            // The same refusal repeated on the same route is logged once per interval with the count of the repeats.
-            if (clock == null || FirearmUsePolicy.ShouldLog(now, clock.LastLogged, string.Equals(clock.LoggedRoute, route, StringComparison.Ordinal)))
+            // Each route of each character is logged at most once per interval; its line carries only that route's repeats.
+            long repeats = 0;
+            if (clock == null || clock.Log.TryLog(route, now, out repeats))
             {
                 System.Threading.Interlocked.Increment(ref _logged);
                 if (context != null)
                     context.Logger.Info("firearms", "use.denied-no-grit", "route=" + route + ";unit=" +
                         (unit == null ? "<null>" : unit.CharacterName) + ";preview=" + preview +
-                        (clock != null && clock.Unlogged > 0 ? ";repeatsNotLogged=" + clock.Unlogged : "") + ";" + reason);
-                if (clock != null) { clock.LastLogged = now; clock.LoggedRoute = route; clock.Unlogged = 0; }
+                        (repeats > 0 ? ";repeatsNotLogged=" + repeats : "") + ";" + reason);
             }
-            else clock.Unlogged++;
             if (unit == null || string.IsNullOrEmpty(reason)) return;
             try
             {
