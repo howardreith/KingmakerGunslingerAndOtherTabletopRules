@@ -52,7 +52,7 @@ namespace KingmakerGunslinger.Blueprints
                     bySymbol, Sprint26MagicalBeastRules.GorgonPrefix + "Breath") });
             ConfigureTheropodUnitType(Require<BlueprintUnitType>(bySymbol,
                 natural + "Bulette.UnitType"), natural + "Bulette.UnitType", "Bulette",
-                "An armored landshark whose Leap follows legal above-ground charge paths. This summon cannot burrow or locate creatures by tremorsense.",
+                "This armored landshark can leap at the end of a charge and tear into its prey with all four claws.",
                 new BlueprintUnitFact[] { Require<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility>(
                     bySymbol, Sprint26MagicalBeastRules.BulettePrefix + "Leap") });
         }

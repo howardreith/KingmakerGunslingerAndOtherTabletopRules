@@ -90,7 +90,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(toggle,
                 LocalizationService.Create(Lillend32Prefix + "Fascinate.Name", "Fascinate"),
                 LocalizationService.Create(Lillend32Prefix + "Fascinate.Description",
-                    "Outside combat, start as a move action and spend native performance rounds. Up to three selected creatures within 90 feet that can see and hear the lillend attempt Will DC 13 + its Charisma modifier. A successful save grants 24-hour immunity to this lillend. Threats interrupt fascination."), icon);
+                    "Outside combat, the lillend can spend a move action to fascinate up to three creatures within 90 feet that can see and hear her. A successful Will save (DC 13 + her Charisma modifier) grants immunity to her performance for 24 hours. A potential threat allows a new save, while obvious danger or harm ends the fascination. Each round costs 1 round of bardic performance."), icon);
             bardic.name = InternalName(Lillend32Prefix + "BardicSuggestion");
             ConfigureMephitSelfAbility(bardic, AbilityType.SpellLike, AbilityEffectOnUnit.Harmful, AbilityEffectOnUnit.None, true);
             bardic.Range = AbilityRange.Close; bardic.CanTargetEnemies = true; bardic.CanTargetSelf = false; bardic.Hidden = true;

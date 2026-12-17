@@ -74,7 +74,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(buff,
                 LocalizationService.Create(p + "InfernalWound.Name", "Infernal Wound"),
                 LocalizationService.Create(p + "InfernalWound.Description",
-                    "Bleed 2. Spell healing requires a DC16 caster-level check; failure restores no HP, while success heals normally and closes the bleeding. Ends when the summoned source or summoner leaves the area. The printed Heal DC17 option has no implemented skill action."),
+                    "The wound bleeds for 2 damage each round. A healing spell must pass a DC 16 caster level check to restore hit points and stop the bleeding. The wound also closes when the devil or its summoner leaves the area."),
                 ExpandedSummoningProjectIcons.Require("bearded-devil"));
             return buff;
         }

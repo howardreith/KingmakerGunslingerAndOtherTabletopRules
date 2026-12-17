@@ -115,8 +115,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(venom,
                 LocalizationService.Create("KMG.ExpandedSummoning.Viper.Venom.Name", "Viper Venom"),
                 LocalizationService.Create("KMG.ExpandedSummoning.Viper.Venom.Description",
-                    "Injury poison: Fortitude DC 13 at baseline (10 + half its racial Hit Dice + live Constitution modifier); " +
-                    "1d2 Constitution damage each round for six total exposures; one successful save cures it."), native.Icon);
+                    "The venom deals 1d2 Constitution damage each round for up to 6 rounds. One successful Fortitude save ends it. The DC is 10 + half the viper’s racial Hit Dice + its Constitution modifier, normally 13."), native.Icon);
             BlueprintFeature nativeFeature = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(
                 library, NativeSpiderPoisonFeatureGuid, "native poison-on-hit feature");
             CopyFields(nativeFeature, feature);

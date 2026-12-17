@@ -42,7 +42,7 @@ namespace KingmakerGunslinger.Summoning
         public override Color GetDecorationColor(){return Color.white;}
         public override string GetTitle(){return Title;}
         public override string GetDescription(){return Source==null?
-            "Choose a rank, element and original spell source. Confirm selects a source to pin; Use casts the explicitly selected source. Original rules and budgets remain separate.":
+            "Choose a rank, element and spell. Press Confirm to pin the spell or Use to cast it. The spell uses a slot from its own spellbook.":
             ElementalSourceChooserConsole.SourceDescription(Source);}
         // Console Result owns navigation/leaf delegation. A transient node must
         // never become a serialized action-bar mechanism or dispatch itself.
@@ -124,7 +124,7 @@ namespace KingmakerGunslinger.Summoning
             if(source.Preparation!=null)
             {
                 int ordinal=source.DebitPreparationOrdinal;
-                preparation=ordinal==0?"preparation unavailable":"uses preparation "+ordinal;
+                preparation=ordinal==0?"prepared slot unavailable":"prepared slot "+ordinal;
             }
             return source.Book.Blueprint.DisplayName+" · level "+source.Source.SpellLevel+" · "+preparation;
         }
@@ -181,7 +181,7 @@ namespace KingmakerGunslinger.Summoning
             }
             else
             {
-                caption=ElementalSourceChooserPolicy.Title(node.Creature)+" — choose Cast using / source to pin";
+                caption=ElementalSourceChooserPolicy.Title(node.Creature)+" · Choose a spell to cast or pin";
                 children=context.Sources.Where(value=>value.Rank==node.Rank && value.CreatureKey==node.Creature).Select(source=>
                     Node(context,SourceTitle(source),node.Rank,node.Creature,source));
             }

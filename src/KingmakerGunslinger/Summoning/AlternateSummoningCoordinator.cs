@@ -370,7 +370,7 @@ namespace KingmakerGunslinger.Summoning
                 "KMG.AlternateSummoning.Unavailable.Name", "Unavailable summoning option");
             Kingmaker.Localization.LocalizedString description =
                 LocalizationService.Create("KMG.AlternateSummoning.Unavailable.Description",
-                    "This summoning option is unavailable: its caller could not be adapted in this configuration. It cannot be cast.");
+                    "This summoning option is unavailable. Choose another creature from the spell menu.");
             int count = 0;
             foreach (AlternateSummoningChoice choice in AlternateSummoningProjection
                 .Identities(identity, roster))

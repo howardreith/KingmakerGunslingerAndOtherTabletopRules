@@ -348,7 +348,7 @@ namespace KingmakerGunslinger.Blueprints
             var ability = ConfigureOwnedSpell35(library, symbols, symbol,
                 ScorchingRayGuid, "Scorching Ray (Two Rays)", 2,
                 UnitCommand.CommandType.Standard,
-                "Spell-like ability at caster level 12. This hamatula's listed version fires exactly two rays.");
+                "At will, the devil fires two rays of flame. Each requires a ranged touch attack and deals 4d6 fire damage on a hit. Caster level 12.");
             var delivery = ability.ComponentsArray.OfType<
                 AbilityDeliverProjectile>().Single();
             if (delivery.Projectiles == null || delivery.Projectiles.Length < 2)
@@ -749,7 +749,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create(p + "Poison.Name",
                     "Bone Devil Venom"),
                 LocalizationService.Create(p + "Poison.Description",
-                    "Injury poison: Fortitude DC 20; 1d3 Strength damage once per round for six exposures; two consecutive successful saves cure it."),
+                    "This injury poison deals 1d3 Strength damage each round for up to 6 rounds. Two consecutive successful Fortitude saves (normally DC 20) cure it."),
                 nativeBuff.Icon);
             var nativeFeature = BlueprintLibraryLookup.RequireExact<
                 BlueprintFeature>(library, NativeSpiderPoisonFeature35,
@@ -817,9 +817,11 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(ability,
                 LocalizationService.Create(symbol + ".Name", title),
                 LocalizationService.Create(symbol + ".Description",
-                    description ?? title +
-                        " as a spell-like ability at caster level " +
-                        casterLevel + "."),
+                    description ?? (title == "Hold Person" ?
+                        "At will, the barbed devil can paralyze a humanoid for up to 12 rounds. A Will save negates the effect, and the target can save again each round. Spell resistance applies. Caster level 12." :
+                        (action == UnitCommand.CommandType.Swift ?
+                            "Up to three times per summoning as a swift action, " : "At will as a standard action, ") +
+                        "the bone devil can turn invisible. Attacking ends the spell. Caster level 12.")),
                 ability.Icon);
             return ability;
         }

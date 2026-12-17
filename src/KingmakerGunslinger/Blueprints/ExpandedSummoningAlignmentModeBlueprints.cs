@@ -44,7 +44,7 @@ namespace KingmakerGunslinger.Blueprints
 
             const string name = "Fiendish Summoning for Neutral Casters";
             const string description =
-                "Neutral characters summon celestial creatures while this mode is off and fiendish creatures while it is on. Good characters always summon celestial creatures and evil characters always summon fiendish creatures, regardless of this mode.";
+                "When a spell offers a choice, neutral casters summon fiendish creatures while this ability is active and celestial creatures otherwise. Good casters always summon celestial creatures, and evil casters always summon fiendish creatures.";
 
             marker.name = "KMG_ExpandedSummoning_FiendishMode_Marker";
             marker.ComponentsArray = Array.Empty<BlueprintComponent>();

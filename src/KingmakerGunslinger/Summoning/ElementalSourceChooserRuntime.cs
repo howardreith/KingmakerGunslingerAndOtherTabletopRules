@@ -37,9 +37,9 @@ namespace KingmakerGunslinger.Summoning
         private AbilityData _retainedDebitSpell;
         private ElementalInvocationContextSnapshot _childContext,_sourceContext;
         internal string Label { get { return Source.Name + (ReferenceEquals(Source.Blueprint,PresentationParent)?"":" via "+PresentationParent.Name) + " · " + Book.Blueprint.DisplayName +
-            " · level " + Source.SpellLevel + (Child.MetamagicData==null?"":" · "+Child.MetamagicData.MetamagicMask) +
-            (Preparation == null ? " spontaneous" : " matching preparation" +
-                (DebitPreparationOrdinal==0?" unavailable":" (uses preparation "+DebitPreparationOrdinal+")")); } }
+            " · level " + Source.SpellLevel + (Child.MetamagicData==null || Convert.ToInt64(Child.MetamagicData.MetamagicMask)==0?"":" · "+Child.MetamagicData.MetamagicMask) +
+            (Preparation == null ? " · spontaneous" : " · prepared slot " +
+                (DebitPreparationOrdinal==0?"unavailable":DebitPreparationOrdinal.ToString())); } }
         internal string Cost { get { return "Available: " + Child.GetAvailableForCastCount() + " · " +
             Child.RuntimeActionType + (Child.RequireFullRoundAction ? " · full round" : "") +
             "\n" + Source.Description; } }
@@ -51,20 +51,20 @@ namespace KingmakerGunslinger.Summoning
                 !ReferenceEquals(Preparation,_retainedPreparation) || _childContext==null || _sourceContext==null ||
                 !_childContext.Current || !_sourceContext.Current || !ReferenceEquals(Child.ConvertedFrom,Source) ||
                 !ReferenceEquals(Child.Caster,owner?.Descriptor) || !ReferenceEquals(Child.Spellbook,Book))
-                return "Retained native invocation context changed; choose again.";
+                return "That spell is no longer available. Choose a spell again.";
             if (owner == null || owner.Destroyed || !owner.Descriptor.Spellbooks.Any(value => ReferenceEquals(value,Book)) ||
                 !ReferenceEquals(Mechanism.GetContentData(),Source) || !ReferenceEquals(Source.Spellbook,Book) ||
-                !ReferenceEquals(Source.MetamagicData,Metamagic)) return "Source changed; choose again.";
+                !ReferenceEquals(Source.MetamagicData,Metamagic)) return "That spell is no longer available. Choose a spell again.";
             if (Preparation != null && (!ElementalSourceChooserPolicy.RetainedPreparationAvailable(Preparation,
                     (Mechanism as MechanicActionBarSlotMemorizedSpell)?.SpellSlot,true) ||
                 !Book.GetMemorizedSpells(Preparation.SpellLevel).Any(value => ReferenceEquals(value,Preparation)) ||
-                !ReferenceEquals(Preparation.Spell,Source) || Preparation.Type != SpellSlotType.Common)) return "Preparation changed; choose again.";
+                !ReferenceEquals(Preparation.Spell,Source) || Preparation.Type != SpellSlotType.Common)) return "That prepared spell is no longer available. Reopen Elementals to choose another.";
             if (Preparation != null && (!ElementalSourceChooserPolicy.RetainedPreparationAvailable(DebitPreparation,
                 CurrentNativeDebitPreparation(),DebitPreparation!=null && DebitPreparation.Available) ||
                 !ReferenceEquals(DebitPreparation.Spell,_retainedDebitSpell)))
-                return "Native preparation debit changed or exhausted; open Elementals again.";
+                return "That prepared spell is no longer available. Reopen Elementals to choose another.";
             if (Preparation == null && !ElementalSourceChooserRuntime.OrdinaryKnownSource(Book,Source))
-                return "Known source changed; choose again.";
+                return "That spell is no longer available. Choose a spell again.";
             var fresh = Mechanism.GetConvertedAbilityData();
             AbilityData[] exact = fresh == null ? new AbilityData[0] : fresh.Where(value => value != null &&
                 ReferenceEquals(value.Blueprint,Child.Blueprint) && ReferenceEquals(value.ConvertedFrom,Source) &&
@@ -72,8 +72,8 @@ namespace KingmakerGunslinger.Summoning
             if (exact.Length != 1 || !_childContext.Matches(ContextReferences(exact[0]),ContextValues(exact[0])) ||
                 !ReferenceEquals(Child.Blueprint.Parent,PresentationParent) ||
                 PresentationParent.Variants==null || PresentationParent.Variants.Count(value=>ReferenceEquals(value,Child.Blueprint))!=1)
-                return "Native source variant changed; choose again.";
-            if (!Child.IsAvailableForCast || Child.GetAvailableForCastCount() == 0) return "This source is unavailable or exhausted.";
+                return "That spell is no longer available. Choose a spell again.";
+            if (!Child.IsAvailableForCast || Child.GetAvailableForCastCount() == 0) return "You cannot cast that spell now. Choose another spell.";
             return null;
         }
         internal void CaptureContext()
@@ -382,7 +382,7 @@ namespace KingmakerGunslinger.Summoning
         public override Sprite GetDecorationSprite(){return null;}
         public override Color GetDecorationColor(){return Color.white;}
         public override string GetTitle(){return "Elementals";}
-        public override string GetDescription(){return "Choose an elemental, then Cast using an explicit original spell source. Each source keeps its own spellbook, preparation, metamagic and rules.";}
+        public override string GetDescription(){return "Choose an elemental, then select the spell to cast. The spell keeps its usual cost, spellbook and metamagic.";}
         public override void OnClick(){if(_session.Current)ElementalSourceChooserView.Open(_session);}
     }
 }

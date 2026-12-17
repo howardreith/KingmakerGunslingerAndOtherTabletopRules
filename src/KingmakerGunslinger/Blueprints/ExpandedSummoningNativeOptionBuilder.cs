@@ -78,9 +78,8 @@ namespace KingmakerGunslinger.Blueprints
                         spec.Symbol + ".Name", SummonChoicePresentationPolicy.For(
                             spec.IconKey, spec.Multiplicity).Label),
                     LocalizationService.Create("KMG.ExpandedSummoning.Native." +
-                        spec.Symbol + ".Description", "Summons " +
-                        spec.DisplayName + " through Owlcat's native summon " +
-                        "lifecycle."), null);
+                        spec.Symbol + ".Description", SummonChoicePresentationPolicy.Description(
+                            spec.DisplayName, spec.Multiplicity)), null);
             }
         }
 

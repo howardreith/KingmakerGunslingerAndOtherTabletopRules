@@ -54,7 +54,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(toggle,
                 LocalizationService.Create(Lillend32Prefix + "Competence.Name", "Inspire Competence"),
                 LocalizationService.Create(Lillend32Prefix + "Competence.Description",
-                    "Outside combat, choose one nearby party ally before a normal move-action performance. That ally gains +3 competence to Perception within 30 feet. Uses this summon’s native performance rounds; ends on combat entry."), icon);
+                    "Outside combat, the lillend can begin a performance as a move action. One chosen party member within 30 feet gains a +3 competence bonus on Perception checks. Each round costs 1 round of bardic performance. The performance ends when combat begins."), icon);
             return toggle;
         }
     }

@@ -223,7 +223,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintAbility snapshot = SnapshotR5(dance);
             BlueprintAbility cast = null;
             BlueprintComponent[] prepared = null;
-            return SummonPlaytestR5Policy.BindOptional(
+            string result = SummonPlaytestR5Policy.BindOptional(
                 prepare: () =>
                 {
                     cast = BlueprintLibraryLookup.RequireExact<BlueprintAbility>(library,
@@ -270,6 +270,10 @@ namespace KingmakerGunslinger.Blueprints
                 restorePlaceholder: () => RestorePlaceholderR5(dance, snapshot, PixieDanceSymbol),
                 placeholderGuarded: () => GuardedR5(dance, unit, true, resource),
                 failure: out failure);
+            if (!dance.Hidden)
+                ConfigurePixieTraitText(Require<Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff>(
+                    bySymbol, PixieCombatTraitsSymbol), true);
+            return result;
         }
 
         /// <summary>

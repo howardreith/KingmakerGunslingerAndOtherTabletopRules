@@ -189,12 +189,15 @@ namespace KingmakerGunslinger.Blueprints
             // stated otherwise. Do not inherit the donor spell's full-round flag.
             ability.ActionType = UnitCommand.CommandType.Standard;
             ability.SetIsFullRoundAction(false);
+            ability.LocalizedSavingThrow = LocalizationService.Create(symbol + ".SavingThrow", "Will negates");
             if (suffix == "Sleep") BindFeyCelestialSleep32(ability, bySymbol);
             else if (suffix == "CharmPerson") BindFeyCelestialCharm32(ability, symbol, bySymbol, DurationRate.Hours);
             else throw new InvalidOperationException("Unexpected Satyr at-will control mapping.");
             BlueprintUnitFactAccess.Resolve().Configure(ability,
                 LocalizationService.Create(symbol + ".Name", title),
-                LocalizationService.Create(symbol + ".Description", title + " at will at caster level8."), ability.Icon);
+                LocalizationService.Create(symbol + ".Description", suffix == "Sleep" ?
+                    "At will as a standard action, the satyr can put enemies in a 10-foot radius to sleep, up to 4 Hit Dice in total. A Will save negates the effect and spell resistance applies. They wake when the satyr disappears. Caster level 8." :
+                    "At will as a standard action, the satyr can charm one humanoid for up to 8 hours. A Will save negates the effect and spell resistance applies. The charm ends if the satyr disappears or if it or an apparent ally threatens the target. Caster level 8."), ability.Icon);
             return ability;
         }
 

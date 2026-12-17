@@ -87,7 +87,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintItemAccess.Resolve().Configure(spear,
                 LocalizationService.Create(p + "Spear.Name", "+1 Frost Spear"),
                 LocalizationService.Create(p + "Spear.Description",
-                    "Large +1 frost spear. Slowing a struck enemy is the ice devil's own supernatural power, not a transferable property of this weapon."),
+                    "This Large +1 frost spear deals extra cold damage. When the ice devil strikes with it, the target must succeed at a Fortitude save or be slowed for 1d6 rounds."),
                 LocalizationService.Create(p + "Spear.Flavor", ""), 0, 0);
             BlueprintItemAccess.Resolve().Configure(bite,
                 LocalizationService.Create(p + "Bite.Name", "Bite"),
@@ -235,8 +235,8 @@ namespace KingmakerGunslinger.Blueprints
             var ability = ConfigureOwnedSpell35(library, symbols, p + suffix, nativeGuid,
                 title, level, UnitCommand.CommandType.Standard,
                 IceDevilRules40Policy.SpellLikeCasterLevel,
-                suffix == "ConeOfCold" ? "At will: a 60-foot cone, 13d6 cold at CL13, Reflex half and spell resistance." :
-                "At will: 3d6 bludgeoning plus 2d6 cold once on casting, no save, spell resistance; 20-foot radius with native difficult terrain and Perception penalty for 13 rounds.");
+                suffix == "ConeOfCold" ? "At will, the ice devil unleashes a 60-foot cone of cold for 13d6 cold damage. A Reflex save halves the damage. Spell resistance applies. Caster level 13." :
+                "At will, the ice devil calls down hail in a 20-foot radius. Creatures there take 3d6 bludgeoning and 2d6 cold damage, with no save. Spell resistance applies. For 13 rounds the area is difficult terrain and creatures inside take a penalty on Perception checks.");
             ability.Hidden = false; ability.ActionBarAutoFillIgnored = false;
             ability.SpellResistance = true;
             ability.Range = AbilityRange.Custom;

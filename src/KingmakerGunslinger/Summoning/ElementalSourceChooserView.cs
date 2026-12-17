@@ -188,26 +188,40 @@ namespace KingmakerGunslinger.Summoning
             var info=Label(_sources,"Each spell keeps its own effects, metamagic and casting costs.",Vector2.zero,new Vector2(_sources.rect.width-16,72),18);
             var infoSize=info.gameObject.AddComponent<LayoutElement>();infoSize.minHeight=72;
             infoSize.preferredHeight=Mathf.Max(72,info.GetPreferredValues(info.text,_sources.rect.width-16,10000).y+12);
-            _cast.interactable=false;_status.text=ElementalSourceChooserPolicy.Title(key)+" · choose Cast using.";
+            _cast.interactable=false;_status.text=ElementalSourceChooserPolicy.Title(key)+" · Choose a spell.";
             if(choices.Length==1)ChooseSource(choices[0]);
         }
 
         private void ChooseSource(ElementalNativeSource source)
         {
-            if(!_selection.Select(source)) {_status.text=_selection.Outcome;return;}
+            if(!_selection.Select(source)) {_status.text=SelectionMessage(_selection.Outcome);return;}
             _status.text=source.Label;
             var old=_sources.Find("NativeSourceRules");
             if(old!=null){old.name="RetiredSourceRules";old.gameObject.SetActive(false);Destroy(old.gameObject);}
             var text=Label(_sources,source.Cost,Vector2.zero,new Vector2(_sources.rect.width-16,240),18);
             text.name="NativeSourceRules";text.gameObject.AddComponent<LayoutElement>().preferredHeight=
                 Mathf.Max(120,text.GetPreferredValues(source.Cost,_sources.rect.width-16,10000).y+16);
-            _cast.interactable=ElementalSourceChooserRuntime.Validate(_session,source)==null;
+            string reason=ElementalSourceChooserRuntime.Validate(_session,source);
+            _cast.interactable=reason==null;
+            if(reason!=null)_status.text=SelectionMessage(reason);
+        }
+
+        private static string SelectionMessage(string outcome)
+        {
+            switch (outcome)
+            {
+                case "stale-presentation":
+                case "stale-or-foreign-source":
+                    return "That selection is out of date. Reopen Elementals to choose a spell.";
+                case "choose-source": return "Choose a spell to cast.";
+                default: return outcome;
+            }
         }
 
         private void Cast()
         {
-            try {if(!_selection.Cast()&&_status!=null)_status.text=_selection.Outcome;}
-            catch(Exception error){if(_status!=null)_status.text="Native handoff refused: "+error.Message;}
+            try {if(!_selection.Cast()&&_status!=null)_status.text=SelectionMessage(_selection.Outcome);}
+            catch(Exception){if(_status!=null)_status.text="The spell could not be cast. Reopen Elementals and try again.";}
         }
 
         // Request-owned observer drives these exact rendered Button events.

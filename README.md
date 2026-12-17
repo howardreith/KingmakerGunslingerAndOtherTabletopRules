@@ -808,6 +808,11 @@ restart. Turning it OFF and restarting hides those choices but keeps all
 elemental identities available to existing saves. Removing the entire mod from
 a campaign that has used an elemental race remains unsupported.
 
+## Summoned creatures
+
+Loading a save releases active holds by summoned grapplers, including foes they
+have swallowed or engulfed. The creature can attempt a new grab after loading.
+
 ## Urban Barbarian
 
 Urban Barbarian is a native Barbarian archetype. It loses medium-armor

@@ -62,7 +62,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create("KMG.ExpandedSummoning.Ankylosaurus.Stun.Name", "Stun (Ex)"),
                 LocalizationService.Create("KMG.ExpandedSummoning.Ankylosaurus.Stun.Description",
-                    "A creature struck by this ankylosaurus's tail must make a Fortitude save (DC 10 + half its animal hit dice + its current Strength modifier). Failure dazes the creature for one round. On a confirmed critical hit, failure stuns it for 1d4 rounds instead. A hit absorbed by damage reduction still qualifies."), null);
+                    "A creature hit by the tail must make a Fortitude save, even if damage reduction absorbs the blow. Failure dazes it for 1 round, or stuns it for 1d4 rounds on a critical hit. The DC is 10 + half the ankylosaurus’s animal Hit Dice + its Strength modifier."), null);
         }
 
         private static void ConfigureAnkylosaurusTailType(BlueprintItemWeapon tail,

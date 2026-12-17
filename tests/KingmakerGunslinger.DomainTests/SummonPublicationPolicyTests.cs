@@ -107,6 +107,15 @@ namespace KingmakerGunslinger.DomainTests
         // base multiplicity leads, then the family-first name, then identity.
         internal static void DisplayOrderIsQuantityThenCreatureName()
         {
+            Assertions.Equal("Summons one celestial dire rat to fight at your side.",
+                SummonChoicePresentationPolicy.Description("Dire Rat", SummonMultiplicity.One, SummonChoiceTemplate.Celestial),
+                "Prose uses the actual alignment and quantity.");
+            Assertions.Equal("Summons 1d3 fiendish dire wolves to fight at your side.",
+                SummonChoicePresentationPolicy.Description("Dire Wolf", SummonMultiplicity.OneD3, SummonChoiceTemplate.Fiendish),
+                "Irregular plural is independent of the menu sort order.");
+            Assertions.Equal("Summons 1d4+1 giant ant workers to fight at your side.",
+                SummonChoicePresentationPolicy.Description("Giant Ant (Worker)", SummonMultiplicity.OneD4PlusOne),
+                "A caste belongs after the species name and carries the plural.");
             var steam = new Fake("steam", SummonMultiplicity.One);
             var air = new Fake("air", SummonMultiplicity.One);
             var airGroup = new Fake("air-d3", SummonMultiplicity.OneD3);

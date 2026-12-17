@@ -80,16 +80,16 @@ namespace KingmakerGunslinger.Summoning
         private static readonly MephitBreathRow[] RowsArray = {
             new MephitBreathRow("air-mephit", MephitBreathDamageKind.Slashing, NativeAirBreathGuid,
                 "31f668b12011e344aa542aa07ab6c8d9", "AirBlastAbility",
-                "Breath weapon: a 15-foot cone of cutting wind and grit."),
+                "The mephit exhales a 15-foot cone of cutting wind and grit."),
             new MephitBreathRow("earth-mephit", MephitBreathDamageKind.Bludgeoning, NativeEarthBreathGuid,
                 "b28c336c10eb51c4a8ded0258d5742e1", "EarthBlastAbility",
-                "Breath weapon: a 15-foot cone of hurled grit and stone."),
+                "The mephit exhales a 15-foot cone of hurled grit and stone."),
             new MephitBreathRow("fire-mephit", MephitBreathDamageKind.Fire, NativeFireBreathGuid,
                 "3f31704e595e78942b3640cdc9b95d8b", "BloodlineDraconicRedBreathWeaponAbility",
-                "Breath weapon: a 15-foot cone of fire."),
+                "The mephit exhales a 15-foot cone of fire."),
             new MephitBreathRow("water-mephit", MephitBreathDamageKind.Acid, NativeWaterBreathGuid,
                 "1e65b0b2db777e24db96d8bc52cc9207", "BloodlineDraconicBlackBreathWeaponAbility",
-                "Breath weapon: a 15-foot cone of caustic, acidic water."),
+                "The mephit exhales a 15-foot cone of acidic water."),
             new MephitBreathRow("dust-mephit", MephitBreathDamageKind.Slashing, null,
                 "7b8a4a256d4f3dc4d99192bbaabcb307", "SandstormBlastAbility", null),
             new MephitBreathRow("ice-mephit", MephitBreathDamageKind.Cold, null,
@@ -259,8 +259,8 @@ namespace KingmakerGunslinger.Summoning
         {
             if (row == null || !row.NativeBacked) throw new ArgumentException("Native-backed breath row required.");
             if (dice <= 0 || sides <= 0) throw new ArgumentOutOfRangeException("dice");
-            return row.Description + " Only the mephit's enemies in the cone are affected: " + dice + "d" + sides + " " +
-                DamageWord(row.Required) + " damage; a Reflex save halves it.";
+            return row.Description + " Only enemies in the cone take " + dice + "d" + sides + " " +
+                DamageWord(row.Required) + " damage. A Reflex save halves the damage.";
         }
     }
 

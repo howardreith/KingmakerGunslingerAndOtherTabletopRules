@@ -62,11 +62,7 @@ namespace KingmakerGunslinger.Blueprints
                 TheropodRulesPolicy.TyrannosaurusCombatTraitsSymbol,
                 "Tyrannosaurus",
                 "Tyrannosaurus Grab and Swallow Whole",
-                "An exact bite hit lets the tyrannosaurus attempt to grab " +
-                "a foe its own size or smaller with +4 on the grapple check. " +
-                "A foe at least one size category smaller that it began the " +
-                "later round holding in its mouth is swallowed only after a " +
-                "new successful check; periodic interior damage is 2d8+11.",
+                "After a bite hit, the tyrannosaurus can try to grab a foe its size or smaller. If it begins a later round holding a smaller foe, another successful check swallows it. The victim takes 2d8+11 damage each round.",
                 new GrabSpec {
                     Primary = true,
                     MaxSizeDelta =
@@ -130,9 +126,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Bleeding Critical"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Tyrannosaurus.BleedingCritical.Description",
-                    "A confirmed critical hit with the tyrannosaurus's bite " +
-                    "causes 2d6 bleed damage. The native bleed state owns " +
-                    "its stacking, healing and combat-end cleanup."),
+                    "A critical hit with the tyrannosaurus’s bite causes 2d6 bleed damage each round."),
                 bleed.Icon);
         }
 
@@ -199,10 +193,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Swallowed Whole"),
                 LocalizationService.Create(
                     "KMG.ExpandedSummoning.Tyrannosaurus.Swallowed.Description",
-                    "Swallowed by a summoned tyrannosaurus: crushed for " +
-                    "2d8+11 each round, unable to act, with a break-free " +
-                    "attempt each round. Kingmaker does not model the " +
-                    "printed interior AC 17 or 15 hit points."),
+                    "You cannot act and take 2d8+11 crushing damage each round. You can attempt to break free once per round."),
                 null);
         }
     }
