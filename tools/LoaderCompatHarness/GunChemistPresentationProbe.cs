@@ -321,7 +321,8 @@ namespace KmgLoaderCompatHarness
                     {
                         foreach(var w in Frames(sample==0 ? 26 : 12)) yield return w;
                         facts=VisibleTexts().Select(Plain).Where(t=>t!=null &&
-                            (t.Contains(expected) || t.Contains("Misfire") || t.Contains("damage die") || t.Contains("per rest") ||
+                            (t == "Normal" || t.StartsWith("Wrecked.") || t.StartsWith("Broken.") || t.Contains("Capacity 1") ||
+                            t.Contains(expected) || t.Contains("Misfire") || t.Contains("damage die") || t.Contains("per rest") ||
                             t.Contains("Dragon's Breath") || t.Contains("Loaded:"))).Distinct().ToArray();
                         attempts.Add(new JObject { ["request"]=attempt+1,["frame"]=Time.frameCount,["text"]=new JArray(facts) });
                         if(facts.Any(t=>t.Contains(expected))) break;
@@ -621,6 +622,36 @@ namespace KmgLoaderCompatHarness
             finally { if (group.ToggleState) group.OnClick(); }
         }
 
+        private static bool BatteredCardMatches(JObject row, string key, string role, bool damaged, bool loaded)
+        {
+            var texts = row[key + "Texts"] as JArray;
+            if (texts == null) return false;
+            var visible = texts.Values<string>().Where(t => t != null).ToArray();
+            if (!visible.Any(t => damaged ? t.StartsWith("Broken.") && t.Contains("Quick Clear") : t == "Normal"))
+                return false;
+            bool borrowed = role == "borrower";
+            string risk = !loaded || role == "stowed" || (damaged && borrowed)
+                ? "Base misfire on a natural 1"
+                : (damaged || borrowed ? "· Misfire on a natural 1–5" : "· Misfire on a natural 1");
+            return visible.Any(t => t.Contains("Capacity 1") && MatchesRulesText(t, risk) &&
+                !t.Contains("· Normal") && !t.Contains("· Broken") && !t.Contains("Quick Clear") &&
+                t.Contains("This firearm counts as Broken for this wielder.") == (borrowed && !damaged) &&
+                t.Contains("This wielder cannot fire it.") == (borrowed && damaged));
+        }
+
+        private static bool BreathCardMatches(JObject row, string key, bool loaded)
+        {
+            var texts = row[key + "Texts"] as JArray;
+            if (texts == null) return false;
+            var visible = texts.Values<string>().Where(t => t != null).ToArray();
+            const string die = "Dragon’s Breath misfires on a natural 1 on either damage die.";
+            return visible.Any(t => t.Contains("Capacity 1") &&
+                (loaded ? t.Contains(die) && !t.Contains("1–2") :
+                    MatchesRulesText(t, "Base misfire on a natural 1–2") && !t.Contains("damage die"))) &&
+                visible.Any(t => t.Contains("Loaded: Dragon's Breath Cartridge")) == loaded &&
+                (loaded || !visible.Any(t => t.Contains("either damage die")));
+        }
+
         private static bool RulesPhotoSet(JObject row)
         {
             var photos = row["screenshots"] as JArray;
@@ -629,8 +660,13 @@ namespace KmgLoaderCompatHarness
                 "parent-palette", "parent-bar", "craft-bar-expanded", "craft-disabled",
                 "rules-basic", "rules-paper", "rules-flare", "rules-dragon", "rules-feature", "rules-kit",
                 "rules-empty", "rules-wrecked", "rules-broken", "rules-trained", "rules-broken-stowed",
-                "rules-ordinary", "rules-stable", "rules-expired", "rules-stowed", "rules-transferred", "rules-breath" };
+                "rules-ordinary", "rules-stable", "rules-expired", "rules-stowed", "rules-transferred", "rules-breath",
+                "rules-breath-stowed", "rules-breath-reequipped", "rules-breath-unloaded" };
             var names = new HashSet<string>(expected.Select(key=>"gun-chemist-ui-"+key+".png"),StringComparer.Ordinal);
+            foreach (string state in new[] { "normal", "broken" })
+            foreach (string load in new[] { "loaded", "empty" })
+            foreach (string role in new[] { "owner", "borrower", "stowed" })
+                names.Add("gun-chemist-ui-rules-battered-" + state + "-" + load + "-" + role + ".png");
             return photos.Count == names.Count && names.SetEquals(photos.Values<string>());
         }
 
@@ -804,7 +840,8 @@ namespace KmgLoaderCompatHarness
                 SetState(pistol, WreckedEmpty());
                 foreach (object w in InventoryRulesTip(chemist, pistol, "wrecked", "Base misfire on a natural 1", rows, photos)) yield return w;
                 Expect(rows["wreckedTexts"] is JArray && rows["wreckedTexts"].Values<string>()
-                    .Any(t => t != null && t.Contains("· Wrecked")), "visible Wrecked condition");
+                    .Any(t => t != null && t.StartsWith("Wrecked. This firearm cannot fire or reload.")),
+                    "visible Wrecked header");
                 PrepareLoad(chemist, pistol, resource, next, true);
                 rows["live"] = ItemProof(pistol);
                 foreach (object w in InventoryRulesTip(chemist, pistol, "stable", "· Misfire value 0", rows, photos)) yield return w;
@@ -821,6 +858,37 @@ namespace KmgLoaderCompatHarness
                 other.View.HandsEquipment.UpdateAll();
                 rows["otherLive"] = ItemProof(pistol);
                 foreach (object w in InventoryRulesTip(other, pistol, "transferred", "· Misfire on a natural 1–5", rows, photos)) yield return w;
+                // Keep the same physical pistol and origin through each owner, borrower and stash visit.
+                other.Body.PrimaryHand.RemoveItem(false);
+                var battered = new ItemEntityWeapon(Firearm("Pistol"));
+                ProductItems.BindBattered(battered, chemist);
+                foreach (bool damaged in new[] { false, true })
+                foreach (bool loaded in new[] { true, false })
+                {
+                    hand.InsertItem(battered);
+                    SetState(battered, StateOf(loaded ? 1 : 0, damaged ? "Broken" : "Normal"));
+                    var before = FullState(battered);
+                    string prefix = "battered-" + (damaged ? "broken-" : "normal-") + (loaded ? "loaded-" : "empty-");
+                    foreach (string role in new[] { "owner", "borrower", "stowed" })
+                    {
+                        if (role == "borrower")
+                        {
+                            hand.RemoveItem(false);
+                            other.Body.PrimaryHand.InsertItem(battered);
+                        }
+                        if (role == "stowed")
+                        {
+                            other.Body.PrimaryHand.RemoveItem(false);
+                            if (!bag.Contains(battered)) bag.Add(battered);
+                        }
+                        string key = prefix + role;
+                        foreach (object w in InventoryRulesTip(role == "owner" ? chemist : other,
+                            battered, key, "Capacity 1", rows, photos)) yield return w;
+                        Expect(BatteredCardMatches(rows, key, role, damaged, loaded), key + " condition and risk");
+                        Expect(JToken.DeepEquals(before, FullState(battered)) &&
+                            ReferenceEquals(ProductItems.BatteredOwner(battered), chemist), key + " unchanged item and owner");
+                    }
+                }
                 // Use a separate ordinary round, without the transferred infusion.
                 var broken = Equip(other, Firearm("Pistol"));
                 SetState(broken, StateOf(1, "Broken"));
@@ -837,7 +905,23 @@ namespace KmgLoaderCompatHarness
                 breath.IsOn = true;
                 rows["breathLoad"] = ProductReload(chemist, Ammo("BlackPowder"), Ammo("LeadBall"));
                 breath.IsOn = false;
-                foreach (object w in InventoryRulesTip(chemist, cone, "breath", "natural 1 on either damage die", rows, photos)) yield return w;
+                var loadedCone = FullState(cone);
+                foreach (string key in new[] { "breath", "breath-stowed", "breath-reequipped", "breath-unloaded" })
+                {
+                    if (key == "breath-stowed")
+                    {
+                        hand.RemoveItem(false);
+                        if (!bag.Contains(cone)) bag.Add(cone);
+                    }
+                    if (key == "breath-reequipped") hand.InsertItem(cone);
+                    bool loaded = key != "breath-unloaded";
+                    if (!loaded) SetState(cone, EmptyNormal());
+                    foreach (object w in InventoryRulesTip(chemist, cone, key,
+                        loaded ? "natural 1 on either damage die" : "Base misfire on a natural 1–2", rows, photos)) yield return w;
+                    Expect(BreathCardMatches(rows, key, loaded), key + " cartridge-specific risk");
+                    Expect(loaded ? JToken.DeepEquals(loadedCone, FullState(cone)) : (int)FullState(cone)["loadedRounds"] == 0,
+                        key + " preserved load");
+                }
             }
             Expect(RulesPhotoSet(rows), "F27 capture set incomplete");
         }

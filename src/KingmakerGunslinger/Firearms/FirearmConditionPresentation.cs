@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using KingmakerGunslinger.Ammunition;
 
 namespace KingmakerGunslinger.Firearms
 {
@@ -31,8 +32,14 @@ namespace KingmakerGunslinger.Firearms
                 state.Condition != FirearmCondition.Wrecked;
         }
 
+        internal static bool HoldsDragonsBreath(FirearmState state)
+        {
+            return !state.IsEmpty &&
+                ReloadAmmunitionProfileCatalog.DragonsBreathCartridge.LoadedAmmunition.Equals(state.LoadedAmmunition);
+        }
+
         internal static string DescribeQualities(FirearmDefinition definition,
-            FirearmState state, int? effective = null, bool dragonsBreath = false)
+            FirearmState state, int? effective = null, FirearmCondition? wielded = null)
         {
             if (definition == null) throw new ArgumentNullException("definition");
             if (state == null) throw new ArgumentNullException("state");
@@ -44,14 +51,20 @@ namespace KingmakerGunslinger.Firearms
                     CultureInfo.InvariantCulture) + " ft."
                 : "Scatter Cone";
             int misfire = effective ?? definition.MisfireValue;
-            string preview = dragonsBreath ? "Dragon's Breath misfires on a natural 1 on either damage die" :
+            string preview = HoldsDragonsBreath(state) ? "Dragon’s Breath misfires on a natural 1 on either damage die." :
                 (effective.HasValue ? "Misfire" : "Base misfire") +
                 (misfire == 0 ? " value 0" : misfire == 1 ? " on a natural 1" :
                     " on a natural 1–" + misfire.ToString(CultureInfo.InvariantCulture));
+            // The header describes physical damage and its remedies. Only an
+            // ownership penalty belongs beside the wielder's shot estimate.
+            string difference = string.Empty;
+            if (wielded.HasValue && wielded.Value != state.Condition)
+                difference = wielded.Value == FirearmCondition.Wrecked
+                    ? "\nThis wielder cannot fire it."
+                    : "\nThis firearm counts as Broken for this wielder.";
             return string.Format(CultureInfo.InvariantCulture,
-                "{0} firearm · {1} · Capacity {2} · {5}\n{3} · {4}",
-                definition.Era, handedness, definition.Capacity, range,
-                preview, state.Condition);
+                "{0} firearm · {1} · Capacity {2}\n{3} · {4}{5}",
+                definition.Era, handedness, definition.Capacity, range, preview, difference);
         }
     }
 }

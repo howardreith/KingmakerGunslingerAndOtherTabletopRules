@@ -11,6 +11,7 @@ using Kingmaker.UI.Selection;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
+using KingmakerGunslinger.Actions;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.Firearms;
 using KingmakerGunslinger.Recovery;
@@ -33,7 +34,21 @@ namespace KingmakerGunslinger.RuntimeTesting
             try
             {
                 f.Actor.Body.SecondaryHand.InsertItem(second);
-                CheckRepairWarning(f, f.Actor, "Equip only one firearm to repair.", "repair-ambiguous");
+                // The unqualified single-item query is ambiguous. Repair has a
+                // separate hand-selection policy for two early pistols.
+                ExactEquippedFirearmContext ignored;
+                string reason;
+                FirearmInputCheck("repair-dual-distinct",
+                    ReferenceEquals(f.Actor.Body.SecondaryHand.MaybeWeapon, second) &&
+                    !ExactEquippedFirearmResolver.TryResolve(f.Actor.Descriptor, out ignored, out reason) &&
+                    reason != null && reason.Contains("ambiguous"), "Two distinct marked firearms.");
+                FirearmRuntimeState.Service.Set(second, FirearmState.CreateEmpty());
+                CheckRepairHand(f, second, f.Weapon, "repair-dual-main");
+                var damaged = f.State;
+                SetRepairWarningCondition(f, FirearmCondition.Normal);
+                FirearmRuntimeState.Service.Set(second, damaged);
+                CheckRepairHand(f, second, second, "repair-dual-secondary");
+                FirearmRuntimeState.Service.Set(f.Weapon, damaged);
             }
             finally
             {
@@ -58,8 +73,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             CheckRepairWarning(f, f.Actor, "Requires a Gunsmith's Kit.", "repair-kit");
             inventory.Add(kits[0]);
             SetRepairWarningCondition(f, FirearmCondition.Wrecked);
-            CheckRepairWarning(f, f.Actor, "This firearm is Wrecked. A full rest is required.", "repair-wrecked");
-            CheckRepairWarning(f, f.Actor, "This firearm is Wrecked. A full rest is required.",
+            CheckRepairWarning(f, f.Actor, PlayerTextChecks.WreckedRepair, "repair-wrecked");
+            CheckRepairWarning(f, f.Actor, PlayerTextChecks.WreckedRepair,
                 "repair-legacy-alias", BlueprintBootstrap.OverhaulTestMusketAbility);
             CheckRepairSelectionIsolation(f);
             var logic = BlueprintBootstrap.RepairTestMusketAbility.ComponentsArray
@@ -68,6 +83,29 @@ namespace KingmakerGunslinger.RuntimeTesting
                 logic.GetReasonFor(null) == "Cannot repair right now." &&
                 logic.GetReason() == "Cannot repair right now.", "No parameterless or unknown-context state cache.");
         }
+        private void CheckRepairHand(FirearmInputFixture f, ItemEntityWeapon second,
+            ItemEntityWeapon expected, string name)
+        {
+            var service = FirearmRuntimeState.Service;
+            var primaryState = f.State;
+            var secondary = service.GetOrCreate(second);
+            var secondaryState = secondary.Repository.State;
+            var inventory = Game.Instance.Player.Inventory.Items.ToArray();
+            var counts = inventory.Select(item => item.Count).ToArray();
+            var cooldowns = RepairWarningCooldowns(f.Actor);
+            var availability = RepairTestMusketRuntime.Evaluate(f.Actor.Descriptor,
+                BlueprintBootstrap.TestMusketItem, BlueprintBootstrap.GunsmithingSupplies.GunsmithKit);
+            var after = service.GetOrCreate(second);
+            FirearmInputCheck(name, availability.IsAvailable && ReferenceEquals(availability.Weapon, expected) &&
+                f.SameItemIdentity && f.State.Equals(primaryState) &&
+                ReferenceEquals(f.Actor.Body.SecondaryHand.MaybeWeapon, second) &&
+                after.ItemRuntimeId == secondary.ItemRuntimeId && after.Repository.State.Equals(secondaryState) &&
+                inventory.SequenceEqual(Game.Instance.Player.Inventory.Items) &&
+                counts.SequenceEqual(inventory.Select(item => item.Count)) &&
+                cooldowns.SequenceEqual(RepairWarningCooldowns(f.Actor)),
+                "Availability selects the damaged pistol without delivery, item changes or resource use.");
+        }
+
         private static void SetRepairWarningCondition(FirearmInputFixture f, FirearmCondition condition)
         {
             FirearmRuntimeState.Service.Set(f.Weapon, new FirearmState(FirearmState.CurrentSchemaVersion,
@@ -89,7 +127,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     selection.SelectUnit(actor.View, true, true, false);
                     FirearmInputCheck("repair-selection-exact", ReferenceEquals(selection.SingleSelectedUnit, actor), actor.UniqueId);
                     CheckRepairWarning(f, actor, ReferenceEquals(actor, f.Actor)
-                        ? "This firearm is Wrecked. A full rest is required." : "Equip a firearm to repair.",
+                        ? PlayerTextChecks.WreckedRepair : "Equip a firearm to repair.",
                         "repair-selected-character-" + actor.UniqueId);
                 }
             }

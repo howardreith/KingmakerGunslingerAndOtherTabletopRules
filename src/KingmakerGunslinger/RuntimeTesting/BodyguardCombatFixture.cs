@@ -111,6 +111,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         public BodyguardArmorClassSourceEvidence[] BodyguardSources { get; set; }
         [JsonProperty("aidGrantObservations", Order = 34)]
         public string[] AidGrantObservations { get; set; }
+        [JsonProperty("combatLogPublished", Order = 35)]
+        public long CombatLogPublished { get; set; }
     }
 
     internal sealed class BodyguardCombatFixture : IDisposable
@@ -408,6 +410,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             float[] swiftBefore = Protectors.Select(value => value.CombatState
                 .Cooldown.SwiftAction).ToArray();
             long combatLogsBefore = BodyguardCombatLog.Attempts;
+            long publishedBefore = BodyguardCombatLog.Published;
             int[] hpBefore = new[] { Target, ProtectorOne, ProtectorTwo }
                 .Select(value => value.HPLeft).ToArray();
             RuleAttackWithWeapon attack = null;
@@ -445,6 +448,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ";completed=" + BodyguardRuntimeDiagnostics.Completed;
             string[] observations = BodyguardRuntimeDiagnostics
                 .SnapshotObservations();
+            // The isolated combat scene can run without a HUD. With the live
+            // log present, an attempted but rejected publication is a failure.
+            long attempted = BodyguardCombatLog.Attempts - combatLogsBefore;
+            long published = BodyguardCombatLog.Published - publishedBefore;
+            if (published != attempted && Game.Instance?.UI?.BattleLogManager?.LogView != null &&
+                Kingmaker.Blueprints.Root.Strings.GameLog.GameLogStrings.Instance != null)
+                throw new InvalidOperationException(name + " lost a Bodyguard combat-log entry.");
             return new BodyguardCombatCaseEvidence {
                 Name = name,
                 AttackIdentity = System.Runtime.CompilerServices.RuntimeHelpers
@@ -489,7 +499,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                             value.Source.GetType().FullName + ":" +
                             value.FinalValue).ToArray(),
                 Rider = BodyguardQualificationRiderComponent.Describe(),
-                CombatLogCount = BodyguardCombatLog.Attempts - combatLogsBefore,
+                CombatLogCount = attempted,
+                CombatLogPublished = published,
                 CombatLogLastMessage = BodyguardCombatLog.Attempts ==
                     combatLogsBefore ? string.Empty :
                     BodyguardCombatLog.LastMessage ?? string.Empty,

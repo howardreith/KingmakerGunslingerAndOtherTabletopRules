@@ -84,6 +84,17 @@ namespace KingmakerGunslinger.DomainTests
         { Assertions.Equal("Settlement Teleport", TeleportContextPresentation.SettlementTeleportLabel(English), "Native settlement label text."); }
         internal static void ArrivalMessagesUseOutcomeAppropriateSentences()
         {
+            foreach (var outcome in new[] { TeleportOutcomeKind.OnTarget, TeleportOutcomeKind.OffTarget,
+                TeleportOutcomeKind.SimilarLocation })
+            foreach (string name in new[] { "Shrike Ford", null, "  " })
+            {
+                string notice = TeleportContextPresentation.ArrivalMessage(TeleportSpellKind.Teleport, outcome, name, English);
+                Assertions.True(PlayerTextChecks.Arrival(new[] { notice }, outcome, name), "Read the exact outcome and destination.");
+                Assertions.False(PlayerTextChecks.Arrival(new[] { notice, notice }, outcome, name), "Reject duplicates.");
+                Assertions.False(PlayerTextChecks.Arrival(new[] { notice + " failed to activate" }, outcome, name), "Reject activation failures.");
+                Assertions.False(PlayerTextChecks.Arrival(new[] { notice }, outcome == TeleportOutcomeKind.OnTarget ?
+                    TeleportOutcomeKind.OffTarget : TeleportOutcomeKind.OnTarget, name), "Reject an incorrect outcome.");
+            }
             Assertions.Equal("Teleport: On target. The party arrived at Oleg's Trading Post.",
                 TeleportContextPresentation.ArrivalMessage(TeleportSpellKind.Teleport, TeleportOutcomeKind.OnTarget, "Oleg's Trading Post", English),
                 "Named on-target arrival keeps the location name.");

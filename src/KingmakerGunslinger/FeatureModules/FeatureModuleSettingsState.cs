@@ -127,14 +127,19 @@ namespace KingmakerGunslinger.FeatureModules
             return rows;
         }
 
-        internal string SpellVisibilityStatus
+        internal string SpellVisibilityStatus(bool replacementActive)
         {
-            get
-            {
-                return "Original Summon Elemental spells are " +
-                    (ShowOriginalSummonElemental ? "shown" : "hidden") + " when you reopen the spell list." +
-                    (ShowOriginalSummonElemental == _savedOriginalSpells ? "" : " This change is unsaved.");
-            }
+            string status;
+            if (!replacementActive)
+                status = Active.ExpandedSummoning
+                    ? "Original Summon Elemental spells remain visible while the replacement is unavailable."
+                    : "Original Summon Elemental spells remain visible while Expanded Summoning is off.";
+            else
+                status = "Original Summon Elemental spells are " +
+                    (Summoning.StandaloneElementalPresentationPolicy.OriginalRowsHidden(
+                        ShowOriginalSummonElemental, replacementActive) ? "hidden" : "shown") +
+                    " when you reopen the spell list.";
+            return status + (ShowOriginalSummonElemental == _savedOriginalSpells ? "" : " This change is unsaved.");
         }
 
         internal void SetPending(bool gunslinger, bool acadamaeGraduate,

@@ -14,20 +14,26 @@ namespace KingmakerGunslinger.Firearms
             var owner = weapon == null ? null : weapon.Wielder;
             Actions.ExactEquippedFirearmContext held;
             string reason;
+            // A borrowed gun can count as Broken or be unusable even when empty.
+            FirearmCondition? wielded = null;
             int? threshold = null;
-            if (FirearmConditionPresentation.HasShot(state) && owner != null && owner.Unit != null &&
-                Actions.ExactEquippedFirearmResolver.TryResolveItem(owner, weapon, out held, out reason) &&
-                held.EffectiveCondition != FirearmCondition.Wrecked)
+            if (owner != null && owner.Unit != null &&
+                Actions.ExactEquippedFirearmResolver.TryResolveItem(owner, weapon, out held, out reason))
             {
-                var kind = held.Definition.Kind;
-                var live = GunChemist.GunChemistRuntime.PreviewLayer(weapon);
-                threshold = Misfires.EffectiveFirearmMisfirePolicy.Evaluate(held.Definition.MisfireValue,
-                    held.EffectiveCondition, Classes.FirearmTrainingRuntime.Resolve(owner.Unit, kind).ReducedBrokenMisfire,
-                    weapon, state.LoadedAmmunition, FavoredClass.Mechanics.FavoredClassEarnedSteps.MisfireReduction(owner.Unit, kind),
-                    GunChemist.GunChemistRuntime.MisfireAdjustment(owner.Unit, live, state.LoadedAmmunition, kind));
+                wielded = held.EffectiveCondition;
+                if (FirearmConditionPresentation.HasShot(state) &&
+                    held.EffectiveCondition != FirearmCondition.Wrecked &&
+                    !FirearmConditionPresentation.HoldsDragonsBreath(state))
+                {
+                    var kind = held.Definition.Kind;
+                    var live = GunChemist.GunChemistRuntime.PreviewLayer(weapon);
+                    threshold = Misfires.EffectiveFirearmMisfirePolicy.Evaluate(held.Definition.MisfireValue,
+                        held.EffectiveCondition, Classes.FirearmTrainingRuntime.Resolve(owner.Unit, kind).ReducedBrokenMisfire,
+                        weapon, state.LoadedAmmunition, FavoredClass.Mechanics.FavoredClassEarnedSteps.MisfireReduction(owner.Unit, kind),
+                        GunChemist.GunChemistRuntime.MisfireAdjustment(owner.Unit, live, state.LoadedAmmunition, kind));
+                }
             }
-            return FirearmConditionPresentation.DescribeQualities(snapshot.Definition, state, threshold,
-                threshold.HasValue && CartridgeResolutionRuntime.HoldsDragonsBreath(weapon));
+            return FirearmConditionPresentation.DescribeQualities(snapshot.Definition, state, threshold, wielded);
         }
 
         [HarmonyPrefix]

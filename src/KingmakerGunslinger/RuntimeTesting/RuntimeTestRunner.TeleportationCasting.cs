@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Kingmaker;
+using Kingmaker.Blueprints;
 using Kingmaker.Globalmap;
+using Kingmaker.Globalmap.Blueprints;
 using Kingmaker.Globalmap.State;
 using Kingmaker.Kingdom;
 using Kingmaker.PubSubSystem;
@@ -20,6 +22,15 @@ namespace KingmakerGunslinger.RuntimeTesting
 {
     internal sealed partial class RuntimeTestRunner
     {
+        private static bool MatchesTeleportArrival(string[] notices, TeleportExecutionResult result,
+            TeleportOutcomeKind expected)
+        {
+            if (result == null || result.Status != TeleportExecutionStatus.Arrived || result.Outcome != expected)
+                return false;
+            var location = ResourcesLibrary.TryGetBlueprint<BlueprintLocation>(result.DestinationId);
+            return PlayerTextChecks.Arrival(notices, expected, location == null ? null : (string)location.Name);
+        }
+
         private sealed class TeleportNotificationObserver : IWarningNotificationUIHandler, IDisposable
         {
             internal readonly List<string> Text = new List<string>();
@@ -153,7 +164,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 assertions.Add(Assertion("teleportation-ui-" + spec.Name + "-native-notification",
                     direct ? "no native warning publication for a successful direct spell" : "ordinary Teleport retains one outcome notification",
                     string.Join(" | ", notifications),
-                    direct ? notifications.Length == 0 : notifications.Length == 1 && notifications[0].Contains("Teleport:"), path));
+                    direct ? notifications.Length == 0 : MatchesTeleportArrival(notifications, transaction.Result, spec.Outcome), path));
                 captures.Add(new { step = spec.Name, direct, transaction = transaction.State.ToString(),
                     diagnostic = transaction.Diagnostic, result = execution.LastEvidence,
                     resource = execution.Resource == null ? null : execution.Resource.Evidence() });
@@ -250,8 +261,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     assertions.Add(Assertion("teleportation-ui-" + (repeated ? "repeated-mishap" : "mishap") + "-native-notification",
                         "ordinary Teleport retains one outcome warning after actual native mishap damage; it is not a scroll activation failure",
-                        string.Join(" | ", mishapNotifications), mishapNotifications.Length == 1 &&
-                        mishapNotifications[0].Contains("Teleport:") && !mishapNotifications[0].Contains("failed to activate"), path));
+                        string.Join(" | ", mishapNotifications), MatchesTeleportArrival(mishapNotifications,
+                            request.Transaction.Result, TeleportOutcomeKind.OnTarget), path));
                     captures.Add(new { step = repeated ? "repeated-mishap" : "mishap", transaction = request.Transaction.State.ToString(),
                         diagnostic = request.Transaction.Diagnostic, result = request.Execution.LastEvidence,
                         damageBefore = originalDamage, damageAfter = travelers.Select(value => value.Damage).ToArray() });
