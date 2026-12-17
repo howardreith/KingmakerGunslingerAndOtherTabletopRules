@@ -309,13 +309,13 @@ namespace KmgLoaderCompatHarness
                 Expect((string)row["targetAfter"] == UnitName(dummy) && (int)row["attackRolls"] == 2 &&
                     RollTarget(row, 0) == UnitName(a) && RollTarget(row, 1) == UnitName(dummy),
                     "retarget (ordinary first): the same command did not kill A and continue against the dummy");
-                Expect((long)row["sequenceBoundaries"] == 1 && (long)row["fullAttackInfusions"] == 0 && (int)row["usesSpent"] == 0 &&
-                    (long)row["liveDischarges"] == 0 && (long)row["chainsOpened"] == 0 && (bool)row["armAfter"],
-                    "retarget (ordinary first): the reload for the new target was infused or paid, or the preference cleared");
+                Expect((long)row["sequenceBoundaries"] == 1 && (long)row["fullAttackInfusions"] == 1 && (int)row["usesSpent"] == 1 &&
+                    (long)row["liveDischarges"] == 1 && (long)row["chainsOpened"] == 1 && (bool)row["armAfter"],
+                    "ordinary first: the eligible replacement reload must buy the first infusion");
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
-                // F18-2: an infused first shot kills A (the chain opens on A); the reload for the new target is not infused.
+                // F18-2: an infused first shot kills A (the chain opens on A); the same chain pays for B.
                 a = Killable(chemist, ahead + new Vector3(-1.2f, 0f, -0.6f));
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(0.5);
@@ -329,9 +329,9 @@ namespace KmgLoaderCompatHarness
                 Expect((string)row["targetAfter"] == UnitName(dummy) && (int)row["attackRolls"] == 2 &&
                     RollTarget(row, 1) == UnitName(dummy),
                     "retarget (infused first): the same command did not continue against the dummy");
-                Expect((long)row["liveDischarges"] == 1 && (long)row["chainsOpened"] == 1 && (long)row["sequenceBoundaries"] == 1 &&
-                    (long)row["fullAttackInfusions"] == 0 && (int)row["usesSpent"] == 0 && (bool)row["armAfter"],
-                    "retarget (infused first): a second chain, an infused reload for the new target, or a debit happened");
+                Expect((long)row["liveDischarges"] == 2 && (long)row["chainsOpened"] == 1 && (long)row["sequenceBoundaries"] == 1 &&
+                    (long)row["fullAttackInfusions"] == 1 && (int)row["usesSpent"] == 1 && (bool)row["armAfter"],
+                    "infused first: expected one chain and one paid replacement reload");
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
@@ -517,12 +517,14 @@ namespace KmgLoaderCompatHarness
                 row["replacementResult"] = replacement == null ? null : replacement.Result.ToString();
                 row["usesSpentTotal"] = (int)row["usesSpent"];
                 row["armAfterReplacement"] = FullAttackArm(chemist).IsOn;
-                // In RTwP the native queue may merge the new order into the running full attack (the same command, its target
-                // replaced: the F18 boundary) or interrupt it; either way the intent must not move to the new target.
-                Expect(replacement != null && (long)row["fullAttackArms"] <= 1 && (long)row["fullAttackInfusions"] == 0 &&
-                    (int)row["usesSpent"] == 0 && (bool)row["armAfterReplacement"] &&
-                    ((string)row["commandResult"] == "Interrupt" || (long)row["sequenceBoundaries"] == 1),
-                    "replacement: the replaced command kept the intent, or the replacement claimed it");
+                // A new command cannot inherit the old chain. A native merge retaining
+                // this attack may still reload against its current legal target.
+                bool merged = (long)row["sequenceBoundaries"] == 1 && (string)row["commandResult"] == "Success";
+                Expect(replacement != null && (bool)row["armAfterReplacement"] &&
+                    (merged || (string)row["commandResult"] == "Interrupt") &&
+                    (int)row["usesSpent"] == (merged ? 1 : 0) &&
+                    (long)row["fullAttackInfusions"] == (merged ? 1 : 0),
+                    "replacement: old permission escaped the active attack");
                 Game.Instance.IsPaused = false;
                 yield return GameSeconds(6.5);
 
@@ -601,7 +603,7 @@ namespace KmgLoaderCompatHarness
             SwitchSet(chemist, 0);
         }
 
-        private IEnumerator<object> GunChemistFastOrdnanceTurnBased()
+        private IEnumerator<object> GunChemistFastOrdnanceTurnBased(bool comparePurchases = false)
         {
             Game game = Game.Instance;
             CombatController controller = game.TurnBasedCombatController;
@@ -629,7 +631,14 @@ namespace KmgLoaderCompatHarness
                 game.Player.UpdateIsInCombat();
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
                 controller.Activate();
-                var cases=new[]{"armedFullAttack","nextTurn","moveLimited","noInfusion","exhausted"};
+                if (comparePurchases)
+                {
+                    chemist.Descriptor.AddBuff(ResourcesLibrary.TryGetBlueprint<Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff>(
+                        NativeHasteBuff),chemist,TimeSpan.FromMinutes(3));
+                    chemist.IsBrainActive=true;
+                }
+                var cases=comparePurchases ? new[]{"opening","repeat","kill"} :
+                    new[]{"armedFullAttack","nextTurn","moveLimited","noInfusion","exhausted"};
                 int lastRound=-1;
                 for (int index = 0; index < cases.Length; index++)
                 {
@@ -660,6 +669,79 @@ namespace KmgLoaderCompatHarness
                     row["turnBased"] = CombatController.IsInTurnBasedCombat();
                     row["round"] = controller.RoundNumber;
                     lastRound=controller.RoundNumber;
+                    if(comparePurchases)
+                    {
+                        var first=dummy;
+                        if (index==2)
+                        {
+                            first=Killable(chemist,chemist.Position+chemist.OrientationDirection*3f+
+                                Vector3.Cross(Vector3.up,chemist.OrientationDirection)*3f);
+                            foreach(var w in Frames(18)) yield return w;
+                            row["victim"]=ArmKillable(first);
+                            first.JoinCombat();
+                            if(!chemist.Memory.Contains(first))chemist.Memory.Add(first);
+                        }
+                        row["spentAtStart"]=UsedAllowance(chemist);
+                        row["round"]=controller.RoundNumber;
+                        row["turnOwner"]=turn.Unit.UniqueId;
+                        row["fullAllowed"]=turn.EnabledFullAttack;
+                        var full=FullAttackArm(chemist);
+                        if(index==0)
+                        {
+                            chemist.Descriptor.Resources.Restore(resource);
+                            if(Uses(chemist)>11) chemist.Descriptor.Resources.Spend(resource,Uses(chemist)-11);
+                            nextReload.IsOn=true;
+                        }
+                        if(index==1) full.IsOn=true;
+                        row["usesBefore"]=Uses(chemist);
+                        var stockBefore=ammunition.Counts();
+                        row["startsEmpty"]=(int?)ItemProof(pistol)["loadedRounds"]==0;
+                        row["load"]=ProductReload(chemist,Ammo("BlackPowder"),Ammo("LeadBall"));
+                        row["usesAfterLoad"]=Uses(chemist);
+                        row["loaded"]=ItemProof(pistol);
+                        // Without a hovered enemy the native controller defaults to
+                        // SingleAttack. Let the engine predict its legal action from
+                        // the target and real budget, without setting an attack mode.
+                        SelectAsPlayer(chemist);
+                        row["prediction"]=R6NativeHoverPrediction(chemist,first,turn);
+                        row["fullAtIssue"]=turn.EnabledFullAttack;
+                        row["earned"]=Order17(chemist).Count;
+                        var cmd=UnitAttack.CreateAttackCommand(chemist,first) as UnitAttack;
+                        if (cmd==null || turn!=controller.CurrentTurn || !CombatController.IsInTurnBasedCombat())
+                        {
+                            Expect(false,cases[index]+" no native command in turn");
+                            yield break;
+                        }
+                        int start=observer.Shots.Count;
+                        var observed=new JObject();
+                        row["attack"]=observed;
+                        foreach(var w in BoundaryAttack(chemist,cmd,observed,ammunition,new[]{pistol})) yield return w;
+                        var rolls=new JArray(DischargesSince(start,chemist,pistol,cmd,true).Where(e=>(bool)e["bound"]));
+                        row["receipts"]=rolls;
+                        row["usesAfter"]=Uses(chemist);
+                        row["paperSpent"]=(int)stockBefore["paperCartridges"]-(int)ammunition.Counts()["paperCartridges"];
+                        row["victimGone"]=first.Descriptor.State.IsUnconscious || first.Descriptor.State.IsDead;
+                        row["first"]=first.UniqueId;
+                        row["other"]=dummy.UniqueId;
+                        bool valid=(bool)row["turnBased"] && !(bool)row["spentAtStart"] && !cmd.IsIgnoreCooldown &&
+                            (bool)row["fullAtIssue"] && (int)row["earned"]==3 && (bool)row["startsEmpty"] &&
+                            (bool?)row["prediction"]["unitClickHandlerSelected"]==true &&
+                            (bool)observed["realTurn"] && (bool)observed["acted"] && cmd.IsFullAttack &&
+                            (int)row["usesBefore"]-(int)row["usesAfterLoad"]==1 && (int)row["paperSpent"]==rolls.Count &&
+                            rolls.Count==(int)observed["attackRolls"] && (int)row["usesBefore"]-Uses(chemist)==(index==0?1:rolls.Count) &&
+                            (index==2 ? (bool)row["victimGone"] && rolls.Count>=1 && rolls.Count<=3 : rolls.Count==3);
+                        for(int i=0;i<rolls.Count;i++)
+                        {
+                            bool paid=i==0 || index!=0;
+                            var shot=rolls[i];
+                            valid &= (string)shot["targetId"]==(i==0?first.UniqueId:dummy.UniqueId) &&
+                                (int)shot["ordinal"]==i && (string)shot["receipt"]==(paid?"live":"ordinary")+"/1/0" &&
+                                (bool)shot["delivered"]==paid && (paid?(int)shot["applied"]>0:(int)shot["applied"]==0);
+                        }
+                        Expect(valid,cases[index]+" native turn payment or delivery");
+                        if(controller.CurrentTurn==turn) turn.ForceToEnd(true);
+                        continue;
+                    }
                     if(index>=2)
                     {
                         bool downgrade=index==2;

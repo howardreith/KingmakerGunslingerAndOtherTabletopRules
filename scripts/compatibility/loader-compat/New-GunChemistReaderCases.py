@@ -459,20 +459,22 @@ reject("FullActionResults","incomplete",row,[],{"lifecycle":actions[:2],"lifecyc
     "lifecycle.2.result":"Interrupt","lifecycle.2.command":93,"lifecycle.2.frame":1,
     "lifecycle.2.reloads":3,"plannedAttacks":2})
 mode_key = "GunChemist_InfuseNextReload"
-intro = "Infuse each manual reload and each automatic reload between attacks for one daily use."
+intro = "Infuse your first eligible manual or automatic reload each round for one daily use."
 tail = "Later reloads in the same full attack stay ordinary. Already loaded rounds keep their effects. Normally you can fire one infused shot per round."
 tooltip = dict(visibleText=[intro+" "+tail])
 check("ModeTooltipMatches","next",tooltip,[mode_key])
-check("ModeTooltipMatches","full",dict(visibleText=["Infuse opening and manual reloads for one daily use"]),["GunChemist_InfuseFullAttack"])
+check("ModeTooltipMatches","full",dict(visibleText=["Infuse the first eligible reload each round and each eligible reload for another shot of the same full attack, even after a kill. Each costs one daily use."]),["GunChemist_InfuseFullAttack"])
 check("ModeTooltipMatches","wrong key",tooltip,["GunChemist_InfuseFullAttack"],False)
 check("ModeTooltipMatches","old ending",dict(visibleText=[intro]),[mode_key],False)
 check("ModeTooltipMatches","cut short",dict(visibleText=[intro+" "+tail[:-10]]),[mode_key],False)
 rules = ["gun-chemist-ui-rules-"+key+".png" for key in
          ("basic","paper","flare","dragon","feature","kit","ordinary","stable","expired","stowed","transferred","breath")]
 menu = ["gun-chemist-ui-craft-ammunition-menu.png","gun-chemist-ui-paper-menu-payment.png"]
+check("RulesPhotoSet","missing new views",dict(screenshots=rules+menu),[],False)
+menu += ["gun-chemist-ui-"+k+".png" for k in ("parent-palette","parent-bar","craft-bar-expanded","craft-disabled")]
 check("RulesPhotoSet","wallet and rules",dict(screenshots=rules+menu),[])
 check("RulesPhotoSet","old set",dict(screenshots=rules),[],False)
-check("RulesPhotoSet","duplicate",dict(screenshots=rules+[menu[0]]*2),[],False)
-check("RulesPhotoSet","wrong image",dict(screenshots=rules+[menu[0],"unrelated.png"]),[],False)
+check("RulesPhotoSet","duplicate",dict(screenshots=rules+menu[:-1]+[menu[0]]),[],False)
+check("RulesPhotoSet","wrong image",dict(screenshots=rules+menu[:-1]+["unrelated.png"]),[],False)
 check("RulesPhotoSet","extra image",dict(screenshots=rules+menu+[menu[1]]),[],False)
 print(json.dumps(cases))

@@ -12,6 +12,7 @@ using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
 using Kingmaker.PubSubSystem;
 using Kingmaker.UI.ActionBar;
+using Kingmaker.UI.UnitSettings;
 using Kingmaker.UI.LevelUp;
 using Kingmaker.UI.LevelUp.Phase;
 using Kingmaker.UI.Tooltip;
@@ -275,11 +276,30 @@ namespace KmgLoaderCompatHarness
             if (trigger == null) { Expect(false, "missing native tooltip " + key); yield break; }
             try
             {
-                trigger.ShowTooltipManual(true);
-                foreach (object w in Frames(26)) yield return w;
-                string[] facts = VisibleTexts().Select(Plain).Where(t => t != null &&
-                    (t.Contains("Misfire") || t.Contains("damage die") || t.Contains("per rest") ||
-                    t.Contains("Dragon's Breath") || t.Contains("Loaded:"))).Distinct().ToArray();
+                // Inventory rebuilds and panel fades can outlast the initial
+                // request. Retain every sample and allow one clean re-entry
+                // only if no item description was visible at all.
+                string[] facts=Array.Empty<string>();
+                var attempts=new JArray();
+                rows[key+"Samples"]=attempts;
+                for(int attempt=0;attempt<2;attempt++)
+                {
+                    trigger.ShowTooltipManual(true);
+                    for(int sample=0;sample<5;sample++)
+                    {
+                        foreach(var w in Frames(sample==0 ? 26 : 12)) yield return w;
+                        facts=VisibleTexts().Select(Plain).Where(t=>t!=null &&
+                            (t.Contains("Misfire") || t.Contains("damage die") || t.Contains("per rest") ||
+                            t.Contains("Dragon's Breath") || t.Contains("Loaded:"))).Distinct().ToArray();
+                        attempts.Add(new JObject { ["request"]=attempt+1,["frame"]=Time.frameCount,["text"]=new JArray(facts) });
+                        if(facts.Any(t=>t.Contains(expected))) break;
+                    }
+                    if(attempt==1 || facts.Any(t=>t.Contains(expected) || t.Contains("Misfire") ||
+                        t.Contains("Loaded:") || t.Contains("damage die") || t.Contains("per rest"))) break;
+                    trigger.ShowTooltipManual(false);
+                    trigger.OnPointerExit(null);
+                    foreach(var w in Frames(20)) yield return w;
+                }
                 rows[key + "Texts"] = new JArray(facts);
                 foreach (object w in CaptureGc(photos, "rules-" + key)) yield return w;
                 Expect(facts.Any(t => t.Contains(expected)), key + " visible tooltip missing " + expected);
@@ -302,7 +322,15 @@ namespace KmgLoaderCompatHarness
                 var slot = StashSlot(item) ?? UnityEngine.Object.FindObjectsOfType<InventorySlotGc>()
                     .FirstOrDefault(s => s.gameObject.activeInHierarchy && ReferenceEquals(s.Item, item));
                 if (slot == null) { Expect(false, key + " item slot missing"); yield break; }
-                if (slot == StashSlot(item)) RevealIconRow(slot.transform);
+                if (slot == StashSlot(item))
+                {
+                    RevealIconRow(slot.transform);
+                    // The stash rebuilds when a freshly unequipped item enters the bag.
+                    foreach(var w in Frames(40)) yield return w;
+                    slot=StashSlot(item);
+                    if(slot==null || !ReferenceEquals(slot.Item,item)) { Expect(false,key+" stash rebound"); yield break; }
+                }
+                // Equipment uses a child trigger that may be inactive until shown.
                 var trigger = slot.GetComponentInChildren<TooltipTrigger>(true) ?? slot.GetComponentInParent<TooltipTrigger>();
                 foreach (object w in CaptureRulesTip(trigger, key, expected, rows, photos)) yield return w;
             }
@@ -318,10 +346,40 @@ namespace KmgLoaderCompatHarness
             if (text == null) return false;
             var words = string.Join(" ",text.Values<string>());
             if (words.Contains("Next reload · ") || !words.Contains("one daily use")) return false;
-            if (key == "GunChemist_InfuseFullAttack") return words.Contains("Infuse opening and manual reloads");
-            return key == "GunChemist_InfuseNextReload" && words.Contains("Infuse each manual reload") &&
-                words.Contains("Later reloads in the same full attack stay ordinary. Already loaded rounds keep their effects. " +
-                    "Normally you can fire one infused shot per round.");
+            if (key == "GunChemist_InfuseFullAttack")
+                return words.Contains("each eligible reload for another shot") && words.Contains("even after a kill");
+            return key == "GunChemist_InfuseNextReload" && words.Contains("first eligible manual or automatic reload each round") &&
+                words.Contains("Later reloads in the same full attack stay ordinary.") &&
+                words.Contains("Normally you can fire one infused shot per round.");
+        }
+
+        private IEnumerable<object> CraftParentTip(ActionBarSlot slot, string key, JObject rows, JArray photos)
+        {
+            var trigger=slot==null ? null : (TooltipTrigger)Member(slot,"Tooltip");
+            if (trigger==null) { Expect(false,"missing "+key+" trigger"); yield break; }
+            try
+            {
+                trigger.ShowTooltipManual(true);
+                foreach(var w in Frames(32)) yield return w;
+                string[] lines=VisibleTexts().Select(Plain).Where(t=>!string.IsNullOrEmpty(t)).ToArray();
+                rows[key]=new JArray(lines.Where(t=>t.Contains("Craft Ammunition") || t.Contains("Instantaneous") ||
+                    t=="None" || t.Contains("<null>") || t.Contains("Choose a recipe")));
+                Expect(lines.Any(t=>t.Contains("Craft Ammunition")) && lines.Any(t=>t.Contains("Instantaneous")) &&
+                    lines.Any(t=>t.Trim()=="None") && !lines.Any(t=>t.Contains("<null>")),key+" visible fields");
+                foreach(var w in CaptureGc(photos,key)) yield return w;
+            }
+            finally { trigger.ShowTooltipManual(false); trigger.OnPointerExit(null); }
+            foreach(var w in Frames(12)) yield return w;
+        }
+
+        private static bool Backed(ActionBarSpontaneousConvertedSlot slot)
+        {
+            var icon=slot.Icon;
+            var layer=icon?.transform.parent.Find("KMG_CraftRecipeBacking");
+            var image=layer?.GetComponent<Image>();
+            return icon!=null && icon.isActiveAndEnabled && image!=null && image.isActiveAndEnabled &&
+                !image.raycastTarget && layer.GetSiblingIndex()<icon.transform.GetSiblingIndex() &&
+                image.color.r<0.25f && image.color.a>0.99f;
         }
 
         private IEnumerator<object> GunChemistTooltips26()
@@ -482,6 +540,7 @@ namespace KmgLoaderCompatHarness
             var photos = row["screenshots"] as JArray;
             if (photos == null) return false;
             var expected = new[] { "craft-ammunition-menu", "paper-menu-payment",
+                "parent-palette", "parent-bar", "craft-bar-expanded", "craft-disabled",
                 "rules-basic", "rules-paper", "rules-flare", "rules-dragon", "rules-feature", "rules-kit",
                 "rules-ordinary", "rules-stable", "rules-expired", "rules-stowed", "rules-transferred", "rules-breath" };
             var names = new HashSet<string>(expected.Select(key=>"gun-chemist-ui-"+key+".png"),StringComparer.Ordinal);
@@ -540,6 +599,11 @@ namespace KmgLoaderCompatHarness
                 if (anchor != null)
                 {
                     RevealIconRow(anchor.transform);
+                    foreach(var w in Frames(15)) yield return w;
+                    foreach(var w in CraftParentTip(anchor,"parent-palette",rows,photos)) yield return w;
+                    SetMoney(200);
+                    foreach(var w in Frames(18)) yield return w;
+                    rows["beforeOpen"]=Balances(craft,chemist);
                     anchor.OnToggleGroupClick();
                     foreach (object w in Frames(20)) yield return w;
                     var menu = (ActionBarSpellsGroup)Member(anchor, "SubGroup");
@@ -553,7 +617,53 @@ namespace KmgLoaderCompatHarness
                         rows["craftMenu"] = new JArray(visible.Select(bp => bp.AssetGuid));
                         Expect(visible.SequenceEqual(Recipes24()),
                             "expected all four native crafting variants exactly once");
+                        rows["paletteBacking"]=new JArray(children.Select(Backed));
+                        Expect(children.Length==4 && children.All(Backed),"palette recipe backings");
                         foreach (object w in CaptureGc(photos, "craft-ammunition-menu")) yield return w;
+                        rows["afterOpen"]=Balances(craft,chemist);
+                        Expect(JToken.DeepEquals(rows["beforeOpen"],rows["afterOpen"]),"opening a menu consumed resources");
+                        menu.Hide(true);
+                        if (group.ToggleState) group.OnClick();
+                        var fact=chemist.Descriptor.Abilities.GetAbility(parent);
+                        chemist.UISettings.SetSlot(new MechanicActionBarSlotAbility{Unit=chemist,Ability=fact.Data},4);
+                        chemist.UISettings.SetSlot(new MechanicActionBarSlotAbility{Unit=chemist,Ability=new AbilityData(fact.Data,recipes["paper"])},5);
+                        SelectAsPlayer(chemist);
+                        foreach(var w in Frames(26)) yield return w;
+                        var bar=ActionBarManager.Instance;
+                        var pin=bar.GetComponentsInChildren<ActionBarIndexSlot>(false)
+                            .SingleOrDefault(s=>(int)Member(s,"m_Index")==4);
+                        if(pin!=null && ReferenceEquals(SlotFact(pin),parent))
+                        {
+                            foreach(var w in CraftParentTip(pin,"parent-bar",rows,photos)) yield return w;
+                            pin.OnToggleGroupClick();
+                            foreach(var w in Frames(25)) yield return w;
+                            var popup=(ActionBarSpellsGroup)Member(pin,"SubGroup");
+                            if (popup!=null)
+                            {
+                                var pins=popup.GetComponentsInChildren<ActionBarSpontaneousConvertedSlot>(false)
+                                    .Where(s => s.MechanicSlot?.GetContentData() is AbilityData).ToArray();
+                                rows["barBacking"]=new JArray(pins.Select(Backed));
+                                Expect(pins.Length==4 && pins.All(Backed) &&
+                                    pins.Select(s=>((AbilityData)s.MechanicSlot.GetContentData()).Blueprint).SequenceEqual(Recipes24()),
+                                    "four dark bar variants");
+                                foreach(var w in CaptureGc(photos,"craft-bar-expanded")) yield return w;
+                                popup.Hide(true);
+                                foreach(var w in Frames(16)) yield return w;
+                                Expect(!pins.Any(s=>s!=null && Backed(s)),"closed popup retained active backing");
+                            }
+                            else Expect(false,"missing bar popup");
+                        }
+                        else Expect(false,"wallet not pinned");
+                        Expect(JToken.DeepEquals(rows["beforeOpen"],Balances(craft,chemist)),"bar opening consumed resources");
+                        if(!group.ToggleState) group.OnClick();
+                        foreach(var w in Frames(20)) yield return w;
+                        anchor=group.GetComponentsInChildren<ActionBarGroupSlot>(false).Single(s=>ReferenceEquals(SlotFact(s),parent));
+                        RevealIconRow(anchor.transform);
+                        anchor.OnToggleGroupClick();
+                        foreach(var w in Frames(22)) yield return w;
+                        menu=(ActionBarSpellsGroup)Member(anchor,"SubGroup");
+                        children=menu.GetComponentsInChildren<ActionBarSpontaneousConvertedSlot>(false)
+                            .Where(s => s.MechanicSlot?.GetContentData() is AbilityData).ToArray();
                         foreach (var recipe in recipes)
                         {
                             var slot = children.SingleOrDefault(s =>
@@ -569,6 +679,20 @@ namespace KmgLoaderCompatHarness
                         var paperSlot = children.SingleOrDefault(s => ReferenceEquals(SlotFact(s),recipes["paper"]));
                         foreach (var w in PayFromSlot(chemist,paperSlot,payment,true)) yield return w;
                         foreach (var w in CaptureGc(photos,"paper-menu-payment")) yield return w;
+                        menu.Hide(true);
+                        if(!group.ToggleState) group.OnClick();
+                        foreach(var w in Frames(20)) yield return w;
+                        anchor=group.GetComponentsInChildren<ActionBarGroupSlot>(false).Single(s=>ReferenceEquals(SlotFact(s),parent));
+                        RevealIconRow(anchor.transform);
+                        anchor.OnToggleGroupClick();
+                        foreach(var w in Frames(25)) yield return w;
+                        menu=(ActionBarSpellsGroup)Member(anchor,"SubGroup");
+                        var disabled=menu.GetComponentsInChildren<ActionBarSpontaneousConvertedSlot>(false)
+                            .Where(s => s.MechanicSlot?.GetContentData() is AbilityData).ToArray();
+                        Expect(disabled.Length==4 && disabled.All(Backed) &&
+                            disabled.All(s=>!((AbilityData)s.MechanicSlot.GetContentData()).IsAvailableForCast),
+                            "post-purchase recipe tiles");
+                        foreach(var w in CaptureGc(photos,"craft-disabled")) yield return w;
                     }
                     finally { menu?.Hide(true); }
                 }

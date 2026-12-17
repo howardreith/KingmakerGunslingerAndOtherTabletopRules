@@ -833,7 +833,7 @@ namespace KmgLoaderCompatHarness
                 (int?)row["itemBefore"]?["instanceHash"] == (int?)row["itemAfter"]?["instanceHash"];
         }
 
-        private JArray DischargesSince(int start, UnitEntityData shooter, ItemEntityWeapon item, UnitAttack command)
+        private JArray DischargesSince(int start, UnitEntityData shooter, ItemEntityWeapon item, UnitAttack command, bool historicalTarget = false)
         {
             var method = Product(PreviewType).GetMethod("Committed", Any);
             var result = new JArray();
@@ -845,7 +845,7 @@ namespace KmgLoaderCompatHarness
                 bool bound = owner != null && ReferenceEquals(command, owner) &&
                     ReferenceEquals(Member(binding, "Actor"), shooter) && ReferenceEquals(command.Executor, shooter) &&
                     ReferenceEquals(Member(binding, "Target"), pair.Key.Target) &&
-                    ReferenceEquals(command.Target, pair.Key.Target) && ReferenceEquals(Member(binding, "Item"), item);
+                    (historicalTarget || ReferenceEquals(command.Target, pair.Key.Target)) && ReferenceEquals(Member(binding, "Item"), item);
                 result.Add(new JObject
                 {
                     ["bound"] = bound, ["ordinal"] = !bound ? -1 : (int)Member(binding, "Index"),
