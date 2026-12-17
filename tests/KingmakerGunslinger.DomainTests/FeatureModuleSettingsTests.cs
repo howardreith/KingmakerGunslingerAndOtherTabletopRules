@@ -444,6 +444,11 @@ namespace KingmakerGunslinger.DomainTests
             {
                 var state = FeatureModuleSettingsStore.Load(path);
                 Assertions.False(state.RestartChanges().Any(), "Unchanged settings need no summary.");
+                state.SetPending(false, false, false, false, false, false, false, false, false, false, false, false, false);
+                var rows = state.RestartChanges().ToArray();
+                Assertions.Equal(13, rows.Distinct().Count(), "All module changes have distinct labels.");
+                Assertions.True(rows.All(row => !row.Contains("=") && row.EndsWith("if saved.", StringComparison.Ordinal)),
+                    "No diagnostic key-value pairs or premature save claims.");
                 state.SetPending(false, true, true, true, true, true, true, true, true, true, true, true);
                 state.SetPendingTurnUndead(false);
                 state.SetShowOriginalSummonElemental(true);
@@ -644,18 +649,19 @@ namespace KingmakerGunslinger.DomainTests
                 "Dependency availability is not distinct from publication state.");
             string ui = File.ReadAllText(Path.Combine(Environment.CurrentDirectory,
                 "src", "KingmakerGunslinger", "FeatureModules", "FeatureModuleUi.cs"));
-            Assertions.True(ui.Contains(
-                "Brown-Fur Transmuter requires Call of the Wild") &&
-                ui.Contains("Active now:") && ui.Contains("Saved for next restart:") &&
-                ui.Contains("_state.RestartRequired") && ui.Contains("Restart Kingmaker to apply your saved changes.") &&
+            Assertions.True(ui.Contains("Brown-Fur Transmuter requires Call of the Wild") &&
+                ui.Contains("FeatureModuleLabels.BrownFurTransmuter") && ui.Contains("_state.RestartChanges()") &&
+                !ui.Contains("Active now:") && !ui.Contains("Saved for next restart:") &&
+                ui.Contains("_state.SpellVisibilityStatus") && ui.Contains("take effect immediately") &&
                 ui.Contains("brownFurStatus.Published") && ui.Contains("brownFurStatus.Availability") &&
                 ui.Contains("_state.Active.UrbanBarbarian") && ui.Contains("urbanCotw.InteroperabilityStatus") &&
-                ui.Contains("Bodyguard, In Harm’s Way and Helpful") &&
+                ui.Contains("FeatureModuleLabels.BodyguardFeats") &&
+                FeatureModuleLabels.BodyguardFeats == "Bodyguard, In Harm’s Way and Helpful" &&
                 ui.Contains("Aid Another compatibility:") && ui.Contains("aidAnother.PublicationStatus") &&
-                ui.Contains("Protection from Alignment: control immunity") &&
-                ui.Contains(
-                    "Elemental Races: Ifrit, Oread, Sylph, and Undine") &&
-                !ui.Contains("Elemental Races: Ifrit, Oread, Sylph, and Undine (preview)") &&
+                ui.Contains("FeatureModuleLabels.ProtectionFromAlignmentControlImmunity") &&
+                FeatureModuleLabels.ProtectionFromAlignmentControlImmunity == "Protection from Alignment control immunity" &&
+                ui.Contains("FeatureModuleLabels.ElementalRaces") &&
+                ui.Contains("Ifrit, Oread, Sylph and Undine") && !ui.Contains("(preview)") &&
                 !ui.Contains("Urban Barbarian  requires Call of the Wild"),
                 "Brown-Fur UMM state presentation is incomplete.");
         }
