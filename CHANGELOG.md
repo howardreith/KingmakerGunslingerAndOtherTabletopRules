@@ -1,3 +1,9 @@
+## 0.0.212 - Gun Chemist full attacks
+
+- Fast Ordnance keeps Infuse Full Attack active across automatic target changes within the same full attack. Switching weapons or modes preserves the round limit.
+- Suppressed the repeated round-limit warning while retaining the paid round and its original expiry.
+- Improved contrast on all four recipe tiles and filled in the Craft Ammunition duration and saving throw. The recipes still share one batch per rest. Flare and Dragon's Breath remain player-manufactured only.
+
 ## 0.0.211 - Gun Chemist reloads and crafting
 
 - Automatic Reload Firearm now follows the current infusion mode and discovery choices across encounters. Turning off infusion leaves ordinary automatic reloading active. A paid load keeps its effect and expiry.
