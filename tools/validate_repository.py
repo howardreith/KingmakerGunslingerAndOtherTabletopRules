@@ -188,6 +188,7 @@ VALIDATORS = {
     "0.0.208": "validate_moonlit_fork_placement_release208.py",
     "0.0.209": "validate_tenebrous_depths_campaign_stock_release209.py",
     "0.0.210": "validate_gun_chemist_release210.py",
+    "0.0.212": "validate_gun_chemist_release212.py",
     "0.0.211": "validate_gun_chemist_release211.py",
 }
 
