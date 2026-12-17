@@ -63,14 +63,12 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
         {
             get
             {
-                if (HelpfulPublished) return "compatible and Helpful published";
-                if (Cotw == OptionalAidAnotherAvailability.Blocked ||
-                    FavoredClass == OptionalAidAnotherAvailability.Blocked)
-                    return "blocked structural contract";
-                if (Cotw == OptionalAidAnotherAvailability.Compatible &&
-                    FavoredClass == OptionalAidAnotherAvailability.Compatible)
-                    return "compatible but module OFF or traits disabled; Helpful not published";
-                return "optional Helpful extension not published";
+                if (HelpfulPublished) return "Helpful is available.";
+                if (Cotw == OptionalAidAnotherAvailability.Blocked) return "Helpful requires a compatible version of Call of the Wild.";
+                if (FavoredClass == OptionalAidAnotherAvailability.Blocked) return "Helpful requires a compatible version of Favored Class.";
+                if (Cotw != OptionalAidAnotherAvailability.Compatible) return "Helpful requires Call of the Wild.";
+                if (FavoredClass != OptionalAidAnotherAvailability.Compatible) return "Helpful requires Favored Class.";
+                return "Helpful requires the Bodyguard module and character traits to be enabled.";
             }
         }
     }

@@ -55,7 +55,7 @@ namespace KingmakerGunslinger.Blueprints
                     LocalizationService.Create("KMG.Item.CordOfStubbornResolve.Name",
                         "Cord of Stubborn Resolve"),
                     LocalizationService.Create("KMG.Item.CordOfStubbornResolve.Description",
-                        "When an effect would fatigue you, take 1d6 damage that ignores damage reduction instead; it cannot reduce you below 1 hit point. When an effect would exhaust you, take that damage and become fatigued instead."),
+                        "This cord grants a +2 enhancement bonus to Constitution. You take 1d6 damage instead of becoming fatigued. If you would become exhausted, you take 1d6 damage and become fatigued instead. This damage ignores damage reduction and cannot reduce you below 1 hit point."),
                     LocalizationService.Create("KMG.Item.CordOfStubbornResolve.Flavor",
                         "This tightly knotted cord steadies body and resolve against consuming weariness."),
                     15000, 1f);

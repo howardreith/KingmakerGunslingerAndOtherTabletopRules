@@ -307,7 +307,7 @@ namespace KingmakerGunslinger.DomainTests
                 "fixture");
             Assertions.True(disabled.FavoredClassStatus.Contains(
                     "traits disabled") && disabled.PublicationStatus.Contains(
-                    "not published"),
+                    "requires the Bodyguard module and character traits"),
                 "Traits-disabled compatibility status is ambiguous.");
         }
 

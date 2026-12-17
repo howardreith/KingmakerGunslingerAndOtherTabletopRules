@@ -614,17 +614,13 @@ namespace KingmakerGunslinger.DomainTests
             string ui = File.ReadAllText(Path.Combine(Environment.CurrentDirectory,
                 "src", "KingmakerGunslinger", "FeatureModules", "FeatureModuleUi.cs"));
             Assertions.True(ui.Contains(
-                "Brown-Fur Transmuter  requires Call of the Wild") &&
-                ui.Contains("Active this process:") &&
-                ui.Contains("Saved for next restart:") &&
-                ui.Contains("RESTART REQUIRED") &&
-                ui.Contains("effective current-process state") &&
-                ui.Contains("Urban Barbarian core:") &&
-                ui.Contains("Urban Barbarian optional CotW interoperability:") &&
-                ui.Contains("Urban Barbarian CotW detail:") &&
-                ui.Contains("Bodyguard, In Harms Way, and Helpful") &&
-                ui.Contains("Aid Another compatibility:") &&
-                ui.Contains("Helpful publication:") &&
+                "Brown-Fur Transmuter requires Call of the Wild") &&
+                ui.Contains("Active now:") && ui.Contains("Saved for next restart:") &&
+                ui.Contains("_state.RestartRequired") && ui.Contains("Restart Kingmaker to apply your saved changes.") &&
+                ui.Contains("brownFurStatus.Published") && ui.Contains("brownFurStatus.Availability") &&
+                ui.Contains("_state.Active.UrbanBarbarian") && ui.Contains("urbanCotw.InteroperabilityStatus") &&
+                ui.Contains("Bodyguard, In Harm’s Way and Helpful") &&
+                ui.Contains("Aid Another compatibility:") && ui.Contains("aidAnother.PublicationStatus") &&
                 ui.Contains("Protection from Alignment: control immunity") &&
                 ui.Contains(
                     "Elemental Races: Ifrit, Oread, Sylph, and Undine") &&

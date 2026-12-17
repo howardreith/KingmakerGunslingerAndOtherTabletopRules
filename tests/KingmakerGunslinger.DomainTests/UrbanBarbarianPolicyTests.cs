@@ -241,7 +241,7 @@ namespace KingmakerGunslinger.DomainTests
                 duplicate.Diagnostic.Contains("core remains available") &&
                 duplicate.Diagnostic.Contains("unspecified-structural-check") &&
                 duplicate.InteroperabilityStatus.Contains(
-                    "optional bridge disabled"),
+                    "Call of the Wild integration is disabled"),
                 "Unqualified optional surface did not name core availability.");
         }
 

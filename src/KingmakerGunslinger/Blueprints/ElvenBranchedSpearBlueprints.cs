@@ -102,7 +102,7 @@ namespace KingmakerGunslinger.Blueprints
                 "KMG.ElvenBranchedSpear.Type.Name", "Elven Branched Spear");
             var description = LocalizationService.Create(
                 "KMG.ElvenBranchedSpear.Type.Description",
-                "This exotic two-handed reach spear can be used with Weapon Finesse. It grants a +2 bonus on attacks of opportunity provoked by movement.");
+                "This exotic two-handed spear has reach and works with Weapon Finesse. Elven Weapon Familiarity grants proficiency. You gain +2 on attack rolls for attacks of opportunity provoked by movement.");
             BlueprintWeaponEnchantment movementAccuracy =
                 registry.Register<BlueprintWeaponEnchantment>(
                     MovementOpportunityAccuracySymbol, delegate
@@ -1131,7 +1131,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create(spec.Symbol + ".Description",
                     description),
                 LocalizationService.Create(spec.Symbol + ".Flavor",
-                    "An elven polearm whose forward-angled branch blades carry a distinctive magical finish."),
+                    "Small, leaf-shaped blades branch from the shaft, all pointing toward the spearhead."),
                 spec.Cost, ElvenBranchedSpearCatalog.WeightPounds);
             _enchantments.SetValue(item, enchantments == null
                 ? Array.Empty<BlueprintWeaponEnchantment>()
@@ -1170,7 +1170,7 @@ namespace KingmakerGunslinger.Blueprints
 
         private static string Describe()
         {
-            return "Usable with Weapon Finesse. Grants a +2 bonus on attacks of opportunity triggered by enemy movement.";
+            return "You can use Weapon Finesse with this spear. When an enemy’s movement provokes an attack of opportunity, you gain +2 on the attack roll.";
         }
 
         internal static DamageTypeDescription PhysicalPiercing(bool coldIron)

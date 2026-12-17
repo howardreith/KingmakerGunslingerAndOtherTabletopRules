@@ -29,7 +29,7 @@ namespace KingmakerGunslinger.FeatureModules
                 entry == null || entry.Info == null ? null : entry.Info.Version));
             ImmediateModeGui.Label(ContentInitializationStatus.Describe(
                 BlueprintBootstrap.IsInitialized, BlueprintBootstrap.IsFailed));
-            ImmediateModeGui.Label("Feature modules (changes take effect after a complete Kingmaker restart)");
+            ImmediateModeGui.Label("Restart Kingmaker to apply module changes. Exceptions are marked below.");
             bool gunslinger = ImmediateModeGui.Toggle(_state.Pending.Gunslinger,
                 "Gunslinger");
             bool acadamae = ImmediateModeGui.Toggle(_state.Pending.AcadamaeGraduate,
@@ -40,7 +40,7 @@ namespace KingmakerGunslinger.FeatureModules
                 _state.Pending.ExpandedSummoning, "Expanded Summoning");
             bool showOriginalSummonElemental = ImmediateModeGui.Toggle(
                 _state.ShowOriginalSummonElemental,
-                "    Show original Summon Elemental spells (no restart; close and reopen the spell list to apply)");
+                "    Show original Summon Elemental spells (reopen the spell list to refresh)");
             if (showOriginalSummonElemental != _state.ShowOriginalSummonElemental)
             {
                 _state.SetShowOriginalSummonElemental(showOriginalSummonElemental);
@@ -52,12 +52,12 @@ namespace KingmakerGunslinger.FeatureModules
                 _state.Pending.EasternWeapons, "Eastern Weapons");
             bool brownFurTransmuter = ImmediateModeGui.Toggle(
                 _state.Pending.BrownFurTransmuter,
-                "Brown-Fur Transmuter  requires Call of the Wild");
+                "Brown-Fur Transmuter requires Call of the Wild");
             bool urbanBarbarian = ImmediateModeGui.Toggle(
                 _state.Pending.UrbanBarbarian, "Urban Barbarian");
             bool bodyguardFeats = ImmediateModeGui.Toggle(
                 _state.Pending.BodyguardFeats,
-                "Bodyguard, In Harms Way, and Helpful");
+                "Bodyguard, In Harm’s Way and Helpful");
             bool protectionFromAlignmentControlImmunity = ImmediateModeGui.Toggle(
                 _state.Pending.ProtectionFromAlignmentControlImmunity,
                 "Protection from Alignment: control immunity");
@@ -76,37 +76,35 @@ namespace KingmakerGunslinger.FeatureModules
                 protectionFromAlignmentControlImmunity, elementalRaces, teleportationSpells, magicCircleSpells);
             BrownFurFeatureStatus brownFurStatus =
                 BrownFurFeatureStatusRegistry.Current;
-            ImmediateModeGui.Label("Brown-Fur dependency: " +
-                brownFurStatus.DependencyStatus);
-            ImmediateModeGui.Label("Brown-Fur effective current-process state: " +
-                brownFurStatus.PublicationStatus);
+            ImmediateModeGui.Label(!_state.Active.BrownFurTransmuter ? "Brown-Fur Transmuter is off in this session." :
+                brownFurStatus.Published ? "Brown-Fur Transmuter is available in this session." :
+                brownFurStatus.Availability == BrownFurDependencyAvailability.Pending ? "Brown-Fur Transmuter is waiting for Call of the Wild." :
+                brownFurStatus.Availability == BrownFurDependencyAvailability.Blocked ? "Brown-Fur Transmuter requires a compatible version of Call of the Wild." :
+                brownFurStatus.Availability == BrownFurDependencyAvailability.Unavailable ? "Brown-Fur Transmuter requires Call of the Wild." :
+                "Brown-Fur Transmuter is unavailable in this session.");
             UrbanCotwCompatibilityDecision urbanCotw =
                 UrbanCotwCompatibilityStatusRegistry.Current;
-            ImmediateModeGui.Label("Urban Barbarian core: " +
-                urbanCotw.CoreStatus);
-            ImmediateModeGui.Label("Urban Barbarian optional CotW interoperability: " +
-                urbanCotw.InteroperabilityStatus);
-            ImmediateModeGui.Label("Urban Barbarian CotW detail: " +
-                urbanCotw.Diagnostic);
+            ImmediateModeGui.Label(_state.Active.UrbanBarbarian
+                ? urbanCotw.InteroperabilityStatus : "Urban Barbarian is off in this session.");
             AidAnotherCompatibilityStatus aidAnother =
                 AidAnotherCompatibilityStatusRegistry.Current;
             ImmediateModeGui.Label("Aid Another compatibility: " +
                 aidAnother.CotwStatus);
             ImmediateModeGui.Label("Aid Another traits: " +
                 aidAnother.FavoredClassStatus);
-            ImmediateModeGui.Label("Helpful publication: " +
-                aidAnother.PublicationStatus);
-            ImmediateModeGui.Label("Aid Another detail: " + aidAnother.Detail);
-            ImmediateModeGui.Label("Turn Undead: " + TurnUndead.TurnUndeadModule.Status +
-                "; startup setting: " + _state.ActiveTurnUndead +
-                "; saved for next restart: " + _state.PendingTurnUndead);
+            ImmediateModeGui.Label(aidAnother.PublicationStatus);
+            string turnStatus = TurnUndead.TurnUndeadModule.Status;
+            ImmediateModeGui.Label(turnStatus == "pending" ? "Turn Undead is still loading." :
+                turnStatus.Contains("failed") ? "Turn Undead could not load. See the mod log." :
+                "Turn Undead is " + (turnStatus == "published" ? "on" : "off") +
+                " now and will be " + (_state.PendingTurnUndead ? "on" : "off") + " after restarting.");
             ImmediateModeGui.Label("Craft Magic Items compatibility: " +
                 CraftMagicItemsCompatibilityStatusRegistry.Current.Display);
-            ImmediateModeGui.Label("Elemental character traits reconcile immediately; other module changes require restart.");
-            ImmediateModeGui.Label("Active this process: " + _state.Active);
+            ImmediateModeGui.Label("Changes to elemental character traits take effect immediately.");
+            ImmediateModeGui.Label("Active now: " + _state.Active);
             ImmediateModeGui.Label("Saved for next restart: " + _state.Pending);
             if (_state.RestartRequired)
-                ImmediateModeGui.Label("RESTART REQUIRED: saved module choices do not change this process.");
+                ImmediateModeGui.Label("Restart Kingmaker to apply your saved changes.");
             ImmediateModeGui.Space(10f);
             DevelopmentUi.Draw(entry);
         }

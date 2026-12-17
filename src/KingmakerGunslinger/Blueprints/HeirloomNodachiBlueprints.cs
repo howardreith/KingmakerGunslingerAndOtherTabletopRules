@@ -54,7 +54,7 @@ namespace KingmakerGunslinger.Blueprints
         internal const string CombatManeuverBonusSymbol =
             "KMG.Traits.HeirloomWeapon.Nodachi.CombatManeuverBonus";
         internal const string Description =
-            "You carry a masterwork simple or martial weapon that has been passed down from generation to generation in your family (pay the standard gp cost for the weapon).\nWhen you select this trait, choose one of the following benefits: proficiency with that specific weapon, a +1 trait bonus on attacks of opportunity with that specific weapon, or a +2 trait bonus on all combat maneuvers when using that specific weapon.";
+            "You inherit a masterwork nodachi. If you lack proficiency with nodachis, you gain it. If you’re already proficient, choose a +1 trait bonus on attacks of opportunity with nodachis or a +2 trait bonus on combat maneuver checks while wielding one.";
 
         internal static HeirloomNodachiBlueprintSet Register(
             BlueprintRegistry registry, BlueprintItemWeapon masterworkNodachi)
@@ -185,7 +185,8 @@ namespace KingmakerGunslinger.Blueprints
             grant.WeaponProficiencies = new[] { nodachi };
             grant.ArmorProficiencies = Array.Empty<ArmorProficiencyGroup>();
             return CreateFeature("KMG_HeirloomWeapon_Nodachi_Proficiency",
-                "Heirloom Weapon: Nodachi (Proficiency)", icon, absent, grant);
+                "Heirloom Weapon: Nodachi (Proficiency)",
+                "You gain proficiency with nodachis.", icon, absent, grant);
         }
 
         private static BlueprintFeature CreateOpportunity(
@@ -197,7 +198,8 @@ namespace KingmakerGunslinger.Blueprints
                 HeirloomNodachiOpportunityBonus>();
             bonus.name = "$KMG_HeirloomNodachi_AooBonus";
             return CreateFeature("KMG_HeirloomWeapon_Nodachi_AooBonus",
-                "Heirloom Weapon: Nodachi (AOO Bonus)", icon, proficient,
+                "Heirloom Weapon: Nodachi (AOO Bonus)",
+                "You gain a +1 trait bonus on attack rolls for attacks of opportunity with nodachis.", icon, proficient,
                 bonus);
         }
 
@@ -211,7 +213,8 @@ namespace KingmakerGunslinger.Blueprints
             carrier.name = "$KMG_HeirloomNodachi_CmbCarrier";
             carrier.Feature = hidden;
             return CreateFeature("KMG_HeirloomWeapon_Nodachi_CmbBonus",
-                "Heirloom Weapon: Nodachi (CMB Bonus)", icon, proficient,
+                "Heirloom Weapon: Nodachi (CMB Bonus)",
+                "You gain a +2 trait bonus on combat maneuver checks while wielding a nodachi.", icon, proficient,
                 carrier);
         }
 
@@ -224,7 +227,8 @@ namespace KingmakerGunslinger.Blueprints
             bonus.Descriptor = ModifierDescriptor.Trait;
             BlueprintFeature feature = CreateFeature(
                 "KMG_HeirloomWeapon_Nodachi_CmbBonusFeature",
-                "Heirloom Weapon: Nodachi (CMB Bonus)", null, bonus);
+                "Heirloom Weapon: Nodachi (CMB Bonus)",
+                "You gain a +2 trait bonus on combat maneuver checks while wielding a nodachi.", null, bonus);
             feature.Groups = Array.Empty<FeatureGroup>();
             feature.HideInUI = true;
             feature.HideInCharacterSheetAndLevelUp = true;
@@ -243,10 +247,10 @@ namespace KingmakerGunslinger.Blueprints
         }
 
         private static BlueprintFeature CreateFeature(string internalName,
-            string displayName, Sprite icon, params BlueprintComponent[] components)
+            string displayName, string description, Sprite icon, params BlueprintComponent[] components)
         {
             var feature = ScriptableObject.CreateInstance<BlueprintFeature>();
-            Configure(feature, internalName, displayName, Description, icon,
+            Configure(feature, internalName, displayName, description, icon,
                 FeatureGroup.Trait, false);
             feature.ComponentsArray = components ??
                 Array.Empty<BlueprintComponent>();

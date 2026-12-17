@@ -556,8 +556,8 @@ namespace KingmakerGunslinger.Blueprints
             if (definition.Key == "wakizashi")
                 return "An exotic light melee weapon that deals piercing or slashing damage and can be used with Weapon Finesse.";
             if (definition.Key == "katana")
-                return "An exotic one-handed sword that can be wielded in two hands. Martial Weapon Proficiency is sufficient only when it is wielded in two hands.";
-            return "A martial two-handed sword that deals slashing or piercing damage. It is neither a reach weapon nor braced against charges.";
+                return "Martial Weapon Proficiency lets you wield a katana in two hands. To wield it in one hand without penalty, you need proficiency with the katana itself.";
+            return "This two-handed martial sword deals slashing or piercing damage.";
         }
 
         private static FieldInfo Require(string name)
@@ -603,7 +603,9 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create(symbol + ".Description",
                     DescribeItem(definition)),
                 LocalizationService.Create(symbol + ".Flavor",
-                    "A carefully proportioned curved blade imported through specialist trade."),
+                    definition.Key == "wakizashi" ? "A wakizashi is the shorter blade of a samurai’s pair of swords." :
+                    definition.Key == "katana" ? "The katana’s slender blade curves gently toward the point." :
+                    "The long, narrow blade of a nodachi measures a full four feet."),
                 cost, definition.WeightPounds);
             _enchantments.SetValue(item, enchantments == null
                 ? Array.Empty<BlueprintWeaponEnchantment>()
@@ -614,14 +616,14 @@ namespace KingmakerGunslinger.Blueprints
             _visualParameters.SetValue(item, item.Type.VisualParameters);
         }
 
-        private static string DescribeItem(
+        internal static string DescribeItem(
             CustomWeaponCategoryDefinition definition)
         {
             return definition.Key == "wakizashi" ?
                 "Usable with Weapon Finesse." :
                 definition.Key == "katana" ?
-                "Martial Weapon Proficiency is sufficient when wielded two-handed." :
-                "A long cavalry blade designed for sweeping cuts.";
+                "Martial Weapon Proficiency lets you wield a katana in two hands. To wield it in one hand without penalty, you need proficiency with the katana itself." :
+                "Foot soldiers wield this long blade in sweeping cuts against mounted foes.";
         }
 
         internal void Validate(BlueprintItemWeapon item,
@@ -675,7 +677,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create(spec.Symbol + ".Description",
                     description),
                 LocalizationService.Create(spec.Symbol + ".Flavor",
-                    "A named curved blade carried along the specialist eastern trade routes."),
+                    EasternWeaponNamedBlueprints.Flavor(spec)),
                 spec.FinalCost, definition.WeightPounds);
             _enchantments.SetValue(item, enchantments == null
                 ? Array.Empty<BlueprintWeaponEnchantment>()
