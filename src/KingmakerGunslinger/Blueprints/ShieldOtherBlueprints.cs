@@ -84,7 +84,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.ShieldOther.TargetBuff.Name",
                     "Shield Other"),
                 LocalizationService.Create("KMG.ShieldOther.TargetBuff.Description",
-                    "The subject gains a +1 deflection bonus to AC and a +1 resistance bonus on all saving throws. Half of the subject's finalized hit point damage is transferred to the originating caster while the link remains valid."),
+                    "This creature gains a +1 deflection bonus to AC and a +1 resistance bonus on all saves. Half this creature’s hit point damage goes to the caster, rounded up. The bond lasts at any distance within the same area."),
                 icon);
             return result;
         }
@@ -102,7 +102,7 @@ namespace KingmakerGunslinger.Blueprints
                     // matches that: it computes close range but never compares a distance to it. Only this description was
                     // stale. Do not reintroduce a post-cast range check; the "post-cast-range-preservation" runtime
                     // assertion exists to protect the approved behaviour.
-                    "This spell wards one allied creature. The subject gains a +1 deflection bonus to AC and a +1 resistance bonus on all saving throws. You must be within close range to cast it; once the bond is established, half of the subject's finalized hit point damage is transferred to you regardless of how far apart you move. The bond ends if it expires or is dispelled, if either of you leaves the area, or if you die."),
+                    "You bind your life to an ally within close range. The ally gains a +1 deflection bonus to AC and a +1 resistance bonus on all saves. You take half the ally’s hit point damage in their place, rounded up. The bond holds at any distance within the same area and ends if either of you leaves the area or you die."),
                 icon);
             result.Type = AbilityType.Spell;
             result.Range = AbilityRange.Close;

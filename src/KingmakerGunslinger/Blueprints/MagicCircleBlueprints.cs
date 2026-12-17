@@ -93,10 +93,8 @@ namespace KingmakerGunslinger.Blueprints
         {
             var spell = BlueprintCloneService.Clone(circles[0].Spell, "KMG_MagicCircle_" + role);
             Configure(spell, "Alignment", role, "Magic Circle against Alignment",
-                "Choose protection against " + string.Join(", ", circles.Select(circle => circle.Alignment)) +
-                " when casting. Touch a creature to create a moving 10-foot emanation for 10 minutes per caster level. " +
-                "Every covered creature, including enemies, receives the chosen Protection from Alignment benefits. " +
-                "See each variant for its effects. This spell does not remove or suppress existing control, exclude summoned creatures, or create a binding circle.",
+                "Choose a ward against " + string.Join(", ", circles.Select(circle => circle.Alignment)) +
+                ". For 10 minutes per caster level, a circle moves with the creature you touch. The bearer and everyone within 10 feet, even enemies, gain the benefits of the chosen ward.",
                 circles[0].Spell.Icon);
             var variants = ScriptableObject.CreateInstance<AbilityVariants>();
             variants.name = "$KMG_MagicCircle_AlignmentChoices";
@@ -167,8 +165,8 @@ namespace KingmakerGunslinger.Blueprints
             }
             buff.ComponentsArray = components.ToArray();
             Configure(buff, alignment, "Recipient", "Magic Circle against " + alignment + " - Within Circle",
-                "Protection lasts only while within this circle's 10-foot emanation. Leaving removes only this circle's contribution. " +
-                Benefits(alignment, control) + " Dispel the bearer's timed circle to end its emanation.", icon);
+                "This creature is protected while within 10 feet of the bearer. " + Benefits(alignment, control) +
+                " To end the circle, dispel it on the bearer.", icon);
             return buff;
         }
 
@@ -207,7 +205,7 @@ namespace KingmakerGunslinger.Blueprints
             buff.ComponentsArray = new BlueprintComponent[] { emanation };
             if (buff.StayOnDeath) throw new InvalidOperationException("Magic Circle carrier must end on bearer death.");
             Configure(buff, alignment, "Carrier", "Magic Circle against " + alignment,
-                "A 10-foot protective emanation follows this creature for the remaining spell duration. It ends if this creature dies. " + Benefits(alignment, control), icon);
+                "A protective circle moves with this creature until the spell ends or the bearer dies. It protects the bearer and everyone within 10 feet, even enemies. " + Benefits(alignment, control), icon);
             return buff;
         }
 
@@ -218,9 +216,8 @@ namespace KingmakerGunslinger.Blueprints
             string role = heldTouch ? "TouchDelivery" : "Ability";
             var spell = BlueprintCloneService.Clone(donor, "KMG_MagicCircle_" + alignment + "_" + role);
             Configure(spell, alignment, role, "Magic Circle against " + alignment,
-                "Touch a creature to create a moving 10-foot emanation for 10 minutes per caster level. " +
-                "Every covered creature, including the bearer and enemies, receives its protection. " +
-                Benefits(alignment, control) + " This spell does not remove or suppress existing control, exclude summoned creatures, or create a binding circle.", icon);
+                "A protective circle follows the creature you touch for 10 minutes per caster level. It protects the bearer and everyone within 10 feet, even enemies. " +
+                Benefits(alignment, control), icon);
             spell.Parent = null;
             spell.Type = AbilityType.Spell;
             spell.Range = AbilityRange.Touch;
@@ -236,7 +233,7 @@ namespace KingmakerGunslinger.Blueprints
             spell.EffectOnEnemy = AbilityEffectOnUnit.Helpful;
             spell.MaterialComponent = new BlueprintAbility.MaterialComponentData();
             spell.LocalizedDuration = LocalizationService.Create("KMG.MagicCircle.Duration", "10 minutes/level");
-            spell.LocalizedSavingThrow = LocalizationService.Create("KMG.MagicCircle.Save", "Will negates (harmless)");
+            spell.LocalizedSavingThrow = LocalizationService.Create("KMG.MagicCircle.Save", "Will negates (non-allied bearer only)");
             spell.AvailableMetamagic = Metamagic.Extend | Metamagic.Quicken | Metamagic.Heighten | Metamagic.Reach;
             var rank = ScriptableObject.CreateInstance<ContextRankConfig>();
             rank.name = "$KMG_MagicCircle_OriginalCasterLevel";
@@ -300,11 +297,10 @@ namespace KingmakerGunslinger.Blueprints
         private static string Benefits(string alignment, bool control)
         {
             string adjective = alignment == "Law" ? "lawful" : alignment == "Chaos" ? "chaotic" : alignment.ToLowerInvariant();
-            return "Each covered creature gains a +2 deflection bonus to Armor Class and a +2 resistance bonus on saving throws against attacks and effects created by " +
-                adjective + " creatures. " +
-                (control ? "While within the circle, it prevents new charm, domination, and similar effects that would place a covered creature under the control of a creature of that alignment. " +
+            return "Against " + adjective + " creatures, those protected gain a +2 deflection bonus to AC and a +2 resistance bonus on saves. " +
+                (control ? "The circle blocks new charms, domination and similar control by those creatures. " +
                     ProtectionFromAlignmentDescriptions.ExistingControlLimitation :
-                    "This circle provides no added protection against mental control in the current startup configuration.");
+                    "The circle grants no immunity to mental control.");
         }
 
         private static void Configure(Kingmaker.Blueprints.Facts.BlueprintUnitFact fact,
@@ -336,6 +332,6 @@ namespace KingmakerGunslinger.Blueprints
         public bool CorrectCaster(UnitEntityData caster)
         { return caster != null && BlueprintBootstrap.MagicCirclePublication != null; }
         public string GetReason()
-        { return LocalizationService.Create("KMG.MagicCircle.Disabled", "Magic Circle spells are disabled in the current startup configuration."); }
+        { return LocalizationService.Create("KMG.MagicCircle.Disabled", "Magic Circle is unavailable."); }
     }
 }

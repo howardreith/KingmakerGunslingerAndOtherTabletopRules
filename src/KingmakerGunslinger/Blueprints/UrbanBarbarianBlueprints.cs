@@ -229,7 +229,7 @@ namespace KingmakerGunslinger.Blueprints
             add.Facts = retained;
             return CreateFeature("KMG_UrbanBarbarian_Proficiency",
                 "Urban Barbarian Proficiencies",
-                "Urban barbarians are proficient with all simple and martial weapons, light armor, and shields except tower shields. They are not proficient with medium armor.",
+                "Urban barbarians are proficient with simple and martial weapons, light armor and all shields except tower shields.",
                 nativeProficiency.Icon, add);
         }
 
@@ -237,7 +237,7 @@ namespace KingmakerGunslinger.Blueprints
         {
             return CreateFeature("KMG_UrbanBarbarian_CrowdControl",
                 "Crowd Control",
-                "While adjacent to at least two active hostile creatures, you gain a +1 untyped bonus on attack rolls and a +1 dodge bonus to Armor Class. Adjacency is measured edge to edge and is not increased by weapon reach.",
+                "While two or more conscious enemies are within 5 feet of you, you gain a +1 bonus on attack rolls and a +1 dodge bonus to AC.",
                 icon, ScriptableObject.CreateInstance<CrowdControlComponent>());
         }
 
@@ -262,7 +262,7 @@ namespace KingmakerGunslinger.Blueprints
                     allocation.Strength + "_D" + allocation.Dexterity + "_C" +
                     allocation.Constitution,
                 allocation.Name, allocation.Description +
-                    " This free selection persists until changed and cannot be changed while raging.",
+                    " You can change this choice freely between rages.",
                 icon);
             var logic = ScriptableObject.CreateInstance<ControlledRageAbilityLogic>();
             logic.Selection = selection;
@@ -290,8 +290,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintAbility ability = CreatePersonalAbility(
                 "KMG_UrbanBarbarian_ControlledRage_Selector_T" + (int)tier,
                 TierName(tier) + " Controlled Rage Allocation (+" + (int)tier + ")",
-                "Choose how to allocate the +" + (int)tier +
-                    " Controlled Rage morale bonus among Strength, Dexterity, and Constitution in +2 increments. This panel contains exactly the legal current-tier allocations. The selected allocation has a bright green border and check and applies only while raging.",
+                "Divide your +" + (int)tier + " morale bonus among Strength, Dexterity and Constitution in increments of +2. Choose before you rage. When this bonus increases, it defaults to Strength.",
                 icon);
             var component = ScriptableObject.CreateInstance<AbilityVariants>();
             component.Variants = variants;
@@ -306,7 +305,7 @@ namespace KingmakerGunslinger.Blueprints
             selection.Tier = (int)ControlledRageTier.Ordinary;
             return CreateFeature("KMG_UrbanBarbarian_ControlledRage",
                 "Controlled Rage",
-                "When raging, allocate a +4 morale bonus among Strength, Dexterity, and Constitution in +2 increments. The pool increases to +6 with Greater Rage and +8 with Mighty Rage. Controlled Rage grants no ordinary Rage attack bonus, damage bonus, temporary hit points, Will bonus, or AC penalty, and it does not prevent Intelligence-, Dexterity-, or Charisma-based skills. It retains the normal Rage resource, fatigue, spellcasting restriction, Rage powers, and Rage equivalence.",
+                "Before you rage, divide a +4 morale bonus among Strength, Dexterity and Constitution in increments of +2. You may put the whole bonus into one score. It rises to +6 with Greater Rage and +8 with Mighty Rage.\n\nThese bonuses replace the usual attack, damage and Will bonuses and temporary hit points from rage. You take no AC penalty and can use skills normally. All other rage rules still apply, including fatigue and the restriction on spellcasting.",
                 icon, selection);
         }
 
@@ -335,7 +334,7 @@ namespace KingmakerGunslinger.Blueprints
                     "Controlled Rage"),
                 LocalizationService.Create(
                     "KMG.UrbanBarbarian.RageBuff.Description",
-                    "The selected current-tier morale bonuses to Strength, Dexterity, and Constitution are active. Normal Rage resource spending, fatigue, spellcasting restriction, and Rage-power integration remain in effect."),
+                    "Your chosen ability scores increase while you rage. You can use skills normally, but you cannot cast spells."),
                 native.Icon);
             BlueprintComponent[] source = native.ComponentsArray ??
                 Array.Empty<BlueprintComponent>();
@@ -371,7 +370,7 @@ namespace KingmakerGunslinger.Blueprints
                 "KMG.UrbanBarbarian.Name", "Urban Barbarian");
             archetype.LocalizedDescription = LocalizationService.Create(
                 "KMG.UrbanBarbarian.Description",
-                "Urban barbarians thrive amid crowded streets and close-quarters conflict. They trade medium armor and wilderness training for urban skills, Crowd Control, and a precise Controlled Rage whose physical bonuses can be split among Strength, Dexterity, and Constitution.");
+                "In a street brawl, an urban barbarian is at her best when surrounded. She trades Fast Movement for Crowd Control and can divide the bonuses from Controlled Rage among Strength, Dexterity and Constitution. She gives up medium armor and learns the ways of the city.");
             SetParent(archetype, barbarian);
             SetIcon(archetype, icon);
             archetype.OverrideAttributeRecommendations = false;

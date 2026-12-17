@@ -40,7 +40,7 @@ namespace KingmakerGunslinger.BodyguardFeats
                 Normalize(protector, "The protector"),
                 Normalize(attacker, "The attacker"),
                 Normalize(ally, "the protected ally"), nextTurnSwiftDebt ?
-                    " Swift action owed." :
+                    " This uses " + Normalize(protector, "the protector") + "’s next swift action." :
                     string.Empty);
             return Publish(message, "interception-log.failed");
         }
@@ -49,7 +49,7 @@ namespace KingmakerGunslinger.BodyguardFeats
             string reason)
         {
             string message = string.Format(CultureInfo.InvariantCulture,
-                "In Harm's Way unavailable for {0}: {1}",
+                "In Harm’s Way — {0} {1}",
                 Normalize(protector, "The protector"),
                 Explain(reason));
             return Publish(message, "immediate-unavailable-log.failed");
@@ -76,24 +76,24 @@ namespace KingmakerGunslinger.BodyguardFeats
             switch (reason)
             {
                 case "protector-flat-footed":
-                    return "it is flat-footed.";
+                    return "is flat-footed.";
                 case "immediate-debt-pending-next-turn":
-                    return "its next turn's swift action is already owed.";
+                    return "has already used next turn’s swift action.";
                 case "immediate-debt-charged-turn":
-                    return "this turn's swift action is unavailable.";
+                    return "has no swift action left this turn.";
                 case "swift-action-spent-this-turn":
-                    return "its swift action was already spent.";
+                    return "has spent this turn’s swift action.";
                 case "swift-cooldown-active":
-                    return "the swift-action cooldown is active.";
+                    return "must wait for a swift action.";
                 case "protector-dead":
-                    return "it is dead.";
+                    return "is dead.";
                 case "protector-unconscious":
-                    return "it is unconscious.";
+                    return "is unconscious.";
                 case "protector-incapacitated":
                 case "protector-unable-to-act":
-                    return "it is incapacitated.";
+                    return "cannot act.";
                 default:
-                    return "the immediate action is unavailable.";
+                    return "cannot take an immediate action.";
             }
         }
     }

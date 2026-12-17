@@ -506,11 +506,10 @@ namespace KingmakerGunslinger.Acadamae
             if (string.Equals(disposition, "exhausted-permanent",
                     StringComparison.Ordinal))
                 return "; Exhausted";
-            if (string.Equals(disposition, "cord-substituted-fatigue",
-                    StringComparison.Ordinal) ||
-                string.Equals(disposition, "cord-substituted-exhaustion",
-                    StringComparison.Ordinal))
-                return "; Cord substituted the condition";
+            if (string.Equals(disposition, "cord-substituted-fatigue", StringComparison.Ordinal))
+                return ". The Cord of Stubborn Resolve prevents fatigue";
+            if (string.Equals(disposition, "cord-substituted-exhaustion", StringComparison.Ordinal))
+                return ". The Cord of Stubborn Resolve reduces exhaustion to fatigue";
             return string.Empty;
         }
     }

@@ -63,12 +63,12 @@ namespace KingmakerGunslinger.DomainTests
                 "DeactivateIfCombatEnded = false", "OnlyInCombat = false",
                 "ActivatableAbilityResourceLogic", "RequiredResource = reservoir",
                 "ResourceSpendType.Never", "HideBuffInUi(buff)",
-                "increase that spell's bonus to the chosen score by 2",
-                "preserves its bonus type", "non-Arcanist spellbooks are not eligible",
-                "does not spend a reservoir point or consume the selection",
-                "enters creature-target selection", "within 30 feet",
-                "Canceling target selection spends no reservoir point and no spell slot",
-                "total cost of 2 reservoir points" })
+                "increase the bonus by 2", "Its type stays the same",
+                "Only spells from your arcanist spellbook qualify",
+                "You spend nothing on a canceled or ineligible cast",
+                "willing creature", "within 30 feet",
+                "Canceling target selection costs no reservoir point or spell slot",
+                "or 2 if you also use Powerful Change" })
                 Assertions.True(source.Contains(token),
                     "Human-review presentation repair lacks token: " + token);
 

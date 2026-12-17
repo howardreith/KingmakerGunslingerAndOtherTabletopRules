@@ -255,14 +255,8 @@ namespace KingmakerGunslinger.DomainTests
                     .SpecificSpell(value.Alignment, true);
                 string buff = ProtectionFromAlignmentDescriptions.Buff(
                     value.Alignment);
-                Assertions.True(individual.StartsWith(
-                        "Protection from " + value.Name + " wards ",
-                        StringComparison.Ordinal),
-                    "Individual spell title changed for " + value.Name + ".");
-                Assertions.True(communal.StartsWith(
-                        "Protection from " + value.Name +
-                        ", Communal wards allies ", StringComparison.Ordinal),
-                    "Communal spell title changed for " + value.Name + ".");
+                Assertions.True(individual.StartsWith("The target ") && communal.StartsWith("Each affected ally ") &&
+                    buff.StartsWith("This creature "), "Ward recipients differ for " + value.Name);
                 foreach (string text in new[] { individual, communal, buff })
                 {
                     Assertions.True(text.Contains("+2 deflection bonus") &&
@@ -278,9 +272,8 @@ namespace KingmakerGunslinger.DomainTests
                 foreach (string text in new[] { individual, communal, buff })
                 {
                     AssertRulesLanguage(text);
-                    Assertions.True(text.Contains("under the control of " +
-                        (value.Alignment == ProtectionAlignment.Evil ? "an " : "a ") +
-                        value.Adjective + " creature"),
+                    Assertions.True(text.Contains("against " + value.Adjective + " creatures") &&
+                        text.Contains("control by those creatures"),
                         "The controller's alignment must define the protection.");
                 }
                 Assertions.True(communal.Contains("Each affected ally"),
@@ -292,17 +285,13 @@ namespace KingmakerGunslinger.DomainTests
                 .GenericSpell(true);
             AssertRulesLanguage(generic);
             AssertRulesLanguage(genericCommunal);
-            Assertions.True(generic.StartsWith("Protection from Alignment ",
-                    StringComparison.Ordinal) &&
-                generic.Contains("choose evil, good, law, or chaos") &&
-                generic.Contains("under the control of a creature of the selected alignment") &&
+            Assertions.True(generic.StartsWith("Choose evil, good, law or chaos.") &&
+                generic.Contains("The target") && generic.Contains("creatures of the chosen alignment") &&
                 generic.EndsWith(ProtectionFromAlignmentDescriptions
                     .ExistingControlLimitation, StringComparison.Ordinal),
                 "Generic protection text does not expose the selectable alignment and scoped immunity.");
-            Assertions.True(genericCommunal.StartsWith(
-                    "Protection from Alignment, Communal ",
-                    StringComparison.Ordinal) &&
-                genericCommunal.Contains("Each affected ally"),
+            Assertions.True(genericCommunal.StartsWith("Choose evil, good, law or chaos.") &&
+                genericCommunal.Contains("Each affected ally") && !genericCommunal.Contains("The target"),
                 "Generic communal protection text does not expose its recipients.");
         }
 
@@ -316,10 +305,10 @@ namespace KingmakerGunslinger.DomainTests
                     text, @"\b" + term + @"\b",
                     System.Text.RegularExpressions.RegexOptions.IgnoreCase),
                     "Player rules text contains an excluded claim or implementation term: " + term);
-            Assertions.True(text.Contains("+2 deflection bonus to Armor Class") &&
-                text.Contains("+2 resistance bonus on saving throws") &&
-                text.Contains("attacks and effects created by") &&
-                text.Contains("prevents new charm, domination, and similar effects") &&
+            Assertions.True(text.Contains("+2 deflection bonus to AC") &&
+                text.Contains("+2 resistance bonus on saves against") &&
+                text.Contains("prevents new charms, domination and similar control by those creatures") &&
+                text.Contains("cannot break an existing hold") &&
                 text.EndsWith(ProtectionFromAlignmentDescriptions.ExistingControlLimitation,
                     StringComparison.Ordinal), "Rules wording lost an existing benefit or limitation.");
         }

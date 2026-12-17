@@ -92,7 +92,7 @@ namespace KingmakerGunslinger.Blueprints
         {
             return CreateFeat("KMG_Bodyguard_Feature", "Bodyguard",
                 "KMG.Feat.Bodyguard", combatReflexes, mode,
-                "When an adjacent ally is attacked, you may expend one available attack of opportunity to attempt an Aid Another melee attack roll against AC 10 with a melee attack that threatens the attacker. Success grants the ally your normal Aid Another AC bonus against that attack (normally +2; effects such as Helpful can increase it), and multiple Bodyguard bonuses stack. The attack of opportunity is spent even on failure and never executes a weapon attack. Activate Use Bodyguard to authorize this automatic reaction; owning the feat alone does not make it mandatory.",
+                "When an enemy you threaten attacks an adjacent ally, you can spend an attack of opportunity to aid your ally. Make a melee attack roll against AC 10. On a success, add your Aid Another bonus (normally +2) to your ally’s AC against that attack. Bonuses from different bodyguards stack.\n\nTurn on Use Bodyguard to react automatically.",
                 combatReflexes);
         }
 
@@ -101,7 +101,7 @@ namespace KingmakerGunslinger.Blueprints
         {
             return CreateFeat("KMG_InHarmsWay_Feature", "In Harm's Way",
                 "KMG.Feat.InHarmsWay", bodyguard, mode,
-                "After your Bodyguard attempt succeeds, if the protected ally is still hit, you may expend an available immediate action to become the recipient of that attack's complete damage and associated effects without rerolling the attack. You can react off-turn; doing so consumes your next swift action, prevents another immediate action until that next turn ends, and cannot be done while flat-footed. Only one protector can intercept each attack. Activate Use In Harm's Way to authorize this automatic reaction; it has no effect unless Use Bodyguard is also active and succeeds for that attack.",
+                "If an ally is hit despite your successful Bodyguard check, you can take the hit as an immediate action. You suffer all its damage and effects. Only one protector can take each hit.\n\nYou cannot intercept attacks while flat-footed. Acting outside your turn costs your next swift action and prevents another immediate action until the end of your next turn. Turn on both Bodyguard and In Harm’s Way to react automatically.",
                 iconDonor);
         }
 

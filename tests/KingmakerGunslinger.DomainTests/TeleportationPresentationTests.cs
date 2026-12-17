@@ -86,13 +86,13 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal("Teleport: On target. The party arrived at Oleg's Trading Post.",
                 TeleportContextPresentation.ArrivalMessage(TeleportSpellKind.Teleport, TeleportOutcomeKind.OnTarget, "Oleg's Trading Post", English),
                 "Named on-target arrival keeps the location name.");
-            Assertions.Equal("Teleport: On target. The party arrived at the target location.",
+            Assertions.Equal("Teleport — On target.",
                 TeleportContextPresentation.ArrivalMessage(TeleportSpellKind.Teleport, TeleportOutcomeKind.OnTarget, null, English),
                 "Unnamed on-target arrival names the target location.");
-            Assertions.Equal("Teleport: Off target. The party arrived somewhere else.",
+            Assertions.Equal("Teleport — Off target.",
                 TeleportContextPresentation.ArrivalMessage(TeleportSpellKind.Teleport, TeleportOutcomeKind.OffTarget, "  ", English),
                 "Unnamed off-target arrival is a complete sentence, not a substituted noun.");
-            Assertions.Equal("Teleport: Similar location. The party arrived somewhere else.",
+            Assertions.Equal("Teleport — Badly off target.",
                 TeleportContextPresentation.ArrivalMessage(TeleportSpellKind.Teleport, TeleportOutcomeKind.SimilarLocation, "", English),
                 "Unnamed similar-location arrival keeps its distinct outcome label.");
             Assertions.Equal("Teleport: Off target. The party arrived at Shrike Ford.",
@@ -121,6 +121,16 @@ namespace KingmakerGunslinger.DomainTests
         }
         internal static void ScrollFailureNamesTheActualReaderAndVerifiedExpenditure()
         {
+            var scroll = ScrollRow(1).Source;
+            Assertions.Equal("No scroll was consumed.", TeleportContextPresentation.FailureCost(scroll,
+                TeleportExpenditure.None, false, false, English), "Preserved scroll.");
+            Assertions.Equal("One charge was used.", TeleportContextPresentation.FailureCost(scroll,
+                TeleportExpenditure.ExactlyOne, true, false, English), "Only a charge was used.");
+            Assertions.Equal("Your prepared spell was restored.", TeleportContextPresentation.FailureCost(Source(),
+                TeleportExpenditure.None, false, true, English), "Confirmed restoration.");
+            Assertions.Equal("A spell slot may have been spent.", TeleportContextPresentation.FailureCost(
+                Source(kind: TeleportCastSourceKind.Spontaneous), TeleportExpenditure.Ambiguous, false, false, English),
+                "Ambiguous spontaneous cost.");
             foreach (TeleportExpenditure spent in System.Enum.GetValues(typeof(TeleportExpenditure)))
             {
                 string message = TeleportContextPresentation.ScrollActivationFailure("Reader A",
@@ -129,15 +139,33 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.False(message.Contains("{0}") || message.Contains("arrived"), "No unresolved template or false arrival.");
                 Assertions.Equal(spent == TeleportExpenditure.None, message.Contains("No scroll was consumed."), "No-consumption claim requires exact evidence.");
                 Assertions.Equal(spent == TeleportExpenditure.ExactlyOne, message.Contains("One scroll was consumed."), "Consumption claim requires exact evidence.");
-                Assertions.Equal(spent == TeleportExpenditure.Ambiguous, message.Contains("could not be verified"), "Uncertainty is explicit.");
+                Assertions.Equal(spent == TeleportExpenditure.Ambiguous, message.Contains("may have been used"), "Uncertainty is explicit.");
             }
         }
         internal static void ConfirmationShowsExactOddsAndOrdinaryCount()
         {
+            foreach (bool first in new[] { false, true })
+            {
+                var cache = new System.Collections.Generic.Dictionary<string, string>();
+                TeleportContextPresentation.Translate lookup = (key, english) =>
+                {
+                    if (!cache.ContainsKey(key)) cache.Add(key, english);
+                    return cache[key];
+                };
+                foreach (bool risk in new[] { first, !first })
+                {
+                    string table = TeleportContextPresentation.Odds(risk ? 94 : 95, 3, 2, risk ? 1 : 0, lookup);
+                    Assertions.Equal(risk, table.Contains("1d10") && table.Contains("another roll"), "Only risky journeys repeat.");
+                    string cost = TeleportContextPresentation.PreservationWarning(risk ? TeleportScrollCostKind.Charge :
+                        TeleportScrollCostKind.Scroll, lookup);
+                    Assertions.True(cost.Contains(risk ? "one charge unless preserved" : "one scroll unless preserved"),
+                        "A cached price must still describe the correct resource.");
+                }
+            }
             var row = new WorldMapPointSpellAction(Point(visits: 3), Origin, Source(), false);
             string value = TeleportContextPresentation.Confirmation(row, TeleportFamiliarity.StudiedCarefully, English);
             foreach (string expected in new[] { "Cast Teleport?", "Caster: caster-a", "Destination: A displayed name", "Available: 1 prepared",
-                "Familiarity: Studied carefully", "Ordinary visits: 3", "On target: 94%", "Off target: 3%", "Similar location: 2%", "Mishap: 1%",
+                "Studied carefully", "Overland visits 3", "On target  94%", "Off target  3%", "Badly off target  2%", "Mishap  1%",
                 "This consumes one prepared Teleport." }) Assertions.True(value.Contains(expected), "Selected source/destination/table evidence: " + expected);
         }
         internal static void ExactSpellConfirmationHasNoDestinationOdds()
@@ -145,7 +173,7 @@ namespace KingmakerGunslinger.DomainTests
             var row = ActionRow(TeleportSpellKind.GreaterTeleport, TeleportCastSourceKind.Spontaneous);
             string value = TeleportContextPresentation.Confirmation(row, TeleportFamiliarity.Unvisited, English);
             Assertions.True(value.Contains("arrives exactly at the selected world-map point") && value.Contains("one seventh-level spell slot"), "Exact arrival and real resource statement.");
-            Assertions.False(value.Contains("On target:") || value.Contains("Mishap:"), "Exact spells never request a d100 familiarity table.");
+            Assertions.False(value.Contains("On target ") || value.Contains("Mishap "), "Exact spells never request a d100 familiarity table.");
         }
         internal static void RecallConfirmationNamesSelectedDestination()
         {
