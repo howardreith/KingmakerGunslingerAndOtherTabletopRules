@@ -183,6 +183,7 @@ namespace KingmakerGunslinger.FeatureModules
             {
                 if (File.Exists(state.Path)) File.Replace(temporary, state.Path, backup, true);
                 else File.Move(temporary, state.Path);
+            state.MarkSaved();
             }
             finally
             {

@@ -1895,6 +1895,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("feature-settings.successful-migration-write-persists", FeatureModuleSettingsTests.SuccessfulMigrationWriteStillPersists),
             Case("feature-settings.current-schema-no-migration-write", FeatureModuleSettingsTests.CurrentSchemaNeedsNoMigrationWrite),
             Case("feature-settings.show-original-summon-elemental", FeatureModuleSettingsTests.ShowOriginalSummonElementalDefaultsOffAndRoundTrips),
+            Case("feature-settings.pending-and-saved", FeatureModuleSettingsTests.PendingAndSavedChoices),
             Case("feature-settings.active-snapshot", FeatureModuleSettingsTests.ActiveSnapshotIsImmutable),
             Case("teleportation.blueprint-identities", TeleportationBlueprintContractTests.StableIdentities),
             Case("teleportation.blueprint-local-isolation", TeleportationBlueprintContractTests.BlueprintPresentationAndModuleIsolation),

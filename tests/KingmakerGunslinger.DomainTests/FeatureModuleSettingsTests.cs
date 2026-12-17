@@ -438,6 +438,37 @@ namespace KingmakerGunslinger.DomainTests
             });
         }
 
+        internal static void PendingAndSavedChoices()
+        {
+            WithDirectory(path =>
+            {
+                var state = FeatureModuleSettingsStore.Load(path);
+                Assertions.False(state.RestartChanges().Any(), "Unchanged settings need no summary.");
+                state.SetPending(false, true, true, true, true, true, true, true, true, true, true, true);
+                state.SetPendingTurnUndead(false);
+                state.SetShowOriginalSummonElemental(true);
+                Assertions.True(state.RestartChanges().SequenceEqual(new[] {
+                    "Gunslinger — on now, off after restart if saved.",
+                    "Turn Undead feat — on now, off after restart if saved." }), "Pending changes use display names.");
+                Assertions.True(state.SpellVisibilityStatus.Contains("unsaved"), "Spell list refresh is separate.");
+                Directory.CreateDirectory(state.Path + ".tmp");
+                try { FeatureModuleSettingsStore.Save(state); }
+                catch (UnauthorizedAccessException) { }
+                catch (IOException) { }
+                finally { Directory.Delete(state.Path + ".tmp"); }
+                Assertions.True(state.RestartChanges().All(row => row.Contains("if saved")), "Failed save keeps pending labels.");
+                FeatureModuleSettingsStore.Save(state);
+                Assertions.Equal("Gunslinger — on now, off after restart.", state.RestartChanges().First(),
+                    "Only a successful write commits the restart choice.");
+                Assertions.False(state.SpellVisibilityStatus.Contains("unsaved"), "Visibility was saved.");
+                state.SetPendingTurnUndead(true);
+                Assertions.True(state.RestartChanges().Last().Contains("off after restart unless you save"),
+                    "Reverting an already saved change still needs a save.");
+                FeatureModuleSettingsStore.Save(state);
+                Assertions.Equal(1, state.RestartChanges().Count(), "A saved reversal removes its row.");
+            });
+        }
+
         internal static void ActiveSnapshotIsImmutable()
         {
             var state = new FeatureModuleSettingsState(

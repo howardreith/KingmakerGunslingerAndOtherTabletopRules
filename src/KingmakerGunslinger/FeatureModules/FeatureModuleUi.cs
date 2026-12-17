@@ -29,47 +29,47 @@ namespace KingmakerGunslinger.FeatureModules
                 entry == null || entry.Info == null ? null : entry.Info.Version));
             ImmediateModeGui.Label(ContentInitializationStatus.Describe(
                 BlueprintBootstrap.IsInitialized, BlueprintBootstrap.IsFailed));
-            ImmediateModeGui.Label("Restart Kingmaker to apply module changes. Exceptions are marked below.");
+            ImmediateModeGui.Label("Save your module changes and restart Kingmaker to apply them. Exceptions are marked below.");
             bool gunslinger = ImmediateModeGui.Toggle(_state.Pending.Gunslinger,
-                "Gunslinger");
+                FeatureModuleLabels.Gunslinger);
             bool acadamae = ImmediateModeGui.Toggle(_state.Pending.AcadamaeGraduate,
-                "Acadamae Graduate and Cord of Stubborn Resolve");
+                FeatureModuleLabels.AcadamaeGraduate);
             bool shieldOther = ImmediateModeGui.Toggle(_state.Pending.ShieldOther,
-                "Shield Other");
+                FeatureModuleLabels.ShieldOther);
             bool expandedSummoning = ImmediateModeGui.Toggle(
-                _state.Pending.ExpandedSummoning, "Expanded Summoning");
+                _state.Pending.ExpandedSummoning, FeatureModuleLabels.ExpandedSummoning);
             bool showOriginalSummonElemental = ImmediateModeGui.Toggle(
                 _state.ShowOriginalSummonElemental,
-                "    Show original Summon Elemental spells (reopen the spell list to refresh)");
+                "    Show original Summon Elemental spells");
             if (showOriginalSummonElemental != _state.ShowOriginalSummonElemental)
             {
                 _state.SetShowOriginalSummonElemental(showOriginalSummonElemental);
                 OriginalSummonElementalVisibility.Show = showOriginalSummonElemental;
             }
             bool elvenBranchedSpears = ImmediateModeGui.Toggle(
-                _state.Pending.ElvenBranchedSpears, "Elven Branched Spears");
+                _state.Pending.ElvenBranchedSpears, FeatureModuleLabels.ElvenBranchedSpears);
             bool easternWeapons = ImmediateModeGui.Toggle(
-                _state.Pending.EasternWeapons, "Eastern Weapons");
+                _state.Pending.EasternWeapons, FeatureModuleLabels.EasternWeapons);
             bool brownFurTransmuter = ImmediateModeGui.Toggle(
                 _state.Pending.BrownFurTransmuter,
-                "Brown-Fur Transmuter requires Call of the Wild");
+                FeatureModuleLabels.BrownFurTransmuter + " requires Call of the Wild");
             bool urbanBarbarian = ImmediateModeGui.Toggle(
-                _state.Pending.UrbanBarbarian, "Urban Barbarian");
+                _state.Pending.UrbanBarbarian, FeatureModuleLabels.UrbanBarbarian);
             bool bodyguardFeats = ImmediateModeGui.Toggle(
                 _state.Pending.BodyguardFeats,
-                "Bodyguard, In Harm’s Way and Helpful");
+                FeatureModuleLabels.BodyguardFeats);
             bool protectionFromAlignmentControlImmunity = ImmediateModeGui.Toggle(
                 _state.Pending.ProtectionFromAlignmentControlImmunity,
-                "Protection from Alignment: control immunity");
+                FeatureModuleLabels.ProtectionFromAlignmentControlImmunity);
             bool elementalRaces = ImmediateModeGui.Toggle(
                 _state.Pending.ElementalRaces,
-                "Elemental Races: Ifrit, Oread, Sylph, and Undine");
+                FeatureModuleLabels.ElementalRaces + " (Ifrit, Oread, Sylph and Undine)");
             bool teleportationSpells = ImmediateModeGui.Toggle(
-                _state.Pending.TeleportationSpells, "World-Map Teleportation Spells");
+                _state.Pending.TeleportationSpells, FeatureModuleLabels.TeleportationSpells);
             bool magicCircleSpells = ImmediateModeGui.Toggle(
-                _state.Pending.MagicCircleSpells, "Magic Circle Spells");
+                _state.Pending.MagicCircleSpells, FeatureModuleLabels.MagicCircleSpells);
             _state.SetPendingTurnUndead(ImmediateModeGui.Toggle(
-                _state.PendingTurnUndead, "Turn Undead feat"));
+                _state.PendingTurnUndead, FeatureModuleLabels.TurnUndead));
             _state.SetPending(gunslinger, acadamae, shieldOther, expandedSummoning,
                 elvenBranchedSpears, easternWeapons, brownFurTransmuter,
                 urbanBarbarian, bodyguardFeats,
@@ -96,15 +96,13 @@ namespace KingmakerGunslinger.FeatureModules
             string turnStatus = TurnUndead.TurnUndeadModule.Status;
             ImmediateModeGui.Label(turnStatus == "pending" ? "Turn Undead is still loading." :
                 turnStatus.Contains("failed") ? "Turn Undead could not load. See the mod log." :
-                "Turn Undead is " + (turnStatus == "published" ? "on" : "off") +
-                " now and will be " + (_state.PendingTurnUndead ? "on" : "off") + " after restarting.");
+                "Turn Undead is " + (turnStatus == "published" ? "available" : "off") + " in this session.");
             ImmediateModeGui.Label("Craft Magic Items compatibility: " +
                 CraftMagicItemsCompatibilityStatusRegistry.Current.Display);
-            ImmediateModeGui.Label("Changes to elemental character traits take effect immediately.");
-            ImmediateModeGui.Label("Active now: " + _state.Active);
-            ImmediateModeGui.Label("Saved for next restart: " + _state.Pending);
-            if (_state.RestartRequired)
-                ImmediateModeGui.Label("Restart Kingmaker to apply your saved changes.");
+            foreach (string change in _state.RestartChanges())
+                ImmediateModeGui.Label(change);
+            ImmediateModeGui.Label("Elemental character trait changes take effect immediately.");
+            ImmediateModeGui.Label(_state.SpellVisibilityStatus);
             ImmediateModeGui.Space(10f);
             DevelopmentUi.Draw(entry);
         }
