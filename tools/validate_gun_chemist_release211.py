@@ -20,6 +20,7 @@ LEDGER = 'blueprints/blueprints.json'
 INFO = 'Info.json'
 PROPS = 'Directory.Build.props'
 METADATA = {INFO, PROPS, ASSEMBLY}
+LEDGER_TEST = 'tests/KingmakerGunslinger.DomainTests/ExpandedSummoningSprint26Tests.cs'
 PRODUCT_PATHS = ('src', 'tests', 'assets', 'assets-source', 'blueprints', 'scripts', INFO, PROPS)
 RELEASED_ENTRIES = 8012
 ADDED_ENTRIES = 1
@@ -44,7 +45,15 @@ def validate():
                 'src', 'tests', 'assets', 'assets-source', 'blueprints') == '', 'Product differs from tested C3')
     require(git('merge-base', '--is-ancestor', PRODUCT, 'HEAD') == '', 'Missing Gun Chemist merge')
     changed = set(git('diff', '--name-only', PRODUCT, '--', *PRODUCT_PATHS).splitlines())
-    require(changed == METADATA, f'Release product/build delta must contain only {sorted(METADATA)}; found {sorted(changed)}')
+    allowed = METADATA | {LEDGER_TEST}
+    require(changed == allowed, f'Release delta must contain exactly {sorted(allowed)}; found {sorted(changed)}')
+    # Historical append-only tests share the Gun Chemist block size. Permit only the new menu entry.
+    original = git('show', f'{PRODUCT}:{LEDGER_TEST}')
+    before = 'GunChemistLedgerIdentityCount = 8 + 12 + 2 + 8 + 22 + 3; // E3:'
+    after = 'GunChemistLedgerIdentityCount = 8 + 12 + 2 + 8 + 22 + 3 + 1; // +1 Craft Ammunition menu (PR #290). E3:'
+    require(original.count(before) == 1 and
+            (ROOT / LEDGER_TEST).read_text(encoding='utf-8-sig') == original.replace(before, after),
+            'Unexpected change outside the crafting menu ledger count')
     require(not git('ls-files', '--others', '--exclude-standard', '--', *PRODUCT_PATHS), 'Untracked product or build inputs')
     for path in METADATA:
         expected = git('show', f'{PRODUCT}:{path}').replace(PREVIOUS_LABEL, LABEL).replace(PREVIOUS, VERSION)
@@ -62,7 +71,7 @@ def validate():
     for key in ('symbol', 'guid'):
         require(len({entry[key].lower() for entry in current}) == len(current), f'Duplicate {key}')
     require(VERSION in (ROOT / f'docs/RELEASE-NOTES-{VERSION}.md').read_text(encoding='utf-8'), 'Release notes version is missing')
-    print(f'v{VERSION} source validation passed for PR #290, three version files, '
+    print(f'v{VERSION} source validation passed for PR #290, three version files, exact ledger test update, '
           f'{RELEASED_ENTRIES} identities retained and {ADDED_ENTRIES} added.')
 
 
