@@ -352,11 +352,12 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.False(playerText.Contains(obsolete),
                     "Player-facing repair text retains obsolete instruction: " +
                     obsolete);
+            // The ability text says both facts in one sentence: the kit is kept and
+            // loaded ammunition survives.
             Assertions.True(ability.Contains(
-                    "ammunition still loaded in that firearm is preserved") &&
+                    "You keep the kit and any loaded ammunition") &&
                 runtime.Contains("every surviving loaded round is preserved") &&
                 action.Contains("every surviving loaded round is preserved") &&
-                ability.Contains("reusable Gunsmith's Kit") &&
                 runtime.Contains("reusable Gunsmith's Kit"),
                 "Unified no-cost repair and ammunition preservation are not stated consistently.");
         }

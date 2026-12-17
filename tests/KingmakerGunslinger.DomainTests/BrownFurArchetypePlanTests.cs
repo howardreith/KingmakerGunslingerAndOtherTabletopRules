@@ -40,7 +40,7 @@ namespace KingmakerGunslinger.DomainTests
                 "PowerfulChangeReplacementLevel",
                 "ShareTransmutationReplacementLevel", "MagicalSupremacy",
                 "ReplaceStartingEquipment = false", "Array.Empty<BlueprintItem>()",
-                "Activating or deactivating Share Transmutation costs nothing"
+                "Canceling target selection costs nothing"
             }) Assertions.True(source.Contains(token),
                 "Brown-Fur blueprint shell lost contract token: " + token);
             Assertions.False(source.Contains(

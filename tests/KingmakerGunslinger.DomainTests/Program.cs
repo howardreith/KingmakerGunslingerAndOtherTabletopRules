@@ -3899,7 +3899,7 @@ namespace KingmakerGunslinger.DomainTests
                 runtime.Contains("IsPartyInCombat") &&
                 runtime.Contains("Gunsmith's Kit") &&
                 blueprint.Contains("\"Instantaneous\"") &&
-                blueprint.Contains("Wrecked"),
+                blueprint.Contains("A wrecked firearm needs a full rest"),
                 "Repair is not a prompt, exact-item, out-of-combat Broken-only atomic action with a rest-only Wrecked route.");
             Assertions.True(legacy.Contains("Hidden = true") &&
                 legacy.Contains("ActionBarAutoFillIgnored = true") &&
