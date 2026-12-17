@@ -8,6 +8,7 @@ The custom target-hover panel is retired. Native targeting and the Reload Firear
 Gunsmithing grants one Craft Ammunition menu with the four existing recipes as pinnable variants.
 The wallet is granted separately so adding it does not replace the four recipe facts that earlier action bars reference.
 See the [original playtest record](evidence/gun-chemist/PLAYTEST-2.md) for the release reproduction and C1.
+The [C3 final-hit and next-order comparison](evidence/gun-chemist/PR290-ORDERS.md) covers all twelve retained sequences and the real-time crossbow and pistol controls.
 Previous qualification records below describe their original builds.
 
 Stable release follow-up · [c28 corrections and test limits](evidence/gun-chemist/PR288-CLOSEOUT.md) · [Gun Chemist development results](evidence/gun-chemist/PR288-FINAL.md) · [41-row worksheet](evidence/gun-chemist/PR288-WORKSHEET.md). The accepted successor, real party rest, migrated slots and both five-provider class screens have native observations. Cursor and device evidence is tracked separately. [Earlier c22 and c23 results](evidence/gun-chemist/PR288-C22.md) retain the original timings and failures.
