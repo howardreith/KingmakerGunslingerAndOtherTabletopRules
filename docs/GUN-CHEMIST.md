@@ -1,8 +1,13 @@
 # Gun Chemist: mission record
 
+**[Charge on reload](evidence/gun-chemist/RELOADS.md) · 17 December, after 0.0.212.**
+Infuse Reloads pays on the first successful reload of the round across both pistols.
+With Fast Ordnance, Infuse Full Attack pays for every successful manual or selected automatic reload.
+An existing paid round keeps its effect and deadline. Preparing a bullet grants no extra firing permission.
+
 **[Third playtest verification](evidence/gun-chemist/PLAYTEST-3.md) · 17 December.** The owner superseded F18.
 A legal replacement remains part of the running full attack. Individual reloads and shots still require the exact current target,
-item and hand. A successful infusion blocks a second standalone purchase that round, even before discharge. Ordinary loading remains available.
+item and hand. The 0.0.212 limit on standalone Full purchases is historical. The clarification above supersedes it.
 A withheld paid shot keeps its expiry and no longer sends a round-limit banner.
 
 **[Second playtest](evidence/gun-chemist/PR290.md) · 16 December.** The selected Reload Firearm action now follows the current infusion
@@ -127,8 +132,8 @@ class grit alone.
   ammunition identity stays in the separate state token. Before any reload loads an empty item, a leftover layer is
   dropped, so an ordinary load can never inherit one.
 - **Discharge.** At the attack roll, a live layer on the fired item moves to that exact `RuleAttackWithWeapon` as an
-  immutable snapshot, and the wielder's one-round marker is set. A second live shot in the same round is withheld
-  before it fires: forced miss, nothing consumed, the item keeps its round and layer. An expired or invalid layer is
+  immutable snapshot, and the wielder's one-round marker is set. Outside a continuing Fast Ordnance sequence,
+  the wielder must wait before firing another live shot. Its gun keeps both the round and its infusion. An expired or invalid layer is
   dropped (logged once) and the base round fires ordinarily.
 - **Delivery.** In the resolve postfix, after the weapon damage, one fire packet of `Nd6 + Int` (pre-rolled with the
   engine's dice, so resistance applies once). It carries no attack roll, so it is never multiplied by a critical or
