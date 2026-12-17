@@ -5407,8 +5407,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create(
                     hasDance ? "KMG.ExpandedSummoning.Pixie.CombatTraits.WithDance.Description" :
                         "KMG.ExpandedSummoning.Pixie.CombatTraits.Description",
-                    "The pixie has DR 10/cold iron and spell resistance 15. It carries 16 sleep arrows. A hit deals no damage but puts the target to sleep unless it succeeds at a DC 15 Will save." +
-                    (hasDance ? " It can also cast Irresistible Dance once per summoning." : "")),
+                    SummonActionTooltipPolicy.PixieTraits(hasDance)),
                 null);
         }
 

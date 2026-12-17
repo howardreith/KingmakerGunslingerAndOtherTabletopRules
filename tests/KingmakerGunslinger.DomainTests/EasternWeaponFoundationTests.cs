@@ -139,12 +139,15 @@ namespace KingmakerGunslinger.DomainTests
                     "Eastern generic blueprint source contract is missing: " + token);
             Assertions.True(source.Contains(
                     "The long, narrow blade of a nodachi measures a full four feet.") &&
-                !source.Contains("brace against a charge"),
+                source.Contains("item.Description.IndexOf(\"Brace\""),
                 "Nodachi must override inherited Brace donor copy with concise local text.");
             string named = File.ReadAllText(Path.Combine(root, "src",
                 "KingmakerGunslinger", "Blueprints",
                 "EasternWeaponNamedBlueprints.cs"));
-            Assertions.False(named.Contains(": string.Empty;"),
+            Assertions.True(named.Contains("Describe(spec)") &&
+                named.Contains("EasternWeaponItemAccess.DescribeItem(EasternWeaponCatalog.RequireCategory(spec.Family))") &&
+                source.Contains("EasternWeaponNamedBlueprints.Flavor(spec)") &&
+                source.Contains("spec.Symbol + \".Description\""),
                 "Named eastern weapons must not inherit donor descriptions when no bespoke mechanic applies.");
             foreach (string text in new[] {
                 "A warm shimmer travels along its polished edge.",

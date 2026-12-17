@@ -409,26 +409,8 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(ability,
                 LocalizationService.Create(symbol + ".Name", title),
                 LocalizationService.Create(symbol + ".Description",
-                    LimitedSpellDescription(title) + " Usable " + (frequency ?? "once per summoning") +
+                    SummonActionTooltipPolicy.LimitedSpellDescription(title) + " Usable " + (frequency ?? "once per summoning") +
                     " at caster level " + casterLevel + "."), ability.Icon);
-        }
-
-        private static string LimitedSpellDescription(string title)
-        {
-            switch (title)
-            {
-                case "Call Lightning": return "Call down a bolt of lightning. Each later bolt costs a standard action and uses a remaining bolt. A Reflex save halves the electricity damage.";
-                case "Chain Lightning": return "Strike one enemy with lightning that arcs to nearby enemies. Each target takes 15d6 electricity damage. A Reflex save halves the damage. Spell resistance applies.";
-                case "Heal": return "Restore 130 hit points to a living creature and cure many conditions. Against undead, the spell deals positive energy damage instead (Will half).";
-                case "Blade Barrier": return "Create a wall of whirling blades. Creatures passing through it, including allies, take 13d6 damage. A Reflex save halves the damage.";
-                case "Cure Light Wounds": return "Restore 1d8+5 hit points to a living creature or deal that much positive energy damage to an undead creature (Will half).";
-                case "See Invisibility": return "The deva can see invisible creatures as though they were visible.";
-                case "Charm Person": return "Charm one humanoid for up to 7 hours without spending a bard spell slot. A Will save negates the effect and spell resistance applies. The charm ends if the lillend disappears or if she or an apparent ally threatens the target.";
-                case "Fear": return "Frighten creatures in a cone. A successful Will save leaves them shaken instead. Spell resistance applies.";
-                case "Cause Fear": return "Frighten one living creature with 5 or fewer Hit Dice for 1d4 rounds. A successful Will save leaves it shaken for 1 round. Spell resistance applies.";
-                case "Stinking Cloud": return "Fill an area with noxious fumes. Living creatures in the cloud, including allies, must succeed at a Fortitude save or become nauseated.";
-                default: return title + ".";
-            }
         }
 
         private static void Sprint29CallLightning(

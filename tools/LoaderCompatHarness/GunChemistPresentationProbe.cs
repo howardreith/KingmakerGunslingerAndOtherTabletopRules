@@ -287,6 +287,14 @@ namespace KmgLoaderCompatHarness
             return texts;
         }
 
+        internal static bool MatchesRulesText(string text, string expected)
+        {
+            if (!text.Contains(expected)) return false;
+            if (!char.IsDigit(expected[expected.Length - 1])) return true;
+            return System.Text.RegularExpressions.Regex.IsMatch(text,
+                System.Text.RegularExpressions.Regex.Escape(expected) + @"(?![\d–-])");
+        }
+
         private IEnumerable<object> CaptureRulesTip(TooltipTrigger trigger, string key, string expected,
             JObject rows, JArray photos)
         {
@@ -319,8 +327,7 @@ namespace KmgLoaderCompatHarness
                 }
                 rows[key + "Texts"] = new JArray(facts);
                 foreach (object w in CaptureGc(photos, "rules-" + key)) yield return w;
-                Expect(facts.Any(t => t.Contains(expected) &&
-                    (!expected.Contains("natural 1") || !t.Contains(expected + "–"))),
+                Expect(facts.Any(t => MatchesRulesText(t, expected)),
                     key + " visible tooltip missing " + expected);
             }
             finally { trigger.ShowTooltipManual(false); trigger.OnPointerExit(null); }

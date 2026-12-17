@@ -1727,6 +1727,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("alternate-summoning.composition-canonical-consistent", AlternateSummoningCompositionTests.CanonicalMustBeConsistent),
             Case("expanded-summoning.merge-conflicts", SummonPublicationPolicyTests.MergeDeduplicatesExistingAndRejectsConflicts),
             Case("expanded-summoning.native-reconciliation", SummonPublicationPolicyTests.NativeDuplicateCatalogIsExact),
+            Case("expanded-summoning.display-order-effects", SummonPublicationPolicyTests.SummonEffectsFollowThePublishedAbilities),
             Case("expanded-summoning.display-order", SummonPublicationPolicyTests.DisplayOrderIsQuantityThenCreatureName),
             Case("expanded-summoning.alphabetical-mephit-labels", SummonAlphabeticalMenuTests.FamilyFirstMephitsFollowTheirDisplayedNames),
             Case("alternate-summoning.alphabetical-every-family-tier", SummonAlphabeticalMenuTests.EveryAlternateMenuMatchesTheCanonicalOrder),

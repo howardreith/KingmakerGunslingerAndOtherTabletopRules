@@ -38,5 +38,20 @@ foreach ($case in $cases) {
     $count++
     "PASS $name $($case['name'].ToString()) accepted=$actual"
 }
+$ruleReader = $type.GetMethod('MatchesRulesText', [Reflection.BindingFlags]'Static,NonPublic')
+$single = 'Misfire on a natural 1'
+$range = $single + [char]0x2013 + '5'
+foreach ($sample in @(
+    @{ text=$single; wanted=$single; accept=$true },
+    @{ text=$range; wanted=$single; accept=$false },
+    @{ text=$range; wanted=$range; accept=$true },
+    @{ text=($range+'0'); wanted=$range; accept=$false },
+    @{ text='Misfire value 0'; wanted=$single; accept=$false }
+)) {
+    $accepted = $ruleReader.Invoke($null, [object[]]@($sample.text, $sample.wanted))
+    if ($accepted -ne $sample.accept) { throw "Incorrect misfire range match for $($sample.text)" }
+    $count++
+    "PASS MatchesRulesText $($sample.text) for $($sample.wanted) accepted=$accepted"
+}
 if ($count -lt 70) { throw 'Incomplete mutation set' }
 "Completed $count offline reader checks. Synthetic controls do not establish native behavior."

@@ -15,6 +15,57 @@ namespace KingmakerGunslinger.Summoning
     /// </summary>
     internal static class SummonActionTooltipPolicy
     {
+        internal static string AstralSpellDescription(string suffix)
+        {
+            const string prefix = "At will, the astral deva can ";
+            const string level = " Caster level 13.";
+            switch (suffix)
+            {
+                case "Aid": return prefix + "give an ally 1d8+10 temporary hit points and a +1 morale bonus on attack rolls and saves against fear." + level;
+                case "DispelMagic": return prefix + "try to end one ongoing spell on a creature with a caster level check." + level;
+                case "HolyAura": return prefix + "give allies a +4 deflection bonus to AC, a +4 resistance bonus on saves and spell resistance 25 against evil spells and spells cast by evil creatures. Evil creatures that strike a warded ally in melee risk blindness (Fortitude negates)." + level;
+                case "HolyWord": return prefix + "speak a holy word. Non-good creatures in the area, including allies, can be deafened, blinded, paralyzed or killed depending on their Hit Dice. A Will save can lessen the effects. Spell resistance applies." + level;
+                case "Invisibility": return prefix + "turn invisible. Attacking ends the spell. The deva can cast this spell only on itself." + level;
+                case "RemoveCurse": return prefix + "attempt a caster level check against each curse affecting a creature. Success ends that curse." + level;
+                case "RemoveDisease": return prefix + "attempt a caster level check against each disease affecting a creature. Success cures that disease." + level;
+                case "RemoveFear": return prefix + "suppress fear in allies and grant a +4 morale bonus on saves against fear." + level;
+                default: return prefix + "cast this spell." + level;
+            }
+        }
+
+        internal static string LimitedSpellDescription(string title)
+        {
+            switch (title)
+            {
+                case "Call Lightning": return "Call down a bolt of lightning. Each later bolt costs a standard action and uses a remaining bolt. A Reflex save halves the electricity damage.";
+                case "Chain Lightning": return "Strike one enemy with lightning that arcs to nearby enemies. Each target takes 15d6 electricity damage. A Reflex save halves the damage. Spell resistance applies.";
+                case "Heal": return "Restore 130 hit points to a living creature and cure many conditions. Against undead, the spell deals positive energy damage instead (Will half).";
+                case "Blade Barrier": return "Create a wall of whirling blades. Creatures passing through it, including allies, take 13d6 damage. A Reflex save halves the damage.";
+                case "Cure Light Wounds": return "Restore 1d8+5 hit points to a living creature or deal that much positive energy damage to an undead creature (Will half).";
+                case "See Invisibility": return "The deva can see invisible creatures as though they were visible.";
+                case "Charm Person": return "Charm one humanoid for up to 7 hours without spending a bard spell slot. A Will save negates the effect and spell resistance applies. The charm ends if the lillend disappears or if she or an apparent ally threatens the target.";
+                case "Fear": return "Frighten creatures in a cone. A successful Will save leaves them shaken instead. Spell resistance applies.";
+                case "Cause Fear": return "Frighten one living creature with 5 or fewer Hit Dice for 1d4 rounds. A successful Will save leaves it shaken for 1 round. Spell resistance applies.";
+                case "Stinking Cloud": return "Fill an area with noxious fumes. Living creatures in the cloud, including allies, must succeed at a Fortitude save or become nauseated.";
+                default: return title + ".";
+            }
+        }
+
+        internal static string PixieTraits(bool hasDance)
+        {
+            return "The pixie has DR 10/cold iron and spell resistance 15. It carries 16 sleep arrows. A hit deals no damage but puts the target to sleep unless it succeeds at a DC 15 Will save." +
+                (hasDance ? " It can also cast Irresistible Dance once per summoning." : "");
+        }
+
+        internal static string ProtectiveAura(bool recipient, bool control)
+        {
+            if (recipient)
+                return "While within 20 feet of the deva, you gain a +4 deflection bonus to AC and a +4 resistance bonus on saves against evil creatures. Spells and spell-like abilities of 3rd level or lower cast from outside the aura cannot affect you." +
+                    (control ? " Evil creatures cannot charm, dominate or otherwise take control of you. Existing control continues." : "");
+            return "All creatures within 20 feet, even enemies, gain a +4 deflection bonus to AC and a +4 resistance bonus on saves against evil creatures. Spells and spell-like abilities of 3rd level or lower cast from outside the aura cannot affect those inside." +
+                (control ? " Those inside are also protected against new mental control by evil creatures. Existing control continues." : "");
+        }
+
         /// <summary>Both actions are instantaneous movements: no Duration row.</summary>
         internal const string InstantaneousDuration = "";
 

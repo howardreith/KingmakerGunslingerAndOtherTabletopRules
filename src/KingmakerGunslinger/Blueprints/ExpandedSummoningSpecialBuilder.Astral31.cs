@@ -292,24 +292,6 @@ namespace KingmakerGunslinger.Blueprints
                 holySmite, dispelEvil[0] };
         }
 
-        private static string AstralSpellDescription(string suffix)
-        {
-            const string prefix = "At will, the astral deva can ";
-            const string level = " Caster level 13.";
-            switch (suffix)
-            {
-                case "Aid": return prefix + "give an ally 1d8+10 temporary hit points and a +1 morale bonus on attack rolls and saves against fear." + level;
-                case "DispelMagic": return prefix + "try to end one ongoing spell on a creature with a caster level check." + level;
-                case "HolyAura": return prefix + "give allies a +4 deflection bonus to AC, a +4 resistance bonus on saves and spell resistance 25 against evil spells and spells cast by evil creatures. Evil creatures that strike a warded ally in melee risk blindness (Fortitude negates)." + level;
-                case "HolyWord": return prefix + "speak a holy word. Non-good creatures in the area, including allies, can be deafened, blinded, paralyzed or killed depending on their Hit Dice. A Will save can lessen the effects. Spell resistance applies." + level;
-                case "Invisibility": return prefix + "turn invisible. Attacking ends the spell. The deva can cast this spell only on itself." + level;
-                case "RemoveCurse": return prefix + "attempt a caster level check against each curse affecting a creature. Success ends that curse." + level;
-                case "RemoveDisease": return prefix + "attempt a caster level check against each disease affecting a creature. Success cures that disease." + level;
-                case "RemoveFear": return prefix + "suppress fear in allies and grant a +4 morale bonus on saves against fear." + level;
-                default: return prefix + "cast this spell." + level;
-            }
-        }
-
         private static BlueprintAbility ConfigureAstralAtWillNativeSpell(
             LibraryScriptableObject library,
             IDictionary<string, BlueprintScriptableObject> bySymbol,
@@ -324,7 +306,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(ability,
                 LocalizationService.Create(symbol + ".Name", title),
                 LocalizationService.Create(symbol + ".Description",
-                    AstralSpellDescription(suffix)), ability.Icon);
+                    SummonActionTooltipPolicy.AstralSpellDescription(suffix)), ability.Icon);
             return ability;
         }
 
@@ -754,12 +736,10 @@ namespace KingmakerGunslinger.Blueprints
                 throw new InvalidOperationException("Astral protective aura must end on emitter death.");
             BlueprintUnitFactAccess.Resolve().Configure(carrier, AstralProtectiveAuraTitle(),
                 LocalizationService.Create(Astral31Prefix + "ProtectiveCarrier.Description",
-                    AstralAuraDescription), null);
+                    SummonActionTooltipPolicy.ProtectiveAura(false, false)), null);
             // The recipient text is registered once by BindArchonMagicCircle,
             // after the canonical circle's startup configuration is known.
         }
-
-        private const string AstralAuraDescription = "All creatures within 20 feet, even enemies, gain a +4 deflection bonus to AC and a +4 resistance bonus on saves against evil creatures. Spells and spell-like abilities of 3rd level or lower cast from outside the aura cannot affect those inside.";
 
         private static Kingmaker.Localization.LocalizedString AstralProtectiveAuraTitle()
         {
@@ -768,15 +748,13 @@ namespace KingmakerGunslinger.Blueprints
 
         private static void ConfigureAstralProtectiveRecipientText(BlueprintBuff carrier, BlueprintBuff recipient, bool circleControl)
         {
-            string protection = circleControl ?
-                " Evil creatures cannot charm, dominate or otherwise take control of you. Existing control continues." : "";
             if (circleControl)
                 BlueprintUnitFactAccess.Resolve().Configure(carrier, AstralProtectiveAuraTitle(),
                     LocalizationService.Create(Astral31Prefix + "ProtectiveCarrier.WithControl.Description",
-                        AstralAuraDescription + " Those inside are also protected against new mental control by evil creatures. Existing control continues."), null);
+                        SummonActionTooltipPolicy.ProtectiveAura(false, true)), null);
             BlueprintUnitFactAccess.Resolve().Configure(recipient, AstralProtectiveAuraTitle(),
                 LocalizationService.Create(Astral31Prefix + "ProtectiveRecipient.Description",
-                    "While within 20 feet of the deva, you gain a +4 deflection bonus to AC and a +4 resistance bonus on saves against evil creatures. Spells and spell-like abilities of 3rd level or lower cast from outside the aura cannot affect you." + protection), null);
+                    SummonActionTooltipPolicy.ProtectiveAura(true, circleControl)), null);
         }
     }
 }

@@ -105,6 +105,38 @@ namespace KingmakerGunslinger.DomainTests
 
         // Owner decision of 2026-11-10 supersedes the earlier name-first rule:
         // base multiplicity leads, then the family-first name, then identity.
+        internal static void SummonEffectsFollowThePublishedAbilities()
+        {
+            foreach (bool enabled in new[] { false, true })
+            {
+                string pixie = SummonActionTooltipPolicy.PixieTraits(enabled);
+                Assertions.True(pixie.Contains("16 sleep arrows") && pixie.Contains("DC 15 Will") &&
+                    pixie.Contains("Irresistible Dance once per summoning") == enabled,
+                    "Only a pixie with Dance should advertise it.");
+                foreach (bool recipient in new[] { false, true })
+                {
+                    string aura = SummonActionTooltipPolicy.ProtectiveAura(recipient, enabled);
+                    Assertions.True(aura.Contains("cast from outside") &&
+                        aura.Contains("Existing control continues.") == enabled &&
+                        aura.Contains("even enemies") != recipient,
+                        "Check control, source of the spell and aura perspective.");
+                }
+            }
+            string[] atWill = { "Aid", "DispelMagic", "HolyAura", "HolyWord", "Invisibility",
+                "RemoveCurse", "RemoveDisease", "RemoveFear" };
+            string[] effects = atWill.Select(SummonActionTooltipPolicy.AstralSpellDescription).ToArray();
+            Assertions.True(effects.Distinct().Count() == atWill.Length &&
+                effects.All(text => text.StartsWith("At will") && text.Contains("Caster level 13.")) &&
+                effects[4].Contains("only on itself"), "Distinct, levelled deva effects with self-only Invisibility.");
+            string[] limited = { "Call Lightning", "Chain Lightning", "Heal", "Blade Barrier", "Cure Light Wounds",
+                "See Invisibility", "Charm Person", "Fear", "Cause Fear", "Stinking Cloud" };
+            string[] descriptions = limited.Select(SummonActionTooltipPolicy.LimitedSpellDescription).ToArray();
+            Assertions.True(descriptions.Distinct().Count() == limited.Length &&
+                limited.All(name => SummonActionTooltipPolicy.LimitedSpellDescription(name) != name + ".") &&
+                descriptions[6].Contains("without spending a bard spell slot") &&
+                descriptions[9].Contains("including allies"), "Innate charm and dretch cloud need their own rules.");
+        }
+
         internal static void DisplayOrderIsQuantityThenCreatureName()
         {
             Assertions.Equal("Summons one celestial dire rat to fight at your side.",
