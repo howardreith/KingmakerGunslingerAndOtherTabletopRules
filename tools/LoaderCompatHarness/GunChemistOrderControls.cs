@@ -2393,7 +2393,16 @@ namespace KmgLoaderCompatHarness
                         setup=setup.Replace('E','O');
                         row["setup"]=setup;
                     }
-                    if(mode=="autoPaid")foreach(var w in EligiblePreparation(actor,row,"openingWindow"))yield return w;
+                    // Forward autoPaid buys at the opening reload, so Basic must be available.
+                    // Reversed keeps this round's purchase from the main pistol: the off hand's
+                    // reload is then ordinary and the scarce third attack is the limit.
+                    if(mode=="autoPaid" && !reverse)foreach(var w in EligiblePreparation(actor,row,"openingWindow"))yield return w;
+                    if(mode=="autoPaid" && reverse)
+                    {
+                        row["reversedPurchaseKept"]=PreparationSpent(actor);
+                        row["reversedAllowanceFree"]=!UsedAllowance(actor);
+                        Expect(PreparationSpent(actor) && !UsedAllowance(actor),key+" reversed keeps the paid Basic purchase");
+                    }
                     row["initialUses"]=initial;
                     row["preparedUses"]=chemist?Uses(actor):0;
                     row["preparedStock"]=stock.Counts();

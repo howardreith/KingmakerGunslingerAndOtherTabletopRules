@@ -490,12 +490,15 @@ namespace KmgLoaderCompatHarness
             bool grit=mode=="grit";
             string a=zero?(grit?"Empty":"Loaded · Paper · Ordinary"):reverse?"Loaded · Paper · Infused":"Empty";
             string b=zero||reverse?"Empty":"Loaded · Paper · Infused";
-            string count=zero?(grit?"×0":"1 shot"):reverse?"×2":"1 shot";
-            string why=zero?"Free a hand to reload.":
-                reverse?"No ammunition left.":"One infused shot per round.";
             // Current decisions price each hand from the facts at that estimate. At zero
             // grit the recorded free-hand check is the handling; otherwise holstering is.
             int stock=(int?)row["stock"]?["paperCartridges"] ?? 0;
+            // With no paper, the empty pistol's failed reload is the first limit and its
+            // own reason is shown; the loaded pistol still fires its one shot.
+            bool dry=decision && !zero && stock<=0;
+            string count=zero?(grit?"×0":"1 shot"):reverse && !dry?"×2":"1 shot";
+            string why=zero?"Free a hand to reload.":dry?"No paper cartridges.":
+                reverse?"No ammunition left.":"One infused shot per round.";
             bool handling=zero ? (bool?)row["zeroFree"]==true : (bool?)row["handling"]==true;
             string cost=decision ? ReloadCost24('E',stock,handling) : "Free";
             string expected=count+" · Main hand · "+a+"\nNext reload · Paper · "+cost+"\nOff hand · "+b+

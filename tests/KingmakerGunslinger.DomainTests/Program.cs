@@ -2421,6 +2421,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.purchase-before-discharge", GunChemistFastOrdnanceTests.ChargeAtEachEligibleLoad),
             Case("gun-chemist.reload-preview-forecast", GunChemistFastOrdnanceTests.ReloadPreviewForecastsThePurchase),
             Case("gun-chemist.reload-preview-weapon", GunChemistFastOrdnanceTests.ReloadPreviewNeedsALegalReload),
+            Case("gun-chemist.autopaid-fixture-plans", GunChemistFastOrdnanceTests.AutoPaidFixtureStatesPlanAsLabelled),
             Case("gun-chemist.fast-ordnance-chain-continues", GunChemistFastOrdnanceTests.ChainContinuesForTheCurrentStep),
             Case("gun-chemist.infuse-full-attack", GunChemistFastOrdnanceTests.OnlyAuthorizedLoadsCanSpend),
             Case("gun-chemist.infusion-modes-exclusive", GunChemistFastOrdnanceTests.InfusionModesAreExclusive),

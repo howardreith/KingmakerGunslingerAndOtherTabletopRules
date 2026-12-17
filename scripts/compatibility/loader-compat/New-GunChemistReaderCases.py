@@ -638,9 +638,13 @@ for key, mode, setup, paper, free, costs, why, count in [
         ("zeroCursor", "grit", "EE", 2, False, (U, U), "Free a hand to reload.", "×0"),
         ("zeroCursor", "regain", "OE", 2, False, (U, U), "Free a hand to reload.", "1 shot"),
         ("cursor", "autoPaid", "EP", 1, True, (F, F), "One infused shot per round.", "1 shot"),
-        ("cursor", "autoPaid", "EP", 0, True, (U, U), "One infused shot per round.", "1 shot")]:
-    first = "Empty" if mode == "grit" else "Loaded · Paper · Ordinary" if key == "zeroCursor" else "Empty"
-    second = "Empty" if key == "zeroCursor" else "Loaded · Paper · Infused"
+        # No paper: the empty main pistol's failed reload is the first limit, with its own reason.
+        ("cursor", "autoPaid", "EP", 0, True, (U, U), "No paper cartridges.", "1 shot"),
+        # Reversed keeps this round's Basic purchase: the off reload is ordinary, the third attack lacks paper.
+        ("cursor", "autoPaid", "PE", 1, True, (F, F), "No ammunition left.", "×2")]:
+    first = ("Empty" if mode == "grit" else "Loaded · Paper · Ordinary" if key == "zeroCursor" else
+             "Loaded · Paper · Infused" if setup == "PE" else "Empty")
+    second = "Empty" if key == "zeroCursor" or setup == "PE" else "Loaded · Paper · Infused"
     label = (count + " · Main hand · " + first + "\nNext reload · Paper · " + costs[0] + "\nOff hand · " + second +
              "\nNext reload · Paper · " + costs[1] + "\n" + why)
     row = {"setup": setup, "stock": dict(paperCartridges=paper), "handling": True, "zeroFree": free,
@@ -649,6 +653,15 @@ for key, mode, setup, paper, free, costs, why, count in [
     stale = deepcopy(row)
     stale[key + "Decision"]["label"] = label.replace("· " + costs[0], "· " + (F if costs[0] == U else U))
     check("CurrentHands22", key + " " + mode + " stock " + str(paper) + " old price", stale, [key, mode], False)
+    if key == "cursor":
+        for wrong_why, wrong_count in (("One infused shot per round.", "1 shot"), ("No paper cartridges.", count),
+                                       ("No ammunition left.", count), (why, "×2" if count == "1 shot" else "1 shot")):
+            if (wrong_why, wrong_count) == (why, count):
+                continue
+            stale = deepcopy(row)
+            stale[key + "Decision"]["label"] = wrong_count + label[len(count):].replace("\n" + why, "\n" + wrong_why)
+            check("CurrentHands22", key + " " + setup + " stock " + str(paper) + " says " + wrong_count + ", " + wrong_why,
+                  stale, [key, mode], False)
 for test, reason, count in [("both-off", "Both pistols are Wrecked.", "×0"), ("both-on", "Both pistols are Wrecked.", "×0"),
                             ("empty", "No paper cartridges.", "×0"), ("limb", "Only non-firearm attacks are available.", "1 attack"),
                             ("class", "This character cannot fire this weapon right now.", "×0")]:

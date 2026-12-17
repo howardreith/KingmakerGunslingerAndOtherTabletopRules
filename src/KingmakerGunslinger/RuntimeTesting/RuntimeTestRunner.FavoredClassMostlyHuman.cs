@@ -802,6 +802,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                         if (!chosen || fcb == null)
                             failures.Add(ancestry.Definition.RaceName + (isTrait ? " Mostly Human" : " standard") +
                                 (chosen ? " bonus menu did not open" : " favored class choice failed"));
+                        // The requested ancestry must still be on the preview after the other
+                        // choices are filled; a rejected trait replaced by Standard is not a visit.
+                        BlueprintFeature other = isTrait ? ancestry.Standard : ancestry.Trait;
+                        bool applied = (bool?)row["ancestrySelected"] == true && controller.Preview.HasFact(choice) &&
+                            !controller.Preview.HasFact(other);
+                        row["ancestryApplied"] = applied;
+                        if (!applied)
+                            failures.Add(ancestry.Definition.RaceName + (isTrait ? " Mostly Human" : " standard") +
+                                " requested ancestry was not applied");
                         string[] offered = fcb == null ? new string[0] : gunslingerPairs.Where(pair =>
                             FavoredClassLevelUpHarness.CanSelect(controller, fcb, pair.Full) ||
                             (pair.Partial != null && FavoredClassLevelUpHarness.CanSelect(controller, fcb, pair.Partial)))
@@ -847,8 +856,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     }
                     rows.Add(row);
                 }
-            int visits = rows.OfType<JObject>().Select(row => (string)row["race"] + "/" + (string)row["choice"])
-                .Distinct().Count();
+            int visits = rows.OfType<JObject>().Where(row => (bool?)row["ancestryApplied"] == true)
+                .Select(row => (string)row["race"] + "/" + (string)row["choice"]).Distinct().Count();
             if (rows.Count != 8 || visits != 8)
                 failures.Add("expected 8 distinct Gunslinger visits, observed " + rows.Count + " (" + visits + " distinct)");
             return rows;

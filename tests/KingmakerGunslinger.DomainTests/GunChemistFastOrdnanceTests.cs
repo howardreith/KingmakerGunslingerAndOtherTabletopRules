@@ -131,6 +131,47 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        // The autoPaid fixture: main, off, main with one use and Basic only. The label
+        // reader cannot tell which purchase state the fixture made, so plan both here.
+        internal static void AutoPaidFixtureStatesPlanAsLabelled()
+        {
+            var order = new[] { KingmakerGunslinger.Firing.PlannedAttackHand.Primary,
+                KingmakerGunslinger.Firing.PlannedAttackHand.Secondary, KingmakerGunslinger.Firing.PlannedAttackHand.Primary };
+            System.Func<int, bool, KingmakerGunslinger.Firing.HandResources> hand = (rounds, free) =>
+                new KingmakerGunslinger.Firing.HandResources(rounds, true, free, false);
+            foreach (var row in new[]
+            {
+                // Infused main, empty off: this round's Basic purchase already made (the reversed fixture).
+                new { Why = "reversed, Basic paid", MainLoaded = 1, OffLoaded = 0, MainPaid = true, OffPaid = false, Bought = true,
+                    Paper = 1, MainFree = true, Shots = 2, Limit = KingmakerGunslinger.Firing.AttackLimit.Supply,
+                    Text = "No ammunition left.", Uses = 0, Spent = 1 },
+                // The same pistols with the window reopened: the off reload buys a shot it cannot fire.
+                new { Why = "reversed, Basic available", MainLoaded = 1, OffLoaded = 0, MainPaid = true, OffPaid = false, Bought = false,
+                    Paper = 1, MainFree = true, Shots = 1, Limit = KingmakerGunslinger.Firing.AttackLimit.Paid,
+                    Text = "One infused shot per round.", Uses = 0, Spent = 0 },
+                // Empty main, infused off, one spare: the main reload buys and fires; the off round must wait.
+                new { Why = "forward, one spare", MainLoaded = 0, OffLoaded = 1, MainPaid = false, OffPaid = true, Bought = false,
+                    Paper = 1, MainFree = true, Shots = 1, Limit = KingmakerGunslinger.Firing.AttackLimit.Paid,
+                    Text = "One infused shot per round.", Uses = 1, Spent = 1 },
+                // No paper: the main pistol cannot reload, so its own reason is shown and the off round fires.
+                new { Why = "forward, no paper", MainLoaded = 0, OffLoaded = 1, MainPaid = false, OffPaid = true, Bought = false,
+                    Paper = 0, MainFree = false, Shots = 1, Limit = KingmakerGunslinger.Firing.AttackLimit.Reload,
+                    Text = "No paper cartridges.", Uses = 0, Spent = 0 },
+            })
+            {
+                var budget = new KingmakerGunslinger.Firing.OrdnanceBudget(row.MainPaid, row.OffPaid, false, false, false,
+                    InfusionMode.NextReload, 1, row.Bought);
+                var plan = KingmakerGunslinger.Firing.DualFirearmAttackPlanPolicy.PlanFullAttack(order,
+                    hand(row.MainLoaded, row.MainFree), hand(row.OffLoaded, true), row.Paper, false, budget);
+                Assertions.Equal(row.Shots, plan.AvailableCount, row.Why + ": shots");
+                Assertions.Equal(row.Limit, plan.Limit, row.Why + ": first limit");
+                Assertions.Equal(row.Text, KingmakerGunslinger.Firing.AttackPreviewText.Limit(plan, false, false, false,
+                    "No paper cartridges."), row.Why + ": reason");
+                Assertions.Equal(row.Uses, plan.NewUses, row.Why + ": projected uses");
+                Assertions.Equal(row.Spent, plan.SuppliesSpent, row.Why + ": projected paper");
+            }
+        }
+
         internal static void ChainContinuesForTheCurrentStep()
         {
             Assertions.True(FastOrdnanceRules.ContinuesChain(true, true, true, true, true), "same full attack, same target");
