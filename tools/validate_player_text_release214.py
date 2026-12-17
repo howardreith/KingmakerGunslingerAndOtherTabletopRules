@@ -20,6 +20,13 @@ LEDGER = 'blueprints/blueprints.json'
 INFO = 'Info.json'
 PROPS = 'Directory.Build.props'
 METADATA = {INFO, PROPS, ASSEMBLY}
+# Test-only release-branch commit: six source-text contracts outside the focused
+# review filter still named the wording PR #295 replaced. Behaviour is unchanged.
+TEST_CONTRACTS = {
+    'tests/KingmakerGunslinger.DomainTests/' + name for name in (
+        'ModelDVendorTests.cs', 'BrownFurArchetypePlanTests.cs', 'TeleportationBlueprintContractTests.cs',
+        'FirearmFeatIconTests.cs', 'Program.cs', 'Sprint29Tests.cs')
+}
 PRODUCT_PATHS = ('src', 'tests', 'assets', 'assets-source', 'blueprints', 'scripts', INFO, PROPS)
 RELEASED_ENTRIES = 8013
 ADDED_ENTRIES = 0
@@ -42,7 +49,7 @@ def validate():
     require(git('rev-parse', 'v0.0.213^{commit}').strip() == RELEASED, 'Unexpected v0.0.213 source')
     require(git('merge-base', '--is-ancestor', PRODUCT, 'HEAD') == '', 'Missing player-text merge')
     changed = set(git('diff', '--name-only', PRODUCT, '--', *PRODUCT_PATHS).splitlines())
-    require(changed == METADATA, f'Unexpected release metadata delta {sorted(changed)}')
+    require(changed == METADATA | TEST_CONTRACTS, f'Unexpected release metadata delta {sorted(changed)}')
     require(not git('ls-files', '--others', '--exclude-standard', '--', *PRODUCT_PATHS), 'Untracked product or build inputs')
     for path in METADATA:
         expected = git('show', f'{PRODUCT}:{path}').replace(PREVIOUS_LABEL, LABEL).replace(PREVIOUS, VERSION)

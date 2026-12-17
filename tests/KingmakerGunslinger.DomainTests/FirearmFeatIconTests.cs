@@ -132,7 +132,7 @@ namespace KingmakerGunslinger.DomainTests
             string nativePresentation = File.ReadAllText(Path.Combine(root, "src",
                 "KingmakerGunslinger", "Feats", "NativeFirearmFeatIntegration.cs"));
             Assertions.True(nativePresentation.Contains("new FeatureParam(parameter)") &&
-                nativePresentation.Contains("displayName, parameter.Description, null,") &&
+                nativePresentation.Contains("displayName, FirearmFeatBlueprints.WeaponDescription(featIndex, kinds[index]), null,") &&
                 nativePresentation.Contains("displayName.Substring(0, 1)"),
                 "Native firearm menu must retain blueprint parameters and select P/M/B text.");
             foreach (string token in new[] { "Draw-SelectorField",

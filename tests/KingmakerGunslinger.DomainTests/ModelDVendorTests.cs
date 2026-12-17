@@ -274,16 +274,18 @@ namespace KingmakerGunslinger.DomainTests
             // Owner-authorized refresh (2026-11-22, v0.0.194 release): PR #199 deliberately reads authored
             // (stored) item weight instead of the Bag of Tricks-patched Weight getters in this file and in the
             // MagicFirearm, BasicAmmunition, EasternWeapon and ElvenBranchedSpear pins below.
-            AssertHash(Source("Blueprints/ProductionFirearmBlueprints.cs"), "5e361f221c85ca32ce378ed005416f873965d981f09bf407763ccb3d8438190f", "Blueprints/ProductionFirearmBlueprints.cs");
-            AssertHash(Source("Blueprints/MagicFirearmBlueprints.cs"), "6f0a071ea6493ef513f1b9d07eec46c06f30c3734818d8b4f4a89da8be7c7a8c", "Blueprints/MagicFirearmBlueprints.cs");
-            AssertHash(Source("Blueprints/BasicAmmunitionBlueprints.cs"), "4c7a7041d5e00ac65b7177fdb27da053070c58ad1cf2135862076c06cb8af988", "Blueprints/BasicAmmunitionBlueprints.cs");
+            // PR #295 rewrote only description and flavor strings in the seven firearm, ammunition,
+            // gunsmithing and weapon files below (reviewed as player text). Identity and economics are unchanged.
+            AssertHash(Source("Blueprints/ProductionFirearmBlueprints.cs"), "d7c2035be5b6fcc9ef63a844e4c6bd97a4891400625f3173eee22a45e4e3fbcf", "Blueprints/ProductionFirearmBlueprints.cs");
+            AssertHash(Source("Blueprints/MagicFirearmBlueprints.cs"), "e5f99006a20e81a0e93d371bb5c5747f4677f8867a026d198581e709299b87c4", "Blueprints/MagicFirearmBlueprints.cs");
+            AssertHash(Source("Blueprints/BasicAmmunitionBlueprints.cs"), "501401eeef5d44447a5886a781125dee93c58df80d37ad4753c2049e52224438", "Blueprints/BasicAmmunitionBlueprints.cs");
             // Gun Chemist E2 updates only localized four-recipe descriptions in these two pinned sources.
-            AssertHash(Source("Blueprints/GunsmithingSupplyBlueprints.cs"), "deca169cce18be33b35721241936289fce680057b60699c454890085c98ebd37", "Blueprints/GunsmithingSupplyBlueprints.cs");
-            AssertHash(Source("Blueprints/GunsmithingCraftingBlueprints.cs"), "63131178fd869cb9e0f57223eb2f459ce82bf088dd85a49a05f643481ce0cf63", "Blueprints/GunsmithingCraftingBlueprints.cs");
-            AssertHash(Source("Blueprints/EasternWeaponBlueprints.cs"), "a6cf5565751e29febeede852b9eb088516facc9b517b514dc87ca878faa4f5cf", "Blueprints/EasternWeaponBlueprints.cs");
+            AssertHash(Source("Blueprints/GunsmithingSupplyBlueprints.cs"), "bc1a53838a0111c3ad97b40c225e69c1b5304fcf9d64d77af338b6412d12eb74", "Blueprints/GunsmithingSupplyBlueprints.cs");
+            AssertHash(Source("Blueprints/GunsmithingCraftingBlueprints.cs"), "3ff48d6e03a048eb8f381d35f578afd3b26b94a9d17fedb50e940069e753913a", "Blueprints/GunsmithingCraftingBlueprints.cs");
+            AssertHash(Source("Blueprints/EasternWeaponBlueprints.cs"), "197fb470e6477108b7fce3e68be0aa52a490aac0f9dbd8bbe5c0291ccfc9860b", "Blueprints/EasternWeaponBlueprints.cs");
             // Owner-authorized refresh (2026-11-22, v0.0.193 release): PR #195 deliberately configures the owned
             // spear's profile explicitly and validates its effective values in this file.
-            AssertHash(Source("Blueprints/ElvenBranchedSpearBlueprints.cs"), "c0e344828d3c240a558fafaf6e9ce02f05b0616ed06d04e6b7b215b8096fad71", "Blueprints/ElvenBranchedSpearBlueprints.cs");
+            AssertHash(Source("Blueprints/ElvenBranchedSpearBlueprints.cs"), "fb2e1f754e58b9198493fbabc83abcf13cfefbfdc916decc5380c06860e6877a", "Blueprints/ElvenBranchedSpearBlueprints.cs");
         }
         private static void AssertHash(string source, string expected, string path)
         {

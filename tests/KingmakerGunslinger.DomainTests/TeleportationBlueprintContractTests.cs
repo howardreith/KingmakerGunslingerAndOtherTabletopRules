@@ -34,7 +34,7 @@ namespace KingmakerGunslinger.DomainTests
                 "ability.ActionBarAutoFillIgnored = true", "ability.MaterialComponent = new BlueprintAbility.MaterialComponentData()",
                 "ability.CanTargetPoint = false", "ability.CanTargetSelf = true", "ability.CanTargetEnemies = false",
                 "ability.CanTargetFriends = false", "ability.AvailableMetamagic = 0", "ability.SpellResistance = false",
-                "new BlueprintComponent[] { school, checker }", "value.GetType() != typeof(SpellListComponent)", "GameModeType.GlobalMap", "Teleport Without Error" })
+                "new BlueprintComponent[] { school, checker }", "value.GetType() != typeof(SpellListComponent)", "GameModeType.GlobalMap", "without risk of a mishap or an off-target landing" })
                 Assertions.True(factory.Contains(token), "Strategic blueprint contract missing " + token);
             string bootstrap = File.ReadAllText("src/KingmakerGunslinger/Bootstrap/BlueprintBootstrap.cs");
             Assertions.True(bootstrap.Contains("teleportationRegistry = new BlueprintRegistry") &&
