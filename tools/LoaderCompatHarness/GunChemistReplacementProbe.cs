@@ -221,21 +221,18 @@ namespace KmgLoaderCompatHarness
                     click["commands"]=new JArray(actor.Commands.Raw.Concat(actor.Commands.Queue)
                         .Where(c=>c!=null).Select(c=>log.Snapshot(c)));
                     Game.Instance.IsPaused=false;
-                    double until=Time.realtimeSinceStartup+4;
+                    double until=Time.realtimeSinceStartup+9;
                     while(Time.realtimeSinceStartup<until && n==log.Events.Count(e=>(string)e["event"]=="reload"))
                     {
                         yield return null;
-                        if(Game.Instance.IsPaused && actor.IsInCombat && click["combatPause"]==null)
-                        {
-                            click["combatPause"]=Time.frameCount;
-                            Game.Instance.IsPaused=false;
-                        }
                     }
                     Game.Instance.IsPaused=true;
                     foreach(var w in Frames(6))yield return w;
                     click["end"]=Now();
-                    click["paused"]=Game.Instance.IsPaused;
+                    click["completed"]=n+1==log.Events.Count(e=>(string)e["event"]=="reload");
                     away.InsertItem(held);
+                    if(!(bool)click["completed"])
+                        throw new InvalidOperationException("manual slot did not load the requested weapon before timeout");
                 }
                 follow=null;
                 var loads=log.Events.Where(e=>(string)e["event"]=="reload").ToArray();
@@ -256,7 +253,7 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        private IEnumerator<object> ReplacementSeries(bool pilot, bool edges=false, bool preloadOnly=false)
+        private IEnumerator<object> ReplacementSeries(bool pilot, bool edges=false, bool preloadOnly=false, bool manualOnly=false)
         {
             Game.Instance.IsPaused=true;
             var rows=new JObject();
@@ -271,7 +268,10 @@ namespace KmgLoaderCompatHarness
             var toggles=(System.Collections.IDictionary)Member(set,"ConversionToggles");
             var direction=actor.OrientationDirection;
             var centre=actor.Position;
-            var survivor=Dummy(actor,centre+direction*6.7f);
+            // During manual preparation there must be no pending enemy,
+            // initiative roll or combat-entry pause. The trace uses the actor
+            // as a health witness only. No enemy is passed to the command.
+            var survivor=pilot?actor:Dummy(actor,centre+direction*6.7f);
             rows["isolated"]=IsolateAttackWitnesses(actor,survivor);
             var photos=new JArray();
             rows["photos"]=photos;
@@ -309,15 +309,14 @@ namespace KmgLoaderCompatHarness
                     if(group.ToggleState) group.OnClick();
                     if(pilot)
                     {
-                        // Let automatic combat entry and its native pause happen
-                        // before submitting the first of the two manual commands.
-                        Fight(actor,survivor);
-                        Game.Instance.IsPaused=false;
-                        foreach(var w in Frames(15)) yield return w;
-                        Game.Instance.IsPaused=true;
+                        rows["beforePairsInCombat"]=actor.IsInCombat;
+                        Expect(!actor.IsInCombat,"manual preparation unexpectedly in combat");
                         rows["input"]="MechanicActionBarSlotAbility.OnClick";
                         foreach(var w in BarPairs(actor,gun,survivor,next,full,actor.UISettings.GetSlot(2,actor),stock,rows))yield return w;
                         full.IsOn=next.IsOn=false;
+                        if(manualOnly)yield break;
+                        survivor=Dummy(actor,centre+direction*6.7f);
+                        foreach(var w in Frames(16))yield return w;
                     }
                     if(!group.ToggleState) group.OnClick();
                     foreach(var w in Frames(10))yield return w;
