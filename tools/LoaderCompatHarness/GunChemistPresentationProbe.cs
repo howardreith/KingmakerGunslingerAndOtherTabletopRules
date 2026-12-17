@@ -792,7 +792,8 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in InventoryRulesTip(chemist, pistol, "empty", "Base misfire on a natural 1", rows, photos)) yield return w;
                 SetState(pistol, WreckedEmpty());
                 foreach (object w in InventoryRulesTip(chemist, pistol, "wrecked", "Base misfire on a natural 1", rows, photos)) yield return w;
-                Expect(rows["wreckedTexts"].Values<string>().Any(t => t.Contains("· Wrecked")), "visible Wrecked condition");
+                Expect(rows["wreckedTexts"] is JArray && rows["wreckedTexts"].Values<string>()
+                    .Any(t => t != null && t.Contains("· Wrecked")), "visible Wrecked condition");
                 PrepareLoad(chemist, pistol, resource, next, true);
                 rows["live"] = ItemProof(pistol);
                 foreach (object w in InventoryRulesTip(chemist, pistol, "stable", "· Misfire value 0", rows, photos)) yield return w;

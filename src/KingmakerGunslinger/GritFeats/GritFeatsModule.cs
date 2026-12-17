@@ -337,7 +337,7 @@ namespace KingmakerGunslinger.GritFeats
             logic.GreaterFeintBuff = greaterFeintBuff;
             set.Feint.ComponentsArray = new BlueprintComponent[] { resource, firearm, targetCheck, logic };
             fields.Configure(set.Feint, LocalizationService.Create("KMG.Ability.GunTwirlingFeint.Name", "Gun Twirling Feint"),
-                LocalizationService.Create("KMG.Ability.GunTwirlingFeint.Description", "Spend 1 grit to feint with a one-handed firearm for which you have Weapon Focus." + ImprovedFeintText + " Choose a foe within 30 feet who can see you. On a successful Bluff check, the foe loses its Dexterity bonus to AC against your next melee attack before the end of your next turn. With Ranged Feint, that attack can be ranged. Mindless creatures are immune. You spend the grit even if the check fails."), twirlIcon);
+                LocalizationService.Create("KMG.Ability.GunTwirlingFeint.Description", "Spend 1 grit as a standard action to feint with a one-handed firearm for which you have Weapon Focus." + ImprovedFeintText + " Choose a foe within 30 feet who can see you. On a successful Bluff check, the foe loses its Dexterity bonus to AC against your next melee attack before the end of your next turn. With Ranged Feint, that attack can be ranged. Mindless creatures are immune. You spend the grit even if the check fails."), twirlIcon);
 
             var focus = Component<PrerequisiteFeature>("$KMG_GunTwirling_WeaponFocus");
             focus.Feature = weaponFocus;
