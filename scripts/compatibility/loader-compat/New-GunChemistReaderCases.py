@@ -542,6 +542,7 @@ if len(sys.argv) > 3:
         changed["itemsAfter"][1]["loadedRounds"] = int(replaces)
         check("PaidHandBoundary293", key + " wrong offhand", changed, [replaces], False)
         if replaces:
+            changed = deepcopy(x)
             changed["commits"] = changed["commits"][:1]
             changed["paidSequence"] = changed["paidSequence"][:1]
         else:
