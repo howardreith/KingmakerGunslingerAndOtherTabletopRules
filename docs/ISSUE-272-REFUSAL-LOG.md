@@ -13,7 +13,10 @@ character a dictionary keyed by the exact route (ordinal comparison). Each route
 and a 64-bit suppressed count. Only a written line clears its own route's count. The interval and the
 backwards-clock rule come from `FirearmUsePolicy.ShouldWarn`. These are unchanged: the banner clock (one per
 character, across routes), null-unit logging, the `use.denied-no-grit` event and its fields, and the
-`Denied`/`LoggedRefusals` counters. The new rule writes a subset of the lines the old rule wrote.
+`Denied`/`LoggedRefusals` counters. Repeats on a single route behave as before. Across routes, each route now
+writes at most one line per three seconds, so switching routes no longer bypasses the interval. This can change
+which refusal produces a line. For example, with A at 0 s, B at 1 s, A at 2 s and A at 3.5 s, the old rule wrote
+lines at 0, 1 and 2 s, and the new rule writes them at 0, 1 and 3.5 s.
 
 ## Validation (development checkpoint, engine-free)
 
