@@ -13501,8 +13501,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         FirearmState.CreateEmpty()));
                 FirearmItemStateSnapshot tooltipState =
                     FirearmRuntimeState.Service.GetOrCreate(tooltipItem);
-                qualities = FirearmConditionPresentation.DescribeQualities(
-                    tooltipState.Definition, tooltipState.Repository.State);
+                qualities = FirearmQualitiesTooltipPatch.Describe(tooltipItem, tooltipState);
             }
             finally
             {
@@ -13555,13 +13554,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                         blunderbuss && rifle,
                     "transactional FirearmAssetRuntime cache plus preserved native WeaponVisualParameters fallbacks"),
                 Assertion("firearm-description-and-qualities",
-                    "no placeholder/crossbow wording; qualities identify firearm, era, handedness, capacity, range, effective misfire, and condition",
+                    "no placeholder/crossbow wording; qualities identify firearm, era, handedness, capacity, range, base misfire, and condition",
                     "descriptions=" + descriptionsRepaired + ";qualities=" + qualities,
                     descriptionsRepaired && !string.IsNullOrWhiteSpace(qualities) &&
-                        qualities.Contains("Firearm, Early, One-Handed") &&
+                        qualities.Contains("Early firearm · One-Handed") &&
                         qualities.Contains("Capacity 1") &&
-                        qualities.Contains("Misfire 5") &&
-                        qualities.Contains("Condition: Broken") &&
+                        qualities.EndsWith("Base misfire on a natural 1", StringComparison.Ordinal) &&
+                        qualities.Contains("· Broken") && qualities.Contains("Range increment") &&
                         qualities.IndexOf("<null>",
                             StringComparison.OrdinalIgnoreCase) < 0,
                     "exact production descriptions, runtime item state, and ItemQualities patch presentation"),

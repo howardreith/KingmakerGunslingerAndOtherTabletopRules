@@ -27,6 +27,9 @@ namespace KingmakerGunslinger.Blueprints
 
     internal static class LightningReloadBlueprints
     {
+        private const string ReloadDescription =
+            "Once per round, while you have at least 1 grit, you can reload one chamber as a swift action without spending grit. With a cartridge or Rapid Reload for that firearm, the action is free. Reloading doesn’t provoke attacks of opportunity, but holstering a second pistol still does.";
+
         internal const string FeatureSymbol = "KMG.Deeds.LightningReloadFeature";
         internal const string AbilitySymbol = "KMG.Deeds.LightningReloadAbility";
         internal const string UsedMarkerSymbol = "KMG.Deeds.LightningReloadUsed";
@@ -77,7 +80,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.LightningReload.Ability.Name",
                     "Lightning Reload"),
                 LocalizationService.Create("KMG.LightningReload.Ability.Description",
-                    "Once per round, while you have at least 1 grit, you can reload one chamber as a swift action without spending grit. With a cartridge or Rapid Reload for that firearm, the action is free. This reload never provokes attacks of opportunity."), null);
+                    ReloadDescription), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Personal;
             result.CanTargetSelf = true;
@@ -115,7 +118,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.LightningReload.Feature.Name",
                     "Lightning Reload"),
                 LocalizationService.Create("KMG.LightningReload.Feature.Description",
-                    "Once per round, while you have at least 1 grit, you can reload one chamber as a swift action without spending grit. With a cartridge or Rapid Reload for that firearm, the action is free. This reload never provokes attacks of opportunity."), null);
+                    ReloadDescription), null);
             return result;
         }
 

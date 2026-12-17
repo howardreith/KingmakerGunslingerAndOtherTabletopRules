@@ -63,9 +63,9 @@ namespace KingmakerGunslinger.Firing
                 case "Dragon’s Breath requires the cone action.":
                     return "Use the Dragon’s Breath action to fire this cartridge.";
                 case "No area dispel or alchemical damage. Only the splash rider applies.":
-                    return "Only the discovery’s splash effect applies. The cone cannot dispel or deal extra alchemical damage.";
+                    return "The cone cannot dispel or deal extra alchemical damage. The discovery’s splash effect still applies.";
                 case "No ordnance effect on a cone. Dispelling requires a direct hit.":
-                    return "Dispelling requires a direct hit. This cone gains no benefit from the infusion.";
+                    return "Dispelling requires a direct hit. The cone deals no extra alchemical damage.";
                 default: return value;
             }
         }

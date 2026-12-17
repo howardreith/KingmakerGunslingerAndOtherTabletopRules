@@ -366,6 +366,20 @@ namespace KmgLoaderCompatHarness
 
         // Native palette tooltip requests only. This fixture never acquires the desktop pointer.
         // The caller passes the blueprint key, not the localized display name.
+        private static bool ConeTooltipMatches(JObject proof, string advice)
+        {
+            const string standalone = "Dispelling requires a direct hit. The cone deals no extra alchemical damage.";
+            const string combined = "The cone cannot dispel or deal extra alchemical damage. The discovery’s splash effect still applies.";
+            var text = proof["visibleText"] as JArray;
+            if (text == null) return false;
+            var words = string.Join(" ", text.Values<string>());
+            bool paired = advice.StartsWith("paired-", StringComparison.Ordinal);
+            bool dragon = advice.EndsWith("-breath", StringComparison.Ordinal);
+            return words.Contains("Main hand") && words.Contains("Loaded · " + (dragon ? "Dragon’s Breath" : "Basic") + " · Infused") &&
+                words.Contains("Next reload · Dragon’s Breath") && words.Contains(paired ? combined : standalone) &&
+                !words.Contains(paired ? standalone : combined) && !words.Contains("no benefit from the infusion");
+        }
+
         private static bool ModeTooltipMatches(JObject proof, string key)
         {
             var text = proof["visibleText"] as JArray;
@@ -578,16 +592,7 @@ namespace KmgLoaderCompatHarness
                             pair?"Paper · Infused":"Basic · Infused")) && words.Contains("Next reload · "+(pair?"Basic":"Paper")) &&
                             (!pair || words.Contains("Off hand") && words.Contains("Loaded · Basic · Ordinary") &&
                                 words.Split(new[]{"Next reload · Basic"},StringSplitOptions.None).Length==3);
-                        if(advice!=null)
-                        {
-                            const string standalone="Dispelling requires a direct hit. This cone gains no benefit from the infusion.";
-                            const string combined="Only the discovery’s splash effect applies. The cone cannot dispel or deal extra alchemical damage.";
-                            bool paired=advice.StartsWith("paired-",StringComparison.Ordinal);
-                            bool dragon=advice.EndsWith("-breath",StringComparison.Ordinal);
-                            matching=words.Contains("Main hand") && words.Contains("Loaded · "+(dragon?"Dragon’s Breath":"Basic")+" · Infused") &&
-                                words.Contains("Next reload · Dragon’s Breath") && words.Contains(paired?combined:standalone) &&
-                                !words.Contains(paired?standalone:combined);
-                        }
+                        if (advice != null) matching = ConeTooltipMatches(proof, advice);
                         proof["matches"]=matching;
                         proof["textBounds"]=new JArray(visible.Select(t=>new JObject {
                             ["name"]=t.name,["size"]=t.fontSize,["truncated"]=t.isTextTruncated,
@@ -612,6 +617,7 @@ namespace KmgLoaderCompatHarness
             var expected = new[] { "craft-ammunition-menu", "paper-menu-payment",
                 "parent-palette", "parent-bar", "craft-bar-expanded", "craft-disabled",
                 "rules-basic", "rules-paper", "rules-flare", "rules-dragon", "rules-feature", "rules-kit",
+                "rules-empty", "rules-wrecked", "rules-broken", "rules-trained", "rules-broken-stowed",
                 "rules-ordinary", "rules-stable", "rules-expired", "rules-stowed", "rules-transferred", "rules-breath" };
             var names = new HashSet<string>(expected.Select(key=>"gun-chemist-ui-"+key+".png"),StringComparer.Ordinal);
             return photos.Count == names.Count && names.SetEquals(photos.Values<string>());
@@ -782,6 +788,11 @@ namespace KmgLoaderCompatHarness
                 var kit = bag.Items.First(i => i.Blueprint == craft.Kit);
                 foreach (object w in InventoryRulesTip(chemist, kit, "kit", "repair broken firearms and craft ammunition", rows, photos)) yield return w;
                 foreach (object w in InventoryRulesTip(chemist, pistol, "ordinary", "· Misfire on a natural 1", rows, photos)) yield return w;
+                SetState(pistol, EmptyNormal());
+                foreach (object w in InventoryRulesTip(chemist, pistol, "empty", "Base misfire on a natural 1", rows, photos)) yield return w;
+                SetState(pistol, WreckedEmpty());
+                foreach (object w in InventoryRulesTip(chemist, pistol, "wrecked", "Base misfire on a natural 1", rows, photos)) yield return w;
+                Expect(rows["wreckedTexts"].Values<string>().Any(t => t.Contains("· Wrecked")), "visible Wrecked condition");
                 PrepareLoad(chemist, pistol, resource, next, true);
                 rows["live"] = ItemProof(pistol);
                 foreach (object w in InventoryRulesTip(chemist, pistol, "stable", "· Misfire value 0", rows, photos)) yield return w;
@@ -798,6 +809,15 @@ namespace KmgLoaderCompatHarness
                 other.View.HandsEquipment.UpdateAll();
                 rows["otherLive"] = ItemProof(pistol);
                 foreach (object w in InventoryRulesTip(other, pistol, "transferred", "· Misfire on a natural 1–5", rows, photos)) yield return w;
+                // Use a separate ordinary round, without the transferred infusion.
+                var broken = Equip(other, Firearm("Pistol"));
+                SetState(broken, StateOf(1, "Broken"));
+                foreach (object w in InventoryRulesTip(other, broken, "broken", "· Misfire on a natural 1–5", rows, photos)) yield return w;
+                other.Descriptor.Progression.Features.AddFeature(FeatureNamed("KMG_GunTraining_Pistol"));
+                foreach (object w in InventoryRulesTip(other, broken, "trained", "· Misfire on a natural 1–3", rows, photos)) yield return w;
+                other.Body.PrimaryHand.RemoveItem(false);
+                if (!bag.Contains(broken)) bag.Add(broken);
+                foreach (object w in InventoryRulesTip(other, broken, "broken-stowed", "Base misfire on a natural 1", rows, photos)) yield return w;
                 var cone = new ItemEntityWeapon(Firearm("Blunderbuss"));
                 hand.InsertItem(cone);
                 SetState(cone, EmptyNormal());

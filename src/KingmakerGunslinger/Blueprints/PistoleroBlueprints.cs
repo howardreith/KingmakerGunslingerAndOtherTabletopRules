@@ -45,6 +45,9 @@ namespace KingmakerGunslinger.Blueprints
 
     internal static class PistoleroBlueprints
     {
+        private const string TwinShotDescription =
+            "After hitting the same enemy twice on your turn with one-handed firearms, you can spend 1 grit as a free action to knock it prone. No save or combat maneuver check is required.";
+
         internal const string ArchetypeSymbol = "KMG.Archetypes.Pistolero";
         internal const string UpCloseSymbol =
             "KMG.Archetypes.UpCloseAndDeadly";
@@ -107,7 +110,7 @@ namespace KingmakerGunslinger.Blueprints
                 LocalizationService.Create("KMG.TwinShotKnockdown.Ability.Name",
                     "Twin Shot Knockdown"),
                 LocalizationService.Create("KMG.TwinShotKnockdown.Ability.Description",
-                    "After hitting the same enemy twice on your turn with one-handed firearms, you can spend 1 grit as a free action to knock it prone. No save or combat maneuver check is required."), null);
+                    TwinShotDescription), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Close;
             result.CanTargetEnemies = true;
@@ -132,7 +135,7 @@ namespace KingmakerGunslinger.Blueprints
         private static BlueprintFeature CreateTwinShotFeature(BlueprintAbility ability)
         {
             BlueprintFeature result = CreateFeature("Twin Shot Knockdown",
-                "After two distinct one-handed firearm hits against the same target during your turn, you may spend 1 grit to knock that target prone without a save or combat maneuver check.");
+                TwinShotDescription);
             var add = ScriptableObject.CreateInstance<AddFacts>();
             add.name = "$KMG_TwinShotKnockdown_Grant";
             add.Facts = new BlueprintUnitFact[] { ability };

@@ -458,6 +458,20 @@ check("FullActionResults","interrupted early",dict(row,lifecycle=actions[:2]+[in
 reject("FullActionResults","incomplete",row,[],{"lifecycle":actions[:2],"lifecycle.0.result":"Success",
     "lifecycle.2.result":"Interrupt","lifecycle.2.command":93,"lifecycle.2.frame":1,
     "lifecycle.2.reloads":3,"plannedAttacks":2})
+alone = "Dispelling requires a direct hit. The cone deals no extra alchemical damage."
+paired = "The cone cannot dispel or deal extra alchemical damage. The discovery’s splash effect still applies."
+for action, load in (("scatter", "Basic"), ("breath", "Dragon’s Breath")):
+    for mode, accepted, rejected in (("paired", paired, alone), ("alone", alone, paired)):
+        key = mode + "-" + action
+        def cone(text, ammo=load):
+            return dict(visibleText=["Main hand · Loaded · " + ammo + " · Infused", "Next reload · Dragon’s Breath", text])
+        check("ConeTooltipMatches", key, cone(accepted), [key])
+        check("ConeTooltipMatches", key + " wrong load", cone(accepted, "Paper"), [key], False)
+        for label, invalid in (("opposite", rejected), ("both", accepted + " " + rejected),
+                               ("obsolete", "Dispelling requires a direct hit. This cone gains no benefit from the infusion."),
+                               ("missing", ""), ("cut", accepted[:-6])):
+            check("ConeTooltipMatches", key + " " + label, cone(invalid), [key], False)
+
 mode_key = "GunChemist_InfuseNextReload"
 intro = "Once per round, infuse a manual or automatic reload for one use of Alchemical Ordnance."
 tail = "Both hands share this limit. If you’ve fired an infused shot this round, wait until next round to infuse another. Later reloads in a full attack use ordinary ammunition. Right-click Reload Firearm to reload automatically."
@@ -475,11 +489,13 @@ check("ModeTooltipMatches","wrong key",tooltip,["GunChemist_InfuseFullAttack"],F
 check("ModeTooltipMatches","old ending",dict(visibleText=[intro]),[mode_key],False)
 check("ModeTooltipMatches","cut short",dict(visibleText=[intro+" "+tail[:-10]]),[mode_key],False)
 rules = ["gun-chemist-ui-rules-"+key+".png" for key in
-         ("basic","paper","flare","dragon","feature","kit","ordinary","stable","expired","stowed","transferred","breath")]
+         ("basic","paper","flare","dragon","feature","kit","empty","wrecked","broken","trained","broken-stowed","ordinary","stable","expired","stowed","transferred","breath")]
 menu = ["gun-chemist-ui-craft-ammunition-menu.png","gun-chemist-ui-paper-menu-payment.png"]
 check("RulesPhotoSet","missing new views",dict(screenshots=rules+menu),[],False)
 menu += ["gun-chemist-ui-"+k+".png" for k in ("parent-palette","parent-bar","craft-bar-expanded","craft-disabled")]
 check("RulesPhotoSet","wallet and rules",dict(screenshots=rules+menu),[])
+for state in ("empty", "wrecked", "broken", "trained", "broken-stowed"):
+    check("RulesPhotoSet","missing "+state,dict(screenshots=[f for f in rules+menu if not f.endswith("-rules-"+state+".png")]),[],False)
 check("RulesPhotoSet","old set",dict(screenshots=rules),[],False)
 check("RulesPhotoSet","duplicate",dict(screenshots=rules+menu[:-1]+[menu[0]]),[],False)
 check("RulesPhotoSet","wrong image",dict(screenshots=rules+menu[:-1]+["unrelated.png"]),[],False)

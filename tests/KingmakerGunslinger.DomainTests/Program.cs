@@ -3919,13 +3919,23 @@ namespace KingmakerGunslinger.DomainTests
                 !rifleBroken.Contains("−2") && !rifleBroken.Contains("explosion"), "Broken penalties depend on the weapon.");
             string normalQualities = FirearmConditionPresentation.DescribeQualities(
                 pistol, FirearmState.CreateEmpty());
+            foreach (var condition in new[] { FirearmCondition.Normal, FirearmCondition.Broken, FirearmCondition.Wrecked })
+            {
+                var empty = new FirearmState(FirearmState.CurrentSchemaVersion, 0, null, condition);
+                Assertions.False(FirearmConditionPresentation.HasShot(empty), "Never evaluate a shot without a round.");
+                Assertions.True(FirearmConditionPresentation.DescribeQualities(pistol, empty)
+                    .EndsWith("Base misfire on a natural 1"), "An empty pistol reports its definition only.");
+            }
             string brokenQualities = FirearmConditionPresentation.DescribeQualities(
-                pistol, FirearmStateMachine.ApplyMisfireDamage(
-                    FirearmState.CreateEmpty()));
-            Assertions.True(normalQualities.Contains("Base misfire"), "no invented wielder for an unheld item");
-            Assertions.True(FirearmConditionPresentation.DescribeQualities(pistol, FirearmState.CreateEmpty(), 0).Contains("Misfire value 0"),
+                pistol, FirearmStateMachine.ApplyMisfireDamage(FirearmState.CreateEmpty()));
+            var loaded = new FirearmState(FirearmState.CurrentSchemaVersion, 1,
+                FirearmStateTokenCatalog.DiagnosticLeadBall, FirearmCondition.Normal);
+            Assertions.True(FirearmConditionPresentation.DescribeQualities(pistol, loaded, 0).Contains("Misfire value 0"),
                 "zero is a real effective threshold");
-            string dragonPreview = FirearmConditionPresentation.DescribeQualities(pistol, FirearmState.CreateEmpty(), 2, true);
+            var breath = new FirearmState(FirearmState.CurrentSchemaVersion, 1,
+                ReloadAmmunitionProfileCatalog.DragonsBreathCartridge.LoadedAmmunition, FirearmCondition.Normal);
+            string dragonPreview = FirearmConditionPresentation.DescribeQualities(
+                FirearmDefinitions.CreateEarlyBlunderbuss(), breath, 2, true);
             Assertions.True(dragonPreview.Contains("either damage die") && !dragonPreview.Contains("Misfire on a natural"),
                 "Dragon's Breath has a raw-die rule instead of the ordinary threshold");
             Assertions.True(normalQualities.Contains("Early firearm · One-Handed") &&
@@ -3933,10 +3943,22 @@ namespace KingmakerGunslinger.DomainTests
                 normalQualities.Contains("· Normal") &&
                 !normalQualities.Contains("<null>"),
                 "Normal firearm qualities are incomplete.");
-            Assertions.True(brokenQualities.Contains("Base misfire on a natural 1–5") &&
-                brokenQualities.Contains("· Broken") &&
-                !brokenQualities.Contains("<null>"),
-                "Broken firearm qualities are incomplete.");
+            Assertions.True(brokenQualities.EndsWith("Base misfire on a natural 1", StringComparison.Ordinal) &&
+                brokenQualities.Contains("· Broken") && !brokenQualities.Contains("<null>"),
+                "A stowed Broken pistol still has a base misfire value of 1.");
+            var loadedBroken = new FirearmState(FirearmState.CurrentSchemaVersion, 1,
+                FirearmStateTokenCatalog.DiagnosticLeadBall, FirearmCondition.Broken);
+            Assertions.True(FirearmConditionPresentation.HasShot(loadedBroken) &&
+                FirearmConditionPresentation.DescribeQualities(pistol, loadedBroken).EndsWith("Base misfire on a natural 1"),
+                "A loaded but stowed pistol has no wielder-specific modifiers.");
+            foreach (bool trained in new[] { true, false })
+            {
+                int threshold = EffectiveFirearmMisfireValuePolicy.Evaluate(pistol.MisfireValue,
+                    loadedBroken.Condition, trained, loadedBroken.LoadedAmmunition, 0);
+                string card = FirearmConditionPresentation.DescribeQualities(pistol, loadedBroken, threshold);
+                Assertions.True(card.EndsWith(trained ? "Misfire on a natural 1–3" : "Misfire on a natural 1–5"),
+                    "Training changes the effective Broken penalty, never the base.");
+            }
             Assertions.Throws<ArgumentNullException>(() =>
                 FirearmConditionPresentation.DescribeQualities(null,
                     FirearmState.CreateEmpty()),

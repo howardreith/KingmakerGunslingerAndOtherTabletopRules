@@ -78,8 +78,13 @@ namespace KingmakerGunslinger.GritFeats
             internal BlueprintUnitFact[] ClassGrit;
         }
 
-        internal const string GunTwirlingDescription =
-            "Spend 1 grit as a standard action to feint with a one-handed firearm for which you have Weapon Focus. If you succeed at a Bluff check against a foe within 30 feet who can see you, it loses its Dexterity bonus to AC against your next melee attack before the end of your next turn.\n\nWith Ranged Feint, that attack can be ranged. You spend the grit even if the check fails. You need no ammunition.\n\nWith Quick Draw and at least 1 grit, you can also holster a one-handed firearm as a free action. Holstering still provokes attacks of opportunity.\n\nThe DC is 10 + the target’s base attack bonus + its Wisdom modifier, or 10 + its Perception bonus if trained and higher. Increase the DC by 4 for nonhumanoids or by 8 for creatures with Intelligence 1–2. Mindless creatures are immune.\n\nRequires Dazzling Display, Weapon Focus and the grit class feature.";
+        private static string ImprovedFeintText
+        {
+            get { return ImprovedFeint != null ? " With Improved Feint, this takes a move action." : string.Empty; }
+        }
+
+        internal static string GunTwirlingDescription =>
+            "Spend 1 grit as a standard action to feint with a one-handed firearm for which you have Weapon Focus." + ImprovedFeintText + " If you succeed at a Bluff check against a foe within 30 feet who can see you, it loses its Dexterity bonus to AC against your next melee attack before the end of your next turn.\n\nWith Ranged Feint, that attack can be ranged. You spend the grit even if the check fails. You need no ammunition.\n\nWith Quick Draw and at least 1 grit, you can also holster a one-handed firearm as a free action. Holstering still provokes attacks of opportunity.\n\nThe DC is 10 + the target’s base attack bonus + its Wisdom modifier, or 10 + its Perception bonus if trained and higher. Increase the DC by 4 for nonhumanoids or by 8 for creatures with Intelligence 1–2. Mindless creatures are immune.\n\nRequires Dazzling Display, Weapon Focus and the grit class feature.";
 
         internal static void Install(ModContext context)
         {
@@ -332,7 +337,7 @@ namespace KingmakerGunslinger.GritFeats
             logic.GreaterFeintBuff = greaterFeintBuff;
             set.Feint.ComponentsArray = new BlueprintComponent[] { resource, firearm, targetCheck, logic };
             fields.Configure(set.Feint, LocalizationService.Create("KMG.Ability.GunTwirlingFeint.Name", "Gun Twirling Feint"),
-                LocalizationService.Create("KMG.Ability.GunTwirlingFeint.Description", "Spend 1 grit to feint with a one-handed firearm for which you have Weapon Focus. Choose a foe within 30 feet who can see you. On a successful Bluff check, the foe loses its Dexterity bonus to AC against your next melee attack before the end of your next turn. With Ranged Feint, that attack can be ranged. Mindless creatures are immune. You spend the grit even if the check fails."), twirlIcon);
+                LocalizationService.Create("KMG.Ability.GunTwirlingFeint.Description", "Spend 1 grit to feint with a one-handed firearm for which you have Weapon Focus." + ImprovedFeintText + " Choose a foe within 30 feet who can see you. On a successful Bluff check, the foe loses its Dexterity bonus to AC against your next melee attack before the end of your next turn. With Ranged Feint, that attack can be ranged. Mindless creatures are immune. You spend the grit even if the check fails."), twirlIcon);
 
             var focus = Component<PrerequisiteFeature>("$KMG_GunTwirling_WeaponFocus");
             focus.Feature = weaponFocus;

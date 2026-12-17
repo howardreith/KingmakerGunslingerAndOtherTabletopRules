@@ -15,8 +15,9 @@ namespace KingmakerGunslinger.Firearms
             Actions.ExactEquippedFirearmContext held;
             string reason;
             int? threshold = null;
-            if (owner != null && owner.Unit != null &&
-                Actions.ExactEquippedFirearmResolver.TryResolveItem(owner, weapon, out held, out reason))
+            if (FirearmConditionPresentation.HasShot(state) && owner != null && owner.Unit != null &&
+                Actions.ExactEquippedFirearmResolver.TryResolveItem(owner, weapon, out held, out reason) &&
+                held.EffectiveCondition != FirearmCondition.Wrecked)
             {
                 var kind = held.Definition.Kind;
                 var live = GunChemist.GunChemistRuntime.PreviewLayer(weapon);
@@ -26,7 +27,7 @@ namespace KingmakerGunslinger.Firearms
                     GunChemist.GunChemistRuntime.MisfireAdjustment(owner.Unit, live, state.LoadedAmmunition, kind));
             }
             return FirearmConditionPresentation.DescribeQualities(snapshot.Definition, state, threshold,
-                weapon != null && GunChemist.CartridgeResolutionRuntime.HoldsDragonsBreath(weapon));
+                threshold.HasValue && CartridgeResolutionRuntime.HoldsDragonsBreath(weapon));
         }
 
         [HarmonyPrefix]

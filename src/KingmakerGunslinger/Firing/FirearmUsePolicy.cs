@@ -114,6 +114,12 @@ namespace KingmakerGunslinger.Firing
             return shotWithheld && !(mainHandAttackRemains && offHandAttackRemains);
         }
 
+        internal static string ScatterWarning(string reason)
+        {
+            return reason == null || reason == "Equip exactly one marked firearm."
+                ? "Equip a blunderbuss to use Scatter Shot." : reason;
+        }
+
         internal static string DeniedMessage(string characterName, string firearmName)
         {
             return (string.IsNullOrEmpty(characterName) ? "This character" : characterName) + " needs " +

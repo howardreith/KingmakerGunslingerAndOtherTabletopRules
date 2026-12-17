@@ -62,7 +62,7 @@ namespace KingmakerGunslinger.Scatter
 
         public string GetReason()
         {
-            return _reason ?? "Equip a loaded blunderbuss to use Scatter Shot.";
+            return Firing.FirearmUsePolicy.ScatterWarning(_reason);
         }
 
         public override IEnumerator<AbilityDeliveryTarget> Deliver(

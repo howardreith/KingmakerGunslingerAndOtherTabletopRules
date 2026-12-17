@@ -46,7 +46,7 @@ namespace KingmakerGunslinger.Scatter
                     caster, out firearm, out reason)) return false;
             if (firearm.Definition.Kind != FirearmKind.Blunderbuss ||
                 !firearm.Definition.IsScatter)
-            { reason = "Equip a blunderbuss to use Scatter Shot."; return false; }
+            { reason = Firing.FirearmUsePolicy.ScatterWarning(null); return false; }
             if (!Firing.FirearmUseEligibility.MayFire(caster.Unit))
             {
                 reason = Firing.FirearmUsePolicy.DeniedMessage(caster.Unit.CharacterName, firearm.Weapon.Name);
