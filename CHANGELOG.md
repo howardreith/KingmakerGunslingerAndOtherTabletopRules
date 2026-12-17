@@ -1,3 +1,10 @@
+## 0.0.211 - Gun Chemist reloads and crafting
+
+- Automatic Reload Firearm now follows the current infusion mode and discovery choices across encounters. Turning off infusion leaves ordinary automatic reloading active. A paid load keeps its effect and expiry.
+- Targeting uses the native cursor. Reload Firearm retains its per-hand load and price information.
+- Craft Ammunition groups all four recipes. Existing shortcuts and the shared crafting allowance are preserved. Flare and Dragon's Breath remain player-manufactured only.
+- Preserves all 8,012 released blueprint entries and adds one menu. See the [player guide](docs/GUN-CHEMIST-PLAYER-GUIDE.md) and [release notes](docs/RELEASE-NOTES-0.0.211.md).
+
 ## 0.0.210 - Gun Chemist
 
 - Choose Gun Chemist at your first Alchemist level with Gunslinger content enabled. Alchemical Ordnance replaces bombs. You can prepare one round, infuse opening reloads or use Fast Ordnance for eligible full attacks.
