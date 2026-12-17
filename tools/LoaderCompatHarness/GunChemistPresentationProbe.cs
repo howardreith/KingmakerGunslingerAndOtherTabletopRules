@@ -400,7 +400,10 @@ namespace KmgLoaderCompatHarness
             var words = text.Values<string>().Where(t => !string.IsNullOrEmpty(t))
                 .Select(t => string.Join(" ",t.Split((char[])null,StringSplitOptions.RemoveEmptyEntries))).ToArray();
             if (words.Any(w => w.Contains("same target") || w.Contains("Next reload · ") || w.Contains("one daily use") ||
-                w.Contains("first eligible") || w.Contains("Later reloads in the same full attack"))) return false;
+                w.Contains("first eligible") || w.Contains("Later reloads in the same full attack") ||
+                w.IndexOf("wait until next round to infuse", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                w.Contains("Later reloads in a full attack use ordinary ammunition") ||
+                w.Contains("infuse each reload during the same full attack"))) return false;
             bool isFull = key == "GunChemist_InfuseFullAttack";
             return (isFull || key == "GunChemist_InfuseNextReload") &&
                 words.Any(w => w.Contains(isFull ? full : basic)) &&

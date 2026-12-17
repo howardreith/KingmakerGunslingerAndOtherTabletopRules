@@ -484,6 +484,14 @@ for key, current, other, old in [(mode_key, basic, full, intro+" "+tail), (full_
     for why, words in [("obsolete", old), ("swapped",other), ("short",current[:-12]), ("contaminated",current+" "+old)]:
         check("ModeTooltipMatches",key+" "+why,dict(visibleText=[words],truncated=[]),[key],False)
     check("ModeTooltipMatches",key+" clipped",dict(visibleText=[current],truncated=["Description"]),[key],False)
+    # A correct description must not hide a conflicting sentence from the earlier draft.
+    for label, stale in [
+        ("obsolete wait", "If you’ve fired an infused shot this round, wait until next round to infuse another."),
+        ("ordinary follow-ups", "Later reloads in a full attack use ordinary ammunition."),
+        ("full attack restriction", "You can also infuse each reload during the same full attack, even after a kill."),
+    ]:
+        check("ModeTooltipMatches", key+" appended "+label, dict(visibleText=[current+" "+stale], truncated=[]), [key], False)
+        check("ModeTooltipMatches", key+" extra "+label, dict(visibleText=[current, stale], truncated=[]), [key], False)
     for why, text in [("preview", current+" Next reload · Paper"),
                       ("wrong price", current.replace("one use","two uses"))]:
         check("ModeTooltipMatches",key+" "+why,dict(visibleText=[text],truncated=[]),[key],False)
