@@ -48,6 +48,9 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         // already rolled was restored from a save or a stashed area.
         private static readonly ConditionalWeakTable<AreaEffectEntityData, object> Seen =
             new ConditionalWeakTable<AreaEffectEntityData, object>();
+        // Areas whose view could not be built. They are not tried again on every tick.
+        private static readonly ConditionalWeakTable<AreaEffectEntityData, object> Undrawn =
+            new ConditionalWeakTable<AreaEffectEntityData, object>();
         private static bool s_faultReported;
 
         internal static BlackTentaclesBlueprintSet Blueprints { get; set; }
@@ -374,15 +377,15 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 foreach (TentacleField field in _fields)
                 {
                     AreaEffectEntityData area = _areas[field.Id];
-                    if (Ended(field) || BlackTentaclesView.For(area) != null) continue;
+                    object failed;
+                    if (Ended(field) || BlackTentaclesView.For(area) != null || Undrawn.TryGetValue(area, out failed)) continue;
                     try
                     {
                         BlackTentaclesView.Ensure(area, field.Round < 0, _units.Values.Where(unit => field.Holds(unit.UniqueId)));
                     }
                     catch (Exception exception)
                     {
-                        if (s_faultReported) continue;
-                        s_faultReported = true;
+                        Undrawn.Add(area, null);
                         Report("view.failed", "The tentacles could not be drawn; the spell's rules are unaffected.", exception);
                     }
                 }

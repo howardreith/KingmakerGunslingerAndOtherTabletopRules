@@ -423,7 +423,9 @@ namespace KmgLoaderCompatHarness
                     : value.name.IndexOf("Chainmail", StringComparison.OrdinalIgnoreCase) >= 0))
                 .OrderBy(value => value.name.Length).ThenBy(value => value.AssetGuid, StringComparer.Ordinal).FirstOrDefault();
             Record[casts ? "casterArmor" : "hostileArmor"] = armor == null ? null : armor.name;
-            if (armor != null && unit.Body.Armor.CanInsertItem(armor.CreateEntity())) unit.Body.Armor.InsertItem(armor.CreateEntity());
+            if (armor == null) return;
+            var worn = new Kingmaker.Items.ItemEntityArmor(armor);
+            if (unit.Body.Armor.CanInsertItem(worn)) unit.Body.Armor.InsertItem(worn);
         }
 
         private static string Component(BlueprintComponent value)
