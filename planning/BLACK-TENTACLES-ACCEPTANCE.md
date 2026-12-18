@@ -55,13 +55,13 @@ which is a new attack; the trace gives its time and die. `first-proof-field-end.
 | BT06 | Friendly fire and attribution | not run | E01: the ally and bystanders were treated like the foe; damage named the wizard | Caster inside the field; summon |
 | BT07 | Defenses | not run | D1. E01: current CMD, no save or resistance roll | Immune creature and natural 20 in the game |
 | BT08 | Damage | not run | E01: one event per success, none on failure | Physical DR control, range, lethal case |
-| BT09 | Restrictions | not run | E01: no movement, -4 Dexterity, -2 attack, no opportunity attacks, all restored on release | Two-hand rule not built |
-| BT10 | Concentration | not run | - | Not built |
+| BT09 | Restrictions | not run | E01: no movement, -4 Dexterity, -2 attack, no opportunity attacks, all restored on release | Two-hand rule built; native proof pending |
+| BT10 | Concentration | not run | D1 for the difficulty | Built; native proof pending |
 | BT11 | Paid escape | not run | E01: failure and success each spent one standard action; movement remained | Adjacent enemy to show no provocation |
 | BT12 | Check choice | not run | D1 | Mobility route and outsider adjustment in the game |
 | BT13 | Cancellation and spam | not run | - | Built, not yet exercised in the game |
 | BT14 | Turn-based control | not run | E01: nothing was spent until the player used the ability | Alternatives while held |
-| BT15 | Real time and enemy AI | not run | - | Not built |
+| BT15 | Real time and enemy AI | not run | - | Built; native proof pending |
 | BT16 | Freedom of Movement | not run | E01 read the native buff components | Not exercised |
 | BT17 | Immunity and size | not run | D1 | Not exercised in the game |
 | BT18 | Terrain and membership | not run | E01: terrain applied and removed with the field | Boundary, walls, storeys, flight |
@@ -71,7 +71,7 @@ which is a new attack; the trace gives its time and die. `first-proof-field-end.
 | BT22 | Other restraints | not run | - | Not exercised |
 | BT23 | Save and fresh load | not run | D1 for the restored state only | Phase 3 |
 | BT24 | Unload and return | not run | D1 for skipped rounds only | Phase 3 |
-| BT25 | Dispel and dismissal | not run | - | Dismissal not built |
+| BT25 | Dispel and dismissal | not run | D1 for the choice of field | Dismissal built; native proof pending. Dispel not exercised |
 | BT26 | Relocation and removal | not run | E01: 2 scripted relocations released only the creatures moved | Walking out, death |
 | BT27 | Expiry and cleanup | not run | D1. E01: ended 3 ms after the deadline; no hold, terrain, control or view remained | Coincident pulse and repeated casts in the game |
 | BT28 | Settings and saves | not run | - | Phase 3 |

@@ -136,23 +136,40 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
   spent exactly the standard action. After the success the creature walked 1.6 m with its remaining movement, still inside the
   field, with no new attack. The engine placed the ability in the action bar by itself.
 - **Range.** Touch, not Personal. The engine offers its single auto-use slot to Personal abilities, and using it would replace the
-  player's own choice. **Planned, Phase 2:** a separate opt-in toggle for real time, and enemy use.
+  player's own choice. Real time has a separate opt-in switch instead.
 
-### Player control, enemies and dismissal (planned for Phase 2)
+### Player control, enemies and dismissal (built in Phase 2; native proof pending)
 
+- **Attempts without actions.** Outside combat the engine charges no actions, so Break Free would be free to repeat. There each creature
+  gets one attempt per six seconds of game time. In combat only the action cost decides (domain: `attempts-without-actions`).
 - **Enemy use.** A creature that can't move already has every action with an out-of-reach target rejected
-  (`BlueprintAiAction.IsTargetValid`, through `AiMovementForbidden`). Seam: `AiBrainController.SelectAction`, when it ends without an
-  action. A held creature with its standard action then uses the same Break Free command. Any useful action the AI can still take wins.
-- **Real time.** A separate opt-in toggle, shown only while held, issues the same paid command when the creature has no order. It never
-  touches the engine's auto-use slot.
-- **Dismissal.** One temporary standard-action ability, present while the caster owns a live field.
-  - *Selection.* It is aimed at a point. The caster's own fields that contain the point are candidates. One candidate is taken. Several
-    are ordered by the distance from the point to each centre. Fields whose centres lie within half a metre of each other cannot be told
-    apart by pointing, so the one that ends first is taken, and aiming again reaches the next.
-  - *Clarity.* The candidate is highlighted during targeting, with its remaining time, before the click commits.
-  - *Limits.* Only fields whose saved caster reference is this caster are considered. Range is the spell's own range. The engine has no
-    separate rule for spoken dismissal, so a caster whose spellcasting is forbidden (`SpellCastingForbidden`) can't dismiss. Another
-    caster's field is never a candidate.
+  (`BlueprintAiAction.IsTargetValid`, through `AiMovementForbidden`). Seam: after `AiBrainController.SelectAction`. A held creature the
+  player does not command, with no command running or queued, uses the same Break Free command if it has the action. Any useful action
+  the brain finds comes first. The brain's attack action reads as unavailable when the hands could make no attack.
+- **Real time.** `Keep Breaking Free` is a switch granted only with the hold. It is off at first and goes with the hold, so each new hold
+  asks again. It waits for any order the player gave, except walking or an attack on something out of reach, which the hold makes
+  impossible. Such an unreachable attack order is replaced by the escape. It never touches the engine's auto-use slot and does nothing
+  in turn-based combat.
+- **Dismissal.** The caster has one status while any of its fields lasts. It shows when the last one ends and grants
+  `Dismiss Black Tentacles`: a standard action that provokes nothing.
+  - *Selection.* It is aimed at a point. The caster's own fields that contain the point are candidates, and the nearest centre is taken.
+    Fields whose centres lie within half a metre of each other cannot be told apart by pointing, so the one that ends first is taken,
+    and aiming again reaches the next (domain: `dismissal-choice`).
+  - *Binding.* The order remembers the field it was aimed at. If that field ends first, the order fails and no other field is touched.
+  - *Clarity.* Highlighting the candidate with its remaining time is still to be built, with the edge marking.
+  - *Limits.* Only fields whose saved caster reference is this caster are considered. Range is the engine's medium range. The engine has
+    no separate rule for spoken dismissal, so a caster whose spellcasting is forbidden (`SpellCastingForbidden`) can't dismiss.
+
+### Hands and concentration (built in Phase 2; native proof pending)
+
+- **Two hands.** Attacks with two-handed and double weapons are left out of a held creature's attack list, and so is a second weapon
+  beside the main one, with its penalty (domain: `held-hands`). A one-handed weapon held in both hands is used in one, as the engine
+  already does for spell combat. Natural attacks need one limb each and stay. If nothing is left, the command stops before its first
+  attack and the log says why. Bows and crossbows follow the engine's own two-handed flag.
+- **Concentration.** One extra check per cast, beside the engine's own for other reasons, at 10 + (caster level + 5) + the attempted
+  spell's level. It is the engine's `RuleCheckConcentration`, so its bonuses, log and displays apply. A failure loses the spell as any
+  failed check does. It covers spells, spell-like abilities and scrolls. Wands, potions, worn items and delivering a held charge are not
+  casting. If the engine's own check has already failed, no second one is made.
 
 ### Immunity and Freedom of Movement
 
@@ -244,6 +261,6 @@ candidate. The evidence index is in [BLACK-TENTACLES-ACCEPTANCE.md](BLACK-TENTAC
 
 ## Resume point
 
-Phases 0 and 1 are complete and submitted as checkpoint `phase-0-1`. The corrections its reviews asked for are made. Next:
-Phase 2, starting with the two-hand restriction, the grapple concentration check, enemy use and the real-time toggle, then dismissal.
-No lock or transaction is retained.
+Checkpoint `phase-0-1` passed in its fifth round. Phase 2 is under way. Built and domain-tested: hands, concentration, enemy use, the
+real-time switch and dismissal. Next: the native session `black-tentacles-combat`, then scenes for defenses, damage, caster loss, other
+restraints, pause, delay, cancellation and reentry. Then Phase 3. No lock or transaction is retained.
