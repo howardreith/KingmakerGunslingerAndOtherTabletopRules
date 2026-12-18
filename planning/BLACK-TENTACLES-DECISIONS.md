@@ -2,15 +2,15 @@
 
 Working record for the mission in [BLACK-TENTACLES-MISSION.md](BLACK-TENTACLES-MISSION.md). The mission is the contract.
 Each decision names its basis: **source** (decompiled 2.1.7b), **domain** (repository tests), **native** (observed in the
-game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been built.
+game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANCE.md](BLACK-TENTACLES-ACCEPTANCE.md), by the keys E01 to E11.
 
 | Context | Observed value |
 |---|---|
 | Branch, PR, base | `codex/black-tentacles`, draft PR #301, `origin/master` 54e396dac (v0.0.215) |
-| Review | Enrollment `kmg-codex-black-tentacles-20261217221020-1171`, plan `black-tentacles`, checkpoint `phase-0-1` |
+| Review | Enrollment `kmg-codex-black-tentacles-20261217221020-1171`, plan `black-tentacles`. `phase-0-1` passed in round 5; now `final` |
 | Game and loader | Kingmaker 2.1.7b, pinned UMM 0.31.1 with Harmony12 1.2.0.1 references |
 | Collisions | No symbol, key or file for this spell at the base commit; the review workflow guide mentions the mission. No competing spell in the sixteen installed mods (search scope below). No earlier branch, PR or enrollment for this spell. The GUIDs were checked against all 8,013 ledger rows; registration refuses a GUID already in the library |
-| Ledger | Five rows appended after row 8,013: Spell, Area, Held, Terrain, BreakFree |
+| Ledger | Ten rows appended after row 8,013: Spell, Area, Held, Terrain, BreakFree, KeepStruggling.Buff, KeepStruggling, Dismiss, Control, Scroll |
 
 ## Where each part lives
 
@@ -19,7 +19,11 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
 | `BlackTentaclesRules.cs` | Arithmetic and the escape choice. No engine types |
 | `TentacleField.cs` | One cast's whole saved state, read and written through a string-to-integer store |
 | `TentacleEncounter.cs` | The one pass that schedules, governs and resolves every field. No engine types |
-| `BlackTentaclesRuntime.cs` | Native adapter and the three Harmony patches |
+| `BlackTentaclesRuntime.cs` | Native adapter, the per-frame pass and its clock patches |
+| `BlackTentaclesControl.cs` | Concentration, hands, escapes without a click, enemies, dismissal |
+| `BlackTentaclesAccess.cs` | The startup gate, spell lists, scroll, supplier stock, another mod's version |
+| `BlackTentaclesGround.cs`, `BlackTentaclesFlight.cs` | Storeys, walls and floors; the optional read of Kingmaker Flight |
+| `BlackTentaclesPresence.cs` | The field's edge, the aimed dismissal's mark and time, the two sounds |
 | `BlackTentaclesComponents.cs`, `BlackTentaclesBlueprints.cs`, `BlackTentaclesModule.cs` | Cast, restraint, Break Free, blueprints and late registration |
 | `TentaclePose.cs`, `TentacleMeshBuilder.cs`, `BlackTentaclesView.cs` | Original motion, mesh and view. They read rules state only |
 
@@ -74,15 +78,15 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
   fight ends just after a late opening, the next one can follow closely on game time.
 - Game time stands still during a turn, so a turn cannot open two rounds.
 - **Native.** In the proof, rounds opened on the caster's turns and then every six seconds after the fight. There were seven, and the
-  field ended on its deadline. In both recordings that measured it, the engine moved the caster's second turn later while the field
+  field ended on its deadline. In two earlier recordings the engine moved the caster's second turn later while the field
   waited (by 1.667 s and 2.517 s; the trace does not show why). Each time the last prediction matched the turn's start exactly (0 ticks)
   and the round opened on the turn, because every tick reads the prediction afresh (also in `turn-anchor`).
 - **Native, the last moment.** With the seventh round waiting for a turn due 10 ms before the deadline, turn-based mode was switched off
-  in the game. The round opened at that moment, and the next step of the clock ended 24 ms after the deadline with no attack. Other
-  transitions, delays and pause are Phase 2 observations.
+  in the game. The round opened at that moment, and the next step of the clock ended 20 ms after the deadline with no attack. Other
+  transitions, delays and pause are in E05 and E08.
 - **Restoration (domain: `restore`).** An area object this process has not ticked, but which has already rolled, was restored.
   Windows missed while it was unloaded are skipped with no attack, and the current one gets one fresh die. Nothing happens on
-  an ordinary load, where no game time has passed. Native save, load and unload evidence is Phase 3 work.
+  an ordinary load, where no game time has passed. Native saves, loads and journeys: E06.
 
 ### Checks
 
@@ -99,7 +103,7 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
 
 - The engine has four damage types: Physical, Energy, Force and Direct. `DirectDamage` is its untyped magic. It goes through
   `RuleDealDamage` with the original caster, the spell and the area as source. Physical damage reduction does not apply to it.
-  Empower multiplies dice and bonus, Maximize fixes the die. A physical-DR control is planned for Phase 2.
+  Empower multiplies dice and bonus, Maximize fixes the die (E05 for damage reduction, E07 for both metamagics).
 
 ### Restraint
 
@@ -108,8 +112,6 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
   the hold returns it for grapples. It does not use the native Entangled or grapple parts, so neither the summon load reset nor
   the native grapple controller ever touches it.
 - Difficult terrain is a separate buff per field with the Ground descriptor. The hold deliberately does not carry that descriptor.
-- **Planned, Phase 2:** the two-hand restriction, and one grapple concentration check. The concentration check will run beside the
-  native one in `UnitUseAbility`, so an independent Entangled check is kept and this hold never borrows Entangled's DC.
 
 ### Break Free
 
@@ -138,7 +140,7 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
 - **Range.** Touch, not Personal. The engine offers its single auto-use slot to Personal abilities, and using it would replace the
   player's own choice. Real time has a separate opt-in switch instead.
 
-### Player control, enemies and dismissal (built in Phase 2; native proof in E05)
+### Player control, enemies and dismissal (E05)
 
 - **Attempts without actions.** Outside combat the engine charges no actions, so Break Free would be free to repeat. There each creature
   gets one attempt per six seconds of game time. In combat only the action cost decides (domain: `attempts-without-actions`).
@@ -156,11 +158,22 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
     Fields whose centres lie within half a metre of each other cannot be told apart by pointing, so the one that ends first is taken,
     and aiming again reaches the next (domain: `dismissal-choice`).
   - *Binding.* The order remembers the field it was aimed at. If that field ends first, the order fails and no other field is touched.
-  - *Clarity.* Highlighting the candidate with its remaining time is still to be built, with the edge marking.
+  - *Clarity.* The field that would end is the only one marked, with its remaining seconds (E07).
   - *Limits.* Only fields whose saved caster reference is this caster are considered. Range is the engine's medium range. The engine has
     no separate rule for spoken dismissal, so a caster whose spellcasting is forbidden (`SpellCastingForbidden`) can't dismiss.
 
-### Hands and concentration (built in Phase 2; native proof in E05)
+- **Beside Call of the Wild (owner decision, 2026-12-18; E10).** That mod gives every character `Dismiss Spell` (1.14.4c-2.1, ability
+  `5b21f6f7...`), and it already ends timed areas of its user. So where that ability exists, this spell grants no command of its own, and the
+  texts name Dismiss Spell. The test is the exact ability with its own action, not the mod's name, so a field can always be dismissed.
+  - *What stays that mod's.* Which area is taken, the cost and the range. It refuses a point where a creature stands, and where several timed
+    areas of the caster overlap it takes the first in the engine's list, whichever spell made it.
+  - *What this spell adds.* It reads that same choice and marks the field that would go. An order aimed at a field that ends first, or that is
+    no longer next, fails at no cost and takes nothing else. Orders aimed at other spells or at summoned creatures are not touched.
+  - *Saves.* A save from a game without Call of the Wild can hold the spell's own command. It is taken away on the first pass, and given back
+    the other way around.
+- **Without it**, the spell's own command stays, with the icon of Dismiss Spell, which is the game's Dispel Magic icon.
+
+### Hands and concentration (E05)
 
 - **Two hands.** Attacks with two-handed and double weapons are left out of a held creature's attack list, and so is a second weapon
   beside the main one, with its penalty (domain: `held-hands`). A one-handed weapon held in both hands is used in one, as the engine
@@ -174,10 +187,10 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
 ### Immunity and Freedom of Movement
 
 - The native buffs, read in the game, grant immunity to being held in place and to difficult terrain, plus a component that fails every
-  maneuver against the bearer. All of these count as unholdable, and so does general maneuver immunity. Phase 2 checks swarm and
-  incorporeal creatures.
+  maneuver against the bearer. All of these count as unholdable, and so does general maneuver immunity. Swarm and incorporeal rules are
+  features, not effects, so all three collections of a creature are read (E05).
 - A hold already in place ends automatically at the next paid escape, or at the next maintenance. The engine does not remove this
-  spell's hold when Freedom of Movement arrives, because the hold is this mod's own buff. Phase 2 verifies that.
+  spell's hold when Freedom of Movement arrives, because the hold is this mod's own buff (E05).
 
 ### Ground and flight
 
@@ -192,7 +205,8 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
 - **Choice.** Bind that one method by reflection once, if the assembly is present with that exact signature, and never write to it. An
   altitude above zero means outside, so takeoff is a departure and landing is an entry, even with no horizontal movement. If the mod or
   the method is missing, or the call fails, the ordinary rule applies.
-- **Availability.** Flight is not in the normal installation. Its lab has a 0.1.3 release build. Nothing has been run together yet.
+- **Availability.** Flight is not in the normal installation. E08 used a stand-in class with the same public method: out of reach in the air,
+  one attack on landing. The two real mods have not been run together.
 
 ### Mounted units
 
@@ -205,8 +219,8 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
   position: carried out, the rider has departed and is released; carried within the field, the rider stays held. This mod will not force a
   dismount, restrain the mount for the rider or change Mounted Combat.
 - **Costs.** Break Free is the held unit's own command, so the engine charges the actor that uses it.
-- **Availability.** Mounted Combat is not in the normal installation. Phase 3 tries its supported build in the disposable copy if it can be
-  staged; otherwise this stays an untested integration, named as such.
+- **Availability.** Mounted Combat is not in the normal installation and was not run with this spell. The two points above come from its source
+  alone: an untested integration.
 
 ### Overlapping fields
 
@@ -216,9 +230,9 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
   field. Weaker fields keep their own die, round and deadline, but never check, hold or damage that creature.
 - A newly governing cast or a true entry makes an ordinary catch without the +5. Success moves the hold; failure releases the old one.
 - When the governing field ends, its hold ends. A remaining field acts only at its own next opportunity or a true entry.
-- Domain: `overlap-order` in both delivery orders, and `overlap-takeover` with success and failure. Native overlap is Phase 3.
+- Domain: `overlap-order` in both delivery orders, and `overlap-takeover` with success and failure. Native: E07, and E08 for two casters.
 
-### Startup, settings and publication (planned for Phase 3)
+### Startup, settings and publication (E05, E06, E09, E10)
 
 | Step | Path and choice |
 |---|---|
@@ -226,17 +240,17 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
 | Setting | Key `black-tentacles`, read with `ReadDefaultOn` in `FeatureModuleSettingsStore`, with separate active and pending values in `FeatureModuleSettingsState` and a switch in `FeatureModuleUi`, as Turn Undead does. A missing key means on, so no schema change is needed |
 | New access | One gate, read once at startup. Off means no list entries, no scribing, no saved-market migration, and a caster check on the spell that refuses new casts from books and scrolls |
 | Existing casts | `BlackTentaclesRuntime` ticks, releases, ends and draws fields whatever the setting. Break Free and dismissal have no module check. A cast that is live at an off restart therefore keeps its deadline and every way out |
-| Spell lists | A `BlackTentaclesSpellListPublication` on the model of `MagicCircleSpellListPublication`: exact inserted entries, specialist lists and caches refreshed, rollback of only its own insertions. Base lists: Sorcerer/Wizard and Magus, level 4 |
-| Optional lists | After other mods have loaded, bound by exact class, book and list identity, as in `MagicCircleFinalLiveReconciler`. Levels are the mission's. Lists that inherit the Wizard list are left alone. Not yet inspected for this spell |
-| Equivalent spell | Foreign abilities named like this one are collected, then judged by their routes: a player class or archetype book's list, a variant offered there, or a feature that grants or teaches the spell. A route found means this module withdraws its entries and refuses new casts for the session, keeps old references and live fields, and logs the exact identities. No route found means the names are logged and nothing is withdrawn |
+| Spell lists | `BlackTentaclesAccess.PublishLists`: the Sorcerer/Wizard and Magus lists at level 4, the matching school copies of the Wizard list, and the features that let a character choose an extra spell. Each entry is remembered; a failure takes back exactly those |
+| Optional lists | Call of the Wild 1.14.4c-2.1, bound by exact book and list identity: Bloodrager, Psychic, Spiritualist, Summoner and Witch, all at 4. Its Summoner has the unchained progression (Haste at 3, Dimension Door at 4). Arcanist archetypes inherit. A book that does not match is left alone and logged |
+| Equivalent spell | Foreign abilities named like this one are collected, then judged by their routes: a player class or archetype book's list, a variant offered there, or a feature that grants or teaches the spell. A route found means this module publishes nothing and refuses new casts for the session, keeps old references and live fields, tells the player why, and logs the exact identities. No route found means the names are logged and nothing is withdrawn |
 | Identity collision | `BlueprintRegistry` refuses a GUID that is already in the library and the module rolls back. It never replaces a foreign object |
-| Scroll stock | The stock row stays defined in every setting, as `MagicCircleScrollVendors` does, so the engine's purchase memory stays valid. The supplier is the project's arcane one. Saved markets get one grant, recorded in the save, never a refill |
+| Scroll stock | The stock row stays defined in every setting, as `MagicCircleScrollVendors` does, so the engine's purchase memory stays valid. The supplier is the project's arcane one, five scrolls. Saved markets get one grant, recorded in the save, never a refill |
 
 **Collision search.** At the base commit, a case-insensitive search for `tentacle` over this repository's C# source, ledger, docs, tools and
 art sources found only the review workflow guide. No branch, worktree, PR or enrollment for this spell existed. The DLLs of the
 sixteen mods in the normal installation, Call of the Wild 1.14.4c-2.1 included, hold one use of the word: "tentacles" in Call of the
 Wild's description of Strong Jaw, which is no competing spell. The same search finds that mod's Freezing Sphere, so it can see spell names.
-Text built at run time and other mods are not covered, so the startup check above is still needed.
+Text built at run time and other mods are not covered, so the startup check above is needed. E09 tries it on an imitation.
 
 ## Art route
 
@@ -246,6 +260,13 @@ tentacles. The searching limbs stand in loose clumps with lanes between them. A 
 close around the legs, base first. A maintained round squeezes them. An escape loosens the tips first and then sinks them.
 A free limb leans away from any creature near it, and sinks when its root would stand underfoot, so a missed creature never looks
 held. The first native capture showed exactly that fault, with a tall limb across the creature the spell had missed.
+
+**Skin.** Near black with a grey-violet edge light. In one moonlit palace room the final films still showed it bright blue, after a
+change of paint had hardly helped. Test launches swapped one cause at a time: no glow, no reflections, a matte skin and the game's own
+creature shader all stayed blue, and switching the room's baked light probes off turned it black. That room's probes are about ten times as
+strong as the hall's and four times as blue as red. So a field reads the light where it stands (`TentaclePose.RoomLight`), takes the color
+out of clearly blue light and caps its strength. Warm, neutral and ordinary light is left to the engine, so the hall and the slope look as
+before (domain: the pose case; native: E07, E08, E09).
 
 **Edge.** The game's own area-target decal, faint while the field lasts and bright on the field a dismissal would end, with the seconds
 that remain. It follows slopes and stairs.
@@ -257,8 +278,10 @@ once per half second. A restored field is silent. Nobody has judged them by ear 
 plain arithmetic (the same rotation, checked to 14 digits), searching limbs take turns above forty frames a second, and an off-screen
 field is not drawn at all.
 
-**Icons.** Open. Entangle's icon is a stand-in on every blueprint and cannot ship. See
-[BLACK-TENTACLES-ICON-BRIEF.md](BLACK-TENTACLES-ICON-BRIEF.md).
+**Icons.** The owner supplied them on 2026-12-18 and chose which to use: the spell painting, its scroll and the generic break-grapple emblem
+([decision](../docs/evidence/black-tentacles/ICON-OWNER-DECISION.md)). Keep Breaking Free uses the repeat emblem of the same pack. The status of
+a held creature shares the spell's painting, because the pack's own one for it was not among those named. The sources are kept byte for byte,
+and the catalog lists every consumer.
 
 ### Reading the scroll
 
@@ -267,16 +290,36 @@ error sound, at no cost, when the spell needs a spot on the ground. This scroll 
 
 ## Material deviations and open decisions
 
-None proposed so far.
+None of the printed numbers was changed. These adaptations are visible to a player:
+
+| Printed spell | Here | Why |
+|---|---|---|
+| Escape Artist | Mobility, as everywhere in Kingmaker | The game has no Escape Artist |
+| The player picks the escape check | The better of grapple and Mobility is used | Same price; picking the worse one is never useful |
+| Dismissal by speaking | A standard action aimed at the field; forbidden only where spellcasting is | The game has no separate rule for speech |
+| Attack "at the beginning of your turn" | The same in turns; every six seconds without them | Real time has no turns |
+| A spread bends around corners | The game's straight line from the center | Engine limit |
+| Scroll read from the pack | From a belt slot | The game can't aim from the inventory |
+
+**For the owner to decide:**
+
+1. **The held status** shows the spell's icon. The supplied pack also has a painting of bound legs for it. Say so if that one is wanted.
+2. **Look and motion**, from the films. **Sound**, by ear in the game.
+3. Whether to try the spell beside Kingmaker Flight and Mounted Combat before a release.
 
 ## Candidates and evidence
 
-Candidates are built in a separate, clean producer worktree at the commit they name. Changes to the probe alone rerun an unchanged
-candidate. The evidence index is in [BLACK-TENTACLES-ACCEPTANCE.md](BLACK-TENTACLES-ACCEPTANCE.md).
+Candidates are built in a separate, clean producer worktree at the commit they name. The final one is `bt-final-4` at `ab2a0f6db`; every
+session E01 to E11 ran on it. The evidence index and the list of failed sessions are in the acceptance record.
+
+## Player summary
+
+Black Tentacles is a 4th-level spell for Wizards, Sorcerers and Magi, and for five Call of the Wild classes. It fills a 20-foot circle with
+grabbing tentacles that hold and crush everyone inside, friends included. Held creatures can fight with one hand, cast with a concentration
+check, or spend their action to break free. The caster can dismiss a field, and a scroll is sold by the arcane supplier. It can be switched
+off in the mod's settings. The full guide is [docs/BLACK-TENTACLES.md](../docs/BLACK-TENTACLES.md).
 
 ## Resume point
 
-Checkpoint `phase-0-1` passed in its fifth round. Phase 2 is proven in the game (E05). Phase 3 has the lists, scroll, supplier stock,
-startup setting and stand-aside rule. Next: saves, unload and return, native overlap, ordinary learning and scroll use, the setting in
-the game, metamagic, then the field's edge and dismissal highlight, sound, icons, readability and frame cost. No lock or transaction is
-retained.
+Phases 0 to 4 are built and recorded. Next: the independent `final` review, its findings if any, then finalize and stop. After that only
+the owner's decisions above remain. No lock or transaction is retained.

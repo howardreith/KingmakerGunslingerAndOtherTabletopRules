@@ -1,0 +1,207 @@
+{
+ "session": "20261218T145302Z-umm-0.31.1-black-tentacles-choices",
+ "verdict": "PASS",
+ "producerCommit": "ab2a0f6dbc291a6f619f83a3ce741b1a5a888b32",
+ "harnessDllSha256": "585f8384cbe5c04e8cd003a1b914faf8ea87f38aaf7a512b5ff55ecb265fe90b",
+ "launches": [
+  [
+   "01-black-tentacles-choices",
+   139,
+   "PASS"
+  ],
+  [
+   "02-black-tentacles-steps",
+   105,
+   "PASS"
+  ],
+  [
+   "03-black-tentacles-collision",
+   109,
+   "PASS"
+  ]
+ ],
+ "stagedMods": [
+  "KingmakerGunslinger",
+  "KmgLoaderCompatHarness"
+ ],
+ "fixture": "Invisibility is the game's own effect, added directly. The outsider is this mod's own; its maneuver bonus is lowered so that Mobility is the better method. For the last part the wizard gets +30 Strength and +20 to maneuvers. The other mod in the collision scene is an imitation planted in memory, and the product's own publication is run again on it.",
+ "scenes": {
+  "choices": {
+   "metersPerSecond": {
+    "openGround": 2.04,
+    "insideAndFree": 1.02,
+    "heldMeanwhile": false,
+    "afterwards": 2.03
+   },
+   "invisible": {
+    "held": true,
+    "heldBefore": 16,
+    "freeBefore": 70,
+    "conditions": [
+     true,
+     true
+    ],
+    "heldAfter": 18,
+    "freeAfter": 70
+   },
+   "outsiderKinds": 2,
+   "outsider": {
+    "blueprint": "KMG_Summoning_Unit_Dretch",
+    "mobility": -2,
+    "difference": 5,
+    "attempt": {
+     "event": "break-free",
+     "gameSeconds": 43261.778,
+     "unit": "object-1",
+     "resolved": true,
+     "ManeuverBonus": -58,
+     "MobilityBonus": 3,
+     "Defense": 22,
+     "Natural": 11,
+     "Total": 14,
+     "Generation": 5,
+     "Method": "Mobility",
+     "Success": false,
+     "Automatic": false
+    }
+   },
+   "inTurns": {
+    "fighterBefore": {
+     "hasStandard": true,
+     "hasMove": true,
+     "hasFullRound": true,
+     "standardCooldown": 0.0,
+     "moveCooldown": 0.0
+    },
+    "attack": {
+     "result": "Interrupt",
+     "struck": true,
+     "budget": {
+      "hasStandard": false,
+      "hasMove": true,
+      "hasFullRound": false,
+      "standardCooldown": 6.0,
+      "moveCooldown": 0.0
+     },
+     "held": true
+    },
+    "wizardBefore": {
+     "hasStandard": true,
+     "hasMove": true,
+     "hasFullRound": true,
+     "standardCooldown": 0.0,
+     "moveCooldown": 0.0
+    },
+    "spell": {
+     "result": "Success",
+     "slotSpent": true,
+     "budget": {
+      "hasStandard": false,
+      "hasMove": true,
+      "hasFullRound": false,
+      "standardCooldown": 6.0,
+      "moveCooldown": 0.0
+     },
+     "held": true
+    },
+    "escapesMade": 0
+   },
+   "numbers": {
+    "casterLevel7": {
+     "catch": 12,
+     "maintain": 17,
+     "escapeDefense": 22
+    },
+    "casterLevel9": {
+     "catch": 14,
+     "maintain": 19,
+     "escapeDefense": 24
+    }
+   }
+  },
+  "steps": {
+   "area": "JamandisMansionThroneroom",
+   "heightMeters": 0.83,
+   "skinLight": "CustomProvided",
+   "allyHeld": true
+  },
+  "collision": {
+   "before": {
+    "state": "available",
+    "open": true,
+    "listEntries": 8,
+    "links": 8,
+    "choices": 2,
+    "stockRows": 1
+   },
+   "nameOnly": {
+    "state": "available",
+    "open": true,
+    "listEntries": 8,
+    "links": 8,
+    "choices": 2,
+    "stockRows": 1,
+    "casterMayCast": true,
+    "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+    "allyStillHeld": true,
+    "othersSpellUntouched": true
+   },
+   "onAClassList": {
+    "state": "stood aside",
+    "open": false,
+    "listEntries": 0,
+    "links": 0,
+    "choices": 0,
+    "stockRows": 1,
+    "casterMayCast": false,
+    "reason": "Another mod adds its own Black Tentacles, so this version can't be cast.",
+    "allyStillHeld": true,
+    "othersSpellUntouched": true
+   },
+   "asAVariant": {
+    "state": "stood aside",
+    "open": false,
+    "listEntries": 0,
+    "links": 0,
+    "choices": 0,
+    "stockRows": 1,
+    "casterMayCast": false,
+    "reason": "Another mod adds its own Black Tentacles, so this version can't be cast.",
+    "allyStillHeld": true,
+    "othersSpellUntouched": true
+   },
+   "throughAFeature": {
+    "state": "stood aside",
+    "open": false,
+    "listEntries": 0,
+    "links": 0,
+    "choices": 0,
+    "stockRows": 1,
+    "casterMayCast": false,
+    "reason": "Another mod adds its own Black Tentacles, so this version can't be cast.",
+    "allyStillHeld": true,
+    "othersSpellUntouched": true
+   },
+   "brokenHalfway": {
+    "state": "failed",
+    "open": false,
+    "listEntries": 0,
+    "links": 0,
+    "choices": 0,
+    "stockRows": 1,
+    "casterMayCast": false,
+    "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+    "allyStillHeld": true,
+    "othersSpellUntouched": true
+   },
+   "after": {
+    "state": "available",
+    "open": true,
+    "listEntries": 8,
+    "links": 8,
+    "choices": 2,
+    "stockRows": 1
+   }
+  }
+ }
+}

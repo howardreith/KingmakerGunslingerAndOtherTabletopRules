@@ -1,0 +1,338 @@
+{
+ "session": "20261218T144459Z-umm-0.31.1-black-tentacles-fields",
+ "verdict": "PASS",
+ "producerCommit": "ab2a0f6dbc291a6f619f83a3ce741b1a5a888b32",
+ "harnessDllSha256": "585f8384cbe5c04e8cd003a1b914faf8ea87f38aaf7a512b5ff55ecb265fe90b",
+ "launches": [
+  [
+   "01-black-tentacles-overlap",
+   89,
+   "PASS"
+  ],
+  [
+   "02-black-tentacles-metamagic",
+   199,
+   "PASS"
+  ],
+  [
+   "03-black-tentacles-highlight",
+   99,
+   "PASS"
+  ],
+  [
+   "04-black-tentacles-icons",
+   78,
+   "PASS"
+  ]
+ ],
+ "stagedMods": [
+  "KingmakerGunslinger",
+  "KmgLoaderCompatHarness"
+ ],
+ "fixture": "One caster whose book is raised from level 7 to 9 between two casts. Metamagic is put on the spell directly and cast by the native rule. Dice are seeded; the foe cannot be caught.",
+ "scenes": {
+  "overlap": {
+   "takeover": {
+    "checks": 1,
+    "fields": [
+     "object-1"
+    ],
+    "maintaining": [
+     false
+    ],
+    "dealt": 1,
+    "levels": [
+     7,
+     9
+    ],
+    "release": "Superseded",
+    "holds": 1,
+    "holder": "object-1",
+    "terrain": 2
+   },
+   "weakerRound": {
+    "checks": 0,
+    "fields": [],
+    "maintaining": [],
+    "dealt": 0
+   },
+   "strongerRound": {
+    "checks": 1,
+    "fields": [
+     "object-1"
+    ],
+    "maintaining": [
+     true
+    ],
+    "dealt": 1
+   },
+   "holdAfterLeaving": 0,
+   "entry": {
+    "checks": 1,
+    "fields": [
+     "object-1"
+    ],
+    "maintaining": [
+     false
+    ],
+    "dealt": 1
+   },
+   "strongerGone": {
+    "checks": 0,
+    "fields": [],
+    "maintaining": [],
+    "dealt": 0,
+    "holds": 0,
+    "terrain": 1
+   },
+   "weakerAlone": {
+    "checks": 1,
+    "fields": [
+     "object-2"
+    ],
+    "maintaining": [
+     false
+    ],
+    "dealt": 1
+   },
+   "names": {
+    "850c6e8c-e54e-417d-9fdc-ab94cc91f032": "level 7",
+    "d51ea8e3-ba84-4106-ac29-8c18893604d9": "level 9"
+   }
+  },
+  "metamagic": {
+   "none": {
+    "allowed": true,
+    "action": "Standard",
+    "reachMeters": 13.19,
+    "casterLevel": 7,
+    "rounds": 7,
+    "damage": [
+     7,
+     7,
+     7,
+     7
+    ],
+    "dice": [
+     10,
+     12
+    ]
+   },
+   "Extend": {
+    "allowed": true,
+    "action": "Standard",
+    "reachMeters": 13.19,
+    "casterLevel": 7,
+    "rounds": 14,
+    "damage": [
+     7,
+     7,
+     7,
+     7
+    ],
+    "dice": [
+     10,
+     12
+    ]
+   },
+   "Maximize": {
+    "allowed": true,
+    "action": "Standard",
+    "reachMeters": 13.19,
+    "casterLevel": 7,
+    "rounds": 7,
+    "damage": [
+     10,
+     10,
+     10,
+     10
+    ],
+    "dice": [
+     10,
+     12
+    ]
+   },
+   "Empower": {
+    "allowed": true,
+    "action": "Standard",
+    "reachMeters": 13.19,
+    "casterLevel": 7,
+    "rounds": 7,
+    "damage": [
+     10,
+     10,
+     10,
+     10
+    ],
+    "dice": [
+     10,
+     12
+    ]
+   },
+   "Quicken": {
+    "allowed": true,
+    "action": "Swift",
+    "reachMeters": 13.19,
+    "casterLevel": 7,
+    "rounds": 7,
+    "damage": [
+     7,
+     7,
+     7,
+     7
+    ],
+    "dice": [
+     10,
+     12
+    ]
+   },
+   "Reach": {
+    "allowed": true,
+    "action": "Standard",
+    "reachMeters": 16.24,
+    "casterLevel": 7,
+    "rounds": 7,
+    "damage": [
+     7,
+     7,
+     7,
+     7
+    ],
+    "dice": [
+     10,
+     12
+    ]
+   },
+   "Heighten": {
+    "allowed": true,
+    "action": "Standard",
+    "reachMeters": 13.19,
+    "casterLevel": 7,
+    "rounds": 7,
+    "damage": [
+     7,
+     7,
+     7,
+     7
+    ],
+    "dice": [
+     10,
+     12
+    ]
+   }
+  },
+  "highlight": {
+   "soundsAfterOneCast": 3,
+   "edges": 2,
+   "labelsBefore": 0,
+   "aims": [
+    {
+     "side": -1.0,
+     "field": "object-1",
+     "labels": [
+      "Dismiss 38 s left",
+      "Dismiss 37 s left",
+      "Dismiss 36 s left"
+     ],
+     "shownAtOnce": 1,
+     "onTheAimedField": true,
+     "framesOnAnother": 0
+    },
+    {
+     "side": 1.0,
+     "field": "object-2",
+     "labels": [
+      "Dismiss 39 s left",
+      "Dismiss 38 s left",
+      "Dismiss 37 s left"
+     ],
+     "shownAtOnce": 1,
+     "onTheAimedField": true,
+     "framesOnAnother": 0
+    }
+   ],
+   "labelsAfter": 0,
+   "skinLight": "BlendProbes",
+   "edgesLeft": 0
+  },
+  "icons": {
+   "callOfTheWildDismissSpell": false,
+   "objects": {
+    "Spell": {
+     "key": "black-tentacles",
+     "exact": true,
+     "pixels": 128
+    },
+    "Control": {
+     "key": "black-tentacles",
+     "exact": true,
+     "pixels": 128
+    },
+    "Terrain": {
+     "key": "black-tentacles",
+     "exact": true,
+     "pixels": 128
+    },
+    "Held": {
+     "key": "black-tentacles",
+     "exact": true,
+     "pixels": 128
+    },
+    "BreakFree": {
+     "key": "break-grapple",
+     "exact": true,
+     "pixels": 64
+    },
+    "KeepStruggling": {
+     "key": "keep-breaking-grapple",
+     "exact": true,
+     "pixels": 64
+    },
+    "StruggleMode": {
+     "key": "keep-breaking-grapple",
+     "exact": true,
+     "pixels": 64
+    },
+    "Scroll": {
+     "key": "scroll-of-black-tentacles",
+     "exact": true,
+     "pixels": 128
+    },
+    "Dismiss": {
+     "key": "native Dispel Magic",
+     "exact": true,
+     "sameAsDismissSpell": null
+    }
+   },
+   "actionBar": [
+    {
+     "name": "Black Tentacles",
+     "icon": "KMG_Icon_black-tentacles"
+    },
+    {
+     "name": "Break Free",
+     "icon": "KMG_Icon_break-grapple"
+    },
+    {
+     "name": "Dismiss Black Tentacles",
+     "icon": "DispelMagic"
+    },
+    {
+     "name": "Keep Breaking Free",
+     "icon": "KMG_Icon_keep-breaking-grapple"
+    }
+   ],
+   "beltSlotFilm": 30,
+   "quickItemsGroupShown": true,
+   "quickItemsGroupWasOpen": false,
+   "quickItemsHeaderFound": true,
+   "quickItemsHeaderActive": true,
+   "quickItemsHeaderInteractable": true,
+   "quickItemsHeaderClicked": true,
+   "quickItemsGroupOpen": true,
+   "beltSlotShownInGroup": true,
+   "beltSlotReader": "Hedwirg",
+   "beltSlotItem": "KMG_Spells_BlackTentacles_Scroll"
+  }
+ }
+}

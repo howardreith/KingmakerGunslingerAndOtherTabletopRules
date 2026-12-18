@@ -1,0 +1,539 @@
+{
+ "session": "20261218T162456Z-umm-0.31.1-black-tentacles-owner-stack",
+ "verdict": "PASS",
+ "producerCommit": "ab2a0f6dbc291a6f619f83a3ce741b1a5a888b32",
+ "harnessDllSha256": "f8589c1387b0b5ccffcc81f2a9d9e39323c11991a69f1ccdaea7eb5c6fc8bf82",
+ "launches": [
+  [
+   "01-black-tentacles-hands",
+   107,
+   "PASS"
+  ],
+  [
+   "02-black-tentacles-automatic",
+   123,
+   "PASS"
+  ],
+  [
+   "03-black-tentacles-access",
+   67,
+   "PASS"
+  ],
+  [
+   "04-black-tentacles-acquisition",
+   100,
+   "PASS"
+  ]
+ ],
+ "stagedMods": [
+  "BagOfTricks",
+  "BetterVendors",
+  "CallOfTheWild",
+  "CheatMenu",
+  "CraftMagicItems",
+  "EddicKingmakerRespec",
+  "KingmakerBugfixes",
+  "KingmakerGunslinger",
+  "KmgLoaderCompatHarness",
+  "ProperFlanking2",
+  "RacesUnleashed",
+  "SkipIntro",
+  "TweakOrTreat",
+  "ZFavoredClass"
+ ],
+ "fixture": "The twelve mods of the normal installation, copied: BagOfTricks, BetterVendors, CallOfTheWild, CheatMenu, CraftMagicItems, EddicKingmakerRespec, KingmakerBugfixes, ProperFlanking2, RacesUnleashed, SkipIntro, TweakOrTreat, ZFavoredClass.",
+ "scenes": {
+  "hands": {
+   "hands": {
+    "freeLongsword": {
+     "holdsInTwoHands": true,
+     "planned": [
+      "main:StandardLongsword"
+     ],
+     "result": "Success",
+     "struck": true,
+     "standardCooldown": 4.34,
+     "messages": []
+    },
+    "heldLongsword": {
+     "holdsInTwoHands": false,
+     "planned": [
+      "main:StandardLongsword"
+     ],
+     "result": "Success",
+     "struck": true,
+     "standardCooldown": 4.43,
+     "messages": []
+    },
+    "heldTwoWeapons": {
+     "holdsInTwoHands": false,
+     "planned": [
+      "main:StandardLongsword"
+     ],
+     "result": "Success",
+     "struck": true,
+     "standardCooldown": 4.39,
+     "messages": [
+      "Black Tentacles grab Linzi (10 + 12 = 22 against CMD 6)."
+     ]
+    },
+    "heldGreatsword": {
+     "holdsInTwoHands": true,
+     "planned": [
+      "main:StandardGreatsword"
+     ],
+     "result": "Interrupt",
+     "struck": false,
+     "standardCooldown": 0.0,
+     "messages": [
+      "Black Tentacles tighten around Hedwirg (10 + 17 = 27 against CMD 16).",
+      "Black Tentacles tighten around Adventurer (10 + 17 = 27 against CMD 8).",
+      "Black Tentacles miss Foe (10 + 12 = 22 against CMD 44).",
+      "Hedwirg can't use a two-handed weapon while held by the Black Tentacles."
+     ]
+    },
+    "greatswordAfterwards": {
+     "holdsInTwoHands": true,
+     "planned": [
+      "main:StandardGreatsword",
+      "main:StandardGreatsword"
+     ],
+     "result": "Success",
+     "struck": true,
+     "standardCooldown": 1.3,
+     "messages": []
+    }
+   },
+   "concentration": {
+    "casterHeldByItsOwnField": true,
+    "hasteFails": {
+     "result": "Fail",
+     "checks": 1,
+     "check": {
+      "event": "concentration",
+      "gameSeconds": 43245.601,
+      "unit": "caster",
+      "spell": "Haste",
+      "DC": 25,
+      "bonus": 12,
+      "roll": 12,
+      "Success": false
+     },
+     "checksForDamage": 0,
+     "slotSpent": true,
+     "standardCooldown": 4.3,
+     "stillHeld": true
+    },
+    "hasteSucceeds": {
+     "result": "Success",
+     "checks": 1,
+     "check": {
+      "event": "concentration",
+      "gameSeconds": 43247.335,
+      "unit": "caster",
+      "spell": "Haste",
+      "DC": 25,
+      "bonus": 12,
+      "roll": 13,
+      "Success": true
+     },
+     "checksForDamage": 0,
+     "slotSpent": true,
+     "standardCooldown": 3.9,
+     "stillHeld": true
+    },
+    "missileSucceeds": {
+     "result": "Success",
+     "checks": 1,
+     "check": {
+      "event": "concentration",
+      "gameSeconds": 43249.367,
+      "unit": "caster",
+      "spell": "MagicMissile",
+      "DC": 23,
+      "bonus": 12,
+      "roll": 11,
+      "Success": true
+     },
+     "checksForDamage": 1,
+     "slotSpent": true,
+     "standardCooldown": 3.95,
+     "stillHeld": true
+    },
+    "checksWhenFree": 0
+   }
+  },
+  "automatic": {
+   "attemptsWithTheSwitchOff": 0,
+   "switchIsOn": true,
+   "orderedAttack": {
+    "result": "Success",
+    "struck": true,
+    "attemptsDuringIt": 0
+   },
+   "ally": {
+    "times": [
+     43247.133,
+     43253.131
+    ],
+    "success": [
+     false,
+     true
+    ]
+   },
+   "heldAfterwards": false,
+   "switchLeft": false,
+   "attemptsAfterEscaping": 0,
+   "enemyInRealTime": {
+    "blueprint": "BanditLeader",
+    "brainActions": 1,
+    "weapon": "MasterworkFalchion",
+    "held": true,
+    "startedByItsOwnBrain": 1,
+    "budget": {
+     "hasStandard": false,
+     "hasMove": true,
+     "hasFullRound": false,
+     "standardCooldown": 5.47,
+     "moveCooldown": 0.0
+    },
+    "attempts": {
+     "times": [
+      43263.273
+     ],
+     "success": [
+      false
+     ]
+    }
+   },
+   "enemyInTurns": {
+    "blueprint": "BanditLeader",
+    "brainActions": 1,
+    "weapon": "MasterworkFalchion",
+    "held": true,
+    "startedByItsOwnBrain": 1,
+    "budget": {
+     "hasStandard": false,
+     "hasMove": true,
+     "hasFullRound": false,
+     "standardCooldown": 6.0,
+     "moveCooldown": 0.0
+    },
+    "attempts": {
+     "times": [
+      43268.209
+     ],
+     "success": [
+      false
+     ]
+    }
+   }
+  },
+  "access": {
+   "open": true,
+   "state": "available",
+   "lists": [
+    [
+     "BloodragerSpellList",
+     4,
+     1,
+     "BloodragerClass"
+    ],
+    [
+     "FeyspeakerSpelllist",
+     0,
+     0,
+     "Enchantment/Illusion"
+    ],
+    [
+     "MagusSpellList",
+     4,
+     1,
+     "MagusClass,EldritchScionClass"
+    ],
+    [
+     "PsychicSpellList",
+     4,
+     1,
+     "PsychicClass"
+    ],
+    [
+     "SpiritualistSpellList",
+     4,
+     1,
+     "SpiritualistClass"
+    ],
+    [
+     "SummonerSpellList",
+     4,
+     1,
+     "SummonerClass"
+    ],
+    [
+     "ThassilonianAbjurationSpellList",
+     4,
+     1,
+     "not Evocation/Necromancy"
+    ],
+    [
+     "ThassilonianConjurationSpellList",
+     4,
+     1,
+     "not Evocation/Illusion"
+    ],
+    [
+     "ThassilonianEnchantmentSpellList",
+     4,
+     1,
+     "not Necromancy/Transmutation"
+    ],
+    [
+     "ThassilonianEvocationSpellList",
+     0,
+     0,
+     "not Abjuration/Conjuration"
+    ],
+    [
+     "ThassilonianIllusionSpellList",
+     0,
+     0,
+     "not Conjuration/Transmutation"
+    ],
+    [
+     "ThassilonianNecromancySpellList",
+     4,
+     1,
+     "not Abjuration/Enchantment"
+    ],
+    [
+     "ThassilonianTransmutationSpellList",
+     4,
+     1,
+     "not Enchantment/Illusion"
+    ],
+    [
+     "WitchSpellList",
+     4,
+     1,
+     "WitcherClass,ArcanistClass"
+    ],
+    [
+     "WizardAbjurationSpellList",
+     0,
+     0,
+     "Abjuration/None"
+    ],
+    [
+     "WizardConjurationSpellList",
+     4,
+     1,
+     "Conjuration/None"
+    ],
+    [
+     "WizardDivinationSpellList",
+     0,
+     0,
+     "Divination/None"
+    ],
+    [
+     "WizardEnchantmentSpellList",
+     0,
+     0,
+     "Enchantment/None"
+    ],
+    [
+     "WizardEvocationSpellList",
+     0,
+     0,
+     "Evocation/None"
+    ],
+    [
+     "WizardIllusionSpellList",
+     0,
+     0,
+     "Illusion/None"
+    ],
+    [
+     "WizardNecromancySpellList",
+     0,
+     0,
+     "Necromancy/None"
+    ],
+    [
+     "WizardSpellList",
+     4,
+     1,
+     "AberrationClass,RogueClass,SorcererClass,WizardClass,FakeSorcererClass,ArcanistClass"
+    ],
+    [
+     "WizardTransmutationSpellList",
+     0,
+     0,
+     "Transmutation/None"
+    ]
+   ],
+   "choices": [
+    "BloodlineArcaneNewArcanaFeature LearnSpell",
+    "BloodlineArcaneNewArcanaFeatureMagus LearnSpell",
+    "MysticTheurgeOnmyojiProgressionSpellSelection1_4ParametrizedFeature LearnSpell",
+    "MysticTheurgeOnmyojiProgressionSpellSelection2_4ParametrizedFeature LearnSpell",
+    "BloodleneArcaneNewArcanaBloodArcanistFeature LearnSpell",
+    "SpellBlending4ParametrizedFeature LearnSpell",
+    "FavoredSorcererWizardSpellList4ParametrizedFeature LearnSpell",
+    "FavoredWizardWizardSpellList4ParametrizedFeature LearnSpell",
+    "FavoredWitchWitchSpellList4ParametrizedFeature LearnSpell",
+    "FavoredArcanistWizardSpellList4ParametrizedFeature LearnSpell",
+    "FavoredArcanistWitchSpellList4ParametrizedFeature LearnSpell",
+    "FavoredPsychicPsychicSpellList4ParametrizedFeature LearnSpell"
+   ],
+   "scroll": {
+    "name": "Scroll of Black Tentacles",
+    "cost": 700,
+    "casterLevel": 7,
+    "spellLevel": 4,
+    "charges": 1,
+    "weight": 0.2,
+    "type": "Scroll",
+    "ability": true,
+    "components": [
+     "CopyScroll"
+    ]
+   },
+   "stock": [
+    "ArcaneScrollsVendorTableI x1"
+   ]
+  },
+  "acquisition": {
+   "levelUp": {
+    "Tentacle Scholar": {
+     "class": "WizardClass",
+     "level": 9,
+     "choice": {
+      "list": "WizardSpellList",
+      "listGuid": "ba0401fdeb4062f40a7aa95b6f07fe89",
+      "offeredAtThatLevel": true,
+      "slot": 0,
+      "allowance": "any level",
+      "selected": true
+     },
+     "known": true,
+     "spellLevel": 4,
+     "cast": {
+      "spontaneous": false,
+      "prepared": true,
+      "clicked": true,
+      "fields": 1,
+      "casterLevel": 9,
+      "slotsSpent": 1
+     }
+    },
+    "Tentacle Sorcerer": {
+     "class": "SorcererClass",
+     "level": 8,
+     "choice": {
+      "list": "WizardSpellList",
+      "listGuid": "ba0401fdeb4062f40a7aa95b6f07fe89",
+      "offeredAtThatLevel": true,
+      "slot": 0,
+      "allowance": "that level",
+      "selected": true
+     },
+     "known": true,
+     "spellLevel": 4,
+     "cast": {
+      "spontaneous": true,
+      "clicked": true,
+      "fields": 1,
+      "casterLevel": 8,
+      "slotsSpent": 1
+     }
+    },
+    "Tentacle Magus": {
+     "class": "MagusClass",
+     "level": 10,
+     "choice": {
+      "list": "MagusSpellList",
+      "listGuid": "4d72e1e7bd6bc4f4caaea7aa43a14639",
+      "offeredAtThatLevel": true,
+      "slot": 0,
+      "allowance": "any level",
+      "selected": true
+     },
+     "known": true,
+     "spellLevel": 4,
+     "cast": {
+      "spontaneous": false,
+      "prepared": true,
+      "clicked": true,
+      "fields": 1,
+      "casterLevel": 10,
+      "slotsSpent": 1
+     }
+    }
+   },
+   "market": {
+    "newSupplier": 5,
+    "before": 0,
+    "firstVisit": 5,
+    "secondVisit": 5,
+    "afterBuyingAll": 0,
+    "otherGoodsChanged": 0
+   },
+   "scroll": {
+    "copied": {
+     "reader": "Tentacle Scribe",
+     "offered": true,
+     "scrollsSpent": 1,
+     "castsFromTheMenu": 0,
+     "deviceRolls": 0,
+     "known": true
+    },
+    "wizardInventory": {
+     "reader": "Tentacle Scribe",
+     "offered": true,
+     "scrollsSpent": 0,
+     "castsFromTheMenu": 0,
+     "deviceRolls": 0
+    },
+    "nativeAimedInventory": {
+     "reader": "Tentacle Scribe",
+     "offered": true,
+     "scrollsSpent": 0,
+     "castsFromTheMenu": 0,
+     "deviceRolls": 0
+    },
+    "wizardBelt": {
+     "reader": "Tentacle Scribe",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 0
+    },
+    "thiefBelt1": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 0,
+     "scrollsSpent": 0,
+     "deviceRolls": 1
+    },
+    "thiefBelt2": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1
+    },
+    "deviceFailureSeen": true,
+    "soldierInventory": {
+     "reader": "Tentacle Soldier",
+     "offered": true,
+     "scrollsSpent": 0,
+     "castsFromTheMenu": 0,
+     "deviceRolls": 0
+    }
+   }
+  }
+ }
+}

@@ -39,8 +39,15 @@ Enemies that are held and have nothing better to do try to break free too.
 
 ## Ending it
 
-**Dismiss Black Tentacles** appears while one of your fields is out. Point at the field you want gone. It lights up and shows how long it
-would still last. Dismissing costs a standard action, and you must be able to speak. Dispel Magic cast on the area can end it as well.
+Dismissing a field costs a standard action. Point at the field you want gone. It lights up and shows how long it would still last.
+
+- **With Call of the Wild**, use that mod's own **Dismiss Spell**. There is no second button. Point at free ground: Dismiss Spell refuses a
+  spot where a creature stands. Where several of your spells overlap, it picks the one that lights up; point at a spot that only one covers
+  to choose another.
+- **Without Call of the Wild**, **Dismiss Black Tentacles** appears while one of your fields is out, with the same icon. Where several overlap,
+  the one whose center is nearest goes first. You must be able to speak.
+
+Dispel Magic cast on the area can end a field as well.
 
 The field does not need you. It stays if you fall unconscious, die or leave the fight.
 

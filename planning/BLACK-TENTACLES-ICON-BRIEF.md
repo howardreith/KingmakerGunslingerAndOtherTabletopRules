@@ -1,8 +1,7 @@
 # Black Tentacles: icon production brief
 
-**Status: open.** No approved painting tool or artist was available to the development session, and `docs/ICON-ART-GUIDE.md` does not allow
-procedural art to replace a painting silently. Every Black Tentacles icon is still the game's Entangle icon. **The spell must not be
-released with it.**
+**Status: closed on 2026-12-18.** The owner supplied two packs made from this brief and chose from them. See
+[the decision](../docs/evidence/black-tentacles/ICON-OWNER-DECISION.md). The rest of this page is the brief as it was sent.
 
 ## What is needed
 
