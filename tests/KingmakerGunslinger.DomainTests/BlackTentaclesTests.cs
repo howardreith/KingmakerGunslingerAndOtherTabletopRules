@@ -575,6 +575,17 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(turn > 0.5f && sink == 0, "a limb within reach of a free creature stays up but leans away");
             TentaclePose.GiveWay(4f, 0.3f, 1.5f, out turn, out sink);
             Assertions.True(turn == 0 && sink == 0, "a distant limb searches freely");
+            // Light measured in the game: the dim hall, the sunlit slope, and the moonlit room that painted the skin blue.
+            float keep, dim;
+            foreach (float[] plain in new[] { new[] { 0.899f, 0.393f, 0.22f }, new[] { 0.832f, 0.789f, 0.5f }, new[] { 1f, 1f, 1f }, new[] { 0f, 0f, 0f } })
+            {
+                TentaclePose.RoomLight(plain[0], plain[1], plain[2], out keep, out dim);
+                Assertions.True(keep == 1 && dim == 1, "warm, neutral and missing light is taken as it is");
+            }
+            TentaclePose.RoomLight(2.955f, 5.796f, 11.922f, out keep, out dim);
+            Assertions.True(keep == 0 && Math.Abs(dim * TentaclePose.Luminance(2.955f, 5.796f, 11.922f) - 1.5f) < 0.001f, "strong blue light loses its colour and is dimmed");
+            TentaclePose.RoomLight(0.7f, 0.8f, 1f, out keep, out dim);
+            Assertions.True(keep > 0.4f && keep < 0.6f && dim == 1, "slightly blue light keeps part of its colour and all its strength");
             Assertions.Equal(0f, TentaclePose.WrapShare(0, 0), "an open grip is the searching pose");
             Assertions.Equal(1f, TentaclePose.WrapShare(1, 1), "a closed grip is fully wrapped");
             Assertions.True(TentaclePose.WrapShare(0.5f, 0) > TentaclePose.WrapShare(0.5f, 1), "the base leads and the tip follows");

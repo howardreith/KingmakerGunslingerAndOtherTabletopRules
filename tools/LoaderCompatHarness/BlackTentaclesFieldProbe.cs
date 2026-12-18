@@ -181,6 +181,8 @@ namespace KmgLoaderCompatHarness
             row["labelsAfter"] = labels().Length;
             film.End();
             film = null;
+            row["skinLight"] = SkinLight();
+            Expect((string)row["skinLight"] == "BlendProbes", "the hall's warm light was corrected");
             foreach (AreaEffectEntityData area in stage.Fields) area.ForceEnd();
             yield return Running("the fields' end", () => stage.Fields.Length == 0 && (int)ProductStatic(TentacleViews, "OpenCount") == 0, 15);
             yield return GameFrames(5);

@@ -122,7 +122,26 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             _renderer = gameObject.AddComponent<MeshRenderer>();
             _renderer.sharedMaterial = _material;
             _renderer.shadowCastingMode = ShadowCastingMode.On;
+            TakeRoomLight();
             Pose(false);
+        }
+
+        private void TakeRoomLight()
+        {
+            SphericalHarmonicsL2 light;
+            LightProbes.GetInterpolatedProbe(transform.position + Vector3.up, _renderer, out light);
+            float keep, dim;
+            TentaclePose.RoomLight(light[0, 0], light[1, 0], light[2, 0], out keep, out dim);
+            if (keep >= 1 && dim >= 1) return;
+            for (int part = 0; part < 9; part++)
+            {
+                float grey = TentaclePose.Luminance(light[0, part], light[1, part], light[2, part]);
+                for (int channel = 0; channel < 3; channel++) light[channel, part] = dim * Mathf.Lerp(grey, light[channel, part], keep);
+            }
+            var block = new MaterialPropertyBlock();
+            block.CopySHCoefficientArraysFrom(new[] { light });
+            _renderer.lightProbeUsage = LightProbeUsage.CustomProvided;
+            _renderer.SetPropertyBlock(block);
         }
 
         /// <summary>The edge and the sounds. The tentacles stand without them if the game's own parts are missing.</summary>

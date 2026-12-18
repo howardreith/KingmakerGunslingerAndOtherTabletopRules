@@ -215,6 +215,13 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        /// <summary>Whether the tentacles take the room's baked light as it is (BlendProbes) or corrected (CustomProvided).</summary>
+        private static string SkinLight()
+        {
+            return UnityEngine.Object.FindObjectsOfType<MeshRenderer>().First(value => value.sharedMaterial != null &&
+                value.sharedMaterial.name.StartsWith("KMG_BlackTentacles_Material", StringComparison.Ordinal)).lightProbeUsage.ToString();
+        }
+
         /// <summary>BT34: the field across the steps of an indoor hall, filmed.</summary>
         private IEnumerable<object> TentacleSteps(TentacleStage stage)
         {
@@ -237,6 +244,8 @@ namespace KmgLoaderCompatHarness
             yield return GameFrames(100);
             film.End();
             film = null;
+            row["skinLight"] = SkinLight();
+            Expect((string)row["skinLight"] == "CustomProvided", "the moonlit room's blue light reached the skin unchanged");
             row["allyHeld"] = OnUnit(stage.Main, stage.Held) != null;
             Expect(height > 0.3f && (bool)row["allyHeld"], "the hall has no steps within reach, or the ally on them was not caught");
         }

@@ -140,6 +140,8 @@ namespace KmgLoaderCompatHarness
             foreach (UnitEntityData unit in shown) bodies.Add(new JObject { ["blueprint"] = unit.Blueprint.name, ["size"] = unit.Descriptor.State.Size.ToString(), ["corpulence"] = Math.Round(unit.View.Corpulence, 2), ["held"] = OnUnit(unit, stage.Held) != null });
             film.End();
             film = null;
+            Record["skinLight"] = SkinLight();
+            Expect((string)Record["skinLight"] == "BlendProbes", "ordinary daylight was corrected");
             Expect(shown.Count >= 2 && steepest > 0.3f, "the outdoor scene lacks the bodies or the slope it was meant to show");
         }
 

@@ -167,6 +167,20 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             sink = 1f - Smooth(bodyRadius + 0.12f, bodyRadius + 0.45f, distance);
         }
 
+        /// <summary>
+        /// The room's baked light, as the skin should take it. Some moonlit rooms carry very strong, very blue light data, which
+        /// turns near black into bright blue. "keep" is the share of the light's colour to keep, "dim" scales its strength.
+        /// Warm, neutral and ordinary light is taken as it is: both are 1.
+        /// </summary>
+        internal static void RoomLight(float red, float green, float blue, out float keep, out float dim)
+        {
+            keep = blue <= 0 ? 1 : Math.Max(0, Math.Min(1, (red / blue - 0.5f) / 0.4f));
+            float strength = Luminance(red, green, blue);
+            dim = strength <= 1.5f ? 1 : 1.5f / strength;
+        }
+
+        internal static float Luminance(float red, float green, float blue) { return 0.2126f * red + 0.7152f * green + 0.0722f * blue; }
+
         internal static float Smooth(float from, float to, float value)
         {
             float t = Math.Max(0, Math.Min(1, (value - from) / (to - from)));
