@@ -170,7 +170,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private static readonly Type[] WeaponDeliveries = {
             typeof(Scatter.ScatterShotAbilityLogic), typeof(Deeds.DeadShotAbilityLogic), typeof(Deeds.TargetingArmsAbilityLogic), typeof(Deeds.TargetingHeadAbilityLogic),
             typeof(Deeds.TargetingLegsAbilityLogic), typeof(Deeds.TargetingTorsoAbilityLogic), typeof(Deeds.PistolWhipAbilityLogic), typeof(Deeds.StartlingShotAbilityLogic),
-            typeof(Deeds.MenacingShotAbilityLogic), typeof(AbilityCustomMeleeAttack), typeof(AbilityCustomCleave)
+            typeof(Deeds.MenacingShotAbilityLogic), typeof(AbilityCustomMeleeAttack), typeof(AbilityCustomCleave),
+            typeof(Reloading.ReloadTestMusketAbilityLogic) // loading a two-handed gun takes the same two hands
         };
         private static readonly string[] WeaponActions = {
             typeof(ContextActionMeleeAttack).FullName, "CallOfTheWild.NewMechanics.ContextActionAttack", "CallOfTheWild.NewMechanics.ContextActionForceAttack"

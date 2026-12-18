@@ -149,6 +149,8 @@ namespace KmgLoaderCompatHarness
             Expect(passed, "the rogue never read the scroll");
             foreach (object wait in ScrollFromInventory(stage, scroll, soldier, "soldierInventory", "UseItem", use, true)) yield return wait;
             Expect(!(bool)use["soldierInventory"]["offeredToThisReader"] && (int)use["soldierInventory"]["scrollsSpent"] == 0, "a fighter without the skill could read the scroll");
+            foreach (object wait in ScrollFromBelt(stage, scroll, soldier, "soldierBelt", use)) yield return wait;
+            Expect(!(bool)use["soldierBelt"]["slotClicked"] && (int)use["soldierBelt"]["fields"] == 0 && (int)use["soldierBelt"]["scrollsSpent"] == 0 && (int)use["soldierBelt"]["deviceRolls"] == 0, "a fighter without the skill could use the scroll on the belt");
 
             // ---- the supplier in an older save ----
             var market = new JObject();

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Selection;
@@ -112,18 +113,42 @@ namespace KmgLoaderCompatHarness
                 typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any).SetValue(other, guid);
                 return other;
             };
-            BlueprintAbility foreign = imitate("OtherMod_BlackTentacles", "00000000000000000000000000b1ac01"), parent = imitate("OtherMod_Shapes", "00000000000000000000000000b1ac02");
+            BlueprintAbility foreign = imitate("BlackTentacles", "00000000000000000000000000b1ac01"), parent = imitate("OtherMod_Shapes", "00000000000000000000000000b1ac02");
+            foreign.ComponentsArray = parent.ComponentsArray = new BlueprintComponent[0];
+            typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).SetValue(foreign, typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).GetValue(stage.Spell));
             BlueprintSpellList wizard = ResourcesLibrary.TryGetBlueprint<BlueprintSpellList>("ba0401fdeb4062f40a7aa95b6f07fe89");
             BlueprintCharacterClass magus = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("45a4607686d96a1498891b3286121780");
             SpellLevelList fourth = wizard.SpellsByLevel.Single(value => value.SpellLevel == 4), magusFourth = magus.Spellbook.SpellList.SpellsByLevel.Single(value => value.SpellLevel == 4);
             BlueprintFeatureBase feature = ResourcesLibrary.GetBlueprints<BlueprintProgression>().SelectMany(value => value.LevelEntries).SelectMany(value => value.Features).First(value => value is BlueprintFeature && value.ComponentsArray != null);
-            BlueprintComponent[] featureBefore = feature.ComponentsArray;
+            // Roads a player really takes: a feature of an offered class, and one that only an archetype gives.
+            BlueprintCharacterClass wizardClass = ClassNamed("WizardClass");
+            feature = wizardClass.Progression.LevelEntries.SelectMany(value => value.Features).First(value => value is BlueprintFeature && value.ComponentsArray != null);
+            BlueprintArchetype archetype = wizardClass.Archetypes.First(value => value != null && value.AddFeatures.Any(entry => entry.Features.Count > 0));
+            BlueprintFeatureBase archetypeFeature = archetype.AddFeatures.SelectMany(value => value.Features).First(value => value.ComponentsArray != null);
+            // And one they cannot: a feature that only creatures carry.
+            var offeredClasses = new HashSet<BlueprintCharacterClass>(Game.Instance.BlueprintRoot.Progression.CharacterClasses);
+            BlueprintCharacterClass creatureClass = ResourcesLibrary.GetBlueprints<BlueprintCharacterClass>().Where(value => value != null && !offeredClasses.Contains(value) && value.Progression != null && value.Progression.LevelEntries.Any(entry => entry.Features.Any(one => one.ComponentsArray != null)))
+                .OrderBy(value => value.AssetGuid, StringComparer.Ordinal).First();
+            BlueprintFeature creatureFeature = UnityEngine.Object.Instantiate((BlueprintFeature)feature);
+            creatureFeature.ComponentsArray = new BlueprintComponent[0];
+            LevelEntry creatureLevel = creatureClass.Progression.LevelEntries.First();
+            row["roads"] = new JObject { ["classFeature"] = feature.name, ["archetype"] = archetype.name, ["archetypeFeature"] = archetypeFeature.name, ["creatureClass"] = creatureClass.name };
+            BlueprintComponent[] featureBefore = feature.ComponentsArray, archetypeFeatureBefore = archetypeFeature.ComponentsArray;
+            Func<BlueprintFeatureBase, BlueprintComponent[], BlueprintComponent, bool> give = (one, before_, component) => { one.ComponentsArray = before_.Concat(new[] { component }).ToArray(); return true; };
+            Func<BlueprintComponent> grantOf = () => { var grant = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.FactLogic.AddFacts>(); grant.Facts = new Kingmaker.Blueprints.Facts.BlueprintUnitFact[] { foreign }; return grant; };
             Action clean = () =>
             {
                 fourth.Spells.Remove(foreign);
                 fourth.Spells.Remove(parent);
                 foreign.Parent = null;
+                foreign.name = "BlackTentacles";
+                foreign.Type = AbilityType.Spell;
+                typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).SetValue(foreign, typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).GetValue(stage.Spell));
+                parent.ComponentsArray = new BlueprintComponent[0];
                 feature.ComponentsArray = featureBefore;
+                archetypeFeature.ComponentsArray = archetypeFeatureBefore;
+                creatureLevel.Features.Remove(creatureFeature);
+                creatureFeature.ComponentsArray = new BlueprintComponent[0];
                 magusFourth.SpellLevel = 4;
                 library.BlueprintsByAssetId.Remove(foreign.AssetGuid);
             };
@@ -133,6 +158,7 @@ namespace KmgLoaderCompatHarness
                 publish();
                 UnityEngine.Object.Destroy(foreign);
                 UnityEngine.Object.Destroy(parent);
+                UnityEngine.Object.Destroy(creatureFeature);
             });
 
             foreach (object wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
@@ -142,19 +168,23 @@ namespace KmgLoaderCompatHarness
             Expect((bool)before["open"] && (int)before["listEntries"] > 2 && (int)before["links"] == (int)before["listEntries"] && (int)before["stockRows"] == 1, "the fixture needs the spell on offer");
             var cases = new Dictionary<string, Action>
             {
+                // No way to a player, or not this spell: named in the log, and nothing is withdrawn.
                 { "nameOnly", () => { } },
+                { "childTheParentDoesNotOffer", () => { foreign.Parent = parent; fourth.Spells.Add(parent); } },
+                { "namedButNotGranted", () => { var mention = ScriptableObject.CreateInstance<Kingmaker.Designers.Mechanics.Facts.AddCasterLevelForAbility>(); mention.Spell = foreign; give(feature, featureBefore, mention); } },
+                { "onlyForCreatures", () => { creatureFeature.ComponentsArray = new[] { grantOf() }; creatureLevel.Features.Add(creatureFeature); } },
+                { "anotherThingOfTheName", () => { foreign.Type = AbilityType.Special; give(feature, featureBefore, grantOf()); } },
+                { "aLongerName", () => { foreign.name = "BlackTentaclesSlam"; typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).SetValue(foreign, typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).GetValue(donor)); fourth.Spells.Add(foreign); } },
+                // A real equivalent with a real way to a player.
                 { "onAClassList", () => fourth.Spells.Add(foreign) },
-                { "asAVariant", () => { foreign.Parent = parent; fourth.Spells.Add(parent); } },
-                { "throughAFeature", () =>
-                    {
-                        var grant = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.FactLogic.AddFacts>();
-                        grant.Facts = new Kingmaker.Blueprints.Facts.BlueprintUnitFact[] { foreign };
-                        feature.ComponentsArray = featureBefore.Concat(new BlueprintComponent[] { grant }).ToArray();
-                    } },
+                { "asAnOfferedVariant", () => { foreign.Parent = parent; var variants = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.Abilities.Components.AbilityVariants>(); variants.Variants = new[] { foreign }; parent.ComponentsArray = new BlueprintComponent[] { variants }; fourth.Spells.Add(parent); } },
+                { "throughAClassFeature", () => give(feature, featureBefore, grantOf()) },
+                { "throughAnArchetype", () => give(archetypeFeature, archetypeFeatureBefore, grantOf()) },
                 { "brokenHalfway", () => { library.BlueprintsByAssetId.Remove(foreign.AssetGuid); magusFourth.SpellLevel = 44; } }
             };
             foreach (KeyValuePair<string, Action> one in cases)
             {
+                if (stage.Fields.Length == 0 || TentacleRound(stage) >= 5) { publish(); foreach (object wait in Renew(stage)) yield return wait; }
                 library.BlueprintsByAssetId[foreign.AssetGuid] = foreign;
                 one.Value();
                 publish();
@@ -167,11 +197,12 @@ namespace KmgLoaderCompatHarness
                 seen["reason"] = checker.GetReason();
                 seen["allyStillHeld"] = OnUnit(stage.Main, stage.Held) != null;
                 seen["othersSpellUntouched"] = one.Key != "onAClassList" || fourth.Spells.Contains(foreign);
+                seen["savedReferenceResolves"] = ReferenceEquals(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(stage.Spell.AssetGuid), stage.Spell) && stage.Book.IsKnown(stage.Spell);
                 row[one.Key] = seen;
-                bool stays = one.Key == "nameOnly";
+                bool stays = new[] { "nameOnly", "childTheParentDoesNotOffer", "namedButNotGranted", "onlyForCreatures", "anotherThingOfTheName", "aLongerName" }.Contains(one.Key);
                 string state = stays ? "available" : one.Key == "brokenHalfway" ? "failed" : "stood aside";
                 Expect((string)seen["state"] == state && (bool)seen["open"] == stays && (bool)seen["casterMayCast"] == stays && (int)seen["listEntries"] == (stays ? (int)before["listEntries"] : 0) &&
-                    (int)seen["links"] == (int)seen["listEntries"] && (int)seen["choices"] == (stays ? (int)before["choices"] : 0) && (int)seen["stockRows"] == 1 && (bool)seen["othersSpellUntouched"], one.Key + ": the spell was offered or withdrawn wrongly");
+                    (int)seen["links"] == (int)seen["listEntries"] && (int)seen["choices"] == (stays ? (int)before["choices"] : 0) && (int)seen["stockRows"] == 1 && (bool)seen["savedReferenceResolves"] && (bool)seen["othersSpellUntouched"], one.Key + ": the spell was offered or withdrawn wrongly");
                 Expect((bool)seen["allyStillHeld"] && (stays || ((string)seen["reason"]).IndexOf(state == "failed" ? "could not be set up" : "Another mod", StringComparison.Ordinal) >= 0), one.Key + ": the field already out changed, or the refusal names the wrong cause");
                 clean();
             }

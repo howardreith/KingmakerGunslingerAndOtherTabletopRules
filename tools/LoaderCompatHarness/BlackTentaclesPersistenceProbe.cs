@@ -2,6 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Kingmaker;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.UnitLogic.Parts;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Area;
 using Kingmaker.Blueprints.Classes;
@@ -27,7 +31,7 @@ namespace KmgLoaderCompatHarness
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
-        private static readonly string[] TentacleCast = { "Tentacle Wizard", "Tentacle Captive", "Tentacle Runaway" };
+        private static readonly string[] TentacleCast = { "Tentacle Wizard", "Tentacle Captive", "Tentacle Runaway", "Tentacle Twice" };
         private static JObject tentacleSaved;
 
         private TentacleStage SavedStage()
@@ -63,7 +67,9 @@ namespace KmgLoaderCompatHarness
                     ["id"] = unit.UniqueId, ["hitPoints"] = unit.HPLeft, ["held"] = OnUnit(unit, stage.Held) != null, ["terrain"] = unit.Buffs.Enumerable.Count(value => ReferenceEquals(value.Blueprint, stage.Terrain)),
                     ["holds"] = new JArray(areas.Select(area => (object)(int)stage.State(area).GetType().GetMethod("HoldOf", Any).Invoke(stage.State(area), new object[] { unit.UniqueId })).ToArray()),
                     ["breakFree"] = unit.Descriptor.Abilities.GetAbility(stage.BreakFree) != null, ["keep"] = unit.Descriptor.ActivatableAbilities.Enumerable.Any(value => ReferenceEquals(value.Blueprint, stage.Keep)),
-                    ["dismiss"] = unit.Descriptor.Abilities.GetAbility(stage.Dismiss) != null, ["dexterity"] = unit.Stats.Dexterity.ModifiedValue, ["canMove"] = unit.Descriptor.State.CanMove
+                    ["dismiss"] = unit.Descriptor.Abilities.GetAbility(stage.Dismiss) != null, ["dexterity"] = unit.Stats.Dexterity.ModifiedValue, ["canMove"] = unit.Descriptor.State.CanMove,
+                    ["monster"] = unit.Get<UnitPartGrappleTarget>() != null, ["buffs"] = unit.Buffs.Enumerable.Count(), ["spellsReady"] = unit.Descriptor.Spellbooks.Sum(book => book.GetMemorizedSpells(4).Count(value => value.Available && value.Spell != null)),
+                    ["standardCooldown"] = Math.Round(unit.CombatState.Cooldown.StandardAction, 3), ["moveCooldown"] = Math.Round(unit.CombatState.Cooldown.MoveAction, 3), ["swiftCooldown"] = Math.Round(unit.CombatState.Cooldown.SwiftAction, 3)
                 };
             }
             return new JObject
@@ -101,9 +107,9 @@ namespace KmgLoaderCompatHarness
             SilenceOthers();
             Record["ground"] = TentacleGround(stage.Main.Position, out stage.Centre, out stage.Away);
             stage.Main.Position = stage.Centre + stage.Away * 9.5f;
-            Vector3[] places = { stage.Centre + stage.Away * 10.5f, stage.Centre, stage.Centre - stage.Away * 1.8f };
+            Vector3[] places = { stage.Centre + stage.Away * 10.5f, stage.Centre, stage.Centre - stage.Away * 1.8f, stage.Centre + Vector3.Cross(Vector3.up, stage.Away) * 5f };
             var cast = new List<UnitEntityData>();
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 4; i++)
             {
                 UnitEntityData unit = game.EntityCreator.SpawnUnit(BlueprintRoot.Instance.DefaultPlayerCharacter, places[i], Quaternion.identity, game.State.LoadedAreaState.MainState);
                 unit.Descriptor.CustomName = TentacleCast[i];
@@ -128,9 +134,22 @@ namespace KmgLoaderCompatHarness
             UnitUseAbility escape = ClickBreakFree(stage, cast[2]);
             yield return Until("the escape", () => escape == null || escape.IsFinished, 20);
             yield return GameFrames(5);
+            // One creature is held by the tentacles and by one of this mod's summoned monsters, whose grapples end when a game is loaded.
+            BlueprintUnit kind = ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(value => value != null && value.name.StartsWith("KMG_", StringComparison.Ordinal) && value.name.IndexOf("Crocodile", StringComparison.Ordinal) >= 0)
+                .OrderBy(value => value.name.Length).ThenBy(value => value.AssetGuid, StringComparer.Ordinal).First();
+            UnitEntityData monster = Rulebook.Trigger(new RuleSummonUnit(stage.Caster, kind, cast[3].Position + Vector3.Cross(Vector3.up, stage.Away) * 2.6f, new Rounds(50), 5)).SummonedUnit;
+            monster.IsBrainActive = false;
+            monster.Stats.AdditionalCMD.BaseValue += 200;
+            monster.Stats.HitPoints.BaseValue = 500;
+            yield return Until("the summoned monster", () => monster.IsInState, 15);
+            Record["summon"] = monster.Blueprint.name;
+            MonsterGrapples(monster, cast[3], stage.Spell);
+            stage.Book.Rest(); // the spell stands prepared again for the loaded games
+            yield return GameFrames(5);
             JObject state = TentacleState(stage);
             Record["persistence"] = state;
             tentacleSaved = state;
+            Expect((bool)state["units"]["Tentacle Twice"]["held"] && (bool)state["units"]["Tentacle Twice"]["monster"] && (int)state["units"]["Tentacle Wizard"]["spellsReady"] > 0, "the fixture needs a creature held twice, and a prepared spell");
             Expect(stage.Fields.Length == 1 && OnUnit(cast[1], stage.Held) != null && OnUnit(cast[2], stage.Held) == null, "the fixture needs one held and one escaped creature");
             Expect(!game.Player.IsInCombat && game.SaveManager.IsSaveAllowed(), "the game does not allow a save here");
             game.IsPaused = true;
@@ -165,7 +184,7 @@ namespace KmgLoaderCompatHarness
             bool open = (bool)ProductStatic(TentacleAccess_, "Open");
             Record["openForNewCasts"] = open;
             Expect(open == (Id("expect") == "on"), "the spell's setting did not apply after the restart");
-            Expect(new AbilityData(stage.Spell, stage.Caster.Descriptor.Spellbooks.First()).IsAvailableForCast == open || !open, "a new cast is offered while the spell is off");
+            Expect(new AbilityData(stage.Spell, stage.Caster.Descriptor.Spellbooks.First()).IsAvailableForCast == open, "a new cast does not follow the setting");
             var checker = (Kingmaker.UnitLogic.Abilities.Components.Base.IAbilityCasterChecker)stage.Spell.ComponentsArray.First(value => value.GetType().Name == "BlackTentaclesAccessChecker");
             Expect(checker.CorrectCaster(stage.Caster) == open, "the spell's own gate does not follow the setting");
             AreaEffectEntityData area = stage.Fields[0];

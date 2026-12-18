@@ -1,0 +1,572 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Items;
+using Kingmaker.PubSubSystem;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.UI.AbilityTarget;
+using Kingmaker.UI.ActionBar;
+using Kingmaker.UI.Tooltip;
+using Kingmaker.UI.UnitSettings;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
+using Kingmaker.UnitLogic.FactLogic;
+using Kingmaker.Utility;
+using Kingmaker.View;
+using Kingmaker.Visual.FogOfWar;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>Counts what the engine itself reports: weapon attacks, saving throws, spell resistance, attacks of opportunity, and whom a spell was aimed at.</summary>
+    internal sealed class TentacleWitness : IDisposable, IGlobalRulebookHandler<RuleAttackWithWeapon>, IRulebookHandler<RuleAttackWithWeapon>, IGlobalRulebookHandler<RuleSavingThrow>,
+        IRulebookHandler<RuleSavingThrow>, IGlobalRulebookHandler<RuleSpellResistanceCheck>, IRulebookHandler<RuleSpellResistanceCheck>, IGlobalRulebookHandler<RuleSkillCheck>, IRulebookHandler<RuleSkillCheck>, IGlobalRulebookSubscriber, IApplyAbilityEffectHandler, IGlobalSubscriber
+    {
+        internal readonly List<RuleAttackWithWeapon> Attacks = new List<RuleAttackWithWeapon>();
+        internal readonly List<string> Saves = new List<string>(), Resistance = new List<string>(), AimedAt = new List<string>(), Skills = new List<string>();
+        internal int Opportunity { get { return Attacks.Count(value => value.IsAttackOfOpportunity); } }
+        internal TentacleWitness() { EventBus.Subscribe(this); }
+        public void Dispose() { EventBus.Unsubscribe(this); }
+        internal void Clear() { Attacks.Clear(); Saves.Clear(); Resistance.Clear(); AimedAt.Clear(); }
+        public void OnEventAboutToTrigger(RuleAttackWithWeapon evt) { }
+        public void OnEventDidTrigger(RuleAttackWithWeapon evt) { Attacks.Add(evt); }
+        public void OnEventAboutToTrigger(RuleSavingThrow evt) { }
+        public void OnEventDidTrigger(RuleSavingThrow evt) { Saves.Add(evt.Initiator.UniqueId); }
+        public void OnEventAboutToTrigger(RuleSpellResistanceCheck evt) { }
+        public void OnEventDidTrigger(RuleSpellResistanceCheck evt) { Resistance.Add(evt.Target.UniqueId); }
+        public void OnEventAboutToTrigger(RuleSkillCheck evt) { }
+        public void OnEventDidTrigger(RuleSkillCheck evt) { Skills.Add(evt.Initiator.UniqueId); }
+        public void OnAbilityEffectApplied(AbilityExecutionContext context) { }
+        public void OnTryToApplyAbilityEffect(AbilityExecutionContext context, TargetWrapper target) { if (target != null && target.Unit != null) AimedAt.Add(target.Unit.UniqueId); }
+        public void OnAbilityEffectAppliedToTarget(AbilityExecutionContext context, TargetWrapper target) { }
+    }
+
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private const string ControlType = "KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesControl";
+
+        private TentacleWitness OwnWitness()
+        {
+            var witness = new TentacleWitness();
+            tentacles.Own("rule witness", witness.Dispose);
+            return witness;
+        }
+
+        /// <summary>Casts at once by the native cast rule, without a command: for a second caster or a moment inside another's command.</summary>
+        private AreaEffectEntityData Conjure(TentacleStage stage, UnitEntityData caster, Vector3 point, int natural)
+        {
+            AreaEffectEntityData[] before = stage.Fields;
+            Ability lent = caster.Descriptor.Abilities.GetAbility(stage.Spell) ?? caster.Descriptor.AddFact<Ability>(stage.Spell);
+            TentacleTrace.FieldSeeds.Enqueue(Seed(natural));
+            Rulebook.Trigger(new RuleCastSpell(new AbilityData(lent), new TargetWrapper(point)));
+            stage.Runtime.GetMethod("Tick", Any).Invoke(null, null);
+            return stage.Fields.FirstOrDefault(area => !before.Contains(area));
+        }
+
+        private object FieldStarts(TentacleStage stage, int fields)
+        {
+            return Running("the field", () => stage.Fields.Length == fields && stage.Fields.All(area => (int)TentacleTrace.Read(stage.State(area), "Round") >= 0), 10);
+        }
+
+        private object FieldsEnd(TentacleStage stage)
+        {
+            foreach (AreaEffectEntityData area in stage.Fields) area.ForceEnd();
+            return Running("the fields' end", () => stage.Fields.Length == 0 && (int)ProductStatic(TentacleViews, "OpenCount") == 0, 15);
+        }
+
+        private static string[] HeldIn(TentacleStage stage, AreaEffectEntityData area)
+        {
+            return Game.Instance.State.Units.Where(unit => unit != null && unit.Buffs.Enumerable.Any(buff => ReferenceEquals(buff.Blueprint, stage.Held) && buff.SourceAreaEffectId == area.UniqueId))
+                .Select(unit => unit.UniqueId).OrderBy(id => id, StringComparer.Ordinal).ToArray();
+        }
+
+        private object ViewOf(AreaEffectEntityData area) { return Product(TentacleViews).GetMethod("For", Any).Invoke(null, new object[] { area }); }
+
+        private string[] ShownIn(AreaEffectEntityData area)
+        {
+            object view = ViewOf(area);
+            return view == null ? new string[0] : ((IEnumerable<string>)TentacleTrace.Read(view, "Shown")).OrderBy(id => id, StringComparer.Ordinal).ToArray();
+        }
+
+        // ---- R6-F1: abilities that strike with both hands -------------------------------------------------------------------
+
+        private IEnumerable<object> TentacleAttacks(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["attacks"] = row;
+            TentacleWitness witness = OwnWitness();
+            UnitEntityData foe = stage.Foe;
+            foe.Stats.AdditionalCMD.BaseValue += 80;
+            foe.Stats.HitPoints.BaseValue = 900;
+            stage.Main.Position = stage.Centre - stage.Away * 12f;
+            UnitEntityData gunner = Gunslinger("TentacleGunner", stage.Centre, 11, 18);
+            gunner.IsBrainActive = false;
+            gunner.Stats.HitPoints.BaseValue = 300;
+            yield return Running("the gunslinger", () => gunner.IsInState, 10);
+            gunner.JoinCombat();
+            foe.Position = stage.Centre - stage.Away * 2f;
+            BlueprintAbility scatter = Blueprint<BlueprintAbility>("scatter"), torso = Blueprint<BlueprintAbility>("torso"), reload = (BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility");
+            foreach (BlueprintAbility ability in new[] { scatter, torso, reload }) if (gunner.Descriptor.Abilities.GetAbility(ability) == null) gunner.Descriptor.AddFact(ability);
+
+            Func<ItemEntityWeapon, int> rounds = weapon => (int)ItemProof(weapon)["loadedRounds"];
+            Func<string, string, BlueprintAbility, bool, IEnumerable<object>> attempt = (label, kind, ability, interrupted) => AttemptShot(stage, witness, row, gunner, foe, label, kind, ability, interrupted);
+            foreach (object wait in attempt("freeScatterShot", "Blunderbuss", scatter, false)) yield return wait;
+            foreach (object wait in attempt("freeTargetingTorso", "Musket", torso, false)) yield return wait;
+            // The hold begins after the order and before the shot.
+            foreach (object wait in attempt("holdBeginsAfterTheOrder", "Blunderbuss", scatter, true)) yield return wait;
+            Expect(OnUnit(gunner, stage.Held) != null, "the fixture needs the gunslinger held");
+            foreach (object wait in attempt("heldScatterShot", "Blunderbuss", scatter, false)) yield return wait;
+            foreach (object wait in attempt("heldTargetingTorso", "Musket", torso, false)) yield return wait;
+            foreach (object wait in attempt("heldPistolTargetingTorso", "Pistol", torso, false)) yield return wait;
+            foreach (string name in new[] { "freeScatterShot", "freeTargetingTorso", "heldPistolTargetingTorso" })
+                Expect((bool)row[name]["offered"] && (int)row[name]["attacks"] > 0 && (int)row[name]["roundsSpent"] == 1 && (double)row[name]["standardCooldown"] > 0, name + ": a legal shot was not fired");
+            foreach (string name in new[] { "holdBeginsAfterTheOrder", "heldScatterShot", "heldTargetingTorso" })
+                Expect((bool)row[name]["offered"] == (name == "holdBeginsAfterTheOrder") && (int)row[name]["attacks"] == 0 && (int)row[name]["roundsSpent"] == 0 && (int)row[name]["gritSpent"] == 0 && (double)row[name]["standardCooldown"] == 0,
+                    name + ": a two-handed shot was fired, or its refusal cost something");
+            Expect(((string)row["heldScatterShot"]["reason"]).Contains("two-handed"), "the refusal does not say why");
+
+            // Loading takes the same hands as firing.
+            ItemEntityWeapon musket = Equip(gunner, Firearm("Musket"));
+            row["loadingATwoHandedGunIsOffered"] = new AbilityData(gunner.Descriptor.Abilities.GetAbility(reload)).IsAvailableForCast;
+            Expect(!(bool)row["loadingATwoHandedGunIsOffered"], "a held gunslinger may load a two-handed gun");
+            yield return FieldsEnd(stage);
+        }
+
+        private IEnumerable<object> AttemptShot(TentacleStage stage, TentacleWitness witness, JObject rows, UnitEntityData gunner, UnitEntityData foe, string label, string kind, BlueprintAbility ability, bool holdDuring)
+        {
+            var row = new JObject { ["weapon"] = kind, ["ability"] = ability.name };
+            rows[label] = row;
+            ItemEntityWeapon weapon = Equip(gunner, Firearm(kind));
+            LoadRound(weapon);
+            Ready(gunner);
+            gunner.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
+            yield return Running("the weapon in hand", WaitSeconds(0.6), 10);
+            var data = new AbilityData(gunner.Descriptor.Abilities.GetAbility(ability));
+            int loaded = (int)ItemProof(weapon)["loadedRounds"], grit = Grit(gunner);
+            witness.Clear();
+            row["held"] = OnUnit(gunner, stage.Held) != null;
+            row["offered"] = data.IsAvailableForCast;
+            row["reason"] = data.IsAvailableForCast ? null : data.GetUnavailableReason();
+            var slot = new MechanicActionBarSlotAbility { Unit = gunner, Ability = data };
+            row["actionBarSlotActive"] = slot.IsPossibleActive;
+            // The order is issued in any case: a refused one must be stopped by the engine, not by this test.
+            var order = new UnitUseAbility(data, ability.CanTargetPoint ? new TargetWrapper(foe.Position) : new TargetWrapper(foe));
+            gunner.Commands.Run(order);
+            if (holdDuring)
+            {
+                row["startedBeforeTheHold"] = order.IsStarted;
+                row["actedBeforeTheHold"] = order.IsActed;
+                Conjure(stage, stage.Caster, stage.Centre, 20);
+                row["held"] = OnUnit(gunner, stage.Held) != null;
+            }
+            yield return Running(label, () => order.IsFinished && (order.ExecutionProcess == null || order.ExecutionProcess.IsEnded), 20);
+            yield return Running("a moment more", WaitSeconds(1), 10);
+            row["result"] = order.Result.ToString();
+            row["attacks"] = witness.Attacks.Count(value => ReferenceEquals(value.Initiator, gunner));
+            row["roundsSpent"] = loaded - (int)ItemProof(weapon)["loadedRounds"];
+            row["gritSpent"] = grit - Grit(gunner);
+            row["standardCooldown"] = Math.Round(gunner.CombatState.Cooldown.StandardAction, 2);
+        }
+
+        // ---- R6-F2: two fields on exactly one spot ---------------------------------------------------------------------------
+
+        private IEnumerable<object> TentacleCoincident(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["coincident"] = row;
+            var shared = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(SharedDismissalId);
+            BlueprintAbility blueprint = shared ?? stage.Dismiss;
+            row["command"] = blueprint.Name;
+            stage.Foe.Stats.AdditionalCMD.BaseValue += 80;
+            stage.Main.Stats.AdditionalCMD.BaseValue += 80;
+            tentacles.Own("main character's defense", () => stage.Main.Stats.AdditionalCMD.BaseValue -= 80);
+            Vector3 cameraBefore = Game.Instance.UI.GetCameraRig().transform.position;
+            tentacles.Own("camera", () => Game.Instance.UI.GetCameraRig().ScrollToImmediately(cameraBefore));
+            tentacles.Own("selected ability", () => Game.Instance.SelectedAbilityHandler.DropAbility());
+            ScreenRecorder film = null;
+            tentacles.Own("recorder", () => { if (film != null) film.End(); });
+            foreach (string wanted in new[] { "later", "earlier" })
+            {
+                var one = new JObject();
+                row[wanted] = one;
+                JoinTentacleFight(stage, false);
+                foreach (object wait in CastTentacles(stage, stage.Centre, 5)) yield return wait;
+                AreaEffectEntityData early = stage.Fields.Single();
+                yield return Running("three seconds", WaitSeconds(3), 20);
+                foreach (object wait in CastTentacles(stage, stage.Centre, 5)) yield return wait;
+                AreaEffectEntityData late = stage.Fields.Single(area => !ReferenceEquals(area, early));
+                AreaEffectEntityData chosen = wanted == "later" ? late : early, rest = wanted == "later" ? early : late;
+                one["centresApartMeters"] = Math.Round(Vector3.Distance(early.View.transform.position, late.View.transform.position), 3);
+                AbilityData dismiss = new AbilityData(stage.Caster.Descriptor.Abilities.GetAbility(blueprint));
+                film = film ?? ScreenRecorder.Begin(Path.Combine(evidenceDirectory, "footage"), Game.Instance.UI.GetCameraRig(), stage.Centre);
+                Game.Instance.SelectedAbilityHandler.SetAbility(dismiss);
+                // Moving the pointer around the common centre, as a player would, until the wanted one lights up.
+                var seen = new JArray();
+                one["aroundTheCentre"] = seen;
+                Vector3? place = null;
+                for (int step = 0; step < 8; step++)
+                {
+                    Vector3 point = stage.Centre + Quaternion.Euler(0, 22.5f + step * 45f, 0) * Vector3.forward * 4f;
+                    if (Kingmaker.Designers.GameHelper.GetTargetsAround(point, 0.4f, false).Any()) continue;
+                    TentacleTrace.Aim = point;
+                    yield return Running("aiming", WaitSeconds(0.25), 10);
+                    string[] marked = MarkedFields();
+                    string which = marked.Length != 1 ? marked.Length + " marked" : marked[0] == late.UniqueId ? "later" : "earlier";
+                    string text = Resources.FindObjectsOfTypeAll<MeshRenderer>().Where(value => value.name == "KMG_BlackTentacles_Label" && value.gameObject.activeInHierarchy)
+                        .Select(value => { Component label = value.GetComponent("TextMesh"); return (string)label.GetType().GetProperty("text").GetValue(label, null); }).FirstOrDefault();
+                    seen.Add(new JObject { ["degrees"] = 22.5 + step * 45, ["marked"] = which, ["label"] = text == null ? null : text.Replace("\n", " | ") });
+                    if (which == wanted && !place.HasValue) place = point;
+                }
+                TentacleTrace.Aim = null;
+                Game.Instance.SelectedAbilityHandler.DropAbility();
+                Expect(place.HasValue && seen.Select(value => (string)value["marked"]).Distinct().Count() == 2, wanted + ": pointing around the centre does not reach both fields");
+                if (!place.HasValue) yield break;
+                int slots = stage.Book.GetMemorizedSpells(4).Count(value => value.Available);
+                JoinTentacleFight(stage, true);
+                foreach (object wait in TentacleTurn(stage.Combat, stage.Caster)) yield return wait;
+                one["before"] = Budget(stage.Caster);
+                var order = new UnitUseAbility(dismiss, new TargetWrapper(place.Value));
+                stage.Caster.Commands.Run(order);
+                yield return Until("the dismissal", () => order.IsFinished && (order.ExecutionProcess == null || order.ExecutionProcess.IsEnded), 30);
+                yield return GameFrames(5);
+                one["result"] = order.Result.ToString();
+                one["after"] = Budget(stage.Caster);
+                one["chosenEnded"] = chosen.IsEnded || chosen.Destroyed;
+                one["otherLives"] = !rest.IsEnded && !rest.Destroyed && stage.Fields.Contains(rest);
+                one["preparedSpellsUsed"] = slots - stage.Book.GetMemorizedSpells(4).Count(value => value.Available);
+                Expect((bool)one["chosenEnded"] && (bool)one["otherLives"], wanted + ": the dismissal did not end exactly the chosen field");
+                Expect((bool)one["before"]["hasStandard"] && !(bool)one["after"]["hasStandard"] && (int)one["preparedSpellsUsed"] == 0, wanted + ": the dismissal did not cost exactly one standard action");
+                JoinTentacleFight(stage, false);
+                yield return FieldsEnd(stage);
+            }
+            film.End();
+            film = null;
+        }
+
+        // ---- R6-F5 and F6: who is in reach, and who is told that the spell was aimed at them ------------------------------------
+
+        private IEnumerable<object> TentacleReach(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["reach"] = row;
+            TentacleWitness witness = OwnWitness();
+            UnitEntityData main = stage.Main, foe = stage.Foe;
+            Vector3 outside = stage.Centre - stage.Away * 12f;
+            foe.Position = outside - stage.Away * 1.5f;
+
+            // Wings of Air: the project's own mechanical flight.
+            var flight = new JObject();
+            row["flight"] = flight;
+            var wings = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>((string)Product("KingmakerGunslinger.ElementalRaces.AerialObserverFlightContract").GetField("CarrierGuid", Any).GetValue(null));
+            main.Position = stage.Centre;
+            Buff carrier = main.Descriptor.AddBuff(wings, main, TimeSpan.FromMinutes(5));
+            tentacles.Own("wings", () => { Buff left = OnUnit(main, wings); if (left != null) left.Remove(); });
+            yield return Running("the wings", WaitSeconds(0.3), 10);
+            witness.Clear();
+            int checks = TraceCount("check", main), damage = main.Damage;
+            foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+            flight["active"] = new JObject { ["carrier"] = wings.name, ["checks"] = TraceCount("check", main) - checks, ["held"] = OnUnit(main, stage.Held) != null, ["terrain"] = OnUnit(main, stage.Terrain) != null, ["damage"] = main.Damage - damage, ["aimedAt"] = witness.AimedAt.Contains(main.UniqueId), ["canMove"] = main.Descriptor.State.CanMove };
+            Expect((int)flight["active"]["checks"] == 0 && !(bool)flight["active"]["held"] && !(bool)flight["active"]["terrain"] && (int)flight["active"]["damage"] == 0 && !(bool)flight["active"]["aimedAt"], "a creature flying by Wings of Air was reached");
+            carrier.Remove();
+            int dice = TraceCount("field-die", null);
+            yield return Running("the landing", () => TraceCount("check", main) > checks, 3);
+            yield return GameFrames(5);
+            flight["landing"] = new JObject { ["checks"] = TraceCount("check", main) - checks, ["newDice"] = TraceCount("field-die", null) - dice, ["held"] = OnUnit(main, stage.Held) != null };
+            Expect((int)flight["landing"]["checks"] == 1 && (int)flight["landing"]["newDice"] == 0 && (bool)flight["landing"]["held"], "losing the flight was not exactly one entry on the round's own die");
+            yield return FieldsEnd(stage);
+            // Wings that do not carry, and protection from difficult ground alone.
+            var step = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("f3c0b267dd17a2a45a40805e31fe3cd1").ComponentsArray.OfType<Kingmaker.UnitLogic.Abilities.Components.AbilityEffectRunAction>()
+                .SelectMany(value => value.Actions.Actions).OfType<Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff>().First().Buff;
+            foreach (string control in new[] { "suppressedWings", "featherStep" })
+            {
+                Buff buff = main.Descriptor.AddBuff(control == "featherStep" ? step : wings, main, TimeSpan.FromMinutes(5));
+                if (control == "suppressedWings") buff.IsSuppressed = true;
+                checks = TraceCount("check", main);
+                damage = main.Damage;
+                foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+                flight[control] = new JObject { ["buff"] = buff.Blueprint.name, ["checks"] = TraceCount("check", main) - checks, ["held"] = OnUnit(main, stage.Held) != null, ["damage"] = main.Damage - damage, ["slowedByTheGround"] = main.Descriptor.State.HasCondition(UnitCondition.DifficultTerrain) };
+                Expect((bool)flight[control]["held"] && (int)flight[control]["damage"] >= 5, control + ": a creature on the ground was not grabbed");
+                buff.Remove();
+                yield return FieldsEnd(stage);
+            }
+            Expect(!(bool)flight["featherStep"]["slowedByTheGround"], "Feather Step no longer ignores the slow ground");
+
+            // The aiming circle, the field and the edge of the bodies on open ground.
+            var circle = new JObject();
+            row["circle"] = circle;
+            AbilityData aimed = new AbilityData(stage.Spell, stage.Book);
+            Game.Instance.SelectedAbilityHandler.SetAbility(aimed);
+            tentacles.Own("selected ability", () => Game.Instance.SelectedAbilityHandler.DropAbility());
+            yield return Running("the aiming circle", WaitSeconds(0.5), 10);
+            AbilityAoERange range = Game.Instance.UI.AbilityTargetSelection.GetComponent<AbilityAoERange>();
+            circle["previewRadiusMeters"] = Math.Round(range.Range.transform.lossyScale.x / 2, 3);
+            circle["abilityRadiusMeters"] = Math.Round(stage.Spell.AoERadius.Meters, 3);
+            Game.Instance.SelectedAbilityHandler.DropAbility();
+            main.Position = outside;
+            foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+            AreaEffectEntityData open = stage.Fields.Single();
+            circle["fieldRadiusMeters"] = Math.Round(open.Blueprint.Size.Meters, 3);
+            circle["edgeRadiusMeters"] = Math.Round(Resources.FindObjectsOfTypeAll<Kingmaker.Visual.Decals.ScreenSpaceDecal>().First(value => value.name == "KMG_BlackTentacles_Edge" && value.gameObject.activeInHierarchy).transform.lossyScale.x / 2, 3);
+            circle["edgeHeightMeters"] = Math.Round(Resources.FindObjectsOfTypeAll<Kingmaker.Visual.Decals.ScreenSpaceDecal>().First(value => value.name == "KMG_BlackTentacles_Edge" && value.gameObject.activeInHierarchy).transform.lossyScale.y, 2);
+            circle["bodyRadiusMeters"] = Math.Round(main.View.Corpulence, 3);
+            foreach (float offset in new[] { -0.15f, 0.15f })
+            {
+                main.Position = outside;
+                yield return GameFrames(5);
+                main.Position = stage.Centre - stage.Away * (open.Blueprint.Size.Meters + main.View.Corpulence + offset);
+                yield return GameFrames(5);
+                circle[offset < 0 ? "bodyTouchesTheRing" : "bodyJustOutside"] = OnUnit(main, stage.Terrain) != null;
+            }
+            Expect(Math.Abs((double)circle["previewRadiusMeters"] - (double)circle["fieldRadiusMeters"]) < 0.05 && Math.Abs((double)circle["edgeRadiusMeters"] - (double)circle["fieldRadiusMeters"]) < 0.05 &&
+                (bool)circle["bodyTouchesTheRing"] && !(bool)circle["bodyJustOutside"], "the aiming circle, the field and its edge do not agree");
+            yield return FieldsEnd(stage);
+
+            // Creatures that already stand behind something, or on another storey, when the spell resolves.
+            var hidden = new JObject();
+            row["obstructed"] = hidden;
+            foreach (string kind in new[] { "corner", "sealedWall", "storeyAbove" })
+            {
+                Vector3 centre = stage.Centre, behind;
+                GameObject floor = null;
+                if (kind == "storeyAbove")
+                {
+                    // No place in reach has two storeys, so a solid floor is put up over the field for this one control.
+                    floor = new GameObject("KmgTentacleUpperFloor") { layer = 8 };
+                    floor.transform.position = centre + Vector3.up * 4f;
+                    Component slab = floor.AddComponent(Type.GetType("UnityEngine.BoxCollider, UnityEngine.PhysicsModule", true));
+                    slab.GetType().GetProperty("size").SetValue(slab, new Vector3(8, 0.2f, 8), null);
+                    Type.GetType("UnityEngine.Physics, UnityEngine.PhysicsModule", true).GetMethod("SyncTransforms").Invoke(null, null);
+                    behind = centre + Vector3.up * 4.1f;
+                }
+                else if (!FindObstructed(stage, kind == "corner", out centre, out behind)) { hidden[kind] = "no such place within reach"; continue; }
+                main.Position = behind;
+                foe.Position = centre + (kind == "storeyAbove" ? stage.Away * 2f : Vector3.zero);
+                yield return GameFrames(5);
+                witness.Clear();
+                int before = TraceCount("check", main);
+                AreaEffectEntityData field = Conjure(stage, stage.Caster, centre, 20);
+                yield return GameFrames(5);
+                hidden[kind] = new JObject
+                {
+                    ["planted"] = floor != null, ["meters"] = Math.Round(Vector3.Distance(centre, main.Position), 2), ["insideTheEngineCylinder"] = field.View.Shape.Contains(main.Position, main.View.Corpulence),
+                    ["creature"] = new JObject { ["aimedAt"] = witness.AimedAt.Contains(main.UniqueId), ["checks"] = TraceCount("check", main) - before, ["held"] = OnUnit(main, stage.Held) != null, ["terrain"] = OnUnit(main, stage.Terrain) != null },
+                    ["inTheOpen"] = new JObject { ["aimedAt"] = witness.AimedAt.Contains(foe.UniqueId), ["held"] = OnUnit(foe, stage.Held) != null, ["terrain"] = OnUnit(foe, stage.Terrain) != null }
+                };
+                if (floor != null) UnityEngine.Object.Destroy(floor);
+                Expect((bool)hidden[kind]["insideTheEngineCylinder"] && !(bool)hidden[kind]["creature"]["aimedAt"] && (int)hidden[kind]["creature"]["checks"] == 0 && !(bool)hidden[kind]["creature"]["held"] && !(bool)hidden[kind]["creature"]["terrain"],
+                    kind + ": a creature out of reach was told of the spell, attacked or slowed");
+                Expect((bool)hidden[kind]["inTheOpen"]["aimedAt"] && (bool)hidden[kind]["inTheOpen"]["terrain"], kind + ": the creature in the open was not reached");
+                main.Position = outside;
+                foe.Position = outside - stage.Away * 1.5f;
+                yield return FieldsEnd(stage);
+            }
+            // A creature that is missed was still aimed at.
+            foe.Stats.AdditionalCMD.BaseValue += 80;
+            foe.Position = stage.Centre;
+            yield return GameFrames(5);
+            witness.Clear();
+            Conjure(stage, stage.Caster, stage.Centre, 5);
+            row["missedButAimedAt"] = new JObject { ["held"] = OnUnit(foe, stage.Held) != null, ["aimedAt"] = witness.AimedAt.Contains(foe.UniqueId) };
+            Expect(!(bool)row["missedButAimedAt"]["held"] && (bool)row["missedButAimedAt"]["aimedAt"], "a missed creature was not told of the spell");
+            yield return FieldsEnd(stage);
+        }
+
+        /// <summary>A centre in the open and a point within 5 m of it that it cannot see. Around a corner: some third point near the centre sees both. Sealed: none does.</summary>
+        private static bool FindObstructed(TentacleStage stage, bool corner, out Vector3 centre, out Vector3 behind)
+        {
+            var floor = Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesGround").GetMethod("Floor", Any);
+            Func<Vector3, Vector3?> grounded = point => { var asked = new object[] { point, 0f }; if (!(bool)floor.Invoke(null, asked)) return null; point.y = (float)asked[1]; return point; };
+            LineOfSightGeometry sight = LineOfSightGeometry.Instance;
+            for (int ring = 0; ring < 30; ring++)
+                for (int spoke = 0; spoke < 36; spoke++)
+                {
+                    Vector3? from = grounded(stage.Centre + Quaternion.Euler(0, spoke * 10f, 0) * Vector3.forward * ring);
+                    if (!from.HasValue) continue;
+                    for (int ray = 0; ray < 12; ray++)
+                    {
+                        Vector3? to = grounded(from.Value + Quaternion.Euler(0, ray * 30f, 0) * Vector3.forward * 4f);
+                        if (!to.HasValue || Math.Abs(to.Value.y - from.Value.y) > 1f || !sight.HasObstacle(from.Value, to.Value)) continue;
+                        bool around = false;
+                        for (float x = -6; x <= 6 && !around; x += 1f)
+                            for (float z = -6; z <= 6 && !around; z += 1f)
+                            {
+                                Vector3? bend = x * x + z * z > 36 ? null : grounded(from.Value + new Vector3(x, 0, z));
+                                around = bend.HasValue && !sight.HasObstacle(from.Value, bend.Value) && !sight.HasObstacle(bend.Value, to.Value);
+                            }
+                        if (around != corner) continue;
+                        centre = from.Value;
+                        behind = to.Value;
+                        return true;
+                    }
+                }
+            centre = behind = Vector3.zero;
+            return false;
+        }
+
+        // ---- R6-F7 and F8: the picture of a crowd, and a caster who is gone ------------------------------------------------------
+
+        private IEnumerable<object> TentacleCrowd(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["crowd"] = row;
+            var crowd = new List<UnitEntityData>();
+            for (int i = 0; i < 22; i++)
+            {
+                float angle = i * 137.5f, far = 1.2f + 4.2f * Mathf.Sqrt(i / 22f);
+                UnitEntityData unit = SpawnHostile(stage.Main, stage.Centre + Quaternion.Euler(0, angle, 0) * Vector3.forward * far);
+                unit.IsBrainActive = false;
+                unit.Stats.HitPoints.BaseValue = 400;
+                crowd.Add(unit);
+            }
+            yield return Running("the crowd", () => crowd.All(unit => unit.IsInState), 30);
+            Func<JObject> counts = () => new JObject { ["meshes"] = Resources.FindObjectsOfTypeAll<Mesh>().Count(value => value.name.StartsWith("KMG_BlackTentacles", StringComparison.Ordinal)), ["views"] = (int)ProductStatic(TentacleViews, "OpenCount") };
+            foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+            AreaEffectEntityData area = stage.Fields.Single();
+            yield return Running("the coils", WaitSeconds(1), 10);
+            Func<string, bool> agree = label =>
+            {
+                string[] held = HeldIn(stage, area), shown = ShownIn(area);
+                row[label] = new JObject { ["held"] = held.Length, ["shown"] = shown.Length, ["same"] = held.SequenceEqual(shown), ["meshes"] = counts()["meshes"] };
+                return held.SequenceEqual(shown);
+            };
+            Expect(agree("crowd") && (int)row["crowd"]["held"] > 16, "not every held creature of a crowd is shown held");
+            ScreenRecorder film = ScreenRecorder.Begin(Path.Combine(evidenceDirectory, "footage"), Game.Instance.UI.GetCameraRig(), stage.Centre);
+            Vector3 cameraBefore = Game.Instance.UI.GetCameraRig().transform.position;
+            tentacles.Own("camera", () => Game.Instance.UI.GetCameraRig().ScrollToImmediately(cameraBefore));
+            tentacles.Own("recorder", () => { if (film != null) film.End(); });
+            yield return Running("a look at the crowd", WaitSeconds(1.5), 10);
+            film.End();
+            film = null;
+
+            // Another effect takes the restraint away; a creature walks out; one is removed from the game for good.
+            OnUnit(crowd[0], stage.Held).Remove();
+            yield return GameFrames(5);
+            Expect(agree("restraintRemovedByAnother") && OnUnit(crowd[0], stage.Held) == null && !ShownIn(area).Contains(crowd[0].UniqueId), "a creature whose restraint another effect removed still looks held");
+            crowd[1].Position = stage.Centre - stage.Away * 14f;
+            yield return GameFrames(5);
+            Expect(agree("departed") && !ShownIn(area).Contains(crowd[1].UniqueId), "a creature that left still looks held");
+            string gone = crowd[2].UniqueId;
+            crowd[2].Destroy();
+            yield return Running("the removal", () => Game.Instance.State.Units[gone] == null, 10);
+            yield return GameFrames(5);
+            Expect(agree("removedFromTheGame") && !ShownIn(area).Contains(gone), "a creature that no longer exists still looks held");
+            spawned.Remove(crowd[2]);
+
+            // The picture is lost and built anew in a paused game: everyone is wrapped in the first picture, with no new attack.
+            int events = TentacleTrace.Events.Count;
+            int settled = 0;
+            yield return Until("the pause", () => { Game.Instance.IsPaused = true; return ++settled > 5; }, 5);
+            UnityEngine.Object.DestroyImmediate(((Component)ViewOf(area)).gameObject);
+            stage.Runtime.GetMethod("Tick", Any).Invoke(null, null);
+            object rebuilt = ViewOf(area);
+            Mesh mesh = ((Component)rebuilt).GetComponent<MeshFilter>().sharedMesh;
+            Vector3[] points = mesh.vertices;
+            int searching = ((Array)rebuilt.GetType().GetField("_limbs", Any).GetValue(rebuilt)).Length, perLimb = points.Length / (searching + 3 * (int)rebuilt.GetType().GetField("_gripSlots", Any).GetValue(rebuilt));
+            int drawn = Enumerable.Range(searching, points.Length / perLimb - searching).Count(limb => Enumerable.Range(limb * perLimb, perLimb).Any(i => points[i] != Vector3.zero));
+            agree("rebuiltWhilePaused");
+            ((JObject)row["rebuiltWhilePaused"])["coilLimbsDrawn"] = drawn;
+            ((JObject)row["rebuiltWhilePaused"])["newEvents"] = TentacleTrace.Events.Count - events;
+            Expect((bool)row["rebuiltWhilePaused"]["same"] && drawn == 3 * (int)row["rebuiltWhilePaused"]["held"] && (int)row["rebuiltWhilePaused"]["newEvents"] == 0, "a picture rebuilt in a paused game does not show every hold at once");
+
+            // Who attacks once the caster no longer exists.
+            var lost = new JObject();
+            row["casterRemoved"] = lost;
+            string caster = stage.Caster.UniqueId;
+            long deadline = (long)TentacleTrace.Read(stage.State(area), "Deadline");
+            stage.Caster.Destroy();
+            tentacleWizard = stage.Main;
+            tentaclePost = stage.Main.Position;
+            yield return Running("the caster's removal", () => Game.Instance.State.Units[caster] == null && area.Context.MaybeCaster == null, 10);
+            spawned.Remove(stage.Caster);
+            events = TentacleTrace.Events.Count;
+            yield return NextPulse(stage, 12);
+            yield return GameFrames(5);
+            JToken[] later = TentacleTrace.Events.Skip(events).ToArray();
+            lost["engineStillFindsTheCaster"] = area.Context.MaybeCaster != null;
+            lost["checks"] = later.Count(value => (string)value["event"] == "check");
+            lost["damageEvents"] = later.Count(value => (string)value["event"] == "dealt");
+            lost["attackers"] = new JArray(later.Where(value => (string)value["event"] == "dealt").Select(value => (string)value["attacker"]).Distinct().Select(id => (object)(id == caster ? "the original caster" : id)).ToArray());
+            lost["defenseAskedFor"] = ((UnitEntityData)stage.Runtime.GetMethod("Attacker", Any).Invoke(null, new object[] { area })).UniqueId == caster ? "the original caster" : "another";
+            lost["deadlineUnchanged"] = (long)TentacleTrace.Read(stage.State(area), "Deadline") == deadline;
+            Expect(!(bool)lost["engineStillFindsTheCaster"] && (int)lost["checks"] > 16 && (int)lost["damageEvents"] > 0 && lost["attackers"].Count() == 1 && (string)lost["attackers"][0] == "the original caster" && (string)lost["defenseAskedFor"] == "the original caster" &&
+                (bool)lost["deadlineUnchanged"], "without its caster the field changed its name or time");
+            yield return Running("the field's own end", () => stage.Fields.Length == 0 && (int)ProductStatic(TentacleViews, "OpenCount") == 0, 60);
+            lost["endedAfterDeadlineMs"] = Math.Round((Game.Instance.TimeController.GameTime.Ticks - deadline) / 10000.0);
+            row["afterTheEnd"] = counts();
+            Expect((int)row["afterTheEnd"]["meshes"] == 0 && (int)row["afterTheEnd"]["views"] == 0, "the crowd's picture left something behind");
+        }
+
+        // ---- R6-F9: the number a held creature has to beat, before it pays ---------------------------------------------------------
+
+        private IEnumerable<object> TentacleNumbers(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["numbers"] = row;
+            stage.Foe.Stats.AdditionalCMD.BaseValue += 80;
+            SelectAsPlayer(stage.Main);
+            foreach (string field in new[] { "level7", "takeoverAtLevel9" })
+            {
+                if (field == "takeoverAtLevel9")
+                {
+                    stage.Book.AddCasterLevel();
+                    stage.Book.AddCasterLevel();
+                }
+                foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+                Expect(OnUnit(stage.Main, stage.Held) != null, "the fixture needs the ally held");
+                Ready(stage.Main);
+                yield return Running("the action bar", WaitSeconds(0.6), 10);
+                var one = new JObject();
+                row[field] = one;
+                one["heldStatus"] = LastNumber(OnUnit(stage.Main, stage.Held).Description);
+                ActionBarSlot slot = UnityEngine.Object.FindObjectsOfType<ActionBarSlot>().FirstOrDefault(value => value.MechanicSlot is MechanicActionBarSlotAbility &&
+                    ((MechanicActionBarSlotAbility)value.MechanicSlot).Ability != null && ReferenceEquals(((MechanicActionBarSlotAbility)value.MechanicSlot).Ability.Blueprint, stage.BreakFree));
+                TooltipTrigger tooltip = slot == null ? null : slot.GetComponentInChildren<TooltipTrigger>(true) ?? slot.GetComponentInParent<TooltipTrigger>();
+                one["actionBarSlotFound"] = slot != null && tooltip != null;
+                if (tooltip == null) { Expect(false, "Break Free has no slot with a tooltip"); yield break; }
+                tooltip.ShowTooltipManual(true);
+                yield return Running("the tooltip", WaitSeconds(0.8), 10);
+                string shown = ScreenTexts().FirstOrDefault(text => text.Contains("to escape the Black Tentacles"));
+                one["tooltip"] = shown;
+                one["breakFreeTooltip"] = LastNumber(shown);
+                tooltip.ShowTooltipManual(false);
+                TentacleTrace.EscapeSeeds.Enqueue(Seed(2));
+                UnitUseAbility order = ClickBreakFree(stage, stage.Main);
+                yield return Running("the attempt", () => order == null || order.IsFinished, 15);
+                yield return GameFrames(5);
+                one["attempt"] = TentacleTrace.Events.Last(value => (string)value["event"] == "break-free")["Defense"];
+                int expected = field == "level7" ? 22 : 24;
+                Expect((int)one["heldStatus"] == expected && (int)one["breakFreeTooltip"] == expected && (int)one["attempt"] == expected, field + ": the number shown before paying is not the one that counted");
+            }
+            yield return FieldsEnd(stage);
+        }
+
+        private static int LastNumber(string text)
+        {
+            MatchCollection numbers = Regex.Matches(text ?? string.Empty, @"\d+");
+            return numbers.Count == 0 ? -1 : int.Parse(numbers[numbers.Count - 1].Value);
+        }
+
+        private static IEnumerable<string> ScreenTexts()
+        {
+            foreach (Component part in UnityEngine.Object.FindObjectsOfType<Component>())
+            {
+                if (part == null || part.GetType().Name != "TextMeshProUGUI" && part.GetType().Name != "Text") continue;
+                var text = part.GetType().GetProperty("text").GetValue(part, null) as string;
+                if (!string.IsNullOrEmpty(text)) yield return text;
+            }
+        }
+    }
+}

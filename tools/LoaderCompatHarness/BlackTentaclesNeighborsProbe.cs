@@ -1,0 +1,551 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Designers.Mechanics.Facts;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
+using Kingmaker.Items;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.UI.UnitSettings;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.ActivatableAbilities;
+using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
+using Kingmaker.UnitLogic.FactLogic;
+using Kingmaker.UnitLogic.Mechanics;
+using Kingmaker.UnitLogic.Mechanics.Actions;
+using Kingmaker.UnitLogic.Parts;
+using Kingmaker.Utility;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private const string MagicMissileId = "4ac47ddb9fa1eaf43a1b6809980cfbd2", DimensionDoorSelfId = "5bdc37e4acfa209408334326076a43bc", FireballId = "2d81362af43aeac4387a3d4fced489c3";
+
+        // ---- R6-F12: Break Free between the order and the deed ---------------------------------------------------------------
+
+        /// <summary>A real order that has to wait for the creature's next standard action.</summary>
+        private UnitUseAbility PendingEscape(TentacleStage stage, UnitEntityData unit, float wait, JObject into)
+        {
+            Ready(unit);
+            unit.CombatState.Cooldown.StandardAction = wait;
+            UnitUseAbility order = ClickBreakFree(stage, unit);
+            AreaEffectEntityData field = stage.Fields.FirstOrDefault(area => OnUnit(unit, stage.Held) != null && OnUnit(unit, stage.Held).SourceAreaEffectId == area.UniqueId);
+            into["orderIsBreakFree"] = order != null && ReferenceEquals(order.Spell.Blueprint, stage.BreakFree);
+            into["waiting"] = order != null && !order.IsStarted && !order.IsFinished;
+            into["holdGeneration"] = field == null ? 0 : Generation(stage, field, unit);
+            return order;
+        }
+
+        private static int Generation(TentacleStage stage, AreaEffectEntityData area, UnitEntityData unit)
+        {
+            return (int)stage.State(area).GetType().GetMethod("HoldOf", Any).Invoke(stage.State(area), new object[] { unit.UniqueId });
+        }
+
+        private IEnumerable<object> TentacleOrders(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["orders"] = row;
+            UnitEntityData main = stage.Main;
+            stage.Foe.Stats.AdditionalCMD.BaseValue += 80;
+            Action<string, UnitUseAbility, int> settled = (label, order, attempts) =>
+            {
+                var one = (JObject)row[label];
+                one["result"] = order.Result.ToString();
+                one["acted"] = order.IsActed;
+                one["attempts"] = TraceCount("break-free", main) - attempts;
+            };
+
+            // The whole field is dispelled while the order waits.
+            foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+            int before = TraceCount("break-free", main);
+            var dispelled = new JObject();
+            row["dispelled"] = dispelled;
+            UnitUseAbility pending = PendingEscape(stage, main, 3f, dispelled);
+            UnityEngine.Random.InitState(Seed(20));
+            var dispel = new RuleDispelMagic(stage.Caster, stage.Caster, stage.Fields.Single(), RuleDispelMagic.CheckType.CasterLevel, StatType.Unknown);
+            Rulebook.Trigger(dispel);
+            dispelled["dispelSucceeded"] = dispel.Success;
+            yield return Running("the time of the order", WaitSeconds(4), 20);
+            settled("dispelled", pending, before);
+            dispelled["standardCooldown"] = Math.Round(main.CombatState.Cooldown.StandardAction, 2);
+            Expect((bool)dispelled["waiting"] && dispel.Success && (int)dispelled["attempts"] == 0 && !(bool)dispelled["acted"] && (double)dispelled["standardCooldown"] == 0, "an escape ordered before the dispel rolled or cost something");
+
+            // Let go by a natural 1, caught again by the next round, while the old order still waits.
+            foreach (object wait in Renew(stage)) yield return wait;
+            yield return NextPulse(stage, 20);
+            yield return GameFrames(5);
+            before = TraceCount("break-free", main);
+            var recaught = new JObject();
+            row["recaught"] = recaught;
+            pending = PendingEscape(stage, main, 60f, recaught);
+            yield return NextPulse(stage, 1);
+            yield return GameFrames(5);
+            recaught["releasedBetween"] = OnUnit(main, stage.Held) == null;
+            yield return NextPulse(stage, 20);
+            yield return GameFrames(5);
+            recaught["newGeneration"] = Generation(stage, stage.Fields.Single(), main);
+            ClearCooldowns(main);
+            yield return Running("the time of the old order", WaitSeconds(2), 20);
+            settled("recaught", pending, before);
+            recaught["stillHeld"] = OnUnit(main, stage.Held) != null;
+            recaught["standardCooldown"] = Math.Round(main.CombatState.Cooldown.StandardAction, 2);
+            Expect((bool)recaught["waiting"] && (bool)recaught["releasedBetween"] && (int)recaught["newGeneration"] > (int)recaught["holdGeneration"] && (int)recaught["attempts"] == 0 && (bool)recaught["stillHeld"] && (double)recaught["standardCooldown"] == 0,
+                "an order against the earlier hold acted on the new one, or cost something");
+            // A new order against the new hold is one ordinary attempt.
+            TentacleTrace.EscapeSeeds.Clear();
+            TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
+            UnitUseAbility valid = ClickBreakFree(stage, main);
+            yield return Running("the valid order", () => valid.IsFinished, 15);
+            yield return GameFrames(5);
+            recaught["validOrder"] = new JObject { ["attempts"] = TraceCount("break-free", main) - before, ["standardCooldown"] = Math.Round(main.CombatState.Cooldown.StandardAction, 2), ["free"] = OnUnit(main, stage.Held) == null };
+            Expect((int)recaught["validOrder"]["attempts"] == 1 && (double)recaught["validOrder"]["standardCooldown"] > 0 && (bool)recaught["validOrder"]["free"], "a valid order was not settled exactly once");
+
+            // A stronger field takes the hold over while the order waits.
+            foreach (object wait in Renew(stage)) yield return wait;
+            if (OnUnit(main, stage.Held) == null) { yield return NextPulse(stage, 20); yield return GameFrames(5); }
+            AreaEffectEntityData weaker = stage.Fields.Single();
+            before = TraceCount("break-free", main);
+            var taken = new JObject();
+            row["takenOver"] = taken;
+            pending = PendingEscape(stage, main, 3f, taken);
+            stage.Book.AddCasterLevel();
+            stage.Book.AddCasterLevel();
+            stage.Book.Rest();
+            TentacleTrace.FieldSeeds.Enqueue(Seed(20));
+            Rulebook.Trigger(new RuleCastSpell(stage.Book.GetMemorizedSpells(4).First(value => value.Spell != null && ReferenceEquals(value.Spell.Blueprint, stage.Spell)).Spell, new TargetWrapper(stage.Centre)));
+            stage.Runtime.GetMethod("Tick", Any).Invoke(null, null);
+            AreaEffectEntityData stronger = stage.Fields.Single(area => !ReferenceEquals(area, weaker));
+            taken["heldByTheStrongerField"] = OnUnit(main, stage.Held)?.SourceAreaEffectId == stronger.UniqueId;
+            yield return Running("the time of the order", WaitSeconds(4), 20);
+            settled("takenOver", pending, before);
+            taken["standardCooldown"] = Math.Round(main.CombatState.Cooldown.StandardAction, 2);
+            Expect((bool)taken["waiting"] && (bool)taken["heldByTheStrongerField"] && (int)taken["attempts"] == 0 && (double)taken["standardCooldown"] == 0, "an order against the weaker field's hold was spent on the stronger one");
+            yield return FieldsEnd(stage);
+
+            // The mode changes between the order and the deed, both ways. One order is at most one attempt, and each attempt is paid.
+            foreach (bool intoTurns in new[] { true, false })
+            {
+                string label = intoTurns ? "intoTurns" : "outOfTurns";
+                var mode = new JObject();
+                row[label] = mode;
+                JoinTentacleFight(stage, false);
+                foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+                TentacleTrace.EscapeSeeds.Clear();
+                foreach (int natural in new[] { 2, 2, 2 }) TentacleTrace.EscapeSeeds.Enqueue(Seed(natural));
+                before = TraceCount("break-free", main);
+                if (intoTurns)
+                {
+                    pending = PendingEscape(stage, main, 1.5f, mode);
+                    JoinTentacleFight(stage, true);
+                    foreach (object wait in TentacleTurn(stage.Combat, main)) yield return wait;
+                }
+                else
+                {
+                    JoinTentacleFight(stage, true);
+                    foreach (object wait in TentacleTurn(stage.Combat, main)) yield return wait;
+                    pending = ClickBreakFree(stage, main);
+                    mode["waiting"] = pending != null && !pending.IsActed;
+                    JoinTentacleFight(stage, false);
+                }
+                yield return Running("the order's end", () => pending == null || pending.IsFinished, 15);
+                yield return GameFrames(20);
+                if (pending != null) settled(label, pending, before);
+                mode["standardCooldown"] = Math.Round(main.CombatState.Cooldown.StandardAction, 2);
+                mode["hasStandard"] = main.HasStandardAction();
+                int made = TraceCount("break-free", main) - before;
+                bool paid = main.CombatState.Cooldown.StandardAction > 0 || CombatControllerInTurns() && !main.HasStandardAction();
+                mode["paid"] = paid;
+                Expect(made <= 1 && (made == 1) == paid, label + ": an order across the change of mode was not settled once and paid once");
+                JoinTentacleFight(stage, false);
+                yield return FieldsEnd(stage);
+            }
+
+            // No action left: the button does nothing.
+            JoinTentacleFight(stage, true);
+            foreach (object wait in CastInTurns(stage)) yield return wait;
+            foreach (object wait in TentacleTurn(stage.Combat, main)) yield return wait;
+            Ready(main);
+            main.CombatState.Cooldown.StandardAction = 6f;
+            before = TraceCount("break-free", main);
+            var slot = new MechanicActionBarSlotAbility { Unit = main, Ability = new AbilityData(main.Descriptor.Abilities.GetAbility(stage.BreakFree)) };
+            var without = new JObject { ["held"] = OnUnit(main, stage.Held) != null, ["buttonActive"] = slot.IsPossibleActive };
+            row["withoutAnAction"] = without;
+            slot.OnClick();
+            without["orderGiven"] = main.Commands.Standard != null;
+            yield return Running("a moment", WaitSeconds(0.5), 10);
+            without["attempts"] = TraceCount("break-free", main) - before;
+            Expect((bool)without["held"] && !(bool)without["buttonActive"] && !(bool)without["orderGiven"] && (int)without["attempts"] == 0, "Break Free was offered without an action for it");
+            JoinTentacleFight(stage, false);
+            yield return FieldsEnd(stage);
+
+            // The switch is on and its own order waits; the player orders a spell. The spell comes first, and the player's auto-use choice stays.
+            var race = new JObject();
+            row["spellAgainstTheSwitch"] = race;
+            var missile = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(MagicMissileId);
+            Ability lent = main.Descriptor.AddFact<Ability>(missile);
+            tentacles.Own("lent missile", () => { main.AutoUseAbility = null; main.Descriptor.RemoveFact(missile); });
+            main.AutoUseAbility = lent.Data;
+            foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+            for (int i = 0; i < 4; i++) TentacleTrace.FieldSeeds.Enqueue(Seed(20));
+            ActivatableAbility keep = main.Descriptor.ActivatableAbilities.Enumerable.First(value => ReferenceEquals(value.Blueprint, stage.Keep));
+            Ready(main);
+            main.IsBrainActive = false;
+            before = TraceCount("break-free", main);
+            main.CombatState.Cooldown.StandardAction = 2f;
+            new MechanicActionBarSlotActivableAbility { Unit = main, ActivatableAbility = keep }.OnClick();
+            race["switchIsOn"] = keep.IsOn;
+            TentacleTrace.ConcentrationSeeds.Enqueue(Seed(20));
+            var spell = new UnitUseAbility(lent.Data, new TargetWrapper(stage.Foe));
+            main.Commands.Run(spell);
+            TentacleTrace.EscapeSeeds.Clear();
+            TentacleTrace.EscapeSeeds.Enqueue(Seed(2));
+            yield return Running("the ordered spell", () => spell.IsFinished, 20);
+            race["spell"] = spell.Result.ToString();
+            race["attemptsBeforeTheSpell"] = TraceCount("break-free", main) - before;
+            yield return Running("the switch's own attempt", () => TraceCount("break-free", main) > before, 20);
+            race["attemptsAfterwards"] = TraceCount("break-free", main) - before;
+            race["autoUseKept"] = main.AutoUseAbility != null && ReferenceEquals(main.AutoUseAbility.Blueprint, missile);
+            Expect((bool)race["switchIsOn"] && spell.Result == UnitCommand.ResultType.Success && (int)race["attemptsBeforeTheSpell"] == 0 && (int)race["attemptsAfterwards"] == 1 && (bool)race["autoUseKept"],
+                "the switch went before the player's spell, or changed the player's auto-use");
+            main.AutoUseAbility = null;
+
+            // Equal chances: the maneuver is rolled, and nothing else.
+            var tie = new JObject();
+            row["tie"] = tie;
+            keep.IsOn = false;
+            foreach (object wait in Renew(stage)) yield return wait;
+            if (OnUnit(main, stage.Held) == null) { yield return NextPulse(stage, 20); yield return GameFrames(5); }
+            int mobilityBase = main.Stats.SkillMobility.BaseValue;
+            tentacles.Own("main character's Mobility", () => main.Stats.SkillMobility.BaseValue = mobilityBase);
+            TentacleWitness witness = OwnWitness();
+            for (int round = 0; round < 2; round++)
+            {
+                Ready(main);
+                TentacleTrace.EscapeSeeds.Clear();
+                TentacleTrace.EscapeSeeds.Enqueue(Seed(2));
+                witness.Skills.Clear();
+                before = TraceCount("break-free", main);
+                UnitUseAbility attempt = ClickBreakFree(stage, main);
+                yield return Running("the attempt", () => attempt.IsFinished, 15);
+                yield return GameFrames(5);
+                JToken seen = TentacleTrace.Events.Last(value => (string)value["event"] == "break-free");
+                if (round == 0) main.Stats.SkillMobility.BaseValue += (int)seen["ManeuverBonus"] - (int)seen["MobilityBonus"];
+                else
+                {
+                    tie["maneuverBonus"] = seen["ManeuverBonus"];
+                    tie["mobilityBonus"] = seen["MobilityBonus"];
+                    tie["method"] = seen["Method"];
+                    tie["mobilityChecksRolled"] = witness.Skills.Count(id => id == main.UniqueId);
+                    tie["attempts"] = TraceCount("break-free", main) - before;
+                }
+            }
+            Expect((int)tie["maneuverBonus"] == (int)tie["mobilityBonus"] && (string)tie["method"] == "CombatManeuver" && (int)tie["mobilityChecksRolled"] == 0 && (int)tie["attempts"] == 1, "on equal chances something other than one grapple check was rolled");
+            yield return FieldsEnd(stage);
+        }
+
+        private static bool CombatControllerInTurns() { return TurnBased.Controllers.CombatController.IsInTurnBasedCombat(); }
+
+        private IEnumerable<object> CastInTurns(TentacleStage stage)
+        {
+            Conjure(stage, stage.Caster, stage.Centre, 20);
+            yield return GameFrames(10);
+            Expect(OnUnit(stage.Main, stage.Held) != null, "the fixture needs the ally held");
+        }
+
+        // ---- R6-F13: a monster's grapple, a teleport, and what remains of two fields ---------------------------------------------
+
+        private static void MonsterGrapples(UnitEntityData monster, UnitEntityData victim, BlueprintScriptableObject source)
+        {
+            var action = ScriptableObject.CreateInstance<ContextActionGrapple>();
+            var context = new MechanicsContext(monster, monster.Descriptor, source, null, new TargetWrapper(victim));
+            using (context.GetDataScope(new TargetWrapper(victim))) action.RunAction();
+        }
+
+        private IEnumerable<object> TentacleRestraints(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["restraints"] = row;
+            UnitEntityData main = stage.Main, foe = stage.Foe;
+            foe.Stats.AdditionalCMD.BaseValue += 200;
+            foe.Position = stage.Centre - stage.Away * 1.3f;
+
+            // The game's own grapple action and controller beside the tentacles.
+            var monster = new JObject();
+            row["monsterGrapple"] = monster;
+            foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+            MonsterGrapples(foe, main, stage.Spell);
+            Func<JObject> both = () => new JObject { ["tentacles"] = OnUnit(main, stage.Held) != null, ["monster"] = main.Get<UnitPartGrappleTarget>() != null, ["canMove"] = main.Descriptor.State.CanMove };
+            yield return Running("a moment", WaitSeconds(0.5), 10);
+            monster["together"] = both();
+            Ready(main);
+            TentacleTrace.EscapeSeeds.Clear();
+            TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
+            UnitUseAbility escape = ClickBreakFree(stage, main);
+            yield return Running("the escape", () => escape.IsFinished, 15);
+            yield return GameFrames(5);
+            monster["afterBreakingFree"] = both();
+            yield return NextPulse(stage, 20);
+            yield return GameFrames(5);
+            monster["caughtAgain"] = both();
+            foe.Position = stage.Centre - stage.Away * 12f; // out of its reach: the engine's controller ends its grapple
+            yield return Running("the monster's grapple to end", () => main.Get<UnitPartGrappleTarget>() == null, 15);
+            monster["afterTheMonsterLetGo"] = both();
+            yield return FieldsEnd(stage);
+            monster["afterBoth"] = both();
+            Expect((bool)monster["together"]["tentacles"] && (bool)monster["together"]["monster"] && !(bool)monster["afterBreakingFree"]["tentacles"] && (bool)monster["afterBreakingFree"]["monster"] && !(bool)monster["afterBreakingFree"]["canMove"],
+                "escaping the tentacles also ended the monster's grapple");
+            Expect((bool)monster["caughtAgain"]["tentacles"] && (bool)monster["afterTheMonsterLetGo"]["tentacles"] && !(bool)monster["afterTheMonsterLetGo"]["monster"] && !(bool)monster["afterTheMonsterLetGo"]["canMove"] && (bool)monster["afterBoth"]["canMove"],
+                "the end of the monster's grapple also ended the tentacles' hold, or something stayed behind");
+
+            // A held wizard leaves by the game's own Dimension Door. The other held creature stays held.
+            var teleport = new JObject();
+            row["teleport"] = teleport;
+            tentaclePost = null;
+            var door = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(DimensionDoorSelfId);
+            stage.Caster.Position = stage.Centre + stage.Away * 2f;
+            yield return GameFrames(5);
+            Conjure(stage, stage.Caster, stage.Centre, 20);
+            yield return GameFrames(10);
+            Ability steps = stage.Caster.Descriptor.AddFact<Ability>(door);
+            teleport["spell"] = door.name;
+            teleport["bothHeld"] = OnUnit(main, stage.Held) != null && OnUnit(stage.Caster, stage.Held) != null;
+            Ready(stage.Caster);
+            for (int i = 0; i < 3; i++) TentacleTrace.ConcentrationSeeds.Enqueue(Seed(20));
+            TentacleTrace.DamageCheckSeed = Seed(20);
+            Vector3 goal = stage.Centre + stage.Away * 14f;
+            var leave = new UnitUseAbility(steps.Data, new TargetWrapper(goal));
+            stage.Caster.Commands.Run(leave);
+            yield return Running("the teleport", () => leave.IsFinished && (leave.ExecutionProcess == null || leave.ExecutionProcess.IsEnded), 30);
+            yield return GameFrames(10);
+            teleport["result"] = leave.Result.ToString();
+            teleport["metersFromTheCentre"] = Math.Round(Vector3.Distance(stage.Caster.Position, stage.Centre), 1);
+            teleport["wizardHeld"] = OnUnit(stage.Caster, stage.Held) != null;
+            teleport["wizardSlowed"] = OnUnit(stage.Caster, stage.Terrain) != null;
+            teleport["allyHeld"] = OnUnit(main, stage.Held) != null;
+            teleport["release"] = TentacleTrace.Events.LastOrDefault(value => (string)value["event"] == "release" && (string)value["unit"] == stage.Caster.UniqueId)?["reason"];
+            Expect((bool)teleport["bothHeld"] && leave.Result == UnitCommand.ResultType.Success && (double)teleport["metersFromTheCentre"] > 10 && !(bool)teleport["wizardHeld"] && !(bool)teleport["wizardSlowed"] && (bool)teleport["allyHeld"] && (string)teleport["release"] == "Departed",
+                "the teleport did not free exactly the wizard");
+            stage.Caster.Position = stage.Centre + stage.Away * 9.5f;
+            tentaclePost = stage.Caster.Position;
+            yield return FieldsEnd(stage);
+
+            // Two fields on one spot. The stronger governs; what happens to the ally when its hold ends in each way?
+            var overlap = new JObject();
+            row["overlap"] = overlap;
+            stage.Book.AddCasterLevel();
+            stage.Book.AddCasterLevel();
+            foreach (string end in new[] { "failedTakeover", "escape", "dispel", "expiry" })
+            {
+                var one = new JObject();
+                overlap[end] = one;
+                AreaEffectEntityData weak, strong;
+                if (end == "expiry")
+                {
+                    // The stronger field is cast first and runs out first.
+                    foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+                    strong = stage.Fields.Single();
+                    for (int i = 0; i < 9; i++) TentacleTrace.FieldSeeds.Enqueue(Seed(20));
+                    yield return Running("sixteen seconds", WaitSeconds(16), 40);
+                    weak = ConjureWeaker(stage, 20);
+                }
+                else
+                {
+                    weak = ConjureWeaker(stage, 20);
+                    yield return GameFrames(5);
+                    one["heldByTheWeakerFirst"] = OnUnit(main, stage.Held)?.SourceAreaEffectId == weak.UniqueId;
+                    main.Stats.AdditionalCMD.BaseValue += end == "failedTakeover" ? 40 : 0;
+                    foreach (object wait in CastTentacles(stage, stage.Centre, end == "failedTakeover" ? 5 : 20)) yield return wait;
+                    main.Stats.AdditionalCMD.BaseValue -= end == "failedTakeover" ? 40 : 0;
+                    strong = stage.Fields.Single(area => !ReferenceEquals(area, weak));
+                }
+                yield return GameFrames(5);
+                one["levels"] = new JArray((int)TentacleTrace.Read(stage.State(weak), "CasterLevel"), (int)TentacleTrace.Read(stage.State(strong), "CasterLevel"));
+                one["heldByTheStronger"] = OnUnit(main, stage.Held)?.SourceAreaEffectId == strong.UniqueId;
+                one["holdsBefore"] = HeldBy(stage, main);
+                int events = TentacleTrace.Events.Count;
+                if (end == "escape")
+                {
+                    Ready(main);
+                    TentacleTrace.EscapeSeeds.Clear();
+                    TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
+                    UnitUseAbility way = ClickBreakFree(stage, main);
+                    yield return Running("the escape", () => way.IsFinished, 15);
+                }
+                else if (end == "dispel")
+                {
+                    UnityEngine.Random.InitState(Seed(20));
+                    Rulebook.Trigger(new RuleDispelMagic(stage.Caster, stage.Caster, strong, RuleDispelMagic.CheckType.CasterLevel, StatType.Unknown));
+                }
+                else if (end == "expiry") yield return Running("the stronger field's own end", () => strong.IsEnded || strong.Destroyed, 60);
+                yield return GameFrames(10);
+                JToken[] after = TentacleTrace.Events.Skip(events).Where(value => (string)value["unit"] == main.UniqueId).ToArray();
+                one["holdsAfter"] = HeldBy(stage, main);
+                one["strongerLives"] = !strong.IsEnded && !strong.Destroyed;
+                one["weakerLives"] = !weak.IsEnded && !weak.Destroyed;
+                one["terrainStatuses"] = main.Buffs.Enumerable.Count(value => ReferenceEquals(value.Blueprint, stage.Terrain));
+                one["checksAtOnce"] = after.Count(value => (string)value["event"] == "check" && (end != "expiry" || (string)value["field"] == weak.UniqueId));
+                one["damageAtOnce"] = end == "expiry" ? 0 : after.Count(value => (string)value["event"] == "dealt");
+                Expect((int)one["holdsAfter"] == 0 && (int)one["checksAtOnce"] == 0 && (int)one["damageAtOnce"] == 0 && (bool)one["weakerLives"], end + ": a hidden or immediate second hold appeared");
+                Expect((int)one["terrainStatuses"] == ((bool)one["strongerLives"] ? 2 : 1), end + ": the ground statuses do not match the fields left");
+                // The next check is an ordinary catch by whoever governs then.
+                for (int i = 0; i < 3; i++) TentacleTrace.FieldSeeds.Enqueue(Seed(20));
+                events = TentacleTrace.Events.Count;
+                yield return Running("the next check", () => TentacleTrace.Events.Skip(events).Any(value => (string)value["event"] == "check" && (string)value["unit"] == main.UniqueId), 15);
+                yield return GameFrames(5);
+                JToken next = TentacleTrace.Events.Skip(events).First(value => (string)value["event"] == "check" && (string)value["unit"] == main.UniqueId);
+                bool governed = (bool)one["strongerLives"];
+                one["nextCheck"] = new JObject { ["by"] = (string)next["field"] == strong.UniqueId ? "stronger" : "weaker", ["maintaining"] = next["maintaining"], ["holds"] = HeldBy(stage, main) };
+                Expect((string)one["nextCheck"]["by"] == (governed ? "stronger" : "weaker") && !(bool)one["nextCheck"]["maintaining"] && (int)one["nextCheck"]["holds"] == 1, end + ": the next hold did not come from the governing field's own ordinary check");
+                TentacleTrace.FieldSeeds.Clear();
+                yield return FieldsEnd(stage);
+            }
+            Expect((bool)overlap["failedTakeover"]["heldByTheWeakerFirst"] && (int)overlap["failedTakeover"]["holdsBefore"] == 0 && (bool)overlap["escape"]["heldByTheStronger"] && (bool)overlap["dispel"]["heldByTheStronger"] && (bool)overlap["expiry"]["heldByTheStronger"],
+                "the overlaps did not start as intended");
+        }
+
+        /// <summary>A second field of the same wizard at caster level 7, beside its level 9: a scroll's level on the same spell.</summary>
+        private AreaEffectEntityData ConjureWeaker(TentacleStage stage, int natural)
+        {
+            AreaEffectEntityData[] before = stage.Fields;
+            var scroll = (Kingmaker.Blueprints.Items.Equipment.BlueprintItemEquipmentUsable)Member(Product(TentacleRuntime).GetProperty("Blueprints", Any).GetValue(null, null), "Scroll");
+            ItemEntity item = NewScroll(scroll);
+            TentacleTrace.FieldSeeds.Enqueue(Seed(natural));
+            var slot = stage.Caster.Body.QuickSlots.First();
+            if (slot.HasItem) slot.RemoveItem();
+            slot.InsertItem(item);
+            Rulebook.Trigger(new RuleCastSpell(((ItemEntityUsable)item).Ability.Data, new TargetWrapper(stage.Centre)));
+            stage.Runtime.GetMethod("Tick", Any).Invoke(null, null);
+            slot.RemoveItem();
+            Game.Instance.Player.Inventory.Remove(item);
+            return stage.Fields.First(area => !before.Contains(area));
+        }
+
+        // ---- R6-F14: each effect by itself ---------------------------------------------------------------------------------------
+
+        private IEnumerable<object> TentacleEffects(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["effects"] = row;
+            UnitEntityData main = stage.Main, foe = stage.Foe;
+            TentacleWitness witness = OwnWitness();
+
+            // The same maneuvers by the same creature, free and held. The game's own rule, with its own total.
+            var maneuvers = new JObject();
+            row["maneuvers"] = maneuvers;
+            foe.Position = stage.Centre - stage.Away * 12f;
+            CombatManeuver[] kinds = { CombatManeuver.Trip, CombatManeuver.BullRush, CombatManeuver.Disarm, CombatManeuver.Grapple };
+            Func<JObject> measure = () => new JObject(kinds.Select(kind =>
+            {
+                UnityEngine.Random.InitState(Seed(10));
+                return new JProperty(kind.ToString(), Rulebook.Trigger(new RuleCalculateCMB(main, foe, kind)).Result);
+            }).ToArray());
+            maneuvers["free"] = measure();
+            foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+            maneuvers["held"] = measure();
+            UnityEngine.Random.InitState(Seed(10));
+            var trip = Rulebook.Trigger(new RuleCombatManeuver(main, foe, CombatManeuver.Trip));
+            maneuvers["heldTripAttempt"] = new JObject { ["bonus"] = trip.InitiatorCMB, ["roll"] = (int)trip.InitiatorRoll };
+            foreach (CombatManeuver kind in kinds)
+                Expect((int)maneuvers["held"][kind.ToString()] - (int)maneuvers["free"][kind.ToString()] == (kind == CombatManeuver.Grapple ? 0 : -2), kind + ": the held creature's bonus did not change as the rules say");
+            Expect((int)maneuvers["heldTripAttempt"]["bonus"] == (int)maneuvers["held"]["Trip"], "a real trip by a held creature used another bonus");
+            foreach (Buff prone in foe.Buffs.Enumerable.Where(value => value.Blueprint.name.IndexOf("Prone", StringComparison.Ordinal) >= 0).ToArray()) prone.Remove();
+            foe.Descriptor.State.Prone.Active = false;
+            yield return FieldsEnd(stage);
+
+            // One protection at a time, against a natural 20.
+            var protections = new JObject();
+            row["protections"] = protections;
+            main.Position = stage.Centre + stage.Away * 12f;
+            BlueprintFeature[] features = ResourcesLibrary.GetBlueprints<BlueprintFeature>().Where(value => value != null && value.ComponentsArray != null).ToArray();
+            Func<Func<BlueprintComponent, bool>, BlueprintFeature> only = test => features.Where(value => value.ComponentsArray.Length > 0 && value.ComponentsArray.All(test)).OrderBy(value => value.name.Length).ThenBy(value => value.AssetGuid, StringComparer.Ordinal).FirstOrDefault();
+            var given = new Dictionary<string, BlueprintFeature>
+            {
+                { "coldImmunity", only(value => value is AddEnergyDamageImmunity) ?? only(value => value is AddEnergyImmunity) },
+                { "mindAffectingImmunity", only(value => value is SpellImmunityToSpellDescriptor || value is BuffDescriptorImmunity) },
+                { "tripImmunity", features.Where(value => value.ComponentsArray.Length == 1 && value.ComponentsArray[0] is ManeuverImmunity && ((ManeuverImmunity)value.ComponentsArray[0]).Type == CombatManeuver.Trip).OrderBy(value => value.name, StringComparer.Ordinal).FirstOrDefault() },
+                { "spellResistance", features.Where(value => value.ComponentsArray.Length == 1 && value.ComponentsArray[0] is AddSpellResistance).OrderBy(value => value.name.Length).ThenBy(value => value.AssetGuid, StringComparer.Ordinal).FirstOrDefault() },
+                { "none", null }, { "maneuverImmunity", null }
+            };
+            foreach (KeyValuePair<string, BlueprintFeature> one in given)
+            {
+                foe.Position = stage.Centre;
+                if (one.Value == null && one.Key != "none" && one.Key != "maneuverImmunity") { Expect(false, "the game's data has no " + one.Key + " by itself"); continue; }
+                if (one.Value != null) foe.Descriptor.AddFact(one.Value, null);
+                if (one.Key == "maneuverImmunity") foe.Descriptor.State.AddCondition(UnitCondition.ImmuneToCombatManeuvers);
+                yield return GameFrames(5);
+                witness.Clear();
+                int damage = foe.Damage;
+                Conjure(stage, stage.Caster, stage.Centre, 20);
+                yield return GameFrames(5);
+                protections[one.Key] = new JObject { ["feature"] = one.Value == null ? null : one.Value.name, ["held"] = OnUnit(foe, stage.Held) != null, ["damage"] = foe.Damage - damage,
+                    ["savingThrows"] = witness.Saves.Count(id => id == foe.UniqueId), ["resistanceChecks"] = witness.Resistance.Count(id => id == foe.UniqueId) };
+                bool stays = one.Key != "maneuverImmunity";
+                Expect((bool)protections[one.Key]["held"] == stays && ((int)protections[one.Key]["damage"] >= 5) == stays, one.Key + ": the natural 20 did not end as the rules say");
+                Expect((int)protections[one.Key]["savingThrows"] == 0 && (int)protections[one.Key]["resistanceChecks"] == 0, one.Key + ": a saving throw or spell resistance was rolled against the tentacles");
+                yield return FieldsEnd(stage);
+                if (one.Key == "spellResistance")
+                {
+                    // The same creature against an ordinary spell with both: the witness does see them.
+                    witness.Clear();
+                    Ability fireball = stage.Caster.Descriptor.AddFact<Ability>(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(FireballId));
+                    Rulebook.Trigger(new RuleCastSpell(fireball.Data, new TargetWrapper(foe)));
+                    yield return Running("the fireball", () => witness.Resistance.Count > 0, 10);
+                    yield return Running("a moment", WaitSeconds(0.5), 10);
+                    protections["fireballAtTheSameCreature"] = new JObject { ["resistanceChecks"] = witness.Resistance.Count(id => id == foe.UniqueId) };
+                    Expect((int)protections["fireballAtTheSameCreature"]["resistanceChecks"] > 0, "the control spell met no spell resistance");
+                }
+                if (one.Value != null) foe.Descriptor.RemoveFact(one.Value);
+                if (one.Key == "maneuverImmunity") foe.Descriptor.State.RemoveCondition(UnitCondition.ImmuneToCombatManeuvers);
+            }
+            witness.Clear();
+            Ability plain = stage.Caster.Descriptor.Abilities.GetAbility(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(FireballId));
+            Rulebook.Trigger(new RuleCastSpell(plain.Data, new TargetWrapper(foe)));
+            yield return Running("the fireball", () => witness.Saves.Count > 0, 10);
+            protections["fireballWithoutResistance"] = new JObject { ["savingThrows"] = witness.Saves.Count(id => id == foe.UniqueId) };
+            Expect((int)protections["fireballWithoutResistance"]["savingThrows"] > 0, "the control spell asked for no saving throw");
+
+            // An armed, free enemy beside the ally: two rounds of tentacles draw no blow, the ally's own spell does.
+            var blows = new JObject();
+            row["opportunity"] = blows;
+            float edge = 6.096f + main.View.Corpulence;
+            main.Position = stage.Centre - stage.Away * (edge - 0.4f);
+            foe.Position = stage.Centre - stage.Away * (edge + foe.View.Corpulence + 1.0f);
+            main.Damage = 0;
+            Wield(foe, new ItemEntityWeapon(PlainWeapon("StandardLongsword", false)), null);
+            JoinTentacleFight(stage, false);
+            yield return Running("the enemy at hand", WaitSeconds(1), 10);
+            foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+            witness.Clear();
+            for (int i = 0; i < 2; i++) { yield return NextPulse(stage, 20); yield return GameFrames(5); }
+            blows["allyHeld"] = OnUnit(main, stage.Held) != null;
+            blows["enemyHeld"] = OnUnit(foe, stage.Held) != null;
+            blows["metersApart"] = Math.Round(Vector3.Distance(main.Position, foe.Position), 2);
+            blows["duringTwoRoundsOfTentacles"] = witness.Opportunity;
+            Ability missile = main.Descriptor.AddFact<Ability>(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(MagicMissileId));
+            tentacles.Own("lent missile", () => main.Descriptor.RemoveFact(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(MagicMissileId)));
+            Ready(main);
+            foe.CombatState.AttackOfOpportunityCount = 1;
+            TentacleTrace.ConcentrationSeeds.Enqueue(Seed(20));
+            var spell = new UnitUseAbility(missile.Data, new TargetWrapper(foe));
+            main.Commands.Run(spell);
+            yield return Running("the ally's spell", () => spell.IsFinished, 20);
+            yield return Running("the blow", () => witness.Opportunity > 0, 5);
+            blows["atTheAlliesOwnSpell"] = witness.Opportunity;
+            Expect((bool)blows["allyHeld"] && !(bool)blows["enemyHeld"] && (int)blows["duringTwoRoundsOfTentacles"] == 0 && (int)blows["atTheAlliesOwnSpell"] > 0, "the tentacles drew a blow, or the control drew none");
+            yield return FieldsEnd(stage);
+        }
+    }
+}

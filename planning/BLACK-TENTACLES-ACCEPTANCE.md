@@ -135,7 +135,7 @@ Films from the tested candidate, at normal speed. Tutorial windows are kept out 
 
 | Conclusion | State |
 |---|---|
-| Mechanically complete | Yes, with the limits named above |
+| Mechanically complete | **No.** The first final review (round 6, findings R6-F1 to R6-F15) found open defects and missing observations; the rows they name are not yet passed again |
 | Ready for visual review | Yes, icons included |
 | Ready for development review | When the independent review of this candidate says so |
 | Released | No |
