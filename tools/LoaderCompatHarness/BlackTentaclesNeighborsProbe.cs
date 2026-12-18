@@ -4,6 +4,7 @@ using System.Linq;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Stats;
@@ -32,7 +33,7 @@ namespace KmgLoaderCompatHarness
 {
     internal sealed partial class DeedLifecycleProbe
     {
-        private const string MagicMissileId = "4ac47ddb9fa1eaf43a1b6809980cfbd2", DimensionDoorSelfId = "5bdc37e4acfa209408334326076a43bc", FireballId = "2d81362af43aeac4387a3d4fced489c3";
+        private const string MagicMissileId = "4ac47ddb9fa1eaf43a1b6809980cfbd2", FireballId = "2d81362af43aeac4387a3d4fced489c3";
 
         // ---- R6-F12: Break Free between the order and the deed ---------------------------------------------------------------
 
@@ -137,9 +138,10 @@ namespace KmgLoaderCompatHarness
             yield return FieldsEnd(stage);
 
             // The mode changes between the order and the deed, both ways. One order is at most one attempt, and each attempt is paid.
-            foreach (bool intoTurns in new[] { true, false })
+            // Into turns without the action for it, the engine itself drops the order. With the action it is carried out.
+            foreach (string label in new[] { "intoTurnsWithoutTheAction", "intoTurns", "outOfTurns" })
             {
-                string label = intoTurns ? "intoTurns" : "outOfTurns";
+                bool intoTurns = label != "outOfTurns";
                 var mode = new JObject();
                 row[label] = mode;
                 JoinTentacleFight(stage, false);
@@ -151,6 +153,7 @@ namespace KmgLoaderCompatHarness
                 {
                     pending = PendingEscape(stage, main, 1.5f, mode);
                     JoinTentacleFight(stage, true);
+                    if (label == "intoTurns") ClearCooldowns(main);
                     foreach (object wait in TentacleTurn(stage.Combat, main)) yield return wait;
                 }
                 else
@@ -169,7 +172,8 @@ namespace KmgLoaderCompatHarness
                 int made = TraceCount("break-free", main) - before;
                 bool paid = main.CombatState.Cooldown.StandardAction > 0 || CombatControllerInTurns() && !main.HasStandardAction();
                 mode["paid"] = paid;
-                Expect(made <= 1 && (made == 1) == paid, label + ": an order across the change of mode was not settled once and paid once");
+                mode["attempts"] = made;
+                Expect((bool)mode["waiting"] && made <= 1 && (made == 1) == paid && (label != "intoTurns" || made == 1), label + ": an order across the change of mode was not settled once and paid once");
                 JoinTentacleFight(stage, false);
                 yield return FieldsEnd(stage);
             }
@@ -178,17 +182,20 @@ namespace KmgLoaderCompatHarness
             JoinTentacleFight(stage, true);
             foreach (object wait in CastInTurns(stage)) yield return wait;
             foreach (object wait in TentacleTurn(stage.Combat, main)) yield return wait;
-            Ready(main);
-            main.CombatState.Cooldown.StandardAction = 6f;
+            TentacleTrace.EscapeSeeds.Clear();
+            TentacleTrace.EscapeSeeds.Enqueue(Seed(2));
+            UnitUseAbility spent = ClickBreakFree(stage, main);
+            yield return Running("the attempt that uses the action", () => spent != null && spent.IsFinished, 15);
+            yield return GameFrames(10);
             before = TraceCount("break-free", main);
             var slot = new MechanicActionBarSlotAbility { Unit = main, Ability = new AbilityData(main.Descriptor.Abilities.GetAbility(stage.BreakFree)) };
-            var without = new JObject { ["held"] = OnUnit(main, stage.Held) != null, ["buttonActive"] = slot.IsPossibleActive };
+            var without = new JObject { ["held"] = OnUnit(main, stage.Held) != null, ["actionSpent"] = !main.HasStandardAction(), ["buttonActive"] = slot.IsPossibleActive };
             row["withoutAnAction"] = without;
             slot.OnClick();
-            without["orderGiven"] = main.Commands.Standard != null;
-            yield return Running("a moment", WaitSeconds(0.5), 10);
+            without["orderGiven"] = main.Commands.Standard != null && !main.Commands.Standard.IsFinished;
+            yield return GameFrames(30); // no game time passes in a turn in which nobody acts
             without["attempts"] = TraceCount("break-free", main) - before;
-            Expect((bool)without["held"] && !(bool)without["buttonActive"] && !(bool)without["orderGiven"] && (int)without["attempts"] == 0, "Break Free was offered without an action for it");
+            Expect((bool)without["held"] && (bool)without["actionSpent"] && !(bool)without["buttonActive"] && !(bool)without["orderGiven"] && (int)without["attempts"] == 0, "Break Free was offered without an action for it");
             JoinTentacleFight(stage, false);
             yield return FieldsEnd(stage);
 
@@ -199,6 +206,10 @@ namespace KmgLoaderCompatHarness
             Ability lent = main.Descriptor.AddFact<Ability>(missile);
             tentacles.Own("lent missile", () => { main.AutoUseAbility = null; main.Descriptor.RemoveFact(missile); });
             main.AutoUseAbility = lent.Data;
+            // A fighter cannot otherwise cast while held: even a natural 20 misses the concentration check.
+            int charisma = main.Stats.Charisma.BaseValue;
+            tentacles.Own("main character's Charisma", () => main.Stats.Charisma.BaseValue = charisma);
+            main.Stats.Charisma.BaseValue = 40;
             foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
             for (int i = 0; i < 4; i++) TentacleTrace.FieldSeeds.Enqueue(Seed(20));
             ActivatableAbility keep = main.Descriptor.ActivatableAbilities.Enumerable.First(value => ReferenceEquals(value.Blueprint, stage.Keep));
@@ -268,11 +279,21 @@ namespace KmgLoaderCompatHarness
 
         // ---- R6-F13: a monster's grapple, a teleport, and what remains of two fields ---------------------------------------------
 
-        private static void MonsterGrapples(UnitEntityData monster, UnitEntityData victim, BlueprintScriptableObject source)
+        private static JObject MonsterGrapples(UnitEntityData monster, UnitEntityData victim, BlueprintScriptableObject source)
         {
             var action = ScriptableObject.CreateInstance<ContextActionGrapple>();
             var context = new MechanicsContext(monster, monster.Descriptor, source, null, new TargetWrapper(victim));
+            // The engine's controller ends a grapple whose owner threatens with nothing, and the victim tries to get out once a round.
+            monster.Descriptor.State.Features.ImprovedUnarmedStrike.Retain();
             using (context.GetDataScope(new TargetWrapper(victim))) action.RunAction();
+            UnitPartGrappleTarget grip = victim.Get<UnitPartGrappleTarget>();
+            if (grip != null) grip.LastBreakFreeAttempt = Game.Instance.TimeController.GameTime + TimeSpan.FromSeconds(120);
+            var hand = Kingmaker.Controllers.Combat.UnitEngagementExtension.GetThreatHand(monster);
+            return new JObject
+            {
+                ["begun"] = grip != null, ["hand"] = hand == null ? null : hand.Weapon.Blueprint.name, ["meters"] = Math.Round(Vector3.Distance(monster.Position, victim.Position), 2),
+                ["inReach"] = hand != null && Kingmaker.Controllers.Combat.UnitEngagementExtension.IsReach(monster, victim, hand)
+            };
         }
 
         private IEnumerable<object> TentacleRestraints(TentacleStage stage)
@@ -287,7 +308,7 @@ namespace KmgLoaderCompatHarness
             var monster = new JObject();
             row["monsterGrapple"] = monster;
             foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
-            MonsterGrapples(foe, main, stage.Spell);
+            monster["grip"] = MonsterGrapples(foe, main, stage.Spell);
             Func<JObject> both = () => new JObject { ["tentacles"] = OnUnit(main, stage.Held) != null, ["monster"] = main.Get<UnitPartGrappleTarget>() != null, ["canMove"] = main.Descriptor.State.CanMove };
             yield return Running("a moment", WaitSeconds(0.5), 10);
             monster["together"] = both();
@@ -315,7 +336,8 @@ namespace KmgLoaderCompatHarness
             var teleport = new JObject();
             row["teleport"] = teleport;
             tentaclePost = null;
-            var door = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(DimensionDoorSelfId);
+            // The other Dimension Door takes the nearby party along.
+            BlueprintAbility door = ResourcesLibrary.GetBlueprints<BlueprintAbility>().First(value => value != null && value.name == "DimensionDoorCasterOnly");
             stage.Caster.Position = stage.Centre + stage.Away * 2f;
             yield return GameFrames(5);
             Conjure(stage, stage.Caster, stage.Centre, 20);
@@ -520,7 +542,7 @@ namespace KmgLoaderCompatHarness
             protections["fireballWithoutResistance"] = new JObject { ["savingThrows"] = witness.Saves.Count(id => id == foe.UniqueId) };
             Expect((int)protections["fireballWithoutResistance"]["savingThrows"] > 0, "the control spell asked for no saving throw");
 
-            // An armed, free enemy beside the ally: two rounds of tentacles draw no blow, the ally's own spell does.
+            // An armed, free enemy beside the ally: two rounds of tentacles draw no blow, the ally's own throw does.
             var blows = new JObject();
             row["opportunity"] = blows;
             float edge = 6.096f + main.View.Corpulence;
@@ -537,17 +559,23 @@ namespace KmgLoaderCompatHarness
             blows["enemyHeld"] = OnUnit(foe, stage.Held) != null;
             blows["metersApart"] = Math.Round(Vector3.Distance(main.Position, foe.Position), 2);
             blows["duringTwoRoundsOfTentacles"] = witness.Opportunity;
-            Ability missile = main.Descriptor.AddFact<Ability>(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(MagicMissileId));
-            tentacles.Own("lent missile", () => main.Descriptor.RemoveFact(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(MagicMissileId)));
+            // Held, it can still throw with one hand, and throwing at someone beside you draws a blow.
+            BlueprintItemWeapon thrown = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Where(value => value != null && value.Type != null && value.IsRanged && !value.IsTwoHanded && !value.IsMagic &&
+                value.name.StartsWith("Standard", StringComparison.Ordinal)).OrderBy(value => value.name, StringComparer.Ordinal).First();
+            blows["thrown"] = thrown.name;
+            Wield(main, new ItemEntityWeapon(thrown), null);
+            yield return Running("the weapon at hand", WaitSeconds(1.5), 10);
             Ready(main);
             foe.CombatState.AttackOfOpportunityCount = 1;
-            TentacleTrace.ConcentrationSeeds.Enqueue(Seed(20));
-            var spell = new UnitUseAbility(missile.Data, new TargetWrapper(foe));
-            main.Commands.Run(spell);
-            yield return Running("the ally's spell", () => spell.IsFinished, 20);
+            blows["allyEngaged"] = main.CombatState.IsEngaged;
+            int struck = witness.Attacks.Count(value => ReferenceEquals(value.Initiator, main));
+            var shot = new UnitAttack(foe);
+            main.Commands.Run(shot);
+            yield return Running("the ally's throw", () => shot.IsFinished, 20);
             yield return Running("the blow", () => witness.Opportunity > 0, 5);
-            blows["atTheAlliesOwnSpell"] = witness.Opportunity;
-            Expect((bool)blows["allyHeld"] && !(bool)blows["enemyHeld"] && (int)blows["duringTwoRoundsOfTentacles"] == 0 && (int)blows["atTheAlliesOwnSpell"] > 0, "the tentacles drew a blow, or the control drew none");
+            blows["throws"] = witness.Attacks.Count(value => ReferenceEquals(value.Initiator, main)) - struck;
+            blows["atTheAlliesOwnThrow"] = witness.Opportunity;
+            Expect((bool)blows["allyHeld"] && !(bool)blows["enemyHeld"] && (int)blows["duringTwoRoundsOfTentacles"] == 0 && (int)blows["atTheAlliesOwnThrow"] > 0, "the tentacles drew a blow, or the control drew none");
             yield return FieldsEnd(stage);
         }
     }

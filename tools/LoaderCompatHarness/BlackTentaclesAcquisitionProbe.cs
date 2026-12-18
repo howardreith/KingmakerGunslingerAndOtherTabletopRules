@@ -125,7 +125,7 @@ namespace KmgLoaderCompatHarness
             // answers with its error sound, at no cost, when the spell needs a spot on the ground. A native aimed scroll is the control.
             BlueprintItemEquipmentUsable aimed = ResourcesLibrary.GetBlueprints<BlueprintItemEquipmentUsable>().Where(value => value != null && value.Type == UsableItemType.Scroll && value.Ability != null && value.Ability.CanTargetPoint &&
                 !value.Ability.CanTargetSelf && ResourcesLibrary.TryGetBlueprint<BlueprintSpellList>("ba0401fdeb4062f40a7aa95b6f07fe89").Contains(value.Ability) && !value.name.StartsWith("KMG", StringComparison.Ordinal))
-                .OrderBy(value => value.Ability.name == "Fireball" ? 0 : 1).ThenBy(value => value.AssetGuid, StringComparer.Ordinal).First();
+                .OrderBy(value => value.Ability.AssetGuid == GreaseId ? 0 : 1) /* a companion will really cast it below */.ThenBy(value => value.AssetGuid, StringComparer.Ordinal).First();
             foreach (object wait in ScrollFromInventory(stage, scroll, scribe, "wizardInventory", "UseItem", use)) yield return wait;
             foreach (object wait in ScrollFromInventory(stage, aimed, scribe, "nativeAimedInventory", "UseItem", use)) yield return wait;
             foreach (string route in new[] { "wizardInventory", "nativeAimedInventory" })
@@ -147,8 +147,23 @@ namespace KmgLoaderCompatHarness
             }
             use["deviceFailureSeen"] = failed;
             Expect(passed, "the rogue never read the scroll");
+            // With the fighter's sheet open the game gives any scroll to a companion who can read it, aimed at the fighter. This scroll
+            // must do what a native one does: somebody else reads it, at that reader's own right, for one scroll.
+            foreach (object wait in ScrollFromInventory(stage, aimed, soldier, "nativeForTheSoldier", "UseItem", use)) yield return wait;
+            foreach (AreaEffectEntityData area in game.State.AreaEffects.All.Where(value => ReferenceEquals(value.Context.SourceAbility, aimed.Ability)).ToArray()) area.ForceEnd();
+            yield return GameSeconds(4); // whoever slipped gets up
             foreach (object wait in ScrollFromInventory(stage, scroll, soldier, "soldierInventory", "UseItem", use)) yield return wait;
-            Expect(!(bool)use["soldierInventory"]["offeredToThisReader"] && (int)use["soldierInventory"]["scrollsSpent"] == 0 && (int)use["soldierInventory"]["castsFromTheMenu"] == 0 && stage.Fields.Length == 0, "a fighter without the skill could read the scroll");
+            Func<string, string> outcome = key => use[key]["nominated"] + "/" + use[key]["offered"] + "/" + use[key]["offeredToThisReader"] + "/" + use[key]["scrollsSpent"] + "/" + use[key]["castsFromTheMenu"] + "/" + use[key]["deviceRolls"];
+            use["soldierInventory"]["casters"] = new JArray(stage.Fields.Select(area => (object)(area.Context.MaybeCaster == null ? null : area.Context.MaybeCaster.CharacterName)).ToArray());
+            Expect(outcome("soldierInventory") == outcome("nativeForTheSoldier") && !(bool)use["soldierInventory"]["offeredToThisReader"] && use["soldierInventory"]["casters"].All(value => (string)value != soldier.CharacterName),
+                "with the fighter's sheet open this scroll behaved unlike the game's own");
+            foreach (object wait in ClearField(stage)) yield return wait;
+            // Nobody else can act: the fighter is alone with the scroll.
+            UnitEntityData[] others_ = game.Player.Party.Concat(game.Player.AllCharacters).Where(unit => !ReferenceEquals(unit, soldier)).Distinct().ToArray();
+            foreach (UnitEntityData unit in others_) unit.Descriptor.State.AddCondition(UnitCondition.CantAct);
+            foreach (object wait in ScrollFromInventory(stage, scroll, soldier, "soldierAlone", "UseItem", use)) yield return wait;
+            foreach (UnitEntityData unit in others_) unit.Descriptor.State.RemoveCondition(UnitCondition.CantAct);
+            Expect(!(bool)use["soldierAlone"]["offeredToThisReader"] && (int)use["soldierAlone"]["scrollsSpent"] == 0 && (int)use["soldierAlone"]["castsFromTheMenu"] == 0 && stage.Fields.Length == 0, "a fighter without the skill could read the scroll");
             foreach (object wait in ScrollFromBelt(stage, scroll, soldier, "soldierBelt", use)) yield return wait;
             Expect(!(bool)use["soldierBelt"]["slotClicked"] && (int)use["soldierBelt"]["fields"] == 0 && (int)use["soldierBelt"]["scrollsSpent"] == 0 && (int)use["soldierBelt"]["deviceRolls"] == 0, "a fighter without the skill could use the scroll on the belt");
 

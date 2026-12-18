@@ -330,7 +330,8 @@ namespace KmgLoaderCompatHarness
             var scroll = (BlueprintItemEquipmentUsable)Member(Product(TentacleRuntime).GetProperty("Blueprints", Any).GetValue(null, null), "Scroll");
             BlueprintSharedVendorTable table = ResourcesLibrary.TryGetBlueprint<BlueprintSharedVendorTable>("5450d563aab78134196ee9a932e88671");
             // The seller is a fixture; its goods are the game's own shared supplier, which lives in the save.
-            UnitEntityData seller = SpawnFriendly("TentacleSeller", stage.Main.Position + Vector3.right * 2f);
+            // It is of a blueprint the next process knows too, and leaves before the save.
+            UnitEntityData seller = game.EntityCreator.SpawnUnit(Kingmaker.Blueprints.Root.BlueprintRoot.Instance.DefaultPlayerCharacter, stage.Main.Position + Vector3.right * 2f, Quaternion.identity, game.State.LoadedAreaState.MainState);
             yield return Until("the seller", () => { game.IsPaused = false; return seller.IsInState; }, 15);
             seller.Descriptor.Ensure<UnitPartVendor>().SetSharedInventory(table);
             Func<ItemsCollection> goods = () => game.Player.SharedVendorTables.GetTable(table);
@@ -361,6 +362,8 @@ namespace KmgLoaderCompatHarness
             Expect(seen == Id("seen"), "the counter showed " + seen + " instead of " + Id("seen"));
             Expect(visits.All(value => (int)value["otherGoodsChanged"] == 0 && ((int)value["bought"] == 0) == ((long)value["paid"] == 0)), "other goods changed, or a purchase was not paid");
             seller.Descriptor.Remove<UnitPartVendor>();
+            seller.Destroy();
+            yield return Until("the seller to leave", () => { game.IsPaused = false; return !seller.IsInState; }, 15);
             game.IsPaused = true;
         }
     }

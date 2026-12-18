@@ -143,7 +143,7 @@ namespace KmgLoaderCompatHarness
             monster.Stats.HitPoints.BaseValue = 500;
             yield return Until("the summoned monster", () => monster.IsInState, 15);
             Record["summon"] = monster.Blueprint.name;
-            MonsterGrapples(monster, cast[3], stage.Spell);
+            Record["grip"] = MonsterGrapples(monster, cast[3], stage.Spell);
             stage.Book.Rest(); // the spell stands prepared again for the loaded games
             yield return GameFrames(5);
             JObject state = TentacleState(stage);

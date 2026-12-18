@@ -719,6 +719,30 @@ namespace KmgLoaderCompatHarness
             }
             Expect((int)two["ally"] == 22 && (int)two["foe"] == 24 && two["allysTooltip"] != null && (int)two["allysTooltip"] == 22, "two creatures held at once do not each read their own number");
             yield return FieldsEnd(stage);
+
+            // The bar places an ability by itself once per character. These come with every hold and every field, so they have to come back.
+            var bar = new JArray();
+            row["onTheBarEachTime"] = bar;
+            for (int hold = 1; hold <= 3; hold++)
+            {
+                foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+                yield return Running("the action bar", WaitSeconds(0.6), 10);
+                stage.Caster.UISettings.TryToInitialize(stage.Caster); // what the bar does when this character is selected
+                var one = new JObject { ["breakFree"] = OnTheBar(stage.Main, stage.BreakFree), ["keepBreakingFree"] = OnTheBar(stage.Main, stage.Keep), ["dismiss"] = OnTheBar(stage.Caster, stage.Dismiss) };
+                yield return FieldsEnd(stage);
+                yield return Running("the action bar", WaitSeconds(0.6), 10);
+                stage.Caster.UISettings.TryToInitialize(stage.Caster);
+                one["afterwards"] = OnTheBar(stage.Main, stage.BreakFree) + OnTheBar(stage.Main, stage.Keep) + OnTheBar(stage.Caster, stage.Dismiss);
+                bar.Add(one);
+                Expect((int)one["breakFree"] == 1 && (int)one["keepBreakingFree"] == 1 && (int)one["dismiss"] == 1 && (int)one["afterwards"] == 0, "hold " + hold + ": a command of this spell is missing from the action bar, stands there twice or stayed behind");
+            }
+        }
+
+        private static int OnTheBar(UnitEntityData unit, BlueprintScriptableObject command)
+        {
+            return (unit.UISettings.Slots ?? new MechanicActionBarSlot[0]).Count(slot => slot != null && !slot.IsBad() && (slot is MechanicActionBarSlotAbility && ((MechanicActionBarSlotAbility)slot).Ability != null &&
+                ReferenceEquals(((MechanicActionBarSlotAbility)slot).Ability.Blueprint, command) || slot is MechanicActionBarSlotActivableAbility && ((MechanicActionBarSlotActivableAbility)slot).ActivatableAbility != null &&
+                ReferenceEquals(((MechanicActionBarSlotActivableAbility)slot).ActivatableAbility.Blueprint, command)));
         }
 
         private static int LastNumber(string text)
