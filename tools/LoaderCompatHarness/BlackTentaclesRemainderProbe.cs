@@ -205,7 +205,6 @@ namespace KmgLoaderCompatHarness
             BlueprintAbility like = ResourcesLibrary.GetBlueprints<BlueprintAbility>().Where(value => value != null && value.Type == AbilityType.SpellLike && value.CanTargetSelf && value.Range == AbilityRange.Personal && value.Parent == null && !value.HasVariants &&
                     value.ComponentsArray.Length <= 3 && value.ComponentsArray.All(part => !(part is Kingmaker.UnitLogic.Abilities.Components.Base.IAbilityCasterChecker) && part.GetType().Name.IndexOf("Resource", StringComparison.Ordinal) < 0))
                 .OrderBy(value => value.AssetGuid, StringComparer.Ordinal).FirstOrDefault();
-            TentacleTrace.SteadyFieldSeed = Seed(10);
             foreach (string kind in new[] { "scroll", "potion", "spellLike" })
             {
                 Ready(stage.Caster);
@@ -239,8 +238,6 @@ namespace KmgLoaderCompatHarness
                 Expect(asked.Length == (kind == "potion" ? 0 : 1) && (kind == "potion" || (int)asked[0]["DC"] == 22 + level), kind + ": the wrong number of grapple checks, or the wrong difficulty");
                 if (kind != "spellLike" && stage.Caster.Body.QuickSlots.First().HasItem) stage.Caster.Body.QuickSlots.First().RemoveItem();
             }
-
-            TentacleTrace.SteadyFieldSeed = null;
 
             // BT21: another caster's field on the same spot. The stronger governs, and neither caster can dismiss the other's.
             stage.Caster.Position = stage.Centre + stage.Away * 9.5f;

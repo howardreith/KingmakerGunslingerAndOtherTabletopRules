@@ -135,7 +135,6 @@ namespace KmgLoaderCompatHarness
             });
 
             foreach (object wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
-            TentacleTrace.SteadyFieldSeed = Seed(10);
             Expect(OnUnit(stage.Main, stage.Held) != null, "the fixture needs the ally held");
             JObject before = Offered(stage.Spell);
             row["before"] = before;

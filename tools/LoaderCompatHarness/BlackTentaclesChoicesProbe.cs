@@ -77,7 +77,6 @@ namespace KmgLoaderCompatHarness
             tentacles.Own("main character's defense", () => { if (raised) main.Stats.AdditionalCMD.BaseValue -= 60; });
             main.Position = from;
             foreach (object wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
-            TentacleTrace.SteadyFieldSeed = Seed(10);
             foreach (object wait in Walk("insideAndFree", speed, main, from, to)) yield return wait;
             speed["heldMeanwhile"] = OnUnit(main, stage.Held) != null;
             foreach (AreaEffectEntityData area in stage.Fields) area.ForceEnd();

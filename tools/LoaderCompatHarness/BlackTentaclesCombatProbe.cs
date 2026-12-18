@@ -136,6 +136,9 @@ namespace KmgLoaderCompatHarness
             });
             TentacleTrace.Install(runtime);
             Record["trace"] = TentacleTrace.Events;
+            // Every die a scene does not choose itself is a ten, and a squeeze during a cast never loses the spell by chance.
+            TentacleTrace.SteadyFieldSeed = Seed(10);
+            TentacleTrace.DamageCheckSeed = Seed(19);
             SilenceOthers();
             JObject place = TentacleGround(main.Position, out stage.Centre, out stage.Away);
             Record["ground"] = place;
@@ -268,8 +271,6 @@ namespace KmgLoaderCompatHarness
             foreach (object wait in OrderAttack("freeLongsword", row, main, stage.Foe)) yield return wait;
 
             foreach (object wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
-            // Tens from here on: a lower die would let the ally or the caster go in the middle of what is being observed.
-            TentacleTrace.SteadyFieldSeed = Seed(10);
             Expect(OnUnit(main, stage.Held) != null && OnUnit(stage.Foe, stage.Held) == null, "the fixture needs the ally held and the foe free");
             foreach (object wait in OrderAttack("heldLongsword", row, main, stage.Foe)) yield return wait;
             Wield(main, longsword, shortsword);

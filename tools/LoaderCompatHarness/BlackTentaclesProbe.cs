@@ -42,6 +42,8 @@ namespace KmgLoaderCompatHarness
         internal static readonly Queue<int> FieldSeeds = new Queue<int>(), EscapeSeeds = new Queue<int>(), ConcentrationSeeds = new Queue<int>();
         /// <summary>The seed of every later field die once the queue is empty, for scenes that need a hold to last. Null leaves the dice to chance.</summary>
         internal static int? SteadyFieldSeed;
+        /// <summary>The seed of the engine's own check when a squeeze falls into a cast. It is a different check, at another difficulty, and can lose the spell first.</summary>
+        internal static int? DamageCheckSeed;
         internal static readonly List<string> Messages = new List<string>();
         private static HarmonyInstance harmony;
         private static readonly List<MethodInfo> Patched = new List<MethodInfo>();
@@ -64,6 +66,7 @@ namespace KmgLoaderCompatHarness
             Events.Clear();
             FieldSeeds.Clear();
             SteadyFieldSeed = null;
+            DamageCheckSeed = null;
             EscapeSeeds.Clear();
             ConcentrationSeeds.Clear();
             Messages.Clear();
@@ -95,7 +98,7 @@ namespace KmgLoaderCompatHarness
             patch(control, "Concentrate", "BeforeConcentration", null);
             patch(control, "TryStruggle", "BeforeOwnStruggle", null);
             patch(typeof(Kingmaker.RuleSystem.Rules.Damage.RuleDealDamage), "OnTrigger", null, "AfterDealt");
-            patch(typeof(Kingmaker.RuleSystem.Rules.Abilities.RuleCheckConcentration), "OnTrigger", null, "AfterConcentration");
+            patch(typeof(Kingmaker.RuleSystem.Rules.Abilities.RuleCheckConcentration), "OnTrigger", "BeforeAnyConcentration", "AfterConcentration");
             patch(runtime.Assembly.GetType("KingmakerGunslinger.Diagnostics.NativeCombatLog", true), "Publish", "BeforeMessage", null);
         }
 
@@ -191,6 +194,10 @@ namespace KmgLoaderCompatHarness
             if (victim != null) row["hitPointsAfter"] = victim.HPLeft;
         }
         private static void BeforeConcentration() { if (ConcentrationSeeds.Count > 0) UnityEngine.Random.InitState(ConcentrationSeeds.Dequeue()); }
+        private static void BeforeAnyConcentration(Kingmaker.RuleSystem.Rules.Abilities.RuleCheckConcentration __instance)
+        {
+            if (__instance.Damage != null && DamageCheckSeed.HasValue) UnityEngine.Random.InitState(DamageCheckSeed.Value);
+        }
         private static void AfterConcentration(Kingmaker.RuleSystem.Rules.Abilities.RuleCheckConcentration __instance)
         {
             JObject row = Add("concentration", null, __instance.Initiator.UniqueId);
