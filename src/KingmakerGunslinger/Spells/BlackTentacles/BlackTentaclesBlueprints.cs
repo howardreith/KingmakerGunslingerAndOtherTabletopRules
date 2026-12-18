@@ -18,7 +18,6 @@ using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.Utility;
 using Kingmaker.Visual.Animation.Kingmaker.Actions;
 using KingmakerGunslinger.Blueprints;
-using KingmakerGunslinger.ElementalRaces;
 using UnityEngine;
 
 namespace KingmakerGunslinger.Spells.BlackTentacles
@@ -149,7 +148,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         {
             BlueprintUnitFactAccess.Resolve().Configure(blueprint, LocalizationService.Create(Prefix + key + ".Name", title),
                 LocalizationService.Create(Prefix + key + ".Description", text), icon);
-            return ElementalComponentIdentity.Prepare(blueprint);
+            // Saved buffs find their components by name, so each one needs a stable, distinct name.
+            for (int i = 0; i < blueprint.ComponentsArray.Length; i++)
+                blueprint.ComponentsArray[i].name = "$KMG_BlackTentacles_" + key + "_" + i + "_" + blueprint.ComponentsArray[i].GetType().Name;
+            return blueprint;
         }
 
         private static AbilityEffectRunAction Run(GameAction action)
