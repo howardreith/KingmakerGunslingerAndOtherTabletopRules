@@ -1,9 +1,9 @@
 {
- "session": "20261218T053218Z-umm-0.31.1-black-tentacles-interrupted",
+ "session": "20261218T060513Z-umm-0.31.1-black-tentacles-interrupted",
  "verdict": "PASS",
- "producerCommit": "849cbe7c54e555044fe277edde55d2d7140ae618",
- "harnessDllSha256": "0cb3cf9d66a8381e2998fcf1fdf9d69703601fbe3dda91fb37d8aaeef86e3078",
- "meaning": "Each launch ends the proof script in a way it does not choose. \"drillReached\" is what the script really held at that moment, \"mainBeforeCleanup\" the injury the cleanup found, \"now\" the state afterwards. A step that is Done with an expectedFailure ended in exactly that failure and released everything. The last launch is a control: its timeout comes before recording starts, and the residue step must refuse it.",
+ "producerCommit": "93a0da0e91d99405568af9f962418c93b6305629",
+ "harnessDllSha256": "7b4feec7fc7e37e11036d99410baa04a82f9aeb655cc94a6ba47744eb4ac580c",
+ "meaning": "Each launch ends the proof script in a way it does not choose. \"drillReached\" is what the script really held at that moment, \"mainBeforeCleanup\" the injury the cleanup found, \"now\" the state afterwards. A step that is Done with an expectedFailure ended in exactly that failure and released everything. The last launch is a control: its timeout comes before recording starts, which the residue step must find, while every leftover would still fail it. \"controls\" shows what the same verdict says of the clean observation with one value changed.",
  "launches": [
   {
    "launch": "01-interrupted-recording",
@@ -54,12 +54,13 @@
     "brainsChanged": 0,
     "unitsThatLeftTheArea": 2,
     "actorsLeft": 0,
+    "recorderObjects": 0,
     "drillReached": {
      "drill": "recording",
      "recordersLive": 1,
      "framesWritten": 92,
      "captureFramerate": 30,
-     "hooks": 8,
+     "hooks": 9,
      "turnBasedCombat": true,
      "mainDamage": 7,
      "mainHitPointsLeft": 298
@@ -69,6 +70,7 @@
      "mainDamage": 7,
      "hitPointsLeft": 298
     },
+    "findings": [],
     "injuryControl": {
      "turnBased": false,
      "cameraScrolls": true,
@@ -78,6 +80,32 @@
      "mainHitPointsLeft": 15,
      "mainX": 20.01,
      "mainZ": -2.4
+    },
+    "controls": {
+     "injury": [
+      "the fixture was not restored: {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 0,\r\n  \"mainHitPointsLeft\": 16,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n} became {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 1,\r\n  \"mainHitPointsLeft\": 15,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n}"
+     ],
+     "brain": [
+      "1 creatures kept a changed brain"
+     ],
+     "actor": [
+      "a spawned actor is still in the area"
+     ],
+     "hook": [
+      "trace hooks are still installed"
+     ],
+     "recorder": [
+      "a recorder is still live"
+     ],
+     "field": [
+      "the interrupted field left something behind"
+     ],
+     "fight": [
+      "the interrupted fight is still running"
+     ],
+     "stage": [
+      "the recording drill never reached its deliberate end with everything it should hold"
+     ]
     }
    }
   },
@@ -130,12 +158,13 @@
     "brainsChanged": 0,
     "unitsThatLeftTheArea": 2,
     "actorsLeft": 0,
+    "recorderObjects": 0,
     "drillReached": {
      "drill": "predicate",
      "recordersLive": 1,
      "framesWritten": 92,
      "captureFramerate": 30,
-     "hooks": 8,
+     "hooks": 9,
      "turnBasedCombat": true,
      "mainDamage": 7,
      "mainHitPointsLeft": 298
@@ -145,6 +174,7 @@
      "mainDamage": 7,
      "hitPointsLeft": 298
     },
+    "findings": [],
     "injuryControl": {
      "turnBased": false,
      "cameraScrolls": true,
@@ -154,6 +184,32 @@
      "mainHitPointsLeft": 15,
      "mainX": 20.01,
      "mainZ": -2.4
+    },
+    "controls": {
+     "injury": [
+      "the fixture was not restored: {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 0,\r\n  \"mainHitPointsLeft\": 16,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n} became {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 1,\r\n  \"mainHitPointsLeft\": 15,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n}"
+     ],
+     "brain": [
+      "1 creatures kept a changed brain"
+     ],
+     "actor": [
+      "a spawned actor is still in the area"
+     ],
+     "hook": [
+      "trace hooks are still installed"
+     ],
+     "recorder": [
+      "a recorder is still live"
+     ],
+     "field": [
+      "the interrupted field left something behind"
+     ],
+     "fight": [
+      "the interrupted fight is still running"
+     ],
+     "stage": [
+      "the predicate drill never reached its deliberate end with everything it should hold"
+     ]
     }
    }
   },
@@ -206,6 +262,7 @@
     "brainsChanged": 0,
     "unitsThatLeftTheArea": 0,
     "actorsLeft": 0,
+    "recorderObjects": 0,
     "drillReached": {
      "drill": "setup",
      "recordersLive": 0,
@@ -221,6 +278,7 @@
      "mainDamage": 0,
      "hitPointsLeft": 16
     },
+    "findings": [],
     "injuryControl": {
      "turnBased": false,
      "cameraScrolls": true,
@@ -230,6 +288,32 @@
      "mainHitPointsLeft": 15,
      "mainX": 20.01,
      "mainZ": -2.4
+    },
+    "controls": {
+     "injury": [
+      "the fixture was not restored: {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 0,\r\n  \"mainHitPointsLeft\": 16,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n} became {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 1,\r\n  \"mainHitPointsLeft\": 15,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n}"
+     ],
+     "brain": [
+      "1 creatures kept a changed brain"
+     ],
+     "actor": [
+      "a spawned actor is still in the area"
+     ],
+     "hook": [
+      "trace hooks are still installed"
+     ],
+     "recorder": [
+      "a recorder is still live"
+     ],
+     "field": [
+      "the interrupted field left something behind"
+     ],
+     "fight": [
+      "the interrupted fight is still running"
+     ],
+     "stage": [
+      "the setup drill never reached its deliberate end with everything it should hold"
+     ]
     }
    }
   },
@@ -245,9 +329,9 @@
      "isolationRestored": true
     },
     {
-     "step": "kmgDeedLifecycle[residue-refuses-an-early-timeout](blackTentaclesResidue)",
+     "step": "kmgDeedLifecycle[residue-after-an-early-timeout](blackTentaclesResidue)",
      "status": "Done",
-     "expectedFailure": "the recording drill never reached its deliberate end; the drill did not really injure the main character",
+     "expectedFailure": null,
      "failure": null,
      "isolationRestored": true
     }
@@ -282,12 +366,14 @@
     "brainsChanged": 0,
     "unitsThatLeftTheArea": 2,
     "actorsLeft": 0,
+    "recorderObjects": 0,
     "drillReached": null,
     "mainBeforeCleanup": {
      "capacity": 300,
      "mainDamage": 0,
      "hitPointsLeft": 305
     },
+    "findings": [],
     "injuryControl": {
      "turnBased": false,
      "cameraScrolls": true,
@@ -297,6 +383,29 @@
      "mainHitPointsLeft": 15,
      "mainX": 20.01,
      "mainZ": -2.4
+    },
+    "controls": {
+     "injury": [
+      "the fixture was not restored: {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 0,\r\n  \"mainHitPointsLeft\": 16,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n} became {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 1,\r\n  \"mainHitPointsLeft\": 15,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n}"
+     ],
+     "brain": [
+      "1 creatures kept a changed brain"
+     ],
+     "actor": [
+      "a spawned actor is still in the area"
+     ],
+     "hook": [
+      "trace hooks are still installed"
+     ],
+     "recorder": [
+      "a recorder is still live"
+     ],
+     "field": [
+      "the interrupted field left something behind"
+     ],
+     "fight": [
+      "the interrupted fight is still running"
+     ]
     }
    }
   }

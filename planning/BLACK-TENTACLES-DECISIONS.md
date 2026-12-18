@@ -66,7 +66,9 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
   waiting, loses that opportunity, because the deadline comes first.
 - Game time stands still during a turn, so a turn cannot open two rounds.
 - **Native.** In the proof, rounds opened on the caster's turns and then every six seconds after the fight. There were seven, and the
-  field ended on its deadline. Delays, pause and entering turn-based mode part-way are Phase 2 observations.
+  field ended on its deadline. The last prediction before the caster's second turn matched its start exactly (0 ticks). The first one,
+  made when the caster's first turn ended, was 1.667 s early: the engine moved that turn while the field waited. The trace does not show
+  why. The round still opened on the turn, because every tick reads the prediction afresh (also in `turn-anchor`). Delays, pause and entering turn-based mode part-way are Phase 2 observations.
 - **Restoration (domain: `restore`).** An area object this process has not ticked, but which has already rolled, was restored.
   Windows missed while it was unloaded are skipped with no attack, and the current one gets one fresh die. Nothing happens on
   an ordinary load, where no game time has passed. Native save, load and unload evidence is Phase 3 work.

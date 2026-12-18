@@ -8,19 +8,19 @@ been observed, so at the first checkpoint all 36 are still **not run**. The evid
 | Field | Value |
 |---|---|
 | PR, branch, base, checkpoint | #301, `codex/black-tentacles`, 54e396dac, `phase-0-1` |
-| Tested product commit | `849cbe7c5` |
-| Harness commit | `849cbe7c5` (DLL `0cb3cf9d66a8381e2998fcf1fdf9d69703601fbe3dda91fb37d8aaeef86e3078`) |
-| Package and DLL SHA-256 | `3a1dd768f0b94ddd76dae071cd46cbe5ef976c53d00721b054b22b6fa71de436` / `50a3c78afb6eee1788d52ec68d47929cdfb3743c09dc15b904edb050709534f4` |
-| Package purpose | `bt-proof-7` (development candidate, never a release) |
-| Later commits | Records under `planning/` and `docs/evidence/` only |
+| Tested product commit | `93a0da0e9` |
+| Harness commit | `93a0da0e9` (DLL `7b4feec7fc7e37e11036d99410baa04a82f9aeb655cc94a6ba47744eb4ac580c`) |
+| Package and DLL SHA-256 | `2a5c7b4313847daac963bf6392fcf0c81d9e16b201fdf7bf2d23ecf0390e77f0` / `d46bcadc180f825004349c561bea64ddec6c4a924721a2b66ed5c9f78780450a` |
+| Package purpose | `bt-proof-8` (development candidate, never a release) |
+| Later commits | Domain tests, and records under `planning/` and `docs/evidence/`, only |
 | Game and mods | Kingmaker 2.1.7b, UMM 0.31.1, this mod and the test harness only |
 
 | Key | Producer and environment | Command or scene, duration and result | Proof, restoration and limits |
 |---|---|---|---|
-| D1 | `849cbe7c5`, domain tests | `Invoke-KmgGate.ps1 -Filter black-tentacles`: 12 of 12 passed | Real encounter and rules code with scripted dice and time. Proves no engine behavior |
-| E01 | `849cbe7c5`, disposable game copy | Session `black-tentacles-first-proof`, `20261218T053851Z-umm-0.31.1-black-tentacles-first-proof`, 166 s: PASS | [Trace](../docs/evidence/black-tentacles/first-proof.json), [fight](../docs/evidence/black-tentacles/first-proof.webm), [field's end](../docs/evidence/black-tentacles/first-proof-field-end.webm). Every check lists its die and the creature's CMD. Seeded dice and high hit points; see `fixture` in the trace |
-| E02 | Same candidate and harness | Session `black-tentacles-interrupted`, `20261218T053218Z-umm-0.31.1-black-tentacles-interrupted`, 4 launches, 371 s: PASS | [Record](../docs/evidence/black-tentacles/interruption.json). A timeout while recording, a fault in a pending condition and a fault after three hooks. Each drill records what it held when it ended, then a second step finds nothing left and the main character's capacity and injury as found. In the last launch a timeout before recording starts is refused |
-| E03 | Every session so far | 15 sessions, 9 passed and 6 failed | [Restoration](../docs/evidence/black-tentacles/restoration.json): registry read back equal to its backup, owner saves and installation unchanged, transaction succeeded and lease completed, for each one. Digests bind each row to the runner's records |
+| D1 | `93a0da0e9`, domain tests | `Invoke-KmgGate.ps1 -Filter black-tentacles`: 12 of 12 passed | Real encounter and rules code with scripted dice and time. Proves no engine behavior |
+| E01 | `93a0da0e9`, disposable game copy | Session `black-tentacles-first-proof`, `20261218T061157Z-umm-0.31.1-black-tentacles-first-proof`, 152 s: PASS | [Trace](../docs/evidence/black-tentacles/first-proof.json), [fight](../docs/evidence/black-tentacles/first-proof.webm), [field's end](../docs/evidence/black-tentacles/first-proof-field-end.webm). Every check lists its die and the creature's CMD. Seeded dice and high hit points; see `fixture` in the trace |
+| E02 | Same candidate and harness | Session `black-tentacles-interrupted`, `20261218T060513Z-umm-0.31.1-black-tentacles-interrupted`, 4 launches, 383 s: PASS | [Record](../docs/evidence/black-tentacles/interruption.json). A timeout while recording, a fault in a pending condition and a fault after three hooks. Each drill records what it held when it ended, then a second step finds nothing left and the main character's capacity and injury as found. In the last launch a timeout before recording starts is found to have missed that stage. In every launch, a changed health value or any other leftover put into the clean observation fails the same verdict |
+| E03 | Every session so far | 17 sessions, 11 passed and 6 failed | [Restoration](../docs/evidence/black-tentacles/restoration.json): registry read back equal to its backup, owner saves and installation unchanged, transaction succeeded and lease completed, for each one. Digests bind each row to the runner's records |
 
 The failed sessions, kept as records:
 
@@ -47,8 +47,8 @@ which is a new attack; the trace gives its time and die. `first-proof-field-end.
 | ID | Scenario | Status | Evidence so far | Remaining |
 |---|---|---|---|---|
 | BT01 | Arithmetic and caster modifiers | not run | D1. E01 used +12 and +17 at CL 7 | A second caster level and unrelated caster stats in the game |
-| BT02 | Shared roll and independent casts | not run | D1. E01: 7 dice for 7 rounds, shared by 33 checks over creatures with CMD 6 to 40 | Two casts at once in the game |
-| BT03 | Catch and maintenance | not run | D1 covers every branch. E01: 8 catches, 7 misses, 18 maintained; no maintenance failed, so that branch is D1 only. Releases seen: Departed 4, Escaped 1, FieldEnded 2 | Immobilized victim |
+| BT02 | Shared roll and independent casts | not run | D1. E01: 7 dice for 7 rounds, shared by 36 checks over creatures with CMD 8 to 40 | Two casts at once in the game |
+| BT03 | Catch and maintenance | not run | D1 covers every branch. E01: 9 catches, 7 misses, 20 maintained; no maintenance failed, so that branch is D1 only. Releases seen: Departed 2, Escaped 1, FieldEnded 4 | Immobilized victim |
 | BT04 | Spawn and entry | not run | D1. E01: initial occupants once each | An empty cast in the game |
 | BT05 | Escape and reentry | not run | D1. E01: no attack after escaping inside; a later pulse caught again | Reentry in the same round in the game |
 | BT06 | Friendly fire and attribution | not run | E01: the ally and bystanders were treated like the foe; damage named the wizard | Caster inside the field; summon |
@@ -71,8 +71,8 @@ which is a new attack; the trace gives its time and die. `first-proof-field-end.
 | BT23 | Save and fresh load | not run | D1 for the restored state only | Phase 3 |
 | BT24 | Unload and return | not run | D1 for skipped rounds only | Phase 3 |
 | BT25 | Dispel and dismissal | not run | - | Dismissal not built |
-| BT26 | Relocation and removal | not run | E01: 4 scripted relocations released only the creatures moved | Walking out, death |
-| BT27 | Expiry and cleanup | not run | D1. E01: ended 22 ms after the deadline; no hold, terrain, control or view remained | Coincident pulse and repeated casts in the game |
+| BT26 | Relocation and removal | not run | E01: 2 scripted relocations released only the creatures moved | Walking out, death |
+| BT27 | Expiry and cleanup | not run | D1. E01: ended 18 ms after the deadline; no hold, terrain, control or view remained | Coincident pulse and repeated casts in the game |
 | BT28 | Settings and saves | not run | - | Phase 3 |
 | BT29 | Ordinary acquisition | not run | - | Phase 3 |
 | BT30 | Scrolls, vendors and optional lists | not run | - | Phase 3 |

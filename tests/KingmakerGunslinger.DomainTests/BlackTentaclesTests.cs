@@ -240,9 +240,10 @@ namespace KingmakerGunslinger.DomainTests
         /// One caster's fight in milliseconds, the turn clock's own unit: which turns come when, when the turn order is in
         /// force and how long a frame is. In the order, game time stops exactly where a turn begins, as the engine's does.
         /// Each opening keeps the state that opened it: "t" the caster's turn, "w" game time while the caster waits, nothing
-        /// without a turn order. The end is the game time of the step that ended the field.
+        /// without a turn order. The end is the game time of the step that ended the field. The engine can move a waiting
+        /// turn: until "until" it announces "announced" instead of the turn that really comes.
         /// </summary>
-        private static List<Opening> Openings(long[] turns, long inOrderFrom, long inOrderTo, long frame, out long ended)
+        private static List<Opening> Openings(long[] turns, long inOrderFrom, long inOrderTo, long frame, out long ended, long announced = 0, long until = 0)
         {
             var world = new World();
             TentacleField field = world.Add("A", 7, 7, Enumerable.Repeat(10, 30).ToArray());
@@ -263,7 +264,7 @@ namespace KingmakerGunslinger.DomainTests
                 bool inOrder = now >= inOrderFrom && now < inOrderTo;
                 while (next < turns.Length && turns[next] < now) next++;
                 long turn = next < turns.Length ? turns[next] : 1000000;
-                world.Expected = start + turn * (Second / 1000);
+                world.Expected = start + (now < until ? announced : turn) * (Second / 1000);
                 world.Turn = inOrder ? TentacleCasterTurn.Waiting : TentacleCasterTurn.NoInitiative;
                 step(now);
                 if (inOrder && turn == now)
@@ -307,6 +308,12 @@ namespace KingmakerGunslinger.DomainTests
             }
             expect("0w,6w,12t,18t,24t,30t,36t", new long[] { 0, 12000, 18000, 24000, 30000, 36000, 42000, 48000 }, 100000,
                 "a turn exactly at the window's end belongs to the next window");
+            // The engine moves a waiting turn, first inside its window and then past the window's end.
+            long over;
+            Assertions.Equal("0w,9.667t,15.667t,21.667t,27.667t,33.667t,39.667t", string.Join(",",
+                Openings(new long[] { 0, 9667, 15667, 21667, 27667, 33667, 39667, 45667 }, 0, 100000, 20, out over, 8000, 7000)), "a turn moved inside its window still opens it");
+            Assertions.Equal("0w,7w,13t,19t,25t,31t,37t", string.Join(",",
+                Openings(new long[] { 0, 13000, 19000, 25000, 31000, 37000, 43000 }, 0, 100000, 20, out over, 8000, 7000)), "a turn moved past its window opens it at once on game time");
             // Any delays, frames, or moments of entering or leaving the order.
             foreach (long delay in new long[] { 0, 1500, 3000, 5000, 5900, 5995, 5999 })
                 foreach (long drift in new long[] { 0, 1, 700, 2500 })
