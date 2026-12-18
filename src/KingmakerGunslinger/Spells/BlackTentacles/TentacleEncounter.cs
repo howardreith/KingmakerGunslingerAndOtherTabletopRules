@@ -111,6 +111,23 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 if (world.Ended(field)) ReleaseAll(world, field, creatures, TentacleRelease.FieldEnded);
         }
 
+        /// <summary>
+        /// Run just before game time moves on. A round held for the caster's turn counts on the clock stopping at that turn.
+        /// If the turn has been lost or moved since the last pass, nothing stops the clock any more, and the next step could
+        /// carry it past the window or the deadline. Such a round is opened now, at the time it was still due, by the same
+        /// pass as every other. Rounds that are not being held are never opened here.
+        /// </summary>
+        internal static bool BeforeTimeAdvances(ITentacleWorld world)
+        {
+            foreach (TentacleField field in world.Fields)
+            {
+                if (!field.Withheld || world.Ended(field) || Expired(world, field) || !Due(world, field)) continue;
+                Step(world);
+                return true;
+            }
+            return false;
+        }
+
         private static void Resolve(ITentacleWorld world, List<TentacleField> live, TentacleField governing, string unit)
         {
             TentacleField holder = null;
@@ -165,7 +182,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 return true;
             }
             // The last opportunity has been used: a turn that begins just before the deadline gets no extra one.
-            if (field.Round + 1 >= field.TotalRounds || !Due(world, field)) return false;
+            if (field.Round + 1 >= field.TotalRounds) return false;
+            if (!Due(world, field)) { field.Withheld = world.Now >= field.NextPulse; return false; }
             // A jump of game time past whole windows skips them; they are not made up in a burst. One late frame is no jump.
             long skipped = System.Math.Max(0, (world.Now - field.NextPulse - TurnSlackTicks) / TentacleField.RoundTicks);
             field.OpenRound(field.Round + 1 + (int)skipped, world.RollD20(), world.Now, field.NextPulse + (skipped + 1) * TentacleField.RoundTicks);

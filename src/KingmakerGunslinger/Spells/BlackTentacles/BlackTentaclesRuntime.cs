@@ -94,15 +94,23 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return null;
         }
 
-        internal static void Tick()
+        internal static void Tick() { Run(ActiveAreas(), true); }
+
+        /// <summary>The last moment at which a round held for a turn that has meanwhile been lost can still be resolved.</summary>
+        internal static void BeforeTimeAdvances()
         {
             AreaEffectEntityData[] areas = ActiveAreas();
+            if (areas.Any(area => FieldOf(area).Withheld)) Run(areas, false);
+        }
+
+        private static void Run(AreaEffectEntityData[] areas, bool ordinary)
+        {
             if (areas.Length == 0) return;
             try
             {
                 var world = new World(areas);
-                world.OpenViews();
-                TentacleEncounter.Step(world);
+                if (ordinary) { world.OpenViews(); TentacleEncounter.Step(world); }
+                else if (!TentacleEncounter.BeforeTimeAdvances(world)) return;
                 world.ReconcileTerrain();
             }
             catch (Exception exception)
@@ -302,8 +310,11 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 float elapsed = combat.TimeSinceStart, turnAt = elapsed + Math.Max(0f, caster.GetTimeToNextTurn());
                 expectedTurn = Now - TimeSpan.FromSeconds(elapsed).Ticks + TimeSpan.FromSeconds(turnAt).Ticks;
                 TurnController turn = combat.CurrentTurn;
-                return turn != null && ReferenceEquals(turn.Unit, caster) && turn.Status != TurnController.TurnStatus.Delayed
-                    ? TentacleCasterTurn.Acting : TentacleCasterTurn.Waiting;
+                if (turn != null && ReferenceEquals(turn.Unit, caster) && turn.Status != TurnController.TurnStatus.Delayed)
+                    return TentacleCasterTurn.Acting;
+                // CombatController.ChooseNextUnit passes over these, so the clock would not stop for them.
+                return combat.IsSurprised(caster) || !Game.Instance.Player.Group.IsEnemy(caster) && !caster.IsVisibleForPlayer
+                    ? TentacleCasterTurn.NoInitiative : TentacleCasterTurn.Waiting;
             }
 
             public bool? Inside(TentacleField field, string id)
@@ -463,6 +474,20 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         {
             if (BlackTentaclesRuntime.Blueprints != null) BlackTentaclesRuntime.Tick();
         }
+    }
+
+    // Everything that moves game time in a loaded area: the ordinary tick, real time and turn-based alike, and a skip.
+    // The tick runs before the areas in every frame and not at all while the game is paused.
+    [HarmonyPatch(typeof(TimeController), "Tick")]
+    internal static class BlackTentaclesClockPatch
+    {
+        private static void Prefix() { if (BlackTentaclesRuntime.Blueprints != null) BlackTentaclesRuntime.BeforeTimeAdvances(); }
+    }
+
+    [HarmonyPatch(typeof(Game), "AdvanceGameTime")]
+    internal static class BlackTentaclesSkipPatch
+    {
+        private static void Prefix() { if (BlackTentaclesRuntime.Blueprints != null) BlackTentaclesRuntime.BeforeTimeAdvances(); }
     }
 
     // The engine ends a spell area when its caster dies or disappears. This field keeps its own deadline.

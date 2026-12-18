@@ -399,6 +399,7 @@ namespace KmgLoaderCompatHarness
                 tentacleBrains = BrainStates();
             }
             // Fault drills for the cleanup check: "recording", "predicate" or "setup"; absent in the ordinary run.
+            // "mode-end" replaces everything after the cast with the end of turn-based mode just before the deadline.
             string drill;
             ids.TryGetValue("drill", out drill);
             tentacleReached = null;
@@ -568,6 +569,14 @@ namespace KmgLoaderCompatHarness
                 Expect((bool)cast["ally"]["held"] && !(bool)cast["hostile"]["held"], "the shared 10 should hold the ally and miss the hostile");
                 Expect(TraceCount("damage", main) == 1 && TraceCount("damage", hostile) == 0, "only the caught creature takes one damage event");
 
+                if (drill == "mode-end")
+                {
+                    film.End();
+                    film = null;
+                    foreach (object wait in TentacleModeEnd(runtime, combat, caster)) yield return wait;
+                    yield break;
+                }
+
                 foreach (bool succeed in new[] { false, true })
                 {
                     string label = succeed ? "escape" : "failedEscape";
@@ -664,6 +673,80 @@ namespace KmgLoaderCompatHarness
                     "the ended field left something on the ally");
                 Expect((int)Record["ending"]["openViews"] == 0, "the ended field's view is still open");
             }
+        }
+
+        /// <summary>
+        /// The seventh round is waiting for a caster's turn due 10 ms before the field's deadline when the player switches
+        /// turn-based mode off. Real time carries the field through its middle rounds. Fixture only: the caster's cooldown is
+        /// set so that the awaited turn falls there; the engine itself stops the clock at it.
+        /// </summary>
+        private IEnumerable<object> TentacleModeEnd(Type runtime, CombatController combat, UnitEntityData caster)
+        {
+            Game game = Game.Instance;
+            var mode = SettingsRoot.Instance.EnableTurnBasedMode;
+            var row = new JObject();
+            Record["modeEnd"] = row;
+            AreaEffectEntityData[] fields = (AreaEffectEntityData[])runtime.GetMethod("ActiveAreas", Any).Invoke(null, null);
+            Expect(fields.Length == 1, "expected one live field, found " + fields.Length);
+            if (fields.Length != 1) yield break;
+            object field = runtime.GetMethod("FieldOf", Any).Invoke(null, new object[] { fields[0] });
+            long deadline = (long)TentacleTrace.Read(field, "Deadline"), due = deadline - TimeSpan.FromMilliseconds(10).Ticks;
+            Func<long> clock = () => game.TimeController.GameTime.Ticks;
+            Func<long, double> before = time => (deadline - time) / 10000.0;
+            mode.CurrentValue = false;
+            combat.Activate();
+            yield return Until("the sixth round in real time", () => { game.IsPaused = false; return (int)TentacleTrace.Read(field, "Round") == 5; }, 90);
+            mode.CurrentValue = true;
+            combat.Activate();
+            row["turnBasedAgain"] = CombatController.IsInTurnBasedCombat();
+            row["turnBasedAgainMsBeforeDeadline"] = before(clock());
+            yield return Until("the awaited turn's own moment", () =>
+            {
+                TurnController turn = combat.CurrentTurn;
+                if (clock() >= due) return true;
+                if (turn != null)
+                {
+                    bool usable = turn.Status == TurnController.TurnStatus.Preparing || turn.Status == TurnController.TurnStatus.Acting;
+                    if (usable && !combat.WaitingForUI.Value) turn.ForceToEnd(true);
+                    if (ReferenceEquals(turn.Unit, caster)) return false;
+                }
+                caster.CombatState.Cooldown.Initiative = 0f;
+                caster.CombatState.Cooldown.MoveAction = 0f;
+                caster.CombatState.Cooldown.StandardAction = (float)TimeSpan.FromTicks(due - clock()).TotalSeconds;
+                return false;
+            }, 90);
+            row["switchedOffMsBeforeDeadline"] = before(clock());
+            row["roundThen"] = (int)TentacleTrace.Read(field, "Round");
+            row["withheldThen"] = (bool)TentacleTrace.Read(field, "Withheld");
+            row["casterTurnHadBegun"] = combat.CurrentTurn != null && ReferenceEquals(combat.CurrentTurn.Unit, caster);
+            row["diceThen"] = TraceCount("field-die", null);
+            int seen = TentacleTrace.Events.Count;
+            long atSwitch = clock();
+            mode.CurrentValue = false;
+            combat.Activate();
+            row["pausedByTheEngine"] = game.IsPaused;
+            long firstStep = 0;
+            yield return Until("the field's end", () =>
+            {
+                game.IsPaused = false;
+                if (firstStep == 0 && clock() != atSwitch) firstStep = clock();
+                return fields[0].Destroyed || !fields[0].IsInState;
+            }, 30);
+            yield return GameFrames(30);
+            row["firstClockStepMsBeforeDeadline"] = before(firstStep);
+            row["dice"] = TraceCount("field-die", null);
+            JToken[] after = TentacleTrace.Events.Skip(seen).ToArray();
+            row["attacksAfterTheSwitch"] = after.Count(value => (string)value["event"] == "check");
+            JToken die = after.FirstOrDefault(value => (string)value["event"] == "field-die");
+            double end = Math.Round(TimeSpan.FromTicks(deadline).TotalSeconds, 3), at = Math.Round(TimeSpan.FromTicks(atSwitch).TotalSeconds, 3);
+            row["deadline"] = end;
+            row["seventhDieAt"] = die == null ? null : die["gameSeconds"];
+            row["attacksAtOrAfterTheDeadline"] = TentacleTrace.Events.Count(value => (string)value["event"] == "check" && (double)value["gameSeconds"] >= end);
+            Expect((bool)row["turnBasedAgain"] && (int)row["roundThen"] == 5 && (bool)row["withheldThen"] && !(bool)row["casterTurnHadBegun"] && (int)row["diceThen"] == 6,
+                "the seventh round was not waiting for the caster's turn at the switch");
+            Expect(atSwitch < deadline && firstStep >= deadline, "the first clock step after the switch did not cross the deadline");
+            Expect((int)row["dice"] == 7 && die != null && (double)die["gameSeconds"] == at, "the seventh round did not open at the moment of the switch");
+            Expect((int)row["attacksAfterTheSwitch"] > 0 && (int)row["attacksAtOrAfterTheDeadline"] == 0, "an attack was lost, or came at expiry");
         }
 
         /// <summary>Ordinary native armor, so the footage shows dressed actors. The caster gets a haramaki, which has no spell failure.</summary>
