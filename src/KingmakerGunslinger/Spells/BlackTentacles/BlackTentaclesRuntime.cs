@@ -339,7 +339,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 UnitEntityData unit = _units[id];
                 AreaEffectEntityData area = _areas[field.Id];
                 if (area.View == null || area.View.Shape == null || unit.View == null) return null;
-                if (!unit.IsInGame || unit.Descriptor.State.IsDead) return false;
+                if (!unit.IsInGame || unit.Descriptor.State.IsDead || BlackTentaclesFlight.Airborne(unit)) return false;
                 if (!area.View.Shape.Contains(unit.Position, unit.View.Corpulence) ||
                     UnitCommand.CommandTargetUntargetable(area, unit)) return false;
                 UnityEngine.Vector3 centre = area.View.transform.position;

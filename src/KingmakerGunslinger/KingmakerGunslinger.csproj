@@ -1336,6 +1336,7 @@
     <Compile Include="Spells\BlackTentacles\TentacleEncounter.cs" />
     <Compile Include="Spells\BlackTentacles\TentaclePose.cs" />
     <Compile Include="Spells\BlackTentacles\TentacleMeshBuilder.cs" />
+    <Compile Include="Spells\BlackTentacles\BlackTentaclesFlight.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesGround.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesPresence.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesView.cs" />
