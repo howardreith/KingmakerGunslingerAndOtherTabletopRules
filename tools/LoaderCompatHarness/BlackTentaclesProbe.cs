@@ -85,8 +85,24 @@ namespace KmgLoaderCompatHarness
                 row["round"] = (int)Read(field, "Round");
                 row["die"] = (int)Read(field, "Die");
             }
+            if (unit != null && field != null) Place(row, (string)Read(field, "Id"), unit);
             Events.Add(row);
             return row;
+        }
+
+        /// <summary>Where the creature stands against the field's edge, so every entry and departure can be explained.</summary>
+        private static void Place(JObject row, string area, string id)
+        {
+            AreaEffectEntityData source = Game.Instance.State.AreaEffects[area];
+            UnitEntityData subject = Game.Instance.State.Units.FirstOrDefault(value => value != null && value.UniqueId == id);
+            if (subject == null || source == null || source.View == null) { row["place"] = "gone"; return; }
+            Vector3 offset = subject.Position - source.View.transform.position;
+            row["who"] = subject.Blueprint.name;
+            row["edgeMeters"] = Math.Round(new Vector2(offset.x, offset.z).magnitude - source.Blueprint.Size.Meters - (subject.View == null ? 0 : subject.View.Corpulence), 3);
+            row["rise"] = Math.Round(offset.y, 2);
+            row["inGame"] = subject.IsInGame;
+            row["canMove"] = subject.Descriptor.State.CanMove;
+            row["blocked"] = LineOfSightGeometry.Instance.HasObstacle(source.View.transform.position, subject.Position);
         }
 
         internal static object Read(object instance, string name)
