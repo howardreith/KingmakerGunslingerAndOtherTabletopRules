@@ -1,0 +1,254 @@
+{
+  "name": "black-tentacles-persistence",
+  "description": "A live Black Tentacles field with one held and one escaped creature: a real save, the same session afterwards, the save loaded in fresh processes, a real journey away and back, and the spell switched off and on again through the settings panel.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "save",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-persist-setup",
+            "match": "blackTentaclesCombat",
+            "invariants": {
+              "scene": "persist-setup"
+            },
+            "timeoutSeconds": 300
+          },
+          {
+            "op": "saveGame",
+            "label": "bt1",
+            "timeoutSeconds": 120
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-persist-after-save",
+            "match": "blackTentaclesCombat",
+            "invariants": {
+              "scene": "persist-after-save"
+            },
+            "timeoutSeconds": 300
+          }
+        ]
+      }
+    },
+    {
+      "label": "fresh-load",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:bt1",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "bt1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-persist-loaded",
+            "match": "blackTentaclesCombat",
+            "invariants": {
+              "scene": "persist-loaded",
+              "expect": "on"
+            },
+            "timeoutSeconds": 300
+          }
+        ]
+      }
+    },
+    {
+      "label": "journeys",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:bt1",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "bt1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-persist-travel",
+            "match": "blackTentaclesCombat",
+            "invariants": {
+              "scene": "persist-travel",
+              "away": "758559f44d15fc844bf30a10a83154d5"
+            },
+            "timeoutSeconds": 700
+          }
+        ]
+      }
+    },
+    {
+      "label": "switch-off",
+      "harness": {
+        "steps": [
+          {
+            "op": "ummPanel",
+            "label": "click-black-tentacles",
+            "match": "KingmakerGunslinger",
+            "type": "Black Tentacles spell",
+            "save": true,
+            "seconds": 3
+          }
+        ]
+      }
+    },
+    {
+      "label": "loaded-while-off",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:bt1",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "bt1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-access",
+            "match": "blackTentaclesCombat",
+            "invariants": {
+              "scene": "access",
+              "expect": "off"
+            },
+            "timeoutSeconds": 120
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-persist-loaded",
+            "match": "blackTentaclesCombat",
+            "invariants": {
+              "scene": "persist-loaded",
+              "expect": "off"
+            },
+            "timeoutSeconds": 300
+          }
+        ]
+      }
+    },
+    {
+      "label": "switch-on",
+      "harness": {
+        "steps": [
+          {
+            "op": "ummPanel",
+            "label": "click-black-tentacles",
+            "match": "KingmakerGunslinger",
+            "type": "Black Tentacles spell",
+            "save": true,
+            "seconds": 3
+          }
+        ]
+      }
+    },
+    {
+      "label": "on-again",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:bt1",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "bt1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-access",
+            "match": "blackTentaclesCombat",
+            "invariants": {
+              "scene": "access",
+              "expect": "on"
+            },
+            "timeoutSeconds": 120
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-persist-loaded",
+            "match": "blackTentaclesCombat",
+            "invariants": {
+              "scene": "persist-loaded",
+              "expect": "on"
+            },
+            "timeoutSeconds": 300
+          }
+        ]
+      }
+    }
+  ]
+}

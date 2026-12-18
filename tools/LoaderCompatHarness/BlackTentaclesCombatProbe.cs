@@ -53,6 +53,10 @@ namespace KmgLoaderCompatHarness
                 case "defences": return TentacleScene(TentacleDefences);
                 case "timing": return TentacleScene(TentacleTiming);
                 case "access": return TentacleAccess();
+                case "persist-setup": return TentaclePersistSetup();
+                case "persist-after-save": return TentaclePersistAfterSave();
+                case "persist-loaded": return TentaclePersistLoaded();
+                case "persist-travel": return TentaclePersistTravel();
                 default: throw new InvalidOperationException("unknown Black Tentacles scene " + Id("scene"));
             }
         }
