@@ -27,7 +27,7 @@ blunderbuss, can't be used either. You can fire a loaded pistol, but you can't r
   The tooltip shows the number you need right now. The game uses whichever gives you the better chance. If you stay in the field, the next round can grab you again.
 - **Keep Breaking Free** is a switch for real-time play. It tries again every time you have the action, after any attack or spell you
   ordered. It is off at first and switches itself off when you are free.
-- Outside combat you get one try every six seconds.
+- Outside combat you get one try every six seconds, even if another field takes hold of you in between.
 
 Enemies that are held and have nothing better to do try to break free too.
 

@@ -34,10 +34,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     /// <summary>Connects the encounter pass to Kingmaker: native areas, buffs, rules and commands.</summary>
     internal static class BlackTentaclesRuntime
     {
-        private sealed class AreaStore : ITentacleStore
+        private sealed class EntityStore : ITentacleStore
         {
             private readonly FreeformData _data;
-            internal AreaStore(FreeformData data) { _data = data; }
+            internal EntityStore(FreeformData data) { _data = data; }
             public bool Has(string key) { return _data.HasValue(key); }
             public int Get(string key) { return _data[key]; }
             public void Set(string key, int value) { _data[key] = value; }
@@ -71,7 +71,13 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
         internal static TentacleField FieldOf(AreaEffectEntityData area)
         {
-            return new TentacleField(area.UniqueId, new AreaStore(area.FreeformData));
+            return new TentacleField(area.UniqueId, new EntityStore(area.FreeformData));
+        }
+
+        /// <summary>Whether this creature may try to escape now. In combat the action cost alone decides.</summary>
+        internal static bool MayStruggle(UnitEntityData unit)
+        {
+            return TentacleAttempts.May(new EntityStore(unit.FreeformData), Game.Instance.TimeController.GameTime.Ticks, unit.IsInCombat);
         }
 
         internal static AreaEffectEntityData[] ActiveAreas()
@@ -116,7 +122,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 world.ReconcileTerrain();
                 world.ReconcileControl();
                 world.ReconcileViews();
-                if (ordinary) world.StruggleAutomatically();
+                if (ordinary) { world.ForgetOldAttempts(); world.StruggleAutomatically(); }
             }
             catch (Exception exception)
             {
@@ -222,9 +228,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             // A command given against an earlier hold carries that hold's ability, which no longer exists.
             if (hold == null || grantedBy == null || !victim.Descriptor.Abilities.Enumerable.Contains(grantedBy)) return null;
             TentacleField field = FieldOf(area);
-            long now = Game.Instance.TimeController.GameTime.Ticks;
-            if (!field.MayStruggle(victim.UniqueId, now, victim.IsInCombat)) return null;
-            field.Struggled(victim.UniqueId, now);
+            if (!MayStruggle(victim)) return null;
+            TentacleAttempts.Record(new EntityStore(victim.FreeformData), Game.Instance.TimeController.GameTime.Ticks);
             int defense = BlackTentaclesRules.EscapeDefense(field.CasterLevel);
             var result = new TentacleStruggle { Defense = defense, Generation = field.HoldOf(victim.UniqueId) };
             if (CannotBeHeld(victim))
@@ -511,6 +516,11 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     shown = unit.Descriptor.AddBuff(Blueprints.Control, unit, TimeSpan.FromTicks(end - Now));
                     if (shown != null) shown.IsNotDispelable = true;
                 }
+            }
+
+            internal void ForgetOldAttempts()
+            {
+                foreach (UnitEntityData unit in _units.Values) TentacleAttempts.Forget(new EntityStore(unit.FreeformData), Now);
             }
 
             internal void StruggleAutomatically()

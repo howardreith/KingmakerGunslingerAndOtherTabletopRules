@@ -146,7 +146,7 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
     something at the announcement would spend it on the scratch check too. None was found in the sources above.
   - The skill check ignores the difficulty setting's DC change, because the printed defense is a fixed CMD.
 - **Native.** Two attempts were issued by the action-bar slot's click handler. A natural 2 failed and a natural 20 succeeded. Each
-  spent exactly the standard action. After the success the creature walked 1.6 m with its remaining movement, still inside the
+  spent exactly the standard action. After the success the creature walked 3.0 m (E01) with its remaining movement, still inside the
   field, with no new attack. The engine placed the ability in the action bar by itself.
 - **On the action bar every time.** The engine places an ability on the bar only once per character and remembers it in the save, so after the
   first escape Break Free would have been missing from the bar at the next hold. Right before the commands are granted, the bar is told to
@@ -158,7 +158,9 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 ### Player control, enemies and dismissal (E05)
 
 - **Attempts without actions.** Outside combat the engine charges no actions, so Break Free would be free to repeat. There each creature
-  gets one attempt per six seconds of game time. In combat only the action cost decides (domain: `attempts-without-actions`).
+  gets one attempt per six seconds of game time. In combat only the action cost decides (domain: `attempts-without-actions`). The moment is
+  kept with the creature, as two integers the game saves with every creature, and is removed once it is over. Kept with the field, as at first,
+  a takeover, a dispel or a new cast within six seconds would have given a further free attempt (progress review, 2026-12-18).
 - **Enemy use.** A creature that can't move already has every action with an out-of-reach target rejected
   (`BlueprintAiAction.IsTargetValid`, through `AiMovementForbidden`). Seam: after `AiBrainController.SelectAction`. A held creature the
   player does not command, with no command running or queued, uses the same Break Free command if it has the action. Any useful action

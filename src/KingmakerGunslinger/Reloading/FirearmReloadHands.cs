@@ -15,10 +15,10 @@ namespace KingmakerGunslinger.Reloading
         internal static ReloadHandDecision Evaluate(UnitDescriptor caster, ExactEquippedFirearmContext context)
         {
             if (caster == null || context == null) return ReloadHandDecision.Blocked;
-            if (!context.Definition.Reload.RequiresFreeHand) return ReloadHandDecision.FreeHand;
             // One hand holds the gun and the other loads it, whatever the gun and however fast the reload. Black Tentacles
             // leave a creature they hold only one hand.
             if (Spells.BlackTentacles.BlackTentaclesControl.LeavesOneHand(caster.Unit)) return ReloadHandDecision.Blocked;
+            if (!context.Definition.Reload.RequiresFreeHand) return ReloadHandDecision.FreeHand;
             ItemEntityWeapon weapon = context.Weapon;
             bool twoHanded = weapon.HoldInTwoHands || (weapon.Blueprint != null && weapon.Blueprint.IsTwoHanded);
             HandSlot other = OtherHand(caster, context.Hand);

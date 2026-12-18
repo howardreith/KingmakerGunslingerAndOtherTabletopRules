@@ -3,7 +3,7 @@ using System;
 namespace KingmakerGunslinger.Spells.BlackTentacles
 {
     /// <summary>
-    /// The named integers a native area entity already saves (EntityDataBase.FreeformData). The field's whole rules state
+    /// The named integers a native entity already saves (EntityDataBase.FreeformData). The field's whole rules state
     /// lives there, so it survives an empty area, a dead or absent caster and a missing view.
     /// </summary>
     internal interface ITentacleStore
@@ -92,15 +92,6 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
         internal void EndHold(string unit) { _store.Clear(Prefix + "hold." + unit); }
 
-        /// <summary>
-        /// Outside combat the engine charges no actions. There a creature still gets one attempt to escape per round.
-        /// </summary>
-        internal bool MayStruggle(string unit, long now, bool actionsAreCharged)
-        {
-            return actionsAreCharged || !_store.Has(Prefix + "tried." + unit + ".low") || now - Long("tried." + unit) >= RoundTicks;
-        }
-        internal void Struggled(string unit, long now) { Long("tried." + unit, now); }
-
         /// <summary>The field that governs a shared creature first: highest level, then newest cast, then stable identity.</summary>
         internal static int Precedence(TentacleField left, TentacleField right)
         {
@@ -110,14 +101,45 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return cast != 0 ? cast : string.CompareOrdinal(left.Id, right.Id);
         }
 
-        private long Long(string name)
+        private long Long(string name) { return ReadLong(_store, name); }
+        private void Long(string name, long value) { WriteLong(_store, name, value); }
+
+        internal static long ReadLong(ITentacleStore store, string name)
         {
-            return ((long)_store.Get(Prefix + name + ".high") << 32) | (uint)_store.Get(Prefix + name + ".low");
+            return ((long)store.Get(Prefix + name + ".high") << 32) | (uint)store.Get(Prefix + name + ".low");
         }
-        private void Long(string name, long value)
+        internal static void WriteLong(ITentacleStore store, string name, long value)
         {
-            _store.Set(Prefix + name + ".high", unchecked((int)(value >> 32)));
-            _store.Set(Prefix + name + ".low", unchecked((int)value));
+            store.Set(Prefix + name + ".high", unchecked((int)(value >> 32)));
+            store.Set(Prefix + name + ".low", unchecked((int)value));
+        }
+    }
+
+    /// <summary>
+    /// Outside combat the engine charges no actions. There a creature still gets one attempt to escape per six seconds, whichever
+    /// field holds it: the moment is kept with the creature, so a takeover, a dispel or a new cast grants no further attempt.
+    /// </summary>
+    internal static class TentacleAttempts
+    {
+        private const string Key = "tried", Known = TentacleField.Prefix + Key + ".low";
+
+        internal static bool May(ITentacleStore creature, long now, bool actionsAreCharged) { return actionsAreCharged || !Waiting(creature, now); }
+
+        internal static void Record(ITentacleStore creature, long now) { TentacleField.WriteLong(creature, Key, now); }
+
+        /// <summary>Leaves nothing on a creature whose interval is over.</summary>
+        internal static void Forget(ITentacleStore creature, long now)
+        {
+            if (!creature.Has(Known) || Waiting(creature, now)) return;
+            creature.Clear(Known);
+            creature.Clear(TentacleField.Prefix + Key + ".high");
+        }
+
+        private static bool Waiting(ITentacleStore creature, long now)
+        {
+            if (!creature.Has(Known)) return false;
+            long since = now - TentacleField.ReadLong(creature, Key);
+            return since >= 0 && since < TentacleField.RoundTicks;
         }
     }
 }

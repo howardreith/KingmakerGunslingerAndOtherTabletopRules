@@ -384,15 +384,36 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void OneAttemptPerRoundWithoutActions()
         {
+            // A fails at time zero. One second later the stronger B takes the hold over, then A is dispelled and C is cast.
             var world = new World();
-            TentacleField field = world.Add("A", 7, 7, 10);
-            long now = world.Time;
-            Assertions.True(field.MayStruggle("a", now, false), "the first attempt is free to make");
-            field.Struggled("a", now);
-            Assertions.False(field.MayStruggle("a", now + 6 * Second - 1, false), "not twice in one round");
-            Assertions.True(field.MayStruggle("a", now + 6 * Second, false), "again in the next round");
-            Assertions.True(field.MayStruggle("a", now, true), "in combat the action cost decides");
-            Assertions.True(field.MayStruggle("b", now, false), "each creature has its own attempts");
+            world.Creature("a", 15, "A");
+            world.Creature("b", 15, "A");
+            world.Add("A", 7, 7, 10);
+            world.Step();
+            var creatures = new Dictionary<string, Store> { { "a", new Store() }, { "b", new Store() } };
+            long tried = world.Time;
+            Func<string, bool> may = unit => TentacleAttempts.May(creatures[unit], world.Time, false);
+            Assertions.True(world.Cast[0].Holds("a") && may("a"), "the first attempt is free to make");
+            TentacleAttempts.Record(creatures["a"], tried);
+            world.Add("B", 9, 9, 10);
+            world.Place("a", "A", "B");
+            world.Place("b", "A", "B");
+            world.Step(1);
+            Assertions.True(world.Cast[1].Holds("a") && !world.Cast[0].Holds("a"), "the stronger field holds now");
+            Assertions.False(may("a"), "a new holder grants no second attempt");
+            Assertions.True(may("b"), "each creature has its own attempts");
+            world.End(world.Cast[0]);
+            world.End(world.Cast[1]);
+            world.Add("C", 9, 9, 10);
+            world.Place("a", "C");
+            world.Step(1);
+            Assertions.True(world.Cast[2].Holds("a") && !may("a"), "nor does a new cast after a dispel");
+            Assertions.True(TentacleAttempts.May(creatures["a"], world.Time, true), "in combat the action cost decides");
+            TentacleAttempts.Forget(creatures["a"], tried + 6 * Second - 1);
+            Assertions.False(TentacleAttempts.May(creatures["a"], tried + 6 * Second - 1, false), "not twice in six seconds");
+            Assertions.True(TentacleAttempts.May(creatures["a"], tried + 6 * Second, false), "again after exactly six seconds");
+            TentacleAttempts.Forget(creatures["a"], tried + 6 * Second);
+            Assertions.False(creatures["a"].Has(TentacleField.Prefix + "tried.low") || creatures["a"].Has(TentacleField.Prefix + "tried.high"), "nothing stays behind");
         }
 
         internal static void DismissalTakesThePointedField()

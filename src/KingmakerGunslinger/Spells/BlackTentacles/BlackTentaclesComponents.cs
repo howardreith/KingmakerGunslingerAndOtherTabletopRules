@@ -81,8 +81,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private static bool Held(UnitEntityData unit)
         {
             AreaEffectEntityData area;
-            return BlackTentaclesRuntime.HoldOn(unit, out area) != null && BlackTentaclesRuntime.FieldOf(area)
-                .MayStruggle(unit.UniqueId, Game.Instance.TimeController.GameTime.Ticks, unit.IsInCombat);
+            return BlackTentaclesRuntime.HoldOn(unit, out area) != null && BlackTentaclesRuntime.MayStruggle(unit);
         }
 
         public bool CanTarget(UnitEntityData caster, TargetWrapper target) { return Held(caster); }
