@@ -265,6 +265,8 @@ namespace KmgLoaderCompatHarness
             foreach (object wait in OrderAttack("freeLongsword", row, main, stage.Foe)) yield return wait;
 
             foreach (object wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
+            // Tens from here on: a lower die would let the ally or the caster go in the middle of what is being observed.
+            TentacleTrace.SteadyFieldSeed = Seed(10);
             Expect(OnUnit(main, stage.Held) != null && OnUnit(stage.Foe, stage.Held) == null, "the fixture needs the ally held and the foe free");
             foreach (object wait in OrderAttack("heldLongsword", row, main, stage.Foe)) yield return wait;
             Wield(main, longsword, shortsword);
@@ -306,6 +308,7 @@ namespace KmgLoaderCompatHarness
                 SpellSlot slot = stage.Book.GetMemorizedSpells((int)attempt[2]).First(value => value.Spell != null && ReferenceEquals(value.Spell.Blueprint, blueprint));
                 int seen = TentacleTrace.Events.Count;
                 int difficulty = 22 + (int)attempt[2];
+                Expect(OnUnit(stage.Caster, stage.Held) != null, label + ": the fixture needs the caster held");
                 TentacleTrace.ConcentrationSeeds.Enqueue(Seed((int)attempt[3]));
                 var command = new UnitUseAbility(slot.Spell, new TargetWrapper(ReferenceEquals(blueprint, haste) ? stage.Caster : stage.Foe));
                 stage.Caster.Commands.Run(command);

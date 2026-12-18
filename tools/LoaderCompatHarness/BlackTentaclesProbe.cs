@@ -40,6 +40,8 @@ namespace KmgLoaderCompatHarness
         private const BindingFlags Own = BindingFlags.Static | BindingFlags.NonPublic;
         internal static readonly JArray Events = new JArray();
         internal static readonly Queue<int> FieldSeeds = new Queue<int>(), EscapeSeeds = new Queue<int>(), ConcentrationSeeds = new Queue<int>();
+        /// <summary>The seed of every later field die once the queue is empty, for scenes that need a hold to last. Null leaves the dice to chance.</summary>
+        internal static int? SteadyFieldSeed;
         internal static readonly List<string> Messages = new List<string>();
         private static HarmonyInstance harmony;
         private static readonly List<MethodInfo> Patched = new List<MethodInfo>();
@@ -61,6 +63,7 @@ namespace KmgLoaderCompatHarness
         {
             Events.Clear();
             FieldSeeds.Clear();
+            SteadyFieldSeed = null;
             EscapeSeeds.Clear();
             ConcentrationSeeds.Clear();
             Messages.Clear();
@@ -162,7 +165,11 @@ namespace KmgLoaderCompatHarness
             }
             predicted = -1;
         }
-        private static void BeforeField() { if (FieldSeeds.Count > 0) UnityEngine.Random.InitState(FieldSeeds.Dequeue()); }
+        private static void BeforeField()
+        {
+            if (FieldSeeds.Count > 0) UnityEngine.Random.InitState(FieldSeeds.Dequeue());
+            else if (SteadyFieldSeed.HasValue) UnityEngine.Random.InitState(SteadyFieldSeed.Value);
+        }
         private static void AfterField(int __result) { Add("field-die", null, null)["natural"] = __result; }
         private static void AfterDefense(int __result) { defense = __result; }
         private static void BeforeCheck() { defense = int.MinValue; }
