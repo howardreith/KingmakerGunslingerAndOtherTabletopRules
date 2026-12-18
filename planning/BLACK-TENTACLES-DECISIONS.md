@@ -50,14 +50,20 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
 - **Windows.** A field has as many opportunities as rounds of duration, counting the cast: seven at CL 7. Opportunity *n* owns the
   six seconds that begin *6n* seconds after the cast. The windows never move.
 - **Translation rule.** Without initiative, an opportunity opens as its window begins. In the turn order it opens on the first tick
-  of the caster's turn, before the caster can act, as long as that turn still falls inside the window, even at its very end. The
-  engine's own `GetTimeToNextTurn` says when the turn will come; it stops game time exactly there. Once the turn can no longer come
-  in time, the opportunity opens at once on game time. A turn that begins up to a quarter second before its window opens it too. Only
-  a turn gets that allowance. One turn opens at most one opportunity.
+  of the caster's turn, before the caster can act, as long as that turn still falls inside the window, even in its last millisecond.
+  Once the turn can no longer come in time, the opportunity opens at once on game time. A turn that begins up to a quarter second
+  before its window opens it too. Only a turn gets that allowance. One turn opens at most one opportunity.
+- **No tolerance at the window's end.** The turn's start is computed as `CombatController.TickTime` computes it: the fight's elapsed
+  time plus `GetTimeToNextTurn`, as one float sum, in whole milliseconds. Cooldowns tick before areas, and the engine shortens the last
+  step to end on the turn, so the last prediction is the turn's own game time. It is compared exactly and afresh on every tick.
+- **End.** The field ends when game time reaches the deadline, never earlier. A turn that begins just before the deadline gets no
+  eighth opportunity.
 - **Consequences (domain: `turn-anchor`).** Delaying, entering or leaving turn-based mode, and losing a place in the order move an
-  opportunity inside its window. They never lose, add or bunch one. The test drives 180 combinations of delay, drift and mode change
-  through the deadline, plus the reviews' counterexamples. It requires seven openings, one die each, no attack at expiry, and the state
-  that opened each one: game time may open a waiting caster's round only when no turn is left in that window.
+  opportunity inside its window. They never lose, add or bunch one. The test drives 1,008 combinations of delay, drift, mode change and
+  frame length through the deadline, in milliseconds, plus the reviews' counterexamples. It requires seven openings, one die each, the
+  state that opened each one and the end at the deadline. Game time may open a waiting caster's round only when no turn is left in that
+  window. One gap is accepted: leaving the turn order within the last frame before the deadline, with the seventh opportunity still
+  waiting, loses that opportunity, because the deadline comes first.
 - Game time stands still during a turn, so a turn cannot open two rounds.
 - **Native.** In the proof, rounds opened on the caster's turns and then every six seconds after the fight. There were seven, and the
   field ended on its deadline. Delays, pause and entering turn-based mode part-way are Phase 2 observations.

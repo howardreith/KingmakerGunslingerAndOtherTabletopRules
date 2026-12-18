@@ -1,6 +1,6 @@
 {
   "name": "black-tentacles-interrupted",
-  "description": "The first-proof script ended in ways it does not choose, each in its own launch: the harness times it out while it records, a pending condition throws, and setup fails after three of its trace hooks. A residue step then requires that the drill had really reached that point, with a live recorder and an injured main character where that applies, and that nothing is left: no hook, recorder, changed setting or brain, field, hold, terrain or actor, and the main character's capacity and injury as found. The fourth launch is a control: a timeout before recording starts must be refused by the same step.",
+  "description": "The first-proof script ended in ways it does not choose, each in its own launch: the harness times it out while it records, a pending condition throws, and setup fails after three of its trace hooks. A residue step then requires that the drill had really reached that point, with a live recorder and an injured main character where that applies, and that nothing is left: no hook, recorder, changed setting or brain, field, hold, terrain or actor, and the main character's capacity and injury as found. The fourth launch is a control: its timeout comes before recording starts, the step must find that stage missing, and every leftover still fails it. In each launch the clean observation with one value changed must also fail.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
@@ -167,14 +167,14 @@
           },
           {
             "op": "kmgDeedLifecycle",
-            "label": "residue-refuses-an-early-timeout",
+            "label": "residue-after-an-early-timeout",
             "match": "blackTentaclesResidue",
             "invariants": {
-              "drill": "recording"
+              "drill": "recording",
+              "stage": "refused"
             },
             "timeoutSeconds": 60,
-            "continueOnFailure": true,
-            "expectFailure": "the recording drill never reached its deliberate end"
+            "continueOnFailure": true
           }
         ]
       }

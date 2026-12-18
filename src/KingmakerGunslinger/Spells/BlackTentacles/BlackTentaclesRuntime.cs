@@ -297,7 +297,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 CombatController combat = Game.Instance.TurnBasedCombatController;
                 if (caster == null || !caster.IsInCombat || caster.Descriptor.State.IsDead || !combat.SortedUnits.Contains(caster))
                     return TentacleCasterTurn.NoInitiative;
-                expectedTurn = Now + TimeSpan.FromSeconds(Math.Max(0f, caster.GetTimeToNextTurn())).Ticks;
+                // As CombatController.TickTime computes it: one float sum since the fight began, then whole milliseconds. The
+                // cooldowns have already been reduced this tick, so the last prediction before a turn is that turn's game time.
+                float elapsed = combat.TimeSinceStart, turnAt = elapsed + Math.Max(0f, caster.GetTimeToNextTurn());
+                expectedTurn = Now - TimeSpan.FromSeconds(elapsed).Ticks + TimeSpan.FromSeconds(turnAt).Ticks;
                 TurnController turn = combat.CurrentTurn;
                 return turn != null && ReferenceEquals(turn.Unit, caster) && turn.Status != TurnController.TurnStatus.Delayed
                     ? TentacleCasterTurn.Acting : TentacleCasterTurn.Waiting;

@@ -43,6 +43,7 @@ namespace KmgLoaderCompatHarness
         private static HarmonyInstance harmony;
         private static readonly List<MethodInfo> Patched = new List<MethodInfo>();
         private static int defense;
+        private static long predicted = -1, firstPredicted;
 
         /// <summary>Product methods that still carry this reader's hooks, read from the patcher itself.</summary>
         internal static int HooksLeft
@@ -72,6 +73,7 @@ namespace KmgLoaderCompatHarness
                 harmony.Patch(target, before == null ? null : new HarmonyMethod(typeof(TentacleTrace).GetMethod(before, Own)),
                     after == null ? null : new HarmonyMethod(typeof(TentacleTrace).GetMethod(after, Own)));
             };
+            predicted = -1;
             patch(world, "RollD20", "BeforeField", "AfterField");
             patch(runtime, "Defense", null, "AfterDefense");
             patch(world, "Check", "BeforeCheck", "AfterCheck");
@@ -80,6 +82,7 @@ namespace KmgLoaderCompatHarness
             patch(world, "Release", null, "AfterRelease");
             patch(world, "Damage", null, "AfterDamage");
             patch(runtime, "Struggle", "BeforeStruggle", "AfterStruggle");
+            patch(world, "CasterTurn", null, "AfterCasterTurn");
         }
 
         internal static void Remove()
@@ -129,6 +132,25 @@ namespace KmgLoaderCompatHarness
             return property != null ? property.GetValue(instance, null) : instance.GetType().GetField(name, any).GetValue(instance);
         }
 
+        /// <summary>One row per caster's turn: how far its start lay from the first and the last prediction made while waiting.</summary>
+        private static void AfterCasterTurn(ref long __1, object __result)
+        {
+            string standing = __result.ToString();
+            if (standing == "Waiting")
+            {
+                if (predicted < 0) firstPredicted = __1;
+                predicted = __1;
+                return;
+            }
+            if (standing == "Acting" && predicted >= 0)
+            {
+                long now = Game.Instance.TimeController.GameTime.Ticks;
+                JObject row = Add("caster-turn", null, null);
+                row["ticksAfterLastPrediction"] = now - predicted;
+                row["ticksAfterFirstPrediction"] = now - firstPredicted;
+            }
+            predicted = -1;
+        }
         private static void BeforeField() { if (FieldSeeds.Count > 0) UnityEngine.Random.InitState(FieldSeeds.Dequeue()); }
         private static void AfterField(int __result) { Add("field-die", null, null)["natural"] = __result; }
         private static void AfterDefense(int __result) { defense = __result; }
@@ -295,21 +317,17 @@ namespace KmgLoaderCompatHarness
             row["brainsChanged"] = changed.Length;
             row["unitsThatLeftTheArea"] = (tentacleBrains ?? new Dictionary<string, bool>()).Count(pair => !brains.ContainsKey(pair.Key));
             row["actorsLeft"] = Game.Instance.State.Units.Count(unit => unit != null && unit.Descriptor != null && (unit.Descriptor.CustomName == "Wizard" || unit.Descriptor.CustomName == "Sturdy foe"));
-            Expect(changed.Length == 0, changed.Length + " creatures kept a changed brain");
-            Expect((int)row["actorsLeft"] == 0, "a spawned actor is still in the area");
-            Record["blackTentaclesResidue"] = row;
+            row["recorderObjects"] = UnityEngine.Object.FindObjectsOfType<ScreenRecorder>().Length;
             row["drillReached"] = tentacleReached;
             row["mainBeforeCleanup"] = tentacleInjury;
-            Expect(tentacleIntake != null, "no script ran before the residue step");
-            // A timeout or fault that came too early proves nothing about what the drill is for.
-            string drill = Id("drill");
-            bool recorded = tentacleReached != null && (string)tentacleReached["drill"] == drill &&
-                (drill == "setup" ? (int)tentacleReached["hooks"] == 3 : (int)tentacleReached["recordersLive"] == 1 && (int)tentacleReached["framesWritten"] > 0 &&
-                    (int)tentacleReached["captureFramerate"] == 30 && (int)tentacleReached["hooks"] > 0 && (bool)tentacleReached["turnBasedCombat"]);
-            Expect(recorded, "the " + drill + " drill never reached its deliberate end");
-            if (drill != "setup")
-                Expect(tentacleInjury != null && (int)tentacleInjury["mainDamage"] > (int)tentacleIntake["mainDamage"], "the drill did not really injure the main character");
-            Expect(JToken.DeepEquals(row["intake"], row["now"]), "the fixture was not restored: " + row["intake"] + " became " + row["now"]);
+            Record["blackTentaclesResidue"] = row;
+            string drill = Id("drill"), stage;
+            if (!ids.TryGetValue("stage", out stage)) stage = "reached";
+            List<string> verdict = ResidueVerdict(row, drill, stage);
+            row["findings"] = new JArray(verdict.ToArray());
+            foreach (string finding in verdict) Expect(false, finding);
+            if (verdict.Count > 0) yield break;
+
             // The comparison itself must notice an injury behind an unchanged capacity.
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
             int damage = main.Damage;
@@ -317,12 +335,52 @@ namespace KmgLoaderCompatHarness
             JObject injured = TentacleFixtureState();
             main.Damage = damage;
             row["injuryControl"] = injured;
-            Expect((int)injured["mainHitPointCapacity"] == (int)tentacleIntake["mainHitPointCapacity"] && !JToken.DeepEquals(row["intake"], injured),
-                "an injury behind an unchanged capacity went unnoticed");
-            Expect((int)row["hooksLeft"] == 0, "trace hooks are still installed");
-            Expect((int)row["recordersLive"] == 0 && UnityEngine.Object.FindObjectsOfType<ScreenRecorder>().Length == 0, "a recorder is still live");
-            Expect((int)row["fields"] == 0 && (int)row["openViews"] == 0 && (int)row["unitsStillAffected"] == 0, "the interrupted field left something behind");
-            Expect(!(bool)row["inTurnBasedCombat"], "the interrupted fight is still running");
+            Expect((int)injured["mainHitPointCapacity"] == (int)tentacleIntake["mainHitPointCapacity"], "the injury control changed the capacity");
+            // This clean observation with one value changed must fail, whatever this launch expects of the drill's stage.
+            var controls = new JObject();
+            Action<string, Action<JObject>> control = (name, change) =>
+            {
+                var copy = (JObject)row.DeepClone();
+                change(copy);
+                List<string> found = ResidueVerdict(copy, drill, stage);
+                controls[name] = new JArray(found.ToArray());
+                Expect(found.Count == 1, "the " + name + " control gave " + found.Count + " findings instead of one");
+            };
+            control("injury", copy => copy["now"] = injured);
+            control("brain", copy => copy["brainsChanged"] = 1);
+            control("actor", copy => copy["actorsLeft"] = 1);
+            control("hook", copy => copy["hooksLeft"] = 1);
+            control("recorder", copy => copy["recordersLive"] = 1);
+            control("field", copy => copy["fields"] = 1);
+            control("fight", copy => copy["inTurnBasedCombat"] = true);
+            if (stage == "reached") control("stage", copy => copy["drillReached"] = null);
+            row["controls"] = controls;
+        }
+
+        /// <summary>
+        /// Everything wrong with one observation after a drill. Where the drill stopped ("reached" its deliberate end, or was
+        /// "refused" because it ended too early) is one finding of its own; it never hides or excuses a leftover.
+        /// </summary>
+        private static List<string> ResidueVerdict(JObject row, string drill, string stage)
+        {
+            var found = new List<string>();
+            Action<bool, string> need = (fine, problem) => { if (!fine) found.Add(problem); };
+            Func<string, JObject> part = name => row[name] as JObject;
+            JObject intake = part("intake"), reached = part("drillReached"), injury = part("mainBeforeCleanup");
+            if (intake == null) { found.Add("no script ran before the residue step"); return found; }
+            bool atEnd = reached != null && (string)reached["drill"] == drill && (drill == "setup" ? (int)reached["hooks"] == 3 :
+                (int)reached["recordersLive"] == 1 && (int)reached["framesWritten"] > 0 && (int)reached["captureFramerate"] == 30 &&
+                (int)reached["hooks"] > 0 && (bool)reached["turnBasedCombat"] && injury != null && (int)injury["mainDamage"] > (int)intake["mainDamage"]);
+            if (stage == "refused") need(reached == null, "the " + drill + " drill reached its deliberate end, but this launch ends it earlier");
+            else need(atEnd, "the " + drill + " drill never reached its deliberate end with everything it should hold");
+            need(JToken.DeepEquals(intake, row["now"]), "the fixture was not restored: " + intake + " became " + row["now"]);
+            need((int)row["brainsChanged"] == 0, row["brainsChanged"] + " creatures kept a changed brain");
+            need((int)row["actorsLeft"] == 0, "a spawned actor is still in the area");
+            need((int)row["hooksLeft"] == 0, "trace hooks are still installed");
+            need((int)row["recordersLive"] == 0 && (int)row["recorderObjects"] == 0, "a recorder is still live");
+            need((int)row["fields"] == 0 && (int)row["openViews"] == 0 && (int)row["unitsStillAffected"] == 0, "the interrupted field left something behind");
+            need(!(bool)row["inTurnBasedCombat"], "the interrupted fight is still running");
+            return found;
         }
 
         /// <summary>

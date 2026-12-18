@@ -227,80 +227,109 @@ namespace KingmakerGunslinger.DomainTests
 
         private sealed class Opening
         {
-            internal double At;
+            internal long At;
             internal TentacleCasterTurn State;
-            public override string ToString() { return At + (State == TentacleCasterTurn.Acting ? "t" : State == TentacleCasterTurn.Waiting ? "w" : ""); }
+            public override string ToString()
+            {
+                return (At / 1000m).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
+                    (State == TentacleCasterTurn.Acting ? "t" : State == TentacleCasterTurn.Waiting ? "w" : "");
+            }
         }
 
         /// <summary>
-        /// One caster's fight: which turns come when, and when the turn order is in force. Each opening keeps the state that
-        /// opened it: "t" the caster's turn, "w" game time while the caster waits, nothing without a turn order.
+        /// One caster's fight in milliseconds, the turn clock's own unit: which turns come when, when the turn order is in
+        /// force and how long a frame is. In the order, game time stops exactly where a turn begins, as the engine's does.
+        /// Each opening keeps the state that opened it: "t" the caster's turn, "w" game time while the caster waits, nothing
+        /// without a turn order. The end is the game time of the step that ended the field.
         /// </summary>
-        private static List<Opening> Openings(double[] turns, double inOrderFrom, double inOrderTo)
+        private static List<Opening> Openings(long[] turns, long inOrderFrom, long inOrderTo, long frame, out long ended)
         {
             var world = new World();
             TentacleField field = world.Add("A", 7, 7, Enumerable.Repeat(10, 30).ToArray());
             world.Creature("resident", 22, "A");
-            long start = world.Time;
+            long start = world.Time, over = -1;
             var openings = new List<Opening>();
-            Action<double> step = now =>
+            Action<long> step = now =>
             {
                 int before = world.Rolls;
                 world.Step();
                 for (int opened = before; opened < world.Rolls; opened++) openings.Add(new Opening { At = now, State = world.Turn });
+                if (over < 0 && world.Finished.Contains("A")) over = now;
             };
-            for (int tenth = 0; tenth <= 500; tenth++)
+            int next = 0;
+            for (long now = 0; now <= 50000;)
             {
-                double now = tenth / 10.0;
-                world.Time = start + tenth * (Second / 10);
-                bool inOrder = now >= inOrderFrom && now < inOrderTo, turnNow = inOrder && turns.Any(turn => Math.Abs(turn - now) < 0.05);
-                // The engine's prediction counts a turn that is due at this very moment.
-                double next = turns.Where(turn => turn > now - 0.05).DefaultIfEmpty(1e6).First();
-                world.Expected = start + (long)(Math.Round(next * 10) * (Second / 10));
+                world.Time = start + now * (Second / 1000);
+                bool inOrder = now >= inOrderFrom && now < inOrderTo;
+                while (next < turns.Length && turns[next] < now) next++;
+                long turn = next < turns.Length ? turns[next] : 1000000;
+                world.Expected = start + turn * (Second / 1000);
                 world.Turn = inOrder ? TentacleCasterTurn.Waiting : TentacleCasterTurn.NoInitiative;
                 step(now);
-                if (!turnNow) continue;
-                // Game time stands still while the turn lasts; the engine keeps ticking the areas.
-                world.Turn = TentacleCasterTurn.Acting;
-                for (int tick = 0; tick < 3; tick++) step(now);
+                if (inOrder && turn == now)
+                {
+                    // Game time stands still while the turn lasts; the engine keeps ticking the areas.
+                    world.Turn = TentacleCasterTurn.Acting;
+                    for (int tick = 0; tick < 3; tick++) step(now);
+                    next++;
+                    turn = next < turns.Length ? turns[next] : 1000000;
+                }
+                now = inOrder ? Math.Min(now + frame, turn) : now + frame;
             }
             Assertions.Equal(openings.Count, world.Hits("resident"), "each opening attacks the resident once");
-            Assertions.True(world.Finished.Contains("A") && !field.Holds("resident"), "the field ends and releases");
+            Assertions.True(over >= 0 && !field.Holds("resident"), "the field ends and releases");
+            ended = over;
             return openings;
         }
 
         internal static void TurnOrderAnchorsRoundsToTheCastersTurn()
         {
-            Func<double[], double, double, string> run = (turns, from, to) => string.Join(",", Openings(turns, from, to));
-            double[] steady = Enumerable.Range(0, 9).Select(n => n * 6.0).ToArray();
-            Assertions.Equal("0w,6t,12t,18t,24t,30t,36t", run(steady, 0, 100), "a caster who never delays");
-            Assertions.Equal("0w,8t,14t,20t,26t,32t,38t", run(new[] { 0.0, 8, 14, 20, 26, 32, 38, 44 }, 0, 100),
+            Action<string, long[], long, string> expect = (wanted, turns, to, why) =>
+            {
+                long ended;
+                // Frames that divide the windows evenly, so that game-time openings fall on whole seconds.
+                string seen = string.Join(",", Openings(turns, 0, to, 20, out ended));
+                Assertions.Equal(wanted, seen, why);
+                Assertions.True(ended >= 42000 && ended < 42020, why + ": ends at the original deadline, not at " + ended);
+            };
+            expect("0w,6t,12t,18t,24t,30t,36t", new long[] { 0, 6000, 12000, 18000, 24000, 30000, 36000, 42000, 48000 }, 100000, "a caster who never delays");
+            expect("0w,8t,14t,20t,26t,32t,38t", new long[] { 0, 8000, 14000, 20000, 26000, 32000, 38000, 44000 }, 100000,
                 "one delay moves every later round to the caster's turn and loses none");
-            Assertions.Equal("0w,11.9t,17.9t,23.9t,29.9t,35.9t,41.9t", run(new[] { 0.0, 11.9, 17.9, 23.9, 29.9, 35.9, 41.9, 47.9 }, 0, 100),
-                "a turn at the very end of its window still opens it, once, and nothing opens before it");
-            Assertions.Equal("0w,5.9t,11.9t,17.9t,23.9t,29.9t,35.9t", run(new[] { 0.0, 5.9, 11.9, 17.9, 23.9, 29.9, 35.9, 41.9 }, 0, 100),
-                "a turn that begins a moment early opens its own round");
-            Assertions.Equal("0w,8t,12w,18w,24w,30,36", run(new[] { 0.0, 8 }, 0, 26), "a lost turn falls back to game time");
-            // Any delays, any moment of entering or leaving the order.
-            foreach (double delay in new[] { 0.0, 1.5, 3.0, 5.0, 5.9 })
-                foreach (double drift in new[] { 0.0, 0.7, 2.5 })
-                    foreach (double from in new[] { 0.0, 3.3, 10.0 })
-                        foreach (double to in new[] { 5.0, 13.4, 26.0, 100.0 })
-                        {
-                            var turns = new List<double>();
-                            for (double turn = 0, round = 0; turn < 60; round++, turn += 6 + (round == 1 ? delay : 0) + drift) turns.Add(Math.Round(turn, 1));
-                            List<Opening> all = Openings(turns.ToArray(), from, to);
-                            string label = "delay " + delay + ", drift " + drift + ", in order " + from + "-" + to + ": " + string.Join(",", all);
-                            Assertions.Equal(7, all.Count, label);
-                            for (int n = 0; n < 7; n++)
+            expect("0w,5.9t,11.9t,17.9t,23.9t,29.9t,35.9t", new long[] { 0, 5900, 11900, 17900, 23900, 29900, 35900, 41900, 47900 }, 100000,
+                "a turn that begins a moment early opens its own round, and the one before the deadline opens nothing");
+            expect("0w,8t,12w,18w,24w,30,36", new long[] { 0, 8000 }, 26000, "a lost turn falls back to game time");
+            // Up to the last millisecond of the window the turn opens it; from its end on, game time does, as the window begins.
+            foreach (long late in new long[] { 100, 10, 9, 5, 2, 1 })
+            {
+                long[] turns = Enumerable.Range(0, 9).Select(n => n == 0 ? 0 : n * 6000L + 6000 - late).ToArray();
+                expect("0w," + string.Join(",", turns.Skip(1).Take(6).Select(turn => new Opening { At = turn, State = TentacleCasterTurn.Acting })), turns, 100000,
+                    "a turn " + late + " ms before its window closes still opens it, once, and nothing opens before it");
+            }
+            expect("0w,6w,12t,18t,24t,30t,36t", new long[] { 0, 12000, 18000, 24000, 30000, 36000, 42000, 48000 }, 100000,
+                "a turn exactly at the window's end belongs to the next window");
+            // Any delays, frames, or moments of entering or leaving the order.
+            foreach (long delay in new long[] { 0, 1500, 3000, 5000, 5900, 5995, 5999 })
+                foreach (long drift in new long[] { 0, 1, 700, 2500 })
+                    foreach (long from in new long[] { 0, 3300, 10000 })
+                        foreach (long to in new long[] { 5000, 13400, 26000, 100000 })
+                            foreach (long frame in new long[] { 17, 33, 100 })
                             {
-                                double end = n * 6 + 6;
-                                Assertions.True(all[n].At >= n * 6 - 0.25 && all[n].At < end, "own window, " + label);
-                                // Game time may open a waiting caster's round only when no turn is left in that window.
-                                if (n > 0 && all[n].State == TentacleCasterTurn.Waiting)
-                                    Assertions.False(turns.Any(turn => turn >= all[n].At - 0.05 && turn < end - 0.05), "never ahead of an available turn, " + label);
+                                var turns = new List<long>();
+                                for (long turn = 0, round = 0; turn < 60000; round++, turn += 6000 + (round == 1 ? delay : 0) + drift) turns.Add(turn);
+                                long ended;
+                                List<Opening> all = Openings(turns.ToArray(), from, to, frame, out ended);
+                                string label = "delay " + delay + ", drift " + drift + ", in order " + from + "-" + to + ", frame " + frame + ": " + string.Join(",", all);
+                                Assertions.Equal(7, all.Count, label);
+                                Assertions.True(ended >= 42000 && ended < 42000 + frame, "ends at the deadline, " + label);
+                                for (int n = 0; n < 7; n++)
+                                {
+                                    long end = n * 6000 + 6000;
+                                    Assertions.True(all[n].At >= n * 6000 - 250 && all[n].At < end, "own window, " + label);
+                                    // Game time may open a waiting caster's round only when no turn is left in that window.
+                                    if (n > 0 && all[n].State == TentacleCasterTurn.Waiting)
+                                        Assertions.False(turns.Any(turn => turn >= all[n].At && turn < end), "never ahead of an available turn, " + label);
+                                }
                             }
-                        }
         }
 
         internal static void TheHighestLevelGovernsWhateverTheOrder()

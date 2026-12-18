@@ -19,7 +19,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         void End(TentacleField field);
         /// <summary>True on the first sight of a field that was restored rather than cast in this session.</summary>
         bool TakeRestored(TentacleField field);
-        /// <summary>The caster's standing, and while waiting the game time at which that turn is expected to begin.</summary>
+        /// <summary>
+        /// The caster's standing, and while waiting the exact game time the engine's clock will show when that turn begins
+        /// (it stops there). The window's end is compared with it as it is, so it must not be an approximation.
+        /// </summary>
         TentacleCasterTurn CasterTurn(TentacleField field, out long expectedTurn);
         /// <summary>Living, reachable and inside. Null while the engine cannot answer yet (a view still being rebuilt).</summary>
         bool? Inside(TentacleField field, string unit);
@@ -45,8 +48,6 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     {
         /// <summary>A caster's turn may begin a moment before its window (float cooldowns). Only a turn gets this allowance.</summary>
         internal static readonly long TurnSlackTicks = TimeSpan.FromMilliseconds(250).Ticks;
-        /// <summary>Rounding in the predicted start of a turn. The engine stops game time exactly at that start.</summary>
-        internal static readonly long PredictionTicks = TimeSpan.FromMilliseconds(10).Ticks;
 
         internal static void Step(ITentacleWorld world)
         {
@@ -145,7 +146,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 case TentacleCasterTurn.Acting: return world.Now >= field.NextPulse - TurnSlackTicks && world.Now > field.OpenedAt;
                 case TentacleCasterTurn.Waiting:
                     return world.Now >= field.NextPulse &&
-                        System.Math.Max(expectedTurn, world.Now) >= field.NextPulse + TentacleField.RoundTicks - PredictionTicks;
+                        System.Math.Max(expectedTurn, world.Now) >= field.NextPulse + TentacleField.RoundTicks;
                 default: return world.Now >= field.NextPulse;
             }
         }
@@ -153,7 +154,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         /// <summary>Checked before any round opens, so the deadline always beats a coincident pulse or entry.</summary>
         private static bool Expired(ITentacleWorld world, TentacleField field)
         {
-            return world.Now >= field.Deadline || (field.Round + 1 >= field.TotalRounds && Due(world, field));
+            return world.Now >= field.Deadline;
         }
 
         private static bool OpenRoundIfDue(ITentacleWorld world, TentacleField field)
@@ -163,7 +164,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 field.OpenRound(0, world.RollD20(), world.Now, field.CastAt + TentacleField.RoundTicks);
                 return true;
             }
-            if (!Due(world, field)) return false;
+            // The last opportunity has been used: a turn that begins just before the deadline gets no extra one.
+            if (field.Round + 1 >= field.TotalRounds || !Due(world, field)) return false;
             // A jump of game time past whole windows skips them; they are not made up in a burst. One late frame is no jump.
             long skipped = System.Math.Max(0, (world.Now - field.NextPulse - TurnSlackTicks) / TentacleField.RoundTicks);
             field.OpenRound(field.Round + 1 + (int)skipped, world.RollD20(), world.Now, field.NextPulse + (skipped + 1) * TentacleField.RoundTicks);
