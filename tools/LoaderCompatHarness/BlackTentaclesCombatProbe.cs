@@ -54,6 +54,8 @@ namespace KmgLoaderCompatHarness
                 case "timing": return TentacleScene(TentacleTiming);
                 case "access": return TentacleAccess();
                 case "acquisition": return TentacleAcquisition();
+                case "scenery": return TentacleScenery();
+                case "load": return TentacleScene(TentacleLoad);
                 case "overlap": return TentacleScene(TentacleOverlap);
                 case "metamagic": return TentacleScene(TentacleMetamagic);
                 case "highlight": return TentacleScene(TentacleHighlight);

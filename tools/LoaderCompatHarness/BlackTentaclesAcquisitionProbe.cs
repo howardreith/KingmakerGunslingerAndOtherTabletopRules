@@ -44,6 +44,7 @@ namespace KmgLoaderCompatHarness
             EventBus.Subscribe(scrollCasts);
             scrollCastsSubscribed = true;
             ScrollObserversLive++;
+            ScrollIntakeRosters = RosterText();
             List<UnitEntityData> existing = game.State.Units.Where(unit => unit != null).Distinct().ToList();
             scrollIntakeBuffs = existing.ToDictionary(unit => unit, BuffState);
             foreach (UnitEntityData unit in existing.Where(value => value.IsBrainActive))
@@ -120,10 +121,14 @@ namespace KmgLoaderCompatHarness
             Spellbook scribeBook = scribe.Descriptor.DemandSpellbook(wizard);
             use["copied"]["known"] = scribeBook.IsKnown(stage.Spell);
             Expect((bool)use["copied"]["offered"] && (int)use["copied"]["scrollsSpent"] == 1 && (bool)use["copied"]["known"], "the scroll was not copied into the spellbook for one scroll");
+            // The inventory's Use casts on the character whose sheet is open and cannot aim. The game offers it for every scroll and
+            // answers with its error sound, at no cost, when the spell needs a spot on the ground. A native aimed scroll is the control.
+            BlueprintItemEquipmentUsable aimed = ResourcesLibrary.GetBlueprints<BlueprintItemEquipmentUsable>().Where(value => value != null && value.Type == UsableItemType.Scroll && value.Ability != null && value.Ability.CanTargetPoint &&
+                !value.Ability.CanTargetSelf && ResourcesLibrary.TryGetBlueprint<BlueprintSpellList>("ba0401fdeb4062f40a7aa95b6f07fe89").Contains(value.Ability) && value.Ability.name == "Fireball").OrderBy(value => value.AssetGuid, StringComparer.Ordinal).First();
             foreach (object wait in ScrollFromInventory(stage, scroll, scribe, "wizardInventory", "UseItem", use)) yield return wait;
-            Expect((bool)use["wizardInventory"]["offered"] && (int)use["wizardInventory"]["fields"] == 1 && (int)use["wizardInventory"]["casterLevel"] == 7 && (int)use["wizardInventory"]["scrollsSpent"] == 1 && (int)use["wizardInventory"]["deviceRolls"] == 0,
-                "a ninth-level wizard did not read the scroll from the inventory at caster level 7 for one scroll");
-            foreach (object wait in ClearField(stage)) yield return wait;
+            foreach (object wait in ScrollFromInventory(stage, aimed, scribe, "nativeAimedInventory", "UseItem", use)) yield return wait;
+            foreach (string route in new[] { "wizardInventory", "nativeAimedInventory" })
+                Expect((bool)use[route]["offered"] && (int)use[route]["castsFromTheMenu"] == 0 && (int)use[route]["scrollsSpent"] == 0, route + ": an aimed scroll was cast or spent by the inventory's Use");
             foreach (object wait in ScrollFromBelt(stage, scroll, scribe, "wizardBelt", use)) yield return wait;
             Expect((bool)use["wizardBelt"]["slotClicked"] && (int)use["wizardBelt"]["fields"] == 1 && (int)use["wizardBelt"]["casterLevel"] == 7 && (int)use["wizardBelt"]["scrollsSpent"] == 1 && (int)use["wizardBelt"]["deviceRolls"] == 0, "the wizard did not read the scroll from the belt");
             foreach (object wait in ClearField(stage)) yield return wait;
@@ -227,19 +232,10 @@ namespace KmgLoaderCompatHarness
             if (offered && !refused) PointerClick(button.Button.gameObject);
             else CloseStashMenu();
             for (int frame = 0; frame < 6; frame++) yield return null;
-            if (entry == "UseItem" && !refused)
-            {
-                AbilityData selected = Game.Instance.SelectedAbilityHandler == null ? null : Game.Instance.SelectedAbilityHandler.Ability;
-                row["aimingAfterUse"] = selected != null;
-                CloseServiceWindow();
-                yield return GameSeconds(0.4);
-                if (Game.Instance.SelectedAbilityHandler.Ability == null && selected != null) Game.Instance.SelectedAbilityHandler.SetAbility(selected);
-                row["clicked"] = Game.Instance.SelectedAbilityHandler.OnClick(null, stage.Centre, 0);
-                foreach (object wait in AwaitField(stage, reader, row)) yield return wait;
-            }
             CloseServiceWindow();
             yield return GameSeconds(0.4);
             row["scrollsSpent"] = held - Held(scroll);
+            row["castsFromTheMenu"] = scrollCasts.Casts.Count - casts;
             row["deviceRolls"] = scrollCasts.Casts.Skip(casts).Count(value => (bool)value["useMagicDeviceRolled"]);
         }
 
