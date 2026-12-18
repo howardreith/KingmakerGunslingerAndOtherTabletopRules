@@ -68,20 +68,12 @@ namespace KmgLoaderCompatHarness
             while (scene.MoveNext()) yield return scene.Current;
         }
 
-        private IEnumerable<object> TentacleSceneryCases(TentacleStage stage)
+        private static Vector3 UnevenGround(TentacleStage stage, out float steepest)
         {
-            Game game = Game.Instance;
-            var row = new JObject { ["area"] = game.CurrentlyLoadedArea.name };
-            Record["scenery"] = row;
-            CameraRig rig = game.UI.GetCameraRig();
-            Vector3 cameraBefore = rig.transform.position;
-            tentacles.Own("camera", () => rig.ScrollToImmediately(cameraBefore));
-            ScreenRecorder film = null;
-            tentacles.Own("recorder", () => { if (film != null) film.End(); });
             MethodInfo floor = Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesGround").GetMethod("Floor", Any), storey = Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesGround").GetMethod("SameStorey", Any);
             // The most uneven spot within reach whose whole field is still one storey.
             Vector3 slope = stage.Centre;
-            float steepest = 0;
+            steepest = 0;
             for (int ring = 0; ring <= 10; ring++)
                 for (int spoke = 0; spoke < 24; spoke++)
                 {
@@ -107,6 +99,21 @@ namespace KmgLoaderCompatHarness
                     steepest = high - low;
                     slope = point;
                 }
+            return slope;
+        }
+
+        private IEnumerable<object> TentacleSceneryCases(TentacleStage stage)
+        {
+            Game game = Game.Instance;
+            var row = new JObject { ["area"] = game.CurrentlyLoadedArea.name };
+            Record["scenery"] = row;
+            CameraRig rig = game.UI.GetCameraRig();
+            Vector3 cameraBefore = rig.transform.position;
+            tentacles.Own("camera", () => rig.ScrollToImmediately(cameraBefore));
+            ScreenRecorder film = null;
+            tentacles.Own("recorder", () => { if (film != null) film.End(); });
+            float steepest;
+            Vector3 slope = UnevenGround(stage, out steepest);
             row["slopeMeters"] = Math.Round(steepest, 2);
             stage.Centre = slope;
             Vector3 side = Vector3.Cross(Vector3.up, stage.Away);
