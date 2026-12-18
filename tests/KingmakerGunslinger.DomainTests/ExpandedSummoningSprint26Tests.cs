@@ -95,7 +95,7 @@ namespace KingmakerGunslinger.DomainTests
         // Breath items, their two recipes, and their two future-reload selectors with markers.
         internal const int GunChemistLedgerIdentityCount = 8 + 12 + 2 + 8 + 22 + 3 + 1; // +1 Craft Ammunition menu (PR #290). E3: Savant, cone; E4: Gunsmith, Clear Misfire, Repeat Fire x2, Chemical Stability, Exploding Bullet x3; E5: 9 conversion discoveries, 12 toggles, armed marker; E6: Fast Ordnance, Infuse Full Attack and its marker
         // Black Tentacles mission (planning/BLACK-TENTACLES-MISSION.md): spell, area, held state, terrain and Break Free.
-        internal const int BlackTentaclesLedgerIdentityCount = 5;
+        internal const int BlackTentaclesLedgerIdentityCount = 9;
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +
             Sprint36ReservedIdentityCount + SpiderSummonerLedgerIdentityCount +

@@ -1339,6 +1339,7 @@
     <Compile Include="Spells\BlackTentacles\BlackTentaclesGround.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesView.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesRuntime.cs" />
+    <Compile Include="Spells\BlackTentacles\BlackTentaclesControl.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesComponents.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesBlueprints.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesModule.cs" />

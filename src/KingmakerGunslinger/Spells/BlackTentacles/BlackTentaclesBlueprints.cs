@@ -12,6 +12,7 @@ using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
 using Kingmaker.UnitLogic.Abilities.Components.Base;
+using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.UnitLogic.FactLogic;
@@ -24,9 +25,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 {
     internal sealed class BlackTentaclesBlueprintSet
     {
-        internal BlueprintAbility Spell, BreakFree;
+        internal BlueprintAbility Spell, BreakFree, Dismiss;
+        internal BlueprintActivatableAbility KeepStruggling;
         internal BlueprintAbilityAreaEffect Area;
-        internal BlueprintBuff Held, Terrain;
+        internal BlueprintBuff Held, Terrain, StruggleMode, Control;
     }
 
     internal static class BlackTentaclesBlueprints
@@ -43,14 +45,26 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 "Writhing tentacles cover this ground. Moving through it costs twice as much.", icon,
                 Ground(), Condition(UnitCondition.DifficultTerrain)));
             set.BreakFree = registry.Register(Prefix + "BreakFree", () => CreateBreakFree(icon));
+            set.StruggleMode = registry.Register(Prefix + "KeepStruggling.Buff", () =>
+            {
+                BlueprintBuff marker = Buff("KeepStruggling.Buff", "Keep Breaking Free", "Uses Break Free whenever it can.", icon);
+                BlueprintUnitFactAccess.HideBuffInUi(marker);
+                return marker;
+            });
+            set.KeepStruggling = registry.Register(Prefix + "KeepStruggling", () => CreateKeepStruggling(icon, set.StruggleMode));
+            set.Dismiss = registry.Register(Prefix + "Dismiss", () => CreateDismiss(icon));
+            set.Control = registry.Register(Prefix + "Control", () => Buff("Control", "Black Tentacles",
+                "Your Black Tentacles are still out. This shows when the last of them ends. Use Dismiss Black Tentacles to end one sooner.",
+                icon, Grant(set.Dismiss)));
             set.Held = registry.Register(Prefix + "Held", () => Buff("Held", "Held by Black Tentacles",
-                "You can't move or make attacks of opportunity. You take -4 Dexterity and -2 on attack rolls and on combat " +
+                "You can't move, use two-handed weapons, fight with two weapons or make attacks of opportunity. Casting a spell takes a " +
+                "concentration check (DC 15 + the tentacles' caster level + the spell's level). You take -4 Dexterity and -2 on attack rolls and on combat " +
                 "maneuvers other than grapples. The tentacles squeeze again at the start of each of their caster's turns. " +
                 "Use Break Free to try to escape.", icon,
                 Condition(UnitCondition.CantMove), Condition(UnitCondition.DisableAttacksOfOpportunity),
                 Stat(StatType.Dexterity, BlackTentaclesRules.DexterityPenalty),
                 Stat(StatType.AdditionalAttackBonus, BlackTentaclesRules.AttackPenalty),
-                Component<BlackTentaclesHold>(), Grant(set.BreakFree)));
+                Component<BlackTentaclesHold>(), Grant(set.BreakFree, set.KeepStruggling)));
             set.Area = registry.Register(Prefix + "Area", CreateArea);
             set.Spell = registry.Register(Prefix + "Spell", () => CreateSpell(icon, set.Area));
             return set;
@@ -117,6 +131,37 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 "check or a Mobility check, against 15 + the spell's caster level. If you succeed, the ground is still difficult terrain.", icon);
         }
 
+        private static BlueprintActivatableAbility CreateKeepStruggling(Sprite icon, BlueprintBuff mode)
+        {
+            var toggle = ScriptableObject.CreateInstance<BlueprintActivatableAbility>();
+            toggle.name = Name("KeepStruggling");
+            toggle.Buff = mode;
+            toggle.Group = ActivatableAbilityGroup.None;
+            toggle.WeightInGroup = 1;
+            toggle.ActivationType = AbilityActivationType.Immediately;
+            toggle.DeactivateImmediately = true;
+            toggle.ComponentsArray = Array.Empty<BlueprintComponent>();
+            toggle.ResourceAssetIds = Array.Empty<string>();
+            return Describe(toggle, "KeepStruggling", "Keep Breaking Free",
+                "In real time, use Break Free each time you have a standard action and no other attack or spell ordered. It switches off when " +
+                "you are free. In turn-based combat you always choose for yourself.", icon);
+        }
+
+        private static BlueprintAbility CreateDismiss(Sprite icon)
+        {
+            BlueprintAbility ability = Ability("Dismiss", AbilityType.Special, AbilityRange.Medium);
+            ability.CanTargetPoint = true;
+            ability.CanTargetSelf = ability.CanTargetFriends = ability.CanTargetEnemies = false;
+            ability.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Point;
+            ability.LocalizedDuration = LocalizationService.Create(Prefix + "Dismiss.Duration", "");
+            ability.LocalizedSavingThrow = LocalizationService.Create(Prefix + "Dismiss.SavingThrow", "");
+            ability.ComponentsArray = new BlueprintComponent[] {
+                Component<BlackTentaclesDismissChecker>(), Run(ScriptableObject.CreateInstance<BlackTentaclesDismiss>()) };
+            return Describe(ability, "Dismiss", "Dismiss Black Tentacles",
+                "Spend a standard action to end one of your Black Tentacles. Point at the one you want gone. Where several overlap, the one " +
+                "whose center is nearest goes first. You must be able to speak.", icon);
+        }
+
         private static BlueprintAbility Ability(string key, AbilityType type, AbilityRange range)
         {
             var ability = ScriptableObject.CreateInstance<BlueprintAbility>();
@@ -161,10 +206,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return effect;
         }
 
-        private static AddFacts Grant(BlueprintAbility ability)
+        private static AddFacts Grant(params Kingmaker.Blueprints.Facts.BlueprintUnitFact[] facts)
         {
             var grant = Component<AddFacts>();
-            grant.Facts = new Kingmaker.Blueprints.Facts.BlueprintUnitFact[] { ability };
+            grant.Facts = facts;
             return grant;
         }
 

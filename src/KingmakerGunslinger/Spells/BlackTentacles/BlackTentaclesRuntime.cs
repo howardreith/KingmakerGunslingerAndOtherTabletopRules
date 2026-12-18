@@ -60,6 +60,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         {
             if (CasterReference == null || CasterReference.FieldType != typeof(UnitReference))
                 throw new MissingFieldException(typeof(MechanicsContext).FullName, "m_CasterReference");
+            BlackTentaclesControl.VerifyContract();
         }
 
         internal static bool IsField(AreaEffectEntityData area)
@@ -112,6 +113,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 if (ordinary) { world.OpenViews(); TentacleEncounter.Step(world); }
                 else if (!TentacleEncounter.BeforeTimeAdvances(world)) return;
                 world.ReconcileTerrain();
+                world.ReconcileControl();
+                if (ordinary) world.StruggleAutomatically();
             }
             catch (Exception exception)
             {
@@ -429,6 +432,31 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                         Report("view.failed", "The tentacles could not be drawn; the spell's rules are unaffected.", exception);
                     }
                 }
+            }
+
+            /// <summary>Whoever still owns a field can see how long it lasts and dismiss it. One status serves all of a caster's fields.</summary>
+            internal void ReconcileControl()
+            {
+                foreach (UnitEntityData unit in _units.Values)
+                {
+                    long end = 0;
+                    if (unit.IsInState && !unit.Descriptor.State.IsDead)
+                        foreach (TentacleField field in _fields)
+                            if (!Ended(field) && field.Deadline > Now && BlackTentaclesControl.Owns(unit, _areas[field.Id])) end = Math.Max(end, field.Deadline);
+                    Buff shown = unit.Buffs.Enumerable.FirstOrDefault(buff => ReferenceEquals(buff.Blueprint, Blueprints.Control));
+                    if (shown != null && end != 0 && Math.Abs(shown.EndTime.Ticks - end) < TimeSpan.TicksPerSecond) continue;
+                    if (shown != null) shown.Remove();
+                    if (end == 0) continue;
+                    shown = unit.Descriptor.AddBuff(Blueprints.Control, unit, TimeSpan.FromTicks(end - Now));
+                    if (shown != null) shown.IsNotDispelable = true;
+                }
+            }
+
+            internal void StruggleAutomatically()
+            {
+                if (CombatController.IsInTurnBasedCombat() || Game.Instance.IsPaused) return;
+                foreach (UnitEntityData unit in _units.Values.Where(unit => _fields.Any(field => !Ended(field) && field.Holds(unit.UniqueId))).ToArray())
+                    BlackTentaclesControl.StruggleAutomatically(unit);
             }
 
             /// <summary>One difficult-terrain contribution per field and resident, separate from every hold.</summary>

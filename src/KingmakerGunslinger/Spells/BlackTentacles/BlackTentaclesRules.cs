@@ -1,6 +1,23 @@
+using System.Collections.Generic;
+using System.Linq;
+
 namespace KingmakerGunslinger.Spells.BlackTentacles
 {
     internal enum TentacleEscapeMethod { CombatManeuver, Mobility }
+
+    /// <summary>One attack of a planned command, as far as a held creature's hands are concerned.</summary>
+    internal struct HeldAttack
+    {
+        internal bool NeedsBothHands, MainHand, OffHandWeapon;
+    }
+
+    /// <summary>One of a caster's own fields that contains the point the caster aims at.</summary>
+    internal sealed class DismissalCandidate
+    {
+        internal string Id;
+        internal double X, Z, Distance;
+        internal long Deadline;
+    }
 
     /// <summary>
     /// The spell's arithmetic (mission Section 4). "Caster level" is always the effective level captured by the cast.
@@ -62,6 +79,33 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             if (fixedOutcome.HasValue) return fixedOutcome.Value ? 20 : 0;
             if (takesTen && 10 + bonus >= difficulty) return 20;
             return System.Math.Max(SkillFaces(bonus, difficulty), SkillFaces(bonus + successBonus, difficulty));
+        }
+
+        /// <summary>
+        /// The attacks a held creature can still make: nothing that takes both hands, and no second weapon beside the main
+        /// hand's. Natural attacks and a lone off-hand weapon need one limb each and stay.
+        /// </summary>
+        internal static List<int> OneHandedAttacks(IReadOnlyList<HeldAttack> attacks)
+        {
+            bool main = attacks.Any(attack => attack.MainHand && !attack.NeedsBothHands);
+            return Enumerable.Range(0, attacks.Count)
+                .Where(i => !attacks[i].NeedsBothHands && !(main && attacks[i].OffHandWeapon)).ToList();
+        }
+
+        /// <summary>Centres this close together cannot be told apart by pointing.</summary>
+        internal const double SamePlaceMeters = 0.5;
+
+        /// <summary>
+        /// The field a dismissal ends: the nearest centre, and among fields on practically the same spot the one that would
+        /// end first. Null when the point lies in none of the caster's fields.
+        /// </summary>
+        internal static DismissalCandidate ChooseDismissal(IEnumerable<DismissalCandidate> containing)
+        {
+            List<DismissalCandidate> all = containing.OrderBy(value => value.Distance).ThenBy(value => value.Id, System.StringComparer.Ordinal).ToList();
+            if (all.Count == 0) return null;
+            DismissalCandidate nearest = all[0];
+            return all.Where(value => (value.X - nearest.X) * (value.X - nearest.X) + (value.Z - nearest.Z) * (value.Z - nearest.Z) <= SamePlaceMeters * SamePlaceMeters)
+                .OrderBy(value => value.Deadline).ThenBy(value => value.Id, System.StringComparer.Ordinal).First();
         }
 
         /// <summary>The method with more winning faces. The combat maneuver wins a tie. Consumes no dice.</summary>

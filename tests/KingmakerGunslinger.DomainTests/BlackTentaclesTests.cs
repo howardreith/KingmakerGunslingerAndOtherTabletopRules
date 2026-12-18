@@ -367,6 +367,41 @@ namespace KingmakerGunslinger.DomainTests
                                 }
         }
 
+        internal static void HeldCreaturesUseOneHandAtATime()
+        {
+            Func<string, string> keep = text => string.Join("", BlackTentaclesRules.OneHandedAttacks(text.Select(c => new HeldAttack
+            {
+                NeedsBothHands = c == '2', MainHand = c == 'm' || c == '2', OffHandWeapon = c == 'o'
+            }).ToList()).Select(i => text[i]));
+            Assertions.Equal("mm", keep("mm"), "iterative attacks with one weapon stay");
+            Assertions.Equal("mm", keep("mmoo"), "the second weapon is dropped");
+            Assertions.Equal("o", keep("o"), "a lone off-hand weapon is one hand");
+            Assertions.Equal("", keep("22"), "a two-handed weapon is refused");
+            Assertions.Equal("nn", keep("2nn"), "natural limbs still attack beside a useless two-handed weapon");
+            Assertions.Equal("mnn", keep("mnn"), "natural attacks stay");
+            Assertions.Equal("o", keep("2o"), "an off-hand weapon beside a two-handed one is the only hand left");
+        }
+
+        internal static void DismissalTakesThePointedField()
+        {
+            Func<string, double, double, long, DismissalCandidate> field = (id, x, distance, end) =>
+                new DismissalCandidate { Id = id, X = x, Distance = distance, Deadline = end };
+            Func<DismissalCandidate[], string> choose = all =>
+            {
+                string forward = BlackTentaclesRules.ChooseDismissal(all).Id;
+                Assertions.Equal(forward, BlackTentaclesRules.ChooseDismissal(all.Reverse()).Id, "the order of the fields does not matter");
+                return forward;
+            };
+            Assertions.True(BlackTentaclesRules.ChooseDismissal(new DismissalCandidate[0]) == null, "pointing outside chooses nothing");
+            Assertions.Equal("near", choose(new[] { field("near", 0, 1, 90), field("far", 5, 4, 10) }), "the nearest centre wins, whenever it ends");
+            Assertions.Equal("early", choose(new[] { field("late", 0, 1.0, 90), field("early", 0.4, 1.2, 10) }), "on the same spot, the one that ends first");
+            Assertions.Equal("late", choose(new[] { field("late", 0, 1.0, 90), field("early", 0.6, 1.2, 10) }), "centres that can be told apart are told apart");
+            DismissalCandidate beside = field("early", 0, 1.2, 10);
+            beside.Z = 0.6;
+            Assertions.Equal("late", choose(new[] { field("late", 0, 1.0, 90), beside }), "in either direction");
+            Assertions.Equal("a", choose(new[] { field("b", 0, 1, 10), field("a", 0, 1, 10) }), "a complete tie is stable");
+        }
+
         internal static void TheHighestLevelGovernsWhateverTheOrder()
         {
             foreach (bool reversed in new[] { false, true })

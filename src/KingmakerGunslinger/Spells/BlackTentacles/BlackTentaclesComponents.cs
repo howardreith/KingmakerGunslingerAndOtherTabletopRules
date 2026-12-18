@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Controllers;
@@ -89,6 +90,35 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         {
             if (AbilityContext == null || Context.MaybeCaster == null) return;
             BlackTentaclesRuntime.Struggle(Context.MaybeCaster, AbilityContext.Ability.Fact);
+        }
+    }
+
+    /// <summary>A dismissal is spoken and aimed at ground inside one of the caster's own fields.</summary>
+    [Serializable]
+    public sealed class BlackTentaclesDismissChecker : BlueprintComponent, IAbilityTargetChecker, IAbilityCasterChecker
+    {
+        public bool CanTarget(UnitEntityData caster, TargetWrapper target)
+        {
+            return target != null && BlackTentaclesControl.DismissalAt(caster, target.Point) != null;
+        }
+
+        public bool CorrectCaster(UnitEntityData caster)
+        {
+            return caster != null && !caster.Descriptor.State.SpellCastingForbidden &&
+                BlackTentaclesRuntime.ActiveAreas().Any(area => BlackTentaclesControl.Owns(caster, area));
+        }
+
+        public string GetReason() { return "You need to be able to speak, and to have Black Tentacles to dismiss."; }
+    }
+
+    [Serializable]
+    public sealed class BlackTentaclesDismiss : ContextAction
+    {
+        public override string GetCaption() { return "Dismiss the chosen Black Tentacles"; }
+
+        public override void RunAction()
+        {
+            if (AbilityContext != null && Context.MaybeCaster != null) BlackTentaclesControl.Dismiss(Context.MaybeCaster, AbilityContext.Ability);
         }
     }
 }

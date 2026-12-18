@@ -1923,6 +1923,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("black-tentacles.motion", BlackTentaclesTests.LimbsStayPlantedMoveAndCloseAroundTheBody),
             Case("black-tentacles.arithmetic", BlackTentaclesTests.ArithmeticMatchesThePrintedSpell),
             Case("black-tentacles.escape-choice", BlackTentaclesTests.EscapeUsesTheMethodWithMoreWinningFaces),
+            Case("black-tentacles.held-hands", BlackTentaclesTests.HeldCreaturesUseOneHandAtATime),
+            Case("black-tentacles.dismissal-choice", BlackTentaclesTests.DismissalTakesThePointedField),
             Case("black-tentacles.shared-die", BlackTentaclesTests.OneDieServesEveryCreatureInTheRound),
             Case("black-tentacles.empty-cast", BlackTentaclesTests.EmptyCastKeepsItsDieForTheFirstEntrant),
             Case("black-tentacles.escaped-resident", BlackTentaclesTests.EscapedResidentWaitsForTheNextPulse),
