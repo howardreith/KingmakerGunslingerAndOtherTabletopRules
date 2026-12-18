@@ -145,6 +145,8 @@ namespace KmgLoaderCompatHarness
             monster.Stats.HitPoints.BaseValue = 500;
             yield return Until("the summoned monster", () => monster.IsInState, 15);
             Record["summon"] = monster.Blueprint.name;
+            monster.Position = cast[3].Position + Vector3.Cross(Vector3.up, stage.Away) * 1.3f; // in reach of its bite, or the engine ends the grapple at once
+            yield return GameFrames(3);
             Record["grip"] = MonsterGrapples(monster, cast[3], stage.Spell);
             // And it has just failed to break free, so it has to wait also in the loaded games.
             TentacleTrace.EscapeSeeds.Enqueue(Seed(2));
