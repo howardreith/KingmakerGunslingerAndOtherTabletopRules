@@ -255,6 +255,31 @@ namespace KmgLoaderCompatHarness
             row["beltSlotFilm"] = film.Frames;
             foreach (object wait in QuickItemsSlot(stage.Main, (ItemEntityUsable)item, row, slot => { })) yield return wait;
             yield return GameFrames(30);
+
+            // The statuses on the screen, at the size the player sees: the painting of the hold goes with the hold, the ground's stays.
+            Sprite holdPainting = icon("Held"), groundPainting = icon("Terrain");
+            Func<JObject> onScreen = () =>
+            {
+                UnityEngine.UI.Image[] drawn = Resources.FindObjectsOfTypeAll<UnityEngine.UI.Image>().Where(value => value.isActiveAndEnabled && value.gameObject.activeInHierarchy).ToArray();
+                return new JObject
+                {
+                    ["held"] = OnUnit(stage.Main, stage.Held) != null, ["onTheGround"] = OnUnit(stage.Main, stage.Terrain) != null,
+                    ["holdPaintings"] = drawn.Count(value => ReferenceEquals(value.sprite, holdPainting)), ["groundPaintings"] = drawn.Count(value => ReferenceEquals(value.sprite, groundPainting)), ["filmFrame"] = film.Frames
+                };
+            };
+            var statuses = new JObject();
+            row["statuses"] = statuses;
+            statuses["whileHeld"] = onScreen();
+            Ready(stage.Main);
+            TentacleTrace.EscapeSeeds.Clear();
+            TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
+            UnitUseAbility escape = ClickBreakFree(stage, stage.Main);
+            yield return Running("the escape", () => escape.IsFinished, 15);
+            yield return Running("the status bar", WaitSeconds(0.8), 10);
+            statuses["afterTheEscape"] = onScreen();
+            yield return GameFrames(30);
+            Expect((bool)statuses["whileHeld"]["held"] && (int)statuses["whileHeld"]["holdPaintings"] > 0 && !(bool)statuses["afterTheEscape"]["held"] && (int)statuses["afterTheEscape"]["holdPaintings"] == 0, "the painting of the hold is not shown exactly while the creature is held");
+            Expect((bool)statuses["afterTheEscape"]["onTheGround"] && (int)statuses["afterTheEscape"]["groundPaintings"] > 0, "the painting of the ground went with the hold");
             film.End();
             film = null;
         }

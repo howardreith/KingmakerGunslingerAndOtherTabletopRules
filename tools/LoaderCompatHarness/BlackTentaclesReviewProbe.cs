@@ -315,6 +315,8 @@ namespace KmgLoaderCompatHarness
                 foreach (object wait in CastTentacles(stage, stage.Centre, 5)) yield return wait;
                 AreaEffectEntityData late = stage.Fields.Single(area => !ReferenceEquals(area, early));
                 AreaEffectEntityData chosen = wanted == "later" ? late : early, rest = wanted == "later" ? early : late;
+                one["earlierField"] = early.UniqueId;
+                one["laterField"] = late.UniqueId;
                 one["centresApartMeters"] = Math.Round(Vector3.Distance(early.View.transform.position, late.View.transform.position), 3);
                 AbilityData dismiss = new AbilityData(stage.Caster.Descriptor.Abilities.GetAbility(blueprint));
                 film = film ?? ScreenRecorder.Begin(Path.Combine(evidenceDirectory, "footage"), Game.Instance.UI.GetCameraRig(), stage.Centre);
@@ -323,6 +325,7 @@ namespace KmgLoaderCompatHarness
                 var seen = new JArray();
                 one["aroundTheCentre"] = seen;
                 Vector3? place = null;
+                string selected = null;
                 for (int step = 0; step < 8; step++)
                 {
                     Vector3 point = stage.Centre + Quaternion.Euler(0, 22.5f + step * 45f, 0) * Vector3.forward * 4f;
@@ -334,7 +337,7 @@ namespace KmgLoaderCompatHarness
                     string text = Resources.FindObjectsOfTypeAll<MeshRenderer>().Where(value => value.name == "KMG_BlackTentacles_Label" && value.gameObject.activeInHierarchy)
                         .Select(value => { Component label = value.GetComponent("TextMesh"); return (string)label.GetType().GetProperty("text").GetValue(label, null); }).FirstOrDefault();
                     seen.Add(new JObject { ["degrees"] = 22.5 + step * 45, ["marked"] = which, ["label"] = text == null ? null : text.Replace("\n", " | ") });
-                    if (which == wanted && !place.HasValue) place = point;
+                    if (which == wanted && !place.HasValue) { place = point; selected = marked[0]; }
                 }
                 TentacleTrace.Aim = null;
                 Game.Instance.SelectedAbilityHandler.DropAbility();
@@ -352,6 +355,9 @@ namespace KmgLoaderCompatHarness
                 one["after"] = Budget(stage.Caster);
                 one["chosenEnded"] = chosen.IsEnded || chosen.Destroyed;
                 one["otherLives"] = !rest.IsEnded && !rest.Destroyed && stage.Fields.Contains(rest);
+                one["selectedByThePointer"] = selected;
+                one["survivors"] = new JArray(stage.Fields.Where(area => !area.IsEnded && !area.Destroyed).Select(area => (object)area.UniqueId).ToArray());
+                Expect(selected == chosen.UniqueId && one["survivors"].Count() == 1 && (string)one["survivors"][0] == rest.UniqueId, wanted + ": the marked field is not the one that ended, or the survivor is another");
                 one["preparedSpellsUsed"] = slots - stage.Book.GetMemorizedSpells(4).Count(value => value.Available);
                 Expect((bool)one["chosenEnded"] && (bool)one["otherLives"], wanted + ": the dismissal did not end exactly the chosen field");
                 Expect((bool)one["before"]["hasStandard"] && !(bool)one["after"]["hasStandard"] && (int)one["preparedSpellsUsed"] == 0, wanted + ": the dismissal did not cost exactly one standard action");
@@ -691,7 +697,12 @@ namespace KmgLoaderCompatHarness
             stage.Foe.Stats.AdditionalCMD.BaseValue -= 80;
             stage.Foe.Position = apart;
             yield return GameFrames(5);
-            foreach (object wait in CastTentacles(stage, apart, 20)) yield return wait;
+            // By the cast rule alone: on foot the wizard's way leads through the first field.
+            stage.Book.Rest();
+            TentacleTrace.FieldSeeds.Enqueue(Seed(20));
+            Rulebook.Trigger(new RuleCastSpell(stage.Book.GetMemorizedSpells(4).First(value => value.Spell != null && ReferenceEquals(value.Spell.Blueprint, stage.Spell)).Spell, new TargetWrapper(apart)));
+            yield return FieldStarts(stage, 2);
+            yield return Running("both holds", () => OnUnit(stage.Main, stage.Held) != null && OnUnit(stage.Foe, stage.Held) != null, 10);
             Ready(stage.Main);
             yield return Running("the action bar", WaitSeconds(0.6), 10);
             two["ally"] = LastNumber(OnUnit(stage.Main, stage.Held)?.Description);

@@ -126,7 +126,8 @@ namespace KmgLoaderCompatHarness
             stage.Book.Rest();
             TentacleTrace.FieldSeeds.Enqueue(Seed(20));
             Rulebook.Trigger(new RuleCastSpell(stage.Book.GetMemorizedSpells(4).First(value => value.Spell != null && ReferenceEquals(value.Spell.Blueprint, stage.Spell)).Spell, new TargetWrapper(stage.Centre)));
-            stage.Runtime.GetMethod("Tick", Any).Invoke(null, null);
+            yield return FieldStarts(stage, 2);
+            yield return GameFrames(5);
             AreaEffectEntityData stronger = stage.Fields.Single(area => !ReferenceEquals(area, weaker));
             taken["heldByTheStrongerField"] = OnUnit(main, stage.Held)?.SourceAreaEffectId == stronger.UniqueId;
             yield return Running("the time of the order", WaitSeconds(4), 20);
