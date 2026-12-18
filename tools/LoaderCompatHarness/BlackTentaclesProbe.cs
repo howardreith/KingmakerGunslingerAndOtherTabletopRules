@@ -44,6 +44,8 @@ namespace KmgLoaderCompatHarness
         internal static int? SteadyFieldSeed;
         /// <summary>The seed of the engine's own check when a squeeze falls into a cast. It is a different check, at another difficulty, and can lose the spell first.</summary>
         internal static int? DamageCheckSeed;
+        /// <summary>Where the mouse is taken to point when the spell asks, whatever the real mouse of this machine does. Null leaves it alone.</summary>
+        internal static Vector3? Aim;
         internal static readonly List<string> Messages = new List<string>();
         private static HarmonyInstance harmony;
         private static readonly List<MethodInfo> Patched = new List<MethodInfo>();
@@ -67,6 +69,7 @@ namespace KmgLoaderCompatHarness
             FieldSeeds.Clear();
             SteadyFieldSeed = null;
             DamageCheckSeed = null;
+            Aim = null;
             EscapeSeeds.Clear();
             ConcentrationSeeds.Clear();
             Messages.Clear();
@@ -100,6 +103,14 @@ namespace KmgLoaderCompatHarness
             patch(typeof(Kingmaker.RuleSystem.Rules.Damage.RuleDealDamage), "OnTrigger", null, "AfterDealt");
             patch(typeof(Kingmaker.RuleSystem.Rules.Abilities.RuleCheckConcentration), "OnTrigger", "BeforeAnyConcentration", "AfterConcentration");
             patch(runtime.Assembly.GetType("KingmakerGunslinger.Diagnostics.NativeCombatLog", true), "Publish", "BeforeMessage", null);
+            patch(runtime.Assembly.GetType("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesPointer", true), "get_Chosen", "BeforeAim", null);
+        }
+
+        // The game writes its pointer position anew from the real mouse in every frame, so a value set once would not last.
+        private static void BeforeAim()
+        {
+            if (Aim.HasValue) typeof(Kingmaker.Controllers.Clicks.PointerController).GetProperty("WorldPosition", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                .GetSetMethod(true).Invoke(Game.Instance.DefaultPointerController, new object[] { Aim.Value });
         }
 
         internal static void Remove()

@@ -163,6 +163,8 @@ namespace KmgLoaderCompatHarness
             Func<int> edges = () => Resources.FindObjectsOfTypeAll<Kingmaker.Visual.Decals.ScreenSpaceDecal>().Count(value => value.name == "KMG_BlackTentacles_Edge" && value.enabled && value.gameObject.activeInHierarchy);
             Func<string[]> labels = () => Resources.FindObjectsOfTypeAll<MeshRenderer>().Where(value => value.name == "KMG_BlackTentacles_Label" && value.gameObject.activeInHierarchy)
                 .Select(value => { Component text = value.GetComponent("TextMesh"); return (string)text.GetType().GetProperty("text").GetValue(text, null); }).ToArray();
+            Func<string[]> marked = () => Resources.FindObjectsOfTypeAll<MeshRenderer>().Where(value => value.name == "KMG_BlackTentacles_Label" && value.gameObject.activeInHierarchy)
+                .Select(value => value.transform.parent.name).ToArray();
             row["edges"] = edges();
             row["labelsBefore"] = labels().Length;
             game.SelectedAbilityHandler.SetAbility(new AbilityData(stage.Caster.Descriptor.Abilities.GetAbility(stage.Dismiss)));
@@ -173,9 +175,19 @@ namespace KmgLoaderCompatHarness
                 Vector3 point = stage.Centre + stage.Away * side * 3f;
                 var seen = new HashSet<string>();
                 int until = Time.frameCount + 45;
-                yield return Running("aiming", () => { PointAt(point); foreach (string text in labels()) seen.Add(text.Replace("\n", " ")); return Time.frameCount >= until; }, 20);
-                aims.Add(new JObject { ["side"] = side, ["labels"] = new JArray(seen.Cast<object>().ToArray()), ["shownAtOnce"] = labels().Length });
+                string wanted = "KMG_BlackTentacles_" + stage.Fields.OrderBy(area => (area.View.transform.position - point).sqrMagnitude).First().UniqueId;
+                TentacleTrace.Aim = point;
+                yield return GameFrames(5);
+                int others = 0;
+                yield return Running("aiming", () =>
+                {
+                    foreach (string text in labels()) seen.Add(text.Replace("\n", " "));
+                    if (marked().Any(name => name != wanted)) others++;
+                    return Time.frameCount >= until;
+                }, 20);
+                aims.Add(new JObject { ["side"] = side, ["field"] = wanted.Substring(19), ["labels"] = new JArray(seen.Cast<object>().ToArray()), ["shownAtOnce"] = labels().Length, ["onTheAimedField"] = marked().SequenceEqual(new[] { wanted }), ["framesOnAnother"] = others });
             }
+            TentacleTrace.Aim = null;
             game.SelectedAbilityHandler.DropAbility();
             yield return GameFrames(10);
             row["labelsAfter"] = labels().Length;
@@ -188,16 +200,10 @@ namespace KmgLoaderCompatHarness
             yield return GameFrames(5);
             row["edgesLeft"] = edges();
             Expect((int)row["edges"] == 2 && (int)row["edgesLeft"] == 0, "the edges are missing or were left behind");
-            Expect((int)row["labelsBefore"] == 0 && (int)row["labelsAfter"] == 0 && aims.All(value => (int)value["shownAtOnce"] == 1 && value["labels"].All(text => ((string)text).StartsWith("Dismiss ", StringComparison.Ordinal))), "the aimed field was not marked alone with its time");
+            Expect((int)row["labelsBefore"] == 0 && (int)row["labelsAfter"] == 0 && aims.Select(value => (string)value["field"]).Distinct().Count() == 2 && aims.All(value => (int)value["shownAtOnce"] == 1 && (bool)value["onTheAimedField"] && (int)value["framesOnAnother"] == 0 && value["labels"].Any() && value["labels"].All(text => ((string)text).StartsWith("Dismiss ", StringComparison.Ordinal))), "the aimed field was not marked alone with its time");
             Expect((int)row["soundsAfterOneCast"] >= 2, "the cast and the catch were silent");
         }
 
         private const string TentacleSound = "KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesSound";
-
-        /// <summary>Puts the game's own pointer position on a spot of ground, as the mouse would.</summary>
-        private static void PointAt(Vector3 point)
-        {
-            typeof(Kingmaker.Controllers.Clicks.PointerController).GetProperty("WorldPosition", Any).GetSetMethod(true).Invoke(Game.Instance.DefaultPointerController, new object[] { point });
-        }
     }
 }
