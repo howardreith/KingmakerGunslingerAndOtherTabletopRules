@@ -112,12 +112,15 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             };
         }
 
-        /// <summary>The first weapon, in the engine's own order, that one hand or limb can use.</summary>
+        /// <summary>
+        /// The first weapon, in the engine's own order, that one hand or limb can use. The engine calls the empty hand beside
+        /// a two-handed weapon an unarmed strike; an order to use the weapon is not an order to punch.
+        /// </summary>
         private static WeaponSlot OneHandedSlot(UnitEntityData unit)
         {
             if (unit.Body.HandsAreEnabled)
                 foreach (WeaponSlot hand in new WeaponSlot[] { unit.Body.PrimaryHand, unit.Body.SecondaryHand })
-                    if (hand != null && hand.HasWeapon && !NeedsBothHands(hand)) return hand;
+                    if (hand != null && hand.HasWeapon && !NeedsBothHands(hand) && (hand.HasItem || !unit.Body.PrimaryHand.HasItem)) return hand;
             return unit.Body.AdditionalLimbs.FirstOrDefault(limb => limb != null && limb.HasWeapon && limb.HasItem && !NeedsBothHands(limb));
         }
 

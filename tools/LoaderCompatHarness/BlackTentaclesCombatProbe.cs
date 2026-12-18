@@ -50,6 +50,8 @@ namespace KmgLoaderCompatHarness
                 case "hands": return TentacleScene(TentacleHands);
                 case "automatic": return TentacleScene(TentacleAutomatic);
                 case "dismissal": return TentacleScene(TentacleDismissal);
+                case "defences": return TentacleScene(TentacleDefences);
+                case "timing": return TentacleScene(TentacleTiming);
                 default: throw new InvalidOperationException("unknown Black Tentacles scene " + Id("scene"));
             }
         }
@@ -127,7 +129,9 @@ namespace KmgLoaderCompatHarness
             stage.Caster = SpawnFriendly("TentacleWizard", stage.Centre + stage.Away * 7.6f);
             stage.Foe = SpawnHostile(main, stage.Centre - stage.Away * 1.5f);
             stage.Foe.Stats.HitPoints.BaseValue = stage.Caster.Stats.HitPoints.BaseValue = 300;
-            stage.Foe.IsBrainActive = false;
+            stage.Foe.IsBrainActive = stage.Caster.IsBrainActive = false;
+            tentacleWizard = stage.Caster;
+            tentaclePost = stage.Centre + stage.Away * 9.5f;
             stage.Caster.Descriptor.CustomName = "Wizard";
             stage.Foe.Descriptor.CustomName = "Foe";
             BlueprintRoot.Instance.UITutorials.TBMStarted.Lock?.Unlock();
@@ -172,6 +176,9 @@ namespace KmgLoaderCompatHarness
             foreach (var hint in Resources.FindObjectsOfTypeAll<Kingmaker.UI.Tooltip.TutorialWindow>()) hint.gameObject.SetActive(false);
         }
 
+        private UnitEntityData tentacleWizard;
+        private Vector3? tentaclePost;
+
         private static void ClearCooldowns(UnitEntityData unit)
         {
             var cooldown = unit.CombatState.Cooldown;
@@ -183,7 +190,13 @@ namespace KmgLoaderCompatHarness
         /// <summary>Conditions below run in real time, so nothing may leave the game paused.</summary>
         private object Running(string name, Func<bool> condition, double seconds)
         {
-            return Until(name, () => { Game.Instance.IsPaused = false; return condition(); }, seconds);
+            return Until(name, () =>
+            {
+                Game.Instance.IsPaused = false;
+                // An idle wizard follows the party, and would walk into its own field.
+                if (tentaclePost.HasValue && Vector3.Distance(tentacleWizard.Position, tentaclePost.Value) > 0.3f) tentacleWizard.Position = tentaclePost.Value;
+                return condition();
+            }, seconds);
         }
 
         private IEnumerable<object> CastTentacles(TentacleStage stage, Vector3 point, int natural)
@@ -260,6 +273,7 @@ namespace KmgLoaderCompatHarness
             Record["concentration"] = casting;
             TentacleTrace.FieldSeeds.Clear();
             Ready(stage.Caster);
+            tentaclePost = null;
             stage.Caster.Position = stage.Centre + stage.Away * 2f;
             yield return Running("the caster to be caught", () => OnUnit(stage.Caster, stage.Held) != null, 15);
             casting["casterHeldByItsOwnField"] = true;
@@ -278,20 +292,23 @@ namespace KmgLoaderCompatHarness
                 stage.Book.Rest();
                 Ready(stage.Caster);
                 SpellSlot slot = stage.Book.GetMemorizedSpells((int)attempt[2]).First(value => value.Spell != null && ReferenceEquals(value.Spell.Blueprint, blueprint));
-                int checks = TraceCount("concentration", stage.Caster);
+                int seen = TentacleTrace.Events.Count;
+                int difficulty = 22 + (int)attempt[2];
                 TentacleTrace.ConcentrationSeeds.Enqueue(Seed((int)attempt[3]));
                 var command = new UnitUseAbility(slot.Spell, new TargetWrapper(ReferenceEquals(blueprint, haste) ? stage.Caster : stage.Foe));
                 stage.Caster.Commands.Run(command);
                 yield return Running(label, () => command.IsFinished && (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded), 30);
-                JToken check = TentacleTrace.Events.LastOrDefault(value => (string)value["event"] == "concentration");
+                // A squeeze during the cast brings the engine's own check for damage, at another difficulty.
+                JToken[] all = TentacleTrace.Events.Skip(seen).Where(value => (string)value["event"] == "concentration").ToArray();
+                JToken check = all.LastOrDefault(value => (int)value["DC"] == difficulty);
                 var result = new JObject
                 {
-                    ["result"] = command.Result.ToString(), ["checks"] = TraceCount("concentration", stage.Caster) - checks, ["check"] = check,
+                    ["result"] = command.Result.ToString(), ["checks"] = all.Count(value => (int)value["DC"] == difficulty), ["check"] = check, ["checksForDamage"] = all.Count(value => (int)value["DC"] != difficulty),
                     ["slotSpent"] = !slot.Available, ["standardCooldown"] = Math.Round(stage.Caster.CombatState.Cooldown.StandardAction, 2), ["stillHeld"] = OnUnit(stage.Caster, stage.Held) != null
                 };
                 casting[label] = result;
-                Expect((int)result["checks"] == 1 && check != null && (int)check["DC"] == 22 + (int)attempt[2] && (bool)check["Success"] == (bool)attempt[4],
-                    label + ": not one check at DC " + (22 + (int)attempt[2]) + " with the expected outcome");
+                Expect((int)result["checks"] == 1 && check != null && (bool)check["Success"] == (bool)attempt[4],
+                    label + ": not one check at DC " + difficulty + " with the expected outcome");
                 Expect((command.Result == UnitCommand.ResultType.Success) == (bool)attempt[4] && !slot.Available, label + ": the cast or its slot did not follow the check");
             }
 
@@ -381,10 +398,8 @@ namespace KmgLoaderCompatHarness
                 foreach (int natural in new[] { 2, 2 }) TentacleTrace.EscapeSeeds.Enqueue(Seed(natural));
                 if (turnBased) JoinTentacleFight(stage, true);
                 enemy.IsBrainActive = true;
-                UnitCommand issued = null;
                 yield return Running(label, () =>
                 {
-                    issued = issued ?? enemy.Commands.Raw.OfType<UnitUseAbility>().FirstOrDefault(value => ReferenceEquals(value.Spell.Blueprint, stage.BreakFree));
                     if (turnBased)
                     {
                         TurnController turn = stage.Combat.CurrentTurn;
@@ -394,12 +409,12 @@ namespace KmgLoaderCompatHarness
                     return TraceCount("break-free", enemy) >= 1;
                 }, 60);
                 yield return GameFrames(20);
-                seen["commandSeen"] = issued != null;
+                seen["startedByItsOwnBrain"] = TentacleTrace.Events.Count(value => (string)value["event"] == "struggle-without-a-click" && (string)value["unit"] == enemy.UniqueId && (bool)value["hasStandard"]);
                 seen["budget"] = Budget(enemy);
                 yield return Running("two more seconds", WaitSeconds(turnBased ? 0.1 : 2), 20);
                 seen["attempts"] = Attempts(enemy);
                 Expect((bool)seen["held"] && (int)seen["brainActions"] > 0, label + ": the enemy was not a held creature with its own brain");
-                Expect((bool)seen["commandSeen"] && !(bool)seen["budget"]["hasStandard"] && TraceCount("break-free", enemy) == 1, label + ": the enemy did not pay for exactly one attempt");
+                Expect((int)seen["startedByItsOwnBrain"] == 1 && !(bool)seen["budget"]["hasStandard"] && TraceCount("break-free", enemy) == 1, label + ": the enemy did not pay for exactly one attempt");
                 enemy.IsBrainActive = false;
                 enemy.Commands.InterruptAll(true);
                 enemy.CombatState.LeaveCombat();

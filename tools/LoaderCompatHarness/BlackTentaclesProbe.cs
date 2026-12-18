@@ -90,6 +90,8 @@ namespace KmgLoaderCompatHarness
             patch(world, "CasterTurn", null, "AfterCasterTurn");
             Type control = runtime.Assembly.GetType("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesControl", true);
             patch(control, "Concentrate", "BeforeConcentration", null);
+            patch(control, "TryStruggle", "BeforeOwnStruggle", null);
+            patch(typeof(Kingmaker.RuleSystem.Rules.Damage.RuleDealDamage), "OnTrigger", null, "AfterDealt");
             patch(typeof(Kingmaker.RuleSystem.Rules.Abilities.RuleCheckConcentration), "OnTrigger", null, "AfterConcentration");
             patch(runtime.Assembly.GetType("KingmakerGunslinger.Diagnostics.NativeCombatLog", true), "Publish", "BeforeMessage", null);
         }
@@ -190,6 +192,14 @@ namespace KmgLoaderCompatHarness
             row["bonus"] = __instance.Concentration;
             row["roll"] = __instance.ResultRoll - __instance.Concentration;
             row["Success"] = __instance.Success;
+        }
+        private static void BeforeOwnStruggle(UnitEntityData __0) { Add("struggle-without-a-click", null, __0.UniqueId)["hasStandard"] = __0.HasStandardAction(); }
+        private static void AfterDealt(Kingmaker.RuleSystem.Rules.Damage.RuleDealDamage __instance)
+        {
+            if (__instance.SourceArea == null || __instance.SourceArea.name.IndexOf("BlackTentacles", StringComparison.Ordinal) < 0) return;
+            JObject row = Add("dealt", null, __instance.Target.UniqueId);
+            row["attacker"] = __instance.Initiator.UniqueId;
+            row["damage"] = __instance.Damage;
         }
         private static void BeforeMessage(string __2) { Messages.Add(__2); }
         private static void BeforeStruggle() { if (EscapeSeeds.Count > 0) UnityEngine.Random.InitState(EscapeSeeds.Dequeue()); }
