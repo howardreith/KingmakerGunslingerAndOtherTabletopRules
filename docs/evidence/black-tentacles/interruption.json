@@ -1,8 +1,8 @@
 {
- "session": "20261218T060513Z-umm-0.31.1-black-tentacles-interrupted",
+ "session": "20261218T064157Z-umm-0.31.1-black-tentacles-interrupted",
  "verdict": "PASS",
- "producerCommit": "93a0da0e91d99405568af9f962418c93b6305629",
- "harnessDllSha256": "7b4feec7fc7e37e11036d99410baa04a82f9aeb655cc94a6ba47744eb4ac580c",
+ "producerCommit": "3ae3ede933a70c2d9f3742a7892aecc5b09a60a6",
+ "harnessDllSha256": "ae769588a0a16be541e109919d16dce26929585823e457da0985ea92da5648f5",
  "meaning": "Each launch ends the proof script in a way it does not choose. \"drillReached\" is what the script really held at that moment, \"mainBeforeCleanup\" the injury the cleanup found, \"now\" the state afterwards. A step that is Done with an expectedFailure ended in exactly that failure and released everything. The last launch is a control: its timeout comes before recording starts, which the residue step must find, while every leftover would still fail it. \"controls\" shows what the same verdict says of the clean observation with one value changed.",
  "launches": [
   {

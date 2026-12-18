@@ -547,6 +547,108 @@
    "leaseRecoveryRequired": false,
    "sessionSummarySha256": "1f9f47554e52dbd4f600b6dfa085d65401b724c67bd886944882629643b90aaa",
    "leaseSha256": "d9a146cddaaa33c8ae7e5f0a71d143f8dd722796d012f9520fd3336f065f752e"
+  },
+  {
+   "session": "20261218T063901Z-umm-0.31.1-black-tentacles-mode-end",
+   "producerCommit": "3ae3ede93",
+   "packageSha256": "3eda4317e0919fbb7bc8a7a0f4d27159867177873e913dcee3f6bf8875088e3d",
+   "launches": [
+    {
+     "label": "01-black-tentacles-mode-end",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T063913Z-60d7a16e22ea44e3be94952583d38f08",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "fea5f6a279b30a201c5bfee82af7118b4d8e33fa64f7ec58800958bcb738232d",
+   "leaseSha256": "c585493ac3e4ab61686248246ff7f8d97716e0062614ada67ad109f51f0a250f"
+  },
+  {
+   "session": "20261218T064157Z-umm-0.31.1-black-tentacles-interrupted",
+   "producerCommit": "3ae3ede93",
+   "packageSha256": "3eda4317e0919fbb7bc8a7a0f4d27159867177873e913dcee3f6bf8875088e3d",
+   "launches": [
+    {
+     "label": "01-interrupted-recording",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-interrupted-predicate",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-interrupted-setup",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-interrupted-too-early",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T064207Z-4219f4328f1f4b62b3e8f95ba919e1c7",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "4577e84200d12508a77764561822b98d62ea8cbc6d2bcabad2032e647a1f1bb9",
+   "leaseSha256": "465355dec655d53dfd5157435810f12a9e7fa438b35bafe63b0d4747d1666111"
+  },
+  {
+   "session": "20261218T064819Z-umm-0.31.1-black-tentacles-first-proof",
+   "producerCommit": "3ae3ede93",
+   "packageSha256": "3eda4317e0919fbb7bc8a7a0f4d27159867177873e913dcee3f6bf8875088e3d",
+   "launches": [
+    {
+     "label": "01-black-tentacles-first-proof",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T064828Z-cb7d2d62092648099edb370bac41e08c",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "c8128115f9a88967d256d9df2f49069470277d00f55ba2341d11aa79ba45e1d1",
+   "leaseSha256": "1573d1ff6cbd2856b070ec0c0d579943eb4cae63b2ed6c725c7839d21f3387b6"
   }
  ]
 }

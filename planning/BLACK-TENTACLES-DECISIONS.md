@@ -67,16 +67,19 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
 - **End.** The field ends when game time reaches the deadline, never earlier. A turn that begins just before the deadline gets no
   eighth opportunity.
 - **Consequences (domain: `turn-anchor`).** Delaying, entering or leaving turn-based mode, and losing a place in the order move an
-  opportunity inside its window. They never lose, add or bunch one. The test drives 3,024 combinations of delay, drift, mode change and
+  opportunity inside its window. They never lose or add one. The test drives 3,024 combinations of delay, drift, mode change and
   frame length through the deadline, in milliseconds, with the change falling during a step of the clock or between ticks, plus the
   reviews' counterexamples. It requires seven openings, one die each, the state that opened each one and the end at the deadline. Game
   time may open a waiting caster's round only when no turn is left in that window. Each opportunity keeps its own window, so when a
   fight ends just after a late opening, the next one can follow closely on game time.
 - Game time stands still during a turn, so a turn cannot open two rounds.
 - **Native.** In the proof, rounds opened on the caster's turns and then every six seconds after the fight. There were seven, and the
-  field ended on its deadline. The last prediction before the caster's second turn matched its start exactly (0 ticks). The first one,
-  made when the caster's first turn ended, was 1.667 s early: the engine moved that turn while the field waited. The trace does not show
-  why. The round still opened on the turn, because every tick reads the prediction afresh (also in `turn-anchor`). Delays, pause and entering turn-based mode part-way are Phase 2 observations.
+  field ended on its deadline. In both recordings that measured it, the engine moved the caster's second turn later while the field
+  waited (by 1.667 s and 2.517 s; the trace does not show why). Each time the last prediction matched the turn's start exactly (0 ticks)
+  and the round opened on the turn, because every tick reads the prediction afresh (also in `turn-anchor`).
+- **Native, the last moment.** With the seventh round waiting for a turn due 10 ms before the deadline, turn-based mode was switched off
+  in the game. The round opened at that moment, and the next step of the clock ended 24 ms after the deadline with no attack. Other
+  transitions, delays and pause are Phase 2 observations.
 - **Restoration (domain: `restore`).** An area object this process has not ticked, but which has already rolled, was restored.
   Windows missed while it was unloaded are skipped with no attack, and the current one gets one fresh die. Nothing happens on
   an ordinary load, where no game time has passed. Native save, load and unload evidence is Phase 3 work.
@@ -241,6 +244,6 @@ candidate. The evidence index is in [BLACK-TENTACLES-ACCEPTANCE.md](BLACK-TENTAC
 
 ## Resume point
 
-Phases 0 and 1 are complete and submitted as checkpoint `phase-0-1`. Its first review asked for four corrections; all are made. Next:
+Phases 0 and 1 are complete and submitted as checkpoint `phase-0-1`. The corrections its reviews asked for are made. Next:
 Phase 2, starting with the two-hand restriction, the grapple concentration check, enemy use and the real-time toggle, then dismissal.
 No lock or transaction is retained.
