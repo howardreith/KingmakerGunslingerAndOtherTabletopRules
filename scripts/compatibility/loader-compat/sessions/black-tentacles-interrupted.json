@@ -1,6 +1,6 @@
 {
   "name": "black-tentacles-interrupted",
-  "description": "The first-proof script ended three ways it does not choose: the harness times it out while it records, a pending condition throws, and setup fails after three of its trace hooks. Each drill has its own launch, because the shared fixture can create its hostile only once per launch. A residue step in the same launch then requires that no hook, recorder, setting, silenced brain, field, hold or terrain is left and the main character is as it was.",
+  "description": "The first-proof script ended in ways it does not choose, each in its own launch: the harness times it out while it records, a pending condition throws, and setup fails after three of its trace hooks. A residue step then requires that the drill had really reached that point, with a live recorder and an injured main character where that applies, and that nothing is left: no hook, recorder, changed setting or brain, field, hold, terrain or actor, and the main character's capacity and injury as found. The fourth launch is a control: a timeout before recording starts must be refused by the same step.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
@@ -40,7 +40,9 @@
             "op": "kmgDeedLifecycle",
             "label": "residue-after-recording",
             "match": "blackTentaclesResidue",
-            "invariants": {},
+            "invariants": {
+              "drill": "recording"
+            },
             "timeoutSeconds": 60,
             "continueOnFailure": true
           }
@@ -81,7 +83,9 @@
             "op": "kmgDeedLifecycle",
             "label": "residue-after-predicate",
             "match": "blackTentaclesResidue",
-            "invariants": {},
+            "invariants": {
+              "drill": "predicate"
+            },
             "timeoutSeconds": 60,
             "continueOnFailure": true
           }
@@ -122,9 +126,55 @@
             "op": "kmgDeedLifecycle",
             "label": "residue-after-setup",
             "match": "blackTentaclesResidue",
-            "invariants": {},
+            "invariants": {
+              "drill": "setup"
+            },
             "timeoutSeconds": 60,
             "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "interrupted-too-early",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "interrupted-too-early",
+            "match": "blackTentaclesFirstProof",
+            "invariants": {
+              "drill": "recording"
+            },
+            "timeoutSeconds": 2,
+            "expectFailure": "step timeout after"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "residue-refuses-an-early-timeout",
+            "match": "blackTentaclesResidue",
+            "invariants": {
+              "drill": "recording"
+            },
+            "timeoutSeconds": 60,
+            "continueOnFailure": true,
+            "expectFailure": "the recording drill never reached its deliberate end"
           }
         ]
       }

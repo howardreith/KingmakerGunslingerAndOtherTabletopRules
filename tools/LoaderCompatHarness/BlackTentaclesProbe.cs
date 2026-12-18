@@ -238,6 +238,20 @@ namespace KmgLoaderCompatHarness
         /// <summary>The fixture as the first script of this launch found it, for the residue step.</summary>
         private static JObject tentacleIntake;
         private static Dictionary<string, bool> tentacleBrains;
+        /// <summary>What the last drill had really taken when it reached its deliberate end; null if it never got there.</summary>
+        private static JObject tentacleReached;
+        /// <summary>The main character's health as the cleanup found it, before restoring anything.</summary>
+        private static JObject tentacleInjury;
+
+        private static JObject DrillState(string drill, ScreenRecorder film)
+        {
+            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
+            return new JObject
+            {
+                ["drill"] = drill, ["recordersLive"] = ScreenRecorder.Live, ["framesWritten"] = film == null ? 0 : film.Frames, ["captureFramerate"] = Time.captureFramerate,
+                ["hooks"] = TentacleTrace.HooksLeft, ["turnBasedCombat"] = CombatController.IsInTurnBasedCombat(), ["mainDamage"] = main.Damage, ["mainHitPointsLeft"] = main.HPLeft
+            };
+        }
 
         private static Dictionary<string, bool> BrainStates()
         {
@@ -251,7 +265,7 @@ namespace KmgLoaderCompatHarness
             {
                 ["turnBased"] = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue, ["cameraScrolls"] = SettingsRoot.Instance.CameraScrollToCurrentUnit.CurrentValue,
                 ["captureFramerate"] = Time.captureFramerate,
-                ["mainHitPoints"] = main.Stats.HitPoints.BaseValue, ["mainX"] = Math.Round(main.Position.x, 2), ["mainZ"] = Math.Round(main.Position.z, 2)
+                ["mainHitPointCapacity"] = main.Stats.HitPoints.BaseValue, ["mainDamage"] = main.Damage, ["mainHitPointsLeft"] = main.HPLeft, ["mainX"] = Math.Round(main.Position.x, 2), ["mainZ"] = Math.Round(main.Position.z, 2)
             };
         }
 
@@ -284,8 +298,27 @@ namespace KmgLoaderCompatHarness
             Expect(changed.Length == 0, changed.Length + " creatures kept a changed brain");
             Expect((int)row["actorsLeft"] == 0, "a spawned actor is still in the area");
             Record["blackTentaclesResidue"] = row;
+            row["drillReached"] = tentacleReached;
+            row["mainBeforeCleanup"] = tentacleInjury;
             Expect(tentacleIntake != null, "no script ran before the residue step");
+            // A timeout or fault that came too early proves nothing about what the drill is for.
+            string drill = Id("drill");
+            bool recorded = tentacleReached != null && (string)tentacleReached["drill"] == drill &&
+                (drill == "setup" ? (int)tentacleReached["hooks"] == 3 : (int)tentacleReached["recordersLive"] == 1 && (int)tentacleReached["framesWritten"] > 0 &&
+                    (int)tentacleReached["captureFramerate"] == 30 && (int)tentacleReached["hooks"] > 0 && (bool)tentacleReached["turnBasedCombat"]);
+            Expect(recorded, "the " + drill + " drill never reached its deliberate end");
+            if (drill != "setup")
+                Expect(tentacleInjury != null && (int)tentacleInjury["mainDamage"] > (int)tentacleIntake["mainDamage"], "the drill did not really injure the main character");
             Expect(JToken.DeepEquals(row["intake"], row["now"]), "the fixture was not restored: " + row["intake"] + " became " + row["now"]);
+            // The comparison itself must notice an injury behind an unchanged capacity.
+            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
+            int damage = main.Damage;
+            main.Damage = damage + 1;
+            JObject injured = TentacleFixtureState();
+            main.Damage = damage;
+            row["injuryControl"] = injured;
+            Expect((int)injured["mainHitPointCapacity"] == (int)tentacleIntake["mainHitPointCapacity"] && !JToken.DeepEquals(row["intake"], injured),
+                "an injury behind an unchanged capacity went unnoticed");
             Expect((int)row["hooksLeft"] == 0, "trace hooks are still installed");
             Expect((int)row["recordersLive"] == 0 && UnityEngine.Object.FindObjectsOfType<ScreenRecorder>().Length == 0, "a recorder is still live");
             Expect((int)row["fields"] == 0 && (int)row["openViews"] == 0 && (int)row["unitsStillAffected"] == 0, "the interrupted field left something behind");
@@ -310,6 +343,8 @@ namespace KmgLoaderCompatHarness
             // Fault drills for the cleanup check: "recording", "predicate" or "setup"; absent in the ordinary run.
             string drill;
             ids.TryGetValue("drill", out drill);
+            tentacleReached = null;
+            tentacleInjury = null;
             Type runtime = Product(TentacleRuntime);
             object set = runtime.GetProperty("Blueprints", Any).GetValue(null, null);
             Expect(set != null, "Black Tentacles is not registered");
@@ -327,7 +362,7 @@ namespace KmgLoaderCompatHarness
             bool wasTurnBased = settings.EnableTurnBasedMode.CurrentValue, wasScrolling = settings.CameraScrollToCurrentUnit.CurrentValue;
             UnitEntityData main = game.Player.MainCharacter.Value;
             Vector3 mainBefore = main.Position;
-            int hitPointsBefore = main.Stats.HitPoints.BaseValue;
+            int hitPointsBefore = main.Stats.HitPoints.BaseValue, damageBefore = main.Damage;
             CameraRig rig = game.UI.GetCameraRig();
             Vector3 cameraBefore = rig.transform.position;
             ScreenRecorder film = null;
@@ -338,7 +373,11 @@ namespace KmgLoaderCompatHarness
             {
                 main.Commands.InterruptAll(true);
                 main.Position = mainBefore;
+                tentacleInjury = new JObject { ["capacity"] = main.Stats.HitPoints.BaseValue, ["mainDamage"] = main.Damage, ["hitPointsLeft"] = main.HPLeft };
                 main.Stats.HitPoints.BaseValue = hitPointsBefore;
+                main.Damage = damageBefore;
+                if (main.Stats.HitPoints.BaseValue != hitPointsBefore || main.Damage != damageBefore)
+                    throw new InvalidOperationException("the main character's health did not return: capacity " + main.Stats.HitPoints.BaseValue + ", damage " + main.Damage);
             });
             UnitEntityData[] brains = game.State.Units.Where(unit => unit != null && unit.IsBrainActive).ToArray();
             tentacles.Own("silenced brains", () => { foreach (UnitEntityData unit in brains) unit.IsBrainActive = true; });
@@ -380,7 +419,8 @@ namespace KmgLoaderCompatHarness
                 if (film != null) film.End();
                 if (ScreenRecorder.Live != 0) throw new InvalidOperationException("a recorder is still live");
             });
-            TentacleTrace.Install(runtime, drill == "setup" ? 3 : int.MaxValue);
+            try { TentacleTrace.Install(runtime, drill == "setup" ? 3 : int.MaxValue); }
+            catch { tentacleReached = DrillState(drill, null); throw; }
             Record["trace"] = TentacleTrace.Events;
             SilenceOthers();
             {
@@ -450,6 +490,11 @@ namespace KmgLoaderCompatHarness
                 caster.Commands.Run(casting);
                 yield return Until("the cast", () => casting.IsFinished && (casting.ExecutionProcess == null || casting.ExecutionProcess.IsEnded), 40);
                 film.Mark("the cast resolves");
+                if (drill == "recording" || drill == "predicate")
+                {
+                    yield return GameFrames(30);
+                    tentacleReached = DrillState(drill, film);
+                }
                 if (drill == "recording") yield return Until("the deliberate interruption while recording", () => false, 10000);
                 if (drill == "predicate") yield return Until("the deliberate fault in a pending condition", () => { throw new InvalidOperationException("deliberate pending fault"); }, 10000);
                 yield return GameFrames(60);

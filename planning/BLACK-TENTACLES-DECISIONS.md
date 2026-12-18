@@ -50,12 +50,14 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
 - **Windows.** A field has as many opportunities as rounds of duration, counting the cast: seven at CL 7. Opportunity *n* owns the
   six seconds that begin *6n* seconds after the cast. The windows never move.
 - **Translation rule.** Without initiative, an opportunity opens as its window begins. In the turn order it opens on the first tick
-  of the caster's turn, before the caster can act, as long as that turn still falls inside the window. The engine's own
-  `GetTimeToNextTurn` says when the turn will come. Once it can no longer come in time, the opportunity opens at once on game time.
+  of the caster's turn, before the caster can act, as long as that turn still falls inside the window, even at its very end. The
+  engine's own `GetTimeToNextTurn` says when the turn will come; it stops game time exactly there. Once the turn can no longer come
+  in time, the opportunity opens at once on game time. A turn that begins up to a quarter second before its window opens it too. Only
+  a turn gets that allowance. One turn opens at most one opportunity.
 - **Consequences (domain: `turn-anchor`).** Delaying, entering or leaving turn-based mode, and losing a place in the order move an
   opportunity inside its window. They never lose, add or bunch one. The test drives 180 combinations of delay, drift and mode change
-  through the deadline, plus the first review's counterexample, and requires seven openings, one die each and no attack at expiry.
-  This replaces the first design, which could lose an opportunity to a delayed turn.
+  through the deadline, plus the reviews' counterexamples. It requires seven openings, one die each, no attack at expiry, and the state
+  that opened each one: game time may open a waiting caster's round only when no turn is left in that window.
 - Game time stands still during a turn, so a turn cannot open two rounds.
 - **Native.** In the proof, rounds opened on the caster's turns and then every six seconds after the fight. There were seven, and the
   field ended on its deadline. Delays, pause and entering turn-based mode part-way are Phase 2 observations.
@@ -119,8 +121,9 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
 
 ### Player control, enemies and dismissal (planned for Phase 2)
 
-- **Enemy use.** Seam: the AI's `BlueprintAiAttack.CreateCommand`. When a held creature's attack cannot reach its chosen target, the
-  same Break Free command is issued there. Other useful actions keep their own scores and may still win.
+- **Enemy use.** A creature that can't move already has every action with an out-of-reach target rejected
+  (`BlueprintAiAction.IsTargetValid`, through `AiMovementForbidden`). Seam: `AiBrainController.SelectAction`, when it ends without an
+  action. A held creature with its standard action then uses the same Break Free command. Any useful action the AI can still take wins.
 - **Real time.** A separate opt-in toggle, shown only while held, issues the same paid command when the creature has no order. It never
   touches the engine's auto-use slot.
 - **Dismissal.** One temporary standard-action ability, present while the caster owns a live field.

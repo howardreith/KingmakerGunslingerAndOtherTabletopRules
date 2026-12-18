@@ -38,6 +38,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal long CastAt { get { return Long("cast"); } }
         internal long Deadline { get { return Long("deadline"); } }
         internal long NextPulse { get { return Long("next"); } private set { Long("next", value); } }
+        /// <summary>When the current round opened. One caster's turn, during which game time stands still, opens only one.</summary>
+        internal long OpenedAt { get { return Long("opened"); } }
         internal int TotalRounds { get { return _store.Get(Prefix + "rounds"); } }
         /// <summary>The logical round, from 0 for the cast. Minus one until the cast's own roll.</summary>
         internal int Round { get { return _store.Get(Prefix + "round") - 1; } private set { _store.Set(Prefix + "round", value + 1); } }
@@ -58,9 +60,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             _store.Set(Prefix + "schema", Schema);
         }
 
-        internal void OpenRound(int round, int die, long next)
+        internal void OpenRound(int round, int die, long now, long next)
         {
             if (die < 1 || die > 20) throw new ArgumentOutOfRangeException("die");
+            Long("opened", now);
             Round = round;
             Die = die;
             NextPulse = next;
