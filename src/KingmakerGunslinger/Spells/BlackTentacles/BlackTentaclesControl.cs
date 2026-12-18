@@ -635,4 +635,16 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 __result += BlackTentaclesEscapeText.For(BlackTentaclesEscapeText.Reader);
         }
     }
+
+    /// <summary>The tooltip under the pointer takes this text, not the one above. With long tooltips the game passes the one above on.</summary>
+    [HarmonyPatch(typeof(BlueprintAbility), "GetShortenedDescription")]
+    internal static class BlackTentaclesBreakFreeTooltipPatch
+    {
+        private static void Postfix(BlueprintAbility __instance, ref string __result)
+        {
+            if (BlackTentaclesEscapeText.Reader == null || BlackTentaclesRuntime.Blueprints == null || !ReferenceEquals(__instance, BlackTentaclesRuntime.Blueprints.BreakFree)) return;
+            string number = BlackTentaclesEscapeText.For(BlackTentaclesEscapeText.Reader);
+            if (number.Length != 0 && (__result == null || !__result.EndsWith(number, StringComparison.Ordinal))) __result += number;
+        }
+    }
 }

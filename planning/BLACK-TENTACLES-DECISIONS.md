@@ -317,8 +317,8 @@ field is not drawn at all.
 **Icons.** The owner supplied them on 2026-12-18 and chose which to use: the spell painting, its scroll and the generic break-grapple emblem
 ([decision](../docs/evidence/black-tentacles/ICON-OWNER-DECISION.md)). Keep Breaking Free uses the repeat emblem of the same pack. The status of
 a held creature has the pack's painting of bound legs, so that it can't be confused with the ground and the caster's own status, which can
-last after an escape. It was recommended in the review the owner passed on later that day; the exact image still awaits the owner's word. The sources are kept byte for byte,
-and the catalog lists every consumer.
+last after an escape. The owner approved it for now and may later replace it with a generic grappled condition. The sources are kept byte for
+byte, and the catalog lists every consumer.
 
 ### Reading the scroll
 
@@ -340,9 +340,12 @@ None of the printed numbers was changed. These adaptations are visible to a play
 
 **For the owner to decide:**
 
-1. **The held status** uses the bound-legs painting. Is that image approved?
-2. **Look and motion**, from the films. **Sound**, by ear in the game.
-3. Whether to try the spell beside Kingmaker Flight and Mounted Combat before a release.
+1. **Look and motion**, from the films. **Sound**, by ear in the game.
+2. Whether to try the spell beside Kingmaker Flight and Mounted Combat before a release.
+
+**Later, outside this mission:** the owner would like general grappling rules, perhaps with one generic grappled condition. This spell's hold is
+one buff (`KMG.Spells.BlackTentacles.Held`) with its own identity, and Break Free already has a generic emblem, so such a condition could take
+over the name, the icon and the shared penalties without changing saved holds.
 
 ## Candidates and evidence
 

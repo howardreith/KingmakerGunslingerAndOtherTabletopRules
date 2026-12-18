@@ -351,7 +351,7 @@ namespace KmgLoaderCompatHarness
             {
                 var one = new JObject();
                 overlap[end] = one;
-                AreaEffectEntityData weak, strong;
+                AreaEffectEntityData weak = null, strong;
                 if (end == "expiry")
                 {
                     // The stronger field is cast first and runs out first.
@@ -359,11 +359,11 @@ namespace KmgLoaderCompatHarness
                     strong = stage.Fields.Single();
                     for (int i = 0; i < 9; i++) TentacleTrace.FieldSeeds.Enqueue(Seed(20));
                     yield return Running("sixteen seconds", WaitSeconds(16), 40);
-                    weak = ConjureWeaker(stage, 20);
+                    foreach (object wait in ConjureWeaker(stage, 20, made => weak = made)) yield return wait;
                 }
                 else
                 {
-                    weak = ConjureWeaker(stage, 20);
+                    foreach (object wait in ConjureWeaker(stage, 20, made => weak = made)) yield return wait;
                     yield return GameFrames(5);
                     one["heldByTheWeakerFirst"] = OnUnit(main, stage.Held)?.SourceAreaEffectId == weak.UniqueId;
                     main.Stats.AdditionalCMD.BaseValue += end == "failedTakeover" ? 40 : 0;
@@ -417,7 +417,7 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>A second field of the same wizard at caster level 7, beside its level 9: a scroll's level on the same spell.</summary>
-        private AreaEffectEntityData ConjureWeaker(TentacleStage stage, int natural)
+        private IEnumerable<object> ConjureWeaker(TentacleStage stage, int natural, Action<AreaEffectEntityData> made)
         {
             AreaEffectEntityData[] before = stage.Fields;
             var scroll = (Kingmaker.Blueprints.Items.Equipment.BlueprintItemEquipmentUsable)Member(Product(TentacleRuntime).GetProperty("Blueprints", Any).GetValue(null, null), "Scroll");
@@ -427,10 +427,12 @@ namespace KmgLoaderCompatHarness
             if (slot.HasItem) slot.RemoveItem();
             slot.InsertItem(item);
             Rulebook.Trigger(new RuleCastSpell(((ItemEntityUsable)item).Ability.Data, new TargetWrapper(stage.Centre)));
-            stage.Runtime.GetMethod("Tick", Any).Invoke(null, null);
+            // The game carries the cast out in a later frame and asks the scroll for its level then.
+            AreaEffectEntityData field = null;
+            yield return Running("the scroll's field", () => (field = stage.Fields.FirstOrDefault(area => !before.Contains(area) && (int)TentacleTrace.Read(stage.State(area), "Round") >= 0)) != null, 10);
             slot.RemoveItem();
             Game.Instance.Player.Inventory.Remove(item);
-            return stage.Fields.First(area => !before.Contains(area));
+            if (made != null) made(field);
         }
 
         // ---- R6-F14: each effect by itself ---------------------------------------------------------------------------------------

@@ -5376,9 +5376,10 @@
       },
       "technicalStatus": "source-integrated; native evidence in planning/BLACK-TENTACLES-ACCEPTANCE.md",
       "visualReview": {
-        "status": "awaiting-owner-production-review",
-        "reviewedExportSha256": null,
-        "evidence": null
+        "status": "approved",
+        "reviewedExportSha256": "6fda289b3a4cf4bafcb934ed265c4c099dbfdf8dac36b74ed1c612be43c0f050",
+        "evidence": "docs/evidence/black-tentacles/ICON-OWNER-DECISION.md",
+        "scope": "owner message of 2026-12-18: approved for now; a generic grappled condition may replace it later"
       },
       "semanticBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/held-by-black-tentacles.json",
       "reviewGroup": "black-tentacles",

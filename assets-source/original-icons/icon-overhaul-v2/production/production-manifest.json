@@ -1137,8 +1137,8 @@
       ],
       "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/held-by-black-tentacles.json",
       "technicalStatus": "candidate-export",
-      "visualStatus": "awaiting-owner-production-review",
-      "approvedHash": null
+      "visualStatus": "approved",
+      "approvedHash": "6fda289b3a4cf4bafcb934ed265c4c099dbfdf8dac36b74ed1c612be43c0f050"
     },
     {
       "key": "hydraulic-blind",

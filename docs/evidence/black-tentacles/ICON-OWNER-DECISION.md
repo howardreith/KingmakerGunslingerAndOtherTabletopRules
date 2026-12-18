@@ -23,5 +23,7 @@ Each export is the project's ordinary reduction of the supplied image. A changed
 The message above does not name the pack's painting for it, so the status first showed the spell's icon. In the game the portrait of a caught
 caster then had three equal icons for the ground, the field and the hold. A review that the owner passed on later on 2026-12-18 recommends
 `held-by-black-tentacles` for this one status. It is used since then (export SHA-256
-`6fda289b3a4cf4bafcb934ed265c4c099dbfdf8dac36b74ed1c612be43c0f050`). The catalog lists the image as awaiting the owner's word, because the earlier
-message did not cover it.
+`6fda289b3a4cf4bafcb934ed265c4c099dbfdf8dac36b74ed1c612be43c0f050`). The owner approved it separately the same day:
+
+> Bound legs is approved for now. I may pivot later to have a more generic "grappled" condition because I'd eventually like to implement some
+> grappling mechanics and rules. But for now go forward with it.

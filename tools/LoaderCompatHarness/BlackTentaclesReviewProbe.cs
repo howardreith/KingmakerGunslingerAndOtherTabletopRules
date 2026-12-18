@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using Kingmaker;
 using Kingmaker.Blueprints;
@@ -23,6 +24,7 @@ using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.UnitLogic.FactLogic;
+using Kingmaker.UnitLogic.Mechanics;
 using Kingmaker.Utility;
 using Kingmaker.View;
 using Kingmaker.Visual.FogOfWar;
@@ -65,15 +67,15 @@ namespace KmgLoaderCompatHarness
             return witness;
         }
 
-        /// <summary>Casts at once by the native cast rule, without a command: for a second caster or a moment inside another's command.</summary>
-        private AreaEffectEntityData Conjure(TentacleStage stage, UnitEntityData caster, Vector3 point, int natural)
+        /// <summary>
+        /// Casts by the native cast rule, without a command: for a second caster or a moment inside another's command. The game
+        /// carries the cast out in a later frame, so the caller has to wait for the field.
+        /// </summary>
+        private void Conjure(TentacleStage stage, UnitEntityData caster, Vector3 point, int natural)
         {
-            AreaEffectEntityData[] before = stage.Fields;
             Ability lent = caster.Descriptor.Abilities.GetAbility(stage.Spell) ?? caster.Descriptor.AddFact<Ability>(stage.Spell);
             TentacleTrace.FieldSeeds.Enqueue(Seed(natural));
             Rulebook.Trigger(new RuleCastSpell(new AbilityData(lent), new TargetWrapper(point)));
-            stage.Runtime.GetMethod("Tick", Any).Invoke(null, null);
-            return stage.Fields.FirstOrDefault(area => !before.Contains(area));
         }
 
         private object FieldStarts(TentacleStage stage, int fields)
@@ -142,6 +144,8 @@ namespace KmgLoaderCompatHarness
             foreach (object wait in TentacleReloads(stage, witness, row, gunner, foe, reload)) yield return wait;
         }
 
+        private static long Discharges(string kind) { return Convert.ToInt64(ProductStatic("KingmakerGunslinger.Firing.FirearmDischargeRuntimeDiagnostics", kind)); }
+
         /// <summary>
         /// One pistol, an empty other hand, spare cartridges, Rapid Reload, automatic reloading and several attacks: everything a
         /// free reload needs, except that a held gunslinger has one hand. The same gunslinger, held and free.
@@ -178,12 +182,15 @@ namespace KmgLoaderCompatHarness
                     shots["reloadReason"] = button.IsAvailableForCast ? null : button.GetUnavailableReason();
                     shots["lightningOffered"] = gunner.Descriptor.Abilities.GetAbility(lightning) != null && new AbilityData(gunner.Descriptor.Abilities.GetAbility(lightning)).IsAvailableForCast;
                     witness.Clear();
+                    long fired = Discharges("Fired"), clicked = Discharges("EmptyRejected");
                     var attack = new UnitAttack(foe) { ForceFullAttack = true };
                     gunner.Commands.Run(attack);
                     yield return Running("the attack", () => attack.IsFinished, 25);
                     yield return Running("a moment more", WaitSeconds(1), 10);
                     shots["result"] = attack.Result.ToString();
                     shots["attacks"] = witness.Attacks.Count(value => ReferenceEquals(value.Initiator, gunner));
+                    shots["roundsFired"] = Discharges("Fired") - fired;
+                    shots["emptyClicks"] = Discharges("EmptyRejected") - clicked;
                     shots["roundsLeft"] = (int)ItemProof(pistol)["loadedRounds"];
                     shots["cartridgesSpent"] = 20 - (int)supplies.Counts()["paperCartridges"];
                     shots["gritSpent"] = grit - Grit(gunner);
@@ -191,10 +198,12 @@ namespace KmgLoaderCompatHarness
                     gunner.Commands.InterruptAll(true);
                     if (held) yield return FieldsEnd(stage);
                 }
-                Expect((int)row["heldLoaded"]["attacks"] == 1 && (int)row["heldLoaded"]["roundsLeft"] == 0 && (int)row["heldEmpty"]["attacks"] == 0, "a held gunslinger did not fire exactly the round in the pistol");
+                // An attack with an empty gun is a click that always misses, for a free gunslinger too. The held one gets no further than that.
+                Expect((int)row["heldLoaded"]["attacks"] == 1 && (int)row["heldLoaded"]["roundsFired"] == 1 && (int)row["heldLoaded"]["roundsLeft"] == 0, "a held gunslinger did not fire exactly the round in the pistol");
+                Expect((int)row["heldEmpty"]["roundsFired"] == 0 && (int)row["heldEmpty"]["attacks"] == 1 && (int)row["heldEmpty"]["emptyClicks"] == 1 && (int)row["freeEmpty"]["emptyClicks"] == 1, "a held gunslinger with an empty pistol did more than click once");
                 foreach (string name in new[] { "heldLoaded", "heldEmpty" })
                     Expect(!(bool)row[name]["reloadOffered"] && !(bool)row[name]["lightningOffered"] && (int)row[name]["cartridgesSpent"] == 0 && (int)row[name]["gritSpent"] == 0 && !(bool)row[name]["lightningAllowanceUsed"], name + ": a held gunslinger loaded, or the refusal cost something");
-                Expect((int)row["freeLoaded"]["attacks"] > 1 && (int)row["freeLoaded"]["cartridgesSpent"] >= 1 && (int)row["freeEmpty"]["cartridgesSpent"] >= 1 && (int)row["freeEmpty"]["attacks"] >= 1, "the same gunslinger does not reload when free: the control failed");
+                Expect((int)row["freeLoaded"]["roundsFired"] > 1 && (int)row["freeLoaded"]["cartridgesSpent"] >= 1 && (int)row["freeEmpty"]["cartridgesSpent"] >= 1 && (int)row["freeEmpty"]["roundsFired"] >= 1, "the same gunslinger does not reload when free: the control failed");
 
                 // A reload that was legal when it was ordered.
                 var pending = new JObject();
@@ -211,13 +220,16 @@ namespace KmgLoaderCompatHarness
                 gunner.Commands.Run(order);
                 pending["waiting"] = !order.IsStarted && !order.IsFinished;
                 Conjure(stage, stage.Caster, stage.Centre, 20);
+                yield return Running("the hold", () => OnUnit(gunner, stage.Held) != null, 10);
                 pending["held"] = OnUnit(gunner, stage.Held) != null;
+                pending["cooldownLeftAtTheHold"] = Math.Round(gunner.CombatState.Cooldown.StandardAction, 2);
                 yield return Running("the time of the order", WaitSeconds(4), 20);
                 pending["result"] = order.Result.ToString();
                 pending["rounds"] = (int)ItemProof(empty)["loadedRounds"];
                 pending["powderSpent"] = 20 - (int)supplies.Counts()["blackPowder"];
                 pending["standardCooldown"] = Math.Round(gunner.CombatState.Cooldown.StandardAction, 2);
                 pending["moveCooldown"] = Math.Round(gunner.CombatState.Cooldown.MoveAction, 2);
+                Expect((double)pending["cooldownLeftAtTheHold"] > 0.5, "the order was not waiting any more when the hold came");
                 Expect((bool)pending["offeredBefore"] && (bool)pending["waiting"] && (bool)pending["held"] && (int)pending["rounds"] == 0 && (int)pending["powderSpent"] == 0 && (double)pending["standardCooldown"] == 0 && (double)pending["moveCooldown"] == 0, "a reload ordered before the hold loaded or cost something");
                 // Standing in the field without being held changes nothing.
                 TentacleTrace.EscapeSeeds.Clear();
@@ -451,7 +463,9 @@ namespace KmgLoaderCompatHarness
                 yield return GameFrames(5);
                 witness.Clear();
                 int before = TraceCount("check", main);
-                AreaEffectEntityData field = Conjure(stage, stage.Caster, centre, 20);
+                Conjure(stage, stage.Caster, centre, 20);
+                yield return FieldStarts(stage, 1);
+                AreaEffectEntityData field = stage.Fields.Single();
                 yield return GameFrames(5);
                 hidden[kind] = new JObject
                 {
@@ -473,6 +487,8 @@ namespace KmgLoaderCompatHarness
             yield return GameFrames(5);
             witness.Clear();
             Conjure(stage, stage.Caster, stage.Centre, 5);
+            yield return FieldStarts(stage, 1);
+            yield return GameFrames(5);
             row["missedButAimedAt"] = new JObject { ["held"] = OnUnit(foe, stage.Held) != null, ["aimedAt"] = witness.AimedAt.Contains(foe.UniqueId) };
             Expect(!(bool)row["missedButAimedAt"]["held"] && (bool)row["missedButAimedAt"]["aimedAt"], "a missed creature was not told of the spell");
             yield return FieldsEnd(stage);
@@ -583,20 +599,41 @@ namespace KmgLoaderCompatHarness
             stage.Caster.Destroy();
             tentacleWizard = stage.Main;
             tentaclePost = stage.Main.Position;
-            yield return Running("the caster's removal", () => Game.Instance.State.Units[caster] == null && area.Context.MaybeCaster == null, 10);
+            FieldInfo reference = typeof(MechanicsContext).GetField("m_CasterReference", Any), owner = typeof(MechanicsContext).GetField("m_OwnerDescriptor", Any);
+            yield return Running("the caster's removal", () => Game.Instance.State.Units[caster] == null && ((UnitReference)reference.GetValue(area.Context)).Value == null, 10);
             spawned.Remove(stage.Caster);
             events = TentacleTrace.Events.Count;
             yield return NextPulse(stage, 12);
             yield return GameFrames(5);
             JToken[] later = TentacleTrace.Events.Skip(events).ToArray();
-            lost["engineStillFindsTheCaster"] = area.Context.MaybeCaster != null;
+            lost["casterReferenceResolves"] = ((UnitReference)reference.GetValue(area.Context)).Value != null;
+            lost["engineNamesItAsTheOwner"] = area.Context.MaybeCaster != null && area.Context.MaybeCaster.UniqueId == caster;
             lost["checks"] = later.Count(value => (string)value["event"] == "check");
             lost["damageEvents"] = later.Count(value => (string)value["event"] == "dealt");
             lost["attackers"] = new JArray(later.Where(value => (string)value["event"] == "dealt").Select(value => (string)value["attacker"]).Distinct().Select(id => (object)(id == caster ? "the original caster" : id)).ToArray());
             lost["defenseAskedFor"] = ((UnitEntityData)stage.Runtime.GetMethod("Attacker", Any).Invoke(null, new object[] { area })).UniqueId == caster ? "the original caster" : "another";
             lost["deadlineUnchanged"] = (long)TentacleTrace.Read(stage.State(area), "Deadline") == deadline;
-            Expect(!(bool)lost["engineStillFindsTheCaster"] && (int)lost["checks"] > 16 && (int)lost["damageEvents"] > 0 && lost["attackers"].Count() == 1 && (string)lost["attackers"][0] == "the original caster" && (string)lost["defenseAskedFor"] == "the original caster" &&
+            Expect(!(bool)lost["casterReferenceResolves"] && (bool)lost["engineNamesItAsTheOwner"] && (int)lost["checks"] > 16 && (int)lost["damageEvents"] > 0 && lost["attackers"].Count() == 1 && (string)lost["attackers"][0] == "the original caster" && (string)lost["defenseAskedFor"] == "the original caster" &&
                 (bool)lost["deadlineUnchanged"], "without its caster the field changed its name or time");
+            // Within one session the game always names a removed caster as the area's owner. This cuts that too, for one round.
+            var unnamed = new JObject { ["induced"] = "the area's context loses its owner for one round; play does not do this" };
+            row["casterUnresolvable"] = unnamed;
+            object kept = owner.GetValue(area.Context);
+            tentacles.Own("the field's owner", () => owner.SetValue(area.Context, kept));
+            owner.SetValue(area.Context, null);
+            unnamed["engineFindsTheCaster"] = area.Context.MaybeCaster != null;
+            events = TentacleTrace.Events.Count;
+            yield return NextPulse(stage, 12);
+            yield return GameFrames(5);
+            later = TentacleTrace.Events.Skip(events).ToArray();
+            unnamed["checks"] = later.Count(value => (string)value["event"] == "check");
+            unnamed["damageEvents"] = later.Count(value => (string)value["event"] == "dealt");
+            unnamed["attackers"] = new JArray(later.Where(value => (string)value["event"] == "dealt").Select(value => (string)value["attacker"]).Distinct().Select(id => (object)(id == caster ? "the original caster" : id)).ToArray());
+            unnamed["defenseAskedFor"] = ((UnitEntityData)stage.Runtime.GetMethod("Attacker", Any).Invoke(null, new object[] { area })).UniqueId == caster ? "the original caster" : "another";
+            unnamed["deadlineUnchanged"] = (long)TentacleTrace.Read(stage.State(area), "Deadline") == deadline;
+            owner.SetValue(area.Context, kept);
+            Expect(!(bool)unnamed["engineFindsTheCaster"] && (int)unnamed["checks"] > 16 && (int)unnamed["damageEvents"] > 0 && unnamed["attackers"].Count() == 1 && (string)unnamed["attackers"][0] == "the original caster" &&
+                (string)unnamed["defenseAskedFor"] == "the original caster" && (bool)unnamed["deadlineUnchanged"], "a caster the game can't name any more was replaced by another");
             yield return Running("the field's own end", () => stage.Fields.Length == 0 && (int)ProductStatic(TentacleViews, "OpenCount") == 0, 60);
             lost["endedAfterDeadlineMs"] = Math.Round((Game.Instance.TimeController.GameTime.Ticks - deadline) / 10000.0);
             row["afterTheEnd"] = counts();
@@ -650,7 +687,7 @@ namespace KmgLoaderCompatHarness
             var two = new JObject();
             row["twoAtOnce"] = two;
             Vector3 apart = stage.Centre - stage.Away * 14f;
-            ConjureWeaker(stage, 20);
+            foreach (object wait in ConjureWeaker(stage, 20, null)) yield return wait;
             stage.Foe.Stats.AdditionalCMD.BaseValue -= 80;
             stage.Foe.Position = apart;
             yield return GameFrames(5);
