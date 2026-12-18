@@ -113,7 +113,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 "including your allies, when you cast the spell, at the start of each of your turns and whenever a creature enters.\n" +
                 "One d20 + your caster level + 5 is compared with each creature's Combat Maneuver Defense, with another +5 against a " +
                 "creature already held. Each success deals 1d6 + 4 damage and holds the creature in place. A held creature can spend " +
-                "a standard action to break free by beating 15 + your caster level. It can be grabbed again if it stays.", icon);
+                "a standard action to break free with a grapple or Mobility check of at least 15 + your caster level. It can be grabbed " +
+                "again if it stays. You can end the spell early with Dismiss Black Tentacles.", icon);
         }
 
         private static BlueprintAbility CreateBreakFree(Sprite icon)
@@ -129,8 +130,9 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             ability.ComponentsArray = new BlueprintComponent[] {
                 Component<BlackTentaclesHeldChecker>(), Run(ScriptableObject.CreateInstance<BlackTentaclesBreakFree>()) };
             return Describe(ability, "BreakFree", "Break Free",
-                "Spend a standard action to escape the Black Tentacles. You use whichever gives you the better chance, a grapple " +
-                "check or a Mobility check, against 15 + the spell's caster level. If you succeed, the ground is still difficult terrain.", icon);
+                "Spend a standard action to escape the Black Tentacles. You need at least 15 + the spell's caster level on a grapple " +
+                "check or a Mobility check, whichever gives you the better chance. If you succeed, you can still move this turn, but the " +
+                "ground stays difficult terrain.", icon);
         }
 
         private static BlueprintActivatableAbility CreateKeepStruggling(Sprite icon, BlueprintBuff mode)

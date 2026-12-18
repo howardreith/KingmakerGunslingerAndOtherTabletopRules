@@ -283,7 +283,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     _areas[area.UniqueId] = area;
                     _fields.Add(field);
                 }
-                foreach (UnitEntityData unit in Game.Instance.State.Units)
+                // A party member who is taken out of play leaves the engine's list, and must still be let go.
+                foreach (UnitEntityData unit in Game.Instance.State.Units.Concat(Game.Instance.Player.AllCrossSceneUnits))
                 {
                     if (unit == null || unit.Descriptor == null || string.IsNullOrEmpty(unit.UniqueId) ||
                         _units.ContainsKey(unit.UniqueId)) continue;
@@ -338,8 +339,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             {
                 UnitEntityData unit = _units[id];
                 AreaEffectEntityData area = _areas[field.Id];
-                if (area.View == null || area.View.Shape == null || unit.View == null) return null;
-                if (!unit.IsInGame || unit.Descriptor.State.IsDead || BlackTentaclesFlight.Airborne(unit)) return false;
+                if (area.View == null || area.View.Shape == null) return null;
+                if (!unit.IsInGame) return false;
+                if (unit.View == null) return null;
+                if (unit.Descriptor.State.IsDead || BlackTentaclesFlight.Airborne(unit)) return false;
                 if (!area.View.Shape.Contains(unit.Position, unit.View.Corpulence) ||
                     UnitCommand.CommandTargetUntargetable(area, unit)) return false;
                 UnityEngine.Vector3 centre = area.View.transform.position;

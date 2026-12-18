@@ -231,7 +231,10 @@ namespace KmgLoaderCompatHarness
                 yield return Running("the " + kind, () => use.IsFinished, 20);
                 JToken[] asked = TentacleTrace.Events.Skip(events).Where(value => (string)value["event"] == "concentration" && (int)value["DC"] >= 22).ToArray();
                 casts[kind] = new JObject { ["ability"] = data.Blueprint.name, ["result"] = use.Result.ToString(), ["checks"] = asked.Length, ["DC"] = asked.Length == 0 ? null : asked[0]["DC"], ["spellLevel"] = data.SpellLevel };
-                Expect(asked.Length == (kind == "potion" ? 0 : 1) && (kind == "potion" || (int)asked[0]["DC"] == 22 + data.SpellLevel), kind + ": the wrong number of grapple checks, or the wrong difficulty");
+                // The engine gives a spell-like ability without a list its own effective level.
+                int level = Rulebook.Trigger(new RuleCalculateAbilityParams(stage.Caster, data)).Result.SpellLevel;
+                casts[kind]["effectiveLevel"] = level;
+                Expect(asked.Length == (kind == "potion" ? 0 : 1) && (kind == "potion" || (int)asked[0]["DC"] == 22 + level), kind + ": the wrong number of grapple checks, or the wrong difficulty");
                 if (kind != "spellLike" && stage.Caster.Body.QuickSlots.First().HasItem) stage.Caster.Body.QuickSlots.First().RemoveItem();
             }
 
@@ -256,12 +259,24 @@ namespace KmgLoaderCompatHarness
             };
             Expect((string)row["twoCasters"]["holder"] == "the stronger" && (int)row["twoCasters"]["checksByTheWeaker"] == 0 && (bool)row["twoCasters"]["wizardDismisses"] && (bool)row["twoCasters"]["foeDismisses"], "two casters' fields were mixed up");
 
-            // BT26: a creature taken out of the area is let go, and only that creature.
-            main.IsInGame = false;
-            yield return GameFrames(5);
-            row["removed"] = new JObject { ["held"] = OnUnit(main, stage.Held) != null, ["terrain"] = OnUnit(main, stage.Terrain) != null, ["fields"] = stage.Fields.Length };
-            main.IsInGame = true;
-            Expect(!(bool)row["removed"]["held"] && !(bool)row["removed"]["terrain"] && (int)row["removed"]["fields"] == 2, "a creature that was taken away kept its hold");
+            // BT26: a creature taken out of play is let go, and only that creature. First one of the area's own, then a party member.
+            var removed = new JObject();
+            row["removed"] = removed;
+            summoned.Position = stage.Centre + stage.Away * 2f;
+            yield return NextPulse(stage, 15);
+            yield return GameFrames(3);
+            foreach (UnitEntityData unit in new[] { summoned, main })
+            {
+                UnitEntityData other = ReferenceEquals(unit, main) ? summoned : main;
+                bool before1 = OnUnit(unit, stage.Held) != null, before2 = OnUnit(other, stage.Held) != null;
+                unit.IsInGame = false;
+                stage.Runtime.GetMethod("Tick", Any).Invoke(null, null);
+                JObject gone = new JObject { ["heldBefore"] = before1, ["held"] = OnUnit(unit, stage.Held) != null, ["terrain"] = OnUnit(unit, stage.Terrain) != null, ["otherHeldBefore"] = before2, ["otherHeld"] = OnUnit(other, stage.Held) != null, ["fields"] = stage.Fields.Length };
+                unit.IsInGame = true;
+                removed[ReferenceEquals(unit, main) ? "partyMember" : "ofTheArea"] = gone;
+                Expect((bool)gone["heldBefore"] && !(bool)gone["held"] && !(bool)gone["terrain"] && (bool)gone["otherHeld"] == (bool)gone["otherHeldBefore"] && (int)gone["fields"] == 2, "a creature that was taken away kept its hold, or another lost its own");
+                yield return GameFrames(10);
+            }
 
             // BT32: the words a player reads.
             object set = stage.Runtime.GetProperty("Blueprints", Any).GetValue(null, null);
