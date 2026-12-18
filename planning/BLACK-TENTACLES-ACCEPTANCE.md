@@ -64,6 +64,22 @@ The failed sessions, kept as records:
   Steam library, before this spell was set up. The file was intact, and the launches before and after loaded it. The cause is unknown. The
   session was repeated whole.
 
+After the first final review, on corrected candidates (PR 301 trial review and later):
+
+- 175608Z (`f134495fc`): **spell:** the tooltip on the action bar did not show the number to beat, because the game builds it from another text
+  than the description window. Fixed at `69b97972e`. Also test faults: an empty weapon's click counted as a shot, a field used in the frame of
+  its cast, and a wrong expectation about a caster who is removed.
+- 184701Z (`69b97972e`): the fixture wizard walked through its own first field before casting the second.
+- 190538Z (`69b97972e`): **spell:** from a character's second hold on, Break Free and its switch were missing from the action bar, because the game
+  places an ability there only once and remembers it in the save. The spell's own dismissal had the same fault. Fixed at `b949980da`.
+- 191541Z (`69b97972e`): test faults. The stand-in monster threatened with nothing, so the engine ended its grapple at once; the Dimension Door
+  used takes the party along; an action was marked as spent without being spent; a fighter's spell failed its concentration check even on a
+  natural 20. An order dropped by the engine at the change to turns had also passed without showing a paid attempt.
+- 192222Z (`69b97972e`): test faults. With a fighter's sheet open the game lets a companion read the scroll, for every aimed scroll. And the
+  engine's list had put the new field ahead of the Grease, so the order meant for the Grease was aimed at the tentacles, as the mark showed.
+- 193350Z (`69b97972e`): three saves did not load. The test's seller was saved with a blueprint that only that process knew.
+- 202215Z (`69b97972e`): the same stand-in monster fault in the save's fixture.
+
 Sessions up to 142237Z ran on earlier candidates. Two of those had passed every scene: `28909ce72`, and `8980e524c` after it. The second still
 showed bright blue tentacles in one moonlit room, so the skin's light was corrected at `5c05a9790`. That candidate's run was stopped between two
 sessions when the owner chose the icons and the dismissal rule. Everything was then built and repeated once more.
