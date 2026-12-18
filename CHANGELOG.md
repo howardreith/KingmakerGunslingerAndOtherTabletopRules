@@ -1,3 +1,7 @@
+## 0.0.215 - Firearm refusal log per route
+
+- The diagnostic log line for a refused firearm use is now limited to one every three seconds for each character and each refusal route. Switching routes no longer bypasses the limit, and a line reports only its own route's suppressed repeats (#272). Gameplay, on-screen warnings and saves are unchanged.
+
 ## 0.0.214 - Clearer player text
 
 - Rewrote 555 tooltips, descriptions, warnings and settings messages across the expansion in plain English. Localization keys, blueprint identities, saves and mechanics are unchanged.
