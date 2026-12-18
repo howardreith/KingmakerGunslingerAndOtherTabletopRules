@@ -189,21 +189,46 @@ namespace KmgLoaderCompatHarness
                 !(bool)dispel["natural20"]["allyTerrain"], "a failed dispel touched the field, or a successful one left something");
 
             // A fatal squeeze: one damage event, then nothing of the field is left on the dead and nothing more is rolled for it.
+            // The game gives each bandit a random race, and a half-orc fights on below zero for a round. Both kinds are asked for by name.
             foreach (object wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
-            UnitEntityData victim = SpawnBandit(stage, stage.Centre - stage.Away * 1.2f + Vector3.Cross(Vector3.up, stage.Away), "the lethal case");
-            yield return Running("the victim to enter", () => victim.IsInState, 20);
-            victim.Descriptor.State.Immortality.Release();
-            victim.Damage = victim.Damage + victim.HPLeft - 1;
-            bool alive = !victim.Descriptor.State.IsDead && victim.HPLeft == 1;
-            yield return NextPulse(stage, 20);
-            yield return GameFrames(30);
-            int events = TentacleTrace.Events.Count(value => (string)value["unit"] == victim.UniqueId);
-            var lethal = new JObject { ["blueprint"] = victim.Blueprint.name, ["aliveBefore"] = alive, ["dead"] = victim.Descriptor.State.IsDead, ["held"] = OnUnit(victim, stage.Held) != null, ["damageEvents"] = TraceCount("dealt", victim) };
-            yield return NextPulse(stage, 10);
-            yield return GameFrames(10);
-            lethal["laterEvents"] = TentacleTrace.Events.Count(value => (string)value["unit"] == victim.UniqueId) - events;
-            row["lethal"] = lethal;
-            Expect((bool)lethal["aliveBefore"] && (bool)lethal["dead"] && !(bool)lethal["held"] && (int)lethal["damageEvents"] == 1 && (int)lethal["laterEvents"] == 0, "a dead victim was still held or attacked");
+            foreach (bool ferocious in new[] { false, true })
+            {
+                string kind = ferocious ? "lethalFerocious" : "lethal";
+                UnitEntityData victim = null;
+                for (int i = 0; i < 12 && victim == null; i++)
+                {
+                    UnitEntityData next = SpawnBandit(stage, stage.Centre - stage.Away * 12f, kind);
+                    if (!next.Descriptor.State.Features.HalfOrcFerocity && !next.Descriptor.State.Features.Ferocity) victim = next;
+                }
+                Expect(victim != null, kind + ": the fixture needs a bandit without ferocity");
+                if (victim == null) yield break;
+                yield return Running("the victim to enter", () => victim.IsInState, 20);
+                if (ferocious) victim.Descriptor.State.Features.HalfOrcFerocity.Retain();
+                if (stage.Fields.Length == 0 || TentacleRound(stage) >= 4) foreach (object wait in Renew(stage)) yield return wait;
+                victim.Stats.AdditionalCMD.BaseValue += 10; // only the twenty catches it
+                victim.Descriptor.State.Immortality.Release();
+                victim.Damage = victim.Damage + victim.HPLeft - 1;
+                victim.Position = stage.Centre - stage.Away * 1.2f + Vector3.Cross(Vector3.up, stage.Away);
+                bool alive = !victim.Descriptor.State.IsDead && victim.HPLeft == 1;
+                yield return NextPulse(stage, 20);
+                yield return GameFrames(5);
+                var lethal = new JObject { ["blueprint"] = victim.Blueprint.name, ["race"] = victim.Descriptor.Progression.Race?.name, ["constitution"] = victim.Stats.Constitution.ModifiedValue, ["aliveBefore"] = alive,
+                    ["hitPointsAfter"] = victim.HPLeft, ["dead"] = victim.Descriptor.State.IsDead, ["lifeState"] = victim.Descriptor.State.LifeState.ToString(), ["held"] = OnUnit(victim, stage.Held) != null, ["damageEvents"] = TraceCount("dealt", victim) };
+                row[kind] = lethal;
+                if (ferocious)
+                {
+                    Expect(!(bool)lethal["dead"] && (bool)lethal["held"] && (int)lethal["hitPointsAfter"] < 0, "a creature that fights on below zero was let go or killed");
+                    yield return Running("the end of its ferocity", () => victim.Descriptor.State.IsDead, 15);
+                    yield return GameFrames(5);
+                    lethal["heldOnceDead"] = OnUnit(victim, stage.Held) != null;
+                }
+                int events = TentacleTrace.Events.Count(value => (string)value["unit"] == victim.UniqueId);
+                yield return NextPulse(stage, 10);
+                yield return GameFrames(10);
+                lethal["laterEvents"] = TentacleTrace.Events.Count(value => (string)value["unit"] == victim.UniqueId) - events;
+                Expect((bool)lethal["aliveBefore"] && (int)lethal["laterEvents"] == 0 && (ferocious ? !(bool)lethal["heldOnceDead"] : (bool)lethal["dead"] && !(bool)lethal["held"] && (int)lethal["damageEvents"] == 1),
+                    kind + ": a dead victim was still held or attacked");
+            }
 
             // The caster falls unconscious, then dies. The field goes on in its name until its own deadline.
             var lost = new JObject();
