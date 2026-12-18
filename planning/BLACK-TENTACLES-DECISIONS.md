@@ -247,8 +247,23 @@ close around the legs, base first. A maintained round squeezes them. An escape l
 A free limb leans away from any creature near it, and sinks when its root would stand underfoot, so a missed creature never looks
 held. The first native capture showed exactly that fault, with a tall limb across the creature the spell had missed.
 
-Open art items: Entangle's icon is a temporary stand-in on every blueprint and cannot ship. Native audio, edge marking, frame cost,
-and checks on light floors, slopes and stairs are Phase 3.
+**Edge.** The game's own area-target decal, faint while the field lasts and bright on the field a dismissal would end, with the seconds
+that remain. It follows slopes and stairs.
+
+**Sound.** Two native events from the effects bank: `Vinetrap` when the ground opens and `Hits_Mud_Med` when something is caught, at most
+once per half second. A restored field is silent. Nobody has judged them by ear yet; that is the owner's to do.
+
+**Cost.** The first version spent about 3 ms per field and frame on drawing. Curves along a limb are now tables, the mesh is written with
+plain arithmetic (the same rotation, checked to 14 digits), searching limbs take turns above forty frames a second, and an off-screen
+field is not drawn at all.
+
+**Icons.** Open. Entangle's icon is a stand-in on every blueprint and cannot ship. See
+[BLACK-TENTACLES-ICON-BRIEF.md](BLACK-TENTACLES-ICON-BRIEF.md).
+
+### Reading the scroll
+
+The inventory's *Use* casts on the character whose sheet is open and cannot aim. The game offers it for every scroll and answers with its
+error sound, at no cost, when the spell needs a spot on the ground. This scroll behaves the same way and is read from the belt.
 
 ## Material deviations and open decisions
 
