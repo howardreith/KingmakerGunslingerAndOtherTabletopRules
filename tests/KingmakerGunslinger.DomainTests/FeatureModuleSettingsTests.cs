@@ -503,6 +503,30 @@ namespace KingmakerGunslinger.DomainTests
             });
         }
 
+        internal static void BlackTentaclesChoiceAppliesAfterRestart()
+        {
+            WithDirectory(path =>
+            {
+                var state = FeatureModuleSettingsStore.Load(path);
+                Assertions.True(state.ActiveBlackTentacles && !state.RestartRequired, "A new installation has the spell.");
+                FeatureModuleSettingsStore.Save(state);
+                // A file written before this key existed.
+                string older = string.Join("\n", File.ReadAllLines(state.Path).Where(line => !line.Contains("black-tentacles"))).Replace("\"turn-undead\": true,", "\"turn-undead\": true");
+                File.WriteAllText(state.Path, older);
+                state = FeatureModuleSettingsStore.Load(path);
+                Assertions.True(state.ActiveBlackTentacles && !state.Recovered && state.Source == "settings", "An older file means on, and is not damaged.");
+                state.SetPendingBlackTentacles(false);
+                Assertions.True(state.ActiveBlackTentacles && state.RestartRequired, "The running session keeps its choice.");
+                Assertions.True(state.RestartChanges().SequenceEqual(new[] { "Black Tentacles spell — on now, off after restart if saved." }), "The change is announced by name.");
+                FeatureModuleSettingsStore.Save(state);
+                var off = FeatureModuleSettingsStore.Load(path);
+                Assertions.True(!off.ActiveBlackTentacles && off.ActiveTurnUndead && off.Active.Equals(FeatureModuleConfiguration.Defaults), "Off after a restart, and nothing else changed.");
+                off.SetPendingBlackTentacles(true);
+                FeatureModuleSettingsStore.Save(off);
+                Assertions.True(FeatureModuleSettingsStore.Load(path).ActiveBlackTentacles, "On again after another restart.");
+            });
+        }
+
         internal static void ActiveSnapshotIsImmutable()
         {
             var state = new FeatureModuleSettingsState(

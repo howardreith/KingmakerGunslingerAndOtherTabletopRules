@@ -18,6 +18,7 @@ namespace KingmakerGunslinger.FeatureModules
         internal const string ShowOriginalSummonElementalId = "show-original-summon-elemental";
         // Optional default-ON Turn Undead feat offer; also not a schema change.
         internal const string TurnUndeadId = "turn-undead";
+        internal const string BlackTentaclesId = "black-tentacles";
 
         // Strict JSON tokens for the recovery-only pass. In particular a numeric
         // exponent requires digits, and quoted text cannot look like a number token.
@@ -69,6 +70,7 @@ namespace KingmakerGunslinger.FeatureModules
                 bool showOriginalSummonElemental = ReadDefaultOff(root,
                     ShowOriginalSummonElementalId);
                 bool turnUndead = ReadDefaultOn(root, TurnUndeadId);
+                bool blackTentacles = ReadDefaultOn(root, BlackTentaclesId);
                 var state = new FeatureModuleSettingsState(
                     new FeatureModuleConfiguration(gunslinger, acadamae,
                         shieldOther, expandedSummoning, elvenBranchedSpears,
@@ -77,7 +79,7 @@ namespace KingmakerGunslinger.FeatureModules
                         protectionFromAlignmentControlImmunity,
                         elementalRaces, teleportationSpells, magicCircleSpells), path,
                     schema < CurrentSchemaVersion ? "migrated-schema-" + schema :
-                        "settings", false, showOriginalSummonElemental, turnUndead);
+                        "settings", false, showOriginalSummonElemental, turnUndead, blackTentacles);
                 if (schema < CurrentSchemaVersion)
                     PersistMigration(state, schema, warning);
                 return state;
@@ -174,7 +176,8 @@ namespace KingmakerGunslinger.FeatureModules
                 [FeatureModuleConfiguration.MagicCircleSpellsId] =
                     state.Pending.MagicCircleSpells,
                 [ShowOriginalSummonElementalId] = state.ShowOriginalSummonElemental,
-                [TurnUndeadId] = state.PendingTurnUndead
+                [TurnUndeadId] = state.PendingTurnUndead,
+                [BlackTentaclesId] = state.PendingBlackTentacles
             };
             string temporary = state.Path + ".tmp";
             string backup = state.Path + ".previous";

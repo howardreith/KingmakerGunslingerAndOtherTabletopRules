@@ -1342,6 +1342,7 @@
     <Compile Include="Spells\BlackTentacles\BlackTentaclesControl.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesComponents.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesBlueprints.cs" />
+    <Compile Include="Spells\BlackTentacles\BlackTentaclesAccess.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesModule.cs" />
     <Compile Include="GunChemist\OrdnanceRules.cs" />
     <Compile Include="GunChemist\OrdnanceInfusionRecord.cs" />

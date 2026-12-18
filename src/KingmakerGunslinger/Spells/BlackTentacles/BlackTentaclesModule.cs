@@ -45,6 +45,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 BlackTentaclesRuntime.Blueprints = BlackTentaclesBlueprints.Register(library, registry);
                 Status = "registered";
                 s_context.Logger.Info("black-tentacles", "initialize.complete", "registered=" + registry.RegisteredCount);
+                BlackTentaclesAccess.Publish(s_context, library, BlackTentaclesRuntime.Blueprints);
             }
             catch (Exception exception)
             {

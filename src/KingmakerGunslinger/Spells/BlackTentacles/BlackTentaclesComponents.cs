@@ -47,6 +47,14 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
     }
 
+    /// <summary>New casts, from a book or a scroll, need the spell to be available in this session.</summary>
+    [Serializable]
+    public sealed class BlackTentaclesAccessChecker : BlueprintComponent, IAbilityCasterChecker
+    {
+        public bool CorrectCaster(UnitEntityData caster) { return BlackTentaclesAccess.Open; }
+        public string GetReason() { return "Black Tentacles is off. You can turn it on in the mod's settings and restart the game."; }
+    }
+
     /// <summary>The restraint's own logic. Its penalties are ordinary native components beside it.</summary>
     [Serializable]
     public sealed class BlackTentaclesHold : BuffLogic, IInitiatorRulebookHandler<RuleCalculateCMB>,

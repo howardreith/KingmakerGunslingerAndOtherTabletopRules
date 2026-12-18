@@ -29,6 +29,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal BlueprintActivatableAbility KeepStruggling;
         internal BlueprintAbilityAreaEffect Area;
         internal BlueprintBuff Held, Terrain, StruggleMode, Control;
+        internal Kingmaker.Blueprints.Items.Equipment.BlueprintItemEquipmentUsable Scroll;
     }
 
     internal static class BlackTentaclesBlueprints
@@ -67,6 +68,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 Component<BlackTentaclesHold>(), Grant(set.BreakFree, set.KeepStruggling)));
             set.Area = registry.Register(Prefix + "Area", CreateArea);
             set.Spell = registry.Register(Prefix + "Spell", () => CreateSpell(icon, set.Area));
+            set.Scroll = registry.Register(Prefix + "Scroll", () => BlackTentaclesAccess.CreateScroll(library, set.Spell, icon));
             return set;
         }
 
@@ -105,7 +107,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             SetField(radius, "m_TargetType", Kingmaker.UnitLogic.Abilities.Components.TargetType.Any);
             var spawn = ScriptableObject.CreateInstance<BlackTentaclesSpawn>();
             spawn.Area = area;
-            spell.ComponentsArray = new BlueprintComponent[] { school, radius, Run(spawn) };
+            spell.ComponentsArray = new BlueprintComponent[] { school, radius, Component<BlackTentaclesAccessChecker>(), Run(spawn) };
             return Describe(spell, "Spell", "Black Tentacles",
                 "Black tentacles fill a 20-foot radius with difficult terrain. They try to grapple every creature in the area, " +
                 "including your allies, when you cast the spell, at the start of each of your turns and whenever a creature enters.\n" +

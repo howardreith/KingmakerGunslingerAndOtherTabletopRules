@@ -63714,6 +63714,7 @@
     {"symbol": "KMG.Spells.BlackTentacles.KeepStruggling.Buff", "guid": "ed11c9f39a8a406988cdea6caa4b063f", "plannedType": "BlueprintBuff", "status": "active", "milestone": "Black Tentacles", "notes": "Hidden marker of the Keep Breaking Free switch."},
     {"symbol": "KMG.Spells.BlackTentacles.KeepStruggling", "guid": "819f6a15bf004e4487272add45844fc9", "plannedType": "BlueprintActivatableAbility", "status": "active", "milestone": "Black Tentacles", "notes": "Real-time opt-in: repeats the paid Break Free while held."},
     {"symbol": "KMG.Spells.BlackTentacles.Dismiss", "guid": "98d84f11b3664282b1b573888aa2b871", "plannedType": "BlueprintAbility", "status": "active", "milestone": "Black Tentacles", "notes": "Standard action that ends one chosen field of this caster."},
-    {"symbol": "KMG.Spells.BlackTentacles.Control", "guid": "f1cf7eab0eec45f4a436fdf738ddf965", "plannedType": "BlueprintBuff", "status": "active", "milestone": "Black Tentacles", "notes": "The caster's own status while a field lasts: time left and the Dismiss grant."}
+    {"symbol": "KMG.Spells.BlackTentacles.Control", "guid": "f1cf7eab0eec45f4a436fdf738ddf965", "plannedType": "BlueprintBuff", "status": "active", "milestone": "Black Tentacles", "notes": "The caster's own status while a field lasts: time left and the Dismiss grant."},
+    {"symbol": "KMG.Spells.BlackTentacles.Scroll", "guid": "cad292b3a4c245c086209c0fc68b4467", "plannedType": "BlueprintItemEquipmentUsable", "status": "active", "milestone": "Black Tentacles", "notes": "Single-use, copyable arcane scroll, caster level 7."}
   ]
 }
