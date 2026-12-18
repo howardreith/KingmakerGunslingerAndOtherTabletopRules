@@ -76,15 +76,17 @@ namespace KmgLoaderCompatHarness
                 if (!name.EndsWith(".json", StringComparison.Ordinal)) continue;
                 string text;
                 using (var reader = new StreamReader((Stream)entry.GetType().GetMethod("OpenReader", Type.EmptyTypes).Invoke(entry, null))) text = reader.ReadToEnd();
-                if (name != "player.json" && text.IndexOf(TentacleKeys + "schema", StringComparison.Ordinal) < 0) continue;
+                if (name != "player.json" && text.IndexOf(TentacleKeys + "schema", StringComparison.Ordinal) < 0 && text.IndexOf(stage.Held.AssetGuid, StringComparison.Ordinal) < 0) continue;
                 JToken root;
                 using (var json = new JsonTextReader(new StringReader(text)) { DateParseHandling = DateParseHandling.None }) root = JToken.ReadFrom(json);
                 if (name == "player.json") { found["clock"] = TimeSpan.Parse((string)root["GameTime"], System.Globalization.CultureInfo.InvariantCulture).Ticks; continue; }
                 JObject[] parts = ((JContainer)root).DescendantsAndSelf().OfType<JObject>().ToArray();
-                foreach (JObject area in parts.Where(value => value["FreeformData"] is JObject && value["FreeformData"]["m_Data"] is JObject && value["FreeformData"]["m_Data"][TentacleKeys + "schema"] != null))
+                // The game writes this dictionary as a list of pairs.
+                foreach (JObject area in parts.Where(value => value["FreeformData"] is JObject && value["FreeformData"]["m_Data"] is JArray &&
+                    value["FreeformData"]["m_Data"].Any(pair => (string)pair["Key"] == TentacleKeys + "schema")))
                 {
-                    var data = (JObject)area["FreeformData"]["m_Data"];
-                    Func<string, int> number = key => data[TentacleKeys + key] == null ? 0 : (int)data[TentacleKeys + key];
+                    Dictionary<string, int> data = area["FreeformData"]["m_Data"].ToDictionary(pair => (string)pair["Key"], pair => (int)pair["Value"]);
+                    Func<string, int> number = key => { int value; return data.TryGetValue(TentacleKeys + key, out value) ? value : 0; };
                     Func<string, long> whole = key => ((long)number(key + ".high") << 32) | (uint)number(key + ".low");
                     ((JArray)found["fields"]).Add(new JObject
                     {
@@ -93,7 +95,7 @@ namespace KmgLoaderCompatHarness
                         ["residents"] = new JArray(cast.Select(unit => (object)(unit != null && number("in." + unit.UniqueId) == 1)).ToArray())
                     });
                 }
-                foreach (JObject buff in parts.Where(value => value["SourceAreaEffectId"] != null && value["SourceAreaEffectId"].Type == JTokenType.String && value.ToString(Formatting.None).Contains(stage.Held.AssetGuid)))
+                foreach (JObject buff in parts.Where(value => value["SourceAreaEffectId"] != null && value["SourceAreaEffectId"].Type == JTokenType.String && (string)value["Blueprint"] == stage.Held.AssetGuid))
                     ((JArray)found["holds"]).Add(new JObject { ["field"] = buff["SourceAreaEffectId"] });
             }
             return found;

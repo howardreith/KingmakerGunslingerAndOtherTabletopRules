@@ -151,6 +151,8 @@ namespace KmgLoaderCompatHarness
             // must do what a native one does: somebody else reads it, at that reader's own right, for one scroll.
             foreach (object wait in ScrollFromInventory(stage, aimed, soldier, "nativeForTheSoldier", "UseItem", use)) yield return wait;
             foreach (AreaEffectEntityData area in game.State.AreaEffects.All.Where(value => ReferenceEquals(value.Context.SourceAbility, aimed.Ability)).ToArray()) area.ForceEnd();
+            foreach (UnitEntityData unit in game.State.Units.Where(value => value != null).ToArray())
+                foreach (Kingmaker.UnitLogic.Buffs.Buff buff in unit.Buffs.Enumerable.Where(value => ReferenceEquals(value.Context.SourceAbility, aimed.Ability)).ToArray()) buff.Remove();
             yield return GameSeconds(4); // whoever slipped gets up
             foreach (object wait in ScrollFromInventory(stage, scroll, soldier, "soldierInventory", "UseItem", use)) yield return wait;
             Func<string, string> outcome = key => use[key]["nominated"] + "/" + use[key]["offered"] + "/" + use[key]["offeredToThisReader"] + "/" + use[key]["scrollsSpent"] + "/" + use[key]["castsFromTheMenu"] + "/" + use[key]["deviceRolls"];
@@ -254,8 +256,10 @@ namespace KmgLoaderCompatHarness
             CloseServiceWindow();
             yield return GameSeconds(0.4);
             row["scrollsSpent"] = held - Held(scroll);
-            row["castsFromTheMenu"] = scrollCasts.Casts.Count - casts;
-            row["deviceRolls"] = scrollCasts.Casts.Skip(casts).Count(value => (bool)value["useMagicDeviceRolled"]);
+            // Only readings of this scroll: somebody else's charge is a cast to the engine as well.
+            JToken[] read = scrollCasts.Casts.Skip(casts).Where(value => (string)value["sourceItem"] == scroll.name).ToArray();
+            row["castsFromTheMenu"] = read.Length;
+            row["deviceRolls"] = read.Count(value => (bool)value["useMagicDeviceRolled"]);
         }
 
         private IEnumerable<object> ScrollFromBelt(TentacleStage stage, BlueprintItemEquipmentUsable scroll, UnitEntityData reader, string name, JObject rows)

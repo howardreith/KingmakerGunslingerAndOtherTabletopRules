@@ -545,12 +545,19 @@ namespace KmgLoaderCompatHarness
             var late = new UnitUseAbility(new AbilityData(stage.Caster.Descriptor.Abilities.GetAbility(stage.Dismiss)), new TargetWrapper(west));
             stage.Caster.Commands.Run(late);
             yield return Running("the order to start", () => late.IsStarted || late.IsFinished, 15);
-            first.ForceEnd(); // the one on the same spot that would end first
+            // Two fields on practically one spot share the ground around it. Whichever this order was aimed at ends early.
+            var aimedAt = (AreaEffectEntityData)Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesControl").GetMethod("DismissalAt", Any, null, new[] { typeof(UnitEntityData), typeof(Vector3) }, null)
+                .Invoke(null, new object[] { stage.Caster, west });
+            stale["sharingTheSpot"] = stage.Fields.Length;
+            stale["aimedAt"] = ReferenceEquals(aimedAt, first) ? "the older" : ReferenceEquals(aimedAt, twin) ? "the newer" : "neither";
+            AreaEffectEntityData spared = ReferenceEquals(aimedAt, first) ? twin : first;
+            Expect(!late.IsActed && aimedAt != null, "the fixture needs the order aimed at one of the two fields and not yet carried out");
+            aimedAt.ForceEnd();
             yield return Running("the stale dismissal", () => late.IsFinished, 30);
             yield return GameFrames(20);
             stale["result"] = late.Result.ToString();
             stale["standardCooldown"] = Math.Round(stage.Caster.CombatState.Cooldown.StandardAction, 2);
-            stale["otherFieldLives"] = !twin.IsEnded && !twin.Destroyed;
+            stale["otherFieldLives"] = !spared.IsEnded && !spared.Destroyed && stage.Fields.Length == 1;
             Expect(late.Result != UnitCommand.ResultType.Success && (bool)stale["otherFieldLives"] && (double)stale["standardCooldown"] == 0, "a stale dismissal ended a field it was not aimed at, or cost an action");
 
             // The last field: everything the caster was given goes with it.

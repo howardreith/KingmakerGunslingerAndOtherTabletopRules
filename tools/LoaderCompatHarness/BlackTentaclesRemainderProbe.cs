@@ -251,7 +251,7 @@ namespace KmgLoaderCompatHarness
             yield return Running("the other caster's field", () => stage.Fields.Length == 2 && stage.Fields.All(value => (int)TentacleTrace.Read(stage.State(value), "Round") >= 0), 10);
             yield return GameFrames(5);
             AreaEffectEntityData theirs = stage.Fields.Single(value => !ReferenceEquals(value, own));
-            var control = Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesControl").GetMethod("DismissalAt", Any);
+            var control = Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesControl").GetMethod("DismissalAt", Any, null, new[] { typeof(UnitEntityData), typeof(Vector3) }, null);
             row["twoCasters"] = new JObject
             {
                 ["levels"] = new JArray((int)TentacleTrace.Read(stage.State(own), "CasterLevel"), (int)TentacleTrace.Read(stage.State(theirs), "CasterLevel")), ["holder"] = OnUnit(main, stage.Held)?.SourceAreaEffectId == own.UniqueId ? "the stronger" : "the weaker",
