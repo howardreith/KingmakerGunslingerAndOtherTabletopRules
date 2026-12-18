@@ -69,7 +69,9 @@ namespace KmgLoaderCompatHarness
             Type world = runtime.GetNestedType("World", BindingFlags.NonPublic);
             Action<Type, string, string, string> patch = (type, method, before, after) =>
             {
-                MethodInfo target = type.GetMethod(method, BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                MethodInfo[] named = type.GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).Where(value => value.Name == method).ToArray();
+                // The combat log has overloads; the reader wants the one this spell calls.
+                MethodInfo target = named.Length > 1 ? named.Single(value => value.GetParameters().Length == 4 && value.GetParameters().All(one => one.ParameterType == typeof(string))) : named.FirstOrDefault();
                 if (target == null) throw new MissingMethodException(type.FullName, method);
                 if (Patched.Count >= stopAfter) throw new InvalidOperationException("deliberate setup fault after " + Patched.Count + " hooks");
                 Patched.Add(target);
