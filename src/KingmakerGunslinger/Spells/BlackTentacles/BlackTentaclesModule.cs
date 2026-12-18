@@ -43,8 +43,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 registry = new BlueprintRegistry(library,
                     BlueprintManifest.Load(Path.GetDirectoryName(s_context.Assembly.Location)), s_context.Logger);
                 BlackTentaclesRuntime.Blueprints = BlackTentaclesBlueprints.Register(library, registry);
+                OwnedIconAssignments.ApplyBlackTentacles(registry);
                 Status = "registered";
-                s_context.Logger.Info("black-tentacles", "initialize.complete", "registered=" + registry.RegisteredCount);
+                s_context.Logger.Info("black-tentacles", "initialize.complete", "registered=" + registry.RegisteredCount + ";dismissal=" +
+                    (BlackTentaclesControl.SharedDismissal == null ? "own" : "Dismiss Spell of Call of the Wild"));
                 BlackTentaclesAccess.Publish(s_context, library, BlackTentaclesRuntime.Blueprints);
             }
             catch (Exception exception)

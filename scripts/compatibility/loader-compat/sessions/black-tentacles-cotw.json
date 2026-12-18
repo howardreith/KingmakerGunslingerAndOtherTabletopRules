@@ -1,6 +1,6 @@
 {
   "name": "black-tentacles-cotw",
-  "description": "Black Tentacles beside Call of the Wild as installed: every list and extra-spell choice that carries the spell, and the ordinary cast and scroll routes.",
+  "description": "Black Tentacles beside Call of the Wild as installed: every list and extra-spell choice that carries the spell, the ordinary cast and scroll routes, dismissal with that mod's own Dismiss Spell, and the icons in the action bar.",
   "ownerMods": [
     "CallOfTheWild"
   ],
@@ -72,6 +72,74 @@
             "continueOnFailure": true,
             "invariants": {
               "scene": "acquisition"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-shared",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-shared",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 900,
+            "continueOnFailure": true,
+            "invariants": {
+              "scene": "shared"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-icons",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-icons",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 900,
+            "continueOnFailure": true,
+            "invariants": {
+              "scene": "icons"
             }
           }
         ]

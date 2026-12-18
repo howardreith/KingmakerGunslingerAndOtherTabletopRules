@@ -35,12 +35,17 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     internal static class BlackTentaclesBlueprints
     {
         internal const string Prefix = "KMG.Spells.BlackTentacles.";
-        // Entangle's icon stands in until the original paintings are made. Nothing publishes the spell before then.
-        internal const string StandInIconSpell = "0fd00984a2c0e0a429cf1a911b4ec5ca";
+        // Dispel Magic, whose icon Call of the Wild gives its "Dismiss Spell". The same command should look the same without that mod.
+        internal const string DismissalIconSpell = "92681f181b507b34ea87018e8f7a528a";
 
         internal static BlackTentaclesBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry)
         {
-            Sprite icon = BlueprintLibraryLookup.RequireExact<BlueprintAbility>(library, StandInIconSpell, "native Entangle").Icon;
+            Sprite icon = ProjectAssetIcons.RequireIcon("black-tentacles");
+            Sprite dismissal = BlueprintLibraryLookup.RequireExact<BlueprintAbility>(library, DismissalIconSpell, "native Dispel Magic").Icon;
+            BlackTentaclesControl.FindSharedDismissal(library);
+            // Call of the Wild's general command, where it exists, or this spell's own.
+            bool shared = BlackTentaclesControl.SharedDismissal != null;
+            string command = shared ? "Dismiss Spell" : "Dismiss Black Tentacles";
             var set = new BlackTentaclesBlueprintSet();
             set.Terrain = registry.Register(Prefix + "Terrain", () => Buff("Terrain", "Black Tentacles - Difficult Terrain",
                 "Writhing tentacles cover this ground. Moving through it costs twice as much.", icon,
@@ -53,10 +58,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 return marker;
             });
             set.KeepStruggling = registry.Register(Prefix + "KeepStruggling", () => CreateKeepStruggling(icon, set.StruggleMode));
-            set.Dismiss = registry.Register(Prefix + "Dismiss", () => CreateDismiss(icon));
+            set.Dismiss = registry.Register(Prefix + "Dismiss", () => CreateDismiss(dismissal));
             set.Control = registry.Register(Prefix + "Control", () => Buff("Control", "Black Tentacles",
-                "Your Black Tentacles are still out. This shows when the last of them ends. Use Dismiss Black Tentacles to end one sooner.",
-                icon, Grant(set.Dismiss)));
+                "Your Black Tentacles are still out. This shows when the last of them ends. Use " + command + " to end one sooner.",
+                icon, shared ? Array.Empty<BlueprintComponent>() : new BlueprintComponent[] { Grant(set.Dismiss) }));
             set.Held = registry.Register(Prefix + "Held", () => Buff("Held", "Held by Black Tentacles",
                 "You can't move, use two-handed weapons, fight with two weapons or make attacks of opportunity. Casting a spell takes a " +
                 "concentration check (DC 15 + the tentacles' caster level + the spell's level). You take -4 Dexterity and -2 on attack rolls and on combat " +
@@ -67,7 +72,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 Stat(StatType.AdditionalAttackBonus, BlackTentaclesRules.AttackPenalty),
                 Component<BlackTentaclesHold>(), Grant(set.BreakFree, set.KeepStruggling)));
             set.Area = registry.Register(Prefix + "Area", CreateArea);
-            set.Spell = registry.Register(Prefix + "Spell", () => CreateSpell(icon, set.Area));
+            set.Spell = registry.Register(Prefix + "Spell", () => CreateSpell(icon, set.Area, command));
             set.Scroll = registry.Register(Prefix + "Scroll", () => BlackTentaclesAccess.CreateScroll(library, set.Spell, icon));
             return set;
         }
@@ -88,7 +93,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return area;
         }
 
-        private static BlueprintAbility CreateSpell(Sprite icon, BlueprintAbilityAreaEffect area)
+        private static BlueprintAbility CreateSpell(Sprite icon, BlueprintAbilityAreaEffect area, string dismissal)
         {
             BlueprintAbility spell = Ability("Spell", AbilityType.Spell, AbilityRange.Medium);
             spell.CanTargetPoint = true;
@@ -114,7 +119,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 "One d20 + your caster level + 5 is compared with each creature's Combat Maneuver Defense, with another +5 against a " +
                 "creature already held. Each success deals 1d6 + 4 damage and holds the creature in place. A held creature can spend " +
                 "a standard action to break free with a grapple or Mobility check of at least 15 + your caster level. It can be grabbed " +
-                "again if it stays. You can end the spell early with Dismiss Black Tentacles.", icon);
+                "again if it stays. You can end the spell early with " + dismissal + ".", icon);
         }
 
         private static BlueprintAbility CreateBreakFree(Sprite icon)

@@ -1,0 +1,20 @@
+# Black Tentacles icons: owner decision
+
+Owner message, 2026-12-18, on the packs `Black-Tentacles-Icons.zip` and `Break-Grapple-Icons.zip`:
+
+> Not all of the black tentacles icons are to be used. The scroll and the general spell icon are fine. For breaking free, please use the new
+> break grapple generic icon created for that purpose. For dismissing spells, if Call of the Wild is installed, please don't have a "dismiss
+> black tentacles" icon at all. It should be dismissed with dismiss spell. If call of the wild is not installed, then you can have the dismiss
+> black tentacles functionality, but use the same icon "dismiss spell" uses in call of the wild.
+
+| Key | Used by | Export SHA-256 | Covered by the message |
+|---|---|---|---|
+| black-tentacles | spell; statuses of the caster, the ground and a held creature | `eed0e493bf0a90ab69cfaa611a70e54c581817f4d8b757669ed62de6bd6e9514` | yes |
+| break-grapple | Break Free | `93e4cca5525b6a36e8e622412af8a25bb2c9b3691f7444e736c410f323cc2a2d` | yes |
+| keep-breaking-grapple | Keep Breaking Free | `f57767a18de602454386a00987939771ef019a8ddc3f0b598b9121b0099077dc` | not named; the matching repeat emblem of the same pack |
+| scroll-of-black-tentacles | scroll | `ea6f420cf0c80f7ccca6d12afd123a507dda7e3ca9d45164f5dc9078ef4f0590` | yes |
+
+The status of a held creature shows the spell's icon, because the pack's own painting for it is not among the two named. Each export is the
+project's ordinary reduction of the supplied image. A changed pixel ends this approval.
+
+`Dismiss Black Tentacles`, where it exists, uses the game's Dispel Magic icon, which is the one Call of the Wild gives its Dismiss Spell.

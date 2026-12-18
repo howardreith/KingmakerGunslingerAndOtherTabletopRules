@@ -59,8 +59,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 s_frame = Time.frameCount;
                 s_chosen = null;
                 AbilityData ability = Game.Instance == null || Game.Instance.SelectedAbilityHandler == null ? null : Game.Instance.SelectedAbilityHandler.Ability;
-                if (ability != null && BlackTentaclesRuntime.Blueprints != null && ReferenceEquals(ability.Blueprint, BlackTentaclesRuntime.Blueprints.Dismiss))
-                    s_chosen = BlackTentaclesControl.DismissalAt(ability.Caster.Unit, Game.Instance.DefaultPointerController.WorldPosition);
+                if (ability != null && BlackTentaclesRuntime.Blueprints != null)
+                    s_chosen = BlackTentaclesControl.AimedAt(ability, ability.Caster.Unit, Game.Instance.DefaultPointerController.WorldPosition);
                 return s_chosen;
             }
         }

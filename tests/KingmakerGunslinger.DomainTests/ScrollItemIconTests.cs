@@ -121,9 +121,12 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.True(gunChemist.Contains(parts[1]) && (string)match["concept"] == parts[1],
                     "Changed Gun Chemist painted consumer: " + parts[0]);
             }
-            Assertions.True((int)parsed["runtimeMapping"]["paintedConceptCount"] - 1 - gunChemist.Count == 104 &&
-                (int)parsed["runtimeMapping"]["paintedConsumerCount"] - turnUndeadConsumers - gunChemistConsumers == 165,
-                "Catalog painted counts changed beyond the Turn Undead and Gun Chemist concepts and their consumers.");
+            // The owner's Black Tentacles painting serves the spell and its three statuses; its scroll is a composite like the others.
+            int tentacles = parsed["consumers"].Count(c => (string)c["concept"] == "black-tentacles"), tentacleScrolls = parsed["consumers"].Count(c => (string)c["concept"] == "scroll-of-black-tentacles");
+            Assertions.True(tentacles == 4 && tentacleScrolls == 1, "Expected four Black Tentacles consumers and one scroll.");
+            Assertions.True((int)parsed["runtimeMapping"]["paintedConceptCount"] - 1 - gunChemist.Count - 2 == 104 &&
+                (int)parsed["runtimeMapping"]["paintedConsumerCount"] - turnUndeadConsumers - gunChemistConsumers - tentacles - tentacleScrolls == 165,
+                "Catalog painted counts changed beyond the Turn Undead, Gun Chemist and Black Tentacles concepts and their consumers.");
             foreach (string token in new[] {
                 "scroll-of-teleport", "scroll-of-greater-teleport",
                 "scroll-of-word-of-recall" })

@@ -1,0 +1,237 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Facts;
+using Kingmaker.Blueprints.Items;
+using Kingmaker.Blueprints.Items.Equipment;
+using Kingmaker.Designers;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Items;
+using Kingmaker.Items.Slots;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.UI.UnitSettings;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
+using Kingmaker.Utility;
+using Kingmaker.View;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private const string SharedDismissalId = "5b21f6f7f14347948a2b77e3ae7e1fc4", SharedDismissalFeatureId = "b11206110fde4d8db12148284e4e8ede", DispelMagicId = "92681f181b507b34ea87018e8f7a528a", GreaseId = "95851f6e85fe87d4190675db0419d112";
+
+        private static string[] MarkedFields()
+        {
+            return Resources.FindObjectsOfTypeAll<MeshRenderer>().Where(value => value.name == "KMG_BlackTentacles_Label" && value.gameObject.activeInHierarchy)
+                .Select(value => value.transform.parent.name.Substring("KMG_BlackTentacles_".Length)).ToArray();
+        }
+
+        /// <summary>Free ground inside every one of these areas and outside the others, where no creature stands.</summary>
+        private static Vector3 FreeGround(TentacleStage stage, AreaEffectEntityData[] inside, AreaEffectEntityData[] outside)
+        {
+            for (float x = -10; x <= 10; x += 0.5f)
+                for (float z = -10; z <= 10; z += 0.5f)
+                {
+                    Vector3 point = stage.Centre + new Vector3(x, 0, z);
+                    if (inside.All(area => area.View.Shape.Contains(point)) && !outside.Any(area => area.View.Shape.Contains(point)) && !GameHelper.GetTargetsAround(point, 0.5f, false).Any()) return point;
+                }
+            throw new InvalidOperationException("no free ground in the wanted fields");
+        }
+
+        /// <summary>BT25 beside Call of the Wild: its own "Dismiss Spell" ends these fields, and this spell adds no command. The mod's ability is used as it is.</summary>
+        private IEnumerable<object> TentacleShared(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["shared"] = row;
+            var ability = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(SharedDismissalId);
+            Expect(ability != null && (ability.Name == "Dismiss Spell"), "Call of the Wild has no Dismiss Spell");
+            if (ability == null) yield break;
+            row["partyMemberHasDismissSpell"] = stage.Main.Descriptor.Abilities.GetAbility(ability) != null;
+            row["fixtureWizardHadIt"] = stage.Caster.Descriptor.Abilities.GetAbility(ability) != null;
+            if (!(bool)row["fixtureWizardHadIt"]) stage.Caster.Descriptor.AddFact(ResourcesLibrary.TryGetBlueprint<BlueprintUnitFact>(SharedDismissalFeatureId));
+            AbilityData dismiss = new AbilityData(stage.Caster.Descriptor.Abilities.GetAbility(ability));
+            stage.Foe.Stats.AdditionalCMD.BaseValue += 60;
+            Vector3 east = stage.Centre + stage.Away * 2f, west = stage.Centre - stage.Away * 2f;
+            foreach (object wait in CastTentacles(stage, west, 20)) yield return wait;
+            AreaEffectEntityData first = stage.Fields.Single();
+            yield return Running("three seconds", WaitSeconds(3), 20);
+            foreach (object wait in CastTentacles(stage, east, 20)) yield return wait;
+            AreaEffectEntityData second = stage.Fields.Single(value => !ReferenceEquals(value, first));
+            Func<Buff> control = () => OnUnit(stage.Caster, stage.Control);
+            Func<bool> own = () => stage.Caster.Descriptor.Abilities.GetAbility(stage.Dismiss) != null;
+            row["offered"] = new JObject { ["ownCommand"] = own(), ["status"] = control() != null, ["statusNamesDismissSpell"] = stage.Control.Description.Contains("Use Dismiss Spell to end one sooner"),
+                ["spellNamesDismissSpell"] = stage.Spell.Description.Contains("with Dismiss Spell."), ["abilitiesNamedDismissBlackTentacles"] = stage.Caster.Descriptor.Abilities.Enumerable.Count(value => value.Blueprint.Name == "Dismiss Black Tentacles") };
+            Expect(!own() && control() != null && (bool)row["offered"]["statusNamesDismissSpell"] && (bool)row["offered"]["spellNamesDismissSpell"] && (int)row["offered"]["abilitiesNamedDismissBlackTentacles"] == 0, "a second dismissal was offered, or the texts name the wrong one");
+            // A save made without Call of the Wild can bring the spell's own command along.
+            stage.Caster.Descriptor.AddFact(stage.Dismiss);
+            bool planted = own();
+            yield return Running("the leftover command to go", WaitSeconds(0.3), 10);
+            row["leftoverFromAnotherSave"] = new JObject { ["planted"] = planted, ["afterwards"] = own(), ["statusStays"] = control() != null };
+            Expect(planted && !own() && control() != null, "the spell's own command stayed beside Dismiss Spell");
+
+            // Another spell's area, and another caster's field, under the same command.
+            Vector3 far = stage.Centre - stage.Away * 9f;
+            Rulebook.Trigger(new RuleCastSpell(new AbilityData(stage.Caster.Descriptor.AddFact<Ability>(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(GreaseId))), new TargetWrapper(far)));
+            Func<AreaEffectEntityData> grease = () => Game.Instance.State.AreaEffects.All.FirstOrDefault(area => area.Context.SourceAbility != null && area.Context.SourceAbility.AssetGuid == GreaseId);
+            yield return Running("the other spell's area", () => grease() != null, 10);
+
+            var film = ScreenRecorder.Begin(Path.Combine(evidenceDirectory, "footage"), Game.Instance.UI.GetCameraRig(), stage.Centre);
+            Vector3 cameraBefore = Game.Instance.UI.GetCameraRig().transform.position;
+            tentacles.Own("camera", () => Game.Instance.UI.GetCameraRig().ScrollToImmediately(cameraBefore));
+            tentacles.Own("recorder", () => { if (film != null) film.End(); });
+            tentacles.Own("selected ability", () => Game.Instance.SelectedAbilityHandler.DropAbility());
+            Vector3 onlyFirst = FreeGround(stage, new[] { first }, new[] { second, grease() }), onlySecond = FreeGround(stage, new[] { second }, new[] { first, grease() }), both = FreeGround(stage, new[] { first, second }, new[] { grease() });
+            Vector3 elsewhere = FreeGround(stage, new[] { grease() }, new[] { first, second });
+            Game.Instance.SelectedAbilityHandler.SetAbility(dismiss);
+            var marks = new JObject();
+            row["marked"] = marks;
+            foreach (var aim in new[] { new KeyValuePair<string, Vector3>("first", onlyFirst), new KeyValuePair<string, Vector3>("second", onlySecond), new KeyValuePair<string, Vector3>("both", both), new KeyValuePair<string, Vector3>("otherSpell", elsewhere), new KeyValuePair<string, Vector3>("aCreature", stage.Main.Position) })
+            {
+                TentacleTrace.Aim = aim.Value;
+                yield return Running("aiming", WaitSeconds(0.6), 10);
+                marks[aim.Key] = new JObject { ["marked"] = new JArray(MarkedFields().Select(id => (object)(id == first.UniqueId ? "first" : id == second.UniqueId ? "second" : "another")).ToArray()), ["commandAccepts"] = dismiss.CanTarget(new TargetWrapper(aim.Value)) };
+            }
+            TentacleTrace.Aim = null;
+            Game.Instance.SelectedAbilityHandler.DropAbility();
+            film.End();
+            film = null;
+            Func<string, string> mark = key => string.Join("+", marks[key]["marked"].Select(value => (string)value).ToArray());
+            Expect(mark("first") == "first" && mark("second") == "second" && mark("otherSpell") == "" && mark("aCreature") == "" && marks["both"]["marked"].Count() == 1, "the mark does not show what Dismiss Spell would end");
+            Expect((bool)marks["both"]["commandAccepts"] && (bool)marks["otherSpell"]["commandAccepts"] && !(bool)marks["aCreature"]["commandAccepts"], "Dismiss Spell accepts other targets than expected");
+            AreaEffectEntityData chosen = mark("both") == "first" ? first : second, rest = ReferenceEquals(chosen, first) ? second : first;
+
+            // In turns: what was marked is what ends, for one standard action, and its hold goes with it.
+            JoinTentacleFight(stage, true);
+            foreach (object wait in TentacleTurn(stage.Combat, stage.Caster)) yield return wait;
+            var act = new JObject { ["before"] = Budget(stage.Caster), ["allyHeldBy"] = OnUnit(stage.Main, stage.Held)?.SourceAreaEffectId == chosen.UniqueId ? "marked" : "other" };
+            row["inTurns"] = act;
+            var command = new UnitUseAbility(dismiss, new TargetWrapper(both));
+            stage.Caster.Commands.Run(command);
+            yield return Until("the dismissal", () => command.IsFinished && (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded), 30);
+            yield return GameFrames(5);
+            act["result"] = command.Result.ToString();
+            act["after"] = Budget(stage.Caster);
+            act["markedFieldEnded"] = chosen.IsEnded || chosen.Destroyed;
+            act["otherFieldLives"] = !rest.IsEnded && !rest.Destroyed;
+            act["otherSpellLives"] = grease() != null && !grease().IsEnded;
+            act["leftOfTheMarkedField"] = stage.Main.Buffs.Enumerable.Count(value => value.SourceAreaEffectId == chosen.UniqueId);
+            Expect((bool)act["markedFieldEnded"] && (bool)act["otherFieldLives"] && (bool)act["otherSpellLives"] && (int)act["leftOfTheMarkedField"] == 0, "Dismiss Spell did not end exactly the marked field with its hold and ground");
+            Expect((bool)act["before"]["hasStandard"] && !(bool)act["after"]["hasStandard"], "Dismiss Spell did not cost one standard action");
+
+            // Real time: an order whose field ends first costs nothing and takes no other field.
+            JoinTentacleFight(stage, false);
+            foreach (object wait in CastTentacles(stage, ReferenceEquals(rest, first) ? west + stage.Away * 0.3f : east + stage.Away * 0.3f, 20)) yield return wait;
+            AreaEffectEntityData twin = stage.Fields.Single(value => !ReferenceEquals(value, rest));
+            Vector3 shared = FreeGround(stage, new[] { rest, twin }, new[] { grease() });
+            Ready(stage.Caster);
+            string target = (string)((AreaEffectEntityData)Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesControl").GetMethod("SharedDismissalAt", Any).Invoke(null, new object[] { stage.Caster, shared }))?.UniqueId;
+            AreaEffectEntityData aimed = stage.Fields.Single(value => value.UniqueId == target), other = stage.Fields.Single(value => value.UniqueId != target);
+            var stale = new JObject();
+            row["stale"] = stale;
+            var late = new UnitUseAbility(dismiss, new TargetWrapper(shared));
+            stage.Caster.Commands.Run(late);
+            yield return Running("the order to start", () => late.IsStarted || late.IsFinished, 15);
+            aimed.ForceEnd();
+            yield return Running("the stale dismissal", () => late.IsFinished, 30);
+            yield return GameFrames(20);
+            stale["result"] = late.Result.ToString();
+            stale["standardCooldown"] = Math.Round(stage.Caster.CombatState.Cooldown.StandardAction, 2);
+            stale["otherFieldLives"] = !other.IsEnded && !other.Destroyed;
+            Expect(late.Result != UnitCommand.ResultType.Success && (bool)stale["otherFieldLives"] && (double)stale["standardCooldown"] == 0, "a stale Dismiss Spell ended another field, or cost an action");
+
+            // The other spell's area still ends by the same command, and another caster's field does not.
+            Ready(stage.Caster);
+            AreaEffectEntityData slick = grease();
+            var plain = new UnitUseAbility(dismiss, new TargetWrapper(FreeGround(stage, new[] { slick }, new[] { other })));
+            stage.Caster.Commands.Run(plain);
+            yield return Running("dismissing the other spell", () => plain.IsFinished && (plain.ExecutionProcess == null || plain.ExecutionProcess.IsEnded), 30);
+            yield return GameFrames(10);
+            row["otherSpell"] = new JObject { ["result"] = plain.Result.ToString(), ["ended"] = slick.IsEnded || slick.Destroyed, ["fieldLives"] = !other.IsEnded };
+            Expect((bool)row["otherSpell"]["ended"] && (bool)row["otherSpell"]["fieldLives"], "Dismiss Spell no longer ends another spell's area");
+            stage.Main.Descriptor.AddFact(ResourcesLibrary.TryGetBlueprint<BlueprintUnitFact>(SharedDismissalFeatureId));
+            row["anotherCasterMayDismissIt"] = new AbilityData(stage.Main.Descriptor.Abilities.GetAbility(ability)).CanTarget(new TargetWrapper(FreeGround(stage, new[] { other }, new AreaEffectEntityData[0])));
+            if (!(bool)row["partyMemberHasDismissSpell"]) stage.Main.Descriptor.RemoveFact(ResourcesLibrary.TryGetBlueprint<BlueprintUnitFact>(SharedDismissalFeatureId));
+            Expect(!(bool)row["anotherCasterMayDismissIt"], "another character could dismiss the wizard's field");
+
+            Ready(stage.Caster);
+            var end = new UnitUseAbility(dismiss, new TargetWrapper(FreeGround(stage, new[] { other }, new AreaEffectEntityData[0])));
+            stage.Caster.Commands.Run(end);
+            yield return Running("the last dismissal", () => end.IsFinished && (end.ExecutionProcess == null || end.ExecutionProcess.IsEnded), 30);
+            yield return GameFrames(30);
+            row["afterTheLast"] = new JObject { ["fields"] = stage.Fields.Length, ["status"] = control() != null, ["terrain"] = OnUnit(stage.Main, stage.Terrain) != null, ["hold"] = OnUnit(stage.Main, stage.Held) != null, ["views"] = (int)ProductStatic(TentacleViews, "OpenCount") };
+            Expect((int)row["afterTheLast"]["fields"] == 0 && !(bool)row["afterTheLast"]["status"] && !(bool)row["afterTheLast"]["terrain"] && !(bool)row["afterTheLast"]["hold"], "the last Dismiss Spell left something behind");
+        }
+
+        /// <summary>BT32: each icon on its exact object, and the player's own action bar with the spell, both escapes and the dismissal.</summary>
+        private IEnumerable<object> TentacleIcons(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["icons"] = row;
+            Type icons = Product("KingmakerGunslinger.Blueprints.ProjectAssetIcons");
+            object set = stage.Runtime.GetProperty("Blueprints", Any).GetValue(null, null);
+            var shared = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(SharedDismissalId);
+            row["callOfTheWildDismissSpell"] = shared != null;
+            Func<string, Sprite> icon = name => { object value = Member(set, name); return value is BlueprintItem ? ((BlueprintItem)value).Icon : ((BlueprintUnitFact)value).Icon; };
+            var objects = new JObject();
+            row["objects"] = objects;
+            foreach (string pair in new[] { "Spell black-tentacles", "Control black-tentacles", "Terrain black-tentacles", "Held black-tentacles", "BreakFree break-grapple", "KeepStruggling keep-breaking-grapple", "StruggleMode keep-breaking-grapple", "Scroll scroll-of-black-tentacles" })
+            {
+                string[] parts = pair.Split(' ');
+                bool same = ReferenceEquals(icon(parts[0]), icons.GetMethod("RequireIcon", Any).Invoke(null, new object[] { parts[1] }));
+                objects[parts[0]] = new JObject { ["key"] = parts[1], ["exact"] = same, ["pixels"] = (int)icon(parts[0]).rect.width };
+                Expect(same, parts[0] + " does not carry " + parts[1]);
+            }
+            Sprite native = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(DispelMagicId).Icon;
+            objects["Dismiss"] = new JObject { ["key"] = "native Dispel Magic", ["exact"] = ReferenceEquals(icon("Dismiss"), native), ["sameAsDismissSpell"] = shared == null ? null : (JToken)ReferenceEquals(shared.Icon, icon("Dismiss")) };
+            Expect((bool)objects["Dismiss"]["exact"] && (shared == null || (bool)objects["Dismiss"]["sameAsDismissSpell"]), "the dismissal does not look like Dismiss Spell");
+
+            // The main character casts, is caught by its own field and gets everything in its own action bar.
+            stage.Foe.Stats.AdditionalCMD.BaseValue += 60;
+            Ability lent = stage.Main.Descriptor.AddFact<Ability>(stage.Spell);
+            tentacles.Own("lent spell", () => stage.Main.Descriptor.RemoveFact(stage.Spell));
+            TentacleTrace.FieldSeeds.Enqueue(Seed(20));
+            Rulebook.Trigger(new RuleCastSpell(new AbilityData(lent), new TargetWrapper(stage.Centre)));
+            yield return Running("the field and its hold", () => OnUnit(stage.Main, stage.Held) != null && OnUnit(stage.Main, stage.Control) != null, 15);
+            var scroll = (BlueprintItemEquipmentUsable)Member(set, "Scroll");
+            ItemEntity item = NewScroll(scroll);
+            UsableSlot quick = stage.Main.Body.QuickSlots.First(slot => !slot.HasItem);
+            tentacles.Own("belt", () => { if (quick.HasItem && ReferenceEquals(quick.Item, item)) quick.RemoveItem(); Game.Instance.Player.Inventory.Remove(item); });
+            quick.InsertItem(item);
+            SelectAsPlayer(stage.Main);
+            CameraRig rig = Game.Instance.UI.GetCameraRig();
+            Vector3 cameraBefore = rig.transform.position;
+            tentacles.Own("camera", () => rig.ScrollToImmediately(cameraBefore));
+            ScreenRecorder film = null;
+            tentacles.Own("recorder", () => { if (film != null) film.End(); });
+            yield return Running("the action bar", WaitSeconds(1), 10);
+            film = ScreenRecorder.Begin(Path.Combine(evidenceDirectory, "footage"), rig, stage.Centre);
+            yield return GameFrames(30);
+            var bar = new JArray();
+            row["actionBar"] = bar;
+            foreach (MechanicActionBarSlot slot in Enumerable.Range(0, 40).Select(index => stage.Main.UISettings.GetSlot(index, stage.Main)))
+            {
+                BlueprintUnitFact held = slot is MechanicActionBarSlotAbility ? ((MechanicActionBarSlotAbility)slot).Ability.Blueprint : slot is MechanicActionBarSlotActivableAbility ? ((MechanicActionBarSlotActivableAbility)slot).ActivatableAbility.Blueprint : (BlueprintUnitFact)null;
+                if (held != null && (held.name.StartsWith("KMG_Spells_BlackTentacles", StringComparison.Ordinal) || ReferenceEquals(held, shared))) bar.Add(new JObject { ["name"] = held.Name, ["icon"] = slot.GetIcon() == null ? null : slot.GetIcon().name });
+            }
+            Func<string, int> shown = name => bar.Count(value => (string)value["name"] == name);
+            Expect(shown("Break Free") == 1 && shown("Keep Breaking Free") == 1, "the escapes are not in the action bar");
+            Expect(stage.Main.Descriptor.Abilities.GetAbility(stage.Dismiss) != null == (shared == null) && shown("Dismiss Black Tentacles") == (shared == null ? 1 : 0), "the spell's own dismissal is offered wrongly");
+            row["beltSlotFilm"] = film.Frames;
+            foreach (object wait in QuickItemsSlot(stage.Main, (ItemEntityUsable)item, row, slot => { })) yield return wait;
+            yield return GameFrames(30);
+            film.End();
+            film = null;
+        }
+    }
+}

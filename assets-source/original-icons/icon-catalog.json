@@ -1594,6 +1594,17 @@
     "gun-chemist-playtest": {
       "source": "assets-source/original-icons/gun-chemist/crafting/README.md",
       "scope": "Four owner-supplied tool wallet masters for crafting actions. Canonical GDI+ exports. HumanReview NOT_PERFORMED_NONBLOCKING."
+    },
+    "black-tentacles-owner-packs": {
+      "source": "assets-source/original-icons/black-tentacles/lineage.json",
+      "scope": "Owner-supplied packs Black-Tentacles-Icons and Break-Grapple-Icons (2026-12-18): four selected images byte-preserved as production sources, canonical GDI+ exports. The held, break-free, keep-breaking-free and dismissal paintings of the first pack are not used."
+    },
+    "black-tentacles-dismissal": {
+      "source": "src/KingmakerGunslinger/Spells/BlackTentacles/BlackTentaclesBlueprints.cs",
+      "assignment": "DismissalIconSpell: icon of the native Dispel Magic ability, the icon Call of the Wild gives its Dismiss Spell.",
+      "nativeDonorGuid": "92681f181b507b34ea87018e8f7a528a",
+      "evidenceClass": "source-inspection",
+      "liveStatus": "planning/BLACK-TENTACLES-ACCEPTANCE.md"
     }
   },
   "concepts": [
@@ -5326,6 +5337,119 @@
         "path": "assets/game/icons/craft-dragons-breath-cartridges.png",
         "installedPath": "assets/icons/craft-dragons-breath-cartridges.png",
         "cacheKey": "craft-dragons-breath-cartridges"
+      }
+    },
+    {
+      "key": "black-tentacles",
+      "name": "Black Tentacles",
+      "family": "painted-magical",
+      "sharingReason": "One painting for the spell and for the three statuses it causes.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "black-tentacles"
+      },
+      "technicalStatus": "source-integrated; native evidence in planning/BLACK-TENTACLES-ACCEPTANCE.md",
+      "visualReview": {
+        "status": "approved",
+        "reviewedExportSha256": "eed0e493bf0a90ab69cfaa611a70e54c581817f4d8b757669ed62de6bd6e9514",
+        "evidence": "docs/evidence/black-tentacles/ICON-OWNER-DECISION.md",
+        "scope": "owner message of 2026-12-18 about this image"
+      },
+      "semanticBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/black-tentacles.json",
+      "reviewGroup": "black-tentacles",
+      "runtimeExport": {
+        "path": "assets/game/icons/black-tentacles.png",
+        "installedPath": "assets/icons/black-tentacles.png",
+        "cacheKey": "black-tentacles"
+      }
+    },
+    {
+      "key": "scroll-of-black-tentacles",
+      "name": "Scroll of Black Tentacles",
+      "family": "painted-magical",
+      "sharingReason": "Independent scroll item consumer: the spell painting inside the unchanged native scroll shell.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "scroll-of-black-tentacles"
+      },
+      "technicalStatus": "source-integrated; native evidence in planning/BLACK-TENTACLES-ACCEPTANCE.md",
+      "visualReview": {
+        "status": "approved",
+        "reviewedExportSha256": "ea6f420cf0c80f7ccca6d12afd123a507dda7e3ca9d45164f5dc9078ef4f0590",
+        "evidence": "docs/evidence/black-tentacles/ICON-OWNER-DECISION.md",
+        "scope": "owner message of 2026-12-18 about this image"
+      },
+      "semanticBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/scroll-of-black-tentacles.json",
+      "reviewGroup": "black-tentacles",
+      "runtimeExport": {
+        "path": "assets/game/icons/scroll-of-black-tentacles.png",
+        "installedPath": "assets/icons/scroll-of-black-tentacles.png",
+        "cacheKey": "scroll-of-black-tentacles"
+      }
+    },
+    {
+      "key": "break-grapple",
+      "name": "Break Grapple",
+      "family": "combat-emblem",
+      "sharingReason": "Generic escape from any hold, meant to be shared by later grapple features.",
+      "exportProfile": "combat-emblem-64",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "break-grapple"
+      },
+      "technicalStatus": "source-integrated; native evidence in planning/BLACK-TENTACLES-ACCEPTANCE.md",
+      "visualReview": {
+        "status": "approved",
+        "reviewedExportSha256": "93e4cca5525b6a36e8e622412af8a25bb2c9b3691f7444e736c410f323cc2a2d",
+        "evidence": "docs/evidence/black-tentacles/ICON-OWNER-DECISION.md",
+        "scope": "owner message of 2026-12-18 about this image"
+      },
+      "semanticBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/break-grapple.json",
+      "reviewGroup": "grapple-escape",
+      "runtimeExport": {
+        "path": "assets/game/icons/break-grapple.png",
+        "installedPath": "assets/icons/break-grapple.png",
+        "cacheKey": "break-grapple"
+      }
+    },
+    {
+      "key": "keep-breaking-grapple",
+      "name": "Keep Breaking Grapple",
+      "family": "combat-emblem",
+      "sharingReason": "The repeating, real-time form of the same escape.",
+      "exportProfile": "combat-emblem-64",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "keep-breaking-grapple"
+      },
+      "technicalStatus": "source-integrated; native evidence in planning/BLACK-TENTACLES-ACCEPTANCE.md",
+      "visualReview": {
+        "status": "awaiting-owner-production-review",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "semanticBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/keep-breaking-grapple.json",
+      "reviewGroup": "grapple-escape",
+      "runtimeExport": {
+        "path": "assets/game/icons/keep-breaking-grapple.png",
+        "installedPath": "assets/icons/keep-breaking-grapple.png",
+        "cacheKey": "keep-breaking-grapple"
+      }
+    },
+    {
+      "key": "native-dismiss-spell",
+      "name": "Dismiss Spell (native Dispel Magic art)",
+      "family": "native-existing",
+      "sharingReason": "The same command as Call of the Wild's Dismiss Spell looks the same without that mod.",
+      "exportProfile": "none",
+      "assetAuthority": null,
+      "technicalStatus": "native evidence in planning/BLACK-TENTACLES-ACCEPTANCE.md",
+      "visualReview": {
+        "status": "not-reviewed",
+        "reviewedExportSha256": null,
+        "evidence": null
       }
     }
   ],
@@ -14254,6 +14378,132 @@
       "disposition": "original-required",
       "reason": "Owner-supplied action painting bound to this recipe only.",
       "technicalEvidence": "docs/GUN-CHEMIST.md"
+    },
+    {
+      "symbol": "KMG.Spells.BlackTentacles.Spell",
+      "guid": "fdbf12294fea457fab4a2d9eeca3fc67",
+      "type": "BlueprintAbility",
+      "name": "Black Tentacles",
+      "module": "Black Tentacles",
+      "publication": "Late registration by BlackTentaclesModule; lists and stock follow the startup setting.",
+      "surface": "spellbook / preparation / action bar / tooltip",
+      "currentArt": "black-tentacles-owner-packs",
+      "concept": "black-tentacles",
+      "disposition": "original-required",
+      "reason": "The spell itself: owner-supplied original painting.",
+      "technicalEvidence": "planning/BLACK-TENTACLES-ACCEPTANCE.md"
+    },
+    {
+      "symbol": "KMG.Spells.BlackTentacles.Control",
+      "guid": "f1cf7eab0eec45f4a436fdf738ddf965",
+      "type": "BlueprintBuff",
+      "name": "Black Tentacles (caster status)",
+      "module": "Black Tentacles",
+      "publication": "Late registration by BlackTentaclesModule; lists and stock follow the startup setting.",
+      "surface": "caster status / remaining duration / tooltip",
+      "currentArt": "black-tentacles-owner-packs",
+      "concept": "black-tentacles",
+      "disposition": "intentional-family-share",
+      "reason": "Same spell: how long the caster's field lasts.",
+      "technicalEvidence": "planning/BLACK-TENTACLES-ACCEPTANCE.md"
+    },
+    {
+      "symbol": "KMG.Spells.BlackTentacles.Terrain",
+      "guid": "1206db318ad649e6b4c4c54e55b9492a",
+      "type": "BlueprintBuff",
+      "name": "Black Tentacles - Difficult Terrain",
+      "module": "Black Tentacles",
+      "publication": "Late registration by BlackTentaclesModule; lists and stock follow the startup setting.",
+      "surface": "difficult terrain status / tooltip",
+      "currentArt": "black-tentacles-owner-packs",
+      "concept": "black-tentacles",
+      "disposition": "intentional-family-share",
+      "reason": "Same spell: its ground.",
+      "technicalEvidence": "planning/BLACK-TENTACLES-ACCEPTANCE.md"
+    },
+    {
+      "symbol": "KMG.Spells.BlackTentacles.Held",
+      "guid": "53b8b56996134e21bf3740b05be47426",
+      "type": "BlueprintBuff",
+      "name": "Held by Black Tentacles",
+      "module": "Black Tentacles",
+      "publication": "Late registration by BlackTentaclesModule; lists and stock follow the startup setting.",
+      "surface": "held creature status / tooltip",
+      "currentArt": "black-tentacles-owner-packs",
+      "concept": "black-tentacles",
+      "disposition": "intentional-family-share",
+      "reason": "Owner decision 2026-12-18: of the spell's own pack only the spell and scroll images are used.",
+      "technicalEvidence": "planning/BLACK-TENTACLES-ACCEPTANCE.md"
+    },
+    {
+      "symbol": "KMG.Spells.BlackTentacles.BreakFree",
+      "guid": "5704ecdeb449457cbd9f99895a2bff0c",
+      "type": "BlueprintAbility",
+      "name": "Break Free",
+      "module": "Black Tentacles",
+      "publication": "Late registration by BlackTentaclesModule; lists and stock follow the startup setting.",
+      "surface": "manual escape action / action bar / tooltip",
+      "currentArt": "black-tentacles-owner-packs",
+      "concept": "break-grapple",
+      "disposition": "original-required",
+      "reason": "Owner decision 2026-12-18: the generic break-grapple emblem, not spell-specific art.",
+      "technicalEvidence": "planning/BLACK-TENTACLES-ACCEPTANCE.md"
+    },
+    {
+      "symbol": "KMG.Spells.BlackTentacles.KeepStruggling",
+      "guid": "819f6a15bf004e4487272add45844fc9",
+      "type": "BlueprintActivatableAbility",
+      "name": "Keep Breaking Free",
+      "module": "Black Tentacles",
+      "publication": "Late registration by BlackTentaclesModule; lists and stock follow the startup setting.",
+      "surface": "real-time toggle / action bar / tooltip",
+      "currentArt": "black-tentacles-owner-packs",
+      "concept": "keep-breaking-grapple",
+      "disposition": "original-required",
+      "reason": "The same emblem with a repeat arrow, from the same owner pack, so the two actions differ.",
+      "technicalEvidence": "planning/BLACK-TENTACLES-ACCEPTANCE.md"
+    },
+    {
+      "symbol": "KMG.Spells.BlackTentacles.KeepStruggling.Buff",
+      "guid": "ed11c9f39a8a406988cdea6caa4b063f",
+      "type": "BlueprintBuff",
+      "name": "Keep Breaking Free (hidden marker)",
+      "module": "Black Tentacles",
+      "publication": "Late registration by BlackTentaclesModule; lists and stock follow the startup setting.",
+      "surface": "hidden toggle marker",
+      "currentArt": "black-tentacles-owner-packs",
+      "concept": "keep-breaking-grapple",
+      "disposition": "intentional-family-share",
+      "reason": "Hidden marker of the same toggle.",
+      "technicalEvidence": "planning/BLACK-TENTACLES-ACCEPTANCE.md"
+    },
+    {
+      "symbol": "KMG.Spells.BlackTentacles.Scroll",
+      "guid": "cad292b3a4c245c086209c0fc68b4467",
+      "type": "BlueprintItemEquipmentUsable",
+      "name": "Scroll of Black Tentacles",
+      "module": "Black Tentacles",
+      "publication": "Late registration by BlackTentaclesModule; lists and stock follow the startup setting.",
+      "surface": "inventory / vendor / tooltip / casting / scribing",
+      "currentArt": "black-tentacles-owner-packs",
+      "concept": "scroll-of-black-tentacles",
+      "disposition": "original-required",
+      "reason": "Independent scroll item: the spell painting in the unchanged native scroll shell.",
+      "technicalEvidence": "planning/BLACK-TENTACLES-ACCEPTANCE.md"
+    },
+    {
+      "symbol": "KMG.Spells.BlackTentacles.Dismiss",
+      "guid": "98d84f11b3664282b1b573888aa2b871",
+      "type": "BlueprintAbility",
+      "name": "Dismiss Black Tentacles",
+      "module": "Black Tentacles",
+      "publication": "Late registration by BlackTentaclesModule; lists and stock follow the startup setting.",
+      "surface": "caster dismissal action / action bar / tooltip; only without Call of the Wild's Dismiss Spell",
+      "currentArt": "black-tentacles-dismissal",
+      "concept": "native-dismiss-spell",
+      "disposition": "native-semantic-reuse",
+      "reason": "Owner decision 2026-12-18: the icon Call of the Wild's Dismiss Spell uses, which is the native Dispel Magic icon.",
+      "technicalEvidence": "planning/BLACK-TENTACLES-ACCEPTANCE.md"
     }
   ],
   "uiEntries": [
@@ -14916,8 +15166,8 @@
     ],
     "source": "src/KingmakerGunslinger/Blueprints/OwnedIconAssignments.cs",
     "stage": "after existing registration/publication, immediately before BlueprintInitializationResult in InitializeCore",
-    "paintedConceptCount": 120,
-    "paintedConsumerCount": 196,
+    "paintedConceptCount": 122,
+    "paintedConsumerCount": 201,
     "additionalEmblemConcepts": [
       "crocodilian-sprint",
       "crocodilian-death-roll",
@@ -14927,16 +15177,19 @@
       "gun-twirling",
       "quick-draw",
       "extra-grit",
-      "use-off-hand-pistol"
+      "use-off-hand-pistol",
+      "break-grapple",
+      "keep-breaking-grapple"
     ],
-    "additionalEmblemConsumerCount": 17,
+    "additionalEmblemConsumerCount": 20,
     "crocodilianStatus": "Exact e3aeae63 hidden and 155ada89 publication PASS: nine exact live bindings, native action/status/trait UI and all twenty public roots; HumanReview NOT_PERFORMED_NONBLOCKING",
     "technicalEvidence": "reports/icon-overhaul/PAINTED-INTEGRATION-QUALIFICATION.json",
     "technicalStatus": "qualified-paired-census-and-working-save-smoke",
     "magicCircleStatus": "follow-up candidate; native verification pending; archived PR19 evidence applies only to its exact prior artifact",
     "turnUndeadStatus": "OwnedIconAssignments.ApplyTurnUndead defines the exact late sprite bindings. Native 062054Z and 061302Z show feat selection, the learned feat, the cleric palette and CotW submenu, the pinned action, tooltip and empty-resource state. Captures cover those surfaces. Other routes follow the shared binding evidence. Owner aesthetic approval remains pending (HumanReview NOT_PERFORMED_NONBLOCKING).",
     "dualPistolsStatus": "OwnedIconAssignments.ApplyLate binds the six current exact consumers (the four Amateur Gunslinger consumers were retired 2026-12-09) after GritFeatsModule, QuickDrawModule and DualPistolSelection register them. Native s4o (40c656a76, UMM 0.33.0): installed bytes equal the final exports; all ten consumers carry their sprites; feat list, trade choices, palette (toggle off/on, Feint), toggle tooltip and Feinted effect rendered with and without Proper Flanking 2. Owner approved the five exact exports 2026-12-08 (docs/evidence/dual-pistols/ICON-OWNER-APPROVAL.md).",
-    "gunChemistStatus": "The two basic Gunsmithing recipes bind at regular registration. The 20 late consumers include the two cartridge recipes and Craft Ammunition menu. HumanReview NOT_PERFORMED_NONBLOCKING."
+    "gunChemistStatus": "The two basic Gunsmithing recipes bind at regular registration. The 20 late consumers include the two cartridge recipes and Craft Ammunition menu. HumanReview NOT_PERFORMED_NONBLOCKING.",
+    "blackTentaclesStatus": "OwnedIconAssignments.ApplyBlackTentacles binds the eight late consumers after BlackTentaclesModule has registered them."
   },
   "sprint25ExtensionAuthorization": "Current Sprint25 append: 21 identities after the preserved v0.0.157 prefix, pinned exactly by validate_expanded_summoning_sprint25158.py: one Brachiosaurus unit, three SNA VII-IX roots, nine private carriers and eight deterministic caller adapters. No Brachiosaurus Monster rows or template children. Product-native e8b00499 proved Elephant's missing high-rank Skill Focus completion (18 instead of21 Perception at11 ranks), justifying only the hidden chassis bd380912f7c74843966c363ab281c0c2 after the previously justified trample. Standard native modifier lifetime; no fake ranks, global feat change or independent icon. Elephant unit/type/weapons/eight roots and all accepted image bytes/assignments remain unchanged. Brachiosaurus's supplied original and128px export remain delegated to the expanded-summoning manifest; tramples retain native Overrun semantic reuse. Brachiosaurus stays suppressed until complete functional/public qualification. Prior ten/twenty-identity and reserved-chassis statements are dated registration history, not the current append authority. HumanReview remains NOT_PERFORMED_NONBLOCKING.",
   "sprint26ExtensionAuthorization": "Owner-authorized Sprint26 appends45 identities after the exact6916-entry released prefix: two units, six roots, nineteen private carriers (including its private jaw-origin projectile) and eighteen deterministic caller adapters. No prior identity, approved image or assignment changes. Two original medallions use the delegated summon pipeline; Leap owns an original emblem; Gorgon petrification/trample retain inspected native effect art. HumanReview NOT_PERFORMED_NONBLOCKING; native qualification pending.",

@@ -5,9 +5,11 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Harmony12;
 using Kingmaker;
+using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Items.Equipment;
 using Kingmaker.Controllers.Brain;
 using Kingmaker.Controllers.Brain.Blueprints;
+using Kingmaker.Designers;
 using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
@@ -17,6 +19,8 @@ using Kingmaker.RuleSystem.Rules;
 using Kingmaker.RuleSystem.Rules.Abilities;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
@@ -49,8 +53,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
         internal static void VerifyContract()
         {
-            if (SetDifficulty == null || SetConcentrationFailed == null || AttackAction == null)
-                throw new MissingMemberException("The native concentration or attack-action contract was unavailable.");
+            if (SetDifficulty == null || SetConcentrationFailed == null || AttackAction == null || AreaDuration == null)
+                throw new MissingMemberException("The native concentration, attack-action or area contract was unavailable.");
         }
 
         internal static bool Held(UnitEntityData unit)
@@ -197,6 +201,49 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
         // ---- Dismissal -----------------------------------------------------------------------------------------------
 
+        // Call of the Wild's own "Dismiss Spell": every character has it, and it ends timed areas of its user.
+        private const string SharedDismissalId = "5b21f6f7f14347948a2b77e3ae7e1fc4", SharedDismissalAction = "CallOfTheWild.DismissSpells.ContextActionDismissSpell";
+        private static readonly FieldInfo AreaDuration = typeof(AreaEffectEntityData).GetField("m_Duration", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        /// <summary>The general command that dismisses this spell too, or null. With it, this spell offers no command of its own.</summary>
+        internal static BlueprintAbility SharedDismissal { get; private set; }
+
+        internal static void FindSharedDismissal(LibraryScriptableObject library)
+        {
+            BlueprintScriptableObject found;
+            var ability = library.BlueprintsByAssetId.TryGetValue(SharedDismissalId, out found) ? found as BlueprintAbility : null;
+            AbilityEffectRunAction effect = ability == null ? null : ability.GetComponent<AbilityEffectRunAction>();
+            SharedDismissal = effect != null && effect.Actions != null && effect.Actions.Actions != null &&
+                effect.Actions.Actions.Any(action => action != null && action.GetType().FullName == SharedDismissalAction) ? ability : null;
+        }
+
+        /// <summary>
+        /// What "Dismiss Spell" would end here if that is one of these fields, or null. It reads the choice that command makes
+        /// and changes nothing about it: no creature may stand on the point, and the first timed area of the caster's spells
+        /// in the engine's list is taken, whichever spell made it.
+        /// </summary>
+        internal static AreaEffectEntityData SharedDismissalAt(UnitEntityData caster, Vector3 point)
+        {
+            if (caster == null || GameHelper.GetTargetsAround(point, 1.Feet().Meters * 0.1f, false).Any()) return null;
+            AreaEffectEntityData first = Game.Instance.State.AreaEffects.All.FirstOrDefault(area => area.Context.SourceAbility != null &&
+                ReferenceEquals(area.Context.MaybeCaster, caster) && !(area.Context.AssociatedBlueprint is BlueprintBuff) &&
+                AreaDuration.GetValue(area) != null && area.View != null && area.View.Shape != null && area.View.Shape.Contains(point));
+            return BlackTentaclesRuntime.IsField(first) && Owns(caster, first) ? first : null;
+        }
+
+        /// <summary>The field that the dismissal the player is aiming would end, whichever command it is.</summary>
+        internal static AreaEffectEntityData AimedAt(AbilityData ability, UnitEntityData caster, Vector3 point)
+        {
+            if (ability == null) return null;
+            if (ReferenceEquals(ability.Blueprint, BlackTentaclesRuntime.Blueprints.Dismiss)) return DismissalAt(caster, point);
+            return IsShared(ability) ? SharedDismissalAt(caster, point) : null;
+        }
+
+        private static bool IsShared(AbilityData ability)
+        {
+            return SharedDismissal != null && ability != null && ReferenceEquals(ability.Blueprint, SharedDismissal);
+        }
+
         internal static bool Owns(UnitEntityData caster, AreaEffectEntityData area)
         {
             return caster != null && !area.IsEnded && ReferenceEquals(area.Context.MaybeCaster, caster) && BlackTentaclesRuntime.FieldOf(area).Started;
@@ -221,13 +268,14 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
         private static bool IsDismissal(UnitUseAbility command)
         {
-            return command != null && command.Spell != null && ReferenceEquals(command.Spell.Blueprint, BlackTentaclesRuntime.Blueprints.Dismiss);
+            return command != null && command.Spell != null && (IsShared(command.Spell) ||
+                ReferenceEquals(command.Spell.Blueprint, BlackTentaclesRuntime.Blueprints.Dismiss));
         }
 
         internal static void Aim(UnitUseAbility command)
         {
             if (!IsDismissal(command)) return;
-            AreaEffectEntityData area = DismissalAt(command.Executor, command.Target.Point);
+            AreaEffectEntityData area = AimedAt(command.Spell, command.Executor, command.Target.Point);
             Aimed.Remove(command);
             if (area != null) Aimed.Add(command, area.UniqueId);
         }
@@ -239,14 +287,14 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return BlackTentaclesRuntime.IsField(area) && Owns(command.Executor, area);
         }
 
-        /// <summary>An order whose field has ended is taken back before it acts, so it costs nothing.</summary>
+        /// <summary>An order whose field has ended is taken back before it acts, so it costs nothing. "Dismiss Spell" aimed elsewhere is left alone.</summary>
         internal static void DropStaleDismissals(IEnumerable<UnitEntityData> units)
         {
             string id;
             foreach (UnitEntityData unit in units)
             {
                 var command = unit.Commands == null ? null : unit.Commands.Standard as UnitUseAbility;
-                if (IsDismissal(command) && !command.IsActed && !command.IsFinished && !StillThere(command, out id)) command.Interrupt();
+                if (IsDismissal(command) && !command.IsActed && !command.IsFinished && !StillThere(command, out id) && (id != null || !IsShared(command.Spell))) command.Interrupt();
             }
         }
 
@@ -255,6 +303,13 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         {
             if (!IsDismissal(command)) return true;
             string id;
+            if (IsShared(command.Spell))
+            {
+                // Aimed at something else: not this spell's business. Otherwise it must still be about to end that same field.
+                if (!Aimed.TryGetValue(command, out id)) return true;
+                AreaEffectEntityData next = SharedDismissalAt(command.Executor, command.Target.Point);
+                return next != null && next.UniqueId == id;
+            }
             Committed.Remove(command.Spell);
             if (!StillThere(command, out id)) return false;
             Committed.Add(command.Spell, id);

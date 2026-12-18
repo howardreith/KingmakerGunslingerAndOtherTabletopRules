@@ -461,7 +461,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                         foreach (TentacleField field in _fields)
                             if (!Ended(field) && field.Deadline > Now && BlackTentaclesControl.Owns(unit, _areas[field.Id])) end = Math.Max(end, field.Deadline);
                     Buff shown = unit.Buffs.Enumerable.FirstOrDefault(buff => ReferenceEquals(buff.Blueprint, Blueprints.Control));
-                    if (shown != null && end != 0 && Math.Abs(shown.EndTime.Ticks - end) < TimeSpan.TicksPerSecond) continue;
+                    // A save can come from a game with or without Call of the Wild. Its "Dismiss Spell" replaces this spell's own command.
+                    bool own = unit.Descriptor.Abilities.GetAbility(Blueprints.Dismiss) != null, wanted = end != 0 && BlackTentaclesControl.SharedDismissal == null;
+                    if (own && BlackTentaclesControl.SharedDismissal != null) unit.Descriptor.RemoveFact(Blueprints.Dismiss);
+                    if (shown != null && end != 0 && (own || !wanted) && Math.Abs(shown.EndTime.Ticks - end) < TimeSpan.TicksPerSecond) continue;
                     if (shown != null) shown.Remove();
                     if (end == 0) continue;
                     shown = unit.Descriptor.AddBuff(Blueprints.Control, unit, TimeSpan.FromTicks(end - Now));
