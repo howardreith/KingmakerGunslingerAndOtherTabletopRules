@@ -205,7 +205,7 @@ namespace KmgLoaderCompatHarness
             Expect(stage.Fields.Length == 1, "the field is not in the loaded game");
             if (stage.Fields.Length != 1) yield break;
             BlueprintAreaEnterPoint home = ResourcesLibrary.GetBlueprints<BlueprintAreaEnterPoint>().Where(value => value.Area == game.CurrentlyLoadedArea && value.GetType() == typeof(BlueprintAreaEnterPoint)).OrderBy(value => value.AssetGuid, StringComparer.Ordinal).First();
-            BlueprintAreaEnterPoint away = Blueprint<BlueprintAreaEnterPoint>("away");
+            BlueprintAreaEnterPoint away = Blueprint<Kingmaker.Globalmap.Blueprints.BlueprintLocation>("away").AreaEntrance;
             string id = stage.Fields[0].UniqueId;
             long deadline = (long)TentacleTrace.Read(stage.State(stage.Fields[0]), "Deadline");
             var journeys = new JArray();
