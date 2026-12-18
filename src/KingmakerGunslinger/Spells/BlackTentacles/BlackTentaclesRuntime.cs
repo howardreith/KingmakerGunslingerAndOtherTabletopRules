@@ -127,7 +127,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             }
         }
 
-        private static void Report(string code, string message, Exception exception)
+        internal static void Report(string code, string message, Exception exception)
         {
             ModContext context;
             if (ModContext.TryGet(out context)) context.Logger.Failure("black-tentacles", code, message, exception);

@@ -43,7 +43,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private readonly List<Grip> _grips = new List<Grip>();
         private readonly TentaclePoint[] _search = new TentaclePoint[TentaclePose.Rings], _wrap = new TentaclePoint[TentaclePose.Rings];
         private float _time, _age, _ending;
-        private bool _retreating;
+        private bool _retreating, _chosen;
+        private BlackTentaclesEdge _edge;
+        private BlackTentaclesSound _sound;
+        private TextMesh _label;
 
         internal static int OpenCount { get { return Open.Count; } }
         internal int GripCount { get { return _grips.Count; } }
@@ -68,6 +71,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 view = root.AddComponent<BlackTentaclesView>();
                 view.Build(area, justCast);
                 if (!justCast) foreach (UnitEntityData unit in held) view.Close(unit, true);
+                view.Adorn(justCast);
                 Open[area.UniqueId] = view;
             }
             catch
@@ -119,8 +123,51 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             Pose();
         }
 
+        /// <summary>The edge and the sounds. The tentacles stand without them if the game's own parts are missing.</summary>
+        private void Adorn(bool justCast)
+        {
+            try
+            {
+                _edge = BlackTentaclesEdge.Attach(transform, _area.Blueprint.Size.Meters);
+                _sound = gameObject.AddComponent<BlackTentaclesSound>();
+                if (justCast) _sound.PlayErupt();
+            }
+            catch (Exception exception) { BlackTentaclesRuntime.Report("view.edge-failed", "The edge or the sounds of the tentacles are missing; everything else is unaffected.", exception); }
+        }
+
+        /// <summary>Also while the game is paused, when a player is most likely to choose.</summary>
+        private void MarkChoice()
+        {
+            bool chosen = !_retreating && ReferenceEquals(BlackTentaclesPointer.Chosen, _area);
+            if (chosen != _chosen)
+            {
+                _chosen = chosen;
+                if (_edge != null) _edge.Show(chosen);
+                if (chosen && _label == null)
+                {
+                    var root = new GameObject("KMG_BlackTentacles_Label");
+                    root.transform.SetParent(transform, false);
+                    root.transform.localPosition = Vector3.up * 2.4f;
+                    _label = root.AddComponent<TextMesh>();
+                    _label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+                    _label.GetComponent<MeshRenderer>().sharedMaterial = _label.font.material;
+                    _label.anchor = TextAnchor.MiddleCenter;
+                    _label.alignment = TextAlignment.Center;
+                    _label.fontSize = 64;
+                    _label.characterSize = 0.075f;
+                    _label.color = new Color(0.95f, 0.85f, 1f);
+                }
+                if (_label != null) _label.gameObject.SetActive(chosen);
+            }
+            if (!chosen || _label == null) return;
+            double left = TimeSpan.FromTicks(BlackTentaclesRuntime.FieldOf(_area).Deadline - Game.Instance.TimeController.GameTime.Ticks).TotalSeconds;
+            _label.text = "Dismiss\n" + Math.Max(0, Math.Ceiling(left)) + " s left";
+            if (Camera.main != null) _label.transform.rotation = Camera.main.transform.rotation;
+        }
+
         internal void Close(UnitEntityData unit, bool settled)
         {
+            if (!settled && _sound != null) _sound.PlayCatch();
             Grip grip = _grips.FirstOrDefault(value => ReferenceEquals(value.Unit, unit));
             if (grip == null)
             {
@@ -196,11 +243,17 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private void LateUpdate()
         {
             if (_area == null || _builder == null) { Destroy(gameObject); return; }
-            if (Game.Instance == null || Game.Instance.IsPaused) return;
+            if (Game.Instance == null) return;
+            MarkChoice();
+            if (Game.Instance.IsPaused) return;
             float delta = Time.deltaTime;
             _time += delta;
             _age += delta;
-            if (!_retreating && (_area.IsEnded || _area.Destroyed || !_area.IsInState)) _retreating = true;
+            if (!_retreating && (_area.IsEnded || _area.Destroyed || !_area.IsInState))
+            {
+                _retreating = true;
+                if (_edge != null) _edge.enabled = false;
+            }
             if (_retreating)
             {
                 _ending += delta;
