@@ -147,11 +147,16 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal static bool CannotBeHeld(UnitEntityData unit)
         {
             return unit.Descriptor.State.HasCondition(UnitCondition.ImmuneToCombatManeuvers) ||
-                unit.Logic.SelectFactComponents<SwarmDamageResistance>().Any() || unit.Logic.SelectFactComponents<SwarmAoeVulnerability>().Any() ||
-                unit.Logic.SelectFactComponents<AddIncorporealDamageDivisor>().Any() ||
+                Components<SwarmDamageResistance>(unit).Any() || Components<SwarmAoeVulnerability>(unit).Any() || Components<AddIncorporealDamageDivisor>(unit).Any() ||
                 unit.Descriptor.State.HasConditionImmunity(UnitCondition.CantMove) ||
-                unit.Logic.SelectFactComponents<ManeuverImmunity>()
-                    .Any(value => value.Type == CombatManeuver.Grapple || value.Type == CombatManeuver.None);
+                Components<ManeuverImmunity>(unit).Any(value => value.Type == CombatManeuver.Grapple || value.Type == CombatManeuver.None);
+        }
+
+        /// <summary>Everything active on a creature. Its effects, its features (race, type, class) and its other facts are separate collections.</summary>
+        private static IEnumerable<T> Components<T>(UnitEntityData unit) where T : class
+        {
+            return unit.Buffs.SelectFactComponents<T>().Concat(unit.Logic.SelectFactComponents<T>())
+                .Concat(unit.Descriptor.Progression.Features.SelectFactComponents<T>());
         }
 
         // Set only while this spell asks for a creature's CMD; read by BlackTentaclesDefensePatch.

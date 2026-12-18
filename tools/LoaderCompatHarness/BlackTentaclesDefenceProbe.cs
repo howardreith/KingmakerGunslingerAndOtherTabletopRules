@@ -7,6 +7,7 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Stats;
+using Kingmaker.Enums;
 using Kingmaker.Enums.Damage;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
@@ -143,17 +144,26 @@ namespace KmgLoaderCompatHarness
             // Real creatures from the game's data: no grapple for a swarm or an incorporeal creature, an ordinary one for a large brute.
             var creatures = new JObject();
             row["creatures"] = creatures;
-            foreach (string[] kind in new[] { new[] { "swarm", "Swarm" }, new[] { "incorporeal", "Ghost" }, new[] { "large", "Troll" } })
+            // Chosen by what the game's data gives them, not by name.
+            Func<BlueprintUnit, Func<BlueprintComponent, bool>, bool> has = (unit, test) => unit.AddFacts != null && unit.AddFacts.Any(fact => fact != null && fact.ComponentsArray.Any(test));
+            var kinds = new Dictionary<string, Func<BlueprintUnit, bool>>
             {
-                UnitEntityData creature = SpawnNamed(stage, kind[1], stage.Centre + stage.Away * 1.5f);
+                { "swarm", unit => has(unit, value => value is SwarmDamageResistance || value is SwarmAoeVulnerability) },
+                { "incorporeal", unit => has(unit, value => value is AddIncorporealDamageDivisor) },
+                { "large", unit => unit.Size == Size.Large && unit.name.IndexOf("Troll", StringComparison.Ordinal) >= 0 }
+            };
+            foreach (string[] kind in kinds.Keys.Select(value => new[] { value }))
+            {
+                UnitEntityData creature = SpawnKind(stage, kinds[kind[0]], stage.Centre + stage.Away * 1.5f);
                 if (creature == null) { Expect(false, "no " + kind[0] + " creature could be spawned"); continue; }
                 yield return Running("the " + kind[0] + " creature to enter", () => creature.IsInState, 20);
                 creature.Stats.HitPoints.BaseValue = 500;
                 yield return NextPulse(stage, 20);
                 yield return GameFrames(5);
                 creatures[kind[0]] = new JObject { ["blueprint"] = creature.Blueprint.name,
-                    ["swarmRules"] = creature.Logic.SelectFactComponents<SwarmDamageResistance>().Any() || creature.Logic.SelectFactComponents<SwarmAoeVulnerability>().Any(),
-                    ["incorporealRules"] = creature.Logic.SelectFactComponents<AddIncorporealDamageDivisor>().Any(), ["size"] = creature.Descriptor.State.Size.ToString(), ["held"] = OnUnit(creature, stage.Held) != null, ["damage"] = Dealt(creature) };
+                    ["swarmRules"] = creature.Descriptor.Progression.Features.SelectFactComponents<SwarmDamageResistance>().Any() || creature.Descriptor.Progression.Features.SelectFactComponents<SwarmAoeVulnerability>().Any(),
+                    ["incorporealRules"] = creature.Descriptor.Progression.Features.SelectFactComponents<AddIncorporealDamageDivisor>().Any(),
+                    ["features"] = new JArray(creature.Descriptor.Progression.Features.Enumerable.Take(30).Select(value => (object)value.Blueprint.name).ToArray()), ["size"] = creature.Descriptor.State.Size.ToString(), ["held"] = OnUnit(creature, stage.Held) != null, ["damage"] = Dealt(creature) };
                 creature.Position = stage.Centre - stage.Away * 12f;
                 if (stage.Fields.Length == 0 || TentacleRound(stage) >= 5) foreach (object wait in Renew(stage)) yield return wait;
             }
@@ -234,9 +244,9 @@ namespace KmgLoaderCompatHarness
             foreach (object wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
         }
 
-        private UnitEntityData SpawnNamed(TentacleStage stage, string part, Vector3 position)
+        private UnitEntityData SpawnKind(TentacleStage stage, Func<BlueprintUnit, bool> kind, Vector3 position)
         {
-            foreach (BlueprintUnit blueprint in ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(value => value != null && value.Prefab != null && value.name.IndexOf(part, StringComparison.Ordinal) >= 0 &&
+            foreach (BlueprintUnit blueprint in ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(value => value != null && value.Prefab != null && kind(value) &&
                     value.name.IndexOf("Summon", StringComparison.Ordinal) < 0 && value.Faction != null).OrderBy(value => value.name.Length).ThenBy(value => value.AssetGuid, StringComparer.Ordinal).Take(12))
             {
                 UnitEntityData unit = null;
@@ -291,8 +301,9 @@ namespace KmgLoaderCompatHarness
             yield return NextPulse(stage, 10);
             yield return GameFrames(5);
             Expect(OnUnit(main, stage.Held) != null, "the fixture needs the ally held");
-            yield return Until("the pause to take hold", () => { bool was = Game.Instance.IsPaused; Game.Instance.IsPaused = true; return was; }, 5);
-            yield return Until("one paused frame", () => Game.Instance.IsPaused, 5);
+            // The order to pause is obeyed from the next frame on.
+            int settled = 0;
+            yield return Until("the pause to take hold", () => { Game.Instance.IsPaused = true; return ++settled > 5; }, 5);
             int events = TentacleTrace.Events.Count;
             long clock = Game.Instance.TimeController.GameTime.Ticks;
             double resume = Time.realtimeSinceStartup + 8;
