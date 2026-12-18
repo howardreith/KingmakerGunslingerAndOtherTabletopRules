@@ -7,6 +7,7 @@ using Harmony12;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Controllers;
+using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.EntitySystem;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Stats;
@@ -122,13 +123,15 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
 
         /// <summary>
-        /// Creatures no grapple can hold: general maneuver immunity, and protection from being held in place
-        /// (Freedom of Movement).
+        /// Creatures no grapple can hold: general maneuver immunity, an effect that makes grapples fail (swarms,
+        /// incorporeal creatures, Freedom of Movement), and protection from being held in place.
         /// </summary>
         internal static bool CannotBeHeld(UnitEntityData unit)
         {
             return unit.Descriptor.State.HasCondition(UnitCondition.ImmuneToCombatManeuvers) ||
-                unit.Descriptor.State.HasConditionImmunity(UnitCondition.CantMove);
+                unit.Descriptor.State.HasConditionImmunity(UnitCondition.CantMove) ||
+                unit.Logic.SelectFactComponents<ManeuverImmunity>()
+                    .Any(value => value.Type == CombatManeuver.Grapple || value.Type == CombatManeuver.None);
         }
 
         // Set only while this spell asks for a creature's CMD; read by BlackTentaclesDefensePatch.

@@ -232,6 +232,7 @@ namespace KmgLoaderCompatHarness
                 Level(caster, wizard, null, 7);
                 Spellbook book = caster.Descriptor.DemandSpellbook(wizard);
                 book.AddKnown(4, spell, true);
+                book.Rest(); // sizes the prepared slots for the new level
                 book.Memorize(new AbilityData(spell, book));
                 book.Rest();
                 SpellSlot slot = book.GetMemorizedSpells(4).FirstOrDefault(value => value.Spell != null && ReferenceEquals(value.Spell.Blueprint, spell));
