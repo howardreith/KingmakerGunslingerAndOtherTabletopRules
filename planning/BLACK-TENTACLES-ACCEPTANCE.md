@@ -39,8 +39,8 @@ not, so a hold on one of those ends with no release event in the trace.
 
 In `first-proof.webm` the wizard at the right casts. The ranger in the middle is caught and the foe in the pale robe is missed by the
 same roll. The ranger's first Break Free fails and the coil stays. The next round tightens it. The second Break Free succeeds, the
-coil opens and sinks, and the ranger steps away inside the field. The fight then ends on the round boundary, and the new round's roll
-catches the ranger again, which is a legitimate new attack. `first-proof-field-end.webm` shows the whole field retracting.
+coil opens and sinks, and the ranger steps away inside the field. The clip stops soon after. Six seconds after the escape, the
+next round catches the ranger again, as the trace shows. `first-proof-field-end.webm` shows the whole field letting go and retracting.
 
 ## Coverage
 
