@@ -175,6 +175,9 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             // A command given against an earlier hold carries that hold's ability, which no longer exists.
             if (hold == null || grantedBy == null || !victim.Descriptor.Abilities.Enumerable.Contains(grantedBy)) return null;
             TentacleField field = FieldOf(area);
+            long now = Game.Instance.TimeController.GameTime.Ticks;
+            if (!field.MayStruggle(victim.UniqueId, now, victim.IsInCombat)) return null;
+            field.Struggled(victim.UniqueId, now);
             int defense = BlackTentaclesRules.EscapeDefense(field.CasterLevel);
             var result = new TentacleStruggle { Defense = defense, Generation = field.HoldOf(victim.UniqueId) };
             if (CannotBeHeld(victim))

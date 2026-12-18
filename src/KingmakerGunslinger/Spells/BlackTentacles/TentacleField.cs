@@ -92,6 +92,15 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
         internal void EndHold(string unit) { _store.Clear(Prefix + "hold." + unit); }
 
+        /// <summary>
+        /// Outside combat the engine charges no actions. There a creature still gets one attempt to escape per round.
+        /// </summary>
+        internal bool MayStruggle(string unit, long now, bool actionsAreCharged)
+        {
+            return actionsAreCharged || !_store.Has(Prefix + "tried." + unit + ".low") || now - Long("tried." + unit) >= RoundTicks;
+        }
+        internal void Struggled(string unit, long now) { Long("tried." + unit, now); }
+
         /// <summary>The field that governs a shared creature first: highest level, then newest cast, then stable identity.</summary>
         internal static int Precedence(TentacleField left, TentacleField right)
         {

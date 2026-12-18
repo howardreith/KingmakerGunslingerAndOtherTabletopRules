@@ -39,7 +39,8 @@ namespace KmgLoaderCompatHarness
         private const string Id = "kmg.loadercompat.blacktentacles";
         private const BindingFlags Own = BindingFlags.Static | BindingFlags.NonPublic;
         internal static readonly JArray Events = new JArray();
-        internal static readonly Queue<int> FieldSeeds = new Queue<int>(), EscapeSeeds = new Queue<int>();
+        internal static readonly Queue<int> FieldSeeds = new Queue<int>(), EscapeSeeds = new Queue<int>(), ConcentrationSeeds = new Queue<int>();
+        internal static readonly List<string> Messages = new List<string>();
         private static HarmonyInstance harmony;
         private static readonly List<MethodInfo> Patched = new List<MethodInfo>();
         private static int defense;
@@ -61,6 +62,8 @@ namespace KmgLoaderCompatHarness
             Events.Clear();
             FieldSeeds.Clear();
             EscapeSeeds.Clear();
+            ConcentrationSeeds.Clear();
+            Messages.Clear();
             Patched.Clear();
             harmony = HarmonyInstance.Create(Id);
             Type world = runtime.GetNestedType("World", BindingFlags.NonPublic);
@@ -83,6 +86,10 @@ namespace KmgLoaderCompatHarness
             patch(world, "Damage", null, "AfterDamage");
             patch(runtime, "Struggle", "BeforeStruggle", "AfterStruggle");
             patch(world, "CasterTurn", null, "AfterCasterTurn");
+            Type control = runtime.Assembly.GetType("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesControl", true);
+            patch(control, "Concentrate", "BeforeConcentration", null);
+            patch(typeof(Kingmaker.RuleSystem.Rules.Abilities.RuleCheckConcentration), "OnTrigger", null, "AfterConcentration");
+            patch(runtime.Assembly.GetType("KingmakerGunslinger.Diagnostics.NativeCombatLog", true), "Publish", "BeforeMessage", null);
         }
 
         internal static void Remove()
@@ -172,6 +179,17 @@ namespace KmgLoaderCompatHarness
             UnitEntityData victim = Game.Instance.State.Units.FirstOrDefault(value => value != null && value.UniqueId == __1);
             if (victim != null) row["hitPointsAfter"] = victim.HPLeft;
         }
+        private static void BeforeConcentration() { if (ConcentrationSeeds.Count > 0) UnityEngine.Random.InitState(ConcentrationSeeds.Dequeue()); }
+        private static void AfterConcentration(Kingmaker.RuleSystem.Rules.Abilities.RuleCheckConcentration __instance)
+        {
+            JObject row = Add("concentration", null, __instance.Initiator.UniqueId);
+            row["spell"] = __instance.Spell.Blueprint.name;
+            row["DC"] = __instance.DC;
+            row["bonus"] = __instance.Concentration;
+            row["roll"] = __instance.ResultRoll - __instance.Concentration;
+            row["Success"] = __instance.Success;
+        }
+        private static void BeforeMessage(string __2) { Messages.Add(__2); }
         private static void BeforeStruggle() { if (EscapeSeeds.Count > 0) UnityEngine.Random.InitState(EscapeSeeds.Dequeue()); }
         private static void AfterStruggle(UnitEntityData __0, object __result)
         {

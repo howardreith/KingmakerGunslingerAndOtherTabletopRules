@@ -382,6 +382,19 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal("o", keep("2o"), "an off-hand weapon beside a two-handed one is the only hand left");
         }
 
+        internal static void OneAttemptPerRoundWithoutActions()
+        {
+            var world = new World();
+            TentacleField field = world.Add("A", 7, 7, 10);
+            long now = world.Time;
+            Assertions.True(field.MayStruggle("a", now, false), "the first attempt is free to make");
+            field.Struggled("a", now);
+            Assertions.False(field.MayStruggle("a", now + 6 * Second - 1, false), "not twice in one round");
+            Assertions.True(field.MayStruggle("a", now + 6 * Second, false), "again in the next round");
+            Assertions.True(field.MayStruggle("a", now, true), "in combat the action cost decides");
+            Assertions.True(field.MayStruggle("b", now, false), "each creature has its own attempts");
+        }
+
         internal static void DismissalTakesThePointedField()
         {
             Func<string, double, double, long, DismissalCandidate> field = (id, x, distance, end) =>

@@ -1,0 +1,109 @@
+{
+  "name": "black-tentacles-combat",
+  "description": "Black Tentacles phase 2, one scene per launch. Hands: one-handed, two-weapon and two-handed attacks while held, the caster caught by its own field, and concentration on spells. Automatic: the opt-in switch against a player order, and an ordinary bandit whose own brain pays for an escape in real time and in turns. Dismissal: one chosen field of two, its cost, a stale order and the last field.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "black-tentacles-hands",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-hands",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "scene": "hands"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-automatic",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-automatic",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "scene": "automatic"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-dismissal",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-dismissal",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "scene": "dismissal"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
