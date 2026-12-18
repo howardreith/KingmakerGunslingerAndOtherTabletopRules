@@ -8,24 +8,32 @@ been observed, so at the first checkpoint all 36 are still **not run**. The evid
 | Field | Value |
 |---|---|
 | PR, branch, base, checkpoint | #301, `codex/black-tentacles`, 54e396dac, `phase-0-1` |
-| Tested product commit | `ff1e1bc3c` |
-| Harness commit | `b8ae3a71b` (probe source only; DLL `721e76a17045540d64b3171e369c680ce6ef55e68bee2b7890efad59530ad4c9`) |
-| Package and DLL SHA-256 | `68298c3f22095c06ff4759489bb02f14a091f1956c11629fc6da8dd859cac1cf` / `970b9ca9946a826b224727d77eb9b20c65cb840c93806e9475ed35e160620931` |
-| Package purpose | `bt-proof-5` (development candidate, never a release) |
+| Tested product commit | `6a068cb52` |
+| Harness commit | `babbaace1` (probe and session files only; DLL `7c55d6ef4edf07459dfb4584d9da3882479af29458818712176a7a641fe7e1f2`) |
+| Package and DLL SHA-256 | `00f661c271ee377b1641b3402ec43ee93a38aa33253c90b710f8c21d5a120b0a` / `d64a55624dbd83e9355f90e4df144953e73f7e49e1f5f20df3739605616d98da` |
+| Package purpose | `bt-proof-6` (development candidate, never a release) |
 | Later commits | Records under `planning/` and `docs/evidence/` only |
 | Game and mods | Kingmaker 2.1.7b, UMM 0.31.1, this mod and the test harness only |
 
 | Key | Producer and environment | Command or scene, duration and result | Proof, restoration and limits |
 |---|---|---|---|
-| D1 | `ff1e1bc3c`, domain tests | `Invoke-KmgGate.ps1 -Filter black-tentacles`: 12 of 12 passed | Real encounter and rules code with scripted dice and time. Proves no engine behavior |
-| E01 | `ff1e1bc3c`, disposable game copy | Session `black-tentacles-first-proof`, `20261218T042657Z-umm-0.31.1-black-tentacles-first-proof`, 154 s: PASS | [Trace and restoration](../docs/evidence/black-tentacles/first-proof.json), [fight](../docs/evidence/black-tentacles/first-proof.webm), [field's end](../docs/evidence/black-tentacles/first-proof-field-end.webm). Seeded dice and high hit points; see `fixture` in the trace |
+| D1 | `6a068cb52`, domain tests | `Invoke-KmgGate.ps1 -Filter black-tentacles`: 12 of 12 passed | Real encounter and rules code with scripted dice and time. Proves no engine behavior |
+| E01 | `6a068cb52`, disposable game copy | Session `black-tentacles-first-proof`, `20261218T050151Z-umm-0.31.1-black-tentacles-first-proof`, 156 s: PASS | [Trace](../docs/evidence/black-tentacles/first-proof.json), [fight](../docs/evidence/black-tentacles/first-proof.webm), [field's end](../docs/evidence/black-tentacles/first-proof-field-end.webm). Every check lists its die and the creature's CMD. Seeded dice and high hit points; see `fixture` in the trace |
+| E02 | Same candidate and harness | Session `black-tentacles-interrupted`, `20261218T050501Z-umm-0.31.1-black-tentacles-interrupted`, three launches, 246 s: PASS | [Record](../docs/evidence/black-tentacles/interruption.json). The proof script is ended by a timeout while recording, by a fault in a pending condition and by a fault after three of its hooks. Each time the harness released everything and a second step found nothing left |
+| E03 | Every session so far | Thirteen sessions, seven passed and six failed | [Restoration](../docs/evidence/black-tentacles/restoration.json): registry read back equal to its backup, owner saves and installation unchanged, transaction succeeded and lease completed, for each one. Digests bind each row to the runner's records |
 
-Earlier native runs, kept as records: 033831Z failed at registration (a component-naming helper that accepts only Elemental
-blueprints; fixed). 034654Z and 035531Z failed because the fixture's wizard had no prepared slot. 035730Z completed every step but the
-probe miscounted tightened rounds, and a tutorial window covered its footage. 040317Z and 041334Z passed on earlier candidates, and
-042257Z on this one. The last run repeats 042257Z with every creature's position recorded, because some held bystanders had been
-released as departed. The positions explain it: the prologue's own script moved each of them at once to the same point 11.2 m beyond the
-edge. No held creature walked.
+The failed sessions, kept as records:
+
+- 033831Z: registration failed, because a component-naming helper accepts only Elemental blueprints. Fixed.
+- 034654Z, 035531Z: the fixture's wizard had no prepared slot.
+- 035730Z: every step completed, but the probe miscounted tightened rounds and a tutorial window covered the footage.
+- 045248Z: the new residue step found leftovers. The fixture's actors were disposed without leaving the engine's lists, so the next
+  fight in that launch stalled. The probe now removes them the engine's way. The step also counted brains instead of comparing them.
+- 045933Z: the shared fixture could not create a second hostile in one launch. Each drill now has its own launch.
+
+Held bystanders are sometimes released as departed. The recorded positions explain it: the prologue's own script moves each of them at
+once to the same point 11.2 m beyond the edge. No held creature walked. The script also removes some bystanders from the area, held or
+not, so a hold on one of those ends with no release event in the trace.
 
 ## Viewing guide
 
@@ -58,7 +66,7 @@ catches the ranger again, which is a legitimate new attack. `first-proof-field-e
 | BT18 | Terrain and membership | not run | E01: terrain applied and removed with the field | Boundary, walls, storeys, flight |
 | BT19 | Combat modes, pause and transitions | not run | D1. E01: turn-based to real time kept one clock | Pause, and real time to turn-based |
 | BT20 | Caster unavailable | not run | - | Built, not exercised |
-| BT21 | Same and different caster overlap | not run | D1, both orders | Not exercised in the game |
+| BT21 | Same and different caster overlap | not run | D1, both delivery orders | Not exercised in the game |
 | BT22 | Other restraints | not run | - | Not exercised |
 | BT23 | Save and fresh load | not run | D1 for the restored state only | Phase 3 |
 | BT24 | Unload and return | not run | D1 for skipped rounds only | Phase 3 |

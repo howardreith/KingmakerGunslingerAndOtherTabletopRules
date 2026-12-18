@@ -1,0 +1,150 @@
+{
+ "session": "20261218T050501Z-umm-0.31.1-black-tentacles-interrupted",
+ "verdict": "PASS",
+ "producerCommit": "6a068cb529cb640f852b5d6aedccf5116caa96dc",
+ "harnessDllSha256": "7c55d6ef4edf07459dfb4584d9da3882479af29458818712176a7a641fe7e1f2",
+ "meaning": "Each launch ends the proof script in a way it does not choose, then reads what is left. \"Done\" with an expected failure means that exact failure ended the step and its cleanup reported nothing unreleased.",
+ "launches": [
+  {
+   "launch": "01-interrupted-recording",
+   "isolationRestored": true,
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[interrupted-recording](blackTentaclesFirstProof)",
+     "status": "Done",
+     "expectedFailure": "step timeout after 45s",
+     "failure": null,
+     "isolationRestored": true
+    },
+    {
+     "step": "kmgDeedLifecycle[residue-after-recording](blackTentaclesResidue)",
+     "status": "Done",
+     "expectedFailure": null,
+     "failure": null,
+     "isolationRestored": true
+    }
+   ],
+   "residue": {
+    "intake": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPoints": 11,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "now": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPoints": 11,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "hooksLeft": 0,
+    "recordersLive": 0,
+    "fields": 0,
+    "openViews": 0,
+    "unitsStillAffected": 0,
+    "inTurnBasedCombat": false,
+    "brainsChanged": 0,
+    "unitsThatLeftTheArea": 2,
+    "actorsLeft": 0
+   }
+  },
+  {
+   "launch": "02-interrupted-predicate",
+   "isolationRestored": true,
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[interrupted-predicate](blackTentaclesFirstProof)",
+     "status": "Done",
+     "expectedFailure": "System.InvalidOperationException: deliberate pending fault",
+     "failure": null,
+     "isolationRestored": true
+    },
+    {
+     "step": "kmgDeedLifecycle[residue-after-predicate](blackTentaclesResidue)",
+     "status": "Done",
+     "expectedFailure": null,
+     "failure": null,
+     "isolationRestored": true
+    }
+   ],
+   "residue": {
+    "intake": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPoints": 11,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "now": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPoints": 11,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "hooksLeft": 0,
+    "recordersLive": 0,
+    "fields": 0,
+    "openViews": 0,
+    "unitsStillAffected": 0,
+    "inTurnBasedCombat": false,
+    "brainsChanged": 0,
+    "unitsThatLeftTheArea": 2,
+    "actorsLeft": 0
+   }
+  },
+  {
+   "launch": "03-interrupted-setup",
+   "isolationRestored": true,
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[interrupted-setup](blackTentaclesFirstProof)",
+     "status": "Done",
+     "expectedFailure": "System.InvalidOperationException: deliberate setup fault after 3 hooks",
+     "failure": null,
+     "isolationRestored": true
+    },
+    {
+     "step": "kmgDeedLifecycle[residue-after-setup](blackTentaclesResidue)",
+     "status": "Done",
+     "expectedFailure": null,
+     "failure": null,
+     "isolationRestored": true
+    }
+   ],
+   "residue": {
+    "intake": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPoints": 11,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "now": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPoints": 11,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "hooksLeft": 0,
+    "recordersLive": 0,
+    "fields": 0,
+    "openViews": 0,
+    "unitsStillAffected": 0,
+    "inTurnBasedCombat": false,
+    "brainsChanged": 0,
+    "unitsThatLeftTheArea": 0,
+    "actorsLeft": 0
+   }
+  }
+ ]
+}

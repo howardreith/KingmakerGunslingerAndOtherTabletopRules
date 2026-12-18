@@ -9,7 +9,7 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
 | Branch, PR, base | `codex/black-tentacles`, draft PR #301, `origin/master` 54e396dac (v0.0.215) |
 | Review | Enrollment `kmg-codex-black-tentacles-20261217221020-1171`, plan `black-tentacles`, checkpoint `phase-0-1` |
 | Game and loader | Kingmaker 2.1.7b, pinned UMM 0.31.1 with Harmony12 1.2.0.1 references |
-| Collisions | No `tentacle` symbol, key, file or text in the source, ledger, docs or tools at the base commit. No earlier branch, PR or enrollment for this spell. The GUIDs were checked against all 8,013 ledger rows; registration refuses a GUID already in the library |
+| Collisions | No symbol, key or file for this spell at the base commit; the review workflow guide mentions the mission. No competing spell in the sixteen installed mods (search scope below). No earlier branch, PR or enrollment for this spell. The GUIDs were checked against all 8,013 ledger rows; registration refuses a GUID already in the library |
 | Ledger | Five rows appended after row 8,013: Spell, Area, Held, Terrain, BreakFree |
 
 ## Where each part lives
@@ -47,17 +47,20 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
 
 ### Clock
 
-- Without initiative a round opens every six seconds of game time. In the turn order it opens on the first tick of the caster's
-  turn, before the caster can act. Game time stands still during a turn, so a turn cannot open two rounds. Native: the proof's
-  rounds opened on the caster's turns, then every six seconds after the fight ended, seven in all, and the field ended on its
-  deadline.
-- **Translation rule (domain: `turn-anchor`).** The next due time is always a game time. Entering turn-based combat part-way
-  through an interval waits for the first caster turn at or after it. Leaving continues the interval from the last round. If a
-  caster in the order gets no turn for one whole extra round, the game-time schedule opens it.
-- A field has as many opportunities as its duration in rounds, counting the cast: seven at CL 7 (domain: `duration`). Delaying
-  the caster's turn can cost an opportunity, as it would at the table. It never adds one.
+- **Windows.** A field has as many opportunities as rounds of duration, counting the cast: seven at CL 7. Opportunity *n* owns the
+  six seconds that begin *6n* seconds after the cast. The windows never move.
+- **Translation rule.** Without initiative, an opportunity opens as its window begins. In the turn order it opens on the first tick
+  of the caster's turn, before the caster can act, as long as that turn still falls inside the window. The engine's own
+  `GetTimeToNextTurn` says when the turn will come. Once it can no longer come in time, the opportunity opens at once on game time.
+- **Consequences (domain: `turn-anchor`).** Delaying, entering or leaving turn-based mode, and losing a place in the order move an
+  opportunity inside its window. They never lose, add or bunch one. The test drives 180 combinations of delay, drift and mode change
+  through the deadline, plus the first review's counterexample, and requires seven openings, one die each and no attack at expiry.
+  This replaces the first design, which could lose an opportunity to a delayed turn.
+- Game time stands still during a turn, so a turn cannot open two rounds.
+- **Native.** In the proof, rounds opened on the caster's turns and then every six seconds after the fight. There were seven, and the
+  field ended on its deadline. Delays, pause and entering turn-based mode part-way are Phase 2 observations.
 - **Restoration (domain: `restore`).** An area object this process has not ticked, but which has already rolled, was restored.
-  Rounds missed while it was unloaded are skipped with no attack, and the current round gets one fresh die. Nothing happens on
+  Windows missed while it was unloaded are skipped with no attack, and the current one gets one fresh die. Nothing happens on
   an ordinary load, where no game time has passed. Native save, load and unload evidence is Phase 3 work.
 
 ### Checks
@@ -94,28 +97,107 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
   The ability is valid only while a real hold exists, so a command whose hold ends during the wind-up costs and rolls nothing.
 - **Generation.** Each hold grants a new ability fact and has a new generation number. Ending a hold cancels its unacted commands,
   running or queued. A command that still arrives with an older fact is ignored.
-- **Choice.** Winning faces are counted for the live grapple CMB and for Mobility, including the outsider profile adjustment. Only
-  the better one rolls; CMB wins a tie. The skill check ignores the difficulty setting's DC change, because the printed defense is
-  a fixed CMD.
+- **Choice.** Winning faces are counted for the live grapple CMB and for Mobility. Only the better method rolls; CMB wins a tie.
+  - The CMB comes from a full `RuleCalculateCMB`, which rolls nothing.
+  - Native and project effects change a skill check as it is announced: they add bonuses, a success-only bonus, taking 10 or a fixed
+    outcome. So a scratch `RuleSkillCheck` is announced, read and closed. It never reaches the step that rolls, logs or spends. The
+    real check then runs once if Mobility is chosen.
+  - *Handlers read:* all of 2.1.7b's, this project's, and the five in the installed Call of the Wild. At the announcement they only add to
+    the check or remember it. Call of the Wild's bonus-dice effect remembers it and acts on a later d20 only inside that same check, so a
+    grapple roll, which has its own event, never triggers it.
+  - *Not knowable in advance:* rerolls, and bonus dice an effect adds after seeing the d20. They apply to the real check and are not
+    part of the comparison.
+  - The outsider profile adjustment is part of both the scratch and the real check, once each.
+  - Every modifier known before the roll is compared, so the mission's two-variant fallback is not needed. A foreign effect that spends
+    something at the announcement would spend it on the scratch check too. None was found in the sources above.
+  - The skill check ignores the difficulty setting's DC change, because the printed defense is a fixed CMD.
 - **Native.** Two attempts were issued by the action-bar slot's click handler. A natural 2 failed and a natural 20 succeeded. Each
   spent exactly the standard action. After the success the creature walked 1.6 m with its remaining movement, still inside the
   field, with no new attack. The engine placed the ability in the action bar by itself.
-- **Limit.** A bonus that an effect adds only while a Mobility check is being rolled is applied to the roll but is not seen by the
-  choice. Reading it would mean raising a rule event twice.
 - **Range.** Touch, not Personal. The engine offers its single auto-use slot to Personal abilities, and using it would replace the
   player's own choice. **Planned, Phase 2:** a separate opt-in toggle for real time, and enemy use.
 
-### Other Section 5 choices (planned)
+### Player control, enemies and dismissal (planned for Phase 2)
 
-| Topic | Decision |
+- **Enemy use.** Seam: the AI's `BlueprintAiAttack.CreateCommand`. When a held creature's attack cannot reach its chosen target, the
+  same Break Free command is issued there. Other useful actions keep their own scores and may still win.
+- **Real time.** A separate opt-in toggle, shown only while held, issues the same paid command when the creature has no order. It never
+  touches the engine's auto-use slot.
+- **Dismissal.** One temporary standard-action ability, present while the caster owns a live field.
+  - *Selection.* It is aimed at a point. The caster's own fields that contain the point are candidates. One candidate is taken. Several
+    are ordered by the distance from the point to each centre. Fields whose centres lie within half a metre of each other cannot be told
+    apart by pointing, so the one that ends first is taken, and aiming again reaches the next.
+  - *Clarity.* The candidate is highlighted during targeting, with its remaining time, before the click commits.
+  - *Limits.* Only fields whose saved caster reference is this caster are considered. Range is the spell's own range. The engine has no
+    separate rule for spoken dismissal, so a caster whose spellcasting is forbidden (`SpellCastingForbidden`) can't dismiss. Another
+    caster's field is never a candidate.
+
+### Immunity and Freedom of Movement
+
+- The native buffs, read in the game, grant immunity to being held in place and to difficult terrain, plus a component that fails every
+  maneuver against the bearer. All of these count as unholdable, and so does general maneuver immunity. Phase 2 checks swarm and
+  incorporeal creatures.
+- A hold already in place ends automatically at the next paid escape, or at the next maintenance. The engine does not remove this
+  spell's hold when Freedom of Movement arrives, because the hold is this mod's own buff. Phase 2 verifies that.
+
+### Ground and flight
+
+- **Footprint.** The engine's cylinder plus body radius, line of effect from the centre, and the same storey: nearly level, or joined by a
+  walkable slope that `ElementalTreacherousGroundRuntime` can trace. A PF1 spread can bend around a corner; the engine's line cannot.
+- **Airborne.** The 2.1.7b conditions have no flying state, and this project's own record
+  (`docs/research/AERIAL-OBSERVER-FLIGHT-CONTRACT.md`) found no native carrier. Wings, hover art and immunity to difficult terrain
+  therefore prove nothing. Grounded Feather Step subjects can be grabbed.
+- **Kingmaker Flight (source, 0.1.3, c04dd78).** `KingmakerFlight.Native.FlightApi.OwnedAltitude(UnitEntityData)` is public and static and
+  returns `float?`: the altitude of a unit the mod holds airborne, or null. Its `GroundHazards` list names only the Grease area, so this
+  field's native cylinder would include a flyer.
+- **Choice.** Bind that one method by reflection once, if the assembly is present with that exact signature, and never write to it. An
+  altitude above zero means outside, so takeoff is a departure and landing is an entry, even with no horizontal movement. If the mod or
+  the method is missing, or the call fails, the ordinary rule applies.
+- **Availability.** Flight is not in the normal installation. Its lab has a 0.1.3 release build. Nothing has been run together yet.
+
+### Mounted units
+
+- **Membership (source, Mounted Combat 0.2.15, fb743911).** Rider and mount stay two ordinary units, each with its own position, body
+  radius and statistics. The field already treats every unit separately: two checks, two CMDs, two holds, two damage events. No pair
+  lookup is needed, and a repeated callback cannot add a check, because callbacks are not used.
+- **Movement ownership.** The mount owns the pair's movement. `PairedActivationLifecycle.CanMovePairedMount` refuses an order given through
+  the rider when the mount's `State.CanMove` is false, so a held mount stops the pair.
+- **Known gap.** That check does not read the rider. A held rider on a free mount can therefore be carried. The field sees the rider's real
+  position: carried out, the rider has departed and is released; carried within the field, the rider stays held. This mod will not force a
+  dismount, restrain the mount for the rider or change Mounted Combat.
+- **Costs.** Break Free is the held unit's own command, so the engine charges the actor that uses it.
+- **Availability.** Mounted Combat is not in the normal installation. Phase 3 tries its supported build in the disposable copy if it can be
+  staged; otherwise this stays an untested integration, named as such.
+
+### Overlapping fields
+
+- Higher captured caster level governs, then the later cast, then the ordinal order of the native area identity. All three are saved, so
+  the order survives a load (`TentacleField.Precedence`).
+- The pass collects every field that contains a creature before any check. Entering several at once makes one check, by the governing
+  field. Weaker fields keep their own die, round and deadline, but never check, hold or damage that creature.
+- A newly governing cast or a true entry makes an ordinary catch without the +5. Success moves the hold; failure releases the old one.
+- When the governing field ends, its hold ends. A remaining field acts only at its own next opportunity or a true entry.
+- Domain: `overlap-order` in both delivery orders, and `overlap-takeover` with success and failure. Native overlap is Phase 3.
+
+### Startup, settings and publication (planned for Phase 3)
+
+| Step | Path and choice |
 |---|---|
-| Enemy use | A held creature whose attack cannot reach its chosen target issues the same Break Free command from the point where the AI creates that attack (`BlueprintAiAttack.CreateCommand`). Other useful actions keep their own scores |
-| Dismissal | One temporary ability for the caster, aimed at a point inside one of the caster's own fields, with the chosen field highlighted |
-| Freedom of Movement | The native buffs (read in the game) grant immunity to being held in place and to difficult terrain, and a component that fails every maneuver against the bearer. All of these count as unholdable. A hold already in place then ends automatically at the next paid escape or the next maintenance. The engine does not remove this spell's hold when the buff arrives, because the hold is its own buff; Phase 2 verifies that |
-| Other immunity | General maneuver immunity and any native component that makes grapples fail, which is how the game marks such creatures. Swarm and incorporeal cases are verified in Phase 2 |
-| Ground | Same storey when nearly level or joined by a walkable slope; line of effect from the centre. The engine's line of effect does not bend around corners as a PF1 spread can |
-| Flight | A read-only, optional query of the installed Flight mod. A creature that is truly airborne counts as outside, so landing is an entry |
-| Settings, lists, scroll, vendors | Phase 3. The spell is registered but nothing offers it |
+| Registration | Built. `Main.cs` installs `BlackTentaclesModule`; on the first update after the bootstrap it registers the identities in every setting. Any failure rolls back this module's own registry only. The pinned `BlueprintBootstrap.cs` is untouched |
+| Setting | Key `black-tentacles`, read with `ReadDefaultOn` in `FeatureModuleSettingsStore`, with separate active and pending values in `FeatureModuleSettingsState` and a switch in `FeatureModuleUi`, as Turn Undead does. A missing key means on, so no schema change is needed |
+| New access | One gate, read once at startup. Off means no list entries, no scribing, no saved-market migration, and a caster check on the spell that refuses new casts from books and scrolls |
+| Existing casts | `BlackTentaclesRuntime` ticks, releases, ends and draws fields whatever the setting. Break Free and dismissal have no module check. A cast that is live at an off restart therefore keeps its deadline and every way out |
+| Spell lists | A `BlackTentaclesSpellListPublication` on the model of `MagicCircleSpellListPublication`: exact inserted entries, specialist lists and caches refreshed, rollback of only its own insertions. Base lists: Sorcerer/Wizard and Magus, level 4 |
+| Optional lists | After other mods have loaded, bound by exact class, book and list identity, as in `MagicCircleFinalLiveReconciler`. Levels are the mission's. Lists that inherit the Wizard list are left alone. Not yet inspected for this spell |
+| Equivalent spell | Foreign abilities named like this one are collected, then judged by their routes: a player class or archetype book's list, a variant offered there, or a feature that grants or teaches the spell. A route found means this module withdraws its entries and refuses new casts for the session, keeps old references and live fields, and logs the exact identities. No route found means the names are logged and nothing is withdrawn |
+| Identity collision | `BlueprintRegistry` refuses a GUID that is already in the library and the module rolls back. It never replaces a foreign object |
+| Scroll stock | The stock row stays defined in every setting, as `MagicCircleScrollVendors` does, so the engine's purchase memory stays valid. The supplier is the project's arcane one. Saved markets get one grant, recorded in the save, never a refill |
+
+**Collision search.** At the base commit, a case-insensitive search for `tentacle` over this repository's C# source, ledger, docs, tools and
+art sources found only the review workflow guide. No branch, worktree, PR or enrollment for this spell existed. The DLLs of the
+sixteen mods in the normal installation, Call of the Wild 1.14.4c-2.1 included, hold one use of the word: "tentacles" in Call of the
+Wild's description of Strong Jaw, which is no competing spell. The same search finds that mod's Freezing Sphere, so it can see spell names.
+Text built at run time and other mods are not covered, so the startup check above is still needed.
 
 ## Art route
 
@@ -140,5 +222,6 @@ candidate. The evidence index is in [BLACK-TENTACLES-ACCEPTANCE.md](BLACK-TENTAC
 
 ## Resume point
 
-Phases 0 and 1 are complete and submitted as checkpoint `phase-0-1`. Next: Phase 2, starting with the two-hand restriction, the
-grapple concentration check, enemy use and the real-time toggle, then dismissal. No lock or transaction is retained.
+Phases 0 and 1 are complete and submitted as checkpoint `phase-0-1`. Its first review asked for four corrections; all are made. Next:
+Phase 2, starting with the two-hand restriction, the grapple concentration check, enemy use and the real-time toggle, then dismissal.
+No lock or transaction is retained.
