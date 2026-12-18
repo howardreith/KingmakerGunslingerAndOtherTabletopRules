@@ -138,7 +138,7 @@ namespace KmgLoaderCompatHarness
             yield return FieldsEnd(stage);
 
             // The mode changes between the order and the deed, both ways. One order is at most one attempt, and each attempt is paid.
-            // Into turns without the action for it, the engine itself drops the order. With the action it is carried out.
+            // Whether or not the action for it is there, nothing may be lost, made twice or made free.
             foreach (string label in new[] { "intoTurnsWithoutTheAction", "intoTurns", "outOfTurns" })
             {
                 bool intoTurns = label != "outOfTurns";
@@ -173,7 +173,17 @@ namespace KmgLoaderCompatHarness
                 bool paid = main.CombatState.Cooldown.StandardAction > 0 || CombatControllerInTurns() && !main.HasStandardAction();
                 mode["paid"] = paid;
                 mode["attempts"] = made;
-                Expect((bool)mode["waiting"] && made <= 1 && (made == 1) == paid && (label != "intoTurns" || made == 1), label + ": an order across the change of mode was not settled once and paid once");
+                Expect((bool)mode["waiting"] && made <= 1 && (made == 1) == paid, label + ": an order across the change of mode was not settled once and paid once");
+                // The engine drops a waiting order as the mode changes. A new order in the new mode is one paid attempt.
+                if (made == 0)
+                {
+                    if (!intoTurns) Ready(main);
+                    UnitUseAbility again = ClickBreakFree(stage, main);
+                    yield return Running("the new order", () => again != null && again.IsFinished, 15);
+                    yield return GameFrames(10);
+                    mode["newOrder"] = new JObject { ["attempts"] = TraceCount("break-free", main) - before, ["hasStandard"] = main.HasStandardAction(), ["standardCooldown"] = Math.Round(main.CombatState.Cooldown.StandardAction, 2) };
+                    Expect((int)mode["newOrder"]["attempts"] == 1 && (main.CombatState.Cooldown.StandardAction > 0 || CombatControllerInTurns() && !main.HasStandardAction()), label + ": the new order was not one paid attempt");
+                }
                 JoinTentacleFight(stage, false);
                 yield return FieldsEnd(stage);
             }
@@ -381,7 +391,7 @@ namespace KmgLoaderCompatHarness
                     foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
                     strong = stage.Fields.Single();
                     for (int i = 0; i < 9; i++) TentacleTrace.FieldSeeds.Enqueue(Seed(20));
-                    yield return Running("sixteen seconds", WaitSeconds(16), 40);
+                    yield return Running("thirty seconds", WaitSeconds(30), 60); // late enough that the weaker field still has rounds left afterwards
                     foreach (object wait in ConjureWeaker(stage, 20, made => weak = made)) yield return wait;
                 }
                 else
@@ -456,6 +466,81 @@ namespace KmgLoaderCompatHarness
             slot.RemoveItem();
             Game.Instance.Player.Inventory.Remove(item);
             if (made != null) made(field);
+        }
+
+        // ---- Progress review: one attempt per six seconds outside combat, whoever holds ------------------------------------------
+
+        private IEnumerable<object> TentacleRetry(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["retry"] = row;
+            UnitEntityData main = stage.Main, other = SpawnFriendly("TentacleOther", stage.Centre + Vector3.Cross(Vector3.up, stage.Away) * 1.5f);
+            other.IsBrainActive = false;
+            other.Stats.HitPoints.BaseValue = 300;
+            stage.Foe.Destroy();
+            yield return Running("a peaceful room", () => other.IsInState && !stage.Foe.IsInState, 15);
+            foreach (UnitEntityData unit in new[] { stage.Caster, main, other }) unit.CombatState.LeaveCombat();
+            Game.Instance.Player.UpdateIsInCombat();
+            Func<UnitEntityData, MechanicActionBarSlotAbility> button = unit => new MechanicActionBarSlotAbility { Unit = unit, Ability = new AbilityData(unit.Descriptor.Abilities.GetAbility(stage.BreakFree)) };
+            Func<UnitEntityData, double> last = unit => (double)TentacleTrace.Events.Last(value => (string)value["event"] == "break-free" && (string)value["unit"] == unit.UniqueId)["gameSeconds"];
+            TentacleTrace.EscapeSeeds.Clear();
+            for (int i = 0; i < 12; i++) TentacleTrace.EscapeSeeds.Enqueue(Seed(2));
+
+            // A holds both. The first fails at time zero. The stronger B takes over a second later.
+            foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+            AreaEffectEntityData weaker = stage.Fields.Single();
+            UnitUseAbility order = ClickBreakFree(stage, main);
+            yield return Running("the first attempt", () => order != null && order.IsFinished, 15);
+            yield return GameFrames(5);
+            double zero = last(main);
+            yield return Running("a second", () => Now() >= zero + 1, 10);
+            stage.Book.AddCasterLevel();
+            stage.Book.AddCasterLevel();
+            stage.Book.Rest();
+            TentacleTrace.FieldSeeds.Enqueue(Seed(20));
+            Rulebook.Trigger(new RuleCastSpell(stage.Book.GetMemorizedSpells(4).First(value => value.Spell != null && ReferenceEquals(value.Spell.Blueprint, stage.Spell)).Spell, new TargetWrapper(stage.Centre)));
+            yield return FieldStarts(stage, 2);
+            yield return GameFrames(5);
+            AreaEffectEntityData stronger = stage.Fields.Single(area => !ReferenceEquals(area, weaker));
+            Func<UnitEntityData, bool> inB = unit => OnUnit(unit, stage.Held)?.SourceAreaEffectId == stronger.UniqueId;
+            button(main).OnClick();
+            yield return GameFrames(10);
+            var taken = new JObject { ["inCombat"] = main.IsInCombat, ["heldByTheStronger"] = inB(main) && inB(other), ["secondsSinceTheAttempt"] = Math.Round(Now() - zero, 3), ["buttonActive"] = button(main).IsPossibleActive, ["attempts"] = TraceCount("break-free", main), ["otherMayTry"] = button(other).IsPossibleActive };
+            row["afterTheTakeover"] = taken;
+            button(other).OnClick();
+            yield return Running("the other's attempt", () => TraceCount("break-free", other) == 1, 10);
+            double others = last(other);
+            Expect(!(bool)taken["inCombat"] && (bool)taken["heldByTheStronger"] && (double)taken["secondsSinceTheAttempt"] < 5 && !(bool)taken["buttonActive"] && (int)taken["attempts"] == 1 && (bool)taken["otherMayTry"],
+                "a takeover gave a further free attempt, or took one from another creature");
+
+            // The first by its switch, the other by clicking in every frame: the next attempt of each is six seconds after its last one.
+            new MechanicActionBarSlotActivableAbility { Unit = main, ActivatableAbility = main.Descriptor.ActivatableAbilities.Enumerable.First(value => ReferenceEquals(value.Blueprint, stage.Keep)) }.OnClick();
+            int clicks = 0;
+            yield return Running("the next attempts", () =>
+            {
+                if (TraceCount("break-free", other) < 2 && other.Commands.Empty) { button(other).OnClick(); clicks++; }
+                return TraceCount("break-free", main) >= 2 && TraceCount("break-free", other) >= 2;
+            }, 20);
+            double second = last(main);
+            row["nextAttempts"] = new JObject { ["bySwitchAfterSeconds"] = Math.Round(second - zero, 3), ["byClicksAfterSeconds"] = Math.Round(last(other) - others, 3), ["clicks"] = clicks, ["stillHeld"] = inB(main) && inB(other), ["inCombat"] = main.IsInCombat || other.IsInCombat };
+            Expect((bool)row["nextAttempts"]["stillHeld"] && !(bool)row["nextAttempts"]["inCombat"] && second - zero >= 5.999 && second - zero < 6.25 && last(other) - others >= 5.999 && last(other) - others < 6.25 && clicks > 10, "the next free attempt did not come after six seconds");
+
+            // Both fields go and a new one is cast: still the same six seconds, and nothing stays on the creature afterwards.
+            yield return Running("a second", () => Now() >= second + 1, 10);
+            yield return FieldsEnd(stage);
+            Conjure(stage, stage.Caster, stage.Centre, 20);
+            yield return FieldStarts(stage, 1);
+            yield return GameFrames(5);
+            button(main).OnClick();
+            yield return GameFrames(10);
+            var fresh = new JObject { ["held"] = OnUnit(main, stage.Held) != null, ["secondsSinceTheAttempt"] = Math.Round(Now() - second, 3), ["buttonActive"] = button(main).IsPossibleActive, ["attempts"] = TraceCount("break-free", main) };
+            row["afterANewCast"] = fresh;
+            Expect((bool)fresh["held"] && (double)fresh["secondsSinceTheAttempt"] < 5 && !(bool)fresh["buttonActive"] && (int)fresh["attempts"] == 2, "a new cast gave a further free attempt");
+            yield return Running("the rest of the six seconds", () => Now() >= second + 6.1, 20);
+            fresh["activeAgain"] = button(main).IsPossibleActive;
+            fresh["leftOnTheCreature"] = main.FreeformData.HasValue("KMG.BlackTentacles.tried.low") || main.FreeformData.HasValue("KMG.BlackTentacles.tried.high");
+            Expect((bool)fresh["activeAgain"] && !(bool)fresh["leftOnTheCreature"], "the attempt did not return, or its record stayed on the creature");
+            yield return FieldsEnd(stage);
         }
 
         // ---- R6-F14: each effect by itself ---------------------------------------------------------------------------------------
@@ -547,7 +632,7 @@ namespace KmgLoaderCompatHarness
             row["opportunity"] = blows;
             float edge = 6.096f + main.View.Corpulence;
             main.Position = stage.Centre - stage.Away * (edge - 0.4f);
-            foe.Position = stage.Centre - stage.Away * (edge + foe.View.Corpulence + 1.0f);
+            foe.Position = stage.Centre - stage.Away * (edge + foe.View.Corpulence + 0.4f);
             main.Damage = 0;
             Wield(foe, new ItemEntityWeapon(PlainWeapon("StandardLongsword", false)), null);
             JoinTentacleFight(stage, false);

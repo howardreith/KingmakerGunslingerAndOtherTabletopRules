@@ -146,7 +146,7 @@ namespace KmgLoaderCompatHarness
                 foreach (object wait in ClearField(stage)) yield return wait;
             }
             use["deviceFailureSeen"] = failed;
-            Expect(passed, "the rogue never read the scroll");
+            Expect(passed && failed, "the rogue's readings did not include a success and a failure");
             // With the fighter's sheet open the game gives any scroll to a companion who can read it, aimed at the fighter. This scroll
             // must do what a native one does: somebody else reads it, at that reader's own right, for one scroll.
             foreach (object wait in ScrollFromInventory(stage, aimed, soldier, "nativeForTheSoldier", "UseItem", use)) yield return wait;
@@ -277,6 +277,8 @@ namespace KmgLoaderCompatHarness
             row["aiming"] = Game.Instance.SelectedAbilityHandler.Ability != null;
             row["clicked"] = Game.Instance.SelectedAbilityHandler.OnClick(null, stage.Centre, 0);
             foreach (object wait in AwaitField(stage, reader, row)) yield return wait;
+            row["casters"] = new JArray(stage.Fields.Select(area => (object)(area.Context.MaybeCaster == null ? null : area.Context.MaybeCaster.CharacterName)).ToArray());
+            Expect(row["casters"].All(value => (string)value == reader.CharacterName), name + ": somebody else cast the scroll");
             row["scrollsSpent"] = held - Held(scroll);
             JToken[] seen = scrollCasts.Casts.Skip(casts).ToArray();
             row["deviceRolls"] = seen.Count(value => (bool)value["useMagicDeviceRolled"]);

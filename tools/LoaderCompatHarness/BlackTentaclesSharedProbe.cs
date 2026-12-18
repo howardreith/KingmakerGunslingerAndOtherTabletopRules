@@ -181,8 +181,32 @@ namespace KmgLoaderCompatHarness
             lostTarget["fieldLives"] = !over.IsEnded && !over.Destroyed;
             lostTarget["standardCooldown"] = Math.Round(stage.Caster.CombatState.Cooldown.StandardAction, 2);
             Expect((bool)lostTarget["acceptedForTheOtherSpell"] && !(bool)lostTarget["marksATentacleField"] && (bool)lostTarget["waiting"] && (string)lostTarget["result"] == "Interrupt" && lostTarget["message"].Type == JTokenType.String && (bool)lostTarget["fieldLives"] && (double)lostTarget["standardCooldown"] == 0, "an order aimed at another spell ended a tentacle field nobody chose, or cost an action");
+
+            // The other way around: aimed at the tentacles, which end first. The other spell underneath stays, at no cost.
+            Ready(stage.Caster);
+            Func<AreaEffectEntityData[]> greases = () => Game.Instance.State.AreaEffects.All.Where(area => area.Context.SourceAbility != null && area.Context.SourceAbility.AssetGuid == GreaseId).ToArray();
+            yield return Running("the ended spell to go", () => greases().Length == 6, 10);
+            Rulebook.Trigger(new RuleCastSpell(lentGrease, new TargetWrapper(aside))); // takes the place that has just become free
+            yield return Running("one more of the other spell", () => greases().Length == 7, 10);
+            AreaEffectEntityData[] elsewhere_ = greases();
+            Rulebook.Trigger(new RuleCastSpell(lentGrease, new TargetWrapper(under)));
+            yield return Running("the other spell below the field", () => greases().Length == 8, 10);
+            AreaEffectEntityData below = greases().Single(value => !elsewhere_.Contains(value));
+            Vector3 both_ = FreeGround(stage, new[] { below, over }, elsewhere_.Concat(new[] { other }).ToArray());
+            stage.Caster.CombatState.Cooldown.StandardAction = 3f;
+            var reverse = new JObject { ["marksTheTentacles"] = ReferenceEquals(Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesControl").GetMethod("SharedDismissalAt", Any).Invoke(null, new object[] { stage.Caster, both_, null }), over) };
+            row["tentaclesEndBeforeTheAct"] = reverse;
+            var overtaken = new UnitUseAbility(dismiss, new TargetWrapper(both_));
+            stage.Caster.Commands.Run(overtaken);
+            reverse["waiting"] = !overtaken.IsStarted && !overtaken.IsFinished;
             over.ForceEnd();
-            foreach (AreaEffectEntityData filler in filled) filler.ForceEnd();
+            yield return Running("the order's end", () => overtaken.IsFinished, 20);
+            yield return Running("the time of the order", WaitSeconds(4.5), 20);
+            reverse["result"] = overtaken.Result.ToString();
+            reverse["otherSpellLives"] = !below.IsEnded && !below.Destroyed;
+            reverse["standardCooldown"] = Math.Round(stage.Caster.CombatState.Cooldown.StandardAction, 2);
+            Expect((bool)reverse["marksTheTentacles"] && (bool)reverse["waiting"] && (string)reverse["result"] == "Interrupt" && (bool)reverse["otherSpellLives"] && (double)reverse["standardCooldown"] == 0, "an order aimed at the tentacles ended another spell, or cost an action");
+            foreach (AreaEffectEntityData filler in greases()) filler.ForceEnd();
             yield return Running("the field's end", () => stage.Fields.Length == 1 && grease() == null, 15);
             Rulebook.Trigger(new RuleCastSpell(new AbilityData(stage.Caster.Descriptor.Abilities.GetAbility(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(GreaseId))), new TargetWrapper(far)));
             yield return Running("the other spell again", () => grease() != null && !grease().IsEnded, 10);

@@ -69,6 +69,7 @@ namespace KmgLoaderCompatHarness
                 case "numbers": return TentacleScene(TentacleNumbers);
                 case "orders": return TentacleScene(TentacleOrders);
                 case "restraints": return TentacleScene(TentacleRestraints);
+                case "retry": return TentacleScene(TentacleRetry);
                 case "effects": return TentacleScene(TentacleEffects);
                 case "shared": return TentacleScene(TentacleShared);
                 case "icons": return TentacleScene(TentacleIcons);

@@ -205,6 +205,46 @@ namespace KmgLoaderCompatHarness
                     Expect(!(bool)row[name]["reloadOffered"] && !(bool)row[name]["lightningOffered"] && (int)row[name]["cartridgesSpent"] == 0 && (int)row[name]["gritSpent"] == 0 && !(bool)row[name]["lightningAllowanceUsed"], name + ": a held gunslinger loaded, or the refusal cost something");
                 Expect((int)row["freeLoaded"]["roundsFired"] > 1 && (int)row["freeLoaded"]["cartridgesSpent"] >= 1 && (int)row["freeEmpty"]["cartridgesSpent"] >= 1 && (int)row["freeEmpty"]["roundsFired"] >= 1, "the same gunslinger does not reload when free: the control failed");
 
+                // Gun Twirling with Quick Draw holsters the other pistol to free the loading hand. Held, there is no such hand.
+                HandlingFeats(gunner);
+                foreach (string name in new[] { "heldTwirling", "freeTwirling" })
+                {
+                    bool held = name == "heldTwirling";
+                    var twirl = new JObject();
+                    row[name] = twirl;
+                    ItemEntityWeapon drawn = Equip(gunner, Firearm("Pistol")), beside = new ItemEntityWeapon(Firearm("Pistol"));
+                    gunner.Body.SecondaryHand.InsertItem(beside);
+                    gunner.View.HandsEquipment.UpdateAll();
+                    SetRounds(drawn, false);
+                    SetRounds(beside, true);
+                    SelectionToggle(gunner).IsOn = false;
+                    supplies.Exactly(0, 0, 20);
+                    gunner.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
+                    if (held) { Conjure(stage, stage.Caster, stage.Centre, 20); yield return Running("the hold", () => OnUnit(gunner, stage.Held) != null, 10); }
+                    Ready(gunner);
+                    yield return Running("the pistols in hand", WaitSeconds(0.6), 10);
+                    int grit = Grit(gunner);
+                    var twirling = new AbilityData(gunner.Descriptor.Abilities.GetAbility(reload));
+                    twirl["held"] = OnUnit(gunner, stage.Held) != null;
+                    twirl["reloadOffered"] = twirling.IsAvailableForCast;
+                    var loads = new UnitUseAbility(twirling, gunner);
+                    gunner.Commands.Run(loads);
+                    yield return Running("the reload", () => loads.IsFinished && (loads.ExecutionProcess == null || loads.ExecutionProcess.IsEnded), 20);
+                    yield return Running("a moment more", WaitSeconds(0.5), 10);
+                    twirl["result"] = loads.Result.ToString();
+                    twirl["rounds"] = (int)ItemProof(drawn)["loadedRounds"];
+                    twirl["cartridgesSpent"] = 20 - (int)supplies.Counts()["paperCartridges"];
+                    twirl["gritSpent"] = grit - Grit(gunner);
+                    twirl["bothPistolsInHand"] = ReferenceEquals(gunner.Body.PrimaryHand.MaybeItem, drawn) && ReferenceEquals(gunner.Body.SecondaryHand.MaybeItem, beside);
+                    twirl["standardCooldown"] = Math.Round(gunner.CombatState.Cooldown.StandardAction, 2);
+                    twirl["moveCooldown"] = Math.Round(gunner.CombatState.Cooldown.MoveAction, 2);
+                    gunner.Commands.InterruptAll(true);
+                    if (held) yield return FieldsEnd(stage);
+                }
+                Expect(!(bool)row["heldTwirling"]["reloadOffered"] && (int)row["heldTwirling"]["rounds"] == 0 && (int)row["heldTwirling"]["cartridgesSpent"] == 0 && (int)row["heldTwirling"]["gritSpent"] == 0 && (bool)row["heldTwirling"]["bothPistolsInHand"] &&
+                    (double)row["heldTwirling"]["standardCooldown"] == 0 && (double)row["heldTwirling"]["moveCooldown"] == 0, "a held gunslinger loaded with Gun Twirling, or the refusal cost something");
+                Expect((bool)row["freeTwirling"]["reloadOffered"] && (int)row["freeTwirling"]["rounds"] == 1 && (int)row["freeTwirling"]["cartridgesSpent"] == 1, "the same gunslinger does not load with Gun Twirling when free: the control failed");
+
                 // A reload that was legal when it was ordered.
                 var pending = new JObject();
                 row["orderedBeforeTheHold"] = pending;
@@ -547,7 +587,15 @@ namespace KmgLoaderCompatHarness
                 unit.Stats.HitPoints.BaseValue = 400;
                 crowd.Add(unit);
             }
-            yield return Running("the crowd", () => crowd.All(unit => unit.IsInState), 30);
+            var reserve = new List<UnitEntityData>();
+            for (int i = 0; i < 10; i++)
+            {
+                UnitEntityData unit = SpawnHostile(stage.Main, stage.Centre - stage.Away * 13f + Vector3.Cross(Vector3.up, stage.Away) * (i - 4.5f) * 0.8f);
+                unit.IsBrainActive = false;
+                unit.Stats.HitPoints.BaseValue = 400;
+                reserve.Add(unit);
+            }
+            yield return Running("the crowd", () => crowd.Concat(reserve).All(unit => unit.IsInState), 30);
             Func<JObject> counts = () => new JObject { ["meshes"] = Resources.FindObjectsOfTypeAll<Mesh>().Count(value => value.name.StartsWith("KMG_BlackTentacles", StringComparison.Ordinal)), ["views"] = (int)ProductStatic(TentacleViews, "OpenCount") };
             foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
             AreaEffectEntityData area = stage.Fields.Single();
@@ -566,6 +614,36 @@ namespace KmgLoaderCompatHarness
             yield return Running("a look at the crowd", WaitSeconds(1.5), 10);
             film.End();
             film = null;
+
+            // What a crowd in one field costs.
+            tentacles.Own("cost hooks", TentacleCost.Remove);
+            TentacleCost.Install(stage.Runtime);
+            TentacleCost.Reset();
+            int start = Time.frameCount;
+            yield return GameFrames(200);
+            JObject cost = TentacleCost.Read(Time.frameCount - start);
+            TentacleCost.Remove();
+            cost["held"] = HeldIn(stage, area).Length;
+            row["cost"] = cost;
+            Expect((int)cost["held"] > 16 && (double)cost["totalMsPerFrame"] < 5, "a crowd in one field costs more than five milliseconds a frame");
+
+            // Ten leave and ten others take their places in the same frame, while the coils of the first are still sinking.
+            Func<System.Collections.ICollection> grips = () => (System.Collections.ICollection)ViewOf(area).GetType().GetField("_grips", Any).GetValue(ViewOf(area));
+            for (int i = 0; i < 10; i++)
+            {
+                Vector3 place = crowd[10 + i].Position;
+                crowd[10 + i].Position = reserve[i].Position;
+                reserve[i].Position = place;
+            }
+            yield return GameFrames(4);
+            bool replaced = agree("replacedWhileTheOldCoilsSink");
+            string[] shownNow = ShownIn(area);
+            var swap = (JObject)row["replacedWhileTheOldCoilsSink"];
+            swap["newcomersShown"] = reserve.Count(unit => shownNow.Contains(unit.UniqueId));
+            swap["leaversShown"] = Enumerable.Range(10, 10).Count(i => shownNow.Contains(crowd[i].UniqueId));
+            swap["coilsDrawn"] = grips().Count;
+            Expect(replaced && (int)swap["newcomersShown"] == 10 && (int)swap["leaversShown"] == 0 && (int)swap["coilsDrawn"] >= (int)swap["held"] + 10, "a creature caught while other coils were still sinking is not shown held, or one that left is");
+            yield return Running("the old coils to go", () => grips().Count == HeldIn(stage, area).Length, 10);
 
             // Another effect takes the restraint away; a creature walks out; one is removed from the game for good.
             OnUnit(crowd[0], stage.Held).Remove();

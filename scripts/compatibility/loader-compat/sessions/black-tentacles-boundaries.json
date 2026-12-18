@@ -104,6 +104,39 @@
           }
         ]
       }
+    },
+    {
+      "label": "black-tentacles-retry",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-retry",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "scene": "retry"
+            }
+          }
+        ]
+      }
     }
   ]
 }
