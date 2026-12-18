@@ -237,7 +237,12 @@ namespace KmgLoaderCompatHarness
         private Vector3 focus;
 
         /// <summary>Keeps the game camera on one spot; turn starts and unit selection would move it.</summary>
-        private void Update() { if (rig != null) rig.ScrollToImmediately(focus); }
+        private void Update()
+        {
+            if (rig != null) rig.ScrollToImmediately(focus);
+            // The fixture's save has seen none of the game's tutorials; their windows would cover the film.
+            if (Time.frameCount % 5 == 0) foreach (var hint in FindObjectsOfType<Kingmaker.UI.Tooltip.TutorialWindow>()) hint.gameObject.SetActive(false);
+        }
 
         internal static ScreenRecorder Begin(string directory, CameraRig rig, Vector3 focus)
         {

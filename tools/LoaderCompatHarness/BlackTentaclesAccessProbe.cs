@@ -9,6 +9,7 @@ using Kingmaker.Blueprints.Items.Equipment;
 using Kingmaker.Blueprints.Loot;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Newtonsoft.Json.Linq;
+using UnityEngine;
 
 namespace KmgLoaderCompatHarness
 {
@@ -67,6 +68,117 @@ namespace KmgLoaderCompatHarness
             }
             Expect((int)row["scroll"]["cost"] == 700 && (int)row["scroll"]["casterLevel"] == 7 && (bool)row["scroll"]["ability"], "the scroll is wrong");
             yield break;
+        }
+
+        private static JObject Offered(BlueprintAbility spell)
+        {
+            return new JObject
+            {
+                ["state"] = (string)ProductStatic(TentacleAccess_, "State"), ["open"] = (bool)ProductStatic(TentacleAccess_, "Open"),
+                ["listEntries"] = ResourcesLibrary.GetBlueprints<BlueprintSpellList>().Where(value => value.SpellsByLevel != null).Sum(value => value.SpellsByLevel.Where(level => level != null && level.Spells != null).Sum(level => level.Spells.Count(one => ReferenceEquals(one, spell)))),
+                ["links"] = spell.ComponentsArray.Count(value => value is SpellListComponent),
+                ["choices"] = ResourcesLibrary.GetBlueprints<BlueprintParametrizedFeature>().Count(value => value.BlueprintParameterVariants != null && value.BlueprintParameterVariants.Contains(spell)),
+                ["stockRows"] = ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Items.BlueprintSharedVendorTable>().Where(value => value.ComponentsArray != null).Sum(value => value.ComponentsArray.Count(one => one.name == "$KMG_BlackTentacles_ScrollStock"))
+            };
+        }
+
+        /// <summary>
+        /// BT30's collisions. An imitation of another mod's spell is put into this process's data, and the product's own
+        /// startup publication is run again: with a name only, on a class list, as a variant, through a class feature, and with
+        /// a list that breaks halfway. A field cast before all that goes on as usual.
+        /// </summary>
+        private IEnumerable<object> TentacleCollision(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["collision"] = row;
+            stage.Foe.Stats.AdditionalCMD.BaseValue += 60;
+            Type access = Product(TentacleAccess_);
+            var library = (LibraryScriptableObject)ProductStatic("KingmakerGunslinger.Bootstrap.BlueprintBootstrap", "Library");
+            object set = stage.Runtime.GetProperty("Blueprints", Any).GetValue(null, null);
+            var found = new object[] { null };
+            Product("KingmakerGunslinger.Bootstrap.ModContext").GetMethod("TryGet", Any).Invoke(null, found);
+            Action publish = () =>
+            {
+                access.GetMethod("Withdraw", Any).Invoke(null, null);
+                access.GetMethod("Publish", Any).Invoke(null, new[] { found[0], library, set });
+            };
+            var checker = (Kingmaker.UnitLogic.Abilities.Components.Base.IAbilityCasterChecker)stage.Spell.ComponentsArray.First(value => value.GetType().Name == "BlackTentaclesAccessChecker");
+            BlueprintAbility donor = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("5bdc37e4acfa209408334326076a43bc");
+            Func<string, string, BlueprintAbility> imitate = (name, guid) =>
+            {
+                BlueprintAbility other = UnityEngine.Object.Instantiate(donor);
+                other.name = name;
+                typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any).SetValue(other, guid);
+                return other;
+            };
+            BlueprintAbility foreign = imitate("OtherMod_BlackTentacles", "00000000000000000000000000b1ac01"), parent = imitate("OtherMod_Shapes", "00000000000000000000000000b1ac02");
+            BlueprintSpellList wizard = ResourcesLibrary.TryGetBlueprint<BlueprintSpellList>("ba0401fdeb4062f40a7aa95b6f07fe89");
+            BlueprintCharacterClass magus = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("45a4607686d96a1498891b3286121780");
+            SpellLevelList fourth = wizard.SpellsByLevel.Single(value => value.SpellLevel == 4), magusFourth = magus.Spellbook.SpellList.SpellsByLevel.Single(value => value.SpellLevel == 4);
+            BlueprintFeatureBase feature = ResourcesLibrary.GetBlueprints<BlueprintProgression>().SelectMany(value => value.LevelEntries).SelectMany(value => value.Features).First(value => value is BlueprintFeature && value.ComponentsArray != null);
+            BlueprintComponent[] featureBefore = feature.ComponentsArray;
+            Action clean = () =>
+            {
+                fourth.Spells.Remove(foreign);
+                fourth.Spells.Remove(parent);
+                foreign.Parent = null;
+                feature.ComponentsArray = featureBefore;
+                magusFourth.SpellLevel = 4;
+                library.BlueprintsByAssetId.Remove(foreign.AssetGuid);
+            };
+            tentacles.Own("the imitated mod", () =>
+            {
+                clean();
+                publish();
+                UnityEngine.Object.Destroy(foreign);
+                UnityEngine.Object.Destroy(parent);
+            });
+
+            foreach (object wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
+            TentacleTrace.SteadyFieldSeed = Seed(10);
+            Expect(OnUnit(stage.Main, stage.Held) != null, "the fixture needs the ally held");
+            JObject before = Offered(stage.Spell);
+            row["before"] = before;
+            Expect((bool)before["open"] && (int)before["listEntries"] > 2 && (int)before["links"] == (int)before["listEntries"] && (int)before["stockRows"] == 1, "the fixture needs the spell on offer");
+            var cases = new Dictionary<string, Action>
+            {
+                { "nameOnly", () => { } },
+                { "onAClassList", () => fourth.Spells.Add(foreign) },
+                { "asAVariant", () => { foreign.Parent = parent; fourth.Spells.Add(parent); } },
+                { "throughAFeature", () =>
+                    {
+                        var grant = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.FactLogic.AddFacts>();
+                        grant.Facts = new Kingmaker.Blueprints.Facts.BlueprintUnitFact[] { foreign };
+                        feature.ComponentsArray = featureBefore.Concat(new BlueprintComponent[] { grant }).ToArray();
+                    } },
+                { "brokenHalfway", () => { library.BlueprintsByAssetId.Remove(foreign.AssetGuid); magusFourth.SpellLevel = 44; } }
+            };
+            foreach (KeyValuePair<string, Action> one in cases)
+            {
+                library.BlueprintsByAssetId[foreign.AssetGuid] = foreign;
+                one.Value();
+                publish();
+                int dice = TraceCount("field-die", null);
+                yield return Running("a round of the field already out", () => TraceCount("field-die", null) > dice, 20);
+                yield return GameFrames(5);
+                JObject seen = Offered(stage.Spell);
+                stage.Book.Rest();
+                seen["casterMayCast"] = checker.CorrectCaster(stage.Caster);
+                seen["reason"] = checker.GetReason();
+                seen["allyStillHeld"] = OnUnit(stage.Main, stage.Held) != null;
+                seen["othersSpellUntouched"] = one.Key != "onAClassList" || fourth.Spells.Contains(foreign);
+                row[one.Key] = seen;
+                bool stays = one.Key == "nameOnly";
+                string state = stays ? "available" : one.Key == "brokenHalfway" ? "failed" : "stood aside";
+                Expect((string)seen["state"] == state && (bool)seen["open"] == stays && (bool)seen["casterMayCast"] == stays && (int)seen["listEntries"] == (stays ? (int)before["listEntries"] : 0) &&
+                    (int)seen["links"] == (int)seen["listEntries"] && (int)seen["choices"] == (stays ? (int)before["choices"] : 0) && (int)seen["stockRows"] == 1 && (bool)seen["othersSpellUntouched"], one.Key + ": the spell was offered or withdrawn wrongly");
+                Expect((bool)seen["allyStillHeld"] && (stays || ((string)seen["reason"]).IndexOf(state == "failed" ? "could not be set up" : "Another mod", StringComparison.Ordinal) >= 0), one.Key + ": the field already out changed, or the refusal names the wrong cause");
+                clean();
+            }
+            publish();
+            JObject after = Offered(stage.Spell);
+            row["after"] = after;
+            Expect(JToken.DeepEquals(before, after), "the spell did not come back exactly as it was");
         }
     }
 }

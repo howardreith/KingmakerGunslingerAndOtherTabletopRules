@@ -134,12 +134,12 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     }
                     if (light)
                     {
-                        pixels[y * Width + x] = new Color(0.20f, 0.17f, 0.42f) * (edge * (0.55f + 0.45f * mottle) * (0.35f + 0.65f * v)) +
+                        pixels[y * Width + x] = new Color(0.20f, 0.18f, 0.29f) * (edge * (0.55f + 0.45f * mottle) * (0.35f + 0.65f * v)) +
                             new Color(0.10f, 0.07f, 0.13f) * Mathf.Max(0, cup) * 0.5f;
                         continue;
                     }
                     Color skin = Color.Lerp(new Color(0.030f, 0.028f, 0.040f), new Color(0.085f, 0.080f, 0.120f), 0.65f * mottle + 0.35f * fold);
-                    skin += new Color(0.10f, 0.095f, 0.20f) * edge * (0.5f + 0.5f * mottle);
+                    skin += new Color(0.10f, 0.097f, 0.145f) * edge * (0.5f + 0.5f * mottle);
                     skin += new Color(0.02f, 0.02f, 0.035f) * back;
                     skin = Color.Lerp(skin, new Color(0.16f, 0.12f, 0.17f), 0.6f * belly);
                     skin += new Color(0.20f, 0.15f, 0.19f) * cup * 0.8f;

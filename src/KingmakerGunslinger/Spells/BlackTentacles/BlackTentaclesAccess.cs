@@ -57,6 +57,16 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         /// <summary>Whether the spell can be newly learned and cast in this session.</summary>
         internal static bool Open { get; private set; }
         internal static string State { get; private set; } = "pending";
+        /// <summary>What a character who already knows the spell is told when it can't be cast.</summary>
+        internal static string ClosedReason
+        {
+            get
+            {
+                if (State == "stood aside") return "Another mod adds its own Black Tentacles, so this version can't be cast.";
+                if (State == "off") return "Black Tentacles is off. You can turn it on in the mod's settings and restart the game.";
+                return "Black Tentacles could not be set up in this session. The mod's log says why.";
+            }
+        }
 
         internal static void Publish(ModContext context, LibraryScriptableObject library, BlackTentaclesBlueprintSet set)
         {

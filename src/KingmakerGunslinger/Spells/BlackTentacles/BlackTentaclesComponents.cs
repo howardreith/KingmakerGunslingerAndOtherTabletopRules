@@ -52,7 +52,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     public sealed class BlackTentaclesAccessChecker : BlueprintComponent, IAbilityCasterChecker
     {
         public bool CorrectCaster(UnitEntityData caster) { return BlackTentaclesAccess.Open; }
-        public string GetReason() { return "Black Tentacles is off. You can turn it on in the mod's settings and restart the game."; }
+        public string GetReason() { return BlackTentaclesAccess.ClosedReason; }
     }
 
     /// <summary>The restraint's own logic. Its penalties are ordinary native components beside it.</summary>
