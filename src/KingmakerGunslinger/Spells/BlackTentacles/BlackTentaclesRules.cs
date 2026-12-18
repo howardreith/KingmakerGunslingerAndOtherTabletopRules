@@ -53,11 +53,21 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return faces < 0 ? 0 : faces > 20 ? 20 : faces;
         }
 
-        /// <summary>The method with more winning faces. The combat maneuver wins a tie. Consumes no dice.</summary>
-        internal static TentacleEscapeMethod ChooseEscape(int maneuverBonus, int mobilityBonus, int defense)
+        /// <summary>
+        /// Winning faces of a native skill check once every effect on that check has spoken: its final bonus, a bonus the
+        /// engine adds only when it turns a failure into a success, taking 10 when that succeeds, and a fixed outcome.
+        /// </summary>
+        internal static int SkillFaces(int bonus, int successBonus, bool takesTen, bool? fixedOutcome, int difficulty)
         {
-            return SkillFaces(mobilityBonus, defense) > ManeuverFaces(maneuverBonus, defense)
-                ? TentacleEscapeMethod.Mobility : TentacleEscapeMethod.CombatManeuver;
+            if (fixedOutcome.HasValue) return fixedOutcome.Value ? 20 : 0;
+            if (takesTen && 10 + bonus >= difficulty) return 20;
+            return System.Math.Max(SkillFaces(bonus, difficulty), SkillFaces(bonus + successBonus, difficulty));
+        }
+
+        /// <summary>The method with more winning faces. The combat maneuver wins a tie. Consumes no dice.</summary>
+        internal static TentacleEscapeMethod ChooseEscape(int maneuverFaces, int mobilityFaces)
+        {
+            return mobilityFaces > maneuverFaces ? TentacleEscapeMethod.Mobility : TentacleEscapeMethod.CombatManeuver;
         }
     }
 }

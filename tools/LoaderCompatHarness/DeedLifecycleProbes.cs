@@ -522,6 +522,7 @@ namespace KmgLoaderCompatHarness
                     case "deadeyeCost": routine = DeadeyeCost(); break;
                     case "deadeyeRearming": routine = DeadeyeRearming(); break;
                     case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
+                    case "blackTentaclesResidue": routine = BlackTentaclesResidue(); break;
                     case "magicCircleScroll": routine = MagicCircleScroll(); break;
                     case "magicCircleScrollResidue": routine = MagicCircleScrollResidue(); break;
                     default: return Verdict("unknown deed lifecycle script " + script);
@@ -567,6 +568,7 @@ namespace KmgLoaderCompatHarness
 
             var releases = new List<KeyValuePair<string, Action>>
             {
+                new KeyValuePair<string, Action>("black tentacles resources", tentacles.ReleaseAll),
                 new KeyValuePair<string, Action>("magic circle scroll state", ReleaseMagicCircleScroll),
                 new KeyValuePair<string, Action>("native projectile reader", ReleaseProjectileReader),
                 new KeyValuePair<string, Action>("projectile camera", RestoreProjectileCamera),

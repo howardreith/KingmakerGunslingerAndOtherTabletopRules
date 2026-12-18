@@ -19,7 +19,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         void End(TentacleField field);
         /// <summary>True on the first sight of a field that was restored rather than cast in this session.</summary>
         bool TakeRestored(TentacleField field);
-        TentacleCasterTurn CasterTurn(TentacleField field);
+        /// <summary>The caster's standing, and while waiting the game time at which that turn is expected to begin.</summary>
+        TentacleCasterTurn CasterTurn(TentacleField field, out long expectedTurn);
         /// <summary>Living, reachable and inside. Null while the engine cannot answer yet (a view still being rebuilt).</summary>
         bool? Inside(TentacleField field, string unit);
         int RollD20();
@@ -129,15 +130,20 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
 
         /// <summary>
-        /// Without initiative the round opens every six seconds of game time. In the turn order it opens when the caster's
-        /// turn begins. If that turn never comes for a whole extra round, the game-time schedule takes over.
+        /// Every opportunity owns one six-second window, counted from the cast and never moved. Without initiative it opens
+        /// as its window begins. In the turn order it waits for the caster's turn as long as that turn still falls inside
+        /// the window, and opens at once when it no longer does. Delays, mode changes and a lost place in the order can
+        /// therefore move an opportunity within its window but never lose, add or bunch one.
         /// </summary>
         internal static bool Due(ITentacleWorld world, TentacleField field)
         {
-            switch (world.CasterTurn(field))
+            long expectedTurn;
+            switch (world.CasterTurn(field, out expectedTurn))
             {
                 case TentacleCasterTurn.Acting: return world.Now >= field.NextPulse - TurnSlackTicks;
-                case TentacleCasterTurn.Waiting: return world.Now >= field.NextPulse + TentacleField.RoundTicks;
+                case TentacleCasterTurn.Waiting:
+                    return world.Now >= field.NextPulse &&
+                        System.Math.Max(expectedTurn, world.Now) >= field.NextPulse + TentacleField.RoundTicks - TurnSlackTicks;
                 default: return world.Now >= field.NextPulse;
             }
         }
@@ -156,10 +162,9 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 return true;
             }
             if (!Due(world, field)) return false;
-            long next = field.NextPulse + TentacleField.RoundTicks;
-            // In the turn order the next round is measured from this turn; otherwise the original cadence is kept.
-            if (world.CasterTurn(field) == TentacleCasterTurn.Acting || next <= world.Now) next = world.Now + TentacleField.RoundTicks;
-            field.OpenRound(field.Round + 1, world.RollD20(), next);
+            // A jump of game time past whole windows skips them; they are not made up in a burst.
+            long skipped = System.Math.Max(0, (world.Now - field.NextPulse) / TentacleField.RoundTicks);
+            field.OpenRound(field.Round + 1 + (int)skipped, world.RollD20(), field.NextPulse + (skipped + 1) * TentacleField.RoundTicks);
             return true;
         }
 

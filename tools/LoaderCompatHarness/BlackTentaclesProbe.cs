@@ -41,23 +41,40 @@ namespace KmgLoaderCompatHarness
         internal static readonly JArray Events = new JArray();
         internal static readonly Queue<int> FieldSeeds = new Queue<int>(), EscapeSeeds = new Queue<int>();
         private static HarmonyInstance harmony;
+        private static readonly List<MethodInfo> Patched = new List<MethodInfo>();
+        private static int defense;
 
-        internal static void Install(Type runtime)
+        /// <summary>Product methods that still carry this reader's hooks, read from the patcher itself.</summary>
+        internal static int HooksLeft
+        {
+            get
+            {
+                HarmonyInstance reader = HarmonyInstance.Create(Id + ".reader");
+                return Patched.Count(method => { Patches info = reader.GetPatchInfo(method); return info != null && info.Owners.Contains(Id); });
+            }
+        }
+
+        /// <param name="stopAfter">A fault drill: throw after this many methods, leaving a partial installation.</param>
+        internal static void Install(Type runtime, int stopAfter = int.MaxValue)
         {
             Events.Clear();
             FieldSeeds.Clear();
             EscapeSeeds.Clear();
+            Patched.Clear();
             harmony = HarmonyInstance.Create(Id);
             Type world = runtime.GetNestedType("World", BindingFlags.NonPublic);
             Action<Type, string, string, string> patch = (type, method, before, after) =>
             {
                 MethodInfo target = type.GetMethod(method, BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
                 if (target == null) throw new MissingMethodException(type.FullName, method);
+                if (Patched.Count >= stopAfter) throw new InvalidOperationException("deliberate setup fault after " + Patched.Count + " hooks");
+                Patched.Add(target);
                 harmony.Patch(target, before == null ? null : new HarmonyMethod(typeof(TentacleTrace).GetMethod(before, Own)),
                     after == null ? null : new HarmonyMethod(typeof(TentacleTrace).GetMethod(after, Own)));
             };
             patch(world, "RollD20", "BeforeField", "AfterField");
-            patch(world, "Check", null, "AfterCheck");
+            patch(runtime, "Defense", null, "AfterDefense");
+            patch(world, "Check", "BeforeCheck", "AfterCheck");
             patch(world, "Grab", null, "AfterGrab");
             patch(world, "Tighten", null, "AfterTighten");
             patch(world, "Release", null, "AfterRelease");
@@ -114,17 +131,25 @@ namespace KmgLoaderCompatHarness
 
         private static void BeforeField() { if (FieldSeeds.Count > 0) UnityEngine.Random.InitState(FieldSeeds.Dequeue()); }
         private static void AfterField(int __result) { Add("field-die", null, null)["natural"] = __result; }
+        private static void AfterDefense(int __result) { defense = __result; }
+        private static void BeforeCheck() { defense = int.MinValue; }
         private static void AfterCheck(object __0, string __1, int __2, bool __3, bool __result)
         {
             JObject row = Add("check", __0, __1);
             row["dieUsed"] = __2;
             row["maintaining"] = __3;
+            if (defense != int.MinValue) row["cmd"] = defense;
             row["success"] = __result;
         }
         private static void AfterGrab(object __0, string __1, int __2, bool __result) { JObject row = Add("grab", __0, __1); row["generation"] = __2; row["applied"] = __result; }
         private static void AfterTighten(object __0, string __1) { Add("tighten", __0, __1); }
         private static void AfterRelease(object __0, string __1, object __2) { Add("release", __0, __1)["reason"] = __2.ToString(); }
-        private static void AfterDamage(object __0, string __1) { Add("damage", __0, __1); }
+        private static void AfterDamage(object __0, string __1)
+        {
+            JObject row = Add("damage", __0, __1);
+            UnitEntityData victim = Game.Instance.State.Units.FirstOrDefault(value => value != null && value.UniqueId == __1);
+            if (victim != null) row["hitPointsAfter"] = victim.HPLeft;
+        }
         private static void BeforeStruggle() { if (EscapeSeeds.Count > 0) UnityEngine.Random.InitState(EscapeSeeds.Dequeue()); }
         private static void AfterStruggle(UnitEntityData __0, object __result)
         {
@@ -146,6 +171,8 @@ namespace KmgLoaderCompatHarness
         private MethodInfo encode;
         private int priorCapture;
         internal int Frames { get; private set; }
+        internal static int Live { get; private set; }
+        private bool ended;
         internal readonly JArray Marks = new JArray();
         private CameraRig rig;
         private Vector3 focus;
@@ -164,6 +191,7 @@ namespace KmgLoaderCompatHarness
                 .GetMethod("EncodeToJPG", new[] { typeof(Texture2D), typeof(int) });
             recorder.priorCapture = Time.captureFramerate;
             Time.captureFramerate = 30;
+            Live++;
             recorder.StartCoroutine(recorder.Record());
             return recorder;
         }
@@ -191,6 +219,9 @@ namespace KmgLoaderCompatHarness
 
         internal void End()
         {
+            if (ended) return;
+            ended = true;
+            Live--;
             StopAllCoroutines();
             Time.captureFramerate = priorCapture;
             if (pixels != null) Destroy(pixels);
@@ -202,6 +233,50 @@ namespace KmgLoaderCompatHarness
     {
         private const string TentacleRuntime = "KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesRuntime";
         private const string TentacleViews = "KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesView";
+        /// <summary>Everything the Black Tentacles script has taken; the harness's own release path gives it back.</summary>
+        private readonly OwnedResources tentacles = new OwnedResources();
+        /// <summary>The fixture as the first script of this launch found it, for the residue step.</summary>
+        private static JObject tentacleIntake;
+
+        private static JObject TentacleFixtureState()
+        {
+            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
+            return new JObject
+            {
+                ["turnBased"] = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue, ["cameraScrolls"] = SettingsRoot.Instance.CameraScrollToCurrentUnit.CurrentValue,
+                ["captureFramerate"] = Time.captureFramerate, ["activeBrains"] = Game.Instance.State.Units.Count(unit => unit != null && unit.IsBrainActive),
+                ["mainHitPoints"] = main.Stats.HitPoints.BaseValue, ["mainX"] = Math.Round(main.Position.x, 2), ["mainZ"] = Math.Round(main.Position.z, 2)
+            };
+        }
+
+        /// <summary>
+        /// Runs after an interrupted script, in the same launch: nothing of it may be left. Reads the patcher, the recorder,
+        /// the settings, the brains, the main character, the field and its buffs.
+        /// </summary>
+        private IEnumerator<object> BlackTentaclesResidue()
+        {
+            Type runtime = Product(TentacleRuntime);
+            object set = runtime.GetProperty("Blueprints", Any).GetValue(null, null);
+            // An ended area leaves the game on its next live tick.
+            yield return Until("the ended field to leave the game", () => ((AreaEffectEntityData[])runtime.GetMethod("ActiveAreas", Any).Invoke(null, null)).Length == 0, 15);
+            yield return GameFrames(60);
+            var held = (BlueprintBuff)Member(set, "Held");
+            var terrain = (BlueprintBuff)Member(set, "Terrain");
+            var row = new JObject
+            {
+                ["intake"] = tentacleIntake, ["now"] = TentacleFixtureState(), ["hooksLeft"] = TentacleTrace.HooksLeft, ["recordersLive"] = ScreenRecorder.Live,
+                ["fields"] = ((AreaEffectEntityData[])runtime.GetMethod("ActiveAreas", Any).Invoke(null, null)).Length, ["openViews"] = (int)ProductStatic(TentacleViews, "OpenCount"),
+                ["unitsStillAffected"] = Game.Instance.State.Units.Count(unit => unit != null && (OnUnit(unit, held) != null || OnUnit(unit, terrain) != null)),
+                ["inTurnBasedCombat"] = CombatController.IsInTurnBasedCombat()
+            };
+            Record["blackTentaclesResidue"] = row;
+            Expect(tentacleIntake != null, "no script ran before the residue step");
+            Expect(JToken.DeepEquals(row["intake"], row["now"]), "the fixture was not restored: " + row["intake"] + " became " + row["now"]);
+            Expect((int)row["hooksLeft"] == 0, "trace hooks are still installed");
+            Expect((int)row["recordersLive"] == 0 && UnityEngine.Object.FindObjectsOfType<ScreenRecorder>().Length == 0, "a recorder is still live");
+            Expect((int)row["fields"] == 0 && (int)row["openViews"] == 0 && (int)row["unitsStillAffected"] == 0, "the interrupted field left something behind");
+            Expect(!(bool)row["inTurnBasedCombat"], "the interrupted fight is still running");
+        }
 
         /// <summary>
         /// Phase 1 proof, one turn-based fight: a level-7 wizard casts the spell from a prepared slot over the party's main
@@ -213,6 +288,10 @@ namespace KmgLoaderCompatHarness
         {
             Game game = Game.Instance;
             game.IsPaused = true;
+            if (tentacleIntake == null) tentacleIntake = TentacleFixtureState();
+            // Fault drills for the cleanup check: "recording", "predicate" or "setup"; absent in the ordinary run.
+            string drill;
+            ids.TryGetValue("drill", out drill);
             Type runtime = Product(TentacleRuntime);
             object set = runtime.GetProperty("Blueprints", Any).GetValue(null, null);
             Expect(set != null, "Black Tentacles is not registered");
@@ -233,12 +312,48 @@ namespace KmgLoaderCompatHarness
             int hitPointsBefore = main.Stats.HitPoints.BaseValue;
             CameraRig rig = game.UI.GetCameraRig();
             Vector3 cameraBefore = rig.transform.position;
-            List<UnitEntityData> silenced = SilenceOthers();
             ScreenRecorder film = null;
-            TentacleTrace.Install(runtime);
-            Record["trace"] = TentacleTrace.Events;
             UnitEntityData caster = null, hostile = null;
-            try
+            // Each entry is owned before it is taken. The harness releases them however this script ends.
+            tentacles.Own("camera", () => rig.ScrollToImmediately(cameraBefore));
+            tentacles.Own("main character", () =>
+            {
+                main.Commands.InterruptAll(true);
+                main.Position = mainBefore;
+                main.Stats.HitPoints.BaseValue = hitPointsBefore;
+            });
+            UnitEntityData[] brains = game.State.Units.Where(unit => unit != null && unit.IsBrainActive).ToArray();
+            tentacles.Own("silenced brains", () => { foreach (UnitEntityData unit in brains) unit.IsBrainActive = true; });
+            tentacles.Own("turn-based mode and camera scrolling", () =>
+            {
+                settings.EnableTurnBasedMode.CurrentValue = wasTurnBased;
+                settings.CameraScrollToCurrentUnit.CurrentValue = wasScrolling;
+                combat.Activate();
+                if (settings.EnableTurnBasedMode.CurrentValue != wasTurnBased) throw new InvalidOperationException("the turn-based setting did not return");
+            });
+            tentacles.Own("combat", () =>
+            {
+                foreach (UnitEntityData unit in new[] { caster, hostile, main }) if (unit != null) unit.CombatState.LeaveCombat();
+                game.Player.UpdateIsInCombat();
+            });
+            tentacles.Own("fields", () =>
+            {
+                foreach (AreaEffectEntityData area in (AreaEffectEntityData[])runtime.GetMethod("ActiveAreas", Any).Invoke(null, null)) area.ForceEnd();
+                runtime.GetMethod("Tick", Any).Invoke(null, null); // the product's own ending: every hold and terrain goes
+            });
+            tentacles.Own("trace hooks", () =>
+            {
+                TentacleTrace.Remove();
+                if (TentacleTrace.HooksLeft != 0) throw new InvalidOperationException(TentacleTrace.HooksLeft + " trace hooks are still installed");
+            });
+            tentacles.Own("recorder", () =>
+            {
+                if (film != null) film.End();
+                if (ScreenRecorder.Live != 0) throw new InvalidOperationException("a recorder is still live");
+            });
+            TentacleTrace.Install(runtime, drill == "setup" ? 3 : int.MaxValue);
+            Record["trace"] = TentacleTrace.Events;
+            SilenceOthers();
             {
                 JObject place = TentacleGround(main.Position, out Vector3 centre, out Vector3 away);
                 Record["ground"] = place;
@@ -306,6 +421,8 @@ namespace KmgLoaderCompatHarness
                 caster.Commands.Run(casting);
                 yield return Until("the cast", () => casting.IsFinished && (casting.ExecutionProcess == null || casting.ExecutionProcess.IsEnded), 40);
                 film.Mark("the cast resolves");
+                if (drill == "recording") yield return Until("the deliberate interruption while recording", () => false, 10000);
+                if (drill == "predicate") yield return Until("the deliberate fault in a pending condition", () => { throw new InvalidOperationException("deliberate pending fault"); }, 10000);
                 yield return GameFrames(60);
                 cast["result"] = casting.Result.ToString();
                 cast["after"] = Budget(caster);
@@ -414,20 +531,6 @@ namespace KmgLoaderCompatHarness
                 Expect(!(bool)Record["ending"]["ally"]["terrain"] && !(bool)Record["ending"]["ally"]["held"] && !(bool)Record["ending"]["ally"]["breakFree"],
                     "the ended field left something on the ally");
                 Expect((int)Record["ending"]["openViews"] == 0, "the ended field's view is still open");
-            }
-            finally
-            {
-                if (film != null) film.End();
-                TentacleTrace.Remove();
-                foreach (UnitEntityData unit in new[] { caster, hostile, main }) if (unit != null) unit.CombatState.LeaveCombat();
-                game.Player.UpdateIsInCombat();
-                settings.EnableTurnBasedMode.CurrentValue = wasTurnBased;
-                settings.CameraScrollToCurrentUnit.CurrentValue = wasScrolling;
-                combat.Activate();
-                main.Position = mainBefore;
-                main.Stats.HitPoints.BaseValue = hitPointsBefore;
-                rig.ScrollToImmediately(cameraBefore);
-                Restore(silenced);
             }
         }
 

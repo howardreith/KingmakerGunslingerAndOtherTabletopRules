@@ -11,6 +11,7 @@ using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.EntitySystem;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Stats;
+using Kingmaker.PubSubSystem;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.RuleSystem.Rules.Damage;
@@ -174,13 +175,12 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             {
                 result.ManeuverBonus = Rulebook.Trigger(
                     new RuleCalculateCMB(victim, victim, CombatManeuver.Grapple) { Reason = hold }).Result;
-                result.MobilityBonus = OutsiderEscapeArtist.BreakFreeValue(victim.Stats.SkillMobility, victim);
-                result.Method = BlackTentaclesRules.ChooseEscape(result.ManeuverBonus, result.MobilityBonus, defense);
+                int mobilityFaces = ReadMobility(victim, defense, hold, out result.MobilityBonus);
+                result.Method = BlackTentaclesRules.ChooseEscape(
+                    BlackTentaclesRules.ManeuverFaces(result.ManeuverBonus, defense), mobilityFaces);
                 if (result.Method == TentacleEscapeMethod.Mobility)
                 {
-                    RuleSkillCheck check = OutsiderEscapeArtist.BreakFreeCheck(victim, StatType.SkillMobility, defense);
-                    check.IgnoreDifficultyBonusToDC = true;
-                    check.Reason = hold;
+                    RuleSkillCheck check = MobilityCheck(victim, defense, hold);
                     Rulebook.Trigger(check);
                     result.Natural = check.D20;
                     result.Total = check.RollResult;
@@ -202,6 +202,30 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             if (result.Success)
                 TentacleEncounter.Release(new World(new[] { area }), field, victim.UniqueId, TentacleRelease.Escaped);
             return result;
+        }
+
+        private static RuleSkillCheck MobilityCheck(UnitEntityData victim, int defense, Buff hold)
+        {
+            RuleSkillCheck check = OutsiderEscapeArtist.BreakFreeCheck(victim, StatType.SkillMobility, defense);
+            check.IgnoreDifficultyBonusToDC = true;
+            check.Reason = hold;
+            return check;
+        }
+
+        /// <summary>
+        /// The Mobility check's real chance, without rolling it. Effects add to a skill check as it is announced, so a
+        /// scratch check is announced, read and closed. It never reaches the step that rolls, logs or spends anything.
+        /// </summary>
+        private static int ReadMobility(UnitEntityData victim, int defense, Buff hold, out int bonus)
+        {
+            RuleSkillCheck scratch = MobilityCheck(victim, defense, hold);
+            try
+            {
+                RulebookEventBus.OnEventAboutToTrigger(scratch);
+                bonus = victim.Stats.SkillMobility.ModifiedValue + (int)scratch.Bonus;
+                return BlackTentaclesRules.SkillFaces(bonus, scratch.SuccessBonus, scratch.Take10ForSuccess, scratch.EnsureSuccess, defense);
+            }
+            finally { scratch.OnDidTrigger(); } // removes any temporary modifier the announcement attached
         }
 
         /// <summary>Drops this creature's Break Free commands that have not acted: they cost nothing and roll nothing.</summary>
@@ -265,13 +289,15 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 return field.Round >= 0;
             }
 
-            public TentacleCasterTurn CasterTurn(TentacleField field)
+            public TentacleCasterTurn CasterTurn(TentacleField field, out long expectedTurn)
             {
+                expectedTurn = long.MaxValue;
                 if (!CombatController.IsInTurnBasedCombat()) return TentacleCasterTurn.NoInitiative;
                 UnitEntityData caster = _areas[field.Id].Context.MaybeCaster;
                 CombatController combat = Game.Instance.TurnBasedCombatController;
                 if (caster == null || !caster.IsInCombat || caster.Descriptor.State.IsDead || !combat.SortedUnits.Contains(caster))
                     return TentacleCasterTurn.NoInitiative;
+                expectedTurn = Now + TimeSpan.FromSeconds(Math.Max(0f, caster.GetTimeToNextTurn())).Ticks;
                 TurnController turn = combat.CurrentTurn;
                 return turn != null && ReferenceEquals(turn.Unit, caster) && turn.Status != TurnController.TurnStatus.Delayed
                     ? TentacleCasterTurn.Acting : TentacleCasterTurn.Waiting;

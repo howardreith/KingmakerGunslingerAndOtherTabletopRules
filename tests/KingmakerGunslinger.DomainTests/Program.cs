@@ -2087,6 +2087,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("loader.production-dll-references-pinned-loader", LoaderReferenceContractTests.ProductionDllReferencesExactlyThePinnedLoader),
             Case("loader-compat-probe.timed-out-probe-cannot-supply-next-result", LoaderCompatProbeLifecycleTests.TimedOutProbeCannotSupplyTheNextProbesResult),
             Case("loader-compat-probe.throwing-probe-ended-and-released", LoaderCompatProbeLifecycleTests.ProbeThatThrowsIsEndedAndReleased),
+            Case("loader-compat-probe.owned-resources-release-through-the-report", LoaderCompatProbeLifecycleTests.OwnedResourcesReleaseThroughTheReport),
             Case("loader-compat-probe.one-failing-cleanup-does-not-stop-others", LoaderCompatProbeLifecycleTests.OneFailingCleanupDoesNotStopTheOthers),
             Case("tabletop-s6-measures.nearest-rank-summary", TabletopS6MeasuresTests.SummaryUsesNearestRankPercentiles),
             Case("tabletop-s6-measures.expiry-window", TabletopS6MeasuresTests.ExpiryVerdictBoundsTheNativeWindow),

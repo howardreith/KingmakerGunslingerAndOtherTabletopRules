@@ -35,6 +35,7 @@ namespace KingmakerGunslinger.DomainTests
             internal readonly List<string> Log = new List<string>();
             internal Action<string> OnDamage = unit => { };
             internal TentacleCasterTurn Turn = TentacleCasterTurn.NoInitiative;
+            internal long Expected = long.MaxValue;
             internal int Rolls;
 
             internal TentacleField Add(string id, int level, int rounds, params int[] dice)
@@ -67,7 +68,7 @@ namespace KingmakerGunslinger.DomainTests
             public bool Ended(TentacleField field) { return Finished.Contains(field.Id); }
             public void End(TentacleField field) { Finished.Add(field.Id); Log.Add("end:" + field.Id); }
             public bool TakeRestored(TentacleField field) { return Restored.Remove(field.Id); }
-            public TentacleCasterTurn CasterTurn(TentacleField field) { return Turn; }
+            public TentacleCasterTurn CasterTurn(TentacleField field, out long expectedTurn) { expectedTurn = Expected; return Turn; }
             public bool? Inside(TentacleField field, string unit)
             {
                 if (Unknown.Contains(unit)) return null;
@@ -125,8 +126,16 @@ namespace KingmakerGunslinger.DomainTests
                 string label = "defense " + row[0] + ", CMB " + row[1] + ", Mobility " + row[2];
                 Assertions.Equal(row[3], BlackTentaclesRules.ManeuverFaces(row[1], row[0]), label + ": CMB faces");
                 Assertions.Equal(row[4], BlackTentaclesRules.SkillFaces(row[2], row[0]), label + ": Mobility faces");
-                Assertions.Equal((TentacleEscapeMethod)row[5], BlackTentaclesRules.ChooseEscape(row[1], row[2], row[0]), label + ": choice");
+                Assertions.Equal((TentacleEscapeMethod)row[5], BlackTentaclesRules.ChooseEscape(BlackTentaclesRules.ManeuverFaces(row[1], row[0]),
+                    BlackTentaclesRules.SkillFaces(row[2], 0, false, null, row[0])), label + ": choice");
             }
+            // Effects that only show on the check itself.
+            Assertions.Equal(14, BlackTentaclesRules.SkillFaces(11, 4, false, null, 22), "a bonus that rescues a failure");
+            Assertions.Equal(10, BlackTentaclesRules.SkillFaces(11, -4, false, null, 22), "and never turns a success into a failure");
+            Assertions.Equal(20, BlackTentaclesRules.SkillFaces(12, 0, true, null, 22), "taking 10 that succeeds");
+            Assertions.Equal(10, BlackTentaclesRules.SkillFaces(11, 0, true, null, 22), "taking 10 that would fail is not used");
+            Assertions.Equal(20, BlackTentaclesRules.SkillFaces(-9, 0, false, true, 22), "a fixed success");
+            Assertions.Equal(0, BlackTentaclesRules.SkillFaces(40, 0, false, false, 22), "a fixed failure");
         }
 
         internal static void OneDieServesEveryCreatureInTheRound()
@@ -216,43 +225,58 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
-        internal static void TurnOrderAnchorsRoundsToTheCastersTurn()
+        /// <summary>One caster's fight: which turns come when, and when the turn order itself is in force.</summary>
+        private static List<double> Openings(double[] turns, double inOrderFrom, double inOrderTo)
         {
             var world = new World();
-            TentacleField field = world.Add("A", 7, 7, Enumerable.Repeat(10, 10).ToArray());
+            TentacleField field = world.Add("A", 7, 7, Enumerable.Repeat(10, 30).ToArray());
             world.Creature("resident", 22, "A");
-            world.Turn = TentacleCasterTurn.Acting;
-            world.Step();
-            world.Step(0);
-            Assertions.Equal(1, world.Hits("resident"), "the casting turn itself attacks once");
-            world.Turn = TentacleCasterTurn.Waiting;
-            world.Step(6);
-            world.Step(2);
-            Assertions.Equal(1, world.Hits("resident"), "a delayed caster's round has not begun");
-            world.Turn = TentacleCasterTurn.Acting;
-            world.Step(0);
-            world.Step(0);
-            Assertions.Equal(2, world.Hits("resident"), "the delayed turn opens one round");
-            world.Turn = TentacleCasterTurn.NoInitiative;
-            world.Step(5.5);
-            Assertions.Equal(2, world.Hits("resident"), "after combat the interval continues from the last round");
-            world.Step(0.5);
-            Assertions.Equal(3, world.Hits("resident"), "and completes on game time");
-            world.Turn = TentacleCasterTurn.Waiting;
-            world.Step(6);
-            world.Step(6);
-            Assertions.Equal(4, world.Hits("resident"), "a turn that never comes falls back to game time");
-            Assertions.Equal(3, field.Round, "four logical rounds so far");
+            long start = world.Time;
+            var at = new List<double>();
+            for (int tenth = 0; tenth <= 500; tenth++)
+            {
+                double now = tenth / 10.0;
+                world.Time = start + tenth * (Second / 10);
+                bool inOrder = now >= inOrderFrom && now < inOrderTo;
+                double next = turns.Where(turn => turn > now + 0.05).DefaultIfEmpty(1e6).First();
+                world.Expected = start + (long)(next * Second);
+                int before = world.Rolls;
+                world.Turn = inOrder ? TentacleCasterTurn.Waiting : TentacleCasterTurn.NoInitiative;
+                world.Step();
+                if (inOrder && turns.Any(turn => Math.Abs(turn - now) < 0.05))
+                {
+                    // Game time stands still while the turn lasts; the engine keeps ticking the areas.
+                    world.Turn = TentacleCasterTurn.Acting;
+                    for (int tick = 0; tick < 3; tick++) world.Step();
+                }
+                for (int opened = before; opened < world.Rolls; opened++) at.Add(now);
+            }
+            Assertions.Equal(at.Count, world.Hits("resident"), "each opening attacks the resident once");
+            Assertions.True(world.Finished.Contains("A") && !field.Holds("resident"), "the field ends and releases");
+            return at;
+        }
 
-            world = new World();
-            world.Add("B", 7, 2, 10, 10, 10);
-            world.Creature("resident", 22, "B");
-            world.Turn = TentacleCasterTurn.Acting;
-            world.Step();
-            world.Step(5.9);
-            world.Step(5.9);
-            Assertions.Equal(2, world.Hits("resident"), "a turn starting a moment early ends a spent field instead of attacking");
-            Assertions.True(world.Finished.Contains("B"), "the spent field ended at the caster's turn");
+        internal static void TurnOrderAnchorsRoundsToTheCastersTurn()
+        {
+            double[] steady = Enumerable.Range(0, 9).Select(n => n * 6.0).ToArray();
+            Assertions.Equal("0,6,12,18,24,30,36", string.Join(",", Openings(steady, 0, 100)), "a caster who never delays");
+            Assertions.Equal("0,8,14,20,26,32,38", string.Join(",", Openings(new[] { 0.0, 8, 14, 20, 26, 32, 38, 44 }, 0, 100)),
+                "one delay moves every later round to the caster's turn and loses none");
+            // The reviewed counterexample: delayed, then a turn that never comes, then out of the fight at 26 seconds.
+            Assertions.Equal("0,8,12,18,24,30,36", string.Join(",", Openings(new[] { 0.0, 8 }, 0, 26)), "a lost turn falls back to game time");
+            // Any delays, any moment of entering or leaving the order: seven openings, each inside its own window.
+            foreach (double delay in new[] { 0.0, 1.5, 3.0, 5.0, 5.9 })
+                foreach (double drift in new[] { 0.0, 0.7, 2.5 })
+                    foreach (double from in new[] { 0.0, 3.3, 10.0 })
+                        foreach (double to in new[] { 5.0, 13.4, 26.0, 100.0 })
+                        {
+                            var turns = new List<double>();
+                            for (double turn = 0, round = 0; turn < 60; round++, turn += 6 + (round == 1 ? delay : 0) + drift) turns.Add(Math.Round(turn, 1));
+                            List<double> at = Openings(turns.ToArray(), from, to);
+                            string label = "delay " + delay + ", drift " + drift + ", in order " + from + "-" + to + ": " + string.Join(",", at);
+                            Assertions.Equal(7, at.Count, label);
+                            for (int n = 0; n < 7; n++) Assertions.True(at[n] >= n * 6 - 0.25 && at[n] < n * 6 + 6, "own window, " + label);
+                        }
         }
 
         internal static void TheHighestLevelGovernsWhateverTheOrder()
