@@ -401,6 +401,79 @@
    "leaseRecoveryRequired": false,
    "sessionSummarySha256": "7fd57342397660b5523e3a00cf5772682f086e57f3b60e0ff2a2372571f53c65",
    "leaseSha256": "bf2ea5e1ad86f6a2a06cc09df50bebea33a2b984b2d71c57a889b279a441ece0"
+  },
+  {
+   "session": "20261218T053218Z-umm-0.31.1-black-tentacles-interrupted",
+   "producerCommit": "849cbe7c5",
+   "packageSha256": "3a1dd768f0b94ddd76dae071cd46cbe5ef976c53d00721b054b22b6fa71de436",
+   "launches": [
+    {
+     "label": "01-interrupted-recording",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-interrupted-predicate",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-interrupted-setup",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-interrupted-too-early",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T053229Z-345d5b6621f347a78efefd71662a76eb",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "6b9e8586e330bbca0dd688abb423e74feb873ebfbb21f4e55ef2b5d1064fcf8a",
+   "leaseSha256": "8411b65a9f746465a41eac9d1667ef9ab75029575c25346e287a7ab3f6afcc64"
+  },
+  {
+   "session": "20261218T053851Z-umm-0.31.1-black-tentacles-first-proof",
+   "producerCommit": "849cbe7c5",
+   "packageSha256": "3a1dd768f0b94ddd76dae071cd46cbe5ef976c53d00721b054b22b6fa71de436",
+   "launches": [
+    {
+     "label": "01-black-tentacles-first-proof",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T053901Z-3e75957cf4cf47ca927575819c379da9",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "75010990a0eb60d9b62fb4e79a42af9fa6e6b06b14419e876af8c7600ee451de",
+   "leaseSha256": "101372c6061495b69265acc6184eb77fdf18370712f63c1bb6b2fbe7948f2ecc"
   }
  ]
 }
