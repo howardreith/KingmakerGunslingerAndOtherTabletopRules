@@ -10,9 +10,19 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     {
         internal const int Sides = 9; // the last column repeats the first, for the texture seam
         private const int PerLimb = TentaclePose.Rings * Sides;
+        private static readonly float[] SideCos = new float[Sides], SideSin = new float[Sides];
         private readonly Vector3[] _vertices;
         private readonly Vector3[] _normals;
         internal readonly Mesh Mesh;
+
+        static TentacleMeshBuilder()
+        {
+            for (int side = 0; side < Sides; side++)
+            {
+                SideCos[side] = Mathf.Cos(Mathf.PI * 2f * side / (Sides - 1));
+                SideSin[side] = Mathf.Sin(Mathf.PI * 2f * side / (Sides - 1));
+            }
+        }
 
         internal TentacleMeshBuilder(string name, int limbs)
         {
@@ -48,29 +58,42 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         /// <summary>Writes one limb. <paramref name="inward"/> is the plan direction its curl turns towards.</summary>
         internal void Write(int limb, Vector3 origin, TentaclePoint[] line, float radius, Vector3 inward)
         {
-            Vector3 previous = Vector3.up, across = inward;
+            // Plain numbers instead of vector calls: this runs for thousands of vertices in every frame.
+            float tx = 0, ty = 1, tz = 0, ax = inward.x, ay = inward.y, az = inward.z;
+            int vertex = limb * PerLimb;
             for (int ring = 0; ring < TentaclePose.Rings; ring++)
             {
                 TentaclePoint before = line[ring == 0 ? 0 : ring - 1], after = line[ring == TentaclePose.Rings - 1 ? ring : ring + 1];
-                var tangent = new Vector3(after.X - before.X, after.Y - before.Y, after.Z - before.Z);
-                tangent = tangent.sqrMagnitude < 1e-10f ? previous : tangent.normalized;
-                // Carry the frame along the bend without twist.
-                across = Quaternion.FromToRotation(previous, tangent) * across;
-                across = Vector3.ProjectOnPlane(across, tangent);
-                across = across.sqrMagnitude < 1e-8f ? Vector3.Cross(tangent, Vector3.right) : across;
-                across.Normalize();
-                Vector3 beside = Vector3.Cross(tangent, across);
-                previous = tangent;
-                var centre = origin + new Vector3(line[ring].X, line[ring].Y, line[ring].Z);
-                float thickness = TentaclePose.Thickness(radius, ring / (float)(TentaclePose.Rings - 1));
-                for (int side = 0; side < Sides; side++)
+                float x = after.X - before.X, y = after.Y - before.Y, z = after.Z - before.Z, square = x * x + y * y + z * z;
+                if (square > 1e-10f)
                 {
-                    float angle = Mathf.PI * 2f * side / (Sides - 1);
+                    float unit = 1f / (float)System.Math.Sqrt(square);
+                    x *= unit; y *= unit; z *= unit;
+                    // Carry the frame along the bend without twist: the smallest rotation from the last direction to this one.
+                    float cos = tx * x + ty * y + tz * z;
+                    if (cos > -0.999f)
+                    {
+                        float sx = tx + x, sy = ty + y, sz = tz + z, along = (ax * sx + ay * sy + az * sz) / (1f + cos), old = ax * tx + ay * ty + az * tz;
+                        ax += 2f * old * x - along * sx;
+                        ay += 2f * old * y - along * sy;
+                        az += 2f * old * z - along * sz;
+                    }
+                    tx = x; ty = y; tz = z;
+                }
+                float into = ax * tx + ay * ty + az * tz;
+                ax -= into * tx; ay -= into * ty; az -= into * tz;
+                float size = ax * ax + ay * ay + az * az;
+                if (size < 1e-8f) { ax = 0; ay = tz; az = -ty; size = ay * ay + az * az; } // across the limb, whatever way it points
+                size = 1f / (float)System.Math.Sqrt(size);
+                ax *= size; ay *= size; az *= size;
+                float bx = ty * az - tz * ay, by = tz * ax - tx * az, bz = tx * ay - ty * ax;
+                float cx = origin.x + line[ring].X, cy = origin.y + line[ring].Y, cz = origin.z + line[ring].Z, thickness = radius * TentaclePose.RingThickness[ring];
+                for (int side = 0; side < Sides; side++, vertex++)
+                {
                     // Column 0 is the back of the curl; the middle column is the sucker side.
-                    Vector3 outward = -across * Mathf.Cos(angle) + beside * Mathf.Sin(angle);
-                    int vertex = limb * PerLimb + ring * Sides + side;
-                    _vertices[vertex] = centre + outward * thickness;
-                    _normals[vertex] = outward;
+                    float c = SideCos[side], s = SideSin[side], ox = bx * s - ax * c, oy = by * s - ay * c, oz = bz * s - az * c;
+                    _normals[vertex].x = ox; _normals[vertex].y = oy; _normals[vertex].z = oz;
+                    _vertices[vertex].x = cx + ox * thickness; _vertices[vertex].y = cy + oy * thickness; _vertices[vertex].z = cz + oz * thickness;
                 }
             }
         }

@@ -124,7 +124,8 @@ namespace KmgLoaderCompatHarness
             // The inventory's Use casts on the character whose sheet is open and cannot aim. The game offers it for every scroll and
             // answers with its error sound, at no cost, when the spell needs a spot on the ground. A native aimed scroll is the control.
             BlueprintItemEquipmentUsable aimed = ResourcesLibrary.GetBlueprints<BlueprintItemEquipmentUsable>().Where(value => value != null && value.Type == UsableItemType.Scroll && value.Ability != null && value.Ability.CanTargetPoint &&
-                !value.Ability.CanTargetSelf && ResourcesLibrary.TryGetBlueprint<BlueprintSpellList>("ba0401fdeb4062f40a7aa95b6f07fe89").Contains(value.Ability) && value.Ability.name == "Fireball").OrderBy(value => value.AssetGuid, StringComparer.Ordinal).First();
+                !value.Ability.CanTargetSelf && ResourcesLibrary.TryGetBlueprint<BlueprintSpellList>("ba0401fdeb4062f40a7aa95b6f07fe89").Contains(value.Ability) && !value.name.StartsWith("KMG", StringComparison.Ordinal))
+                .OrderBy(value => value.Ability.name == "Fireball" ? 0 : 1).ThenBy(value => value.AssetGuid, StringComparer.Ordinal).First();
             foreach (object wait in ScrollFromInventory(stage, scroll, scribe, "wizardInventory", "UseItem", use)) yield return wait;
             foreach (object wait in ScrollFromInventory(stage, aimed, scribe, "nativeAimedInventory", "UseItem", use)) yield return wait;
             foreach (string route in new[] { "wizardInventory", "nativeAimedInventory" })

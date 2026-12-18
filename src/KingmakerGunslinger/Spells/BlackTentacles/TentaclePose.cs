@@ -33,6 +33,20 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal const float TipLag = 0.9f;
         private const float Turn = 6.2831853f;
 
+        // Shares of a limb's length never change, so their curves are worked out once. Search runs for every limb.
+        private static readonly float[] LeanShare = Along(0.06f, 0.6f), BowShare = Along(0.08f, 0.4f), HookShare = Along(0.42f, 1f), TurnShare = Along(0.05f, 1f);
+        private static readonly float[] MiddleThickness = Table(s => Thickness(1, s), 0.5f);
+        /// <summary>Half thickness at each ring of a limb with radius one.</summary>
+        internal static readonly float[] RingThickness = Table(s => Thickness(1, s), 0);
+
+        private static float[] Table(Func<float, float> curve, float back)
+        {
+            var values = new float[Rings];
+            for (int i = 0; i < Rings; i++) values[i] = curve(Math.Max(0, (i - back) / (Rings - 1)));
+            return values;
+        }
+        private static float[] Along(float from, float to) { return Table(s => Smooth(from, to, s), 0.5f); }
+
         /// <summary>
         /// The whole field's limbs from one stable seed: loose clumps of searchers with lanes between them, then small
         /// limbs that mark the edge.
@@ -96,12 +110,14 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 float s = (i - 0.5f) / (Rings - 1);
                 float wave = Turn * (shape.Rate * time - 0.5f * s) + shape.Phase;
                 // Out of the floor upright, bowed back in the middle, then over and round into the hook.
-                float tilt = (shape.Lean + reach * Sin(wave)) * Smooth(0.06f, 0.6f, s) - shape.Bow * Smooth(0.08f, 0.4f, s) +
-                    (shape.Bow + shape.Hook * (0.8f + 0.2f * Sin(wave * 0.7f - 0.6f))) * Smooth(0.42f, 1f, s);
-                float heading = shape.Heading + 1.5f * reach * Sin(wave * 0.61f + shape.Phase) * Smooth(0.05f, 1f, s);
-                at += new TentaclePoint(Sin(tilt) * Cos(heading), Cos(tilt), Sin(tilt) * Sin(heading)) * step;
+                float tilt = (shape.Lean + reach * Sin(wave)) * LeanShare[i] - shape.Bow * BowShare[i];
+                if (HookShare[i] > 0) tilt += (shape.Bow + shape.Hook * (0.8f + 0.2f * Sin(wave * 0.7f - 0.6f))) * HookShare[i];
+                float heading = shape.Heading + 1.5f * reach * Sin(wave * 0.61f + shape.Phase) * TurnShare[i], sideways = Sin(tilt) * step;
+                at.X += sideways * Cos(heading);
+                at.Y += Cos(tilt) * step;
+                at.Z += sideways * Sin(heading);
                 // A curling tip rests on the floor instead of passing through it.
-                float low = Thickness(shape.Radius, s) * 0.8f;
+                float low = shape.Radius * MiddleThickness[i] * 0.8f;
                 if (s > 0.3f && at.Y < low) at.Y = low;
                 line[i] = at;
             }

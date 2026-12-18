@@ -44,6 +44,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private readonly TentaclePoint[] _search = new TentaclePoint[TentaclePose.Rings], _wrap = new TentaclePoint[TentaclePose.Rings];
         private float _time, _age, _ending;
         private bool _retreating, _chosen;
+        private MeshRenderer _renderer;
+        private int _turnOfFrame;
         private BlackTentaclesEdge _edge;
         private BlackTentaclesSound _sound;
         private TextMesh _label;
@@ -117,10 +119,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             }
             _builder = new TentacleMeshBuilder("KMG_BlackTentacles_Mesh", _limbs.Length + GripSlots * LimbsPerGrip);
             gameObject.AddComponent<MeshFilter>().sharedMesh = _builder.Mesh;
-            var renderer = gameObject.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = _material;
-            renderer.shadowCastingMode = ShadowCastingMode.On;
-            Pose();
+            _renderer = gameObject.AddComponent<MeshRenderer>();
+            _renderer.sharedMaterial = _material;
+            _renderer.shadowCastingMode = ShadowCastingMode.On;
+            Pose(false);
         }
 
         /// <summary>The edge and the sounds. The tentacles stand without them if the game's own parts are missing.</summary>
@@ -269,14 +271,19 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 grip.Squeeze = Mathf.MoveTowards(grip.Squeeze, 0, delta / SqueezeSeconds);
                 if (!grip.Holding && grip.Emerged <= 0) _grips.RemoveAt(i);
             }
+            // Nobody sees it: the clocks above run on, and the next visible frame shows where everything has got to.
+            if (!_renderer.isVisible) return;
             GiveWay(delta);
-            Pose();
+            // Above about forty frames a second the searching limbs take turns; what holds a creature moves in every frame.
+            Pose(delta < 0.025f && _age > 2f && !_retreating);
         }
 
-        private void Pose()
+        private void Pose(bool half)
         {
+            _turnOfFrame ^= 1;
             for (int i = 0; i < _limbs.Length; i++)
             {
+                if (half && (i & 1) == _turnOfFrame) continue;
                 float risen = !_planted[i] ? 0 : TentaclePose.Smooth(0, EmergeSeconds, _age - _limbs[i].Delay) *
                     (1 - TentaclePose.Smooth(0, 0.8f, _ending - _limbs[i].Delay * 0.6f));
                 risen *= 1 - _sink[i];
