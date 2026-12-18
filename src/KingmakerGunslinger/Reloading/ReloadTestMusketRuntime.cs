@@ -170,8 +170,8 @@ namespace KingmakerGunslinger.Reloading
             ReloadHandDecision hand = FirearmReloadHands.Evaluate(caster, context);
             if (hand == ReloadHandDecision.Blocked)
                 return new ReloadTestMusketAvailability(false,
-                    FirearmReloadHandPolicy.BlockedReason, weapon, firearm,
-                    inventory, plan, "reload.hand-blocked: " + FirearmReloadHandPolicy.BlockedReason);
+                    FirearmReloadHands.BlockedReason(caster), weapon, firearm,
+                    inventory, plan, "reload.hand-blocked: " + FirearmReloadHands.BlockedReason(caster));
             string ready = nameTarget
                 ? "Ready to reload " + firearm.ItemDisplayName +
                     (context.Hand == FirearmHand.Primary ? " (main hand)." : " (off hand).")

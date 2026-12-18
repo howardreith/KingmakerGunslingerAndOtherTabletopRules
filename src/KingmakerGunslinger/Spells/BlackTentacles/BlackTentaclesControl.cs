@@ -170,9 +170,25 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private static readonly Type[] WeaponDeliveries = {
             typeof(Scatter.ScatterShotAbilityLogic), typeof(Deeds.DeadShotAbilityLogic), typeof(Deeds.TargetingArmsAbilityLogic), typeof(Deeds.TargetingHeadAbilityLogic),
             typeof(Deeds.TargetingLegsAbilityLogic), typeof(Deeds.TargetingTorsoAbilityLogic), typeof(Deeds.PistolWhipAbilityLogic), typeof(Deeds.StartlingShotAbilityLogic),
-            typeof(Deeds.MenacingShotAbilityLogic), typeof(AbilityCustomMeleeAttack), typeof(AbilityCustomCleave),
-            typeof(Reloading.ReloadTestMusketAbilityLogic) // loading a two-handed gun takes the same two hands
+            typeof(Deeds.MenacingShotAbilityLogic), typeof(AbilityCustomMeleeAttack), typeof(AbilityCustomCleave)
         };
+        // Loading takes one hand for the gun and one for the round, also for a pistol and also as a free action. Reloads that are
+        // part of an attack ask FirearmReloadHands, which asks LeavesOneHand.
+        private static readonly Type[] Loading = { typeof(Reloading.ReloadTestMusketAbilityLogic), typeof(Deeds.LightningReloadAbilityLogic) };
+        internal const string LoadingReason = "You can't reload while held by the Black Tentacles.", WeaponReason = "You can't use a two-handed weapon while held by the Black Tentacles.";
+
+        internal static bool LeavesOneHand(UnitEntityData unit) { return BlackTentaclesRuntime.Blueprints != null && Held(unit); }
+
+        private static bool Loads(BlueprintAbility ability)
+        {
+            return ability.ComponentsArray != null && ability.ComponentsArray.Any(component => Loading.Any(type => type.IsInstanceOfType(component)));
+        }
+
+        /// <summary>Why a held creature can't use this ability for want of a second hand, or null.</summary>
+        internal static string HandsReason(AbilityData ability)
+        {
+            return !NeedsFreeHands(ability) ? null : Loads(ability.Blueprint) ? LoadingReason : WeaponReason;
+        }
         private static readonly string[] WeaponActions = {
             typeof(ContextActionMeleeAttack).FullName, "CallOfTheWild.NewMechanics.ContextActionAttack", "CallOfTheWild.NewMechanics.ContextActionForceAttack"
         };
@@ -189,12 +205,13 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 .Any(field => field.FieldType == typeof(ActionList) && Strikes(field.GetValue(part), depth + 1));
         }
 
-        /// <summary>An ability that would use a weapon for which a held creature has no second hand.</summary>
+        /// <summary>An ability for which a held creature has no second hand: a strike with a two-handed weapon, or loading a gun.</summary>
         internal static bool NeedsFreeHands(AbilityData ability)
         {
             if (ability == null || ability.Caster == null) return false;
             BlueprintAbility blueprint = ability.Blueprint;
             bool strikes;
+            if (Loads(blueprint)) return LeavesOneHand(ability.Caster.Unit);
             if (!StrikesWithWeapon.TryGetValue(blueprint, out strikes))
                 StrikesWithWeapon[blueprint] = strikes = blueprint.ComponentsArray != null && blueprint.ComponentsArray.Any(component => Strikes(component, 0));
             if (!strikes) return false;
@@ -213,9 +230,20 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             string id;
             if (ReferenceEquals(command.Spell.Blueprint, BlackTentaclesRuntime.Blueprints.BreakFree))
                 return !Held(command.Executor) || command.Spell.Fact == null || !command.Executor.Descriptor.Abilities.Enumerable.Contains(command.Spell.Fact);
-            if (IsDismissal(command)) return !StillThere(command, out id) && (id != null || !IsShared(command.Spell));
-            if (!NeedsFreeHands(command.Spell)) return false;
-            TellTwoHanded(command.Executor);
+            if (IsDismissal(command))
+            {
+                if (StillThere(command, out id)) return false;
+                if (id != null || !IsShared(command.Spell)) return true;
+                // "Dismiss Spell" was aimed at another spell or a summoned creature. That command chooses anew when it acts. If its
+                // target is gone by then and one of these fields would go instead, the order is void: nobody chose this field.
+                DismissalCandidate candidate;
+                if (SharedDismissalAt(command.Executor, command.Target.Point, out candidate) == null) return false;
+                NativeCombatLog.Publish("black-tentacles", "combat-log", command.Executor.CharacterName + "'s Dismiss Spell has lost its target.", "refused");
+                return true;
+            }
+            string reason = HandsReason(command.Spell);
+            if (reason == null) return false;
+            NativeCombatLog.Publish("black-tentacles", "combat-log", command.Executor.CharacterName + ": " + reason, "refused");
             return true;
         }
 
@@ -401,10 +429,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             if (!IsDismissal(command)) return true;
             string id;
             Committed.Remove(command.Spell);
-            // "Dismiss Spell" aimed at something else is not this spell's business.
-            if (IsShared(command.Spell) && !Aimed.TryGetValue(command, out id)) return true;
-            if (!StillThere(command, out id)) return false;
             DismissalCandidate candidate;
+            // "Dismiss Spell" aimed at something else is not this spell's business, unless it would now end one of these fields.
+            if (IsShared(command.Spell) && !Aimed.TryGetValue(command, out id)) return SharedDismissalAt(command.Executor, command.Target.Point, out candidate) == null;
+            if (!StillThere(command, out id)) return false;
             // That command would still have to end one of these fields, and without the choice above exactly this one.
             if (IsShared(command.Spell))
             {
@@ -538,7 +566,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private static void Postfix(AbilityData __instance, ref string __result)
         {
             if (BlackTentaclesRuntime.Blueprints != null && BlackTentaclesControl.NeedsFreeHands(__instance))
-                __result = "You can't use a two-handed weapon while held by the Black Tentacles.";
+                __result = BlackTentaclesControl.HandsReason(__instance);
         }
     }
 

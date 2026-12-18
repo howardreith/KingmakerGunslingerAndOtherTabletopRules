@@ -20,10 +20,11 @@ Your Strength, feats and spell DC do not matter. Only your caster level does.
 
 You can't move, use two-handed weapons, fight with two weapons or make attacks of opportunity. You take -4 Dexterity and -2 on attack
 rolls. You can still attack with a one-handed weapon. You can also cast, with a concentration check against 15 + the tentacles' caster
-level + the spell's level; if you fail, you lose the spell.
+level + the spell's level; if you fail, you lose the spell. Abilities that fire or swing a two-handed weapon, such as Scatter Shot with a
+blunderbuss, can't be used either. You can fire a loaded pistol, but you can't reload any gun, because loading takes a second hand.
 
 - **Break Free** costs a standard action and provokes nothing. You need at least 15 + the caster level on a grapple or Mobility check.
-  The game uses whichever gives you the better chance. If you stay in the field, the next round can grab you again.
+  The tooltip shows the number you need right now. The game uses whichever gives you the better chance. If you stay in the field, the next round can grab you again.
 - **Keep Breaking Free** is a switch for real-time play. It tries again every time you have the action, after any attack or spell you
   ordered. It is off at first and switches itself off when you are free.
 - Outside combat you get one try every six seconds.
@@ -35,7 +36,7 @@ Enemies that are held and have nothing better to do try to break free too.
 - Swarms, incorporeal creatures and anything immune to grapples or combat maneuvers.
 - Anyone with **Freedom of Movement**. If you get it while you are held, your next Break Free can't fail, and the tentacles let go by
   themselves at the next round.
-- Creatures held in the air by the separate Kingmaker Flight mod. Wings alone do not count.
+- Creatures that really fly: under this mod's Wings of Air, or held in the air by the separate Kingmaker Flight mod. Wings alone do not count.
 
 ## Ending it
 
@@ -44,6 +45,8 @@ Dismissing a field costs a standard action. Point at the field you want gone. It
 - **With Call of the Wild**, use that mod's own **Dismiss Spell**. There is no second button. Point at free ground: Dismiss Spell refuses a
   spot where a creature stands. Where several of your spells overlap, it picks the one that lights up; point at a spot that only one covers
   to choose another.
+- **Two of your fields on the same spot** share the ground around their center. Move the pointer around the center and each lights up in turn,
+  marked "1 of 2 here".
 - **Without Call of the Wild**, **Dismiss Black Tentacles** appears while one of your fields is out, with the same icon. Where several overlap,
   the one whose center is nearest goes first. You must be able to speak.
 
@@ -69,4 +72,4 @@ there. That is true of every scroll that needs a target area.
 "Black Tentacles spell" in this mod's settings. The change applies after a restart. Turned off, nobody can learn or cast it. A field that is
 already out in a saved game still runs its course.
 
-If another mod already gives player characters a Black Tentacles spell, this one is not offered.
+If another mod already gives player characters a real Black Tentacles spell, this one is not offered.

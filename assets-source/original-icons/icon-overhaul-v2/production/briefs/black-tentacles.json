@@ -24,13 +24,13 @@
   "artFamily": "painted-magical",
   "reviewGroup": "black-tentacles",
   "confusedWith": [
+    "held-by-black-tentacles",
     "scroll-of-black-tentacles",
     "break-grapple"
   ],
   "uiSurfaces": [
     "caster status / remaining duration / tooltip",
     "difficult terrain status / tooltip",
-    "held creature status / tooltip",
     "spellbook / preparation / action bar / tooltip"
   ],
   "exportProfile": "project-painted-128",

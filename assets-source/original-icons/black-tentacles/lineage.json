@@ -13,6 +13,11 @@
       "sha256": "32249081d21979f695f32b837f1da74a4de034ab511196db0115b49dd5f7589b"
     },
     {
+      "key": "held-by-black-tentacles",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/held-by-black-tentacles.png",
+      "sha256": "bed43dd111c58c372de3022ec4beba9124f110b2530efa5e03570dff9203b90c"
+    },
+    {
       "key": "scroll-of-black-tentacles",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/scroll-of-black-tentacles.png",
       "sha256": "2b84b333b15f462fee8d7aeb2de17616115118309dacaa6f5a4f59444f8770c9"
@@ -29,7 +34,6 @@
     }
   ],
   "notUsed": [
-    "held-by-black-tentacles",
     "break-free",
     "keep-breaking-free",
     "dismiss-black-tentacles"

@@ -138,11 +138,105 @@ namespace KmgLoaderCompatHarness
                     name + ": a two-handed shot was fired, or its refusal cost something");
             Expect(((string)row["heldScatterShot"]["reason"]).Contains("two-handed"), "the refusal does not say why");
 
-            // Loading takes the same hands as firing.
-            ItemEntityWeapon musket = Equip(gunner, Firearm("Musket"));
-            row["loadingATwoHandedGunIsOffered"] = new AbilityData(gunner.Descriptor.Abilities.GetAbility(reload)).IsAvailableForCast;
-            Expect(!(bool)row["loadingATwoHandedGunIsOffered"], "a held gunslinger may load a two-handed gun");
             yield return FieldsEnd(stage);
+            foreach (object wait in TentacleReloads(stage, witness, row, gunner, foe, reload)) yield return wait;
+        }
+
+        /// <summary>
+        /// One pistol, an empty other hand, spare cartridges, Rapid Reload, automatic reloading and several attacks: everything a
+        /// free reload needs, except that a held gunslinger has one hand. The same gunslinger, held and free.
+        /// </summary>
+        private IEnumerable<object> TentacleReloads(TentacleStage stage, TentacleWitness witness, JObject rows, UnitEntityData gunner, UnitEntityData foe, BlueprintAbility reload)
+        {
+            var row = new JObject();
+            rows["reloads"] = row;
+            AddFeat(gunner, RapidReloadPistolChoice);
+            var lightningUsed = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>("b35b22a49a4c4645a1b730698d35837d");
+            var lightning = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("13626eb6f20248b5934172c3270d167f");
+            row["lightningReloadKnown"] = gunner.Descriptor.Abilities.GetAbility(lightning) != null;
+            using (var supplies = new AmmunitionScope())
+            {
+                supplies.Exactly(0, 0, 20);
+                PaperMode(gunner, true);
+                AutoUseReload(gunner);
+                foreach (string[] one in new[] { new[] { "heldLoaded", "held", "loaded" }, new[] { "freeLoaded", "free", "loaded" }, new[] { "heldEmpty", "held", "empty" }, new[] { "freeEmpty", "free", "empty" } })
+                {
+                    bool held = one[1] == "held";
+                    var shots = new JObject();
+                    row[one[0]] = shots;
+                    ItemEntityWeapon pistol = Equip(gunner, Firearm("Pistol"));
+                    if (one[2] == "loaded") LoadRound(pistol);
+                    supplies.Exactly(0, 0, 20);
+                    gunner.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
+                    if (held) { Conjure(stage, stage.Caster, stage.Centre, 20); yield return Running("the hold", () => OnUnit(gunner, stage.Held) != null, 10); }
+                    Ready(gunner);
+                    yield return Running("the pistol in hand", WaitSeconds(0.6), 10);
+                    int grit = Grit(gunner);
+                    var button = new AbilityData(gunner.Descriptor.Abilities.GetAbility(reload));
+                    shots["held"] = OnUnit(gunner, stage.Held) != null;
+                    shots["reloadOffered"] = button.IsAvailableForCast;
+                    shots["reloadReason"] = button.IsAvailableForCast ? null : button.GetUnavailableReason();
+                    shots["lightningOffered"] = gunner.Descriptor.Abilities.GetAbility(lightning) != null && new AbilityData(gunner.Descriptor.Abilities.GetAbility(lightning)).IsAvailableForCast;
+                    witness.Clear();
+                    var attack = new UnitAttack(foe) { ForceFullAttack = true };
+                    gunner.Commands.Run(attack);
+                    yield return Running("the attack", () => attack.IsFinished, 25);
+                    yield return Running("a moment more", WaitSeconds(1), 10);
+                    shots["result"] = attack.Result.ToString();
+                    shots["attacks"] = witness.Attacks.Count(value => ReferenceEquals(value.Initiator, gunner));
+                    shots["roundsLeft"] = (int)ItemProof(pistol)["loadedRounds"];
+                    shots["cartridgesSpent"] = 20 - (int)supplies.Counts()["paperCartridges"];
+                    shots["gritSpent"] = grit - Grit(gunner);
+                    shots["lightningAllowanceUsed"] = OnUnit(gunner, lightningUsed) != null;
+                    gunner.Commands.InterruptAll(true);
+                    if (held) yield return FieldsEnd(stage);
+                }
+                Expect((int)row["heldLoaded"]["attacks"] == 1 && (int)row["heldLoaded"]["roundsLeft"] == 0 && (int)row["heldEmpty"]["attacks"] == 0, "a held gunslinger did not fire exactly the round in the pistol");
+                foreach (string name in new[] { "heldLoaded", "heldEmpty" })
+                    Expect(!(bool)row[name]["reloadOffered"] && !(bool)row[name]["lightningOffered"] && (int)row[name]["cartridgesSpent"] == 0 && (int)row[name]["gritSpent"] == 0 && !(bool)row[name]["lightningAllowanceUsed"], name + ": a held gunslinger loaded, or the refusal cost something");
+                Expect((int)row["freeLoaded"]["attacks"] > 1 && (int)row["freeLoaded"]["cartridgesSpent"] >= 1 && (int)row["freeEmpty"]["cartridgesSpent"] >= 1 && (int)row["freeEmpty"]["attacks"] >= 1, "the same gunslinger does not reload when free: the control failed");
+
+                // A reload that was legal when it was ordered.
+                var pending = new JObject();
+                row["orderedBeforeTheHold"] = pending;
+                ItemEntityWeapon empty = Equip(gunner, Firearm("Pistol"));
+                PaperMode(gunner, false);
+                supplies.Exactly(20, 20, 0);
+                Ready(gunner);
+                yield return Running("the pistol in hand", WaitSeconds(0.6), 10);
+                gunner.CombatState.Cooldown.StandardAction = gunner.CombatState.Cooldown.MoveAction = 3f;
+                var data = new AbilityData(gunner.Descriptor.Abilities.GetAbility(reload));
+                pending["offeredBefore"] = data.IsAvailableForCast;
+                var order = new UnitUseAbility(data, gunner);
+                gunner.Commands.Run(order);
+                pending["waiting"] = !order.IsStarted && !order.IsFinished;
+                Conjure(stage, stage.Caster, stage.Centre, 20);
+                pending["held"] = OnUnit(gunner, stage.Held) != null;
+                yield return Running("the time of the order", WaitSeconds(4), 20);
+                pending["result"] = order.Result.ToString();
+                pending["rounds"] = (int)ItemProof(empty)["loadedRounds"];
+                pending["powderSpent"] = 20 - (int)supplies.Counts()["blackPowder"];
+                pending["standardCooldown"] = Math.Round(gunner.CombatState.Cooldown.StandardAction, 2);
+                pending["moveCooldown"] = Math.Round(gunner.CombatState.Cooldown.MoveAction, 2);
+                Expect((bool)pending["offeredBefore"] && (bool)pending["waiting"] && (bool)pending["held"] && (int)pending["rounds"] == 0 && (int)pending["powderSpent"] == 0 && (double)pending["standardCooldown"] == 0 && (double)pending["moveCooldown"] == 0, "a reload ordered before the hold loaded or cost something");
+                // Standing in the field without being held changes nothing.
+                TentacleTrace.EscapeSeeds.Clear();
+                TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
+                UnitUseAbility escape = ClickBreakFree(stage, gunner);
+                yield return Running("the escape", () => escape.IsFinished, 15);
+                yield return GameFrames(5);
+                pending["freeInTheField"] = new JObject { ["held"] = OnUnit(gunner, stage.Held) != null, ["onTheGround"] = OnUnit(gunner, stage.Terrain) != null, ["reloadOffered"] = data.IsAvailableForCast };
+                Expect(!(bool)pending["freeInTheField"]["held"] && (bool)pending["freeInTheField"]["onTheGround"] && (bool)pending["freeInTheField"]["reloadOffered"], "standing in the tentacles without being held stops a reload");
+                yield return FieldsEnd(stage);
+                Ready(gunner);
+                var again = new UnitUseAbility(new AbilityData(gunner.Descriptor.Abilities.GetAbility(reload)), gunner);
+                gunner.Commands.Run(again);
+                yield return Running("the reload afterwards", () => again.IsFinished && (again.ExecutionProcess == null || again.ExecutionProcess.IsEnded), 20);
+                yield return Running("a moment more", WaitSeconds(0.5), 10);
+                pending["afterwards"] = new JObject { ["result"] = again.Result.ToString(), ["rounds"] = (int)ItemProof(empty)["loadedRounds"] };
+                Expect((int)pending["afterwards"]["rounds"] == 1, "the gunslinger can't reload after the hold");
+                gunner.AutoUseAbility = null;
+            }
         }
 
         private IEnumerable<object> AttemptShot(TentacleStage stage, TentacleWitness witness, JObject rows, UnitEntityData gunner, UnitEntityData foe, string label, string kind, BlueprintAbility ability, bool holdDuring)
@@ -550,6 +644,32 @@ namespace KmgLoaderCompatHarness
                 int expected = field == "level7" ? 22 : 24;
                 Expect((int)one["heldStatus"] == expected && (int)one["breakFreeTooltip"] == expected && (int)one["attempt"] == expected, field + ": the number shown before paying is not the one that counted");
             }
+            yield return FieldsEnd(stage);
+
+            // Two creatures held at once by fields of different levels: each reads its own number.
+            var two = new JObject();
+            row["twoAtOnce"] = two;
+            Vector3 apart = stage.Centre - stage.Away * 14f;
+            ConjureWeaker(stage, 20);
+            stage.Foe.Stats.AdditionalCMD.BaseValue -= 80;
+            stage.Foe.Position = apart;
+            yield return GameFrames(5);
+            foreach (object wait in CastTentacles(stage, apart, 20)) yield return wait;
+            Ready(stage.Main);
+            yield return Running("the action bar", WaitSeconds(0.6), 10);
+            two["ally"] = LastNumber(OnUnit(stage.Main, stage.Held)?.Description);
+            two["foe"] = LastNumber(OnUnit(stage.Foe, stage.Held)?.Description);
+            ActionBarSlot mine = UnityEngine.Object.FindObjectsOfType<ActionBarSlot>().FirstOrDefault(value => value.MechanicSlot is MechanicActionBarSlotAbility &&
+                ((MechanicActionBarSlotAbility)value.MechanicSlot).Ability != null && ReferenceEquals(((MechanicActionBarSlotAbility)value.MechanicSlot).Ability.Blueprint, stage.BreakFree));
+            TooltipTrigger hint = mine == null ? null : mine.GetComponentInChildren<TooltipTrigger>(true) ?? mine.GetComponentInParent<TooltipTrigger>();
+            if (hint != null)
+            {
+                hint.ShowTooltipManual(true);
+                yield return Running("the tooltip", WaitSeconds(0.8), 10);
+                two["allysTooltip"] = LastNumber(ScreenTexts().FirstOrDefault(text => text.Contains("to escape the Black Tentacles")));
+                hint.ShowTooltipManual(false);
+            }
+            Expect((int)two["ally"] == 22 && (int)two["foe"] == 24 && two["allysTooltip"] != null && (int)two["allysTooltip"] == 22, "two creatures held at once do not each read their own number");
             yield return FieldsEnd(stage);
         }
 

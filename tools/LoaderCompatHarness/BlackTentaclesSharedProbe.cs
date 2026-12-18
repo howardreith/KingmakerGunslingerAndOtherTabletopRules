@@ -135,7 +135,7 @@ namespace KmgLoaderCompatHarness
             AreaEffectEntityData twin = stage.Fields.Single(value => !ReferenceEquals(value, rest));
             Vector3 shared = FreeGround(stage, new[] { rest, twin }, new[] { grease() });
             Ready(stage.Caster);
-            string target = (string)((AreaEffectEntityData)Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesControl").GetMethod("SharedDismissalAt", Any).Invoke(null, new object[] { stage.Caster, shared }))?.UniqueId;
+            string target = (string)((AreaEffectEntityData)Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesControl").GetMethod("SharedDismissalAt", Any).Invoke(null, new object[] { stage.Caster, shared, null }))?.UniqueId;
             AreaEffectEntityData aimed = stage.Fields.Single(value => value.UniqueId == target), other = stage.Fields.Single(value => value.UniqueId != target);
             var stale = new JObject();
             row["stale"] = stale;
@@ -149,6 +149,31 @@ namespace KmgLoaderCompatHarness
             stale["standardCooldown"] = Math.Round(stage.Caster.CombatState.Cooldown.StandardAction, 2);
             stale["otherFieldLives"] = !other.IsEnded && !other.Destroyed;
             Expect(late.Result != UnitCommand.ResultType.Success && (bool)stale["otherFieldLives"] && (double)stale["standardCooldown"] == 0, "a stale Dismiss Spell ended another field, or cost an action");
+
+            // Aimed at the other spell, which ends on its own before the order acts. Nobody chose the tentacles underneath.
+            Ready(stage.Caster);
+            AreaEffectEntityData first_ = grease();
+            Vector3 under = first_.View.transform.position;
+            Rulebook.Trigger(new RuleCastSpell(new AbilityData(stage.Caster.Descriptor.Abilities.GetAbility(stage.Spell) ?? stage.Caster.Descriptor.AddFact<Ability>(stage.Spell)), new TargetWrapper(under)));
+            yield return Running("a field over the other spell", () => stage.Fields.Any(value => value.View.Shape.Contains(under) && !ReferenceEquals(value, other)), 10);
+            AreaEffectEntityData over = stage.Fields.First(value => value.View.Shape.Contains(under) && !ReferenceEquals(value, other));
+            Vector3 common = FreeGround(stage, new[] { first_, over }, new[] { other });
+            stage.Caster.CombatState.Cooldown.StandardAction = 3f;
+            var crossing = new UnitUseAbility(dismiss, new TargetWrapper(common));
+            var lostTarget = new JObject { ["acceptedForTheOtherSpell"] = dismiss.CanTarget(new TargetWrapper(common)), ["marksATentacleField"] = Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesControl").GetMethod("SharedDismissalAt", Any).Invoke(null, new object[] { stage.Caster, common, null }) != null };
+            row["targetLostBeforeTheAct"] = lostTarget;
+            stage.Caster.Commands.Run(crossing);
+            lostTarget["waiting"] = !crossing.IsStarted && !crossing.IsFinished;
+            first_.ForceEnd();
+            yield return Running("the time of the order", WaitSeconds(4.5), 20);
+            lostTarget["result"] = crossing.Result.ToString();
+            lostTarget["fieldLives"] = !over.IsEnded && !over.Destroyed;
+            lostTarget["standardCooldown"] = Math.Round(stage.Caster.CombatState.Cooldown.StandardAction, 2);
+            Expect((bool)lostTarget["acceptedForTheOtherSpell"] && !(bool)lostTarget["marksATentacleField"] && (bool)lostTarget["waiting"] && (bool)lostTarget["fieldLives"] && (double)lostTarget["standardCooldown"] == 0, "an order aimed at another spell ended a tentacle field nobody chose, or cost an action");
+            over.ForceEnd();
+            yield return Running("the field's end", () => stage.Fields.Length == 1, 15);
+            Rulebook.Trigger(new RuleCastSpell(new AbilityData(stage.Caster.Descriptor.Abilities.GetAbility(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(GreaseId))), new TargetWrapper(far)));
+            yield return Running("the other spell again", () => grease() != null && !grease().IsEnded, 10);
 
             // The other spell's area still ends by the same command, and another caster's field does not.
             Ready(stage.Caster);
@@ -185,7 +210,7 @@ namespace KmgLoaderCompatHarness
             Func<string, Sprite> icon = name => { object value = Member(set, name); return value is BlueprintItem ? ((BlueprintItem)value).Icon : ((BlueprintUnitFact)value).Icon; };
             var objects = new JObject();
             row["objects"] = objects;
-            foreach (string pair in new[] { "Spell black-tentacles", "Control black-tentacles", "Terrain black-tentacles", "Held black-tentacles", "BreakFree break-grapple", "KeepStruggling keep-breaking-grapple", "StruggleMode keep-breaking-grapple", "Scroll scroll-of-black-tentacles" })
+            foreach (string pair in new[] { "Spell black-tentacles", "Control black-tentacles", "Terrain black-tentacles", "Held held-by-black-tentacles", "BreakFree break-grapple", "KeepStruggling keep-breaking-grapple", "StruggleMode keep-breaking-grapple", "Scroll scroll-of-black-tentacles" })
             {
                 string[] parts = pair.Split(' ');
                 bool same = ReferenceEquals(icon(parts[0]), icons.GetMethod("RequireIcon", Any).Invoke(null, new object[] { parts[1] }));

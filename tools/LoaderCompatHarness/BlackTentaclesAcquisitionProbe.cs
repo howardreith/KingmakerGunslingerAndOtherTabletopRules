@@ -147,8 +147,8 @@ namespace KmgLoaderCompatHarness
             }
             use["deviceFailureSeen"] = failed;
             Expect(passed, "the rogue never read the scroll");
-            foreach (object wait in ScrollFromInventory(stage, scroll, soldier, "soldierInventory", "UseItem", use, true)) yield return wait;
-            Expect(!(bool)use["soldierInventory"]["offeredToThisReader"] && (int)use["soldierInventory"]["scrollsSpent"] == 0, "a fighter without the skill could read the scroll");
+            foreach (object wait in ScrollFromInventory(stage, scroll, soldier, "soldierInventory", "UseItem", use)) yield return wait;
+            Expect(!(bool)use["soldierInventory"]["offeredToThisReader"] && (int)use["soldierInventory"]["scrollsSpent"] == 0 && (int)use["soldierInventory"]["castsFromTheMenu"] == 0 && stage.Fields.Length == 0, "a fighter without the skill could read the scroll");
             foreach (object wait in ScrollFromBelt(stage, scroll, soldier, "soldierBelt", use)) yield return wait;
             Expect(!(bool)use["soldierBelt"]["slotClicked"] && (int)use["soldierBelt"]["fields"] == 0 && (int)use["soldierBelt"]["scrollsSpent"] == 0 && (int)use["soldierBelt"]["deviceRolls"] == 0, "a fighter without the skill could use the scroll on the belt");
 
@@ -211,7 +211,7 @@ namespace KmgLoaderCompatHarness
             Game.Instance.ClickEventsController.ClearPointerMode();
         }
 
-        private IEnumerable<object> ScrollFromInventory(TentacleStage stage, BlueprintItemEquipmentUsable scroll, UnitEntityData reader, string name, string entry, JObject rows, bool refused = false)
+        private IEnumerable<object> ScrollFromInventory(TentacleStage stage, BlueprintItemEquipmentUsable scroll, UnitEntityData reader, string name, string entry, JObject rows)
         {
             var row = new JObject { ["reader"] = reader.CharacterName };
             rows[name] = row;
@@ -232,7 +232,8 @@ namespace KmgLoaderCompatHarness
             bool offered = button != null && button.Button.IsInteractable();
             row["offered"] = offered;
             row["offeredToThisReader"] = offered && ReferenceEquals(best, reader);
-            if (offered && !refused) PointerClick(button.Button.gameObject);
+            // Whatever the menu offers is pressed, also by a reader who should get nowhere with it.
+            if (offered) PointerClick(button.Button.gameObject);
             else CloseStashMenu();
             for (int frame = 0; frame < 6; frame++) yield return null;
             CloseServiceWindow();

@@ -1597,7 +1597,7 @@
     },
     "black-tentacles-owner-packs": {
       "source": "assets-source/original-icons/black-tentacles/lineage.json",
-      "scope": "Owner-supplied packs Black-Tentacles-Icons and Break-Grapple-Icons (2026-12-18): four selected images byte-preserved as production sources, canonical GDI+ exports. The held, break-free, keep-breaking-free and dismissal paintings of the first pack are not used."
+      "scope": "Owner-supplied packs Black-Tentacles-Icons and Break-Grapple-Icons (2026-12-18): five selected images byte-preserved as production sources, canonical GDI+ exports. The break-free, keep-breaking-free and dismissal paintings of the first pack are not used."
     },
     "black-tentacles-dismissal": {
       "source": "src/KingmakerGunslinger/Spells/BlackTentacles/BlackTentaclesBlueprints.cs",
@@ -5343,7 +5343,7 @@
       "key": "black-tentacles",
       "name": "Black Tentacles",
       "family": "painted-magical",
-      "sharingReason": "One painting for the spell and for the three statuses it causes.",
+      "sharingReason": "One painting for the spell, the caster's status and the ground.",
       "exportProfile": "project-painted-128",
       "assetAuthority": {
         "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
@@ -5362,6 +5362,30 @@
         "path": "assets/game/icons/black-tentacles.png",
         "installedPath": "assets/icons/black-tentacles.png",
         "cacheKey": "black-tentacles"
+      }
+    },
+    {
+      "key": "held-by-black-tentacles",
+      "name": "Held by Black Tentacles",
+      "family": "painted-magical",
+      "sharingReason": "The status of a held creature only.",
+      "exportProfile": "project-painted-128",
+      "assetAuthority": {
+        "manifest": "assets-source/original-icons/icon-overhaul-v2/production/production-manifest.json",
+        "key": "held-by-black-tentacles"
+      },
+      "technicalStatus": "source-integrated; native evidence in planning/BLACK-TENTACLES-ACCEPTANCE.md",
+      "visualReview": {
+        "status": "awaiting-owner-production-review",
+        "reviewedExportSha256": null,
+        "evidence": null
+      },
+      "semanticBrief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/held-by-black-tentacles.json",
+      "reviewGroup": "black-tentacles",
+      "runtimeExport": {
+        "path": "assets/game/icons/held-by-black-tentacles.png",
+        "installedPath": "assets/icons/held-by-black-tentacles.png",
+        "cacheKey": "held-by-black-tentacles"
       }
     },
     {
@@ -14430,9 +14454,9 @@
       "publication": "Late registration by BlackTentaclesModule; lists and stock follow the startup setting.",
       "surface": "held creature status / tooltip",
       "currentArt": "black-tentacles-owner-packs",
-      "concept": "black-tentacles",
-      "disposition": "intentional-family-share",
-      "reason": "Owner decision 2026-12-18: of the spell's own pack only the spell and scroll images are used.",
+      "concept": "held-by-black-tentacles",
+      "disposition": "original-required",
+      "reason": "Being held must not look like the ground or the caster's own status, which can last after an escape. The owner's pack has this painting for it.",
       "technicalEvidence": "planning/BLACK-TENTACLES-ACCEPTANCE.md"
     },
     {
@@ -15166,7 +15190,7 @@
     ],
     "source": "src/KingmakerGunslinger/Blueprints/OwnedIconAssignments.cs",
     "stage": "after existing registration/publication, immediately before BlueprintInitializationResult in InitializeCore",
-    "paintedConceptCount": 122,
+    "paintedConceptCount": 123,
     "paintedConsumerCount": 201,
     "additionalEmblemConcepts": [
       "crocodilian-sprint",

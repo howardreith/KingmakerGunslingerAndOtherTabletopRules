@@ -277,7 +277,7 @@ namespace KingmakerGunslinger.Blueprints
             new Binding("KMG.Spells.BlackTentacles.Spell", "black-tentacles", typeof(BlueprintAbility)),
             new Binding("KMG.Spells.BlackTentacles.Control", "black-tentacles", typeof(BlueprintBuff)),
             new Binding("KMG.Spells.BlackTentacles.Terrain", "black-tentacles", typeof(BlueprintBuff)),
-            new Binding("KMG.Spells.BlackTentacles.Held", "black-tentacles", typeof(BlueprintBuff)),
+            new Binding("KMG.Spells.BlackTentacles.Held", "held-by-black-tentacles", typeof(BlueprintBuff)),
             new Binding("KMG.Spells.BlackTentacles.BreakFree", "break-grapple", typeof(BlueprintAbility)),
             new Binding("KMG.Spells.BlackTentacles.KeepStruggling", "keep-breaking-grapple", typeof(BlueprintActivatableAbility)),
             new Binding("KMG.Spells.BlackTentacles.KeepStruggling.Buff", "keep-breaking-grapple", typeof(BlueprintBuff)),

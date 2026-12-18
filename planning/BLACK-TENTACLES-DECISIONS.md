@@ -99,6 +99,14 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   and then reports `0 + 0 >= 0` as a success. Immunity is tested before any comparison here.
 - Invisibility while held adds the +2 to CMD on later maintenance checks.
 
+### Attribution
+
+- The attacker of every check and every damage event is the creature that cast the field. The engine forgets a creature that is destroyed, so
+  the field keeps its own reference while the process runs, and nothing changes hands when the caster is removed from the game.
+- **Engine limit (source).** The rules (`RulebookEvent`) need a creature as their initiator. A save that no longer contains the caster has none to
+  load. The area's saved context still names the original caster, and the engine's own nameless technical unit fills the place. It fights for
+  nobody and is no new combatant.
+
 ### Damage
 
 - The engine has four damage types: Physical, Energy, Force and Direct. `DirectDamage` is its untyped magic. It goes through
@@ -114,6 +122,9 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 - Difficult terrain is a separate buff per field with the Ground descriptor. The hold deliberately does not carry that descriptor.
 
 ### Break Free
+
+- **The number.** The text of the hold and of Break Free shows what the creature has to reach now, read from the field that holds it, so it
+  changes with a takeover (a suffix on `Buff.Description`, and on the ability's text while its own tooltip is built).
 
 - The held buff grants a standard-action ability that targets only its user. The engine charges a command at the moment it acts and
   interrupts an unacted one for free when its target becomes invalid (source: `UnitActionController`, `UnitUseAbility.OnTick`).
@@ -155,8 +166,9 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 - **Dismissal.** The caster has one status while any of its fields lasts. It shows when the last one ends and grants
   `Dismiss Black Tentacles`: a standard action that provokes nothing.
   - *Selection.* It is aimed at a point. The caster's own fields that contain the point are candidates, and the nearest centre is taken.
-    Fields whose centres lie within half a metre of each other cannot be told apart by pointing, so the one that ends first is taken,
-    and aiming again reaches the next (domain: `dismissal-choice`).
+    Fields whose centres lie within half a metre of each other cannot be told apart that way. They share the ground around their common
+    centre like slices of a cake, in the order in which they end, so moving the pointer around the centre lights up each of them, with
+    "1 of 2 here" (domain: `dismissal-choice`; native: both chosen first in turn, with either command).
   - *Binding.* The order remembers the field it was aimed at. If that field ends first, the order fails and no other field is touched.
   - *Clarity.* The field that would end is the only one marked, with its remaining seconds (E07).
   - *Limits.* Only fields whose saved caster reference is this caster are considered. Range is the engine's medium range. The engine has
@@ -167,13 +179,28 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   texts name Dismiss Spell. The test is the exact ability with its own action, not the mod's name, so a field can always be dismissed.
   - *What stays that mod's.* Which area is taken, the cost and the range. It refuses a point where a creature stands, and where several timed
     areas of the caster overlap it takes the first in the engine's list, whichever spell made it.
-  - *What this spell adds.* It reads that same choice and marks the field that would go. An order aimed at a field that ends first, or that is
-    no longer next, fails at no cost and takes nothing else. Orders aimed at other spells or at summoned creatures are not touched.
+  - *What this spell adds.* If that first area is one of these fields, the caster picks among all of them here as with the spell's own
+    command, and a prefix on that command's one action ends exactly the marked one. Every other use runs that mod's own code. Should the
+    prefix not fit another version, the older field goes first and the mark says so. An order aimed at a field that ends first fails at no
+    cost and takes nothing else. That command also chooses anew when it acts, so an order aimed at another spell could end a field under it
+    once its own target has run out. Such an order is void, at no cost: nobody chose that field.
   - *Saves.* A save from a game without Call of the Wild can hold the spell's own command. It is taken away on the first pass, and given back
     the other way around.
 - **Without it**, the spell's own command stays, with the icon of Dismiss Spell, which is the game's Dispel Magic icon.
 
 ### Hands and concentration (E05)
+
+- **Abilities that strike (source).** Some abilities attack with the weapon in hand without the engine's attack command: this project's Scatter
+  Shot, Targeting, Dead Shot, Pistol-Whip, Startling Shot and Menacing Shot, and the game's and Call of the Wild's own melee actions. With a
+  two-handed or double weapon they read as unavailable while the creature is held, with the reason. An order given before the hold ends in
+  `UnitUseAbility.ShouldBeInterrupted`, which the engine asks right before it advances a command, so nothing is paid, fired or spent. Deeds that
+  only prepare the next ordinary attack are left alone; that attack is checked itself.
+- **Loading** any of this project's guns takes one hand for the gun and one for the round, also for a pistol and also as a free action. So a held
+  creature can fire what is loaded and can't reload (owner review, 2026-12-18; PF1 firearm rules and this project's dual-pistol guide). Every way
+  of loading asks `FirearmReloadHands` first and again right before it commits: Reload Firearm, auto-use, the reload inside a full attack, Gun
+  Twirling's free holster and Lightning Reload. The hold is asked there before the ordinary hand rule. A refused reload spends no round, grit,
+  ordnance or allowance, and shots already fired stay fired. Standing in the field without being held changes nothing.
+- **The same gate** ends a Break Free given against an earlier hold and a dismissal whose field has ended, also for nothing.
 
 - **Two hands.** Attacks with two-handed and double weapons are left out of a held creature's attack list, and so is a second weapon
   beside the main one, with its penalty (domain: `held-hands`). A one-handed weapon held in both hands is used in one, as the engine
@@ -196,9 +223,14 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 
 - **Footprint.** The engine's cylinder plus body radius, line of effect from the centre, and the same storey: nearly level, or joined by a
   walkable slope that `ElementalTreacherousGroundRuntime` can trace. A PF1 spread can bend around a corner; the engine's line cannot.
-- **Airborne.** The 2.1.7b conditions have no flying state, and this project's own record
-  (`docs/research/AERIAL-OBSERVER-FLIGHT-CONTRACT.md`) found no native carrier. Wings, hover art and immunity to difficult terrain
-  therefore prove nothing. Grounded Feather Step subjects can be grabbed.
+- **Airborne.** The 2.1.7b conditions have no flying state. This project does have one: the exact, active and unsuppressed Wings of Air
+  effect (`docs/research/AERIAL-OBSERVER-FLIGHT-CONTRACT.md`, `AerialObserverFlightContract.HasExactFlight`). Its bearer is outside the field,
+  and losing it inside is one entry. Wings as a body part, the feature that can grant them, a suppressed effect, hover art and immunity to
+  difficult terrain prove nothing. Grounded Feather Step subjects can be grabbed.
+- **Who is told (source).** The engine's notice that an area spell was aimed at a creature drives hostility and stealth. It goes to exactly the
+  creatures the tentacles can reach, also those they then miss, by the same test as the field itself (`BlackTentaclesRuntime.Reaches`).
+- **Preview.** The aiming circle, the field and its edge have one radius, and a creature counts when its body touches the circle. The circle does
+  not know walls or storeys: that is the engine's preview for every area spell. The field's own edge is drawn only as high as its floor needs.
 - **Kingmaker Flight (source, 0.1.3, c04dd78).** `KingmakerFlight.Native.FlightApi.OwnedAltitude(UnitEntityData)` is public and static and
   returns `float?`: the altitude of a unit the mod holds airborne, or null. Its `GroundHazards` list names only the Grease area, so this
   field's native cylinder would include a flyer.
@@ -242,9 +274,9 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 | Existing casts | `BlackTentaclesRuntime` ticks, releases, ends and draws fields whatever the setting. Break Free and dismissal have no module check. A cast that is live at an off restart therefore keeps its deadline and every way out |
 | Spell lists | `BlackTentaclesAccess.PublishLists`: the Sorcerer/Wizard and Magus lists at level 4, the matching school copies of the Wizard list, and the features that let a character choose an extra spell. Each entry is remembered; a failure takes back exactly those |
 | Optional lists | Call of the Wild 1.14.4c-2.1, bound by exact book and list identity: Bloodrager, Psychic, Spiritualist, Summoner and Witch, all at 4. Its Summoner has the unchained progression (Haste at 3, Dimension Door at 4). Arcanist archetypes inherit. A book that does not match is left alone and logged |
-| Equivalent spell | Foreign abilities named like this one are collected, then judged by their routes: a player class or archetype book's list, a variant offered there, or a feature that grants or teaches the spell. A route found means this module publishes nothing and refuses new casts for the session, keeps old references and live fields, tells the player why, and logs the exact identities. No route found means the names are logged and nothing is withdrawn |
+| Equivalent spell | Abilities with exactly this spell's name are collected. One counts as an equivalent only if it is a spell aimed at the ground and a player character can get it: from what the character screens offer (classes, their archetypes, races, general feats), through progressions, selections and the game's own components that grant or teach, to a list, a granted ability, or a variant its offered parent really lists. Then this module publishes nothing and refuses new casts for the session, keeps old references and live fields, tells the player why, and logs the exact identities. Everything else of the name is logged with the reason and nothing is withdrawn. A component type of another mod that this walk does not know is no proof |
 | Identity collision | `BlueprintRegistry` refuses a GUID that is already in the library and the module rolls back. It never replaces a foreign object |
-| Scroll stock | The stock row stays defined in every setting, as `MagicCircleScrollVendors` does, so the engine's purchase memory stays valid. The supplier is the project's arcane one, five scrolls. Saved markets get one grant, recorded in the save, never a refill |
+| Scroll stock | The stock row stays defined in every setting, as `MagicCircleScrollVendors` does, so the engine's purchase memory stays valid. The supplier is the project's arcane one, five scrolls. A batch seen on the counter is remembered in the save in every setting, so one bought while the spell was off does not come back. A market from before the spell gets one grant, only while the spell is on, and never a refill |
 
 **Collision search.** At the base commit, a case-insensitive search for `tentacle` over this repository's C# source, ledger, docs, tools and
 art sources found only the review workflow guide. No branch, worktree, PR or enrollment for this spell existed. The DLLs of the
@@ -268,6 +300,10 @@ strong as the hall's and four times as blue as red. So a field reads the light w
 out of clearly blue light and caps its strength. Warm, neutral and ordinary light is left to the engine, so the hall and the slope look as
 before (domain: the pose case; native: E07, E08, E09).
 
+**Coils.** Every held creature is shown held. The mesh starts with room for sixteen and doubles when a crowd needs more. After every pass the
+picture is compared with the holds themselves, so a restraint that another effect removed, or a creature that is gone, does not leave a coil.
+A picture built in a paused game shows its closed coils at once.
+
 **Edge.** The game's own area-target decal, faint while the field lasts and bright on the field a dismissal would end, with the seconds
 that remain. It follows slopes and stairs.
 
@@ -280,7 +316,8 @@ field is not drawn at all.
 
 **Icons.** The owner supplied them on 2026-12-18 and chose which to use: the spell painting, its scroll and the generic break-grapple emblem
 ([decision](../docs/evidence/black-tentacles/ICON-OWNER-DECISION.md)). Keep Breaking Free uses the repeat emblem of the same pack. The status of
-a held creature shares the spell's painting, because the pack's own one for it was not among those named. The sources are kept byte for byte,
+a held creature has the pack's painting of bound legs, so that it can't be confused with the ground and the caster's own status, which can
+last after an escape. It was recommended in the review the owner passed on later that day; the exact image still awaits the owner's word. The sources are kept byte for byte,
 and the catalog lists every consumer.
 
 ### Reading the scroll
@@ -303,7 +340,7 @@ None of the printed numbers was changed. These adaptations are visible to a play
 
 **For the owner to decide:**
 
-1. **The held status** shows the spell's icon. The supplied pack also has a painting of bound legs for it. Say so if that one is wanted.
+1. **The held status** uses the bound-legs painting. Is that image approved?
 2. **Look and motion**, from the films. **Sound**, by ear in the game.
 3. Whether to try the spell beside Kingmaker Flight and Mounted Combat before a release.
 
@@ -314,7 +351,7 @@ session E01 to E11 ran on it. The evidence index and the list of failed sessions
 
 ## Player summary
 
-Black Tentacles is a 4th-level spell for Wizards, Sorcerers and Magi, and for five Call of the Wild classes. It fills a 20-foot circle with
+Black Tentacles is a 4th-level spell for Wizards, Sorcerers and Magi, and with Call of the Wild for Arcanists, Bloodragers, Psychics, Spiritualists, Summoners and Witches. It fills a 20-foot circle with
 grabbing tentacles that hold and crush everyone inside, friends included. Held creatures can fight with one hand, cast with a concentration
 check, or spend their action to break free. The caster can dismiss a field, and a scroll is sold by the arcane supplier. It can be switched
 off in the mod's settings. The full guide is [docs/BLACK-TENTACLES.md](../docs/BLACK-TENTACLES.md).

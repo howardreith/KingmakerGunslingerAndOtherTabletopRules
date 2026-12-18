@@ -1122,6 +1122,25 @@
       "approvedHash": "ff22322b045439de5dc10940ebdc4056f3732770555628b703005fea69840d0f"
     },
     {
+      "key": "held-by-black-tentacles",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/held-by-black-tentacles.png",
+      "sourceSha256": "bed43dd111c58c372de3022ec4beba9124f110b2530efa5e03570dff9203b90c",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/held-by-black-tentacles.png",
+      "exportSha256": "6fda289b3a4cf4bafcb934ed265c4c099dbfdf8dac36b74ed1c612be43c0f050",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/held-by-black-tentacles.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "hydraulic-blind",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/hydraulic-blind.png",
       "sourceSha256": "3d5777198b660e4e7fefe59ba1616c92d91921abf959d04791694ff26cb2237a",
