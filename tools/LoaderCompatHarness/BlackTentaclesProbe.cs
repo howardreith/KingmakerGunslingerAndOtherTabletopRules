@@ -362,6 +362,9 @@ namespace KmgLoaderCompatHarness
             // An ended area leaves the game on its next live tick.
             yield return Until("the ended field to leave the game", () => ((AreaEffectEntityData[])runtime.GetMethod("ActiveAreas", Any).Invoke(null, null)).Length == 0, 15);
             yield return GameFrames(60);
+            // Its tentacles then sink for a second and a half, however many frames that takes. One that stays is a finding below.
+            float sinking = Time.realtimeSinceStartup;
+            yield return Until("the tentacles to sink", () => (int)ProductStatic(TentacleViews, "OpenCount") == 0 || Time.realtimeSinceStartup > sinking + 5f, 10);
             var held = (BlueprintBuff)Member(set, "Held");
             var terrain = (BlueprintBuff)Member(set, "Terrain");
             var row = new JObject
