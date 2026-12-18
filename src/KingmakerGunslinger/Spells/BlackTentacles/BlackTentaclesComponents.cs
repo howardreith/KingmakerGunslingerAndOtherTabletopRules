@@ -33,11 +33,11 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 TimeSpan.FromTicks(TentacleField.RoundTicks * rounds));
             BlackTentaclesRuntime.FieldOf(area).Start(level, now, rounds);
             if (AbilityContext == null || area.View == null || area.View.Shape == null) return;
-            // The engine's own notice that an area spell was aimed at these creatures (hostility, stealth).
+            // The engine's own notice that an area spell was aimed at these creatures (hostility, stealth): everyone the
+            // tentacles can reach, also those they will miss, and nobody behind a wall, on another storey or in the air.
             foreach (UnitEntityData unit in Game.Instance.State.Units)
             {
-                if (unit.Descriptor.State.IsDead || !unit.IsInGame || unit.View == null ||
-                    !area.View.Shape.Contains(unit.Position, unit.View.Corpulence)) continue;
+                if (BlackTentaclesRuntime.Reaches(area, unit) != true) continue;
                 UnitEntityData aimedAt = unit;
                 EventBus.RaiseEvent(delegate(IApplyAbilityEffectHandler handler)
                 {

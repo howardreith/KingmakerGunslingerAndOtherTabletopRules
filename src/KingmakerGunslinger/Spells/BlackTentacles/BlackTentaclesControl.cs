@@ -11,6 +11,7 @@ using Kingmaker.Controllers.Brain;
 using Kingmaker.Controllers.Brain.Blueprints;
 using Kingmaker.Designers;
 using Kingmaker.Designers.Mechanics.Facts;
+using Kingmaker.ElementsSystem;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
 using Kingmaker.Items.Slots;
@@ -23,7 +24,10 @@ using Kingmaker.UnitLogic.Abilities.Components;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
+using Kingmaker.UnitLogic.Mechanics;
+using Kingmaker.UnitLogic.Mechanics.Actions;
 using Kingmaker.Utility;
+using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.Diagnostics;
 using UnityEngine;
 
@@ -151,8 +155,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         {
             object refused;
             if (!Refused.TryGetValue(command, out refused)) return false;
-            NativeCombatLog.Publish("black-tentacles", "combat-log", command.Executor.CharacterName +
-                " can't use a two-handed weapon while held by the Black Tentacles.", "refused");
+            TellTwoHanded(command.Executor);
             return true;
         }
 
@@ -160,6 +163,64 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal static bool WithholdsAttack(BlueprintAiAction action, UnitEntityData unit)
         {
             return AttackAction.IsInstanceOfType(action) && Held(unit) && OneHandedSlot(unit) == null;
+        }
+
+        // Abilities that strike with the weapon in hand without the engine's attack command. This project's own deeds, the game's
+        // and Call of the Wild's. Deeds that only prepare the next ordinary attack are not here: that attack is checked itself.
+        private static readonly Type[] WeaponDeliveries = {
+            typeof(Scatter.ScatterShotAbilityLogic), typeof(Deeds.DeadShotAbilityLogic), typeof(Deeds.TargetingArmsAbilityLogic), typeof(Deeds.TargetingHeadAbilityLogic),
+            typeof(Deeds.TargetingLegsAbilityLogic), typeof(Deeds.TargetingTorsoAbilityLogic), typeof(Deeds.PistolWhipAbilityLogic), typeof(Deeds.StartlingShotAbilityLogic),
+            typeof(Deeds.MenacingShotAbilityLogic), typeof(AbilityCustomMeleeAttack), typeof(AbilityCustomCleave)
+        };
+        private static readonly string[] WeaponActions = {
+            typeof(ContextActionMeleeAttack).FullName, "CallOfTheWild.NewMechanics.ContextActionAttack", "CallOfTheWild.NewMechanics.ContextActionForceAttack"
+        };
+        private static readonly Dictionary<BlueprintAbility, bool> StrikesWithWeapon = new Dictionary<BlueprintAbility, bool>();
+
+        private static bool Strikes(object part, int depth)
+        {
+            if (part == null || depth > 6) return false;
+            if (part is ActionList) return ((ActionList)part).Actions != null && ((ActionList)part).Actions.Any(action => Strikes(action, depth + 1));
+            if (WeaponDeliveries.Any(type => type.IsInstanceOfType(part))) return true;
+            for (Type type = part.GetType(); type != null; type = type.BaseType) if (WeaponActions.Contains(type.FullName)) return true;
+            // Actions inside conditions, saving throws and the like.
+            return (part is GameAction || part is BlueprintComponent) && part.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public)
+                .Any(field => field.FieldType == typeof(ActionList) && Strikes(field.GetValue(part), depth + 1));
+        }
+
+        /// <summary>An ability that would use a weapon for which a held creature has no second hand.</summary>
+        internal static bool NeedsFreeHands(AbilityData ability)
+        {
+            if (ability == null || ability.Caster == null) return false;
+            BlueprintAbility blueprint = ability.Blueprint;
+            bool strikes;
+            if (!StrikesWithWeapon.TryGetValue(blueprint, out strikes))
+                StrikesWithWeapon[blueprint] = strikes = blueprint.ComponentsArray != null && blueprint.ComponentsArray.Any(component => Strikes(component, 0));
+            if (!strikes) return false;
+            UnitEntityData unit = ability.Caster.Unit;
+            return unit != null && unit.Body.HandsAreEnabled && unit.Body.PrimaryHand != null && NeedsBothHands(unit.Body.PrimaryHand) && Held(unit);
+        }
+
+        /// <summary>
+        /// Asked by the engine each time just before it advances a command, so before anything is paid or rolled. Orders that
+        /// have become impossible end here for free: a two-handed ability of a creature that is held by now, a Break Free given
+        /// against a hold that is gone (even if another has begun), and a dismissal whose field has ended.
+        /// </summary>
+        internal static bool IsImpossible(UnitUseAbility command)
+        {
+            if (command.IsActed || command.IsFinished || command.Spell == null || command.Executor == null) return false;
+            string id;
+            if (ReferenceEquals(command.Spell.Blueprint, BlackTentaclesRuntime.Blueprints.BreakFree))
+                return !Held(command.Executor) || command.Spell.Fact == null || !command.Executor.Descriptor.Abilities.Enumerable.Contains(command.Spell.Fact);
+            if (IsDismissal(command)) return !StillThere(command, out id) && (id != null || !IsShared(command.Spell));
+            if (!NeedsFreeHands(command.Spell)) return false;
+            TellTwoHanded(command.Executor);
+            return true;
+        }
+
+        private static void TellTwoHanded(UnitEntityData unit)
+        {
+            NativeCombatLog.Publish("black-tentacles", "combat-log", unit.CharacterName + " can't use a two-handed weapon while held by the Black Tentacles.", "refused");
         }
 
         // ---- Escaping without a click --------------------------------------------------------------------------------
@@ -215,28 +276,66 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             AbilityEffectRunAction effect = ability == null ? null : ability.GetComponent<AbilityEffectRunAction>();
             SharedDismissal = effect != null && effect.Actions != null && effect.Actions.Actions != null &&
                 effect.Actions.Actions.Any(action => action != null && action.GetType().FullName == SharedDismissalAction) ? ability : null;
+            if (SharedDismissal != null) SteerSharedDismissal(effect.Actions.Actions.First(action => action != null && action.GetType().FullName == SharedDismissalAction).GetType());
         }
 
         /// <summary>
-        /// What "Dismiss Spell" would end here if that is one of these fields, or null. It reads the choice that command makes
-        /// and changes nothing about it: no creature may stand on the point, and the first timed area of the caster's spells
-        /// in the engine's list is taken, whichever spell made it.
+        /// The field that "Dismiss Spell" ends here, or null where it would end something else. Which spell it ends stays that
+        /// command's choice: no creature may stand on the point, and the first timed area of the caster's spells in the engine's
+        /// list is taken. If that is a Black Tentacles field, the caster picks among all of them here like with the own command.
         /// </summary>
-        internal static AreaEffectEntityData SharedDismissalAt(UnitEntityData caster, Vector3 point)
+        internal static AreaEffectEntityData SharedDismissalAt(UnitEntityData caster, Vector3 point, out DismissalCandidate candidate)
         {
+            candidate = null;
             if (caster == null || GameHelper.GetTargetsAround(point, 1.Feet().Meters * 0.1f, false).Any()) return null;
             AreaEffectEntityData first = Game.Instance.State.AreaEffects.All.FirstOrDefault(area => area.Context.SourceAbility != null &&
                 ReferenceEquals(area.Context.MaybeCaster, caster) && !(area.Context.AssociatedBlueprint is BlueprintBuff) &&
                 AreaDuration.GetValue(area) != null && area.View != null && area.View.Shape != null && area.View.Shape.Contains(point));
-            return BlackTentaclesRuntime.IsField(first) && Owns(caster, first) ? first : null;
+            if (!BlackTentaclesRuntime.IsField(first) || !Owns(caster, first)) return null;
+            if (s_steersSharedDismissal) return DismissalAt(caster, point, out candidate);
+            return first;
+        }
+
+        private static bool s_steersSharedDismissal;
+
+        /// <summary>
+        /// "Dismiss Spell" always ends the first area in the list, so of two fields on one spot the other could not be chosen.
+        /// When its order was aimed at one of these fields, exactly that one ends. Every other use runs that mod's own code.
+        /// </summary>
+        private static void SteerSharedDismissal(Type action)
+        {
+            s_steersSharedDismissal = false;
+            try
+            {
+                ModContext context;
+                MethodInfo run = action.GetMethod("RunAction", BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly);
+                if (run == null || !ModContext.TryGet(out context)) throw new MissingMethodException(action.FullName, "RunAction");
+                context.Harmony.Patch(run, new HarmonyMethod(typeof(BlackTentaclesControl).GetMethod("BeforeSharedDismissal", BindingFlags.Static | BindingFlags.NonPublic)));
+                s_steersSharedDismissal = true;
+            }
+            catch (Exception exception)
+            {
+                BlackTentaclesRuntime.Report("dismissal.unsteered", "Dismiss Spell ends the older of two Black Tentacles on one spot first; everything else is unaffected.", exception);
+            }
+        }
+
+        private static bool BeforeSharedDismissal()
+        {
+            MechanicsContext.Data running = ElementsContext.GetData<MechanicsContext.Data>();
+            var context = running == null ? null : running.Context as AbilityExecutionContext;
+            string id;
+            if (context == null || context.Ability == null || !Committed.TryGetValue(context.Ability, out id)) return true;
+            if (context.MaybeCaster != null) Dismiss(context.MaybeCaster, context.Ability);
+            return false;
         }
 
         /// <summary>The field that the dismissal the player is aiming would end, whichever command it is.</summary>
-        internal static AreaEffectEntityData AimedAt(AbilityData ability, UnitEntityData caster, Vector3 point)
+        internal static AreaEffectEntityData AimedAt(AbilityData ability, UnitEntityData caster, Vector3 point, out DismissalCandidate candidate)
         {
+            candidate = null;
             if (ability == null) return null;
-            if (ReferenceEquals(ability.Blueprint, BlackTentaclesRuntime.Blueprints.Dismiss)) return DismissalAt(caster, point);
-            return IsShared(ability) ? SharedDismissalAt(caster, point) : null;
+            if (ReferenceEquals(ability.Blueprint, BlackTentaclesRuntime.Blueprints.Dismiss)) return DismissalAt(caster, point, out candidate);
+            return IsShared(ability) ? SharedDismissalAt(caster, point, out candidate) : null;
         }
 
         private static bool IsShared(AbilityData ability)
@@ -252,9 +351,15 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         /// <summary>The caster's own field that a dismissal aimed here would end, or null.</summary>
         internal static AreaEffectEntityData DismissalAt(UnitEntityData caster, Vector3 point)
         {
+            DismissalCandidate candidate;
+            return DismissalAt(caster, point, out candidate);
+        }
+
+        internal static AreaEffectEntityData DismissalAt(UnitEntityData caster, Vector3 point, out DismissalCandidate chosen)
+        {
             AreaEffectEntityData[] own = BlackTentaclesRuntime.ActiveAreas().Where(area => Owns(caster, area) && area.View != null &&
                 area.View.Shape != null && area.View.Shape.Contains(point)).ToArray();
-            DismissalCandidate chosen = BlackTentaclesRules.ChooseDismissal(own.Select(area =>
+            chosen = BlackTentaclesRules.ChooseDismissal(own.Select(area =>
             {
                 Vector3 centre = area.View.transform.position;
                 return new DismissalCandidate
@@ -262,8 +367,9 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     Id = area.UniqueId, X = centre.x, Z = centre.z, Distance = new Vector2(point.x - centre.x, point.z - centre.z).magnitude,
                     Deadline = BlackTentaclesRuntime.FieldOf(area).Deadline
                 };
-            }));
-            return chosen == null ? null : own.First(area => area.UniqueId == chosen.Id);
+            }), point.x, point.z);
+            string id = chosen == null ? null : chosen.Id;
+            return id == null ? null : own.First(area => area.UniqueId == id);
         }
 
         private static bool IsDismissal(UnitUseAbility command)
@@ -275,7 +381,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal static void Aim(UnitUseAbility command)
         {
             if (!IsDismissal(command)) return;
-            AreaEffectEntityData area = AimedAt(command.Spell, command.Executor, command.Target.Point);
+            DismissalCandidate candidate;
+            AreaEffectEntityData area = AimedAt(command.Spell, command.Executor, command.Target.Point, out candidate);
             Aimed.Remove(command);
             if (area != null) Aimed.Add(command, area.UniqueId);
         }
@@ -287,31 +394,23 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return BlackTentaclesRuntime.IsField(area) && Owns(command.Executor, area);
         }
 
-        /// <summary>An order whose field has ended is taken back before it acts, so it costs nothing. "Dismiss Spell" aimed elsewhere is left alone.</summary>
-        internal static void DropStaleDismissals(IEnumerable<UnitEntityData> units)
-        {
-            string id;
-            foreach (UnitEntityData unit in units)
-            {
-                var command = unit.Commands == null ? null : unit.Commands.Standard as UnitUseAbility;
-                if (IsDismissal(command) && !command.IsActed && !command.IsFinished && !StillThere(command, out id) && (id != null || !IsShared(command.Spell))) command.Interrupt();
-            }
-        }
-
         /// <summary>The last word before the cast: never another field than the one the order was aimed at.</summary>
         internal static bool Commit(UnitUseAbility command)
         {
             if (!IsDismissal(command)) return true;
             string id;
+            Committed.Remove(command.Spell);
+            // "Dismiss Spell" aimed at something else is not this spell's business.
+            if (IsShared(command.Spell) && !Aimed.TryGetValue(command, out id)) return true;
+            if (!StillThere(command, out id)) return false;
+            DismissalCandidate candidate;
+            // That command would still have to end one of these fields, and without the choice above exactly this one.
             if (IsShared(command.Spell))
             {
-                // Aimed at something else: not this spell's business. Otherwise it must still be about to end that same field.
-                if (!Aimed.TryGetValue(command, out id)) return true;
-                AreaEffectEntityData next = SharedDismissalAt(command.Executor, command.Target.Point);
-                return next != null && next.UniqueId == id;
+                AreaEffectEntityData next = SharedDismissalAt(command.Executor, command.Target.Point, out candidate);
+                if (next == null || !s_steersSharedDismissal && next.UniqueId != id) return false;
+                if (!s_steersSharedDismissal) return true;
             }
-            Committed.Remove(command.Spell);
-            if (!StillThere(command, out id)) return false;
             Committed.Add(command.Spell, id);
             return true;
         }
@@ -413,6 +512,35 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
     }
 
+    [HarmonyPatch(typeof(UnitUseAbility), "ShouldBeInterrupted", MethodType.Getter)]
+    internal static class BlackTentaclesImpossibleOrderPatch
+    {
+        private static void Postfix(UnitUseAbility __instance, ref bool __result)
+        {
+            if (!__result && BlackTentaclesRuntime.Blueprints != null && BlackTentaclesControl.IsImpossible(__instance)) __result = true;
+        }
+    }
+
+    // The action bar, orders and enemies' brains all ask here whether an ability can be used now.
+    [HarmonyPatch(typeof(AbilityData), "IsAvailableForCast", MethodType.Getter)]
+    internal static class BlackTentaclesTwoHandedAbilityPatch
+    {
+        private static void Postfix(AbilityData __instance, ref bool __result)
+        {
+            if (__result && BlackTentaclesRuntime.Blueprints != null && BlackTentaclesControl.NeedsFreeHands(__instance)) __result = false;
+        }
+    }
+
+    [HarmonyPatch(typeof(AbilityData), "GetUnavailableReason")]
+    internal static class BlackTentaclesTwoHandedReasonPatch
+    {
+        private static void Postfix(AbilityData __instance, ref string __result)
+        {
+            if (BlackTentaclesRuntime.Blueprints != null && BlackTentaclesControl.NeedsFreeHands(__instance))
+                __result = "You can't use a two-handed weapon while held by the Black Tentacles.";
+        }
+    }
+
     [HarmonyPatch(typeof(UnitUseAbility), "Init")]
     internal static class BlackTentaclesDismissalAimPatch
     {
@@ -424,9 +552,58 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     {
         private static bool Prefix(UnitUseAbility __instance, ref UnitCommand.ResultType __result)
         {
-            if (BlackTentaclesRuntime.Blueprints == null || BlackTentaclesControl.Commit(__instance)) return true;
+            if (BlackTentaclesRuntime.Blueprints == null ||
+                !BlackTentaclesControl.NeedsFreeHands(__instance.Spell) && BlackTentaclesControl.Commit(__instance)) return true;
             __result = UnitCommand.ResultType.Fail;
             return false;
+        }
+    }
+
+    // ---- What a held creature has to beat -------------------------------------------------------------------------------
+
+    /// <summary>The escape number of the field that holds the creature now, in the hold's own text and in that of Break Free.</summary>
+    internal static class BlackTentaclesEscapeText
+    {
+        // Whose ability the tooltip being built belongs to. The text itself hangs on the blueprint, which all creatures share.
+        internal static UnitEntityData Reader;
+
+        internal static string For(UnitEntityData unit)
+        {
+            int defense = BlackTentaclesRuntime.EscapeDefenseOf(unit);
+            return defense == 0 ? string.Empty : "\n<b>You need " + defense + " or more now.</b>";
+        }
+    }
+
+    [HarmonyPatch(typeof(Kingmaker.UnitLogic.Buffs.Buff), "Description", MethodType.Getter)]
+    internal static class BlackTentaclesHeldTextPatch
+    {
+        private static void Postfix(Kingmaker.UnitLogic.Buffs.Buff __instance, ref string __result)
+        {
+            if (BlackTentaclesRuntime.Blueprints == null || !ReferenceEquals(__instance.Blueprint, BlackTentaclesRuntime.Blueprints.Held) || __instance.Owner == null) return;
+            int defense = BlackTentaclesRuntime.EscapeDefenseOf(__instance.Owner.Unit);
+            if (defense != 0) __result += "\n<b>Breaking free takes " + defense + " or more now.</b>";
+        }
+    }
+
+    [HarmonyPatch(typeof(Kingmaker.UI.Tooltip.DescriptionTemplatesAbility), "AbilityDescription")]
+    internal static class BlackTentaclesTooltipReaderPatch
+    {
+        private static void Prefix(Kingmaker.UI.Tooltip.TooltipData data)
+        {
+            BlackTentaclesEscapeText.Reader = data == null ? null : data.Ability != null && data.Ability.Owner != null ? data.Ability.Owner.Unit
+                : data.AbilityData != null && data.AbilityData.Caster != null ? data.AbilityData.Caster.Unit : null;
+        }
+
+        private static void Postfix() { BlackTentaclesEscapeText.Reader = null; }
+    }
+
+    [HarmonyPatch(typeof(BlueprintAbility), "Description", MethodType.Getter)]
+    internal static class BlackTentaclesBreakFreeTextPatch
+    {
+        private static void Postfix(BlueprintAbility __instance, ref string __result)
+        {
+            if (BlackTentaclesEscapeText.Reader != null && BlackTentaclesRuntime.Blueprints != null && ReferenceEquals(__instance, BlackTentaclesRuntime.Blueprints.BreakFree))
+                __result += BlackTentaclesEscapeText.For(BlackTentaclesEscapeText.Reader);
         }
     }
 }

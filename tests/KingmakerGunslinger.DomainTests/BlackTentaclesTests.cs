@@ -399,20 +399,32 @@ namespace KingmakerGunslinger.DomainTests
         {
             Func<string, double, double, long, DismissalCandidate> field = (id, x, distance, end) =>
                 new DismissalCandidate { Id = id, X = x, Distance = distance, Deadline = end };
-            Func<DismissalCandidate[], string> choose = all =>
+            // Pointing a little east of the centre unless a case says otherwise: the first slice.
+            Func<DismissalCandidate[], double, double, string> at = (all, pointX, pointZ) =>
             {
-                string forward = BlackTentaclesRules.ChooseDismissal(all).Id;
-                Assertions.Equal(forward, BlackTentaclesRules.ChooseDismissal(all.Reverse()).Id, "the order of the fields does not matter");
-                return forward;
+                DismissalCandidate forward = BlackTentaclesRules.ChooseDismissal(all, pointX, pointZ);
+                string place = forward.Id + " " + forward.Place + "/" + forward.Sharing;
+                DismissalCandidate backward = BlackTentaclesRules.ChooseDismissal(all.Reverse(), pointX, pointZ);
+                Assertions.Equal(place, backward.Id + " " + backward.Place + "/" + backward.Sharing, "the order of the fields does not matter");
+                return place;
             };
-            Assertions.True(BlackTentaclesRules.ChooseDismissal(new DismissalCandidate[0]) == null, "pointing outside chooses nothing");
-            Assertions.Equal("near", choose(new[] { field("near", 0, 1, 90), field("far", 5, 4, 10) }), "the nearest centre wins, whenever it ends");
-            Assertions.Equal("early", choose(new[] { field("late", 0, 1.0, 90), field("early", 0.4, 1.2, 10) }), "on the same spot, the one that ends first");
-            Assertions.Equal("late", choose(new[] { field("late", 0, 1.0, 90), field("early", 0.6, 1.2, 10) }), "centres that can be told apart are told apart");
+            Assertions.True(BlackTentaclesRules.ChooseDismissal(new DismissalCandidate[0], 0, 0) == null, "pointing outside chooses nothing");
+            Assertions.Equal("near 1/1", at(new[] { field("near", 0, 1, 90), field("far", 5, 4, 10) }, 1, 0.1), "the nearest centre wins, whenever it ends");
+            Assertions.Equal("late 1/1", at(new[] { field("late", 0, 1.0, 90), field("early", 0.6, 1.2, 10) }, 1, 0.1), "centres that can be told apart are told apart");
             DismissalCandidate beside = field("early", 0, 1.2, 10);
             beside.Z = 0.6;
-            Assertions.Equal("late", choose(new[] { field("late", 0, 1.0, 90), beside }), "in either direction");
-            Assertions.Equal("a", choose(new[] { field("b", 0, 1, 10), field("a", 0, 1, 10) }), "a complete tie is stable");
+            Assertions.Equal("late 1/1", at(new[] { field("late", 0, 1.0, 90), beside }, 1, 0.1), "in either direction");
+            // Two fields on one spot: each can be chosen, whichever ends first, by pointing to its side of the common centre.
+            DismissalCandidate[] twins = { field("late", 0, 2, 90), field("early", 0, 2, 10) };
+            Assertions.Equal("early 1/2", at(twins, 0.3, 2), "one side is the one that ends first");
+            Assertions.Equal("late 2/2", at(twins, 0.3, -2), "the other side is the other one");
+            Assertions.Equal("early 1/2", at(twins, 0, 0), "the exact centre is no gap");
+            DismissalCandidate[] close = { field("late", 0, 2, 90), field("early", 0.4, 2, 10) };
+            Assertions.Equal("early 1/2|late 2/2", at(close, 0.2, 2) + "|" + at(close, 0.2, -2), "nearly the same spot counts as the same");
+            DismissalCandidate[] three = { field("c", 0, 2, 30), field("a", 0, 2, 10), field("b", 0, 2, 20) };
+            string around = string.Join(" ", Enumerable.Range(0, 12).Select(i => at(three, 3 * Math.Cos((i + 0.5) * Math.PI / 6), 3 * Math.Sin((i + 0.5) * Math.PI / 6)).Substring(0, 1)));
+            Assertions.Equal("a a a a b b b b c c c c", around, "going around the centre once reaches every one, in the order in which they end");
+            Assertions.Equal("a 1/2|b 2/2", at(new[] { field("b", 0, 1, 10), field("a", 0, 1, 10) }, 1, 1) + "|" + at(new[] { field("b", 0, 1, 10), field("a", 0, 1, 10) }, 1, -1), "a complete tie is stable");
         }
 
         internal static void TheHighestLevelGovernsWhateverTheOrder()

@@ -115,7 +115,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 else if (!TentacleEncounter.BeforeTimeAdvances(world)) return;
                 world.ReconcileTerrain();
                 world.ReconcileControl();
-                BlackTentaclesControl.DropStaleDismissals(world.Units);
+                world.ReconcileViews();
                 if (ordinary) world.StruggleAutomatically();
             }
             catch (Exception exception)
@@ -133,10 +133,47 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             if (ModContext.TryGet(out context)) context.Logger.Failure("black-tentacles", code, message, exception);
         }
 
-        /// <summary>The engine's technical unit when the original caster no longer exists. Never the victim.</summary>
-        private static UnitEntityData Attacker(AreaEffectEntityData area)
+        // Who cast each field, kept for as long as the process runs. The engine forgets a creature that is removed for good.
+        private static readonly ConditionalWeakTable<AreaEffectEntityData, UnitEntityData> Casters =
+            new ConditionalWeakTable<AreaEffectEntityData, UnitEntityData>();
+
+        /// <summary>
+        /// The creature that cast the field, also after it has been removed from the game: the attack stays its own. The area's
+        /// saved context keeps the caster's identity in any case. Only a save that no longer contains the caster leaves no
+        /// creature to name. The engine's rules cannot run without one, so its own nameless technical unit fills the place then.
+        /// </summary>
+        internal static UnitEntityData Attacker(AreaEffectEntityData area)
         {
-            return area.Context.MaybeCaster ?? Game.Instance.DefaultUnit;
+            UnitEntityData caster = area.Context.MaybeCaster, known;
+            bool remembered = Casters.TryGetValue(area, out known);
+            if (caster == null) return remembered ? known : Game.Instance.DefaultUnit;
+            if (remembered && ReferenceEquals(known, caster)) return caster;
+            if (remembered) Casters.Remove(area);
+            Casters.Add(area, caster);
+            return caster;
+        }
+
+        /// <summary>
+        /// Whether the tentacles can reach this creature where it stands: inside the circle by its body, on the same storey, with
+        /// nothing solid in between, not in the air and not out of the game's reach. Null while the engine is still building it.
+        /// </summary>
+        internal static bool? Reaches(AreaEffectEntityData area, UnitEntityData unit)
+        {
+            if (area.View == null || area.View.Shape == null) return null;
+            if (!unit.IsInGame) return false;
+            if (unit.View == null) return null;
+            if (unit.Descriptor.State.IsDead || BlackTentaclesFlight.Airborne(unit)) return false;
+            if (!area.View.Shape.Contains(unit.Position, unit.View.Corpulence) ||
+                UnitCommand.CommandTargetUntargetable(area, unit)) return false;
+            UnityEngine.Vector3 centre = area.View.transform.position;
+            return !BlackTentaclesGround.Blocked(centre, unit.Position) && BlackTentaclesGround.SameStorey(centre, unit.Position);
+        }
+
+        /// <summary>The number a held creature must reach to break free now, or 0.</summary>
+        internal static int EscapeDefenseOf(UnitEntityData unit)
+        {
+            AreaEffectEntityData area;
+            return HoldOn(unit, out area) == null ? 0 : BlackTentaclesRules.EscapeDefense(FieldOf(area).CasterLevel);
         }
 
         /// <summary>
@@ -280,6 +317,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 {
                     TentacleField field = FieldOf(area);
                     if (!field.Started) continue;
+                    Attacker(area);
                     _areas[area.UniqueId] = area;
                     _fields.Add(field);
                 }
@@ -335,19 +373,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     ? TentacleCasterTurn.NoInitiative : TentacleCasterTurn.Waiting;
             }
 
-            public bool? Inside(TentacleField field, string id)
-            {
-                UnitEntityData unit = _units[id];
-                AreaEffectEntityData area = _areas[field.Id];
-                if (area.View == null || area.View.Shape == null) return null;
-                if (!unit.IsInGame) return false;
-                if (unit.View == null) return null;
-                if (unit.Descriptor.State.IsDead || BlackTentaclesFlight.Airborne(unit)) return false;
-                if (!area.View.Shape.Contains(unit.Position, unit.View.Corpulence) ||
-                    UnitCommand.CommandTargetUntargetable(area, unit)) return false;
-                UnityEngine.Vector3 centre = area.View.transform.position;
-                return !BlackTentaclesGround.Blocked(centre, unit.Position) && BlackTentaclesGround.SameStorey(centre, unit.Position);
-            }
+            public bool? Inside(TentacleField field, string id) { return Reaches(_areas[field.Id], _units[id]); }
 
             public int RollD20() { return RulebookEvent.Dice.D20; }
 
@@ -448,6 +474,19 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                         Undrawn.Add(area, null);
                         Report("view.failed", "The tentacles could not be drawn; the spell's rules are unaffected.", exception);
                     }
+                }
+            }
+
+            /// <summary>
+            /// The picture follows the holds, whatever ended or began them: exactly the creatures held now look held. A release
+            /// shows at once through its own call; this catches a hold that another effect removed and a creature that is gone.
+            /// </summary>
+            internal void ReconcileViews()
+            {
+                foreach (TentacleField field in _fields)
+                {
+                    BlackTentaclesView view = BlackTentaclesView.For(_areas[field.Id]);
+                    if (view != null) view.Show(_units.Values.Where(unit => field.Holds(unit.UniqueId) && Holds(field, unit).Any()));
                 }
             }
 

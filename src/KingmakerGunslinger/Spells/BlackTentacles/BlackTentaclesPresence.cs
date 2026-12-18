@@ -18,7 +18,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private static readonly Color Quiet = new Color(0.6f, 0.34f, 0.78f, 0.62f), Chosen = new Color(0.86f, 0.6f, 1f, 0.95f);
         public override DecalType Type { get { return DecalType.GUI; } }
 
-        internal static BlackTentaclesEdge Attach(Transform field, float radius)
+        /// <param name="rise">How far the field's own floor leaves the level of its centre. The ring is not drawn on other storeys.</param>
+        internal static BlackTentaclesEdge Attach(Transform field, float radius, float rise)
         {
             AbilityAoERange range = Game.Instance == null || Game.Instance.UI == null || Game.Instance.UI.AbilityTargetSelection == null ? null
                 : Game.Instance.UI.AbilityTargetSelection.GetComponent<AbilityAoERange>();
@@ -34,8 +35,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             edge.Layer = template.Layer;
             edge.SetValidateHeight(false);
             edge.Show(false);
-            // The extra height only lets the ring reach every step of a staircase. Width and depth are the spell's own.
-            root.transform.localScale = new Vector3(radius * 2, 12f, radius * 2);
+            // The height only lets the ring reach every step of the field's own stairs. Width and depth are the spell's own.
+            root.transform.localScale = new Vector3(radius * 2, 2 * (rise + 0.8f), radius * 2);
             root.SetActive(true);
             return edge;
         }
@@ -50,6 +51,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     {
         private static int s_frame = -1;
         private static AreaEffectEntityData s_chosen;
+        private static DismissalCandidate s_candidate;
+
+        /// <summary>The chosen field's place among fields on the same spot, or null when it lies there alone.</summary>
+        internal static string Share { get { return Chosen == null || s_candidate == null || s_candidate.Sharing < 2 ? null : s_candidate.Place + " of " + s_candidate.Sharing; } }
 
         internal static AreaEffectEntityData Chosen
         {
@@ -60,7 +65,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 s_chosen = null;
                 AbilityData ability = Game.Instance == null || Game.Instance.SelectedAbilityHandler == null ? null : Game.Instance.SelectedAbilityHandler.Ability;
                 if (ability != null && BlackTentaclesRuntime.Blueprints != null)
-                    s_chosen = BlackTentaclesControl.AimedAt(ability, ability.Caster.Unit, Game.Instance.DefaultPointerController.WorldPosition);
+                    s_chosen = BlackTentaclesControl.AimedAt(ability, ability.Caster.Unit, Game.Instance.DefaultPointerController.WorldPosition, out s_candidate);
                 return s_chosen;
             }
         }

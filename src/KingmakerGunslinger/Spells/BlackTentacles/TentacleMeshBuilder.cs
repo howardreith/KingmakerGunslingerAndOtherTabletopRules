@@ -42,6 +42,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                         triangles[at++] = vertex + 1; triangles[at++] = vertex + Sides; triangles[at++] = vertex + Sides + 1;
                     }
             Mesh = new Mesh { name = name };
+            if (_vertices.Length > 65535) Mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             Mesh.MarkDynamic();
             Mesh.vertices = _vertices;
             Mesh.normals = _normals;

@@ -168,7 +168,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 Component<BlackTentaclesDismissChecker>(), Run(ScriptableObject.CreateInstance<BlackTentaclesDismiss>()) };
             return Describe(ability, "Dismiss", "Dismiss Black Tentacles",
                 "Spend a standard action to end one of your Black Tentacles. Point at the one you want gone. Where several overlap, the one " +
-                "whose center is nearest goes first. You must be able to speak.", icon);
+                "whose center is nearest is chosen. Where several lie on the same spot, move the pointer around their center to go through them. " +
+                "The chosen one lights up and shows its time. You must be able to speak.", icon);
         }
 
         private static BlueprintAbility Ability(string key, AbilityType type, AbilityRange range)

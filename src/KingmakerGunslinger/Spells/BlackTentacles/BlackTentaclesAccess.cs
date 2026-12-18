@@ -5,6 +5,11 @@ using System.Reflection;
 using Harmony12;
 using Kingmaker;
 using Kingmaker.Blueprints;
+using Kingmaker.UnitLogic.FactLogic;
+using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.Designers.Mechanics.Facts;
+using Kingmaker.Blueprints.Root;
+using Kingmaker.Blueprints.Facts;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Selection;
 using Kingmaker.Blueprints.Classes.Spells;
@@ -192,15 +197,24 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
         // ---- Another mod's version -------------------------------------------------------------------------------------
 
-        private static bool Named(BlueprintAbility ability)
+        private static string Plain(string text)
         {
-            string text = ((ability.name ?? string.Empty) + " " + (ability.Name ?? string.Empty)).ToLowerInvariant().Replace(" ", string.Empty).Replace("_", string.Empty);
-            return text.Contains("blacktentacles");
+            return new string((text ?? string.Empty).Where(char.IsLetter).ToArray()).ToLowerInvariant();
         }
 
+        /// <summary>The spell's own name, in the blueprint or on screen. A longer name ("Black Tentacles Slam") is another thing.</summary>
+        private static bool Named(BlueprintAbility ability)
+        {
+            return new[] { Plain(ability.name), Plain(ability.Name) }.Any(text => text == "blacktentacles" || text == "blacktentaclesspell" || text == "blacktentaclesability" ||
+                text == "evardsblacktentacles");
+        }
+
+        /// <summary>The same spell, and not a creature's action, a helper or a decoration of that name: a spell aimed at the ground.</summary>
+        private static bool SameSpell(BlueprintAbility ability) { return ability.Type == AbilityType.Spell && ability.CanTargetPoint; }
+
         /// <summary>
-        /// Other abilities with this name that a player character can really get. The name only finds candidates. What counts
-        /// is a route: a class or archetype spell list, or a feature from a class progression or a selection that gives it.
+        /// Other versions of this spell that a player character can really get. Every ability of the name is noted, but only a
+        /// real equivalent with a real way to a player makes this version stand aside.
         /// </summary>
         private static BlueprintAbility[] Equivalents(LibraryScriptableObject library, BlueprintAbility own, out string routes)
         {
@@ -208,53 +222,100 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             BlueprintAbility[] named = library.BlueprintsByAssetId.Values.OfType<BlueprintAbility>().Where(ability => !ReferenceEquals(ability, own) &&
                 !(ability.name ?? string.Empty).StartsWith("KMG_Spells_BlackTentacles", StringComparison.Ordinal) && Named(ability)).ToArray();
             if (named.Length == 0) return named;
+            Dictionary<BlueprintAbility, string> offered = OfferedToPlayers();
             var notes = new List<string>();
-            var offered = new List<BlueprintAbility>();
-            BlueprintCharacterClass[] classes = library.BlueprintsByAssetId.Values.OfType<BlueprintCharacterClass>().ToArray();
-            var lists = new HashSet<BlueprintSpellList>(classes.Select(value => value.Spellbook)
-                .Concat(classes.SelectMany(value => value.Archetypes ?? Array.Empty<BlueprintArchetype>()).Where(value => value != null).Select(value => value.ReplaceSpellbook))
-                .Where(book => book != null && book.SpellList != null).Select(book => book.SpellList));
-            var reachable = new HashSet<BlueprintFeatureBase>(library.BlueprintsByAssetId.Values.OfType<BlueprintProgression>()
-                .SelectMany(value => value.LevelEntries ?? Array.Empty<LevelEntry>()).Where(entry => entry != null && entry.Features != null).SelectMany(entry => entry.Features)
-                .Concat(library.BlueprintsByAssetId.Values.OfType<BlueprintFeatureSelection>().SelectMany(value => (value.AllFeatures ?? Array.Empty<BlueprintFeature>()).Cast<BlueprintFeatureBase>())));
+            var equivalent = new List<BlueprintAbility>();
             foreach (BlueprintAbility ability in named)
             {
-                // A variant is offered through its parent.
-                var forms = new HashSet<BlueprintScriptableObject> { ability };
-                if (ability.Parent != null) forms.Add(ability.Parent);
-                string route = null;
-                BlueprintSpellList list = lists.FirstOrDefault(value => value.SpellsByLevel != null && value.SpellsByLevel.Any(level => level != null && level.Spells != null && level.Spells.Any(forms.Contains)));
-                if (list != null) route = "list " + list.AssetGuid;
-                else
-                {
-                    BlueprintFeatureBase giver = reachable.FirstOrDefault(value => value != null && value.ComponentsArray != null && value.ComponentsArray.Any(component => Names(component, forms)));
-                    if (giver != null) route = "feature " + giver.AssetGuid;
-                }
-                notes.Add(ability.AssetGuid + " " + ability.name + (route == null ? " (no route)" : " (" + route + ")"));
-                if (route != null) offered.Add(ability);
+                string route;
+                bool reached = offered.TryGetValue(ability, out route), same = SameSpell(ability);
+                notes.Add(ability.AssetGuid + " " + ability.name + " (" + (reached ? route : "no way to a player character") + (same ? ")" : "; not the same kind of spell)"));
+                if (reached && same) equivalent.Add(ability);
             }
             routes = string.Join(", ", notes.ToArray());
-            return offered.ToArray();
+            return equivalent.ToArray();
         }
 
-        /// <summary>Whether a component's own fields name one of these blueprints, whatever kind of grant it is.</summary>
-        private static bool Names(BlueprintComponent component, HashSet<BlueprintScriptableObject> wanted)
+        /// <summary>
+        /// Every ability a player character can get, with the way to it. Starts at what the character screens offer (classes,
+        /// their archetypes, races and general feats), follows progressions, selections and features that grant features, and
+        /// collects spell lists and granted abilities. A variant counts when its parent is offered and really lists it.
+        /// Component types this walk does not know grant nothing here: such a reference is no proof.
+        /// </summary>
+        private static Dictionary<BlueprintAbility, string> OfferedToPlayers()
         {
-            if (component == null) return false;
-            foreach (FieldInfo field in component.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+            var offered = new Dictionary<BlueprintAbility, string>();
+            var seen = new HashSet<BlueprintFeatureBase>();
+            var open = new Queue<BlueprintFeatureBase>();
+            Action<BlueprintFeatureBase> follow = feature => { if (feature != null && seen.Add(feature)) open.Enqueue(feature); };
+            Action<BlueprintAbility, string> offer = (ability, route) =>
             {
-                object value = field.GetValue(component);
-                var one = value as BlueprintScriptableObject;
-                if (one != null && wanted.Contains(one)) return true;
-                var many = value as System.Collections.IEnumerable;
-                if (many == null || value is string) continue;
-                foreach (object item in many)
+                if (ability == null || offered.ContainsKey(ability)) return;
+                offered.Add(ability, route);
+                foreach (AbilityVariants variants in ability.GetComponents<AbilityVariants>())
+                    foreach (BlueprintAbility variant in variants.Variants ?? Array.Empty<BlueprintAbility>())
+                        if (variant != null && !offered.ContainsKey(variant)) offered.Add(variant, route + ", variant of " + ability.name);
+            };
+            Action<BlueprintSpellList, string> list = (spells, owner) =>
+            {
+                if (spells == null || spells.SpellsByLevel == null) return;
+                foreach (SpellLevelList level in spells.SpellsByLevel)
+                    if (level != null && level.Spells != null) foreach (BlueprintAbility spell in level.Spells) offer(spell, "list " + spells.name + " of " + owner);
+            };
+            ProgressionRoot root = Game.Instance.BlueprintRoot.Progression;
+            follow(root.FeatsProgression);
+            foreach (BlueprintRace race in root.CharacterRaces ?? Array.Empty<BlueprintRace>())
+                foreach (BlueprintFeatureBase feature in race == null || race.Features == null ? Array.Empty<BlueprintFeatureBase>() : race.Features) follow(feature);
+            foreach (BlueprintCharacterClass one in root.CharacterClasses ?? Array.Empty<BlueprintCharacterClass>())
+            {
+                if (one == null) continue;
+                follow(one.Progression);
+                if (one.Spellbook != null) list(one.Spellbook.SpellList, one.name);
+                foreach (BlueprintArchetype archetype in one.Archetypes ?? Array.Empty<BlueprintArchetype>())
                 {
-                    one = item as BlueprintScriptableObject;
-                    if (one != null && wanted.Contains(one)) return true;
+                    if (archetype == null) continue;
+                    if (archetype.ReplaceSpellbook != null) list(archetype.ReplaceSpellbook.SpellList, archetype.name);
+                    foreach (LevelEntry entry in archetype.AddFeatures ?? Array.Empty<LevelEntry>())
+                        if (entry != null && entry.Features != null) foreach (BlueprintFeatureBase feature in entry.Features) follow(feature);
                 }
             }
-            return false;
+            while (open.Count > 0)
+            {
+                BlueprintFeatureBase feature = open.Dequeue();
+                string way = "feature " + feature.name;
+                var progression = feature as BlueprintProgression;
+                if (progression != null)
+                    foreach (LevelEntry entry in progression.LevelEntries ?? Array.Empty<LevelEntry>())
+                        if (entry != null && entry.Features != null) foreach (BlueprintFeatureBase next in entry.Features) follow(next);
+                var selection = feature as BlueprintFeatureSelection;
+                if (selection != null) foreach (BlueprintFeature next in selection.AllFeatures ?? Array.Empty<BlueprintFeature>()) follow(next);
+                var parameter = feature as BlueprintParametrizedFeature;
+                if (parameter != null && parameter.ParameterType == FeatureParameterType.LearnSpell)
+                    foreach (BlueprintAbility spell in (parameter.BlueprintParameterVariants ?? Array.Empty<BlueprintScriptableObject>()).OfType<BlueprintAbility>()) offer(spell, way);
+                foreach (BlueprintComponent component in feature.ComponentsArray ?? Array.Empty<BlueprintComponent>())
+                {
+                    if (component is AddFacts)
+                    {
+                        foreach (BlueprintUnitFact fact in ((AddFacts)component).Facts ?? Array.Empty<BlueprintUnitFact>())
+                        {
+                            offer(fact as BlueprintAbility, way);
+                            follow(fact as BlueprintFeatureBase);
+                        }
+                    }
+                    else if (component is AddFeatureOnClassLevel) follow(((AddFeatureOnClassLevel)component).Feature);
+                    else if (component is AddFeatureOnApply) follow(((AddFeatureOnApply)component).Feature);
+                    else if (component is AddFeatureIfHasFact)
+                    {
+                        offer(((AddFeatureIfHasFact)component).Feature as BlueprintAbility, way);
+                        follow(((AddFeatureIfHasFact)component).Feature as BlueprintFeatureBase);
+                    }
+                    else if (component is AddKnownSpell) offer(((AddKnownSpell)component).Spell, way);
+                    else if (component is LearnSpells) foreach (BlueprintAbility spell in ((LearnSpells)component).Spells ?? Array.Empty<BlueprintAbility>()) offer(spell, way);
+                    else if (component is LearnSpellList) list(((LearnSpellList)component).SpellList, feature.name);
+                    else if (component is AddSpecialSpellList) list(((AddSpecialSpellList)component).SpellList, feature.name);
+                }
+            }
+            return offered;
         }
 
         // ---- Scroll --------------------------------------------------------------------------------------------------
@@ -303,13 +364,17 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             table.ComponentsArray = rows.Concat(new[] { own }).ToArray();
         }
 
-        /// <summary>A supplier whose goods were laid out before this spell existed gets the batch once. The save remembers it.</summary>
+        /// <summary>
+        /// A supplier whose goods were laid out before this spell existed gets the batch once, when the spell is available. The
+        /// save remembers every batch that was ever seen on the counter, also while the spell is off: the stock row exists in
+        /// every setting, so goods laid out then already hold the batch, and buying it must not bring another one later.
+        /// </summary>
         internal static void SupplySavedMarket(UnitEntityData vendor)
         {
             Player player = Game.Instance == null ? null : Game.Instance.Player;
             UnitDescriptor owner = player == null || player.MainCharacter.Value == null ? null : player.MainCharacter.Value.Descriptor;
             UnitPartVendor part = vendor == null ? null : vendor.Descriptor.Get<UnitPartVendor>();
-            if (!Open || owner == null || part == null) return;
+            if (owner == null || part == null) return;
             var table = SharedInventory.GetValue(part) as BlueprintSharedVendorTable;
             if (table == null || !ReferenceEquals(table, Supplier(BlueprintBootstrap.Library))) return;
             UnitPartBlackTentaclesScrollGrants grants = owner.Ensure<UnitPartBlackTentaclesScrollGrants>();
@@ -318,7 +383,11 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             if (goods == null) return;
             BlueprintItemEquipmentUsable scroll = BlackTentaclesRuntime.Blueprints.Scroll;
             // Never tops up a batch that is already there, and never refills one that was bought out.
-            if (!goods.Any(item => ReferenceEquals(item.Blueprint, scroll))) goods.Add(scroll, Stock);
+            if (!goods.Any(item => ReferenceEquals(item.Blueprint, scroll)))
+            {
+                if (!Open) return;
+                goods.Add(scroll, Stock);
+            }
             grants.Mark(table.AssetGuid);
         }
     }

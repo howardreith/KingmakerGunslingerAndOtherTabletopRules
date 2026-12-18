@@ -14,7 +14,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     /// </summary>
     internal sealed class BlackTentaclesView : MonoBehaviour
     {
-        private const int Searchers = 38, Rim = 20, GripSlots = 16, LimbsPerGrip = 3;
+        private const int Searchers = 38, Rim = 20, FirstGripSlots = 16, LimbsPerGrip = 3;
         private const float EmergeSeconds = 0.6f, GrabSeconds = 0.42f, LoosenSeconds = 0.5f, SinkSeconds = 0.55f, SqueezeSeconds = 0.6f;
         private const int FloorMask = 0x200101;
         private static readonly RaycastHit[] FloorHits = new RaycastHit[16];
@@ -39,6 +39,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private readonly List<UnitEntityData> _bodies = new List<UnitEntityData>();
         private float _nextBodies;
         private TentacleMeshBuilder _builder;
+        private int _gripSlots = FirstGripSlots;
         private Material _material;
         private readonly List<Grip> _grips = new List<Grip>();
         private readonly TentaclePoint[] _search = new TentaclePoint[TentaclePose.Rings], _wrap = new TentaclePoint[TentaclePose.Rings];
@@ -72,7 +73,12 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 root.layer = area.View.gameObject.layer;
                 view = root.AddComponent<BlackTentaclesView>();
                 view.Build(area, justCast);
-                if (!justCast) foreach (UnitEntityData unit in held) view.Close(unit, true);
+                if (!justCast)
+                {
+                    foreach (UnitEntityData unit in held) view.Close(unit, true);
+                    // Also right in a paused game, where the first movement may be a long time off.
+                    view.Pose(false);
+                }
                 view.Adorn(justCast);
                 Open[area.UniqueId] = view;
             }
@@ -117,7 +123,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 _material.SetColor("_EmissionColor", Color.white);
                 _material.EnableKeyword("_EMISSION");
             }
-            _builder = new TentacleMeshBuilder("KMG_BlackTentacles_Mesh", _limbs.Length + GripSlots * LimbsPerGrip);
+            _builder = new TentacleMeshBuilder("KMG_BlackTentacles_Mesh", _limbs.Length + _gripSlots * LimbsPerGrip);
             gameObject.AddComponent<MeshFilter>().sharedMesh = _builder.Mesh;
             _renderer = gameObject.AddComponent<MeshRenderer>();
             _renderer.sharedMaterial = _material;
@@ -149,7 +155,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         {
             try
             {
-                _edge = BlackTentaclesEdge.Attach(transform, _area.Blueprint.Size.Meters);
+                _edge = BlackTentaclesEdge.Attach(transform, _area.Blueprint.Size.Meters, _roots.Where((root, i) => _planted[i]).Select(root => Mathf.Abs(root.y)).DefaultIfEmpty(0f).Max());
                 _sound = gameObject.AddComponent<BlackTentaclesSound>();
                 if (justCast) _sound.PlayErupt();
             }
@@ -182,7 +188,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             }
             if (!chosen || _label == null) return;
             double left = TimeSpan.FromTicks(BlackTentaclesRuntime.FieldOf(_area).Deadline - Game.Instance.TimeController.GameTime.Ticks).TotalSeconds;
-            _label.text = "Dismiss\n" + Math.Max(0, Math.Ceiling(left)) + " s left";
+            string share = BlackTentaclesPointer.Share;
+            _label.text = "Dismiss\n" + Math.Max(0, Math.Ceiling(left)) + " s left" + (share == null ? "" : "\n" + share + " here");
             if (Camera.main != null) _label.transform.rotation = Camera.main.transform.rotation;
         }
 
@@ -192,14 +199,35 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             Grip grip = _grips.FirstOrDefault(value => ReferenceEquals(value.Unit, unit));
             if (grip == null)
             {
-                int slot = Enumerable.Range(0, GripSlots).Where(value => _grips.All(other => other.Slot != value)).DefaultIfEmpty(-1).First();
-                if (slot < 0) return;
+                int slot = Enumerable.Range(0, _gripSlots).Where(value => _grips.All(other => other.Slot != value)).DefaultIfEmpty(-1).First();
+                if (slot < 0) { slot = _gripSlots; Grow(); }
                 _grips.Add(grip = new Grip { Unit = unit, Slot = slot });
             }
             Measure(grip);
             grip.Holding = true;
             if (settled) grip.Emerged = grip.Closed = 1;
         }
+
+        /// <summary>Room for twice as many held creatures. Each one is always drawn; a crowd costs a larger mesh, not a missing coil.</summary>
+        private void Grow()
+        {
+            _gripSlots *= 2;
+            TentacleMeshBuilder old = _builder;
+            _builder = new TentacleMeshBuilder("KMG_BlackTentacles_Mesh", _limbs.Length + _gripSlots * LimbsPerGrip);
+            GetComponent<MeshFilter>().sharedMesh = _builder.Mesh;
+            Destroy(old.Mesh);
+            Pose(false);
+        }
+
+        /// <summary>The creatures the rules hold now. Anyone else stops looking held, and a held one without a coil gets one.</summary>
+        internal void Show(IEnumerable<UnitEntityData> held)
+        {
+            var now = new HashSet<UnitEntityData>(held);
+            foreach (Grip grip in _grips) if (grip.Holding && !now.Contains(grip.Unit)) grip.Holding = false;
+            foreach (UnitEntityData unit in now) if (!_grips.Any(grip => grip.Holding && ReferenceEquals(grip.Unit, unit))) Close(unit, false);
+        }
+
+        internal IEnumerable<string> Shown { get { return _grips.Where(grip => grip.Holding).Select(grip => grip.Unit.UniqueId); } }
 
         internal void Squeeze(UnitEntityData unit)
         {
@@ -314,7 +342,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 _builder.Write(i, _roots[i] + Vector3.down * sunk, _search, shape.Radius,
                     new Vector3(Mathf.Cos(shape.Heading), 0, Mathf.Sin(shape.Heading)));
             }
-            for (int slot = 0; slot < GripSlots; slot++)
+            for (int slot = 0; slot < _gripSlots; slot++)
             {
                 Grip grip = _grips.FirstOrDefault(value => value.Slot == slot);
                 for (int limb = 0; limb < LimbsPerGrip; limb++)

@@ -2,13 +2,17 @@ using System;
 using System.Linq;
 using System.Reflection;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Blueprints;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using KingmakerGunslinger.ElementalRaces;
 
 namespace KingmakerGunslinger.Spells.BlackTentacles
 {
     /// <summary>
-    /// The one question asked of the separate Kingmaker Flight mod, if it is there: how high does it hold this creature?
-    /// The tentacles reach up from the floor, so a creature it holds in the air is outside. Read only. Without that mod, with
-    /// another version of its method or after a failure, every creature stands on the ground as in the plain game.
+    /// Who is in the air. The tentacles reach up from the floor, so such a creature is outside. Two sources count: this
+    /// project's own mechanical flight, the active and unsuppressed Wings of Air effect, and the altitude at which the separate
+    /// Kingmaker Flight mod holds a creature, if that mod is there. Read only. Wings as a body part, the feature that can grant
+    /// them, hover art and immunity to difficult ground prove nothing. Without either source a creature stands on the ground.
     /// </summary>
     internal static class BlackTentaclesFlight
     {
@@ -19,6 +23,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
         internal static bool Airborne(UnitEntityData unit)
         {
+            if (AerialObserverFlightContract.HasExactFlight(unit.Descriptor, ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(AerialObserverFlightContract.CarrierGuid))) return true;
             if (!s_searched)
             {
                 s_searched = true;

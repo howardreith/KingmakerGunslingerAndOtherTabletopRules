@@ -17,6 +17,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal string Id;
         internal double X, Z, Distance;
         internal long Deadline;
+        /// <summary>Set on the chosen one: its place among the fields that share this spot, and how many they are.</summary>
+        internal int Place, Sharing;
     }
 
     /// <summary>
@@ -96,16 +98,23 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal const double SamePlaceMeters = 0.5;
 
         /// <summary>
-        /// The field a dismissal ends: the nearest centre, and among fields on practically the same spot the one that would
-        /// end first. Null when the point lies in none of the caster's fields.
+        /// The field a dismissal ends: the nearest centre. Fields on practically the same spot share the ground around it like
+        /// slices of a cake, in the order in which they end, so moving the pointer around the centre reaches each of them.
+        /// Null when the point lies in none of the caster's fields.
         /// </summary>
-        internal static DismissalCandidate ChooseDismissal(IEnumerable<DismissalCandidate> containing)
+        internal static DismissalCandidate ChooseDismissal(IEnumerable<DismissalCandidate> containing, double pointX, double pointZ)
         {
             List<DismissalCandidate> all = containing.OrderBy(value => value.Distance).ThenBy(value => value.Id, System.StringComparer.Ordinal).ToList();
             if (all.Count == 0) return null;
             DismissalCandidate nearest = all[0];
-            return all.Where(value => (value.X - nearest.X) * (value.X - nearest.X) + (value.Z - nearest.Z) * (value.Z - nearest.Z) <= SamePlaceMeters * SamePlaceMeters)
-                .OrderBy(value => value.Deadline).ThenBy(value => value.Id, System.StringComparer.Ordinal).First();
+            List<DismissalCandidate> here = all.Where(value => (value.X - nearest.X) * (value.X - nearest.X) + (value.Z - nearest.Z) * (value.Z - nearest.Z) <= SamePlaceMeters * SamePlaceMeters)
+                .OrderBy(value => value.Deadline).ThenBy(value => value.Id, System.StringComparer.Ordinal).ToList();
+            // One common centre for the whole group, so that the slices do not move with the pointer.
+            double turn = here.Count == 1 ? 0 : (System.Math.Atan2(pointZ - here.Average(value => value.Z), pointX - here.Average(value => value.X)) / (2 * System.Math.PI) + 1) % 1;
+            int slice = System.Math.Min(here.Count - 1, (int)(turn * here.Count));
+            here[slice].Place = slice + 1;
+            here[slice].Sharing = here.Count;
+            return here[slice];
         }
 
         /// <summary>The method with more winning faces. The combat maneuver wins a tie. Consumes no dice.</summary>
