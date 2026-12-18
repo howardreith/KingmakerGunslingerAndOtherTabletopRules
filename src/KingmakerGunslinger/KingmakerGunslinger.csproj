@@ -1331,6 +1331,17 @@
     <Compile Include="Reloading\FirearmReloadTransactionException.cs" />
     <Compile Include="Reloading\FirearmReloadTransactionService.cs" />
     <Compile Include="Reloading\IFirearmReloadAttachment.cs" />
+    <Compile Include="Spells\BlackTentacles\BlackTentaclesRules.cs" />
+    <Compile Include="Spells\BlackTentacles\TentacleField.cs" />
+    <Compile Include="Spells\BlackTentacles\TentacleEncounter.cs" />
+    <Compile Include="Spells\BlackTentacles\TentaclePose.cs" />
+    <Compile Include="Spells\BlackTentacles\TentacleMeshBuilder.cs" />
+    <Compile Include="Spells\BlackTentacles\BlackTentaclesGround.cs" />
+    <Compile Include="Spells\BlackTentacles\BlackTentaclesView.cs" />
+    <Compile Include="Spells\BlackTentacles\BlackTentaclesRuntime.cs" />
+    <Compile Include="Spells\BlackTentacles\BlackTentaclesComponents.cs" />
+    <Compile Include="Spells\BlackTentacles\BlackTentaclesBlueprints.cs" />
+    <Compile Include="Spells\BlackTentacles\BlackTentaclesModule.cs" />
     <Compile Include="GunChemist\OrdnanceRules.cs" />
     <Compile Include="GunChemist\OrdnanceInfusionRecord.cs" />
     <Compile Include="GunChemist\RegistrationJournal.cs" />

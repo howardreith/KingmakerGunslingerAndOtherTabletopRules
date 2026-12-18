@@ -1,0 +1,416 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using KingmakerGunslinger.Spells.BlackTentacles;
+
+namespace KingmakerGunslinger.DomainTests
+{
+    /// <summary>
+    /// The Black Tentacles arithmetic and the encounter pass, run against a scripted world: the dice are a queue, so an
+    /// extra roll would both change the next result and be visible in <see cref="World.Rolls"/>.
+    /// </summary>
+    internal static class BlackTentaclesTests
+    {
+        private static readonly long Second = TimeSpan.FromSeconds(1).Ticks;
+
+        private sealed class Store : ITentacleStore
+        {
+            internal readonly Dictionary<string, int> Values = new Dictionary<string, int>(StringComparer.Ordinal);
+            public bool Has(string key) { return Values.ContainsKey(key); }
+            public int Get(string key) { int value; return Values.TryGetValue(key, out value) ? value : 0; }
+            public void Set(string key, int value) { Values[key] = value; }
+            public void Clear(string key) { Values.Remove(key); }
+        }
+
+        private sealed class World : ITentacleWorld
+        {
+            internal long Time = 1000 * Second;
+            internal readonly List<TentacleField> Cast = new List<TentacleField>();
+            internal readonly Dictionary<string, Store> Stores = new Dictionary<string, Store>();
+            internal readonly Dictionary<string, int> Defense = new Dictionary<string, int>();
+            internal readonly HashSet<string> Immune = new HashSet<string>(), Dead = new HashSet<string>(), Unknown = new HashSet<string>(), Unrestrainable = new HashSet<string>();
+            internal readonly HashSet<string> Finished = new HashSet<string>(), Restored = new HashSet<string>();
+            internal readonly HashSet<string> Positions = new HashSet<string>(), Restraints = new HashSet<string>();
+            internal readonly Queue<int> Dice = new Queue<int>();
+            internal readonly List<string> Log = new List<string>();
+            internal Action<string> OnDamage = unit => { };
+            internal TentacleCasterTurn Turn = TentacleCasterTurn.NoInitiative;
+            internal int Rolls;
+
+            internal TentacleField Add(string id, int level, int rounds, params int[] dice)
+            {
+                Stores[id] = new Store();
+                var field = new TentacleField(id, Stores[id]);
+                field.Start(level, Time, rounds);
+                Cast.Add(field);
+                foreach (int die in dice) Dice.Enqueue(die);
+                return field;
+            }
+            internal void Creature(string unit, int defense, params string[] fields)
+            {
+                Defense[unit] = defense;
+                Place(unit, fields);
+            }
+            internal void Place(string unit, params string[] fields)
+            {
+                Positions.RemoveWhere(value => value.EndsWith("/" + unit, StringComparison.Ordinal));
+                foreach (string field in fields) Positions.Add(field + "/" + unit);
+            }
+            internal void Step() { TentacleEncounter.Step(this); }
+            internal void Step(double seconds) { Time += (long)(seconds * Second); Step(); }
+            internal int Hits(string unit) { return Log.Count(value => value.StartsWith("damage:", StringComparison.Ordinal) && value.EndsWith("/" + unit, StringComparison.Ordinal)); }
+            internal int Checks(string unit) { return Log.Count(value => value.StartsWith("check:", StringComparison.Ordinal) && value.EndsWith("/" + unit, StringComparison.Ordinal)); }
+
+            public long Now { get { return Time; } }
+            public IReadOnlyList<TentacleField> Fields { get { return Cast; } }
+            public IReadOnlyList<string> Creatures { get { return Defense.Keys.ToList(); } }
+            public bool Ended(TentacleField field) { return Finished.Contains(field.Id); }
+            public void End(TentacleField field) { Finished.Add(field.Id); Log.Add("end:" + field.Id); }
+            public bool TakeRestored(TentacleField field) { return Restored.Remove(field.Id); }
+            public TentacleCasterTurn CasterTurn(TentacleField field) { return Turn; }
+            public bool? Inside(TentacleField field, string unit)
+            {
+                if (Unknown.Contains(unit)) return null;
+                return !Dead.Contains(unit) && Positions.Contains(field.Id + "/" + unit);
+            }
+            public int RollD20() { Rolls++; return Dice.Dequeue(); }
+            public bool Check(TentacleField field, string unit, int die, bool maintaining)
+            {
+                Log.Add("check:" + field.Id + "/" + unit);
+                return !Immune.Contains(unit) && BlackTentaclesRules.ManeuverSucceeds(die, maintaining
+                    ? BlackTentaclesRules.MaintainBonus(field.CasterLevel) : BlackTentaclesRules.CatchBonus(field.CasterLevel), Defense[unit]);
+            }
+            public bool Restrained(TentacleField field, string unit) { return Restraints.Contains(field.Id + "/" + unit); }
+            public bool Grab(TentacleField field, string unit, int generation)
+            {
+                if (Unrestrainable.Contains(unit)) return false;
+                Restraints.Add(field.Id + "/" + unit);
+                Log.Add("grab:" + field.Id + "/" + unit);
+                return true;
+            }
+            public void Tighten(TentacleField field, string unit) { Log.Add("tighten:" + field.Id + "/" + unit); }
+            public void Release(TentacleField field, string unit, TentacleRelease reason)
+            {
+                Restraints.Remove(field.Id + "/" + unit);
+                Log.Add("release." + reason + ":" + field.Id + "/" + unit);
+            }
+            public void Damage(TentacleField field, string unit) { Log.Add("damage:" + field.Id + "/" + unit); OnDamage(unit); }
+            public bool Alive(string unit) { return !Dead.Contains(unit); }
+        }
+
+        internal static void ArithmeticMatchesThePrintedSpell()
+        {
+            Assertions.Equal(12, BlackTentaclesRules.CatchBonus(7), "CL 7 catch");
+            Assertions.Equal(17, BlackTentaclesRules.MaintainBonus(7), "CL 7 maintain");
+            Assertions.Equal(22, BlackTentaclesRules.EscapeDefense(7), "CL 7 escape");
+            Assertions.Equal(25, BlackTentaclesRules.ConcentrationDifficulty(7, 3), "CL 7, third-level spell");
+            Assertions.Equal(28, BlackTentaclesRules.ConcentrationDifficulty(9, 4), "CL 9, fourth-level spell");
+            Assertions.Equal(27, BlackTentaclesRules.ConcentrationDifficulty(12, 0), "CL 12, cantrip");
+            Assertions.True(BlackTentaclesRules.ManeuverSucceeds(10, 12, 22), "equality succeeds");
+            Assertions.False(BlackTentaclesRules.ManeuverSucceeds(10, 12, 23), "one short fails");
+            Assertions.False(BlackTentaclesRules.ManeuverSucceeds(1, 17, 12), "a natural 1 fails");
+            Assertions.True(BlackTentaclesRules.ManeuverSucceeds(20, 12, 50), "a natural 20 succeeds");
+        }
+
+        internal static void EscapeUsesTheMethodWithMoreWinningFaces()
+        {
+            // defense, CMB, Mobility, CMB faces, Mobility faces, chosen
+            var cases = new[]
+            {
+                new[] { 22, 0, 1, 1, 0, 0 }, new[] { 22, 22, 21, 19, 20, 1 }, new[] { 22, 11, 11, 10, 10, 0 },
+                new[] { 22, 9, 13, 8, 12, 1 }, new[] { 22, 25, 20, 19, 19, 0 }, new[] { 24, 16, 10, 13, 7, 0 }
+            };
+            foreach (int[] row in cases)
+            {
+                string label = "defense " + row[0] + ", CMB " + row[1] + ", Mobility " + row[2];
+                Assertions.Equal(row[3], BlackTentaclesRules.ManeuverFaces(row[1], row[0]), label + ": CMB faces");
+                Assertions.Equal(row[4], BlackTentaclesRules.SkillFaces(row[2], row[0]), label + ": Mobility faces");
+                Assertions.Equal((TentacleEscapeMethod)row[5], BlackTentaclesRules.ChooseEscape(row[1], row[2], row[0]), label + ": choice");
+            }
+        }
+
+        internal static void OneDieServesEveryCreatureInTheRound()
+        {
+            var world = new World();
+            TentacleField field = world.Add("A", 7, 7, 10, 7);
+            world.Creature("twentyTwo", 22, "A");
+            world.Creature("twentyThree", 23, "A");
+            world.Creature("late", 22);
+            world.Step();
+            Assertions.Equal(1, world.Rolls, "the cast rolls once for two creatures");
+            Assertions.True(field.Holds("twentyTwo"), "22 meets CMD 22");
+            Assertions.False(field.Holds("twentyThree"), "22 misses CMD 23");
+            Assertions.Equal(1, world.Hits("twentyTwo"), "one damage event for the catch");
+            Assertions.Equal(0, world.Hits("twentyThree"), "no damage for a miss");
+            world.Place("late", "A");
+            world.Step(2);
+            world.Step(0);
+            Assertions.Equal(1, world.Rolls, "an entrant uses the round's die");
+            Assertions.True(field.Holds("late"), "the late entrant is caught by the same 10");
+            Assertions.Equal(1, world.Checks("late"), "entering resolves once");
+            world.Defense["twentyTwo"] = 23; // current defense, read at the pulse
+            world.Defense["late"] = 25;
+            world.Step(4);
+            Assertions.Equal(2, world.Rolls, "one fresh die for the next round");
+            Assertions.True(field.Holds("twentyTwo"), "7 + 17 = 24 maintains against 23");
+            Assertions.Equal(2, world.Hits("twentyTwo"), "maintaining damages once");
+            Assertions.False(field.Holds("twentyThree"), "7 + 12 = 19 does not catch 23");
+            Assertions.False(field.Holds("late"), "24 does not maintain against 25");
+            Assertions.Equal(1, world.Hits("late"), "a failed maintenance deals no damage");
+            Assertions.True(world.Log.Contains("release.MaintenanceFailed:A/late"), "the failed maintenance releases");
+        }
+
+        internal static void EmptyCastKeepsItsDieForTheFirstEntrant()
+        {
+            var world = new World();
+            TentacleField field = world.Add("A", 7, 7, 10, 1);
+            world.Creature("visitor", 22);
+            world.Step();
+            Assertions.Equal(10, field.Die, "an empty cast still rolls its round");
+            world.Place("visitor", "A");
+            world.Step(1);
+            Assertions.True(field.Holds("visitor"), "the first entrant meets the cast's 10");
+            world.Place("visitor");
+            world.Step(1);
+            Assertions.True(world.Log.Contains("release.Departed:A/visitor"), "leaving releases");
+            world.Place("visitor", "A");
+            world.Step(1);
+            Assertions.Equal(2, world.Hits("visitor"), "a true re-entry is a new attack with the same die");
+            Assertions.Equal(1, world.Rolls, "no second die in the round");
+        }
+
+        internal static void EscapedResidentWaitsForTheNextPulse()
+        {
+            var world = new World();
+            TentacleField field = world.Add("A", 7, 7, 10, 15);
+            world.Creature("resident", 22, "A");
+            world.Step();
+            TentacleEncounter.Release(world, field, "resident", TentacleRelease.Escaped);
+            world.Step(1);
+            world.Step(4);
+            Assertions.Equal(1, world.Checks("resident"), "escaping inside the field provokes no new attack");
+            world.Step(1);
+            Assertions.True(field.Holds("resident"), "the next pulse can catch again");
+            Assertions.Equal(2, field.HoldOf("resident"), "a new hold has a new generation");
+            Assertions.False(world.Log.Contains("tighten:A/resident"), "the recatch had no maintenance bonus");
+        }
+
+        internal static void SevenRoundsHaveSevenOpportunitiesAndNoEighth()
+        {
+            foreach (int rounds in new[] { 7, 14 })
+            {
+                var world = new World();
+                world.Add("A", 7, rounds, Enumerable.Repeat(10, 30).ToArray());
+                world.Creature("resident", 22, "A");
+                var at = new List<double>();
+                for (double time = 0; time <= rounds * 6 + 12; time += 0.5)
+                {
+                    int before = world.Hits("resident");
+                    world.Step(time == 0 ? 0 : 0.5);
+                    if (world.Hits("resident") > before) at.Add(time);
+                }
+                Assertions.Equal(string.Join(",", Enumerable.Range(0, rounds).Select(n => (n * 6).ToString())),
+                    string.Join(",", at.Select(value => value.ToString())), rounds + " rounds");
+                Assertions.Equal(1, world.Log.Count(value => value == "end:A"), "the field ends once");
+                Assertions.True(world.Log.Contains("release.FieldEnded:A/resident"), "expiry releases");
+            }
+        }
+
+        internal static void TurnOrderAnchorsRoundsToTheCastersTurn()
+        {
+            var world = new World();
+            TentacleField field = world.Add("A", 7, 7, Enumerable.Repeat(10, 10).ToArray());
+            world.Creature("resident", 22, "A");
+            world.Turn = TentacleCasterTurn.Acting;
+            world.Step();
+            world.Step(0);
+            Assertions.Equal(1, world.Hits("resident"), "the casting turn itself attacks once");
+            world.Turn = TentacleCasterTurn.Waiting;
+            world.Step(6);
+            world.Step(2);
+            Assertions.Equal(1, world.Hits("resident"), "a delayed caster's round has not begun");
+            world.Turn = TentacleCasterTurn.Acting;
+            world.Step(0);
+            world.Step(0);
+            Assertions.Equal(2, world.Hits("resident"), "the delayed turn opens one round");
+            world.Turn = TentacleCasterTurn.NoInitiative;
+            world.Step(5.5);
+            Assertions.Equal(2, world.Hits("resident"), "after combat the interval continues from the last round");
+            world.Step(0.5);
+            Assertions.Equal(3, world.Hits("resident"), "and completes on game time");
+            world.Turn = TentacleCasterTurn.Waiting;
+            world.Step(6);
+            world.Step(6);
+            Assertions.Equal(4, world.Hits("resident"), "a turn that never comes falls back to game time");
+            Assertions.Equal(3, field.Round, "four logical rounds so far");
+
+            world = new World();
+            world.Add("B", 7, 2, 10, 10, 10);
+            world.Creature("resident", 22, "B");
+            world.Turn = TentacleCasterTurn.Acting;
+            world.Step();
+            world.Step(5.9);
+            world.Step(5.9);
+            Assertions.Equal(2, world.Hits("resident"), "a turn starting a moment early ends a spent field instead of attacking");
+            Assertions.True(world.Finished.Contains("B"), "the spent field ended at the caster's turn");
+        }
+
+        internal static void TheHighestLevelGovernsWhateverTheOrder()
+        {
+            foreach (bool reversed in new[] { false, true })
+            {
+                var world = new World();
+                TentacleField weak = world.Add("A", 7, 7), strong = world.Add("B", 9, 9);
+                if (reversed) world.Cast.Reverse();
+                // Rounds open in precedence order, so B's die comes first.
+                world.Dice.Enqueue(1);
+                world.Dice.Enqueue(20);
+                world.Creature("target", 22, "A", "B");
+                world.Step();
+                Assertions.Equal(1, strong.Die, "B rolled 1");
+                Assertions.Equal(20, weak.Die, "A rolled 20");
+                Assertions.Equal(1, world.Checks("target"), "one check for a simultaneous arrival");
+                Assertions.Equal(0, world.Hits("target"), "B's 1 decides");
+                Assertions.False(weak.Holds("target"), "no hidden hold by A");
+                world.End(strong);
+                world.Step(1);
+                Assertions.Equal(1, world.Checks("target"), "becoming the governing field is not an attack");
+                world.Dice.Enqueue(10);
+                world.Step(5);
+                Assertions.True(weak.Holds("target"), "A attacks at its own next pulse");
+            }
+        }
+
+        internal static void TakingOverReplacesOrReleasesTheHold()
+        {
+            foreach (int takeover in new[] { 15, 2 })
+            {
+                var world = new World();
+                TentacleField first = world.Add("A", 9, 9, 15);
+                world.Creature("target", 24, "A");
+                world.Step();
+                world.Time += Second;
+                TentacleField second = world.Add("B", 9, 9, takeover);
+                world.Place("target", "A", "B");
+                world.Step();
+                Assertions.False(first.Holds("target"), "the older equal-level hold never survives the newer check");
+                Assertions.Equal(takeover == 15, second.Holds("target"), "the takeover is an ordinary catch");
+                Assertions.Equal(takeover == 15 ? 2 : 1, world.Hits("target"), "one damage event per success");
+                Assertions.True(world.Log.Contains("release.Superseded:A/target"), "the older hold is released");
+                world.End(second);
+                world.Step(1);
+                Assertions.False(first.Holds("target") || second.Holds("target"), "ending the governing field clears its hold");
+            }
+        }
+
+        internal static void ImmunityRemovalAndDeathLeaveNothingBehind()
+        {
+            var world = new World();
+            TentacleField field = world.Add("A", 7, 7, 20, 20, 20);
+            world.Creature("immune", 0, "A");
+            world.Creature("victim", 22, "A");
+            world.Creature("warded", 22, "A");
+            world.Creature("refused", 22, "A");
+            world.Unrestrainable.Add("refused");
+            world.Immune.Add("immune");
+            world.OnDamage = unit => { if (unit == "victim") world.Dead.Add(unit); };
+            world.Step();
+            Assertions.False(field.Holds("refused"), "a restraint the engine refuses is no hold");
+            Assertions.Equal(0, world.Hits("refused"), "and deals no damage");
+            Assertions.False(field.Holds("immune"), "immunity beats a natural 20");
+            Assertions.Equal(0, world.Hits("immune"), "an impossible grapple deals no damage");
+            Assertions.False(field.Holds("victim"), "a creature killed by the grab is not held");
+            Assertions.True(world.Log.Contains("release.VictimLost:A/victim"), "its restraint is removed");
+            world.Immune.Add("warded");
+            world.Step(6);
+            Assertions.False(field.Holds("warded"), "protection gained mid-hold makes the next maintenance fail");
+            world.Immune.Remove("warded");
+            world.Step(6);
+            world.Restraints.Remove("A/warded");
+            world.Step(1);
+            Assertions.False(field.Holds("warded"), "a restraint removed by the engine ends the hold");
+        }
+
+        internal static void RestoredFieldNeitherReplaysNorRerolls()
+        {
+            var world = new World();
+            TentacleField before = world.Add("A", 7, 7, 10, 8, 9);
+            world.Creature("held", 22, "A");
+            world.Creature("escaped", 22, "A");
+            world.Creature("outside", 22);
+            world.Step();
+            TentacleEncounter.Release(world, before, "escaped", TentacleRelease.Escaped);
+            world.Step(4);
+            int log = world.Log.Count;
+            // Only the saved integers survive a load.
+            var saved = new Store();
+            foreach (var pair in world.Stores["A"].Values) saved.Values[pair.Key] = pair.Value;
+            world.Cast[0] = new TentacleField("A", saved);
+            TentacleField after = world.Cast[0];
+            world.Restored.Add("A");
+            world.Unknown.Add("held");
+            world.Step(0); // a view is still being rebuilt
+            world.Unknown.Clear();
+            world.Step(0);
+            Assertions.Equal(log, world.Log.Count, "loading causes no check, damage or release");
+            Assertions.Equal(1, world.Rolls, "and no die");
+            Assertions.True(after.Holds("held") && !after.Holds("escaped"), "holds and escapes are as saved");
+            world.Place("outside", "A");
+            world.Step(1);
+            Assertions.True(after.Holds("outside"), "an entrant uses the saved 10");
+            world.Step(1);
+            Assertions.Equal(2, world.Rolls, "the original two seconds remained, then one pulse");
+
+            // Away for three and a half rounds: no backlog.
+            int hits = world.Hits("held");
+            world.Time += 21 * Second;
+            world.Restored.Add("A");
+            world.Step();
+            Assertions.Equal(hits, world.Hits("held"), "missed rounds are not replayed");
+            Assertions.Equal(4, after.Round, "the logical round still advanced");
+            // Away past the deadline.
+            world.Time += 60 * Second;
+            world.Restored.Add("A");
+            world.Step();
+            Assertions.True(world.Finished.Contains("A"), "a field whose time ran out while away is gone");
+            Assertions.Equal(hits, world.Hits("held"), "without a last attack");
+        }
+
+        internal static void LimbsStayPlantedMoveAndCloseAroundTheBody()
+        {
+            TentacleShape[] limbs = TentaclePose.Field(4711, 6.096f, 38, 20);
+            TentacleShape[] again = TentaclePose.Field(4711, 6.096f, 38, 20);
+            var line = new TentaclePoint[TentaclePose.Rings];
+            var later = new TentaclePoint[TentaclePose.Rings];
+            for (int i = 0; i < limbs.Length; i++)
+            {
+                Assertions.Equal(limbs[i].RootX, again[i].RootX, "one seed, one field");
+                Assertions.True(Math.Sqrt(limbs[i].RootX * limbs[i].RootX + limbs[i].RootZ * limbs[i].RootZ) <= 6.096, "roots stay inside the radius");
+                float travel = 0;
+                for (int frame = 0; frame < 120; frame++)
+                {
+                    TentaclePose.Search(ref limbs[i], frame / 30f, line);
+                    TentaclePose.Search(ref limbs[i], (frame + 1) / 30f, later);
+                    Assertions.Equal(0f, line[0].X + line[0].Z, "the root never slides");
+                    for (int ring = 0; ring < line.Length; ring++)
+                    {
+                        Assertions.False(float.IsNaN(line[ring].X + line[ring].Y + line[ring].Z), "finite pose");
+                        Assertions.True((later[ring] - line[ring]).Length < 0.12f, "no limb snaps between two frames");
+                    }
+                    Assertions.True(line[line.Length - 1].Y > 0, "a tip never passes through the floor");
+                    travel += (later[line.Length - 1] - line[line.Length - 1]).Length;
+                }
+                Assertions.True(travel > 0.5f, "every tip searches visibly within four seconds");
+            }
+            foreach (float squeeze in new[] { 0f, 1f })
+            {
+                TentaclePose.Wrap(0.33f, 1.8f, 0.4f, 1, 1.2f, 0.12f, squeeze, 2f, 1f, line);
+                for (int ring = 0; ring < line.Length; ring++)
+                    Assertions.True(Math.Sqrt(line[ring].X * line[ring].X + line[ring].Z * line[ring].Z) > 0.33f, "the coil never enters the body");
+            }
+            Assertions.Equal(0f, TentaclePose.WrapShare(0, 0), "an open grip is the searching pose");
+            Assertions.Equal(1f, TentaclePose.WrapShare(1, 1), "a closed grip is fully wrapped");
+            Assertions.True(TentaclePose.WrapShare(0.5f, 0) > TentaclePose.WrapShare(0.5f, 1), "the base leads and the tip follows");
+        }
+    }
+}

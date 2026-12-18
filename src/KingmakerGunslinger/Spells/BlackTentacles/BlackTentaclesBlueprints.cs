@@ -1,0 +1,205 @@
+using System;
+using System.Reflection;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Spells;
+using Kingmaker.ElementsSystem;
+using Kingmaker.EntitySystem.Stats;
+using Kingmaker.Enums;
+using Kingmaker.ResourceLinks;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.Abilities.Components.Base;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Commands.Base;
+using Kingmaker.UnitLogic.FactLogic;
+using Kingmaker.Utility;
+using Kingmaker.Visual.Animation.Kingmaker.Actions;
+using KingmakerGunslinger.Blueprints;
+using KingmakerGunslinger.ElementalRaces;
+using UnityEngine;
+
+namespace KingmakerGunslinger.Spells.BlackTentacles
+{
+    internal sealed class BlackTentaclesBlueprintSet
+    {
+        internal BlueprintAbility Spell, BreakFree;
+        internal BlueprintAbilityAreaEffect Area;
+        internal BlueprintBuff Held, Terrain;
+    }
+
+    internal static class BlackTentaclesBlueprints
+    {
+        internal const string Prefix = "KMG.Spells.BlackTentacles.";
+        // Entangle's icon stands in until the original paintings are made. Nothing publishes the spell before then.
+        internal const string StandInIconSpell = "0fd00984a2c0e0a429cf1a911b4ec5ca";
+
+        internal static BlackTentaclesBlueprintSet Register(LibraryScriptableObject library, BlueprintRegistry registry)
+        {
+            Sprite icon = BlueprintLibraryLookup.RequireExact<BlueprintAbility>(library, StandInIconSpell, "native Entangle").Icon;
+            var set = new BlackTentaclesBlueprintSet();
+            set.Terrain = registry.Register(Prefix + "Terrain", () => Buff("Terrain", "Black Tentacles - Difficult Terrain",
+                "Writhing tentacles cover this ground. Moving through it costs twice as much.", icon,
+                Ground(), Condition(UnitCondition.DifficultTerrain)));
+            set.BreakFree = registry.Register(Prefix + "BreakFree", () => CreateBreakFree(icon));
+            set.Held = registry.Register(Prefix + "Held", () => Buff("Held", "Held by Black Tentacles",
+                "You can't move or make attacks of opportunity. You take -4 Dexterity and -2 on attack rolls and on combat " +
+                "maneuvers other than grapples. The tentacles squeeze again at the start of each of their caster's turns. " +
+                "Use Break Free to try to escape.", icon,
+                Condition(UnitCondition.CantMove), Condition(UnitCondition.DisableAttacksOfOpportunity),
+                Stat(StatType.Dexterity, BlackTentaclesRules.DexterityPenalty),
+                Stat(StatType.AdditionalAttackBonus, BlackTentaclesRules.AttackPenalty),
+                Component<BlackTentaclesHold>(), Grant(set.BreakFree)));
+            set.Area = registry.Register(Prefix + "Area", CreateArea);
+            set.Spell = registry.Register(Prefix + "Spell", () => CreateSpell(icon, set.Area));
+            return set;
+        }
+
+        private static BlueprintAbilityAreaEffect CreateArea()
+        {
+            var area = ScriptableObject.CreateInstance<BlueprintAbilityAreaEffect>();
+            area.name = Name("Area");
+            area.Shape = AreaEffectShape.Cylinder;
+            area.Size = BlackTentaclesRules.RadiusFeet.Feet();
+            area.AffectEnemies = true;
+            area.AggroEnemies = true;
+            area.AffectDead = false;
+            area.IgnoreSleepingUnits = false;
+            area.SpellResistance = false;
+            area.Fx = new PrefabLink();
+            area.ComponentsArray = Array.Empty<BlueprintComponent>();
+            return area;
+        }
+
+        private static BlueprintAbility CreateSpell(Sprite icon, BlueprintAbilityAreaEffect area)
+        {
+            BlueprintAbility spell = Ability("Spell", AbilityType.Spell, AbilityRange.Medium);
+            spell.CanTargetPoint = true;
+            spell.CanTargetSelf = spell.CanTargetFriends = spell.CanTargetEnemies = false;
+            spell.EffectOnAlly = AbilityEffectOnUnit.Harmful;
+            spell.EffectOnEnemy = AbilityEffectOnUnit.Harmful;
+            spell.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Point;
+            spell.AvailableMetamagic = Metamagic.Extend | Metamagic.Quicken | Metamagic.Reach | Metamagic.Maximize |
+                Metamagic.Empower | Metamagic.Heighten;
+            spell.LocalizedDuration = LocalizationService.Create(Prefix + "Spell.Duration", "1 round/level");
+            spell.LocalizedSavingThrow = LocalizationService.Create(Prefix + "Spell.SavingThrow", "None");
+            var school = Component<SpellComponent>();
+            school.School = SpellSchool.Conjuration;
+            var radius = Component<AbilityAoERadius>();
+            SetField(radius, "m_Radius", BlackTentaclesRules.RadiusFeet.Feet());
+            SetField(radius, "m_TargetType", Kingmaker.UnitLogic.Abilities.Components.TargetType.Any);
+            var spawn = ScriptableObject.CreateInstance<BlackTentaclesSpawn>();
+            spawn.Area = area;
+            spell.ComponentsArray = new BlueprintComponent[] { school, radius, Run(spawn) };
+            return Describe(spell, "Spell", "Black Tentacles",
+                "Black tentacles fill a 20-foot radius with difficult terrain. They try to grapple every creature in the area, " +
+                "including your allies, when you cast the spell, at the start of each of your turns and whenever a creature enters.\n" +
+                "One d20 + your caster level + 5 is compared with each creature's Combat Maneuver Defense, with another +5 against a " +
+                "creature already held. Each success deals 1d6 + 4 damage and holds the creature in place. A held creature can spend " +
+                "a standard action to break free by beating 15 + your caster level. It can be grabbed again if it stays.", icon);
+        }
+
+        private static BlueprintAbility CreateBreakFree(Sprite icon)
+        {
+            // Touch range with only the caster as target acts at once on the caster. Personal range would also offer the
+            // engine's auto-use slot and could displace a player's chosen one.
+            BlueprintAbility ability = Ability("BreakFree", AbilityType.Special, AbilityRange.Touch);
+            ability.CanTargetSelf = true;
+            ability.CanTargetPoint = ability.CanTargetFriends = ability.CanTargetEnemies = false;
+            ability.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Immediate;
+            ability.LocalizedDuration = LocalizationService.Create(Prefix + "BreakFree.Duration", "");
+            ability.LocalizedSavingThrow = LocalizationService.Create(Prefix + "BreakFree.SavingThrow", "");
+            ability.ComponentsArray = new BlueprintComponent[] {
+                Component<BlackTentaclesHeldChecker>(), Run(ScriptableObject.CreateInstance<BlackTentaclesBreakFree>()) };
+            return Describe(ability, "BreakFree", "Break Free",
+                "Spend a standard action to escape the Black Tentacles. You use whichever gives you the better chance, a grapple " +
+                "check or a Mobility check, against 15 + the spell's caster level. If you succeed, the ground is still difficult terrain.", icon);
+        }
+
+        private static BlueprintAbility Ability(string key, AbilityType type, AbilityRange range)
+        {
+            var ability = ScriptableObject.CreateInstance<BlueprintAbility>();
+            ability.name = Name(key);
+            ability.Type = type;
+            ability.Range = range;
+            ability.ActionType = UnitCommand.CommandType.Standard;
+            ability.SetIsFullRoundAction(false);
+            ability.SpellResistance = false;
+            ability.NeedEquipWeapons = false;
+            ability.MaterialComponent = new BlueprintAbility.MaterialComponentData();
+            ability.ResourceAssetIds = Array.Empty<string>();
+            return ability;
+        }
+
+        private static BlueprintBuff Buff(string key, string title, string text, Sprite icon, params BlueprintComponent[] components)
+        {
+            var buff = ScriptableObject.CreateInstance<BlueprintBuff>();
+            buff.name = Name(key);
+            // One instance per field; the source area's identity tells them apart.
+            buff.Stacking = StackingType.Stack;
+            BlueprintUnitFactAccess.UseEmptyBuffEffects(buff);
+            buff.ComponentsArray = components;
+            return Describe(buff, key, title, text, icon);
+        }
+
+        private static T Describe<T>(T blueprint, string key, string title, string text, Sprite icon)
+            where T : Kingmaker.Blueprints.Facts.BlueprintUnitFact
+        {
+            BlueprintUnitFactAccess.Resolve().Configure(blueprint, LocalizationService.Create(Prefix + key + ".Name", title),
+                LocalizationService.Create(Prefix + key + ".Description", text), icon);
+            return ElementalComponentIdentity.Prepare(blueprint);
+        }
+
+        private static AbilityEffectRunAction Run(GameAction action)
+        {
+            var effect = Component<AbilityEffectRunAction>();
+            effect.Actions = new ActionList { Actions = new[] { action } };
+            return effect;
+        }
+
+        private static AddFacts Grant(BlueprintAbility ability)
+        {
+            var grant = Component<AddFacts>();
+            grant.Facts = new Kingmaker.Blueprints.Facts.BlueprintUnitFact[] { ability };
+            return grant;
+        }
+
+        private static AddCondition Condition(UnitCondition condition)
+        {
+            var value = Component<AddCondition>();
+            value.Condition = condition;
+            return value;
+        }
+
+        private static AddStatBonus Stat(StatType stat, int amount)
+        {
+            var value = Component<AddStatBonus>();
+            value.Stat = stat;
+            value.Value = amount;
+            value.Descriptor = ModifierDescriptor.UntypedStackable;
+            return value;
+        }
+
+        // Only the terrain is a Ground effect. The held state must not inherit that descriptor, or a creature immune to
+        // difficult ground would also be immune to the grapple.
+        private static SpellDescriptorComponent Ground()
+        {
+            var value = Component<SpellDescriptorComponent>();
+            value.Descriptor = SpellDescriptor.Ground;
+            return value;
+        }
+
+        private static T Component<T>() where T : BlueprintComponent { return ScriptableObject.CreateInstance<T>(); }
+
+        private static string Name(string key) { return (Prefix + key).Replace('.', '_'); }
+
+        private static void SetField(object target, string name, object value)
+        {
+            FieldInfo field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+            if (field == null) throw new MissingFieldException(target.GetType().FullName, name);
+            field.SetValue(target, value);
+        }
+    }
+}

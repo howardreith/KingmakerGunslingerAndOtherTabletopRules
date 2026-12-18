@@ -1,0 +1,456 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Harmony12;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Controllers;
+using Kingmaker.EntitySystem;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.RuleSystem.Rules.Damage;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
+using Kingmaker.UnitLogic.Mechanics;
+using Kingmaker.Utility;
+using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Diagnostics;
+using KingmakerGunslinger.Summoning;
+using TurnBased.Controllers;
+
+namespace KingmakerGunslinger.Spells.BlackTentacles
+{
+    /// <summary>Connects the encounter pass to Kingmaker: native areas, buffs, rules and commands.</summary>
+    internal static class BlackTentaclesRuntime
+    {
+        private sealed class AreaStore : ITentacleStore
+        {
+            private readonly FreeformData _data;
+            internal AreaStore(FreeformData data) { _data = data; }
+            public bool Has(string key) { return _data.HasValue(key); }
+            public int Get(string key) { return _data[key]; }
+            public void Set(string key, int value) { _data[key] = value; }
+            public void Clear(string key) { _data.ClearValue(key); }
+        }
+
+        private static readonly FieldInfo CasterReference = typeof(MechanicsContext)
+            .GetField("m_CasterReference", BindingFlags.Instance | BindingFlags.NonPublic);
+        // Process-only: which area objects this session has already ticked. A field it has not seen but that has
+        // already rolled was restored from a save or a stashed area.
+        private static readonly ConditionalWeakTable<AreaEffectEntityData, object> Seen =
+            new ConditionalWeakTable<AreaEffectEntityData, object>();
+        private static bool s_faultReported;
+
+        internal static BlackTentaclesBlueprintSet Blueprints { get; set; }
+
+        internal static void VerifyContract()
+        {
+            if (CasterReference == null || CasterReference.FieldType != typeof(UnitReference))
+                throw new MissingFieldException(typeof(MechanicsContext).FullName, "m_CasterReference");
+        }
+
+        internal static bool IsField(AreaEffectEntityData area)
+        {
+            return area != null && Blueprints != null && ReferenceEquals(area.Blueprint, Blueprints.Area);
+        }
+
+        internal static TentacleField FieldOf(AreaEffectEntityData area)
+        {
+            return new TentacleField(area.UniqueId, new AreaStore(area.FreeformData));
+        }
+
+        internal static AreaEffectEntityData[] ActiveAreas()
+        {
+            if (Blueprints == null || Game.Instance == null || Game.Instance.State == null) return Array.Empty<AreaEffectEntityData>();
+            return Game.Instance.State.AreaEffects.All.Where(IsField).ToArray();
+        }
+
+        /// <summary>The restraint on this creature and the field that owns it, or null.</summary>
+        internal static Buff HoldOn(UnitEntityData unit, out AreaEffectEntityData area)
+        {
+            area = null;
+            if (unit == null || Blueprints == null || unit.Descriptor == null) return null;
+            foreach (Buff buff in unit.Buffs.Enumerable)
+            {
+                if (!ReferenceEquals(buff.Blueprint, Blueprints.Held) || string.IsNullOrEmpty(buff.SourceAreaEffectId)) continue;
+                AreaEffectEntityData source = Game.Instance.State.AreaEffects[buff.SourceAreaEffectId];
+                if (!IsField(source) || source.IsEnded || !FieldOf(source).Holds(unit.UniqueId)) continue;
+                area = source;
+                return buff;
+            }
+            return null;
+        }
+
+        internal static void Tick()
+        {
+            AreaEffectEntityData[] areas = ActiveAreas();
+            if (areas.Length == 0) return;
+            try
+            {
+                var world = new World(areas);
+                world.OpenViews();
+                TentacleEncounter.Step(world);
+                world.ReconcileTerrain();
+            }
+            catch (Exception exception)
+            {
+                if (s_faultReported) return;
+                s_faultReported = true;
+                Report("encounter.failed",
+                    "Black Tentacles could not resolve a moment of its field; the field stays until its time runs out.", exception);
+            }
+        }
+
+        private static void Report(string code, string message, Exception exception)
+        {
+            ModContext context;
+            if (ModContext.TryGet(out context)) context.Logger.Failure("black-tentacles", code, message, exception);
+        }
+
+        /// <summary>The engine's technical unit when the original caster no longer exists. Never the victim.</summary>
+        private static UnitEntityData Attacker(AreaEffectEntityData area)
+        {
+            return area.Context.MaybeCaster ?? Game.Instance.DefaultUnit;
+        }
+
+        /// <summary>
+        /// Creatures no grapple can hold: general maneuver immunity, and protection from being held in place
+        /// (Freedom of Movement).
+        /// </summary>
+        internal static bool CannotBeHeld(UnitEntityData unit)
+        {
+            return unit.Descriptor.State.HasCondition(UnitCondition.ImmuneToCombatManeuvers) ||
+                unit.Descriptor.State.HasConditionImmunity(UnitCondition.CantMove);
+        }
+
+        // Set only while this spell asks for a creature's CMD; read by BlackTentaclesDefensePatch.
+        internal static RuleCalculateCMD DefenseInProgress { get; private set; }
+
+        internal static int Defense(AreaEffectEntityData area, UnitEntityData unit, bool held)
+        {
+            var rule = new RuleCalculateCMD(Attacker(area), unit, CombatManeuver.Grapple) { Reason = area.Context };
+            if (held && unit.Descriptor.State.HasCondition(UnitCondition.Invisible))
+                rule.AddBonus(BlackTentaclesRules.InvisibleDefenseBonus, null);
+            DefenseInProgress = rule;
+            try { return Rulebook.Trigger(rule).Result; }
+            finally { DefenseInProgress = null; }
+        }
+
+        private static void Say(string message)
+        {
+            NativeCombatLog.Publish("black-tentacles", "combat-log", message, "resolved");
+        }
+
+        /// <summary>The paid attempt. The engine charges the command; this decides and rolls exactly one check.</summary>
+        internal static TentacleStruggle Struggle(UnitEntityData victim, Ability grantedBy)
+        {
+            AreaEffectEntityData area;
+            Buff hold = HoldOn(victim, out area);
+            // A command given against an earlier hold carries that hold's ability, which no longer exists.
+            if (hold == null || grantedBy == null || !victim.Descriptor.Abilities.Enumerable.Contains(grantedBy)) return null;
+            TentacleField field = FieldOf(area);
+            int defense = BlackTentaclesRules.EscapeDefense(field.CasterLevel);
+            var result = new TentacleStruggle { Defense = defense, Generation = field.HoldOf(victim.UniqueId) };
+            if (CannotBeHeld(victim))
+            {
+                result.Automatic = result.Success = true;
+                Say(victim.CharacterName + " slips free of the Black Tentacles.");
+            }
+            else
+            {
+                result.ManeuverBonus = Rulebook.Trigger(
+                    new RuleCalculateCMB(victim, victim, CombatManeuver.Grapple) { Reason = hold }).Result;
+                result.MobilityBonus = OutsiderEscapeArtist.BreakFreeValue(victim.Stats.SkillMobility, victim);
+                result.Method = BlackTentaclesRules.ChooseEscape(result.ManeuverBonus, result.MobilityBonus, defense);
+                if (result.Method == TentacleEscapeMethod.Mobility)
+                {
+                    RuleSkillCheck check = OutsiderEscapeArtist.BreakFreeCheck(victim, StatType.SkillMobility, defense);
+                    check.IgnoreDifficultyBonusToDC = true;
+                    check.Reason = hold;
+                    Rulebook.Trigger(check);
+                    result.Natural = check.D20;
+                    result.Total = check.RollResult;
+                    result.Success = check.IsPassed;
+                }
+                else
+                {
+                    var check = new RuleBreakTentacleHold(victim) { Reason = hold };
+                    Rulebook.Trigger(check);
+                    result.Natural = check.Roll;
+                    result.Total = result.Natural + result.ManeuverBonus;
+                    result.Success = BlackTentaclesRules.ManeuverSucceeds(result.Natural, result.ManeuverBonus, defense);
+                }
+                Say(victim.CharacterName +
+                    (result.Success ? " breaks free of the Black Tentacles (" : " fails to break free of the Black Tentacles (") +
+                    (result.Method == TentacleEscapeMethod.Mobility ? "Mobility " : "grapple ") + result.Natural + " + " +
+                    (result.Total - result.Natural) + " = " + result.Total + " against " + defense + ").");
+            }
+            if (result.Success)
+                TentacleEncounter.Release(new World(new[] { area }), field, victim.UniqueId, TentacleRelease.Escaped);
+            return result;
+        }
+
+        /// <summary>Drops this creature's Break Free commands that have not acted: they cost nothing and roll nothing.</summary>
+        internal static void CancelStruggles(UnitEntityData unit)
+        {
+            if (unit == null || unit.Commands == null || Blueprints == null) return;
+            Func<UnitCommand, bool> stale = command =>
+            {
+                var use = command as UnitUseAbility;
+                return use != null && !use.IsActed && !use.IsFinished && ReferenceEquals(use.Spell.Blueprint, Blueprints.BreakFree);
+            };
+            foreach (UnitCommand queued in unit.Commands.Queue.Where(stale).ToArray()) unit.Commands.Queue.Remove(queued);
+            foreach (UnitCommand command in unit.Commands.Raw.Where(stale).ToArray()) command.Interrupt();
+            if (stale(unit.Commands.PreviousCommand)) unit.Commands.PreviousCommand.Interrupt();
+        }
+
+        private sealed class World : ITentacleWorld
+        {
+            private readonly Dictionary<string, AreaEffectEntityData> _areas =
+                new Dictionary<string, AreaEffectEntityData>(StringComparer.Ordinal);
+            private readonly Dictionary<string, UnitEntityData> _units = new Dictionary<string, UnitEntityData>(StringComparer.Ordinal);
+            private readonly List<TentacleField> _fields = new List<TentacleField>();
+            private readonly List<string> _creatures = new List<string>();
+
+            internal World(IEnumerable<AreaEffectEntityData> areas)
+            {
+                foreach (AreaEffectEntityData area in areas)
+                {
+                    TentacleField field = FieldOf(area);
+                    if (!field.Started) continue;
+                    _areas[area.UniqueId] = area;
+                    _fields.Add(field);
+                }
+                foreach (UnitEntityData unit in Game.Instance.State.Units)
+                {
+                    if (unit == null || unit.Descriptor == null || string.IsNullOrEmpty(unit.UniqueId) ||
+                        _units.ContainsKey(unit.UniqueId)) continue;
+                    _units.Add(unit.UniqueId, unit);
+                    _creatures.Add(unit.UniqueId);
+                }
+            }
+
+            public long Now { get { return Game.Instance.TimeController.GameTime.Ticks; } }
+            public IReadOnlyList<TentacleField> Fields { get { return _fields; } }
+            public IReadOnlyList<string> Creatures { get { return _creatures; } }
+
+            public bool Ended(TentacleField field)
+            {
+                AreaEffectEntityData area = _areas[field.Id];
+                return area.IsEnded || area.Destroyed || area.ShouldBeDestroyed;
+            }
+
+            public void End(TentacleField field) { _areas[field.Id].ForceEnd(); }
+
+            public bool TakeRestored(TentacleField field)
+            {
+                AreaEffectEntityData area = _areas[field.Id];
+                object seen;
+                if (Seen.TryGetValue(area, out seen)) return false;
+                Seen.Add(area, null);
+                return field.Round >= 0;
+            }
+
+            public TentacleCasterTurn CasterTurn(TentacleField field)
+            {
+                if (!CombatController.IsInTurnBasedCombat()) return TentacleCasterTurn.NoInitiative;
+                UnitEntityData caster = _areas[field.Id].Context.MaybeCaster;
+                CombatController combat = Game.Instance.TurnBasedCombatController;
+                if (caster == null || !caster.IsInCombat || caster.Descriptor.State.IsDead || !combat.SortedUnits.Contains(caster))
+                    return TentacleCasterTurn.NoInitiative;
+                TurnController turn = combat.CurrentTurn;
+                return turn != null && ReferenceEquals(turn.Unit, caster) && turn.Status != TurnController.TurnStatus.Delayed
+                    ? TentacleCasterTurn.Acting : TentacleCasterTurn.Waiting;
+            }
+
+            public bool? Inside(TentacleField field, string id)
+            {
+                UnitEntityData unit = _units[id];
+                AreaEffectEntityData area = _areas[field.Id];
+                if (area.View == null || area.View.Shape == null || unit.View == null) return null;
+                if (!unit.IsInGame || unit.Descriptor.State.IsDead) return false;
+                if (!area.View.Shape.Contains(unit.Position, unit.View.Corpulence) ||
+                    UnitCommand.CommandTargetUntargetable(area, unit)) return false;
+                UnityEngine.Vector3 centre = area.View.transform.position;
+                return !BlackTentaclesGround.Blocked(centre, unit.Position) && BlackTentaclesGround.SameStorey(centre, unit.Position);
+            }
+
+            public int RollD20() { return RulebookEvent.Dice.D20; }
+
+            public bool Check(TentacleField field, string id, int die, bool maintaining)
+            {
+                UnitEntityData unit = _units[id];
+                if (CannotBeHeld(unit)) return false;
+                int bonus = maintaining ? BlackTentaclesRules.MaintainBonus(field.CasterLevel)
+                    : BlackTentaclesRules.CatchBonus(field.CasterLevel);
+                int defense = Defense(_areas[field.Id], unit, maintaining);
+                bool success = BlackTentaclesRules.ManeuverSucceeds(die, bonus, defense);
+                string verb = success ? maintaining ? "tighten around " : "grab " : maintaining ? "lose hold of " : "miss ";
+                Say("Black Tentacles " + verb + unit.CharacterName + " (" + die + " + " + bonus + " = " + (die + bonus) +
+                    " against CMD " + defense + ").");
+                return success;
+            }
+
+            public bool Restrained(TentacleField field, string id) { return Holds(field, _units[id]).Any(); }
+
+            private static IEnumerable<Buff> Holds(TentacleField field, UnitEntityData unit)
+            {
+                return unit.Buffs.Enumerable.Where(buff =>
+                    ReferenceEquals(buff.Blueprint, Blueprints.Held) && buff.SourceAreaEffectId == field.Id);
+            }
+
+            public bool Grab(TentacleField field, string id, int generation)
+            {
+                UnitEntityData unit = _units[id];
+                AreaEffectEntityData area = _areas[field.Id];
+                if (Attach(Blueprints.Held, unit, area) == null) return false;
+                BlackTentaclesView view = BlackTentaclesView.For(area);
+                if (view != null) view.Close(unit, false);
+                return true;
+            }
+
+            public void Tighten(TentacleField field, string id)
+            {
+                BlackTentaclesView view = BlackTentaclesView.For(_areas[field.Id]);
+                if (view != null) view.Squeeze(_units[id]);
+            }
+
+            public void Release(TentacleField field, string id, TentacleRelease reason)
+            {
+                UnitEntityData unit = _units[id];
+                foreach (Buff buff in Holds(field, unit).ToArray()) buff.Remove();
+                BlackTentaclesView view = BlackTentaclesView.For(_areas[field.Id]);
+                if (view != null) view.Loosen(unit);
+            }
+
+            public void Damage(TentacleField field, string id)
+            {
+                AreaEffectEntityData area = _areas[field.Id];
+                MechanicsContext context = area.Context;
+                // Direct damage is the game's untyped magic: physical damage reduction and energy resistance do not apply.
+                var damage = new DirectDamage(new DiceFormula(1, DiceType.D6), BlackTentaclesRules.DamageBonus)
+                {
+                    EmpowerBonus = context.HasMetamagic(Metamagic.Empower) ? 1.5f : 1f,
+                    Maximized = context.HasMetamagic(Metamagic.Maximize)
+                };
+                context.TriggerRule(new RuleDealDamage(Attacker(area), _units[id], damage)
+                {
+                    Reason = context, SourceAbility = context.SourceAbility, SourceArea = area.Blueprint
+                });
+            }
+
+            public bool Alive(string id)
+            {
+                UnitEntityData unit = _units[id];
+                // The engine marks a death a moment after the damage, so a fatal total counts at once.
+                return unit.IsInState && !unit.Descriptor.State.IsDead && unit.HPLeft > -unit.Stats.Constitution.ModifiedValue;
+            }
+
+            private static Buff Attach(BlueprintBuff blueprint, UnitEntityData unit, AreaEffectEntityData area)
+            {
+                Buff buff = unit.Descriptor.AddBuff(blueprint, area.Context, null);
+                if (buff == null) return null;
+                buff.SourceAreaEffectId = area.UniqueId;
+                // A dispel ends the field, not its grip on one creature.
+                buff.IsNotDispelable = true;
+                // CloneFor names the bearer as caster when the original one is gone.
+                CasterReference.SetValue(buff.Context, CasterReference.GetValue(area.Context));
+                return buff;
+            }
+
+            internal void OpenViews()
+            {
+                foreach (TentacleField field in _fields)
+                {
+                    AreaEffectEntityData area = _areas[field.Id];
+                    if (Ended(field) || BlackTentaclesView.For(area) != null) continue;
+                    try
+                    {
+                        BlackTentaclesView.Ensure(area, field.Round < 0, _units.Values.Where(unit => field.Holds(unit.UniqueId)));
+                    }
+                    catch (Exception exception)
+                    {
+                        if (s_faultReported) continue;
+                        s_faultReported = true;
+                        Report("view.failed", "The tentacles could not be drawn; the spell's rules are unaffected.", exception);
+                    }
+                }
+            }
+
+            /// <summary>One difficult-terrain contribution per field and resident, separate from every hold.</summary>
+            internal void ReconcileTerrain()
+            {
+                foreach (string id in _creatures)
+                {
+                    UnitEntityData unit = _units[id];
+                    Buff[] current = unit.Buffs.Enumerable.Where(buff => ReferenceEquals(buff.Blueprint, Blueprints.Terrain)).ToArray();
+                    foreach (TentacleField field in _fields)
+                    {
+                        Buff own = current.FirstOrDefault(buff => buff.SourceAreaEffectId == field.Id);
+                        bool needed = !Ended(field) && field.IsResident(id);
+                        if (needed && own == null) Attach(Blueprints.Terrain, unit, _areas[field.Id]);
+                        else if (!needed && own != null) own.Remove();
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>What one paid attempt did, for the combat log and the observers.</summary>
+    internal sealed class TentacleStruggle
+    {
+        internal TentacleEscapeMethod Method;
+        internal int ManeuverBonus, MobilityBonus, Defense, Natural, Total, Generation;
+        internal bool Automatic, Success;
+    }
+
+    /// <summary>The victim's own maneuver roll, so effects on that creature's d20 rolls apply normally.</summary>
+    internal sealed class RuleBreakTentacleHold : RulebookEvent
+    {
+        internal int Roll { get; private set; }
+        internal RuleBreakTentacleHold(UnitEntityData victim) : base(victim) { }
+        public override void OnTrigger(RulebookEventContext context) { Roll = Dice.D20; }
+    }
+
+    // Every native area has updated its position and membership before any field is resolved.
+    [HarmonyPatch(typeof(AreaEffectsController), "Tick")]
+    internal static class BlackTentaclesTickPatch
+    {
+        private static void Postfix()
+        {
+            if (BlackTentaclesRuntime.Blueprints != null) BlackTentaclesRuntime.Tick();
+        }
+    }
+
+    // The engine ends a spell area when its caster dies or disappears. This field keeps its own deadline.
+    [HarmonyPatch(typeof(AreaEffectEntityData), "EndEffectIfNecessary")]
+    internal static class BlackTentaclesLifetimePatch
+    {
+        private static bool Prefix(AreaEffectEntityData __instance) { return !BlackTentaclesRuntime.IsField(__instance); }
+    }
+
+    // The engine calls a target flat-footed when it has not noticed the rule's initiator. The tentacles are in plain
+    // view wherever their caster stands, so only the creature's own state counts: helpless, stunned, denied Dexterity,
+    // or still waiting for its first turn of a fight.
+    [HarmonyPatch(typeof(RuleCheckTargetFlatFooted), "OnTrigger")]
+    internal static class BlackTentaclesDefensePatch
+    {
+        private static void Prefix(RuleCheckTargetFlatFooted __instance)
+        {
+            RuleCalculateCMD rule = BlackTentaclesRuntime.DefenseInProgress;
+            if (rule == null || !ReferenceEquals(rule.Target, __instance.Target) ||
+                !ReferenceEquals(rule.Initiator, __instance.Initiator)) return;
+            __instance.IgnoreVisibility = true;
+            __instance.IgnoreConcealment = true;
+            if (__instance.Target.IsInCombat && !__instance.Target.CombatState.CanActInCombat) __instance.ForceFlatFooted = true;
+        }
+    }
+}

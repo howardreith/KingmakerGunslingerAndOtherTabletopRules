@@ -1,0 +1,59 @@
+using System;
+using System.IO;
+using Kingmaker.Blueprints;
+using KingmakerGunslinger.Blueprints;
+using KingmakerGunslinger.Bootstrap;
+using UnityModManagerNet;
+
+namespace KingmakerGunslinger.Spells.BlackTentacles
+{
+    /// <summary>
+    /// Registers the spell on the first update after the core bootstrap, before any save can load. The identities always
+    /// register, so saved references resolve. Publication to spell lists and vendors is separate.
+    /// </summary>
+    internal static class BlackTentaclesModule
+    {
+        private static ModContext s_context;
+        private static bool s_installed;
+
+        internal static string Status { get; private set; } = "pending";
+
+        internal static void Install(ModContext context)
+        {
+            if (context == null || s_installed) return;
+            s_installed = true;
+            s_context = context;
+            context.ModEntry.OnUpdate += OnUpdate;
+        }
+
+        private static void OnUpdate(UnityModManager.ModEntry entry, float delta)
+        {
+            if (!BlueprintBootstrap.IsInitialized && !BlueprintBootstrap.IsFailed) return;
+            s_context.ModEntry.OnUpdate -= OnUpdate;
+            if (BlueprintBootstrap.IsFailed)
+            {
+                Status = "blocked: core blueprint initialization failed";
+                return;
+            }
+            BlueprintRegistry registry = null;
+            try
+            {
+                BlackTentaclesRuntime.VerifyContract();
+                LibraryScriptableObject library = BlueprintBootstrap.Library;
+                registry = new BlueprintRegistry(library,
+                    BlueprintManifest.Load(Path.GetDirectoryName(s_context.Assembly.Location)), s_context.Logger);
+                BlackTentaclesRuntime.Blueprints = BlackTentaclesBlueprints.Register(library, registry);
+                Status = "registered";
+                s_context.Logger.Info("black-tentacles", "initialize.complete", "registered=" + registry.RegisteredCount);
+            }
+            catch (Exception exception)
+            {
+                BlackTentaclesRuntime.Blueprints = null;
+                Status = "failed: " + exception.GetType().Name;
+                if (registry != null) registry.RollbackAll();
+                s_context.Logger.Failure("black-tentacles", "initialize.failed",
+                    "Black Tentacles could not start; its changes were rolled back and other modules continue.", exception);
+            }
+        }
+    }
+}

@@ -1,0 +1,254 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Kingmaker;
+using Kingmaker.EntitySystem.Entities;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace KingmakerGunslinger.Spells.BlackTentacles
+{
+    /// <summary>
+    /// The field as the player sees it. It reads which creatures are held and never decides anything: no dice, timers that
+    /// matter, colliders, units or navigation. It stands beside the native area view, so a finished field can retract.
+    /// </summary>
+    internal sealed class BlackTentaclesView : MonoBehaviour
+    {
+        private const int Searchers = 38, Rim = 20, GripSlots = 16, LimbsPerGrip = 3;
+        private const float EmergeSeconds = 0.75f, GrabSeconds = 0.42f, LoosenSeconds = 0.5f, SinkSeconds = 0.55f, SqueezeSeconds = 0.6f;
+        private const int FloorMask = 0x200101;
+        private static readonly RaycastHit[] FloorHits = new RaycastHit[16];
+        private static readonly Dictionary<string, BlackTentaclesView> Open = new Dictionary<string, BlackTentaclesView>(StringComparer.Ordinal);
+        private static Texture2D s_skin, s_light;
+
+        private sealed class Grip
+        {
+            internal UnitEntityData Unit;
+            internal Vector3 Feet;
+            internal float Radius, Height, Emerged, Closed, Squeeze;
+            internal bool Holding;
+            internal int Slot;
+        }
+
+        private AreaEffectEntityData _area;
+        private TentacleShape[] _limbs;
+        private Vector3[] _roots;
+        private bool[] _planted;
+        private TentacleMeshBuilder _builder;
+        private Material _material;
+        private readonly List<Grip> _grips = new List<Grip>();
+        private readonly TentaclePoint[] _search = new TentaclePoint[TentaclePose.Rings], _wrap = new TentaclePoint[TentaclePose.Rings];
+        private float _time, _age, _ending;
+        private bool _retreating;
+
+        internal static int OpenCount { get { return Open.Count; } }
+        internal int GripCount { get { return _grips.Count; } }
+        internal bool Retreating { get { return _retreating; } }
+
+        internal static BlackTentaclesView For(AreaEffectEntityData area)
+        {
+            BlackTentaclesView view;
+            return area != null && Open.TryGetValue(area.UniqueId, out view) && view != null && !view._retreating ? view : null;
+        }
+
+        /// <summary>Opens the view. A restored field appears already risen, with its current holds already closed.</summary>
+        internal static void Ensure(AreaEffectEntityData area, bool justCast, IEnumerable<UnitEntityData> held)
+        {
+            if (area == null || area.View == null || For(area) != null) return;
+            var root = new GameObject("KMG_BlackTentacles_" + area.UniqueId);
+            BlackTentaclesView view = null;
+            try
+            {
+                root.transform.position = area.View.transform.position;
+                root.layer = area.View.gameObject.layer;
+                view = root.AddComponent<BlackTentaclesView>();
+                view.Build(area, justCast);
+                if (!justCast) foreach (UnitEntityData unit in held) view.Close(unit, true);
+                Open[area.UniqueId] = view;
+            }
+            catch
+            {
+                Destroy(root);
+                throw;
+            }
+        }
+
+        private void Build(AreaEffectEntityData area, bool justCast)
+        {
+            _area = area;
+            _limbs = TentaclePose.Field(StableSeed(area.UniqueId), area.Blueprint.Size.Meters, Searchers, Rim);
+            _roots = new Vector3[_limbs.Length];
+            _planted = new bool[_limbs.Length];
+            Vector3 centre = transform.position;
+            for (int i = 0; i < _limbs.Length; i++)
+            {
+                float height;
+                var point = centre + new Vector3(_limbs[i].RootX, 0, _limbs[i].RootZ);
+                // No floor on this storey, or a wall between the root and the centre: the limb is left out.
+                if (!BlackTentaclesGround.Floor(point, out height) || !BlackTentaclesGround.SameStorey(centre, new Vector3(point.x, height, point.z)) ||
+                    BlackTentaclesGround.Blocked(centre, point)) continue;
+                _planted[i] = true;
+                _roots[i] = new Vector3(_limbs[i].RootX, height - centre.y, _limbs[i].RootZ);
+            }
+            _age = justCast ? 0 : 100;
+            _time = (StableSeed(area.UniqueId) & 1023) * 0.1f;
+            if (s_skin == null) s_skin = TentacleSkin.Paint(false);
+            if (s_light == null) s_light = TentacleSkin.Paint(true);
+            Shader shader = Shader.Find("Standard") ?? Shader.Find("Legacy Shaders/Diffuse");
+            if (shader == null) throw new InvalidOperationException("No lit shader is available for the tentacles.");
+            _material = new Material(shader) { name = "KMG_BlackTentacles_Material", mainTexture = s_skin };
+            if (_material.HasProperty("_Glossiness")) _material.SetFloat("_Glossiness", 0.52f);
+            if (_material.HasProperty("_Metallic")) _material.SetFloat("_Metallic", 0f);
+            if (_material.HasProperty("_EmissionMap"))
+            {
+                _material.SetTexture("_EmissionMap", s_light);
+                _material.SetColor("_EmissionColor", Color.white);
+                _material.EnableKeyword("_EMISSION");
+            }
+            _builder = new TentacleMeshBuilder("KMG_BlackTentacles_Mesh", _limbs.Length + GripSlots * LimbsPerGrip);
+            gameObject.AddComponent<MeshFilter>().sharedMesh = _builder.Mesh;
+            var renderer = gameObject.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = _material;
+            renderer.shadowCastingMode = ShadowCastingMode.On;
+            Pose();
+        }
+
+        internal void Close(UnitEntityData unit, bool settled)
+        {
+            Grip grip = _grips.FirstOrDefault(value => ReferenceEquals(value.Unit, unit));
+            if (grip == null)
+            {
+                int slot = Enumerable.Range(0, GripSlots).Where(value => _grips.All(other => other.Slot != value)).DefaultIfEmpty(-1).First();
+                if (slot < 0) return;
+                _grips.Add(grip = new Grip { Unit = unit, Slot = slot });
+            }
+            Measure(grip);
+            grip.Holding = true;
+            if (settled) grip.Emerged = grip.Closed = 1;
+        }
+
+        internal void Squeeze(UnitEntityData unit)
+        {
+            foreach (Grip grip in _grips) if (ReferenceEquals(grip.Unit, unit)) grip.Squeeze = 1;
+        }
+
+        internal void Loosen(UnitEntityData unit)
+        {
+            foreach (Grip grip in _grips) if (ReferenceEquals(grip.Unit, unit)) grip.Holding = false;
+        }
+
+        private static void Measure(Grip grip)
+        {
+            var view = grip.Unit.View;
+            if (view == null) return;
+            grip.Feet = view.transform.position;
+            // The selection footprint is wider than the legs the coil goes around.
+            float corpulence = Mathf.Max(0.3f, view.Corpulence);
+            grip.Radius = Mathf.Clamp(corpulence * 0.66f, 0.26f, 2.2f);
+            float height = 0;
+            foreach (Renderer body in view.GetComponentsInChildren<SkinnedMeshRenderer>())
+                if (body.enabled) height = Mathf.Max(height, body.bounds.max.y - grip.Feet.y);
+            grip.Height = Mathf.Clamp(height <= 0 ? corpulence * 3.4f : height, 0.7f, 3.6f);
+        }
+
+        private void LateUpdate()
+        {
+            if (_area == null || _builder == null) { Destroy(gameObject); return; }
+            if (Game.Instance == null || Game.Instance.IsPaused) return;
+            float delta = Time.deltaTime;
+            _time += delta;
+            _age += delta;
+            if (!_retreating && (_area.IsEnded || _area.Destroyed || !_area.IsInState)) _retreating = true;
+            if (_retreating)
+            {
+                _ending += delta;
+                foreach (Grip grip in _grips) grip.Holding = false;
+                if (_ending > 1.5f) { Destroy(gameObject); return; }
+            }
+            for (int i = _grips.Count - 1; i >= 0; i--)
+            {
+                Grip grip = _grips[i];
+                if (grip.Holding && grip.Unit.View != null && grip.Unit.IsInState) grip.Feet = grip.Unit.View.transform.position;
+                grip.Emerged = Mathf.MoveTowards(grip.Emerged, grip.Holding || grip.Closed > 0.25f ? 1 : 0, delta / (grip.Holding ? 0.2f : SinkSeconds));
+                grip.Closed = Mathf.MoveTowards(grip.Closed, grip.Holding ? 1 : 0, delta / (grip.Holding ? GrabSeconds : LoosenSeconds));
+                grip.Squeeze = Mathf.MoveTowards(grip.Squeeze, 0, delta / SqueezeSeconds);
+                if (!grip.Holding && grip.Emerged <= 0) _grips.RemoveAt(i);
+            }
+            Pose();
+        }
+
+        private void Pose()
+        {
+            for (int i = 0; i < _limbs.Length; i++)
+            {
+                float risen = !_planted[i] ? 0 : TentaclePose.Smooth(0, EmergeSeconds, _age - _limbs[i].Delay) *
+                    (1 - TentaclePose.Smooth(0, 0.8f, _ending - _limbs[i].Delay * 0.6f));
+                // A searcher whose root is under a held body gives way to the limbs doing the holding.
+                foreach (Grip grip in _grips)
+                {
+                    float x = transform.position.x + _roots[i].x - grip.Feet.x, z = transform.position.z + _roots[i].z - grip.Feet.z;
+                    float clear = grip.Radius + 0.5f;
+                    if (x * x + z * z < clear * clear) risen *= 1 - grip.Emerged;
+                }
+                if (risen <= 0.001f) { _builder.Hide(i); continue; }
+                TentaclePose.Search(ref _limbs[i], _time, _search);
+                float sunk = (1 - risen) * (_limbs[i].Length * 0.8f + 0.25f);
+                _builder.Write(i, _roots[i] + Vector3.down * sunk, _search, _limbs[i].Radius,
+                    new Vector3(Mathf.Cos(_limbs[i].Heading), 0, Mathf.Sin(_limbs[i].Heading)));
+            }
+            for (int slot = 0; slot < GripSlots; slot++)
+            {
+                Grip grip = _grips.FirstOrDefault(value => value.Slot == slot);
+                for (int limb = 0; limb < LimbsPerGrip; limb++)
+                {
+                    int index = _limbs.Length + slot * LimbsPerGrip + limb;
+                    if (grip == null || grip.Emerged <= 0.001f) { _builder.Hide(index); continue; }
+                    WriteGrip(index, grip, limb);
+                }
+            }
+            float reach = _area.Blueprint.Size.Meters + 3f;
+            _builder.Apply(new Bounds(Vector3.up, new Vector3(reach * 2, 12, reach * 2)));
+        }
+
+        private void WriteGrip(int index, Grip grip, int limb)
+        {
+            float phase = grip.Slot * 1.7f + limb * 2.1f, start = phase + limb * 2.0944f, direction = limb == 1 ? -1 : 1;
+            float thickness = Mathf.Lerp(0.085f, 0.2f, Mathf.InverseLerp(0.7f, 3.6f, grip.Height)) * (limb == 2 ? 0.8f : 1f);
+            // Wind-up, then a quick pull past the final size, then settle: a catch reads faster than the searching around it.
+            float squeeze = Mathf.Sin(Mathf.Clamp01(grip.Squeeze) * Mathf.PI) + 0.35f * Mathf.Sin(Mathf.Clamp01(grip.Closed) * Mathf.PI);
+            TentaclePose.Wrap(grip.Radius, grip.Height * (limb == 2 ? 0.7f : 1f), start, direction, limb == 2 ? 0.75f : 1.2f,
+                thickness, squeeze, _time, phase, _wrap);
+            var loose = new TentacleShape { Length = grip.Height * 0.95f, Radius = thickness, Heading = start + Mathf.PI, Lean = 0.15f, Bow = 0.3f, Hook = 2.4f, Rate = 0.9f, Phase = phase };
+            TentaclePose.Search(ref loose, _time, _search);
+            var root = new TentaclePoint(_wrap[0].X, 0, _wrap[0].Z);
+            for (int ring = 0; ring < TentaclePose.Rings; ring++)
+            {
+                float s = ring / (float)(TentaclePose.Rings - 1);
+                _wrap[ring] = TentaclePose.Mix(root + _search[ring], _wrap[ring], TentaclePose.WrapShare(grip.Closed, s));
+                // A loosening tip falls onto the floor, not through it.
+                if (s > 0.3f) _wrap[ring].Y = Mathf.Max(_wrap[ring].Y, TentaclePose.Thickness(thickness, s) * 0.8f);
+            }
+            float sunk = (1 - TentaclePose.Smooth(0, 1, grip.Emerged)) * (grip.Height * 0.9f + 0.3f);
+            _builder.Write(index, grip.Feet - transform.position + Vector3.down * sunk, _wrap, thickness,
+                new Vector3(-Mathf.Cos(start), 0, -Mathf.Sin(start)));
+        }
+
+        private void OnDestroy()
+        {
+            if (_area != null)
+            {
+                BlackTentaclesView registered;
+                if (Open.TryGetValue(_area.UniqueId, out registered) && ReferenceEquals(registered, this)) Open.Remove(_area.UniqueId);
+            }
+            if (_builder != null) Destroy(_builder.Mesh);
+            if (_material != null) Destroy(_material);
+        }
+
+        private static int StableSeed(string id)
+        {
+            uint hash = 2166136261;
+            foreach (char c in id) hash = unchecked((hash ^ c) * 16777619);
+            return (int)(hash & 0x7fffffff);
+        }
+    }
+}

@@ -521,6 +521,7 @@ namespace KmgLoaderCompatHarness
                     case "upCloseDamage": routine = UpCloseDamage(); break;
                     case "deadeyeCost": routine = DeadeyeCost(); break;
                     case "deadeyeRearming": routine = DeadeyeRearming(); break;
+                    case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
                     case "magicCircleScroll": routine = MagicCircleScroll(); break;
                     case "magicCircleScrollResidue": routine = MagicCircleScrollResidue(); break;
                     default: return Verdict("unknown deed lifecycle script " + script);

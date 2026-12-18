@@ -1,0 +1,507 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Harmony12;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.PubSubSystem;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules.Damage;
+using Kingmaker.UI.SettingsUI;
+using Kingmaker.UI.UnitSettings;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.Utility;
+using Kingmaker.View;
+using Kingmaker.Visual.FogOfWar;
+using Newtonsoft.Json.Linq;
+using TurnBased.Controllers;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// Passive reader of the Black Tentacles rules: every shared die, check, grab, release and damage event, in order.
+    /// It can also choose the native generator's seed just before a named roll, so the game's own dice path yields the
+    /// natural the fixture wants. Nothing else is altered.
+    /// </summary>
+    internal static class TentacleTrace
+    {
+        private const string Id = "kmg.loadercompat.blacktentacles";
+        private const BindingFlags Own = BindingFlags.Static | BindingFlags.NonPublic;
+        internal static readonly JArray Events = new JArray();
+        internal static readonly Queue<int> FieldSeeds = new Queue<int>(), EscapeSeeds = new Queue<int>();
+        private static HarmonyInstance harmony;
+
+        internal static void Install(Type runtime)
+        {
+            Events.Clear();
+            FieldSeeds.Clear();
+            EscapeSeeds.Clear();
+            harmony = HarmonyInstance.Create(Id);
+            Type world = runtime.GetNestedType("World", BindingFlags.NonPublic);
+            Action<Type, string, string, string> patch = (type, method, before, after) =>
+            {
+                MethodInfo target = type.GetMethod(method, BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                if (target == null) throw new MissingMethodException(type.FullName, method);
+                harmony.Patch(target, before == null ? null : new HarmonyMethod(typeof(TentacleTrace).GetMethod(before, Own)),
+                    after == null ? null : new HarmonyMethod(typeof(TentacleTrace).GetMethod(after, Own)));
+            };
+            patch(world, "RollD20", "BeforeField", "AfterField");
+            patch(world, "Check", null, "AfterCheck");
+            patch(world, "Grab", null, "AfterGrab");
+            patch(world, "Tighten", null, "AfterTighten");
+            patch(world, "Release", null, "AfterRelease");
+            patch(world, "Damage", null, "AfterDamage");
+            patch(runtime, "Struggle", "BeforeStruggle", "AfterStruggle");
+        }
+
+        internal static void Remove()
+        {
+            if (harmony != null) harmony.UnpatchAll(Id);
+            harmony = null;
+        }
+
+        private static JObject Add(string kind, object field, string unit)
+        {
+            TurnController turn = Game.Instance.TurnBasedCombatController.CurrentTurn;
+            var row = new JObject
+            {
+                ["event"] = kind, ["gameSeconds"] = Math.Round(Game.Instance.TimeController.GameTime.TotalSeconds, 3), ["frame"] = Time.frameCount,
+                ["turn"] = turn == null || turn.Unit == null ? null : turn.Unit.UniqueId, ["unit"] = unit
+            };
+            if (field != null)
+            {
+                row["field"] = (string)Read(field, "Id");
+                row["round"] = (int)Read(field, "Round");
+                row["die"] = (int)Read(field, "Die");
+            }
+            Events.Add(row);
+            return row;
+        }
+
+        internal static object Read(object instance, string name)
+        {
+            const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            PropertyInfo property = instance.GetType().GetProperty(name, any);
+            return property != null ? property.GetValue(instance, null) : instance.GetType().GetField(name, any).GetValue(instance);
+        }
+
+        private static void BeforeField() { if (FieldSeeds.Count > 0) UnityEngine.Random.InitState(FieldSeeds.Dequeue()); }
+        private static void AfterField(int __result) { Add("field-die", null, null)["natural"] = __result; }
+        private static void AfterCheck(object __0, string __1, int __2, bool __3, bool __result)
+        {
+            JObject row = Add("check", __0, __1);
+            row["dieUsed"] = __2;
+            row["maintaining"] = __3;
+            row["success"] = __result;
+        }
+        private static void AfterGrab(object __0, string __1, int __2, bool __result) { JObject row = Add("grab", __0, __1); row["generation"] = __2; row["applied"] = __result; }
+        private static void AfterTighten(object __0, string __1) { Add("tighten", __0, __1); }
+        private static void AfterRelease(object __0, string __1, object __2) { Add("release", __0, __1)["reason"] = __2.ToString(); }
+        private static void AfterDamage(object __0, string __1) { Add("damage", __0, __1); }
+        private static void BeforeStruggle() { if (EscapeSeeds.Count > 0) UnityEngine.Random.InitState(EscapeSeeds.Dequeue()); }
+        private static void AfterStruggle(UnitEntityData __0, object __result)
+        {
+            JObject row = Add("break-free", null, __0.UniqueId);
+            row["resolved"] = __result != null;
+            if (__result == null) return;
+            foreach (string name in new[] { "ManeuverBonus", "MobilityBonus", "Defense", "Natural", "Total", "Generation" }) row[name] = (int)Read(__result, name);
+            row["Method"] = Read(__result, "Method").ToString();
+            row["Success"] = (bool)Read(__result, "Success");
+            row["Automatic"] = (bool)Read(__result, "Automatic");
+        }
+    }
+
+    /// <summary>The finished frame with the interface, once per engine frame, as numbered JPEGs (30 per game second).</summary>
+    internal sealed class ScreenRecorder : MonoBehaviour
+    {
+        private string directory;
+        private Texture2D pixels;
+        private MethodInfo encode;
+        private int priorCapture;
+        internal int Frames { get; private set; }
+        internal readonly JArray Marks = new JArray();
+
+        internal static ScreenRecorder Begin(string directory)
+        {
+            Directory.CreateDirectory(directory);
+            var recorder = new GameObject("KmgTentacleScreenRecorder").AddComponent<ScreenRecorder>();
+            recorder.directory = directory;
+            recorder.encode = Type.GetType("UnityEngine.ImageConversion, UnityEngine.ImageConversionModule", true)
+                .GetMethod("EncodeToJPG", new[] { typeof(Texture2D), typeof(int) });
+            recorder.priorCapture = Time.captureFramerate;
+            Time.captureFramerate = 30;
+            recorder.StartCoroutine(recorder.Record());
+            return recorder;
+        }
+
+        internal void Mark(string what) { Marks.Add(new JObject { ["frame"] = Frames, ["what"] = what }); }
+
+        private IEnumerator Record()
+        {
+            var wait = new WaitForEndOfFrame();
+            while (true)
+            {
+                yield return wait;
+                if (pixels == null || pixels.width != Screen.width || pixels.height != Screen.height)
+                {
+                    if (pixels != null) Destroy(pixels);
+                    pixels = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false, false);
+                }
+                pixels.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
+                pixels.Apply(false);
+                File.WriteAllBytes(Path.Combine(directory, "frame-" + Frames.ToString("0000") + ".jpg"),
+                    (byte[])encode.Invoke(null, new object[] { pixels, 88 }));
+                Frames++;
+            }
+        }
+
+        internal void End()
+        {
+            StopAllCoroutines();
+            Time.captureFramerate = priorCapture;
+            if (pixels != null) Destroy(pixels);
+            Destroy(gameObject);
+        }
+    }
+
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private const string TentacleRuntime = "KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesRuntime";
+        private const string TentacleViews = "KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesView";
+
+        /// <summary>
+        /// Phase 1 proof, one turn-based fight: a level-7 wizard casts the spell from a prepared slot over the party's main
+        /// character and a sturdier hostile. One die, two outcomes; then a failed and a successful Break Free through the
+        /// action-bar slot's own click handler, a maintained round between them, a step inside the field after the release,
+        /// and the field's natural end in real time. Fixture only: high hit points, chosen seeds, silenced bystanders.
+        /// </summary>
+        private IEnumerator<object> BlackTentaclesFirstProof()
+        {
+            Game game = Game.Instance;
+            game.IsPaused = true;
+            Type runtime = Product(TentacleRuntime);
+            object set = runtime.GetProperty("Blueprints", Any).GetValue(null, null);
+            Expect(set != null, "Black Tentacles is not registered");
+            if (set == null) yield break;
+            var spell = (BlueprintAbility)Member(set, "Spell");
+            var breakFree = (BlueprintAbility)Member(set, "BreakFree");
+            var held = (BlueprintBuff)Member(set, "Held");
+            var terrain = (BlueprintBuff)Member(set, "Terrain");
+            Record["nativeFreedomOfMovement"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintBuff>()
+                .Where(value => value != null && value.name.IndexOf("FreedomOfMovement", StringComparison.OrdinalIgnoreCase) >= 0)
+                .Select(value => (object)(value.AssetGuid + " " + value.name + ": " + string.Join(", ", value.ComponentsArray.Select(Component).ToArray()))).ToArray());
+
+            CombatController combat = game.TurnBasedCombatController;
+            var settings = SettingsRoot.Instance;
+            bool wasTurnBased = settings.EnableTurnBasedMode.CurrentValue, wasScrolling = settings.CameraScrollToCurrentUnit.CurrentValue;
+            UnitEntityData main = game.Player.MainCharacter.Value;
+            Vector3 mainBefore = main.Position;
+            int hitPointsBefore = main.Stats.HitPoints.BaseValue;
+            CameraRig rig = game.UI.GetCameraRig();
+            Vector3 cameraBefore = rig.transform.position;
+            List<UnitEntityData> silenced = SilenceOthers();
+            ScreenRecorder film = null;
+            TentacleTrace.Install(runtime);
+            Record["trace"] = TentacleTrace.Events;
+            UnitEntityData caster = null, hostile = null;
+            try
+            {
+                JObject place = TentacleGround(main.Position, out Vector3 centre, out Vector3 away);
+                Record["ground"] = place;
+                main.Position = centre + Quaternion.Euler(0, 100, 0) * away * 1.6f;
+                main.Stats.HitPoints.BaseValue = 300;
+                caster = SpawnFriendly("TentacleWizard", centre + away * 7.6f);
+                hostile = SpawnHostile(main, centre - away * 2.4f);
+                hostile.Stats.HitPoints.BaseValue = 300;
+                hostile.Stats.AdditionalCMD.BaseValue += 30;
+                hostile.IsBrainActive = false;
+                yield return Until("the spawned units to enter the area", () => caster.IsInState && hostile.IsInState, 20);
+
+                caster.Descriptor.Stats.Intelligence.BaseValue = 20;
+                var wizard = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("ba34257984f4c41408ce1dc2004e342e");
+                Level(caster, wizard, null, 7);
+                Spellbook book = caster.Descriptor.DemandSpellbook(wizard);
+                book.AddKnown(4, spell, true);
+                book.Memorize(new AbilityData(spell, book));
+                book.Rest();
+                SpellSlot slot = book.GetMemorizedSpells(4).FirstOrDefault(value => value.Spell != null && ReferenceEquals(value.Spell.Blueprint, spell));
+                Expect(slot != null && slot.Available, "the wizard has no prepared Black Tentacles");
+                if (slot == null) yield break;
+
+                settings.CameraScrollToCurrentUnit.CurrentValue = false;
+                settings.EnableTurnBasedMode.CurrentValue = false;
+                combat.Activate();
+                foreach (UnitEntityData unit in new[] { caster, hostile, main }) unit.JoinCombat();
+                foreach (UnitEntityData unit in new[] { caster, main })
+                {
+                    if (!unit.Memory.Contains(hostile)) unit.Memory.Add(hostile);
+                    if (!hostile.Memory.Contains(unit)) hostile.Memory.Add(unit);
+                }
+                game.Player.UpdateIsInCombat();
+                settings.EnableTurnBasedMode.CurrentValue = true;
+                combat.Activate();
+                rig.ScrollToImmediately(centre);
+                Record["ids"] = new JObject { ["caster"] = caster.UniqueId, ["ally"] = main.UniqueId, ["hostile"] = hostile.UniqueId };
+                Record["screen"] = Screen.width + "x" + Screen.height;
+
+                foreach (object wait in TentacleTurn(combat, caster)) yield return wait;
+                film = ScreenRecorder.Begin(Path.Combine(evidenceDirectory, "footage"));
+                Record["filmMarks"] = film.Marks;
+                var cast = new JObject { ["before"] = Budget(caster), ["slotAvailable"] = slot.Available, ["casterLevel"] = book.CasterLevel };
+                Record["cast"] = cast;
+                TentacleTrace.FieldSeeds.Enqueue(Seed(10));
+                film.Mark("the wizard begins casting");
+                var casting = new UnitUseAbility(slot.Spell, new TargetWrapper(centre));
+                caster.Commands.Run(casting);
+                yield return Until("the cast", () => casting.IsFinished && (casting.ExecutionProcess == null || casting.ExecutionProcess.IsEnded), 40);
+                film.Mark("the cast resolves");
+                yield return GameFrames(60);
+                cast["result"] = casting.Result.ToString();
+                cast["after"] = Budget(caster);
+                cast["slotAvailableAfter"] = slot.Available;
+                cast["areas"] = Areas(runtime);
+                cast["ally"] = Victim(main, held, terrain, breakFree);
+                cast["hostile"] = Victim(hostile, held, terrain, breakFree);
+                Expect((string)cast["result"] == "Success" && !slot.Available, "the cast did not complete and spend its slot");
+                Expect(TraceCount("field-die", null) == 1, "the cast rolled " + TraceCount("field-die", null) + " dice");
+                Expect(TraceCount("check", main) == 1 && TraceCount("check", hostile) == 1, "each creature needs exactly one check");
+                Expect((bool)cast["ally"]["held"] && !(bool)cast["hostile"]["held"], "the shared 10 should hold the ally and miss the hostile");
+                Expect(TraceCount("damage", main) == 1 && TraceCount("damage", hostile) == 0, "only the caught creature takes one damage event");
+
+                foreach (bool succeed in new[] { false, true })
+                {
+                    string label = succeed ? "escape" : "failedEscape";
+                    var row = new JObject();
+                    Record[label] = row;
+                    foreach (object wait in TentacleTurn(combat, main)) yield return wait;
+                    rig.ScrollToImmediately(centre);
+                    Ability granted = main.Descriptor.Abilities.GetAbility(breakFree);
+                    row["granted"] = granted != null;
+                    Expect(granted != null, label + ": Break Free was not granted");
+                    if (granted == null) yield break;
+                    row["nativeSlotIndex"] = Enumerable.Range(0, 40).Where(i => (main.UISettings.GetSlot(i, main) as MechanicActionBarSlotAbility)?.Ability?.Blueprint == breakFree)
+                        .Select(i => (int?)i).FirstOrDefault();
+                    film.Mark(succeed ? "the ally's turn: Break Free again" : "the ally's turn: Break Free");
+                    yield return GameFrames(25);
+                    row["before"] = Budget(main);
+                    int hits = main.HPLeft, struggles = TraceCount("break-free", main);
+                    TentacleTrace.EscapeSeeds.Enqueue(Seed(succeed ? 20 : 2));
+                    // The action-bar slot's own click handler issues the command.
+                    new MechanicActionBarSlotAbility { Unit = main, Ability = new AbilityData(granted) }.OnClick();
+                    UnitUseAbility attempt = main.Commands.Standard as UnitUseAbility;
+                    row["commandIssued"] = attempt != null && ReferenceEquals(attempt.Spell.Blueprint, breakFree);
+                    Expect((bool)row["commandIssued"], label + ": the slot's click issued no Break Free command");
+                    if (attempt == null) yield break;
+                    yield return Until(label, () => attempt.IsFinished && (attempt.ExecutionProcess == null || attempt.ExecutionProcess.IsEnded), 30);
+                    yield return GameFrames(35);
+                    row["result"] = attempt.Result.ToString();
+                    row["after"] = Budget(main);
+                    row["victim"] = Victim(main, held, terrain, breakFree);
+                    row["hitPointsLost"] = hits - main.HPLeft;
+                    Expect(TraceCount("break-free", main) == struggles + 1, label + ": not exactly one attempt was resolved");
+                    Expect((bool)row["before"]["hasStandard"] && !(bool)row["after"]["hasStandard"], label + ": the attempt did not cost the standard action");
+                    Expect((bool)row["victim"]["held"] == !succeed, label + ": the hold is wrong afterwards");
+                    if (!succeed)
+                    {
+                        // The next caster turn: one fresh die, maintained at +5.
+                        TentacleTrace.FieldSeeds.Enqueue(Seed(10));
+                        int dice = TraceCount("field-die", null), damaged = TraceCount("damage", main);
+                        film.Mark("the next round begins");
+                        EndTurn(combat);
+                        foreach (object wait in TentacleTurn(combat, caster)) yield return wait;
+                        rig.ScrollToImmediately(centre);
+                        film.Mark("the tentacles tighten");
+                        yield return GameFrames(45);
+                        var pulse = new JObject { ["dice"] = TraceCount("field-die", null) - dice, ["damageEvents"] = TraceCount("damage", main) - damaged,
+                            ["ally"] = Victim(main, held, terrain, breakFree) };
+                        Record["maintained"] = pulse;
+                        Expect((int)pulse["dice"] == 1 && (int)pulse["damageEvents"] == 1 && (bool)pulse["ally"]["held"], "the next round should tighten once");
+                        Expect(TraceCount("tighten", main) == 1, "the hold was not maintained as a hold");
+                        continue;
+                    }
+
+                    // Free again: the movement that is left still works inside the field, at no new attack.
+                    int checks = TraceCount("check", main);
+                    Vector3 start = main.Position;
+                    film.Mark("free: a step inside the field");
+                    var step = new UnitMoveTo(start + (centre - start).normalized * 1.1f, 0.1f);
+                    main.Commands.Run(step);
+                    yield return Until("the step", () => step.IsFinished, 15);
+                    yield return GameFrames(30);
+                    row["stepMeters"] = Math.Round(Vector3.Distance(start, main.Position), 3);
+                    row["afterStep"] = Budget(main);
+                    Expect((double)row["stepMeters"] > 0.5, "the escaped creature could not use its remaining movement");
+                    Expect(TraceCount("check", main) == checks, "staying inside after the escape drew a new attack");
+                }
+
+                // Natural end, in real time after the fight.
+                film.Mark("the fight ends; the field continues");
+                yield return GameFrames(45);
+                film.End();
+                film = null;
+                foreach (UnitEntityData unit in new[] { caster, hostile, main }) unit.CombatState.LeaveCombat();
+                game.Player.UpdateIsInCombat();
+                settings.EnableTurnBasedMode.CurrentValue = false;
+                combat.Activate();
+                AreaEffectEntityData[] fields = ((AreaEffectEntityData[])runtime.GetMethod("ActiveAreas", Any).Invoke(null, null));
+                Expect(fields.Length == 1, "expected one live field before its end, found " + fields.Length);
+                if (fields.Length != 1) yield break;
+                object field = runtime.GetMethod("FieldOf", Any).Invoke(null, new object[] { fields[0] });
+                double deadline = TimeSpan.FromTicks((long)TentacleTrace.Read(field, "Deadline")).TotalSeconds;
+                yield return Until("the last second of the field", () => Now() >= deadline - 1.2, 90);
+                film = ScreenRecorder.Begin(Path.Combine(evidenceDirectory, "footage-end"));
+                yield return Until("the field's end", () => fields[0].Destroyed || !fields[0].IsInState, 20);
+                double ended = Now();
+                yield return GameFrames(60);
+                Record["ending"] = new JObject
+                {
+                    ["deadline"] = Math.Round(deadline, 3), ["gone"] = Math.Round(ended, 3), ["openViews"] = (int)ProductStatic(TentacleViews, "OpenCount"),
+                    ["ally"] = Victim(main, held, terrain, breakFree), ["hostile"] = Victim(hostile, held, terrain, breakFree),
+                    ["activeAreas"] = Areas(runtime)
+                };
+                Expect(Math.Abs(ended - deadline) < 0.3, "the field ended at " + ended + ", not at " + deadline);
+                Expect(!(bool)Record["ending"]["ally"]["terrain"] && !(bool)Record["ending"]["ally"]["held"] && !(bool)Record["ending"]["ally"]["breakFree"],
+                    "the ended field left something on the ally");
+                Expect((int)Record["ending"]["openViews"] == 0, "the ended field's view is still open");
+            }
+            finally
+            {
+                if (film != null) film.End();
+                TentacleTrace.Remove();
+                foreach (UnitEntityData unit in new[] { caster, hostile, main }) if (unit != null) unit.CombatState.LeaveCombat();
+                game.Player.UpdateIsInCombat();
+                settings.EnableTurnBasedMode.CurrentValue = wasTurnBased;
+                settings.CameraScrollToCurrentUnit.CurrentValue = wasScrolling;
+                combat.Activate();
+                main.Position = mainBefore;
+                main.Stats.HitPoints.BaseValue = hitPointsBefore;
+                rig.ScrollToImmediately(cameraBefore);
+                Restore(silenced);
+            }
+        }
+
+        private static string Component(BlueprintComponent value)
+        {
+            if (value == null) return "<null>";
+            string text = value.GetType().Name;
+            foreach (string name in new[] { "Condition", "Descriptor", "Stat", "Value" })
+            {
+                FieldInfo field = value.GetType().GetField(name, Any);
+                if (field != null && field.GetValue(value) != null) text += " " + name + "=" + (field.FieldType.Name == "SpellDescriptorWrapper"
+                    ? field.FieldType.GetMethod("get_Value")?.Invoke(field.GetValue(value), null) ?? field.GetValue(value) : field.GetValue(value));
+            }
+            return text;
+        }
+
+        private static int TraceCount(string kind, UnitEntityData unit)
+        {
+            return TentacleTrace.Events.Count(row => (string)row["event"] == kind && (unit == null || (string)row["unit"] == unit.UniqueId));
+        }
+
+        private object GameFrames(int count)
+        {
+            int end = Time.frameCount + count;
+            return Until(count + " frames", () => Time.frameCount >= end, 60);
+        }
+
+        private static JObject Budget(UnitEntityData unit)
+        {
+            return new JObject
+            {
+                ["hasStandard"] = unit.HasStandardAction(), ["hasMove"] = unit.HasMoveAction(), ["hasFullRound"] = unit.HasFullRoundAction(),
+                ["standardCooldown"] = Math.Round(unit.CombatState.Cooldown.StandardAction, 2), ["moveCooldown"] = Math.Round(unit.CombatState.Cooldown.MoveAction, 2)
+            };
+        }
+
+        private static JObject Victim(UnitEntityData unit, BlueprintBuff held, BlueprintBuff terrain, BlueprintAbility breakFree)
+        {
+            return new JObject
+            {
+                ["held"] = OnUnit(unit, held) != null, ["terrain"] = OnUnit(unit, terrain) != null, ["breakFree"] = unit.Descriptor.Abilities.GetAbility(breakFree) != null,
+                ["canMove"] = unit.Descriptor.State.CanMove, ["hitPoints"] = unit.HPLeft, ["dexterity"] = unit.Stats.Dexterity.ModifiedValue,
+                ["attackBonus"] = unit.Stats.AdditionalAttackBonus.ModifiedValue,
+                ["noOpportunityAttacks"] = unit.Descriptor.State.HasCondition(UnitCondition.DisableAttacksOfOpportunity)
+            };
+        }
+
+        private static JArray Areas(Type runtime)
+        {
+            var rows = new JArray();
+            foreach (AreaEffectEntityData area in (AreaEffectEntityData[])runtime.GetMethod("ActiveAreas", Any).Invoke(null, null))
+            {
+                object field = runtime.GetMethod("FieldOf", Any).Invoke(null, new object[] { area });
+                rows.Add(new JObject { ["id"] = area.UniqueId, ["casterLevel"] = (int)TentacleTrace.Read(field, "CasterLevel"), ["round"] = (int)TentacleTrace.Read(field, "Round"),
+                    ["die"] = (int)TentacleTrace.Read(field, "Die"), ["rounds"] = (int)TentacleTrace.Read(field, "TotalRounds") });
+            }
+            return rows;
+        }
+
+        private static void EndTurn(CombatController combat) { if (combat.CurrentTurn != null) combat.CurrentTurn.ForceToEnd(true); }
+
+        /// <summary>Passes every other creature's turn until this one can act.</summary>
+        private IEnumerable<object> TentacleTurn(CombatController combat, UnitEntityData unit)
+        {
+            yield return Until("the turn of " + unit.CharacterName, () =>
+            {
+                TurnController turn = combat.CurrentTurn;
+                if (turn == null || combat.WaitingForUI.Value) return false;
+                bool usable = turn.Status == TurnController.TurnStatus.Preparing || turn.Status == TurnController.TurnStatus.Acting;
+                if (ReferenceEquals(turn.Unit, unit)) return usable;
+                if (usable) turn.ForceToEnd(true);
+                return false;
+            }, 60);
+            if (combat.CurrentTurn == null || !ReferenceEquals(combat.CurrentTurn.Unit, unit)) throw new InvalidOperationException(unit.CharacterName + " never got a turn");
+        }
+
+        /// <summary>A level, open spot for the whole field, as far from bystanders as the room allows.</summary>
+        private static JObject TentacleGround(Vector3 anchor, out Vector3 centre, out Vector3 away)
+        {
+            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
+            Vector3[] others = Game.Instance.State.Units.Where(unit => unit != null && unit.View != null && unit.IsInGame && unit != main).Select(unit => unit.Position).ToArray();
+            MethodInfo floor = Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesGround").GetMethod("Floor", Any);
+            double best = double.NegativeInfinity;
+            centre = anchor;
+            away = Vector3.forward;
+            JObject chosen = null;
+            for (int ring = 0; ring <= 5; ring++)
+                for (int spoke = 0; spoke < (ring == 0 ? 1 : 12); spoke++)
+                {
+                    Vector3 point = anchor + Quaternion.Euler(0, spoke * 30f, 0) * Vector3.forward * (ring * 2.5f);
+                    var arguments = new object[] { point, 0f };
+                    if (!(bool)floor.Invoke(null, arguments)) continue;
+                    point.y = (float)arguments[1];
+                    if (Math.Abs(point.y - anchor.y) > 1f || ring > 0 && LineOfSightGeometry.Instance.HasObstacle(anchor, point)) continue;
+                    int open = 0;
+                    Vector3 exit = Vector3.zero;
+                    for (int ray = 0; ray < 16; ray++)
+                    {
+                        Vector3 direction = Quaternion.Euler(0, ray * 22.5f, 0) * Vector3.forward;
+                        var edge = new object[] { point + direction * 7.6f, 0f };
+                        if (LineOfSightGeometry.Instance.HasObstacle(point, point + direction * 7.6f) || !(bool)floor.Invoke(null, edge) ||
+                            Math.Abs((float)edge[1] - point.y) > 0.4f) continue;
+                        open++;
+                        exit = direction;
+                    }
+                    int crowd = others.Count(other => Vector3.Distance(other, point) < 7.5f);
+                    double score = open - crowd * 3 - ring * 0.2;
+                    if (open == 0 || score <= best) continue;
+                    best = score;
+                    centre = point;
+                    away = exit;
+                    chosen = new JObject { ["openRays"] = open, ["bystandersInReach"] = crowd, ["distanceFromAnchor"] = ring * 2.5 };
+                }
+            if (chosen == null) throw new InvalidOperationException("no open ground for the field near the fixture");
+            return chosen;
+        }
+    }
+}

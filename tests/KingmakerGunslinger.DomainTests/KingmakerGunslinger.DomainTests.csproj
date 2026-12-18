@@ -528,6 +528,11 @@
     <Compile Include="ProtectionFromAlignmentControlImmunityTests.cs" />
     <Compile Include="BodyguardBlueprintContractTests.cs" />
     <Compile Include="BodyguardPolicyTests.cs" />
+    <Compile Include="BlackTentaclesTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\BlackTentaclesRules.cs"><Link>Spells\BlackTentacles\BlackTentaclesRules.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\TentacleField.cs"><Link>Spells\BlackTentacles\TentacleField.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\TentacleEncounter.cs"><Link>Spells\BlackTentacles\TentacleEncounter.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\TentaclePose.cs"><Link>Spells\BlackTentacles\TentaclePose.cs</Link></Compile>
     <Compile Include="TurnUndeadPolicyTests.cs" />
     <Compile Include="TurnUndeadObserverRulesTests.cs" />
     <Compile Include="..\..\tools\LoaderCompatHarness\TurnUndeadObserverRules.cs"><Link>TurnUndead\TurnUndeadObserverRules.cs</Link></Compile>
