@@ -649,6 +649,256 @@
    "leaseRecoveryRequired": false,
    "sessionSummarySha256": "c8128115f9a88967d256d9df2f49069470277d00f55ba2341d11aa79ba45e1d1",
    "leaseSha256": "1573d1ff6cbd2856b070ec0c0d579943eb4cae63b2ed6c725c7839d21f3387b6"
+  },
+  {
+   "session": "20261218T071522Z-umm-0.31.1-black-tentacles-combat",
+   "producerCommit": "35dc07d6c",
+   "packageSha256": "4c8e47ec12f039a8b8cffe12de03c84f860d6fac4112fde53e71de60f9defe2e",
+   "launches": [
+    {
+     "label": "01-black-tentacles-hands",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-hands](blackTentaclesCombat): System.Reflection.AmbiguousMatchException: Ambiguous match found.\r\n  at System.RuntimeType.GetMethodImpl (System.String name, System.Reflection.BindingFlags bindingAttr, System.Reflection.Binder binder, System.Reflection.CallingConventions callConv, System.Type[] types, System.Reflection.ParameterModifier[] modifiers) [0x00059] in <7ba07f088431485bb722f3b3373e87ee>:0 \r\n  at System.Type.GetMethod (System.String name, System.Reflection.BindingFlags bindingAttr) [0x0000e] in <7ba07f088431485bb722f3b3373e87ee>:0 \r\n  at KmgLoaderCompatHarness.TentacleTrace+<>c__DisplayClass14_0.<Install>b__0 (System.Type type, System.String method, System.String before, System.String after) [0x00000] in <8e0f0494dbea4235acb076549a2d3a57>:0 \r\n  at KmgLoaderCompatHarness.TentacleTrace.Install (System.Type runtime, System.Int32 stopAfter) [0x00175] in <8e0f0494dbea4235acb076549a2d3a57>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleScene>d__2.MoveNext () [0x003db] in <8e0f0494dbea4235acb076549a2d3a57>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02428] in <8e0f0494dbea4235acb076549a2d3a57>:0 "
+     ]
+    },
+    {
+     "label": "02-black-tentacles-automatic",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-automatic](blackTentaclesCombat): System.Reflection.AmbiguousMatchException: Ambiguous match found.\r\n  at System.RuntimeType.GetMethodImpl (System.String name, System.Reflection.BindingFlags bindingAttr, System.Reflection.Binder binder, System.Reflection.CallingConventions callConv, System.Type[] types, System.Reflection.ParameterModifier[] modifiers) [0x00059] in <7ba07f088431485bb722f3b3373e87ee>:0 \r\n  at System.Type.GetMethod (System.String name, System.Reflection.BindingFlags bindingAttr) [0x0000e] in <7ba07f088431485bb722f3b3373e87ee>:0 \r\n  at KmgLoaderCompatHarness.TentacleTrace+<>c__DisplayClass14_0.<Install>b__0 (System.Type type, System.String method, System.String before, System.String after) [0x00000] in <8e0f0494dbea4235acb076549a2d3a57>:0 \r\n  at KmgLoaderCompatHarness.TentacleTrace.Install (System.Type runtime, System.Int32 stopAfter) [0x00175] in <8e0f0494dbea4235acb076549a2d3a57>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleScene>d__2.MoveNext () [0x003db] in <8e0f0494dbea4235acb076549a2d3a57>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02428] in <8e0f0494dbea4235acb076549a2d3a57>:0 "
+     ]
+    },
+    {
+     "label": "03-black-tentacles-dismissal",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-dismissal](blackTentaclesCombat): System.Reflection.AmbiguousMatchException: Ambiguous match found.\r\n  at System.RuntimeType.GetMethodImpl (System.String name, System.Reflection.BindingFlags bindingAttr, System.Reflection.Binder binder, System.Reflection.CallingConventions callConv, System.Type[] types, System.Reflection.ParameterModifier[] modifiers) [0x00059] in <7ba07f088431485bb722f3b3373e87ee>:0 \r\n  at System.Type.GetMethod (System.String name, System.Reflection.BindingFlags bindingAttr) [0x0000e] in <7ba07f088431485bb722f3b3373e87ee>:0 \r\n  at KmgLoaderCompatHarness.TentacleTrace+<>c__DisplayClass14_0.<Install>b__0 (System.Type type, System.String method, System.String before, System.String after) [0x00000] in <8e0f0494dbea4235acb076549a2d3a57>:0 \r\n  at KmgLoaderCompatHarness.TentacleTrace.Install (System.Type runtime, System.Int32 stopAfter) [0x00175] in <8e0f0494dbea4235acb076549a2d3a57>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleScene>d__2.MoveNext () [0x003db] in <8e0f0494dbea4235acb076549a2d3a57>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02428] in <8e0f0494dbea4235acb076549a2d3a57>:0 "
+     ]
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T071530Z-2c65091cbe074cf1a7ca3438161fcbe0",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "fb4abecd6ba371e0a090aa9083fb7bb3d4451370ee0df27fa40f6956733af1fd",
+   "leaseSha256": "39b620a4bcd02ddcf3253c417ae740cb5c3e7362aecf0af6839816b940159fc2"
+  },
+  {
+   "session": "20261218T071937Z-umm-0.31.1-black-tentacles-combat",
+   "producerCommit": "35dc07d6c",
+   "packageSha256": "4c8e47ec12f039a8b8cffe12de03c84f860d6fac4112fde53e71de60f9defe2e",
+   "launches": [
+    {
+     "label": "01-black-tentacles-hands",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-hands](blackTentaclesCombat): a held creature used a greatsword, or the refusal cost something or said nothing; hasteSucceeds: not one check at DC 25 with the expected outcome"
+     ]
+    },
+    {
+     "label": "02-black-tentacles-automatic",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-automatic](blackTentaclesCombat): enemyInTurns: the enemy did not pay for exactly one attempt"
+     ]
+    },
+    {
+     "label": "03-black-tentacles-dismissal",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-dismissal](blackTentaclesCombat): a fixture cast failed: Fail; System.InvalidOperationException: Sequence contains no matching element\r\n  at System.Linq.Enumerable.Single[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Func`2[T,TResult] predicate) [0x00070] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleDismissal>d__16.MoveNext () [0x00338] in <9e5945f8a0ff457a8d92a76f3b7e21ba>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleScene>d__2.MoveNext () [0x00888] in <9e5945f8a0ff457a8d92a76f3b7e21ba>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02428] in <9e5945f8a0ff457a8d92a76f3b7e21ba>:0 "
+     ]
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T071945Z-276d1479393841a4a9fb123e732753c6",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "57e981ab5e668518ab117ea290af6c49570fbe627936ab3a665d3c1aab891d56",
+   "leaseSha256": "0a1091b902991b01609ff112973431cc01d324ec725a1fc8d570bcc6027f216e"
+  },
+  {
+   "session": "20261218T073320Z-umm-0.31.1-black-tentacles-combat",
+   "producerCommit": "8d48e6968",
+   "packageSha256": "1a5339b8f071eb7cfbc16a29bdac0b08a68ade5e5737697c122afc3603ba9f18",
+   "launches": [
+    {
+     "label": "01-black-tentacles-hands",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-automatic",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-dismissal",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-defences",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-defences](blackTentaclesCombat): a swarm creature was grappled; a incorporeal creature was grappled; a dead victim was still held or attacked"
+     ]
+    },
+    {
+     "label": "05-black-tentacles-timing",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-timing](blackTentaclesCombat): something happened while the game was paused"
+     ]
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T073328Z-c971f811181047608247a28c1053b779",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "4244cdad3efbb97de387eb8011fcd2445bed24cbdcfd6b3ff378bffb571d3336",
+   "leaseSha256": "690be2742ead4033438228f6c33c36f7373449000e15a875ad2c68ded8862c9c"
+  },
+  {
+   "session": "20261218T075134Z-umm-0.31.1-black-tentacles-combat",
+   "producerCommit": "56048fb9b",
+   "packageSha256": "ea644753a2d64da4d93faba07d0bb15c136524ff00182d0a16e2793db3b762ff",
+   "launches": [
+    {
+     "label": "01-black-tentacles-hands",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-automatic",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-dismissal",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-defences",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-defences](blackTentaclesCombat): a swarm creature was grappled; a incorporeal creature was grappled"
+     ]
+    },
+    {
+     "label": "05-black-tentacles-timing",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-timing](blackTentaclesCombat): timed out waiting for the pause to take hold; timed out waiting for one paused frame; something happened while the game was paused"
+     ]
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T075143Z-4325d3265bd64abf9a6b63dbec830db1",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "89540721e50b368314f7cec97f9462de7fee084d9ebabc53819ed5f8ef2ab70a",
+   "leaseSha256": "314df2040e643d540574d61fb8f481b38b543b413ec210157ed0c2b49e3cdf2a"
+  },
+  {
+   "session": "20261218T081330Z-umm-0.31.1-black-tentacles-combat",
+   "producerCommit": "d70872091",
+   "packageSha256": "b470dbfa16c6f697fe09430eefbbb8d96759d3e01734234f49efc92f59f139e1",
+   "launches": [
+    {
+     "label": "01-black-tentacles-hands",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-automatic",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-dismissal",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-defences",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-black-tentacles-timing",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "06-black-tentacles-access",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T081338Z-4354d85146984f1ba430861af681a70b",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "5d6ac4237901d98d11f27c4090b35bcd2d6b819203c47c0684c3e0898de7c259",
+   "leaseSha256": "5d23d61638709a63f018974ed353e663191dfd9a4a7f1dd8fe79dc28611eed29"
   }
  ]
 }

@@ -138,7 +138,7 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
 - **Range.** Touch, not Personal. The engine offers its single auto-use slot to Personal abilities, and using it would replace the
   player's own choice. Real time has a separate opt-in switch instead.
 
-### Player control, enemies and dismissal (built in Phase 2; native proof pending)
+### Player control, enemies and dismissal (built in Phase 2; native proof in E05)
 
 - **Attempts without actions.** Outside combat the engine charges no actions, so Break Free would be free to repeat. There each creature
   gets one attempt per six seconds of game time. In combat only the action cost decides (domain: `attempts-without-actions`).
@@ -160,7 +160,7 @@ game) or **owner choice**. "Planned" marks work of Phases 2-4 that has not been 
   - *Limits.* Only fields whose saved caster reference is this caster are considered. Range is the engine's medium range. The engine has
     no separate rule for spoken dismissal, so a caster whose spellcasting is forbidden (`SpellCastingForbidden`) can't dismiss.
 
-### Hands and concentration (built in Phase 2; native proof pending)
+### Hands and concentration (built in Phase 2; native proof in E05)
 
 - **Two hands.** Attacks with two-handed and double weapons are left out of a held creature's attack list, and so is a second weapon
   beside the main one, with its penalty (domain: `held-hands`). A one-handed weapon held in both hands is used in one, as the engine
@@ -261,6 +261,7 @@ candidate. The evidence index is in [BLACK-TENTACLES-ACCEPTANCE.md](BLACK-TENTAC
 
 ## Resume point
 
-Checkpoint `phase-0-1` passed in its fifth round. Phase 2 is under way. Built and domain-tested: hands, concentration, enemy use, the
-real-time switch and dismissal. Next: the native session `black-tentacles-combat`, then scenes for defenses, damage, caster loss, other
-restraints, pause, delay, cancellation and reentry. Then Phase 3. No lock or transaction is retained.
+Checkpoint `phase-0-1` passed in its fifth round. Phase 2 is proven in the game (E05). Phase 3 has the lists, scroll, supplier stock,
+startup setting and stand-aside rule. Next: saves, unload and return, native overlap, ordinary learning and scroll use, the setting in
+the game, metamagic, then the field's edge and dismissal highlight, sound, icons, readability and frame cost. No lock or transaction is
+retained.
