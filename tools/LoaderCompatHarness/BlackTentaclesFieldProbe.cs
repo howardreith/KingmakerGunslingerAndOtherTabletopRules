@@ -123,7 +123,7 @@ namespace KmgLoaderCompatHarness
                 object field = stage.State(stage.Fields[0]);
                 for (int i = 0; i < 3; i++) yield return NextPulse(stage, 12);
                 yield return GameFrames(3);
-                int[] damage = TentacleTrace.Events.Skip(since).Where(value => (string)value["event"] == "dealt").Select(value => (int)value["damage"]).ToArray();
+                int[] damage = TentacleTrace.Events.Skip(since).Where(value => (string)value["event"] == "dealt" && (string)value["unit"] == stage.Main.UniqueId).Select(value => (int)value["damage"]).ToArray(); // the prologue protects its own characters
                 row[name] = new JObject
                 {
                     ["allowed"] = kind == 0 || (stage.Spell.AvailableMetamagic & kind) == kind, ["action"] = data.ActionType.ToString(), ["reachMeters"] = Math.Round(data.GetApproachDistance(null), 2), ["casterLevel"] = (int)TentacleTrace.Read(field, "CasterLevel"),
@@ -173,7 +173,7 @@ namespace KmgLoaderCompatHarness
                 Vector3 point = stage.Centre + stage.Away * side * 3f;
                 var seen = new HashSet<string>();
                 int until = Time.frameCount + 45;
-                yield return Running("aiming", () => { PointAt(point); foreach (string text in labels()) seen.Add(text.Replace("\\n", " ")); return Time.frameCount >= until; }, 20);
+                yield return Running("aiming", () => { PointAt(point); foreach (string text in labels()) seen.Add(text.Replace("\n", " ")); return Time.frameCount >= until; }, 20);
                 aims.Add(new JObject { ["side"] = side, ["labels"] = new JArray(seen.Cast<object>().ToArray()), ["shownAtOnce"] = labels().Length });
             }
             game.SelectedAbilityHandler.DropAbility();

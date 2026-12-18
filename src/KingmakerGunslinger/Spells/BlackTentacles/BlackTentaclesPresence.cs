@@ -15,7 +15,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     /// </summary>
     internal sealed class BlackTentaclesEdge : ScreenSpaceDecal
     {
-        private static readonly Color Quiet = new Color(0.42f, 0.22f, 0.55f, 0.42f), Chosen = new Color(0.86f, 0.6f, 1f, 0.95f);
+        private static readonly Color Quiet = new Color(0.6f, 0.34f, 0.78f, 0.62f), Chosen = new Color(0.86f, 0.6f, 1f, 0.95f);
         public override DecalType Type { get { return DecalType.GUI; } }
 
         internal static BlackTentaclesEdge Attach(Transform field, float radius)
