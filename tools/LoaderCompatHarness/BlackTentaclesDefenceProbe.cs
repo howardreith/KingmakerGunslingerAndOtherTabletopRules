@@ -151,7 +151,9 @@ namespace KmgLoaderCompatHarness
                 creature.Stats.HitPoints.BaseValue = 500;
                 yield return NextPulse(stage, 20);
                 yield return GameFrames(5);
-                creatures[kind[0]] = new JObject { ["blueprint"] = creature.Blueprint.name, ["size"] = creature.Descriptor.State.Size.ToString(), ["held"] = OnUnit(creature, stage.Held) != null, ["damage"] = Dealt(creature) };
+                creatures[kind[0]] = new JObject { ["blueprint"] = creature.Blueprint.name,
+                    ["swarmRules"] = creature.Logic.SelectFactComponents<SwarmDamageResistance>().Any() || creature.Logic.SelectFactComponents<SwarmAoeVulnerability>().Any(),
+                    ["incorporealRules"] = creature.Logic.SelectFactComponents<AddIncorporealDamageDivisor>().Any(), ["size"] = creature.Descriptor.State.Size.ToString(), ["held"] = OnUnit(creature, stage.Held) != null, ["damage"] = Dealt(creature) };
                 creature.Position = stage.Centre - stage.Away * 12f;
                 if (stage.Fields.Length == 0 || TentacleRound(stage) >= 5) foreach (object wait in Renew(stage)) yield return wait;
             }
@@ -181,16 +183,17 @@ namespace KmgLoaderCompatHarness
             UnitEntityData victim = SpawnBandit(stage, stage.Centre - stage.Away * 1.2f + Vector3.Cross(Vector3.up, stage.Away), "the lethal case");
             yield return Running("the victim to enter", () => victim.IsInState, 20);
             victim.Descriptor.State.Immortality.Release();
-            victim.Damage = victim.HPLeft - 1 + (int)victim.Stats.Constitution.ModifiedValue;
+            victim.Damage = victim.Damage + victim.HPLeft - 1;
+            bool alive = !victim.Descriptor.State.IsDead && victim.HPLeft == 1;
             yield return NextPulse(stage, 20);
             yield return GameFrames(30);
             int events = TentacleTrace.Events.Count(value => (string)value["unit"] == victim.UniqueId);
-            var lethal = new JObject { ["blueprint"] = victim.Blueprint.name, ["dead"] = victim.Descriptor.State.IsDead, ["held"] = OnUnit(victim, stage.Held) != null, ["damageEvents"] = TraceCount("dealt", victim) };
+            var lethal = new JObject { ["blueprint"] = victim.Blueprint.name, ["aliveBefore"] = alive, ["dead"] = victim.Descriptor.State.IsDead, ["held"] = OnUnit(victim, stage.Held) != null, ["damageEvents"] = TraceCount("dealt", victim) };
             yield return NextPulse(stage, 10);
             yield return GameFrames(10);
             lethal["laterEvents"] = TentacleTrace.Events.Count(value => (string)value["unit"] == victim.UniqueId) - events;
             row["lethal"] = lethal;
-            Expect((bool)lethal["dead"] && !(bool)lethal["held"] && (int)lethal["damageEvents"] >= 1 && (int)lethal["laterEvents"] == 0, "a dead victim was still held or attacked");
+            Expect((bool)lethal["aliveBefore"] && (bool)lethal["dead"] && !(bool)lethal["held"] && (int)lethal["damageEvents"] == 1 && (int)lethal["laterEvents"] == 0, "a dead victim was still held or attacked");
 
             // The caster falls unconscious, then dies. The field goes on in its name until its own deadline.
             var lost = new JObject();
@@ -288,6 +291,8 @@ namespace KmgLoaderCompatHarness
             yield return NextPulse(stage, 10);
             yield return GameFrames(5);
             Expect(OnUnit(main, stage.Held) != null, "the fixture needs the ally held");
+            yield return Until("the pause to take hold", () => { bool was = Game.Instance.IsPaused; Game.Instance.IsPaused = true; return was; }, 5);
+            yield return Until("one paused frame", () => Game.Instance.IsPaused, 5);
             int events = TentacleTrace.Events.Count;
             long clock = Game.Instance.TimeController.GameTime.Ticks;
             double resume = Time.realtimeSinceStartup + 8;

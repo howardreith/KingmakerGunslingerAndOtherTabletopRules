@@ -515,7 +515,7 @@ namespace KmgLoaderCompatHarness
             stale["result"] = late.Result.ToString();
             stale["standardCooldown"] = Math.Round(stage.Caster.CombatState.Cooldown.StandardAction, 2);
             stale["otherFieldLives"] = !twin.IsEnded && !twin.Destroyed;
-            Expect(late.Result != UnitCommand.ResultType.Success && (bool)stale["otherFieldLives"], "a stale dismissal ended a field it was not aimed at");
+            Expect(late.Result != UnitCommand.ResultType.Success && (bool)stale["otherFieldLives"] && (double)stale["standardCooldown"] == 0, "a stale dismissal ended a field it was not aimed at, or cost an action");
 
             // The last field: everything the caster was given goes with it.
             Ready(stage.Caster);

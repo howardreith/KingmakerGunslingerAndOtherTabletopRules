@@ -232,15 +232,31 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             if (area != null) Aimed.Add(command, area.UniqueId);
         }
 
-        /// <summary>False when the field this order was aimed at has gone meanwhile: it must not end another one instead.</summary>
+        private static bool StillThere(UnitUseAbility command, out string id)
+        {
+            if (!Aimed.TryGetValue(command, out id)) return false;
+            AreaEffectEntityData area = Game.Instance.State.AreaEffects[id];
+            return BlackTentaclesRuntime.IsField(area) && Owns(command.Executor, area);
+        }
+
+        /// <summary>An order whose field has ended is taken back before it acts, so it costs nothing.</summary>
+        internal static void DropStaleDismissals(IEnumerable<UnitEntityData> units)
+        {
+            string id;
+            foreach (UnitEntityData unit in units)
+            {
+                var command = unit.Commands == null ? null : unit.Commands.Standard as UnitUseAbility;
+                if (IsDismissal(command) && !command.IsActed && !command.IsFinished && !StillThere(command, out id)) command.Interrupt();
+            }
+        }
+
+        /// <summary>The last word before the cast: never another field than the one the order was aimed at.</summary>
         internal static bool Commit(UnitUseAbility command)
         {
             if (!IsDismissal(command)) return true;
             string id;
             Committed.Remove(command.Spell);
-            if (!Aimed.TryGetValue(command, out id)) return false;
-            AreaEffectEntityData area = Game.Instance.State.AreaEffects[id];
-            if (!BlackTentaclesRuntime.IsField(area) || !Owns(command.Executor, area)) return false;
+            if (!StillThere(command, out id)) return false;
             Committed.Add(command.Spell, id);
             return true;
         }

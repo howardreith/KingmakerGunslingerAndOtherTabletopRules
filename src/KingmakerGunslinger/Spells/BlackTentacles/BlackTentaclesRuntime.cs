@@ -21,6 +21,7 @@ using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
+using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.UnitLogic.Mechanics;
 using Kingmaker.Utility;
 using KingmakerGunslinger.Bootstrap;
@@ -114,6 +115,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 else if (!TentacleEncounter.BeforeTimeAdvances(world)) return;
                 world.ReconcileTerrain();
                 world.ReconcileControl();
+                BlackTentaclesControl.DropStaleDismissals(world.Units);
                 if (ordinary) world.StruggleAutomatically();
             }
             catch (Exception exception)
@@ -138,12 +140,15 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
 
         /// <summary>
-        /// Creatures no grapple can hold: general maneuver immunity, an effect that makes grapples fail (swarms,
-        /// incorporeal creatures, Freedom of Movement), and protection from being held in place.
+        /// Creatures no grapple can hold: general maneuver immunity, an effect that makes grapples fail (Freedom of Movement),
+        /// and protection from being held in place. The game's data does not make swarms and incorporeal creatures immune to
+        /// grapples, though the rules do. They are known by the engine's own swarm and incorporeal damage rules.
         /// </summary>
         internal static bool CannotBeHeld(UnitEntityData unit)
         {
             return unit.Descriptor.State.HasCondition(UnitCondition.ImmuneToCombatManeuvers) ||
+                unit.Logic.SelectFactComponents<SwarmDamageResistance>().Any() || unit.Logic.SelectFactComponents<SwarmAoeVulnerability>().Any() ||
+                unit.Logic.SelectFactComponents<AddIncorporealDamageDivisor>().Any() ||
                 unit.Descriptor.State.HasConditionImmunity(UnitCondition.CantMove) ||
                 unit.Logic.SelectFactComponents<ManeuverImmunity>()
                     .Any(value => value.Type == CombatManeuver.Grapple || value.Type == CombatManeuver.None);
@@ -285,6 +290,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             public long Now { get { return Game.Instance.TimeController.GameTime.Ticks; } }
             public IReadOnlyList<TentacleField> Fields { get { return _fields; } }
             public IReadOnlyList<string> Creatures { get { return _creatures; } }
+            internal IEnumerable<UnitEntityData> Units { get { return _units.Values; } }
 
             public bool Ended(TentacleField field)
             {
