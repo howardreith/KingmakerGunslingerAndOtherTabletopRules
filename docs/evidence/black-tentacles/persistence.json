@@ -1,0 +1,629 @@
+{
+ "session": "20261218T082944Z-umm-0.31.1-black-tentacles-persistence",
+ "verdict": "PASS",
+ "producerCommit": "d708720919a65a1371496056c9c00fc6b8eb9cbc",
+ "harnessDllSha256": "6af56b9135f5e471359689e5cad6a0bfc05f1a84d8e9e3af37d7151f41517e60",
+ "fixture": "Three of the game's own default characters and the party member, in a peaceful area. The cast, the escape, the save, the loads, the journeys and the settings click are the game's and the loader's own. The party member is moved into the field; the last journey skips 60 seconds of game time.",
+ "launches": [
+  {
+   "launch": "01-save",
+   "seconds": 82,
+   "steps": [
+    "kmgDeedLifecycle[black-tentacles-persist-setup](blackTentaclesCombat)",
+    "saveGame[bt1]",
+    "kmgDeedLifecycle[black-tentacles-persist-after-save](blackTentaclesCombat)"
+   ],
+   "observed": {
+    "black-tentacles-persist-setup.persistence": {
+     "clock": 432334410000,
+     "units": {
+      "Tentacle Wizard": {
+       "id": "Tentacle Wizard",
+       "hitPoints": 237,
+       "held": false,
+       "terrain": 0,
+       "holds": [
+        0
+       ],
+       "breakFree": false,
+       "keep": false,
+       "dismiss": true,
+       "dexterity": 10,
+       "canMove": true
+      },
+      "Tentacle Captive": {
+       "id": "Tentacle Captive",
+       "hitPoints": 193,
+       "held": true,
+       "terrain": 1,
+       "holds": [
+        3
+       ],
+       "breakFree": true,
+       "keep": true,
+       "dismiss": false,
+       "dexterity": 6,
+       "canMove": false
+      },
+      "Tentacle Runaway": {
+       "id": "Tentacle Runaway",
+       "hitPoints": 191,
+       "held": false,
+       "terrain": 1,
+       "holds": [
+        0
+       ],
+       "breakFree": false,
+       "keep": false,
+       "dismiss": false,
+       "dexterity": 10,
+       "canMove": true
+      },
+      "main": {
+       "id": "main",
+       "hitPoints": 16,
+       "held": false,
+       "terrain": 0,
+       "holds": [
+        0
+       ],
+       "breakFree": false,
+       "keep": false,
+       "dismiss": false,
+       "dexterity": 15,
+       "canMove": true
+      }
+     },
+     "fields": [
+      {
+       "id": "field",
+       "casterLevel": 7,
+       "cast": 432325380000,
+       "deadline": 432745380000,
+       "next": 432385380000,
+       "round": 0,
+       "die": 10,
+       "caster": "Tentacle Wizard",
+       "view": true
+      }
+     ]
+    },
+    "black-tentacles-persist-after-save.afterTheNextRound": {
+     "clock": 432386630000,
+     "units": {
+      "Tentacle Wizard": {
+       "id": "Tentacle Wizard",
+       "hitPoints": 237,
+       "held": false,
+       "terrain": 0,
+       "holds": [
+        0
+       ],
+       "breakFree": false,
+       "keep": false,
+       "dismiss": true,
+       "dexterity": 10,
+       "canMove": true
+      },
+      "Tentacle Captive": {
+       "id": "Tentacle Captive",
+       "hitPoints": 184,
+       "held": true,
+       "terrain": 1,
+       "holds": [
+        3
+       ],
+       "breakFree": true,
+       "keep": true,
+       "dismiss": false,
+       "dexterity": 6,
+       "canMove": false
+      },
+      "Tentacle Runaway": {
+       "id": "Tentacle Runaway",
+       "hitPoints": 186,
+       "held": true,
+       "terrain": 1,
+       "holds": [
+        5
+       ],
+       "breakFree": true,
+       "keep": true,
+       "dismiss": false,
+       "dexterity": 6,
+       "canMove": false
+      },
+      "main": {
+       "id": "main",
+       "hitPoints": 16,
+       "held": false,
+       "terrain": 0,
+       "holds": [
+        0
+       ],
+       "breakFree": false,
+       "keep": false,
+       "dismiss": false,
+       "dexterity": 15,
+       "canMove": true
+      }
+     },
+     "fields": [
+      {
+       "id": "field",
+       "casterLevel": 7,
+       "cast": 432325380000,
+       "deadline": 432745380000,
+       "next": 432445380000,
+       "round": 1,
+       "die": 11,
+       "caster": "Tentacle Wizard",
+       "view": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "launch": "02-fresh-load",
+   "seconds": 110,
+   "steps": [
+    "expectLoadedFrom(bt1)",
+    "kmgDeedLifecycle[black-tentacles-persist-loaded](blackTentaclesCombat)"
+   ],
+   "observed": {
+    "identicalToTheSavedState": true,
+    "secondsSinceTheSave": 1.938,
+    "black-tentacles-persist-loaded.openForNewCasts": true,
+    "black-tentacles-persist-loaded.entry": {
+     "event": "check",
+     "gameSeconds": 43235.677,
+     "frame": 3898,
+     "turn": null,
+     "unit": "main",
+     "field": "field",
+     "round": 0,
+     "die": 10,
+     "who": "StartGamePregenFighterUnit",
+     "edgeMeters": -5.096,
+     "rise": 0.02,
+     "inGame": true,
+     "canMove": true,
+     "blocked": false,
+     "dieUsed": 10,
+     "maintaining": false,
+     "cmd": 18,
+     "success": true
+    },
+    "black-tentacles-persist-loaded.nextRound": {
+     "die": 12,
+     "msAfterItsTime": 31.0,
+     "round": 1,
+     "captive": 1,
+     "runaway": 1
+    },
+    "black-tentacles-persist-loaded.end": {
+     "msAfterTheDeadline": 3.0,
+     "dice": 6,
+     "captiveHeld": false,
+     "captiveTerrain": false,
+     "dismissLeft": false
+    }
+   }
+  },
+  {
+   "launch": "03-journeys",
+   "seconds": 91,
+   "steps": [
+    "expectLoadedFrom(bt1)",
+    "kmgDeedLifecycle[black-tentacles-persist-travel](blackTentaclesCombat)"
+   ],
+   "observed": {
+    "black-tentacles-persist-travel.journeys": [
+     {
+      "late": false,
+      "before": {
+       "clock": 432353450000,
+       "units": {
+        "Tentacle Wizard": {
+         "id": "Tentacle Wizard",
+         "hitPoints": 237,
+         "held": false,
+         "terrain": 0,
+         "holds": [
+          0
+         ],
+         "breakFree": false,
+         "keep": false,
+         "dismiss": true,
+         "dexterity": 10,
+         "canMove": true
+        },
+        "Tentacle Captive": {
+         "id": "Tentacle Captive",
+         "hitPoints": 193,
+         "held": true,
+         "terrain": 1,
+         "holds": [
+          3
+         ],
+         "breakFree": true,
+         "keep": true,
+         "dismiss": false,
+         "dexterity": 6,
+         "canMove": false
+        },
+        "Tentacle Runaway": {
+         "id": "Tentacle Runaway",
+         "hitPoints": 191,
+         "held": false,
+         "terrain": 1,
+         "holds": [
+          0
+         ],
+         "breakFree": false,
+         "keep": false,
+         "dismiss": false,
+         "dexterity": 10,
+         "canMove": true
+        },
+        "main": {
+         "id": "main",
+         "hitPoints": 16,
+         "held": false,
+         "terrain": 0,
+         "holds": [
+          0
+         ],
+         "breakFree": false,
+         "keep": false,
+         "dismiss": false,
+         "dexterity": 15,
+         "canMove": true
+        }
+       },
+       "fields": [
+        {
+         "id": "field",
+         "casterLevel": 7,
+         "cast": 432325380000,
+         "deadline": 432745380000,
+         "next": 432385380000,
+         "round": 0,
+         "die": 10,
+         "caster": "Tentacle Wizard",
+         "view": true
+        }
+       ]
+      },
+      "fieldsElsewhere": 0,
+      "viewsElsewhere": 0,
+      "after": {
+       "clock": 432354360000,
+       "units": {
+        "Tentacle Wizard": {
+         "id": "Tentacle Wizard",
+         "hitPoints": 237,
+         "held": false,
+         "terrain": 0,
+         "holds": [
+          0
+         ],
+         "breakFree": false,
+         "keep": false,
+         "dismiss": true,
+         "dexterity": 10,
+         "canMove": true
+        },
+        "Tentacle Captive": {
+         "id": "Tentacle Captive",
+         "hitPoints": 193,
+         "held": true,
+         "terrain": 1,
+         "holds": [
+          3
+         ],
+         "breakFree": true,
+         "keep": true,
+         "dismiss": false,
+         "dexterity": 6,
+         "canMove": false
+        },
+        "Tentacle Runaway": {
+         "id": "Tentacle Runaway",
+         "hitPoints": 191,
+         "held": false,
+         "terrain": 1,
+         "holds": [
+          0
+         ],
+         "breakFree": false,
+         "keep": false,
+         "dismiss": false,
+         "dexterity": 10,
+         "canMove": true
+        },
+        "main": {
+         "id": "main",
+         "hitPoints": 16,
+         "held": false,
+         "terrain": 0,
+         "holds": [
+          0
+         ],
+         "breakFree": false,
+         "keep": false,
+         "dismiss": false,
+         "dexterity": 15,
+         "canMove": true
+        }
+       },
+       "fields": [
+        {
+         "id": "field",
+         "casterLevel": 7,
+         "cast": 432325380000,
+         "deadline": 432745380000,
+         "next": 432385380000,
+         "round": 0,
+         "die": 10,
+         "caster": "Tentacle Wizard",
+         "view": true
+        }
+       ]
+      },
+      "attacksOnArrival": 0,
+      "diceOnArrival": 0
+     },
+     {
+      "late": true,
+      "before": {
+       "clock": 432354360000,
+       "units": {
+        "Tentacle Wizard": {
+         "id": "Tentacle Wizard",
+         "hitPoints": 237,
+         "held": false,
+         "terrain": 0,
+         "holds": [
+          0
+         ],
+         "breakFree": false,
+         "keep": false,
+         "dismiss": true,
+         "dexterity": 10,
+         "canMove": true
+        },
+        "Tentacle Captive": {
+         "id": "Tentacle Captive",
+         "hitPoints": 193,
+         "held": true,
+         "terrain": 1,
+         "holds": [
+          3
+         ],
+         "breakFree": true,
+         "keep": true,
+         "dismiss": false,
+         "dexterity": 6,
+         "canMove": false
+        },
+        "Tentacle Runaway": {
+         "id": "Tentacle Runaway",
+         "hitPoints": 191,
+         "held": false,
+         "terrain": 1,
+         "holds": [
+          0
+         ],
+         "breakFree": false,
+         "keep": false,
+         "dismiss": false,
+         "dexterity": 10,
+         "canMove": true
+        },
+        "main": {
+         "id": "main",
+         "hitPoints": 16,
+         "held": false,
+         "terrain": 0,
+         "holds": [
+          0
+         ],
+         "breakFree": false,
+         "keep": false,
+         "dismiss": false,
+         "dexterity": 15,
+         "canMove": true
+        }
+       },
+       "fields": [
+        {
+         "id": "field",
+         "casterLevel": 7,
+         "cast": 432325380000,
+         "deadline": 432745380000,
+         "next": 432385380000,
+         "round": 0,
+         "die": 10,
+         "caster": "Tentacle Wizard",
+         "view": true
+        }
+       ]
+      },
+      "fieldsElsewhere": 0,
+      "viewsElsewhere": 0,
+      "after": {
+       "clock": 432955400000,
+       "units": {
+        "Tentacle Wizard": {
+         "id": "Tentacle Wizard",
+         "hitPoints": 237,
+         "held": false,
+         "terrain": 0,
+         "holds": [],
+         "breakFree": false,
+         "keep": false,
+         "dismiss": false,
+         "dexterity": 10,
+         "canMove": true
+        },
+        "Tentacle Captive": {
+         "id": "Tentacle Captive",
+         "hitPoints": 193,
+         "held": false,
+         "terrain": 0,
+         "holds": [],
+         "breakFree": false,
+         "keep": false,
+         "dismiss": false,
+         "dexterity": 10,
+         "canMove": true
+        },
+        "Tentacle Runaway": {
+         "id": "Tentacle Runaway",
+         "hitPoints": 191,
+         "held": false,
+         "terrain": 0,
+         "holds": [],
+         "breakFree": false,
+         "keep": false,
+         "dismiss": false,
+         "dexterity": 10,
+         "canMove": true
+        },
+        "main": {
+         "id": "main",
+         "hitPoints": 16,
+         "held": false,
+         "terrain": 0,
+         "holds": [],
+         "breakFree": false,
+         "keep": false,
+         "dismiss": false,
+         "dexterity": 15,
+         "canMove": true
+        }
+       },
+       "fields": []
+      },
+      "attacksOnArrival": 0,
+      "diceOnArrival": 0
+     }
+    ]
+   }
+  },
+  {
+   "launch": "04-switch-off",
+   "seconds": 64,
+   "steps": [
+    "ummPanel[click-black-tentacles](KingmakerGunslinger)"
+   ],
+   "observed": {}
+  },
+  {
+   "launch": "05-loaded-while-off",
+   "seconds": 110,
+   "steps": [
+    "expectLoadedFrom(bt1)",
+    "kmgDeedLifecycle[black-tentacles-access](blackTentaclesCombat)",
+    "kmgDeedLifecycle[black-tentacles-persist-loaded](blackTentaclesCombat)"
+   ],
+   "observed": {
+    "identicalToTheSavedState": true,
+    "secondsSinceTheSave": 1.916,
+    "black-tentacles-persist-loaded.openForNewCasts": false,
+    "black-tentacles-persist-loaded.entry": {
+     "event": "check",
+     "gameSeconds": 43235.61,
+     "frame": 3899,
+     "turn": null,
+     "unit": "main",
+     "field": "field",
+     "round": 0,
+     "die": 10,
+     "who": "StartGamePregenFighterUnit",
+     "edgeMeters": -5.096,
+     "rise": 0.02,
+     "inGame": true,
+     "canMove": true,
+     "blocked": false,
+     "dieUsed": 10,
+     "maintaining": false,
+     "cmd": 18,
+     "success": true
+    },
+    "black-tentacles-persist-loaded.nextRound": {
+     "die": 12,
+     "msAfterItsTime": 16.0,
+     "round": 1,
+     "captive": 1,
+     "runaway": 1
+    },
+    "black-tentacles-persist-loaded.end": {
+     "msAfterTheDeadline": 7.0,
+     "dice": 6,
+     "captiveHeld": false,
+     "captiveTerrain": false,
+     "dismissLeft": false
+    }
+   }
+  },
+  {
+   "launch": "06-switch-on",
+   "seconds": 64,
+   "steps": [
+    "ummPanel[click-black-tentacles](KingmakerGunslinger)"
+   ],
+   "observed": {}
+  },
+  {
+   "launch": "07-on-again",
+   "seconds": 110,
+   "steps": [
+    "expectLoadedFrom(bt1)",
+    "kmgDeedLifecycle[black-tentacles-access](blackTentaclesCombat)",
+    "kmgDeedLifecycle[black-tentacles-persist-loaded](blackTentaclesCombat)"
+   ],
+   "observed": {
+    "identicalToTheSavedState": true,
+    "secondsSinceTheSave": 1.934,
+    "black-tentacles-persist-loaded.openForNewCasts": true,
+    "black-tentacles-persist-loaded.entry": {
+     "event": "check",
+     "gameSeconds": 43235.616,
+     "frame": 3900,
+     "turn": null,
+     "unit": "main",
+     "field": "field",
+     "round": 0,
+     "die": 10,
+     "who": "StartGamePregenFighterUnit",
+     "edgeMeters": -5.096,
+     "rise": 0.02,
+     "inGame": true,
+     "canMove": true,
+     "blocked": false,
+     "dieUsed": 10,
+     "maintaining": false,
+     "cmd": 18,
+     "success": true
+    },
+    "black-tentacles-persist-loaded.nextRound": {
+     "die": 12,
+     "msAfterItsTime": 8.0,
+     "round": 1,
+     "captive": 1,
+     "runaway": 1
+    },
+    "black-tentacles-persist-loaded.end": {
+     "msAfterTheDeadline": 1.0,
+     "dice": 6,
+     "captiveHeld": false,
+     "captiveTerrain": false,
+     "dismissLeft": false
+    }
+   }
+  }
+ ]
+}

@@ -899,6 +899,65 @@
    "leaseRecoveryRequired": false,
    "sessionSummarySha256": "5d6ac4237901d98d11f27c4090b35bcd2d6b819203c47c0684c3e0898de7c259",
    "leaseSha256": "5d23d61638709a63f018974ed353e663191dfd9a4a7f1dd8fe79dc28611eed29"
+  },
+  {
+   "session": "20261218T082944Z-umm-0.31.1-black-tentacles-persistence",
+   "producerCommit": "d70872091",
+   "packageSha256": "b470dbfa16c6f697fe09430eefbbb8d96759d3e01734234f49efc92f59f139e1",
+   "launches": [
+    {
+     "label": "01-save",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-fresh-load",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-journeys",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-switch-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-loaded-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "06-switch-on",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "07-on-again",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T082952Z-4bbf6996a079416cb77e6c17a262c8f6",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "5144d764a77b2ad23889d7781d22de717f0f177aca7f19b99243c845669bdb48",
+   "leaseSha256": "fc0372fbd7247fad4a12fd1e2ccfd5736787056c438fc5323cd1340ec2e65ada"
   }
  ]
 }
