@@ -1,13 +1,13 @@
 {
   "name": "black-tentacles-interrupted",
-  "description": "The first-proof script ended three ways it does not choose: the harness times it out while it records, a pending condition throws, and setup fails after three of its trace hooks. After each, a residue step in the same launch requires that no hook, recorder, setting, silenced brain, field, hold or terrain is left and the main character is as it was.",
+  "description": "The first-proof script ended three ways it does not choose: the harness times it out while it records, a pending condition throws, and setup fails after three of its trace hooks. Each drill has its own launch, because the shared fixture can create its hostile only once per launch. A residue step in the same launch then requires that no hook, recorder, setting, silenced brain, field, hold or terrain is left and the main character is as it was.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
   ],
   "launches": [
     {
-      "label": "black-tentacles-interrupted",
+      "label": "interrupted-recording",
       "gameArguments": [
         "locale=enGB"
       ],
@@ -43,7 +43,30 @@
             "invariants": {},
             "timeoutSeconds": 60,
             "continueOnFailure": true
-          },
+          }
+        ]
+      }
+    },
+    {
+      "label": "interrupted-predicate",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
           {
             "op": "kmgDeedLifecycle",
             "label": "interrupted-predicate",
@@ -61,7 +84,30 @@
             "invariants": {},
             "timeoutSeconds": 60,
             "continueOnFailure": true
-          },
+          }
+        ]
+      }
+    },
+    {
+      "label": "interrupted-setup",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
           {
             "op": "kmgDeedLifecycle",
             "label": "interrupted-setup",

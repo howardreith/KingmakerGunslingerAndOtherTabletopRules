@@ -237,6 +237,12 @@ namespace KmgLoaderCompatHarness
         private readonly OwnedResources tentacles = new OwnedResources();
         /// <summary>The fixture as the first script of this launch found it, for the residue step.</summary>
         private static JObject tentacleIntake;
+        private static Dictionary<string, bool> tentacleBrains;
+
+        private static Dictionary<string, bool> BrainStates()
+        {
+            return Game.Instance.State.Units.Where(unit => unit != null).GroupBy(unit => unit.UniqueId).ToDictionary(group => group.Key, group => group.First().IsBrainActive);
+        }
 
         private static JObject TentacleFixtureState()
         {
@@ -244,7 +250,7 @@ namespace KmgLoaderCompatHarness
             return new JObject
             {
                 ["turnBased"] = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue, ["cameraScrolls"] = SettingsRoot.Instance.CameraScrollToCurrentUnit.CurrentValue,
-                ["captureFramerate"] = Time.captureFramerate, ["activeBrains"] = Game.Instance.State.Units.Count(unit => unit != null && unit.IsBrainActive),
+                ["captureFramerate"] = Time.captureFramerate,
                 ["mainHitPoints"] = main.Stats.HitPoints.BaseValue, ["mainX"] = Math.Round(main.Position.x, 2), ["mainZ"] = Math.Round(main.Position.z, 2)
             };
         }
@@ -269,6 +275,14 @@ namespace KmgLoaderCompatHarness
                 ["unitsStillAffected"] = Game.Instance.State.Units.Count(unit => unit != null && (OnUnit(unit, held) != null || OnUnit(unit, terrain) != null)),
                 ["inTurnBasedCombat"] = CombatController.IsInTurnBasedCombat()
             };
+            // By identity: the prologue's own script also removes bystanders from the area while the fixture runs.
+            Dictionary<string, bool> brains = BrainStates();
+            string[] changed = (tentacleBrains ?? new Dictionary<string, bool>()).Where(pair => brains.ContainsKey(pair.Key) && brains[pair.Key] != pair.Value).Select(pair => pair.Key).ToArray();
+            row["brainsChanged"] = changed.Length;
+            row["unitsThatLeftTheArea"] = (tentacleBrains ?? new Dictionary<string, bool>()).Count(pair => !brains.ContainsKey(pair.Key));
+            row["actorsLeft"] = Game.Instance.State.Units.Count(unit => unit != null && unit.Descriptor != null && (unit.Descriptor.CustomName == "Wizard" || unit.Descriptor.CustomName == "Sturdy foe"));
+            Expect(changed.Length == 0, changed.Length + " creatures kept a changed brain");
+            Expect((int)row["actorsLeft"] == 0, "a spawned actor is still in the area");
             Record["blackTentaclesResidue"] = row;
             Expect(tentacleIntake != null, "no script ran before the residue step");
             Expect(JToken.DeepEquals(row["intake"], row["now"]), "the fixture was not restored: " + row["intake"] + " became " + row["now"]);
@@ -288,7 +302,11 @@ namespace KmgLoaderCompatHarness
         {
             Game game = Game.Instance;
             game.IsPaused = true;
-            if (tentacleIntake == null) tentacleIntake = TentacleFixtureState();
+            if (tentacleIntake == null)
+            {
+                tentacleIntake = TentacleFixtureState();
+                tentacleBrains = BrainStates();
+            }
             // Fault drills for the cleanup check: "recording", "predicate" or "setup"; absent in the ordinary run.
             string drill;
             ids.TryGetValue("drill", out drill);
@@ -330,6 +348,17 @@ namespace KmgLoaderCompatHarness
                 settings.CameraScrollToCurrentUnit.CurrentValue = wasScrolling;
                 combat.Activate();
                 if (settings.EnableTurnBasedMode.CurrentValue != wasTurnBased) throw new InvalidOperationException("the turn-based setting did not return");
+            });
+            // Disposing a unit that has entered the area leaves it in the engine's lists, and the next fight's turn order
+            // then stalls on it. These two go the engine's own way.
+            tentacles.Own("spawned actors", () =>
+            {
+                foreach (UnitEntityData unit in new[] { caster, hostile })
+                {
+                    if (unit == null || !spawned.Remove(unit)) continue;
+                    observer.Units.Remove(unit);
+                    RemoveWitness(unit);
+                }
             });
             tentacles.Own("combat", () =>
             {
