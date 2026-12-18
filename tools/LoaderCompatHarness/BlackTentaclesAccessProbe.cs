@@ -108,6 +108,7 @@ namespace KmgLoaderCompatHarness
             {
                 BlueprintAbility other = UnityEngine.Object.Instantiate(donor);
                 other.name = name;
+                other.Parent = null; // the donor is itself a variant of a listed spell, which would be a real route
                 typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any).SetValue(other, guid);
                 return other;
             };
