@@ -408,6 +408,13 @@ namespace KingmakerGunslinger.DomainTests
                 for (int ring = 0; ring < line.Length; ring++)
                     Assertions.True(Math.Sqrt(line[ring].X * line[ring].X + line[ring].Z * line[ring].Z) > 0.33f, "the coil never enters the body");
             }
+            float turn, sink;
+            TentaclePose.GiveWay(0.3f, 0.3f, 1.5f, out turn, out sink);
+            Assertions.True(turn == 1 && sink == 1, "a root underfoot turns away and sinks");
+            TentaclePose.GiveWay(0.9f, 0.3f, 1.5f, out turn, out sink);
+            Assertions.True(turn > 0.5f && sink == 0, "a limb within reach of a free creature stays up but leans away");
+            TentaclePose.GiveWay(4f, 0.3f, 1.5f, out turn, out sink);
+            Assertions.True(turn == 0 && sink == 0, "a distant limb searches freely");
             Assertions.Equal(0f, TentaclePose.WrapShare(0, 0), "an open grip is the searching pose");
             Assertions.Equal(1f, TentaclePose.WrapShare(1, 1), "a closed grip is fully wrapped");
             Assertions.True(TentaclePose.WrapShare(0.5f, 0) > TentaclePose.WrapShare(0.5f, 1), "the base leads and the tip follows");

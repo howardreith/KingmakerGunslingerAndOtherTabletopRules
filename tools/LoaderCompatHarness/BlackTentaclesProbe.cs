@@ -8,6 +8,7 @@ using Harmony12;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Root;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.PubSubSystem;
 using Kingmaker.RuleSystem;
@@ -130,12 +131,19 @@ namespace KmgLoaderCompatHarness
         private int priorCapture;
         internal int Frames { get; private set; }
         internal readonly JArray Marks = new JArray();
+        private CameraRig rig;
+        private Vector3 focus;
 
-        internal static ScreenRecorder Begin(string directory)
+        /// <summary>Keeps the game camera on one spot; turn starts and unit selection would move it.</summary>
+        private void Update() { if (rig != null) rig.ScrollToImmediately(focus); }
+
+        internal static ScreenRecorder Begin(string directory, CameraRig rig, Vector3 focus)
         {
             Directory.CreateDirectory(directory);
             var recorder = new GameObject("KmgTentacleScreenRecorder").AddComponent<ScreenRecorder>();
             recorder.directory = directory;
+            recorder.rig = rig;
+            recorder.focus = focus;
             recorder.encode = Type.GetType("UnityEngine.ImageConversion, UnityEngine.ImageConversionModule", true)
                 .GetMethod("EncodeToJPG", new[] { typeof(Texture2D), typeof(int) });
             recorder.priorCapture = Time.captureFramerate;
@@ -225,16 +233,31 @@ namespace KmgLoaderCompatHarness
                 hostile.Stats.HitPoints.BaseValue = 300;
                 hostile.Stats.AdditionalCMD.BaseValue += 30;
                 hostile.IsBrainActive = false;
+                caster.Descriptor.CustomName = "Wizard";
+                hostile.Descriptor.CustomName = "Sturdy foe";
+                Dress(caster, true);
+                Dress(hostile, false);
+                // The turn-based tutorial counts as read in this disposable copy; any open hint is closed.
+                BlueprintRoot.Instance.UITutorials.TBMStarted.Lock?.Unlock();
+                foreach (var hint in UnityEngine.Object.FindObjectsOfType<Kingmaker.UI.Tooltip.TutorialWindow>()) if (hint.isActiveAndEnabled) hint.CloseWindow();
                 yield return Until("the spawned units to enter the area", () => caster.IsInState && hostile.IsInState, 20);
 
                 caster.Descriptor.Stats.Intelligence.BaseValue = 20;
                 var wizard = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("ba34257984f4c41408ce1dc2004e342e");
                 Level(caster, wizard, null, 7);
                 Spellbook book = caster.Descriptor.DemandSpellbook(wizard);
+                int raised = 0;
+                while (book.CasterLevel < 7 && raised++ < 7) book.AddCasterLevel();
                 book.AddKnown(4, spell, true);
-                book.Rest(); // sizes the prepared slots for the new level
-                book.Memorize(new AbilityData(spell, book));
+                book.Rest(); // sizes the prepared slots for the level
+                bool memorized = book.Memorize(new AbilityData(spell, book));
                 book.Rest();
+                Record["spellbook"] = new JObject
+                {
+                    ["casterLevel"] = book.CasterLevel, ["levelsAddedByFixture"] = raised, ["perDay"] = book.GetSpellsPerDay(4), ["memorized"] = memorized,
+                    ["knownLevel"] = book.GetSpellLevel(spell), ["intelligence"] = caster.Stats.Intelligence.ModifiedValue, ["blueprint"] = book.Blueprint.name,
+                    ["prepared"] = new JArray(book.GetMemorizedSpells(4).Select(value => (object)((value.Spell == null ? "empty" : value.Spell.Blueprint.name) + ":" + value.Available)).ToArray())
+                };
                 SpellSlot slot = book.GetMemorizedSpells(4).FirstOrDefault(value => value.Spell != null && ReferenceEquals(value.Spell.Blueprint, spell));
                 Expect(slot != null && slot.Available, "the wizard has no prepared Black Tentacles");
                 if (slot == null) yield break;
@@ -251,12 +274,13 @@ namespace KmgLoaderCompatHarness
                 game.Player.UpdateIsInCombat();
                 settings.EnableTurnBasedMode.CurrentValue = true;
                 combat.Activate();
+                foreach (var hint in Resources.FindObjectsOfTypeAll<Kingmaker.UI.Tooltip.TutorialWindow>()) hint.gameObject.SetActive(false);
                 rig.ScrollToImmediately(centre);
                 Record["ids"] = new JObject { ["caster"] = caster.UniqueId, ["ally"] = main.UniqueId, ["hostile"] = hostile.UniqueId };
                 Record["screen"] = Screen.width + "x" + Screen.height;
 
                 foreach (object wait in TentacleTurn(combat, caster)) yield return wait;
-                film = ScreenRecorder.Begin(Path.Combine(evidenceDirectory, "footage"));
+                film = ScreenRecorder.Begin(Path.Combine(evidenceDirectory, "footage"), rig, centre);
                 Record["filmMarks"] = film.Marks;
                 var cast = new JObject { ["before"] = Budget(caster), ["slotAvailable"] = slot.Available, ["casterLevel"] = book.CasterLevel };
                 Record["cast"] = cast;
@@ -316,7 +340,7 @@ namespace KmgLoaderCompatHarness
                     {
                         // The next caster turn: one fresh die, maintained at +5.
                         TentacleTrace.FieldSeeds.Enqueue(Seed(10));
-                        int dice = TraceCount("field-die", null), damaged = TraceCount("damage", main);
+                        int dice = TraceCount("field-die", null), damaged = TraceCount("damage", main), tightened = TraceCount("tighten", main);
                         film.Mark("the next round begins");
                         EndTurn(combat);
                         foreach (object wait in TentacleTurn(combat, caster)) yield return wait;
@@ -327,7 +351,7 @@ namespace KmgLoaderCompatHarness
                             ["ally"] = Victim(main, held, terrain, breakFree) };
                         Record["maintained"] = pulse;
                         Expect((int)pulse["dice"] == 1 && (int)pulse["damageEvents"] == 1 && (bool)pulse["ally"]["held"], "the next round should tighten once");
-                        Expect(TraceCount("tighten", main) == 1, "the hold was not maintained as a hold");
+                        Expect(TraceCount("tighten", main) == tightened + 1, "the hold was not maintained as a hold");
                         continue;
                     }
 
@@ -360,7 +384,7 @@ namespace KmgLoaderCompatHarness
                 object field = runtime.GetMethod("FieldOf", Any).Invoke(null, new object[] { fields[0] });
                 double deadline = TimeSpan.FromTicks((long)TentacleTrace.Read(field, "Deadline")).TotalSeconds;
                 yield return Until("the last second of the field", () => Now() >= deadline - 1.2, 90);
-                film = ScreenRecorder.Begin(Path.Combine(evidenceDirectory, "footage-end"));
+                film = ScreenRecorder.Begin(Path.Combine(evidenceDirectory, "footage-end"), rig, centre);
                 yield return Until("the field's end", () => fields[0].Destroyed || !fields[0].IsInState, 20);
                 double ended = Now();
                 yield return GameFrames(60);
@@ -389,6 +413,17 @@ namespace KmgLoaderCompatHarness
                 rig.ScrollToImmediately(cameraBefore);
                 Restore(silenced);
             }
+        }
+
+        /// <summary>Ordinary native armor, so the footage shows dressed actors. The caster gets a haramaki, which has no spell failure.</summary>
+        private void Dress(UnitEntityData unit, bool casts)
+        {
+            var armor = ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Items.Armors.BlueprintItemArmor>()
+                .Where(value => value != null && value.Type != null && (casts ? value.name.IndexOf("Haramaki", StringComparison.OrdinalIgnoreCase) >= 0
+                    : value.name.IndexOf("Chainmail", StringComparison.OrdinalIgnoreCase) >= 0))
+                .OrderBy(value => value.name.Length).ThenBy(value => value.AssetGuid, StringComparer.Ordinal).FirstOrDefault();
+            Record[casts ? "casterArmor" : "hostileArmor"] = armor == null ? null : armor.name;
+            if (armor != null && unit.Body.Armor.CanInsertItem(armor.CreateEntity())) unit.Body.Armor.InsertItem(armor.CreateEntity());
         }
 
         private static string Component(BlueprintComponent value)

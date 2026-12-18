@@ -15,7 +15,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     internal sealed class BlackTentaclesView : MonoBehaviour
     {
         private const int Searchers = 38, Rim = 20, GripSlots = 16, LimbsPerGrip = 3;
-        private const float EmergeSeconds = 0.75f, GrabSeconds = 0.42f, LoosenSeconds = 0.5f, SinkSeconds = 0.55f, SqueezeSeconds = 0.6f;
+        private const float EmergeSeconds = 0.6f, GrabSeconds = 0.42f, LoosenSeconds = 0.5f, SinkSeconds = 0.55f, SqueezeSeconds = 0.6f;
         private const int FloorMask = 0x200101;
         private static readonly RaycastHit[] FloorHits = new RaycastHit[16];
         private static readonly Dictionary<string, BlackTentaclesView> Open = new Dictionary<string, BlackTentaclesView>(StringComparer.Ordinal);
@@ -34,6 +34,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private TentacleShape[] _limbs;
         private Vector3[] _roots;
         private bool[] _planted;
+        // Each searcher's current turn away from a nearby creature, and how far it has sunk to make room.
+        private float[] _turn, _sink;
+        private readonly List<UnitEntityData> _bodies = new List<UnitEntityData>();
+        private float _nextBodies;
         private TentacleMeshBuilder _builder;
         private Material _material;
         private readonly List<Grip> _grips = new List<Grip>();
@@ -79,6 +83,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             _limbs = TentaclePose.Field(StableSeed(area.UniqueId), area.Blueprint.Size.Meters, Searchers, Rim);
             _roots = new Vector3[_limbs.Length];
             _planted = new bool[_limbs.Length];
+            _turn = new float[_limbs.Length];
+            _sink = new float[_limbs.Length];
             Vector3 centre = transform.position;
             for (int i = 0; i < _limbs.Length; i++)
             {
@@ -137,14 +143,50 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             foreach (Grip grip in _grips) if (ReferenceEquals(grip.Unit, unit)) grip.Holding = false;
         }
 
+        // The selection footprint is wider than the legs the coil goes around.
+        private static float BodyRadius(Kingmaker.View.UnitEntityView view)
+        {
+            return Mathf.Clamp(view.Corpulence * 0.54f, 0.22f, 2f);
+        }
+
+        private void GiveWay(float delta)
+        {
+            if (_time >= _nextBodies)
+            {
+                _nextBodies = _time + 0.25f;
+                _bodies.Clear();
+                float reach = _area.Blueprint.Size.Meters + 3f;
+                foreach (UnitEntityData unit in Game.Instance.State.Units)
+                    if (unit != null && unit.View != null && unit.IsInGame && (unit.Position - transform.position).sqrMagnitude < reach * reach) _bodies.Add(unit);
+            }
+            for (int i = 0; i < _limbs.Length; i++)
+            {
+                if (!_planted[i]) continue;
+                float turn = 0, sink = 0, nearest = float.MaxValue;
+                foreach (UnitEntityData unit in _bodies)
+                {
+                    if (unit.View == null) continue;
+                    Vector3 body = unit.View.transform.position - transform.position;
+                    float x = _roots[i].x - body.x, z = _roots[i].z - body.z, distance = Mathf.Sqrt(x * x + z * z);
+                    if (distance >= nearest) continue;
+                    nearest = distance;
+                    float away;
+                    TentaclePose.GiveWay(distance, BodyRadius(unit.View), _limbs[i].Length, out away, out sink);
+                    turn = away * Mathf.DeltaAngle(_limbs[i].Heading * Mathf.Rad2Deg, Mathf.Atan2(z, x) * Mathf.Rad2Deg) * Mathf.Deg2Rad;
+                }
+                bool settled = _age < delta * 1.5f || _age > 99 && _age < 100 + delta * 1.5f;
+                _turn[i] = settled ? turn : Mathf.MoveTowards(_turn[i], turn, 2.4f * delta);
+                _sink[i] = settled ? sink : Mathf.MoveTowards(_sink[i], sink, 1.8f * delta);
+            }
+        }
+
         private static void Measure(Grip grip)
         {
             var view = grip.Unit.View;
             if (view == null) return;
             grip.Feet = view.transform.position;
-            // The selection footprint is wider than the legs the coil goes around.
-            float corpulence = Mathf.Max(0.3f, view.Corpulence);
-            grip.Radius = Mathf.Clamp(corpulence * 0.66f, 0.26f, 2.2f);
+            float corpulence = view.Corpulence;
+            grip.Radius = BodyRadius(view);
             float height = 0;
             foreach (Renderer body in view.GetComponentsInChildren<SkinnedMeshRenderer>())
                 if (body.enabled) height = Mathf.Max(height, body.bounds.max.y - grip.Feet.y);
@@ -174,6 +216,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 grip.Squeeze = Mathf.MoveTowards(grip.Squeeze, 0, delta / SqueezeSeconds);
                 if (!grip.Holding && grip.Emerged <= 0) _grips.RemoveAt(i);
             }
+            GiveWay(delta);
             Pose();
         }
 
@@ -183,18 +226,14 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             {
                 float risen = !_planted[i] ? 0 : TentaclePose.Smooth(0, EmergeSeconds, _age - _limbs[i].Delay) *
                     (1 - TentaclePose.Smooth(0, 0.8f, _ending - _limbs[i].Delay * 0.6f));
-                // A searcher whose root is under a held body gives way to the limbs doing the holding.
-                foreach (Grip grip in _grips)
-                {
-                    float x = transform.position.x + _roots[i].x - grip.Feet.x, z = transform.position.z + _roots[i].z - grip.Feet.z;
-                    float clear = grip.Radius + 0.5f;
-                    if (x * x + z * z < clear * clear) risen *= 1 - grip.Emerged;
-                }
+                risen *= 1 - _sink[i];
                 if (risen <= 0.001f) { _builder.Hide(i); continue; }
-                TentaclePose.Search(ref _limbs[i], _time, _search);
-                float sunk = (1 - risen) * (_limbs[i].Length * 0.8f + 0.25f);
-                _builder.Write(i, _roots[i] + Vector3.down * sunk, _search, _limbs[i].Radius,
-                    new Vector3(Mathf.Cos(_limbs[i].Heading), 0, Mathf.Sin(_limbs[i].Heading)));
+                TentacleShape shape = _limbs[i];
+                shape.Heading += _turn[i];
+                TentaclePose.Search(ref shape, _time, _search);
+                float sunk = (1 - risen) * (shape.Length * 0.8f + 0.25f);
+                _builder.Write(i, _roots[i] + Vector3.down * sunk, _search, shape.Radius,
+                    new Vector3(Mathf.Cos(shape.Heading), 0, Mathf.Sin(shape.Heading)));
             }
             for (int slot = 0; slot < GripSlots; slot++)
             {

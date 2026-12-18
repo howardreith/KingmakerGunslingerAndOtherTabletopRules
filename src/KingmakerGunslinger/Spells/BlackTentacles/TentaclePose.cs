@@ -76,7 +76,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     Heading = between(0, Turn), Lean = between(0.05f, 0.4f), Bow = between(0.35f, 0.85f), Hook = between(2.3f, 3.9f),
                     Rate = between(0.16f, 0.32f) * (length > 2 ? 0.8f : 1f), Phase = between(0, Turn),
                     // The field opens from the middle outwards.
-                    Delay = 0.55f * (float)Math.Sqrt(x * x + z * z) / radius + between(0, 0.18f)
+                    Delay = 0.32f * (float)Math.Sqrt(x * x + z * z) / radius + between(0, 0.14f)
                 };
             }
             return limbs;
@@ -139,6 +139,16 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         {
             float body = 1f - 0.45f * s - 0.55f * s * s * s;
             return radius * Math.Max(0.1f, body * (1f + 0.32f * (1f - Smooth(0.06f, 0.24f, s))));
+        }
+
+        /// <summary>
+        /// Keeps a searching limb off a creature it does not hold, so a miss never looks like a grab. Near a body the limb
+        /// leans away from it; a root almost underfoot sinks. <paramref name="distance"/> is from root to body centre.
+        /// </summary>
+        internal static void GiveWay(float distance, float bodyRadius, float length, out float turnAway, out float sink)
+        {
+            turnAway = 1f - Smooth(bodyRadius + 0.3f, bodyRadius + 0.5f + 0.75f * length, distance);
+            sink = 1f - Smooth(bodyRadius + 0.12f, bodyRadius + 0.45f, distance);
         }
 
         internal static float Smooth(float from, float to, float value)
