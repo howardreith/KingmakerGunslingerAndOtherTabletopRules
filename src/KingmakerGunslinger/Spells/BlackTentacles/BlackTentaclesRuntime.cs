@@ -403,6 +403,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             {
                 UnitEntityData unit = _units[id];
                 AreaEffectEntityData area = _areas[field.Id];
+                BlackTentaclesControl.OfferAgain(unit, Blueprints.BreakFree, Blueprints.KeepStruggling);
                 if (Attach(Blueprints.Held, unit, area) == null) return false;
                 BlackTentaclesView view = BlackTentaclesView.For(area);
                 if (view != null) view.Close(unit, false);
@@ -506,6 +507,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     if (shown != null && end != 0 && (own || !wanted) && Math.Abs(shown.EndTime.Ticks - end) < TimeSpan.TicksPerSecond) continue;
                     if (shown != null) shown.Remove();
                     if (end == 0) continue;
+                    if (wanted) BlackTentaclesControl.OfferAgain(unit, Blueprints.Dismiss, null);
                     shown = unit.Descriptor.AddBuff(Blueprints.Control, unit, TimeSpan.FromTicks(end - Now));
                     if (shown != null) shown.IsNotDispelable = true;
                 }

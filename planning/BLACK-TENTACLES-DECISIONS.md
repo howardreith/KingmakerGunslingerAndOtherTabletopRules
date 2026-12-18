@@ -148,6 +148,10 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 - **Native.** Two attempts were issued by the action-bar slot's click handler. A natural 2 failed and a natural 20 succeeded. Each
   spent exactly the standard action. After the success the creature walked 1.6 m with its remaining movement, still inside the
   field, with no new attack. The engine placed the ability in the action bar by itself.
+- **On the action bar every time.** The engine places an ability on the bar only once per character and remembers it in the save, so after the
+  first escape Break Free would have been missing from the bar at the next hold. Right before the commands are granted, the bar is told to
+  forget that it placed them, unless a slot still shows them. This covers Break Free, its switch and the spell's own dismissal. With the
+  game's automatic filling of slots off, nothing is placed, as for every ability.
 - **Range.** Touch, not Personal. The engine offers its single auto-use slot to Personal abilities, and using it would replace the
   player's own choice. Real time has a separate opt-in switch instead.
 
@@ -181,7 +185,8 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
     areas of the caster overlap it takes the first in the engine's list, whichever spell made it.
   - *What this spell adds.* If that first area is one of these fields, the caster picks among all of them here as with the spell's own
     command, and a prefix on that command's one action ends exactly the marked one. Every other use runs that mod's own code. Should the
-    prefix not fit another version, the older field goes first and the mark says so. An order aimed at a field that ends first fails at no
+    prefix not fit another version, that mod takes whichever
+    comes first in the engine's list (freed places in it are used again, so not always the older) and the mark says so. An order aimed at a field that ends first fails at no
     cost and takes nothing else. That command also chooses anew when it acts, so an order aimed at another spell could end a field under it
     once its own target has run out. Such an order is void, at no cost: nobody chose that field.
   - *Saves.* A save from a game without Call of the Wild can hold the spell's own command. It is taken away on the first pass, and given back
@@ -324,6 +329,8 @@ byte, and the catalog lists every consumer.
 
 The inventory's *Use* casts on the character whose sheet is open and cannot aim. The game offers it for every scroll and answers with its
 error sound, at no cost, when the spell needs a spot on the ground. This scroll behaves the same way and is read from the belt.
+If the open character can't read it, the game nominates a companion who can, and that companion reads it on the open character for one scroll
+(`ItemEntity.GetBestAvailableUser`). A native aimed scroll is the control for both cases.
 
 ## Material deviations and open decisions
 

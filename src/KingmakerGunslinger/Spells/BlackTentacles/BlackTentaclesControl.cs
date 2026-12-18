@@ -18,9 +18,11 @@ using Kingmaker.Items.Slots;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
@@ -55,10 +57,31 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return value == null ? null : value.GetSetMethod(true);
         }
 
+        // The action bar places an ability by itself only once per character and remembers that in the save. The engine offers to
+        // forget it for abilities, but not for switches.
+        private static readonly FieldInfo PlacedSwitches = typeof(UnitUISettings).GetField("m_ActivatableAbilityAlreadyAutomaniclyAdded", BindingFlags.Instance | BindingFlags.NonPublic);
+
         internal static void VerifyContract()
         {
+            if (PlacedSwitches == null || PlacedSwitches.FieldType != typeof(List<BlueprintActivatableAbility>))
+                throw new MissingMemberException("The native action-bar memory was unavailable.");
             if (SetDifficulty == null || SetConcentrationFailed == null || AttackAction == null || AreaDuration == null)
                 throw new MissingMemberException("The native concentration, attack-action or area contract was unavailable.");
+        }
+
+        /// <summary>
+        /// Commands that come and go with a hold or a field belong on the action bar every time, not only the first time. Called
+        /// right before they are granted. A slot that still shows one is left alone: the bar fills it with the new command itself.
+        /// </summary>
+        internal static void OfferAgain(UnitEntityData unit, BlueprintAbility command, BlueprintActivatableAbility toggle)
+        {
+            if (unit == null || !unit.IsPlayerFaction) return;
+            UnitUISettings bar = unit.UISettings;
+            MechanicActionBarSlot[] slots = bar.Slots ?? new MechanicActionBarSlot[0];
+            if (command != null && !slots.OfType<MechanicActionBarSlotAbility>().Any(slot => slot.Ability != null && ReferenceEquals(slot.Ability.Blueprint, command)))
+                bar.RemoveFromAlreadyAutomaticallyAdded(command);
+            if (toggle != null && !slots.OfType<MechanicActionBarSlotActivableAbility>().Any(slot => slot.ActivatableAbility != null && ReferenceEquals(slot.ActivatableAbility.Blueprint, toggle)))
+                ((List<BlueprintActivatableAbility>)PlacedSwitches.GetValue(bar)).Remove(toggle);
         }
 
         internal static bool Held(UnitEntityData unit)
@@ -344,7 +367,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             }
             catch (Exception exception)
             {
-                BlackTentaclesRuntime.Report("dismissal.unsteered", "Dismiss Spell ends the older of two Black Tentacles on one spot first; everything else is unaffected.", exception);
+                BlackTentaclesRuntime.Report("dismissal.unsteered", "Dismiss Spell chooses by itself between two Black Tentacles on one spot; everything else is unaffected.", exception);
             }
         }
 

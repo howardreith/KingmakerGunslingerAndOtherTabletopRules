@@ -23,7 +23,7 @@ rolls. You can still attack with a one-handed weapon. You can also cast, with a 
 level + the spell's level; if you fail, you lose the spell. Abilities that fire or swing a two-handed weapon, such as Scatter Shot with a
 blunderbuss, can't be used either. You can fire a loaded pistol, but you can't reload any gun, because loading takes a second hand.
 
-- **Break Free** costs a standard action and provokes nothing. You need at least 15 + the caster level on a grapple or Mobility check.
+- **Break Free** appears on the action bar each time you are grabbed. It costs a standard action and provokes nothing. You need at least 15 + the caster level on a grapple or Mobility check.
   The tooltip shows the number you need right now. The game uses whichever gives you the better chance. If you stay in the field, the next round can grab you again.
 - **Keep Breaking Free** is a switch for real-time play. It tries again every time you have the action, after any attack or spell you
   ordered. It is off at first and switches itself off when you are free.
@@ -65,7 +65,8 @@ Caster level 7, 700 gp before the supplier's prices. The arcane scroll supplier 
 the next time you trade there, once. The scroll can be copied into a spellbook.
 
 Put it in a belt slot to read it. *Use* in the inventory plays the error sound and costs nothing, because the game can't aim a spell from
-there. That is true of every scroll that needs a target area.
+there. That is true of every scroll that needs a target area. If the open character can't read the scroll but a companion can, the companion
+reads it on the open character, again as with every such scroll. So don't press *Use* there by accident.
 
 ## Turning it off
 
