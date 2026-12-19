@@ -376,11 +376,12 @@ namespace KmgLoaderCompatHarness
                     string which = marked.Length != 1 ? marked.Length + " marked" : marked[0] == late.UniqueId ? "later" : "earlier";
                     string text = Resources.FindObjectsOfTypeAll<MeshRenderer>().Where(value => value.name == "KMG_BlackTentacles_Label" && value.gameObject.activeInHierarchy)
                         .Select(value => { Component label = value.GetComponent("TextMesh"); return (string)label.GetType().GetProperty("text").GetValue(label, null); }).FirstOrDefault();
-                    seen.Add(new JObject { ["degrees"] = 22.5 + step * 45, ["marked"] = which, ["label"] = text == null ? null : text.Replace("\n", " | ") });
+                    seen.Add(new JObject { ["degrees"] = 22.5 + step * 45, ["marked"] = which, ["label"] = text == null ? null : text.Replace("\n", " | "), ["covered"] = LabelCover() });
                     if (which == wanted && !place.HasValue) { place = point; selected = marked[0]; }
                 }
                 TentacleTrace.Aim = null;
                 Game.Instance.SelectedAbilityHandler.DropAbility();
+                Expect(seen.Count > 0 && seen.All(value => (double)value["covered"]["largestShare"] < 0.02), wanted + ": a nameplate covers the mark over the chosen field");
                 Expect(place.HasValue && seen.Select(value => (string)value["marked"]).Distinct().Count() == 2, wanted + ": pointing around the centre does not reach both fields");
                 if (!place.HasValue) yield break;
                 int slots = stage.Book.GetMemorizedSpells(4).Count(value => value.Available);
@@ -722,6 +723,38 @@ namespace KmgLoaderCompatHarness
             lost["endedAfterDeadlineMs"] = Math.Round((Game.Instance.TimeController.GameTime.Ticks - deadline) / 10000.0);
             row["afterTheEnd"] = counts();
             Expect((int)row["afterTheEnd"]["meshes"] == 0 && (int)row["afterTheEnd"]["views"] == 0, "the crowd's picture left something behind");
+        }
+
+        /// <summary>How much of the mark over the chosen field lies under the names, icons and bars the game really draws over creatures now.</summary>
+        private static JObject LabelCover()
+        {
+            MeshRenderer label = Resources.FindObjectsOfTypeAll<MeshRenderer>().FirstOrDefault(value => value.name == "KMG_BlackTentacles_Label" && value.gameObject.activeInHierarchy);
+            if (label == null) return new JObject { ["largestShare"] = 1.0, ["by"] = "no label" };
+            Camera world = Game.Instance.UI.GetCameraRig().Camera, screen = Game.Instance.UI.UICamera;
+            Quaternion turned = label.transform.rotation;
+            label.transform.rotation = Quaternion.identity; // its own width and height, not those of the box around the turned text
+            Vector3 size = label.bounds.size, foot = label.bounds.center - Vector3.up * size.y / 2 - label.transform.position;
+            label.transform.rotation = turned;
+            Vector3 low = label.transform.position + turned * (foot - Vector3.right * size.x / 2), high = low + turned * new Vector3(size.x, size.y, 0);
+            Vector2 from = world.WorldToViewportPoint(low), to = world.WorldToViewportPoint(high);
+            double largest = 0;
+            string by = null;
+            int drawn = 0;
+            foreach (Kingmaker.UI.Overtip.OvertipController plate in Resources.FindObjectsOfTypeAll<Kingmaker.UI.Overtip.OvertipController>().Where(value => value.isActiveAndEnabled))
+                foreach (UnityEngine.UI.Graphic part in plate.GetComponentsInChildren<UnityEngine.UI.Graphic>(false))
+                {
+                    float alpha = part.color.a * part.canvasRenderer.GetAlpha();
+                    for (Transform up = part.transform; up != null; up = up.parent) { CanvasGroup group = up.GetComponent<CanvasGroup>(); if (group != null) alpha *= group.alpha; }
+                    if (!part.isActiveAndEnabled || alpha < 0.05f) continue;
+                    drawn++;
+                    var corners = new Vector3[4];
+                    part.rectTransform.GetWorldCorners(corners);
+                    Vector2 a = screen.WorldToViewportPoint(corners[0]), b = screen.WorldToViewportPoint(corners[2]);
+                    double share = Math.Max(0, Math.Min(to.x, b.x) - Math.Max(from.x, a.x)) * Math.Max(0, Math.Min(to.y, b.y) - Math.Max(from.y, a.y)) / ((to.x - from.x) * (to.y - from.y));
+                    if (share > largest) { largest = share; by = part.name; }
+                }
+            return new JObject { ["largestShare"] = Math.Round(largest, 3), ["by"] = by, ["partsDrawnOverCreatures"] = drawn,
+                ["label"] = new JArray(Math.Round(from.x, 3), Math.Round(from.y, 3), Math.Round(to.x, 3), Math.Round(to.y, 3)) };
         }
 
         // ---- R6-F9: the number a held creature has to beat, before it pays ---------------------------------------------------------

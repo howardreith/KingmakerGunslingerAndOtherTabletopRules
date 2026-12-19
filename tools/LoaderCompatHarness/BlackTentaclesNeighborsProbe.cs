@@ -583,7 +583,7 @@ namespace KmgLoaderCompatHarness
             Func<Func<BlueprintComponent, bool>, BlueprintFeature> only = test => features.Where(value => value.ComponentsArray.Length > 0 && value.ComponentsArray.All(test)).OrderBy(value => value.name.Length).ThenBy(value => value.AssetGuid, StringComparer.Ordinal).FirstOrDefault();
             var given = new Dictionary<string, BlueprintFeature>
             {
-                { "coldImmunity", only(value => value is AddEnergyDamageImmunity) ?? only(value => value is AddEnergyImmunity) },
+                { "energyImmunity", only(value => value is AddEnergyDamageImmunity) ?? only(value => value is AddEnergyImmunity) },
                 { "mindAffectingImmunity", only(value => value is SpellImmunityToSpellDescriptor || value is BuffDescriptorImmunity) },
                 { "tripImmunity", features.Where(value => value.ComponentsArray.Length == 1 && value.ComponentsArray[0] is ManeuverImmunity && ((ManeuverImmunity)value.ComponentsArray[0]).Type == CombatManeuver.Trip).OrderBy(value => value.name, StringComparer.Ordinal).FirstOrDefault() },
                 { "spellResistance", features.Where(value => value.ComponentsArray.Length == 1 && value.ComponentsArray[0] is AddSpellResistance).OrderBy(value => value.name.Length).ThenBy(value => value.AssetGuid, StringComparer.Ordinal).FirstOrDefault() },
