@@ -145,8 +145,8 @@ namespace KmgLoaderCompatHarness
             BlueprintAbilityAreaEffect grabbing = UnityEngine.Object.Instantiate(nativeField);
             grabbing.name = "BlackTentaclesArea";
             typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any).SetValue(grabbing, "00000000000000000000000000b1ac03");
-            BlueprintBuff entangled = ResourcesLibrary.GetBlueprints<BlueprintBuff>().Where(value => value != null && value.ComponentsArray != null && value.ComponentsArray.Length == 1 && value.ComponentsArray[0] is AddCondition && ((AddCondition)value.ComponentsArray[0]).Condition == UnitCondition.CantMove)
-                .OrderBy(value => value.name.Length).ThenBy(value => value.AssetGuid, StringComparer.Ordinal).First();
+            BlueprintBuff entangled = ResourcesLibrary.GetBlueprints<BlueprintBuff>().Where(value => value != null && value.ComponentsArray != null && value.ComponentsArray.OfType<AddCondition>().Any(one => one.Condition == UnitCondition.CantMove))
+                .OrderBy(value => value.ComponentsArray.Length).ThenBy(value => value.AssetGuid, StringComparer.Ordinal).First();
             Func<Kingmaker.ElementsSystem.GameAction[], Kingmaker.ElementsSystem.ActionList> list = actions => new Kingmaker.ElementsSystem.ActionList { Actions = actions };
             var crush = ScriptableObject.CreateInstance<ContextActionDealDamage>();
             crush.DamageType = new Kingmaker.RuleSystem.Rules.Damage.DamageTypeDescription { Type = Kingmaker.RuleSystem.Rules.Damage.DamageType.Direct };

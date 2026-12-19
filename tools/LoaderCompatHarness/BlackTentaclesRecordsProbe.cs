@@ -22,6 +22,7 @@ using Kingmaker.PubSubSystem;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UI.UnitSettings;
+using Kingmaker.Items.Slots;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Commands;
@@ -254,7 +255,7 @@ namespace KmgLoaderCompatHarness
             // The closed session saves again at its end; the next open one starts from that save, without the field that was dismissed.
             AreaEffectEntityData saved = stage.Fields.SingleOrDefault();
             if (saved != null) stage.Centre = saved.View.transform.position;
-            else { Vector3 direction; TentacleGround(stage.Main.Position, out stage.Centre, out direction); }
+            else stage.Centre = captive.Position; // it has stood at the field's centre since the cast
             Expect((saved != null) != on, "the closed session needs the saved field, and the open one the closed session's own save");
             JObject keptBefore = KeptScrolls();
             row["scrollsAsLoaded"] = keptBefore;
@@ -347,6 +348,8 @@ namespace KmgLoaderCompatHarness
             UnitEntityData caster = stage.Caster;
             string id = caster.UniqueId;
             long deadline = (long)TentacleTrace.Read(stage.State(area), "Deadline");
+            // The scroll on its belt is the party's. It goes back to the bag first.
+            foreach (UsableSlot slot in caster.Body.QuickSlots.Where(one => one.HasItem)) slot.RemoveItem();
             caster.Destroy();
             yield return Until("the caster's removal", () => { game.IsPaused = false; return game.State.Units[id] == null; }, 10);
             TentacleTrace.FieldSeeds.Enqueue(Seed(12));
