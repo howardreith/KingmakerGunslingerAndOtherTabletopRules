@@ -191,9 +191,9 @@ namespace KmgLoaderCompatHarness
             market["secondVisit"] = stock();
             foreach (ItemEntity item in goods.Where(value => ReferenceEquals(value.Blueprint, scroll)).ToArray()) goods.Remove(item);
             visit();
-            market["afterBuyingAll"] = stock();
+            market["afterTakingAllOut"] = stock();
             market["otherGoodsChanged"] = other() - others;
-            Expect((int)market["newSupplier"] == 5 && (int)market["before"] == 0 && (int)market["firstVisit"] == 5 && (int)market["secondVisit"] == 5 && (int)market["afterBuyingAll"] == 0 && (int)market["otherGoodsChanged"] == 0,
+            Expect((int)market["newSupplier"] == 5 && (int)market["before"] == 0 && (int)market["firstVisit"] == 5 && (int)market["secondVisit"] == 5 && (int)market["afterTakingAllOut"] == 0 && (int)market["otherGoodsChanged"] == 0,
                 "an older save's supplier did not get exactly one batch");
             seller.Descriptor.Remove<UnitPartVendor>();
         }
