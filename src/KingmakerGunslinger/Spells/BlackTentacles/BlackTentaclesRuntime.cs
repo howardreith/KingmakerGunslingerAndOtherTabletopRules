@@ -144,18 +144,28 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             new ConditionalWeakTable<AreaEffectEntityData, UnitEntityData>();
 
         /// <summary>
-        /// The creature that cast the field, also after it has been removed from the game: the attack stays its own. The area's
-        /// saved context keeps the caster's identity in any case. Only a save that no longer contains the caster leaves no
-        /// creature to name. The engine's rules cannot run without one, so its own nameless technical unit fills the place then.
+        /// The creature that cast the field, also after it has been removed from the game, or null when nothing names one. The
+        /// area's context keeps the caster itself as its owner, and a save writes it out there in full when it exists nowhere else.
         /// </summary>
-        internal static UnitEntityData Attacker(AreaEffectEntityData area)
+        private static UnitEntityData CasterOf(AreaEffectEntityData area)
         {
             UnitEntityData caster = area.Context.MaybeCaster, known;
             bool remembered = Casters.TryGetValue(area, out known);
-            if (caster == null) return remembered ? known : Game.Instance.DefaultUnit;
+            if (caster == null) return remembered ? known : null;
             if (remembered && ReferenceEquals(known, caster)) return caster;
             if (remembered) Casters.Remove(area);
             Casters.Add(area, caster);
+            return caster;
+        }
+
+        /// <summary>
+        /// The same creature, ready to be the initiator of a rule: the attack stays its own, and nobody takes its place. The engine
+        /// prepares the creatures of an area after loading, but not one that was read back with its field only.
+        /// </summary>
+        internal static UnitEntityData Attacker(AreaEffectEntityData area)
+        {
+            UnitEntityData caster = CasterOf(area);
+            if (caster != null && !caster.IsInState && caster.CombatState == null) caster.PostLoad();
             return caster;
         }
 
@@ -322,7 +332,12 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 {
                     TentacleField field = FieldOf(area);
                     if (!field.Started) continue;
-                    Attacker(area);
+                    // Nobody left to make the attack, as no save of this game leaves it: the field lets go and ends, as the engine's own do.
+                    if (CasterOf(area) == null && !area.IsEnded)
+                    {
+                        Report("encounter.no-caster", "A Black Tentacles field without any record of its caster has ended.", null);
+                        area.ForceEnd();
+                    }
                     _areas[area.UniqueId] = area;
                     _fields.Add(field);
                 }

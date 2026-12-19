@@ -188,12 +188,13 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return AttackAction.IsInstanceOfType(action) && Held(unit) && OneHandedSlot(unit) == null;
         }
 
-        // Abilities that strike with the weapon in hand without the engine's attack command. This project's own deeds, the game's
-        // and Call of the Wild's. Deeds that only prepare the next ordinary attack are not here: that attack is checked itself.
+        // Abilities that strike or fire with the weapon in hand without the engine's attack command. This project's own deeds, the
+        // game's and Call of the Wild's. Deeds that only prepare the next ordinary attack are not here: that attack is checked
+        // itself. The domain test "held-hands-abilities" fails when a new ability of this project is in neither group.
         private static readonly Type[] WeaponDeliveries = {
             typeof(Scatter.ScatterShotAbilityLogic), typeof(Deeds.DeadShotAbilityLogic), typeof(Deeds.TargetingArmsAbilityLogic), typeof(Deeds.TargetingHeadAbilityLogic),
             typeof(Deeds.TargetingLegsAbilityLogic), typeof(Deeds.TargetingTorsoAbilityLogic), typeof(Deeds.PistolWhipAbilityLogic), typeof(Deeds.StartlingShotAbilityLogic),
-            typeof(Deeds.MenacingShotAbilityLogic), typeof(AbilityCustomMeleeAttack), typeof(AbilityCustomCleave)
+            typeof(Deeds.MenacingShotAbilityLogic), typeof(Deeds.StopBleedingAbilityLogic), typeof(GunChemist.DragonsBreathConeAbilityLogic), typeof(AbilityCustomMeleeAttack), typeof(AbilityCustomCleave)
         };
         // Loading takes one hand for the gun and one for the round, also for a pistol and also as a free action. Reloads that are
         // part of an attack ask FirearmReloadHands, which asks LeavesOneHand.
@@ -570,6 +571,18 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private static void Postfix(UnitUseAbility __instance, ref bool __result)
         {
             if (!__result && BlackTentaclesRuntime.Blueprints != null && BlackTentaclesControl.IsImpossible(__instance)) __result = true;
+        }
+    }
+
+    // A command without an animation, such as Break Free, starts and acts within one step of the engine. The only moment between
+    // the two is the notice that it has started. An order that has lost its ground by then ends here too, before it acts and pays.
+    [HarmonyPatch(typeof(UnitCommand), "Start")]
+    internal static class BlackTentaclesStartedOrderPatch
+    {
+        private static void Postfix(UnitCommand __instance)
+        {
+            var command = __instance as UnitUseAbility;
+            if (command != null && BlackTentaclesRuntime.Blueprints != null && command.IsRunning && BlackTentaclesControl.IsImpossible(command)) command.Interrupt();
         }
     }
 

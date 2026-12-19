@@ -103,9 +103,14 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 
 - The attacker of every check and every damage event is the creature that cast the field. The engine forgets a creature that is destroyed, so
   the field keeps its own reference while the process runs, and nothing changes hands when the caster is removed from the game.
-- **Engine limit (source).** The rules (`RulebookEvent`) need a creature as their initiator. A save that no longer contains the caster has none to
-  load. The area's saved context still names the original caster, and the engine's own nameless technical unit fills the place. It fights for
-  nobody and is no new combatant.
+- **After a load, too.** The area's context (`MechanicsContext`) keeps two things: a reference to the caster by its identity, and the caster's
+  own record as the context's owner. A save writes that record out in full inside the area when the creature exists nowhere else, and the engine
+  resolves the caster from it. So the original creature comes back with its field, outside the game's list of creatures, and stays the initiator
+  of every check and every damage event (E06: the caster is destroyed by the game's own way, one round passes, the game is saved and loaded in a
+  fresh process). The engine prepares the creatures of an area after loading, but not this one, so the spell calls the same preparation once
+  before the first rule that needs it.
+- **Nobody is ever put in its place.** A field whose context names no creature at all ends and lets go, as the engine's own areas do. No save of
+  the game has that form; an earlier version named the engine's technical unit there, which would have been a substitute.
 
 ### Damage
 
@@ -146,7 +151,7 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
     something at the announcement would spend it on the scratch check too. None was found in the sources above.
   - The skill check ignores the difficulty setting's DC change, because the printed defense is a fixed CMD.
 - **Native.** Two attempts were issued by the action-bar slot's click handler. A natural 2 failed and a natural 20 succeeded. Each
-  spent exactly the standard action. After the success the creature walked 3.0 m (E01) with its remaining movement, still inside the
+  spent exactly the standard action. After the success the creature walked 1.6 m (E01) with its remaining movement, still inside the
   field, with no new attack. The engine placed the ability in the action bar by itself.
 - **On the action bar every time.** The engine places an ability on the bar only once per character and remembers it in the save, so after the
   first escape Break Free would have been missing from the bar at the next hold. Right before the commands are granted, the bar is told to
@@ -198,16 +203,24 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 ### Hands and concentration (E05)
 
 - **Abilities that strike (source).** Some abilities attack with the weapon in hand without the engine's attack command: this project's Scatter
-  Shot, Targeting, Dead Shot, Pistol-Whip, Startling Shot and Menacing Shot, and the game's and Call of the Wild's own melee actions. With a
+  Shot, the Dragon's Breath cone, Targeting, Dead Shot, Pistol-Whip, Startling Shot, Menacing Shot and Stop Bleeding, and the game's and Call of
+  the Wild's own melee actions. With a
   two-handed or double weapon they read as unavailable while the creature is held, with the reason. An order given before the hold ends in
   `UnitUseAbility.ShouldBeInterrupted`, which the engine asks right before it advances a command, so nothing is paid, fired or spent. Deeds that
-  only prepare the next ordinary attack are left alone; that attack is checked itself.
+  only prepare the next ordinary attack are left alone; that attack is checked itself. Clearing or repairing a gun neither fires nor loads it and
+  stays allowed. Every ability of this project that works with a firearm is sorted into one of these groups by name, and the domain test
+  `held-hands-abilities` fails as long as a new one is in none (source and domain; native: E12).
 - **Loading** any of this project's guns takes one hand for the gun and one for the round, also for a pistol and also as a free action. So a held
   creature can fire what is loaded and can't reload (owner review, 2026-12-18; PF1 firearm rules and this project's dual-pistol guide). Every way
   of loading asks `FirearmReloadHands` first and again right before it commits: Reload Firearm, auto-use, the reload inside a full attack, Gun
   Twirling's free holster and Lightning Reload. The hold is asked there before the ordinary hand rule. A refused reload spends no round, grit,
   ordnance or allowance, and shots already fired stay fired. Standing in the field without being held changes nothing.
 - **The same gate** ends a Break Free given against an earlier hold and a dismissal whose field has ended, also for nothing.
+- **When Break Free commits.** It has no animation, so the engine starts it, lets it act and charges it within one step of its command controller
+  (`UnitActionController.TickCommand`): no frame and no game time lies between. The only moment in between is the notice that the command has
+  started. An effect that ends the field inside that notice would have left an order that did nothing and was still charged. The gate is asked
+  once more there, so such an order ends before it acts, rolls or costs anything (E13: the steps in real time and in turns, each with a valid
+  order and one whose field is dispelled at that moment).
 
 - **Two hands.** Attacks with two-handed and double weapons are left out of a held creature's attack list, and so is a second weapon
   beside the main one, with its penalty (domain: `held-hands`). A one-handed weapon held in both hands is used in one, as the engine
@@ -281,7 +294,7 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 | Existing casts | `BlackTentaclesRuntime` ticks, releases, ends and draws fields whatever the setting. Break Free and dismissal have no module check. A cast that is live at an off restart therefore keeps its deadline and every way out |
 | Spell lists | `BlackTentaclesAccess.PublishLists`: the Sorcerer/Wizard and Magus lists at level 4, the matching school copies of the Wizard list, and the features that let a character choose an extra spell. Each entry is remembered; a failure takes back exactly those |
 | Optional lists | Call of the Wild 1.14.4c-2.1, bound by exact book and list identity: Bloodrager, Psychic, Spiritualist, Summoner and Witch, all at 4. Its Summoner has the unchained progression (Haste at 3, Dimension Door at 4). Arcanist archetypes inherit. A book that does not match is left alone and logged |
-| Equivalent spell | Abilities with exactly this spell's name are collected. One counts as an equivalent only if it is a spell aimed at the ground and a player character can get it: from what the character screens offer (classes, their archetypes, races, general feats), through progressions, selections and the game's own components that grant or teach, to a list, a granted ability, or a variant its offered parent really lists. Then this module publishes nothing and refuses new casts for the session, keeps old references and live fields, tells the player why, and logs the exact identities. Everything else of the name is logged with the reason and nothing is withdrawn. A component type of another mod that this walk does not know is no proof |
+| Equivalent spell | Abilities with exactly this spell's name are collected. One counts as an equivalent only if it does what the spell does and a player character can get it. The first: it is a spell aimed at the ground, its effect lays a field, and that field grabs or restrains creatures (a grapple maneuver, logic that is called a grapple, or a status that stops movement or entangles), read through its actions and statuses. An empty blueprint of the name, or one whose field does something else, proves nothing. The second: from what the character screens offer (classes, their archetypes, races, general feats), through progressions, selections and the game's own components that grant or teach, to a list, a granted ability, or a variant its offered parent really lists. Then this module publishes nothing and refuses new casts for the session, keeps old references and live fields, tells the player why, and logs the exact identities. Everything else of the name is logged with the reason and nothing is withdrawn. A component type of another mod that this walk does not know is no proof, and a real version written only in such components would stand beside this one, named in the log |
 | Identity collision | `BlueprintRegistry` refuses a GUID that is already in the library and the module rolls back. It never replaces a foreign object |
 | Scroll stock | The stock row stays defined in every setting, as `MagicCircleScrollVendors` does, so the engine's purchase memory stays valid. The supplier is the project's arcane one, five scrolls. A batch seen on the counter is remembered in the save in every setting, so one bought while the spell was off does not come back. A market from before the spell gets one grant, only while the spell is on, and never a refill |
 
@@ -289,7 +302,7 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 art sources found only the review workflow guide. No branch, worktree, PR or enrollment for this spell existed. The DLLs of the
 sixteen mods in the normal installation, Call of the Wild 1.14.4c-2.1 included, hold one use of the word: "tentacles" in Call of the
 Wild's description of Strong Jaw, which is no competing spell. The same search finds that mod's Freezing Sphere, so it can see spell names.
-Text built at run time and other mods are not covered, so the startup check above is needed. E09 tries it on an imitation.
+Text built at run time and other mods are not covered, so the startup check above is needed. E09 tries it on an imitation whose field really grapples, hurts and holds, and on empty and different ones of the same name.
 
 ## Art route
 

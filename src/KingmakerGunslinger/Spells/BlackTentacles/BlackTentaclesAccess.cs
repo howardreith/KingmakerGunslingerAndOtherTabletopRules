@@ -19,6 +19,9 @@ using Kingmaker.Blueprints.Items.Equipment;
 using Kingmaker.Blueprints.Loot;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.ElementsSystem;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Parts;
@@ -98,7 +101,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     return;
                 }
                 if (routes.Length != 0)
-                    context.Logger.Info("black-tentacles", "access.same-name", "Abilities with the same name have no route to a player character and change nothing: " + routes);
+                    context.Logger.Info("black-tentacles", "access.same-name", "Abilities with the same name are no other version of the spell that a player character can get, and change nothing: " + routes);
                 int lists = PublishLists(context, library, set.Spell);
                 Open = true;
                 State = "available";
@@ -209,8 +212,42 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 text == "evardsblacktentacles");
         }
 
-        /// <summary>The same spell, and not a creature's action, a helper or a decoration of that name: a spell aimed at the ground.</summary>
-        private static bool SameSpell(BlueprintAbility ability) { return ability.Type == AbilityType.Spell && ability.CanTargetPoint; }
+        /// <summary>
+        /// Whether something of the name also does what the spell does: a spell aimed at the ground that puts a field there, and
+        /// the field grabs or restrains creatures. A name alone, an empty blueprint, a creature's action, a helper or a field
+        /// that does something else proves nothing.
+        /// </summary>
+        private static bool SameSpell(BlueprintAbility ability)
+        {
+            if (ability.Type != AbilityType.Spell || !ability.CanTargetPoint) return false;
+            var areas = new HashSet<BlueprintAbilityAreaEffect>();
+            var seen = new HashSet<object>();
+            foreach (BlueprintComponent component in ability.ComponentsArray ?? Array.Empty<BlueprintComponent>()) Look(component, seen, areas, 0);
+            return areas.Any(area => (area.ComponentsArray ?? Array.Empty<BlueprintComponent>()).Any(component => Look(component, new HashSet<object>(), null, 0)));
+        }
+
+        /// <summary>
+        /// Follows an effect through its actions, conditions and statuses. Collects the fields it creates, or, without a place to
+        /// collect them, says whether it grabs or restrains anyone: a grapple maneuver, the game's or another mod's own
+        /// logic that is called a grapple, or a status that stops movement or entangles.
+        /// </summary>
+        private static bool Look(object part, HashSet<object> seen, HashSet<BlueprintAbilityAreaEffect> areas, int depth)
+        {
+            if (part == null || depth > 12 || !seen.Add(part)) return false;
+            Type type = part.GetType();
+            bool found = type.Name.IndexOf("grappl", StringComparison.OrdinalIgnoreCase) >= 0;
+            var condition = part as AddCondition;
+            if (condition != null) found |= condition.Condition == UnitCondition.CantMove || condition.Condition == UnitCondition.Entangled || condition.Condition == UnitCondition.MovementBan;
+            foreach (FieldInfo field in type.GetFields(BindingFlags.Instance | BindingFlags.Public))
+            {
+                if (field.FieldType == typeof(CombatManeuver)) { found |= (CombatManeuver)field.GetValue(part) == CombatManeuver.Grapple; continue; }
+                object value = field.FieldType.IsValueType ? null : field.GetValue(part);
+                if (value is BlueprintAbilityAreaEffect) { if (areas != null) areas.Add((BlueprintAbilityAreaEffect)value); }
+                else if (value is ActionList) foreach (GameAction action in ((ActionList)value).Actions ?? Array.Empty<GameAction>()) found |= Look(action, seen, areas, depth + 1);
+                else if (value is BlueprintBuff) foreach (BlueprintComponent component in ((BlueprintBuff)value).ComponentsArray ?? Array.Empty<BlueprintComponent>()) found |= Look(component, seen, areas, depth + 1);
+            }
+            return found;
+        }
 
         /// <summary>
         /// Other versions of this spell that a player character can really get. Every ability of the name is noted, but only a
@@ -229,7 +266,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             {
                 string route;
                 bool reached = offered.TryGetValue(ability, out route), same = SameSpell(ability);
-                notes.Add(ability.AssetGuid + " " + ability.name + " (" + (reached ? route : "no way to a player character") + (same ? ")" : "; not the same kind of spell)"));
+                notes.Add(ability.AssetGuid + " " + ability.name + " (" + (reached ? route : "no way to a player character") + (same ? ")" : "; no field that grabs creatures, so not the same spell)"));
                 if (reached && same) equivalent.Add(ability);
             }
             routes = string.Join(", ", notes.ToArray());

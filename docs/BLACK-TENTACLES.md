@@ -20,7 +20,7 @@ Your Strength, feats and spell DC do not matter. Only your caster level does.
 
 You can't move, use two-handed weapons, reload a firearm, fight with two weapons or make attacks of opportunity. You take -4 Dexterity
 and -2 on attack rolls. You can still attack with a one-handed weapon. You can also cast, with a concentration check against 15 + the tentacles' caster
-level + the spell's level; if you fail, you lose the spell. Abilities that fire or swing a two-handed weapon, such as Scatter Shot with a
+level + the spell's level; if you fail, you lose the spell. Abilities that fire or swing a two-handed weapon, such as Scatter Shot or Dragon's Breath with a
 blunderbuss, can't be used either. You can fire a loaded pistol, but you can't reload any gun, because loading takes a second hand.
 
 - **Break Free** appears on the action bar each time you are grabbed. It costs a standard action and provokes nothing. You need at least 15 + the caster level on a grapple or Mobility check.
@@ -73,4 +73,5 @@ reads it on the open character, again as with every such scroll. So don't press 
 "Black Tentacles spell" in this mod's settings. The change applies after a restart. Turned off, nobody can learn or cast it. A field that is
 already out in a saved game still runs its course.
 
-If another mod already gives player characters a real Black Tentacles spell, this one is not offered.
+If another mod already gives player characters its own Black Tentacles spell with a field that grabs creatures, this one is not offered. Something
+that only has the name changes nothing.

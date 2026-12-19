@@ -1924,6 +1924,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("black-tentacles.arithmetic", BlackTentaclesTests.ArithmeticMatchesThePrintedSpell),
             Case("black-tentacles.escape-choice", BlackTentaclesTests.EscapeUsesTheMethodWithMoreWinningFaces),
             Case("black-tentacles.held-hands", BlackTentaclesTests.HeldCreaturesUseOneHandAtATime),
+            Case("black-tentacles.held-hands-abilities", BlackTentaclesTests.EveryFirearmAbilityHasItsHandRule),
             Case("black-tentacles.attempts-without-actions", BlackTentaclesTests.OneAttemptPerRoundWithoutActions),
             Case("black-tentacles.dismissal-choice", BlackTentaclesTests.DismissalTakesThePointedField),
             Case("black-tentacles.setting", FeatureModuleSettingsTests.BlackTentaclesChoiceAppliesAfterRestart),

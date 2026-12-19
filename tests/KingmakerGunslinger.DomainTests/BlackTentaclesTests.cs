@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using KingmakerGunslinger.Spells.BlackTentacles;
 
 namespace KingmakerGunslinger.DomainTests
@@ -380,6 +382,32 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal("nn", keep("2nn"), "natural limbs still attack beside a useless two-handed weapon");
             Assertions.Equal("mnn", keep("mnn"), "natural attacks stay");
             Assertions.Equal("o", keep("2o"), "an off-hand weapon beside a two-handed one is the only hand left");
+        }
+
+        /// <summary>
+        /// Every ability of this project that works with a firearm is decided here: it fires or strikes by itself (both hands are
+        /// asked for with a two-handed gun), it loads (never while held), or it does neither. A new one fails until it is decided.
+        /// </summary>
+        internal static void EveryFirearmAbilityHasItsHandRule()
+        {
+            string source = Path.Combine(Environment.CurrentDirectory, "src", "KingmakerGunslinger");
+            string control = File.ReadAllText(Path.Combine(source, "Spells", "BlackTentacles", "BlackTentaclesControl.cs"));
+            Func<string, string> list = name => { int from = control.IndexOf("Type[] " + name + " = {", StringComparison.Ordinal); return control.Substring(from, control.IndexOf("};", from, StringComparison.Ordinal) - from); };
+            string[] fires = { "ScatterShotAbilityLogic", "DeadShotAbilityLogic", "TargetingArmsAbilityLogic", "TargetingHeadAbilityLogic", "TargetingLegsAbilityLogic", "TargetingTorsoAbilityLogic",
+                "PistolWhipAbilityLogic", "StartlingShotAbilityLogic", "MenacingShotAbilityLogic", "StopBleedingAbilityLogic", "DragonsBreathConeAbilityLogic" };
+            string[] loads = { "ReloadTestMusketAbilityLogic", "LightningReloadAbilityLogic" };
+            // They prepare the next ordinary attack, act on attacks already made, or mend or craft something. None fires or loads.
+            string[] neither = { "BleedingWoundAbilityLogic", "DeathsShotAbilityLogic", "ExpertLoadingAbilityLogic", "QuickClearAbilityLogic", "SlingersLuckAbilityLogic", "StunningShotAbilityLogic",
+                "ArmMysteriousStrangerDeed", "SteadyAimAbilityLogic", "TwinShotKnockdownAbilityLogic", "UpCloseAndDeadlyAbilityLogic", "GunTwirlingFeintLogic", "ClearMisfireAbilityLogic",
+                "CraftAlchemicalCartridgesAbilityLogic", "CraftBasicAmmunitionAbilityLogic", "CraftPaperCartridgesAbilityLogic", "RepairTestMusketAbilityLogic" };
+            foreach (string name in fires) Assertions.True(list("WeaponDeliveries").Contains("." + name + ")"), name + " fires a gun and asks for both hands");
+            foreach (string name in loads) Assertions.True(list("Loading").Contains("." + name + ")"), name + " loads a gun");
+            foreach (string name in neither) Assertions.False(list("WeaponDeliveries").Contains(name) || list("Loading").Contains(name), name + " neither fires nor loads");
+            string[] found = new[] { "Deeds", "Archetypes", "Scatter", "GunChemist", "Gunsmithing", "GritFeats", "Reloading", "Recovery", "Firing" }
+                .SelectMany(folder => Directory.GetFiles(Path.Combine(source, folder), "*.cs", SearchOption.AllDirectories))
+                .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"class\s+(\w+)\s*:\s*(?:AbilityCustomLogic|AbilityApplyEffect|AbilityDeliver\w*|AbilityCustom\w+|ContextAction\w*)\b").Cast<Match>())
+                .Select(match => match.Groups[1].Value).Distinct().OrderBy(name => name, StringComparer.Ordinal).ToArray();
+            Assertions.Equal(string.Join(",", fires.Concat(loads).Concat(neither).OrderBy(name => name, StringComparer.Ordinal).ToArray()), string.Join(",", found), "every firearm ability is decided");
         }
 
         internal static void OneAttemptPerRoundWithoutActions()
