@@ -373,8 +373,8 @@ over the name, the icon and the shared penalties without changing saved holds.
 
 ## Candidates and evidence
 
-Candidates are built in a separate, clean producer worktree at the commit they name. The present one is `bt-fix-7`, whose
-last change to the mod is `1eb3f6992`; every session E01 to E14 ran on it. The first final review judged `bt-final-4` at `ab2a0f6db`. The evidence index and the list of failed sessions are in the acceptance record.
+Candidates are built in a separate, clean producer worktree at the commit they name. The present one is `bt-fix-8`, whose
+last change to the mod is `dbb3eda97`; every session E01 to E14 ran on it. The first final review judged `bt-final-4` at `ab2a0f6db`. The evidence index and the list of failed sessions are in the acceptance record.
 
 ## Player summary
 

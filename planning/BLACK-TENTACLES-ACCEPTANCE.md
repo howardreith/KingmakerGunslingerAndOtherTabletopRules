@@ -112,6 +112,19 @@ reloaded. Both are corrected at `1eb3f6992`, and everything was built and repeat
 - 20261219T024622Z (`2441bc200`): test fault, the one of 20261219T000206Z again. The game's timer ended the fight in the very frame in which the escape
   was done, before the scene could read its price. The scene now holds that timer. The session was repeated whole.
 
+The second final review (round 7) then found two faults of the **spell**: a held gunslinger could fire the Dragon's Breath cone, and an empty
+spell of the same name, offered by another mod, could switch this one off. The check that followed found the same gap in Stop Bleeding. These,
+the price of an order overtaken as it starts and the caster of a loaded field are corrected at `dbb3eda97`, and everything was built and
+repeated once more.
+
+- 20261219T075156Z (`daeca8a7b`): test fault. The scene asked for the list of cartridges under a wrong name and stopped before the first held shot.
+- 20261219T081501Z (`daeca8a7b`): test fault. The field of the imitated other mod was not in the game's own list of blueprints, so the game could not
+  create it and the imitation did nothing. All sixteen cases of offering and withdrawing were right in this run too.
+- 20261219T082344Z (`daeca8a7b`): test fault, in every launch that loads the first save. The belt scroll lay on a creature of the area, which the
+  game writes into another file than the party's bag. It now lies on the main character's belt, as a player's would.
+- 20261219T084027Z (`daeca8a7b`): test fault. The order for the cone that the hold overtook fired nothing and cost nothing, but the damage that the tentacles
+  did to the same target was counted as the cone's.
+
 Sessions up to 142237Z ran on earlier candidates. Two of those had passed every scene: `28909ce72`, and `8980e524c` after it. The second still
 showed bright blue tentacles in one moonlit room, so the skin's light was corrected at `5c05a9790`. That candidate's run was stopped between two
 sessions when the owner chose the icons and the dismissal rule. Everything was then built and repeated once more.
