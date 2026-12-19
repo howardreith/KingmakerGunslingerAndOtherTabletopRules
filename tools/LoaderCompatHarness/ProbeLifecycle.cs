@@ -42,6 +42,36 @@ namespace KmgLoaderCompatHarness
         }
     }
 
+    /// <summary>
+    /// What one script has taken from the running game, each with its own way back. An entry is added before its
+    /// acquisition starts, so a partial acquisition is undone too. Releasing runs newest first, tries every entry,
+    /// forgets those that worked and throws once at the end if any did not, so the cleanup report shows it.
+    /// </summary>
+    internal sealed class OwnedResources
+    {
+        private readonly List<KeyValuePair<string, Action>> entries = new List<KeyValuePair<string, Action>>();
+
+        public int Count { get { return entries.Count; } }
+
+        public void Own(string name, Action release) { entries.Add(new KeyValuePair<string, Action>(name, release)); }
+
+        public void ReleaseAll()
+        {
+            var failures = new List<string>();
+            for (int index = entries.Count - 1; index >= 0; index--)
+            {
+                try { entries[index].Value(); }
+                catch (Exception exception)
+                {
+                    failures.Add(entries[index].Key + ": " + exception.GetType().Name + ": " + exception.Message);
+                    continue;
+                }
+                entries.RemoveAt(index);
+            }
+            if (failures.Count > 0) throw new InvalidOperationException(string.Join("; ", failures.ToArray()));
+        }
+    }
+
     /// <summary>A probe that owns things in the running game and can give them back.</summary>
     internal interface IOwnedProbe
     {

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "key": "keep-breaking-grapple",
+  "behavior": "In real time, opt in to repeated paid escape attempts while held. The hidden buff stores the choice.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Spells/BlackTentacles/BlackTentaclesBlueprints.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/keep-breaking-grapple.png",
+  "sourceSha256": "1f6c515db51bc632609267a0e047a152565a3458bc9c540001908de974ac34c2",
+  "tool": "Built-in image_gen for the center motif. Original vector redraw and measured frame in SVG. Inkscape 1.4, ImageMagick 7.1.1-43.",
+  "referenceImages": [
+    {
+      "path": "docs/art/ICON-REFERENCE-INDEX.md",
+      "role": "Compare the approved Rapid Reload emblem family. The three action-bar screenshots and the training list in the owner's request supply the measured colors and ring widths. No game pixels in the artwork."
+    }
+  ],
+  "prompt": "Design the central pictogram ONLY, a reusable symbol of physically breaking out of a grapple in a fantasy CRPG. Exactly one original flat stencil silhouette, solid terracotta red #A6533F with transparent background, in the visual vocabulary of simple medieval feat emblems. This is the unframed center motif for a tiny icon, leave the circular border and badge completely absent, they will be added separately at a precisely measured size. The action is an upright, clenched FIST pulling UP through a thick restraining band that has just snapped open at the wrist. A short straight forearm rises from below. Two separated, broken halves of a binding fly apart to its left and right as chunky C-shaped fragments with jagged cut ends, like a split shackle opening outward. Make a bold air gap between the arm and each fragment. A couple of very short triangular slash marks show the release. The closed fist is upright, four knuckles on top and tucked thumb clear, cut simple wide negative notches between fingers. Broad visually compact triangular shape, balanced, vertically centered, should work when the whole motif is only 20 px across. Keep the simple human anatomy graphic, chunky and slightly archaic, like stamped heraldic ink. NO spiky explosion, no circle around it, no frame, no repeat arrow, no text, no runes, no other limbs. Absolutely NO tentacles, creatures, suckers or spell magic, no armor or gold. One solid flat ink color, even fill, entirely flat 2D. No gradients, no lighting, no 3D, no linework, holes must be transparent, no white, no glow, no black stroke, no shadow, no distress texture, no background. One centered emblem alone on a transparent square canvas.",
+  "composition": "Use the same escape motif in the measured red ring. Add a conspicuous clockwise arrow at top left and a violet repeat badge.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "Upraised fist with broken restraint, interrupted arrow ring and a violet repeat mark.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "grapple-escape",
+  "confusedWith": [
+    "break-grapple"
+  ],
+  "uiSurfaces": [
+    "hidden toggle marker",
+    "real-time toggle / action bar / tooltip"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No spell-specific creature, magical burst or tentacles.",
+    "The victim attempts to escape. The holder's voluntary release is a separate action.",
+    "No gold frame, numeral, selected state, disabled filter or shortcut label."
+  ],
+  "revisions": [
+    {
+      "path": "assets-source/original-icons/black-tentacles/break-grapple-motif-original.png",
+      "sha256": "030e7bb625fe2fa1f59a6fdf66ddfd4662e8b48323a3bbdaaa04eee45e195542",
+      "prompt": "See assets-source/original-icons/black-tentacles/break-grapple-motif-prompt.txt"
+    }
+  ]
+}

@@ -1,0 +1,372 @@
+{
+ "session": "20261219T030700Z-umm-0.31.1-black-tentacles-boundaries",
+ "verdict": "PASS",
+ "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
+ "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
+ "launches": [
+  [
+   "01-black-tentacles-orders",
+   185,
+   "PASS"
+  ],
+  [
+   "02-black-tentacles-restraints",
+   198,
+   "PASS"
+  ],
+  [
+   "03-black-tentacles-effects",
+   131,
+   "PASS"
+  ],
+  [
+   "04-black-tentacles-retry",
+   108,
+   "PASS"
+  ]
+ ],
+ "stagedMods": [
+  "KingmakerGunslinger",
+  "KmgLoaderCompatHarness"
+ ],
+ "fixture": "Positions, dice, defenses and protections are set by the fixture; orders are the action bar's own. The monster is a creature of the fixture that uses the engine's grapple action, with a threatening hand, and its victim's own tries are put off so that only the tested release can happen. Dimension Door and Fireball are lent abilities cast by ordinary command or rule.",
+ "scenes": {
+  "orders": {
+   "dispelled": {
+    "orderIsBreakFree": true,
+    "waiting": true,
+    "holdGeneration": 1,
+    "dispelSucceeded": true,
+    "result": "Interrupt",
+    "acted": false,
+    "attempts": 0,
+    "standardCooldown": 0.0
+   },
+   "recaught": {
+    "orderIsBreakFree": true,
+    "waiting": true,
+    "holdGeneration": 1,
+    "releasedBetween": true,
+    "newGeneration": 6,
+    "result": "Interrupt",
+    "acted": false,
+    "attempts": 0,
+    "stillHeld": true,
+    "standardCooldown": 0.0,
+    "validOrder": {
+     "attempts": 1,
+     "standardCooldown": 5.8,
+     "free": true
+    }
+   },
+   "takenOver": {
+    "orderIsBreakFree": true,
+    "waiting": true,
+    "holdGeneration": 1,
+    "heldByTheStrongerField": true,
+    "result": "Interrupt",
+    "acted": false,
+    "attempts": 0,
+    "standardCooldown": 0.0
+   },
+   "intoTurnsWithoutTheAction": {
+    "orderIsBreakFree": true,
+    "waiting": true,
+    "holdGeneration": 1,
+    "result": "Success",
+    "acted": true,
+    "attempts": 0,
+    "standardCooldown": 0.0,
+    "hasStandard": true,
+    "paid": false,
+    "newOrder": {
+     "attempts": 1,
+     "hasStandard": false,
+     "standardCooldown": 6.0
+    }
+   },
+   "intoTurns": {
+    "orderIsBreakFree": true,
+    "waiting": true,
+    "holdGeneration": 1,
+    "result": "Interrupt",
+    "acted": false,
+    "attempts": 0,
+    "standardCooldown": 0.0,
+    "hasStandard": true,
+    "paid": false,
+    "newOrder": {
+     "attempts": 1,
+     "hasStandard": false,
+     "standardCooldown": 6.0
+    }
+   },
+   "outOfTurns": {
+    "waiting": true,
+    "result": "Interrupt",
+    "acted": false,
+    "attempts": 0,
+    "standardCooldown": 0.0,
+    "hasStandard": true,
+    "paid": false,
+    "newOrder": {
+     "attempts": 1,
+     "hasStandard": false,
+     "standardCooldown": 5.64
+    }
+   },
+   "withoutAnAction": {
+    "held": true,
+    "actionSpent": true,
+    "buttonActive": false,
+    "orderGiven": false,
+    "attempts": 0
+   },
+   "spellAgainstTheSwitch": {
+    "switchIsOn": true,
+    "spell": "Success",
+    "attemptsBeforeTheSpell": 0,
+    "attemptsAfterwards": 1,
+    "autoUseKept": true
+   },
+   "tie": {
+    "maneuverBonus": 6,
+    "mobilityBonus": 6,
+    "method": "CombatManeuver",
+    "mobilityChecksRolled": 0,
+    "attempts": 1
+   }
+  },
+  "restraints": {
+   "monsterGrapple": {
+    "grip": {
+     "begun": true,
+     "hand": "WeaponEmptyHand",
+     "meters": 1.3,
+     "inReach": true
+    },
+    "together": {
+     "tentacles": true,
+     "monster": true,
+     "canMove": false
+    },
+    "afterBreakingFree": {
+     "tentacles": false,
+     "monster": true,
+     "canMove": false
+    },
+    "caughtAgain": {
+     "tentacles": true,
+     "monster": true,
+     "canMove": false
+    },
+    "afterTheMonsterLetGo": {
+     "tentacles": true,
+     "monster": false,
+     "canMove": false
+    },
+    "afterBoth": {
+     "tentacles": false,
+     "monster": false,
+     "canMove": true
+    }
+   },
+   "teleport": {
+    "spell": "DimensionDoorCasterOnly",
+    "bothHeld": true,
+    "result": "Success",
+    "metersFromTheCentre": 14.0,
+    "wizardHeld": false,
+    "wizardSlowed": false,
+    "allyHeld": true,
+    "release": "Departed"
+   },
+   "overlap": {
+    "failedTakeover": {
+     "heldByTheWeakerFirst": true,
+     "levels": [
+      7,
+      9
+     ],
+     "heldByTheStronger": false,
+     "holdsBefore": 0,
+     "holdsAfter": 0,
+     "strongerLives": true,
+     "weakerLives": true,
+     "terrainStatuses": 2,
+     "checksAtOnce": 0,
+     "damageAtOnce": 0,
+     "nextCheck": {
+      "by": "stronger",
+      "maintaining": false,
+      "holds": 1
+     }
+    },
+    "escape": {
+     "heldByTheWeakerFirst": true,
+     "levels": [
+      7,
+      9
+     ],
+     "heldByTheStronger": true,
+     "holdsBefore": 1,
+     "holdsAfter": 0,
+     "strongerLives": true,
+     "weakerLives": true,
+     "terrainStatuses": 2,
+     "checksAtOnce": 0,
+     "damageAtOnce": 0,
+     "nextCheck": {
+      "by": "stronger",
+      "maintaining": false,
+      "holds": 1
+     }
+    },
+    "dispel": {
+     "heldByTheWeakerFirst": true,
+     "levels": [
+      7,
+      9
+     ],
+     "heldByTheStronger": true,
+     "holdsBefore": 1,
+     "holdsAfter": 0,
+     "strongerLives": false,
+     "weakerLives": true,
+     "terrainStatuses": 1,
+     "checksAtOnce": 0,
+     "damageAtOnce": 0,
+     "nextCheck": {
+      "by": "weaker",
+      "maintaining": false,
+      "holds": 1
+     }
+    },
+    "expiry": {
+     "levels": [
+      7,
+      9
+     ],
+     "heldByTheStronger": true,
+     "holdsBefore": 1,
+     "holdsAfter": 0,
+     "strongerLives": false,
+     "weakerLives": true,
+     "terrainStatuses": 1,
+     "checksAtOnce": 0,
+     "damageAtOnce": 0,
+     "nextCheck": {
+      "by": "weaker",
+      "maintaining": false,
+      "holds": 1
+     }
+    }
+   }
+  },
+  "effects": {
+   "maneuvers": {
+    "free": {
+     "Trip": 6,
+     "BullRush": 6,
+     "Disarm": 6,
+     "Grapple": 6
+    },
+    "held": {
+     "Trip": 4,
+     "BullRush": 4,
+     "Disarm": 4,
+     "Grapple": 6
+    },
+    "heldTripAttempt": {
+     "bonus": 4,
+     "roll": 10
+    }
+   },
+   "protections": {
+    "energyImmunity": {
+     "feature": "RingOfAcidImmunityFeature",
+     "held": true,
+     "damage": 8,
+     "savingThrows": 0,
+     "resistanceChecks": 0
+    },
+    "mindAffectingImmunity": {
+     "feature": "DivineHealth",
+     "held": true,
+     "damage": 8,
+     "savingThrows": 0,
+     "resistanceChecks": 0
+    },
+    "tripImmunity": {
+     "feature": "TripImmunityFeature",
+     "held": true,
+     "damage": 8,
+     "savingThrows": 0,
+     "resistanceChecks": 0
+    },
+    "spellResistance": {
+     "feature": "SubtypeExtraplanar",
+     "held": true,
+     "damage": 8,
+     "savingThrows": 0,
+     "resistanceChecks": 0
+    },
+    "fireballAtTheSameCreature": {
+     "resistanceChecks": 1
+    },
+    "none": {
+     "feature": null,
+     "held": true,
+     "damage": 8,
+     "savingThrows": 0,
+     "resistanceChecks": 0
+    },
+    "maneuverImmunity": {
+     "feature": null,
+     "held": false,
+     "damage": 0,
+     "savingThrows": 0,
+     "resistanceChecks": 0
+    },
+    "fireballWithoutResistance": {
+     "savingThrows": 1
+    }
+   },
+   "opportunity": {
+    "allyHeld": true,
+    "enemyHeld": false,
+    "metersApart": 1.3,
+    "duringTwoRoundsOfTentacles": 0,
+    "thrown": "StandardBlowgun",
+    "allyEngaged": true,
+    "throws": 1,
+    "atTheAlliesOwnThrow": 1
+   }
+  },
+  "retry": {
+   "afterTheTakeover": {
+    "inCombat": false,
+    "heldByTheStronger": true,
+    "secondsSinceTheAttempt": 1.583,
+    "buttonActive": false,
+    "attempts": 1,
+    "otherMayTry": true
+   },
+   "nextAttempts": {
+    "bySwitchAfterSeconds": 6.049,
+    "byClicksAfterSeconds": 6.032,
+    "clicks": 180,
+    "stillHeld": true,
+    "inCombat": false
+   },
+   "afterANewCast": {
+    "held": true,
+    "secondsSinceTheAttempt": 3.666,
+    "buttonActive": false,
+    "attempts": 2,
+    "activeAgain": true,
+    "leftOnTheCreature": false
+   }
+  }
+ }
+}

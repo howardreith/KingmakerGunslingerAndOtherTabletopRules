@@ -1,0 +1,142 @@
+{
+  "name": "black-tentacles-boundaries",
+  "description": "Black Tentacles between an order and its deed, beside a monster's grapple, a teleport and a second field, and each of its effects by itself.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "black-tentacles-orders",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-orders",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "scene": "orders"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-restraints",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-restraints",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "scene": "restraints"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-effects",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-effects",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "scene": "effects"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-retry",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-retry",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "scene": "retry"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

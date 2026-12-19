@@ -1,0 +1,434 @@
+{
+ "session": "20261219T034218Z-umm-0.31.1-black-tentacles-mode-end",
+ "verdict": "PASS",
+ "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
+ "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+ "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
+ "meaning": "The caster was due a turn 10 ms before the deadline and the seventh round was waiting for it when turn-based mode was switched off. Milliseconds are counted back from the deadline; a negative value lies after it.",
+ "fixture": "The caster cooldown was set so that the awaited turn fell there. The middle rounds ran in real time. Creatures were silenced and the cast roll was seeded.",
+ "modeEnd": {
+  "turnBasedAgain": true,
+  "turnBasedAgainMsBeforeDeadline": 11980.0,
+  "switchedOffMsBeforeDeadline": 10.0,
+  "roundThen": 5,
+  "withheldThen": true,
+  "casterTurnHadBegun": false,
+  "diceThen": 6,
+  "pausedByTheEngine": true,
+  "firstClockStepMsBeforeDeadline": -24.0,
+  "dice": 7,
+  "attacksAfterTheSwitch": 3,
+  "deadline": 43278.832,
+  "seventhDieAt": 43278.822,
+  "attacksAtOrAfterTheDeadline": 0
+ },
+ "trace": [
+  {
+   "event": "field-die",
+   "gameSeconds": 43236.832,
+   "frame": 4275,
+   "natural": 10
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43236.832,
+   "frame": 4275,
+   "round": 0,
+   "dieUsed": 10,
+   "maintaining": false,
+   "cmd": 18,
+   "success": true,
+   "unit": "ally"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43236.832,
+   "frame": 4275,
+   "round": 0,
+   "dieUsed": 10,
+   "maintaining": false,
+   "cmd": 10,
+   "success": true,
+   "unit": "bystander-1"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43236.832,
+   "frame": 4275,
+   "round": 0,
+   "dieUsed": 10,
+   "maintaining": false,
+   "cmd": 40,
+   "success": false,
+   "unit": "hostile"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43240.103,
+   "frame": 4445,
+   "round": 0,
+   "dieUsed": 10,
+   "maintaining": false,
+   "cmd": 6,
+   "success": true,
+   "unit": "bystander-2"
+  },
+  {
+   "event": "field-die",
+   "gameSeconds": 43242.851,
+   "frame": 4528,
+   "natural": 14
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43242.851,
+   "frame": 4528,
+   "round": 1,
+   "dieUsed": 14,
+   "maintaining": true,
+   "cmd": 16,
+   "success": true,
+   "unit": "ally"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43242.851,
+   "frame": 4528,
+   "round": 1,
+   "dieUsed": 14,
+   "maintaining": true,
+   "cmd": 7,
+   "success": true,
+   "unit": "bystander-2"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43242.851,
+   "frame": 4528,
+   "round": 1,
+   "dieUsed": 14,
+   "maintaining": true,
+   "cmd": 8,
+   "success": true,
+   "unit": "bystander-1"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43242.851,
+   "frame": 4528,
+   "round": 1,
+   "dieUsed": 14,
+   "maintaining": false,
+   "cmd": 40,
+   "success": false,
+   "unit": "hostile"
+  },
+  {
+   "event": "field-die",
+   "gameSeconds": 43248.86,
+   "frame": 4709,
+   "natural": 14
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43248.86,
+   "frame": 4709,
+   "round": 2,
+   "dieUsed": 14,
+   "maintaining": true,
+   "cmd": 16,
+   "success": true,
+   "unit": "ally"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43248.86,
+   "frame": 4709,
+   "round": 2,
+   "dieUsed": 14,
+   "maintaining": true,
+   "cmd": 8,
+   "success": true,
+   "unit": "bystander-1"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43248.86,
+   "frame": 4709,
+   "round": 2,
+   "dieUsed": 14,
+   "maintaining": false,
+   "cmd": 40,
+   "success": false,
+   "unit": "hostile"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43252.663,
+   "frame": 4823,
+   "round": 2,
+   "dieUsed": 14,
+   "maintaining": false,
+   "cmd": 13,
+   "success": true,
+   "unit": "bystander-3"
+  },
+  {
+   "event": "field-die",
+   "gameSeconds": 43254.862,
+   "frame": 4889,
+   "natural": 7
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43254.862,
+   "frame": 4889,
+   "round": 3,
+   "dieUsed": 7,
+   "maintaining": true,
+   "cmd": 16,
+   "success": true,
+   "unit": "ally"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43254.862,
+   "frame": 4889,
+   "round": 3,
+   "dieUsed": 7,
+   "maintaining": true,
+   "cmd": 8,
+   "success": true,
+   "unit": "bystander-1"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43254.862,
+   "frame": 4889,
+   "round": 3,
+   "dieUsed": 7,
+   "maintaining": true,
+   "cmd": 11,
+   "success": true,
+   "unit": "bystander-3"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43254.862,
+   "frame": 4889,
+   "round": 3,
+   "dieUsed": 7,
+   "maintaining": false,
+   "cmd": 40,
+   "success": false,
+   "unit": "hostile"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43257.261,
+   "frame": 4961,
+   "round": 3,
+   "dieUsed": 7,
+   "maintaining": false,
+   "cmd": 10,
+   "success": true,
+   "unit": "bystander-4"
+  },
+  {
+   "event": "field-die",
+   "gameSeconds": 43260.856,
+   "frame": 5069,
+   "natural": 10
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43260.856,
+   "frame": 5069,
+   "round": 4,
+   "dieUsed": 10,
+   "maintaining": true,
+   "cmd": 16,
+   "success": true,
+   "unit": "ally"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43260.856,
+   "frame": 5069,
+   "round": 4,
+   "dieUsed": 10,
+   "maintaining": true,
+   "cmd": 8,
+   "success": true,
+   "unit": "bystander-1"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43260.856,
+   "frame": 5069,
+   "round": 4,
+   "dieUsed": 10,
+   "maintaining": true,
+   "cmd": 8,
+   "success": true,
+   "unit": "bystander-4"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43260.856,
+   "frame": 5069,
+   "round": 4,
+   "dieUsed": 10,
+   "maintaining": true,
+   "cmd": 11,
+   "success": true,
+   "unit": "bystander-3"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43260.856,
+   "frame": 5069,
+   "round": 4,
+   "dieUsed": 10,
+   "maintaining": false,
+   "cmd": 40,
+   "success": false,
+   "unit": "hostile"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43261.223,
+   "frame": 5080,
+   "round": 4,
+   "dieUsed": 10,
+   "maintaining": false,
+   "cmd": 11,
+   "success": true,
+   "unit": "bystander-5"
+  },
+  {
+   "event": "release",
+   "gameSeconds": 43265.285,
+   "frame": 5203,
+   "round": 4,
+   "reason": "Departed",
+   "unit": "bystander-3"
+  },
+  {
+   "event": "field-die",
+   "gameSeconds": 43266.852,
+   "frame": 5250,
+   "natural": 17
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43266.852,
+   "frame": 5250,
+   "round": 5,
+   "dieUsed": 17,
+   "maintaining": true,
+   "cmd": 16,
+   "success": true,
+   "unit": "ally"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43266.852,
+   "frame": 5250,
+   "round": 5,
+   "dieUsed": 17,
+   "maintaining": true,
+   "cmd": 9,
+   "success": true,
+   "unit": "bystander-5"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43266.852,
+   "frame": 5250,
+   "round": 5,
+   "dieUsed": 17,
+   "maintaining": true,
+   "cmd": 8,
+   "success": true,
+   "unit": "bystander-1"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43266.852,
+   "frame": 5250,
+   "round": 5,
+   "dieUsed": 17,
+   "maintaining": true,
+   "cmd": 8,
+   "success": true,
+   "unit": "bystander-4"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43266.852,
+   "frame": 5250,
+   "round": 5,
+   "dieUsed": 17,
+   "maintaining": false,
+   "cmd": 40,
+   "success": false,
+   "unit": "hostile"
+  },
+  {
+   "event": "field-die",
+   "gameSeconds": 43278.822,
+   "frame": 5494,
+   "natural": 17
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43278.822,
+   "frame": 5494,
+   "round": 6,
+   "dieUsed": 17,
+   "maintaining": true,
+   "cmd": 16,
+   "success": true,
+   "unit": "ally"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43278.822,
+   "frame": 5494,
+   "round": 6,
+   "dieUsed": 17,
+   "maintaining": true,
+   "cmd": 8,
+   "success": true,
+   "unit": "bystander-5"
+  },
+  {
+   "event": "check",
+   "gameSeconds": 43278.822,
+   "frame": 5494,
+   "round": 6,
+   "dieUsed": 17,
+   "maintaining": false,
+   "cmd": 40,
+   "success": false,
+   "unit": "hostile"
+  },
+  {
+   "event": "release",
+   "gameSeconds": 43278.856,
+   "frame": 5494,
+   "round": 6,
+   "reason": "FieldEnded",
+   "unit": "ally"
+  },
+  {
+   "event": "release",
+   "gameSeconds": 43278.856,
+   "frame": 5494,
+   "round": 6,
+   "reason": "FieldEnded",
+   "unit": "bystander-5"
+  }
+ ]
+}

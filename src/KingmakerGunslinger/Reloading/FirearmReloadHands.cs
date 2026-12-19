@@ -15,6 +15,9 @@ namespace KingmakerGunslinger.Reloading
         internal static ReloadHandDecision Evaluate(UnitDescriptor caster, ExactEquippedFirearmContext context)
         {
             if (caster == null || context == null) return ReloadHandDecision.Blocked;
+            // One hand holds the gun and the other loads it, whatever the gun and however fast the reload. Black Tentacles
+            // leave a creature they hold only one hand.
+            if (Spells.BlackTentacles.BlackTentaclesControl.LeavesOneHand(caster.Unit)) return ReloadHandDecision.Blocked;
             if (!context.Definition.Reload.RequiresFreeHand) return ReloadHandDecision.FreeHand;
             ItemEntityWeapon weapon = context.Weapon;
             bool twoHanded = weapon.HoldInTwoHands || (weapon.Blueprint != null && weapon.Blueprint.IsTwoHanded);
@@ -27,6 +30,13 @@ namespace KingmakerGunslinger.Reloading
                 occupant == OtherHandOccupant.OneHandedFirearm &&
                     FirearmHandlingCapabilities.HasFreeFirearmHolster(caster, otherWeapon),
                 FirearmHandlingCapabilities.HasFreeWeaponDraw(caster));
+        }
+
+        /// <summary>What the player is told when the hands are not free.</summary>
+        internal static string BlockedReason(UnitDescriptor caster)
+        {
+            return caster != null && Spells.BlackTentacles.BlackTentaclesControl.LeavesOneHand(caster.Unit)
+                ? Spells.BlackTentacles.BlackTentaclesControl.LoadingReason : FirearmReloadHandPolicy.BlockedReason;
         }
 
         internal static HandSlot OtherHand(UnitDescriptor caster, FirearmHand hand)

@@ -1,0 +1,413 @@
+{
+ "session": "20261219T033506Z-umm-0.31.1-black-tentacles-interrupted",
+ "verdict": "PASS",
+ "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
+ "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
+ "meaning": "Each launch ends the proof script in a way it does not choose. \"drillReached\" is what the script really held at that moment, \"mainBeforeCleanup\" the injury the cleanup found, \"now\" the state afterwards. A step that is Done with an expectedFailure ended in exactly that failure and released everything. The last launch is a control: its timeout comes before recording starts, which the residue step must find, while every leftover would still fail it. \"controls\" shows what the same verdict says of the clean observation with one value changed.",
+ "launches": [
+  {
+   "launch": "01-interrupted-recording",
+   "isolationRestored": true,
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[interrupted-recording](blackTentaclesFirstProof)",
+     "status": "Done",
+     "expectedFailure": "step timeout after 45s",
+     "failure": null,
+     "isolationRestored": true
+    },
+    {
+     "step": "kmgDeedLifecycle[residue-after-recording](blackTentaclesResidue)",
+     "status": "Done",
+     "expectedFailure": null,
+     "failure": null,
+     "isolationRestored": true
+    }
+   ],
+   "residue": {
+    "intake": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPointCapacity": 11,
+     "mainDamage": 0,
+     "mainHitPointsLeft": 16,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "now": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPointCapacity": 11,
+     "mainDamage": 0,
+     "mainHitPointsLeft": 16,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "hooksLeft": 0,
+    "recordersLive": 0,
+    "fields": 0,
+    "openViews": 0,
+    "unitsStillAffected": 0,
+    "inTurnBasedCombat": false,
+    "brainsChanged": 0,
+    "unitsThatLeftTheArea": 2,
+    "actorsLeft": 0,
+    "recorderObjects": 0,
+    "drillReached": {
+     "drill": "recording",
+     "recordersLive": 1,
+     "framesWritten": 92,
+     "captureFramerate": 30,
+     "hooks": 15,
+     "turnBasedCombat": true,
+     "mainDamage": 7,
+     "mainHitPointsLeft": 298
+    },
+    "mainBeforeCleanup": {
+     "capacity": 300,
+     "mainDamage": 7,
+     "hitPointsLeft": 298
+    },
+    "findings": [],
+    "injuryControl": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPointCapacity": 11,
+     "mainDamage": 1,
+     "mainHitPointsLeft": 15,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "controls": {
+     "injury": [
+      "the fixture was not restored: {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 0,\r\n  \"mainHitPointsLeft\": 16,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n} became {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 1,\r\n  \"mainHitPointsLeft\": 15,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n}"
+     ],
+     "brain": [
+      "1 creatures kept a changed brain"
+     ],
+     "actor": [
+      "a spawned actor is still in the area"
+     ],
+     "hook": [
+      "trace hooks are still installed"
+     ],
+     "recorder": [
+      "a recorder is still live"
+     ],
+     "field": [
+      "the interrupted field left something behind"
+     ],
+     "fight": [
+      "the interrupted fight is still running"
+     ],
+     "stage": [
+      "the recording drill never reached its deliberate end with everything it should hold"
+     ]
+    }
+   }
+  },
+  {
+   "launch": "02-interrupted-predicate",
+   "isolationRestored": true,
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[interrupted-predicate](blackTentaclesFirstProof)",
+     "status": "Done",
+     "expectedFailure": "System.InvalidOperationException: deliberate pending fault",
+     "failure": null,
+     "isolationRestored": true
+    },
+    {
+     "step": "kmgDeedLifecycle[residue-after-predicate](blackTentaclesResidue)",
+     "status": "Done",
+     "expectedFailure": null,
+     "failure": null,
+     "isolationRestored": true
+    }
+   ],
+   "residue": {
+    "intake": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPointCapacity": 11,
+     "mainDamage": 0,
+     "mainHitPointsLeft": 16,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "now": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPointCapacity": 11,
+     "mainDamage": 0,
+     "mainHitPointsLeft": 16,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "hooksLeft": 0,
+    "recordersLive": 0,
+    "fields": 0,
+    "openViews": 0,
+    "unitsStillAffected": 0,
+    "inTurnBasedCombat": false,
+    "brainsChanged": 0,
+    "unitsThatLeftTheArea": 2,
+    "actorsLeft": 0,
+    "recorderObjects": 0,
+    "drillReached": {
+     "drill": "predicate",
+     "recordersLive": 1,
+     "framesWritten": 92,
+     "captureFramerate": 30,
+     "hooks": 15,
+     "turnBasedCombat": true,
+     "mainDamage": 7,
+     "mainHitPointsLeft": 298
+    },
+    "mainBeforeCleanup": {
+     "capacity": 300,
+     "mainDamage": 7,
+     "hitPointsLeft": 298
+    },
+    "findings": [],
+    "injuryControl": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPointCapacity": 11,
+     "mainDamage": 1,
+     "mainHitPointsLeft": 15,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "controls": {
+     "injury": [
+      "the fixture was not restored: {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 0,\r\n  \"mainHitPointsLeft\": 16,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n} became {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 1,\r\n  \"mainHitPointsLeft\": 15,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n}"
+     ],
+     "brain": [
+      "1 creatures kept a changed brain"
+     ],
+     "actor": [
+      "a spawned actor is still in the area"
+     ],
+     "hook": [
+      "trace hooks are still installed"
+     ],
+     "recorder": [
+      "a recorder is still live"
+     ],
+     "field": [
+      "the interrupted field left something behind"
+     ],
+     "fight": [
+      "the interrupted fight is still running"
+     ],
+     "stage": [
+      "the predicate drill never reached its deliberate end with everything it should hold"
+     ]
+    }
+   }
+  },
+  {
+   "launch": "03-interrupted-setup",
+   "isolationRestored": true,
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[interrupted-setup](blackTentaclesFirstProof)",
+     "status": "Done",
+     "expectedFailure": "System.InvalidOperationException: deliberate setup fault after 3 hooks",
+     "failure": null,
+     "isolationRestored": true
+    },
+    {
+     "step": "kmgDeedLifecycle[residue-after-setup](blackTentaclesResidue)",
+     "status": "Done",
+     "expectedFailure": null,
+     "failure": null,
+     "isolationRestored": true
+    }
+   ],
+   "residue": {
+    "intake": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPointCapacity": 11,
+     "mainDamage": 0,
+     "mainHitPointsLeft": 16,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "now": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPointCapacity": 11,
+     "mainDamage": 0,
+     "mainHitPointsLeft": 16,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "hooksLeft": 0,
+    "recordersLive": 0,
+    "fields": 0,
+    "openViews": 0,
+    "unitsStillAffected": 0,
+    "inTurnBasedCombat": false,
+    "brainsChanged": 0,
+    "unitsThatLeftTheArea": 0,
+    "actorsLeft": 0,
+    "recorderObjects": 0,
+    "drillReached": {
+     "drill": "setup",
+     "recordersLive": 0,
+     "framesWritten": 0,
+     "captureFramerate": 0,
+     "hooks": 3,
+     "turnBasedCombat": false,
+     "mainDamage": 0,
+     "mainHitPointsLeft": 16
+    },
+    "mainBeforeCleanup": {
+     "capacity": 11,
+     "mainDamage": 0,
+     "hitPointsLeft": 16
+    },
+    "findings": [],
+    "injuryControl": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPointCapacity": 11,
+     "mainDamage": 1,
+     "mainHitPointsLeft": 15,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "controls": {
+     "injury": [
+      "the fixture was not restored: {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 0,\r\n  \"mainHitPointsLeft\": 16,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n} became {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 1,\r\n  \"mainHitPointsLeft\": 15,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n}"
+     ],
+     "brain": [
+      "1 creatures kept a changed brain"
+     ],
+     "actor": [
+      "a spawned actor is still in the area"
+     ],
+     "hook": [
+      "trace hooks are still installed"
+     ],
+     "recorder": [
+      "a recorder is still live"
+     ],
+     "field": [
+      "the interrupted field left something behind"
+     ],
+     "fight": [
+      "the interrupted fight is still running"
+     ],
+     "stage": [
+      "the setup drill never reached its deliberate end with everything it should hold"
+     ]
+    }
+   }
+  },
+  {
+   "launch": "04-interrupted-too-early",
+   "isolationRestored": true,
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[interrupted-too-early](blackTentaclesFirstProof)",
+     "status": "Done",
+     "expectedFailure": "step timeout after 2s",
+     "failure": null,
+     "isolationRestored": true
+    },
+    {
+     "step": "kmgDeedLifecycle[residue-after-an-early-timeout](blackTentaclesResidue)",
+     "status": "Done",
+     "expectedFailure": null,
+     "failure": null,
+     "isolationRestored": true
+    }
+   ],
+   "residue": {
+    "intake": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPointCapacity": 11,
+     "mainDamage": 0,
+     "mainHitPointsLeft": 16,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "now": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPointCapacity": 11,
+     "mainDamage": 0,
+     "mainHitPointsLeft": 16,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "hooksLeft": 0,
+    "recordersLive": 0,
+    "fields": 0,
+    "openViews": 0,
+    "unitsStillAffected": 0,
+    "inTurnBasedCombat": false,
+    "brainsChanged": 0,
+    "unitsThatLeftTheArea": 2,
+    "actorsLeft": 0,
+    "recorderObjects": 0,
+    "drillReached": null,
+    "mainBeforeCleanup": {
+     "capacity": 300,
+     "mainDamage": 0,
+     "hitPointsLeft": 305
+    },
+    "findings": [],
+    "injuryControl": {
+     "turnBased": false,
+     "cameraScrolls": true,
+     "captureFramerate": 0,
+     "mainHitPointCapacity": 11,
+     "mainDamage": 1,
+     "mainHitPointsLeft": 15,
+     "mainX": 20.01,
+     "mainZ": -2.4
+    },
+    "controls": {
+     "injury": [
+      "the fixture was not restored: {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 0,\r\n  \"mainHitPointsLeft\": 16,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n} became {\r\n  \"turnBased\": false,\r\n  \"cameraScrolls\": true,\r\n  \"captureFramerate\": 0,\r\n  \"mainHitPointCapacity\": 11,\r\n  \"mainDamage\": 1,\r\n  \"mainHitPointsLeft\": 15,\r\n  \"mainX\": 20.01,\r\n  \"mainZ\": -2.4\r\n}"
+     ],
+     "brain": [
+      "1 creatures kept a changed brain"
+     ],
+     "actor": [
+      "a spawned actor is still in the area"
+     ],
+     "hook": [
+      "trace hooks are still installed"
+     ],
+     "recorder": [
+      "a recorder is still live"
+     ],
+     "field": [
+      "the interrupted field left something behind"
+     ],
+     "fight": [
+      "the interrupted fight is still running"
+     ]
+    }
+   }
+  }
+ ]
+}

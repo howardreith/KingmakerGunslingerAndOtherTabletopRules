@@ -187,6 +187,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             new[] { "KMG.FavoredClass.Sorcerer.BloodlinePower.FireResistance.Full", "24980315c1bdcc4478ebb717e9b81961" },
             new[] { "KMG.FavoredClass.Sorcerer.BloodlinePower.AirResistance.Partial", "6472c51065d734e4b99ac56694925920" },
             new[] { "KMG.FavoredClass.Sorcerer.BloodlinePower.AirResistance.Full", "6472c51065d734e4b99ac56694925920" },
+            new[] { "KMG.Spells.BlackTentacles.Dismiss", "92681f181b507b34ea87018e8f7a528a" },
         };
 
         // Called only by the runner after full validation and exclusive claim.

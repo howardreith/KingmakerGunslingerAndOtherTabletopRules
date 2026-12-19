@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "key": "held-by-black-tentacles",
+  "behavior": "A held creature cannot move and gains the two escape controls. The restrictive wrap distinguishes this state from difficult terrain.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Spells/BlackTentacles/BlackTentaclesBlueprints.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/held-by-black-tentacles.png",
+  "sourceSha256": "bed43dd111c58c372de3022ec4beba9124f110b2530efa5e03570dff9203b90c",
+  "tool": "built-in image_gen",
+  "referenceImages": [
+    {
+      "path": "docs/evidence/black-tentacles/icon-sketches/held.png",
+      "role": "Inspected placement and direction only. The written brief controls the subject. No pixels copied."
+    },
+    {
+      "path": "assets/game/icons/teleport.png",
+      "role": "Visual check of the project's small-scale magical contrast and violet lighting. No source pixels used."
+    }
+  ],
+  "prompt": "Paint the RPG condition 'Held by Black Tentacles'. A tight, grounded front view of a pair of sturdy adventurer's leather boots and BOTH shins crushed together, bound immobile by a single enormous thick black octopus arm forming two powerful close, mostly horizontal wraps across the legs from ankles to lower thigh. This is a readable closed bundle, broader than it is tall. The top of the picture cuts the figure off at mid-thigh. Both boot toes are very clearly visible peeking out below the coil, pointing slightly apart, heels firmly planted on dark stone. A band of conspicuous big pale suction cups across the nearer fold. Show a slender tapering tip tightening at one side. Cool pale weathered steel knee cops and blue-grey leather double-cuffed boots with bold pewter highlights so the legs contrast strongly with the near-black bindings. Everything motionless and under pressure. No arms, face, torso or upper body, no bare skin, no other people, no ropes, chains or vines, no exploding or breaking light. All tentacle skin is deep near-black with muted ultramarine and periwinkle reflected highlights on its wet ridges, a SINGLE spaced row of chunky pale dusty mauve suction cups only on the inside curve. Tapering, fleshy, strong octopus arms, never plant tendrils, spines, snakes or vines. Restrained cold palette of charcoal, ink blue and deep purple, a luminous atmospheric lilac light patch behind the dark subject to separate its outline, darkening towards all edges. Strong directional light from upper left. No warm color, no gold whatsoever. Create ONE square 1:1 high-resolution RGB painting, 1536 x 1536 or larger, an original classic fantasy CRPG ability icon. The painting fills the entire square edge to edge. Design it as an exquisite miniature readable even at 32 pixels. One bold silhouette with clear negative space and high value contrast. Painterly hand-laid opaque gouache and oils, lively confident broad brush marks like an old-school illustrated RPG manual, simplified planes, sculptural volumes, lost and found edges. No cutout or flat graphic. No text, no letters, no numerals, no border, no bevel, no framing, no corners or UI. No photographic texture, plastic 3D render, glossy game logo, rays everywhere, fine noodling or particle clutter. Keep the crucial silhouette comfortably inside the central 85 percent, peripheral corners dark and quiet.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "Two booted legs bound together by broad closed coils with a visible row of pale suckers.",
+  "artFamily": "painted-magical",
+  "reviewGroup": "black-tentacles",
+  "confusedWith": [
+    "black-tentacles",
+    "break-grapple"
+  ],
+  "uiSurfaces": [
+    "held creature status / tooltip"
+  ],
+  "exportProfile": "project-painted-128",
+  "forbiddenInterpretations": [
+    "No ordinary ropes, plant vines or paralysis symbols.",
+    "No escape glow or motion burst."
+  ]
+}

@@ -1,0 +1,755 @@
+{
+ "session": "20261219T022217Z-umm-0.31.1-black-tentacles-corrections",
+ "verdict": "PASS",
+ "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
+ "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
+ "launches": [
+  [
+   "01-black-tentacles-attacks",
+   148,
+   "PASS"
+  ],
+  [
+   "02-black-tentacles-coincident",
+   157,
+   "PASS"
+  ],
+  [
+   "03-black-tentacles-crowd",
+   129,
+   "PASS"
+  ],
+  [
+   "04-black-tentacles-numbers",
+   112,
+   "PASS"
+  ],
+  [
+   "05-black-tentacles-reach",
+   111,
+   "PASS"
+  ]
+ ],
+ "stagedMods": [
+  "KingmakerGunslinger",
+  "KmgLoaderCompatHarness"
+ ],
+ "fixture": "The gunslinger, the crowd and the enemies are the fixture's; dice are seeded and supplies counted out. Orders, shots, reloads, dismissals and clicks are the game's own. \"casterUnresolvable\" is induced, as it says. The floor of \"storeyAbove\" is put up for that control; no place in reach has two storeys. \"endedAfterDeadlineMs\" is counted until the tentacles have sunk into the ground, a second and a half after the field itself has ended.",
+ "scenes": {
+  "attacks": {
+   "freeScatterShot": {
+    "weapon": "Blunderbuss",
+    "ability": "KMG_ScatterShot_Ability",
+    "held": false,
+    "offered": true,
+    "reason": null,
+    "actionBarSlotActive": true,
+    "result": "Success",
+    "attacks": 1,
+    "roundsSpent": 1,
+    "gritSpent": 0,
+    "standardCooldown": 2.87
+   },
+   "freeTargetingTorso": {
+    "weapon": "Musket",
+    "ability": "KMG_TargetingTorso_Ability",
+    "held": false,
+    "offered": true,
+    "reason": null,
+    "actionBarSlotActive": true,
+    "result": "Success",
+    "attacks": 1,
+    "roundsSpent": 1,
+    "gritSpent": 1,
+    "standardCooldown": 4.13
+   },
+   "holdBeginsAfterTheOrder": {
+    "weapon": "Blunderbuss",
+    "ability": "KMG_ScatterShot_Ability",
+    "held": false,
+    "offered": true,
+    "reason": null,
+    "actionBarSlotActive": true,
+    "startedBeforeTheHold": false,
+    "actedBeforeTheHold": false,
+    "result": "Interrupt",
+    "attacks": 0,
+    "roundsSpent": 0,
+    "gritSpent": 0,
+    "standardCooldown": 0.0
+   },
+   "heldScatterShot": {
+    "weapon": "Blunderbuss",
+    "ability": "KMG_ScatterShot_Ability",
+    "held": true,
+    "offered": false,
+    "reason": "You can't use a two-handed weapon while held by the Black Tentacles.",
+    "actionBarSlotActive": false,
+    "result": "Interrupt",
+    "attacks": 0,
+    "roundsSpent": 0,
+    "gritSpent": 0,
+    "standardCooldown": 0.0
+   },
+   "heldTargetingTorso": {
+    "weapon": "Musket",
+    "ability": "KMG_TargetingTorso_Ability",
+    "held": true,
+    "offered": false,
+    "reason": "You can't use a two-handed weapon while held by the Black Tentacles.",
+    "actionBarSlotActive": false,
+    "result": "Interrupt",
+    "attacks": 0,
+    "roundsSpent": 0,
+    "gritSpent": 0,
+    "standardCooldown": 0.0
+   },
+   "heldPistolTargetingTorso": {
+    "weapon": "Pistol",
+    "ability": "KMG_TargetingTorso_Ability",
+    "held": true,
+    "offered": true,
+    "reason": null,
+    "actionBarSlotActive": true,
+    "result": "Success",
+    "attacks": 1,
+    "roundsSpent": 1,
+    "gritSpent": 1,
+    "standardCooldown": 4.3
+   },
+   "reloads": {
+    "lightningReloadKnown": true,
+    "heldLoaded": {
+     "held": true,
+     "reloadOffered": false,
+     "reloadReason": "You can't reload while held by the Black Tentacles.",
+     "lightningOffered": false,
+     "result": "Success",
+     "attacks": 1,
+     "roundsFired": 1,
+     "emptyClicks": 0,
+     "roundsLeft": 0,
+     "cartridgesSpent": 0,
+     "gritSpent": 0,
+     "lightningAllowanceUsed": false
+    },
+    "freeLoaded": {
+     "held": false,
+     "reloadOffered": false,
+     "reloadReason": "That firearm is already loaded.",
+     "lightningOffered": false,
+     "result": "Success",
+     "attacks": 3,
+     "roundsFired": 3,
+     "emptyClicks": 0,
+     "roundsLeft": 0,
+     "cartridgesSpent": 2,
+     "gritSpent": 0,
+     "lightningAllowanceUsed": false
+    },
+    "heldEmpty": {
+     "held": true,
+     "reloadOffered": false,
+     "reloadReason": "You can't reload while held by the Black Tentacles.",
+     "lightningOffered": false,
+     "result": "Success",
+     "attacks": 1,
+     "roundsFired": 0,
+     "emptyClicks": 1,
+     "roundsLeft": 0,
+     "cartridgesSpent": 0,
+     "gritSpent": 0,
+     "lightningAllowanceUsed": false
+    },
+    "freeEmpty": {
+     "held": false,
+     "reloadOffered": true,
+     "reloadReason": null,
+     "lightningOffered": true,
+     "result": "Success",
+     "attacks": 3,
+     "roundsFired": 2,
+     "emptyClicks": 1,
+     "roundsLeft": 0,
+     "cartridgesSpent": 2,
+     "gritSpent": 0,
+     "lightningAllowanceUsed": false
+    },
+    "heldTwirling": {
+     "held": true,
+     "reloadOffered": false,
+     "result": "Interrupt",
+     "rounds": 0,
+     "cartridgesSpent": 0,
+     "gritSpent": 0,
+     "bothPistolsInHand": true,
+     "standardCooldown": 0.0,
+     "moveCooldown": 0.0
+    },
+    "freeTwirling": {
+     "held": false,
+     "reloadOffered": true,
+     "result": "Success",
+     "rounds": 1,
+     "cartridgesSpent": 1,
+     "gritSpent": 0,
+     "bothPistolsInHand": true,
+     "standardCooldown": 0.0,
+     "moveCooldown": 2.47
+    },
+    "orderedBeforeTheHold": {
+     "offeredBefore": true,
+     "waiting": true,
+     "held": true,
+     "cooldownLeftAtTheHold": 2.95,
+     "result": "Interrupt",
+     "rounds": 0,
+     "powderSpent": 0,
+     "standardCooldown": 0.0,
+     "moveCooldown": 0.0,
+     "freeInTheField": {
+      "held": false,
+      "onTheGround": true,
+      "reloadOffered": true
+     },
+     "afterwards": {
+      "result": "Success",
+      "rounds": 1
+     }
+    }
+   }
+  },
+  "coincident": {
+   "command": "Dismiss Black Tentacles",
+   "later": {
+    "earlierField": "object-1",
+    "laterField": "object-2",
+    "centresApartMeters": 0.0,
+    "aroundTheCentre": [
+     {
+      "degrees": 22.5,
+      "marked": "earlier",
+      "label": "Dismiss | 36 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 32,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 67.5,
+      "marked": "earlier",
+      "label": "Dismiss | 36 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 32,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 112.5,
+      "marked": "later",
+      "label": "Dismiss | 41 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 32,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 157.5,
+      "marked": "later",
+      "label": "Dismiss | 41 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 32,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 202.5,
+      "marked": "later",
+      "label": "Dismiss | 40 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 26,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 247.5,
+      "marked": "later",
+      "label": "Dismiss | 40 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 26,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 292.5,
+      "marked": "earlier",
+      "label": "Dismiss | 35 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 26,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 337.5,
+      "marked": "earlier",
+      "label": "Dismiss | 34 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 26,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     }
+    ],
+    "before": {
+     "hasStandard": true,
+     "hasMove": true,
+     "hasFullRound": true,
+     "standardCooldown": 0.0,
+     "moveCooldown": 0.0
+    },
+    "result": "Success",
+    "after": {
+     "hasStandard": false,
+     "hasMove": true,
+     "hasFullRound": false,
+     "standardCooldown": 6.0,
+     "moveCooldown": 0.0
+    },
+    "chosenEnded": true,
+    "otherLives": true,
+    "selectedByThePointer": "object-2",
+    "survivors": [
+     "object-1"
+    ],
+    "preparedSpellsUsed": 0
+   },
+   "earlier": {
+    "earlierField": "object-3",
+    "laterField": "object-4",
+    "centresApartMeters": 0.0,
+    "aroundTheCentre": [
+     {
+      "degrees": 22.5,
+      "marked": "earlier",
+      "label": "Dismiss | 36 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 34,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 67.5,
+      "marked": "earlier",
+      "label": "Dismiss | 36 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 34,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 112.5,
+      "marked": "later",
+      "label": "Dismiss | 41 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 34,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 157.5,
+      "marked": "later",
+      "label": "Dismiss | 41 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 34,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 202.5,
+      "marked": "later",
+      "label": "Dismiss | 40 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 30,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 247.5,
+      "marked": "later",
+      "label": "Dismiss | 40 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 30,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 292.5,
+      "marked": "earlier",
+      "label": "Dismiss | 35 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 30,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 337.5,
+      "marked": "earlier",
+      "label": "Dismiss | 34 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 30,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     }
+    ],
+    "before": {
+     "hasStandard": true,
+     "hasMove": true,
+     "hasFullRound": true,
+     "standardCooldown": 0.0,
+     "moveCooldown": 0.0
+    },
+    "result": "Success",
+    "after": {
+     "hasStandard": false,
+     "hasMove": true,
+     "hasFullRound": false,
+     "standardCooldown": 6.0,
+     "moveCooldown": 0.0
+    },
+    "chosenEnded": true,
+    "otherLives": true,
+    "selectedByThePointer": "object-3",
+    "survivors": [
+     "object-4"
+    ],
+    "preparedSpellsUsed": 0
+   }
+  },
+  "crowd": {
+   "crowd": {
+    "held": 25,
+    "shown": 25,
+    "same": true,
+    "meshes": 1
+   },
+   "cost": {
+    "frames": 200,
+    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.02,
+    "BlackTentaclesRuntime.Tick": 0.5696,
+    "BlackTentaclesView.LateUpdate": 2.3681,
+    "totalMsPerFrame": 2.9578,
+    "held": 26
+   },
+   "replacedWhileTheOldCoilsSink": {
+    "held": 26,
+    "shown": 26,
+    "same": true,
+    "meshes": 1,
+    "newcomersShown": 10,
+    "leaversShown": 0,
+    "coilsDrawn": 36
+   },
+   "restraintRemovedByAnother": {
+    "held": 25,
+    "shown": 25,
+    "same": true,
+    "meshes": 1
+   },
+   "departed": {
+    "held": 24,
+    "shown": 24,
+    "same": true,
+    "meshes": 1
+   },
+   "removedFromTheGame": {
+    "held": 23,
+    "shown": 23,
+    "same": true,
+    "meshes": 1
+   },
+   "rebuiltWhilePaused": {
+    "held": 23,
+    "shown": 23,
+    "same": true,
+    "meshes": 3,
+    "coilLimbsDrawn": 69,
+    "newEvents": 0
+   },
+   "casterRemoved": {
+    "casterReferenceResolves": false,
+    "engineNamesItAsTheOwner": true,
+    "checks": 24,
+    "damageEvents": 24,
+    "attackers": [
+     "the original caster"
+    ],
+    "defenseAskedFor": "the original caster",
+    "deadlineUnchanged": true,
+    "endedAfterDeadlineMs": 1511.0
+   },
+   "casterUnresolvable": {
+    "induced": "the area's context loses its owner for one round; play does not do this",
+    "engineFindsTheCaster": false,
+    "checks": 23,
+    "damageEvents": 23,
+    "attackers": [
+     "the original caster"
+    ],
+    "defenseAskedFor": "the original caster",
+    "deadlineUnchanged": true
+   },
+   "afterTheEnd": {
+    "meshes": 0,
+    "views": 0
+   }
+  },
+  "numbers": {
+   "level7": {
+    "heldStatus": 22,
+    "actionBarSlotFound": true,
+    "tooltip": "Spend a standard action to escape the Black Tentacles. You need at least 15 + the spell's caster level on a grapple check or a Mobility check, whichever gives you the better chance. If you succeed, you can still move this turn, but the ground stays difficult terrain.\n<b>You need 22 or more now.</b>",
+    "breakFreeTooltip": 22,
+    "attempt": 22
+   },
+   "takeoverAtLevel9": {
+    "heldStatus": 24,
+    "actionBarSlotFound": true,
+    "tooltip": "Spend a standard action to escape the Black Tentacles. You need at least 15 + the spell's caster level on a grapple check or a Mobility check, whichever gives you the better chance. If you succeed, you can still move this turn, but the ground stays difficult terrain.\n<b>You need 24 or more now.</b>",
+    "breakFreeTooltip": 24,
+    "attempt": 24
+   },
+   "twoAtOnce": {
+    "ally": 22,
+    "foe": 24,
+    "allysTooltip": 22
+   },
+   "onTheBarEachTime": [
+    {
+     "breakFree": 1,
+     "keepBreakingFree": 1,
+     "dismiss": 1,
+     "afterwards": 0
+    },
+    {
+     "breakFree": 1,
+     "keepBreakingFree": 1,
+     "dismiss": 1,
+     "afterwards": 0
+    },
+    {
+     "breakFree": 1,
+     "keepBreakingFree": 1,
+     "dismiss": 1,
+     "afterwards": 0
+    }
+   ]
+  },
+  "reach": {
+   "flight": {
+    "active": {
+     "carrier": "KMG_ElementalRaces_Feats_WingsOfAir_Buff",
+     "checks": 0,
+     "held": false,
+     "terrain": false,
+     "damage": 0,
+     "aimedAt": false,
+     "canMove": true
+    },
+    "landing": {
+     "checks": 1,
+     "newDice": 0,
+     "held": true
+    },
+    "suppressedWings": {
+     "buff": "KMG_ElementalRaces_Feats_WingsOfAir_Buff",
+     "checks": 1,
+     "held": true,
+     "damage": 8,
+     "slowedByTheGround": false
+    },
+    "featherStep": {
+     "buff": "FeatherStepBuff",
+     "checks": 1,
+     "held": true,
+     "damage": 8,
+     "slowedByTheGround": false
+    }
+   },
+   "circle": {
+    "previewRadiusMeters": 6.096,
+    "abilityRadiusMeters": 6.096,
+    "fieldRadiusMeters": 6.096,
+    "edgeRadiusMeters": 6.096,
+    "edgeHeightMeters": 3.17,
+    "bodyRadiusMeters": 0.5,
+    "bodyTouchesTheRing": true,
+    "bodyJustOutside": false
+   },
+   "obstructed": {
+    "corner": {
+     "planted": false,
+     "meters": 4.0,
+     "insideTheEngineCylinder": true,
+     "creature": {
+      "aimedAt": false,
+      "checks": 0,
+      "held": false,
+      "terrain": false
+     },
+     "inTheOpen": {
+      "aimedAt": true,
+      "held": true,
+      "terrain": true
+     }
+    },
+    "sealedWall": {
+     "planted": false,
+     "meters": 4.06,
+     "insideTheEngineCylinder": true,
+     "creature": {
+      "aimedAt": false,
+      "checks": 0,
+      "held": false,
+      "terrain": false
+     },
+     "inTheOpen": {
+      "aimedAt": true,
+      "held": true,
+      "terrain": true
+     }
+    },
+    "storeyAbove": {
+     "planted": true,
+     "meters": 4.1,
+     "insideTheEngineCylinder": true,
+     "creature": {
+      "aimedAt": false,
+      "checks": 0,
+      "held": false,
+      "terrain": false
+     },
+     "inTheOpen": {
+      "aimedAt": true,
+      "held": true,
+      "terrain": true
+     }
+    }
+   },
+   "missedButAimedAt": {
+    "held": false,
+    "aimedAt": true
+   }
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "suppliedBy": "owner",
+  "date": "2026-12-18",
+  "packs": {
+    "Black-Tentacles-Icons.zip": "668854466d99de76e42fdac042de82e6a9a4754d43e5895cd7510543c8e2279b",
+    "Break-Grapple-Icons.zip": "c2b67cc1db5857760f08c068bfc3fdaac3b90fcb5c64bd7dbe7ab97f1423d7de"
+  },
+  "used": [
+    {
+      "key": "black-tentacles",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/black-tentacles.png",
+      "sha256": "32249081d21979f695f32b837f1da74a4de034ab511196db0115b49dd5f7589b"
+    },
+    {
+      "key": "held-by-black-tentacles",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/held-by-black-tentacles.png",
+      "sha256": "bed43dd111c58c372de3022ec4beba9124f110b2530efa5e03570dff9203b90c"
+    },
+    {
+      "key": "scroll-of-black-tentacles",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/scroll-of-black-tentacles.png",
+      "sha256": "2b84b333b15f462fee8d7aeb2de17616115118309dacaa6f5a4f59444f8770c9"
+    },
+    {
+      "key": "break-grapple",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/break-grapple.png",
+      "sha256": "3febb759c2e95aacd590df035f5fa96000c3c58af5485acc65c8feef1be97698"
+    },
+    {
+      "key": "keep-breaking-grapple",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/keep-breaking-grapple.png",
+      "sha256": "1f6c515db51bc632609267a0e047a152565a3458bc9c540001908de974ac34c2"
+    }
+  ],
+  "notUsed": [
+    "break-free",
+    "keep-breaking-free",
+    "dismiss-black-tentacles"
+  ],
+  "ownerDecision": "Use the spell and scroll images; use the generic break-grapple emblem for breaking free; show no dismissal button beside Call of the Wild's Dismiss Spell and that command's icon otherwise.",
+  "kept": "Earlier input and prompts, the generated motif, the editable drawings and their measurements, byte for byte."
+}

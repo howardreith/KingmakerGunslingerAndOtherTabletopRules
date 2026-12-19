@@ -1,0 +1,335 @@
+{
+  "name": "black-tentacles-market",
+  "description": "The arcane supplier's one batch of Black Tentacles scrolls: real partial and complete purchases, reopening, fresh loads, a first visit while the spell is off, and a market from before the spell.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "first-visit",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-market",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 200,
+            "invariants": {
+              "scene": "market",
+              "phase": "newMarket",
+              "expect": "on",
+              "buy": "0,2,0",
+              "seen": "5-0 5-2 3-0"
+            }
+          },
+          {
+            "op": "saveGame",
+            "label": "m1",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "buy-the-rest",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:m1",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "m1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-market",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 200,
+            "invariants": {
+              "scene": "market",
+              "phase": "again",
+              "expect": "on",
+              "buy": "0,3,0",
+              "seen": "3-0 3-3 0-0"
+            }
+          },
+          {
+            "op": "saveGame",
+            "label": "m2",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "sold-out",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:m2",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "m2"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-market",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 200,
+            "invariants": {
+              "scene": "market",
+              "phase": "again",
+              "expect": "on",
+              "buy": "0,0",
+              "seen": "0-0 0-0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "switch-off",
+      "harness": {
+        "steps": [
+          {
+            "op": "ummPanel",
+            "label": "click-black-tentacles",
+            "match": "KingmakerGunslinger",
+            "type": "Black Tentacles spell",
+            "save": true,
+            "seconds": 3
+          }
+        ]
+      }
+    },
+    {
+      "label": "first-visit-while-off",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-market",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 200,
+            "invariants": {
+              "scene": "market",
+              "phase": "newMarket",
+              "expect": "off",
+              "buy": "0,5,0",
+              "seen": "5-0 5-5 0-0"
+            }
+          },
+          {
+            "op": "saveGame",
+            "label": "m3",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "old-market-while-off",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-market",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 200,
+            "invariants": {
+              "scene": "market",
+              "phase": "oldMarket",
+              "expect": "off",
+              "buy": "0,0",
+              "seen": "0-0 0-0"
+            }
+          },
+          {
+            "op": "saveGame",
+            "label": "m4",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "switch-on",
+      "harness": {
+        "steps": [
+          {
+            "op": "ummPanel",
+            "label": "click-black-tentacles",
+            "match": "KingmakerGunslinger",
+            "type": "Black Tentacles spell",
+            "save": true,
+            "seconds": 3
+          }
+        ]
+      }
+    },
+    {
+      "label": "bought-out-while-off",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:m3",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "m3"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-market",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 200,
+            "invariants": {
+              "scene": "market",
+              "phase": "again",
+              "expect": "on",
+              "buy": "0,0",
+              "seen": "0-0 0-0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "old-market-afterwards",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:m4",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "m4"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-market",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 200,
+            "invariants": {
+              "scene": "market",
+              "phase": "again",
+              "expect": "on",
+              "buy": "0,5,0",
+              "seen": "5-0 5-5 0-0"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
