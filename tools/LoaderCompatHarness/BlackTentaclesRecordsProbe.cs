@@ -263,7 +263,7 @@ namespace KmgLoaderCompatHarness
                 ClearCooldowns(captive);
                 UnitUseAbility escape = ClickBreakFree(stage, captive);
                 // No enemy is near, so the engine would end this fight after three seconds and take back what actions cost.
-                yield return Until("the escape", () => { game.IsPaused = false; if (!escape.IsFinished && !captive.IsInCombat) captive.JoinCombat(); return escape.IsFinished; }, 20);
+                yield return Until("the escape", () => { game.IsPaused = false; captive.Group.LeaveCombatTimer = 0f; return escape.IsFinished; }, 20);
                 served["escape"] = new JObject { ["attempts"] = TraceCount("break-free", captive), ["inCombat"] = captive.IsInCombat, ["free"] = OnUnit(captive, stage.Held) == null, ["standardCooldown"] = Math.Round(captive.CombatState.Cooldown.StandardAction, 2) };
                 yield return GameFrames(5);
                 captive.CombatState.LeaveCombat();
