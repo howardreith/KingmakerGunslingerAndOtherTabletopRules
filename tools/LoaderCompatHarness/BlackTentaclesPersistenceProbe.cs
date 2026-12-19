@@ -18,6 +18,7 @@ using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Class.LevelUp;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.Utility;
 using Kingmaker.Items;
@@ -98,15 +99,15 @@ namespace KmgLoaderCompatHarness
         /// <summary>The player's own scrolls of the save: which item it is, how many, how much is left in them, and where they are.</summary>
         private static JObject KeptScrolls()
         {
-            UnitEntityData wizard = CastMember(0);
+            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
             var row = new JObject();
             foreach (bool belt in new[] { true, false })
             {
                 ItemEntityUsable item = KeptScroll(belt ? BeltMark : StashMark);
-                int slot = item == null || wizard == null ? -1 : wizard.Body.QuickSlots.ToList().FindIndex(one => one.HasItem && ReferenceEquals(one.Item, item));
+                int slot = item == null ? -1 : main.Body.QuickSlots.ToList().FindIndex(one => one.HasItem && ReferenceEquals(one.Item, item));
                 row[belt ? "belt" : "stash"] = item == null ? null : new JObject
                 {
-                    ["item"] = item.Blueprint.AssetGuid, ["mark"] = item.Time.Ticks, ["count"] = item.Count, ["charges"] = item.Charges, ["identified"] = item.IsIdentified, ["beltSlotOfTheWizard"] = slot, ["inASlot"] = item.HoldingSlot != null
+                    ["item"] = item.Blueprint.AssetGuid, ["mark"] = item.Time.Ticks, ["count"] = item.Count, ["charges"] = item.Charges, ["identified"] = item.IsIdentified, ["beltSlot"] = slot, ["inASlot"] = item.HoldingSlot != null
                 };
             }
             return row;
@@ -179,7 +180,12 @@ namespace KmgLoaderCompatHarness
             UnitUseAbility failed = ClickBreakFree(stage, cast[3]);
             yield return Until("the failed escape", () => failed == null || failed.IsFinished, 20);
             stage.Book.Rest(); // the spell stands prepared again for the loaded games
-            // Two kinds of scroll the player keeps: one on the wizard's belt and two in the common inventory.
+            // Two kinds of scroll the player keeps: one on the main character's belt and two in the common inventory. The belt has to
+            // be a party member's: the game writes the party and its bag into one file, and creatures of the area into another. The
+            // main character takes one level of wizard, so it can read the scroll.
+            OneLevel(stage.Main, wizard);
+            Record["reader"] = new JObject { ["characterLevel"] = stage.Main.Descriptor.Progression.CharacterLevel, ["wizardLevel"] = stage.Main.Descriptor.Progression.GetClassLevel(wizard), ["hitPoints"] = stage.Main.HPLeft };
+            Expect(stage.Main.Descriptor.Progression.GetClassLevel(wizard) == 1, "the fixture needs a party member who can read the scroll");
             var scroll = (Kingmaker.Blueprints.Items.Equipment.BlueprintItemEquipmentUsable)Member(Product(TentacleRuntime).GetProperty("Blueprints", Any).GetValue(null, null), "Scroll");
             foreach (TimeSpan mark in new[] { BeltMark, StashMark })
             {
@@ -187,7 +193,7 @@ namespace KmgLoaderCompatHarness
                 kept.Identify();
                 game.Player.Inventory.Add(kept, true);
                 kept.Time = mark;
-                if (mark == BeltMark) stage.Caster.Body.QuickSlots.First(slot => !slot.HasItem).InsertItem(kept);
+                if (mark == BeltMark) stage.Main.Body.QuickSlots.First(slot => !slot.HasItem).InsertItem(kept);
                 else kept.IncrementCount(1);
             }
             yield return GameFrames(5);
@@ -197,9 +203,23 @@ namespace KmgLoaderCompatHarness
             Expect((bool)state["units"]["Tentacle Twice"]["held"] && (bool)state["units"]["Tentacle Twice"]["monster"] && (int)state["units"]["Tentacle Wizard"]["spellsReady"] > 0, "the fixture needs a creature held twice, and a prepared spell");
             Expect((bool)state["units"]["Tentacle Captive"]["mayTry"] && !(bool)state["units"]["Tentacle Twice"]["mayTry"] && state["units"]["Tentacle Twice"]["lastAttempt"].Type == JTokenType.Integer, "the fixture needs one creature that may try to escape and one that has just failed");
             Expect(stage.Fields.Length == 1 && OnUnit(cast[1], stage.Held) != null && OnUnit(cast[2], stage.Held) == null, "the fixture needs one held and one escaped creature");
-            Expect((int?)state["scrolls"]["belt"]?["beltSlotOfTheWizard"] >= 0 && (int?)state["scrolls"]["belt"]?["count"] == 1 && (int?)state["scrolls"]["stash"]?["count"] == 2 && !(bool)state["scrolls"]["stash"]["inASlot"], "the fixture needs one scroll on the belt and two in the inventory");
+            Expect((int?)state["scrolls"]["belt"]?["beltSlot"] >= 0 && (int?)state["scrolls"]["belt"]?["count"] == 1 && (int?)state["scrolls"]["stash"]?["count"] == 2 && !(bool)state["scrolls"]["stash"]["inASlot"], "the fixture needs one scroll on the belt and two in the inventory");
             Expect(!game.Player.IsInCombat && game.SaveManager.IsSaveAllowed(), "the game does not allow a save here");
             game.IsPaused = true;
+        }
+
+        /// <summary>One more level for a character that may already have some, by the game's own controller.</summary>
+        private static void OneLevel(UnitEntityData unit, BlueprintCharacterClass characterClass)
+        {
+            LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false, null, null,
+                unit.Descriptor.Progression.CharacterLevel == 0 ? LevelUpState.CharBuildMode.CharGen : LevelUpState.CharBuildMode.LevelUp);
+            try
+            {
+                if (!controller.SelectClass(characterClass, false)) throw new InvalidOperationException("the level-up controller refused " + characterClass.name);
+                controller.ApplyClassMechanics();
+                typeof(LevelUpController).GetMethod("ApplyLevelup", Any).Invoke(controller, new object[] { unit.Descriptor });
+            }
+            finally { controller.Cancel(); }
         }
 
         /// <summary>The same session right after the save: nothing about the field, the hold or the escaped creature has changed.</summary>

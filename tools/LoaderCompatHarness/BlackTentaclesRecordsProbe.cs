@@ -259,7 +259,7 @@ namespace KmgLoaderCompatHarness
             Expect((saved != null) != on, "the closed session needs the saved field, and the open one the closed session's own save");
             JObject keptBefore = KeptScrolls();
             row["scrollsAsLoaded"] = keptBefore;
-            Expect(keptBefore["belt"].Type == JTokenType.Object && (int)keptBefore["belt"]["beltSlotOfTheWizard"] >= 0 && (int)keptBefore["belt"]["count"] == 1 && keptBefore["stash"].Type == JTokenType.Object && (int)keptBefore["stash"]["count"] == 2, "the save did not keep the scrolls");
+            Expect(keptBefore["belt"].Type == JTokenType.Object && (int)keptBefore["belt"]["beltSlot"] >= 0 && (int)keptBefore["belt"]["count"] == 1 && keptBefore["stash"].Type == JTokenType.Object && (int)keptBefore["stash"]["count"] == 2, "the save did not keep the scrolls");
 
             // While the spell is off, the field of the save is served as before: a paid escape, then its caster's dismissal.
             if (!on)
@@ -316,7 +316,7 @@ namespace KmgLoaderCompatHarness
             if (stage.Fields.Length > 0) foreach (object wait in ClearField(stage)) yield return wait;
 
             // The scroll on the belt, and one copied into the book.
-            foreach (object wait in ScrollFromBelt(stage, scroll, wizard, "belt", row, KeptScroll(BeltMark))) yield return wait;
+            foreach (object wait in ScrollFromBelt(stage, scroll, stage.Main, "belt", row, KeptScroll(BeltMark))) yield return wait;
             Expect((bool)row["belt"]["slotClicked"] == on && (int)row["belt"]["fields"] == (on ? 1 : 0) && (int)row["belt"]["scrollsSpent"] == (on ? 1 : 0), "the scroll on the belt did not follow the setting");
             if (stage.Fields.Length > 0) foreach (object wait in ClearField(stage)) yield return wait;
             BlueprintRace human = game.BlueprintRoot.Progression.CharacterRaces.First(race => race.name == "HumanRace");
@@ -348,8 +348,6 @@ namespace KmgLoaderCompatHarness
             UnitEntityData caster = stage.Caster;
             string id = caster.UniqueId;
             long deadline = (long)TentacleTrace.Read(stage.State(area), "Deadline");
-            // The scroll on its belt is the party's. It goes back to the bag first.
-            foreach (UsableSlot slot in caster.Body.QuickSlots.Where(one => one.HasItem)) slot.RemoveItem();
             caster.Destroy();
             yield return Until("the caster's removal", () => { game.IsPaused = false; return game.State.Units[id] == null; }, 10);
             TentacleTrace.FieldSeeds.Enqueue(Seed(12));
