@@ -2,7 +2,7 @@
 
 Working record for the mission in [BLACK-TENTACLES-MISSION.md](BLACK-TENTACLES-MISSION.md). The mission is the contract.
 Each decision names its basis: **source** (decompiled 2.1.7b), **domain** (repository tests), **native** (observed in the
-game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANCE.md](BLACK-TENTACLES-ACCEPTANCE.md), by the keys E01 to E11.
+game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANCE.md](BLACK-TENTACLES-ACCEPTANCE.md), by the keys E01 to E14.
 
 | Context | Observed value |
 |---|---|
@@ -312,7 +312,9 @@ picture is compared with the holds themselves, so a restraint that another effec
 A picture built in a paused game shows its closed coils at once.
 
 **Edge.** The game's own area-target decal, faint while the field lasts and bright on the field a dismissal would end, with the seconds
-that remain. It follows slopes and stairs.
+that remain. It follows slopes and stairs. The game draws names, health bars and orders over everything in the world, so the mark moves up
+until none of them covers it (`BlackTentaclesRules.FreeHeight`; domain: `dismissal-choice`; native: E12, measured against the nameplates the
+game really drew). Where a crowd leaves no free place on the screen it stays at the field's centre.
 
 **Sound.** Two native events from the effects bank: `Vinetrap` when the ground opens and `Hits_Mud_Med` when something is caught, at most
 once per half second. A restored field is silent. Nobody has judged them by ear yet; that is the owner's to do.
@@ -358,8 +360,8 @@ over the name, the icon and the shared penalties without changing saved holds.
 
 ## Candidates and evidence
 
-Candidates are built in a separate, clean producer worktree at the commit they name. The present one is `bt-fix-6` at
-`e015d26b6`, whose last change to the mod is `68ef21b45`; every session E01 to E14 ran on it. The first final review judged `bt-final-4` at `ab2a0f6db`. The evidence index and the list of failed sessions are in the acceptance record.
+Candidates are built in a separate, clean producer worktree at the commit they name. The present one is `bt-fix-7`, whose
+last change to the mod is `1eb3f6992`; every session E01 to E14 ran on it. The first final review judged `bt-final-4` at `ab2a0f6db`. The evidence index and the list of failed sessions are in the acceptance record.
 
 ## Player summary
 
