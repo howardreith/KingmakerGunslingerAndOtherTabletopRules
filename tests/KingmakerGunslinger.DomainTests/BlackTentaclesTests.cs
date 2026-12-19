@@ -446,6 +446,21 @@ namespace KingmakerGunslinger.DomainTests
             string around = string.Join(" ", Enumerable.Range(0, 12).Select(i => at(three, 3 * Math.Cos((i + 0.5) * Math.PI / 6), 3 * Math.Sin((i + 0.5) * Math.PI / 6)).Substring(0, 1)));
             Assertions.Equal("a a a a b b b b c c c c", around, "going around the centre once reaches every one, in the order in which they end");
             Assertions.Equal("a 1/2|b 2/2", at(new[] { field("b", 0, 1, 10), field("a", 0, 1, 10) }, 1, 1) + "|" + at(new[] { field("b", 0, 1, 10), field("a", 0, 1, 10) }, 1, -1), "a complete tie is stable");
+            // The mark over the chosen field stays readable: it moves above every nameplate that would cover it.
+            Func<double, double, double, double, ScreenBox> box = (left, right, bottom, top) => new ScreenBox { Left = left, Right = right, Bottom = bottom, Top = top };
+            ScreenBox label = box(0.4, 0.6, 0.5, 0.6);
+            Func<ScreenBox[], double> free = plates =>
+            {
+                double bottom = BlackTentaclesRules.FreeHeight(label, plates, 0.97);
+                Assertions.Equal(bottom, BlackTentaclesRules.FreeHeight(label, plates.Reverse(), 0.97), "the order of the creatures does not matter");
+                return bottom;
+            };
+            Assertions.Equal(0.5, free(new ScreenBox[0]), "nobody is in the way");
+            Assertions.Equal(0.5, free(new[] { box(0.1, 0.4, 0.5, 0.6), box(0.4, 0.6, 0.6, 0.7), box(0.4, 0.6, 0.3, 0.5) }), "beside, above and below are not in the way");
+            Assertions.Equal(0.58, free(new[] { box(0.45, 0.55, 0.48, 0.58) }), "one nameplate is cleared");
+            Assertions.Equal(0.74, free(new[] { box(0.45, 0.55, 0.48, 0.58), box(0.55, 0.7, 0.64, 0.74) }), "also one that only the raised label meets");
+            Assertions.Equal(0.58, free(new[] { box(0.45, 0.55, 0.48, 0.58), box(0.55, 0.7, 0.69, 0.74) }), "a gap that is wide enough is used");
+            Assertions.Equal(0.5, free(Enumerable.Range(0, 9).Select(k => box(0.45, 0.55, 0.48 + k * 0.06, 0.55 + k * 0.06)).ToArray()), "a crowd up to the edge of the screen leaves it in place");
         }
 
         internal static void TheHighestLevelGovernsWhateverTheOrder()

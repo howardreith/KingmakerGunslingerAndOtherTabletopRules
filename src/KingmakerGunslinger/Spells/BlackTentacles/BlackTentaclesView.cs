@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Kingmaker;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Utility;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -174,11 +175,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 {
                     var root = new GameObject("KMG_BlackTentacles_Label");
                     root.transform.SetParent(transform, false);
-                    root.transform.localPosition = Vector3.up * 2.4f;
                     _label = root.AddComponent<TextMesh>();
                     _label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
                     _label.GetComponent<MeshRenderer>().sharedMaterial = _label.font.material;
-                    _label.anchor = TextAnchor.MiddleCenter;
+                    _label.anchor = TextAnchor.LowerCenter;
                     _label.alignment = TextAlignment.Center;
                     _label.fontSize = 64;
                     _label.characterSize = 0.075f;
@@ -190,7 +190,32 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             double left = TimeSpan.FromTicks(BlackTentaclesRuntime.FieldOf(_area).Deadline - Game.Instance.TimeController.GameTime.Ticks).TotalSeconds;
             string share = BlackTentaclesPointer.Share;
             _label.text = "Dismiss\n" + Math.Max(0, Math.Ceiling(left)) + " s left" + (share == null ? "" : "\n" + share + " here");
-            if (Camera.main != null) _label.transform.rotation = Camera.main.transform.rotation;
+            Camera camera = Camera.main;
+            if (camera == null) return;
+            _label.transform.rotation = camera.transform.rotation;
+            _label.transform.position = LabelPlace(camera, share == null ? 2 : 3);
+        }
+
+        /// <summary>
+        /// Above the centre, and higher where a creature stands there: the game draws names, health and orders over everything in
+        /// the world, two metres above a creature's feet or at the mark its model has for them.
+        /// </summary>
+        private Vector3 LabelPlace(Camera camera, int lines)
+        {
+            Vector3 place = transform.position + Vector3.up * 1.5f, own = camera.WorldToViewportPoint(place);
+            float width = camera.WorldToViewportPoint(place + camera.transform.right).x - own.x, height = camera.WorldToViewportPoint(place + camera.transform.up).y - own.y;
+            var label = new ScreenBox { Left = own.x - 1.25f * width, Right = own.x + 1.25f * width, Bottom = own.y, Top = own.y + 0.62f * lines * height };
+            var plates = new List<ScreenBox>();
+            foreach (UnitEntityData unit in Game.Instance.State.Units)
+            {
+                if (unit == null || !unit.IsInGame || unit.View == null || !unit.IsVisibleForPlayer || unit.Descriptor.State.IsDead) continue;
+                Vector3 plate = camera.WorldToViewportPoint(unit.Position + Vector3.up * 2);
+                if (plate.z <= 0 || Mathf.Abs(plate.x - own.x) > 0.25f) continue;
+                Transform mark = unit.View.transform.FindChildRecursive("UI_Overtip_Bone");
+                if (mark != null) plate = camera.WorldToViewportPoint(mark.position);
+                plates.Add(new ScreenBox { Left = plate.x - 0.05f, Right = plate.x + 0.05f, Bottom = plate.y - 0.02f, Top = plate.y + 0.075f });
+            }
+            return camera.ViewportToWorldPoint(new Vector3(own.x, (float)BlackTentaclesRules.FreeHeight(label, plates, 0.97), own.z));
         }
 
         internal void Close(UnitEntityData unit, bool settled)

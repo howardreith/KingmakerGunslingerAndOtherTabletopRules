@@ -63,7 +63,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 "Your Black Tentacles are still out. This shows when the last of them ends. Use " + command + " to end one sooner.",
                 icon, shared ? Array.Empty<BlueprintComponent>() : new BlueprintComponent[] { Grant(set.Dismiss) }));
             set.Held = registry.Register(Prefix + "Held", () => Buff("Held", "Held by Black Tentacles",
-                "You can't move, use two-handed weapons, fight with two weapons or make attacks of opportunity. Casting a spell takes a " +
+                "You can't move, use two-handed weapons, reload a firearm, fight with two weapons or make attacks of opportunity. Casting a spell takes a " +
                 "concentration check (DC 15 + the tentacles' caster level + the spell's level). You take -4 Dexterity and -2 on attack rolls and on combat " +
                 "maneuvers other than grapples. The tentacles squeeze again at the start of each of their caster's turns. " +
                 "Use Break Free to try to escape.", icon,

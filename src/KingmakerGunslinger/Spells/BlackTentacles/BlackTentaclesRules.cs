@@ -21,6 +21,12 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal int Place, Sharing;
     }
 
+    /// <summary>A part of the screen. Both directions run from 0 to 1, upwards and to the right.</summary>
+    internal struct ScreenBox
+    {
+        internal double Left, Right, Bottom, Top;
+    }
+
     /// <summary>
     /// The spell's arithmetic (mission Section 4). "Caster level" is always the effective level captured by the cast.
     /// No engine types: the domain tests compile this file.
@@ -115,6 +121,18 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             here[slice].Place = slice + 1;
             here[slice].Sharing = here.Count;
             return here[slice];
+        }
+
+        /// <summary>
+        /// The lower edge of a label that no nameplate covers: its own place if that is free, otherwise the next free one above.
+        /// Where a crowd leaves none within reach it stays at its own place.
+        /// </summary>
+        internal static double FreeHeight(ScreenBox label, IEnumerable<ScreenBox> nameplates, double limit)
+        {
+            double height = label.Top - label.Bottom, bottom = label.Bottom;
+            foreach (ScreenBox plate in nameplates.Where(value => value.Left < label.Right && value.Right > label.Left).OrderBy(value => value.Bottom))
+                if (plate.Top > bottom && plate.Bottom < bottom + height) bottom = plate.Top;
+            return bottom + height <= limit ? bottom : label.Bottom;
         }
 
         /// <summary>The method with more winning faces. The combat maneuver wins a tie. Consumes no dice.</summary>

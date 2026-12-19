@@ -18,8 +18,8 @@ Your Strength, feats and spell DC do not matter. Only your caster level does.
 
 ## If you are held
 
-You can't move, use two-handed weapons, fight with two weapons or make attacks of opportunity. You take -4 Dexterity and -2 on attack
-rolls. You can still attack with a one-handed weapon. You can also cast, with a concentration check against 15 + the tentacles' caster
+You can't move, use two-handed weapons, reload a firearm, fight with two weapons or make attacks of opportunity. You take -4 Dexterity
+and -2 on attack rolls. You can still attack with a one-handed weapon. You can also cast, with a concentration check against 15 + the tentacles' caster
 level + the spell's level; if you fail, you lose the spell. Abilities that fire or swing a two-handed weapon, such as Scatter Shot with a
 blunderbuss, can't be used either. You can fire a loaded pistol, but you can't reload any gun, because loading takes a second hand.
 
