@@ -388,7 +388,7 @@ namespace KmgLoaderCompatHarness
         private static void LoadDragonsBreath(ItemEntityWeapon weapon)
         {
             Type stateType = Product("KingmakerGunslinger.Firearms.FirearmState");
-            object round = Member(ProductStatic("KingmakerGunslinger.Reloading.ReloadAmmunitionProfileCatalog", "DragonsBreathCartridge"), "LoadedAmmunition");
+            object round = Member(ProductStatic("KingmakerGunslinger.Ammunition.ReloadAmmunitionProfileCatalog", "DragonsBreathCartridge"), "LoadedAmmunition");
             object state = stateType.GetConstructors(Any).Single(constructor => constructor.GetParameters().Length == 4)
                 .Invoke(new[] { stateType.GetField("CurrentSchemaVersion", Any).GetValue(null), 1, round, Enum.Parse(Product("KingmakerGunslinger.Firearms.FirearmCondition"), "Normal") });
             object service = ProductStatic("KingmakerGunslinger.Firearms.FirearmRuntimeState", "Service");
