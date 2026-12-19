@@ -79,6 +79,25 @@ After the first final review, on corrected candidates (PR 301 trial review and l
   engine's list had put the new field ahead of the Grease, so the order meant for the Grease was aimed at the tentacles, as the mark showed.
 - 193350Z (`69b97972e`): three saves did not load. The test's seller was saved with a blueprint that only that process knew.
 - 202215Z (`69b97972e`): the same stand-in monster fault in the save's fixture.
+- 205051Z (`2432b92f5`): test faults. The engine drops an order that waits while the game changes to turns, so there was nothing to pay; a weaker
+  field had no rounds left to take over with; and an enemy stood out of its own reach. The scene now gives a new order, waits and stands closer.
+- 211432Z (`2432b92f5`): test fault. The summoned crocodile stood out of reach of its own bite, so there was no second grapple to save.
+- 215219Z (`e015d26b6`): test faults. The reader of the written save expected another form of the game's list and skipped the file that holds the
+  area's creatures, so it found no field. The same file, read correctly, holds the field and all four holds.
+- 230126Z (`e015d26b6`): test fault. The scene still expected the older choice between two fields on one spot and ended the other one, so the
+  order was rightly carried out.
+- 233329Z (`e015d26b6`): test fault. A scene asked for a method by a name that two methods have since the correction of F2.
+- 234314Z (`e015d26b6`): one launch with the owner's mods quit after 19 seconds, while the game was starting and before this mod's scene; the
+  log ends at the same place as in 162001Z. The cause is unknown. Also a test fault: the charge of a bandit on the fighter was counted as a
+  reading of the scroll, which was neither offered nor spent. The session was repeated whole.
+- 20261219T000206Z (`e015d26b6`): test fault. Without an enemy near, the game ended the captive's fight during its escape, with the spell switched
+  off, so the attempt was free as it should be outside combat, and the scene had expected a paid one. The scene now keeps the fight going.
+- 20261219T004516Z (`e015d26b6`): test fault. One of the hall's own people walked into the field that the scene needs empty. Everyone is now sent
+  away first.
+
+With the scenes corrected, every scene had passed on `e015d26b6` (`bt-fix-6`). Its films then showed two faults of the **spell**'s own signs: the
+nameplate of a creature at the field's centre covered the time on the mark for dismissing, and the held status did not say that no gun can be
+reloaded. Both are corrected at `1eb3f6992`, and everything was built and repeated once more.
 
 Sessions up to 142237Z ran on earlier candidates. Two of those had passed every scene: `28909ce72`, and `8980e524c` after it. The second still
 showed bright blue tentacles in one moonlit room, so the skin's light was corrected at `5c05a9790`. That candidate's run was stopped between two

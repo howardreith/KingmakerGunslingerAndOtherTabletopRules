@@ -170,6 +170,8 @@ namespace KmgLoaderCompatHarness
             Record["ground"] = TentacleGround(stage.Main.Position, out stage.Centre, out stage.Away);
             Vector3 far = stage.Centre - stage.Away * 13f;
             foreach (UnitEntityData unit in SavedCast(stage)) if (unit != null) unit.Position = far;
+            // The area's own people wander about.
+            foreach (UnitEntityData unit in game.State.Units.Where(value => value != null && value.IsInGame && Vector3.Distance(value.Position, stage.Centre) < 12f).ToArray()) { unit.Commands.InterruptAll(); unit.Position = far; }
             yield return GameFrames(5);
             Conjure(stage, stage.Caster, stage.Centre, 14);
             yield return GameFrames(5);

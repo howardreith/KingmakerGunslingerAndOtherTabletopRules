@@ -358,8 +358,8 @@ over the name, the icon and the shared penalties without changing saved holds.
 
 ## Candidates and evidence
 
-Candidates are built in a separate, clean producer worktree at the commit they name. The final one is `bt-final-4` at `ab2a0f6db`; every
-session E01 to E11 ran on it. The evidence index and the list of failed sessions are in the acceptance record.
+Candidates are built in a separate, clean producer worktree at the commit they name. The present one is `bt-fix-6` at
+`e015d26b6`, whose last change to the mod is `68ef21b45`; every session E01 to E14 ran on it. The first final review judged `bt-final-4` at `ab2a0f6db`. The evidence index and the list of failed sessions are in the acceptance record.
 
 ## Player summary
 
@@ -370,5 +370,6 @@ off in the mod's settings. The full guide is [docs/BLACK-TENTACLES.md](../docs/B
 
 ## Resume point
 
-Phases 0 to 4 are built and recorded. Next: the independent `final` review, its findings if any, then finalize and stop. After that only
-the owner's decisions above remain. No lock or transaction is retained.
+The first final review asked for corrections (findings F1 to F15). They are made, and all sessions were repeated on one candidate. Next: the
+independent review of these corrections, its findings if any, then finalize and stop. After that only the owner's decisions above remain, and the
+separate later mission for one common "grappled" condition. No lock or transaction is retained.
