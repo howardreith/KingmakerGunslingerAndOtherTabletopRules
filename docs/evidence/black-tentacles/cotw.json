@@ -1,27 +1,32 @@
 {
- "session": "20261218T143640Z-umm-0.31.1-black-tentacles-cotw",
+ "session": "20261219T023334Z-umm-0.31.1-black-tentacles-cotw",
  "verdict": "PASS",
- "producerCommit": "ab2a0f6dbc291a6f619f83a3ce741b1a5a888b32",
- "harnessDllSha256": "585f8384cbe5c04e8cd003a1b914faf8ea87f38aaf7a512b5ff55ecb265fe90b",
+ "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
+ "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
  "launches": [
   [
    "01-black-tentacles-access",
-   108,
+   109,
    "PASS"
   ],
   [
    "02-black-tentacles-acquisition",
-   130,
+   157,
    "PASS"
   ],
   [
    "03-black-tentacles-shared",
-   138,
+   163,
    "PASS"
   ],
   [
    "04-black-tentacles-icons",
-   107,
+   116,
+   "PASS"
+  ],
+  [
+   "05-black-tentacles-coincident",
+   201,
    "PASS"
   ]
  ],
@@ -283,21 +288,24 @@
      "scrollsSpent": 1,
      "castsFromTheMenu": 0,
      "deviceRolls": 0,
-     "known": true
+     "known": true,
+     "nominated": "Tentacle Scribe"
     },
     "wizardInventory": {
      "reader": "Tentacle Scribe",
      "offered": true,
      "scrollsSpent": 0,
      "castsFromTheMenu": 0,
-     "deviceRolls": 0
+     "deviceRolls": 0,
+     "nominated": "Tentacle Scribe"
     },
     "nativeAimedInventory": {
      "reader": "Tentacle Scribe",
      "offered": true,
      "scrollsSpent": 0,
      "castsFromTheMenu": 0,
-     "deviceRolls": 0
+     "deviceRolls": 0,
+     "nominated": "Tentacle Scribe"
     },
     "wizardBelt": {
      "reader": "Tentacle Scribe",
@@ -305,30 +313,83 @@
      "fields": 1,
      "casterLevel": 7,
      "scrollsSpent": 1,
-     "deviceRolls": 0
+     "deviceRolls": 0,
+     "casters": [
+      "Tentacle Scribe"
+     ],
+     "device": null
     },
     "thiefBelt1": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 0,
+     "scrollsSpent": 0,
+     "deviceRolls": 1,
+     "casters": [],
+     "device": {
+      "d20": 2,
+      "skill": 17,
+      "bonus": 0,
+      "total": 19,
+      "dc": 24,
+      "passed": false
+     }
+    },
+    "thiefBelt2": {
      "reader": "Tentacle Thief",
      "clicked": true,
      "fields": 1,
      "casterLevel": 7,
      "scrollsSpent": 1,
-     "deviceRolls": 1
-    },
-    "thiefBelt2": {
-     "reader": "Tentacle Thief",
-     "clicked": true,
-     "fields": 0,
-     "scrollsSpent": 0,
-     "deviceRolls": 1
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 17,
+      "skill": 17,
+      "bonus": 0,
+      "total": 34,
+      "dc": 24,
+      "passed": true
+     }
     },
     "deviceFailureSeen": true,
+    "nativeForTheSoldier": {
+     "reader": "Tentacle Soldier",
+     "offered": true,
+     "scrollsSpent": 1,
+     "castsFromTheMenu": 1,
+     "deviceRolls": 0,
+     "nominated": "Tentacle Scholar"
+    },
     "soldierInventory": {
      "reader": "Tentacle Soldier",
      "offered": true,
+     "scrollsSpent": 1,
+     "castsFromTheMenu": 1,
+     "deviceRolls": 0,
+     "nominated": "Tentacle Scholar",
+     "casters": [
+      "Tentacle Scholar"
+     ]
+    },
+    "soldierAlone": {
+     "reader": "Tentacle Soldier",
+     "offered": false,
      "scrollsSpent": 0,
      "castsFromTheMenu": 0,
-     "deviceRolls": 0
+     "deviceRolls": 0,
+     "nominated": null
+    },
+    "soldierBelt": {
+     "reader": "Tentacle Soldier",
+     "clicked": false,
+     "fields": 0,
+     "scrollsSpent": 0,
+     "deviceRolls": 0,
+     "casters": [],
+     "device": null
     }
    }
   },
@@ -362,7 +423,7 @@
     },
     "both": {
      "marked": [
-      "first"
+      "second"
      ],
      "commandAccepts": true
     },
@@ -383,7 +444,7 @@
      "standardCooldown": 0.0,
      "moveCooldown": 0.0
     },
-    "allyHeldBy": "other",
+    "allyHeldBy": "marked",
     "result": "Success",
     "after": {
      "hasStandard": false,
@@ -401,6 +462,22 @@
     "result": "Interrupt",
     "standardCooldown": 0.0,
     "otherFieldLives": true
+   },
+   "targetLostBeforeTheAct": {
+    "acceptedForTheOtherSpell": true,
+    "marksATentacleField": false,
+    "waiting": true,
+    "message": "Wizard's Dismiss Spell has lost its target.",
+    "result": "Interrupt",
+    "fieldLives": true,
+    "standardCooldown": 0.0
+   },
+   "tentaclesEndBeforeTheAct": {
+    "marksTheTentacles": true,
+    "waiting": true,
+    "result": "Interrupt",
+    "otherSpellLives": true,
+    "standardCooldown": 0.0
    },
    "otherSpell": {
     "result": "Success",
@@ -435,7 +512,7 @@
      "pixels": 128
     },
     "Held": {
-     "key": "black-tentacles",
+     "key": "held-by-black-tentacles",
      "exact": true,
      "pixels": 128
     },
@@ -493,7 +570,340 @@
    "quickItemsGroupOpen": true,
    "beltSlotShownInGroup": true,
    "beltSlotReader": "Hedwirg",
-   "beltSlotItem": "KMG_Spells_BlackTentacles_Scroll"
+   "beltSlotItem": "KMG_Spells_BlackTentacles_Scroll",
+   "statuses": {
+    "whileHeld": {
+     "held": true,
+     "onTheGround": true,
+     "holdPaintings": 1,
+     "groundPaintings": 3,
+     "filmFrame": 76
+    },
+    "afterTheEscape": {
+     "held": false,
+     "onTheGround": true,
+     "holdPaintings": 0,
+     "groundPaintings": 3,
+     "filmFrame": 102
+    }
+   }
+  },
+  "coincident": {
+   "command": "Dismiss Spell",
+   "later": {
+    "earlierField": "object-1",
+    "laterField": "object-2",
+    "centresApartMeters": 0.0,
+    "aroundTheCentre": [
+     {
+      "degrees": 22.5,
+      "marked": "earlier",
+      "label": "Dismiss | 36 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 32,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 67.5,
+      "marked": "earlier",
+      "label": "Dismiss | 36 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 32,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 112.5,
+      "marked": "later",
+      "label": "Dismiss | 41 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 32,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 157.5,
+      "marked": "later",
+      "label": "Dismiss | 41 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 32,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 202.5,
+      "marked": "later",
+      "label": "Dismiss | 40 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 26,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 247.5,
+      "marked": "later",
+      "label": "Dismiss | 40 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 26,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 292.5,
+      "marked": "earlier",
+      "label": "Dismiss | 35 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 26,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 337.5,
+      "marked": "earlier",
+      "label": "Dismiss | 34 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 26,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     }
+    ],
+    "before": {
+     "hasStandard": true,
+     "hasMove": true,
+     "hasFullRound": true,
+     "standardCooldown": 0.0,
+     "moveCooldown": 0.0
+    },
+    "result": "Success",
+    "after": {
+     "hasStandard": false,
+     "hasMove": true,
+     "hasFullRound": false,
+     "standardCooldown": 6.0,
+     "moveCooldown": 0.0
+    },
+    "chosenEnded": true,
+    "otherLives": true,
+    "selectedByThePointer": "object-2",
+    "survivors": [
+     "object-1"
+    ],
+    "preparedSpellsUsed": 0
+   },
+   "earlier": {
+    "earlierField": "object-3",
+    "laterField": "object-4",
+    "centresApartMeters": 0.0,
+    "aroundTheCentre": [
+     {
+      "degrees": 22.5,
+      "marked": "earlier",
+      "label": "Dismiss | 36 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 34,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 67.5,
+      "marked": "earlier",
+      "label": "Dismiss | 36 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 34,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 112.5,
+      "marked": "later",
+      "label": "Dismiss | 41 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 34,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 157.5,
+      "marked": "later",
+      "label": "Dismiss | 41 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 34,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 202.5,
+      "marked": "later",
+      "label": "Dismiss | 40 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 30,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 247.5,
+      "marked": "later",
+      "label": "Dismiss | 40 s left | 2 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 30,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 292.5,
+      "marked": "earlier",
+      "label": "Dismiss | 35 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 30,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     },
+     {
+      "degrees": 337.5,
+      "marked": "earlier",
+      "label": "Dismiss | 34 s left | 1 of 2 here",
+      "covered": {
+       "largestShare": 0.0,
+       "by": null,
+       "partsDrawnOverCreatures": 30,
+       "label": [
+        0.455,
+        0.702,
+        0.545,
+        0.815
+       ]
+      }
+     }
+    ],
+    "before": {
+     "hasStandard": true,
+     "hasMove": true,
+     "hasFullRound": true,
+     "standardCooldown": 0.0,
+     "moveCooldown": 0.0
+    },
+    "result": "Success",
+    "after": {
+     "hasStandard": false,
+     "hasMove": true,
+     "hasFullRound": false,
+     "standardCooldown": 6.0,
+     "moveCooldown": 0.0
+    },
+    "chosenEnded": true,
+    "otherLives": true,
+    "selectedByThePointer": "object-3",
+    "survivors": [
+     "object-4"
+    ],
+    "preparedSpellsUsed": 0
+   }
   }
  }
 }

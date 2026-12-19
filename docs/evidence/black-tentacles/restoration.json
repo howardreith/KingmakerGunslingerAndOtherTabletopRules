@@ -3215,6 +3215,2436 @@
    "leaseRecoveryRequired": false,
    "sessionSummarySha256": "486397b699a89ca87df3f6a459c041afe533ceb691fd34efa0819f037079ed1c",
    "leaseSha256": "fb78f3ccf9808e58bb4b94c4a4e422ba28e1a9f585671f4034b2af3f4d8a0d42"
+  },
+  {
+   "session": "20261218T175608Z-umm-0.31.1-black-tentacles-corrections",
+   "producerCommit": "f134495fc",
+   "packageSha256": "68d6cb67478416354e0123779784addd3dbe9b57379d4de14f503b74eb6e15e8",
+   "launches": [
+    {
+     "label": "01-black-tentacles-attacks",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-attacks](blackTentaclesCombat): a held gunslinger did not fire exactly the round in the pistol; a reload ordered before the hold loaded or cost something"
+     ]
+    },
+    {
+     "label": "02-black-tentacles-coincident",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-crowd",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-crowd](blackTentaclesCombat): timed out waiting for the caster's removal; without its caster the field changed its name or time"
+     ]
+    },
+    {
+     "label": "04-black-tentacles-numbers",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-numbers](blackTentaclesCombat): level7: the number shown before paying is not the one that counted; takeoverAtLevel9: the number shown before paying is not the one that counted; System.InvalidOperationException: Sequence contains no matching element\r\n  at System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Func`2[T,TResult] predicate) [0x00011] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.ConjureWeaker (KmgLoaderCompatHarness.DeedLifecycleProbe+TentacleStage stage, System.Int32 natural) [0x000ed] in <06994f34b744439bac7cadc0c6f6fe84>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleNumbers>d__125.MoveNext () [0x00641] in <06994f34b744439bac7cadc0c6f6fe84>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleScene>d__18.MoveNext () [0x00914] in <06994f34b744439bac7cadc0c6f6fe84>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02428] in <06994f34b744439bac7cadc0c6f6fe84>:0 "
+     ]
+    },
+    {
+     "label": "05-black-tentacles-reach",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-reach](blackTentaclesCombat): System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleReach>d__122.MoveNext () [0x0123a] in <06994f34b744439bac7cadc0c6f6fe84>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleScene>d__18.MoveNext () [0x00914] in <06994f34b744439bac7cadc0c6f6fe84>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleOutdoors>d__108.MoveNext () [0x000ef] in <06994f34b744439bac7cadc0c6f6fe84>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02428] in <06994f34b744439bac7cadc0c6f6fe84>:0 "
+     ]
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T175617Z-d2f924e3c9904a88aeacbb0bfc79092f",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "b5c42aeb83259897cf76740f985da2be247022bcca153168250a1fb455553ce9",
+   "leaseSha256": "69410ba667ec7f169d0a6ffce3c8f5a146517ccf0481644ee2b637385fdea023"
+  },
+  {
+   "session": "20261218T184701Z-umm-0.31.1-black-tentacles-corrections",
+   "producerCommit": "69b97972e",
+   "packageSha256": "cf7ab533904e73c735d9376d404888ba41ad2497f6ea7c7405f85a34b6cdd172",
+   "launches": [
+    {
+     "label": "01-black-tentacles-attacks",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-coincident",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-crowd",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-numbers",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-numbers](blackTentaclesCombat): timed out waiting for the cast; a fixture cast failed: None; two creatures held at once do not each read their own number"
+     ]
+    },
+    {
+     "label": "05-black-tentacles-reach",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T184709Z-106c3f17035941a5bc4eaebb3abe1418",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "8635a75554e2c206d78e82329affec76fd1b61d3ef01420f8aba3e4bbbae4e18",
+   "leaseSha256": "ec1cf32310001cc0c6d60ab7d22226d7fe719c8f82c77d765ea4439410481841"
+  },
+  {
+   "session": "20261218T190538Z-umm-0.31.1-black-tentacles-corrections",
+   "producerCommit": "69b97972e",
+   "packageSha256": "cf7ab533904e73c735d9376d404888ba41ad2497f6ea7c7405f85a34b6cdd172",
+   "launches": [
+    {
+     "label": "01-black-tentacles-attacks",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-coincident",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-crowd",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-numbers",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-numbers](blackTentaclesCombat): two creatures held at once do not each read their own number"
+     ]
+    },
+    {
+     "label": "05-black-tentacles-reach",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T190547Z-e7e939f3bd834ff0a1f2a80d70e43a88",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "65ec066a036d50ae5b52f628ed9676e52ba65b7224218686a94f733b0227cf4d",
+   "leaseSha256": "0c2812be082b42e525447ac07e0637d4b0cbe3408b9463f7b5aeae9846d95a88"
+  },
+  {
+   "session": "20261218T191541Z-umm-0.31.1-black-tentacles-boundaries",
+   "producerCommit": "69b97972e",
+   "packageSha256": "cf7ab533904e73c735d9376d404888ba41ad2497f6ea7c7405f85a34b6cdd172",
+   "launches": [
+    {
+     "label": "01-black-tentacles-orders",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-orders](blackTentaclesCombat): timed out waiting for a moment; Break Free was offered without an action for it; the switch went before the player's spell, or changed the player's auto-use"
+     ]
+    },
+    {
+     "label": "02-black-tentacles-restraints",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-restraints](blackTentaclesCombat): escaping the tentacles also ended the monster's grapple; the teleport did not free exactly the wizard; failedTakeover: the ground statuses do not match the fields left; timed out waiting for the next check; System.InvalidOperationException: Sequence contains no matching element\r\n  at System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Func`2[T,TResult] predicate) [0x00011] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleRestraints>d__59.MoveNext () [0x01743] in <b5672203547c4cd295a38ac954333b64>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleScene>d__18.MoveNext () [0x00914] in <b5672203547c4cd295a38ac954333b64>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02428] in <b5672203547c4cd295a38ac954333b64>:0 "
+     ]
+    },
+    {
+     "label": "03-black-tentacles-effects",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-effects](blackTentaclesCombat): timed out waiting for the blow; the tentacles drew a blow, or the control drew none"
+     ]
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T191550Z-127c7c6163db4f2ebf27120fe3140f1f",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "be2396a313e865f1fb9fddfb232089573a41622a1252d2d3447b076992f4e158",
+   "leaseSha256": "b704c356c108e6839236429f74f9d895c30a3039a528585a5f039bb95fc73701"
+  },
+  {
+   "session": "20261218T192222Z-umm-0.31.1-black-tentacles-cotw",
+   "producerCommit": "69b97972e",
+   "packageSha256": "cf7ab533904e73c735d9376d404888ba41ad2497f6ea7c7405f85a34b6cdd172",
+   "launches": [
+    {
+     "label": "01-black-tentacles-access",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-acquisition",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-acquisition](blackTentaclesCombat): a fighter without the skill could read the scroll; a fighter without the skill could use the scroll on the belt"
+     ]
+    },
+    {
+     "label": "03-black-tentacles-shared",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-shared](blackTentaclesCombat): an order aimed at another spell ended a tentacle field nobody chose, or cost an action"
+     ]
+    },
+    {
+     "label": "04-black-tentacles-icons",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-black-tentacles-coincident",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T192230Z-27c5d7e5d40041b1b7c500d94a8cbbd7",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "194d70765dd77e9c223c05e880d0941aa6a6b17b5b7bc696fe2c7d0fd94ddf2b",
+   "leaseSha256": "7d402b87149438c4c8354565e4626fbc44e8b96cfc7a938fec57184605c81a78"
+  },
+  {
+   "session": "20261218T193350Z-umm-0.31.1-black-tentacles-market",
+   "producerCommit": "69b97972e",
+   "packageSha256": "cf7ab533904e73c735d9376d404888ba41ad2497f6ea7c7405f85a34b6cdd172",
+   "launches": [
+    {
+     "label": "01-first-visit",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-buy-the-rest",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: run timeout after 840s at stage LoadingSave step 0"
+     ]
+    },
+    {
+     "label": "03-sold-out",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:m2"
+     ]
+    },
+    {
+     "label": "04-switch-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-first-visit-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "06-old-market-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "07-switch-on",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "08-bought-out-while-off",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: run timeout after 840s at stage LoadingSave step 0"
+     ]
+    },
+    {
+     "label": "09-old-market-afterwards",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: run timeout after 840s at stage LoadingSave step 0"
+     ]
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T193358Z-c8374a63c2ad44809cfc9a0e029f691f",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "f158099a92d1a4d5e6585c85c342f024be3c3c83cebf2b06acbc191110089770",
+   "leaseSha256": "f2f88ecb84ea04feb7c3a33b582ccc267d175027999eb5cf42b910e0c4fbe69e"
+  },
+  {
+   "session": "20261218T202215Z-umm-0.31.1-black-tentacles-persistence",
+   "producerCommit": "69b97972e",
+   "packageSha256": "cf7ab533904e73c735d9376d404888ba41ad2497f6ea7c7405f85a34b6cdd172",
+   "launches": [
+    {
+     "label": "01-save",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-setup](blackTentaclesCombat): the fixture needs a creature held twice, and a prepared spell"
+     ]
+    },
+    {
+     "label": "02-fresh-load",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "03-journeys",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "04-dispelled-journey",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "05-empty-save",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "06-empty-load",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt2"
+     ]
+    },
+    {
+     "label": "07-switch-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "08-loaded-while-off",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "09-routes-while-off",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "10-switch-on",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "11-on-again",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "12-routes-on-again",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T202223Z-1d14046306394a869762940652fee261",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "4f44801d70d3e852123b50de1b7fdb61d37abbf34e7ffe4ed950c7969dfd85f0",
+   "leaseSha256": "0312caef253dedac2afb2ec35aa43d80c3d0cd9b073253d07bf5f60f6a17eb55"
+  },
+  {
+   "session": "20261218T204025Z-umm-0.31.1-black-tentacles-corrections",
+   "producerCommit": "2432b92f5",
+   "packageSha256": "b78df46e3798de605a499ee3d34387c701b70fdb3b5f3050450dc5ce2680ef37",
+   "launches": [
+    {
+     "label": "01-black-tentacles-attacks",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-coincident",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-crowd",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-numbers",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-black-tentacles-reach",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T204035Z-571c76d67ada4334bc9a7877d2094431",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "0adecd343de09dd18fb4f80f496932efcd6f98f8349bef3bd7bfcd66b0c59afb",
+   "leaseSha256": "e9b4ca1230968181fbaa7f9807eb68b8be00ba86ad37cc129cfc467cceed21b4"
+  },
+  {
+   "session": "20261218T205051Z-umm-0.31.1-black-tentacles-boundaries",
+   "producerCommit": "2432b92f5",
+   "packageSha256": "b78df46e3798de605a499ee3d34387c701b70fdb3b5f3050450dc5ce2680ef37",
+   "launches": [
+    {
+     "label": "01-black-tentacles-orders",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-orders](blackTentaclesCombat): intoTurns: an order across the change of mode was not settled once and paid once"
+     ]
+    },
+    {
+     "label": "02-black-tentacles-restraints",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-restraints](blackTentaclesCombat): timed out waiting for the next check; System.InvalidOperationException: Sequence contains no matching element\r\n  at System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Func`2[T,TResult] predicate) [0x00011] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleRestraints>d__58.MoveNext () [0x01772] in <72dd3c0fd42c4788a04784dd2bd493a5>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleScene>d__18.MoveNext () [0x00914] in <72dd3c0fd42c4788a04784dd2bd493a5>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02428] in <72dd3c0fd42c4788a04784dd2bd493a5>:0 "
+     ]
+    },
+    {
+     "label": "03-black-tentacles-effects",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-effects](blackTentaclesCombat): timed out waiting for the blow; the tentacles drew a blow, or the control drew none"
+     ]
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T205100Z-f8504e0d0eeb45a2868f52ad5cc4d693",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "6e033bf01f6d7270e53f9da98196eb659698e8a2b88c3b31eb44bbad0f4a4144",
+   "leaseSha256": "9bd65aeff79c1be11daa11384fbf2a211c6e27da0646c6c8039a794276ca61e1"
+  },
+  {
+   "session": "20261218T205824Z-umm-0.31.1-black-tentacles-cotw",
+   "producerCommit": "2432b92f5",
+   "packageSha256": "b78df46e3798de605a499ee3d34387c701b70fdb3b5f3050450dc5ce2680ef37",
+   "launches": [
+    {
+     "label": "01-black-tentacles-access",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-acquisition",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-shared",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-icons",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-black-tentacles-coincident",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T205837Z-50f3bbee25af4135941a9a1012413181",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "0920f47ff557c10d3ef1cb13123675f701e2c18f39ba3f24e68832740c231dfb",
+   "leaseSha256": "46f5f080244854f75fecdce4f298e671736e3300ce7a1c631609736512e6de93"
+  },
+  {
+   "session": "20261218T211432Z-umm-0.31.1-black-tentacles-persistence",
+   "producerCommit": "2432b92f5",
+   "packageSha256": "b78df46e3798de605a499ee3d34387c701b70fdb3b5f3050450dc5ce2680ef37",
+   "launches": [
+    {
+     "label": "01-save",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-setup](blackTentaclesCombat): the fixture needs a creature held twice, and a prepared spell"
+     ]
+    },
+    {
+     "label": "02-fresh-load",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "03-journeys",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "04-dispelled-journey",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "05-empty-save",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "06-empty-load",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt2"
+     ]
+    },
+    {
+     "label": "07-switch-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "08-loaded-while-off",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "09-routes-while-off",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "10-switch-on",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "11-on-again",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    },
+    {
+     "label": "12-routes-on-again",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt1"
+     ]
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T211446Z-e1883ddcc3ee46718d2d4fa4850057ba",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "3fc76f021d2e7434f2a475022d09e032d6afd8e9f870632b0f127363f6ec6b7b",
+   "leaseSha256": "f5e44b179223b53c7eabaffaeb3a4f39fe54009051695fe2413ef74b8fae4028"
+  },
+  {
+   "session": "20261218T211900Z-umm-0.31.1-black-tentacles-market",
+   "producerCommit": "2432b92f5",
+   "packageSha256": "b78df46e3798de605a499ee3d34387c701b70fdb3b5f3050450dc5ce2680ef37",
+   "launches": [
+    {
+     "label": "01-first-visit",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-buy-the-rest",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-sold-out",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-switch-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-first-visit-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "06-old-market-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "07-switch-on",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "08-bought-out-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "09-old-market-afterwards",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T211910Z-d8f8761f7d0c4b0fb62d95ca09537cc6",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "662a819bfa37c4d01aa66817db7a7c2d20aaff6dab7e87bafe0626132434485a",
+   "leaseSha256": "d6f2d9df1aba367c13abc469b392686d5ec16f5d5f46cb8f72a114c6e1df9dbe"
+  },
+  {
+   "session": "20261218T214129Z-umm-0.31.1-black-tentacles-boundaries",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-black-tentacles-orders",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-restraints",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-effects",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-retry",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T214142Z-a1d69d512bb84147be0c3c61560d2035",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "b578a23a6a7a7e949a0099762697d3dd2ed0220cde012ac62a54ed4db4569a2b",
+   "leaseSha256": "a777f336c9d7db5a4b80351dc49710cac9575e054768d6e5663d72b87953a84e"
+  },
+  {
+   "session": "20261218T215219Z-umm-0.31.1-black-tentacles-persistence",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-save",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-written](blackTentaclesCombat): the file does not hold exactly one field; the file and the running game differ in: fields; the file and the running game differ in: holds"
+     ]
+    },
+    {
+     "label": "02-fresh-load",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-written](blackTentaclesCombat): the file does not hold exactly one field; the file and the first frame after loading differ in: fields; the file and the first frame after loading differ in: holds"
+     ]
+    },
+    {
+     "label": "03-journeys",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-written](blackTentaclesCombat): the file does not hold exactly one field; the file and the first frame after loading differ in: fields; the file and the first frame after loading differ in: holds"
+     ]
+    },
+    {
+     "label": "04-dispelled-journey",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-written](blackTentaclesCombat): the file does not hold exactly one field; the file and the first frame after loading differ in: fields; the file and the first frame after loading differ in: holds"
+     ]
+    },
+    {
+     "label": "05-empty-save",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-written](blackTentaclesCombat): the file does not hold exactly one field; the file and the first frame after loading differ in: fields; the file and the first frame after loading differ in: holds"
+     ]
+    },
+    {
+     "label": "06-empty-load",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt2"
+     ]
+    },
+    {
+     "label": "07-switch-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "08-loaded-while-off",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-written](blackTentaclesCombat): the file does not hold exactly one field; the file and the first frame after loading differ in: fields; the file and the first frame after loading differ in: holds"
+     ]
+    },
+    {
+     "label": "09-routes-while-off",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-written](blackTentaclesCombat): the file does not hold exactly one field; the file and the first frame after loading differ in: fields; the file and the first frame after loading differ in: holds"
+     ]
+    },
+    {
+     "label": "10-switch-on",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "11-on-again",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-written](blackTentaclesCombat): the file does not hold exactly one field; the file and the first frame after loading differ in: fields; the file and the first frame after loading differ in: holds"
+     ]
+    },
+    {
+     "label": "12-routes-on-again",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-written](blackTentaclesCombat): the file does not hold exactly one field; the file and the first frame after loading differ in: fields; the file and the first frame after loading differ in: holds"
+     ]
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T215232Z-88e73a4573804ad0a21300330a28f47a",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "abb04d5d12f2002bd725f0b25d4b1a77420ce034bee0dfc007d86ed4f9b80403",
+   "leaseSha256": "6ed7b234e9452074228c3d5109a9c675160230b178c0f0edb4cfb1b9e7d093ac"
+  },
+  {
+   "session": "20261218T220757Z-umm-0.31.1-black-tentacles-corrections",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-black-tentacles-attacks",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-coincident",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-crowd",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-numbers",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-black-tentacles-reach",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T220810Z-2e836d75a4a4479dbd3218be9313e844",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "0f30c868264b4568ac5839635427b1ecaf3cf29daa11165f3afd52e6f060cb24",
+   "leaseSha256": "0318c17ed1663eb6094c2fb443fe584a4da133c9cd16758e781083f4f3191381"
+  },
+  {
+   "session": "20261218T222016Z-umm-0.31.1-black-tentacles-cotw",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-black-tentacles-access",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-acquisition",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-shared",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-icons",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-black-tentacles-coincident",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T222030Z-9ff50758884c452aaa54a052dcb76b1d",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "c6cbb03ff1e8cbe0f132859e972158f651b3ee15c36635fc1cc13cf162803728",
+   "leaseSha256": "085a2e09ace6d2ade5a81f4ac03c9d9d8ca7f96d44f4a890d6f287f706df49c0"
+  },
+  {
+   "session": "20261218T223531Z-umm-0.31.1-black-tentacles-market",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-first-visit",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-buy-the-rest",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-sold-out",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-switch-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-first-visit-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "06-old-market-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "07-switch-on",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "08-bought-out-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "09-old-market-afterwards",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T223543Z-0d082926bd38464f973fefa14c14b285",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "692dfbbc208df7738146711ffc538b617b8f5761fca3fdd65e0073968af64684",
+   "leaseSha256": "6c0751c0b4f1b6b09ace7842be2b93dbe746c1806bb7c991b9315669aa349375"
+  },
+  {
+   "session": "20261218T224824Z-umm-0.31.1-black-tentacles-first-proof",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-black-tentacles-first-proof",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T224836Z-ec117c3a44d44fe7bf4e6b59d461584d",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "8199748fd2198c43e685975abae984a9f52679ce3c5bb9be153a694039641de2",
+   "leaseSha256": "9649c7c75243f82b688f5e8cafa638fe3ef92cc64673f95369669e452cef55c3"
+  },
+  {
+   "session": "20261218T225145Z-umm-0.31.1-black-tentacles-interrupted",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-interrupted-recording",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-interrupted-predicate",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-interrupted-setup",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-interrupted-too-early",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T225155Z-2a9e9f4798f3473e901d14e0780069af",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "9f573b7cc499c4686892b23292094eacb302509e4b4c6784edba6ff55c1e1690",
+   "leaseSha256": "fba3c5b2e315656476a4b7ad40f3e772c2031be918902ac102a3382d41a1638c"
+  },
+  {
+   "session": "20261218T225841Z-umm-0.31.1-black-tentacles-mode-end",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-black-tentacles-mode-end",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T225853Z-6769685f30634b4eb9b0f3b30a08ff1f",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "5665e170486d8dabb7aa1081ea4f210c43aef3d0050bb31070640334ad90b5aa",
+   "leaseSha256": "bc0b25cb50b4f52d2a3a4864421c1a7324042496dedd6a309652ba3d1d5f552b"
+  },
+  {
+   "session": "20261218T230126Z-umm-0.31.1-black-tentacles-combat",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-black-tentacles-hands",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-automatic",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-dismissal",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-dismissal](blackTentaclesCombat): a stale dismissal ended a field it was not aimed at, or cost an action; System.NullReferenceException: Object reference not set to an instance of an object\r\n  at Kingmaker.UnitLogic.Abilities.AbilityData..ctor (Kingmaker.UnitLogic.Abilities.Ability fact) [0x00000] in <07fa1e4d861841b39b8dfaa17d3b26f7>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleDismissal>d__34.MoveNext () [0x00caa] in <d41f6c28b72b4af28d1503da715ecb98>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleScene>d__18.MoveNext () [0x00914] in <d41f6c28b72b4af28d1503da715ecb98>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02428] in <d41f6c28b72b4af28d1503da715ecb98>:0 "
+     ]
+    },
+    {
+     "label": "04-black-tentacles-defences",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-black-tentacles-timing",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "06-black-tentacles-access",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T230139Z-48381cd49fe543b3995f15d5f3c30a65",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "cb46d7080fd4be44c92bb6ba5c86305303cf77f1a5b2a42a45f53da74eb1dec7",
+   "leaseSha256": "451da5901e3055f56d45f3b7b3870aafde6c9fac2fcc047d681decfacd44719c"
+  },
+  {
+   "session": "20261218T231637Z-umm-0.31.1-black-tentacles-fields",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-black-tentacles-overlap",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-metamagic",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-highlight",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-icons",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T231648Z-30fb82edef0949238cd8f897d1065c00",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "ae3f48290ec0356d0b536d0036f5ea531912bfeced1c255b6c0013d4b25571ee",
+   "leaseSha256": "aa57cba3140990ffddca87d8153a2dd02626244a6acee49b46ba0b905b0890af"
+  },
+  {
+   "session": "20261218T232555Z-umm-0.31.1-black-tentacles-choices",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-black-tentacles-choices",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-steps",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-collision",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T232607Z-1840df71e9994a8da0f6b54ff1d18bf7",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "f64baec02fe496696ac470e4d1214c3338e612ed35725d2246577a1f90f70451",
+   "leaseSha256": "38fe0b64663c0800a7ff5c622b52e45a5107282281e42f94f948ea228a8de544"
+  },
+  {
+   "session": "20261218T233329Z-umm-0.31.1-black-tentacles-play",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-black-tentacles-acquisition",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-scenery",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-load",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-remainder",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-remainder](blackTentaclesCombat): System.Reflection.AmbiguousMatchException: Ambiguous match found.\r\n  at System.RuntimeType.GetMethodImpl (System.String name, System.Reflection.BindingFlags bindingAttr, System.Reflection.Binder binder, System.Reflection.CallingConventions callConv, System.Type[] types, System.Reflection.ParameterModifier[] modifiers) [0x00059] in <7ba07f088431485bb722f3b3373e87ee>:0 \r\n  at System.Type.GetMethod (System.String name, System.Reflection.BindingFlags bindingAttr) [0x0000e] in <7ba07f088431485bb722f3b3373e87ee>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleRemainder>d__109.MoveNext () [0x02114] in <d41f6c28b72b4af28d1503da715ecb98>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleScene>d__18.MoveNext () [0x00914] in <d41f6c28b72b4af28d1503da715ecb98>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TentacleOutdoors>d__108.MoveNext () [0x000ef] in <d41f6c28b72b4af28d1503da715ecb98>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02428] in <d41f6c28b72b4af28d1503da715ecb98>:0 "
+     ]
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T233341Z-20b3ece62bd44a368908fff21efb9e1a",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "235038a2bbd90575cf477d5bea7a9c178899ad14c888f04192b543963b99050f",
+   "leaseSha256": "90e18efadc6befe34164699b7beba1937dee7fd90063b974e979d7fedcffade5"
+  },
+  {
+   "session": "20261218T234314Z-umm-0.31.1-black-tentacles-owner-stack",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-black-tentacles-hands",
+     "verdict": "FAIL",
+     "problems": [
+      "no in-process loader identity was recorded",
+      "no harness result",
+      "no loader log was captured for expectLog"
+     ]
+    },
+    {
+     "label": "02-black-tentacles-automatic",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-access",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-acquisition",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-acquisition](blackTentaclesCombat): a fighter without the skill could read the scroll"
+     ]
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T234327Z-77581daed38f4460b9a5547369847b86",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "594f56221907250fe6289047cb6bdd5a9904e236734af85dea2672bdb6b074fb",
+   "leaseSha256": "feeab9898bca27ae7cf4da66eeb52cf26471132f0f6bf17473ae78c386d178b8"
+  },
+  {
+   "session": "20261218T235354Z-umm-0.31.1-black-tentacles-owner-stack",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-black-tentacles-hands",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-automatic",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-access",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-acquisition",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261218T235406Z-e4b76b688a4245779f5f6b40d6c7cb30",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "f5a9cd157f2265390bdd154b772f4f3aff6b59f5fa84db11845b9d40ac4a197d",
+   "leaseSha256": "6de7ec0a53eb6741636fa44cdf357d57de5574734ded32695e05ac259c7bdb53"
+  },
+  {
+   "session": "20261219T000206Z-umm-0.31.1-black-tentacles-persistence",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-save",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-fresh-load",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-journeys",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-dispelled-journey",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-empty-save",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "06-empty-load",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "07-switch-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "08-loaded-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "09-routes-while-off",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-routes](blackTentaclesCombat): while the spell is off, a saved field was not served as before"
+     ]
+    },
+    {
+     "label": "10-switch-on",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "11-on-again",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "12-routes-on-again",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T000219Z-f0445e27dc184b8baf4cfedeb5b9d697",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "6f06137ee0f42290c4219033e3da94510d4169f327f4ef4897f0a5fa54bfb89e",
+   "leaseSha256": "94f6475969a58688b2126c52422825912a6913f41f6b70fcdd9bd2fba8d2ac9b"
+  },
+  {
+   "session": "20261219T002152Z-umm-0.31.1-black-tentacles-combat",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-black-tentacles-hands",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-automatic",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-dismissal",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-defences",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-black-tentacles-timing",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "06-black-tentacles-access",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T002204Z-4fb0ce9e50714d5196fc10f568014f8a",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "3e936e96502b38b165d4deb0abb7749c7d9fc736ff5c88a97b15e41611125ab0",
+   "leaseSha256": "42fe483081f22543842269958c78a347ab4cc294c3351e45f7b5d128dae30d6b"
+  },
+  {
+   "session": "20261219T003612Z-umm-0.31.1-black-tentacles-play",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-black-tentacles-acquisition",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-scenery",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-load",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-remainder",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T003623Z-adee09ef41f846e991bb6e21f77c3cbb",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "32fb6c3c623f2f324602630170e18d10a755efb0c63cd4a282422d7a661d992a",
+   "leaseSha256": "827436faa76b08ed987767d37a95d8e19c485d09fc97ca840b8bd5e5c8479dbc"
+  },
+  {
+   "session": "20261219T004516Z-umm-0.31.1-black-tentacles-persistence",
+   "producerCommit": "e015d26b6",
+   "packageSha256": "40fc9759b515e45d6ac2ae3e8f1d1417fe65aaffdf5fb8beb4ff52071e4f391b",
+   "launches": [
+    {
+     "label": "01-save",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-fresh-load",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-journeys",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-dispelled-journey",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-empty-save",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-empty](blackTentaclesCombat): the fixture needs an empty field with a die of 14"
+     ]
+    },
+    {
+     "label": "06-empty-load",
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:bt2"
+     ]
+    },
+    {
+     "label": "07-switch-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "08-loaded-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "09-routes-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "10-switch-on",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "11-on-again",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "12-routes-on-again",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T004525Z-d2426968af7345909bea0fa5654e7ec2",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "0011cdb90c9ba4cc612d6a4dea9192be710fb40aa651ddcb6741fde3082e4714",
+   "leaseSha256": "fe829dc7148781f59fc721ee79e22dc3c92c88ca6fba049ac9d233966b8f8f81"
+  },
+  {
+   "session": "20261219T022217Z-umm-0.31.1-black-tentacles-corrections",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-black-tentacles-attacks",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-coincident",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-crowd",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-numbers",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-black-tentacles-reach",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T022226Z-fa7da5892fab4d4fbe78764be29f714e",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "2b4450b2af91c7f4f95dd7611a0aa13278293ca2841f69575ab0311fcec614ef",
+   "leaseSha256": "fd6a28d5095a86713ef68f48b8a8cbf7a78cda6289e34833b08d8dc4f73dd35e"
+  },
+  {
+   "session": "20261219T023334Z-umm-0.31.1-black-tentacles-cotw",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-black-tentacles-access",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-acquisition",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-shared",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-icons",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-black-tentacles-coincident",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T023344Z-593a45666f8f4048add45532d9fb20ca",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "3b8d09d4b7e7ffc64460bde8b2cb44b8d5024f0805fdccdeb3eea729d520b5c6",
+   "leaseSha256": "b3799b386aa9d9e2f775d7245a3dc84cebcdf261bd015b755f504379785ba8b8"
+  },
+  {
+   "session": "20261219T024622Z-umm-0.31.1-black-tentacles-persistence",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-save",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-fresh-load",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-journeys",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-dispelled-journey",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-empty-save",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "06-empty-load",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "07-switch-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "08-loaded-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "09-routes-while-off",
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[black-tentacles-persist-routes](blackTentaclesCombat): while the spell is off, a saved field was not served as before"
+     ]
+    },
+    {
+     "label": "10-switch-on",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "11-on-again",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "12-routes-on-again",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": false,
+   "sessionStatus": "FAIL",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T024632Z-920825897f304fb7aa59d775bf359005",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "41c654cbf5a6ba30c041634b5a801f3e9ae81759442fe2da0efea49b2f44eee3",
+   "leaseSha256": "c0e36ea237101b0abf2a5199e8d6aacd58f18f20ce880901fee31e8f35664946"
+  },
+  {
+   "session": "20261219T030700Z-umm-0.31.1-black-tentacles-boundaries",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-black-tentacles-orders",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-restraints",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-effects",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-retry",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T030712Z-60e296ee79834f6292f163c8e43bf9b5",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "84921586160c70eac068f76a02e777fb2c6573bfccdd295ba538ec2985bff520",
+   "leaseSha256": "a8e05df6601a0618e4e0feac773e909a590e76451dbbb236de95dda1bd0908fc"
+  },
+  {
+   "session": "20261219T031748Z-umm-0.31.1-black-tentacles-market",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-first-visit",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-buy-the-rest",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-sold-out",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-switch-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-first-visit-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "06-old-market-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "07-switch-on",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "08-bought-out-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "09-old-market-afterwards",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T031801Z-84f7391cd9a149cdb89d95e9b20b44fa",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "aea48fad8b486c575c2c66d95808b0aa18d4fec96ae9dfe2dd1720d6d7be57c0",
+   "leaseSha256": "0d4bbbaa5f188a4119b28ef35e9ebe4408462e61ec9f7d392f091b11ed55ea64"
+  },
+  {
+   "session": "20261219T033136Z-umm-0.31.1-black-tentacles-first-proof",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-black-tentacles-first-proof",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T033149Z-7b40646eea1e4846bbf67ac7d9990199",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "f8f5c465f45d0674b9844e1845062aed6aa3d7ac9d33c2a2ebb72be286220f54",
+   "leaseSha256": "c10a6ed681bb34bdfc178a9564b4491f79a3ded3f6f54cc55d9ffd86d3e68fe3"
+  },
+  {
+   "session": "20261219T033506Z-umm-0.31.1-black-tentacles-interrupted",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-interrupted-recording",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-interrupted-predicate",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-interrupted-setup",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-interrupted-too-early",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T033519Z-ce2e16b20ee3478fa426bc172a6cf945",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "d1fe9a9eb9222a015af2a7dd769128961d848a4e561acf6397af573fe5dfca12",
+   "leaseSha256": "35b5cba8330a7543b0ef0e542ce791cfac3bce1751c9f4db07f8776ccf1957a2"
+  },
+  {
+   "session": "20261219T034218Z-umm-0.31.1-black-tentacles-mode-end",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-black-tentacles-mode-end",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T034231Z-31d5934d0ca942b9b2e1699c9e999845",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "1d32013cf636966ec12687a4b75f15bc44fa88411b3f2edb38dea0792ff3b27c",
+   "leaseSha256": "f04befd30a10946f9b7ea97b79446eccb00ac11c3b73804860d85d4e4cb5f06f"
+  },
+  {
+   "session": "20261219T034510Z-umm-0.31.1-black-tentacles-combat",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-black-tentacles-hands",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-automatic",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-dismissal",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-defences",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-black-tentacles-timing",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "06-black-tentacles-access",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T034522Z-97e827daf5ff4135894c5c8e7233e6ce",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "c3898a6ec5538cfb9284e1f92e00373ecbfed6b436fdfb58650e37601397e81a",
+   "leaseSha256": "b75a24bc358bbcfc41332ece2e92caf24bb040cb39187364d5763442a2d30e50"
+  },
+  {
+   "session": "20261219T040018Z-umm-0.31.1-black-tentacles-fields",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-black-tentacles-overlap",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-metamagic",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-highlight",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-icons",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T040031Z-c0340275dd29457382a7ce13d3b41ab2",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "16e3e631c5982ca9093d209cbc15c8b7901ce4a13bd056484c1a5d8f812fbcb9",
+   "leaseSha256": "3ab8ff8cdf408d3ce829790073c8a2a9aeefb4264dadddc0dab2465c82c955d2"
+  },
+  {
+   "session": "20261219T040956Z-umm-0.31.1-black-tentacles-choices",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-black-tentacles-choices",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-steps",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-collision",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T041010Z-3680bc94e607425fa9b48ac12cdfdf22",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "5899cbf4c1b138162ea06fa64c667c7fb05bd1e19eba7d0068cb4662edf4014f",
+   "leaseSha256": "950bbc9a8c5def3057ae2a7b0e7e51182fc9e190911077299c6910a03fc068b9"
+  },
+  {
+   "session": "20261219T041729Z-umm-0.31.1-black-tentacles-play",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-black-tentacles-acquisition",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-scenery",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-load",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-remainder",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T041742Z-fa04f83fb6e74adf8b74c87c89c42979",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "e3fb12f4dd9a4737bf72bdbb4e183361f84a9b1e3fa717d2a737d4ec2bd18098",
+   "leaseSha256": "6c88d23a16ef2a235259381896f3bc0252a6ebd3cfb69e1a1bceabe16fb444d0"
+  },
+  {
+   "session": "20261219T042713Z-umm-0.31.1-black-tentacles-owner-stack",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-black-tentacles-hands",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-black-tentacles-automatic",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-black-tentacles-access",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-black-tentacles-acquisition",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T042727Z-2cfc7f1bb2964010b58ce01581a845ba",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "4e1d2a97709ad2b4250e33ce08b1a52b1a518d77e8c41d3886141239ae3868b6",
+   "leaseSha256": "d54405f51837facdcb38a29f708d4950f35fdd1c4b344732314ecc9cdce0cb26"
+  },
+  {
+   "session": "20261219T043732Z-umm-0.31.1-black-tentacles-persistence",
+   "producerCommit": "2441bc200",
+   "packageSha256": "1574369351a38980fee7122afe1ea98efa95e9eb0885c210a413a590a9a181e8",
+   "launches": [
+    {
+     "label": "01-save",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "02-fresh-load",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "03-journeys",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "04-dispelled-journey",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "05-empty-save",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "06-empty-load",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "07-switch-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "08-loaded-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "09-routes-while-off",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "10-switch-on",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "11-on-again",
+     "verdict": "PASS",
+     "problems": []
+    },
+    {
+     "label": "12-routes-on-again",
+     "verdict": "PASS",
+     "problems": []
+    }
+   ],
+   "scenarioPassed": true,
+   "sessionStatus": "PASS",
+   "registryRestored": true,
+   "registryReadback": "verified",
+   "registryEqualsBackup": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "ownerSaveFilesCompared": 95,
+   "hostConflict": null,
+   "transactionSucceeded": true,
+   "ownership": "completed",
+   "lease": "runtime-20261219T043747Z-1710c3f24b3442449c70d6c3d8e5c2a7",
+   "leaseStatus": "Completed",
+   "leaseRecoveryRequired": false,
+   "sessionSummarySha256": "f6f4549b8071deeb99c68b8903ec66bc6d117024aeaa89ace6554d27c22f728c",
+   "leaseSha256": "ccd5549280a2930a9163a69f0110396747d22883ad3b1f2c559d4bdf5e7800ca"
   }
  ]
 }

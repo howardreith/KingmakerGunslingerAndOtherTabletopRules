@@ -1,15 +1,15 @@
 {
- "session": "20261218T153811Z-umm-0.31.1-black-tentacles-combat",
+ "session": "20261219T034510Z-umm-0.31.1-black-tentacles-combat",
  "verdict": "PASS",
- "producerCommit": "ab2a0f6dbc291a6f619f83a3ce741b1a5a888b32",
- "harnessDllSha256": "f8589c1387b0b5ccffcc81f2a9d9e39323c11991a69f1ccdaea7eb5c6fc8bf82",
+ "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
+ "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
  "launchSeconds": [
-  110,
-  134,
-  113,
-  206,
-  174,
-  71
+  120,
+  143,
+  123,
+  220,
+  192,
+  86
  ],
  "fixture": "Weapons, dice seeds, hit points, positions and brains are set by the fixture. Casts, attacks, escapes and dismissals are ordinary unit commands; the ally uses the action-bar slot's own click handler, the bandit its own brain. The two dispels trigger the native rule directly. Creatures are the game's own blueprints, chosen by their traits.",
  "scenes": {
@@ -22,7 +22,7 @@
      ],
      "result": "Success",
      "struck": true,
-     "standardCooldown": 4.28,
+     "standardCooldown": 4.3,
      "messages": []
     },
     "heldLongsword": {
@@ -33,7 +33,9 @@
      "result": "Success",
      "struck": true,
      "standardCooldown": 4.4,
-     "messages": []
+     "messages": [
+      "Black Tentacles grab Linzi (10 + 12 = 22 against CMD 9)."
+     ]
     },
     "heldTwoWeapons": {
      "holdsInTwoHands": false,
@@ -79,8 +81,8 @@
      "checks": 1,
      "check": {
       "event": "concentration",
-      "gameSeconds": 43249.611,
-      "frame": 4538,
+      "gameSeconds": 43247.042,
+      "frame": 4547,
       "turn": null,
       "unit": "caster",
       "spell": "Haste",
@@ -91,7 +93,7 @@
      },
      "checksForDamage": 0,
      "slotSpent": true,
-     "standardCooldown": 4.3,
+     "standardCooldown": 4.32,
      "stillHeld": true
     },
     "hasteSucceeds": {
@@ -99,8 +101,8 @@
      "checks": 1,
      "check": {
       "event": "concentration",
-      "gameSeconds": 43251.346,
-      "frame": 4593,
+      "gameSeconds": 43248.778,
+      "frame": 4601,
       "turn": null,
       "unit": "caster",
       "spell": "Haste",
@@ -119,8 +121,8 @@
      "checks": 1,
      "check": {
       "event": "concentration",
-      "gameSeconds": 43253.407,
-      "frame": 4655,
+      "gameSeconds": 43250.852,
+      "frame": 4665,
       "turn": null,
       "unit": "caster",
       "spell": "MagicMissile",
@@ -131,7 +133,7 @@
      },
      "checksForDamage": 1,
      "slotSpent": true,
-     "standardCooldown": 3.91,
+     "standardCooldown": 3.94,
      "stillHeld": true
     },
     "checksWhenFree": 0
@@ -148,8 +150,8 @@
     },
     "ally": {
      "times": [
-      43247.21,
-      43253.198
+      43247.274,
+      43253.263
      ],
      "success": [
       false,
@@ -174,7 +176,7 @@
      },
      "attempts": {
       "times": [
-       43263.683
+       43263.789
       ],
       "success": [
        false
@@ -196,7 +198,7 @@
      },
      "attempts": {
       "times": [
-       43268.842
+       43268.973
       ],
       "success": [
        false
@@ -209,7 +211,7 @@
    "dismissal": {
     "controlBefore": false,
     "controlAfterOneCast": 41.28,
-    "controlAfterTwoCasts": 41.3,
+    "controlAfterTwoCasts": 41.27,
     "controlStatuses": 1,
     "canTarget": {
      "insideBoth": true,
@@ -236,9 +238,11 @@
      "nearerFieldEnded": true,
      "otherFieldLives": true,
      "terrainStatusesOnTheAlly": 1,
-     "control": 32.26
+     "control": 32.25
     },
     "stale": {
+     "sharingTheSpot": 2,
+     "aimedAt": "the newer",
      "result": "Interrupt",
      "standardCooldown": 0.0,
      "otherFieldLives": true
@@ -266,8 +270,8 @@
      "stillHeldAfterTheBuff": true,
      "attempt": {
       "event": "break-free",
-      "gameSeconds": 43243.85,
-      "frame": 4322,
+      "gameSeconds": 43243.798,
+      "frame": 4376,
       "turn": null,
       "unit": "ally",
       "resolved": true,
@@ -281,7 +285,7 @@
       "Success": true,
       "Automatic": true
      },
-     "standardCooldown": 5.97,
+     "standardCooldown": 5.96,
      "heldAfterwards": false
     },
     "freedomAtMaintenance": {
@@ -421,8 +425,8 @@
     },
     "lethal": {
      "blueprint": "BanditLeader",
-     "race": "HalflingRace",
-     "constitution": 14,
+     "race": "DwarfRace",
+     "constitution": 16,
      "aliveBefore": true,
      "hitPointsAfter": -4,
      "dead": true,
@@ -433,8 +437,8 @@
     },
     "lethalFerocious": {
      "blueprint": "BanditLeader",
-     "race": "ElfRace",
-     "constitution": 12,
+     "race": "HumanRace",
+     "constitution": 16,
      "aliveBefore": true,
      "hitPointsAfter": -4,
      "dead": false,
@@ -456,7 +460,7 @@
       "allyHeld": true,
       "dismissOffered": false
      },
-     "endedAfterDeadlineMs": 2.0,
+     "endedAfterDeadlineMs": 4.0,
      "dice": 7
     }
    }
@@ -486,18 +490,18 @@
     },
     "doubleClick": {
      "attempts": 1,
-     "standardCooldown": 4.97
+     "standardCooldown": 4.93
     },
     "delayed": {
      "delays": 3,
      "openedAt": [
-      0.016,
-      9.233,
-      15.233,
-      21.233,
-      27.233,
-      33.233,
-      39.233
+      0.034,
+      9.2,
+      15.2,
+      21.2,
+      27.2,
+      33.2,
+      39.2
      ],
      "onTheCastersTurn": [
       false,

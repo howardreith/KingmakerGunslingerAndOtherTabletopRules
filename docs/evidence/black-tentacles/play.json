@@ -1,27 +1,27 @@
 {
- "session": "20261218T145912Z-umm-0.31.1-black-tentacles-play",
+ "session": "20261219T041729Z-umm-0.31.1-black-tentacles-play",
  "verdict": "PASS",
- "producerCommit": "ab2a0f6dbc291a6f619f83a3ce741b1a5a888b32",
- "harnessDllSha256": "585f8384cbe5c04e8cd003a1b914faf8ea87f38aaf7a512b5ff55ecb265fe90b",
+ "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
+ "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
  "launches": [
   [
    "01-black-tentacles-acquisition",
-   105,
+   135,
    "PASS"
   ],
   [
    "02-black-tentacles-scenery",
-   89,
+   101,
    "PASS"
   ],
   [
    "03-black-tentacles-load",
-   136,
+   158,
    "PASS"
   ],
   [
    "04-black-tentacles-remainder",
-   158,
+   165,
    "PASS"
   ]
  ],
@@ -114,21 +114,24 @@
      "scrollsSpent": 1,
      "castsFromTheMenu": 0,
      "deviceRolls": 0,
-     "known": true
+     "known": true,
+     "nominated": "Tentacle Scribe"
     },
     "wizardInventory": {
      "reader": "Tentacle Scribe",
      "offered": true,
      "scrollsSpent": 0,
      "castsFromTheMenu": 0,
-     "deviceRolls": 0
+     "deviceRolls": 0,
+     "nominated": "Tentacle Scribe"
     },
     "nativeAimedInventory": {
      "reader": "Tentacle Scribe",
      "offered": true,
      "scrollsSpent": 0,
      "castsFromTheMenu": 0,
-     "deviceRolls": 0
+     "deviceRolls": 0,
+     "nominated": "Tentacle Scribe"
     },
     "wizardBelt": {
      "reader": "Tentacle Scribe",
@@ -136,30 +139,99 @@
      "fields": 1,
      "casterLevel": 7,
      "scrollsSpent": 1,
-     "deviceRolls": 0
+     "deviceRolls": 0,
+     "casters": [
+      "Tentacle Scribe"
+     ],
+     "device": null
     },
     "thiefBelt1": {
      "reader": "Tentacle Thief",
      "clicked": true,
      "fields": 0,
      "scrollsSpent": 0,
-     "deviceRolls": 1
+     "deviceRolls": 1,
+     "casters": [],
+     "device": {
+      "d20": 6,
+      "skill": 17,
+      "bonus": 0,
+      "total": 23,
+      "dc": 24,
+      "passed": false
+     }
     },
     "thiefBelt2": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 0,
+     "scrollsSpent": 0,
+     "deviceRolls": 1,
+     "casters": [],
+     "device": {
+      "d20": 3,
+      "skill": 17,
+      "bonus": 0,
+      "total": 20,
+      "dc": 24,
+      "passed": false
+     }
+    },
+    "thiefBelt3": {
      "reader": "Tentacle Thief",
      "clicked": true,
      "fields": 1,
      "casterLevel": 7,
      "scrollsSpent": 1,
-     "deviceRolls": 1
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 13,
+      "skill": 17,
+      "bonus": 0,
+      "total": 30,
+      "dc": 24,
+      "passed": true
+     }
     },
     "deviceFailureSeen": true,
+    "nativeForTheSoldier": {
+     "reader": "Tentacle Soldier",
+     "offered": true,
+     "scrollsSpent": 1,
+     "castsFromTheMenu": 1,
+     "deviceRolls": 0,
+     "nominated": "Tentacle Scholar"
+    },
     "soldierInventory": {
      "reader": "Tentacle Soldier",
      "offered": true,
+     "scrollsSpent": 1,
+     "castsFromTheMenu": 1,
+     "deviceRolls": 0,
+     "nominated": "Tentacle Scholar",
+     "casters": [
+      "Tentacle Scholar"
+     ]
+    },
+    "soldierAlone": {
+     "reader": "Tentacle Soldier",
+     "offered": false,
      "scrollsSpent": 0,
      "castsFromTheMenu": 0,
-     "deviceRolls": 0
+     "deviceRolls": 0,
+     "nominated": null
+    },
+    "soldierBelt": {
+     "reader": "Tentacle Soldier",
+     "clicked": false,
+     "fields": 0,
+     "scrollsSpent": 0,
+     "deviceRolls": 0,
+     "casters": [],
+     "device": null
     }
    }
   },
@@ -191,25 +263,25 @@
    "units": 27,
    "with0": {
     "frames": 300,
-    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0124,
-    "BlackTentaclesRuntime.Tick": 0.0028,
-    "totalMsPerFrame": 0.0151,
+    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0155,
+    "BlackTentaclesRuntime.Tick": 0.0047,
+    "totalMsPerFrame": 0.0202,
     "held": 0
    },
    "with1": {
     "frames": 300,
-    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0178,
-    "BlackTentaclesRuntime.Tick": 0.1733,
-    "BlackTentaclesView.LateUpdate": 0.9573,
-    "totalMsPerFrame": 1.1484,
-    "held": 2
+    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0247,
+    "BlackTentaclesRuntime.Tick": 0.2906,
+    "BlackTentaclesView.LateUpdate": 0.9989,
+    "totalMsPerFrame": 1.3142,
+    "held": 3
    },
    "with3": {
     "frames": 300,
-    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0204,
-    "BlackTentaclesRuntime.Tick": 0.2643,
-    "BlackTentaclesView.LateUpdate": 2.6269,
-    "totalMsPerFrame": 2.9116,
+    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0263,
+    "BlackTentaclesRuntime.Tick": 0.5078,
+    "BlackTentaclesView.LateUpdate": 2.806,
+    "totalMsPerFrame": 3.3402,
     "held": 4
    },
    "leftAfterThree": {
@@ -259,16 +331,16 @@
     "blueprint": "WolfSummon",
     "isSummoned": true,
     "held": true,
-    "dealt": 17
+    "dealt": 14
    },
    "besideAnEnemy": {
     "spentByWaiting": false,
     "enemyEngages": true,
     "blowsLeftBefore": 1,
-    "health": 289,
+    "health": 290,
     "provokes": false,
     "blowsLeftAfter": 1,
-    "healthAfter": 289,
+    "healthAfter": 290,
     "standardLeft": false
    },
    "fightEnds": {
@@ -278,7 +350,7 @@
    },
    "mobility": {
     "event": "break-free",
-    "gameSeconds": 43273.064,
+    "gameSeconds": 43273.604,
     "unit": "ally",
     "resolved": true,
     "ManeuverBonus": 6,
@@ -349,8 +421,8 @@
     "Spell": "Black Tentacles: Black tentacles fill a 20-foot radius with difficult terrain. They try to grapple every creature in the area, including your allies, when you cast the spell, at the start of each of your turns and whenever a creature enters.\nOne d20 + your caster level + 5 is compared with each creature's Combat Maneuver Defense, with another +5 against a creature already held. Each success deals 1d6 + 4 damage and holds the creature in place. A held creature can spend a standard action to break free with a grapple or Mobility check of at least 15 + your caster level. It can be grabbed again if it stays. You can end the spell early with Dismiss Black Tentacles.",
     "BreakFree": "Break Free: Spend a standard action to escape the Black Tentacles. You need at least 15 + the spell's caster level on a grapple check or a Mobility check, whichever gives you the better chance. If you succeed, you can still move this turn, but the ground stays difficult terrain.",
     "KeepStruggling": "Keep Breaking Free: In real time, use Break Free each time you have a standard action and no other attack or spell ordered. It switches off when you are free. In turn-based combat you always choose for yourself.",
-    "Dismiss": "Dismiss Black Tentacles: Spend a standard action to end one of your Black Tentacles. Point at the one you want gone. Where several overlap, the one whose center is nearest goes first. You must be able to speak.",
-    "Held": "Held by Black Tentacles: You can't move, use two-handed weapons, fight with two weapons or make attacks of opportunity. Casting a spell takes a concentration check (DC 15 + the tentacles' caster level + the spell's level). You take -4 Dexterity and -2 on attack rolls and on combat maneuvers other than grapples. The tentacles squeeze again at the start of each of their caster's turns. Use Break Free to try to escape.",
+    "Dismiss": "Dismiss Black Tentacles: Spend a standard action to end one of your Black Tentacles. Point at the one you want gone. Where several overlap, the one whose center is nearest is chosen. Where several lie on the same spot, move the pointer around their center to go through them. The chosen one lights up and shows its time. You must be able to speak.",
+    "Held": "Held by Black Tentacles: You can't move, use two-handed weapons, reload a firearm, fight with two weapons or make attacks of opportunity. Casting a spell takes a concentration check (DC 15 + the tentacles' caster level + the spell's level). You take -4 Dexterity and -2 on attack rolls and on combat maneuvers other than grapples. The tentacles squeeze again at the start of each of their caster's turns. Use Break Free to try to escape.",
     "Control": "Black Tentacles: Your Black Tentacles are still out. This shows when the last of them ends. Use Dismiss Black Tentacles to end one sooner.",
     "Terrain": "Black Tentacles - Difficult Terrain: Writhing tentacles cover this ground. Moving through it costs twice as much."
    },

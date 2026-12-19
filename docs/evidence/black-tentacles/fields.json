@@ -1,27 +1,27 @@
 {
- "session": "20261218T144459Z-umm-0.31.1-black-tentacles-fields",
+ "session": "20261219T040018Z-umm-0.31.1-black-tentacles-fields",
  "verdict": "PASS",
- "producerCommit": "ab2a0f6dbc291a6f619f83a3ce741b1a5a888b32",
- "harnessDllSha256": "585f8384cbe5c04e8cd003a1b914faf8ea87f38aaf7a512b5ff55ecb265fe90b",
+ "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
+ "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
  "launches": [
   [
    "01-black-tentacles-overlap",
-   89,
+   108,
    "PASS"
   ],
   [
    "02-black-tentacles-metamagic",
-   199,
+   213,
    "PASS"
   ],
   [
    "03-black-tentacles-highlight",
-   99,
+   127,
    "PASS"
   ],
   [
    "04-black-tentacles-icons",
-   78,
+   103,
    "PASS"
   ]
  ],
@@ -96,8 +96,8 @@
     "dealt": 1
    },
    "names": {
-    "850c6e8c-e54e-417d-9fdc-ab94cc91f032": "level 7",
-    "d51ea8e3-ba84-4106-ac29-8c18893604d9": "level 9"
+    "9b2fae3d-8fd4-41ae-9aff-f97d4d515a36": "level 7",
+    "d28056bb-6d17-4859-b283-eeae4e76a203": "level 9"
    }
   },
   "metamagic": {
@@ -274,7 +274,7 @@
      "pixels": 128
     },
     "Held": {
-     "key": "black-tentacles",
+     "key": "held-by-black-tentacles",
      "exact": true,
      "pixels": 128
     },
@@ -332,7 +332,23 @@
    "quickItemsGroupOpen": true,
    "beltSlotShownInGroup": true,
    "beltSlotReader": "Hedwirg",
-   "beltSlotItem": "KMG_Spells_BlackTentacles_Scroll"
+   "beltSlotItem": "KMG_Spells_BlackTentacles_Scroll",
+   "statuses": {
+    "whileHeld": {
+     "held": true,
+     "onTheGround": true,
+     "holdPaintings": 1,
+     "groundPaintings": 3,
+     "filmFrame": 76
+    },
+    "afterTheEscape": {
+     "held": false,
+     "onTheGround": true,
+     "holdPaintings": 0,
+     "groundPaintings": 3,
+     "filmFrame": 102
+    }
+   }
   }
  }
 }

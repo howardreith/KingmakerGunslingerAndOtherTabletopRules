@@ -1,22 +1,22 @@
 {
- "session": "20261218T145302Z-umm-0.31.1-black-tentacles-choices",
+ "session": "20261219T040956Z-umm-0.31.1-black-tentacles-choices",
  "verdict": "PASS",
- "producerCommit": "ab2a0f6dbc291a6f619f83a3ce741b1a5a888b32",
- "harnessDllSha256": "585f8384cbe5c04e8cd003a1b914faf8ea87f38aaf7a512b5ff55ecb265fe90b",
+ "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
+ "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
  "launches": [
   [
    "01-black-tentacles-choices",
-   139,
+   157,
    "PASS"
   ],
   [
    "02-black-tentacles-steps",
-   105,
+   104,
    "PASS"
   ],
   [
    "03-black-tentacles-collision",
-   109,
+   163,
    "PASS"
   ]
  ],
@@ -31,7 +31,7 @@
     "openGround": 2.04,
     "insideAndFree": 1.02,
     "heldMeanwhile": false,
-    "afterwards": 2.03
+    "afterwards": 2.04
    },
    "invisible": {
     "held": true,
@@ -51,7 +51,7 @@
     "difference": 5,
     "attempt": {
      "event": "break-free",
-     "gameSeconds": 43261.778,
+     "gameSeconds": 43261.842,
      "unit": "object-1",
      "resolved": true,
      "ManeuverBonus": -58,
@@ -126,6 +126,12 @@
    "allyHeld": true
   },
   "collision": {
+   "roads": {
+    "classFeature": "WizardFeatSelection",
+    "archetype": "ArcaneBomberArchetype",
+    "archetypeFeature": "OppositionSchoolSelection",
+    "creatureClass": "DragonClass"
+   },
    "before": {
     "state": "available",
     "open": true,
@@ -144,7 +150,73 @@
     "casterMayCast": true,
     "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
     "allyStillHeld": true,
-    "othersSpellUntouched": true
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
+   },
+   "childTheParentDoesNotOffer": {
+    "state": "available",
+    "open": true,
+    "listEntries": 8,
+    "links": 8,
+    "choices": 2,
+    "stockRows": 1,
+    "casterMayCast": true,
+    "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+    "allyStillHeld": true,
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
+   },
+   "namedButNotGranted": {
+    "state": "available",
+    "open": true,
+    "listEntries": 8,
+    "links": 8,
+    "choices": 2,
+    "stockRows": 1,
+    "casterMayCast": true,
+    "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+    "allyStillHeld": true,
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
+   },
+   "onlyForCreatures": {
+    "state": "available",
+    "open": true,
+    "listEntries": 8,
+    "links": 8,
+    "choices": 2,
+    "stockRows": 1,
+    "casterMayCast": true,
+    "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+    "allyStillHeld": true,
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
+   },
+   "anotherThingOfTheName": {
+    "state": "available",
+    "open": true,
+    "listEntries": 8,
+    "links": 8,
+    "choices": 2,
+    "stockRows": 1,
+    "casterMayCast": true,
+    "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+    "allyStillHeld": true,
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
+   },
+   "aLongerName": {
+    "state": "available",
+    "open": true,
+    "listEntries": 8,
+    "links": 8,
+    "choices": 2,
+    "stockRows": 1,
+    "casterMayCast": true,
+    "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+    "allyStillHeld": true,
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
    },
    "onAClassList": {
     "state": "stood aside",
@@ -156,9 +228,10 @@
     "casterMayCast": false,
     "reason": "Another mod adds its own Black Tentacles, so this version can't be cast.",
     "allyStillHeld": true,
-    "othersSpellUntouched": true
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
    },
-   "asAVariant": {
+   "asAnOfferedVariant": {
     "state": "stood aside",
     "open": false,
     "listEntries": 0,
@@ -168,9 +241,10 @@
     "casterMayCast": false,
     "reason": "Another mod adds its own Black Tentacles, so this version can't be cast.",
     "allyStillHeld": true,
-    "othersSpellUntouched": true
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
    },
-   "throughAFeature": {
+   "throughAClassFeature": {
     "state": "stood aside",
     "open": false,
     "listEntries": 0,
@@ -180,7 +254,21 @@
     "casterMayCast": false,
     "reason": "Another mod adds its own Black Tentacles, so this version can't be cast.",
     "allyStillHeld": true,
-    "othersSpellUntouched": true
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
+   },
+   "throughAnArchetype": {
+    "state": "stood aside",
+    "open": false,
+    "listEntries": 0,
+    "links": 0,
+    "choices": 0,
+    "stockRows": 1,
+    "casterMayCast": false,
+    "reason": "Another mod adds its own Black Tentacles, so this version can't be cast.",
+    "allyStillHeld": true,
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
    },
    "brokenHalfway": {
     "state": "failed",
@@ -192,7 +280,8 @@
     "casterMayCast": false,
     "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
     "allyStillHeld": true,
-    "othersSpellUntouched": true
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
    },
    "after": {
     "state": "available",
