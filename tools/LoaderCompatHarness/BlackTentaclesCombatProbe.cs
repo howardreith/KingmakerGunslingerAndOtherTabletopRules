@@ -79,6 +79,8 @@ namespace KmgLoaderCompatHarness
                 case "persist-empty-loaded": return TentaclePersistEmptyLoaded();
                 case "persist-dispelled": return TentaclePersistDispelled();
                 case "persist-routes": return TentaclePersistRoutes();
+                case "persist-orphan": return TentaclePersistOrphan();
+                case "persist-orphan-loaded": return TentaclePersistOrphanLoaded();
                 case "market": return TentacleMarket();
                 case "persist-setup": return TentaclePersistSetup();
                 case "persist-after-save": return TentaclePersistAfterSave();

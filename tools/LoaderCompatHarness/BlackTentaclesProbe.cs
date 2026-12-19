@@ -20,6 +20,7 @@ using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
 using Kingmaker.View;
 using Kingmaker.Visual.FogOfWar;
@@ -89,7 +90,10 @@ namespace KmgLoaderCompatHarness
             };
             predicted = -1;
             patch(world, "RollD20", "BeforeField", "AfterField");
+            defenseInProgress = runtime.GetProperty("DefenseInProgress", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+            if (defenseInProgress == null) throw new MissingMemberException(runtime.FullName, "DefenseInProgress");
             patch(runtime, "Defense", null, "AfterDefense");
+            patch(typeof(Kingmaker.RuleSystem.Rules.RuleCalculateCMD), "OnTrigger", null, "AfterDefenseRule");
             patch(world, "Check", "BeforeCheck", "AfterCheck");
             patch(world, "Grab", null, "AfterGrab");
             patch(world, "Tighten", null, "AfterTighten");
@@ -104,6 +108,41 @@ namespace KmgLoaderCompatHarness
             patch(typeof(Kingmaker.RuleSystem.Rules.Abilities.RuleCheckConcentration), "OnTrigger", "BeforeAnyConcentration", "AfterConcentration");
             patch(runtime.Assembly.GetType("KingmakerGunslinger.Diagnostics.NativeCombatLog", true), "Publish", "BeforeMessage", null);
             patch(runtime.Assembly.GetType("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesPointer", true), "get_Chosen", "BeforeAim", null);
+            patch(typeof(UnitUseAbility), "OnAction", "BeforeAct", "AfterAct");
+            patch(typeof(Kingmaker.Controllers.Units.UnitActionController), "UpdateCooldowns", "BeforePay", "AfterPay");
+        }
+
+        // One watched creature's orders of one ability: what the engine does to them, step by step.
+        internal static UnitEntityData WatchedUnit;
+        internal static BlueprintAbility WatchedAbility;
+        internal static Func<int> WatchedGeneration;
+        private static PropertyInfo defenseInProgress;
+        private static string defenseAttacker;
+
+        internal static void Command(string moment, UnitCommand command)
+        {
+            var use = command as UnitUseAbility;
+            if (WatchedUnit == null || use == null || !ReferenceEquals(command.Executor, WatchedUnit) || !ReferenceEquals(use.Spell.Blueprint, WatchedAbility)) return;
+            JObject row = Add("command", null, command.Executor.UniqueId);
+            row["moment"] = moment;
+            row["order"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(command);
+            row["ticks"] = Game.Instance.TimeController.GameTime.Ticks;
+            row["started"] = command.IsStarted;
+            row["acted"] = command.IsActed;
+            row["finished"] = command.IsFinished;
+            row["result"] = command.Result.ToString();
+            row["holdGeneration"] = WatchedGeneration == null ? 0 : WatchedGeneration();
+            row["standardCooldown"] = Math.Round(command.Executor.CombatState.Cooldown.StandardAction, 3);
+            row["hasStandard"] = command.Executor.HasStandardAction();
+        }
+        private static void BeforeAct(UnitUseAbility __instance) { Command("acts", __instance); }
+        private static void AfterAct(UnitUseAbility __instance) { Command("has acted", __instance); }
+        private static void BeforePay(UnitCommand __0) { Command("before the price", __0); }
+        private static void AfterPay(UnitCommand __0) { Command("paid", __0); }
+        // The real initiator of the rule that asks for the creature's defense, not what a helper would name.
+        private static void AfterDefenseRule(Kingmaker.RuleSystem.Rules.RuleCalculateCMD __instance)
+        {
+            if (ReferenceEquals(defenseInProgress.GetValue(null, null), __instance)) defenseAttacker = __instance.Initiator == null ? null : __instance.Initiator.UniqueId;
         }
 
         // The game writes its pointer position anew from the real mouse in every frame, so a value set once would not last.
@@ -115,6 +154,9 @@ namespace KmgLoaderCompatHarness
 
         internal static void Remove()
         {
+            WatchedUnit = null;
+            WatchedAbility = null;
+            WatchedGeneration = null;
             if (harmony != null) harmony.UnpatchAll(Id);
             harmony = null;
         }
@@ -186,13 +228,13 @@ namespace KmgLoaderCompatHarness
         }
         private static void AfterField(int __result) { Add("field-die", null, null)["natural"] = __result; }
         private static void AfterDefense(int __result) { defense = __result; }
-        private static void BeforeCheck() { defense = int.MinValue; }
+        private static void BeforeCheck() { defense = int.MinValue; defenseAttacker = null; }
         private static void AfterCheck(object __0, string __1, int __2, bool __3, bool __result)
         {
             JObject row = Add("check", __0, __1);
             row["dieUsed"] = __2;
             row["maintaining"] = __3;
-            if (defense != int.MinValue) row["cmd"] = defense;
+            if (defense != int.MinValue) { row["cmd"] = defense; row["attacker"] = defenseAttacker; }
             row["success"] = __result;
         }
         private static void AfterGrab(object __0, string __1, int __2, bool __result) { JObject row = Add("grab", __0, __1); row["generation"] = __2; row["applied"] = __result; }

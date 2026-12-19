@@ -456,6 +456,11 @@
               "scene": "persist-routes",
               "expect": "off"
             }
+          },
+          {
+            "op": "saveGame",
+            "label": "bt3",
+            "timeoutSeconds": 120
           }
         ]
       },
@@ -558,6 +563,46 @@
         ]
       },
       "harness": {
+        "save": "$written:bt3",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "bt3"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-persist-routes",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 400,
+            "invariants": {
+              "scene": "persist-routes",
+              "expect": "on"
+            }
+          }
+        ]
+      },
+      "conditions": {
+        "holdClockUntilObserved": "true"
+      }
+    },
+    {
+      "label": "caster-lost",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
         "save": "$written:bt1",
         "steps": [
           {
@@ -577,12 +622,78 @@
           },
           {
             "op": "kmgDeedLifecycle",
-            "label": "black-tentacles-persist-routes",
+            "label": "black-tentacles-persist-orphan",
             "match": "blackTentaclesCombat",
-            "timeoutSeconds": 400,
+            "timeoutSeconds": 200,
             "invariants": {
-              "scene": "persist-routes",
-              "expect": "on"
+              "scene": "persist-orphan"
+            }
+          },
+          {
+            "op": "saveGame",
+            "label": "bt4",
+            "timeoutSeconds": 120
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-persist-written",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 120,
+            "invariants": {
+              "scene": "persist-written",
+              "save": "bt4",
+              "expect": "saved"
+            }
+          }
+        ]
+      },
+      "conditions": {
+        "holdClockUntilObserved": "true"
+      }
+    },
+    {
+      "label": "caster-lost-load",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:bt4",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "bt4"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-persist-written",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 120,
+            "invariants": {
+              "scene": "persist-written",
+              "save": "bt4",
+              "expect": "loaded"
+            }
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-persist-orphan-loaded",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 300,
+            "invariants": {
+              "scene": "persist-orphan-loaded",
+              "save": "bt4"
             }
           }
         ]

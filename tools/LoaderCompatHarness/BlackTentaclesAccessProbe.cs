@@ -9,11 +9,35 @@ using Kingmaker.Blueprints.Classes.Spells;
 using Kingmaker.Blueprints.Items.Equipment;
 using Kingmaker.Blueprints.Loot;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.PubSubSystem;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.FactLogic;
+using Kingmaker.UnitLogic.Mechanics;
+using Kingmaker.UnitLogic.Mechanics.Actions;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Enums;
+using Kingmaker.Utility;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace KmgLoaderCompatHarness
 {
+    /// <summary>Tells of every combat maneuver the game resolves.</summary>
+    internal sealed class TentacleGrappleListener : IDisposable, IGlobalRulebookHandler<RuleCombatManeuver>, IRulebookHandler<RuleCombatManeuver>, IGlobalRulebookSubscriber
+    {
+        private readonly Action<RuleCombatManeuver> seen;
+        internal TentacleGrappleListener(Action<RuleCombatManeuver> then) { seen = then; EventBus.Subscribe(this); }
+        public void Dispose() { EventBus.Unsubscribe(this); }
+        public void OnEventAboutToTrigger(RuleCombatManeuver evt) { }
+        public void OnEventDidTrigger(RuleCombatManeuver evt) { seen(evt); }
+    }
+
     internal sealed partial class DeedLifecycleProbe
     {
         private const string TentacleAccess_ = "KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesAccess";
@@ -115,6 +139,41 @@ namespace KmgLoaderCompatHarness
             };
             BlueprintAbility foreign = imitate("BlackTentacles", "00000000000000000000000000b1ac01"), parent = imitate("OtherMod_Shapes", "00000000000000000000000000b1ac02");
             foreign.ComponentsArray = parent.ComponentsArray = new BlueprintComponent[0];
+            // What another mod would really write: the spell lays a field of the game's own kind, and the field grapples, crushes and holds.
+            BlueprintAbilityAreaEffect nativeField = ResourcesLibrary.GetBlueprints<BlueprintAbilityAreaEffect>().Where(value => value != null && value.Shape == AreaEffectShape.Cylinder && value.name.IndexOf("Grease", StringComparison.Ordinal) >= 0)
+                .OrderBy(value => value.AssetGuid, StringComparer.Ordinal).First();
+            BlueprintAbilityAreaEffect grabbing = UnityEngine.Object.Instantiate(nativeField);
+            grabbing.name = "BlackTentaclesArea";
+            typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any).SetValue(grabbing, "00000000000000000000000000b1ac03");
+            BlueprintBuff entangled = ResourcesLibrary.GetBlueprints<BlueprintBuff>().Where(value => value != null && value.ComponentsArray != null && value.ComponentsArray.Length == 1 && value.ComponentsArray[0] is AddCondition && ((AddCondition)value.ComponentsArray[0]).Condition == UnitCondition.CantMove)
+                .OrderBy(value => value.name.Length).ThenBy(value => value.AssetGuid, StringComparer.Ordinal).First();
+            Func<Kingmaker.ElementsSystem.GameAction[], Kingmaker.ElementsSystem.ActionList> list = actions => new Kingmaker.ElementsSystem.ActionList { Actions = actions };
+            var crush = ScriptableObject.CreateInstance<ContextActionDealDamage>();
+            crush.DamageType = new Kingmaker.RuleSystem.Rules.Damage.DamageTypeDescription { Type = Kingmaker.RuleSystem.Rules.Damage.DamageType.Direct };
+            crush.Value = new ContextDiceValue { DiceType = DiceType.D6, DiceCountValue = 1, BonusValue = 4 };
+            crush.Duration = new ContextDurationValue { DiceCountValue = 0, BonusValue = 0 };
+            var hold = ScriptableObject.CreateInstance<ContextActionApplyBuff>();
+            hold.Buff = entangled;
+            hold.DurationValue = new ContextDurationValue { Rate = DurationRate.Rounds, DiceType = DiceType.Zero, DiceCountValue = 0, BonusValue = 1 };
+            var grapple = ScriptableObject.CreateInstance<ContextActionCombatManeuver>();
+            grapple.Type = CombatManeuver.Grapple;
+            grapple.OnSuccess = list(new Kingmaker.ElementsSystem.GameAction[] { crush, hold });
+            var eachRound = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.Abilities.Components.AreaEffects.AbilityAreaEffectRunAction>();
+            eachRound.UnitEnter = list(new Kingmaker.ElementsSystem.GameAction[] { grapple });
+            eachRound.Round = list(new Kingmaker.ElementsSystem.GameAction[] { grapple });
+            eachRound.UnitExit = list(new Kingmaker.ElementsSystem.GameAction[0]);
+            eachRound.UnitMove = list(new Kingmaker.ElementsSystem.GameAction[0]);
+            grabbing.ComponentsArray = new BlueprintComponent[] { eachRound };
+            Func<BlueprintAbilityAreaEffect, BlueprintComponent[]> lays = area =>
+            {
+                var spawn = ScriptableObject.CreateInstance<ContextActionSpawnAreaEffect>();
+                spawn.AreaEffect = area;
+                spawn.DurationValue = new ContextDurationValue { Rate = DurationRate.Rounds, DiceType = DiceType.Zero, DiceCountValue = 0, BonusValue = 2 };
+                var run = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.Abilities.Components.AbilityEffectRunAction>();
+                run.Actions = list(new Kingmaker.ElementsSystem.GameAction[] { spawn });
+                return new BlueprintComponent[] { run };
+            };
+            BlueprintComponent[] genuine = lays(grabbing), slippery = lays(nativeField);
             typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).SetValue(foreign, typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).GetValue(stage.Spell));
             BlueprintSpellList wizard = ResourcesLibrary.TryGetBlueprint<BlueprintSpellList>("ba0401fdeb4062f40a7aa95b6f07fe89");
             BlueprintCharacterClass magus = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("45a4607686d96a1498891b3286121780");
@@ -143,6 +202,7 @@ namespace KmgLoaderCompatHarness
                 foreign.Parent = null;
                 foreign.name = "BlackTentacles";
                 foreign.Type = AbilityType.Spell;
+                foreign.ComponentsArray = new BlueprintComponent[0];
                 typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).SetValue(foreign, typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).GetValue(stage.Spell));
                 parent.ComponentsArray = new BlueprintComponent[0];
                 feature.ComponentsArray = featureBefore;
@@ -159,7 +219,34 @@ namespace KmgLoaderCompatHarness
                 UnityEngine.Object.Destroy(foreign);
                 UnityEngine.Object.Destroy(parent);
                 UnityEngine.Object.Destroy(creatureFeature);
+                UnityEngine.Object.Destroy(grabbing);
             });
+
+            // The imitation is the real thing: cast by the game's own rule, its field grapples, hurts and holds.
+            var works = new JObject();
+            row["theEquivalentCast"] = works;
+            foreign.ComponentsArray = genuine;
+            int hurt = stage.Main.Damage, grapples = 0;
+            using (new TentacleGrappleListener(rule => { if (rule.Type == CombatManeuver.Grapple && ReferenceEquals(rule.Target, stage.Main)) grapples++; }))
+            {
+                Ability lent = stage.Caster.Descriptor.AddFact<Ability>(foreign);
+                int strength = stage.Caster.Stats.AdditionalCMB.BaseValue;
+                stage.Caster.Stats.AdditionalCMB.BaseValue += 60;
+                Rulebook.Trigger(new RuleCastSpell(lent.Data, new TargetWrapper(stage.Main.Position)));
+                yield return Running("the other mod's own grapple", () => grapples > 0, 15);
+                yield return GameFrames(5);
+                stage.Caster.Stats.AdditionalCMB.BaseValue = strength;
+                works["grapples"] = grapples;
+                works["hurt"] = stage.Main.Damage > hurt;
+                works["holds"] = stage.Main.Buffs.Enumerable.Any(value => ReferenceEquals(value.Blueprint, entangled)) && !stage.Main.Descriptor.State.CanMove;
+                works["itsField"] = Game.Instance.State.AreaEffects.All.Count(area => ReferenceEquals(area.Blueprint, grabbing));
+                foreach (AreaEffectEntityData area in Game.Instance.State.AreaEffects.All.Where(area => ReferenceEquals(area.Blueprint, grabbing)).ToArray()) area.ForceEnd();
+                foreach (Buff buff in stage.Main.Buffs.Enumerable.Where(value => ReferenceEquals(value.Blueprint, entangled)).ToArray()) buff.Remove();
+                stage.Caster.Descriptor.RemoveFact(lent);
+                yield return Running("its field's end", () => Game.Instance.State.AreaEffects.All.All(area => !ReferenceEquals(area.Blueprint, grabbing)), 10);
+            }
+            Expect((int)works["grapples"] > 0 && (bool)works["hurt"] && (bool)works["holds"] && (int)works["itsField"] == 1, "the imitated equivalent does not do what the spell does");
+            foreign.ComponentsArray = new BlueprintComponent[0];
 
             foreach (object wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
             Expect(OnUnit(stage.Main, stage.Held) != null, "the fixture needs the ally held");
@@ -169,17 +256,23 @@ namespace KmgLoaderCompatHarness
             var cases = new Dictionary<string, Action>
             {
                 // No way to a player, or not this spell: named in the log, and nothing is withdrawn.
-                { "nameOnly", () => { } },
-                { "childTheParentDoesNotOffer", () => { foreign.Parent = parent; fourth.Spells.Add(parent); } },
-                { "namedButNotGranted", () => { var mention = ScriptableObject.CreateInstance<Kingmaker.Designers.Mechanics.Facts.AddCasterLevelForAbility>(); mention.Spell = foreign; give(feature, featureBefore, mention); } },
-                { "onlyForCreatures", () => { creatureFeature.ComponentsArray = new[] { grantOf() }; creatureLevel.Features.Add(creatureFeature); } },
-                { "anotherThingOfTheName", () => { foreign.Type = AbilityType.Special; give(feature, featureBefore, grantOf()); } },
-                { "aLongerName", () => { foreign.name = "BlackTentaclesSlam"; typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).SetValue(foreign, typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).GetValue(donor)); fourth.Spells.Add(foreign); } },
+                { "nameOnly", () => { foreign.ComponentsArray = genuine; } },
+                { "childTheParentDoesNotOffer", () => { foreign.ComponentsArray = genuine; foreign.Parent = parent; fourth.Spells.Add(parent); } },
+                { "namedButNotGranted", () => { foreign.ComponentsArray = genuine; var mention = ScriptableObject.CreateInstance<Kingmaker.Designers.Mechanics.Facts.AddCasterLevelForAbility>(); mention.Spell = foreign; give(feature, featureBefore, mention); } },
+                { "onlyForCreatures", () => { foreign.ComponentsArray = genuine; creatureFeature.ComponentsArray = new[] { grantOf() }; creatureLevel.Features.Add(creatureFeature); } },
+                { "anotherThingOfTheName", () => { foreign.ComponentsArray = genuine; foreign.Type = AbilityType.Special; give(feature, featureBefore, grantOf()); } },
+                { "aLongerName", () => { foreign.ComponentsArray = genuine; foreign.name = "BlackTentaclesSlam"; typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).SetValue(foreign, typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).GetValue(donor)); fourth.Spells.Add(foreign); } },
+                // Really offered to players, but not this spell: an empty blueprint of the name, and one whose field does something else.
+                { "inertOnAClassList", () => fourth.Spells.Add(foreign) },
+                { "inertAsAnOfferedVariant", () => { foreign.Parent = parent; var empty = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.Abilities.Components.AbilityVariants>(); empty.Variants = new[] { foreign }; parent.ComponentsArray = new BlueprintComponent[] { empty }; fourth.Spells.Add(parent); } },
+                { "inertThroughAClassFeature", () => give(feature, featureBefore, grantOf()) },
+                { "inertThroughAnArchetype", () => give(archetypeFeature, archetypeFeatureBefore, grantOf()) },
+                { "anotherFieldOnAClassList", () => { foreign.ComponentsArray = slippery; fourth.Spells.Add(foreign); } },
                 // A real equivalent with a real way to a player.
-                { "onAClassList", () => fourth.Spells.Add(foreign) },
-                { "asAnOfferedVariant", () => { foreign.Parent = parent; var variants = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.Abilities.Components.AbilityVariants>(); variants.Variants = new[] { foreign }; parent.ComponentsArray = new BlueprintComponent[] { variants }; fourth.Spells.Add(parent); } },
-                { "throughAClassFeature", () => give(feature, featureBefore, grantOf()) },
-                { "throughAnArchetype", () => give(archetypeFeature, archetypeFeatureBefore, grantOf()) },
+                { "onAClassList", () => { foreign.ComponentsArray = genuine; fourth.Spells.Add(foreign); } },
+                { "asAnOfferedVariant", () => { foreign.ComponentsArray = genuine; foreign.Parent = parent; var variants = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.Abilities.Components.AbilityVariants>(); variants.Variants = new[] { foreign }; parent.ComponentsArray = new BlueprintComponent[] { variants }; fourth.Spells.Add(parent); } },
+                { "throughAClassFeature", () => { foreign.ComponentsArray = genuine; give(feature, featureBefore, grantOf()); } },
+                { "throughAnArchetype", () => { foreign.ComponentsArray = genuine; give(archetypeFeature, archetypeFeatureBefore, grantOf()); } },
                 { "brokenHalfway", () => { library.BlueprintsByAssetId.Remove(foreign.AssetGuid); magusFourth.SpellLevel = 44; } }
             };
             foreach (KeyValuePair<string, Action> one in cases)
@@ -194,12 +287,13 @@ namespace KmgLoaderCompatHarness
                 JObject seen = Offered(stage.Spell);
                 stage.Book.Rest();
                 seen["casterMayCast"] = checker.CorrectCaster(stage.Caster);
-                seen["reason"] = checker.GetReason();
+                seen["reason"] = (bool)seen["casterMayCast"] ? null : checker.GetReason();
                 seen["allyStillHeld"] = OnUnit(stage.Main, stage.Held) != null;
-                seen["othersSpellUntouched"] = one.Key != "onAClassList" || fourth.Spells.Contains(foreign);
+                seen["othersSpellUntouched"] = !one.Key.EndsWith("nAClassList", StringComparison.Ordinal) || fourth.Spells.Contains(foreign);
                 seen["savedReferenceResolves"] = ReferenceEquals(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(stage.Spell.AssetGuid), stage.Spell) && stage.Book.IsKnown(stage.Spell);
                 row[one.Key] = seen;
-                bool stays = new[] { "nameOnly", "childTheParentDoesNotOffer", "namedButNotGranted", "onlyForCreatures", "anotherThingOfTheName", "aLongerName" }.Contains(one.Key);
+                bool stays = new[] { "nameOnly", "childTheParentDoesNotOffer", "namedButNotGranted", "onlyForCreatures", "anotherThingOfTheName", "aLongerName", "inertOnAClassList", "inertAsAnOfferedVariant", "inertThroughAClassFeature", "inertThroughAnArchetype",
+                    "anotherFieldOnAClassList" }.Contains(one.Key);
                 string state = stays ? "available" : one.Key == "brokenHalfway" ? "failed" : "stood aside";
                 Expect((string)seen["state"] == state && (bool)seen["open"] == stays && (bool)seen["casterMayCast"] == stays && (int)seen["listEntries"] == (stays ? (int)before["listEntries"] : 0) &&
                     (int)seen["links"] == (int)seen["listEntries"] && (int)seen["choices"] == (stays ? (int)before["choices"] : 0) && (int)seen["stockRows"] == 1 && (bool)seen["savedReferenceResolves"] && (bool)seen["othersSpellUntouched"], one.Key + ": the spell was offered or withdrawn wrongly");

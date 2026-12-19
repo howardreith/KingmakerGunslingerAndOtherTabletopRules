@@ -56,6 +56,24 @@ namespace KmgLoaderCompatHarness
         public void OnAbilityEffectAppliedToTarget(AbilityExecutionContext context, TargetWrapper target) { }
     }
 
+    /// <summary>Sets the seed right before the product's own cone rolls its two dice, so that a free shot does not misfire. Nothing else is altered.</summary>
+    internal static class TentacleCone
+    {
+        private const string Id = "kmg.loadercompat.blacktentacles.cone";
+        private static Harmony12.HarmonyInstance harmony;
+        private static int seed;
+
+        internal static void Install(MethodInfo target, int chosen)
+        {
+            seed = chosen;
+            harmony = Harmony12.HarmonyInstance.Create(Id);
+            harmony.Patch(target, new Harmony12.HarmonyMethod(typeof(TentacleCone).GetMethod("Before", BindingFlags.Static | BindingFlags.NonPublic)));
+        }
+
+        internal static void Remove() { if (harmony != null) harmony.UnpatchAll(Id); harmony = null; }
+        private static void Before() { UnityEngine.Random.InitState(seed); }
+    }
+
     internal sealed partial class DeedLifecycleProbe
     {
         private const string ControlType = "KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesControl";
@@ -127,12 +145,33 @@ namespace KmgLoaderCompatHarness
             Func<string, string, BlueprintAbility, bool, IEnumerable<object>> attempt = (label, kind, ability, interrupted) => AttemptShot(stage, witness, row, gunner, foe, label, kind, ability, interrupted);
             foreach (object wait in attempt("freeScatterShot", "Blunderbuss", scatter, false)) yield return wait;
             foreach (object wait in attempt("freeTargetingTorso", "Musket", torso, false)) yield return wait;
+            // Two more that fire the gun by themselves: the cone of a loaded Dragon's Breath Cartridge, and Stop Bleeding.
+            object cartridges = Product("KingmakerGunslinger.GunChemist.AlchemicalCartridgeRuntime").GetProperty("Blueprints", Any).GetValue(null, null);
+            BlueprintAbility dragon = (BlueprintAbility)Member(cartridges, "DragonsBreathCone"), cure = Blueprint<BlueprintAbility>("stopBleeding");
+            foreach (BlueprintAbility ability in new[] { dragon, cure }) if (gunner.Descriptor.Abilities.GetAbility(ability) == null) gunner.Descriptor.AddFact(ability);
+            tentacles.Own("the cone's dice", TentacleCone.Remove);
+            TentacleCone.Install(Product(ResolutionRuntimeType).GetMethod("Execute", Any), SeedD6Pair(4, 5));
+            foreach (object wait in attempt("freeDragonsBreath", "Blunderbuss", dragon, false)) yield return wait;
+            foreach (object wait in attempt("freeStopBleeding", "Musket", cure, false)) yield return wait;
             // The hold begins after the order and before the shot.
             foreach (object wait in attempt("holdBeginsAfterTheOrder", "Blunderbuss", scatter, true)) yield return wait;
             Expect(OnUnit(gunner, stage.Held) != null, "the fixture needs the gunslinger held");
             foreach (object wait in attempt("heldScatterShot", "Blunderbuss", scatter, false)) yield return wait;
             foreach (object wait in attempt("heldTargetingTorso", "Musket", torso, false)) yield return wait;
             foreach (object wait in attempt("heldPistolTargetingTorso", "Pistol", torso, false)) yield return wait;
+            foreach (object wait in attempt("heldDragonsBreath", "Blunderbuss", dragon, false)) yield return wait;
+            foreach (object wait in attempt("heldStopBleeding", "Musket", cure, false)) yield return wait;
+            foreach (object wait in attempt("heldPistolStopBleeding", "Pistol", cure, false)) yield return wait;
+            Expect(OnUnit(gunner, stage.Held) != null, "the fixture lost its hold");
+            yield return FieldsEnd(stage);
+            foreach (object wait in attempt("holdBeginsAfterTheConeIsOrdered", "Blunderbuss", dragon, true)) yield return wait;
+            foreach (string name in new[] { "freeDragonsBreath", "freeStopBleeding", "heldPistolStopBleeding" })
+                Expect((bool)row[name]["offered"] && (int)row[name]["roundsSpent"] == 1 && (double)row[name]["standardCooldown"] > 0 && (string)row[name]["result"] == "Success", name + ": a legal shot was not fired");
+            Expect((int)row["freeDragonsBreath"]["cones"] == 1 && (int)row["freeDragonsBreath"]["damageDealt"] > 0 && (bool)row["freeStopBleeding"]["bleedingEnded"] && (bool)row["heldPistolStopBleeding"]["bleedingEnded"], "the legal shots had no effect");
+            foreach (string name in new[] { "holdBeginsAfterTheConeIsOrdered", "heldDragonsBreath", "heldStopBleeding" })
+                Expect((bool)row[name]["offered"] == (name == "holdBeginsAfterTheConeIsOrdered") && (bool)row[name]["held"] && (int)row[name]["cones"] == 0 && (int)row[name]["damageDealt"] == 0 && (int)row[name]["roundsSpent"] == 0 && (int)row[name]["gritSpent"] == 0 &&
+                    (double)row[name]["standardCooldown"] == 0 && (string)row[name]["loadedAfter"] == (string)row[name]["loadedBefore"], name + ": a two-handed gun was fired, or its refusal cost something");
+            Expect(!(bool)row["heldStopBleeding"]["bleedingEnded"] && ((string)row["heldDragonsBreath"]["reason"]).Contains("two-handed") && ((string)row["heldStopBleeding"]["reason"]).Contains("two-handed"), "a refused shot had an effect, or does not say why");
             foreach (string name in new[] { "freeScatterShot", "freeTargetingTorso", "heldPistolTargetingTorso" })
                 Expect((bool)row[name]["offered"] && (int)row[name]["attacks"] > 0 && (int)row[name]["roundsSpent"] == 1 && (double)row[name]["standardCooldown"] > 0, name + ": a legal shot was not fired");
             foreach (string name in new[] { "holdBeginsAfterTheOrder", "heldScatterShot", "heldTargetingTorso" })
@@ -296,9 +335,17 @@ namespace KmgLoaderCompatHarness
             var row = new JObject { ["weapon"] = kind, ["ability"] = ability.name };
             rows[label] = row;
             ItemEntityWeapon weapon = Equip(gunner, Firearm(kind));
-            LoadRound(weapon);
+            bool cone = label.IndexOf("Cone", StringComparison.Ordinal) >= 0 || label.IndexOf("DragonsBreath", StringComparison.Ordinal) >= 0, cures = label.IndexOf("StopBleeding", StringComparison.Ordinal) >= 0;
+            if (cone) LoadDragonsBreath(weapon); else LoadRound(weapon);
             Ready(gunner);
             gunner.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
+            Vector3 stood = foe.Position;
+            Buff bleeding = null;
+            if (cures)
+            {
+                foe.Position = stage.Centre - stage.Away * 1.4f;
+                bleeding = foe.Descriptor.AddBuff(Blueprint<BlueprintBuff>("bleed"), gunner, TimeSpan.FromMinutes(5));
+            }
             yield return Running("the weapon in hand", WaitSeconds(0.6), 10);
             var data = new AbilityData(gunner.Descriptor.Abilities.GetAbility(ability));
             int loaded = (int)ItemProof(weapon)["loadedRounds"], grit = Grit(gunner);
@@ -306,6 +353,9 @@ namespace KmgLoaderCompatHarness
             row["held"] = OnUnit(gunner, stage.Held) != null;
             row["offered"] = data.IsAvailableForCast;
             row["reason"] = data.IsAvailableForCast ? null : data.GetUnavailableReason();
+            row["loadedBefore"] = LoadedWith(weapon);
+            long cones = Counter(ResolutionRuntimeType, "DragonsBreathCones");
+            int unhurt = foe.Damage;
             var slot = new MechanicActionBarSlotAbility { Unit = gunner, Ability = data };
             row["actionBarSlotActive"] = slot.IsPossibleActive;
             // The order is issued in any case: a refused one must be stopped by the engine, not by this test.
@@ -325,6 +375,30 @@ namespace KmgLoaderCompatHarness
             row["roundsSpent"] = loaded - (int)ItemProof(weapon)["loadedRounds"];
             row["gritSpent"] = grit - Grit(gunner);
             row["standardCooldown"] = Math.Round(gunner.CombatState.Cooldown.StandardAction, 2);
+            row["loadedAfter"] = LoadedWith(weapon);
+            row["cones"] = Counter(ResolutionRuntimeType, "DragonsBreathCones") - cones;
+            // The foe cannot be held, so in these moments only the cone can hurt it. A bleeding one bleeds, and is not counted.
+            row["damageDealt"] = cone ? foe.Damage - unhurt : 0;
+            if (!cures) yield break;
+            row["bleedingEnded"] = bleeding != null && !foe.Buffs.Enumerable.Contains(bleeding);
+            if (bleeding != null && foe.Buffs.Enumerable.Contains(bleeding)) bleeding.Remove();
+            foe.Position = stood;
+        }
+
+        private static void LoadDragonsBreath(ItemEntityWeapon weapon)
+        {
+            Type stateType = Product("KingmakerGunslinger.Firearms.FirearmState");
+            object round = Member(ProductStatic("KingmakerGunslinger.Reloading.ReloadAmmunitionProfileCatalog", "DragonsBreathCartridge"), "LoadedAmmunition");
+            object state = stateType.GetConstructors(Any).Single(constructor => constructor.GetParameters().Length == 4)
+                .Invoke(new[] { stateType.GetField("CurrentSchemaVersion", Any).GetValue(null), 1, round, Enum.Parse(Product("KingmakerGunslinger.Firearms.FirearmCondition"), "Normal") });
+            object service = ProductStatic("KingmakerGunslinger.Firearms.FirearmRuntimeState", "Service");
+            service.GetType().GetMethods(Any).Single(method => method.Name == "Set" && method.GetParameters().Length == 2).Invoke(service, new[] { (object)weapon, state });
+        }
+
+        private static string LoadedWith(ItemEntityWeapon weapon)
+        {
+            object profile = Product(ResolutionRuntimeType).GetMethod("LoadedProfile", Any).Invoke(null, new object[] { weapon });
+            return profile == null ? "empty" : Member(profile, "SourceKind").ToString();
         }
 
         // ---- R6-F2: two fields on exactly one spot ---------------------------------------------------------------------------
@@ -696,7 +770,7 @@ namespace KmgLoaderCompatHarness
             lost["checks"] = later.Count(value => (string)value["event"] == "check");
             lost["damageEvents"] = later.Count(value => (string)value["event"] == "dealt");
             lost["attackers"] = new JArray(later.Where(value => (string)value["event"] == "dealt").Select(value => (string)value["attacker"]).Distinct().Select(id => (object)(id == caster ? "the original caster" : id)).ToArray());
-            lost["defenseAskedFor"] = ((UnitEntityData)stage.Runtime.GetMethod("Attacker", Any).Invoke(null, new object[] { area })).UniqueId == caster ? "the original caster" : "another";
+            lost["defenseAskedFor"] = DefenseAskedFor(later, caster);
             lost["deadlineUnchanged"] = (long)TentacleTrace.Read(stage.State(area), "Deadline") == deadline;
             Expect(!(bool)lost["casterReferenceResolves"] && (bool)lost["engineNamesItAsTheOwner"] && (int)lost["checks"] > 16 && (int)lost["damageEvents"] > 0 && lost["attackers"].Count() == 1 && (string)lost["attackers"][0] == "the original caster" && (string)lost["defenseAskedFor"] == "the original caster" &&
                 (bool)lost["deadlineUnchanged"], "without its caster the field changed its name or time");
@@ -714,7 +788,7 @@ namespace KmgLoaderCompatHarness
             unnamed["checks"] = later.Count(value => (string)value["event"] == "check");
             unnamed["damageEvents"] = later.Count(value => (string)value["event"] == "dealt");
             unnamed["attackers"] = new JArray(later.Where(value => (string)value["event"] == "dealt").Select(value => (string)value["attacker"]).Distinct().Select(id => (object)(id == caster ? "the original caster" : id)).ToArray());
-            unnamed["defenseAskedFor"] = ((UnitEntityData)stage.Runtime.GetMethod("Attacker", Any).Invoke(null, new object[] { area })).UniqueId == caster ? "the original caster" : "another";
+            unnamed["defenseAskedFor"] = DefenseAskedFor(later, caster);
             unnamed["deadlineUnchanged"] = (long)TentacleTrace.Read(stage.State(area), "Deadline") == deadline;
             owner.SetValue(area.Context, kept);
             Expect(!(bool)unnamed["engineFindsTheCaster"] && (int)unnamed["checks"] > 16 && (int)unnamed["damageEvents"] > 0 && unnamed["attackers"].Count() == 1 && (string)unnamed["attackers"][0] == "the original caster" &&
@@ -723,6 +797,13 @@ namespace KmgLoaderCompatHarness
             lost["endedAfterDeadlineMs"] = Math.Round((Game.Instance.TimeController.GameTime.Ticks - deadline) / 10000.0);
             row["afterTheEnd"] = counts();
             Expect((int)row["afterTheEnd"]["meshes"] == 0 && (int)row["afterTheEnd"]["views"] == 0, "the crowd's picture left something behind");
+        }
+
+        /// <summary>The initiator of the game's own CMD rule in every one of these checks.</summary>
+        private static string DefenseAskedFor(JToken[] events, string caster)
+        {
+            string[] asked = events.Where(value => (string)value["event"] == "check" && value["cmd"] != null).Select(value => (string)value["attacker"]).Distinct().ToArray();
+            return asked.Length == 1 && asked[0] == caster ? "the original caster" : "another: " + string.Join(", ", asked);
         }
 
         /// <summary>How much of the mark over the chosen field lies under the names, icons and bars the game really draws over creatures now.</summary>

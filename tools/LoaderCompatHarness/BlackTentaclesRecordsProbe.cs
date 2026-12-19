@@ -238,6 +238,7 @@ namespace KmgLoaderCompatHarness
             bool on = Id("expect") == "on";
             var row = new JObject { ["spellIsOn"] = on };
             Record["routes"] = row;
+            HeldClock.Holding = false;
             Expect((bool)ProductStatic(TentacleAccess_, "Open") == on, "the spell's setting did not apply after the restart");
             scrollRows = row;
             scrollStarted = true;
@@ -250,8 +251,14 @@ namespace KmgLoaderCompatHarness
             scrollIntakeBuffs = game.State.Units.Where(unit => unit != null).Distinct().ToDictionary(unit => unit, BuffState);
             var scroll = (BlueprintItemEquipmentUsable)Member(Product(TentacleRuntime).GetProperty("Blueprints", Any).GetValue(null, null), "Scroll");
             UnitEntityData captive = CastMember(1), wizard = stage.Caster;
-            AreaEffectEntityData saved = stage.Fields.Single();
-            stage.Centre = saved.View.transform.position;
+            // The closed session saves again at its end; the next open one starts from that save, without the field that was dismissed.
+            AreaEffectEntityData saved = stage.Fields.SingleOrDefault();
+            if (saved != null) stage.Centre = saved.View.transform.position;
+            else { Vector3 direction; TentacleGround(stage.Main.Position, out stage.Centre, out direction); }
+            Expect((saved != null) != on, "the closed session needs the saved field, and the open one the closed session's own save");
+            JObject keptBefore = KeptScrolls();
+            row["scrollsAsLoaded"] = keptBefore;
+            Expect(keptBefore["belt"].Type == JTokenType.Object && (int)keptBefore["belt"]["beltSlotOfTheWizard"] >= 0 && (int)keptBefore["belt"]["count"] == 1 && keptBefore["stash"].Type == JTokenType.Object && (int)keptBefore["stash"]["count"] == 2, "the save did not keep the scrolls");
 
             // While the spell is off, the field of the save is served as before: a paid escape, then its caster's dismissal.
             if (!on)
@@ -308,7 +315,7 @@ namespace KmgLoaderCompatHarness
             if (stage.Fields.Length > 0) foreach (object wait in ClearField(stage)) yield return wait;
 
             // The scroll on the belt, and one copied into the book.
-            foreach (object wait in ScrollFromBelt(stage, scroll, wizard, "belt", row)) yield return wait;
+            foreach (object wait in ScrollFromBelt(stage, scroll, wizard, "belt", row, KeptScroll(BeltMark))) yield return wait;
             Expect((bool)row["belt"]["slotClicked"] == on && (int)row["belt"]["fields"] == (on ? 1 : 0) && (int)row["belt"]["scrollsSpent"] == (on ? 1 : 0), "the scroll on the belt did not follow the setting");
             if (stage.Fields.Length > 0) foreach (object wait in ClearField(stage)) yield return wait;
             BlueprintRace human = game.BlueprintRoot.Progression.CharacterRaces.First(race => race.name == "HumanRace");
@@ -316,9 +323,83 @@ namespace KmgLoaderCompatHarness
             UnitEntityData scribe = ScrollPartyMember("Tentacle Scribe", stage.Centre + Vector3.right * 9f, human, Gender.Male, wizardClass, Alignment.TrueNeutral, value => value.Descriptor.Stats.Intelligence.BaseValue = 18);
             ScrollLevel(scribe, wizardClass, 9, null, null);
             yield return GameSeconds(0.5);
-            foreach (object wait in ScrollFromInventory(stage, scroll, scribe, "copy", "CopyItem", row)) yield return wait;
+            foreach (object wait in ScrollFromInventory(stage, scroll, scribe, "copy", "CopyItem", row, KeptScroll(StashMark))) yield return wait;
             row["copy"]["known"] = scribe.Descriptor.DemandSpellbook(wizardClass).IsKnown(stage.Spell);
             Expect((bool)row["copy"]["known"] == on && (int)row["copy"]["scrollsSpent"] == (on ? 1 : 0), "copying the scroll did not follow the setting");
+            JObject keptAfter = KeptScrolls();
+            row["scrollsAfterwards"] = keptAfter;
+            if (!on) Expect(JToken.DeepEquals(keptBefore, keptAfter), "a refused scroll changed");
+            else Expect(keptAfter["belt"].Type == JTokenType.Null && (int?)keptAfter["stash"]?["count"] == 1 && (long)keptAfter["stash"]["charges"] == (long)keptBefore["stash"]["charges"], "reading and copying did not use up exactly one scroll each");
+        }
+
+        // ---- R6-F8: the caster no longer exists when the game is saved ---------------------------------------------------------
+
+        /// <summary>
+        /// The caster is destroyed by the game's own way while its field lasts, one round passes, and the game is saved. Then a fresh
+        /// process: no creature of the game is the caster, and the saved field alone can still name it.
+        /// </summary>
+        private IEnumerator<object> TentaclePersistOrphan()
+        {
+            Game game = Game.Instance;
+            TentacleStage stage = SavedStage();
+            OwnTentacleTrace();
+            AreaEffectEntityData area = stage.Fields.Single();
+            UnitEntityData caster = stage.Caster;
+            string id = caster.UniqueId;
+            long deadline = (long)TentacleTrace.Read(stage.State(area), "Deadline");
+            caster.Destroy();
+            yield return Until("the caster's removal", () => { game.IsPaused = false; return game.State.Units[id] == null; }, 10);
+            TentacleTrace.FieldSeeds.Enqueue(Seed(12));
+            yield return Until("a round without the caster", () => { game.IsPaused = false; return TraceCount("field-die", null) > 0; }, 15);
+            yield return GameFrames(5);
+            JObject row = Orphaned(area, id, deadline);
+            Record["afterTheRemoval"] = row;
+            Expect(!(bool)row["theGameStillHasTheCaster"] && (int)row["rounds"] == 1 && (int)row["checks"] > 0 && (int)row["damageEvents"] > 0 && (bool)row["everyCheckAskedForTheCaster"] && (bool)row["everyDamageEventNamesTheCaster"] && (bool)row["deadlineUnchanged"],
+                "without its caster the field changed its name or time");
+            Expect(!game.Player.IsInCombat && game.SaveManager.IsSaveAllowed(), "the game does not allow a save here");
+            game.IsPaused = true;
+        }
+
+        private JObject Orphaned(AreaEffectEntityData area, string caster, long deadline)
+        {
+            UnitEntityData named = area.Context.MaybeCaster;
+            JToken[] checks = TentacleTrace.Events.Where(value => (string)value["event"] == "check" && value["cmd"] != null).ToArray(), dealt = TentacleTrace.Events.Where(value => (string)value["event"] == "dealt").ToArray();
+            return new JObject
+            {
+                ["theGameStillHasTheCaster"] = Game.Instance.State.Units[caster] != null || Game.Instance.Player.AllCrossSceneUnits.Any(unit => unit.UniqueId == caster), ["theFieldNames"] = named == null ? null : named.CharacterName, ["itIsTheOriginalCaster"] = named != null && named.UniqueId == caster,
+                ["itIsInTheGame"] = named != null && named.IsInState, ["readyForRules"] = named != null && named.CombatState != null, ["rounds"] = TraceCount("field-die", null), ["checks"] = checks.Length, ["damageEvents"] = dealt.Length,
+                ["everyCheckAskedForTheCaster"] = checks.All(value => (string)value["attacker"] == caster), ["everyDamageEventNamesTheCaster"] = dealt.All(value => (string)value["attacker"] == caster), ["deadlineUnchanged"] = area.IsEnded || (long)TentacleTrace.Read(FieldState(area), "Deadline") == deadline
+            };
+        }
+
+        private object FieldState(AreaEffectEntityData area) { return Product(TentacleRuntime).GetMethod("FieldOf", Any).Invoke(null, new object[] { area }); }
+
+        private IEnumerator<object> TentaclePersistOrphanLoaded()
+        {
+            Game game = Game.Instance;
+            TentacleStage stage = SavedStage();
+            OwnTentacleTrace();
+            JObject before = JObject.Parse(File.ReadAllText(StateFile(Id("save"))));
+            string id = (string)before["fields"][0]["caster"];
+            long deadline = (long)before["fields"][0]["deadline"];
+            int round = (int)before["fields"][0]["round"];
+            AreaEffectEntityData area = stage.Fields.Single();
+            UnitEntityData captive = CastMember(1);
+            Record["asLoaded"] = Orphaned(area, id, deadline);
+            Record["theSameDeadlineAsSaved"] = (long)TentacleTrace.Read(stage.State(area), "Deadline") == deadline;
+            TentacleTrace.SteadyFieldSeed = Seed(12);
+            yield return Until("the first round after loading", () => { game.IsPaused = false; return TraceCount("field-die", null) > 0; }, 15);
+            yield return GameFrames(5);
+            JObject first = Orphaned(area, id, deadline);
+            Record["afterOneRound"] = first;
+            Expect(!(bool)first["theGameStillHasTheCaster"] && (bool)first["itIsTheOriginalCaster"] && !(bool)first["itIsInTheGame"] && (string)first["theFieldNames"] == TentacleCast[0] && (int)first["rounds"] == 1 && (int)first["checks"] > 0 && (int)first["damageEvents"] > 0 &&
+                (bool)first["everyCheckAskedForTheCaster"] && (bool)first["everyDamageEventNamesTheCaster"] && (bool)first["deadlineUnchanged"] && OnUnit(captive, stage.Held) != null, "after loading, a field without its caster attacks in another name, or not as before");
+            yield return Until("the field's own end", () => { game.IsPaused = false; return stage.Fields.Length == 0; }, 60);
+            JObject last = Orphaned(area, id, deadline);
+            last["endedAfterDeadlineMs"] = Math.Round((game.TimeController.GameTime.Ticks - deadline) / 10000.0);
+            Record["atTheEnd"] = last;
+            Expect((int)last["rounds"] == 6 - round && (bool)last["everyCheckAskedForTheCaster"] && (bool)last["everyDamageEventNamesTheCaster"] && (double)last["endedAfterDeadlineMs"] >= 0 && (double)last["endedAfterDeadlineMs"] < 200 && OnUnit(captive, stage.Held) == null,
+                "the loaded field without its caster did not keep its rounds, its name and its deadline");
         }
 
         // ---- R6-F3: the supplier's one batch, by real purchases across saves and the setting ---------------------------------------

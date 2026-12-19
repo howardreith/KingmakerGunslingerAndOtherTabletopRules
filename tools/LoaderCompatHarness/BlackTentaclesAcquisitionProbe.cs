@@ -228,12 +228,12 @@ namespace KmgLoaderCompatHarness
             Game.Instance.ClickEventsController.ClearPointerMode();
         }
 
-        private IEnumerable<object> ScrollFromInventory(TentacleStage stage, BlueprintItemEquipmentUsable scroll, UnitEntityData reader, string name, string entry, JObject rows)
+        private IEnumerable<object> ScrollFromInventory(TentacleStage stage, BlueprintItemEquipmentUsable scroll, UnitEntityData reader, string name, string entry, JObject rows, ItemEntity kept = null)
         {
             var row = new JObject { ["reader"] = reader.CharacterName };
             rows[name] = row;
             ClearCooldown(reader);
-            ItemEntity item = NewScroll(scroll);
+            ItemEntity item = kept ?? NewScroll(scroll);
             foreach (object wait in OpenInventoryFor(reader, row)) yield return wait;
             InventorySlot slot = null;
             float sought = Time.realtimeSinceStartup;
@@ -262,16 +262,16 @@ namespace KmgLoaderCompatHarness
             row["deviceRolls"] = read.Count(value => (bool)value["useMagicDeviceRolled"]);
         }
 
-        private IEnumerable<object> ScrollFromBelt(TentacleStage stage, BlueprintItemEquipmentUsable scroll, UnitEntityData reader, string name, JObject rows)
+        private IEnumerable<object> ScrollFromBelt(TentacleStage stage, BlueprintItemEquipmentUsable scroll, UnitEntityData reader, string name, JObject rows, ItemEntityUsable kept = null)
         {
             var row = new JObject { ["reader"] = reader.CharacterName };
             rows[name] = row;
             SelectAsPlayer(reader);
             ClearCooldown(reader);
             yield return GameSeconds(0.4);
-            var item = (ItemEntityUsable)NewScroll(scroll);
-            UsableSlot quick = reader.Body.QuickSlots.First(slot => !slot.HasItem);
-            quick.InsertItem(item);
+            var item = kept ?? (ItemEntityUsable)NewScroll(scroll);
+            UsableSlot quick = kept == null ? reader.Body.QuickSlots.First(slot => !slot.HasItem) : reader.Body.QuickSlots.First(slot => slot.HasItem && ReferenceEquals(slot.Item, kept));
+            if (kept == null) quick.InsertItem(item);
             yield return GameSeconds(0.4);
             int held = Held(scroll), casts = scrollCasts.Casts.Count;
             ActionBarGroupSlot bar = null;
@@ -287,7 +287,7 @@ namespace KmgLoaderCompatHarness
             JToken[] seen = scrollCasts.Casts.Skip(casts).ToArray();
             row["deviceRolls"] = seen.Count(value => (bool)value["useMagicDeviceRolled"]);
             row["device"] = seen.Select(value => value["useMagicDevice"]).FirstOrDefault(value => value != null && value.Type == JTokenType.Object);
-            if (quick.HasItem && ReferenceEquals(quick.Item, item)) quick.RemoveItem();
+            if (kept == null && quick.HasItem && ReferenceEquals(quick.Item, item)) quick.RemoveItem();
             yield return GameSeconds(0.2);
         }
     }
