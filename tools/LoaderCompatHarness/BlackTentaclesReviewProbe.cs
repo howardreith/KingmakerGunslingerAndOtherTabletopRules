@@ -12,6 +12,7 @@ using Kingmaker.PubSubSystem;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.RuleSystem.Rules.Damage;
 using Kingmaker.UI.AbilityTarget;
 using Kingmaker.UI.ActionBar;
 using Kingmaker.UI.Tooltip;
@@ -34,17 +35,20 @@ using UnityEngine;
 namespace KmgLoaderCompatHarness
 {
     /// <summary>Counts what the engine itself reports: weapon attacks, saving throws, spell resistance, attacks of opportunity, and whom a spell was aimed at.</summary>
-    internal sealed class TentacleWitness : IDisposable, IGlobalRulebookHandler<RuleAttackWithWeapon>, IRulebookHandler<RuleAttackWithWeapon>, IGlobalRulebookHandler<RuleSavingThrow>,
+    internal sealed class TentacleWitness : IDisposable, IGlobalRulebookHandler<RuleAttackWithWeapon>, IRulebookHandler<RuleAttackWithWeapon>, IGlobalRulebookHandler<RuleDealDamage>, IRulebookHandler<RuleDealDamage>, IGlobalRulebookHandler<RuleSavingThrow>,
         IRulebookHandler<RuleSavingThrow>, IGlobalRulebookHandler<RuleSpellResistanceCheck>, IRulebookHandler<RuleSpellResistanceCheck>, IGlobalRulebookHandler<RuleSkillCheck>, IRulebookHandler<RuleSkillCheck>, IGlobalRulebookSubscriber, IApplyAbilityEffectHandler, IGlobalSubscriber
     {
         internal readonly List<RuleAttackWithWeapon> Attacks = new List<RuleAttackWithWeapon>();
+        internal readonly List<RuleDealDamage> Dealt = new List<RuleDealDamage>();
         internal readonly List<string> Saves = new List<string>(), Resistance = new List<string>(), AimedAt = new List<string>(), Skills = new List<string>();
         internal int Opportunity { get { return Attacks.Count(value => value.IsAttackOfOpportunity); } }
         internal TentacleWitness() { EventBus.Subscribe(this); }
         public void Dispose() { EventBus.Unsubscribe(this); }
-        internal void Clear() { Attacks.Clear(); Saves.Clear(); Resistance.Clear(); AimedAt.Clear(); }
+        internal void Clear() { Attacks.Clear(); Dealt.Clear(); Saves.Clear(); Resistance.Clear(); AimedAt.Clear(); }
         public void OnEventAboutToTrigger(RuleAttackWithWeapon evt) { }
         public void OnEventDidTrigger(RuleAttackWithWeapon evt) { Attacks.Add(evt); }
+        public void OnEventAboutToTrigger(RuleDealDamage evt) { }
+        public void OnEventDidTrigger(RuleDealDamage evt) { Dealt.Add(evt); }
         public void OnEventAboutToTrigger(RuleSavingThrow evt) { }
         public void OnEventDidTrigger(RuleSavingThrow evt) { Saves.Add(evt.Initiator.UniqueId); }
         public void OnEventAboutToTrigger(RuleSpellResistanceCheck evt) { }
@@ -355,7 +359,6 @@ namespace KmgLoaderCompatHarness
             row["reason"] = data.IsAvailableForCast ? null : data.GetUnavailableReason();
             row["loadedBefore"] = LoadedWith(weapon);
             long cones = Counter(ResolutionRuntimeType, "DragonsBreathCones");
-            int unhurt = foe.Damage;
             var slot = new MechanicActionBarSlotAbility { Unit = gunner, Ability = data };
             row["actionBarSlotActive"] = slot.IsPossibleActive;
             // The order is issued in any case: a refused one must be stopped by the engine, not by this test.
@@ -366,7 +369,6 @@ namespace KmgLoaderCompatHarness
                 row["startedBeforeTheHold"] = order.IsStarted;
                 row["actedBeforeTheHold"] = order.IsActed;
                 Conjure(stage, stage.Caster, stage.Centre, 20);
-                row["held"] = OnUnit(gunner, stage.Held) != null;
             }
             yield return Running(label, () => order.IsFinished && (order.ExecutionProcess == null || order.ExecutionProcess.IsEnded), 20);
             yield return Running("a moment more", WaitSeconds(1), 10);
@@ -377,8 +379,9 @@ namespace KmgLoaderCompatHarness
             row["standardCooldown"] = Math.Round(gunner.CombatState.Cooldown.StandardAction, 2);
             row["loadedAfter"] = LoadedWith(weapon);
             row["cones"] = Counter(ResolutionRuntimeType, "DragonsBreathCones") - cones;
-            // The foe cannot be held, so in these moments only the cone can hurt it. A bleeding one bleeds, and is not counted.
-            row["damageDealt"] = cone ? foe.Damage - unhurt : 0;
+            // The gunslinger's own damage only: the tentacles may hurt the same creature meanwhile.
+            row["damageDealt"] = cone ? witness.Dealt.Where(value => ReferenceEquals(value.Initiator, gunner) && ReferenceEquals(value.Target, foe)).Sum(value => value.Damage) : 0;
+            if (holdDuring) row["held"] = OnUnit(gunner, stage.Held) != null; // the field came a frame after it was conjured
             if (!cures) yield break;
             row["bleedingEnded"] = bleeding != null && !foe.Buffs.Enumerable.Contains(bleeding);
             if (bleeding != null && foe.Buffs.Enumerable.Contains(bleeding)) bleeding.Remove();
