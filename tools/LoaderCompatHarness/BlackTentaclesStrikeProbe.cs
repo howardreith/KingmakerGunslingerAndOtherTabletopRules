@@ -87,7 +87,12 @@ namespace KmgLoaderCompatHarness
             row["iterativePenalty"] = __instance.AttackBonusPenalty;
             row["additional"] = Attack.Executor.Stats.AdditionalAttackBonus.ModifiedValue;
             row["attackBonus"] = __instance.AttackRoll.AttackBonus;
-            if (WatchPistols != null) row["natural"] = (int)__instance.AttackRoll.Roll;
+            if (WatchPistols != null)
+            {
+                row["natural"] = (int)__instance.AttackRoll.Roll;
+                row["dexterity"] = Attack.Executor.Stats.Dexterity.ModifiedValue;
+                row["dexterityBonus"] = Attack.Executor.Stats.Dexterity.Bonus;
+            }
             row["result"] = __instance.AttackRoll.Result.ToString();
             row["sources"] = new JArray(__instance.AttackRoll.AttackBonusRule.BonusSources.Select(source => new JObject
             {
@@ -295,10 +300,16 @@ namespace KmgLoaderCompatHarness
                 bool held = (bool)hit["held"];
                 int originalDual = original["sources"].Where(s => (bool)s["dual"]).Sum(s => (int)s["value"]);
                 int dual = held && (string)hit["hand"] == "main" ? 0 : originalDual;
+                // A pistol also loses two points of ranged accuracy from the hold's -4 Dexterity.
+                int ranged = pistols && held ? -2 : 0;
+                if (pistols)
+                    Expect((int)hit["dexterity"] == (int)original["dexterity"] + 2 * ranged &&
+                        (int)hit["dexterityBonus"] == (int)original["dexterityBonus"] + ranged,
+                        label + ": incorrect Dexterity for the shot");
                 Expect((string)hit["weapon"] == (string)original["weapon"] && (int)hit["iterativePenalty"] == (int)original["iterativePenalty"] &&
                     (int)hit["additional"] == (int)original["additional"] - (held ? 2 : 0) &&
                     hit["sources"].Where(s => (bool)s["dual"]).Sum(s => (int)s["value"]) == dual &&
-                    (int)hit["attackBonus"] == (int)original["attackBonus"] - (held ? 2 : 0) + dual - originalDual,
+                    (int)hit["attackBonus"] == (int)original["attackBonus"] - (held ? 2 : 0) + ranged + dual - originalDual,
                     label + ": incorrect attack modifiers for strike " + hit["number"]);
             }
             if (pair && !windup)
