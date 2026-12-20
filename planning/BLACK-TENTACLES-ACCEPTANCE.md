@@ -4,7 +4,112 @@ Outcomes are defined in Section 10 of the [mission](BLACK-TENTACLES-MISSION.md).
 been observed; "D1 only" names a branch that rests on the domain tests alone. The
 evidence column says where each claim comes from, and the last column what it does not cover.
 
-## Candidate and evidence index
+## Owner corrections
+
+Round 8 accepted `3576d480b` and archived it at `d9aec3aa8`. The owner then asked about ordinary attacks in progress,
+two spell conflicts, settings and the two wording corrections. **E15 reproduced a defect on the old build.**
+E16–E18 test the first repairs on `bt-fix-9`. E18 found an additional penalty from Call of the Wild.
+**E19–E21 cover all changed branches on the corrected `bt-fix-10`.** E01–E14 still describe their original bytes. Unchanged areas such as saved scroll
+consumption and field persistence rely on that earlier evidence. No films or prior receipts were replaced.
+
+| Item | Identification |
+|---|---|
+| Final product for E19–E21 | `feb54c03fe741723e62e76c66cbe18da27073a62` |
+| Harness for E16–E21 | `5f95546ff6bf77c58c2f3a2e6a858de9ec82d413`, SHA-256 `13f514c289d839720e608d326ab1d6b23107e79d9a8d7a7daf348fe785b82aa1`. No harness, fixture, native assertions or manifest changes between the two builds |
+| E16–E18 interim product | `5f95546ff6bf77c58c2f3a2e6a858de9ec82d413`, package `KingmakerGunslinger-0.0.215-development-bt-fix-9-5f95546ff6bf.zip`, SHA-256 `451da622b27412fb71c4ca7d13f6bbc18c6d133fbd4eb35f322335b02e3ed953`. DLL SHA-256 `727bc30469b56067050b9047a7f1315443a7bf756100c24e2c59e65a9c3f8879`, MVID `7876332d-7701-49b4-acf5-0dc31d7bfdc1`. Receipt SHA-256 `543acfbe1ff5c14bf130e1e46dc8b7e26e4f13ed4b3f8c63f28cae1d74f52cf1` |
+| Development package | `KingmakerGunslinger-0.0.215-development-bt-fix-10-feb54c03fe74.zip`, SHA-256 `0677d04bed6d91b21367d881094d4d558a4e91e2ace7b2b9bc94ff428f818276` |
+| Mod DLL | SHA-256 `ee63d867159692ea58baed6345ba6f65cafbce03d0c952cc762a60fa4d63beb6`, MVID `999fe235-72cf-4dab-be8a-a0cdaf8ef31c` |
+| Adjacent development receipt | SHA-256 `27e37da1a5f0c6f88f15d31df6cef13e28945b63724de0125637294983725489`. All 16 inputs match the round 8 digest `9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4` |
+| E15 only | `bt-fix-8` from the index below. New harness `3cc2fd34f`, SHA-256 `980cbce3e470a319457ba80a6127bf0a5971aa8aede87bb97638b33028eb58f8` |
+| Development checks | `scripts/Invoke-KmgGate.ps1 -Filter black-tentacles` compiled production and passed 17/17 in 22.4 s. `scripts/test-domain.ps1 -SkipRepositoryValidation` with `KMG_TEST_FILTER=dual-pistols.plan;full-attack-reload` passed 14/14 in 0.73 s. The controller's submission gate is separate. |
+| Build | Same build command as below, changing the purpose to `bt-fix-9` and `bt-fix-10` in separate detached worktrees. The initial preflight for 9 stopped after 6.4 s before the mod was compiled because the ignored game paths were absent. Supplied the same local paths and pinned references. Validation, 17 selected spell tests, exact compilation, the separately bound loader test and packaging passed in 305.4 s and 316.0 s respectively. |
+| Runner | Same harness and session commands as below, each session's manifest and its own development purpose. Harness compiles took 7.32 s for E15 and 6.88 s for E16–E21. All ran in disposable copies on Kingmaker 2.1.7b and UMM 0.31.1. E18 and E19 also staged the same twelve owner mods. Their records list the versions. |
+
+| Key | Session | Fresh processes | Command including restoration | Result |
+|---|---|---|---|---|
+| [E15](../docs/evidence/black-tentacles/strike-baseline.json) | `20261220T195317Z-umm-0.31.1-black-tentacles-strikes` | strikes 129 s | 148.2 s | FAIL |
+| [E16](../docs/evidence/black-tentacles/strikes.json) | `20261220T200704Z-umm-0.31.1-black-tentacles-strikes` | strikes 101 s | 118.2 s | PASS |
+| [E17](../docs/evidence/black-tentacles/publication-recheck.json) | `20261220T200916Z-umm-0.31.1-black-tentacles-recheck` | collision 201 s, hands 102 s, attacks 154 s, choices 104 s | 578.8 s | PASS |
+| [E18](../docs/evidence/black-tentacles/strikes-owner-stack-failure.json) | `20261220T201912Z-umm-0.31.1-black-tentacles-recheck-stack` | strikes 131 s, access 79 s | 231.5 s | FAIL |
+| [E19](../docs/evidence/black-tentacles/strikes-owner-stack.json) | `20261220T202945Z-umm-0.31.1-black-tentacles-recheck-stack` | strikes 120 s, access 68 s | 207.9 s | PASS |
+| [E20](../docs/evidence/black-tentacles/strikes-final.json) | `20261220T203332Z-umm-0.31.1-black-tentacles-strikes` | strikes 115 s | 132.0 s | PASS |
+| [E21](../docs/evidence/black-tentacles/publication-final.json) | `20261220T203558Z-umm-0.31.1-black-tentacles-recheck` | collision 202 s, hands 103 s, attacks 158 s, choices 139 s | 620.1 s | PASS |
+
+Command durations are measured from the creation and last write of each private command log. The records include the
+manifest, compiled harness, launch identity and observation digests. Each transaction separately verified Steam Cloud
+disabled, registry backup and readback equality, unchanged installation and 95 protected saves, and a completed
+matching lease without recovery. These seven transactions are additional to the 141 through E03. The original failure and both stack and standalone outcomes are retained.
+
+### BT09 in real time
+
+The fixture gives the stationary fighter base attack bonus 7, increases the foe's hit points and sets opposing CMD
+modifiers so the fighter is held and its target resists. The fighter issues one ordinary `UnitAttack`. A separate wizard releases
+the prepared spell through `RuleCastSpell` on the chosen frame. This controls timing without injecting a grab,
+a weapon hit or a command cost. The engine determines the full attack, rolls and damage. Each timeline groups
+the native start, successful grab, `RuleAttackWithWeapon` and cooldown events under the same order ID.
+The fighter never moved, the target stayed conscious and in reach, and no observed hold lapsed before completion.
+
+- **E15.** The first greatsword strike resolved at 0.8211 s. A grab at 0.8895 s still allowed a start at 3.0150 s and a
+  second strike at 3.7914 s. The pair's grab at 0.8676 s allowed an off-hand start at 2.0031 s. Its weapon roll lost
+  the dual penalty. The wind-up cases also failed. The first observer compared a later greatsword modifier to an
+  already-held first strike in that wind-up case. Its extra modifier complaint was a test error. The illegal second
+  start and rule are directly recorded. E16 checks modifiers against the matching free strike and distinguishes a
+  waiting slot from an animation that actually started.
+- **E16.** Free controls made two greatsword strikes, three paired strikes and two longsword strikes. After the
+  greatsword's first hit or miss at 0.9965 s, the grab at 1.0922 s led to refusal at 3.0013 s. The paired attack
+  paid at 0.8094 s and was caught at 0.9028 s. The off hand never started. The second primary kept its 4 s slot
+  (4.0178 s) and rolled at +5 with −5 iterative and −2 held. The single longsword likewise kept both attacks,
+  with its later bonus falling from +7 to +5. Each order paid once at the first strike, setting the remaining
+  standard cooldown to six seconds less time elapsed.
+- **Wind-up.** A greatsword already swinging on a grab at 0.1246 s resolved at 0.8100 s with +10. Its next swing
+  was refused. The off hand started at 2.0239 s, was caught at 2.1180 s and resolved at 2.8033 s at +8,
+  retaining its −2 two-weapon and −2 hold modifiers. No case replaced the original command.
+
+### The second penalty with Call of the Wild
+
+E18 repeated the same timing controls with the owner's mods. The off hand stayed out after the grab, but the later
+primary rolled at +3 instead of +5 in both paired cases. The native bonus sources still included −2 from
+`TwoWeaponFightingBasicMechanics`. Spell access passed in its separate process. The failure remains in the record.
+
+The installed Call of the Wild assembly matches the staged SHA-256 `4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915`.
+Its Harmony 1.2 prefix on `TwoWeaponFightingAttackPenalty.OnEventAboutToTrigger` runs at priority 800 and
+applies a modifier itself. E19 uses the same stack and observer with only the Black Tentacles penalty check
+ordered before that replacement. Both later primary rolls now show +5. A committed off-hand strike still
+receives the native two-weapon penalty and rolls at +8. The same eight checks passed standalone in E20.
+The records group all start and weapon events under their order. Times above are from E15–E16.
+A `waiting` entry is a deferred slot, with no matching active animation or weapon rule.
+
+### Final build timings
+
+Times are seconds after command start. Each row represents one full attack, with the first strike starting at zero.
+A weapon event records an attack even on a miss. The free controls had the same attack bonuses in E19 and E20.
+They were +12 then +7 for a single weapon and +10, +10, +5 for the pair.
+
+| Scene | Order ID | First weapon and only payment | Successful grab | Later starts and weapon events |
+|---|---:|---:|---:|---|
+| E19 greatsword | −442859520 | 0.9650 | 1.0457 | Refused at 3.0009 |
+| E19 pair | −855370752 | 0.7996 | 0.8671 | Skips off hand. Primary starts 4.0029, rolls +5 at 4.8010 |
+| E19 longsword | −1290991104 | 0.9896 | 1.0594 | Primary starts 3.0230, rolls +5 at 3.9606 |
+| E20 greatsword | −2108307712 | 1.0004 | 1.1045 | Refused at 3.0224 |
+| E20 pair | −2092143872 | 0.8007 | 0.8666 | Skips off hand. Primary starts 4.0332, rolls +5 at 4.8334 |
+| E20 longsword | 1767203072 | 0.7981 | 0.8661 | Primary starts 3.0004, rolls +5 at 3.7654 |
+
+In E19 the first greatsword wind-up was caught at 0.1337 s. It resolved at +10 at 0.9657 s and the second
+was refused. In the paired wind-up the off hand started at 2.0314 s before the grab at 2.0982 s. Its +8 attack
+occurred at 2.7993 s. The next primary started at 4.0311 s and rolled at +5. The E19 access control also
+found 13 lists with a single level-four entry each, including all five Call of the Wild additions.
+
+### Publication and settings
+
+E17 and E21 exercise the same foreign spell with two pairs of changes. Removing a movement-blocking buff leaves the
+player spell available. Applying that same buff suppresses publication. A conditional grant gated by a creature-only
+fact leaves casting available. Making that fact obtainable through the player feature suppresses it. Both positive and
+negative cases preserve the saved spell reference and active field. The existing inert, Grease, list, variant,
+class, archetype and rollback controls also ran. The fixture calls the settings formatter in the loaded product
+with synthetic blocked and failed startup inputs while publication remains pending. Both point to the mod log.
+Live publication states exercise the same formatter. The test checks the displayed text without damaging the installation.
+
+## Round 8 candidate and evidence index
 
 | Field | Value |
 |---|---|
@@ -14,7 +119,7 @@ evidence column says where each claim comes from, and the last column what it do
 | Package and DLL SHA-256 | `9c8cabf02f0b502391ce11cba206c0a70c8ea6bf66a0e0d306e05abd259df4d1` / `e1b5cd1157c76ab1e647690a13b40baf3cdb1170d8152342e2ff883b1442432a` |
 | Package purpose | `bt-fix-8` (development candidate, never a release) |
 | DLL MVID | `275aac9f-e286-49fb-922e-6dea46510a82` |
-| Later commits | Changes to the harness, offline tests and records only. Production code last changed at `dbb3eda97`. The manifests come from the developer tree and match the frozen producer. |
+| Changes through round 8 | Changes to the harness, offline tests and records only after `daeca8a7b`. Production code for that round last changed at `dbb3eda97`. The original manifests match the frozen producer. |
 | Development receipt | `bt-fix-8/daeca8a7bf82`, kept with the private package; SHA-256 `2856e54283b62f06e664d70ec64ab0bc09755df116f1de2a4cbfd2ff99b9071d` |
 | Private build references | 14 files of the installed game (`Assembly-CSharp.dll` `3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb`) and the pinned `UnityModManager.dll` and `0Harmony12.dll`. The receipt lists each digest; lines of "digest, two spaces, path", sorted by path, together have SHA-256 `9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4` |
 | Build command | `scripts/Build-Local.ps1 -DevelopmentPurpose bt-fix-8 -DevelopmentTestFilter "black-tentacles;loader.production-dll" -ReferenceBundleDir <private references> -LoaderReferenceDir <pinned loader>` |
@@ -50,7 +155,7 @@ they took 206, 374, 142, 867, 1,552, 545, 592, 499, 818, 559, 734, 686 and 693 s
 Each session ran separately under its own lease. The queue checked log text. Each timed child also recorded exit 0.
 The previous `bt-fix-7` set of 62 launches belongs to [round 7](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301#issuecomment-7861459636).
 
-For each of the 17 attempts on this build I matched the launch labels and requested harness steps to the manifests.
+For each of the 17 attempts on this build through round 8 I matched the launch labels and requested harness steps to the manifests.
 I checked the compiled and packaged DLLs, all 16 reference files, the admitted producer and each running game's
 loader identity, including the harness digest. E02 required the expected faults and clean second observations.
 All attempts, including the four failures, had equal registry backup and readback bytes, an unchanged owner installation
@@ -162,7 +267,9 @@ not, so a hold on one of those ends with no release event in the trace.
 ## Viewing guide
 
 Start with the [ten stills](../docs/evidence/black-tentacles/stills.jpg). The clips below are silent, 1280 × 720 at
-30 fps. They come from the sessions in this index. Timings use playback seconds. The first few frames of some scenes
+30 fps. All nine clips and the stills come from the `bt-fix-8` sessions in the round 8 index. The correction keeps
+the palette, motion and icon artwork. Check repeat at playing size and listen to the sounds in game.
+Timings use playback seconds. The first few frames of some scenes
 show the previous camera position. The two same-spot clips omit the opening tutorial panel.
 
 | Clip | What to look for |
@@ -196,7 +303,7 @@ candidate showed the missing behavior in the sessions named here. Where a fixtur
 | BT06 | Friendly fire and attribution | passed | E01: the ally and bystanders were treated like the foe; damage named the wizard. E05: the wizard was caught by its own field. E08: a summoned wolf was held and hurt like anyone. E12: behind a corner, behind a sealed wall and on a floor above, a creature inside the engine's own cylinder was neither told of the spell nor attacked; one that was missed was told. With the caster gone, also after a load, nobody else was named as the attacker (E12, E06) | - |
 | BT07 | Defenses | passed | D1. E01: current CMD, no save or resistance roll. E05: a natural 20 did nothing to a swarm, an incorporeal creature or Freedom of Movement. E13: no save and no resistance check against the tentacles, while a Fireball asked the same creature for both; two rounds of tentacles drew no blow from an armed enemy, the held ally's own throw did | - |
 | BT08 | Damage | passed | E01 recorded 26 damage events for 26 successes across 33 checks. E05 shows physical DR blocking a control blow and letting this damage through, plus lethal cleanup and survival below zero. The nonzero, non-metamagic sample from E01, E02, E04–E09 and E11 contains all values from 5 through 10. E12 and E06 track rule initiators through caster loss. | The prologue protects its own characters; their events read 0 and are not counted |
-| BT09 | Restrictions | passed | E01: no movement, -4 Dexterity, -2 attack, no opportunity attacks, all restored on release. E05: one-handed attacks work, a second weapon is left out, a greatsword is refused at no cost and works again afterwards. E09: invisibility gave +2 to the held creature and nothing to the free one. E12: held, Scatter Shot, the Dragon's Breath cone, a targeted musket shot and Stop Bleeding with a musket were refused at no cost, the first two also when ordered before the hold, and a loaded pistol fired its one round; no gun was reloaded, with Rapid Reload, Lightning Reload or Gun Twirling, while the same gunslinger did so when free or merely standing inside. E13: -2 on Trip, Bull Rush and Disarm, none on Grapple | E12 uses an uninfused cartridge. No separate infusion pool was measured. The held commands never reach the ordnance commit path (see decisions). |
+| BT09 | Restrictions | passed | E01: no movement, -4 Dexterity, -2 attack, no opportunity attacks, all restored on release. E05: one-handed attacks work, a second weapon is left out, a greatsword is refused at no cost and works again afterwards. E09: invisibility gave +2 to the held creature and nothing to the free one. E12: held, Scatter Shot, the Dragon's Breath cone, a targeted musket shot and Stop Bleeding with a musket were refused at no cost, the first two also when ordered before the hold, and a loaded pistol fired its one round; no gun was reloaded, with Rapid Reload, Lightning Reload or Gun Twirling, while the same gunslinger did so when free or merely standing inside. E13: -2 on Trip, Bull Rush and Disarm, none on Grapple E15 reproduced stale attacks. E18 exposed the extra stack penalty. E19 and E20 verify timed grabs, modifiers and single payment. E21 covers existing holds, firearm orders, reloads and turn-based controls. | E12 uses an uninfused cartridge. No separate infusion pool was measured. The held commands never reach the ordnance commit path (see decisions). |
 | BT10 | Concentration | passed | D1. E05: one check each at DC 25 (third level) and 23 (first level); failure by one lost the spell, success cast it; the engine's own check for damage stayed separate; none when free. E08: a first-level scroll against 23 and a spell-like ability of effective level 3 against 25, one check each; a potion, none | - |
 | BT11 | Paid escape | passed | E01: failure and success each spent one standard action; movement remained. E08: beside an armed enemy the escape drew no blow and waiting cost nothing. E12: tooltip and status showed 22 and 24 before anything was paid, the numbers the attempts then used; two creatures held at once read their own | - |
 | BT12 | Check choice | passed | D1: the two printed examples, the tie and three more pairs. E08: Mobility +25 was chosen and succeeded on a natural 1. E09: a dretch's own Escape Artist counted once in the comparison and once in the roll. One roll each time. E13: at equal bonuses one maneuver was rolled and no Mobility check | - |
@@ -215,21 +322,21 @@ candidate showed the missing behavior in the sessions named here. Where a fixtur
 | BT25 | Dispel and dismissal | passed | D1. E05: a failed native dispel changed nothing, a successful one ended everything; the caster ended the nearer of two fields for one standard action without provoking. E07: pointing at each of two fields marked that one alone. E10, with Call of the Wild: no command of this spell; Dismiss Spell ended exactly the marked field and its ground, for one standard action, and the last one left no hold, ground or status; an order whose field had ended cost nothing and took no other; another spell's area still went by the same command; another caster could not. E12: of two fields on exactly the same spot, each was chosen first in its own setup, without and with Call of the Wild (E10), for one standard action and no spell; the other stayed. E10: an order for a Grease that ended first was void and left the tentacles above it, and the other way around | Dismiss Spell refuses a spot where a creature stands; that mod's rule |
 | BT26 | Relocation and removal | passed | E01 shows three bystanders relocated 11.194 m beyond the edge. E05 covers walking out and lethal damage, E08 removal from play and E13 Dimension Door. E12 also releases the coil when another effect removes the restraint. | - |
 | BT27 | Expiry and cleanup | passed | D1. E01: ended 21 ms after the deadline; no hold, terrain, control or view remained. E04: no attack at or after the deadline. E08: after three and eight casts no mesh, material, object or view was left. E12: after a crowd nothing was left. E13: from the deadline of the governing field of two on, no check and no damage until the other field's own next round | Coincident pulse: D1 |
-| BT28 | Settings and saves | passed | E06 follows the prepared spell, party belt slot 1 and inventory stack of two by saved acquisition marks from bt1 through the OFF save bt3. OFF blocks new casting and copying at zero cost while the existing hold can be escaped and dismissed. After ON the prepared spell uses one slot, the belt scroll casts once and copying leaves one inventory scroll. E09 retains references and a live hold during suppression. | The supplier's saved stock is BT30 |
+| BT28 | Settings and saves | passed | E06 follows the prepared spell, party belt slot 1 and inventory stack of two by saved acquisition marks from bt1 through the OFF save bt3. OFF blocks new casting and copying at zero cost while the existing hold can be escaped and dismissed. After ON the prepared spell uses one slot, the belt scroll casts once and copying leaves one inventory scroll. E09 retains references and a live hold during suppression. E21 checks the settings text when startup ends before publication. | The supplier's saved stock is BT30 |
 | BT29 | Ordinary acquisition | passed | E05: Wizard, Sorcerer, Magus and every matching school list carry it once at level 4; lists that exclude conjuration do not. E08: Wizard, Sorcerer and Magus chose it in the game's level-up, prepared or knew it, and cast it for one slot through the game's own selection and ground click | - |
-| BT30 | Scrolls, vendors and optional lists | passed | E05 confirms level 4, CL 7 and 700 gp. E08 tests copying, belt casting, UMD success and failure, and simulated stock removal. E08 and E10 compare companion use with a native aimed scroll and a fighter alone. E10 adds five lists. E09 leaves publication open for inert namesakes on all four routes and a Grease field on a class list. Only the working imitation suppresses access through a list, offered variant, class grant or archetype grant. Partial publication rolls back. E14 buys two then three, verifies no refill, buys while OFF, and tests migration and unrelated goods. | Use from the inventory can't aim, as for every such scroll |
+| BT30 | Scrolls, vendors and optional lists | passed | E05 confirms level 4, CL 7 and 700 gp. E08 tests copying, belt casting, UMD success and failure, and simulated stock removal. E08 and E10 compare companion use with a native aimed scroll and a fighter alone. E10 adds five lists. E09 leaves publication open for inert namesakes on all four routes and a Grease field on a class list. The working imitation in E09 suppresses access through a list, offered variant, class grant or archetype grant. Partial publication rolls back. E14 buys two then three, verifies no refill, buys while OFF, and tests migration and unrelated goods. E21 distinguishes removal from application and unmet from obtainable prerequisites. E19 checks installed lists. | Use from the inventory can't aim, as for every such scroll |
 | BT31 | Metamagic | passed | E07: Extend 14 rounds, Maximize always 10, Empower one and a half times, Quicken a swift action, Reach farther, Heighten no change; the grapple die stayed free each time | Metamagic put on the spell by the fixture |
 | BT32 | Player information | passed | E01, E07 and E08: preview, action bar, status, log and texts match the rules; the aimed field alone is marked with its time. E07, E10: all nine objects carry exactly the [icons the owner chose](../docs/evidence/black-tentacles/ICON-OWNER-DECISION.md); the action bar shows the two escapes with different emblems, and a dismissal of this spell only without Call of the Wild. Film: the action bar. E12: fields on one spot are marked "1 of 2 here" and "2 of 2 here" with their time, and none of the names, icons and bars the game drew over the creatures covered the mark, with one standing at the centre. Break Free, its switch and the dismissal returned to the action bar at each of three holds. E07, E10: the bound legs show only while held, the ground's picture stays after an escape | - |
 | BT33 | Motion and transitions | passed | E01 shows distinct searching, grasping, tightening, release and ending, with the missed opponent unwrapped. E12 matches 25 holds to coils, shows all ten replacements and rebuilds 66 coil limbs for 22 holds during pause without new events. | The owner's own visual review |
 | BT34 | Visual readability | passed | Films: a dim hall, a bright slope (1.8 m within the field) with small, large and huge bodies, and indoor steps (0.8 m). E12: a crowded field | The owner's own visual review |
 | BT35 | Isolation and performance | passed | E08 measured 0.019, 1.249 and 4.0 ms per frame with zero, one and three fields among 27 creatures. After both three and eight casts, two reusable textures remained cached and counts of meshes, materials, objects and views returned to zero. The drawing check found no change to gameplay RNG. E12 measured 3.137 ms with 25 held. | One machine. Figures are the spell's own work only |
-| BT36 | Compatibility and restoration | passed | E10 adds Call of the Wild alone. E11 runs the twelve listed mods. E12 checks firearm neighbors and E09 checks alternate publication. E03 includes all restored attempts, including four failures on this producer. | Kingmaker Flight and Mounted Combat were not run together with it |
+| BT36 | Compatibility and restoration | passed | E10 adds Call of the Wild alone. E11 runs the twelve listed mods. E12 checks firearm neighbors and E09 checks alternate publication. E03 includes all restored attempts, including four failures on this producer. E15–E21 add seven restored transactions, including two retained failures. E19 repeats timed attacks and list checks with the installed mod set. | Kingmaker Flight and Mounted Combat were not run together with it |
 
 ## Owner handoff
 
 | Conclusion | State |
 |---|---|
-| Mechanically complete | Developer assessment is yes within the stated limits. All 36 rows have evidence on one product build |
+| Mechanically complete | Developer assessment is yes within the stated limits. BT01–BT36 retain the original evidence with the affected branches retested on the correction build |
 | Ready for visual review | Yes. Motion, lighting, icons and UI are ready for the owner. Sound needs an in-game listen |
 | Independently reviewed | [Round 8](../docs/agent-reviews/pr-301/029-r08-review.md) accepted source `3576d480b` before the owner's new combat and publication checks. See the [controller verdict on draft #301](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301) for the latest reviewed source and archive |
 | Released | No. No version, tag or installation was made |

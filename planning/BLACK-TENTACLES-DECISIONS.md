@@ -237,6 +237,13 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   beside the main one, with its penalty (domain: `held-hands`). A one-handed weapon held in both hands is used in one, as the engine
   already does for spell combat. Natural attacks need one limb each and stay. If nothing is left, the command stops before its first
   attack and the log says why. Bows and crossbows follow the engine's own two-handed flag.
+- **A grab during a full attack.** The engine builds the list at command start. `TryStartNextAttack` later takes each
+  swing from that list. A grab on `bt-fix-8` left the next greatsword or second-weapon strike intact. On the paired
+  strike the normal two-weapon penalty disappeared. The hold now applies at each new swing. We use the whole list
+  to tell a lone off hand from a second weapon, then search only the unstarted slots. With no legal attack left the
+  engine interrupts the order. Otherwise it retains the original index, animation, iterative penalty and time of the
+  next legal strike. A started swing finishes under the live −2 modifier, including the normal two-weapon penalty
+  if the off hand was already swinging. The first action still pays for the order. No new command or roll is issued.
 - **Concentration.** One extra check per cast, beside the engine's own for other reasons, at 10 + (caster level + 5) + the attempted
   spell's level. It is the engine's `RuleCheckConcentration`, so its bonuses, log and displays apply. A failure loses the spell as any
   failed check does. It covers spells, spell-like abilities and scrolls. Wands, potions, worn items and delivering a held charge are not
@@ -298,7 +305,7 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   damage to that subject. In the expiry control the three earlier hits preceded the 43,332.478 s deadline. Release occurred
   at 43,332.504 s, with no check or damage. The survivor was due at 43,333.231 s and caught at 43,333.237 s.
 
-### Startup, settings and publication (E05, E06, E09, E10)
+### Startup, settings and publication (E05, E06, E09, E10 and the owner correction)
 
 | Step | Path and choice |
 |---|---|
@@ -308,7 +315,9 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 | Existing casts | `BlackTentaclesRuntime` ticks, releases, ends and draws fields whatever the setting. Break Free and dismissal have no module check. A cast that is live at an off restart therefore keeps its deadline and every way out |
 | Spell lists | `BlackTentaclesAccess.PublishLists`: the Sorcerer/Wizard and Magus lists at level 4, the matching school copies of the Wizard list, and the features that let a character choose an extra spell. Each entry is remembered; a failure takes back exactly those |
 | Optional lists | Call of the Wild 1.14.4c-2.1, bound by exact book and list identity: Bloodrager, Psychic, Spiritualist, Summoner and Witch, all at 4. Its Summoner has the unchained progression (Haste at 3, Dimension Door at 4). Arcanist archetypes inherit. A book that does not match is left alone and logged |
-| Equivalent spell | Abilities with exactly this spell's name are collected. One counts as an equivalent only if it does what the spell does and a player character can get it. The first: it is a spell aimed at the ground, its effect lays a field, and that field grabs or restrains creatures (a grapple maneuver, logic that is called a grapple, or a status that stops movement or entangles), read through its actions and statuses. An empty blueprint of the name, or one whose field does something else, proves nothing. The second: from what the character screens offer (classes, their archetypes, races, general feats), through progressions, selections and the game's own components that grant or teach, to a list, a granted ability, or a variant its offered parent really lists. Then this module publishes nothing and refuses new casts for the session, keeps old references and live fields, tells the player why, and logs the exact identities. Everything else of the name is logged with the reason and nothing is withdrawn. A component type of another mod that this walk does not know is no proof, and a real version written only in such components would stand beside this one, named in the log |
+| Equivalent spell | Look for the exact name, a point spell, creation of a field and a grapple action or an applied condition that blocks movement or entangles. Checking or removing a buff, or a suggestive type name, provides no evidence of applying it. Require a real path from the character screens through a spell list, offered variant or granted ability. Withdraw new casts and publication only for a match, leaving references and existing fields intact. Log other namesakes. Unknown mod components can leave two spells side by side. |
+| Conditional grants | Starting at player classes, archetypes, races and feats, follow positive grants to a fixed point. A prerequisite can be discovered after the component that tests it. Its absence from this walk cannot prove a negative condition, so negated tests alone do not trigger withdrawal. This is a reachability check, not a full character builder. |
+| Startup failures | Both a blocked core and failed registration terminate loading before publication. Settings shows the failure and points to the log even if access is still pending. A controlled test supplies those two inputs to the same compiled formatter that the panel uses. It does not break a running game installation. |
 | Identity collision | `BlueprintRegistry` refuses a GUID that is already in the library and the module rolls back. It never replaces a foreign object |
 | Scroll stock | The stock row stays defined in every setting, as `MagicCircleScrollVendors` does, so the engine's purchase memory stays valid. The supplier is the project's arcane one, five scrolls. A batch seen on the counter is remembered in the save in every setting, so one bought while the spell was off does not come back. A market from before the spell gets one grant, only while the spell is on, and never a refill |
 
@@ -396,10 +405,15 @@ over the name, the icon and the shared penalties without changing saved holds.
 
 ## Candidates and evidence
 
-The tested development package is `bt-fix-8` at `daeca8a7bf82`. The last production change is `dbb3eda97`.
-The [acceptance record](BLACK-TENTACLES-ACCEPTANCE.md) identifies three harness builds, 13 passing sessions
-with 64 launches, and four failed attempts. Later tests and records do not change the package. The two earlier
-final reviews covered `bt-final-4` and `bt-fix-7`.
+The [acceptance record](BLACK-TENTACLES-ACCEPTANCE.md#owner-corrections) distinguishes the round 8 package
+`bt-fix-8` (13 passing sessions, 64 launches and four retained failures through round 8) from the later failed
+reproduction on that package, the interim stack penalty failure on `bt-fix-9` and the three targeted sessions on `bt-fix-10` at `feb54c03fe74`. The latter
+cover seven fresh processes, including the twelve-mod stack. The earlier footage remains bound to `bt-fix-8`.
+
+Call of the Wild 1.14.4c-2.1 makes its two-weapon adjustment inside a priority-800 Harmony prefix. A later
+check cannot undo a modifier already applied. The hold now decides first whether the native calculation
+should run. Free attacks and an off hand already in motion still receive the normal calculation. E18
+shows the incorrect extra penalty on the paired primary. E19 records its resolution on the same mod set.
 
 ## Player summary
 
@@ -410,6 +424,7 @@ off in the mod's settings. The full guide is [docs/BLACK-TENTACLES.md](../docs/B
 
 ## Resume point
 
-Round 7 verified eight repairs. This correction addresses R6-F1, F4, F8, F10, F12, F13 and F15.
-The next checkpoint is the controller's third final review. Consult [draft #301](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301)
-for the current verdict and archive. The 17 transactions are restored. No DATA window is reserved.
+Round 8 verified the seven remaining repairs. The owner's follow-up is recorded above. The two round 8
+documentation notes are corrected in the firearm comment and BT35. See the controller's latest verdict and archive
+on [draft #301](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301).
+The owner retains presentation and release decisions.

@@ -23,6 +23,9 @@ and -2 on attack rolls. You can still attack with a one-handed weapon. You can a
 level + the spell's level; if you fail, you lose the spell. Abilities that fire or swing a two-handed weapon, such as Scatter Shot or Dragon's Breath with a
 blunderbuss, can't be used either. You can fire a loaded pistol, but you can't reload any gun, because loading takes a second hand.
 
+If the tentacles catch you during a full attack, a swing already under way finishes. While the hold lasts, you skip later
+two-handed swings and strikes with a second weapon. You can still make the remaining one-handed attacks on schedule.
+
 - **Break Free** appears on the action bar each time you are grabbed. It costs a standard action and provokes nothing. You need at least 15 + the caster level on a grapple or Mobility check.
   The tooltip shows the number you need right now. The game uses whichever gives you the better chance. If you stay in the field, the next round can grab you again.
 - **Keep Breaking Free** is a switch for real-time play. It tries again every time you have the action, after any attack or spell you
@@ -74,4 +77,4 @@ reads it on the open character, again as with every such scroll. So don't press 
 already out in a saved game still runs its course.
 
 If another mod already gives player characters its own Black Tentacles spell with a field that grabs creatures, this one is not offered. Something
-that only has the name changes nothing.
+that only has the name changes nothing. If Black Tentacles fails to load, the settings panel points you to the mod log.
