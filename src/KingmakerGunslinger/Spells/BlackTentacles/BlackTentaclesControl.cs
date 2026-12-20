@@ -507,6 +507,9 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     [HarmonyPatch(typeof(UnitAttack), "CreateFullAttack")]
     internal static class BlackTentaclesFullAttackPatch
     {
+        // A fresh order chooses among usable hands after dual-pistol planning and shot withholding,
+        // before the final single-firearm action check. Later strikes still use the whole committed plan.
+        [HarmonyPriority(Priority.Last + 1)]
         private static void Postfix(UnitAttack __instance, ref List<AttackHandInfo> __result)
         {
             if (BlackTentaclesRuntime.Blueprints != null) BlackTentaclesControl.LimitAttacks(__instance, ref __result);

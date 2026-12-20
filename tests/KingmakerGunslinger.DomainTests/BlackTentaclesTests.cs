@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KingmakerGunslinger.Firing;
 using KingmakerGunslinger.Spells.BlackTentacles;
 
 namespace KingmakerGunslinger.DomainTests
@@ -392,6 +393,24 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(2, empty, "a grab after the first shot leaves the next scheduled primary");
             Assertions.Equal(-1, BlackTentaclesRules.NextHeldAttack(pistols, empty + 1), "skipping that empty pistol cannot select the loaded off hand");
             Assertions.Equal(4, BlackTentaclesRules.NextHeldAttack(plan("momon"), empty + 1), "a later natural attack keeps its own slot");
+
+            // The next command starts from the attacks its weapons can actually make. A hold prevents
+            // reloading even with spare cartridges. The previous command's primary no longer counts.
+            var hands = pistols.Select(p => p.MainHand ? PlannedAttackHand.Primary : PlannedAttackHand.Secondary).ToList();
+            var loaded = new HandResources(1, true, false, false);
+            var spent = new HandResources(0, true, false, false);
+            Func<HandResources, HandResources, string> fresh = (main, off) =>
+            {
+                var available = DualFirearmAttackPlanPolicy.PlanFullAttack(hands, main, off, 2, false, default(OrdnanceBudget));
+                return keep(string.Concat(available.Kept.Select(i => "momo"[i])));
+            };
+            Assertions.Equal("o", fresh(spent, loaded), "fresh off-hand shot after the paid primary");
+            Assertions.Equal("m", fresh(loaded, loaded), "two usable pistols still require choosing one");
+            Assertions.Equal("m", fresh(loaded, spent), "loaded main hand alone");
+            Assertions.Equal("", fresh(spent, spent), "no reload while held");
+            var mixed = FirearmUsePolicy.KeptUnwithheld(new[] { true, false, true });
+            Assertions.Equal("o", keep(string.Concat(mixed.Select(i => "mom"[i]))), "restricted primary leaves the sword");
+            Assertions.True(FirearmUsePolicy.WithholdsTwoWeaponPenalty(true, false, true), "lone sword pays no two-weapon penalty");
         }
 
         internal static void OneAttemptPerRoundWithoutActions()

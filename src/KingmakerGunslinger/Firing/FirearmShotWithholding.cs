@@ -57,14 +57,16 @@ namespace KingmakerGunslinger.Firing
                 new[] { typeof(RuleCalculateAttackBonusWithoutTarget) }, null);
             if (full == null || single == null || action == null || penalty == null || start == null)
                 throw new MissingMethodException("Native attack list or two-weapon penalty contract was unavailable.");
-            // After the two-pistol planning (DualFirearmAttackRuntime), which owns a two-pistol list.
-            harmony.Patch(full, null, Last("AfterCreateFullAttack"), null);
-            harmony.Patch(single, null, Last("AfterCreateSingleAttack"), null);
+            // Plan both pistols first. Remove restricted shots before a held creature chooses its one hand.
+            harmony.Patch(full, null, At("AfterCreateFullAttack", Priority.Last + 2), null);
+            harmony.Patch(single, null, At("AfterCreateSingleAttack", Priority.Last), null);
             var beforeStart = new HarmonyMethod(Own("BeforeStartAttack"));
             beforeStart.prioritiy = Priority.First;
             harmony.Patch(start, beforeStart, null, null);
             harmony.Patch(action, new HarmonyMethod(Own("BeforeAction")), new HarmonyMethod(Own("AfterAction")), null);
-            harmony.Patch(penalty, new HarmonyMethod(Own("BeforeTwoWeaponPenalty")), null, null);
+            // A lone sword beside a withheld firearm owes no penalty. Decide before Call of the Wild's
+            // Priority.First replacement can add one, including when the sword is in the off hand.
+            harmony.Patch(penalty, At("BeforeTwoWeaponPenalty", Priority.First + 2), null, null);
         }
 
         private static MethodInfo Own(string name)
@@ -74,10 +76,10 @@ namespace KingmakerGunslinger.Firing
             return method;
         }
 
-        private static HarmonyMethod Last(string name)
+        private static HarmonyMethod At(string name, int priority)
         {
             var method = new HarmonyMethod(Own(name));
-            method.prioritiy = Priority.Last;
+            method.prioritiy = priority;
             return method;
         }
 
