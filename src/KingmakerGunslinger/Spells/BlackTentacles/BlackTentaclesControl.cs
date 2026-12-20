@@ -153,11 +153,23 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return unit.Body.AdditionalLimbs.FirstOrDefault(limb => limb != null && limb.HasWeapon && limb.HasItem && !NeedsBothHands(limb));
         }
 
+        // The engine rebuilds the list at command start. A release during the animation restores
+        // Dexterity and the live attack bonus, but cannot put a second weapon back in that list.
+        private static readonly ConditionalWeakTable<UnitAttack, ItemEntityWeapon> LonePrimaries =
+            new ConditionalWeakTable<UnitAttack, ItemEntityWeapon>();
+
         internal static void LimitAttacks(UnitAttack command, ref List<AttackHandInfo> attacks)
         {
+            LonePrimaries.Remove(command);
             UnitEntityData unit = command.Executor;
             if (attacks == null || attacks.Count == 0 || !Held(unit)) return;
-            List<int> keep = BlackTentaclesRules.OneHandedAttacks(attacks.Select(attack => Describe(attack.Hand)).ToList());
+            var hands = attacks.Select(attack => Describe(attack.Hand)).ToList();
+            List<int> keep = BlackTentaclesRules.OneHandedAttacks(hands);
+            if (command.IsFullAttack && keep.Any(i => hands[i].MainHand) && unit.Body.SecondaryHand.MaybeWeapon != null)
+            {
+                var primary = unit.Body.PrimaryHand.MaybeWeapon;
+                if (primary != null) LonePrimaries.Add(command, primary);
+            }
             if (keep.Count == attacks.Count) return;
             if (keep.Count == 0)
             {
@@ -168,6 +180,17 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             }
             List<AttackHandInfo> all = attacks;
             attacks = keep.Select((index, number) => new AttackHandInfo(all[index].Hand, all[index].AttackBonusPenalty, number)).ToList();
+        }
+
+        internal static bool PlannedLonePrimary(RuleCalculateAttackBonusWithoutTarget bonus)
+        {
+            var attack = bonus.Reason?.Rule as RuleAttackWithWeapon;
+            if (attack == null || !attack.IsFullAttack || bonus.Weapon == null) return false;
+            // Match the exact rule too. A nested attack by the same creature has its own modifiers.
+            var command = bonus.Initiator.Commands?.Attack;
+            ItemEntityWeapon primary;
+            return command != null && ReferenceEquals(command.LastAttackRule, attack) &&
+                LonePrimaries.TryGetValue(command, out primary) && ReferenceEquals(primary, bonus.Weapon);
         }
 
         internal static int NextStrike(UnitAttack command)
@@ -561,8 +584,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     {
         private static bool Prefix(RuleCalculateAttackBonusWithoutTarget __0)
         {
-            return BlackTentaclesRuntime.Blueprints == null || __0 == null || !BlackTentaclesControl.Held(__0.Initiator) ||
-                ReferenceEquals(__0.Weapon, __0.Initiator.Body.SecondaryHand.MaybeWeapon);
+            if (BlackTentaclesRuntime.Blueprints == null || __0 == null) return true;
+            if (BlackTentaclesControl.Held(__0.Initiator))
+                return ReferenceEquals(__0.Weapon, __0.Initiator.Body.SecondaryHand.MaybeWeapon);
+            return !BlackTentaclesControl.PlannedLonePrimary(__0);
         }
     }
 
