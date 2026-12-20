@@ -6,9 +6,115 @@ evidence column says where each claim comes from, and the last column what it do
 
 ## Fresh orders during a hold
 
-Round 10 verified R9-F1 on `1b2ee12d6`. R10-F1 reopened BT09 and BT36. The earlier observations
-end with a loaded off-hand pistol. They do not establish what happens on the next full attack.
-Verification of a fresh order with that pistol and of a sword beside a restricted pistol is pending.
+Round 10 verified R9-F1 on `1b2ee12d6` and reopened BT09 and BT36. E26 reproduced both fresh-order
+refusals on `bt-fix-11`. With the same observer, E27 and E28 show that the next full attack can use the
+only legal hand. A release during wind-up exposed one more penalty error in E30. E31–E33
+verify the final correction on `bt-fix-13`, including the earlier paid-sequence controls.
+
+| Record | Session | Fresh processes | Including restoration | Result |
+|---|---|---|---|---|
+| [E26a](../docs/evidence/black-tentacles/fresh-setup.json) | `20261220T222205Z-umm-0.31.1-black-tentacles-pistols` | pistols 141 s | 159.6 s | FAIL |
+| [E26](../docs/evidence/black-tentacles/fresh-baseline.json) | `20261220T222731Z-umm-0.31.1-black-tentacles-pistols` | pistols 149 s | 169.1 s | FAIL |
+| [E27](../docs/evidence/black-tentacles/fresh-orders.json) | `20261220T223714Z-umm-0.31.1-black-tentacles-pistols` | pistols 153 s | 174.5 s | PASS |
+| [E28](../docs/evidence/black-tentacles/fresh-owner-stack.json) | `20261220T224034Z-umm-0.31.1-black-tentacles-pistols-stack` | pistols 151 s, access 77 s | 246.6 s | PASS |
+| [E29](../docs/evidence/black-tentacles/fresh-neighbors.json) | `20261220T224502Z-umm-0.31.1-black-tentacles-recheck` | collision 206 s, hands 100 s, attacks 159 s, choices 141 s | 625.4 s | PASS |
+| [E30](../docs/evidence/black-tentacles/fresh-release-baseline.json) | `20261220T225614Z-umm-0.31.1-black-tentacles-pistols` | pistols 153 s | 171.0 s | FAIL |
+| [E31](../docs/evidence/black-tentacles/fresh-final.json) | `20261220T231605Z-umm-0.31.1-black-tentacles-pistols` | pistols 161 s | 185.3 s | PASS |
+| [E32](../docs/evidence/black-tentacles/fresh-final-stack.json) | `20261220T231933Z-umm-0.31.1-black-tentacles-pistols-stack` | pistols 179 s, access 86 s | 288.6 s | PASS |
+| [E33](../docs/evidence/black-tentacles/fresh-final-neighbors.json) | `20261220T232444Z-umm-0.31.1-black-tentacles-recheck` | collision 222 s, hands 120 s, attacks 178 s, choices 143 s | 687.5 s | PASS |
+
+All nine transactions verified Steam Cloud disabled for App 640820, the registry against its backup,
+unchanged installation and 95 protected saves, and completed leases with no recovery pending. The linked
+records bind each session to its loaded DLL, observer, request manifest, results, summary and lease.
+E28 and E32 repeat the timing checks with all twelve owner mods including Call of the Wild, then check the spell
+lists. E29 and E33 repeat collision, existing hold, reload, queued ability and turn-based checks.
+
+In E33 the separate free, empty single-pistol control clicked once, reloaded, then consumed one
+paper cartridge and misfired on an unforced 2 (range 1–2). The pistol broke and the sequence ended.
+E29 consumed two cartridges. Both showed the required free reload. The held empty pistol clicked
+once without reloading in both sessions. See E33's `freeEmptyObservation` for the log digest and line numbers.
+
+### A new order after payment
+
+The test leaves the wizard's field up after the [grab between shots](#four-scheduled-shots). With automatic
+reload still enabled and two spare paper cartridges, the shooter waits out the remaining action cost.
+The next attack uses the regular command factory. Both cooldowns are zero. The same hold, guns,
+position and conscious target persist with no intervening release or reload. The separate sword
+test uses a party member without class grit or firing authority, a loaded main pistol and an off-hand
+longsword. Both actors stay in reach. Times are game seconds. Payment gives elapsed time plus
+remaining standard cooldown. The wait uses the game clock, which can differ slightly from the action timer.
+Both action timers had reached zero at issue even in E28. Order and hold hashes are local to each actor and process. E26 reused
+one hash across the two actors' unrelated wind-ups. Actor and order together identify each trace.
+
+| Case | Paid order | Hold | Remaining / waited | Fresh order | Start | Weapon rule | Payment |
+|---|---|---|---|---|---|---|---|
+| E26 | -2044334080 | 1646494592 | 2.9692 / 2.9780 | 772379648 | refused | none | none |
+| E26 sword | independent | -1754866816 | ready | -53393664 | refused | none | none |
+| E27 | -1760606464 | -1657666688 | 2.9668 / 2.9710 | 1904401408 | off at 0.0000 | +4 at 0.6118 | 0.6118 + 5.3882 |
+| E27 sword | independent | -558385664 | ready | -1170800640 | off at 0.0000 | +10 at 0.8179 | 0.8179 + 5.1821 |
+| E28 | 1088656384 | -1047484160 | 2.9885 / 2.9880 | 522764800 | off at 0.0000 | +4 at 0.6666 | 0.6666 + 5.3334 |
+| E28 sword | independent | 594072704 | ready | -1051775488 | off at 0.0000 | +10 at 0.7990 | 0.7990 + 5.2010 |
+| E31 | -258013952 | 809705984 | 2.9997 / 3.0340 | -505223680 | off at 0.0000 | +4 at 0.6555 | 0.6555 + 5.3445 |
+| E31 sword | independent | 2141362944 | ready | 1655762944 | off at 0.0000 | +10 at 0.7792 | 0.7792 + 5.2208 |
+| E32 | 515052544 | -1738300928 | 2.9957 / 3.0000 | -1784161280 | off at 0.0000 | +4 at 0.6027 | 0.6027 + 5.3973 |
+| E32 sword | independent | -627268224 | ready | -530010624 | off at 0.0000 | +10 at 0.7791 | 0.7791 + 5.2209 |
+
+- **Pistols.** Empty main, loaded off hand. E26 kept two empty main slots and stopped with 0/1 rounds.
+  E27, E28, E31 and E32 each fired the off hand once, ending at 0/0. The free comparison disables automatic reload
+  so only that pistol is available. Its +8 becomes +4 when held. Base attack +7, Dexterity +2 (down from
+  +4), Weapon Focus +1, off-hand penalty −4 and the hold's −2 give +4. With both loaded and already held,
+  the main hand alone fired at +8 without a second-weapon penalty, ending at 0/1.
+- **Sword.** E26 refused the sword too. E27, E28, E31 and E32 kept the sword's one attack and the pistol's round.
+  Base attack +7 and Strength +5 give +12 free and +10 held. The forbidden pistol adds no penalty.
+  Both fresh held orders paid once on the weapon rule, with no empty clicks, reloads or spare ammunition spent.
+- **Existing sequence.** On each corrected run, free shots rolled at +8/+8/+3/+3 with two reloads.
+  Caught after the paid main shot, the shooter skipped the later empty main and the still-loaded
+  secondary. Caught in the off-hand wind-up, the shooter finished the second shot at +4 and paid
+  no second time. The eight greatsword, paired and lone sword timelines also matched.
+- **Earlier failure.** E26a showed both refusals but the free sword had 2.46 s of switch cooldown remaining.
+  Both pistol wind-up rolls were four points below expectation. That trace lacks the target-dependent
+  modifier breakdown, so the cause is unresolved. E26–E28 and E30–E32 wait for the switch, add Precise Shot to
+  isolate melee engagement and record the rule's target modifiers. The observed shooting-into-melee,
+  flanking, secondary and concealment adjustments are zero. Pistol rolls use the diagnostic natural 10.
+
+### Field ends between animation and roll
+
+Self-review found that a full attack begun under an existing hold could lose the off-hand shot
+yet pay for it when the field ended during the main shot. The diagnostic ends that field one or
+more frames after the first animation starts. Release and roll times are seconds on the game clock
+from the start event. Payment uses the command’s own elapsed timer, which can differ by a frame.
+Each command began with both pistols loaded. Only the main pistol started and discharged. The off
+hand stayed loaded and all spare ammunition remained.
+
+| Record | Order | Released | Rolled | Two-weapon modifier | Actual bonus | Payment |
+|---|---|---|---|---|---|---|
+| E30 | 841248768 | 0.0770 | 0.6260 | -4 | +8 | 0.6465 + 5.3535 |
+| E31 | 1541856256 | 0.0620 | 0.6550 | 0 | +12 | 0.6843 + 5.3157 |
+| E32 | -2044939520 | 0.0300 | 0.6040 | 0 | +12 | 0.6252 + 5.3748 |
+
+The live hold modifiers expired in all three cases. Dexterity returned to 18 and the direct −2
+was gone. E30 still charged −4 for the missing second weapon. In E31 and E32, +7 base attack,
++4 Dexterity and +1 Weapon Focus gave +12. The inner bonus rule identified the same weapon
+and the same attack as the active command's `LastAttackRule`. The earlier grab-between-shots
+case and the committed off-hand wind-up retained their original timing, modifiers and costs.
+
+### Build and scope for R10-F1
+
+| Item | Identification |
+|---|---|
+| Before | E26a and E26 use the E23 package and receipt below. E26a observer `a050181e77306b694ab7b1df350c939a63d42e5d`, SHA-256 `289494eb5f8f5b586afad8c0c7230b4c9c2286cddc98cdbad1ca0649b5ee8239` |
+| First correction | E27–E30 use `32a0fae73ac97c72c16abf41091bb9ab0e54e451`. Production changes are confined to `BlackTentaclesControl.cs` and `FirearmShotWithholding.cs`. Earlier films and stills remain bound to `bt-fix-8` |
+| Package | `KingmakerGunslinger-0.0.215-development-bt-fix-12-32a0fae73ac9.zip`, SHA-256 `5a723be3f31910a0dfec48cdbf55f4d6e73fee6ef72013f57fa7f5500a78f6a2` |
+| Mod DLL | SHA-256 `832caae61145920c0153103338976746b1947fe905df21558f10863b363e4a15`, MVID `0fcb18d8-3d6e-4fab-befa-a9c420f6b3a9` |
+| Receipt | SHA-256 `b4b93f4ae21d6d4b42052c8adc7556fc16ec91b01958b1fee8d6f55a4dc5a245`, 16 inputs with reference digest `9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4` |
+| First observers | E26–E29 at `24fcf5efb23fa21aeb79edcb95943427ccef352b`, SHA-256 `6e6fee2d2c25cf265f3abbe37d51ffd847e5676d84271f082504fa95d780c9c2`. Harness builds took 7.47 s, 10.2 s (failed, missing extension import) and 11.58 s. Only the first and third produced observers used here |
+| Offline | `scripts/Invoke-KmgGate.ps1 -Filter "black-tentacles;dual-pistols;full-attack-reload;pistolero-repairs.firearm-shot-restricted-per-shot"`. First 50/51 in 23.6 s. Restored the original explicit attack-start registration checked by the per-shot test. Production and 51/51 passed in 30.0 s |
+| Development | Same build and runner commands below with purpose `bt-fix-12`, the listed session manifests and isolated output. Validation, 17 spell tests, exact compilation, separate loader test and packaging took 313.5 s. No release qualification |
+| Release control | E30 adds the early field end to the same `bt-fix-12` scenario. Observer `e6680f86962707c8ef8bda88c43181ca3cc9d287`, SHA-256 `fafe6dbe0338713c64838775f45732076b506a38ae7ce0908f338594b0140dfd` (8.54 s) |
+| Final | E31–E33 use `d02de876c4629f7d64221c92c374d1bafc7fd659` with `BlackTentaclesControl.cs` corrected in `3481ba0f69e7eab58a01696c45660b52e5a652af`. Observer at the producer commit, SHA-256 `cef752a1c84f436841f3fa9bdd85ef756d013ab021a261f4491ba5382524511a` (8.28 s). The only observer change from E30 checks the actual command, rule and weapon references |
+| Final package | `KingmakerGunslinger-0.0.215-development-bt-fix-13-d02de876c462.zip`, SHA-256 `69c2491292453ce43b9b429649065a23345e5bd2dba32fc8b15f1dbf953ada19` |
+| Final mod DLL | SHA-256 `ea49028e680e402cc5ec1413dd17a990b73befedf880df63781968116547df04`, MVID `f4796abc-c4f2-4046-ad81-ceff6832ff1d` |
+| Final receipt | SHA-256 `f94285f89ee2e1a34de01324e74c1b92c8a007334096bd98a1d4ff2e72e9a023`, same 16 reference inputs. The same 51-case development gate passed in 22.2 s and the scoped build for `bt-fix-13` in 340.5 s |
 
 ## Dual pistols after a grab
 
@@ -367,7 +473,7 @@ Listen for the opening and contact sounds in game. Visual and audio approval rem
 ## Coverage
 
 The first final review (round 6, findings R6-F1 to R6-F15) had reopened 27 of these rows. The second (round 7) confirmed eight of those
-corrections and reopened BT06, BT08, BT09, BT13, BT20, BT21, BT27, BT28, BT30 and BT36. Round 9 reopened BT09 and BT36 for the dual-pistol case. The evidence for each repair is listed below.
+corrections and reopened BT06, BT08, BT09, BT13, BT20, BT21, BT27, BT28, BT30 and BT36. Round 9 reopened BT09 and BT36 for the dual-pistol case. Round 10 reopened the same rows for fresh orders. The evidence for each repair is listed below.
 The session descriptions and records identify the fixture setup. The last column names what still rests on a domain test, on source or on a stand-in.
 
 | ID | Scenario | Status | Evidence so far | Remaining |
@@ -380,7 +486,7 @@ The session descriptions and records identify the fixture setup. The last column
 | BT06 | Friendly fire and attribution | passed | E01: the ally and bystanders were treated like the foe; damage named the wizard. E05: the wizard was caught by its own field. E08: a summoned wolf was held and hurt like anyone. E12: behind a corner, behind a sealed wall and on a floor above, a creature inside the engine's own cylinder was neither told of the spell nor attacked; one that was missed was told. With the caster gone, also after a load, nobody else was named as the attacker (E12, E06) | - |
 | BT07 | Defenses | passed | D1. E01: current CMD, no save or resistance roll. E05: a natural 20 did nothing to a swarm, an incorporeal creature or Freedom of Movement. E13: no save and no resistance check against the tentacles, while a Fireball asked the same creature for both; two rounds of tentacles drew no blow from an armed enemy, the held ally's own throw did | - |
 | BT08 | Damage | passed | E01 recorded 26 damage events for 26 successes across 33 checks. E05 shows physical DR blocking a control blow and letting this damage through, plus lethal cleanup and survival below zero. The nonzero, non-metamagic sample from E01, E02, E04–E09 and E11 contains all values from 5 through 10. E12 and E06 track rule initiators through caster loss. | The prologue protects its own characters; their events read 0 and are not counted |
-| BT09 | Restrictions | pending | E01: no movement, -4 Dexterity, -2 attack, no opportunity attacks, all restored on release. E05: one-handed attacks work, a second weapon is left out, a greatsword is refused at no cost and works again afterwards. E09: invisibility gave +2 to the held creature and nothing to the free one. E12: held, Scatter Shot, the Dragon's Breath cone, a targeted musket shot and Stop Bleeding with a musket were refused at no cost, the first two also when ordered before the hold, and a loaded pistol fired its one round; no gun was reloaded, with Rapid Reload, Lightning Reload or Gun Twirling, while the same gunslinger did so when free or merely standing inside. E13: -2 on Trip, Bull Rush and Disarm, none on Grapple. E15 reproduced stale attacks. E18 exposed the extra stack penalty. E19 and E20 verify timed grabs, modifiers and single payment. E21 covers existing holds, firearm orders, reloads and turn-based controls. E22 reproduces the last off-hand pistol shot. E23 and E24 preserve the other round after a grab, with free four-shot and committed wind-up controls. E25 repeats the adjacent checks. | E12 uses an uninfused cartridge. No separate infusion pool was measured. The held commands never reach the ordnance commit path (see decisions). |
+| BT09 | Restrictions | passed | E01: no movement, -4 Dexterity, -2 attack, no opportunity attacks, all restored on release. E05: one-handed attacks work, a second weapon is left out, a greatsword is refused at no cost and works again afterwards. E09: invisibility gave +2 to the held creature and nothing to the free one. E12: held, Scatter Shot, the Dragon's Breath cone, a targeted musket shot and Stop Bleeding with a musket were refused at no cost, the first two also when ordered before the hold, and a loaded pistol fired its one round; no gun was reloaded, with Rapid Reload, Lightning Reload or Gun Twirling, while the same gunslinger did so when free or merely standing inside. E13: -2 on Trip, Bull Rush and Disarm, none on Grapple. E15 reproduced stale attacks. E18 exposed the extra stack penalty. E19 and E20 verify timed grabs, modifiers and single payment. E21 covers existing holds, firearm orders, reloads and turn-based controls. E22 reproduces the last off-hand pistol shot. E23 and E24 preserve the other round after a grab, with free four-shot and committed wind-up controls. E25 repeats the adjacent checks. E26 reproduces the fresh refusals. E27 and E28 preserve the only usable hand on a new paid order under the same hold, with the expected penalties. E29 repeats the neighbors. E30 exposed a penalty after release. E31 and E32 verify the correct lone primary bonus after release and repeat the earlier orders. E33 verifies neighbors. | E12 uses an uninfused cartridge. No separate infusion pool was measured. The held commands never reach the ordnance commit path (see decisions). |
 | BT10 | Concentration | passed | D1. E05: one check each at DC 25 (third level) and 23 (first level); failure by one lost the spell, success cast it; the engine's own check for damage stayed separate; none when free. E08: a first-level scroll against 23 and a spell-like ability of effective level 3 against 25, one check each; a potion, none | - |
 | BT11 | Paid escape | passed | E01: failure and success each spent one standard action; movement remained. E08: beside an armed enemy the escape drew no blow and waiting cost nothing. E12: tooltip and status showed 22 and 24 before anything was paid, the numbers the attempts then used; two creatures held at once read their own | - |
 | BT12 | Check choice | passed | D1: the two printed examples, the tie and three more pairs. E08: Mobility +25 was chosen and succeeded on a natural 1. E09: a dretch's own Escape Artist counted once in the comparison and once in the roll. One roll each time. E13: at equal bonuses one maneuver was rolled and no Mobility check | - |
@@ -407,13 +513,13 @@ The session descriptions and records identify the fixture setup. The last column
 | BT33 | Motion and transitions | passed | E01 shows distinct searching, grasping, tightening, release and ending, with the missed opponent unwrapped. E12 matches 25 holds to coils, shows all ten replacements and rebuilds 66 coil limbs for 22 holds during pause without new events. | The owner's own visual review |
 | BT34 | Visual readability | passed | Films: a dim hall, a bright slope (1.8 m within the field) with small, large and huge bodies, and indoor steps (0.8 m). E12: a crowded field | The owner's own visual review |
 | BT35 | Isolation and performance | passed | E08 measured 0.019, 1.249 and 4.0 ms per frame with zero, one and three fields among 27 creatures. After both three and eight casts, two reusable textures remained cached and counts of meshes, materials, objects and views returned to zero. The drawing check found no change to gameplay RNG. E12 measured 3.137 ms with 25 held. | One machine. Figures are the spell's own work only |
-| BT36 | Compatibility and restoration | pending | E10 adds Call of the Wild alone. E11 runs the twelve listed mods. E12 checks firearm neighbors and E09 checks alternate publication. E03 covers restoration through round 8. E15–E21 and E22a–E25 include the subsequent restored failures and passes. E23–E25 cover seven launches on the corrected build including the twelve-mod stack. E19 and E24 repeat timed attacks and list checks with the installed mod set. | Kingmaker Flight and Mounted Combat were not run together with it |
+| BT36 | Compatibility and restoration | passed | E10 adds Call of the Wild alone. E11 runs the twelve listed mods. E12 checks firearm neighbors and E09 checks alternate publication. E03 covers restoration through round 8. E15–E21 and E22a–E25 include the subsequent restored failures and passes. E23–E25 cover seven launches on the corrected build including the twelve-mod stack. E19 and E24 repeat timed attacks and list checks with the installed mod set. E26a–E29 add two restored failures and seven passing launches on the R10-F1 correction, including the twelve-mod stack. E30 adds a restored failure and E31–E33 seven passing launches on the final package. | Kingmaker Flight and Mounted Combat were not run together with it |
 
 ## Owner handoff
 
 | Conclusion | State |
 |---|---|
-| Mechanically complete | Pending native comparison for R10-F1 |
+| Mechanically complete | Developer assessment is yes within the stated limits. E31–E33 verify the correction after the E30 finding. Earlier evidence retains its original builds |
 | Ready for visual review | Yes. Motion, lighting, icons and UI are ready for the owner. Sound needs an in-game listen |
 | Independently reviewed | Round 10 requested the fresh-order correction on `1b2ee12d6`. See the [controller verdict on draft #301](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301) for the latest reviewed source and archive |
 | Released | No. No version, tag or installation was made |

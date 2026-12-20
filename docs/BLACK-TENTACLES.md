@@ -26,6 +26,8 @@ blunderbuss, can't be used either. You can fire a loaded pistol, but you can't r
 If the tentacles catch you during a full attack, a swing or shot already under way finishes. While the hold lasts, you skip later
 two-handed swings and strikes with a second weapon. You can still make the remaining one-handed attacks on schedule.
 If you fire your main pistol and get caught before your other pistol starts to fire, the other pistol stays loaded.
+On your next full attack, you can fire that pistol if your main pistol is empty. The usual off-hand penalty applies.
+If you can't fire your main pistol at all, you can still swing a sword in your other hand without a two-weapon penalty.
 
 - **Break Free** appears on the action bar each time you are grabbed. It costs a standard action and provokes nothing. You need at least 15 + the caster level on a grapple or Mobility check.
   The tooltip shows the number you need right now. The game uses whichever gives you the better chance. If you stay in the field, the next round can grab you again.

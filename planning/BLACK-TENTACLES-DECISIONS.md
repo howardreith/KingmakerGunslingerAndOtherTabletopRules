@@ -2,7 +2,7 @@
 
 Working record for the mission in [BLACK-TENTACLES-MISSION.md](BLACK-TENTACLES-MISSION.md). The mission is the contract.
 Each decision names its basis: **source** (decompiled 2.1.7b), **domain** (repository tests), **native** (observed in the
-game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANCE.md](BLACK-TENTACLES-ACCEPTANCE.md), by the keys E01 to E14.
+game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANCE.md](BLACK-TENTACLES-ACCEPTANCE.md), by the keys E01 to E33.
 
 | Context | Observed value |
 |---|---|
@@ -426,6 +426,33 @@ check cannot undo a modifier already applied. The hold now decides first whether
 should run. Free attacks and an off hand already in motion still receive the normal calculation. E18
 shows the incorrect extra penalty on the paired primary. E19 records its resolution on the same mod set.
 
+### Choosing one usable hand
+
+A [fresh full attack](BLACK-TENTACLES-ACCEPTANCE.md#fresh-orders-during-a-hold) gets a new choice of hand.
+The full-attack patches now plan dual pistols first, withhold prohibited shots next, and only then choose a
+one-handed weapon. The final single-firearm action check still runs last. This lets a loaded secondary
+fire when the main pistol is empty and reloading is impossible. Its usual off-hand penalty applies. A sword
+beside a prohibited pistol owes no two-weapon penalty. The existing shot-withholding check now runs before
+Call of the Wild can apply one. This check is confined to the acting command with withheld shots.
+
+Once the command has started, the entire stored sequence still counts when deciding whether a later
+strike would add a second weapon. Neither the start guard nor the check inside pistol preparation changed.
+E26 records the old fresh refusals. E27 and E28 compare real payments, starts, rules and chamber changes
+under the same grab. E29 covers the adjacent controls.
+
+The penalty belongs to the command's actual hand selection. If a hold ends during a shot, the live
+attack and Dexterity modifiers expire. The second weapon stays out of that command. E30 showed
+that the preliminary dual-pistol plan could still charge for it. A weak association now identifies the
+primary weapon retained on that command and clears on every list rebuild. The exemption after
+release requires the exact command, weapon and current attack rule. It cannot pass to a later
+order or a nested attack using a different rule.
+
+In 2.1.7b, `UnitAttack.TriggerAttackRule` sets `LastAttackRule` before triggering it, and
+`UnitCommands.Attack` reads the standard command slot. `Rulebook.AssignSource` uses the weapon
+rule itself as the reason. In the ordinary chain through `RuleAttackRoll`, `RuleCalculateAttackBonus`
+and its inner rule, `RuleReason.Copy` preserves that reference. A different explicit reason or fact can
+take precedence. E31 and E32 check these references in the actual bonus calculation.
+
 ## Player summary
 
 Black Tentacles is a 4th-level spell for Wizards, Sorcerers and Magi, and with Call of the Wild for Arcanists, Bloodragers, Psychics, Spiritualists, Summoners and Witches. It fills a 20-foot-radius circle with
@@ -436,7 +463,7 @@ off in the mod's settings. The full guide is [docs/BLACK-TENTACLES.md](../docs/B
 ## Resume point
 
 Round 8 verified the seven remaining repairs. The owner's follow-up is recorded above. The two round 8
-documentation notes were verified in round 9. E23–E25 record the correction for R9-F1.
+documentation notes were verified in round 9. Round 10 verified R9-F1. E26a–E33 cover the subsequent R10-F1 correction.
 See the controller's latest verdict and archive
 on [draft #301](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301).
 The owner retains presentation and release decisions.
