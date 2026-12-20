@@ -4,6 +4,11 @@
 Call of the Wild cancels the pistol shot. Keep the original damage path.
 Adding damage on spell impact could pay twice or bypass a legitimate defense.
 
+[Review 1 evidence and individual test results](REVIEW-1.md) cover the
+current observer. Production compiled, 46 focused tests and 40 managed
+checks passed. The last Windows preflight stopped at `Assert-KmgNotRunning`.
+All four native trials and the Scorching Ray follow-up remain open.
+
 ## What the investigation established
 
 The control has to follow the **weapon damage event**. Even the item in the
@@ -43,10 +48,10 @@ I checked the following paths in the installed assemblies and 0.0.213 source.
   bundle. It separately handles immunity, difficulty, temporary HP and HP
   application. A zero final total alone cannot identify DR.
 
-## Focused evidence
+## Initial focused evidence before Review 1
 
 [Offline check](../../scripts/Test-SpellstrikeDelivery.ps1) passed 19/19 in
-0.65 s using the final diagnostic DLL. The test supplies the donor's ranged
+0.65 s using the initial enhanced diagnostic DLL. The test supplies the donor's ranged
 attack type, basic pistol dice, stat output, a noncritical hit and a second
 cold packet on the same roll. It runs the actual weapon gates, rule
 constructors, weapon damage factory, KMG discharge decision, cartridge
@@ -75,9 +80,10 @@ turn controller, spell cast, projectile flight or HP application were exercised.
 No target, actual bonuses, mitigation, deflection or stacking provider
 were identified for the report. These controls cannot assign its cause.
 
-## Resume at the first controlled hit
+## Resume with a controlled hit and retain Spell Combat for acceptance
 
-**Runtime blocked before staging.** The guarded Steam 640820 path could
+**Runtime blocked before staging.** The latest preflight found Kingmaker
+already running. Leave that process alone. Earlier, the guarded Steam 640820 path could
 not verify the Steam user's Windows identity (`Assert-KmgProcessOwner`,
 CIM 0x80041003). The isolated loader lab's read-only `Assert-LcPreflight`
 could not see the Steam registry key to establish Cloud state. Windows
@@ -92,12 +98,18 @@ diagnostic candidate. Preserve the lease, current intake and exact restoration.
 A [manual load observer](../../docs/SAVE-LOAD-OBSERVATION.md) does not authorize
 driving the UI. Never use the baseline or a player's save for this test.
 
-Record the stacking provider and version, active mods, Mysterious Stranger 1 /
-Eldritch Archer 19 with Eldritch Scion, turn-based mode, exact weapon,
-reload mode, Rapid Reload and Paper load. Use an empty off hand, no other
-attackers and the same surviving high-HP enemy at about 15 feet without DR,
-cold resistance, temp HP, concealment, images or deflection. Start each
-pistol trial loaded and functional. Use ordinary noncritical hits.
+Record the stacking provider and version, active mods, spellbook, actual
+class and archetype levels, turn-based mode, weapon blueprint and enchantments,
+reload mode, automatic reload, Rapid Reload and ammunition before and after.
+The report specifies Mysterious Stranger 1 / Eldritch Archer 19 stacked with
+Eldritch Scion. Label every substitution with the actual build tested.
+
+Use the same caster and durable enemy inside the pistol's first range increment.
+Record distance and starting HP. Exclude DR, immunity, resistance, deflection,
+temporary HP, concealment, images, other attackers and unrelated damage sources.
+Keep the enemy alive. Start with an empty off hand and each pistol loaded
+with Paper Cartridges and functional. Confirm an actual noncritical hit,
+no misfire and no deflection for each comparison. Retain excluded attempts.
 
 | Trial | Weapon and action | Spellstrike | Spell Combat | Native status |
 | --- | --- | --- | --- | --- |
@@ -105,6 +117,14 @@ pistol trial loaded and functional. Use ordinary noncritical hits.
 | B | Pistol with standard Snowball | On | Off | Unrun |
 | C | Stock light crossbow with standard Snowball | On | Off | Unrun |
 | D | Pistol with standard Snowball, first shot separately | On | On | Unrun |
+
+B is a useful first diagnostic. Complete A and C even if B fails. A must
+show positive physical damage. B and C each need one resolved weapon event
+with positive physical damage and separate positive Snowball damage. D must
+demonstrate that same delivery on the **first spell-carrying attack** with
+both toggles enabled. Record each planned and actual attack, reload and
+withheld shot separately. Check command scheduling evidence for any gap.
+A later ordinary hit cannot stand in for the first shot.
 
 Enable the existing verbose firearm trace for the capture only. Save the
 `spellstrike.delivery` lines, discharge receipt, natural roll and before/after
@@ -118,19 +138,27 @@ unresolved. Keep adjacent follow-up attacks separate.
 2. Match `weaponProjectile` and `queuedResolve` at `weapon.impact`. This
    branch adds one read-only Harmony12 postfix on `Projectile.TryDeflectArrow`.
    A true `deflected` establishes the early exit. The feature alone cannot.
+   A false result with `cooldown=True` records an active cooldown window.
    A missing impact calls for a check of projectile exceptions or interruption.
 3. Match `resolve.before` by event ID and `resolveDamage` to the original
    `queuedDamage`. Find that exact ID at `damage.before` and `damage.after`.
    Verify projectile and `matchesTrigger`. Compare `partN` raw amount,
    reduction, immunity and halving against `ignoreReduction`, `calculated`,
    `fake`, final, temp HP and HP delta. `afterReduction` precedes immunity
-   and final packet adjustments. Confirm spell damage on its own event.
-4. If only B fails relative to C, repeat with loose ammunition. If only D
-   fails, separate first-shot damage from reload and follow-up scheduling.
-   If both weapons fail, verify spell eligibility on a plain Eldritch Archer
-   control. Repeat with Scorching Ray after the Snowball comparison.
+   and final packet adjustments. Confirm the separate spell event using
+   the pending ability GUID, spell source GUID and distinct projectile.
+4. If B fails relative to A and C, repeat with loose ammunition. If only D
+   fails, repeat C with **both toggles on**. Inspect first-shot scheduling,
+   reload and subsequent attacks. If both weapons fail, check eligibility
+   on a plain Eldritch Archer control.
+5. If D works, test **Scorching Ray with both toggles on**. Track the
+   first shot and each additional ray independently. Do not infer ray
+   behavior from Snowball. If the controlled setup works and the original
+   target is unknown, report "could not reproduce under controlled conditions"
+   only for the setup actually exercised. Defenses remain hypotheses until
+   observed on the reported target.
 
-## Reproduction record
+## Initial reproduction record
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Invoke-KmgGate.ps1 -Filter 'trace.,discharge.,misfire.,paper-reload.,paper-full-attack.,paper-misfire.,gun-chemist.flare-outcomes'
@@ -148,7 +176,7 @@ focused tests each. These are separate builds of the same test selection.
 | --- | --- | --- |
 | Supplied patch before commit `c3d1cf8da` | 26.0 + 3.3 s | `e4437147e9669f78039aed68bc638affbbe899abb92652351eefee86fe55939c` |
 | Impact observer `4f0f31927` | 23.9 + 0.6 s | `62bba8eb59a71ffbd5b36a2ba4a3e15e66879f064e0f31c1981faf0fb936fa09` |
-| Final observer `378c9b400859a9e2bcc9c54e549a7ca343236ce0` | 22.8 + 0.6 s | `77f1863ca911aad8a62627ebf1dc48ff2e173d7530d7570b0e368c0a622fe9da` |
+| Initial enhanced observer `378c9b400859a9e2bcc9c54e549a7ca343236ce0` | 22.8 + 0.6 s | `77f1863ca911aad8a62627ebf1dc48ff2e173d7530d7570b0e368c0a622fe9da` |
 
 The intermediate formatter referenced Unity name lookup and failed outside
 Unity with an ECall error. The final version isolates that lookup from the
