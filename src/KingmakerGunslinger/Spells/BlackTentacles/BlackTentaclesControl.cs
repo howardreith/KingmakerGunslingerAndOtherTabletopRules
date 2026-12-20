@@ -550,6 +550,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     // A held primary has no second weapon to pay for. A secondary swing already in motion when grabbed
     // still resolves with the engine's normal penalty as well as the live hold modifier.
     [HarmonyPatch(typeof(TwoWeaponFightingAttackPenalty), "OnEventAboutToTrigger")]
+    // Call of the Wild replaces the calculation in a Priority.First prefix. Decide whether it applies
+    // before that replacement can add the modifier. Free and committed secondary swings pass through.
+    [HarmonyBefore("CallOfTheWild")]
+    [HarmonyPriority(Priority.First + 1)]
     internal static class BlackTentaclesTwoWeaponPenaltyPatch
     {
         private static bool Prefix(RuleCalculateAttackBonusWithoutTarget __0)
