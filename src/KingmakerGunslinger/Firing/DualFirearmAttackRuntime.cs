@@ -18,6 +18,7 @@ using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.Firearms;
 using KingmakerGunslinger.Misfires;
 using KingmakerGunslinger.Reloading;
+using KingmakerGunslinger.Spells.BlackTentacles;
 
 namespace KingmakerGunslinger.Firing
 {
@@ -1023,11 +1024,24 @@ namespace KingmakerGunslinger.Firing
         /// until they resolve. The first attack of a command commits its handling at once.</param>
         private static Step Prepare(UnitAttack command, State state, bool execute, bool mayWait)
         {
+            int scheduled = command.GetAttackIndex();
             while (true)
             {
                 AttackHandInfo planned = command.PlannedAttack;
                 if (planned == null) return Step.Ready;
                 ItemEntityWeapon weapon = planned.Weapon;
+                // The start prefix checked the scheduled hand. Skipping an unavailable pistol can select
+                // another hand in this same call, before the next animation or any reload has started.
+                if (execute && command.GetAttackIndex() != scheduled && BlackTentaclesControl.LeavesOneHand(state.Actor))
+                {
+                    if (BlackTentaclesControl.NextStrike(command) != command.GetAttackIndex())
+                    {
+                        Skip(command, "held-hand", HandName(state, weapon), weapon);
+                        continue;
+                    }
+                    // A later legal slot still has its own start time. Let OnTick retry it at that time.
+                    if (command.IsActed) return Step.Postponed;
+                }
                 HandSlot hand = planned.Hand as HandSlot;
                 ItemEntityWeapon recorded = hand == null ? null : hand.IsPrimaryHand ? state.Primary : state.Secondary;
                 if (recorded != null && !ReferenceEquals(weapon, recorded))

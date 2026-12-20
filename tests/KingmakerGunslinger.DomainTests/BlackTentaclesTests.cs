@@ -387,6 +387,11 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(2, BlackTentaclesRules.NextHeldAttack(plan("mom"), 2), "never replay a committed strike");
             Assertions.Equal(1, BlackTentaclesRules.NextHeldAttack(plan("oo"), 1), "lone off-hand iterative remains legal");
             Assertions.Equal(2, BlackTentaclesRules.NextHeldAttack(plan("22n"), 1), "a limb after a skipped strike remains legal");
+            var pistols = plan("momo");
+            int empty = BlackTentaclesRules.NextHeldAttack(pistols, 1);
+            Assertions.Equal(2, empty, "a grab after the first shot leaves the next scheduled primary");
+            Assertions.Equal(-1, BlackTentaclesRules.NextHeldAttack(pistols, empty + 1), "skipping that empty pistol cannot select the loaded off hand");
+            Assertions.Equal(4, BlackTentaclesRules.NextHeldAttack(plan("momon"), empty + 1), "a later natural attack keeps its own slot");
         }
 
         internal static void OneAttemptPerRoundWithoutActions()

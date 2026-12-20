@@ -4,17 +4,23 @@ Outcomes are defined in Section 10 of the [mission](BLACK-TENTACLES-MISSION.md).
 been observed; "D1 only" names a branch that rests on the domain tests alone. The
 evidence column says where each claim comes from, and the last column what it does not cover.
 
+## Dual pistols after a grab
+
+Round 9 reviewed `eabd1bb4e` and verified both round 8 fixes. **R9-F1 reopened BT09 and BT36.**
+Firearm preparation can select another hand after the original attack-start check. The correction checks
+each change of slot before allowing a new shot. Native evidence is pending for this change.
+
 ## Owner corrections
 
 Round 8 accepted `3576d480b` and archived it at `d9aec3aa8`. The owner then asked about ordinary attacks in progress,
 two spell conflicts, settings and the two wording corrections. **E15 reproduced a defect on the old build.**
 E16–E18 test the first repairs on `bt-fix-9`. E18 found an additional penalty from Call of the Wild.
-**E19–E21 cover all changed branches on the corrected `bt-fix-10`.** E01–E14 still describe their original bytes. Unchanged areas such as saved scroll
+**E19–E21 cover the sword, publication, settings and adjacent controls on `bt-fix-10`.** E01–E14 still describe their original bytes. Unchanged areas such as saved scroll
 consumption and field persistence rely on that earlier evidence. No films or prior receipts were replaced.
 
 | Item | Identification |
 |---|---|
-| Final product for E19–E21 | `feb54c03fe741723e62e76c66cbe18da27073a62` |
+| Round 9 product for E19–E21 | `feb54c03fe741723e62e76c66cbe18da27073a62` |
 | Harness for E16–E21 | `5f95546ff6bf77c58c2f3a2e6a858de9ec82d413`, SHA-256 `13f514c289d839720e608d326ab1d6b23107e79d9a8d7a7daf348fe785b82aa1`. No harness, fixture, native assertions or manifest changes between the two builds |
 | E16–E18 interim product | `5f95546ff6bf77c58c2f3a2e6a858de9ec82d413`, package `KingmakerGunslinger-0.0.215-development-bt-fix-9-5f95546ff6bf.zip`, SHA-256 `451da622b27412fb71c4ca7d13f6bbc18c6d133fbd4eb35f322335b02e3ed953`. DLL SHA-256 `727bc30469b56067050b9047a7f1315443a7bf756100c24e2c59e65a9c3f8879`, MVID `7876332d-7701-49b4-acf5-0dc31d7bfdc1`. Receipt SHA-256 `543acfbe1ff5c14bf130e1e46dc8b7e26e4f13ed4b3f8c63f28cae1d74f52cf1` |
 | Development package | `KingmakerGunslinger-0.0.215-development-bt-fix-10-feb54c03fe74.zip`, SHA-256 `0677d04bed6d91b21367d881094d4d558a4e91e2ace7b2b9bc94ff428f818276` |
@@ -79,7 +85,7 @@ receives the native two-weapon penalty and rolls at +8. The same eight checks pa
 The records group all start and weapon events under their order. Times above are from E15–E16.
 A `waiting` entry is a deferred slot, with no matching active animation or weapon rule.
 
-### Final build timings
+### Round 9 build timings
 
 Times are seconds after command start. Each row represents one full attack, with the first strike starting at zero.
 A weapon event records an attack even on a miss. The free controls had the same attack bonuses in E19 and E20.
@@ -303,7 +309,7 @@ candidate showed the missing behavior in the sessions named here. Where a fixtur
 | BT06 | Friendly fire and attribution | passed | E01: the ally and bystanders were treated like the foe; damage named the wizard. E05: the wizard was caught by its own field. E08: a summoned wolf was held and hurt like anyone. E12: behind a corner, behind a sealed wall and on a floor above, a creature inside the engine's own cylinder was neither told of the spell nor attacked; one that was missed was told. With the caster gone, also after a load, nobody else was named as the attacker (E12, E06) | - |
 | BT07 | Defenses | passed | D1. E01: current CMD, no save or resistance roll. E05: a natural 20 did nothing to a swarm, an incorporeal creature or Freedom of Movement. E13: no save and no resistance check against the tentacles, while a Fireball asked the same creature for both; two rounds of tentacles drew no blow from an armed enemy, the held ally's own throw did | - |
 | BT08 | Damage | passed | E01 recorded 26 damage events for 26 successes across 33 checks. E05 shows physical DR blocking a control blow and letting this damage through, plus lethal cleanup and survival below zero. The nonzero, non-metamagic sample from E01, E02, E04–E09 and E11 contains all values from 5 through 10. E12 and E06 track rule initiators through caster loss. | The prologue protects its own characters; their events read 0 and are not counted |
-| BT09 | Restrictions | passed | E01: no movement, -4 Dexterity, -2 attack, no opportunity attacks, all restored on release. E05: one-handed attacks work, a second weapon is left out, a greatsword is refused at no cost and works again afterwards. E09: invisibility gave +2 to the held creature and nothing to the free one. E12: held, Scatter Shot, the Dragon's Breath cone, a targeted musket shot and Stop Bleeding with a musket were refused at no cost, the first two also when ordered before the hold, and a loaded pistol fired its one round; no gun was reloaded, with Rapid Reload, Lightning Reload or Gun Twirling, while the same gunslinger did so when free or merely standing inside. E13: -2 on Trip, Bull Rush and Disarm, none on Grapple E15 reproduced stale attacks. E18 exposed the extra stack penalty. E19 and E20 verify timed grabs, modifiers and single payment. E21 covers existing holds, firearm orders, reloads and turn-based controls. | E12 uses an uninfused cartridge. No separate infusion pool was measured. The held commands never reach the ordnance commit path (see decisions). |
+| BT09 | Restrictions | not run | E01: no movement, -4 Dexterity, -2 attack, no opportunity attacks, all restored on release. E05: one-handed attacks work, a second weapon is left out, a greatsword is refused at no cost and works again afterwards. E09: invisibility gave +2 to the held creature and nothing to the free one. E12: held, Scatter Shot, the Dragon's Breath cone, a targeted musket shot and Stop Bleeding with a musket were refused at no cost, the first two also when ordered before the hold, and a loaded pistol fired its one round; no gun was reloaded, with Rapid Reload, Lightning Reload or Gun Twirling, while the same gunslinger did so when free or merely standing inside. E13: -2 on Trip, Bull Rush and Disarm, none on Grapple. E15 reproduced stale attacks. E18 exposed the extra stack penalty. E19 and E20 verify timed grabs, modifiers and single payment. E21 covers existing holds, firearm orders, reloads and turn-based controls. | E12 uses an uninfused cartridge. No separate infusion pool was measured. The held commands never reach the ordnance commit path (see decisions). |
 | BT10 | Concentration | passed | D1. E05: one check each at DC 25 (third level) and 23 (first level); failure by one lost the spell, success cast it; the engine's own check for damage stayed separate; none when free. E08: a first-level scroll against 23 and a spell-like ability of effective level 3 against 25, one check each; a potion, none | - |
 | BT11 | Paid escape | passed | E01: failure and success each spent one standard action; movement remained. E08: beside an armed enemy the escape drew no blow and waiting cost nothing. E12: tooltip and status showed 22 and 24 before anything was paid, the numbers the attempts then used; two creatures held at once read their own | - |
 | BT12 | Check choice | passed | D1: the two printed examples, the tie and three more pairs. E08: Mobility +25 was chosen and succeeded on a natural 1. E09: a dretch's own Escape Artist counted once in the comparison and once in the roll. One roll each time. E13: at equal bonuses one maneuver was rolled and no Mobility check | - |
@@ -330,13 +336,13 @@ candidate showed the missing behavior in the sessions named here. Where a fixtur
 | BT33 | Motion and transitions | passed | E01 shows distinct searching, grasping, tightening, release and ending, with the missed opponent unwrapped. E12 matches 25 holds to coils, shows all ten replacements and rebuilds 66 coil limbs for 22 holds during pause without new events. | The owner's own visual review |
 | BT34 | Visual readability | passed | Films: a dim hall, a bright slope (1.8 m within the field) with small, large and huge bodies, and indoor steps (0.8 m). E12: a crowded field | The owner's own visual review |
 | BT35 | Isolation and performance | passed | E08 measured 0.019, 1.249 and 4.0 ms per frame with zero, one and three fields among 27 creatures. After both three and eight casts, two reusable textures remained cached and counts of meshes, materials, objects and views returned to zero. The drawing check found no change to gameplay RNG. E12 measured 3.137 ms with 25 held. | One machine. Figures are the spell's own work only |
-| BT36 | Compatibility and restoration | passed | E10 adds Call of the Wild alone. E11 runs the twelve listed mods. E12 checks firearm neighbors and E09 checks alternate publication. E03 includes all restored attempts, including four failures on this producer. E15–E21 add seven restored transactions, including two retained failures. E19 repeats timed attacks and list checks with the installed mod set. | Kingmaker Flight and Mounted Combat were not run together with it |
+| BT36 | Compatibility and restoration | not run | E10 adds Call of the Wild alone. E11 runs the twelve listed mods. E12 checks firearm neighbors and E09 checks alternate publication. E03 includes all restored attempts, including four failures on this producer. E15–E21 add seven restored transactions, including two retained failures. E19 repeats timed attacks and list checks with the installed mod set. | Kingmaker Flight and Mounted Combat were not run together with it |
 
 ## Owner handoff
 
 | Conclusion | State |
 |---|---|
-| Mechanically complete | Developer assessment is yes within the stated limits. BT01–BT36 retain the original evidence with the affected branches retested on the correction build |
+| Mechanically complete | Pending the native R9-F1 comparison and fresh review |
 | Ready for visual review | Yes. Motion, lighting, icons and UI are ready for the owner. Sound needs an in-game listen |
-| Independently reviewed | [Round 8](../docs/agent-reviews/pr-301/029-r08-review.md) accepted source `3576d480b` before the owner's new combat and publication checks. See the [controller verdict on draft #301](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301) for the latest reviewed source and archive |
+| Independently reviewed | Round 9 requested changes on `eabd1bb4e`. See the [controller verdict on draft #301](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301) for the latest reviewed source and archive |
 | Released | No. No version, tag or installation was made |

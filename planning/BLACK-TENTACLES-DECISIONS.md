@@ -244,6 +244,11 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   engine interrupts the order. Otherwise it retains the original index, animation, iterative penalty and time of the
   next legal strike. A started swing finishes under the live −2 modifier, including the normal two-weapon penalty
   if the off hand was already swinging. The first action still pays for the order. No new command or roll is issued.
+- **Dual pistols.** Round 9 identified a second hand selection inside the same attack start. After a grab, the
+  first off-hand shot is skipped. The next primary pistol is empty and the hold prevents reloading it. Firearm
+  preparation can then advance to the still-loaded second pistol. Each change of slot during preparation now
+  checks the hold before handling or firing. A forbidden slot is skipped. A legal later attack waits for its
+  scheduled start. The change leaves the shot in progress and the engine's original payment alone.
 - **Concentration.** One extra check per cast, beside the engine's own for other reasons, at 10 + (caster level + 5) + the attempted
   spell's level. It is the engine's `RuleCheckConcentration`, so its bonuses, log and displays apply. A failure loses the spell as any
   failed check does. It covers spells, spell-like abilities and scrolls. Wands, potions, worn items and delivering a held charge are not
@@ -425,6 +430,7 @@ off in the mod's settings. The full guide is [docs/BLACK-TENTACLES.md](../docs/B
 ## Resume point
 
 Round 8 verified the seven remaining repairs. The owner's follow-up is recorded above. The two round 8
-documentation notes are corrected in the firearm comment and BT35. See the controller's latest verdict and archive
+documentation notes were verified in round 9. That review requested the dual-pistol correction in R9-F1.
+See the controller's latest verdict and archive
 on [draft #301](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301).
 The owner retains presentation and release decisions.
