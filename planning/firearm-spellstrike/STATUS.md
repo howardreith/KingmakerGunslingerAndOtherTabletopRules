@@ -4,10 +4,11 @@
 Call of the Wild cancels the pistol shot. Keep the original damage path.
 Adding damage on spell impact could pay twice or bypass a legitimate defense.
 
-[Review 1 evidence and individual test results](REVIEW-1.md) cover the
-current observer. Production compiled, 46 focused tests and 40 managed
-checks passed. The last Windows preflight stopped at `Assert-KmgNotRunning`.
-All four native trials and the Scorching Ray follow-up remain open.
+[Review 2](REVIEW-2.md) corrects the handling of redirected misses.
+Production compiled, 46 focused tests and 55 managed checks passed, and
+12 synthetic shots replayed. The [last Windows preflight](REVIEW-1.md#windows-stop)
+stopped at `Assert-KmgNotRunning`. All four native trials and the Scorching Ray
+follow-up remain open.
 
 ## What the investigation established
 
@@ -126,6 +127,12 @@ both toggles enabled. Record each planned and actual attack, reload and
 withheld shot separately. Check command scheduling evidence for any gap.
 A later ordinary hit cannot stand in for the first shot.
 
+For D, verify the queued event's positive physical component after reduction,
+absence of immunity, final damage and matching HP loss. Verify the distinct
+Snowball event and its own HP loss. The reader's `Applied` label only
+establishes a positive packet total. A nonphysical component can contribute
+to that total.
+
 Enable the existing verbose firearm trace for the capture only. Save the
 `spellstrike.delivery` lines, discharge receipt, natural roll and before/after
 HP through both impacts. IDs are local to a single process. Missing controls,
@@ -139,6 +146,9 @@ unresolved. Keep adjacent follow-up attacks separate.
    branch adds one read-only Harmony12 postfix on `Projectile.TryDeflectArrow`.
    A true `deflected` establishes the early exit. The feature alone cannot.
    A false result with `cooldown=True` records an active cooldown window.
+   For `Miss`, `DodgeAC` and `Concealment`, expect `ownMissPoint=True`
+   and `sameTarget=False` at impact. The resolve retains the original unit.
+   Record the miss with no damage and exclude it from the hit comparison.
    A missing impact calls for a check of projectile exceptions or interruption.
 3. Match `resolve.before` by event ID and `resolveDamage` to the original
    `queuedDamage`. Find that exact ID at `damage.before` and `damage.after`.
