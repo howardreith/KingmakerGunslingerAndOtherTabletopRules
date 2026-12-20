@@ -6,6 +6,7 @@ using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Items.Weapons;
+using Kingmaker.Controllers.Projectiles;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
 using Kingmaker.RuleSystem.Rules;
@@ -116,11 +117,13 @@ namespace KmgLoaderCompatHarness
                     if (!controller.SelectClass(magus, false) || (level == 1 && !controller.AddArchetype(archer)))
                         throw new InvalidOperationException("Magus level or Eldritch Archer refused at " + level);
                     controller.ApplyClassMechanics();
+                    controller.ApplySpellbook();
                     apply.Invoke(controller, new object[] { actor.Descriptor });
                 }
                 finally { controller.Cancel(); }
-                if (actor.Descriptor.Progression.GetClassLevel(magus) != level)
-                    throw new InvalidOperationException("Magus level did not commit at " + level);
+                if (actor.Descriptor.Progression.GetClassLevel(magus) != level ||
+                    actor.Descriptor.GetSpellbook(actor.Descriptor.Progression.GetClassData(magus).Spellbook)?.CasterLevel != level)
+                    throw new InvalidOperationException("Magus class and spellbook did not advance together at " + level);
             }
         }
 
@@ -152,9 +155,35 @@ namespace KmgLoaderCompatHarness
             // Only this new witness's spellbook is provisioned between trials.
             book.Rest();
             SpellSlot prepared = find();
-            if (prepared == null || !prepared.Available || !ReferenceEquals(prepared.Spell.Spellbook, book))
+            if (prepared == null || !prepared.Available || !ReferenceEquals(prepared.Spell.Spellbook, book) ||
+                !book.CanSpend(prepared.Spell, false))
                 throw new InvalidOperationException("No usable prepared slot for " + spell.name);
             return prepared;
+        }
+
+        private static bool Idle(UnitEntityData unit)
+        {
+            return unit.Commands.Empty && unit.Commands.Queue.Count == 0;
+        }
+
+        private static bool CanDrive(CombatController controller, TurnController turn, UnitEntityData unit)
+        {
+            return turn != null && ReferenceEquals(controller.CurrentTurn, turn) && ReferenceEquals(turn.Unit, unit) &&
+                SpellstrikeTurns.Ready(turn.Status, controller.WaitingForUI.Value, !unit.Commands.Empty, unit.Commands.Queue.Count);
+        }
+
+        private static SpellSlot[] PreparedSlots(Spellbook book)
+        {
+            return book.GetMemorizedSpells(1).Concat(book.GetMemorizedSpells(2)).ToArray();
+        }
+
+        private static JObject SlotEvidence(SpellSlot slot)
+        {
+            return new JObject
+            {
+                ["level"] = slot.SpellLevel, ["index"] = slot.Index, ["available"] = slot.Available,
+                ["spell"] = slot.Spell.Blueprint.AssetGuid
+            };
         }
 
         private IEnumerator<object> SpellstrikeDelivery()
@@ -163,7 +192,7 @@ namespace KmgLoaderCompatHarness
             CombatController controller = game.TurnBasedCombatController;
             var main = game.Player.MainCharacter.Value;
             if (game.Player.IsInCombat || CombatController.IsInTurnBasedCombat() ||
-                !main.Commands.Empty || Product(DeliveryTrace).GetMethod("Id", Any) == null)
+                !Idle(main) || Product(DeliveryTrace).GetMethod("Id", Any) == null)
                 throw new InvalidOperationException("An idle disposable scene and diagnostic build are required.");
 
             spellstrikeReleases = new List<KeyValuePair<string, Action>>();
@@ -196,8 +225,22 @@ namespace KmgLoaderCompatHarness
                 !progression.GetClassData(magus).Archetypes.Contains(archer))
                 throw new InvalidOperationException("The disposable archer did not acquire the requested classes.");
             Record["archetypes"] = new JArray(stranger.AssetGuid, archer.AssetGuid);
-            Record["spellbook"] = part.Spellbook.Blueprint.AssetGuid;
-            var snowball = part.Spellbook.Blueprint.SpellList.GetSpells(1).Single(s => s.name == "Snowball");
+            var book = part.Spellbook;
+            Record["spellbook"] = book.Blueprint.AssetGuid;
+            Record["casterLevel"] = book.CasterLevel;
+            var snowball = book.Blueprint.SpellList.GetSpells(1).Single(s => s.name == "Snowball");
+            var ray = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("cdb106d53c65bbc4086183d54c3b97c7");
+            // Rest sizes the freshly leveled book's slot lists before Memorize looks for space.
+            book.Rest();
+            var firstLevel = PrepareArcherSlot(book, snowball, 1);
+            var secondLevel = PrepareArcherSlot(book, ray, 2);
+            Record["prepared"] = new JArray(SlotEvidence(firstLevel), SlotEvidence(secondLevel));
+            Record["canSpendFirst"] = book.CanSpend(firstLevel.Spell, false);
+            Record["canSpendSecond"] = book.CanSpend(secondLevel.Spell, false);
+            if (!SpellstrikeSlots.Ready(book.CasterLevel, book.Blueprint.Spontaneous,
+                ReferenceEquals(book, actor.Descriptor.GetSpellbook(progression.GetClassData(magus).Spellbook)),
+                firstLevel, secondLevel) || !(bool)Record["canSpendFirst"] || !(bool)Record["canSpendSecond"])
+                throw new InvalidOperationException("Expected both prepared spells in the level 19 Magus book.");
             var strike = MagusToggle(actor, "Spellstrike");
             var combat = MagusToggle(actor, "SpellCombat");
             var paper = Activatable(actor, (BlueprintActivatableAbility)Member(ProductStatic(Bootstrap, "PaperCartridgeMode"), "Ability"));
@@ -242,7 +285,7 @@ namespace KmgLoaderCompatHarness
             // The disposable party anchors the native turn order. Never cancel
             // a pre-existing command or pass a stranger's turn.
             var anchors = game.Player.Party.ToArray();
-            if (!anchors.Contains(main) || anchors.Any(unit => unit.IsInCombat || !unit.Commands.Empty))
+            if (!anchors.Contains(main) || anchors.Any(unit => unit.IsInCombat || !Idle(unit)))
                 throw new InvalidOperationException("The disposable party must be idle at intake.");
             foreach (var unit in anchors)
             {
@@ -273,17 +316,41 @@ namespace KmgLoaderCompatHarness
                 selection == "crossbowCombat" ? new[] { "C-combat" } :
                 selection == "scorchingRay" ? new[] { "D-ray" } : throw new InvalidOperationException("Unknown comparison.");
 
-            TurnController lastTurn = null;
+            var turns = new SpellstrikeTurns();
+            var history = new JArray();
+            Record["turns"] = history;
+            TurnController claimed = null;
             Func<bool> ready = () =>
             {
                 var current = controller.CurrentTurn;
-                if (current == null || current == lastTurn || controller.WaitingForUI.Value) return false;
-                if (current.Status != TurnController.TurnStatus.Acting) return false;
-                if (current.Unit == actor) return true;
-                if ((current.Unit != target && !anchors.Contains(current.Unit)) || !current.Unit.Commands.Empty)
-                    throw new InvalidOperationException("Unexpected combatant or command during isolation.");
+                if (current?.Unit == null || controller.WaitingForUI.Value) return false;
+                var unit = current.Unit;
+                bool ours = ReferenceEquals(unit, actor);
+                bool allowed = ours || ReferenceEquals(unit, target) || anchors.Any(a => ReferenceEquals(a, unit));
+                var decision = turns.Claim(current, ours, allowed, controller.WaitingForUI.Value,
+                    !unit.Commands.Empty, unit.Commands.Queue.Count);
+                if (decision == "wait") return false;
+                if (decision == "unexpected" || !CanDrive(controller, current, unit))
+                    throw new InvalidOperationException("Unexpected combatant or changed turn during isolation.");
+                history.Add(new JObject
+                {
+                    ["round"] = controller.RoundNumber, ["turn"] = TraceIdentity(current),
+                    ["unit"] = TraceIdentity(unit), ["status"] = current.Status.ToString(), ["decision"] = decision
+                });
+                if (ours)
+                {
+                    claimed = current;
+                    return true;
+                }
                 current.ForceToEnd(true);
                 return false;
+            };
+            Func<TurnController, bool> finish = turn =>
+            {
+                if (!ReferenceEquals(controller.CurrentTurn, turn)) return true;
+                if (!CanDrive(controller, turn, actor)) return false;
+                turn.ForceToEnd(true);
+                return true;
             };
 
             foreach (var trial in cases)
@@ -291,7 +358,7 @@ namespace KmgLoaderCompatHarness
                 bool useBow = trial.StartsWith("C", StringComparison.Ordinal);
                 bool useCombat = trial == "D" || trial == "D-ray" || trial == "C-combat";
                 var weapon = useBow ? bow : pistol;
-                var spell = trial == "D-ray" ? ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("cdb106d53c65bbc4086183d54c3b97c7") : snowball;
+                var spell = trial == "D-ray" ? ray : snowball;
                 bool hit = false;
                 for (int attempt = 1; attempt <= 3 && !hit; attempt++)
                 {
@@ -299,7 +366,10 @@ namespace KmgLoaderCompatHarness
                     if (findings.Count != 0) yield break;
                     var row = new JObject { ["case"] = trial, ["attempt"] = attempt };
                     rows.Add(row);
-                    var setup = controller.CurrentTurn;
+                    var setup = claimed;
+                    row["setupTurn"] = TraceIdentity(setup);
+                    if (!CanDrive(controller, setup, actor))
+                        throw new InvalidOperationException("Lost setup turn.");
                     if (!ReferenceEquals(actor.Body.PrimaryHand.MaybeItem, weapon))
                     {
                         actor.Body.PrimaryHand.RemoveItem(false);
@@ -312,14 +382,15 @@ namespace KmgLoaderCompatHarness
                     if (!useBow) paper.IsOn = true;
                     if (!useBow && ((int?)FullState(pistol)["loadedRounds"] ?? 0) == 0)
                         row["setupReload"] = ProductReload(actor, Ammo("BlackPowder"), Ammo("LeadBall"));
-                    SpellSlot slot = trial == "A" ? null : PrepareArcherSlot(part.Spellbook, spell, trial == "D-ray" ? 2 : 1);
+                    SpellSlot slot = trial == "A" ? null : PrepareArcherSlot(book, spell, trial == "D-ray" ? 2 : 1);
                     // Switching equipment may spend an action. Give setup a
                     // separate turn and always take the shot on a fresh one.
-                    lastTurn = setup;
-                    if (controller.CurrentTurn == setup) setup.ForceToEnd(true);
+                    yield return Until("finish setup", () => finish(setup), 50);
+                    if (findings.Count != 0) yield break;
                     yield return Until("the archer's firing turn", ready, 50);
                     if (findings.Count != 0) yield break;
-                    var turn = controller.CurrentTurn;
+                    var turn = claimed;
+                    row["firingTurn"] = TraceIdentity(turn);
                     CheckSpellstrikeTarget(target);
                     row["round"] = controller.RoundNumber;
                     row["before"] = States(turn);
@@ -334,7 +405,8 @@ namespace KmgLoaderCompatHarness
                     row["pistolBefore"] = FullState(pistol);
                     row["autoReload"] = ReferenceEquals(actor.AutoUseAbility?.Blueprint, reload.Blueprint);
                     row["paperMode"] = paper.IsOn;
-                    if (!(bool)row["turnBased"] || !actor.Commands.Empty || !actor.HasStandardAction() ||
+                    if (!(bool)row["turnBased"] || !CanDrive(controller, turn, actor) ||
+                        !ReferenceEquals(part.Spellbook, book) || book.CasterLevel != 19 || !actor.HasStandardAction() ||
                         !actor.HasMoveAction() || actor.DistanceTo(target) > pistol.Blueprint.Type.AttackRange.Value * 0.3048f ||
                         !ReferenceEquals(actor.Body.PrimaryHand.MaybeItem, weapon) || actor.Body.SecondaryHand.HasItem ||
                         part.Spellstrike.Active != (trial != "A") || part.SpellCombat.Active != useCombat ||
@@ -359,17 +431,35 @@ namespace KmgLoaderCompatHarness
                     int first = observer.Shots.Count;
                     int damageStart = observer.Damage.Count;
                     row["countersBefore"] = AttackCounters();
+                    var available = PreparedSlots(book).Where(s => s.Available).ToArray();
+                    row["slotsBefore"] = new JArray(available.Select(SlotEvidence));
+                    if (slot != null) row["selected"] = SlotEvidence(slot);
+                    row["captureComplete"] = false;
+                    var capture = new SpellstrikeAttempt(actor, target, slot?.Spell);
+                    OnSpellstrikeExit("unsubscribe " + trial + " attempt " + attempt, capture.Unsubscribe);
+                    capture.Subscribe();
+                    if (!CanDrive(controller, turn, actor) ||
+                        (slot != null && !available.Any(s => ReferenceEquals(s, slot))))
+                        throw new InvalidOperationException("Lost firing turn or prepared slot.");
                     actor.Commands.Run(command);
-                    int quiet = 0;
-                    yield return Until("native command, follow-up attacks and projectiles", () =>
+                    yield return Until("bound cast, commands, queue and projectiles", () =>
                     {
-                        bool idle = command.IsFinished && actor.Commands.Empty &&
-                            !game.ProjectileController.Projectiles.Any(p => p.Launcher == actor);
-                        quiet = idle ? quiet + 1 : 0;
-                        return quiet >= 8;
+                        var controllerShots = game.ProjectileController;
+                        int flying = capture.Observe(controllerShots.Projectiles,
+                            (IEnumerable<Projectile>)Member(controllerShots, "m_NewProjectiles"));
+                        var roll = observer.Shots.Skip(first).Select(s => s.Key).FirstOrDefault(r => r.RuleAttackWithWeapon != null);
+                        return capture.Poll(command, !actor.Commands.Empty, actor.Commands.Queue.Count, flying, roll);
                     }, 60);
+                    capture.Unsubscribe();
+                    capture.Report(row, TraceIdentity);
                     row["command"] = command.Result.ToString();
                     row["acted"] = command.IsActed;
+                    var prepared = PreparedSlots(book);
+                    row["slotsAfter"] = new JArray(prepared.Select(SlotEvidence));
+                    row["slotChangeCorrect"] = SpellstrikeSlots.SpentOnly(slot, available, prepared);
+                    if (findings.Count != 0) yield break;
+                    if (capture.Status != "complete" || !(bool)row["slotChangeCorrect"])
+                        throw new InvalidOperationException("Incomplete delivery or wrong slot change for " + trial + " (" + capture.Status + ").");
                     row["hpAfter"] = target.HPLeft;
                     row["paperAfter"] = inventory.Count(cartridges);
                     row["pistolAfter"] = FullState(pistol);
@@ -387,15 +477,19 @@ namespace KmgLoaderCompatHarness
                     if (observer.Damage.Skip(damageStart).Any(d => (string)d["kind"] == "hitPoints" &&
                         ((string)d["targetId"] != target.UniqueId || (string)d["sourceId"] != actor.UniqueId)))
                         throw new InvalidOperationException("Unrelated damage during " + trial);
-                    if (!command.IsActed || shots.Length == 0 || !shots[0].RuleAttackWithWeapon.IsFirstAttack ||
+                    if (shots.Length == 0 || !shots[0].RuleAttackWithWeapon.IsFirstAttack ||
                         shots.Any(r => !ReferenceEquals(r.Weapon, weapon) || !ReferenceEquals(r.Target, target)) ||
-                        target.HPLeft <= 0 || (slot != null && slot.Available))
+                        target.HPLeft <= 0)
                         throw new InvalidOperationException("Missing or ambiguous first shot for " + trial);
+                    row["firstProjectile"] = TraceIdentity(shots[0].RuleAttackWithWeapon.Projectile);
+                    if (trial == "A" && (shots.Length != 1 || !capture.SingleWeaponProjectile(shots[0])))
+                        throw new InvalidOperationException("A requires a single weapon roll and its own projectile.");
                     hit = shots[0].Result == AttackResult.Hit;
                     row["firstAttack"] = TraceIdentity(shots[0].RuleAttackWithWeapon);
                     row["firstNoncriticalHit"] = hit;
-                    lastTurn = turn;
-                    if (controller.CurrentTurn == turn) turn.ForceToEnd(true);
+                    row["captureComplete"] = true;
+                    yield return Until("finish firing turn", () => finish(turn), 50);
+                    if (findings.Count != 0) yield break;
                 }
                 if (!hit) throw new InvalidOperationException("No noncritical first hit in three attempts for " + trial);
             }

@@ -1,0 +1,215 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Kingmaker.Controllers.Projectiles;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.PubSubSystem;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.RuleSystem.Rules.Damage;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Commands.Base;
+using Newtonsoft.Json.Linq;
+using TurnBased.Controllers;
+
+namespace KmgLoaderCompatHarness
+{
+    internal sealed class SpellstrikeTurns
+    {
+        private readonly List<TurnController> claimed = new List<TurnController>();
+
+        public static bool Ready(TurnController.TurnStatus status, bool blocked, bool active, int queued)
+        {
+            return !blocked && !active && queued == 0 &&
+                (status == TurnController.TurnStatus.Preparing || status == TurnController.TurnStatus.Acting);
+        }
+
+        // Claim before any side effect. A Preparing -> Acting transition is still the same turn.
+        public string Claim(TurnController turn, bool archer, bool permitted, bool blocked, bool active, int queued)
+        {
+            if (turn == null || blocked || claimed.Any(t => ReferenceEquals(t, turn))) return "wait";
+            if (!permitted) return "unexpected";
+            if (!Ready(turn.Status, blocked, active, queued)) return "wait";
+            claimed.Add(turn);
+            return archer ? "archer" : "pass";
+        }
+    }
+
+    internal static class SpellstrikeSlots
+    {
+        public static bool Ready(int casterLevel, bool spontaneous, bool sameBook, SpellSlot first, SpellSlot second)
+        {
+            return casterLevel == 19 && !spontaneous && sameBook &&
+                first?.SpellLevel == 1 && first.Available && !ReferenceEquals(first.Spell, null) &&
+                second?.SpellLevel == 2 && second.Available && !ReferenceEquals(second.Spell, null);
+        }
+
+        public static bool SpentOnly(SpellSlot selected, SpellSlot[] availableBefore, SpellSlot[] preparedAfter)
+        {
+            // A has no selected slot. Check both levels, including the unselected spell.
+            if (selected != null && !availableBefore.Any(s => ReferenceEquals(s, selected))) return false;
+            return availableBefore.All(s => preparedAfter.Any(other => ReferenceEquals(other, s)) &&
+                s.Available == !ReferenceEquals(s, selected));
+        }
+    }
+
+    // One subscription per issued command. The initiating UnitUseAbility finishes
+    // before its queued attack dispatches RuleCastSpell. Keep the rule itself
+    // because LaunchProjectile sets Context.AttackRoll *after* the callbacks.
+    internal sealed class SpellstrikeAttempt : IGlobalRulebookHandler<RuleCastSpell>,
+        IGlobalRulebookHandler<RuleDealDamage>, IProjectileHitHandler
+    {
+        private readonly UnitEntityData actor;
+        private readonly UnitEntityData target;
+        private readonly AbilityData spell;
+        private readonly List<RuleCastSpell> casts = new List<RuleCastSpell>();
+        private readonly List<Projectile> projectiles = new List<Projectile>();
+        private readonly List<DamageObservation> damage = new List<DamageObservation>();
+        private bool subscribed;
+
+        private sealed class DamageObservation
+        {
+            public RuleDealDamage Rule;
+            public int Before;
+            public int? After;
+        }
+
+        public SpellstrikeAttempt(UnitEntityData actor, UnitEntityData target, AbilityData spell)
+        {
+            this.actor = actor;
+            this.target = target;
+            this.spell = spell;
+        }
+
+        internal void Subscribe()
+        {
+            subscribed = true;
+            EventBus.Subscribe(this);
+        }
+
+        internal void Unsubscribe()
+        {
+            if (!subscribed) return;
+            EventBus.Unsubscribe(this);
+            subscribed = false;
+        }
+
+        public void OnEventAboutToTrigger(RuleCastSpell evt) { }
+        public void OnEventDidTrigger(RuleCastSpell evt)
+        {
+            if (ReferenceEquals(evt.Initiator, actor) && (ReferenceEquals(evt.Spell, spell) ||
+                (ReferenceEquals(spell, null) && evt.Spell?.Spellbook != null))) casts.Add(evt);
+        }
+
+        public void OnEventAboutToTrigger(RuleDealDamage evt)
+        {
+            if (!ReferenceEquals(evt.Initiator, actor) || !ReferenceEquals(evt.Target, target)) return;
+            damage.Add(new DamageObservation { Rule = evt, Before = target.HPLeft });
+            Remember(evt.Projectile);
+        }
+
+        public void OnEventDidTrigger(RuleDealDamage evt)
+        {
+            var observation = damage.LastOrDefault(d => ReferenceEquals(d.Rule, evt));
+            if (observation != null) observation.After = target.HPLeft;
+        }
+
+        private void Remember(Projectile projectile)
+        {
+            if (projectile != null && !projectiles.Any(p => ReferenceEquals(p, projectile))) projectiles.Add(projectile);
+        }
+
+        public void HandleProjectileHit(Projectile projectile)
+        {
+            if (ReferenceEquals(projectile.Launcher, actor)) Remember(projectile);
+        }
+
+        public int Observe(IEnumerable<Projectile> active, IEnumerable<Projectile> pending)
+        {
+            int count = 0;
+            foreach (var projectile in active.Concat(pending))
+            {
+                if (!ReferenceEquals(projectile.Launcher, actor)) continue;
+                Remember(projectile);
+                count++;
+            }
+            return count;
+        }
+
+        public bool SingleWeaponProjectile(RuleAttackRoll roll)
+        {
+            return projectiles.Count == 1 && projectiles[0].IsFromWeapon &&
+                ReferenceEquals(projectiles[0].AttackRoll, roll) &&
+                ReferenceEquals(projectiles[0], roll.RuleAttackWithWeapon?.Projectile);
+        }
+
+        public string Status { get; private set; } = "not-issued";
+
+        public bool Poll(UnitCommand command, bool active, int queued, int flying, RuleAttackRoll first)
+        {
+            // No idle-frame threshold. Even an empty scene can be between rays.
+            if (!command.IsFinished) Status = "command";
+            else if (active) Status = "active-command";
+            else if (queued != 0) Status = "queued-command";
+            else if (flying != 0) Status = "projectiles";
+            else if (casts.Any(c => c.ExecutionProcess != null && !c.ExecutionProcess.IsEnded)) Status = "spell-process";
+            else if (!command.IsActed) Status = "interrupted-before-action";
+            else if (command.Result != UnitCommand.ResultType.Success) Status = "command-failed";
+            else if (ReferenceEquals(spell, null)) Status = casts.Count == 0 ? "complete" : "unexpected-cast";
+            else if (casts.Count == 0) Status = "missing-cast";
+            else if (casts.Count != 1) Status = "duplicate-cast";
+            else
+            {
+                var cast = casts[0];
+                if (!cast.Success) Status = "failed-cast";
+                else if (cast.ExecutionProcess == null) Status = "missing-process";
+                else if (!ReferenceEquals(cast.SpellTarget?.Unit, target) || cast.Context == null ||
+                    !ReferenceEquals(cast.ExecutionProcess.Context, cast.Context) || first == null ||
+                    !ReferenceEquals(cast.Context.AttackRoll, first)) Status = "unbound-cast";
+                else Status = "complete";
+            }
+
+            // Terminal failures stop this comparison. Missing events/processes stay
+            // pending through the bounded wait, with their specific reason retained.
+            switch (Status)
+            {
+                case "command":
+                case "active-command":
+                case "queued-command":
+                case "projectiles":
+                case "spell-process":
+                case "missing-cast":
+                case "missing-process":
+                    return false;
+                default: return true;
+            }
+        }
+
+        internal void Report(JObject row, Func<object, long> id)
+        {
+            row["delivery"] = Status;
+            row["casts"] = new JArray(casts.Select(c => new JObject
+            {
+                ["cast"] = id(c), ["success"] = c.Success, ["target"] = id(c.SpellTarget?.Unit),
+                ["spell"] = c.Spell?.Blueprint?.AssetGuid, ["context"] = id(c.Context),
+                ["roll"] = id(c.Context?.AttackRoll), ["process"] = id(c.ExecutionProcess),
+                ["processContext"] = id(c.ExecutionProcess?.Context), ["ended"] = c.ExecutionProcess?.IsEnded
+            }));
+            // Rays can reuse a roll. Never merge them by roll or by blueprint.
+            row["projectiles"] = new JArray(projectiles.Select(p => new JObject
+            {
+                ["projectile"] = id(p), ["weapon"] = p.IsFromWeapon, ["roll"] = id(p.AttackRoll),
+                ["result"] = p.AttackResult.ToString(), ["target"] = id(p.Target?.Unit),
+                ["isHitFlag"] = p.IsHit, ["cleared"] = p.Cleared
+            }));
+            row["damageEvents"] = new JArray(damage.Select(d => new JObject
+            {
+                ["event"] = id(d.Rule), ["projectile"] = id(d.Rule.Projectile),
+                ["roll"] = id(d.Rule.AttackRoll), ["ability"] = d.Rule.SourceAbility?.AssetGuid,
+                ["hpBefore"] = d.Before, ["hpAfter"] = d.After, ["damage"] = d.Rule.Damage
+            }));
+        }
+    }
+}
