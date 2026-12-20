@@ -91,6 +91,10 @@ namespace KmgLoaderCompatHarness
             if (WatchPistols != null)
             {
                 var bonus = __instance.AttackRoll.AttackBonusRule;
+                var inner = (RuleCalculateAttackBonusWithoutTarget)Read(bonus, "m_InnerRule");
+                row["currentCommand"] = ReferenceEquals(inner.Initiator.Commands.Attack, Attack);
+                row["bonusRuleMatches"] = ReferenceEquals(inner.Reason?.Rule, __instance);
+                row["bonusWeaponMatches"] = ReferenceEquals(inner.Weapon, __instance.Weapon);
                 row["baseAttack"] = Attack.Executor.Stats.BaseAttackBonus.ModifiedValue;
                 row["statBonus"] = bonus.AttackBonusStatModifier;
                 row["intoCombat"] = bonus.ShootIntoCombatBonus;
@@ -394,6 +398,7 @@ namespace KmgLoaderCompatHarness
             var hit = hits[0];
             string hand = both ? "main" : "off";
             Expect((string)starts[0]["hand"] == hand && (string)hit["hand"] == hand && (string)hit["weapon"] == (string)row[hand] &&
+                (bool)hit["currentCommand"] && (bool)hit["bonusRuleMatches"] && (bool)hit["bonusWeaponMatches"] &&
                 (bool)hit["matchesOrder"] && (bool)hit["full"] && (int)hit["number"] == 0 && (int)hit["iterativePenalty"] == 0 &&
                 (long)starts[0]["ticks"] < (long)hit["ticks"] && (long)paid[0]["ticks"] == (long)hit["ticks"] &&
                 (bool)paid[0]["acted"] && Close((double)paid[0]["cooldown"] + (double)paid[0]["elapsed"], 6, 0.01),
