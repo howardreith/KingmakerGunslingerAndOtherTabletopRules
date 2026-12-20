@@ -415,6 +415,12 @@ The [acceptance record](BLACK-TENTACLES-ACCEPTANCE.md#owner-corrections) disting
 reproduction on that package, the interim stack penalty failure on `bt-fix-9` and the three targeted sessions on `bt-fix-10` at `feb54c03fe74`. The latter
 cover seven fresh processes, including the twelve-mod stack. The earlier footage remains bound to `bt-fix-8`.
 
+[Dual pistols after a grab](BLACK-TENTACLES-ACCEPTANCE.md#dual-pistols-after-a-grab) records the failed setup and reproduction on
+`bt-fix-10`, then seven fresh launches on `bt-fix-11` at `eeae70b0fe00`. A stationary shooter paid once and fired one round
+when caught after the first shot. The loaded secondary never started. In the wind-up control the already-started
+secondary discharged and retained its two-weapon penalty. Dexterity fell by four, accounting for two more points
+of ranged accuracy beyond the direct attack penalty.
+
 Call of the Wild 1.14.4c-2.1 makes its two-weapon adjustment inside a priority-800 Harmony prefix. A later
 check cannot undo a modifier already applied. The hold now decides first whether the native calculation
 should run. Free attacks and an off hand already in motion still receive the normal calculation. E18
@@ -430,7 +436,7 @@ off in the mod's settings. The full guide is [docs/BLACK-TENTACLES.md](../docs/B
 ## Resume point
 
 Round 8 verified the seven remaining repairs. The owner's follow-up is recorded above. The two round 8
-documentation notes were verified in round 9. That review requested the dual-pistol correction in R9-F1.
+documentation notes were verified in round 9. E23–E25 record the correction for R9-F1.
 See the controller's latest verdict and archive
 on [draft #301](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301).
 The owner retains presentation and release decisions.
