@@ -9,6 +9,10 @@ using KingmakerGunslinger.BodyguardFeats;
 using Kingmaker.RuleSystem.Rules.Damage;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.Controllers.Projectiles;
+using Kingmaker.Controllers.Combat;
+using Kingmaker.Utility;
+using Kingmaker.UnitLogic.Parts;
+using Kingmaker.Blueprints;
 using System;
 
 namespace KingmakerGunslinger.Diagnostics
@@ -282,6 +286,9 @@ namespace KingmakerGunslinger.Diagnostics
     // event attached to the weapon projectile, never just its roll or target.
     internal static class SpellstrikeDeliveryTrace
     {
+        private static readonly string Capture = Guid.NewGuid().ToString("N");
+        private static readonly FieldInfo LastDeflection = typeof(UnitCombatState).GetField(
+            "m_LastDeflectArrowTime", BindingFlags.Instance | BindingFlags.NonPublic);
         private static long _next;
 
         private sealed class Identity
@@ -317,11 +324,90 @@ namespace KingmakerGunslinger.Diagnostics
             {
                 var part = value.Source;
                 detail += ";part" + index++ + "=" + part.Type +
+                    (part is EnergyDamage energy ? ",energy:" + energy.EnergyType : "") +
                     ",raw:" + value.ValueWithoutReduction + ",reduction:" + value.Reduction +
                     ",immune:" + part.Immune + ",half:" + part.Half +
                     ",afterReduction:" + value.FinalValue;
             }
             return detail;
+        }
+
+        // Keep Unity name lookup and reading live vital stats outside the
+        // formatter. All callback identities come from the actual rule graph.
+        private static string DescribeEvent(string phase, Kingmaker.RuleSystem.RulebookTargetEvent evt,
+            UnitPartMagus magus, int hp, int temporaryHp, bool deflectFeature, Projectile impact,
+            bool deflected, TimeSpan now, Func<BlueprintScriptableObject, string> label)
+        {
+            var attack = evt as RuleAttackWithWeapon;
+            var resolve = evt as RuleAttackWithWeaponResolve;
+            var packet = evt as RuleDealDamage;
+            var roll = evt as RuleAttackRoll;
+            if (resolve != null) attack = resolve.AttackWithWeapon;
+            if (packet != null) roll = packet.AttackRoll;
+            if (attack != null) roll = attack.AttackRoll;
+            if (attack == null && roll != null) attack = roll.RuleAttackWithWeapon;
+
+            // Attack.Projectile can point at a later launch. At impact
+            // use the actual instance that just tested deflection.
+            var projectile = impact ?? attack?.Projectile;
+            var queued = projectile == null ? null : projectile.OnHitTrigger as RuleAttackWithWeaponResolve;
+            var pending = magus == null ? null : magus.EldritchArcherSpell;
+            var rollWeapon = roll?.WeaponStats?.Weapon;
+            var item = attack?.Weapon ?? rollWeapon;
+            var target = evt.Target;
+            string detail = "phase=" + phase + ";event=" + Id(evt) +
+                ";capture=" + Capture + ";mvid=" + typeof(SpellstrikeDeliveryTrace).Module.ModuleVersionId +
+                ";actor=" + Id(evt.Initiator) + ";target=" + Id(target) +
+                ";archer=" + (magus != null && magus.EldritchArcher) +
+                ";strike=" + (magus?.Spellstrike?.Active.ToString() ?? "-") +
+                ";combat=" + (magus?.SpellCombat?.Active.ToString() ?? "-") +
+                ";pending=" + label(pending?.Blueprint) + ";pendingGuid=" + (pending?.Blueprint?.AssetGuid ?? "-") +
+                ";attack=" + Id(attack) + ";item=" + Id(item) +
+                ";weapon=" + label(item?.Blueprint) + ";weaponGuid=" + (item?.Blueprint?.AssetGuid ?? "-") +
+                ";rollItem=" + Id(rollWeapon) + ";autoMiss=" + (roll?.AutoMiss.ToString() ?? "-") +
+                ";discharge=" + (FirearmAttackPreview.Committed(roll) ?? "-") +
+                ";roll=" + Id(roll) + ";hit=" + (roll == null ? "-" : roll.IsHit.ToString()) +
+                ";result=" + (roll?.Result.ToString() ?? "-") +
+                ";hp=" + hp + ";temp=" + temporaryHp;
+            if (attack != null)
+                detail += ";index=" + attack.AttackNumber + ";planned=" + attack.AttacksCount +
+                    ";first=" + attack.IsFirstAttack +
+                    ";full=" + attack.IsFullAttack +
+                    ";noDamage=" + (item == null ? "-" : item.Blueprint.HasNoDamage.ToString()) +
+                    ";projectileResult=" + (projectile?.AttackResult.ToString() ?? "-") +
+                    ";weaponProjectile=" + Id(projectile) + ";queuedResolve=" + Id(queued) +
+                    ";queuedDamage=" + Id(queued == null ? null : queued.Damage) +
+                    ";deflectFeature=" + deflectFeature;
+            if (impact != null)
+            {
+                // A successful native call just wrote its cooldown. Only inspect
+                // the current window after a false result, never call it again.
+                string cooldown = "-";
+                bool sameTarget = ReferenceEquals(impact.Target?.Unit, target);
+                if (!deflected && deflectFeature && sameTarget && target.CombatState != null &&
+                    LastDeflection?.FieldType == typeof(TimeSpan))
+                {
+                    var last = (TimeSpan)LastDeflection.GetValue(target.CombatState);
+                    cooldown = (now - last < 1.Rounds().Seconds).ToString();
+                }
+                detail += ";deflected=" + deflected + ";cooldown=" + cooldown +
+                    ";fromWeapon=" + impact.IsFromWeapon + ";sameTarget=" + sameTarget +
+                    ";impactRoll=" + Id(impact.AttackRoll);
+            }
+            if (resolve != null)
+                detail += ";resolveDamage=" + Id(resolve.Damage);
+            if (packet != null)
+            {
+                var source = packet.SourceAbility ?? packet.Reason?.Context?.SourceAbility;
+                detail += ";source=" + label(source) + ";sourceGuid=" + (source?.AssetGuid ?? "-");
+                detail += DescribeDamage(packet);
+            }
+            return detail;
+        }
+
+        private static string BlueprintLabel(BlueprintScriptableObject blueprint)
+        {
+            return blueprint == null ? "-" : blueprint.name.Replace(';', '_');
         }
 
         internal static void Observe(string phase, object ruleEvent,
@@ -337,54 +423,11 @@ namespace KingmakerGunslinger.Diagnostics
                 Bootstrap.ModContext context;
                 if (!Bootstrap.ModContext.TryGet(out context)) return;
 
-                var attack = evt as RuleAttackWithWeapon;
-                var resolve = evt as RuleAttackWithWeaponResolve;
-                var packet = evt as RuleDealDamage;
-                var roll = evt as RuleAttackRoll;
-                if (resolve != null) attack = resolve.AttackWithWeapon;
-                if (packet != null) roll = packet.AttackRoll;
-                if (attack != null) roll = attack.AttackRoll;
-                if (attack == null && roll != null) attack = roll.RuleAttackWithWeapon;
-
-                // Attack.Projectile can point at a later launch. At impact
-                // use the actual instance that just tested deflection.
-                var projectile = impact ?? attack?.Projectile;
-                var queued = projectile == null ? null : projectile.OnHitTrigger as RuleAttackWithWeaponResolve;
-                var pending = magus == null ? null : magus.EldritchArcherSpell;
-                var rollWeapon = roll?.WeaponStats?.Weapon;
-                var item = attack?.Weapon ?? rollWeapon;
                 var target = evt.Target;
-                string detail = "phase=" + phase + ";event=" + Id(evt) +
-                    ";actor=" + Id(evt.Initiator) + ";target=" + Id(target) +
-                    ";archer=" + (magus != null && magus.EldritchArcher) +
-                    ";strike=" + (magus?.Spellstrike?.Active.ToString() ?? "-") +
-                    ";combat=" + (magus?.SpellCombat?.Active.ToString() ?? "-") +
-                    ";pending=" + (pending == null ? "-" : pending.Blueprint.name) +
-                    ";attack=" + Id(attack) + ";item=" + Id(item) +
-                    ";weapon=" + (item == null ? "-" : item.Blueprint.name) +
-                    ";rollItem=" + Id(rollWeapon) + ";autoMiss=" + (roll?.AutoMiss.ToString() ?? "-") +
-                    ";discharge=" + (FirearmAttackPreview.Committed(roll) ?? "-") +
-                    ";roll=" + Id(roll) + ";hit=" + (roll == null ? "-" : roll.IsHit.ToString()) +
-                    ";result=" + (roll?.Result.ToString() ?? "-") +
-                    ";hp=" + target.HPLeft + ";temp=" + target.Stats.TemporaryHitPoints.ModifiedValue;
-                if (attack != null)
-                    detail += ";index=" + attack.AttackNumber + ";first=" + attack.IsFirstAttack +
-                        ";full=" + attack.IsFullAttack +
-                        ";noDamage=" + (item == null ? "-" : item.Blueprint.HasNoDamage.ToString()) +
-                        ";projectileResult=" + (projectile?.AttackResult.ToString() ?? "-") +
-                        ";weaponProjectile=" + Id(projectile) + ";queuedResolve=" + Id(queued) +
-                        ";queuedDamage=" + Id(queued == null ? null : queued.Damage) +
-                        ";deflectFeature=" + (bool)target.Descriptor.State.Features.DeflectArrows;
-                if (impact != null)
-                    detail += ";deflected=" + deflected;
-                if (resolve != null)
-                    detail += ";resolveDamage=" + Id(resolve.Damage);
-                if (packet != null)
-                {
-                    var source = packet.SourceAbility ?? packet.Reason?.Context?.SourceAbility;
-                    detail += ";source=" + (source == null ? "-" : source.name);
-                    detail += DescribeDamage(packet);
-                }
+                string detail = DescribeEvent(phase, evt, magus, target.HPLeft,
+                    target.Stats.TemporaryHitPoints.ModifiedValue, target.Descriptor.State.Features.DeflectArrows,
+                    impact, deflected, impact == null ? default(TimeSpan) : Kingmaker.Game.Instance.TimeController.GameTime,
+                    BlueprintLabel);
                 context.Logger.Info("combat", "spellstrike.delivery", detail);
             }
             catch (Exception exception)

@@ -6,7 +6,10 @@ using namespace Kingmaker.Controllers.Projectiles
 # Offline managed checks in a fresh Windows PowerShell process. No game entry
 # point, Harmony installation, scene, save or live Rulebook dispatch.
 [CmdletBinding()]
-param([string]$KingmakerInstallDir = 'C:\Program Files (x86)\Steam\steamapps\common\Pathfinder Kingmaker')
+param(
+    [string]$KingmakerInstallDir = 'C:\Program Files (x86)\Steam\steamapps\common\Pathfinder Kingmaker',
+    [switch]$ShowSynthetic
+)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -183,4 +186,159 @@ $roll.SetFake([AttackResult]::Miss)
 $resolve.OnTrigger($null)
 Assert-Observation ($bullet.AttackResult -eq [AttackResult]::Hit -and -not $resolve.AttackRoll.IsHit -and
     -not $spell.AttackRoll.IsHit) 'Missing packet or changed hit stops resolution even with a stored projectile hit'
-Write-Output "$script:checks managed checks passed. No native A-D trials or HP application."
+# Exercise the compiled formatter with real rule objects and supplied callback
+# outcomes. No engine deflection check is called. These are synthetic traces.
+$reader = Join-Path $PSScriptRoot 'Read-SpellstrikeDelivery.ps1'
+$mvid = $kmg.ManifestModule.ModuleVersionId
+$format = $trace.GetMethod('DescribeEvent', $static)
+$blueprintType = [Kingmaker.Blueprints.BlueprintScriptableObject]
+$asset = $blueprintType.GetField('m_AssetGuid', $binding)
+$asset.SetValue($item, 'a303d71d244640959827e9464df5a867')
+$snowball = New-FixtureObject ([Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility])
+$asset.SetValue($snowball, '9f10909f0be1f5141bf1c102041f93d9')
+$ability = New-FixtureObject ([Kingmaker.UnitLogic.Abilities.AbilityData])
+Set-FixtureField $ability Blueprint $snowball
+$actor = New-FixtureObject ([Kingmaker.EntitySystem.Entities.UnitEntityData])
+$target = New-FixtureObject ([Kingmaker.EntitySystem.Entities.UnitEntityData])
+$combatState = New-FixtureObject ([Kingmaker.Controllers.Combat.UnitCombatState])
+Set-FixtureField $target '<CombatState>k__BackingField' $combatState
+$magus = [Kingmaker.UnitLogic.Parts.UnitPartMagus]::new()
+$magus.EldritchArcher.Retain()
+$label = [Func[Kingmaker.Blueprints.BlueprintScriptableObject,string]]{
+    param($bp)
+    if ([object]::ReferenceEquals($bp, $null)) { return '-' }
+    if ([object]::ReferenceEquals($bp, $snowball)) { return 'Snowball' }
+    return 'Pistol'
+}
+function Format-Callback($phase, $rule, [int]$hp, [int]$temp, $impact=$null, [bool]$deflected=$false) {
+    $argsForTrace = [object[]]@($phase, $rule, $magus, $hp, $temp, $feature, $impact, $deflected, $now, $label)
+    return '[combat][spellstrike.delivery] ' + $format.Invoke($null, $argsForTrace)
+}
+function Set-CalculatedResult($rule, $part, [int]$raw, [int]$total) {
+    $calculation = [RuleCalculateDamage]::new($rule)
+    $calculation.CalculatedDamage.Add([DamageValue]::new($part, $raw, $raw))
+    Set-FixtureField $rule '<Calculate>k__BackingField' $calculation
+    Set-FixtureField $rule '<ResultDamage>k__BackingField' $calculation.CalculatedDamage
+    Set-FixtureField $rule '<DamageWithoutReduction>k__BackingField' $raw
+    Set-FixtureField $rule '<DamageBeforeDifficulty>k__BackingField' $total
+    Set-FixtureField $rule '<Damage>k__BackingField' $total
+}
+function New-DeliverySample([string]$scenario) {
+    $miss = $scenario -eq 'miss'
+    $deflected = $scenario -eq 'deflected'
+    $feature = $scenario -in 'cooldown','deflected','expired'
+    $hasSpell = $scenario -ne 'ordinary'
+    $now = [timespan]::FromSeconds(100)
+    $last = if ($scenario -eq 'expired') { 94 } elseif ($deflected) { 100 } else { 98 }
+    Set-FixtureField $combatState 'm_LastDeflectArrowTime' ([timespan]::FromSeconds($last))
+    Set-FixtureField $magus.Spellstrike m_Active $hasSpell
+    Set-FixtureField $magus.SpellCombat m_Active ($scenario -eq 'both')
+    if ($hasSpell) { Set-FixtureField $magus '<EldritchArcherSpell>k__BackingField' $ability }
+    $attack = [RuleAttackWithWeapon]::new($actor, $target, $weapon, 0)
+    $attack.IsFirstAttack = $true
+    $attack.IsFullAttack = $scenario -eq 'both'
+    $attack.WeaponStats.DamageDescription[0].Dice = $dice
+    $roll = [RuleAttackRoll]::new($actor, $target, $attack.WeaponStats, 0)
+    $roll.RuleAttackWithWeapon = $attack
+    $roll.SetFake($(if ($miss) { [AttackResult]::Miss } else { [AttackResult]::Hit }))
+    $temp = if ($scenario -eq 'temporary') { 3 } else { 0 }
+    $hp = 100
+    $rows = @(
+        Format-Callback 'weapon.before' $attack $hp $temp
+        $null = (Get-ModType 'Firing.FirearmAttackPreview').GetMethod('Record', $static).Invoke($null, @($roll, $false, 1, 0))
+        Format-Callback 'roll.after' $roll $hp $temp
+        Set-FixtureField $attack '<AttackRoll>k__BackingField' $roll
+        $weaponEvent = $null
+        if (!$miss) { $weaponEvent = $attack.GetType().GetMethod('CreateRuleDealDamage', $binding).Invoke($attack, @($true)) }
+        $resolve = [RuleAttackWithWeaponResolve]::new($attack, $weaponEvent)
+        $bullet = [Projectile]::new()
+        $bullet.AttackRoll = $roll
+        $bullet.IsFromWeapon = $true
+        $bullet.Target = [Kingmaker.Utility.TargetWrapper]::new($target)
+        $bullet.OnHitTrigger = $resolve
+        Set-FixtureField $attack '<Projectile>k__BackingField' $bullet
+        if (!$miss) { $weaponEvent.Projectile = $bullet }
+        Set-FixtureField $magus '<EldritchArcherSpell>k__BackingField' $null
+        Format-Callback 'weapon.after' $attack $hp $temp
+        if ($hasSpell -and !$miss) {
+            $spellEvent = [RuleDealDamage]::new($actor, $target, $bundle)
+            $spellEvent.SourceAbility = $snowball
+            $spellEvent.AttackRoll = $roll
+            $spellEvent.Projectile = [Projectile]::new()
+            $spellEvent.Projectile.AttackRoll = $roll
+            Format-Callback 'damage.before' $spellEvent $hp $temp
+            Set-CalculatedResult $spellEvent $cold 12 12
+            $hp -= 12 - $temp
+            $temp = 0
+            Format-Callback 'damage.after' $spellEvent $hp $temp
+        }
+        Format-Callback 'weapon.impact' $resolve $hp $temp $bullet $deflected
+        if (!$deflected) {
+            Format-Callback 'resolve.before' $resolve $hp $temp
+            if (!$miss) {
+                Format-Callback 'damage.before' $weaponEvent $hp $temp
+                $part = $weaponEvent.DamageBundle.WeaponDamage
+                if ($scenario -eq 'reduced') { $part.SetReduction(10) }
+                if ($scenario -eq 'immune') { $part.Immune = $true }
+                $final = if ($part.Immune) { 0 } else { [DamageValue]::new($part, 6, 6).FinalValue }
+                Set-CalculatedResult $weaponEvent $part 6 $final
+                $hp -= $final
+                Format-Callback 'damage.after' $weaponEvent $hp $temp
+            }
+            Format-Callback 'resolve.after' $resolve $hp $temp
+        }
+    )
+    return @{Lines=$rows; AttackId=(Get-TraceId $attack); ExpectedMvid=$mvid}
+}
+
+$observations = @{}
+foreach ($scenario in 'ordinary','both','cooldown','expired','deflected','reduced','immune','miss','temporary') {
+    $sample = New-DeliverySample $scenario
+    $observations[$scenario] = & $reader @sample
+    if ($ShowSynthetic) {
+        Write-Output "SYNTHETIC scenario=$scenario attack=$($sample.AttackId) mvid=$mvid"
+        $sample.Lines
+    }
+    if ($scenario -eq 'both') { $complete = $sample }
+    if ($scenario -eq 'ordinary') { $ordinary = $sample }
+}
+$o = $observations
+Assert-Observation ($o.ordinary.WeaponApplications -eq 1 -and $o.ordinary.Spells.Count -eq 0 -and $o.ordinary.Weapon.Final -eq 6) 'One ordinary application'
+Assert-Observation ($o.both.Combat -eq 'True' -and $o.both.Strike -eq 'True' -and $o.both.Full -eq 'True' -and
+    $o.both.Discharge -eq 'ordinary/1/0' -and $o.both.WeaponApplications -eq 1 -and $o.both.Spells.Count -eq 1 -and
+    $o.both.Weapon.HPBefore -eq 88 -and $o.both.Weapon.HPAfter -eq 82 -and $o.both.Spells[0].HPBefore -eq 100 -and
+    $o.both.Spells[0].Parts[0] -match '^Energy,energy:Cold,' -and $o.both.Spells[0].Final -eq 12) 'Separate physical and cold callbacks with both toggles supplied'
+Assert-Observation ($o.deflected.Deflected -and $o.deflected.WeaponApplications -eq 0 -and $null -eq $o.deflected.Weapon -and
+    $o.deflected.Spells.Count -eq 1 -and $o.deflected.Cooldown -eq '-') 'True deflection has no weapon resolve or zero-damage application'
+Assert-Observation ($o.cooldown.DeflectFeature -eq 'True' -and !$o.cooldown.Deflected -and $o.cooldown.Cooldown -eq 'True' -and
+    $o.cooldown.WeaponApplications -eq 1 -and $o.expired.Cooldown -eq 'False') 'Feature on cooldown is distinct from deflection, exact round expires'
+Assert-Observation ($o.reduced.Outcome -eq 'AbsorbedByDR' -and $o.reduced.WeaponApplications -eq 1 -and
+    $o.reduced.Weapon.Final -eq 0 -and $o.reduced.Weapon.HPBefore -eq $o.reduced.Weapon.HPAfter) 'DR consumes a resolved physical packet'
+Assert-Observation ($o.immune.Outcome -eq 'ResolvedZero' -and $o.immune.Weapon.Parts[0] -match 'immune:True') 'Immune zero is not classified as DR'
+Assert-Observation ($o.miss.Outcome -eq 'Miss' -and $o.miss.WeaponApplications -eq 0) 'Shared miss counts no application'
+Assert-Observation ($o.temporary.Spells[0].TempBefore -eq 3 -and $o.temporary.Spells[0].TempAfter -eq 0 -and
+    $o.temporary.Spells[0].HPAfter -eq 91) 'HP and temporary HP retained on each event'
+$combined = @($complete.Lines) + $ordinary.Lines
+$single = & $reader -Lines $combined -AttackId $complete.AttackId -ExpectedMvid $mvid
+Assert-Observation ($single.WeaponApplications -eq 1 -and $single.Spells.Count -eq 1) 'Neighboring attack cannot add another application'
+
+function Assert-InvalidTrace([string[]]$rows, [string]$description) {
+    $refused = $false
+    try { $null = & $reader -Lines $rows -AttackId $complete.AttackId -ExpectedMvid $mvid }
+    catch { $refused = $true }
+    Assert-Observation $refused $description
+}
+$rows = $complete.Lines
+Assert-InvalidTrace ($rows + $rows[-2]) 'Reject duplicated weapon application'
+Assert-InvalidTrace ($rows | Where-Object { $_ -notmatch 'phase=weapon.impact' }) 'Reject missing impact'
+Assert-InvalidTrace ($rows -replace 'resolveDamage=\d+', 'resolveDamage=0') 'Reject mismatched resolve damage'
+Assert-InvalidTrace ($rows -replace 'sourceGuid=9f10909f0be1f5141bf1c102041f93d9', 'sourceGuid=-') 'Reject unrelated spell'
+Assert-InvalidTrace ($rows -replace 'hp=82;', 'hp=80;') 'Reject unexplained HP delta'
+Assert-InvalidTrace ($rows -replace ';temp=0;', ';') 'Reject missing temporary HP'
+Assert-InvalidTrace ($rows -replace 'packetProjectile=\d+', 'packetProjectile=0') 'Reject unbound packet projectile'
+Assert-InvalidTrace ($rows + ($rows[3..4] -replace ';event=\d+', ';event=9999')) 'Reject repeated spell projectile with another event ID'
+Assert-InvalidTrace ($rows -replace 'phase=weapon.impact;event=\d+', 'phase=weapon.impact;event=9999') 'Reject swapped impact'
+Assert-InvalidTrace ($rows -replace 'deflected=False', 'deflected=True') 'Reject deflected weapon that also resolves'
+Assert-InvalidTrace ($rows -replace 'mvid=[0-9a-f-]+', 'mvid=00000000-0000-0000-0000-000000000000') 'Reject different DLL'
+Assert-InvalidTrace ($rows + '[combat][spellstrike.observer-failed] weapon.impact') 'Reject observer fault'
+Write-Output "$script:checks managed checks passed. Synthetic inputs only. No native trials or live HP application."
