@@ -214,6 +214,16 @@ namespace KmgLoaderCompatHarness
                 TentacleTrace.WatchPistols = null;
                 CancelNatural();
             }
+            // Start with the same two loaded pistols as both-held. End the field after the animation
+            // commits, when the second weapon has already been removed from this command.
+            Ready(gunner);
+            LoadRound(primary);
+            LoadRound(secondary);
+            supplies.Exactly(0, 0, 2);
+            Conjure(stage, stage.Caster, stage.Centre, 20);
+            yield return Running("hold before release", () => OnUnit(gunner, stage.Held) != null, 10);
+            foreach (object wait in FreshStrike(stage, gunner, "both-release", supplies)) yield return wait;
+            yield return FieldsEnd(stage);
         }
 
         private void WatchLoadout(UnitEntityData actor, AmmunitionScope supplies, bool mixed)
@@ -268,7 +278,8 @@ namespace KmgLoaderCompatHarness
         private IEnumerable<object> FreshStrike(TentacleStage stage, UnitEntityData actor, string label,
             AmmunitionScope supplies, UnitAttack previous = null)
         {
-            bool mixed = actor == stage.Main, held = label.EndsWith("-held"), both = label == "both-held";
+            bool mixed = actor == stage.Main, release = label == "both-release";
+            bool held = label.EndsWith("-held") || release, both = label == "both-held" || release;
             var hold = OnUnit(actor, stage.Held);
             var origin = actor.Position;
             bool lost = false, outside = false;
@@ -338,6 +349,15 @@ namespace KmgLoaderCompatHarness
                 samples++;
                 sample();
                 outside |= !attack.IsUnitEnoughClose;
+                if (release && row["endField"] == null && !attack.IsActed &&
+                    TentacleTrace.Events.Skip(first).Any(e => (string)e["event"] == "start" &&
+                        (long)e["ticks"] < Game.Instance.TimeController.GameTime.Ticks))
+                {
+                    row["endField"] = Game.Instance.TimeController.GameTime.Ticks;
+                    foreach (var field in stage.Fields) field.ForceEnd();
+                }
+                if (release && row["released"] == null && OnUnit(actor, stage.Held) == null)
+                    row["released"] = Game.Instance.TimeController.GameTime.Ticks;
                 return attack.IsFinished;
             }, 15);
             JObject end = TentacleTrace.Strike("end");
@@ -355,9 +375,10 @@ namespace KmgLoaderCompatHarness
             row["realTime"] = !CombatController.IsInTurnBasedCombat();
             var events = TentacleTrace.Events.Skip(first).Where(e => e["order"] != null).ToArray();
             row["events"] = new JArray(events);
-            Expect(samples > 0 && !outside && drift < 0.1f && !lost && attack.IsFullAttack && (bool)row["realTime"] &&
+            Expect(samples > 0 && !outside && drift < 0.1f && lost == release && attack.IsFullAttack && (bool)row["realTime"] &&
                 !ReferenceEquals(previous, attack) && events.All(e => (int)e["order"] == (int)row["order"] &&
-                    (bool)e["held"] == held && (string)e["target"] == stage.Foe.UniqueId && (bool)e["inReach"] &&
+                    (bool)e["held"] == (release ? (string)e["event"] == "start" : held) &&
+                    (string)e["target"] == stage.Foe.UniqueId && (bool)e["inReach"] &&
                     (bool)e["conscious"] && (bool)e[mixed ? "sameWeapons" : "samePistols"] && (long)e["emptyClicks"] == 0 &&
                     (long)e["reloads"] == 0 && (int)e["cartridges"] == 2), label + ": order, target, hold or equipment changed");
             Expect((long)end["discharges"] == (mixed ? 0 : 1) && (int)end["mainRounds"] == (mixed ? 1 : 0) &&
@@ -378,10 +399,15 @@ namespace KmgLoaderCompatHarness
                 (bool)paid[0]["acted"] && Close((double)paid[0]["cooldown"] + (double)paid[0]["elapsed"], 6, 0.01),
                 label + ": wrong weapon, sequence or action cost");
             int dual = mixed || both ? 0 : -4;
+            if (release)
+                Expect(row["endField"] != null && row["released"] != null && (long)starts[0]["ticks"] < (long)row["endField"] &&
+                    (long)row["endField"] <= (long)row["released"] && (long)row["released"] < (long)hit["ticks"],
+                    label + ": release must fall between animation and roll");
+            bool heldAtRoll = held && !release;
             // These fixtures have +12 with a single free weapon. The hold also costs a ranged attack two points of Dexterity bonus.
-            Expect((int)hit["additional"] == (held ? -2 : 0) && hit["sources"].Where(s => (bool)s["dual"]).Sum(s => (int)s["value"]) == dual &&
-                (int)hit["attackBonus"] == 12 + dual - (held ? (mixed ? 2 : 4) : 0) &&
-                (mixed || ((int)hit["dexterity"] == (held ? 14 : 18) && (int)hit["dexterityBonus"] == (held ? 2 : 4) &&
+            Expect((int)hit["additional"] == (heldAtRoll ? -2 : 0) && hit["sources"].Where(s => (bool)s["dual"]).Sum(s => (int)s["value"]) == dual &&
+                (int)hit["attackBonus"] == 12 + dual - (heldAtRoll ? (mixed ? 2 : 4) : 0) &&
+                (mixed || ((int)hit["dexterity"] == (heldAtRoll ? 14 : 18) && (int)hit["dexterityBonus"] == (heldAtRoll ? 2 : 4) &&
                     (int)hit["natural"] == 10 && (bool)hit["nonMisfire"])), label + ": incorrect attack roll or modifiers");
         }
 
