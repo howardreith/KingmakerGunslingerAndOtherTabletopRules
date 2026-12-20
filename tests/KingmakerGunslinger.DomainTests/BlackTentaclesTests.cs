@@ -369,10 +369,11 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void HeldCreaturesUseOneHandAtATime()
         {
-            Func<string, string> keep = text => string.Join("", BlackTentaclesRules.OneHandedAttacks(text.Select(c => new HeldAttack
+            Func<string, List<HeldAttack>> plan = text => text.Select(c => new HeldAttack
             {
                 NeedsBothHands = c == '2', MainHand = c == 'm' || c == '2', OffHandWeapon = c == 'o'
-            }).ToList()).Select(i => text[i]));
+            }).ToList();
+            Func<string, string> keep = text => string.Join("", BlackTentaclesRules.OneHandedAttacks(plan(text)).Select(i => text[i]));
             Assertions.Equal("mm", keep("mm"), "iterative attacks with one weapon stay");
             Assertions.Equal("mm", keep("mmoo"), "the second weapon is dropped");
             Assertions.Equal("o", keep("o"), "a lone off-hand weapon is one hand");
@@ -380,6 +381,12 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal("nn", keep("2nn"), "natural limbs still attack beside a useless two-handed weapon");
             Assertions.Equal("mnn", keep("mnn"), "natural attacks stay");
             Assertions.Equal("o", keep("2o"), "an off-hand weapon beside a two-handed one is the only hand left");
+            Assertions.Equal(-1, BlackTentaclesRules.NextHeldAttack(plan("22"), 1), "grab after a two-handed strike");
+            Assertions.Equal(-1, BlackTentaclesRules.NextHeldAttack(plan("mo"), 1), "completed primary still rules out the second weapon");
+            Assertions.Equal(2, BlackTentaclesRules.NextHeldAttack(plan("mom"), 1), "retain the next iterative slot");
+            Assertions.Equal(2, BlackTentaclesRules.NextHeldAttack(plan("mom"), 2), "never replay a committed strike");
+            Assertions.Equal(1, BlackTentaclesRules.NextHeldAttack(plan("oo"), 1), "lone off-hand iterative remains legal");
+            Assertions.Equal(2, BlackTentaclesRules.NextHeldAttack(plan("22n"), 1), "a limb after a skipped strike remains legal");
         }
 
         internal static void OneAttemptPerRoundWithoutActions()

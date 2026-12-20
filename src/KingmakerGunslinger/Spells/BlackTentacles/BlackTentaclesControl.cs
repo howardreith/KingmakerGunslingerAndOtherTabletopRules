@@ -43,8 +43,6 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         // The native attack action is not a public type.
         private static readonly Type AttackAction = typeof(BlueprintAiAction).Assembly
             .GetType("Kingmaker.Controllers.Brain.Blueprints.BlueprintAiAttack", false);
-        // Attack commands with nothing a held creature can do. They stop before their first attack.
-        private static readonly ConditionalWeakTable<UnitAttack, object> Refused = new ConditionalWeakTable<UnitAttack, object>();
         // The field each dismissal was aimed at when it was ordered, and the one its cast committed to.
         private static readonly ConditionalWeakTable<UnitUseAbility, string> Aimed = new ConditionalWeakTable<UnitUseAbility, string>();
         private static readonly ConditionalWeakTable<AbilityData, string> Committed = new ConditionalWeakTable<AbilityData, string>();
@@ -158,7 +156,6 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal static void LimitAttacks(UnitAttack command, ref List<AttackHandInfo> attacks)
         {
             UnitEntityData unit = command.Executor;
-            Refused.Remove(command);
             if (attacks == null || attacks.Count == 0 || !Held(unit)) return;
             List<int> keep = BlackTentaclesRules.OneHandedAttacks(attacks.Select(attack => Describe(attack.Hand)).ToList());
             if (keep.Count == attacks.Count) return;
@@ -166,20 +163,20 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             {
                 WeaponSlot other = OneHandedSlot(unit);
                 // The engine cannot build a command without attacks. This one keeps its list and is stopped at its start.
-                if (other == null) Refused.Add(command, command.Executor);
-                else attacks = new List<AttackHandInfo> { new AttackHandInfo(other, 0, 0) };
+                if (other != null) attacks = new List<AttackHandInfo> { new AttackHandInfo(other, 0, 0) };
                 return;
             }
             List<AttackHandInfo> all = attacks;
             attacks = keep.Select((index, number) => new AttackHandInfo(all[index].Hand, all[index].AttackBonusPenalty, number)).ToList();
         }
 
-        internal static bool IsRefused(UnitAttack command)
+        internal static int NextStrike(UnitAttack command)
         {
-            object refused;
-            if (!Refused.TryGetValue(command, out refused)) return false;
-            TellTwoHanded(command.Executor);
-            return true;
+            int index = command.GetAttackIndex();
+            if (!Held(command.Executor) || command.PlannedAttack == null) return index;
+            int next = BlackTentaclesRules.NextHeldAttack(command.AllAttacks.Select(attack => Describe(attack.Hand)).ToList(), index);
+            if (next < 0 && NeedsBothHands(command.PlannedAttack.Hand)) TellTwoHanded(command.Executor);
+            return next;
         }
 
         /// <summary>The brain does not ask for an attack that the hands could not make.</summary>
@@ -190,7 +187,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
         // Abilities that strike or fire with the weapon in hand without the engine's attack command. This project's own deeds, the
         // game's and Call of the Wild's. Deeds that only prepare the next ordinary attack are not here: that attack is checked
-        // itself. The domain test "held-hands-abilities" fails when a new ability of this project is in neither group.
+        // itself. The native firearm controls cover held and queued orders as well as free shots.
         private static readonly Type[] WeaponDeliveries = {
             typeof(Scatter.ScatterShotAbilityLogic), typeof(Deeds.DeadShotAbilityLogic), typeof(Deeds.TargetingArmsAbilityLogic), typeof(Deeds.TargetingHeadAbilityLogic),
             typeof(Deeds.TargetingLegsAbilityLogic), typeof(Deeds.TargetingTorsoAbilityLogic), typeof(Deeds.PistolWhipAbilityLogic), typeof(Deeds.StartlingShotAbilityLogic),
@@ -528,21 +525,37 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     [HarmonyPatch(typeof(UnitAttack), "TryStartNextAttack")]
     internal static class BlackTentaclesAttackStartPatch
     {
-        private static bool Prefix(UnitAttack __instance, ref bool __result)
+        // A grab can land between the command's initial plan and any subsequent animation. Only inspect
+        // unstarted strikes here. OnAction owns the swing already in motion and the engine charges it once.
+        [HarmonyPriority(Priority.First)]
+        private static bool Prefix(UnitAttack __instance, ref int ___m_AttackIndex, ref bool ___m_HasStartedAttack, ref bool __result)
         {
-            if (!BlackTentaclesControl.IsRefused(__instance)) return true;
-            __result = false;
+            int next = BlackTentaclesControl.NextStrike(__instance);
+            if (next == ___m_AttackIndex) return true;
+            if (next < 0)
+            {
+                __result = false;
+                return false;
+            }
+            // Keep the original hand, penalty, animation handle and attack number. OnTick will wait for
+            // that slot's own time instead of starting it early at the skipped off-hand slot.
+            ___m_AttackIndex = next;
+            if (!__instance.IsActed) return true;
+            ___m_HasStartedAttack = false;
+            __result = true;
             return false;
         }
     }
 
-    // Only one weapon attacks while its wielder is held, so there is no second weapon to pay for.
+    // A held primary has no second weapon to pay for. A secondary swing already in motion when grabbed
+    // still resolves with the engine's normal penalty as well as the live hold modifier.
     [HarmonyPatch(typeof(TwoWeaponFightingAttackPenalty), "OnEventAboutToTrigger")]
     internal static class BlackTentaclesTwoWeaponPenaltyPatch
     {
         private static bool Prefix(RuleCalculateAttackBonusWithoutTarget __0)
         {
-            return BlackTentaclesRuntime.Blueprints == null || __0 == null || !BlackTentaclesControl.Held(__0.Initiator);
+            return BlackTentaclesRuntime.Blueprints == null || __0 == null || !BlackTentaclesControl.Held(__0.Initiator) ||
+                ReferenceEquals(__0.Weapon, __0.Initiator.Body.SecondaryHand.MaybeWeapon);
         }
     }
 

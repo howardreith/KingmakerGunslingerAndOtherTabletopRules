@@ -1,0 +1,151 @@
+{
+  "name": "black-tentacles-recheck",
+  "description": "Owner corrections. Publication, conditional grants and settings. Adjacent controls for held hands, queued firearm abilities, reloads and turn-based attacks.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "black-tentacles-collision",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-collision",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "scene": "collision"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-hands",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-hands",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "scene": "hands"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-attacks",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-attacks",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 900,
+            "continueOnFailure": true,
+            "invariants": {
+              "scene": "attacks",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "scatter": "3bf6d00c24d94d32a69c1f700a6eeb36",
+              "torso": "7be232b60e2848cbbe7ff93a65331314",
+              "stopBleeding": "6c9cebcc46604ec09d3c0ea49e48bdad",
+              "bleed": "7fcfa24d2dcb4044bc2fbe23a1937626"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-choices",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-choices",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "scene": "choices"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

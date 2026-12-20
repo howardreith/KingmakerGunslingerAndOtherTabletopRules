@@ -99,11 +99,8 @@ namespace KingmakerGunslinger.FeatureModules
             ImmediateModeGui.Label(turnStatus == "pending" ? "Turn Undead is still loading." :
                 turnStatus.Contains("failed") ? "Turn Undead could not load. See the mod log." :
                 "Turn Undead is " + (turnStatus == "published" ? "available" : "off") + " in this session.");
-            string tentacles = Spells.BlackTentacles.BlackTentaclesAccess.State;
-            ImmediateModeGui.Label(tentacles == "pending" ? "Black Tentacles is still loading." :
-                tentacles == "failed" ? "Black Tentacles could not load. See the mod log." :
-                tentacles == "stood aside" ? "Black Tentacles comes from another mod in this session." :
-                "Black Tentacles is " + (tentacles == "available" ? "available" : "off") + " in this session.");
+            ImmediateModeGui.Label(Spells.BlackTentacles.BlackTentaclesModule.SettingsLabel(
+                Spells.BlackTentacles.BlackTentaclesModule.Status, Spells.BlackTentacles.BlackTentaclesAccess.State));
             ImmediateModeGui.Label("Craft Magic Items compatibility: " +
                 CraftMagicItemsCompatibilityStatusRegistry.Current.Display);
             foreach (string change in _state.RestartChanges())

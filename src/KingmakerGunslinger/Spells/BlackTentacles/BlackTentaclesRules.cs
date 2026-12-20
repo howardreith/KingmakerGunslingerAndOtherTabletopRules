@@ -100,6 +100,14 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 .Where(i => !attacks[i].NeedsBothHands && !(main && attacks[i].OffHandWeapon)).ToList();
         }
 
+        // The completed part still establishes which hand is primary, even when only the off hand remains.
+        internal static int NextHeldAttack(IReadOnlyList<HeldAttack> attacks, int firstUnstarted)
+        {
+            foreach (int index in OneHandedAttacks(attacks))
+                if (index >= firstUnstarted) return index;
+            return -1;
+        }
+
         /// <summary>Centres this close together cannot be told apart by pointing.</summary>
         internal const double SamePlaceMeters = 0.5;
 

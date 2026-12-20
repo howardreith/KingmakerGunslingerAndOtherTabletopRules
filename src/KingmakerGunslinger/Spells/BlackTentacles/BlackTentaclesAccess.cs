@@ -7,6 +7,8 @@ using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.Abilities.Components.AreaEffects;
+using Kingmaker.UnitLogic.Mechanics.Actions;
 using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.Blueprints.Root;
 using Kingmaker.Blueprints.Facts;
@@ -227,26 +229,35 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
 
         /// <summary>
-        /// Follows an effect through its actions, conditions and statuses. Collects the fields it creates, or, without a place to
-        /// collect them, says whether it grabs or restrains anyone: a grapple maneuver, the game's or another mod's own
-        /// logic that is called a grapple, or a status that stops movement or entangles.
+        /// Follow action lists, but cross blueprint boundaries only through operations that create a field or apply a
+        /// status to its victims. Removing or checking a restraint, or mentioning a grapple, cannot establish equivalence.
         /// </summary>
         private static bool Look(object part, HashSet<object> seen, HashSet<BlueprintAbilityAreaEffect> areas, int depth)
         {
             if (part == null || depth > 12 || !seen.Add(part)) return false;
-            Type type = part.GetType();
-            bool found = type.Name.IndexOf("grappl", StringComparison.OrdinalIgnoreCase) >= 0;
-            var condition = part as AddCondition;
-            if (condition != null) found |= condition.Condition == UnitCondition.CantMove || condition.Condition == UnitCondition.Entangled || condition.Condition == UnitCondition.MovementBan;
-            foreach (FieldInfo field in type.GetFields(BindingFlags.Instance | BindingFlags.Public))
+            if (areas != null)
             {
-                if (field.FieldType == typeof(CombatManeuver)) { found |= (CombatManeuver)field.GetValue(part) == CombatManeuver.Grapple; continue; }
-                object value = field.FieldType.IsValueType ? null : field.GetValue(part);
-                if (value is BlueprintAbilityAreaEffect) { if (areas != null) areas.Add((BlueprintAbilityAreaEffect)value); }
-                else if (value is ActionList) foreach (GameAction action in ((ActionList)value).Actions ?? Array.Empty<GameAction>()) found |= Look(action, seen, areas, depth + 1);
-                else if (value is BlueprintBuff) foreach (BlueprintComponent component in ((BlueprintBuff)value).ComponentsArray ?? Array.Empty<BlueprintComponent>()) found |= Look(component, seen, areas, depth + 1);
+                var spawn = part as ContextActionSpawnAreaEffect;
+                if (spawn != null && spawn.AreaEffect != null) areas.Add(spawn.AreaEffect);
+                var attached = part as Kingmaker.UnitLogic.Buffs.Components.AddAreaEffect;
+                if (attached != null && attached.AreaEffect != null) areas.Add(attached.AreaEffect);
             }
-            return found;
+            else
+            {
+                if (part is ContextActionCombatManeuver maneuver && maneuver.Type == CombatManeuver.Grapple ||
+                    part is ContextActionCombatManeuverCustom custom && custom.Type == CombatManeuver.Grapple) return true;
+                if (part is AddCondition condition && (condition.Condition == UnitCondition.CantMove ||
+                    condition.Condition == UnitCondition.Entangled || condition.Condition == UnitCondition.MovementBan)) return true;
+            }
+            BlueprintBuff applied = (part as AbilityAreaEffectBuff)?.Buff;
+            if (part is ContextActionApplyBuff apply && (!apply.ToCaster || areas != null)) applied = apply.Buff;
+            if (applied != null && (applied.ComponentsArray ?? Array.Empty<BlueprintComponent>())
+                .Any(component => Look(component, seen, areas, depth + 1))) return true;
+            foreach (FieldInfo field in part.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
+                if (field.FieldType == typeof(ActionList) && field.GetValue(part) is ActionList list)
+                    foreach (GameAction action in list.Actions ?? Array.Empty<GameAction>())
+                        if (Look(action, seen, areas, depth + 1)) return true;
+            return false;
         }
 
         /// <summary>
@@ -316,10 +327,31 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                         if (entry != null && entry.Features != null) foreach (BlueprintFeatureBase feature in entry.Features) follow(feature);
                 }
             }
-            while (open.Count > 0)
+            // A conditional grant needs an independently obtainable fact. A spell's presence on a list does
+            // not grant that fact. Revisit waiting edges when their prerequisite is granted, in either order.
+            var granted = new HashSet<BlueprintUnitFact>();
+            var waiting = new Dictionary<BlueprintUnitFact, List<BlueprintUnitFact>>();
+            var facts = new Queue<BlueprintUnitFact>();
+            Action<BlueprintUnitFact, string> grant = (fact, route) =>
             {
+                if (fact == null || !granted.Add(fact)) return;
+                facts.Enqueue(fact);
+                offer(fact as BlueprintAbility, route);
+                follow(fact as BlueprintFeatureBase);
+            };
+            while (open.Count > 0 || facts.Count > 0)
+            {
+                if (facts.Count > 0)
+                {
+                    BlueprintUnitFact fact = facts.Dequeue();
+                    List<BlueprintUnitFact> unlocked;
+                    if (waiting.TryGetValue(fact, out unlocked))
+                        foreach (BlueprintUnitFact next in unlocked) grant(next, "grant requiring " + fact.name);
+                    continue;
+                }
                 BlueprintFeatureBase feature = open.Dequeue();
                 string way = "feature " + feature.name;
+                grant(feature, way);
                 var progression = feature as BlueprintProgression;
                 if (progression != null)
                     foreach (LevelEntry entry in progression.LevelEntries ?? Array.Empty<LevelEntry>())
@@ -334,17 +366,23 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     if (component is AddFacts)
                     {
                         foreach (BlueprintUnitFact fact in ((AddFacts)component).Facts ?? Array.Empty<BlueprintUnitFact>())
-                        {
-                            offer(fact as BlueprintAbility, way);
-                            follow(fact as BlueprintFeatureBase);
-                        }
+                            grant(fact, way);
                     }
                     else if (component is AddFeatureOnClassLevel) follow(((AddFeatureOnClassLevel)component).Feature);
                     else if (component is AddFeatureOnApply) follow(((AddFeatureOnApply)component).Feature);
                     else if (component is AddFeatureIfHasFact)
                     {
-                        offer(((AddFeatureIfHasFact)component).Feature as BlueprintAbility, way);
-                        follow(((AddFeatureIfHasFact)component).Feature as BlueprintFeatureBase);
+                        var gate = (AddFeatureIfHasFact)component;
+                        // This walk proves presence only. An unvisited fact is not proof a character lacks it.
+                        if (gate.Not || gate.CheckedFact == null || gate.Feature == null) continue;
+                        if (granted.Contains(gate.CheckedFact)) grant(gate.Feature, way);
+                        else
+                        {
+                            List<BlueprintUnitFact> deferred;
+                            if (!waiting.TryGetValue(gate.CheckedFact, out deferred))
+                                waiting.Add(gate.CheckedFact, deferred = new List<BlueprintUnitFact>());
+                            deferred.Add(gate.Feature);
+                        }
                     }
                     else if (component is AddKnownSpell) offer(((AddKnownSpell)component).Spell, way);
                     else if (component is LearnSpells) foreach (BlueprintAbility spell in ((LearnSpells)component).Spells ?? Array.Empty<BlueprintAbility>()) offer(spell, way);

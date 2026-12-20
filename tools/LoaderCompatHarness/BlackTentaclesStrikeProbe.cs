@@ -47,13 +47,15 @@ namespace KmgLoaderCompatHarness
         private static void AfterStartStrike(UnitAttack __instance, bool __result)
         {
             if (!ReferenceEquals(__instance, Attack)) return;
-            JObject row = Strike(__result ? "start" : "refused");
             AttackHandInfo planned = __instance.PlannedAttack;
+            // A prefix can return success to keep the order running without starting an animation.
+            bool animated = planned != null && planned.AnimationHandle != null && ReferenceEquals(__instance.Animation, planned.AnimationHandle);
+            JObject row = Strike(!__result ? "refused" : animated ? "start" : "waiting");
             if (planned == null) return;
             row["hand"] = ReferenceEquals(planned.Hand, Attack.Executor.Body.PrimaryHand) ? "main" : "off";
             row["weapon"] = planned.Weapon.Blueprint.name;
             row["number"] = planned.AttackNumber;
-            row["animation"] = planned.AnimationHandle != null;
+            row["animation"] = animated;
             row["plan"] = new JArray(Attack.AllAttacks.Select(v => v.Weapon.Blueprint.name));
         }
 
@@ -162,14 +164,14 @@ namespace KmgLoaderCompatHarness
                     Expect(samples > 1 && drift < 0.1f && !outside && !lost && (bool)row["realTime"] && attack.IsFullAttack &&
                         events.All(e => (int)e["order"] == RuntimeHelpers.GetHashCode(attack) && (bool)e["inReach"] && (bool)e["conscious"] &&
                             (string)e["target"] == stage.Foe.UniqueId), label + ": command, hold, movement or reach changed");
-                    CheckStrikes(label, loadout, when, events);
+                    CheckStrikes(label, loadout, when, events, (JArray)rows[loadout + "-free"]["events"]);
                     foreach (var field in stage.Fields) field.ForceEnd();
                     yield return Running(label + " cleanup", () => stage.Fields.Length == 0 && OnUnit(main, stage.Held) == null, 12);
                 }
             }
         }
 
-        private void CheckStrikes(string label, string loadout, string when, JToken[] events)
+        private void CheckStrikes(string label, string loadout, string when, JToken[] events, JArray control)
         {
             var starts = events.Where(e => (string)e["event"] == "start").ToArray();
             var hits = events.Where(e => (string)e["event"] == "weapon").ToArray();
@@ -187,6 +189,7 @@ namespace KmgLoaderCompatHarness
             if (free)
             {
                 Expect(grab.Length == 0 && events.All(e => !(bool)e["held"]), label + ": control was held");
+                if (pair) Expect(hits.All(e => e["sources"].Any(s => (bool)s["dual"] && (int)s["value"] < 0)), label + ": missing two-weapon penalty");
                 return;
             }
             int committed = windup && pair ? 2 : 1;
@@ -196,12 +199,21 @@ namespace KmgLoaderCompatHarness
             Expect(starts.Count(e => (long)e["ticks"] < tick) == committed && hits.Count(e => (long)e["ticks"] < tick) == before &&
                 hits.Concat(starts).All(e => (long)e["ticks"] != tick && (bool)e["held"] == ((long)e["ticks"] > tick)) &&
                 events.Skip(Array.IndexOf(events, grab[0])).All(e => (bool)e["held"]), label + ": missed the requested grab window");
-            Expect(hits.Where(e => (bool)e["held"] && (string)e["hand"] == "main" && (int)e["number"] != 0)
-                .All(e => (int)e["iterativePenalty"] == 5 && (int)e["additional"] == (int)hits[0]["additional"] - 2 &&
-                    !e["sources"].Any(s => (bool)s["dual"])), label + ": incorrect held iterative modifiers");
-            if (pair && windup)
-                Expect(hits.Any(e => (string)e["hand"] == "off" && (bool)e["held"] &&
-                    e["sources"].Any(s => (bool)s["dual"] && (int)s["value"] < 0)), label + ": committed off hand lost its penalty");
+            foreach (JToken hit in hits)
+            {
+                JToken original = control.FirstOrDefault(e => (string)e["event"] == "weapon" && (int)e["number"] == (int)hit["number"]);
+                if (original == null) { Expect(false, label + ": no matching free strike"); continue; }
+                bool held = (bool)hit["held"];
+                int originalDual = original["sources"].Where(s => (bool)s["dual"]).Sum(s => (int)s["value"]);
+                int dual = held && (string)hit["hand"] == "main" ? 0 : originalDual;
+                Expect((string)hit["weapon"] == (string)original["weapon"] && (int)hit["iterativePenalty"] == (int)original["iterativePenalty"] &&
+                    (int)hit["additional"] == (int)original["additional"] - (held ? 2 : 0) &&
+                    hit["sources"].Where(s => (bool)s["dual"]).Sum(s => (int)s["value"]) == dual &&
+                    (int)hit["attackBonus"] == (int)original["attackBonus"] - (held ? 2 : 0) + dual - originalDual,
+                    label + ": incorrect attack modifiers for strike " + hit["number"]);
+            }
+            if (pair && !windup)
+                Expect(starts.Length == 2 && (double)starts[1]["elapsed"] >= 4, label + ": skipped hand advanced the primary attack");
         }
     }
 }

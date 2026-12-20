@@ -116,6 +116,22 @@ namespace KmgLoaderCompatHarness
         {
             var row = new JObject();
             Record["collision"] = row;
+            // Feed the exact settings formatter the two terminal startup states, without corrupting a live registry.
+            const string module = "KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesModule";
+            var label = Product(module).GetMethod("SettingsLabel", Any);
+            Func<string, string, string> settings = (startup, state) => (string)label.Invoke(null, new object[] { startup, state });
+            var messages = new JObject
+            {
+                ["initial"] = settings("pending", "pending"),
+                ["coreBlocked"] = settings("blocked: core blueprint initialization failed", "pending"),
+                ["registrationFailed"] = settings("failed: InvalidOperationException", "pending"),
+                ["live"] = settings((string)ProductStatic(module, "Status"), (string)ProductStatic(TentacleAccess_, "State"))
+            };
+            row["settings"] = messages;
+            Expect((string)messages["initial"] == "Black Tentacles is still loading." &&
+                (string)messages["coreBlocked"] == "Black Tentacles could not load. See the mod log." &&
+                (string)messages["registrationFailed"] == (string)messages["coreBlocked"] &&
+                (string)messages["live"] == "Black Tentacles is available in this session.", "incorrect startup status in settings");
             stage.Foe.Stats.AdditionalCMD.BaseValue += 60;
             Type access = Product(TentacleAccess_);
             var library = (LibraryScriptableObject)ProductStatic("KingmakerGunslinger.Bootstrap.BlueprintBootstrap", "Library");
@@ -166,6 +182,10 @@ namespace KmgLoaderCompatHarness
             eachRound.UnitExit = list(new Kingmaker.ElementsSystem.GameAction[0]);
             eachRound.UnitMove = list(new Kingmaker.ElementsSystem.GameAction[0]);
             grabbing.ComponentsArray = new BlueprintComponent[] { eachRound };
+            var remove = ScriptableObject.CreateInstance<ContextActionRemoveBuff>();
+            remove.Buff = entangled;
+            var compareBuffs = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.Abilities.Components.AreaEffects.AbilityAreaEffectRunAction>();
+            compareBuffs.UnitExit = compareBuffs.UnitMove = compareBuffs.Round = list(new Kingmaker.ElementsSystem.GameAction[0]);
             Func<BlueprintAbilityAreaEffect, BlueprintComponent[]> lays = area =>
             {
                 var spawn = ScriptableObject.CreateInstance<ContextActionSpawnAreaEffect>();
@@ -191,12 +211,21 @@ namespace KmgLoaderCompatHarness
             BlueprintCharacterClass creatureClass = ResourcesLibrary.GetBlueprints<BlueprintCharacterClass>().Where(value => value != null && !offeredClasses.Contains(value) && value.Progression != null && value.Progression.LevelEntries.Any(entry => entry.Features.Any(one => one.ComponentsArray != null)))
                 .OrderBy(value => value.AssetGuid, StringComparer.Ordinal).First();
             BlueprintFeature creatureFeature = UnityEngine.Object.Instantiate((BlueprintFeature)feature);
+            creatureFeature.name = "CreatureOnlyPrerequisite";
+            typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any).SetValue(creatureFeature, "00000000000000000000000000b1ac04");
             creatureFeature.ComponentsArray = new BlueprintComponent[0];
             LevelEntry creatureLevel = creatureClass.Progression.LevelEntries.First();
             row["roads"] = new JObject { ["classFeature"] = feature.name, ["archetype"] = archetype.name, ["archetypeFeature"] = archetypeFeature.name, ["creatureClass"] = creatureClass.name };
             BlueprintComponent[] featureBefore = feature.ComponentsArray, archetypeFeatureBefore = archetypeFeature.ComponentsArray;
             Func<BlueprintFeatureBase, BlueprintComponent[], BlueprintComponent, bool> give = (one, before_, component) => { one.ComponentsArray = before_.Concat(new[] { component }).ToArray(); return true; };
             Func<BlueprintComponent> grantOf = () => { var grant = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.FactLogic.AddFacts>(); grant.Facts = new Kingmaker.Blueprints.Facts.BlueprintUnitFact[] { foreign }; return grant; };
+            var conditional = ScriptableObject.CreateInstance<Kingmaker.Designers.Mechanics.Facts.AddFeatureIfHasFact>();
+            conditional.CheckedFact = creatureFeature;
+            conditional.Feature = foreign;
+            var prerequisite = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.FactLogic.AddFacts>();
+            prerequisite.Facts = new Kingmaker.Blueprints.Facts.BlueprintUnitFact[] { creatureFeature };
+            row["controls"] = new JObject { ["sameBuff"] = entangled.AssetGuid, ["checkedFact"] = creatureFeature.AssetGuid,
+                ["grant"] = foreign.AssetGuid, ["not"] = conditional.Not };
             Action clean = () =>
             {
                 fourth.Spells.Remove(foreign);
@@ -205,6 +234,7 @@ namespace KmgLoaderCompatHarness
                 foreign.name = "BlackTentacles";
                 foreign.Type = AbilityType.Spell;
                 foreign.ComponentsArray = new BlueprintComponent[0];
+                grabbing.ComponentsArray = new BlueprintComponent[] { eachRound };
                 typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).SetValue(foreign, typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", Any).GetValue(stage.Spell));
                 parent.ComponentsArray = new BlueprintComponent[0];
                 feature.ComponentsArray = featureBefore;
@@ -271,7 +301,25 @@ namespace KmgLoaderCompatHarness
                 { "inertThroughAClassFeature", () => give(feature, featureBefore, grantOf()) },
                 { "inertThroughAnArchetype", () => give(archetypeFeature, archetypeFeatureBefore, grantOf()) },
                 { "anotherFieldOnAClassList", () => { foreign.ComponentsArray = slippery; fourth.Spells.Add(foreign); } },
+                { "removesRestraintOnAClassList", () => {
+                    compareBuffs.UnitEnter = list(new Kingmaker.ElementsSystem.GameAction[] { remove });
+                    grabbing.ComponentsArray = new BlueprintComponent[] { compareBuffs };
+                    foreign.ComponentsArray = genuine; fourth.Spells.Add(foreign);
+                } },
+                { "requiresCreatureFact", () => {
+                    creatureLevel.Features.Add(creatureFeature);
+                    foreign.ComponentsArray = genuine; give(feature, featureBefore, conditional);
+                } },
                 // A real equivalent with a real way to a player.
+                { "appliesRestraintOnAClassList", () => {
+                    compareBuffs.UnitEnter = list(new Kingmaker.ElementsSystem.GameAction[] { hold });
+                    grabbing.ComponentsArray = new BlueprintComponent[] { compareBuffs };
+                    foreign.ComponentsArray = genuine; fourth.Spells.Add(foreign);
+                } },
+                { "requiresGrantedFact", () => {
+                    foreign.ComponentsArray = genuine;
+                    feature.ComponentsArray = featureBefore.Concat(new BlueprintComponent[] { conditional, prerequisite }).ToArray();
+                } },
                 { "onAClassList", () => { foreign.ComponentsArray = genuine; fourth.Spells.Add(foreign); } },
                 { "asAnOfferedVariant", () => { foreign.ComponentsArray = genuine; foreign.Parent = parent; var variants = ScriptableObject.CreateInstance<Kingmaker.UnitLogic.Abilities.Components.AbilityVariants>(); variants.Variants = new[] { foreign }; parent.ComponentsArray = new BlueprintComponent[] { variants }; fourth.Spells.Add(parent); } },
                 { "throughAClassFeature", () => { foreign.ComponentsArray = genuine; give(feature, featureBefore, grantOf()); } },
@@ -288,6 +336,7 @@ namespace KmgLoaderCompatHarness
                 yield return Running("a round of the field already out", () => TraceCount("field-die", null) > dice, 20);
                 yield return GameFrames(5);
                 JObject seen = Offered(stage.Spell);
+                seen["settings"] = settings((string)ProductStatic(module, "Status"), (string)seen["state"]);
                 stage.Book.Rest();
                 seen["casterMayCast"] = checker.CorrectCaster(stage.Caster);
                 seen["reason"] = (bool)seen["casterMayCast"] ? null : checker.GetReason();
@@ -296,8 +345,10 @@ namespace KmgLoaderCompatHarness
                 seen["savedReferenceResolves"] = ReferenceEquals(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(stage.Spell.AssetGuid), stage.Spell) && stage.Book.IsKnown(stage.Spell);
                 row[one.Key] = seen;
                 bool stays = new[] { "nameOnly", "childTheParentDoesNotOffer", "namedButNotGranted", "onlyForCreatures", "anotherThingOfTheName", "aLongerName", "inertOnAClassList", "inertAsAnOfferedVariant", "inertThroughAClassFeature", "inertThroughAnArchetype",
-                    "anotherFieldOnAClassList" }.Contains(one.Key);
+                    "anotherFieldOnAClassList", "removesRestraintOnAClassList", "requiresCreatureFact" }.Contains(one.Key);
                 string state = stays ? "available" : one.Key == "brokenHalfway" ? "failed" : "stood aside";
+                Expect((string)seen["settings"] == (stays ? (string)messages["live"] : state == "failed" ? (string)messages["registrationFailed"] :
+                    "Black Tentacles comes from another mod in this session."), one.Key + ": settings disagree with publication");
                 Expect((string)seen["state"] == state && (bool)seen["open"] == stays && (bool)seen["casterMayCast"] == stays && (int)seen["listEntries"] == (stays ? (int)before["listEntries"] : 0) &&
                     (int)seen["links"] == (int)seen["listEntries"] && (int)seen["choices"] == (stays ? (int)before["choices"] : 0) && (int)seen["stockRows"] == 1 && (bool)seen["savedReferenceResolves"] && (bool)seen["othersSpellUntouched"], one.Key + ": the spell was offered or withdrawn wrongly");
                 Expect((bool)seen["allyStillHeld"] && (stays || ((string)seen["reason"]).IndexOf(state == "failed" ? "could not be set up" : "Another mod", StringComparison.Ordinal) >= 0), one.Key + ": the field already out changed, or the refusal names the wrong cause");
