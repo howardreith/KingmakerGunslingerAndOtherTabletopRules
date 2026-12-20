@@ -4,11 +4,10 @@
 Call of the Wild cancels the pistol shot. Keep the original damage path.
 Adding damage on spell impact could pay twice or bypass a legitimate defense.
 
-[Review 2](REVIEW-2.md) corrects the handling of redirected misses.
-Production compiled, 46 focused tests and 55 managed checks passed, and
-12 synthetic shots replayed. The [last Windows preflight](REVIEW-1.md#windows-stop)
-stopped at `Assert-KmgNotRunning`. All four native trials and the Scorching Ray
-follow-up remain open.
+[Review 3](REVIEW-3.md) adds a separate, isolated loader fixture with 23
+passing offline checks. Steam ownership verification is blocked. All four
+native trials and the Scorching Ray follow-up remain open. The
+[Review 2 observer and reader](REVIEW-2.md) are unchanged.
 
 ## What the investigation established
 
@@ -83,14 +82,13 @@ were identified for the report. These controls cannot assign its cause.
 
 ## Resume with a controlled hit and retain Spell Combat for acceptance
 
-**Runtime blocked before staging.** The latest preflight found Kingmaker
-already running. Leave that process alone. Earlier, the guarded Steam 640820 path could
-not verify the Steam user's Windows identity (`Assert-KmgProcessOwner`,
-CIM 0x80041003). The isolated loader lab's read-only `Assert-LcPreflight`
-could not see the Steam registry key to establish Cloud state. Windows
-refused the outside-sandbox retries with error 5. No game launch, deployment,
-save access, registry change or runtime lease acquisition occurred. No
-existing request in this tag drives the four Spellstrike cases.
+**Runtime blocked before staging.** The [latest preflight](REVIEW-3.md#windows-stop)
+passed the idle game check but failed at `Assert-KmgProcessOwner` with
+CIM 0x80041003. The outside-sandbox retry failed with Windows error 5.
+No game launch, deployment, save access or lease acquisition occurred.
+The owner authorized a disposable copy of `KMCS_AFTER_NORMAL_012_MODONLY.zks`
+with Call of the Wild. The [new session](../../scripts/compatibility/loader-compat/sessions/firearm-spellstrike.json)
+uses that fixture only. The initial comparison omits Eldritch Scion.
 
 Resume from a session that passes the repository's Steam ownership and
 safety checks. Use the [guarded runtime procedure](../../docs/WIN10-AUTONOMOUS-RUNTIME-TESTING.md)
