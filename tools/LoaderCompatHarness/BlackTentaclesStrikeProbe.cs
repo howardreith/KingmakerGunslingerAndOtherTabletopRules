@@ -10,6 +10,7 @@ using Kingmaker.Items;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.Utility;
@@ -89,6 +90,13 @@ namespace KmgLoaderCompatHarness
             row["attackBonus"] = __instance.AttackRoll.AttackBonus;
             if (WatchPistols != null)
             {
+                var bonus = __instance.AttackRoll.AttackBonusRule;
+                row["baseAttack"] = Attack.Executor.Stats.BaseAttackBonus.ModifiedValue;
+                row["statBonus"] = bonus.AttackBonusStatModifier;
+                row["intoCombat"] = bonus.ShootIntoCombatBonus;
+                row["flanking"] = bonus.FlankingBonus;
+                row["concealment"] = bonus.ConcealmentBonus;
+                row["secondary"] = bonus.SecondaryBonus;
                 row["natural"] = (int)__instance.AttackRoll.Roll;
                 row["dexterity"] = Attack.Executor.Stats.Dexterity.ModifiedValue;
                 row["dexterityBonus"] = Attack.Executor.Stats.Dexterity.Bonus;
@@ -166,6 +174,11 @@ namespace KmgLoaderCompatHarness
             gunner.View.HandsEquipment.ForceSwitch(true);
             AddFeat(gunner, TwoWeaponFightingFeat);
             AddFeat(gunner, ImprovedTwoWeaponFightingFeat);
+            // Keep a nearby ally engaging the target from changing the ranged comparison between orders.
+            var precise = FeatureNamed("PreciseShot");
+            gunner.Descriptor.Progression.Features.AddFeature(precise);
+            Record["preciseShot"] = gunner.Descriptor.HasFact(precise);
+            Expect((bool)Record["preciseShot"], "missing Precise Shot control");
             HandlingFeats(gunner);
             AddFeat(gunner, RapidReloadPistolChoice);
             PaperMode(gunner, true);
@@ -240,6 +253,7 @@ namespace KmgLoaderCompatHarness
             actor.View.HandsEquipment.ForceSwitch(true);
             LoadRound(pistol);
             yield return Running("mixed weapons ready", WaitSeconds(0.6), 10);
+            yield return Running("weapon switch to finish", () => actor.CombatState.Cooldown.MoveAction <= 0, 10);
             foreach (object wait in FreshStrike(stage, actor, "mixed-free", supplies)) yield return wait;
             Ready(actor);
             Conjure(stage, stage.Caster, stage.Centre, 20);
@@ -431,6 +445,7 @@ namespace KmgLoaderCompatHarness
             if (label == "pistols-between")
             {
                 Expect(hold != null && ReferenceEquals(hold, OnUnit(main, stage.Held)), label + ": hold lost before the next order");
+                row["hold"] = hold == null ? 0 : RuntimeHelpers.GetHashCode(hold);
                 foreach (object wait in FreshStrike(stage, main, "empty-held", supplies, attack)) yield return wait;
             }
             foreach (var field in stage.Fields) field.ForceEnd();
@@ -500,7 +515,7 @@ namespace KmgLoaderCompatHarness
                 events.All(e => (bool)e["samePistols"] && (long)e["emptyClicks"] == 0),
                 label + ": expected four planned slots with both pistols loaded and two paper cartridges");
             Expect(hits.Length > 0 && hits.Select((hit, i) => (int)hit["index"] == i && (int)hit["number"] == i &&
-                (bool)hit["nonMisfire"] && (int)hit["natural"] == 10 && (long)hit["discharges"] == i + 1).All(ok => ok),
+                (int)hit["intoCombat"] == 0 && (bool)hit["nonMisfire"] && (int)hit["natural"] == 10 && (long)hit["discharges"] == i + 1).All(ok => ok),
                 label + ": weapon rule, roll or discharge changed");
             JToken end = events.Last();
             Expect((long)end["discharges"] == (free ? 4 : windup ? 2 : 1) && (int)end["mainRounds"] == 0 &&
