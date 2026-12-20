@@ -22,8 +22,10 @@ namespace KingmakerGunslinger.Spells.Teleportation
             rule.transform.SetParent(parent, false);
             var rect = (RectTransform)rule.transform;
             float margin = Mathf.Max(4f, parent.rect.width * SideMarginFraction);
-            rect.anchorMin = new Vector2(0f, 0.5f);
-            rect.anchorMax = new Vector2(1f, 0.5f);
+            // TMP measures localY from the label's pivot. Anchor there so a
+            // top-pivot label doesn't shift every rule down by half its height.
+            rect.anchorMin = new Vector2(0f, parent.pivot.y);
+            rect.anchorMax = new Vector2(1f, parent.pivot.y);
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = new Vector2(0f, localY);
             rect.offsetMin = new Vector2(margin, rect.offsetMin.y);
