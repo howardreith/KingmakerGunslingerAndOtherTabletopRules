@@ -1,17 +1,17 @@
 {
- "session": "20261219T042713Z-umm-0.31.1-black-tentacles-owner-stack",
+ "session": "20261219T123023Z-umm-0.31.1-black-tentacles-owner-stack",
  "verdict": "PASS",
- "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
- "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
+ "producerCommit": "daeca8a7bf821f913e8f661bc92aaebc64bdffd3",
+ "harnessDllSha256": "fbf0d34ef300c801de26b6860ec07a693a15280d440881ad897be5ee7d940da2",
  "launches": [
   [
    "01-black-tentacles-hands",
-   147,
+   133,
    "PASS"
   ],
   [
    "02-black-tentacles-automatic",
-   158,
+   156,
    "PASS"
   ],
   [
@@ -21,7 +21,7 @@
   ],
   [
    "04-black-tentacles-acquisition",
-   159,
+   139,
    "PASS"
   ]
  ],
@@ -52,7 +52,7 @@
      ],
      "result": "Success",
      "struck": true,
-     "standardCooldown": 4.28,
+     "standardCooldown": 4.26,
      "messages": []
     },
     "heldLongsword": {
@@ -63,9 +63,7 @@
      "result": "Success",
      "struck": true,
      "standardCooldown": 4.4,
-     "messages": [
-      "Black Tentacles grab Linzi (10 + 12 = 22 against CMD 6)."
-     ]
+     "messages": []
     },
     "heldTwoWeapons": {
      "holdsInTwoHands": false,
@@ -75,7 +73,9 @@
      "result": "Success",
      "struck": true,
      "standardCooldown": 4.37,
-     "messages": []
+     "messages": [
+      "Black Tentacles grab Linzi (10 + 12 = 22 against CMD 6)."
+     ]
     },
     "heldGreatsword": {
      "holdsInTwoHands": true,
@@ -101,7 +101,7 @@
      ],
      "result": "Success",
      "struck": true,
-     "standardCooldown": 1.31,
+     "standardCooldown": 1.3,
      "messages": []
     }
    },
@@ -112,7 +112,7 @@
      "checks": 1,
      "check": {
       "event": "concentration",
-      "gameSeconds": 43246.752,
+      "gameSeconds": 43244.426,
       "unit": "caster",
       "spell": "Haste",
       "DC": 25,
@@ -130,7 +130,7 @@
      "checks": 1,
      "check": {
       "event": "concentration",
-      "gameSeconds": 43248.484,
+      "gameSeconds": 43246.155,
       "unit": "caster",
       "spell": "Haste",
       "DC": 25,
@@ -140,7 +140,7 @@
      },
      "checksForDamage": 0,
      "slotSpent": true,
-     "standardCooldown": 3.89,
+     "standardCooldown": 3.88,
      "stillHeld": true
     },
     "missileSucceeds": {
@@ -148,7 +148,7 @@
      "checks": 1,
      "check": {
       "event": "concentration",
-      "gameSeconds": 43250.588,
+      "gameSeconds": 43248.275,
       "unit": "caster",
       "spell": "MagicMissile",
       "DC": 23,
@@ -158,7 +158,7 @@
      },
      "checksForDamage": 1,
      "slotSpent": true,
-     "standardCooldown": 3.93,
+     "standardCooldown": 3.88,
      "stillHeld": true
     },
     "checksWhenFree": 0
@@ -174,8 +174,8 @@
    },
    "ally": {
     "times": [
-     43247.159,
-     43253.176
+     43247.13,
+     43253.128
     ],
     "success": [
      false,
@@ -200,7 +200,7 @@
     },
     "attempts": {
      "times": [
-      43263.741
+      43263.68
      ],
      "success": [
       false
@@ -222,7 +222,7 @@
     },
     "attempts": {
      "times": [
-      43268.899
+      43268.845
      ],
      "success": [
       false
@@ -477,7 +477,7 @@
     "before": 0,
     "firstVisit": 5,
     "secondVisit": 5,
-    "afterBuyingAll": 0,
+    "afterTakingAllOut": 0,
     "otherGoodsChanged": 0
    },
    "scroll": {
@@ -521,17 +521,20 @@
     "thiefBelt1": {
      "reader": "Tentacle Thief",
      "clicked": true,
-     "fields": 0,
-     "scrollsSpent": 0,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
      "deviceRolls": 1,
-     "casters": [],
+     "casters": [
+      "Tentacle Thief"
+     ],
      "device": {
-      "d20": 5,
+      "d20": 16,
       "skill": 17,
       "bonus": 0,
-      "total": 22,
+      "total": 33,
       "dc": 24,
-      "passed": false
+      "passed": true
      }
     },
     "thiefBelt2": {
@@ -545,12 +548,47 @@
       "Tentacle Thief"
      ],
      "device": {
-      "d20": 14,
+      "d20": 12,
       "skill": 17,
       "bonus": 0,
-      "total": 31,
+      "total": 29,
       "dc": 24,
       "passed": true
+     }
+    },
+    "thiefBelt3": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 13,
+      "skill": 17,
+      "bonus": 0,
+      "total": 30,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt4": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 0,
+     "scrollsSpent": 0,
+     "deviceRolls": 1,
+     "casters": [],
+     "device": {
+      "d20": 1,
+      "skill": 17,
+      "bonus": 0,
+      "total": 18,
+      "dc": 24,
+      "passed": false
      }
     },
     "deviceFailureSeen": true,

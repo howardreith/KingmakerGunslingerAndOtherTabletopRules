@@ -1,27 +1,27 @@
 {
- "session": "20261219T041729Z-umm-0.31.1-black-tentacles-play",
+ "session": "20261219T122031Z-umm-0.31.1-black-tentacles-play",
  "verdict": "PASS",
- "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
- "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
+ "producerCommit": "daeca8a7bf821f913e8f661bc92aaebc64bdffd3",
+ "harnessDllSha256": "fbf0d34ef300c801de26b6860ec07a693a15280d440881ad897be5ee7d940da2",
  "launches": [
   [
    "01-black-tentacles-acquisition",
-   135,
-   "PASS"
-  ],
-  [
-   "02-black-tentacles-scenery",
-   101,
-   "PASS"
-  ],
-  [
-   "03-black-tentacles-load",
    158,
    "PASS"
   ],
   [
+   "02-black-tentacles-scenery",
+   102,
+   "PASS"
+  ],
+  [
+   "03-black-tentacles-load",
+   151,
+   "PASS"
+  ],
+  [
    "04-black-tentacles-remainder",
-   165,
+   159,
    "PASS"
   ]
  ],
@@ -29,7 +29,7 @@
   "KingmakerGunslinger",
   "KmgLoaderCompatHarness"
  ],
- "fixture": "Characters are the fixture's; levels are gained through the game's own level-up, and buying, copying, belt use and casting through its own controls. The other scenes place creatures, seed dice and set defenses. The scroll cast ends as Interrupt after its passed check because that spell dazes its target, here the reader. The flight stand-in is a class of the test harness with the public method of Kingmaker Flight, not that mod.",
+ "fixture": "Characters are the fixture's; levels are gained through the game's own level-up, and copying, belt use and casting through its own controls. The supplier's goods are read from its shared table, and an older save and an empty shelf are imitated by taking the scrolls out of it; real purchases are in E14. The other scenes place creatures, seed dice and set defenses. The scroll cast ends as Interrupt after its passed check because that spell dazes its target, here the reader. The flight stand-in is a class of the test harness with the public method of Kingmaker Flight, not that mod.",
  "scenes": {
   "acquisition": {
    "levelUp": {
@@ -104,7 +104,7 @@
     "before": 0,
     "firstVisit": 5,
     "secondVisit": 5,
-    "afterBuyingAll": 0,
+    "afterTakingAllOut": 0,
     "otherGoodsChanged": 0
    },
    "scroll": {
@@ -148,33 +148,39 @@
     "thiefBelt1": {
      "reader": "Tentacle Thief",
      "clicked": true,
-     "fields": 0,
-     "scrollsSpent": 0,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
      "deviceRolls": 1,
-     "casters": [],
+     "casters": [
+      "Tentacle Thief"
+     ],
      "device": {
-      "d20": 6,
+      "d20": 11,
       "skill": 17,
       "bonus": 0,
-      "total": 23,
+      "total": 28,
       "dc": 24,
-      "passed": false
+      "passed": true
      }
     },
     "thiefBelt2": {
      "reader": "Tentacle Thief",
      "clicked": true,
-     "fields": 0,
-     "scrollsSpent": 0,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
      "deviceRolls": 1,
-     "casters": [],
+     "casters": [
+      "Tentacle Thief"
+     ],
      "device": {
-      "d20": 3,
+      "d20": 11,
       "skill": 17,
       "bonus": 0,
-      "total": 20,
+      "total": 28,
       "dc": 24,
-      "passed": false
+      "passed": true
      }
     },
     "thiefBelt3": {
@@ -194,6 +200,136 @@
       "total": 30,
       "dc": 24,
       "passed": true
+     }
+    },
+    "thiefBelt4": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 15,
+      "skill": 17,
+      "bonus": 0,
+      "total": 32,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt5": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 14,
+      "skill": 17,
+      "bonus": 0,
+      "total": 31,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt6": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 15,
+      "skill": 17,
+      "bonus": 0,
+      "total": 32,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt7": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 9,
+      "skill": 17,
+      "bonus": 0,
+      "total": 26,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt8": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 8,
+      "skill": 17,
+      "bonus": 0,
+      "total": 25,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt9": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 10,
+      "skill": 17,
+      "bonus": 0,
+      "total": 27,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt10": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 0,
+     "scrollsSpent": 0,
+     "deviceRolls": 1,
+     "casters": [],
+     "device": {
+      "d20": 5,
+      "skill": 17,
+      "bonus": 0,
+      "total": 22,
+      "dc": 24,
+      "passed": false
      }
     },
     "deviceFailureSeen": true,
@@ -263,25 +399,25 @@
    "units": 27,
    "with0": {
     "frames": 300,
-    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0155,
-    "BlackTentaclesRuntime.Tick": 0.0047,
-    "totalMsPerFrame": 0.0202,
+    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.014,
+    "BlackTentaclesRuntime.Tick": 0.0051,
+    "totalMsPerFrame": 0.0191,
     "held": 0
    },
    "with1": {
     "frames": 300,
-    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0247,
-    "BlackTentaclesRuntime.Tick": 0.2906,
-    "BlackTentaclesView.LateUpdate": 0.9989,
-    "totalMsPerFrame": 1.3142,
+    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0218,
+    "BlackTentaclesRuntime.Tick": 0.2677,
+    "BlackTentaclesView.LateUpdate": 0.9597,
+    "totalMsPerFrame": 1.2491,
     "held": 3
    },
    "with3": {
     "frames": 300,
-    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0263,
-    "BlackTentaclesRuntime.Tick": 0.5078,
-    "BlackTentaclesView.LateUpdate": 2.806,
-    "totalMsPerFrame": 3.3402,
+    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0242,
+    "BlackTentaclesRuntime.Tick": 1.2544,
+    "BlackTentaclesView.LateUpdate": 2.6979,
+    "totalMsPerFrame": 3.9765,
     "held": 4
    },
    "leftAfterThree": {
@@ -337,10 +473,10 @@
     "spentByWaiting": false,
     "enemyEngages": true,
     "blowsLeftBefore": 1,
-    "health": 290,
+    "health": 292,
     "provokes": false,
     "blowsLeftAfter": 1,
-    "healthAfter": 290,
+    "healthAfter": 292,
     "standardLeft": false
    },
    "fightEnds": {
@@ -350,7 +486,7 @@
    },
    "mobility": {
     "event": "break-free",
-    "gameSeconds": 43273.604,
+    "gameSeconds": 43273.597,
     "unit": "ally",
     "resolved": true,
     "ManeuverBonus": 6,

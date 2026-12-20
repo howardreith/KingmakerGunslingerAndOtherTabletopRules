@@ -82,7 +82,7 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   waited (by 1.667 s and 2.517 s; the trace does not show why). Each time the last prediction matched the turn's start exactly (0 ticks)
   and the round opened on the turn, because every tick reads the prediction afresh (also in `turn-anchor`).
 - **Native, the last moment.** With the seventh round waiting for a turn due 10 ms before the deadline, turn-based mode was switched off
-  in the game. The round opened at that moment, and the next step of the clock ended 20 ms after the deadline with no attack. Other
+  in the game. The round opened at that moment, and the next step of the clock ended 23 ms after the deadline with no attack. Other
   transitions, delays and pause are in E05 and E08.
 - **Restoration (domain: `restore`).** An area object this process has not ticked, but which has already rolled, was restored.
   Windows missed while it was unloaded are skipped with no attack, and the current one gets one fresh die. Nothing happens on
@@ -103,14 +103,17 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 
 - The attacker of every check and every damage event is the creature that cast the field. The engine forgets a creature that is destroyed, so
   the field keeps its own reference while the process runs, and nothing changes hands when the caster is removed from the game.
-- **After a load, too.** The area's context (`MechanicsContext`) keeps two things: a reference to the caster by its identity, and the caster's
-  own record as the context's owner. A save writes that record out in full inside the area when the creature exists nowhere else, and the engine
-  resolves the caster from it. So the original creature comes back with its field, outside the game's list of creatures, and stays the initiator
-  of every check and every damage event (E06: the caster is destroyed by the game's own way, one round passes, the game is saved and loaded in a
-  fresh process). The engine prepares the creatures of an area after loading, but not this one, so the spell calls the same preparation once
-  before the first rule that needs it.
-- **Nobody is ever put in its place.** A field whose context names no creature at all ends and lets go, as the engine's own areas do. No save of
-  the game has that form; an earlier version named the engine's technical unit there, which would have been a substitute.
+- **Native reconstruction (E06).** After `Destroy()` removed the CL 7 wizard from the area and cross-scene roster, the field
+  made one further pulse before a legal save. The saved context retains the original creature as its owner. In a fresh
+  process the caster resolved outside the roster with the same ID. It initially lacked combat state, so `Attacker` calls
+  `PostLoad` before the first rule that needs it. No replacement unit is created.
+- The written field and clock-held load agreed on round 1, die 12, next pulse at 43,244.508 s and deadline at
+  43,274.508 s. In [E06](../docs/evidence/black-tentacles/persistence.json), `casterLost.ruleEvents` pairs the initiators
+  observed at `RuleCalculateCMD.OnTrigger` and `RuleDealDamage.OnTrigger`. All 29 pairs matched the original wizard.
+  Those events include entries as well as the five scheduled pulses. At 43,239.059 s a bystander entered on the retained die.
+  The first new die came at 43,244.510 s. The field ended 20 ms after its deadline.
+- E12 also clears the reference in the same process to test the cached caster. If neither the context nor the cache has
+  any caster, the field logs the loss and ends. That defensive branch was not observed on a legal save.
 
 ### Damage
 
@@ -151,7 +154,7 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
     something at the announcement would spend it on the scratch check too. None was found in the sources above.
   - The skill check ignores the difficulty setting's DC change, because the printed defense is a fixed CMD.
 - **Native.** Two attempts were issued by the action-bar slot's click handler. A natural 2 failed and a natural 20 succeeded. Each
-  spent exactly the standard action. After the success the creature walked 1.6 m (E01) with its remaining movement, still inside the
+  spent exactly the standard action. After the success the creature walked 1.607 m (E01) with its remaining movement, still inside the
   field, with no new attack. The engine placed the ability in the action bar by itself.
 - **On the action bar every time.** The engine places an ability on the bar only once per character and remembers it in the save, so after the
   first escape Break Free would have been missing from the bar at the next hold. Right before the commands are granted, the bar is told to
@@ -208,8 +211,14 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   two-handed or double weapon they read as unavailable while the creature is held, with the reason. An order given before the hold ends in
   `UnitUseAbility.ShouldBeInterrupted`, which the engine asks right before it advances a command, so nothing is paid, fired or spent. Deeds that
   only prepare the next ordinary attack are left alone; that attack is checked itself. Clearing or repairing a gun neither fires nor loads it and
-  stays allowed. Every ability of this project that works with a firearm is sorted into one of these groups by name, and the domain test
-  `held-hands-abilities` fails as long as a new one is in none (source and domain; native: E12).
+  stays allowed. The native E12 controls exercise availability and execution, including an order overtaken by a hold.
+- **Dragon’s Breath (E12).** Free, the blunderbuss spent its cartridge, recorded a 2.88 s standard cooldown at sampling,
+  fired one cone and dealt 9 to the watched target. Held or caught while queued, it retained the same cartridge with zero
+  cooldown, grit, cones and gunner damage. The queued command was available before the hold and had neither started nor acted.
+  The fixture uses a plain cartridge without an infusion. In `CartridgeResolutionRuntime.Execute`, transitioning the
+  loaded round precedes `CommitConeShot` and the cone counter increments immediately after it, including on misfire.
+  The unchanged load and zero discharges therefore exclude a committed ordnance shot. There is no direct measurement
+  of an infused allowance in this fixture. Stop Bleeding with a musket was refused. The loaded pistol controls remained legal.
 - **Loading** any of this project's guns takes one hand for the gun and one for the round, also for a pistol and also as a free action. So a held
   creature can fire what is loaded and can't reload (owner review, 2026-12-18; PF1 firearm rules and this project's dual-pistol guide). Every way
   of loading asks `FirearmReloadHands` first and again right before it commits: Reload Firearm, auto-use, the reload inside a full attack, Gun
@@ -220,7 +229,9 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   (`UnitActionController.TickCommand`): no frame and no game time lies between. The only moment in between is the notice that the command has
   started. An effect that ends the field inside that notice would have left an order that did nothing and was still charged. The gate is asked
   once more there, so such an order ends before it acts, rolls or costs anything (E13: the steps in real time and in turns, each with a valid
-  order and one whose field is dispelled at that moment).
+  order and one whose field is dispelled at that moment). Both interrupted orders kept the standard action. Both valid orders
+  rolled 2 + 6 against 22 and paid once despite failing the escape. The native dispel was injected during the start notification.
+  A player has no separate frame to intervene.
 
 - **Two hands.** Attacks with two-handed and double weapons are left out of a held creature's attack list, and so is a second weapon
   beside the main one, with its penalty (domain: `held-hands`). A one-handed weapon held in both hands is used in one, as the engine
@@ -282,7 +293,10 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   field. Weaker fields keep their own die, round and deadline, but never check, hold or damage that creature.
 - A newly governing cast or a true entry makes an ordinary catch without the +5. Success moves the hold; failure releases the old one.
 - When the governing field ends, its hold ends. A remaining field acts only at its own next opportunity or a true entry.
-- Domain: `overlap-order` in both delivery orders, and `overlap-takeover` with success and failure. Native: E07, and E08 for two casters.
+- Domain: `overlap-order` in both delivery orders, and `overlap-takeover` with success and failure. Native evidence includes E07, E08 for two casters and E13.
+  In E13 the stronger cast rolled 5 against CMD 56 on an ordinary catch. The weaker hold ended and neither field dealt
+  damage to that subject. In the expiry control the three earlier hits preceded the 43,332.478 s deadline. Release occurred
+  at 43,332.504 s, with no check or damage. The survivor was due at 43,333.231 s and caught at 43,333.237 s.
 
 ### Startup, settings and publication (E05, E06, E09, E10)
 
@@ -302,7 +316,10 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 art sources found only the review workflow guide. No branch, worktree, PR or enrollment for this spell existed. The DLLs of the
 sixteen mods in the normal installation, Call of the Wild 1.14.4c-2.1 included, hold one use of the word: "tentacles" in Call of the
 Wild's description of Strong Jaw, which is no competing spell. The same search finds that mod's Freezing Sphere, so it can see spell names.
-Text built at run time and other mods are not covered, so the startup check above is needed. E09 tries it on an imitation whose field really grapples, hurts and holds, and on empty and different ones of the same name.
+Text built at run time and other mods are not covered, so the startup check above is needed. E09 found two grapple rules, damage and a hold in the cast of the working imitation.
+It suppressed access via a class list, an offered variant, a class feature and an archetype. The inert namesake suppressed
+nothing on those same four routes. A point spell laying a Grease area was tested on the class list alone and left access open.
+The predicate recognizes a field with grapple or restraining components. It does not establish exact rules parity for arbitrary mod code.
 
 ## Art route
 
@@ -344,6 +361,12 @@ byte, and the catalog lists every consumer.
 
 ### Reading the scroll
 
+In E06 the party member carried one identified scroll in belt slot 1 and a stack of two in inventory.
+The game saves acquisition time, so the fixture gave the two stacks distinct times before the first save.
+Their blueprint, time marks, counts, charges and bindings matched after loading with the setting off, after the
+refused actions and after saving again and restarting with the setting on. Belt use then consumed the single
+scroll and copying left one in inventory. E08 simulated depletion by removing items. E14 made purchases.
+
 The inventory's *Use* casts on the character whose sheet is open and cannot aim. The game offers it for every scroll and answers with its
 error sound, at no cost, when the spell needs a spot on the ground. This scroll behaves the same way and is read from the belt.
 If the open character can't read it, the game nominates a companion who can, and that companion reads it on the open character for one scroll
@@ -373,18 +396,20 @@ over the name, the icon and the shared penalties without changing saved holds.
 
 ## Candidates and evidence
 
-Candidates are built in a separate, clean producer worktree at the commit they name. The present one is `bt-fix-8`, whose
-last change to the mod is `dbb3eda97`; every session E01 to E14 ran on it. The first final review judged `bt-final-4` at `ab2a0f6db`. The evidence index and the list of failed sessions are in the acceptance record.
+The tested development package is `bt-fix-8` at `daeca8a7bf82`. The last production change is `dbb3eda97`.
+The [acceptance record](BLACK-TENTACLES-ACCEPTANCE.md) identifies three harness builds, 13 passing sessions
+with 64 launches, and four failed attempts. Later tests and records do not change the package. The two earlier
+final reviews covered `bt-final-4` and `bt-fix-7`.
 
 ## Player summary
 
-Black Tentacles is a 4th-level spell for Wizards, Sorcerers and Magi, and with Call of the Wild for Arcanists, Bloodragers, Psychics, Spiritualists, Summoners and Witches. It fills a 20-foot circle with
+Black Tentacles is a 4th-level spell for Wizards, Sorcerers and Magi, and with Call of the Wild for Arcanists, Bloodragers, Psychics, Spiritualists, Summoners and Witches. It fills a 20-foot-radius circle with
 grabbing tentacles that hold and crush everyone inside, friends included. Held creatures can fight with one hand, cast with a concentration
 check, or spend their action to break free. The caster can dismiss a field, and a scroll is sold by the arcane supplier. It can be switched
 off in the mod's settings. The full guide is [docs/BLACK-TENTACLES.md](../docs/BLACK-TENTACLES.md).
 
 ## Resume point
 
-The first final review asked for corrections (findings F1 to F15). They are made, and all sessions were repeated on one candidate. Next: the
-independent review of these corrections, its findings if any, then finalize and stop. After that only the owner's decisions above remain, and the
-separate later mission for one common "grappled" condition. No lock or transaction is retained.
+Round 7 verified eight repairs. This correction addresses R6-F1, F4, F8, F10, F12, F13 and F15.
+The next checkpoint is the controller's third final review. Consult [draft #301](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301)
+for the current verdict and archive. The 17 transactions are restored. No DATA window is reserved.

@@ -1,22 +1,22 @@
 {
- "session": "20261219T040956Z-umm-0.31.1-black-tentacles-choices",
+ "session": "20261219T085307Z-umm-0.31.1-black-tentacles-choices",
  "verdict": "PASS",
- "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
- "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
+ "producerCommit": "daeca8a7bf821f913e8f661bc92aaebc64bdffd3",
+ "harnessDllSha256": "6d20500fd0c8d9acbf500561f05a528ea674235f8387de3006e365b613ea3e5b",
  "launches": [
   [
    "01-black-tentacles-choices",
-   157,
+   158,
    "PASS"
   ],
   [
    "02-black-tentacles-steps",
-   104,
+   117,
    "PASS"
   ],
   [
    "03-black-tentacles-collision",
-   163,
+   198,
    "PASS"
   ]
  ],
@@ -24,11 +24,11 @@
   "KingmakerGunslinger",
   "KmgLoaderCompatHarness"
  ],
- "fixture": "Invisibility is the game's own effect, added directly. The outsider is this mod's own; its maneuver bonus is lowered so that Mobility is the better method. For the last part the wizard gets +30 Strength and +20 to maneuvers. The other mod in the collision scene is an imitation planted in memory, and the product's own publication is run again on it.",
+ "fixture": "Invisibility is the game's own effect, added directly. The outsider is this mod's own; its maneuver bonus is lowered so that Mobility is the better method. For the last part the wizard gets +30 Strength and +20 to maneuvers. The other mod in the collision scene is an imitation planted in memory, and the product's own publication is run again on it. The inert point spell was published four ways. A separate point spell laying a Grease area was placed on a class list only. The working imitation used a field with the native grapple action, damage and a hold.",
  "scenes": {
   "choices": {
    "metersPerSecond": {
-    "openGround": 2.04,
+    "openGround": 2.03,
     "insideAndFree": 1.02,
     "heldMeanwhile": false,
     "afterwards": 2.04
@@ -51,7 +51,7 @@
     "difference": 5,
     "attempt": {
      "event": "break-free",
-     "gameSeconds": 43261.842,
+     "gameSeconds": 43261.826,
      "unit": "object-1",
      "resolved": true,
      "ManeuverBonus": -58,
@@ -132,6 +132,12 @@
     "archetypeFeature": "OppositionSchoolSelection",
     "creatureClass": "DragonClass"
    },
+   "theEquivalentCast": {
+    "grapples": 2,
+    "hurt": true,
+    "holds": true,
+    "itsField": 1
+   },
    "before": {
     "state": "available",
     "open": true,
@@ -148,7 +154,7 @@
     "choices": 2,
     "stockRows": 1,
     "casterMayCast": true,
-    "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+    "reason": null,
     "allyStillHeld": true,
     "othersSpellUntouched": true,
     "savedReferenceResolves": true
@@ -161,7 +167,7 @@
     "choices": 2,
     "stockRows": 1,
     "casterMayCast": true,
-    "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+    "reason": null,
     "allyStillHeld": true,
     "othersSpellUntouched": true,
     "savedReferenceResolves": true
@@ -174,7 +180,7 @@
     "choices": 2,
     "stockRows": 1,
     "casterMayCast": true,
-    "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+    "reason": null,
     "allyStillHeld": true,
     "othersSpellUntouched": true,
     "savedReferenceResolves": true
@@ -187,7 +193,7 @@
     "choices": 2,
     "stockRows": 1,
     "casterMayCast": true,
-    "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+    "reason": null,
     "allyStillHeld": true,
     "othersSpellUntouched": true,
     "savedReferenceResolves": true
@@ -200,7 +206,7 @@
     "choices": 2,
     "stockRows": 1,
     "casterMayCast": true,
-    "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+    "reason": null,
     "allyStillHeld": true,
     "othersSpellUntouched": true,
     "savedReferenceResolves": true
@@ -213,7 +219,72 @@
     "choices": 2,
     "stockRows": 1,
     "casterMayCast": true,
-    "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+    "reason": null,
+    "allyStillHeld": true,
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
+   },
+   "inertOnAClassList": {
+    "state": "available",
+    "open": true,
+    "listEntries": 8,
+    "links": 8,
+    "choices": 2,
+    "stockRows": 1,
+    "casterMayCast": true,
+    "reason": null,
+    "allyStillHeld": true,
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
+   },
+   "inertAsAnOfferedVariant": {
+    "state": "available",
+    "open": true,
+    "listEntries": 8,
+    "links": 8,
+    "choices": 2,
+    "stockRows": 1,
+    "casterMayCast": true,
+    "reason": null,
+    "allyStillHeld": true,
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
+   },
+   "inertThroughAClassFeature": {
+    "state": "available",
+    "open": true,
+    "listEntries": 8,
+    "links": 8,
+    "choices": 2,
+    "stockRows": 1,
+    "casterMayCast": true,
+    "reason": null,
+    "allyStillHeld": true,
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
+   },
+   "inertThroughAnArchetype": {
+    "state": "available",
+    "open": true,
+    "listEntries": 8,
+    "links": 8,
+    "choices": 2,
+    "stockRows": 1,
+    "casterMayCast": true,
+    "reason": null,
+    "allyStillHeld": true,
+    "othersSpellUntouched": true,
+    "savedReferenceResolves": true
+   },
+   "anotherFieldOnAClassList": {
+    "state": "available",
+    "open": true,
+    "listEntries": 8,
+    "links": 8,
+    "choices": 2,
+    "stockRows": 1,
+    "casterMayCast": true,
+    "reason": null,
     "allyStillHeld": true,
     "othersSpellUntouched": true,
     "savedReferenceResolves": true

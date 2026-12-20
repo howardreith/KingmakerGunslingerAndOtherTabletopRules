@@ -1,52 +1,52 @@
 {
- "session": "20261219T031748Z-umm-0.31.1-black-tentacles-market",
+ "session": "20261219T123942Z-umm-0.31.1-black-tentacles-market",
  "verdict": "PASS",
- "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
- "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
+ "producerCommit": "daeca8a7bf821f913e8f661bc92aaebc64bdffd3",
+ "harnessDllSha256": "fbf0d34ef300c801de26b6860ec07a693a15280d440881ad897be5ee7d940da2",
  "launches": [
   [
    "01-first-visit",
-   89,
+   81,
    "PASS"
   ],
   [
    "02-buy-the-rest",
-   95,
+   80,
    "PASS"
   ],
   [
    "03-sold-out",
-   93,
+   78,
    "PASS"
   ],
   [
    "04-switch-off",
-   82,
+   71,
    "PASS"
   ],
   [
    "05-first-visit-while-off",
-   94,
+   77,
    "PASS"
   ],
   [
    "06-old-market-while-off",
-   92,
+   76,
    "PASS"
   ],
   [
    "07-switch-on",
-   82,
+   66,
    "PASS"
   ],
   [
    "08-bought-out-while-off",
-   91,
+   73,
    "PASS"
   ],
   [
    "09-old-market-afterwards",
-   85,
+   71,
    "PASS"
   ]
  ],

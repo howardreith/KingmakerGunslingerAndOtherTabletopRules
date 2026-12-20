@@ -1,32 +1,32 @@
 {
- "session": "20261219T022217Z-umm-0.31.1-black-tentacles-corrections",
+ "session": "20261219T112741Z-umm-0.31.1-black-tentacles-corrections",
  "verdict": "PASS",
- "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
- "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
+ "producerCommit": "daeca8a7bf821f913e8f661bc92aaebc64bdffd3",
+ "harnessDllSha256": "fbf0d34ef300c801de26b6860ec07a693a15280d440881ad897be5ee7d940da2",
  "launches": [
   [
    "01-black-tentacles-attacks",
-   148,
+   174,
    "PASS"
   ],
   [
    "02-black-tentacles-coincident",
-   157,
+   161,
    "PASS"
   ],
   [
    "03-black-tentacles-crowd",
-   129,
+   135,
    "PASS"
   ],
   [
    "04-black-tentacles-numbers",
-   112,
+   124,
    "PASS"
   ],
   [
    "05-black-tentacles-reach",
-   111,
+   117,
    "PASS"
   ]
  ],
@@ -34,7 +34,7 @@
   "KingmakerGunslinger",
   "KmgLoaderCompatHarness"
  ],
- "fixture": "The gunslinger, the crowd and the enemies are the fixture's; dice are seeded and supplies counted out. Orders, shots, reloads, dismissals and clicks are the game's own. \"casterUnresolvable\" is induced, as it says. The floor of \"storeyAbove\" is put up for that control; no place in reach has two storeys. \"endedAfterDeadlineMs\" is counted until the tentacles have sunk into the ground, a second and a half after the field itself has ended.",
+ "fixture": "The gunslinger, the crowd and the enemies are the fixture's; dice are seeded and supplies counted out. Orders, shots, reloads, dismissals and clicks are the game's own. \"casterUnresolvable\" is induced, as it says. The floor of \"storeyAbove\" is put up for that control; no place in reach has two storeys. \"endedAfterDeadlineMs\" is counted until the tentacles have sunk into the ground, a second and a half after the field itself has ended. Dragon’s Breath uses a normal blunderbuss loaded by the fixture with one uninfused cartridge. The cones counter increments on discharge even on misfire. Only the gunner’s damage to the watched foe is counted for this cone. The cone-only columns do not measure other attacks. No separate infusion resource was instrumented.",
  "scenes": {
   "attacks": {
    "freeScatterShot": {
@@ -43,12 +43,16 @@
     "held": false,
     "offered": true,
     "reason": null,
+    "loadedBefore": "LooseBasic",
     "actionBarSlotActive": true,
     "result": "Success",
     "attacks": 1,
     "roundsSpent": 1,
     "gritSpent": 0,
-    "standardCooldown": 2.87
+    "standardCooldown": 2.84,
+    "loadedAfter": "empty",
+    "cones": 0,
+    "damageDealt": 0
    },
    "freeTargetingTorso": {
     "weapon": "Musket",
@@ -56,19 +60,59 @@
     "held": false,
     "offered": true,
     "reason": null,
+    "loadedBefore": "LooseBasic",
     "actionBarSlotActive": true,
     "result": "Success",
     "attacks": 1,
     "roundsSpent": 1,
     "gritSpent": 1,
-    "standardCooldown": 4.13
+    "standardCooldown": 4.17,
+    "loadedAfter": "empty",
+    "cones": 0,
+    "damageDealt": 0
+   },
+   "freeDragonsBreath": {
+    "weapon": "Blunderbuss",
+    "ability": "KMG_GunChemist_DragonsBreathCone_Ability",
+    "held": false,
+    "offered": true,
+    "reason": null,
+    "loadedBefore": "DragonsBreathCartridge",
+    "actionBarSlotActive": true,
+    "result": "Success",
+    "attacks": 0,
+    "roundsSpent": 1,
+    "gritSpent": 0,
+    "standardCooldown": 2.88,
+    "loadedAfter": "empty",
+    "cones": 1,
+    "damageDealt": 9
+   },
+   "freeStopBleeding": {
+    "weapon": "Musket",
+    "ability": "KMG_UtilityShot_StopBleeding_Ability",
+    "held": false,
+    "offered": true,
+    "reason": null,
+    "loadedBefore": "LooseBasic",
+    "actionBarSlotActive": true,
+    "result": "Success",
+    "attacks": 0,
+    "roundsSpent": 1,
+    "gritSpent": 0,
+    "standardCooldown": 2.83,
+    "loadedAfter": "empty",
+    "cones": 0,
+    "damageDealt": 0,
+    "bleedingEnded": true
    },
    "holdBeginsAfterTheOrder": {
     "weapon": "Blunderbuss",
     "ability": "KMG_ScatterShot_Ability",
-    "held": false,
+    "held": true,
     "offered": true,
     "reason": null,
+    "loadedBefore": "LooseBasic",
     "actionBarSlotActive": true,
     "startedBeforeTheHold": false,
     "actedBeforeTheHold": false,
@@ -76,7 +120,10 @@
     "attacks": 0,
     "roundsSpent": 0,
     "gritSpent": 0,
-    "standardCooldown": 0.0
+    "standardCooldown": 0.0,
+    "loadedAfter": "LooseBasic",
+    "cones": 0,
+    "damageDealt": 0
    },
    "heldScatterShot": {
     "weapon": "Blunderbuss",
@@ -84,12 +131,16 @@
     "held": true,
     "offered": false,
     "reason": "You can't use a two-handed weapon while held by the Black Tentacles.",
+    "loadedBefore": "LooseBasic",
     "actionBarSlotActive": false,
     "result": "Interrupt",
     "attacks": 0,
     "roundsSpent": 0,
     "gritSpent": 0,
-    "standardCooldown": 0.0
+    "standardCooldown": 0.0,
+    "loadedAfter": "LooseBasic",
+    "cones": 0,
+    "damageDealt": 0
    },
    "heldTargetingTorso": {
     "weapon": "Musket",
@@ -97,12 +148,16 @@
     "held": true,
     "offered": false,
     "reason": "You can't use a two-handed weapon while held by the Black Tentacles.",
+    "loadedBefore": "LooseBasic",
     "actionBarSlotActive": false,
     "result": "Interrupt",
     "attacks": 0,
     "roundsSpent": 0,
     "gritSpent": 0,
-    "standardCooldown": 0.0
+    "standardCooldown": 0.0,
+    "loadedAfter": "LooseBasic",
+    "cones": 0,
+    "damageDealt": 0
    },
    "heldPistolTargetingTorso": {
     "weapon": "Pistol",
@@ -110,12 +165,88 @@
     "held": true,
     "offered": true,
     "reason": null,
+    "loadedBefore": "LooseBasic",
     "actionBarSlotActive": true,
     "result": "Success",
     "attacks": 1,
     "roundsSpent": 1,
     "gritSpent": 1,
-    "standardCooldown": 4.3
+    "standardCooldown": 4.27,
+    "loadedAfter": "empty",
+    "cones": 0,
+    "damageDealt": 0
+   },
+   "heldDragonsBreath": {
+    "weapon": "Blunderbuss",
+    "ability": "KMG_GunChemist_DragonsBreathCone_Ability",
+    "held": true,
+    "offered": false,
+    "reason": "You can't use a two-handed weapon while held by the Black Tentacles.",
+    "loadedBefore": "DragonsBreathCartridge",
+    "actionBarSlotActive": false,
+    "result": "Interrupt",
+    "attacks": 0,
+    "roundsSpent": 0,
+    "gritSpent": 0,
+    "standardCooldown": 0.0,
+    "loadedAfter": "DragonsBreathCartridge",
+    "cones": 0,
+    "damageDealt": 0
+   },
+   "heldStopBleeding": {
+    "weapon": "Musket",
+    "ability": "KMG_UtilityShot_StopBleeding_Ability",
+    "held": true,
+    "offered": false,
+    "reason": "You can't use a two-handed weapon while held by the Black Tentacles.",
+    "loadedBefore": "LooseBasic",
+    "actionBarSlotActive": false,
+    "result": "Interrupt",
+    "attacks": 0,
+    "roundsSpent": 0,
+    "gritSpent": 0,
+    "standardCooldown": 0.0,
+    "loadedAfter": "LooseBasic",
+    "cones": 0,
+    "damageDealt": 0,
+    "bleedingEnded": false
+   },
+   "heldPistolStopBleeding": {
+    "weapon": "Pistol",
+    "ability": "KMG_UtilityShot_StopBleeding_Ability",
+    "held": true,
+    "offered": true,
+    "reason": null,
+    "loadedBefore": "LooseBasic",
+    "actionBarSlotActive": true,
+    "result": "Success",
+    "attacks": 0,
+    "roundsSpent": 1,
+    "gritSpent": 0,
+    "standardCooldown": 2.87,
+    "loadedAfter": "empty",
+    "cones": 0,
+    "damageDealt": 0,
+    "bleedingEnded": true
+   },
+   "holdBeginsAfterTheConeIsOrdered": {
+    "weapon": "Blunderbuss",
+    "ability": "KMG_GunChemist_DragonsBreathCone_Ability",
+    "held": true,
+    "offered": true,
+    "reason": null,
+    "loadedBefore": "DragonsBreathCartridge",
+    "actionBarSlotActive": true,
+    "startedBeforeTheHold": false,
+    "actedBeforeTheHold": false,
+    "result": "Interrupt",
+    "attacks": 0,
+    "roundsSpent": 0,
+    "gritSpent": 0,
+    "standardCooldown": 0.0,
+    "loadedAfter": "DragonsBreathCartridge",
+    "cones": 0,
+    "damageDealt": 0
    },
    "reloads": {
     "lightningReloadKnown": true,
@@ -201,7 +332,7 @@
      "offeredBefore": true,
      "waiting": true,
      "held": true,
-     "cooldownLeftAtTheHold": 2.95,
+     "cooldownLeftAtTheHold": 2.93,
      "result": "Interrupt",
      "rounds": 0,
      "powderSpent": 0,
@@ -233,7 +364,7 @@
       "covered": {
        "largestShare": 0.0,
        "by": null,
-       "partsDrawnOverCreatures": 32,
+       "partsDrawnOverCreatures": 30,
        "label": [
         0.455,
         0.702,
@@ -249,7 +380,7 @@
       "covered": {
        "largestShare": 0.0,
        "by": null,
-       "partsDrawnOverCreatures": 32,
+       "partsDrawnOverCreatures": 30,
        "label": [
         0.455,
         0.702,
@@ -265,7 +396,7 @@
       "covered": {
        "largestShare": 0.0,
        "by": null,
-       "partsDrawnOverCreatures": 32,
+       "partsDrawnOverCreatures": 30,
        "label": [
         0.455,
         0.702,
@@ -281,7 +412,7 @@
       "covered": {
        "largestShare": 0.0,
        "by": null,
-       "partsDrawnOverCreatures": 32,
+       "partsDrawnOverCreatures": 30,
        "label": [
         0.455,
         0.702,
@@ -545,15 +676,15 @@
    },
    "cost": {
     "frames": 200,
-    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.02,
-    "BlackTentaclesRuntime.Tick": 0.5696,
-    "BlackTentaclesView.LateUpdate": 2.3681,
-    "totalMsPerFrame": 2.9578,
-    "held": 26
+    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0236,
+    "BlackTentaclesRuntime.Tick": 0.6201,
+    "BlackTentaclesView.LateUpdate": 2.493,
+    "totalMsPerFrame": 3.1368,
+    "held": 25
    },
    "replacedWhileTheOldCoilsSink": {
-    "held": 26,
-    "shown": 26,
+    "held": 25,
+    "shown": 25,
     "same": true,
     "meshes": 1,
     "newcomersShown": 10,
@@ -561,42 +692,42 @@
     "coilsDrawn": 36
    },
    "restraintRemovedByAnother": {
-    "held": 25,
-    "shown": 25,
-    "same": true,
-    "meshes": 1
-   },
-   "departed": {
     "held": 24,
     "shown": 24,
     "same": true,
     "meshes": 1
    },
-   "removedFromTheGame": {
+   "departed": {
     "held": 23,
     "shown": 23,
     "same": true,
     "meshes": 1
    },
+   "removedFromTheGame": {
+    "held": 22,
+    "shown": 22,
+    "same": true,
+    "meshes": 1
+   },
    "rebuiltWhilePaused": {
-    "held": 23,
-    "shown": 23,
+    "held": 22,
+    "shown": 22,
     "same": true,
     "meshes": 3,
-    "coilLimbsDrawn": 69,
+    "coilLimbsDrawn": 66,
     "newEvents": 0
    },
    "casterRemoved": {
     "casterReferenceResolves": false,
     "engineNamesItAsTheOwner": true,
-    "checks": 24,
-    "damageEvents": 24,
+    "checks": 23,
+    "damageEvents": 23,
     "attackers": [
      "the original caster"
     ],
     "defenseAskedFor": "the original caster",
     "deadlineUnchanged": true,
-    "endedAfterDeadlineMs": 1511.0
+    "endedAfterDeadlineMs": 1523.0
    },
    "casterUnresolvable": {
     "induced": "the area's context loses its owner for one round; play does not do this",

@@ -1,27 +1,27 @@
 {
- "session": "20261219T040018Z-umm-0.31.1-black-tentacles-fields",
+ "session": "20261219T115748Z-umm-0.31.1-black-tentacles-fields",
  "verdict": "PASS",
- "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
- "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
+ "producerCommit": "daeca8a7bf821f913e8f661bc92aaebc64bdffd3",
+ "harnessDllSha256": "fbf0d34ef300c801de26b6860ec07a693a15280d440881ad897be5ee7d940da2",
  "launches": [
   [
    "01-black-tentacles-overlap",
-   108,
+   98,
    "PASS"
   ],
   [
    "02-black-tentacles-metamagic",
-   213,
+   211,
    "PASS"
   ],
   [
    "03-black-tentacles-highlight",
-   127,
+   115,
    "PASS"
   ],
   [
    "04-black-tentacles-icons",
-   103,
+   98,
    "PASS"
   ]
  ],
@@ -96,8 +96,8 @@
     "dealt": 1
    },
    "names": {
-    "9b2fae3d-8fd4-41ae-9aff-f97d4d515a36": "level 7",
-    "d28056bb-6d17-4859-b283-eeae4e76a203": "level 9"
+    "entity-c87a38aff1111e5c": "level 7",
+    "entity-8e1c5ad32ff20435": "level 9"
    }
   },
   "metamagic": {

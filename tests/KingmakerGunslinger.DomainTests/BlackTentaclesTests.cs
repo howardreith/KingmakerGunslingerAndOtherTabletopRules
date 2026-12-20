@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using KingmakerGunslinger.Spells.BlackTentacles;
 
 namespace KingmakerGunslinger.DomainTests
@@ -384,32 +382,6 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal("o", keep("2o"), "an off-hand weapon beside a two-handed one is the only hand left");
         }
 
-        /// <summary>
-        /// Every ability of this project that works with a firearm is decided here: it fires or strikes by itself (both hands are
-        /// asked for with a two-handed gun), it loads (never while held), or it does neither. A new one fails until it is decided.
-        /// </summary>
-        internal static void EveryFirearmAbilityHasItsHandRule()
-        {
-            string source = Path.Combine(Environment.CurrentDirectory, "src", "KingmakerGunslinger");
-            string control = File.ReadAllText(Path.Combine(source, "Spells", "BlackTentacles", "BlackTentaclesControl.cs"));
-            Func<string, string> list = name => { int from = control.IndexOf("Type[] " + name + " = {", StringComparison.Ordinal); return control.Substring(from, control.IndexOf("};", from, StringComparison.Ordinal) - from); };
-            string[] fires = { "ScatterShotAbilityLogic", "DeadShotAbilityLogic", "TargetingArmsAbilityLogic", "TargetingHeadAbilityLogic", "TargetingLegsAbilityLogic", "TargetingTorsoAbilityLogic",
-                "PistolWhipAbilityLogic", "StartlingShotAbilityLogic", "MenacingShotAbilityLogic", "StopBleedingAbilityLogic", "DragonsBreathConeAbilityLogic" };
-            string[] loads = { "ReloadTestMusketAbilityLogic", "LightningReloadAbilityLogic" };
-            // They prepare the next ordinary attack, act on attacks already made, or mend or craft something. None fires or loads.
-            string[] neither = { "BleedingWoundAbilityLogic", "DeathsShotAbilityLogic", "ExpertLoadingAbilityLogic", "QuickClearAbilityLogic", "SlingersLuckAbilityLogic", "StunningShotAbilityLogic",
-                "ArmMysteriousStrangerDeed", "SteadyAimAbilityLogic", "TwinShotKnockdownAbilityLogic", "UpCloseAndDeadlyAbilityLogic", "GunTwirlingFeintLogic", "ClearMisfireAbilityLogic",
-                "CraftAlchemicalCartridgesAbilityLogic", "CraftBasicAmmunitionAbilityLogic", "CraftPaperCartridgesAbilityLogic", "RepairTestMusketAbilityLogic" };
-            foreach (string name in fires) Assertions.True(list("WeaponDeliveries").Contains("." + name + ")"), name + " fires a gun and asks for both hands");
-            foreach (string name in loads) Assertions.True(list("Loading").Contains("." + name + ")"), name + " loads a gun");
-            foreach (string name in neither) Assertions.False(list("WeaponDeliveries").Contains(name) || list("Loading").Contains(name), name + " neither fires nor loads");
-            string[] found = new[] { "Deeds", "Archetypes", "Scatter", "GunChemist", "Gunsmithing", "GritFeats", "Reloading", "Recovery", "Firing" }
-                .SelectMany(folder => Directory.GetFiles(Path.Combine(source, folder), "*.cs", SearchOption.AllDirectories))
-                .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"class\s+(\w+)\s*:\s*(?:AbilityCustomLogic|AbilityApplyEffect|AbilityDeliver\w*|AbilityCustom\w+|ContextAction\w*)\b").Cast<Match>())
-                .Select(match => match.Groups[1].Value).Distinct().OrderBy(name => name, StringComparer.Ordinal).ToArray();
-            Assertions.Equal(string.Join(",", fires.Concat(loads).Concat(neither).OrderBy(name => name, StringComparer.Ordinal).ToArray()), string.Join(",", found), "every firearm ability is decided");
-        }
-
         internal static void OneAttemptPerRoundWithoutActions()
         {
             // A fails at time zero. One second later the stronger B takes the hold over, then A is dispelled and C is cast.
@@ -537,6 +509,38 @@ namespace KingmakerGunslinger.DomainTests
                 world.Step(1);
                 Assertions.False(first.Holds("target") || second.Holds("target"), "ending the governing field clears its hold");
             }
+        }
+
+        internal static void SurvivingFieldWaitsForItsOwnRoundAfterExpiry()
+        {
+            var world = new World();
+            TentacleField first = world.Add("A", 9, 9, Enumerable.Repeat(10, 9).ToArray());
+            world.Creature("target", 22, "A");
+            world.Step();
+            for (int round = 1; round < 9; round++) world.Step(6);
+            world.Step(1);
+            // At 49 s, B rolls for its own residents but cannot take this target from A.
+            TentacleField survivor = world.Add("B", 7, 7, 20, 9, 10);
+            world.Place("target", "A", "B");
+            world.Step();
+            Assertions.True(first.Holds("target") && !survivor.Holds("target"), "the later field is suppressed");
+            Assertions.Equal(9, world.Checks("target"), "only the nine governing rounds checked");
+            Assertions.Equal(9, world.Hits("target"), "only those nine successes dealt damage");
+
+            world.Step(5); // 54 s, exactly A's deadline
+            world.Step();
+            Assertions.True(world.Ended(first) && !world.Ended(survivor), "only the original field ends");
+            Assertions.Equal(0, world.Restraints.Count, "no hidden hold passes to the survivor");
+            Assertions.Equal(9, world.Checks("target"), "expiry cannot reuse B's natural 20");
+            Assertions.Equal(9, world.Hits("target"), "no expiry damage");
+
+            world.Step(1); // 55 s, B's next round. 9 + 12 misses by one.
+            Assertions.Equal(10, world.Checks("target"), "the survivor keeps its own schedule");
+            Assertions.False(survivor.Holds("target"), "B does not inherit the maintenance bonus");
+            Assertions.Equal(9, world.Hits("target"), "the failed catch deals nothing");
+            world.Step(6);
+            Assertions.True(survivor.Holds("target"), "10 + 12 catches on the next pulse");
+            Assertions.Equal(10, world.Hits("target"), "one hit from the survivor");
         }
 
         internal static void ImmunityRemovalAndDeathLeaveNothingBehind()

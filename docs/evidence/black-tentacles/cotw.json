@@ -1,32 +1,32 @@
 {
- "session": "20261219T023334Z-umm-0.31.1-black-tentacles-cotw",
+ "session": "20261219T120653Z-umm-0.31.1-black-tentacles-cotw",
  "verdict": "PASS",
- "producerCommit": "2441bc200c534776bd0a5684bd8828fa284e9e97",
- "harnessDllSha256": "b7d306aa628d690f25218e8f3083cad3c4b007bd1b9cd5c466d1cf497e2d3a0d",
+ "producerCommit": "daeca8a7bf821f913e8f661bc92aaebc64bdffd3",
+ "harnessDllSha256": "fbf0d34ef300c801de26b6860ec07a693a15280d440881ad897be5ee7d940da2",
  "launches": [
   [
    "01-black-tentacles-access",
-   109,
+   117,
    "PASS"
   ],
   [
    "02-black-tentacles-acquisition",
-   157,
+   172,
    "PASS"
   ],
   [
    "03-black-tentacles-shared",
-   163,
+   166,
    "PASS"
   ],
   [
    "04-black-tentacles-icons",
-   116,
+   128,
    "PASS"
   ],
   [
    "05-black-tentacles-coincident",
-   201,
+   211,
    "PASS"
   ]
  ],
@@ -278,7 +278,7 @@
     "before": 0,
     "firstVisit": 5,
     "secondVisit": 5,
-    "afterBuyingAll": 0,
+    "afterTakingAllOut": 0,
     "otherGoodsChanged": 0
    },
    "scroll": {
@@ -327,10 +327,10 @@
      "deviceRolls": 1,
      "casters": [],
      "device": {
-      "d20": 2,
+      "d20": 3,
       "skill": 17,
       "bonus": 0,
-      "total": 19,
+      "total": 20,
       "dc": 24,
       "passed": false
      }
@@ -346,10 +346,10 @@
       "Tentacle Thief"
      ],
      "device": {
-      "d20": 17,
+      "d20": 19,
       "skill": 17,
       "bonus": 0,
-      "total": 34,
+      "total": 36,
       "dc": 24,
       "passed": true
      }
@@ -602,7 +602,7 @@
       "covered": {
        "largestShare": 0.0,
        "by": null,
-       "partsDrawnOverCreatures": 32,
+       "partsDrawnOverCreatures": 30,
        "label": [
         0.455,
         0.702,
@@ -618,7 +618,7 @@
       "covered": {
        "largestShare": 0.0,
        "by": null,
-       "partsDrawnOverCreatures": 32,
+       "partsDrawnOverCreatures": 30,
        "label": [
         0.455,
         0.702,
@@ -634,7 +634,7 @@
       "covered": {
        "largestShare": 0.0,
        "by": null,
-       "partsDrawnOverCreatures": 32,
+       "partsDrawnOverCreatures": 30,
        "label": [
         0.455,
         0.702,
@@ -650,7 +650,7 @@
       "covered": {
        "largestShare": 0.0,
        "by": null,
-       "partsDrawnOverCreatures": 32,
+       "partsDrawnOverCreatures": 30,
        "label": [
         0.455,
         0.702,
@@ -694,7 +694,7 @@
      {
       "degrees": 292.5,
       "marked": "earlier",
-      "label": "Dismiss | 35 s left | 1 of 2 here",
+      "label": "Dismiss | 34 s left | 1 of 2 here",
       "covered": {
        "largestShare": 0.0,
        "by": null,
