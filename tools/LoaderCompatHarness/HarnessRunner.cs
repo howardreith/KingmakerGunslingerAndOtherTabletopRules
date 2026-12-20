@@ -115,6 +115,12 @@ namespace KmgLoaderCompatHarness
             evidence.WriteJson("loader-identity.json", LoaderIdentity.Capture());
             evidence.Event("mainMenu", new JObject { ["ummWindowOpen"] = UnityModManager.UI.Instance != null && UnityModManager.UI.Instance.Opened });
             UnityModManager.UI.Instance?.ToggleWindow(false);
+            bool spellstrike = request.Steps.Any(step => step.Match == "spellstrikeDelivery");
+            if (spellstrike && !SpellstrikeFixture.Accepts(request, Game.Instance.SaveManager.SavePath))
+            {
+                Finish(false, "Spellstrike requires the isolated mod-only fixture and the expected loader profile.");
+                return;
+            }
             if (string.IsNullOrEmpty(request.Save))
             {
                 Enter(Stage.Steps);
@@ -122,6 +128,19 @@ namespace KmgLoaderCompatHarness
             }
 
             string path = Path.Combine(Game.Instance.SaveManager.SavePath, request.Save);
+            if (spellstrike)
+            {
+                string hash;
+                using (var sha = System.Security.Cryptography.SHA256.Create())
+                using (var stream = File.OpenRead(path))
+                    hash = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+                result["spellstrikeFixtureSha256"] = hash;
+                if (!SpellstrikeFixture.AcceptsHash(hash))
+                {
+                    Finish(false, "Spellstrike fixture hash mismatch. Refused before loading.");
+                    return;
+                }
+            }
             if (request.Steps.Any(step => step.Match == "gunChemistPreWalletBars"))
             {
                 var input = new JObject { ["name"] = request.Save };
@@ -153,6 +172,11 @@ namespace KmgLoaderCompatHarness
                 return;
             }
 
+            if (spellstrike && save.DlcRequired)
+            {
+                Finish(false, "Spellstrike fixture requires unavailable DLC. Refused before loading.");
+                return;
+            }
             evidence.Event("loadSave", request.Save);
             menu.LoadGame(save);
             Enter(Stage.LoadingSave);

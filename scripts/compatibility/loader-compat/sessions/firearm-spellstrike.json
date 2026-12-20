@@ -1,0 +1,47 @@
+{
+  "name": "firearm-spellstrike",
+  "description": "Isolated mod-only copy with Call of the Wild. Mysterious Stranger 1 and Eldritch Archer 19 without Scion stacking. Record natural turn-based deliveries and review the separate trace before interpreting hits. No save writes requested.",
+  "ownerMods": [
+    "CallOfTheWild"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "spellstrike",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[combat][spellstrike.delivery]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[spellstrike.observer-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,CallOfTheWild,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "spellstrike",
+            "match": "spellstrikeDelivery",
+            "invariants": {
+              "comparison": "controls"
+            },
+            "timeoutSeconds": 720
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -355,6 +355,7 @@ namespace KmgLoaderCompatHarness
                     case "dualPistolGritFeats": routine = DualPistolGritFeats(); break;
                     case "dualPistolLevelUpRoute": routine = DualPistolLevelUpRoute(); break;
                     case "dualPistolTurnBased": routine = DualPistolTurnBased(); break;
+                    case "spellstrikeDelivery": routine = SpellstrikeDelivery(); break;
                     case "dualPistolFootage": routine = DualPistolFootage(); break;
                     case "dualPistolOpportunity": routine = DualPistolOpportunity(); break;
                     case "dualPistolPersistSetup": routine = DualPistolPersistSetup(); break;
@@ -584,6 +585,7 @@ namespace KmgLoaderCompatHarness
                 }),
                 new KeyValuePair<string, Action>("pause", () => Game.Instance.IsPaused = true)
             };
+            if (spellstrikeReleases != null) releases.InsertRange(0, spellstrikeReleases);
             for (int index = 0; index < spawned.Count; index++)
             {
                 UnitEntityData unit = spawned[index];
