@@ -384,6 +384,12 @@ namespace KingmakerGunslinger.Diagnostics
                 // the current window after a false result, never call it again.
                 string cooldown = "-";
                 bool sameTarget = ReferenceEquals(impact.Target?.Unit, target);
+                // Tick can replace the original unit wrapper with this exact
+                // projectile's miss point. TargetWrapper overloads equality.
+                var missTarget = impact.MissTarget;
+                bool ownMissPoint = !ReferenceEquals(missTarget, null) &&
+                    ReferenceEquals(impact.Target, missTarget) && !missTarget.IsUnit &&
+                    ReferenceEquals(missTarget.Unit, null);
                 if (!deflected && deflectFeature && sameTarget && target.CombatState != null &&
                     LastDeflection?.FieldType == typeof(TimeSpan))
                 {
@@ -392,7 +398,7 @@ namespace KingmakerGunslinger.Diagnostics
                 }
                 detail += ";deflected=" + deflected + ";cooldown=" + cooldown +
                     ";fromWeapon=" + impact.IsFromWeapon + ";sameTarget=" + sameTarget +
-                    ";impactRoll=" + Id(impact.AttackRoll);
+                    ";ownMissPoint=" + ownMissPoint + ";impactRoll=" + Id(impact.AttackRoll);
             }
             if (resolve != null)
                 detail += ";resolveDamage=" + Id(resolve.Damage);

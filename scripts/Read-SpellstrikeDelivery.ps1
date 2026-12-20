@@ -76,7 +76,7 @@ if (!($start.line -lt $roll.line -and $roll.line -lt $launch.line -and $launch.l
     $launch.queuedResolve -cnotmatch '^[1-9]\d*$' -or $launch.weaponProjectile -cnotmatch '^[1-9]\d*$' -or
     $launch.queuedDamage -cnotmatch '^\d+$' -or $start.pendingGuid -cnotmatch '^(-|[0-9a-f]{32})$' -or
     $impact.event -cne $launch.queuedResolve -or $impact.impactRoll -cne $launch.roll -or
-    $impact.fromWeapon -cne 'True' -or $impact.sameTarget -cne 'True') { throw 'Unbound launch or impact.' }
+    $impact.fromWeapon -cne 'True') { throw 'Unbound launch or impact.' }
 foreach ($row in $events) {
     foreach ($key in 'actor','target','item','weaponGuid') {
         if ($row.$key -eq '0' -or $row.$key -cne $launch.$key) { throw "Unbound $key." }
@@ -85,17 +85,30 @@ foreach ($row in $events) {
     if ($row.roll -cne $launch.roll -or $row.result -cne $launch.result -or
         $row.hit -cne $launch.hit) { throw 'Roll identity or result changed.' }
     if ($row.phase -ceq 'roll.after') { continue }
+    if ($row.projectileResult -cne $launch.result) { throw 'Projectile result disagrees with roll.' }
     if ($row.weaponProjectile -cne $launch.weaponProjectile -or $row.queuedResolve -cne $launch.queuedResolve -or
         $row.queuedDamage -cne $launch.queuedDamage) { throw 'Weapon projectile or queued event changed.' }
 }
 
 $miss = $launch.hit -ceq 'False'
 $deflected = $impact.deflected -ceq 'True'
+# Only these three results redirect to the projectile's own point on the
+# first tick. All rule events above must still identify the original unit.
+$redirect = $launch.result -cin 'Miss','DodgeAC','Concealment'
+if ($redirect) {
+    if (!$miss -or $impact.sameTarget -cne 'False' -or $impact.ownMissPoint -cne 'True') {
+        throw 'Missing or unrelated miss point.'
+    }
+} elseif ($impact.sameTarget -cne 'True' -or $impact.ownMissPoint -cne 'False') {
+    throw 'Impact does not target the original unit.'
+}
 if ($impact.deflected -cnotin 'True','False' -or $impact.resolveDamage -cne $launch.queuedDamage -or
     $launch.hit -cnotin 'True','False' -or $miss -ne ($launch.queuedDamage -eq '0') -or
+    $miss -eq ($launch.result -cin 'Hit','CriticalHit') -or
     ($deflected -and ($miss -or $impact.cooldown -ceq 'True'))) { throw 'Contradictory hit or deflection evidence.' }
 
 $damage = @($events | Where-Object { $_.phase -clike 'damage.*' })
+if ($miss -and $damage.Count) { throw 'Miss produced a damage callback.' }
 $resolves = @($events | Where-Object { $_.phase -clike 'resolve.*' })
 if ($deflected) {
     if ($resolves.Count) { throw 'Deflected weapon also resolved.' }
@@ -114,14 +127,14 @@ foreach ($group in @($damage | Group-Object { $_.event })) {
     $before, $after = $group.Group
     $pair = Read-DeliveryPair $before $after
     if ($pair.Event -ceq $launch.queuedDamage) {
-        if ($miss -or $deflected -or $pair.Projectile -cne $launch.weaponProjectile -or
+        if ($deflected -or $pair.Projectile -cne $launch.weaponProjectile -or
             $after.packetResolve -cne $launch.queuedResolve -or $after.matchesTrigger -cne 'True' -or
             $after.bundleItem -cne $launch.item -or $before.line -le $open.line -or $after.line -ge $close.line) {
             throw 'Weapon damage does not belong to this impact and resolve.'
         }
         $weapon = $pair
     } else {
-        if ($miss -or $before.line -le $launch.line -or $start.pendingGuid -eq '-' -or
+        if ($before.line -le $launch.line -or $start.pendingGuid -eq '-' -or
             $pair.Ability -cne $start.pendingGuid -or $pair.Projectile -in @($spells | ForEach-Object { $_.Projectile }) -or
             $pair.Projectile -ceq $launch.weaponProjectile -or $after.packetResolve -cne '0' -or
             $after.matchesTrigger -cne '-') { throw 'Unexpected damage event on shared roll.' }
@@ -143,6 +156,7 @@ else { $outcome = 'ResolvedZero' }
     Strike=$start.strike; Combat=$start.combat; First=$launch.first; Full=$launch.full
     Index=$launch.index; Planned=$launch.planned; PendingGuid=$start.pendingGuid
     Roll=$launch.roll; WeaponProjectile=$launch.weaponProjectile; QueuedDamage=$launch.queuedDamage
+    OwnMissPoint=($impact.ownMissPoint -ceq 'True')
     Discharge=$launch.discharge; Result=$launch.result; DeflectFeature=$impact.deflectFeature
     Deflected=$deflected; Cooldown=$impact.cooldown; Outcome=$outcome
     WeaponApplications=[int]($null -ne $weapon); Weapon=$weapon; Spells=$spells

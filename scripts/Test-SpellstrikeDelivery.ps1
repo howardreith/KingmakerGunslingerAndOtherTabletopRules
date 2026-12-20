@@ -223,8 +223,10 @@ function Set-CalculatedResult($rule, $part, [int]$raw, [int]$total) {
     Set-FixtureField $rule '<DamageBeforeDifficulty>k__BackingField' $total
     Set-FixtureField $rule '<Damage>k__BackingField' $total
 }
-function New-DeliverySample([string]$scenario) {
-    $miss = $scenario -eq 'miss'
+$redirectedResults = 'Miss','DodgeAC','Concealment'
+function New-DeliverySample([string]$scenario, [string]$variant='') {
+    $redirect = $scenario -in $redirectedResults
+    $combat = $scenario -eq 'both' -or $redirect
     $deflected = $scenario -eq 'deflected'
     $feature = $scenario -in 'cooldown','deflected','expired'
     $hasSpell = $scenario -ne 'ordinary'
@@ -232,15 +234,17 @@ function New-DeliverySample([string]$scenario) {
     $last = if ($scenario -eq 'expired') { 94 } elseif ($deflected) { 100 } else { 98 }
     Set-FixtureField $combatState 'm_LastDeflectArrowTime' ([timespan]::FromSeconds($last))
     Set-FixtureField $magus.Spellstrike m_Active $hasSpell
-    Set-FixtureField $magus.SpellCombat m_Active ($scenario -eq 'both')
+    Set-FixtureField $magus.SpellCombat m_Active $combat
     if ($hasSpell) { Set-FixtureField $magus '<EldritchArcherSpell>k__BackingField' $ability }
     $attack = [RuleAttackWithWeapon]::new($actor, $target, $weapon, 0)
     $attack.IsFirstAttack = $true
-    $attack.IsFullAttack = $scenario -eq 'both'
+    $attack.IsFullAttack = $combat
     $attack.WeaponStats.DamageDescription[0].Dice = $dice
     $roll = [RuleAttackRoll]::new($actor, $target, $attack.WeaponStats, 0)
     $roll.RuleAttackWithWeapon = $attack
-    $roll.SetFake($(if ($miss) { [AttackResult]::Miss } else { [AttackResult]::Hit }))
+    $result = if ($redirect -or $scenario -eq 'ArmorAC') { [AttackResult]$scenario } else { [AttackResult]::Hit }
+    $roll.SetFake($result)
+    $miss = !$roll.IsHit
     $temp = if ($scenario -eq 'temporary') { 3 } else { 0 }
     $hp = 100
     $rows = @(
@@ -257,9 +261,27 @@ function New-DeliverySample([string]$scenario) {
         $bullet.Target = [Kingmaker.Utility.TargetWrapper]::new($target)
         $bullet.OnHitTrigger = $resolve
         Set-FixtureField $attack '<Projectile>k__BackingField' $bullet
+        if ($miss -or $variant -eq 'forcePoint') {
+            # LaunchProjectile calculates a point while Target still holds the unit.
+            $point = [UnityEngine.Vector3]::new(1, 2, 3)
+            $bullet.MissTarget = [Kingmaker.Utility.TargetWrapper]::new($point, 0)
+        }
         if (!$miss) { $weaponEvent.Projectile = $bullet }
         Set-FixtureField $magus '<EldritchArcherSpell>k__BackingField' $null
         Format-Callback 'weapon.after' $attack $hp $temp
+        # First-tick redirect in 2.1.7b. The resolve retains the original unit.
+        if ($redirect) { $bullet.Target = $bullet.MissTarget }
+        switch ($variant) {
+            'forcePoint' { $bullet.Target = $bullet.MissTarget }
+            'otherUnit' { $bullet.Target = [Kingmaker.Utility.TargetWrapper]::new($actor) }
+            'otherPoint' { $bullet.Target = [Kingmaker.Utility.TargetWrapper]::new($point, 0) }
+            'unitAsPoint' {
+                $bullet.MissTarget = [Kingmaker.Utility.TargetWrapper]::new($actor)
+                $bullet.Target = $bullet.MissTarget
+            }
+            'nullPoint' { $bullet.MissTarget = $null; $bullet.Target = $null }
+            'wrongResult' { $bullet.AttackResult = [AttackResult]::DodgeAC }
+        }
         if ($hasSpell -and !$miss) {
             $spellEvent = [RuleDealDamage]::new($actor, $target, $bundle)
             $spellEvent.SourceAbility = $snowball
@@ -292,7 +314,7 @@ function New-DeliverySample([string]$scenario) {
 }
 
 $observations = @{}
-foreach ($scenario in 'ordinary','both','cooldown','expired','deflected','reduced','immune','miss','temporary') {
+foreach ($scenario in @('ordinary','both','cooldown','expired','deflected','reduced','immune','temporary','ArmorAC') + $redirectedResults) {
     $sample = New-DeliverySample $scenario
     $observations[$scenario] = & $reader @sample
     if ($ShowSynthetic) {
@@ -301,11 +323,14 @@ foreach ($scenario in 'ordinary','both','cooldown','expired','deflected','reduce
     }
     if ($scenario -eq 'both') { $complete = $sample }
     if ($scenario -eq 'ordinary') { $ordinary = $sample }
+    if ($scenario -eq 'Miss') { $missed = $sample }
 }
 $o = $observations
 Assert-Observation ($o.ordinary.WeaponApplications -eq 1 -and $o.ordinary.Spells.Count -eq 0 -and $o.ordinary.Weapon.Final -eq 6) 'One ordinary application'
 Assert-Observation ($o.both.Combat -eq 'True' -and $o.both.Strike -eq 'True' -and $o.both.Full -eq 'True' -and
     $o.both.Discharge -eq 'ordinary/1/0' -and $o.both.WeaponApplications -eq 1 -and $o.both.Spells.Count -eq 1 -and
+    $o.both.First -ceq 'True' -and $o.both.Weapon.Event -ceq $o.both.QueuedDamage -and
+    $o.both.Weapon.Parts[0] -cmatch '^Physical,.*afterReduction:6$' -and $o.both.Weapon.Final -eq 6 -and
     $o.both.Weapon.HPBefore -eq 88 -and $o.both.Weapon.HPAfter -eq 82 -and $o.both.Spells[0].HPBefore -eq 100 -and
     $o.both.Spells[0].Parts[0] -match '^Energy,energy:Cold,' -and $o.both.Spells[0].Final -eq 12) 'Separate physical and cold callbacks with both toggles supplied'
 Assert-Observation ($o.deflected.Deflected -and $o.deflected.WeaponApplications -eq 0 -and $null -eq $o.deflected.Weapon -and
@@ -315,19 +340,48 @@ Assert-Observation ($o.cooldown.DeflectFeature -eq 'True' -and !$o.cooldown.Defl
 Assert-Observation ($o.reduced.Outcome -eq 'AbsorbedByDR' -and $o.reduced.WeaponApplications -eq 1 -and
     $o.reduced.Weapon.Final -eq 0 -and $o.reduced.Weapon.HPBefore -eq $o.reduced.Weapon.HPAfter) 'DR consumes a resolved physical packet'
 Assert-Observation ($o.immune.Outcome -eq 'ResolvedZero' -and $o.immune.Weapon.Parts[0] -match 'immune:True') 'Immune zero is not classified as DR'
-Assert-Observation ($o.miss.Outcome -eq 'Miss' -and $o.miss.WeaponApplications -eq 0) 'Shared miss counts no application'
+foreach ($result in $redirectedResults) {
+    $shot = $o[$result]
+    Assert-Observation ($shot.Outcome -ceq 'Miss' -and $shot.Result -ceq $result -and $shot.OwnMissPoint -and
+        $shot.First -ceq 'True' -and $shot.Combat -ceq 'True' -and $shot.Strike -ceq 'True' -and
+        !$shot.Deflected -and $shot.QueuedDamage -eq '0' -and $shot.WeaponApplications -eq 0 -and
+        $null -eq $shot.Weapon -and $shot.Spells.Count -eq 0) "$result uses its own point and applies no weapon or spell damage"
+}
+Assert-Observation ($o.ArmorAC.Outcome -ceq 'Miss' -and !$o.ArmorAC.OwnMissPoint -and
+    $o.ArmorAC.WeaponApplications -eq 0 -and $o.ArmorAC.Spells.Count -eq 0) 'ArmorAC retains the unit despite a stored miss point'
 Assert-Observation ($o.temporary.Spells[0].TempBefore -eq 3 -and $o.temporary.Spells[0].TempAfter -eq 0 -and
     $o.temporary.Spells[0].HPAfter -eq 91) 'HP and temporary HP retained on each event'
 $combined = @($complete.Lines) + $ordinary.Lines
 $single = & $reader -Lines $combined -AttackId $complete.AttackId -ExpectedMvid $mvid
 Assert-Observation ($single.WeaponApplications -eq 1 -and $single.Spells.Count -eq 1) 'Neighboring attack cannot add another application'
 
-function Assert-InvalidTrace([string[]]$rows, [string]$description) {
-    $refused = $false
-    try { $null = & $reader -Lines $rows -AttackId $complete.AttackId -ExpectedMvid $mvid }
-    catch { $refused = $true }
-    Assert-Observation $refused $description
+function Assert-InvalidTrace([string[]]$rows, [string]$description, [long]$id=$complete.AttackId, [string]$reason='') {
+    $failure = $null
+    try { $null = & $reader -Lines $rows -AttackId $id -ExpectedMvid $mvid }
+    catch { $failure = $_.Exception.Message }
+    if ($reason -and $failure -cne $reason) { throw "FAILED $description. Expected '$reason', got '$failure'." }
+    Assert-Observation ($null -ne $failure) $description
 }
+function Assert-InvalidImpact($scenario, $variant, $reason) {
+    $invalid = New-DeliverySample $scenario $variant
+    Assert-InvalidTrace $invalid.Lines "Reject $scenario with $variant" $invalid.AttackId $reason
+}
+Assert-InvalidImpact 'both' 'forcePoint' 'Impact does not target the original unit.'
+Assert-InvalidImpact 'both' 'otherUnit' 'Impact does not target the original unit.'
+Assert-InvalidImpact 'ArmorAC' 'forcePoint' 'Impact does not target the original unit.'
+foreach ($variant in 'otherUnit','otherPoint','unitAsPoint','nullPoint') {
+    Assert-InvalidImpact 'Miss' $variant 'Missing or unrelated miss point.'
+}
+Assert-InvalidImpact 'Miss' 'wrongResult' 'Projectile result disagrees with roll.'
+$missRows = $missed.Lines
+$contradiction = 'Contradictory hit or deflection evidence.'
+Assert-InvalidTrace ($missRows -replace 'deflected=False','deflected=True') 'Reject deflected miss' $missed.AttackId $contradiction
+$queued = $missRows -replace 'queuedDamage=0','queuedDamage=9999' -replace 'resolveDamage=0','resolveDamage=9999'
+Assert-InvalidTrace $queued 'Reject queued damage on a miss' $missed.AttackId $contradiction
+$callback = $missRows[-1] -replace 'phase=resolve.after','phase=damage.before'
+Assert-InvalidTrace ($missRows + $callback) 'Reject damage on a miss' $missed.AttackId 'Miss produced a damage callback.'
+$changedUnit = $missRows -replace '(phase=weapon.impact;.*;target=)\d+', '${1}9999'
+Assert-InvalidTrace $changedUnit 'Reject changed original unit on a miss' $missed.AttackId 'Unbound target.'
 $rows = $complete.Lines
 Assert-InvalidTrace ($rows + $rows[-2]) 'Reject duplicated weapon application'
 Assert-InvalidTrace ($rows | Where-Object { $_ -notmatch 'phase=weapon.impact' }) 'Reject missing impact'
