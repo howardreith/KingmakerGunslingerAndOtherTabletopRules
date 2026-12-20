@@ -35,7 +35,7 @@ namespace KmgLoaderCompatHarness
     /// It can also choose the native generator's seed just before a named roll, so the game's own dice path yields the
     /// natural the fixture wants. Nothing else is altered.
     /// </summary>
-    internal static class TentacleTrace
+    internal static partial class TentacleTrace
     {
         private const string Id = "kmg.loadercompat.blacktentacles";
         private const BindingFlags Own = BindingFlags.Static | BindingFlags.NonPublic;
@@ -64,7 +64,7 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <param name="stopAfter">A fault drill: throw after this many methods, leaving a partial installation.</param>
-        internal static void Install(Type runtime, int stopAfter = int.MaxValue)
+        internal static void Install(Type runtime, int stopAfter = int.MaxValue, bool strikes = false)
         {
             Events.Clear();
             FieldSeeds.Clear();
@@ -110,6 +110,11 @@ namespace KmgLoaderCompatHarness
             patch(runtime.Assembly.GetType("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesPointer", true), "get_Chosen", "BeforeAim", null);
             patch(typeof(UnitUseAbility), "OnAction", "BeforeAct", "AfterAct");
             patch(typeof(Kingmaker.Controllers.Units.UnitActionController), "UpdateCooldowns", "BeforePay", "AfterPay");
+            if (strikes)
+            {
+                patch(typeof(UnitAttack), "TryStartNextAttack", null, "AfterStartStrike");
+                patch(typeof(Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon), "OnTrigger", null, "AfterWeapon");
+            }
         }
 
         // One watched creature's orders of one ability: what the engine does to them, step by step.
@@ -138,7 +143,11 @@ namespace KmgLoaderCompatHarness
         private static void BeforeAct(UnitUseAbility __instance) { Command("acts", __instance); }
         private static void AfterAct(UnitUseAbility __instance) { Command("has acted", __instance); }
         private static void BeforePay(UnitCommand __0) { Command("before the price", __0); }
-        private static void AfterPay(UnitCommand __0) { Command("paid", __0); }
+        private static void AfterPay(UnitCommand __0)
+        {
+            Command("paid", __0);
+            if (ReferenceEquals(__0, Attack) && Attack != null) Strike("paid");
+        }
         // The real initiator of the rule that asks for the creature's defense, not what a helper would name.
         private static void AfterDefenseRule(Kingmaker.RuleSystem.Rules.RuleCalculateCMD __instance)
         {
@@ -154,6 +163,8 @@ namespace KmgLoaderCompatHarness
 
         internal static void Remove()
         {
+            Attack = null;
+            HasHold = null;
             WatchedUnit = null;
             WatchedAbility = null;
             WatchedGeneration = null;
@@ -237,7 +248,13 @@ namespace KmgLoaderCompatHarness
             if (defense != int.MinValue) { row["cmd"] = defense; row["attacker"] = defenseAttacker; }
             row["success"] = __result;
         }
-        private static void AfterGrab(object __0, string __1, int __2, bool __result) { JObject row = Add("grab", __0, __1); row["generation"] = __2; row["applied"] = __result; }
+        private static void AfterGrab(object __0, string __1, int __2, bool __result)
+        {
+            JObject row = Add("grab", __0, __1);
+            row["generation"] = __2;
+            row["applied"] = __result;
+            if (Attack != null && __1 == Attack.Executor.UniqueId) MarkStrike(row);
+        }
         private static void AfterTighten(object __0, string __1) { Add("tighten", __0, __1); }
         private static void AfterRelease(object __0, string __1, object __2) { Add("release", __0, __1)["reason"] = __2.ToString(); }
         private static void AfterDamage(object __0, string __1)
