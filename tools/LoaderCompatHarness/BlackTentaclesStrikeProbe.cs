@@ -135,7 +135,11 @@ namespace KmgLoaderCompatHarness
                 }
             }
             if (Id("scene") == "pistol-strikes")
+            {
+                Record["fresh"] = new JObject();
+                foreach (object wait in RestrictedPistolStrikes(stage, sword)) yield return wait;
                 foreach (object wait in PistolStrikes(stage, rows)) yield return wait;
+            }
         }
 
         // The same real-time command with a second hand that can be reselected by firearm preparation.
@@ -170,6 +174,21 @@ namespace KmgLoaderCompatHarness
                 gunner.AutoUseAbility != null, "missing dual-pistol feats or reload");
             var supplies = new AmmunitionScope();
             tentacles.Own("pistol ammunition", supplies.Dispose);
+            Ready(gunner);
+            gunner.AutoUseAbility = null;
+            SetRounds(primary, false);
+            LoadRound(secondary);
+            supplies.Exactly(0, 0, 2);
+            yield return Running("off-hand pistol ready", WaitSeconds(0.6), 10);
+            foreach (object wait in FreshStrike(stage, gunner, "empty-free", supplies)) yield return wait;
+            Ready(gunner);
+            AutoUseReload(gunner);
+            LoadRound(primary);
+            LoadRound(secondary);
+            Conjure(stage, stage.Caster, stage.Centre, 20);
+            yield return Running("both pistols held", () => OnUnit(gunner, stage.Held) != null, 10);
+            foreach (object wait in FreshStrike(stage, gunner, "both-held", supplies)) yield return wait;
+            yield return FieldsEnd(stage);
             foreach (string when in new[] { "free", "between", "windup" })
             {
                 Ready(gunner);
@@ -177,30 +196,183 @@ namespace KmgLoaderCompatHarness
                 LoadRound(secondary);
                 supplies.Exactly(0, 0, 2);
                 yield return Running("pistols in hand", WaitSeconds(0.6), 10);
-                const string dual = "KingmakerGunslinger.Firing.DualFirearmAttackRuntime";
-                long fired = Discharges("Fired"), clicks = Discharges("EmptyRejected"), reloads = Counter(dual, "ContinuationReloads");
-                TentacleTrace.WatchPistols = row =>
-                {
-                    row["samePistols"] = ReferenceEquals(gunner.Body.PrimaryHand.MaybeWeapon, primary) &&
-                        ReferenceEquals(gunner.Body.SecondaryHand.MaybeWeapon, secondary);
-                    row["mainRounds"] = FullState(primary)["loadedRounds"];
-                    row["offRounds"] = FullState(secondary)["loadedRounds"];
-                    row["cartridges"] = supplies.Counts()["paperCartridges"];
-                    row["reloads"] = Counter(dual, "ContinuationReloads") - reloads;
-                    row["discharges"] = Discharges("Fired") - fired;
-                    row["emptyClicks"] = Discharges("EmptyRejected") - clicks;
-                    if ((string)row["event"] == "start") QueueNatural(10);
-                    if ((string)row["event"] == "weapon")
-                        row["nonMisfire"] = (bool)Product(Misfires).GetMethod("WasCompletedNonMisfire", Any)
-                            .Invoke(null, new object[] { TentacleTrace.Attack.LastAttackRule.AttackRoll });
-                };
-                foreach (object wait in StrikeOrder(stage, gunner, rows, "pistols", when)) yield return wait;
+                WatchLoadout(gunner, supplies, false);
+                foreach (object wait in StrikeOrder(stage, gunner, rows, "pistols", when, supplies)) yield return wait;
                 TentacleTrace.WatchPistols = null;
                 CancelNatural();
             }
         }
 
-        private IEnumerable<object> StrikeOrder(TentacleStage stage, UnitEntityData main, JObject rows, string loadout, string when)
+        private void WatchLoadout(UnitEntityData actor, AmmunitionScope supplies, bool mixed)
+        {
+            var primary = actor.Body.PrimaryHand.MaybeWeapon;
+            var secondary = actor.Body.SecondaryHand.MaybeWeapon;
+            const string dual = "KingmakerGunslinger.Firing.DualFirearmAttackRuntime";
+            long fired = Discharges("Fired"), clicks = Discharges("EmptyRejected"), reloads = Counter(dual, "ContinuationReloads");
+            TentacleTrace.WatchPistols = row =>
+            {
+                row[mixed ? "sameWeapons" : "samePistols"] = ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon, primary) &&
+                    ReferenceEquals(actor.Body.SecondaryHand.MaybeWeapon, secondary);
+                row["mainRounds"] = FullState(primary)["loadedRounds"];
+                if (!mixed) row["offRounds"] = FullState(secondary)["loadedRounds"];
+                row["cartridges"] = supplies.Counts()["paperCartridges"];
+                row["reloads"] = Counter(dual, "ContinuationReloads") - reloads;
+                row["discharges"] = Discharges("Fired") - fired;
+                row["emptyClicks"] = Discharges("EmptyRejected") - clicks;
+                if (mixed) return;
+                if ((string)row["event"] == "start") QueueNatural(10);
+                if ((string)row["event"] == "weapon")
+                    row["nonMisfire"] = (bool)Product(Misfires).GetMethod("WasCompletedNonMisfire", Any)
+                        .Invoke(null, new object[] { TentacleTrace.Attack.LastAttackRule.AttackRoll });
+            };
+        }
+
+        private IEnumerable<object> RestrictedPistolStrikes(TentacleStage stage, ItemEntityWeapon sword)
+        {
+            var actor = stage.Main;
+            var pistol = new ItemEntityWeapon(Firearm("Pistol"));
+            var supplies = new AmmunitionScope();
+            tentacles.Own("mixed ammunition", supplies.Dispose);
+            supplies.Exactly(0, 0, 2);
+            Ready(actor);
+            Wield(actor, pistol, sword);
+            actor.View.HandsEquipment.UpdateAll();
+            actor.View.HandsEquipment.ForceSwitch(true);
+            LoadRound(pistol);
+            yield return Running("mixed weapons ready", WaitSeconds(0.6), 10);
+            foreach (object wait in FreshStrike(stage, actor, "mixed-free", supplies)) yield return wait;
+            Ready(actor);
+            Conjure(stage, stage.Caster, stage.Centre, 20);
+            yield return Running("mixed weapons held", () => OnUnit(actor, stage.Held) != null, 10);
+            foreach (object wait in FreshStrike(stage, actor, "mixed-held", supplies)) yield return wait;
+            yield return FieldsEnd(stage);
+            Wield(actor, sword, null);
+        }
+
+        // When the grab landed between strikes, leave the exact actor, field, equipment, ammunition
+        // and action clock alone. The next order goes through the native factory after payment expires.
+        private IEnumerable<object> FreshStrike(TentacleStage stage, UnitEntityData actor, string label,
+            AmmunitionScope supplies, UnitAttack previous = null)
+        {
+            bool mixed = actor == stage.Main, held = label.EndsWith("-held"), both = label == "both-held";
+            var hold = OnUnit(actor, stage.Held);
+            var origin = actor.Position;
+            bool lost = false, outside = false;
+            float drift = 0;
+            Action sample = () =>
+            {
+                lost |= !ReferenceEquals(hold, OnUnit(actor, stage.Held));
+                outside |= !stage.Foe.Descriptor.State.IsConscious || !actor.Descriptor.State.IsConscious;
+                drift = Mathf.Max(drift, Vector3.Distance(origin, actor.Position));
+            };
+            var row = new JObject
+            {
+                ["held"] = hold != null, ["hold"] = hold == null ? 0 : RuntimeHelpers.GetHashCode(hold),
+                ["classGrit"] = ClassGrit(actor), ["mayFire"] = MayFire(actor),
+                ["auto"] = actor.AutoUseAbility != null, ["main"] = actor.Body.PrimaryHand.MaybeWeapon.Blueprint.name,
+                ["off"] = actor.Body.SecondaryHand.MaybeWeapon.Blueprint.name
+            };
+            Record["fresh"][label] = row;
+            Expect((hold != null) == held && (bool)row["mayFire"] == !mixed && (bool)row["classGrit"] == !mixed &&
+                (mixed || (bool)row["auto"] == held), label + ": wrong hold, firing authority or reload preference");
+            var clock = actor.CombatState.Cooldown;
+            int samples = 0;
+            if (previous != null)
+            {
+                row["previous"] = RuntimeHelpers.GetHashCode(previous);
+                row["remaining"] = clock.StandardAction;
+                Expect(previous.IsFinished && previous.IsActed && clock.StandardAction > 0, label + ": first order did not finish paid");
+                yield return Running("previous action to expire", () =>
+                {
+                    samples++;
+                    sample();
+                    outside |= !previous.IsUnitEnoughClose;
+                    return clock.StandardAction <= 0 && clock.MoveAction <= 0;
+                }, 12);
+                row["waitSamples"] = samples;
+                var bridge = new JObject();
+                TentacleTrace.WatchPistols(bridge);
+                row["bridge"] = bridge;
+                Expect((bool)bridge["samePistols"] && (long)bridge["discharges"] == 1 && (long)bridge["reloads"] == 0 &&
+                    (long)bridge["emptyClicks"] == 0, label + ": changed weapons or ammunition between orders");
+            }
+            samples = 0;
+            sample();
+            var before = new JObject
+            {
+                ["ticks"] = Game.Instance.TimeController.GameTime.Ticks,
+                ["standard"] = clock.StandardAction, ["move"] = clock.MoveAction
+            };
+            WatchLoadout(actor, supplies, mixed);
+            TentacleTrace.WatchPistols(before);
+            row["before"] = before;
+            Expect(clock.StandardAction <= 0 && clock.MoveAction <= 0 && (int)before["mainRounds"] == (mixed || both ? 1 : 0) &&
+                (mixed || (int)before["offRounds"] == 1) && (int)before["cartridges"] == 2, label + ": not ready or wrong chambers");
+            var attack = UnitAttack.CreateAttackCommand(actor, stage.Foe) as UnitAttack;
+            if (attack == null)
+            {
+                Expect(false, label + ": no attack from the factory");
+                TentacleTrace.WatchPistols = null;
+                yield break;
+            }
+            int first = TentacleTrace.Events.Count;
+            TentacleTrace.Attack = attack;
+            TentacleTrace.HasHold = () => OnUnit(actor, stage.Held) != null;
+            actor.Commands.Run(attack);
+            yield return Running(label, () =>
+            {
+                samples++;
+                sample();
+                outside |= !attack.IsUnitEnoughClose;
+                return attack.IsFinished;
+            }, 15);
+            JObject end = TentacleTrace.Strike("end");
+            end["result"] = attack.Result.ToString();
+            TentacleTrace.Attack = null;
+            TentacleTrace.HasHold = null;
+            TentacleTrace.WatchPistols = null;
+            CancelNatural();
+            row["order"] = RuntimeHelpers.GetHashCode(attack);
+            row["samples"] = samples;
+            row["driftMetres"] = Math.Round(drift, 4);
+            row["lostHold"] = lost;
+            row["targetLost"] = outside;
+            row["full"] = attack.IsFullAttack;
+            row["realTime"] = !CombatController.IsInTurnBasedCombat();
+            var events = TentacleTrace.Events.Skip(first).Where(e => e["order"] != null).ToArray();
+            row["events"] = new JArray(events);
+            Expect(samples > 0 && !outside && drift < 0.1f && !lost && attack.IsFullAttack && (bool)row["realTime"] &&
+                !ReferenceEquals(previous, attack) && events.All(e => (int)e["order"] == (int)row["order"] &&
+                    (bool)e["held"] == held && (string)e["target"] == stage.Foe.UniqueId && (bool)e["inReach"] &&
+                    (bool)e["conscious"] && (bool)e[mixed ? "sameWeapons" : "samePistols"] && (long)e["emptyClicks"] == 0 &&
+                    (long)e["reloads"] == 0 && (int)e["cartridges"] == 2), label + ": order, target, hold or equipment changed");
+            Expect((long)end["discharges"] == (mixed ? 0 : 1) && (int)end["mainRounds"] == (mixed ? 1 : 0) &&
+                (mixed || (int)end["offRounds"] == (both ? 1 : 0)), label + ": wrong discharge or final chambers");
+            var starts = events.Where(e => (string)e["event"] == "start").ToArray();
+            var hits = events.Where(e => (string)e["event"] == "weapon").ToArray();
+            var paid = events.Where(e => (string)e["event"] == "paid").ToArray();
+            if (starts.Length != 1 || hits.Length != 1 || paid.Length != 1)
+            {
+                Expect(false, label + ": expected one start, one weapon rule and one payment");
+                yield break;
+            }
+            var hit = hits[0];
+            string hand = both ? "main" : "off";
+            Expect((string)starts[0]["hand"] == hand && (string)hit["hand"] == hand && (string)hit["weapon"] == (string)row[hand] &&
+                (bool)hit["matchesOrder"] && (bool)hit["full"] && (int)hit["number"] == 0 && (int)hit["iterativePenalty"] == 0 &&
+                (long)starts[0]["ticks"] < (long)hit["ticks"] && (long)paid[0]["ticks"] == (long)hit["ticks"] &&
+                (bool)paid[0]["acted"] && Close((double)paid[0]["cooldown"] + (double)paid[0]["elapsed"], 6, 0.01),
+                label + ": wrong weapon, sequence or action cost");
+            int dual = mixed || both ? 0 : -4;
+            // These fixtures have +12 with a single free weapon. The hold also costs a ranged attack two points of Dexterity bonus.
+            Expect((int)hit["additional"] == (held ? -2 : 0) && hit["sources"].Where(s => (bool)s["dual"]).Sum(s => (int)s["value"]) == dual &&
+                (int)hit["attackBonus"] == 12 + dual - (held ? (mixed ? 2 : 4) : 0) &&
+                (mixed || ((int)hit["dexterity"] == (held ? 14 : 18) && (int)hit["dexterityBonus"] == (held ? 2 : 4) &&
+                    (int)hit["natural"] == 10 && (bool)hit["nonMisfire"])), label + ": incorrect attack roll or modifiers");
+        }
+
+        private IEnumerable<object> StrikeOrder(TentacleStage stage, UnitEntityData main, JObject rows, string loadout, string when,
+            AmmunitionScope supplies = null)
         {
             string label = loadout + "-" + when;
             Ready(main);
@@ -256,6 +428,11 @@ namespace KmgLoaderCompatHarness
                 events.All(e => (int)e["order"] == RuntimeHelpers.GetHashCode(attack) && (bool)e["inReach"] && (bool)e["conscious"] &&
                     (string)e["target"] == stage.Foe.UniqueId), label + ": command, hold, movement or reach changed");
             CheckStrikes(label, loadout, when, events, (JArray)rows[loadout + "-free"]["events"]);
+            if (label == "pistols-between")
+            {
+                Expect(hold != null && ReferenceEquals(hold, OnUnit(main, stage.Held)), label + ": hold lost before the next order");
+                foreach (object wait in FreshStrike(stage, main, "empty-held", supplies, attack)) yield return wait;
+            }
             foreach (var field in stage.Fields) field.ForceEnd();
             yield return Running(label + " cleanup", () => stage.Fields.Length == 0 && OnUnit(main, stage.Held) == null, 12);
         }
