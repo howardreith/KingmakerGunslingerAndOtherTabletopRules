@@ -129,7 +129,8 @@ namespace KmgLoaderCompatHarness
                     foreach (object wait in StrikeOrder(stage, main, rows, loadout, when)) yield return wait;
                 }
             }
-            foreach (object wait in PistolStrikes(stage, rows)) yield return wait;
+            if (Id("scene") == "pistol-strikes")
+                foreach (object wait in PistolStrikes(stage, rows)) yield return wait;
         }
 
         // The same real-time command with a second hand that can be reselected by firearm preparation.

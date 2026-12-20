@@ -48,6 +48,7 @@ namespace KmgLoaderCompatHarness
             switch (Id("scene"))
             {
                 case "hands": return TentacleScene(TentacleHands);
+                case "pistol-strikes":
                 case "strikes": return TentacleScene(TentacleStrikes);
                 case "automatic": return TentacleScene(TentacleAutomatic);
                 case "dismissal": return TentacleScene(TentacleDismissal);
@@ -154,7 +155,7 @@ namespace KmgLoaderCompatHarness
                 TentacleTrace.Remove();
                 if (TentacleTrace.HooksLeft != 0) throw new InvalidOperationException(TentacleTrace.HooksLeft + " trace hooks are still installed");
             });
-            TentacleTrace.Install(runtime, strikes: Id("scene") == "strikes");
+            TentacleTrace.Install(runtime, strikes: Id("scene") == "strikes" || Id("scene") == "pistol-strikes");
             Record["trace"] = TentacleTrace.Events;
             // Every die a scene does not choose itself is a ten, and a squeeze during a cast never loses the spell by chance.
             TentacleTrace.SteadyFieldSeed = Seed(10);
