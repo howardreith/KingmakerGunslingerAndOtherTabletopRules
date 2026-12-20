@@ -92,15 +92,36 @@ namespace KingmakerGunslinger.RuntimeTesting
                 disabledExceptions = IsTeleportationDisabledFixture ? _teleportationDisabledExceptions : null,
                 saveWriteObserved = _workingSaveSmoke.WriteObserved, error });
         }
-        // Independent placement check: each rendered rule's local Y must sit
-        // strictly between the previous group's last rendered line and the next
-        // group's first rendered line, derived from the label's own text mesh.
+        // Exercise a non-centered pivot even if the current dialog skin uses a
+        // centered one. The old midpoint anchor displaced this rule by 290 units.
+        private void CheckTeleportRuleTopPivot()
+        {
+            var host = new GameObject("KMG_TeleportRuleProbe", typeof(RectTransform));
+            try
+            {
+                var label = (RectTransform)host.transform;
+                label.pivot = new Vector2(0.5f, 1f);
+                label.sizeDelta = new Vector2(500f, 580f);
+                const float localY = -200f;
+                var rule = TeleportationUiDivider.CreateRule(label, "Rule", localY, Color.white);
+                var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(label, rule.transform);
+                TeleportInteractionAssert("confirmation-rule-top-pivot",
+                    "a divider on a top-pivot label is centered at the requested label-local Y",
+                    "expected=" + localY + ";actual=" + bounds.center.y,
+                    bounds.size.y > 0f && Mathf.Abs(bounds.center.y - localY) < 0.01f);
+            }
+            finally { UnityEngine.Object.Destroy(host); }
+        }
+
+        // Measure the full rule in text-mesh coordinates after layout. Its
+        // anchoredPosition alone cannot reveal an offset from the label pivot.
         private static bool RulesSitBetweenRenderedSections(TeleportContextConfirmationPresenter presenter,
             TextMeshProUGUI label, IReadOnlyList<string> sections, out string detail)
         {
             detail = "";
             TMP_TextInfo info = label.textInfo;
-            if (info == null || info.characterInfo == null || info.characterInfo.Length == 0) { detail = "no-mesh"; return false; }
+            if (info == null || info.characterInfo == null || info.characterCount == 0) { detail = "no-mesh"; return false; }
+            var visible = info.characterInfo.Take(info.characterCount).Where(value => value.isVisible).ToArray();
             var rules = presenter.SectionRules;
             if (rules.Count != sections.Count - 1) { detail = "count"; return false; }
             int searched = 0;
@@ -109,25 +130,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                 int at = label.text.IndexOf(sections[index], searched, StringComparison.Ordinal);
                 if (at < 0) { detail = "section-" + index + "-absent"; return false; }
                 searched = at + 1;
-                int boundary = -1;
-                for (int scan = 0; scan < info.characterInfo.Length; scan++)
-                    if (info.characterInfo[scan].index >= at && info.characterInfo[scan].isVisible) { boundary = scan; break; }
-                if (boundary < 1) { detail = "boundary-" + index + "-at=" + at; return false; }
-                float top = info.characterInfo[boundary].topLeft.y;
-                float previousBottom = float.NaN;
-                for (int scan = boundary - 1; scan >= 0; scan--)
-                    if (info.characterInfo[scan].isVisible) { previousBottom = info.characterInfo[scan].bottomLeft.y; break; }
-                if (float.IsNaN(previousBottom) || previousBottom == top)
-                { detail = "order-" + index + "-prev=" + previousBottom.ToString("0.#") + "-top=" + top.ToString("0.#"); return false; }
-                // TMP text-local space is y-down; "between the groups" is
-                // orientation-agnostic: strictly inside the open interval.
-                float low = Math.Min(previousBottom, top), high = Math.Max(previousBottom, top);
-                var rule = (RectTransform)rules[index - 1].transform;
-                float ruleY = rule.anchoredPosition.y;
-                detail += index + ":y=" + ruleY.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) +
-                    " in (" + low.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "," +
-                    high.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + ");";
-                if (!(ruleY > low + 0.5f) || !(ruleY < high - 0.5f)) return false;
+                // Include all visible glyphs on either side, including wrapped
+                // lines and descenders away from the section boundary.
+                var before = visible.Where(value => value.index < at);
+                var after = visible.Where(value => value.index >= at);
+                if (!before.Any() || !after.Any()) { detail = "boundary-" + index + "-at=" + at; return false; }
+                bool beforeLower = before.First().topLeft.y < after.First().topLeft.y;
+                float low = (beforeLower ? before : after).Max(value => Math.Max(value.bottomLeft.y, value.topLeft.y));
+                float high = (beforeLower ? after : before).Min(value => Math.Min(value.bottomLeft.y, value.topLeft.y));
+                var rule = rules[index - 1];
+                if (rule == null || !rule.activeInHierarchy) { detail = "missing-rule-" + index; return false; }
+                var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(label.transform, rule.transform);
+                detail += string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "{0}:y=[{1:0.#},{2:0.#}] in ({3:0.#},{4:0.#});", index, bounds.min.y, bounds.max.y, low, high);
+                if (!(bounds.size.y > 0f && bounds.min.y > low + 0.5f && bounds.max.y < high - 0.5f)) return false;
             }
             return true;
         }
@@ -420,9 +436,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // label, cleaned up on close, and absent from an unrelated
                 // dialog opened afterwards.
                 {
+                    CheckTeleportRuleTopPivot();
                     var sectioned = OpenTeleportationFixtureConfirmation(panel, target, TeleportSpellKind.Teleport,
                         TeleportCastSourceKind.Prepared, new TeleportationFixtureRolls(new[] { 1 }));
                     for (int frame = 0; frame < 30 && sectioned.SectionRules.Count == 0; frame++) yield return 0;
+                    yield return 0; // Allow a canvas layout pass after the rules are created.
                     var sectionLabel = (TextMeshProUGUI)typeof(DialogMessageBox)
                         .GetField("m_Messagelabel", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(DialogMessageBox.Instance);
                     // The fixture helper activates the FIRST matching row;
