@@ -4,10 +4,11 @@
 Call of the Wild cancels the pistol shot. Keep the original damage path.
 Adding damage on spell impact could pay twice or bypass a legitimate defense.
 
-[Review 3](REVIEW-3.md) adds a separate, isolated loader fixture with 23
-passing offline checks. Steam ownership verification is blocked. All four
-native trials and the Scorching Ray follow-up remain open. The
-[Review 2 observer and reader](REVIEW-2.md) are unchanged.
+[Review 4](REVIEW-4.md) corrects the isolated fixture's spellbook, turn
+handling and cast completion. All 79 offline checks passed. Kingmaker was
+already running at preflight. The four native trials and conditional
+follow-ups remain unrun. The [Review 2 observer and reader](REVIEW-2.md)
+are unchanged.
 
 ## What the investigation established
 
@@ -82,20 +83,25 @@ were identified for the report. These controls cannot assign its cause.
 
 ## Resume with a controlled hit and retain Spell Combat for acceptance
 
-**Runtime blocked before staging.** The [latest preflight](REVIEW-3.md#windows-stop)
-passed the idle game check but failed at `Assert-KmgProcessOwner` with
-CIM 0x80041003. The outside-sandbox retry failed with Windows error 5.
-No game launch, deployment, save access or lease acquisition occurred.
+**Runtime blocked before staging.** The [latest preflight](REVIEW-4.md#windows-stop)
+stopped at `Assert-KmgNotRunning`. The existing game session was left alone.
+The [earlier ownership failure](REVIEW-3.md#windows-stop) remains unverified.
+No new launch, deployment, save access or lease acquisition occurred.
 The owner authorized a disposable copy of `KMCS_AFTER_NORMAL_012_MODONLY.zks`
 with Call of the Wild. The [new session](../../scripts/compatibility/loader-compat/sessions/firearm-spellstrike.json)
 uses that fixture only. The initial comparison omits Eldritch Scion.
 
-Resume from a session that passes the repository's Steam ownership and
+Resume from an idle session that passes the repository's Steam ownership and
 safety checks. Use the [guarded runtime procedure](../../docs/WIN10-AUTONOMOUS-RUNTIME-TESTING.md)
 with a dedicated, explicitly authorized isolated fixture and validated
 diagnostic candidate. Preserve the lease, current intake and exact restoration.
 A [manual load observer](../../docs/SAVE-LOAD-OBSERVATION.md) does not authorize
 driving the UI. Never use the baseline or a player's save for this test.
+
+First verify the [corrected harness evidence](REVIEW-4.md#first-guarded-run).
+Require the level 19 prepared Magus book, two spendable slots, party
+handoff and exactly one weapon projectile per A attempt. A timeout or
+interruption ends that comparison without reissuing the command.
 
 Record the stacking provider and version, active mods, spellbook, actual
 class and archetype levels, turn-based mode, weapon blueprint and enchantments,
