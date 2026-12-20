@@ -114,6 +114,7 @@ namespace KmgLoaderCompatHarness
             {
                 patch(typeof(UnitAttack), "TryStartNextAttack", null, "AfterStartStrike");
                 patch(typeof(Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon), "OnTrigger", null, "AfterWeapon");
+                patch(runtime.Assembly.GetType("KingmakerGunslinger.Firing.DualFirearmAttackRuntime", true), "Skip", null, "AfterPistolSkip");
             }
         }
 
@@ -165,6 +166,7 @@ namespace KmgLoaderCompatHarness
         {
             Attack = null;
             HasHold = null;
+            WatchPistols = null;
             WatchedUnit = null;
             WatchedAbility = null;
             WatchedGeneration = null;

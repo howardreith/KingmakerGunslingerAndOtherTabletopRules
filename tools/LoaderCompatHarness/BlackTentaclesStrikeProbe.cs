@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Designers.Mechanics.Facts;
+using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
@@ -22,6 +23,7 @@ namespace KmgLoaderCompatHarness
     {
         internal static UnitAttack Attack;
         internal static Func<bool> HasHold;
+        internal static Action<JObject> WatchPistols;
 
         private static void MarkStrike(JObject row)
         {
@@ -35,6 +37,16 @@ namespace KmgLoaderCompatHarness
             row["conscious"] = Attack.Target.Descriptor.State.IsConscious;
             row["elapsed"] = Math.Round(Attack.TimeSinceStart, 4);
             row["cooldown"] = Math.Round(Attack.Executor.CombatState.Cooldown.StandardAction, 4);
+            WatchPistols?.Invoke(row);
+        }
+
+        private static void AfterPistolSkip(UnitAttack __0, string __1, string __2)
+        {
+            if (WatchPistols == null || !ReferenceEquals(__0, Attack)) return;
+            JObject row = Strike("skip");
+            row["skippedIndex"] = __0.GetAttackIndex() - 1;
+            row["skippedHand"] = __2;
+            row["reason"] = __1;
         }
 
         internal static JObject Strike(string kind)
@@ -57,6 +69,8 @@ namespace KmgLoaderCompatHarness
             row["number"] = planned.AttackNumber;
             row["animation"] = animated;
             row["plan"] = new JArray(Attack.AllAttacks.Select(v => v.Weapon.Blueprint.name));
+            if (WatchPistols != null)
+                row["hands"] = new JArray(Attack.AllAttacks.Select(v => ReferenceEquals(v.Hand, Attack.Executor.Body.PrimaryHand) ? "main" : "off"));
         }
 
         private static void AfterWeapon(RuleAttackWithWeapon __instance)
@@ -73,6 +87,7 @@ namespace KmgLoaderCompatHarness
             row["iterativePenalty"] = __instance.AttackBonusPenalty;
             row["additional"] = Attack.Executor.Stats.AdditionalAttackBonus.ModifiedValue;
             row["attackBonus"] = __instance.AttackRoll.AttackBonus;
+            if (WatchPistols != null) row["natural"] = (int)__instance.AttackRoll.Roll;
             row["result"] = __instance.AttackRoll.Result.ToString();
             row["sources"] = new JArray(__instance.AttackRoll.AttackBonusRule.BonusSources.Select(source => new JObject
             {
@@ -86,7 +101,7 @@ namespace KmgLoaderCompatHarness
     internal sealed partial class DeedLifecycleProbe
     {
         // Use the regular real-time command. The fixture chooses the wizard's release frame via RuleCastSpell.
-        // Neither the command's plan, the individual strike starts nor the resulting rolls are injected.
+        // The engine builds the plan, starts the animations, pays and produces each weapon rule.
         private IEnumerable<object> TentacleStrikes(TentacleStage stage)
         {
             var main = stage.Main;
@@ -111,64 +126,132 @@ namespace KmgLoaderCompatHarness
                 foreach (string when in new[] { "free", "between", "windup" })
                 {
                     if (when == "windup" && loadout == "longsword") continue;
-                    string label = loadout + "-" + when;
-                    Ready(main);
-                    Ready(stage.Caster);
-                    stage.Book.Rest();
-                    AbilityData spell = stage.Book.GetMemorizedSpells(4).First(slot => slot.Spell != null && ReferenceEquals(slot.Spell.Blueprint, stage.Spell)).Spell;
-                    Expect(stage.Fields.Length == 0 && OnUnit(main, stage.Held) == null && !CombatController.IsInTurnBasedCombat(), label + ": bad initial state");
-                    var attack = new UnitAttack(stage.Foe);
-                    var row = new JObject();
-                    rows[label] = row;
-                    int first = TentacleTrace.Events.Count;
-                    var origin = main.Position;
-                    float drift = 0;
-                    bool released = false, lost = false, outside = false;
-                    int samples = 0;
-                    Kingmaker.UnitLogic.Buffs.Buff hold = null;
-                    TentacleTrace.Attack = attack;
-                    TentacleTrace.HasHold = () => OnUnit(main, stage.Held) != null;
-                    main.Commands.Run(attack);
-                    yield return Running(label, () =>
-                    {
-                        if (!attack.IsStarted) return attack.IsFinished;
-                        samples++;
-                        drift = Mathf.Max(drift, Vector3.Distance(origin, main.Position));
-                        outside |= !attack.IsUnitEnoughClose || !ReferenceEquals(attack.Target, stage.Foe) || !stage.Foe.Descriptor.State.IsConscious;
-                        var now = OnUnit(main, stage.Held);
-                        if (hold == null) hold = now;
-                        else lost |= !ReferenceEquals(now, hold);
-                        // For the pair, catch the off hand during its wind-up. For the greatsword catch the first stroke.
-                        int index = when == "between" || loadout == "pair" ? 1 : 0;
-                        if (!released && when != "free" && !attack.IsFinished && attack.GetAttackIndex() == index &&
-                            TentacleTrace.Events.Skip(first).Count(e => (string)e["event"] == "start") == (when == "between" ? 1 : index + 1) &&
-                            TentacleTrace.Events.Skip(first).Where(e => e["order"] != null).All(e => (long)e["ticks"] < Game.Instance.TimeController.GameTime.Ticks))
-                        {
-                            released = true;
-                            TentacleTrace.Strike("cast")["caster"] = stage.Caster.UniqueId;
-                            Rulebook.Trigger(new RuleCastSpell(spell, new TargetWrapper(stage.Centre)));
-                        }
-                        return attack.IsFinished;
-                    }, 20);
-                    TentacleTrace.Strike("end")["result"] = attack.Result.ToString();
-                    TentacleTrace.Attack = null;
-                    TentacleTrace.HasHold = null;
-                    row["order"] = RuntimeHelpers.GetHashCode(attack);
-                    row["samples"] = samples;
-                    row["driftMetres"] = Math.Round(drift, 4);
-                    row["lostHold"] = lost;
-                    row["targetLost"] = outside;
-                    row["realTime"] = !CombatController.IsInTurnBasedCombat();
-                    var events = TentacleTrace.Events.Skip(first).Where(e => e["order"] != null).ToArray();
-                    row["events"] = new JArray(events);
-                    Expect(samples > 1 && drift < 0.1f && !outside && !lost && (bool)row["realTime"] && attack.IsFullAttack &&
-                        events.All(e => (int)e["order"] == RuntimeHelpers.GetHashCode(attack) && (bool)e["inReach"] && (bool)e["conscious"] &&
-                            (string)e["target"] == stage.Foe.UniqueId), label + ": command, hold, movement or reach changed");
-                    CheckStrikes(label, loadout, when, events, (JArray)rows[loadout + "-free"]["events"]);
-                    foreach (var field in stage.Fields) field.ForceEnd();
-                    yield return Running(label + " cleanup", () => stage.Fields.Length == 0 && OnUnit(main, stage.Held) == null, 12);
+                    foreach (object wait in StrikeOrder(stage, main, rows, loadout, when)) yield return wait;
                 }
             }
+            foreach (object wait in PistolStrikes(stage, rows)) yield return wait;
+        }
+
+        // The same real-time command with a second hand that can be reselected by firearm preparation.
+        // As in the four-shot scarce ammunition control, choose a normal d20 so a misfire cannot mask the skip.
+        private IEnumerable<object> PistolStrikes(TentacleStage stage, JObject rows)
+        {
+            stage.Main.Position = stage.Centre - stage.Away * 12f;
+            UnitEntityData gunner = Gunslinger("TentaclePistols", stage.Centre, 1, 20);
+            gunner.IsBrainActive = false;
+            gunner.Stats.HitPoints.BaseValue = 300;
+            gunner.Stats.AdditionalCMD.BaseValue -= 60;
+            gunner.Stats.BaseAttackBonus.BaseValue = 7;
+            yield return Running("pistol wielder", () => gunner.IsInState, 10);
+            gunner.JoinCombat();
+            if (!gunner.Memory.Contains(stage.Foe)) gunner.Memory.Add(stage.Foe);
+            stage.Foe.Position = stage.Centre - stage.Away * 4f;
+            Record["ids"]["gunner"] = gunner.UniqueId;
+            observer.Shooters.Add(gunner);
+            tentacles.Own("pistol rolls", () => { observer.Shooters.Remove(gunner); CancelNatural(); });
+            var primary = Equip(gunner, Firearm("Pistol"));
+            var secondary = new ItemEntityWeapon(Firearm("Pistol"));
+            gunner.Body.SecondaryHand.InsertItem(secondary);
+            gunner.View.HandsEquipment.UpdateAll();
+            gunner.View.HandsEquipment.ForceSwitch(true);
+            AddFeat(gunner, TwoWeaponFightingFeat);
+            AddFeat(gunner, ImprovedTwoWeaponFightingFeat);
+            HandlingFeats(gunner);
+            AddFeat(gunner, RapidReloadPistolChoice);
+            PaperMode(gunner, true);
+            AutoUseReload(gunner);
+            Expect(HasFeat(gunner, TwoWeaponFightingFeat) && HasFeat(gunner, ImprovedTwoWeaponFightingFeat) &&
+                gunner.AutoUseAbility != null, "missing dual-pistol feats or reload");
+            var supplies = new AmmunitionScope();
+            tentacles.Own("pistol ammunition", supplies.Dispose);
+            foreach (string when in new[] { "free", "between", "windup" })
+            {
+                Ready(gunner);
+                LoadRound(primary);
+                LoadRound(secondary);
+                supplies.Exactly(0, 0, 2);
+                yield return Running("pistols in hand", WaitSeconds(0.6), 10);
+                const string dual = "KingmakerGunslinger.Firing.DualFirearmAttackRuntime";
+                long fired = Discharges("Fired"), clicks = Discharges("EmptyRejected"), reloads = Counter(dual, "ContinuationReloads");
+                TentacleTrace.WatchPistols = row =>
+                {
+                    row["samePistols"] = ReferenceEquals(gunner.Body.PrimaryHand.MaybeWeapon, primary) &&
+                        ReferenceEquals(gunner.Body.SecondaryHand.MaybeWeapon, secondary);
+                    row["mainRounds"] = FullState(primary)["loadedRounds"];
+                    row["offRounds"] = FullState(secondary)["loadedRounds"];
+                    row["cartridges"] = supplies.Counts()["paperCartridges"];
+                    row["reloads"] = Counter(dual, "ContinuationReloads") - reloads;
+                    row["discharges"] = Discharges("Fired") - fired;
+                    row["emptyClicks"] = Discharges("EmptyRejected") - clicks;
+                    if ((string)row["event"] == "start") QueueNatural(10);
+                    if ((string)row["event"] == "weapon")
+                        row["nonMisfire"] = (bool)Product(Misfires).GetMethod("WasCompletedNonMisfire", Any)
+                            .Invoke(null, new object[] { TentacleTrace.Attack.LastAttackRule.AttackRoll });
+                };
+                foreach (object wait in StrikeOrder(stage, gunner, rows, "pistols", when)) yield return wait;
+                TentacleTrace.WatchPistols = null;
+                CancelNatural();
+            }
+        }
+
+        private IEnumerable<object> StrikeOrder(TentacleStage stage, UnitEntityData main, JObject rows, string loadout, string when)
+        {
+            string label = loadout + "-" + when;
+            Ready(main);
+            Ready(stage.Caster);
+            stage.Book.Rest();
+            AbilityData spell = stage.Book.GetMemorizedSpells(4).First(slot => slot.Spell != null && ReferenceEquals(slot.Spell.Blueprint, stage.Spell)).Spell;
+            Expect(stage.Fields.Length == 0 && OnUnit(main, stage.Held) == null && !CombatController.IsInTurnBasedCombat(), label + ": bad initial state");
+            var attack = new UnitAttack(stage.Foe);
+            var row = new JObject();
+            rows[label] = row;
+            int first = TentacleTrace.Events.Count;
+            var origin = main.Position;
+            float drift = 0;
+            bool released = false, lost = false, outside = false;
+            int samples = 0;
+            Kingmaker.UnitLogic.Buffs.Buff hold = null;
+            TentacleTrace.Attack = attack;
+            TentacleTrace.HasHold = () => OnUnit(main, stage.Held) != null;
+            main.Commands.Run(attack);
+            yield return Running(label, () =>
+            {
+                if (!attack.IsStarted) return attack.IsFinished;
+                samples++;
+                drift = Mathf.Max(drift, Vector3.Distance(origin, main.Position));
+                outside |= !attack.IsUnitEnoughClose || !ReferenceEquals(attack.Target, stage.Foe) || !stage.Foe.Descriptor.State.IsConscious;
+                var now = OnUnit(main, stage.Held);
+                if (hold == null) hold = now;
+                else lost |= !ReferenceEquals(now, hold);
+                // For paired weapons, catch the off hand during its wind-up. For the greatsword catch the first stroke.
+                int index = when == "between" || loadout == "pair" || loadout == "pistols" ? 1 : 0;
+                if (!released && when != "free" && !attack.IsFinished && attack.GetAttackIndex() == index &&
+                    TentacleTrace.Events.Skip(first).Count(e => (string)e["event"] == "start") == (when == "between" ? 1 : index + 1) &&
+                    TentacleTrace.Events.Skip(first).Where(e => e["order"] != null).All(e => (long)e["ticks"] < Game.Instance.TimeController.GameTime.Ticks))
+                {
+                    released = true;
+                    TentacleTrace.Strike("cast")["caster"] = stage.Caster.UniqueId;
+                    Rulebook.Trigger(new RuleCastSpell(spell, new TargetWrapper(stage.Centre)));
+                }
+                return attack.IsFinished;
+            }, 20);
+            TentacleTrace.Strike("end")["result"] = attack.Result.ToString();
+            TentacleTrace.Attack = null;
+            TentacleTrace.HasHold = null;
+            row["order"] = RuntimeHelpers.GetHashCode(attack);
+            row["samples"] = samples;
+            row["driftMetres"] = Math.Round(drift, 4);
+            row["lostHold"] = lost;
+            row["targetLost"] = outside;
+            row["realTime"] = !CombatController.IsInTurnBasedCombat();
+            var events = TentacleTrace.Events.Skip(first).Where(e => e["order"] != null).ToArray();
+            row["events"] = new JArray(events);
+            Expect(samples > 1 && drift < 0.1f && !outside && !lost && (bool)row["realTime"] && attack.IsFullAttack &&
+                events.All(e => (int)e["order"] == RuntimeHelpers.GetHashCode(attack) && (bool)e["inReach"] && (bool)e["conscious"] &&
+                    (string)e["target"] == stage.Foe.UniqueId), label + ": command, hold, movement or reach changed");
+            CheckStrikes(label, loadout, when, events, (JArray)rows[loadout + "-free"]["events"]);
+            foreach (var field in stage.Fields) field.ForceEnd();
+            yield return Running(label + " cleanup", () => stage.Fields.Length == 0 && OnUnit(main, stage.Held) == null, 12);
         }
 
         private void CheckStrikes(string label, string loadout, string when, JToken[] events, JArray control)
@@ -177,8 +260,13 @@ namespace KmgLoaderCompatHarness
             var hits = events.Where(e => (string)e["event"] == "weapon").ToArray();
             var paid = events.Where(e => (string)e["event"] == "paid").ToArray();
             var grab = events.Where(e => (string)e["event"] == "grab" && (bool)e["applied"]).ToArray();
-            bool pair = loadout == "pair", free = when == "free", windup = when == "windup";
+            bool pair = loadout == "pair", pistols = loadout == "pistols", free = when == "free", windup = when == "windup";
             string expected = pair && (free || windup) ? "main,off,main" : !free && loadout == "greatsword" ? "main" : "main,main";
+            if (pistols)
+            {
+                expected = free ? "main,off,main,off" : windup ? "main,off" : "main";
+                CheckPistols(label, events, starts, hits, free, windup);
+            }
             Expect(starts.Length == hits.Length && string.Join(",", hits.Select(e => (string)e["hand"])) == expected &&
                 hits.Select((hit, i) => (bool)hit["matchesOrder"] && (bool)hit["full"] && (string)starts[i]["hand"] == (string)hit["hand"] &&
                     (int)starts[i]["number"] == (int)hit["number"] && Array.IndexOf(events, starts[i]) < Array.IndexOf(events, hit)).All(ok => ok),
@@ -192,7 +280,7 @@ namespace KmgLoaderCompatHarness
                 if (pair) Expect(hits.All(e => e["sources"].Any(s => (bool)s["dual"] && (int)s["value"] < 0)), label + ": missing two-weapon penalty");
                 return;
             }
-            int committed = windup && pair ? 2 : 1;
+            int committed = windup && (pair || pistols) ? 2 : 1;
             int before = windup ? committed - 1 : 1;
             if (grab.Length != 1) { Expect(false, label + ": expected one successful grab"); return; }
             long tick = (long)grab[0]["ticks"];
@@ -214,6 +302,29 @@ namespace KmgLoaderCompatHarness
             }
             if (pair && !windup)
                 Expect(starts.Length == 2 && (double)starts[1]["elapsed"] >= 4, label + ": skipped hand advanced the primary attack");
+        }
+
+        private void CheckPistols(string label, JToken[] events, JToken[] starts, JToken[] hits, bool free, bool windup)
+        {
+            Expect(starts.Length > 0 && string.Join(",", starts[0]["hands"].Values<string>()) == "main,off,main,off" &&
+                (int)starts[0]["mainRounds"] == 1 && (int)starts[0]["offRounds"] == 1 && (int)starts[0]["cartridges"] == 2 &&
+                events.All(e => (bool)e["samePistols"] && (long)e["emptyClicks"] == 0),
+                label + ": expected four planned slots with both pistols loaded and two paper cartridges");
+            Expect(hits.Length > 0 && hits.Select((hit, i) => (int)hit["index"] == i && (int)hit["number"] == i &&
+                (bool)hit["nonMisfire"] && (int)hit["natural"] == 10 && (long)hit["discharges"] == i + 1).All(ok => ok),
+                label + ": weapon rule, roll or discharge changed");
+            JToken end = events.Last();
+            Expect((long)end["discharges"] == (free ? 4 : windup ? 2 : 1) && (int)end["mainRounds"] == 0 &&
+                (int)end["offRounds"] == (free || windup ? 0 : 1) && (long)end["reloads"] == (free ? 2 : 0) &&
+                (int)end["cartridges"] == (free ? 0 : 2), label + ": chamber or reload accounting failed");
+            if (!free && !windup)
+            {
+                Expect(events.Any(e => (string)e["event"] == "waiting" && (int)e["index"] == 2 && (bool)e["held"]) &&
+                    events.Any(e => (string)e["event"] == "skip" && (int)e["skippedIndex"] == 2 && (bool)e["held"] &&
+                        (int)e["mainRounds"] == 0 && (int)e["offRounds"] == 1),
+                    label + ": missed the empty primary with a loaded off hand");
+                Expect(events.All(e => (int)e["offRounds"] == 1), label + ": the off-hand round did not stay loaded");
+            }
         }
     }
 }
