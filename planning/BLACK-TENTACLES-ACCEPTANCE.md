@@ -432,30 +432,89 @@ and no recovery required. The offline loader safety check passed 229 assertions 
 96 of 96 required scenarios. These are focused development checks. Full release qualification,
 the general roster and the complete module matrix were deferred.
 
+### Fallback instructions after round 12
+
+The missing-grant control in E56 kept the original status and gave the caster Dismiss Black Tentacles.
+The old instructions still named only Dismiss Spell. The one production change from `bt-fix-15` adds
+a conditional fallback sentence to the spell and status where the shared provider exists. The grant,
+targeting, cost and cleanup logic are unchanged.
+
+The focused `black-tentacles` check compiled production in 18.3 s and ran 17 tests in 3.7 s.
+`Build-Local.ps1 -DevelopmentPurpose bt-fix-16 -DevelopmentTestFilter 'black-tentacles;loader.production-dll'`
+took 478.2 s. All 17 domain tests passed. The pinned loader check passed after compilation.
+Strict validation and independent rehashing confirmed the package, DLL and 16 references.
+
+| bt-fix-16 | Identity |
+|---|---|
+| Producer and observer source | `6647b051e581e6457cbec980c00790e1c6d325af` |
+| ZIP SHA-256 | `4aae06cdd6830cad448e96acffec1f2d28c580f2974ee3fc81951ee46451b0a2` |
+| DLL SHA-256 | `14fa91af74b9fa9fbd5a730f83d0df798bd37f34b298d74eb8c1a5bf1da66c45` |
+| DLL MVID | `60dee209-b391-494f-add3-50813a5ae63e` |
+| Development receipt SHA-256 | `deb80a85717ee6ca8935a429640ff65cbc5b96425b0cc0fd4557bbf4280d2206` |
+| Observer SHA-256 | `7432bec7e7d90f24a3df4afc822020e31f6f93e63ec5a01621161456903adcc5` |
+
+[E57](../docs/evidence/black-tentacles/fallback-directions.json) repeated only the `cotw.shared` launch on
+Kingmaker 2.1.7b with UMM 0.31.1 and Call of the Wild 1.14.4c-2.1 (186 s PASS, 216.8 s total).
+The wizard and party member each received Dismiss Spell. The wizard had no duplicate. After withdrawal
+of the wizard's grant, the available ability was **Dismiss Black Tentacles**. The same status remained
+and both it and the spell said “If you don't have Dismiss Spell, use Dismiss Black Tentacles.”
+The other caster kept the shared command. The fallback succeeded, charged the caster and cleaned up.
+The summon, targeting and stale-order controls also passed. Steam Cloud was disabled. Restoration verified
+the registry, installation and 95 protected saves. The lease completed without recovery.
+
+This brings the follow-up to 48 restored sessions and 90 launch records (63 passes, 26 failures and
+one blocked dependent launch). The optional-provider and paired checks retain their own build identities.
+No broad retest or release qualification was performed for the text correction.
+
 ### Coverage after the owner playtest
 
-These entries supersede the affected conclusions in [coverage through round 11](#coverage-through-round-11).
-The other rows retain their original scope. E34 through E48 use `bt-fix-14`. The only subsequent production
-change is inside the optional Mounted Combat integration. E49 onward use `bt-fix-15`. All figures below
-refer to Kingmaker 2.1.7b. A check on a specific optional stack applies to that stack alone.
+These are the current Section 10 dispositions. The 18 rows below supersede the corresponding
+[round 11 conclusions](#coverage-through-round-11). They retain the earlier evidence for unchanged
+behavior. The other 18 identifiers carry forward as **passed** with the same limits and evidence
+listed there. Those are BT01–BT08, BT10, BT20, BT22, BT24, BT28–BT31 and BT33–BT34.
 
-| ID | Current evidence | Limits |
-|---|---|---|
-| BT09 | E43a–b and E44 retain legal attacks, spells and the paid alternative under a hold. E37 and E52 cover rider selection, movement and charge while held. | Prior dual-pistol comparisons retain their original builds. The grab and combat modifier paths are unchanged. |
-| BT11–12 | E45b, E50 and E51b tie the escape to the grant, current defense and one native payment by the actor. E51b includes separate paid failures and successes in both modes. | The comparison and tie rule are unchanged. The records include rolls and both modifiers. |
-| BT13 | E43a, E44 and E53 cover stale commands, repeat clicks, interruption and replacement. | A legal later recapture is a new grip. |
-| BT14 | E43a leaves the player's turn manual with the switch armed. E51b shows two paid horse actions on separate shared turns with the rider free. E52 covers rider choices. | The automatic exception requires the exact ridden pair. |
-| BT15 | E43b first grip starts on. E43a–b cover opting out, player orders and the retry clock. E41b proves paid enemy ranged attacks. E50 and E51b cover mounted retries with a busy or idle rider. | The stranded enemy control records an attempt. Other enemy brains can choose differently. |
-| BT16–17 | E44 covers Freedom of Movement before and during a hold, immunity and size. E39–41 show that flight alone does not prevent checks or damage. | Undead retain the earlier source-only qualification. |
-| BT18 | E39–41 verify reach independently of the slow, repeated crossings, actual movement speeds and terrain logs. | The original creature is unknown. No altitude test or Kingmaker Flight integration. |
-| BT19 | E43a, E44, E51b and E53 cover pause, mode changes, the caster's clock and a second pair. | No duplicate payment observed on the switch. |
-| BT21 | E44 shows takeover and the surviving field's next roll. E40 and E56 cover exactly coincident centers. | Tie ordering remains a domain check. |
-| BT23 | E42 verifies both repeat choices through a fresh load. E47 and E54 cover a ridden horse in exploration. | No claim about saving during combat. |
-| BT25 | E40 and E55–56 cover local and shared actions, cancellation, wrong caster and cleanup. E53 observes dispel before payment. | Provider behavior depends on the loaded action and its controls. |
-| BT26–27 | E39, E44 and E45 verify exits, reentry, overlap, cleanup, same-floor slopes, blocked walls and separated floors. | Coincident pulse ordering retains the domain result. |
-| BT32 | E40, E45b and E55–56 check the bar, labels, live DC and buttons. | The owner judges appearance and sound. |
-| BT35 | E46 records timings and cleanup in a crowded field. | One machine. |
-| BT36 | E40–42 and E49–56 cover standalone, plain Call of the Wild, CowWithHat and Mounted Combat in separate profiles. | No combined three-provider claim. CowWithHat is a private compilation of unchanged upstream source. |
+E34–E48 use `bt-fix-14` (`e5d91adae`). The only production change for `bt-fix-15`
+(`feaccbf12`, E49–E56) was in the optional Mounted Combat integration. The follow-up in E57
+changed only shared dismissal instructions in production. Failed attempts stay with the builds
+and observers that produced them. A pass applies to the behavior and limits in that row.
+
+| ID | Status | Current evidence | Limits |
+|---|---|---|---|
+| BT09 | passed | E43a–b and E44 retain legal attacks, spells and the paid alternative. E37 and E52 cover rider selection, movement and charge during holds. E31–E33 retain the fresh-order and dual-pistol checks. | Earlier firearm evidence retains its own builds. The paired adapter does not change attack modifiers. |
+| BT11 | passed | E01 and E08 show payment without provoking and remaining movement. E50 and E51b tie each automatic horse success and failure to one horse standard, preserving the rider's actions. | E48 and E53b could not demonstrate travel during an unprepared shared turn. E51b proves real-time arrival. |
+| BT12 | passed | The earlier method, tie and outsider checks still apply. E45b confirms the live DC. E51b records both bonuses, the winning method and one roll per payment. | No change to method selection. |
+| BT13 | passed | E43a, E44 and E53a cover stale orders, repeat clicks, interruption and replacement. | A later scheduled recapture is a new grip. |
+| BT14 | passed | E43a leaves the player's turn manual with the switch armed. E51b shows two paid horse actions on separate shared turns with the rider free. E52 covers independent choices. | The automatic exception requires the exact ridden pair. |
+| BT15 | passed | E43b first grip starts on. E43a–b cover opting out, player orders and the retry clock. E41b proves paid enemy ranged attacks. E50 and E51b cover mounted retries. | The stranded enemy control records an attempt. E05 retains the earlier paid enemy escape result. |
+| BT16 | passed | E39 and E44 cover Freedom of Movement before and during a hold, including a paid guaranteed escape and protected maintenance. | Gaining protection alone does not spend an action. |
+| BT17 | passed | E44 covers immunity and size. E39–41 show flight alone does not prevent checks or damage. | Undead retain the earlier source-only qualification. |
+| BT18 | passed | E39–41 verify reach independently of the slow, repeated crossings, movement speeds and terrain logs. | Original monster unknown. Altitude and Kingmaker Flight deferred. |
+| BT19 | passed | E43a, E44, E51b and E53a cover pause, mode changes, the caster's clock and another pair. E04 retains the combat-end check. | No duplicate payment observed on the switch. |
+| BT21 | passed | E44 shows takeover and the surviving field's next roll. E40 and E56 cover exactly coincident centers. | Tie ordering retains the domain result. |
+| BT23 | passed | E42 verifies both repeat choices through a fresh load. E47b and E54 cover a ridden horse in exploration. | Combat saves retain the game's own refusal. |
+| BT25 | passed | E40 and E55–57 cover local and shared actions, cancellation, wrong caster and cleanup. E53a observes dispel before payment. | Provider behavior depends on the loaded action and the caster's grant. |
+| BT26 | passed | E39 and E44 verify exit and reentry. E01, E05, E08 and E13 retain relocation, death, removal and permitted teleport. | No movement redesign. |
+| BT27 | passed | E40, E44 and E46 verify cleanup after dismissal, takeover and repeated casts. E01 and E04 retain expiry timing. | Coincident pulse ordering retains the domain result. |
+| BT32 | passed | E40, E45b and E55–57 check the bar, instructions, live DC and buttons. | Appearance and sound remain for the owner. |
+| BT35 | passed | E39 and E46 record timings and cleanup in crowded fields. | One machine. |
+| BT36 | passed | E40–42 and E49–57 cover standalone, plain Call of the Wild, CowWithHat and Mounted Combat separately. The earlier neighbor checks retain their stated builds. | No combined three-provider claim. CowWithHat used a private build of unchanged upstream source. |
+
+### Current handoff under Section 12
+
+On [draft PR #301](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301),
+`codex/black-tentacles` targets `master`. The level 4 spell and scroll create one field with independent
+checks against each creature. Flight avoids the slow. A held rider still chooses in turns. The ridden
+mount automatically spends its own standard to escape. In real time, Escape Grapple (Auto) starts on
+and gives legal player orders priority. See the [player guide](../docs/BLACK-TENTACLES.md) and the
+[decisions](BLACK-TENTACLES-DECISIONS.md) for the adaptations and supported providers.
+
+| Question | Current developer assessment |
+|---|---|
+| Mechanically complete | **Yes, within the documented scope.** The 36 current dispositions above combine earlier acquisition, lifetime and persistence checks with E34–E57. E51b, E52 and E53 verify independent budgets. E54 verifies mounted reload. E40 and E55–E57 cover the three dismissal paths. No required gameplay defect remains open in this assessment. |
+| What remains uncertain about travel | Successful travel during the fixture's shared turn is **unverified**. KMC also refused the reachable order on an untouched turn before the spell (E53b). E51b proves that the exact player order can finish in real time. The limitation does not invalidate the paid escape or justify changing KMC movement. |
+| Ready for visual review | **Yes.** The [viewing guide](#viewing-guide) identifies the E40 action bar, earlier motion, stills and icons with their own producers. The revised dismissal instructions are recorded in E57. The owner still judges appearance, readability and sound in game. |
+| Ready for development review | **Yes.** The draft, evidence and limits are available for review. Independent acceptance of this correction is a separate controller decision. Round 12 requested the current dispositions and handoff. The controller's latest verdict and archive on the draft are authoritative for independent acceptance, reviewed commit, target and archive head. |
+| Released | **No.** Alpha 1 used the previous `bt-fix-13`. The amended builds are private development candidates. No new tag, version, merge, release or permanent installation. |
 
 ## Fresh orders during a hold
 

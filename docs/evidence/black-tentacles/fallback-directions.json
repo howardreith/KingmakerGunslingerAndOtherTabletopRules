@@ -1,0 +1,79 @@
+{
+  "session": "20261221T100555Z-umm-0.31.1-black-tentacles-directions-proof",
+  "source": "6647b051e581e6457cbec980c00790e1c6d325af",
+  "package": "4aae06cdd6830cad448e96acffec1f2d28c580f2974ee3fc81951ee46451b0a2",
+  "dll": "14fa91af74b9fa9fbd5a730f83d0df798bd37f34b298d74eb8c1a5bf1da66c45",
+  "mvid": "60dee209-b391-494f-add3-50813a5ae63e",
+  "receipt": "deb80a85717ee6ca8935a429640ff65cbc5b96425b0cc0fd4557bbf4280d2206",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "7432bec7e7d90f24a3df4afc822020e31f6f93e63ec5a01621161456903adcc5",
+  "observer": "6647b051e581e6457cbec980c00790e1c6d325af",
+  "manifest": "d050c908b4c52ccebee8a48875fd559e89d6f0f4a336791216a042fbf75bd1f0",
+  "summary": "af6afef94e15a3cd6c443d113ea97b85f032738816b92d471d3d51462f09090d",
+  "lease": "86383542650ff540515291dc4f5199210729b88dc52c4a3b42b20c50f851596a",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-shared",
+      "verdict": "PASS",
+      "identity": "0032e25439e56b2013060df3496bf2cc075916f8b75fa343f7bb3baa2f490879",
+      "observation": "de55712b3f60c93e840268674cc034b85c8170edf7a128e40eca6c5b53bef788",
+      "steps": ["kmgDeedLifecycle[black-tentacles-shared](blackTentaclesCombat)"],
+      "seconds": 186,
+      "isolated": true,
+      "shared": {
+        "dismissActions": ["CallOfTheWild.DismissSpells.ContextActionDismissSpell"],
+        "partyMemberHasDismissSpell": true,
+        "fixtureWizardHadIt": true,
+        "offered": {"ownCommand": false, "status": true, "statusNamesDismissSpell": true, "spellNamesDismissSpell": true, "abilitiesNamedDismissBlackTentacles": 0},
+        "leftoverFromAnotherSave": {"planted": true, "afterwards": false, "statusStays": true},
+        "marked": {
+          "first": {"marked": ["first"], "commandAccepts": true},
+          "second": {"marked": ["second"], "commandAccepts": true},
+          "both": {"marked": ["second"], "commandAccepts": true},
+          "otherSpell": {"marked": [], "commandAccepts": true},
+          "aCreature": {"marked": [], "commandAccepts": false}
+        },
+        "inTurns": {
+          "before": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0},
+          "allyHeldBy": "marked",
+          "result": "Success",
+          "after": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 0.0},
+          "markedFieldEnded": true,
+          "otherFieldLives": true,
+          "otherSpellLives": true,
+          "leftOfTheMarkedField": 0
+        },
+        "stale": {"result": "Interrupt", "standardCooldown": 0.0, "otherFieldLives": true},
+        "otherSpell": {"result": "Success", "ended": true, "fieldLives": true},
+        "anotherCasterMayDismissIt": false,
+        "afterTheLast": {"fields": 0, "status": false, "terrain": false, "hold": false, "views": 1},
+        "missingGrant": {
+          "sharedAbsent": true,
+          "offered": true,
+          "sameStatus": true,
+          "otherUnaffected": true,
+          "availableCommand": "Dismiss Black Tentacles",
+          "statusInstructions": "Your Black Tentacles are still out. This shows when the last of them ends. Use Dismiss Spell to end one sooner. If you don't have Dismiss Spell, use Dismiss Black Tentacles.",
+          "spellInstructions": "Black tentacles fill a 20-foot radius with difficult terrain. They try to grapple every creature in the area, including your allies, when you cast the spell, at the start of each of your turns and whenever a creature enters.\nFlying creatures ignore the difficult terrain but can still be grabbed. One d20 + your caster level + 5 is compared with each creature's Combat Maneuver Defense, with another +5 against a creature already held. Each success deals 1d6 + 4 damage and holds the creature in place. A held creature can spend a standard action to break free with a grapple or Mobility check of at least 15 + your caster level. It can be grabbed again if it stays. You can end the spell early with Dismiss Spell. If you don't have Dismiss Spell, use Dismiss Black Tentacles.",
+          "result": "Success",
+          "paid": true,
+          "clean": true
+        },
+        "targetLostBeforeTheAct": {"acceptedForTheOtherSpell": true, "marksATentacleField": false, "waiting": true, "result": "Interrupt", "fieldLives": true, "standardCooldown": 0.0},
+        "tentaclesEndBeforeTheAct": {"marksTheTentacles": true, "waiting": true, "result": "Interrupt", "otherSpellLives": true, "standardCooldown": 0.0},
+        "summon": {"present": true, "covered": true, "accepted": true, "result": "Success", "removed": true, "paid": true, "fieldLives": true}
+      }
+    }
+  ],
+  "secondsFromLog": 216.8,
+  "mods": {"CallOfTheWild": "1.14.4c-2.1"},
+  "loader": "umm-0.31.1"
+}

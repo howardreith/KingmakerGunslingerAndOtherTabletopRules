@@ -501,6 +501,12 @@ off in the mod's settings. The full guide is [docs/BLACK-TENTACLES.md](../docs/B
 
 Round 8 verified the seven remaining repairs. The owner's follow-up is recorded above. The two round 8
 documentation notes were verified in round 9. Round 10 verified R9-F1. E26a–E33 cover the subsequent R10-F1 correction.
+Round 11 accepted the earlier correction. Two owner amendments then changed the gameplay contract.
+Start with the [current dispositions](BLACK-TENTACLES-ACCEPTANCE.md#coverage-after-the-owner-playtest)
+and [Section 12 handoff](BLACK-TENTACLES-ACCEPTANCE.md#current-handoff-under-section-12).
+E34–E48 cover `bt-fix-14` and the blocked ground order. E49–E56 verify the correction on `bt-fix-15`.
+E57 addresses the fallback wording on `bt-fix-16`. The round 12 follow-up retains the shared-turn travel
+limitation and separates mechanical completion from the owner's visual review.
 See the controller's latest verdict and archive
 on [draft #301](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301).
 The owner retains presentation and release decisions.

@@ -70,6 +70,7 @@ An immunity to the grapple gets its own message.
 Dismissing a field costs a standard action. Point at the field you want gone. It lights up and shows how long it would still last.
 
 - **With Call of the Wild**, use **Dismiss Spell**. This includes CowWithHat's extension for releasing dominated creatures.
+  If your caster lacks that command, use **Dismiss Black Tentacles** instead.
   Point at unoccupied ground to dismiss an area. Where several of your spells overlap, the one that lights up will end.
   Aim at a spot only one covers to choose another.
 - **Two of your fields on the same spot** share the ground around their center. Move the pointer around the center and each lights up in turn,
