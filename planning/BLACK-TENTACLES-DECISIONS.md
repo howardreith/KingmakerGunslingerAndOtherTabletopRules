@@ -322,7 +322,17 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   finishes normally. The adapter leaves rider eligibility, selection and existing orders to the game and KMC.
 - **Travel.** In E37, selecting the held rider and ordering a move or a charge moved neither body. The free horse still
   attacked in place. The reverse test followed the rider's own paid escape and cannot isolate the reason charge failed.
-  Travel, dismounting and attack selection remain Mounted Combat responsibilities.
+  [E48](BLACK-TENTACLES-ACCEPTANCE.md#ground-orders-after-escape) and E53b compare the same 2 m order
+  against both displayed movement allowances. Even before a spell, KMC refused it with an unprepared
+  movement allocation. The rider's CanMove alone does not explain that refusal. We could verify
+  actual movement after escape in real time. We could not demonstrate it during the shared turn.
+- **Pending ground order.** A real-time ground click can leave the horse with a player-issued Move
+  it cannot start while held. Waiting for that move starved the next escape in E48h. By default
+  Kingmaker 2.1.7b clears Move when admitting Standard. For the tracked escape beside that exact
+  blocked move, use the native Run path with the queue preserved and paired interruption disabled.
+  The rider's original order can then finish after release, as observed in
+  [E51b](BLACK-TENTACLES-ACCEPTANCE.md#escape-with-a-ground-order-pending). Travel, dismounting and
+  attack selection remain Mounted Combat responsibilities.
 
 ### Overlapping fields
 

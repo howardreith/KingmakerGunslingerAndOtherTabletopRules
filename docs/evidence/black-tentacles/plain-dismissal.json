@@ -1,0 +1,140 @@
+{
+  "session": "20261221T092738Z-umm-0.31.1-black-tentacles-shared-proof",
+  "source": "feaccbf12309a2a2ff454db7e9cdd2dc86683ed2",
+  "package": "50f6b853c886a06d6d97dddc4f2f3e19ae6e6b53893e7ce00adc3778b00231bb",
+  "dll": "6292edaa425ceb2140c6aef8da553dc25ca82b7cdf0f99ef4cc64e07117585cd",
+  "mvid": "b57095f0-d390-46ae-a500-8110c43afac9",
+  "receipt": "1abd06cb9977b3cb7ec4f049a3c73ad038c4f636ef4343c90288792727be6c1f",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "07384805146e54720f47714269b235bf3d6eb638f71dd799d3ef0570e2922b6e",
+  "observer": "61390d4228ad85ff2e7648681dbed2db8f529d26",
+  "manifest": "52bc7c56234c1a6d3f7f427c5a56f151574b032cd5621aec36a0167e50d99c01",
+  "summary": "ae5a1ae8b4867f7f3866bbd872f1d3a10d87acd17ade2039c5f8bdecde581101",
+  "lease": "39b2f597a0e0375dbb4f21f17cd1eede8c53e5901813f27603f721831b6c9a60",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-shared",
+      "verdict": "PASS",
+      "identity": "b695037a632e86cb9b657ab90812d8b36b52da9ef7b0b80ed2a4feadf9adb988",
+      "observation": "69d3070f096385cb7a2819c4fadca67ea3866fa303e4ffaa3308c73ab0191fc7",
+      "steps": ["kmgDeedLifecycle[black-tentacles-shared](blackTentaclesCombat)"],
+      "seconds": 163,
+      "isolated": true,
+      "shared": {
+        "dismissActions": ["CallOfTheWild.DismissSpells.ContextActionDismissSpell"],
+        "partyMemberHasDismissSpell": true,
+        "fixtureWizardHadIt": true,
+        "offered": {"ownCommand": false, "status": true, "statusNamesDismissSpell": true, "spellNamesDismissSpell": true, "abilitiesNamedDismissBlackTentacles": 0},
+        "leftoverFromAnotherSave": {"planted": true, "afterwards": false, "statusStays": true},
+        "marked": {
+          "first": {"marked": ["first"], "commandAccepts": true},
+          "second": {"marked": ["second"], "commandAccepts": true},
+          "both": {"marked": ["second"], "commandAccepts": true},
+          "otherSpell": {"marked": [], "commandAccepts": true},
+          "aCreature": {"marked": [], "commandAccepts": false}
+        },
+        "inTurns": {
+          "before": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0},
+          "allyHeldBy": "marked",
+          "result": "Success",
+          "after": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 0.0},
+          "markedFieldEnded": true,
+          "otherFieldLives": true,
+          "otherSpellLives": true,
+          "leftOfTheMarkedField": 0
+        },
+        "stale": {"result": "Interrupt", "standardCooldown": 0.0, "otherFieldLives": true},
+        "otherSpell": {"result": "Success", "ended": true, "fieldLives": true},
+        "anotherCasterMayDismissIt": false,
+        "afterTheLast": {"fields": 0, "status": false, "terrain": false, "hold": false, "views": 1},
+        "missingGrant": {"sharedAbsent": true, "offered": true, "sameStatus": true, "otherUnaffected": true, "result": "Success", "paid": true, "clean": true},
+        "targetLostBeforeTheAct": {"acceptedForTheOtherSpell": true, "marksATentacleField": false, "waiting": true, "result": "Interrupt", "fieldLives": true, "standardCooldown": 0.0},
+        "tentaclesEndBeforeTheAct": {"marksTheTentacles": true, "waiting": true, "result": "Interrupt", "otherSpellLives": true, "standardCooldown": 0.0},
+        "summon": {"present": true, "covered": true, "accepted": true, "result": "Success", "removed": true, "paid": true, "fieldLives": true}
+      }
+    },
+    {
+      "label": "02-black-tentacles-coincident",
+      "verdict": "PASS",
+      "identity": "aedf8a576238679e34a5fe01af6e68e3f8ddaef690a1460c37f9cd939e715eae",
+      "observation": "b66f520a5425e924346fee3632ad71564a39bdb3998b6ef4845af7b5880d6a5f",
+      "steps": ["kmgDeedLifecycle[black-tentacles-coincident](blackTentaclesCombat)"],
+      "seconds": 180,
+      "isolated": true,
+      "coincident": {
+        "command": "Dismiss Spell",
+        "earlier": {
+          "centresApartMeters": 0.0,
+          "before": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0},
+          "result": "Success",
+          "after": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 0.0},
+          "chosenEnded": true,
+          "otherLives": true,
+          "preparedSpellsUsed": 0,
+          "pointedAt": ["earlier", "earlier", "later", "later", "later", "later", "earlier", "earlier"],
+          "largestShare": 0.0,
+          "selected": "earlier",
+          "survivor": "later"
+        },
+        "later": {
+          "centresApartMeters": 0.0,
+          "before": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0},
+          "result": "Success",
+          "after": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 0.0},
+          "chosenEnded": true,
+          "otherLives": true,
+          "preparedSpellsUsed": 0,
+          "pointedAt": ["earlier", "earlier", "later", "later", "later", "later", "earlier", "earlier"],
+          "largestShare": 0.0,
+          "selected": "later",
+          "survivor": "earlier"
+        }
+      }
+    },
+    {
+      "label": "03-black-tentacles-icons",
+      "verdict": "PASS",
+      "identity": "897f5325502c7140de95cb07609f0ced455777b7fe1cc608968b37a30aff75eb",
+      "observation": "c2df0cbbea6077dc90d7386a3a4da3b60425ea01e3a65663f79bc9747cdbdadd",
+      "steps": ["kmgDeedLifecycle[black-tentacles-icons](blackTentaclesCombat)"],
+      "seconds": 114,
+      "isolated": true,
+      "icons": {
+        "objects": {
+          "Spell": {"key": "black-tentacles", "exact": true, "pixels": 128},
+          "Control": {"key": "black-tentacles", "exact": true, "pixels": 128},
+          "Terrain": {"key": "black-tentacles", "exact": true, "pixels": 128},
+          "Held": {"key": "held-by-black-tentacles", "exact": true, "pixels": 128},
+          "BreakFree": {"key": "break-grapple", "exact": true, "pixels": 64},
+          "KeepStruggling": {"key": "keep-breaking-grapple", "exact": true, "pixels": 64},
+          "StruggleMode": {"key": "keep-breaking-grapple", "exact": true, "pixels": 64},
+          "Scroll": {"key": "scroll-of-black-tentacles", "exact": true, "pixels": 128},
+          "Dismiss": {"key": "native Dispel Magic", "exact": true, "sameAsDismissSpell": true}
+        },
+        "actionBar": [
+          {"name": "Dismiss Spell", "icon": "DispelMagic"},
+          {"name": "Black Tentacles", "icon": "KMG_Icon_black-tentacles"},
+          {"name": "Escape Grapple", "icon": "KMG_Icon_break-grapple"},
+          {"name": "Escape Grapple (Auto)", "icon": "KMG_Icon_keep-breaking-grapple"}
+        ],
+        "callOfTheWildDismissSpell": true,
+        "beltSlotFilm": 30,
+        "statuses": {
+          "whileHeld": {"held": true, "onTheGround": true, "holdPaintings": 1, "groundPaintings": 3, "filmFrame": 76},
+          "afterTheEscape": {"held": false, "onTheGround": true, "holdPaintings": 0, "groundPaintings": 3, "filmFrame": 102}
+        }
+      }
+    }
+  ],
+  "secondsFromLog": 473.3,
+  "mods": {"CallOfTheWild": "1.14.4c-2.1"},
+  "loader": "umm-0.31.1"
+}

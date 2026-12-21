@@ -325,6 +325,138 @@ The same player-issued move was still unstarted 9.872 game seconds later, with t
 held. The mount scheduler waited for an order that required the hold to end. This is a product
 failure on `bt-fix-14`. Neither the movement rules nor the conditions for being in the field changed.
 
+### Escape with a ground order pending
+
+Only `MountedEscape.cs` changed in production after E48h. The focused `black-tentacles` check compiled
+production in 17.2 s and ran 17 domain tests in 3.7 s. `Build-Local.ps1 -DevelopmentPurpose bt-fix-15 -DevelopmentTestFilter 'black-tentacles;loader.production-dll'` took 307 s. The 18 selections included
+one loader check deferred until the DLL existed. All 17 domain tests and the later loader check passed.
+The compiler, package and development receipt agreed. The same 16 reference hashes were verified.
+
+| bt-fix-15 | Identity |
+|---|---|
+| Producer | `feaccbf12309a2a2ff454db7e9cdd2dc86683ed2` |
+| ZIP SHA-256 | `50f6b853c886a06d6d97dddc4f2f3e19ae6e6b53893e7ce00adc3778b00231bb` |
+| DLL SHA-256 | `6292edaa425ceb2140c6aef8da553dc25ca82b7cdf0f99ef4cc64e07117585cd` |
+| DLL MVID | `b57095f0-d390-46ae-a500-8110c43afac9` |
+| Development receipt SHA-256 | `1abd06cb9977b3cb7ec4f049a3c73ad038c4f636ef4343c90288792727be6c1f` |
+| Observer from `baa6eafa0`, SHA-256 | `831dbe8a8f24dc9e34c631b330631f5f6dad3fa5e3dd6e6bdf08505d2063600d` |
+| Observer from `4255eb0c3`, SHA-256 | `6fcda853d78388869735d1aed5025b3b592b97ceb874a962b2a8f203a4d0e1bd` |
+| Observer from `5b6e37ac7`, SHA-256 | `f1188a458abcb6415b03465061de93a49a362ed6d8ece200b98e0627edc281e0` |
+| Observer from `61390d422`, SHA-256 | `07384805146e54720f47714269b235bf3d6eb638f71dd799d3ef0570e2922b6e` |
+
+[E49a](../docs/evidence/black-tentacles/mounted-approach.json) repeated E48h on the new build
+with the same observer (111 s FAIL, 128.4 s total). In turns the horse paid twice with no rider input
+needed, and the rider paid for its own attack between them. Back in real time, the original rider-issued
+move survived a further paid failure and success 6.028 s apart. The horse moved 0.645 m and the rider
+1.581 m. The observer incorrectly required IsStarted during approach.
+
+[E49b](../docs/evidence/black-tentacles/mounted-arrival.json) checked the actual command result with
+`4255eb0c3` (117 s FAIL, 134.2 s total). The original move succeeded at frame 5226 within 0.028 m of
+its destination. The next field check caught the horse again on that very frame. The observer expected a
+free horse after arrival. The fresh grip left both rider and mount payments intact.
+
+[E49c](../docs/evidence/black-tentacles/mounted-startup.json) staged `5b6e37ac7` to isolate arrival
+with a miss on the following field roll. Startup timed out (361 s FAIL, 377.4 s total). The runner
+stopped its process and restored the transaction. No in-process identity or gameplay result was recovered.
+
+[E50](../docs/evidence/black-tentacles/mounted-real-orders.json) used the same observer in real time
+(106 s PASS, 122.6 s total). The rider's queued actions and switch remained independent. The horse paid
+four times across two fields, 5.987, 6.031 and 6.037 game seconds apart. Each failure kept its grip,
+each success removed it and ordinary mount melee resumed.
+
+[E51a](../docs/evidence/black-tentacles/mounted-deadline.json) returned to the single shared-turn
+fixture (101 s FAIL, 117.9 s total). The caster's next check was due at 43245.338 game seconds.
+At the 43243.779 click the horse was free. [E51b](../docs/evidence/black-tentacles/mounted-pending.json)
+used `61390d422` and waited for the actual new hold before clicking (113 s PASS, 129.5 s total).
+It required the same location, the same field, a fresh grip and no intervening payment. The fixture
+reserved a natural 1 for any field roll after the fourth payment to isolate arrival.
+
+* In turns the horse paid on frames 4250 and 4477. A 1 failed and a 20 freed it. The rider's
+  standard remained available at both payments. The rider attacked between them.
+* The field caught the horse again at frame 4561. At 4577 the rider sent it 2 m. The horse had
+  6 s standard cooldown and could not yet act in combat. The rider had 5.46 s before and after the click.
+* On the first observed eligible frame (4845) the horse paid and failed. The original move remained
+  pending. On 5030 the horse paid again and succeeded, 6.005 game seconds later. At each payment the
+  horse's standard cooldown rose from zero to 5.97 s and the rider's stayed zero. No mount melee intervened.
+* The same player-issued move completed successfully on frame 5057, 0.048 m from its target.
+  This verifies real-time movement after escape. The restriction on interpreting movement in turns
+  under [E48](#ground-orders-after-escape) still applies.
+
+### Mounted controls on the corrected build
+
+These controls use the same `61390d422` observer and released KMC diagnostic as E51b.
+
+* [E52](../docs/evidence/black-tentacles/mounted-choices.json) passed both-held (110 s),
+  rider-only (91 s) and unmounted (84 s) in 301.7 s. In the first case the horse freed itself before
+  the rider. On a later cast the horse failed and the rider freed only the rider. Each of the four
+  payments set only the acting creature's standard cooldown to six seconds. When only the rider was
+  held the horse struck in place. Unmounted, the companion made no forced attempt on its own turn.
+* [E53a](../docs/evidence/black-tentacles/mounted-interruption.json) passed delay (112 s), a
+  committed strike (88 s) and a mode switch (87 s) in 304 s. Dispel interrupted an escape at frame
+  4860 without a check or payment. The rider paid at 4923. The horse waited through inability to act
+  and paid once on recovery. An existing attack still finished and cost its action. Pause and a change
+  of mode produced no extra try. The other pair kept its commands and budgets. A 2 m ground order after
+  escape again met an unprepared movement allocation in turns. Real-time movement reached 0.677 m
+  for the horse and 0.897 m for the rider by the first sample.
+* [E53b](../docs/evidence/black-tentacles/mounted-no-hold.json) repeated the no-hold comparison
+  (92 s PASS, 108.8 s total). Before any spell the displayed rider and horse allowances were 6.096 and
+  15.24 m, CanMove was true on the rider's turn and KMC's movement allocation was unprepared. After
+  the miss and rider cast the allowances were 2.286 and 7.62 m and CanMove was false. Both 2 m orders
+  drew the same `WrongActionState` and neither actor moved. In real time they moved 0.636 m (horse)
+  and 0.860 m (rider) by the first sample. Neither actor attempted escape.
+* [E54](../docs/evidence/black-tentacles/mounted-reload.json) saved in exploration (79 s) and loaded
+  in a fresh process (78 s), both PASS in 173.6 s. KMC restored the pair. The hold, field, attempt
+  timestamp and deadline survived. The next successful escape followed the failure by 6.027 game seconds.
+
+### Local and shared dismissal on the corrected build
+
+The `61390d422` observer checked the active providers, the command paid for and the surviving fields.
+
+* [E55](../docs/evidence/black-tentacles/standalone-dismissal.json) ran KMG alone with the observer.
+  Dismissal (103 s), coincident centers (144 s) and icons (82 s) passed in 345.3 s. Two fields shared
+  one local control. The caster could choose either. A stale order ended with Interrupt at zero
+  standard cooldown. The other field survived. The bar showed one Dismiss Black Tentacles.
+* [E56](../docs/evidence/black-tentacles/plain-dismissal.json) added only Call of the Wild 1.14.4c-2.1.
+  Shared dismissal (163 s), coincident centers (180 s) and icons (114 s) passed in 473.3 s.
+  The caster had the provider's Dismiss Spell and no duplicate. The summon control removed the
+  creature and left the field alive. Removing the shared grant for the missing-grant control offered
+  the local command with the same control status. It cost a standard, left the other caster alone
+  and cleaned up. Both stacks had one Escape Grapple and one Escape Grapple (Auto). Either of
+  two fields at one center could be selected first at the cost of one standard and no prepared spell.
+
+Across E34–E56 the runner recorded 47 distinct transactions and leases. The 35 sessions on
+`bt-fix-14` had 45 passing launches, 22 failures and one blocked dependent launch. The 12 sessions on
+`bt-fix-15` had 17 passes and four failures, preserved in E49 and E51a. Every transaction completed
+with Steam Cloud disabled, unchanged installation and 95 protected saves, verified registry readback
+and no recovery required. The offline loader safety check passed 229 assertions in 7.3 s, including
+96 of 96 required scenarios. These are focused development checks. Full release qualification,
+the general roster and the complete module matrix were deferred.
+
+### Coverage after the owner playtest
+
+These entries supersede the affected conclusions in [coverage through round 11](#coverage-through-round-11).
+The other rows retain their original scope. E34 through E48 use `bt-fix-14`. The only subsequent production
+change is inside the optional Mounted Combat integration. E49 onward use `bt-fix-15`. All figures below
+refer to Kingmaker 2.1.7b. A check on a specific optional stack applies to that stack alone.
+
+| ID | Current evidence | Limits |
+|---|---|---|
+| BT09 | E43a–b and E44 retain legal attacks, spells and the paid alternative under a hold. E37 and E52 cover rider selection, movement and charge while held. | Prior dual-pistol comparisons retain their original builds. The grab and combat modifier paths are unchanged. |
+| BT11–12 | E45b, E50 and E51b tie the escape to the grant, current defense and one native payment by the actor. E51b includes separate paid failures and successes in both modes. | The comparison and tie rule are unchanged. The records include rolls and both modifiers. |
+| BT13 | E43a, E44 and E53 cover stale commands, repeat clicks, interruption and replacement. | A legal later recapture is a new grip. |
+| BT14 | E43a leaves the player's turn manual with the switch armed. E51b shows two paid horse actions on separate shared turns with the rider free. E52 covers rider choices. | The automatic exception requires the exact ridden pair. |
+| BT15 | E43b first grip starts on. E43a–b cover opting out, player orders and the retry clock. E41b proves paid enemy ranged attacks. E50 and E51b cover mounted retries with a busy or idle rider. | The stranded enemy control records an attempt. Other enemy brains can choose differently. |
+| BT16–17 | E44 covers Freedom of Movement before and during a hold, immunity and size. E39–41 show that flight alone does not prevent checks or damage. | Undead retain the earlier source-only qualification. |
+| BT18 | E39–41 verify reach independently of the slow, repeated crossings, actual movement speeds and terrain logs. | The original creature is unknown. No altitude test or Kingmaker Flight integration. |
+| BT19 | E43a, E44, E51b and E53 cover pause, mode changes, the caster's clock and a second pair. | No duplicate payment observed on the switch. |
+| BT21 | E44 shows takeover and the surviving field's next roll. E40 and E56 cover exactly coincident centers. | Tie ordering remains a domain check. |
+| BT23 | E42 verifies both repeat choices through a fresh load. E47 and E54 cover a ridden horse in exploration. | No claim about saving during combat. |
+| BT25 | E40 and E55–56 cover local and shared actions, cancellation, wrong caster and cleanup. E53 observes dispel before payment. | Provider behavior depends on the loaded action and its controls. |
+| BT26–27 | E39, E44 and E45 verify exits, reentry, overlap, cleanup, same-floor slopes, blocked walls and separated floors. | Coincident pulse ordering retains the domain result. |
+| BT32 | E40, E45b and E55–56 check the bar, labels, live DC and buttons. | The owner judges appearance and sound. |
+| BT35 | E46 records timings and cleanup in a crowded field. | One machine. |
+| BT36 | E40–42 and E49–56 cover standalone, plain Call of the Wild, CowWithHat and Mounted Combat in separate profiles. | No combined three-provider claim. CowWithHat is a private compilation of unchanged upstream source. |
+
 ## Fresh orders during a hold
 
 Round 10 verified R9-F1 on `1b2ee12d6` and reopened BT09 and BT36. E26 reproduced both fresh-order
@@ -775,7 +907,9 @@ Open the [playtest action bar](../docs/evidence/black-tentacles/expanded-action-
 1920 × 1080. The 4.4-second clip is silent at 30 fps. At 0.9 s look at slots 6–9 for the single shared
 dismissal, spell and two escape icons. The belt opens over the field. By 3.4 s the log names Escape Grapple,
 the escape buttons are gone and the ground effect remains. This scene uses a manual escape.
-The structured controls establish the default and the action cost.
+This is the CowWithHat run on `bt-fix-14`. E55 and E56 verify the standalone and plain Call of the Wild
+buttons on `bt-fix-15`. The structured controls establish the default and the action cost. For the mounted
+case see [E51b](#escape-with-a-ground-order-pending) for the held order, both actors' budgets and arrival.
 
 The older recordings use the original escape labels. They cannot demonstrate the new switch default, revised flight
 rule, mounted actions or CowWithHat compatibility. Sound and visual judgments remain with the owner.

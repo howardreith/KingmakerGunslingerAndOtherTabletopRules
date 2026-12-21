@@ -48,6 +48,10 @@ If both of you are caught, each has to escape separately. If only the rider is c
 in place. Expect to stay put while either of you is held. Dismounting leaves a caught horse in the tentacles.
 An unmounted companion takes its ordinary turn.
 
+In real time, a ground order given while the horse was held resumed after it escaped. In the
+turn-based test, Mounted Combat refused a short move even before anyone cast the spell.
+Escaping spends the horse's standard action. It does not give the pair a new movement allowance.
+
 ## Who is safe
 
 - Swarms, incorporeal creatures and anything immune to grapples or combat maneuvers.
