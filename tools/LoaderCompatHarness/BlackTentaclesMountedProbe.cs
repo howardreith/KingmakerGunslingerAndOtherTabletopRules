@@ -842,20 +842,23 @@ namespace KmgLoaderCompatHarness
             yield return Running("return to real time", () => !CombatController.IsInTurnBasedCombat(), 10);
             var live = new JObject();
             pair.Facts["realMove"] = live;
+            pair.Mark("before real-time order");
+            float riderClock = pair.Rider.CombatState.Cooldown.StandardAction;
             RequestTravel(pair, live);
             var order = horse.Commands.Move;
             if (idleRider)
             {
                 pair.Mark("blocked ground order");
-                if (order == null || !ReferenceEquals(order.Executor, horse) || order.IsStarted ||
+                if (order == null || !ReferenceEquals(order.Executor, horse) || order.IsStarted || !order.CreatedByPlayer ||
                     horse.Descriptor.State.CanMove || OnUnit(horse, pair.Stage.Held)?.SourceAreaEffectId != field.UniqueId ||
-                    horse.HasStandardAction() || !pair.Rider.HasStandardAction())
+                    horse.HasStandardAction() || pair.Rider.CombatState.Cooldown.StandardAction != riderClock)
                     throw new InvalidOperationException("Missing fresh hold, spent horse or live stationary ground order.");
                 live["order"] = RuntimeHelpers.GetHashCode(order);
                 for (int i = 2; i <= 3; i++)
                 {
                     yield return Running("paid escape with a blocked ground order", () => pair.Paid(horse) > i, 10);
-                    pair.Mark("ground order after payment " + (i + 1));
+                    pair.Mark("ground order checkpoint " + (i + 1));
+                    if (pair.Paid(horse) <= i) throw new InvalidOperationException("No escape payment with a blocked ground order.");
                     CheckHorsePayment(pair, i, i == 3, false);
                     var prices = pair.Orders.Where(o => (bool)o["escape"] && (string)o["actor"] == horse.UniqueId &&
                         (string)o["moment"] == "paid").ToArray();
