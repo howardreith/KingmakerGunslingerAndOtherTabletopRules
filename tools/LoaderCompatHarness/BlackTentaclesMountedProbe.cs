@@ -827,8 +827,8 @@ namespace KmgLoaderCompatHarness
             var game = Game.Instance;
             if (idleRider)
             {
-                // The next round's field check is due at the mode boundary. Let it
-                // catch the horse again before a single rider-selected ground order.
+                // The caster's initiative determines the next field deadline. It can
+                // be due at the mode boundary or still be several seconds away.
                 walk["nextPulse"] = (long)TentacleTrace.Read(pair.Stage.State(field), "NextPulse");
                 TentacleTrace.FieldSeeds.Enqueue(Seed(10));
                 TentacleTrace.EscapeSeeds.Enqueue(Seed(1));
@@ -840,6 +840,13 @@ namespace KmgLoaderCompatHarness
             yield return GameFrames(15);
             game.IsPaused = false;
             yield return Running("return to real time", () => !CombatController.IsInTurnBasedCombat(), 10);
+            if (idleRider)
+            {
+                yield return Running("the next field check to catch the horse again", () =>
+                    OnUnit(horse, pair.Stage.Held)?.SourceAreaEffectId == field.UniqueId, 8);
+                if (OnUnit(horse, pair.Stage.Held) == null || pair.Paid(horse) != 2 || Vector3.Distance(from, horse.Position) > 0.05f)
+                    throw new InvalidOperationException("Expected recapture before the next payment at the original location.");
+            }
             var live = new JObject();
             pair.Facts["realMove"] = live;
             pair.Mark("before real-time order");
