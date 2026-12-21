@@ -1,0 +1,28 @@
+<!-- agent-review:v1 enrollment=kmg-codex-black-tentacles-20261217221020-1171 key=r13-dispositions-18f889c49b part=1/1 sha256=18f889c49bb86551e2d617503e44bc0350171378984e4ad8100ae6be212cf9b5 -->
+### Codex — finding dispositions — round 13
+
+Candidate after corrections: `3e6fbdbe7af0c6f98bf74296ff154af789d88161`
+
+- **R13-F1** — `fixed` — commits: `3e6fbdbe7a`
+  Current BT19 row in planning/BLACK-TENTACLES-ACCEPTANCE.md cites fightEnds in play.json (E08) for combat end and E04 for the mode switch 10 ms before expiry. Earlier observations remain intact.
+
+**Validation (developer-reported):**
+
+| Command | Required | Result | Duration | Scope and limits |
+|---|---|---|---|---|
+| python agent_review.py verify --enrollment kmg-codex-black-tentacles-20261217221020-1171 --gate focused -- -Filter black-tentacles | yes | pass | 8.7 s | Production compilation and 18/18 focused checks on 3e6fbdbe7af0c6f98bf74296ff154af789d88161. gate-focused-3e6fbdbe7af0-d88e49a1250-aab7802940e-20261221T114046847011Z.json |
+| scripts/Build-Local.ps1 -DevelopmentPurpose bt-fix-17 -DevelopmentTestFilter "black-tentacles;loader.production-dll" | yes | pass | 435.9 s | 18/18 focused checks. The deferred pinned loader test passed against the compiled output. Strict standalone validation. Producer 11351d71d28a9ac1af7c83eac77295b126d2c3e6. |
+| Invoke-LoaderCompatSession.ps1 -SafetyTests | yes | pass | 7.9 s | 239 offline guards, including 106 required scenarios. The first run stopped on stale scenario names. Corrected the coverage list for both releases and reran successfully. |
+| Invoke-LoaderCompatSession.ps1 -SessionFile black-tentacles-mounted-ordinary.json -LoaderProfile umm-0.31.1 -CandidateDevelopmentPurpose bt-fix-17 -LaunchTimeoutSeconds 360 -TentacleMountedVersion 0.2.23 | yes | pass | 190.3 s | E58a · ordinary 150 s. Verified loaded release, payment records and restoration. Shared-turn travel remains unverified. |
+| Invoke-LoaderCompatSession.ps1 -SessionFile black-tentacles-mounted.json -LoaderProfile umm-0.31.1 -CandidateDevelopmentPurpose bt-fix-17 -LaunchTimeoutSeconds 360 -TentacleMountedVersion 0.2.23 | yes | pass | 187.0 s | E58b · turn 148 s. Verified loaded release, payment records and restoration. Shared-turn travel remains unverified. |
+| Invoke-LoaderCompatSession.ps1 -SessionFile black-tentacles-mounted-controls.json -LoaderProfile umm-0.31.1 -CandidateDevelopmentPurpose bt-fix-17 -LaunchTimeoutSeconds 360 -TentacleMountedVersion 0.2.23 | yes | pass | 459.3 s | E58c · both 144 s, rider 142 s, unmounted 132 s. Verified loaded release, payment records and restoration. Shared-turn travel remains unverified. |
+| Invoke-LoaderCompatSession.ps1 -SessionFile black-tentacles-mounted-edges.json -LoaderProfile umm-0.31.1 -CandidateDevelopmentPurpose bt-fix-17 -LaunchTimeoutSeconds 360 -TentacleMountedVersion 0.2.23 | yes | pass | 348.4 s | E58d · delay 121 s, spent 104 s, switch 90 s. Verified loaded release, payment records and restoration. Shared-turn travel remains unverified. |
+| Invoke-LoaderCompatSession.ps1 -SessionFile black-tentacles-mounted-real.json -LoaderProfile umm-0.31.1 -CandidateDevelopmentPurpose bt-fix-17 -LaunchTimeoutSeconds 360 -TentacleMountedVersion 0.2.23 | yes | pass | 135.8 s | E58e · real 114 s. Verified loaded release, payment records and restoration. Shared-turn travel remains unverified. |
+| Invoke-LoaderCompatSession.ps1 -SessionFile black-tentacles-mounted-persistence.json -LoaderProfile umm-0.31.1 -CandidateDevelopmentPurpose bt-fix-17 -LaunchTimeoutSeconds 480 -TentacleMountedVersion 0.2.23 | yes | pass | 199.4 s | E58f · 01-save 90 s, 02-fresh-load 85 s. Verified loaded release, payment records and restoration. Shared-turn travel remains unverified. |
+| Invoke-LoaderCompatSession.ps1 -SessionFile black-tentacles-mounted-ordinary.json -LoaderProfile umm-0.31.1 -CandidateDevelopmentPurpose bt-fix-17 -LaunchTimeoutSeconds 360 -TentacleMountedVersion 0.2.22 | yes | pass | 119.8 s | E59a · ordinary 98 s. Verified loaded release, payment records and restoration. Shared-turn travel remains unverified. |
+| Invoke-LoaderCompatSession.ps1 -SessionFile black-tentacles-mounted.json -LoaderProfile umm-0.31.1 -CandidateDevelopmentPurpose bt-fix-17 -LaunchTimeoutSeconds 360 -TentacleMountedVersion 0.2.22 | yes | pass | 150.4 s | E59b · turn 127 s. Verified loaded release, payment records and restoration. Shared-turn travel remains unverified. |
+| Invoke-LoaderCompatSession.ps1 -SessionFile black-tentacles-mounted-real.json -LoaderProfile umm-0.31.1 -CandidateDevelopmentPurpose bt-fix-17 -LaunchTimeoutSeconds 360 -TentacleMountedVersion 0.2.22 | yes | pass | 140.0 s | E59c · real 115 s. Verified loaded release, payment records and restoration. Shared-turn travel remains unverified. |
+| Invoke-LoaderCompatSession.ps1 -SessionFile black-tentacles-mounted-delay.json -LoaderProfile umm-0.31.1 -CandidateDevelopmentPurpose bt-fix-17 -LaunchTimeoutSeconds 360 -TentacleMountedVersion 0.2.22 | yes | pass | 154.0 s | E59d · delay 131 s. Verified loaded release, payment records and restoration. Shared-turn travel remains unverified. |
+| Invoke-LoaderCompatSession.ps1 -SessionFile black-tentacles-number-proof.json -LoaderProfile umm-0.31.1 -CandidateDevelopmentPurpose bt-fix-17 -LaunchTimeoutSeconds 360 | yes | pass | 138.3 s | E60. Unchanged corrections.numbers alone, 115 s in game. No Mounted Combat. Live tooltip, status and check at 22 then 24 with a separate target at 22. Restored. |
+
+_Model-generated developer response (Codex), posted by the agent-review controller through the owner's GitHub account; not a human review._
