@@ -70,6 +70,13 @@ namespace KmgLoaderCompatHarness
                 data["payments"] = Paid(actor);
                 data["checks"] = Checks(actor).Length;
                 data["slot"] = current == null ? null : current.GetType().Name + "/" + RuntimeHelpers.GetHashCode(current);
+                var walk = actor.Commands.Move;
+                if (walk != null)
+                {
+                    data["walk"] = RuntimeHelpers.GetHashCode(walk);
+                    data["walkStarted"] = walk.IsStarted;
+                    data["walkPlayer"] = walk.CreatedByPlayer;
+                }
                 data["queue"] = actor.Commands.Queue.Count;
                 data["inCombat"] = actor.IsInCombat;
                 data["canActInCombat"] = actor.CombatState.CanActInCombat;
@@ -818,6 +825,15 @@ namespace KmgLoaderCompatHarness
                 horse.HasMoveAction() && pair.Rider.HasMoveAction(), "the refused order moved or charged a participant");
             var field = pair.Stage.Fields.Single();
             var game = Game.Instance;
+            if (idleRider)
+            {
+                // The next round's field check is due at the mode boundary. Let it
+                // catch the horse again before a single rider-selected ground order.
+                walk["nextPulse"] = (long)TentacleTrace.Read(pair.Stage.State(field), "NextPulse");
+                TentacleTrace.FieldSeeds.Enqueue(Seed(10));
+                TentacleTrace.EscapeSeeds.Enqueue(Seed(1));
+                TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
+            }
             game.IsPaused = true;
             SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
             pair.Stage.Combat.Activate();
@@ -827,14 +843,45 @@ namespace KmgLoaderCompatHarness
             var live = new JObject();
             pair.Facts["realMove"] = live;
             RequestTravel(pair, live);
+            var order = horse.Commands.Move;
+            if (idleRider)
+            {
+                pair.Mark("blocked ground order");
+                if (order == null || !ReferenceEquals(order.Executor, horse) || order.IsStarted ||
+                    horse.Descriptor.State.CanMove || OnUnit(horse, pair.Stage.Held)?.SourceAreaEffectId != field.UniqueId ||
+                    horse.HasStandardAction() || !pair.Rider.HasStandardAction())
+                    throw new InvalidOperationException("Missing fresh hold, spent horse or live stationary ground order.");
+                live["order"] = RuntimeHelpers.GetHashCode(order);
+                for (int i = 2; i <= 3; i++)
+                {
+                    yield return Running("paid escape with a blocked ground order", () => pair.Paid(horse) > i, 10);
+                    pair.Mark("ground order after payment " + (i + 1));
+                    CheckHorsePayment(pair, i, i == 3, false);
+                    var prices = pair.Orders.Where(o => (bool)o["escape"] && (string)o["actor"] == horse.UniqueId &&
+                        (string)o["moment"] == "paid").ToArray();
+                    Expect(prices.Length == i + 1 && (double)prices[i]["time"] - (double)prices[i - 1]["time"] >= 5.5 &&
+                        (int?)prices[i]["mount"]["walk"] == RuntimeHelpers.GetHashCode(order) &&
+                        (bool)prices[i]["rider"]["hasStandard"] && !horse.HasStandardAction() &&
+                        ReferenceEquals(order, horse.Commands.Move) && pair.Attached && pair.Strikes(horse) == 0 &&
+                        (i == 3 || OnUnit(horse, pair.Stage.Held) != null && Vector3.Distance(from, horse.Position) < 0.05f &&
+                            Vector3.Distance(seat, pair.Rider.Position) < 0.05f), "the blocked order, hold or budget changed unexpectedly");
+                }
+            }
             yield return Running("the same ground order in real time", () => Vector3.Distance(horse.Position, from) > 0.6f &&
                 Vector3.Distance(pair.Rider.Position, seat) > 0.6f, 10);
             live["settled"] = TravelState(pair);
             live["horseTravel"] = Vector3.Distance(horse.Position, from);
             live["riderTravel"] = Vector3.Distance(pair.Rider.Position, seat);
             pair.Mark("real-time movement");
+            int expected = ordinary ? 0 : idleRider ? 4 : 2;
+            if (idleRider)
+            {
+                live["sameOrder"] = ReferenceEquals(order, horse.Commands.Move);
+                Expect((bool)live["sameOrder"] && order.IsStarted && pair.Rider.HasStandardAction() && pair.Paid(pair.Rider) == 0,
+                    "the original ground command did not resume independently");
+            }
             Expect(pair.Attached && pair.Stage.Fields.Single() == field &&
-                pair.Paid(horse) == (ordinary ? 0 : 2) && pair.Checks(horse).Length == (ordinary ? 0 : 2) &&
+                pair.Paid(horse) == expected && pair.Checks(horse).Length == expected &&
                 OnUnit(horse, pair.Stage.Held) == null && OnUnit(pair.Rider, pair.Stage.Held) == null,
                 "the positive control lost the pair or field, or changed escape counts");
         }
