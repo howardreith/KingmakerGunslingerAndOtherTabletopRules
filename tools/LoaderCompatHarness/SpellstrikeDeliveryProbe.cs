@@ -48,7 +48,8 @@ namespace KmgLoaderCompatHarness
             if (mods.Op != "expectMods" || mods.Match != "KingmakerGunslinger,CallOfTheWild,KmgLoaderCompatHarness" ||
                 probe.Op != "kmgDeedLifecycle" || probe.Match != "spellstrikeDelivery" ||
                 probe.Invariants?.Count != 1 || !probe.Invariants.TryGetValue("comparison", out var selection) ||
-                (selection != "controls" && selection != "crossbowCombat" && selection != "scorchingRay")) return false;
+                (selection != "controls" && selection != "crossbowCombat" &&
+                 selection != "scorchingRay" && selection != "snowball")) return false;
 
             var profile = new DirectoryInfo(request.ProfileDir);
             var session = profile.Parent;
@@ -329,6 +330,7 @@ namespace KmgLoaderCompatHarness
             string selection = Id("comparison");
             var cases = selection == "controls" ? new[] { "A", "B", "C", "D" } :
                 selection == "crossbowCombat" ? new[] { "C-combat" } :
+                selection == "snowball" ? new[] { "D" } :
                 selection == "scorchingRay" ? new[] { "D-ray" } : throw new InvalidOperationException("Unknown comparison.");
 
             var turns = new SpellstrikeTurns();

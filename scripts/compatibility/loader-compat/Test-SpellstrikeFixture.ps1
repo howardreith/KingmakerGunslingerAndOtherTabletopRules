@@ -51,6 +51,7 @@ Confirm-Result ($session.launches.Count -eq 1 -and $session.fixtureSaves.Count -
 Test-Request 'Controls' $true {}
 Test-Request 'Crossbow follow-up' $true {param($r) $r.Steps[1].Invariants['comparison']='crossbowCombat'}
 Test-Request 'Ray follow-up' $true {param($r) $r.Steps[1].Invariants['comparison']='scorchingRay'}
+Test-Request 'Standalone pistol Snowball' $true {param($r) $r.Steps[1].Invariants['comparison']='snowball'}
 Test-Request 'Wrong fixture' $false {param($r) $r.Save='other.zks'}
 Test-Request 'Baseline' $false {param($r) $r.Save='Manual_298_KMG_AUTOMATION_BASELINE.zks'}
 Test-Request 'Working' $false {param($r) $r.Save='Manual_299_KMG_AUTOMATION_WORKING.zks'}
