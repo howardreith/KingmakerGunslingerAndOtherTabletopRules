@@ -491,7 +491,8 @@ namespace KmgLoaderCompatHarness
         // ---- R6-F5 and F6: who is in reach, and who is told that the spell was aimed at them ------------------------------------
 
         // Owner playtest. Count native application attempts, since a permanently absent buff can also
-        // mean hundreds of refusals. A grounded ally in the same field proves that the counter works.
+        // mean hundreds of refusals. Compare the same CR5 creature with and without
+        // Call of the Wild, which grants Airborne by unit type. Keep a grounded ally.
         private IEnumerable<object> TentacleManticore(TentacleStage stage)
         {
             var row = new JObject();
@@ -499,7 +500,8 @@ namespace KmgLoaderCompatHarness
             stage.Foe.Position = stage.Centre - stage.Away * 12f;
             // Oakenhide is a Manticore-like treant. Keep that control distinct from
             // the ordinary enemy and never substitute a lookalike for either one.
-            bool regular = Id("scene") == "manticore-standard";
+            bool regular = Id("scene") != "manticore";
+            bool grounded = Id("scene") == "manticore-standard";
             string guid = regular ? "da807351572c540478b703957d863e68" : "fd58705a8c7138243b83a0e96d28cb6f";
             string name = regular ? "CR5_ManticoreStandard" : "ManticoreLairBoss";
             UnitEntityData beast = SpawnKind(stage, unit => unit.AssetGuid == guid, stage.Centre + stage.Away * 2.5f);
@@ -510,12 +512,24 @@ namespace KmgLoaderCompatHarness
             row["unit"] = beast.UniqueId;
             row["blueprint"] = beast.Blueprint.name;
             row["guid"] = beast.Blueprint.AssetGuid;
+            row["creatureType"] = beast.Blueprint.Type.AssetGuid;
             row["hostile"] = beast.IsEnemy(stage.Main);
             Expect(beast.Blueprint.name == name && beast.Blueprint.AssetGuid == guid && beast.IsEnemy(stage.Main),
                 "unexpected identity or faction for " + name);
             row["terrainImmunity"] = beast.Descriptor.State.HasConditionImmunity(UnitCondition.DifficultTerrain);
             row["traits"] = new JArray(beast.Descriptor.Progression.Features.Enumerable.Where(f => f.IsTurnedOn)
                 .Select(f => f.Blueprint.name + "/" + f.Blueprint.AssetGuid));
+            row["airborne"] = beast.Descriptor.Progression.Features.Enumerable.Any(f => f.IsTurnedOn &&
+                f.Blueprint.AssetGuid == "70cffb448c132fa409e49156d013b175");
+            Expect((bool)row["airborne"] == !grounded && (bool)row["terrainImmunity"] == !grounded,
+                "the creature's native traits do not match this terrain control");
+            row["nativeVariants"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintUnit>()
+                .Where(b => b != null && b.name != null && b.name.IndexOf("Manticore", StringComparison.OrdinalIgnoreCase) >= 0)
+                .OrderBy(b => b.name, StringComparer.Ordinal).Select(b => new JObject
+                {
+                    ["name"] = b.name, ["guid"] = b.AssetGuid, ["creatureType"] = b.Type?.AssetGuid,
+                    ["hasAirborneFact"] = b.AddFacts != null && b.AddFacts.Any(f => f != null && f.AssetGuid == "70cffb448c132fa409e49156d013b175")
+                }));
             row["startingSpeed"] = beast.Stats.Speed.ModifiedValue;
             TentacleTrace.SteadyFieldSeed = Seed(1);
             TentacleTrace.WatchedTerrain = stage.Terrain;
@@ -535,6 +549,7 @@ namespace KmgLoaderCompatHarness
                 "the first roll did not miss a mobile Manticore");
             var walk = new JArray();
             row["walk"] = walk;
+            float outsideSpeed = 0;
             foreach (float distance in new[] { 8.8f, 3.5f })
             {
                 var from = beast.Position;
@@ -550,11 +565,18 @@ namespace KmgLoaderCompatHarness
                 }, 12);
                 yield return GameFrames(3);
                 float actual = Vector3.Distance(stage.Centre, beast.Position);
+                bool inside = distance < 6;
+                if (!inside) outsideSpeed = beast.View.AgentASP.MaxSpeed;
+                bool terrain = OnUnit(beast, stage.Terrain) != null;
                 walk.Add(new JObject { ["metres"] = Vector3.Distance(from, beast.Position), ["radius"] = actual,
                     ["speed"] = beast.Stats.Speed.ModifiedValue, ["maxSpeed"] = beast.View.AgentASP.MaxSpeed,
+                    ["terrainAtEnd"] = terrain, ["attempts"] = TraceCount("terrain-attempt", beast),
                     ["slowed"] = slowed, ["checks"] = TraceCount("check", beast), ["result"] = move.Result.ToString() });
-                Expect((distance > 6 ? actual > 7.5f : actual < 5.5f) && !slowed && beast.Stats.Speed.ModifiedValue == (int)row["startingSpeed"],
-                    "free Manticore failed to cross the boundary at normal speed");
+                Expect((inside ? actual < 5.5f : actual > 7.5f) && outsideSpeed > 0 &&
+                    terrain == (inside && grounded) && slowed == grounded &&
+                    Mathf.Abs(beast.View.AgentASP.MaxSpeed - outsideSpeed * (inside && grounded ? 0.5f : 1f)) < 0.01f &&
+                    beast.Stats.Speed.ModifiedValue == (int)row["startingSpeed"],
+                    "the Manticore's movement did not match its active traits at the boundary");
             }
             int misses = TraceCount("check", beast);
             Expect(misses >= 2 && OnUnit(beast, stage.Held) == null, "no miss on reentry");
@@ -571,8 +593,9 @@ namespace KmgLoaderCompatHarness
                 (int)checks.Last()["dieUsed"] == 20 && (bool)checks.Last()["success"] &&
                 (bool)row["held"] && (int)row["damage"] >= 5 && (int)row["saves"] == 0,
                 "the Manticore must be checked against CMD, missed, then caught and damaged without a save");
-            Expect((int)row["attempts"] == 0 && !(bool)row["slowed"] && OnUnit(beast, stage.Terrain) == null,
-                "the Manticore was slowed or the game was asked to apply an immune ground effect");
+            Expect((int)row["attempts"] == (grounded ? 2 : 0) && (bool)row["slowed"] == grounded &&
+                (OnUnit(beast, stage.Terrain) != null) == grounded,
+                "expected one successful application per grounded entry and no attempts against an immune target");
             var additions = combat.Where(item => item != null && !prior.Contains(item))
                 .Select(item => Regex.Replace(item.Msg ?? "", "<[^>]*>", "")).ToArray();
             var messages = additions.Where(line => line.Contains(beast.CharacterName)).ToArray();

@@ -272,8 +272,19 @@ namespace KmgLoaderCompatHarness
             tentacles.Own("horse combat", () => mount.CombatState.LeaveCombat());
             if (!mount.Memory.Contains(stage.Foe)) mount.Memory.Add(stage.Foe);
             if (!stage.Foe.Memory.Contains(mount)) stage.Foe.Memory.Add(mount);
-            JoinTentacleFight(stage, turns);
+            JoinTentacleFight(stage, turns && !delay);
             game.IsPaused = false;
+            if (delay)
+            {
+                // Switching modes snapshots the current waits. Let the engine
+                // distribute them first, before it starts ticking any actor.
+                var roster = new[] { main, mount, stage.Caster, stage.Foe, last };
+                yield return Until("native initiative before switching to turns", () =>
+                    roster.All(actor => actor.CombatState.Prepared), 15);
+                facts["preparedWaits"] = new JArray(roster.Select(actor => actor.GetTimeToNextTurn()));
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
+                combat.Activate();
+            }
             pair.Mark("roster joined");
             bool spent = scene == "mounted-spent";
             long delayedSequence = 0;

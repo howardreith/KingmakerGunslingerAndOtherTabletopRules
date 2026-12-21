@@ -77,6 +77,7 @@ namespace KmgLoaderCompatHarness
                 case "coincident": return TentacleScene(TentacleCoincident);
                 case "reach": return TentacleOutdoors(TentacleReach);
                 case "manticore":
+                case "manticore-cotw":
                 case "manticore-standard": return TentacleScene(TentacleManticore);
                 case "crowd": return TentacleScene(TentacleCrowd);
                 case "numbers": return TentacleScene(TentacleNumbers);
@@ -422,9 +423,20 @@ namespace KmgLoaderCompatHarness
             var row = new JObject();
             Record["automatic"] = row;
             foe.Stats.AdditionalCMD.BaseValue += 30;
+            // Native combat preparation clears cooldowns before assigning initiative.
+            // Observe the real budget at application, including an already spent
+            // standard while the player is inspecting the new switch.
+            yield return Running("the opening initiative roll", () => main.CombatState.Prepared, 15);
+            TentacleTrace.OnNewHold = (id, grab) =>
+            {
+                if (id == main.UniqueId) row["atFirstGrab"] = Budget(main);
+            };
             // Tens hold the ally through two rounds; after that the tentacles miss whatever has broken free.
             main.CombatState.Cooldown.StandardAction = 60f; // inspect the switch before an action is available
             foreach (object wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
+            TentacleTrace.OnNewHold = null;
+            Expect(row["atFirstGrab"] != null && !(bool)row["atFirstGrab"]["hasStandard"] &&
+                (double)row["atFirstGrab"]["standardCooldown"] > 0, "the opening standard was available at the grab");
             foreach (int natural in new[] { 10, 10, 2, 2, 2, 2 }) TentacleTrace.FieldSeeds.Enqueue(Seed(natural));
             Expect(OnUnit(main, stage.Held) != null, "the fixture needs the ally held");
             ActivatableAbility keep = main.Descriptor.ActivatableAbilities.Enumerable.FirstOrDefault(value => ReferenceEquals(value.Blueprint, stage.Keep));
@@ -545,11 +557,14 @@ namespace KmgLoaderCompatHarness
             var results = new JObject();
             Record["ranged"] = results;
             stage.Foe.Position = stage.Centre - stage.Away * 11f;
-            stage.Main.Position = stage.Centre - stage.Away * 7.4f;
+            stage.Main.Position = stage.Centre - stage.Away * 4.2f;
             var witness = OwnWitness();
-            var thrown = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Where(w => w != null && w.Type != null &&
+            var ranged = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Where(w => w != null && w.Type != null &&
                 w.IsRanged && !w.IsTwoHanded && !w.IsMagic && w.name.StartsWith("Standard", StringComparison.Ordinal))
-                .OrderBy(w => w.name, StringComparer.Ordinal).ThenBy(w => w.AssetGuid, StringComparer.Ordinal).First();
+                .OrderByDescending(w => w.Type.AttackRange.Value).ThenBy(w => w.name, StringComparer.Ordinal).ToArray();
+            var thrown = ranged.First();
+            Record["weaponRangesFeet"] = new JArray(ranged.Select(w => new JObject
+                { ["name"] = w.name, ["range"] = w.Type.AttackRange.Value }));
             foreach (bool turns in new[] { false, true })
             {
                 string label = turns ? "turns" : "realTime";
@@ -564,10 +579,16 @@ namespace KmgLoaderCompatHarness
                 if (!enemy.Memory.Contains(stage.Main)) enemy.Memory.Add(stage.Main);
                 if (!stage.Main.Memory.Contains(enemy)) stage.Main.Memory.Add(enemy);
                 Ready(enemy);
+                var equipped = enemy.Body.PrimaryHand.MaybeWeapon;
+                float distance = Vector3.Distance(stage.Main.Position, enemy.Position);
+                if (equipped == null || equipped.Blueprint != thrown || equipped.AttackRange.Meters < distance || distance <= 3f)
+                    throw new InvalidOperationException("the bandit needs a legal ranged target in reach");
                 var events = new JArray();
                 var row = new JObject
                 {
                     ["enemy"] = enemy.UniqueId, ["blueprint"] = enemy.Blueprint.name, ["weapon"] = thrown.name,
+                    ["rangeMetres"] = equipped.AttackRange.Meters, ["targetMetres"] = distance,
+                    ["actions"] = new JArray(enemy.Brain.AvailableActions.Select(a => a.GetType().Name)),
                     ["brainActions"] = enemy.Brain.AvailableActions.Count, ["before"] = Budget(enemy),
                     ["held"] = OnUnit(enemy, stage.Held) != null, ["orders"] = events
                 };
