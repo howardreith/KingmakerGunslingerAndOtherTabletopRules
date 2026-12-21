@@ -223,6 +223,17 @@ namespace KmgLoaderCompatHarness
             tentacles.Own("rider defence", () => main.Stats.AdditionalCMD.BaseValue = cmd);
             main.Stats.AdditionalCMD.BaseValue += scene == "mounted-both" || scene == "mounted-rider" ? -40 : 40;
             mount.Stats.AdditionalCMD.BaseValue += scene == "mounted-rider" ? 40 : -40;
+            bool delay = scene == "mounted-delay";
+            if (delay)
+            {
+                // The principal needs two later actors in the same round. Seed only
+                // initiative order, never the current turn, cost or paired grants.
+                int prior = main.Stats.Initiative.BaseValue;
+                tentacles.Own("rider initiative", () => main.Stats.Initiative.BaseValue = prior);
+                main.Stats.Initiative.BaseValue = 90;
+                mount.Stats.Initiative.BaseValue = 80;
+                stage.Caster.Stats.Initiative.BaseValue = 40;
+            }
             stage.Centre = mount.Position;
             pair.Mark("before combat");
             SpawnTentacleFoe(stage);
@@ -238,6 +249,30 @@ namespace KmgLoaderCompatHarness
             game.IsPaused = false;
             pair.Mark("roster joined");
             bool spent = scene == "mounted-spent";
+            long delayedSequence = 0;
+            if (delay)
+            {
+                // CanDelayPaired requires both command containers to be empty. Ask
+                // before exposure, let the caster catch the horse during suspension,
+                // then require resumption of this very grant on a new boundary.
+                foreach (var wait in PairedTurn(pair, main)) yield return wait;
+                var principal = combat.CurrentTurn;
+                var order = combat.SortedUnits.ToList();
+                facts["canDelay"] = principal.CanDelay();
+                facts["casterPosition"] = order.IndexOf(stage.Caster);
+                facts["foePosition"] = order.IndexOf(stage.Foe);
+                facts["riderPosition"] = order.IndexOf(main);
+                facts["foeDelay"] = stage.Foe.GetTimeToNextTurn();
+                facts["roundLeft"] = combat.TimeToNextRound;
+                delayedSequence = (long)Member(pair.Participant, "ActivationSequence");
+                if (!(bool)facts["canDelay"] || order.IndexOf(main) < 0 || order.IndexOf(stage.Caster) <= order.IndexOf(main) ||
+                    order.IndexOf(stage.Foe) <= order.IndexOf(stage.Caster) || stage.Foe.GetTimeToNextTurn() >= combat.TimeToNextRound)
+                    throw new InvalidOperationException("No legal pair delay across the wizard and before the round boundary");
+                pair.Mark("before delay");
+                principal.DelayInitiaive(stage.Foe);
+                pair.Mark("delay");
+                yield return Until("delayed turn to yield", () => combat.CurrentTurn?.Unit != main, 15);
+            }
             if (turns) foreach (var wait in PairedTurn(pair, spent ? main : stage.Caster)) yield return wait;
             pair.Mark("before field");
             if (pair.Attached == unmounted) throw new InvalidOperationException("Unexpected relationship entering combat.");
@@ -300,21 +335,11 @@ namespace KmgLoaderCompatHarness
                 if (slot != lastSlot && observed < 12) { pair.Mark("slot " + slot); lastSlot = slot; }
                 return ++observed >= 50;
             };
-            if (scene == "mounted-delay")
+            if (delay)
             {
-                var turn = combat.CurrentTurn;
-                bool allowed = turn != null && turn.Unit == main && turn.CanDelay();
-                facts["canDelay"] = allowed;
-                if (allowed)
-                {
-                    turn.DelayInitiaive(stage.Foe);
-                    pair.Mark("delay");
-                    yield return Until("delayed turn to yield", () => combat.CurrentTurn?.Unit != main, 15);
-                    Expect(pair.Checks(mount).Length == 0 && pair.Paid(mount) == 0, "an escape fired during delay");
-                    foreach (var wait in PairedTurn(pair, main)) yield return wait;
-                    pair.Mark("resumed");
-                }
-                else Expect(pair.Paid(mount) == 1, "delay unavailable before either actor spent a standard");
+                pair.Mark("resumed");
+                Expect(delayedSequence > 0 && (long)Member(pair.Participant, "ActivationSequence") == delayedSequence,
+                    "the activation did not resume with the same grant");
             }
             if (unmounted || scene == "mounted-rider")
             {

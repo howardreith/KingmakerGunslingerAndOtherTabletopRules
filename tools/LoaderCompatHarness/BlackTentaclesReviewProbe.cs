@@ -677,13 +677,32 @@ namespace KmgLoaderCompatHarness
             foreach (string control in new[] { "suppressedWings", "featherStep" })
             {
                 Buff buff = main.Descriptor.AddBuff(control == "featherStep" ? step : wings, main, TimeSpan.FromMinutes(5));
-                if (control == "suppressedWings") buff.IsSuppressed = true;
+                // Buff.IsSuppressed is just a flag. The native service first deactivates
+                // the fact, removing the granted condition and descriptor protections.
+                Kingmaker.UnitLogic.Parts.UnitPartBuffSuppress suppression = null;
+                if (control == "suppressedWings")
+                {
+                    suppression = main.Descriptor.Ensure<Kingmaker.UnitLogic.Parts.UnitPartBuffSuppress>();
+                    suppression.Suppress(wings);
+                    tentacles.Own("suppressed Wings", () => { if (suppression != null) suppression.Release(wings); });
+                    Expect(buff.IsSuppressed && !buff.IsTurnedOn && !main.Descriptor.State.HasConditionImmunity(UnitCondition.DifficultTerrain),
+                        "native suppression did not remove the active Wings grant");
+                }
                 checks = TraceCount("check", main);
                 damage = main.Damage;
                 foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
                 flight[control] = new JObject { ["buff"] = buff.Blueprint.name, ["checks"] = TraceCount("check", main) - checks, ["held"] = OnUnit(main, stage.Held) != null, ["damage"] = main.Damage - damage, ["slowedByTheGround"] = main.Descriptor.State.HasCondition(UnitCondition.DifficultTerrain) };
                 Expect((bool)flight[control]["held"] && (int)flight[control]["damage"] >= 5, control + ": a creature on the ground was not grabbed");
+                flight[control]["active"] = buff.IsTurnedOn;
+                flight[control]["suppressed"] = buff.IsSuppressed;
+                flight[control]["conditionImmune"] = main.Descriptor.State.HasConditionImmunity(UnitCondition.DifficultTerrain);
+                flight[control]["terrain"] = OnUnit(main, stage.Terrain) != null;
                 buff.Remove();
+                if (suppression != null)
+                {
+                    suppression.Release(wings);
+                    suppression = null;
+                }
                 if (control == "featherStep")
                 {
                     yield return GameFrames(5);
