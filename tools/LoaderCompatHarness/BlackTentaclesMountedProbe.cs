@@ -549,6 +549,9 @@ namespace KmgLoaderCompatHarness
             CheckHorsePayment(pair, 1, true, true);
             Expect(pair.Paid(mount) == 2 && main.HasStandardAction() && !mount.HasStandardAction() && OnUnit(mount, stage.Held) == null &&
                 pair.Strikes(mount) == 0 && mount.Descriptor.State.CanMove, "no independent recovery after the second paid attempt");
+            // The rider has given no order this turn. Compare movement here with
+            // the ground order after the rider has already cast a spell.
+            foreach (var wait in FreeTravel(pair, false, true)) yield return wait;
         }
 
         // An actual second pair in the same field. The live world's admission service
@@ -752,7 +755,7 @@ namespace KmgLoaderCompatHarness
             foreach (var wait in FreeTravel(pair, false)) yield return wait;
         }
 
-        private IEnumerable<object> FreeTravel(RiddenPair pair, bool ordinary)
+        private IEnumerable<object> FreeTravel(RiddenPair pair, bool ordinary, bool idleRider = false)
         {
             var horse = pair.Horse;
             var from = horse.Position;
@@ -768,7 +771,7 @@ namespace KmgLoaderCompatHarness
             pair.Mark(ordinary ? "ordinary movement" : "movement after escape");
             pair.Facts["horseTravel"] = Vector3.Distance(horse.Position, from);
             pair.Facts["riderTravel"] = Vector3.Distance(pair.Rider.Position, seat);
-            Expect(pair.Attached && pair.Paid(horse) == (ordinary ? 0 : 2) && horse.HasStandardAction() == ordinary && !pair.Rider.HasStandardAction(),
+            Expect(pair.Attached && pair.Paid(horse) == (ordinary ? 0 : 2) && horse.HasStandardAction() == ordinary && pair.Rider.HasStandardAction() == idleRider,
                 "post-escape movement restored a standard action or split the pair");
         }
 
@@ -837,9 +840,14 @@ namespace KmgLoaderCompatHarness
             var turn = pair.Stage.Combat.CurrentTurn;
             var control = pair.Lookup("CombatFor", pair.Horse);
             var partner = Member(pair.Participant, "PartnerContext") as TurnController;
+            var allocations = (System.Collections.IDictionary)Member(Member(pair.Participant, "movementState"), "allocations");
             var row = new JObject
             {
                 ["frame"] = Time.frameCount, ["paused"] = Game.Instance.IsPaused,
+                ["horseSpeed"] = pair.Horse.View.AgentASP.MaxSpeed, ["nominal"] = pair.Horse.CurrentSpeedMps,
+                ["moveRestricted"] = pair.Horse.IsMoveActionRestricted(),
+                ["partnerStep"] = partner?.EnabledFiveFootStep, ["partnerSingle"] = partner?.EnabledSingleActionMove,
+                ["step"] = turn?.EnabledFiveFootStep, ["single"] = turn?.EnabledSingleActionMove,
                 ["acted"] = turn?.IsActed(), ["horseMetres"] = partner?.GetRemainingMovementRange(false, true),
                 ["horseActed"] = partner?.IsActed(), ["horseCanMove"] = partner?.CanMove,
                 ["feedback"] = (string)Member(control, "LastFeedback"),
@@ -851,6 +859,14 @@ namespace KmgLoaderCompatHarness
             foreach (string key in new[] { "LastPlayerMoveOutcome", "LastGroundMoveResult", "LastGroundMoveDriveCount",
                 "HasActiveGroundMovement", "LastPairedMovementObservation" })
                 row[key] = Member(control, key)?.ToString();
+            object allocation = allocations[pair.Horse];
+            if (allocation != null)
+            {
+                foreach (string key in new[] { "Prepared", "MoveUsed", "StandardUsed" })
+                    row[key] = JToken.FromObject(Member(allocation, key));
+                foreach (string key in new[] { "TimeMoved", "TimeForced", "TimeStepped", "AutoStopPending" })
+                    row[key] = JToken.FromObject(Member(Member(allocation, "Movement"), key));
+            }
             return row;
         }
 

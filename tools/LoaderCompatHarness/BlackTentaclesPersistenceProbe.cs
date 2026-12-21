@@ -170,6 +170,8 @@ namespace KmgLoaderCompatHarness
                 var wizard = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("ba34257984f4c41408ce1dc2004e342e");
                 Level(stage.Caster, wizard, null, 7);
                 stage.Book = stage.Caster.Descriptor.DemandSpellbook(wizard);
+                for (int raised = 0; stage.Book.CasterLevel < 7 && raised < 7; raised++) stage.Book.AddCasterLevel();
+                Record["casterLevel"] = stage.Book.CasterLevel;
                 stage.Book.AddKnown(4, stage.Spell, true);
                 stage.Book.Rest();
                 if (!stage.Book.Memorize(new AbilityData(stage.Spell, stage.Book)))
