@@ -16,6 +16,7 @@ using Kingmaker.RuleSystem.Rules.Abilities;
 using Kingmaker.UI.SettingsUI;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
@@ -250,21 +251,32 @@ namespace KmgLoaderCompatHarness
             TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
             if (spent)
             {
-                // Put the field down partway through the pair's own activation, after real paid attacks.
-                // The effect-only cast establishes the hazard. It proves nothing about the wizard's budget.
+                // Catch an actual committed mount swing. The first field arrives in
+                // wind-up, the second after resolution. Neither grants another action.
                 pair.Attack();
-                yield return Running("the pair's paid strikes", () => pair.Strikes(mount) > 0 && !mount.HasStandardAction() &&
-                    pair.Strikes(main) > 0 && !main.HasStandardAction(), 20);
-                pair.Mark("already paid");
-                Expect(combat.CurrentTurn?.Unit == main, "activation ended before the mid-turn field");
-                foreach (int count in new[] { 1, 2 })
+                UnitAttack strike = null;
+                yield return Running("the mount's native attack wind-up", () =>
                 {
-                    stage.Book.Rest();
-                    TentacleTrace.FieldSeeds.Enqueue(Seed(10));
-                    Rulebook.Trigger(new RuleCastSpell(stage.Book.GetMemorizedSpells(4).First(value =>
-                        value.Spell != null && ReferenceEquals(value.Spell.Blueprint, stage.Spell)).Spell, new TargetWrapper(stage.Centre)));
-                    yield return FieldStarts(stage, count);
-                }
+                    var current = mount.Commands.Standard as UnitAttack;
+                    if (current == null || !current.IsStarted || current.IsFinished || current.IsActed ||
+                        current.GetType().Name != "MountedPairAttackCommand" || !(bool)Member(current, "NativeSequenceStarted")) return false;
+                    strike = current;
+                    return true;
+                }, 20);
+                if (strike == null) yield break;
+                facts["committedAttack"] = RuntimeHelpers.GetHashCode(strike);
+                pair.Mark("native horse attack committed");
+                PlaceHazard(stage);
+                yield return FieldStarts(stage, 1);
+                pair.Mark("gripped during swing");
+                Expect(OnUnit(mount, stage.Held) != null && !strike.IsActed && pair.Strikes(mount) == 0,
+                    "the first hold missed the committed swing");
+                yield return Running("the pair's paid strikes", () => strike.IsActed && pair.Strikes(mount) > 0 &&
+                    !mount.HasStandardAction() && pair.Strikes(main) > 0 && !main.HasStandardAction(), 20);
+                pair.Mark("already paid");
+                Expect(combat.CurrentTurn?.Unit == main && pair.Strikes(mount) == 1, "wrong activation or extra attack");
+                PlaceHazard(stage);
+                yield return FieldStarts(stage, 2);
                 yield return GameFrames(15);
             }
             else foreach (var wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
@@ -426,6 +438,16 @@ namespace KmgLoaderCompatHarness
                 throw new InvalidOperationException("No usable activation for " + wanted.CharacterName);
         }
 
+        // Only establish a hazard at a specific point inside another actor's turn.
+        // This uses a real spell effect but provides no evidence of the wizard's cost.
+        private static void PlaceHazard(TentacleStage stage)
+        {
+            stage.Book.Rest();
+            TentacleTrace.FieldSeeds.Enqueue(Seed(10));
+            Rulebook.Trigger(new RuleCastSpell(stage.Book.GetMemorizedSpells(4).First(value =>
+                value.Spell != null && ReferenceEquals(value.Spell.Blueprint, stage.Spell)).Spell, new TargetWrapper(stage.Centre)));
+        }
+
         private IEnumerable<object> MountedDispel(RiddenPair pair)
         {
             var stage = pair.Stage;
@@ -459,16 +481,33 @@ namespace KmgLoaderCompatHarness
                 pair.Rider.HasStandardAction() && pair.Checks(horse).Length == 1 && pair.Paid(horse) == 1,
                 "canceled horse order rolled, paid or occupied the new activation");
             if (!dispelled || stage.Fields.Length != 0) yield break;
-            stage.Book.Rest();
-            TentacleTrace.FieldSeeds.Enqueue(Seed(10));
-            Rulebook.Trigger(new RuleCastSpell(stage.Book.GetMemorizedSpells(4).First(value =>
-                value.Spell != null && ReferenceEquals(value.Spell.Blueprint, stage.Spell)).Spell, new TargetWrapper(stage.Centre)));
+            var spell = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(MagicMissileId);
+            if (pair.Rider.Descriptor.HasFact(spell)) throw new InvalidOperationException("Expected the rider without Magic Missile.");
+            var missile = pair.Rider.Descriptor.AddFact<Ability>(spell);
+            tentacles.Own("rider missile", () => pair.Rider.Descriptor.RemoveFact(missile));
+            var order = new UnitUseAbility(missile.Data, new TargetWrapper(stage.Foe));
+            pair.Rider.Commands.Run(order);
+            yield return Running("the rider's spell to finish", () => order.IsFinished, 15);
+            pair.Mark("rider paid before second field");
+            Expect(order.Result == UnitCommand.ResultType.Success && !pair.Rider.HasStandardAction() && horse.HasStandardAction(),
+                "the rider's spell did not consume only the rider's action");
+            if (!horse.Descriptor.State.CanAct) throw new InvalidOperationException("Expected an able mount before the condition.");
+            horse.Descriptor.State.AddCondition(UnitCondition.CantAct);
+            bool blocked = true;
+            tentacles.Own("unable to act", () => { if (blocked) horse.Descriptor.State.RemoveCondition(UnitCondition.CantAct); });
+            PlaceHazard(stage);
             yield return FieldStarts(stage, 1);
+            yield return GameFrames(15);
+            pair.Mark("held but unable to act");
+            Expect(OnUnit(horse, stage.Held) != null && !horse.Descriptor.State.CanAct &&
+                pair.Paid(horse) == 1 && pair.Checks(horse).Length == 1, "mount acted while unable");
+            horse.Descriptor.State.RemoveCondition(UnitCondition.CantAct);
+            blocked = false;
             yield return GameFrames(50);
             pair.Mark("new field in the same activation");
-            CheckHorsePayment(pair, 1, true, true);
+            CheckHorsePayment(pair, 1, true, true, riderSpent: true);
             Expect(stage.Fields.Single() != original && pair.Paid(horse) == 2 && pair.Checks(horse).Length == 2 &&
-                !horse.HasStandardAction() && pair.Rider.HasStandardAction() && OnUnit(horse, stage.Held) == null &&
+                !horse.HasStandardAction() && !pair.Rider.HasStandardAction() && OnUnit(horse, stage.Held) == null &&
                 pair.Strikes(horse) == 0, "the new grip reused the stale command or lost the unspent action");
         }
 
@@ -501,10 +540,7 @@ namespace KmgLoaderCompatHarness
                     row["afterChoice"] = keep.IsOn;
                     Expect((bool)row["beforeChoice"] && !keep.IsOn, "rider could not opt out on this hold");
                 };
-                stage.Book.Rest();
-                TentacleTrace.FieldSeeds.Enqueue(Seed(10));
-                Rulebook.Trigger(new RuleCastSpell(stage.Book.GetMemorizedSpells(4).First(value =>
-                    value.Spell != null && ReferenceEquals(value.Spell.Blueprint, stage.Spell)).Spell, new TargetWrapper(stage.Centre)));
+                PlaceHazard(stage);
                 Game.Instance.IsPaused = false;
                 yield return FieldStarts(stage, 1);
                 pair.Mark("real-time grip");
@@ -583,7 +619,7 @@ namespace KmgLoaderCompatHarness
                 label + ": check KMC movement or charge availability");
         }
 
-        private void CheckHorsePayment(RiddenPair pair, int index, bool success, bool turns)
+        private void CheckHorsePayment(RiddenPair pair, int index, bool success, bool turns, bool riderSpent = false)
         {
             var actor = pair.Horse;
             var checks = pair.Checks(actor);
@@ -604,10 +640,10 @@ namespace KmgLoaderCompatHarness
                 "horse check, grant or standard payment mismatch " + index);
             if (turns && start != null)
                 Expect((bool)start["addressable"] && (string)start["partner"] == actor.UniqueId &&
-                    (string)start["turn"] == pair.Rider.UniqueId && (string)start["status"] == "Preparing" &&
-                    (bool)start["rider"]["hasStandard"] && (bool)paid["rider"]["hasStandard"] &&
+                    (string)start["turn"] == pair.Rider.UniqueId && (string)start["status"] == (riderSpent ? "Acting" : "Preparing") &&
+                    (bool)start["rider"]["hasStandard"] == !riderSpent && (bool)paid["rider"]["hasStandard"] == !riderSpent &&
                     (long)start["sequence"] == (long)paid["sequence"] && (long)start["pair"] == (long)paid["pair"],
-                    "escape lacked the exact idle rider activation " + index);
+                    "escape lacked the expected shared activation or changed the rider's budget " + index);
         }
     }
 }
