@@ -256,6 +256,75 @@ All sessions E38c–g and E41–45 used the same development ZIP, with the obser
 record. Each lease completed, including the failed checks. Steam Cloud was disabled, the installation
 and 95 protected saves were unchanged and registry readback verified without recovery.
 
+### Performance and access
+
+[E46](../docs/evidence/black-tentacles/load-access.json) used standalone `ba496071f`. Load (130 s)
+and access (71 s) passed in 217.8 s including restoration. Across 300 frames per sample and 27 units,
+the measured methods averaged 0.0105, 1.0563 and 3.2421 ms per frame for zero, one and three fields.
+These are timings on one machine. There were no live views, meshes, materials or field objects after
+three or eight casts. The same two textures remained. The view left the game dice untouched.
+The level 4 scroll had one charge, caster level 7 and a price of 700. The Conjuration list had one
+entry at level 4. This check covers availability. Earlier scroll purchase and learning retain their
+original evidence.
+
+### Mounted persistence
+
+[E47a](../docs/evidence/black-tentacles/mounted-save-setup.json) used `62c210d04`. The wizard
+could not prepare the spell (75 s FAIL). No save was created. The runner blocked the dependent launch
+and restored in 91.8 s total. [E47b](../docs/evidence/black-tentacles/mounted-save.json) used
+`7209b196e` and brought the spellbook up to the required level. Save and cold load each passed in
+79 s (174.6 s total). In exploration a rider and KMC horse were caught in the area. Only the horse was
+held. It automatically failed an escape on 1. The game allowed a save. The second process loaded that
+specific save with its clock initially held. The actor identities, field, grip, attempt timestamp and
+next pulse matched exactly. KMC restored the pair itself. One retry succeeded 6.035 game seconds after
+the failure. Outside combat the check is throttled by elapsed game time. The command's price callback
+left the standard cooldown at zero.
+
+### Ground orders after escape
+
+| Record | Observer | Fresh process | Total |
+|---|---|---|---|
+| [E48a](../docs/evidence/black-tentacles/mounted-ordinary.json) | `62c210d04` | Ordinary 97 s FAIL | 114.1 s |
+| [E48b](../docs/evidence/black-tentacles/mounted-after-spell.json) | `62c210d04` | Delayed 119 s FAIL | 136.9 s |
+| [E48c](../docs/evidence/black-tentacles/mounted-idle-order.json) | `7209b196e` | Idle rider 104 s FAIL | 121 s |
+| [E48d](../docs/evidence/black-tentacles/mounted-opening.json) | `1e84aba23` | Ordinary 92 s PASS | 109.2 s |
+| [E48e](../docs/evidence/black-tentacles/mounted-travel.json) | `1e84aba23` | Delayed 111 s PASS | 128.1 s |
+| [E48f](../docs/evidence/black-tentacles/mounted-regrab.json) | `1e84aba23` | Recapture 108 s FAIL | 125 s |
+| [E48g](../docs/evidence/black-tentacles/mounted-clock.json) | `2e56d4952` | Rider clock 99 s FAIL | 116.2 s |
+| [E48h](../docs/evidence/black-tentacles/mounted-stall.json) | `baa6eafa0` | Pending order 107 s FAIL | 123.7 s |
+
+In E48a and E48b the rider cast Magic Missile and the pair stood on difficult terrain. The same rider-selected 2 m
+order on the navigation mesh was within the displayed native ranges (rider 2.286 m, horse 7.62 m).
+Neither body moved. KMC returned `WrongActionState` and said the mount had no movement available
+in this paired activation. In E48a a natural 1 missed both actors and the horse still had its standard.
+In E48b the horse paid to escape and the rider had spent a standard too. The refusal thus occurred
+even without a grapple. The engine's rider turn reports CanMove false after the rider has acted.
+The separate KMC decision also checks its own movement allocation. The range alone cannot establish
+that a mounted ground order will be accepted.
+
+E48c repeated with a free rider who had issued no order on the new turn. The rider had 3.048 m
+left and CanMove was true. KMC still refused. In E48d even an untouched shared activation before
+the first spell had the same refusal. The mount's allocation showed Prepared false and zero time
+used. [CanMovePairedMount](https://github.com/howardreith/KingmakerMountedCombat/blob/v0.2.22/src/KingmakerMountedCombat/Integration/PairedActivationLifecycle.cs#L132-L148)
+requires granted movement. An unprepared allocation cannot supply it. We have no proof of why
+the fixture had that allocation or of successful movement in turns after escape.
+
+E48d and E48e checked the refusal and required positive travel in the same field in real time.
+Both used the same rider selection and reachable 2 m ground target. The horse and rider moved
+0.669 and 0.890 m by the first sample in E48d and 0.683 and 0.903 m in E48e. In E48e the delayed
+mount also waited for the resumed turn and paid once on failure. Dispel at frame 4825 interrupted
+its next command before it acted. The rider paid for Magic Missile at 4887. The horse waited while
+unable to act and paid once on recovery in a new field.
+
+E48f had a different outcome. After the second turn's paid escape the next pulse was due when the
+game returned to real time. The same field caught the horse again at frame 4609, before the move at
+4624. The order stayed pending. At 4925 the horse could act and had both its standard and Escape
+Grapple available. No new escape had occurred. E48g caught a mistaken assumption about the rider's
+cooldown on the mode switch. E48h compared the clock across the actual click (5.5 s on both sides).
+The same player-issued move was still unstarted 9.872 game seconds later, with the horse ready but
+held. The mount scheduler waited for an order that required the hold to end. This is a product
+failure on `bt-fix-14`. Neither the movement rules nor the conditions for being in the field changed.
+
 ## Fresh orders during a hold
 
 Round 10 verified R9-F1 on `1b2ee12d6` and reopened BT09 and BT36. E26 reproduced both fresh-order

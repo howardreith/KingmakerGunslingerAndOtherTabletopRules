@@ -1,0 +1,84 @@
+{
+  "session": "20261221T074701Z-umm-0.31.1-black-tentacles-load-proof",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "58ba13cd6d4e5616ea1db6675142016cdb384580374ff63495d75e7ff652c506",
+  "observer": "ba496071fa9bd3d3d168ba4ed8a7133594cfb431",
+  "manifest": "c6fff2d1c7f09b179e5ea7c61683f4062d29f76fc811a01fb102c1d153268431",
+  "summary": "0c7856b090c744bf7460f42a0167794575b8c79aef9d2ea348befa5eba6be797",
+  "lease": "b177ee8d3a4bdc6b9b8441f3bea743e025a0cb00dcdf8ba488ddcb13034575da",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-load",
+      "verdict": "PASS",
+      "identity": "37a66e7aedbdbbac8927b5b14d4ba8b3447a8dd8d441fcd3feede7378f2eab28",
+      "observation": "d24ba071ba16011ffd182bcae16e37f129577da29a48422075b9c5ea95f7752a",
+      "steps": ["kmgDeedLifecycle[black-tentacles-load](blackTentaclesCombat)"],
+      "seconds": 130,
+      "isolated": true,
+      "load": {
+        "units": 27,
+        "with0": {"frames": 300, "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0083, "BlackTentaclesRuntime.Tick": 0.0022, "totalMsPerFrame": 0.0105, "held": 0},
+        "with1": {
+          "frames": 300,
+          "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0119,
+          "BlackTentaclesRuntime.Tick": 0.1702,
+          "BlackTentaclesView.LateUpdate": 0.8742,
+          "totalMsPerFrame": 1.0563,
+          "held": 2
+        },
+        "with3": {
+          "frames": 300,
+          "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0137,
+          "BlackTentaclesRuntime.Tick": 0.9067,
+          "BlackTentaclesView.LateUpdate": 2.3217,
+          "totalMsPerFrame": 3.2421,
+          "held": 5
+        },
+        "leftAfterThree": {"meshes": 0, "materials": 0, "textures": 2, "objects": 0, "views": 0},
+        "leftAfterEight": {"meshes": 0, "materials": 0, "textures": 2, "objects": 0, "views": 0},
+        "diceUntouchedByTheLook": true
+      }
+    },
+    {
+      "label": "02-black-tentacles-access",
+      "verdict": "PASS",
+      "identity": "b03a298d8829e2aa9e36dae11f7f850611dfec38709819570698026db7b504c2",
+      "observation": "71fc6b288ed825a91143043d030cf4ec82711987232d82b2059dbf6c7f65c1c0",
+      "steps": ["kmgDeedLifecycle[black-tentacles-access](blackTentaclesCombat)"],
+      "seconds": 71,
+      "isolated": true,
+      "access": {
+        "scroll": {"name": "Scroll of Black Tentacles", "cost": 700, "casterLevel": 7, "charges": 1, "spellLevel": 4, "weight": 0.2, "ability": true, "type": "Scroll"},
+        "open": true,
+        "numberOfLists": 18,
+        "level4": [
+          {"list": "MagusSpellList", "level": 4, "copies": 1, "classes": "MagusClass,EldritchScionClass", "school": null},
+          {"list": "ThassilonianAbjurationSpellList", "level": 4, "copies": 1, "classes": null, "school": "not Evocation/Necromancy"},
+          {"list": "ThassilonianConjurationSpellList", "level": 4, "copies": 1, "classes": null, "school": "not Evocation/Illusion"},
+          {"list": "ThassilonianEnchantmentSpellList", "level": 4, "copies": 1, "classes": null, "school": "not Necromancy/Transmutation"},
+          {"list": "ThassilonianNecromancySpellList", "level": 4, "copies": 1, "classes": null, "school": "not Abjuration/Enchantment"},
+          {"list": "ThassilonianTransmutationSpellList", "level": 4, "copies": 1, "classes": null, "school": "not Enchantment/Illusion"},
+          {"list": "WizardConjurationSpellList", "level": 4, "copies": 1, "classes": null, "school": "Conjuration/None"},
+          {"list": "WizardSpellList", "level": 4, "copies": 1, "classes": "AberrationClass,RogueClass,SorcererClass,WizardClass", "school": null}
+        ],
+        "stockRows": 1
+      }
+    }
+  ],
+  "secondsFromLog": 217.8,
+  "mods": {},
+  "loader": "umm-0.31.1"
+}
