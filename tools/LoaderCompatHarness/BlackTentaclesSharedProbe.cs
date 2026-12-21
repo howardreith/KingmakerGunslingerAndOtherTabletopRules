@@ -277,6 +277,14 @@ namespace KmgLoaderCompatHarness
             Expect((bool)probe["sharedAbsent"] && (bool)probe["offered"] && (bool)probe["sameStatus"] &&
                 (bool)probe["otherUnaffected"], "losing the shared grant did not isolate the fallback to that caster");
             if (fallback == null) yield break;
+            var instruction = "If you don't have " + shared.Name + ", use " + fallback.Blueprint.Name + ".";
+            probe["availableCommand"] = fallback.Blueprint.Name;
+            probe["statusInstructions"] = OnUnit(stage.Caster, stage.Control)?.Blueprint.Description;
+            probe["spellInstructions"] = stage.Spell.Description;
+            Expect(fallback.Blueprint.Name == "Dismiss Black Tentacles" && shared.Name == "Dismiss Spell" &&
+                ((string)probe["statusInstructions"])?.Contains(instruction) == true &&
+                ((string)probe["spellInstructions"])?.Contains(instruction) == true,
+                "the active control status or spell description omitted the caster's available dismissal");
             Ready(stage.Caster);
             var point = FreeGround(stage, new[] { field }, new AreaEffectEntityData[0]);
             var command = new UnitUseAbility(fallback.Data, new TargetWrapper(point));

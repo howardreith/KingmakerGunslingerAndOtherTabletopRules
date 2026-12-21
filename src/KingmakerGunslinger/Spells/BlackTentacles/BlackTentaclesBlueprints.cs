@@ -46,6 +46,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             // Call of the Wild's general command, where it exists, or this spell's own.
             bool shared = BlackTentaclesControl.SharedDismissal != null;
             string command = shared ? "Dismiss Spell" : "Dismiss Black Tentacles";
+            // The provider can be present while this caster lacks its grant.
+            string fallback = shared ? " If you don't have Dismiss Spell, use Dismiss Black Tentacles." : "";
             var set = new BlackTentaclesBlueprintSet();
             set.Terrain = registry.Register(Prefix + "Terrain", () => Buff("Terrain", "Black Tentacles - Difficult Terrain",
                 "Writhing tentacles cover this ground. Moving through it costs twice as much.", icon,
@@ -60,7 +62,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             set.KeepStruggling = registry.Register(Prefix + "KeepStruggling", () => CreateKeepStruggling(icon, set.StruggleMode));
             set.Dismiss = registry.Register(Prefix + "Dismiss", () => CreateDismiss(dismissal));
             set.Control = registry.Register(Prefix + "Control", () => Buff("Control", "Black Tentacles",
-                "Your Black Tentacles are still out. This shows when the last of them ends. Use " + command + " to end one sooner.",
+                "Your Black Tentacles are still out. This shows when the last of them ends. Use " + command + " to end one sooner." + fallback,
                 icon, shared ? (BlueprintComponent)Component<BlackTentaclesFallback>() : Grant(set.Dismiss)));
             set.Held = registry.Register(Prefix + "Held", () => Buff("Held", "Held by Black Tentacles",
                 "You can't move, use two-handed weapons, reload a firearm, fight with two weapons or make attacks of opportunity. Casting a spell takes a " +
@@ -72,7 +74,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 Stat(StatType.AdditionalAttackBonus, BlackTentaclesRules.AttackPenalty),
                 Component<BlackTentaclesHold>(), Grant(set.BreakFree, set.KeepStruggling)));
             set.Area = registry.Register(Prefix + "Area", CreateArea);
-            set.Spell = registry.Register(Prefix + "Spell", () => CreateSpell(icon, set.Area, command));
+            set.Spell = registry.Register(Prefix + "Spell", () => CreateSpell(icon, set.Area, command, fallback));
             set.Scroll = registry.Register(Prefix + "Scroll", () => BlackTentaclesAccess.CreateScroll(library, set.Spell, icon));
             return set;
         }
@@ -93,7 +95,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return area;
         }
 
-        private static BlueprintAbility CreateSpell(Sprite icon, BlueprintAbilityAreaEffect area, string dismissal)
+        private static BlueprintAbility CreateSpell(Sprite icon, BlueprintAbilityAreaEffect area, string dismissal, string fallback)
         {
             BlueprintAbility spell = Ability("Spell", AbilityType.Spell, AbilityRange.Medium);
             spell.CanTargetPoint = true;
@@ -120,7 +122,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 "One d20 + your caster level + 5 is compared with each creature's Combat Maneuver Defense, with another +5 against a " +
                 "creature already held. Each success deals 1d6 + 4 damage and holds the creature in place. A held creature can spend " +
                 "a standard action to break free with a grapple or Mobility check of at least 15 + your caster level. It can be grabbed " +
-                "again if it stays. You can end the spell early with " + dismissal + ".", icon);
+                "again if it stays. You can end the spell early with " + dismissal + "." + fallback, icon);
         }
 
         private static BlueprintAbility CreateBreakFree(Sprite icon)
