@@ -42,7 +42,71 @@ and each lease completed without recovery.
 | [E34b](../docs/evidence/black-tentacles/mounted-turn-wait.json) | `9c85c8f3f` | 147 / 172.5 s | FAIL. Mounting before spawning the foe succeeded. No usable wizard turn arrived before timeout. |
 
 E34b confirmed an attached horse with both brains active and a hostile 1.5 m away. Neither run reached a grapple.
-The next observer joins the entire combat roster before activating turns and records transitions including the UI wait.
+The next observer joined the entire combat roster before activating turns and recorded transitions including the UI wait.
+
+### Whose action was spent
+
+These runs reused `bt-fix-14` and the paired profile above. The KMC DLL SHA-256 was
+`ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074`.
+The guarded loader sessions used fresh processes for each scene. The times include restoration in the last column.
+Every session here and in E39a completed with verified registry restoration, unchanged installation and 95 protected
+saves, Steam Cloud disabled and no recovery required. The standalone profile loaded KMG and the observer alone.
+
+| Record | Observer | Processes in order | Session |
+|---|---|---|---|
+| [E35](../docs/evidence/black-tentacles/mounted-first-action.json) | `b92e1176e` | Idle rider 103 s PASS | 124.3 s |
+| [E36](../docs/evidence/black-tentacles/mounted-real-time.json) | `962bc3b1f` | Real time 107 s PASS | 127 s |
+| [E37](../docs/evidence/black-tentacles/mounted-independent.json) | `962bc3b1f` | Both 103 s, rider 87 s, unmounted 87 s PASS | 293.9 s |
+| [E38a](../docs/evidence/black-tentacles/mounted-delay-refusal.json) | `962bc3b1f` | Delay 91 s FAIL, committed swing 90 s PASS, switch 84 s PASS | 282.5 s |
+
+The records give each actor a role and each field and command a local number. Column names follow the launch rows.
+The two budget arrays give standard and move cooldowns in seconds, grip generation, ordinary strikes, prior escape
+payments and the actor's movement, action and switch states. Each resolved check is matched to the same actor and grip,
+one self-command, one act and one native payment. The command result says whether the ability ran.
+The separate `Success` value says whether the roll beat the defense. The fixtures chose the dice and adjusted CMD to
+isolate each combination of grips. The mount kept its own brain and received no escape order from the observer.
+
+- **E35.** A single 10 caught the horse and missed the rider. On shared activations 1 and 2 the rider was still in
+  Preparing when the horse rolled 1 then 20 against 22. Each time only the horse went from zero to six seconds.
+  No mount strike occurred. Auto-end was on. After the failure the rider made a separate paid sword attack.
+  Only the horse faced maintenance on the next field roll. It then escaped the same grip.
+- **E36.** The two fields each produced a failed then successful horse escape. The intervals were 5.989, 6.003 and
+  6.003 game seconds. The rider paid for four strikes while the horse contended with the fields, including a second
+  grip with the rider's switch off. The horse resumed melee when free. Both paid for a strike after the fields ended.
+- **E37.** In one field the horse escaped and the rider still had to pay to escape. In the next the rider escaped while
+  the horse stayed caught. Rider-selected movement and charge moved neither body with either partner held. With
+  the horse held, the rider had already paid, limiting that charge control. A free horse attacked beside a held
+  rider. The same kind of horse, caught as an unmounted companion, took no forced action on its ordinary turn.
+- **E38a.** The delay request came after the horse's standard slot held an unstarted command. KMC requires both
+  slots clear. The command then acted and paid in that same frame (5221). No delay was demonstrated. A later
+  dispel at command start canceled that attempt before act, roll or cost. The rider paid for Magic Missile. The
+  newly caught horse waited while unable to act, then paid once out of its own remaining budget. In the second
+  process a swing already in progress finished and cost a standard action. Two fields still produced just one
+  escape on the next activation. In the third process a pause and a switch to real time gave no extra attempt,
+  and a manual dismount left the grip on the horse.
+
+### Terrain and reach
+
+[E39a](../docs/evidence/black-tentacles/flight-flag.json) used standalone `962bc3b1f` for reach (107 s, **FAIL**),
+remainder (136 s, PASS) and crowd (121 s, PASS). The session took 380.1 s including restoration.
+
+With Wings of Air active a natural 20 caught the fighter for 8 damage with no save or terrain attempt. Losing and
+regaining Wings changed only the ground effect. The same grip survived. The unchanged deadline produced one
+ordinary maintenance check 2 ms after it fell due, a 15 for 9 damage. With Freedom of Movement a 20 did no damage
+and established no hold.
+
+Three later assertions failed. The fixture wrote `Buff.IsSuppressed` directly. In 2.1.7b that setter stores a flag
+and `Buff.Deactivate` skips a flagged buff. The native suppression service deactivates the buff first. No terrain
+application reached the fighter during the purported suppression, after Feather Step was removed or at the edge.
+The last assertion conflated terrain with membership. Preview, ability, field and decal all measured **6.096 m**.
+The fighter's body radius was 0.5 m. At 15 cm inside the boundary the field checked, grabbed and damaged the
+fighter, then released on departure. The fresh remainder process independently showed terrain 15 cm inside and
+none 15 cm outside. The failed sequence requires a fresh native suppression and timed expiry check.
+
+The crowd included 20 creatures protected by the Ground descriptor alone. They received zero terrain attempts,
+with two positive controls. The 200-frame sample averaged 0.5223 ms in the field tick and 2.5815 ms across the
+three measured methods. All views and meshes were gone at the end. This measures the whole tick, including
+the immunity query. It does not isolate the query's cost.
 
 ## Fresh orders during a hold
 

@@ -289,8 +289,9 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   creatures the tentacles can reach, also those they then miss, by the same test as the field itself (`BlackTentaclesRuntime.Reaches`).
 - **Preview.** The aiming circle, the field and its edge have one radius, and a creature counts when its body touches the circle. The circle does
   not know walls or storeys: that is the engine's preview for every area spell. The field's own edge is drawn only as high as its floor needs.
-- **Deferred.** The earlier E08 and E12 flight results describe the former rule. The updated probes exercise active Wings,
-  an existing hold, suppressed Wings, Freedom of Movement, Feather Step and a native Manticore. Collect fresh evidence.
+- **Flight evidence.** The earlier E08 and E12 results describe the former rule. [E39a](BLACK-TENTACLES-ACCEPTANCE.md#terrain-and-reach)
+  records an ordinary catch and maintenance with active Wings, and protection from Freedom of Movement. Its direct
+  suppression flag invalidated later terrain observations. Retain those failures separately from native suppression.
   Revisit altitude and optional Kingmaker Flight compatibility after that mod ships. No altitude query or test stand-in remains.
 
 ### Mounted units
@@ -300,10 +301,10 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   the same native action budget. The rider's action, queued orders and repeat switch stay independent. When the pairing
   ends, normal companion behavior resumes. An unmounted companion does not inherit the mounted rule.
 - **Membership.** One field die, independent defenses, damage, maintenance and releases. A successful escape frees only its actor.
-  Test all four hold combinations, including movement and charge through the rider. Do not unseat a rider on a grab.
+  [E35–E37](BLACK-TENTACLES-ACCEPTANCE.md#whose-action-was-spent) cover both release orders. Neither grab unseated the rider.
 - **Integration.** [Mounted Combat 0.2.22](https://github.com/howardreith/KingmakerMountedCombat/blob/v0.2.22/docs/CURRENT-SUPPORT.md#L98-L112)
-  uses a shared activation. The mount has its own budget but no separate initiative turn. Verify escape can be the pair's
-  first action with no rider input, including when a melee target is within reach. Older evidence did not exercise this mod.
+  uses a shared activation. The mount has its own budget and no separate initiative turn. E35 verifies that its escape can
+  be the pair's first action with no rider input, even with a melee target 1.5 m away and automatic end of turn enabled.
 - **Binding (source).** The released 0.2.22 diagnostic assembly has module ID `9b0077eb-746e-4079-a63f-c25a2e83e425`.
   The adapter checks this before accessing the private paired-turn contract. It stays inactive without that assembly
   or with a different build. Ownership comes from the controller for each actor and the exact live relationship.
@@ -315,7 +316,9 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   are checked again before acting. The game charges the action. KMG never writes a rider or mount cooldown.
 - **Melee (source).** The stock attack planner leaves the held horse out of its next strike choice. A committed attack
   finishes normally. The adapter leaves rider eligibility, selection and existing orders to the game and KMC.
-  Verify travel when only the rider is held. Movement ownership alone does not establish whether a held rider can be carried.
+- **Travel.** In E37, selecting the held rider and ordering a move or a charge moved neither body. The free horse still
+  attacked in place. The reverse test followed the rider's own paid escape and cannot isolate the reason charge failed.
+  Travel, dismounting and attack selection remain Mounted Combat responsibilities.
 
 ### Overlapping fields
 

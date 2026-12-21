@@ -37,6 +37,17 @@ If you can't fire your main pistol at all, you can still swing a sword in your o
 
 Enemies that are held and have nothing better to do try to break free too.
 
+## While riding
+
+With **Kingmaker Mounted Combat 0.2.22**, a caught mount automatically spends its own standard action trying to
+escape each turn, even with an enemy in reach. In real time it tries as soon as that action is available.
+You can leave the rider idle. You can also attack, cast or try to escape with the rider's own action.
+Turning off the rider's **Escape Grapple (Auto)** leaves the mount's attempts alone.
+
+If both of you are caught, each has to escape separately. If only the rider is caught, the mount can still attack
+in place. Expect to stay put while either of you is held. Dismounting leaves a caught horse in the tentacles.
+An unmounted companion takes its ordinary turn.
+
 ## Who is safe
 
 - Swarms, incorporeal creatures and anything immune to grapples or combat maneuvers.
