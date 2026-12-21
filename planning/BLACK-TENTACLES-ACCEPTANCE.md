@@ -73,6 +73,10 @@ isolate each combination of grips. The mount kept its own brain and received no 
 - **E36.** The two fields each produced a failed then successful horse escape. The intervals were 5.989, 6.003 and
   6.003 game seconds. The rider paid for four strikes while the horse contended with the fields, including a second
   grip with the rider's switch off. The horse resumed melee when free. Both paid for a strike after the fields ended.
+  On the first click KMC accepted the target before the grip but the rider's command slot was still empty.
+  The horse had zero standard cooldown and could not yet act in combat. On the second click, order 5 was already
+  in the rider's slot at frame 6128. That exact attack survived the grip at 6130, started at 6225 and paid at 6330.
+  The horse had 4.46 seconds left on its standard cooldown at the grab. It began its own escape at 6724.
 - **E37.** In one field the horse escaped and the rider still had to pay to escape. In the next the rider escaped while
   the horse stayed caught. Rider-selected movement and charge moved neither body with either partner held. With
   the horse held, the rider had already paid, limiting that charge control. A free horse attacked beside a held
