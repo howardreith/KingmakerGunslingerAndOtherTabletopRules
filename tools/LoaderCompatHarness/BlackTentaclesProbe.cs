@@ -31,9 +31,9 @@ using UnityEngine;
 namespace KmgLoaderCompatHarness
 {
     /// <summary>
-    /// Passive reader of the Black Tentacles rules: every shared die, check, grab, release and damage event, in order.
+    /// Records every shared die, check, grab, release and damage event, in order.
     /// It can also choose the native generator's seed just before a named roll, so the game's own dice path yields the
-    /// natural the fixture wants. Nothing else is altered.
+    /// natural the fixture wants. Manual scenes can opt out of repeated escape when the hold grants the switch.
     /// </summary>
     internal static partial class TentacleTrace
     {
@@ -48,6 +48,8 @@ namespace KmgLoaderCompatHarness
         /// <summary>Where the mouse is taken to point when the spell asks, whatever the real mouse of this machine does. Null leaves it alone.</summary>
         internal static Vector3? Aim;
         internal static readonly List<string> Messages = new List<string>();
+        internal static Action<string, JObject> OnNewHold;
+        internal static BlueprintBuff WatchedTerrain;
         private static HarmonyInstance harmony;
         private static readonly List<MethodInfo> Patched = new List<MethodInfo>();
         private static int defense;
@@ -96,6 +98,7 @@ namespace KmgLoaderCompatHarness
             patch(typeof(Kingmaker.RuleSystem.Rules.RuleCalculateCMD), "OnTrigger", null, "AfterDefenseRule");
             patch(world, "Check", "BeforeCheck", "AfterCheck");
             patch(world, "Grab", null, "AfterGrab");
+            patch(world, "Attach", "BeforeAttach", null);
             patch(world, "Tighten", null, "AfterTighten");
             patch(world, "Release", null, "AfterRelease");
             patch(world, "Damage", null, "AfterDamage");
@@ -164,6 +167,8 @@ namespace KmgLoaderCompatHarness
 
         internal static void Remove()
         {
+            OnNewHold = null;
+            WatchedTerrain = null;
             Attack = null;
             HasHold = null;
             WatchPistols = null;
@@ -250,11 +255,16 @@ namespace KmgLoaderCompatHarness
             if (defense != int.MinValue) { row["cmd"] = defense; row["attacker"] = defenseAttacker; }
             row["success"] = __result;
         }
+        private static void BeforeAttach(BlueprintBuff __0, UnitEntityData __1)
+        {
+            if (ReferenceEquals(__0, WatchedTerrain)) Add("terrain-attempt", null, __1.UniqueId);
+        }
         private static void AfterGrab(object __0, string __1, int __2, bool __result)
         {
             JObject row = Add("grab", __0, __1);
             row["generation"] = __2;
             row["applied"] = __result;
+            if (__result && OnNewHold != null) OnNewHold(__1, row);
             if (Attack != null && __1 == Attack.Executor.UniqueId) MarkStrike(row);
         }
         private static void AfterTighten(object __0, string __1) { Add("tighten", __0, __1); }

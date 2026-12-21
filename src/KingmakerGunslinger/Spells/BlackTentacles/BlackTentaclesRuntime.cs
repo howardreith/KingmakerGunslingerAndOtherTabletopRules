@@ -53,6 +53,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         // Areas whose view could not be built. They are not tried again on every tick.
         private static readonly ConditionalWeakTable<AreaEffectEntityData, object> Undrawn =
             new ConditionalWeakTable<AreaEffectEntityData, object>();
+        private static readonly ConditionalWeakTable<AreaEffectEntityData, TentacleTerrainRefusals> TerrainRefusals =
+            new ConditionalWeakTable<AreaEffectEntityData, TentacleTerrainRefusals>();
         private static bool s_faultReported;
 
         internal static BlackTentaclesBlueprintSet Blueprints { get; set; }
@@ -171,14 +173,14 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
         /// <summary>
         /// Whether the tentacles can reach this creature where it stands: inside the circle by its body, on the same storey, with
-        /// nothing solid in between, not in the air and not out of the game's reach. Null while the engine is still building it.
+        /// nothing solid in between. Flight affects the ground penalty only. Null while the engine is still building the creature.
         /// </summary>
         internal static bool? Reaches(AreaEffectEntityData area, UnitEntityData unit)
         {
             if (area.View == null || area.View.Shape == null) return null;
             if (!unit.IsInGame) return false;
             if (unit.View == null) return null;
-            if (unit.Descriptor.State.IsDead || BlackTentaclesFlight.Airborne(unit)) return false;
+            if (unit.Descriptor.State.IsDead) return false;
             if (!area.View.Shape.Contains(unit.Position, unit.View.Corpulence) ||
                 UnitCommand.CommandTargetUntargetable(area, unit)) return false;
             UnityEngine.Vector3 centre = area.View.transform.position;
@@ -400,7 +402,11 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             public bool Check(TentacleField field, string id, int die, bool maintaining)
             {
                 UnitEntityData unit = _units[id];
-                if (CannotBeHeld(unit)) return false;
+                if (CannotBeHeld(unit))
+                {
+                    Say(unit.CharacterName + " is immune to the Black Tentacles' grapple.");
+                    return false;
+                }
                 int bonus = maintaining ? BlackTentaclesRules.MaintainBonus(field.CasterLevel)
                     : BlackTentaclesRules.CatchBonus(field.CasterLevel);
                 int defense = Defense(_areas[field.Id], unit, maintaining);
@@ -545,6 +551,14 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     BlackTentaclesControl.StruggleAutomatically(unit);
             }
 
+            // Only the terrain buff carries Ground. Checking the spell itself would miss the immunity.
+            // Neither this probe nor a failed application changes membership, CMD, or an existing hold.
+            private static bool RejectsGroundBuff(UnitEntityData unit, AreaEffectEntityData area)
+            {
+                var terrain = new MechanicsContext(CasterOf(area), unit.Descriptor, Blueprints.Terrain, area.Context, new TargetWrapper(unit));
+                return SummonDescriptorImmunity.IsImmune(unit, terrain);
+            }
+
             /// <summary>One difficult-terrain contribution per field and resident, separate from every hold.</summary>
             internal void ReconcileTerrain()
             {
@@ -555,9 +569,23 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     foreach (TentacleField field in _fields)
                     {
                         Buff own = current.FirstOrDefault(buff => buff.SourceAreaEffectId == field.Id);
-                        bool needed = !Ended(field) && field.IsResident(id);
-                        if (needed && own == null) Attach(Blueprints.Terrain, unit, _areas[field.Id]);
-                        else if (!needed && own != null) own.Remove();
+                        // Active Wings of Air and Feather Step can begin or end without moving. Check even
+                        // while this field owns a slow. Never drop membership or the hold for a terrain change.
+                        bool needed = !Ended(field) && field.IsResident(id) &&
+                            !unit.Descriptor.State.HasConditionImmunity(UnitCondition.DifficultTerrain);
+                        AreaEffectEntityData area = _areas[field.Id];
+                        TentacleTerrainRefusals refused;
+                        TerrainRefusals.TryGetValue(area, out refused);
+                        if (!needed || own != null)
+                        {
+                            if (refused != null) refused.Forget(id);
+                            if (!needed && own != null) own.Remove();
+                            continue;
+                        }
+                        if (refused != null && refused.AlreadyRefused(id, field.Round)) continue;
+                        if (RejectsGroundBuff(unit, area)) continue;
+                        if (Attach(Blueprints.Terrain, unit, area) == null)
+                            TerrainRefusals.GetOrCreateValue(area).Refused(id, field.Round);
                     }
                 }
             }

@@ -53,7 +53,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             set.BreakFree = registry.Register(Prefix + "BreakFree", () => CreateBreakFree(icon));
             set.StruggleMode = registry.Register(Prefix + "KeepStruggling.Buff", () =>
             {
-                BlueprintBuff marker = Buff("KeepStruggling.Buff", "Keep Breaking Free", "Uses Break Free whenever it can.", icon);
+                BlueprintBuff marker = Buff("KeepStruggling.Buff", "Escape Grapple (Auto)", "Uses Escape Grapple in real time.", icon);
                 BlueprintUnitFactAccess.HideBuffInUi(marker);
                 return marker;
             });
@@ -66,7 +66,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 "You can't move, use two-handed weapons, reload a firearm, fight with two weapons or make attacks of opportunity. Casting a spell takes a " +
                 "concentration check (DC 15 + the tentacles' caster level + the spell's level). You take -4 Dexterity and -2 on attack rolls and on combat " +
                 "maneuvers other than grapples. The tentacles squeeze again at the start of each of their caster's turns. " +
-                "Use Break Free to try to escape.", icon,
+                "Use Escape Grapple to try to break free.", icon,
                 Condition(UnitCondition.CantMove), Condition(UnitCondition.DisableAttacksOfOpportunity),
                 Stat(StatType.Dexterity, BlackTentaclesRules.DexterityPenalty),
                 Stat(StatType.AdditionalAttackBonus, BlackTentaclesRules.AttackPenalty),
@@ -116,6 +116,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return Describe(spell, "Spell", "Black Tentacles",
                 "Black tentacles fill a 20-foot radius with difficult terrain. They try to grapple every creature in the area, " +
                 "including your allies, when you cast the spell, at the start of each of your turns and whenever a creature enters.\n" +
+                "Flying creatures ignore the difficult terrain but can still be grabbed. " +
                 "One d20 + your caster level + 5 is compared with each creature's Combat Maneuver Defense, with another +5 against a " +
                 "creature already held. Each success deals 1d6 + 4 damage and holds the creature in place. A held creature can spend " +
                 "a standard action to break free with a grapple or Mobility check of at least 15 + your caster level. It can be grabbed " +
@@ -134,8 +135,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             ability.LocalizedSavingThrow = LocalizationService.Create(Prefix + "BreakFree.SavingThrow", "");
             ability.ComponentsArray = new BlueprintComponent[] {
                 Component<BlackTentaclesHeldChecker>(), Run(ScriptableObject.CreateInstance<BlackTentaclesBreakFree>()) };
-            return Describe(ability, "BreakFree", "Break Free",
-                "Spend a standard action to escape the Black Tentacles. You need at least 15 + the spell's caster level on a grapple " +
+            return Describe(ability, "BreakFree", "Escape Grapple",
+                "Spend a standard action to try to break a grapple. Against Black Tentacles, you need at least 15 + the spell's caster level on a grapple " +
                 "check or a Mobility check, whichever gives you the better chance. If you succeed, you can still move this turn, but the " +
                 "ground stays difficult terrain.", icon);
         }
@@ -147,13 +148,16 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             toggle.Buff = mode;
             toggle.Group = ActivatableAbilityGroup.None;
             toggle.WeightInGroup = 1;
+            // A newly granted switch starts on. The player can turn it off for this hold. Only the real-time
+            // scheduler uses it, and it never occupies the player's autocast slot.
+            toggle.IsOnByDefault = true;
             toggle.ActivationType = AbilityActivationType.Immediately;
             toggle.DeactivateImmediately = true;
             toggle.ComponentsArray = Array.Empty<BlueprintComponent>();
             toggle.ResourceAssetIds = Array.Empty<string>();
-            return Describe(toggle, "KeepStruggling", "Keep Breaking Free",
-                "In real time, use Break Free each time you have a standard action and no other attack or spell ordered. It switches off when " +
-                "you are free. In turn-based combat you always choose for yourself.", icon);
+            return Describe(toggle, "KeepStruggling", "Escape Grapple (Auto)",
+                "In real time, try to escape whenever you have a standard action. Your attack and spell orders come first. " +
+                "This starts on each time you are grabbed. Turn it off to save your action. In turn-based combat you choose every attempt.", icon);
         }
 
         private static BlueprintAbility CreateDismiss(Sprite icon)

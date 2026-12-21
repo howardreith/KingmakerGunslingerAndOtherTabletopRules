@@ -488,6 +488,48 @@ namespace KmgLoaderCompatHarness
 
         // ---- R6-F5 and F6: who is in reach, and who is told that the spell was aimed at them ------------------------------------
 
+        // Owner playtest. Count native application attempts, since a permanently absent buff can also
+        // mean hundreds of refusals. A grounded ally in the same field proves that the counter works.
+        private IEnumerable<object> TentacleManticore(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["manticore"] = row;
+            stage.Foe.Position = stage.Centre - stage.Away * 12f;
+            UnitEntityData beast = SpawnKind(stage, unit => unit.name.IndexOf("Manticore", StringComparison.OrdinalIgnoreCase) >= 0,
+                stage.Centre + stage.Away * 2.5f);
+            Expect(beast != null, "the fixture needs a native hostile Manticore");
+            if (beast == null) yield break;
+            yield return Running("the Manticore", () => beast.IsInState && beast.View != null, 20);
+            beast.Stats.HitPoints.BaseValue = 500;
+            row["blueprint"] = beast.Blueprint.name;
+            row["guid"] = beast.Blueprint.AssetGuid;
+            TentacleTrace.WatchedTerrain = stage.Terrain;
+            TentacleWitness witness = OwnWitness();
+            foreach (object wait in CastTentacles(stage, stage.Centre, 1)) yield return wait;
+            yield return GameFrames(30);
+            row["miss"] = OnUnit(beast, stage.Held) == null && Dealt(beast) == 0;
+            row["groundControl"] = TraceCount("terrain-attempt", stage.Main);
+            Expect((int)row["groundControl"] == 1 && OnUnit(stage.Main, stage.Terrain) != null, "no positive control for terrain applications");
+            Expect((bool)row["miss"] && TraceCount("check", beast) == 1 && beast.Descriptor.State.CanMove,
+                "the first roll did not miss a mobile Manticore");
+            yield return NextPulse(stage, 20);
+            yield return GameFrames(5);
+            var checks = TentacleTrace.Events.Where(value => (string)value["event"] == "check" && (string)value["unit"] == beast.UniqueId).ToArray();
+            row["attempts"] = TraceCount("terrain-attempt", beast);
+            row["held"] = OnUnit(beast, stage.Held) != null;
+            row["damage"] = Dealt(beast);
+            row["slowed"] = beast.Descriptor.State.HasCondition(UnitCondition.DifficultTerrain);
+            row["saves"] = witness.Saves.Count(id => id == beast.UniqueId);
+            Expect(checks.Length == 2 && checks.All(value => value["cmd"] != null) &&
+                (int)checks[0]["dieUsed"] == 1 && !(bool)checks[0]["success"] && (int)checks[1]["dieUsed"] == 20 && (bool)checks[1]["success"] &&
+                (bool)row["held"] && (int)row["damage"] >= 5 && (int)row["saves"] == 0,
+                "the Manticore must be checked against CMD, missed, then caught and damaged without a save");
+            Expect((int)row["attempts"] == 0 && !(bool)row["slowed"] && OnUnit(beast, stage.Terrain) == null,
+                "the Manticore was slowed or the game was asked to apply an immune ground effect");
+            yield return FieldsEnd(stage);
+            Expect(OnUnit(beast, stage.Held) == null && beast.Descriptor.State.CanMove, "the Manticore stayed held after the field ended");
+        }
+
         private IEnumerable<object> TentacleReach(TentacleStage stage)
         {
             var row = new JObject();
@@ -497,7 +539,7 @@ namespace KmgLoaderCompatHarness
             Vector3 outside = stage.Centre - stage.Away * 12f;
             foe.Position = outside - stage.Away * 1.5f;
 
-            // Wings of Air: the project's own mechanical flight.
+            // Flight changes terrain only. On the same tile the held creature stays in the same grip.
             var flight = new JObject();
             row["flight"] = flight;
             var wings = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>((string)Product("KingmakerGunslinger.ElementalRaces.AerialObserverFlightContract").GetField("CarrierGuid", Any).GetValue(null));
@@ -505,18 +547,60 @@ namespace KmgLoaderCompatHarness
             Buff carrier = main.Descriptor.AddBuff(wings, main, TimeSpan.FromMinutes(5));
             tentacles.Own("wings", () => { Buff left = OnUnit(main, wings); if (left != null) left.Remove(); });
             yield return Running("the wings", WaitSeconds(0.3), 10);
+            Expect(carrier != null && carrier.IsTurnedOn && !carrier.IsSuppressed, "the test requires active Wings of Air");
+            if (carrier == null) yield break;
+            TentacleTrace.WatchedTerrain = stage.Terrain;
             witness.Clear();
             int checks = TraceCount("check", main), damage = main.Damage;
             foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
-            flight["active"] = new JObject { ["carrier"] = wings.name, ["checks"] = TraceCount("check", main) - checks, ["held"] = OnUnit(main, stage.Held) != null, ["terrain"] = OnUnit(main, stage.Terrain) != null, ["damage"] = main.Damage - damage, ["aimedAt"] = witness.AimedAt.Contains(main.UniqueId), ["canMove"] = main.Descriptor.State.CanMove };
-            Expect((int)flight["active"]["checks"] == 0 && !(bool)flight["active"]["held"] && !(bool)flight["active"]["terrain"] && (int)flight["active"]["damage"] == 0 && !(bool)flight["active"]["aimedAt"], "a creature flying by Wings of Air was reached");
+            Buff grip = OnUnit(main, stage.Held);
+            int dice = TraceCount("field-die", null), damageAfterGrab = main.Damage;
+            flight["active"] = new JObject
+            {
+                ["carrier"] = wings.name, ["checks"] = TraceCount("check", main) - checks, ["held"] = grip != null,
+                ["terrain"] = OnUnit(main, stage.Terrain) != null, ["damage"] = main.Damage - damage,
+                ["aimedAt"] = witness.AimedAt.Contains(main.UniqueId), ["saves"] = witness.Saves.Count(id => id == main.UniqueId),
+                ["attempts"] = TraceCount("terrain-attempt", main), ["canMove"] = main.Descriptor.State.CanMove
+            };
+            Expect((int)flight["active"]["checks"] == 1 && grip != null && !main.Descriptor.State.CanMove &&
+                (int)flight["active"]["damage"] >= 5 && (bool)flight["active"]["aimedAt"] && (int)flight["active"]["saves"] == 0 &&
+                !(bool)flight["active"]["terrain"] && (int)flight["active"]["attempts"] == 0,
+                "Wings of Air must ignore difficult terrain and remain subject to the grapple");
             carrier.Remove();
-            int dice = TraceCount("field-die", null);
-            yield return Running("the landing", () => TraceCount("check", main) > checks, 3);
             yield return GameFrames(5);
-            flight["landing"] = new JObject { ["checks"] = TraceCount("check", main) - checks, ["newDice"] = TraceCount("field-die", null) - dice, ["held"] = OnUnit(main, stage.Held) != null };
-            Expect((int)flight["landing"]["checks"] == 1 && (int)flight["landing"]["newDice"] == 0 && (bool)flight["landing"]["held"], "losing the flight was not exactly one entry on the round's own die");
+            flight["lost"] = new JObject
+            {
+                ["sameHold"] = ReferenceEquals(grip, OnUnit(main, stage.Held)), ["terrain"] = OnUnit(main, stage.Terrain) != null,
+                ["checks"] = TraceCount("check", main) - checks, ["newDice"] = TraceCount("field-die", null) - dice
+            };
+            Expect((bool)flight["lost"]["sameHold"] && (bool)flight["lost"]["terrain"] &&
+                (int)flight["lost"]["checks"] == 1 && (int)flight["lost"]["newDice"] == 0 && main.Damage == damageAfterGrab &&
+                TraceCount("terrain-attempt", main) == 1, "losing Wings should restore only the terrain penalty");
             yield return FieldsEnd(stage);
+            // The same carrier and die, but now there is a separate reason the grapple must fail.
+            var protection = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>("1533e782fca42b84ea370fc1dcbf4fc1");
+            var ward = main.Descriptor.AddBuff(protection, main, TimeSpan.FromMinutes(5));
+            if (ward == null) { Expect(false, "Freedom of Movement could not be applied"); yield break; }
+            tentacles.Own("freedom while flying", () => { if (ReferenceEquals(OnUnit(main, protection), ward)) ward.Remove(); });
+            carrier = main.Descriptor.AddBuff(wings, main, TimeSpan.FromMinutes(5));
+            checks = TraceCount("check", main);
+            damage = main.Damage;
+            witness.Clear();
+            foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+            flight["withFreedom"] = new JObject
+            {
+                ["checks"] = TraceCount("check", main) - checks, ["aimedAt"] = witness.AimedAt.Contains(main.UniqueId),
+                ["held"] = OnUnit(main, stage.Held) != null, ["terrain"] = OnUnit(main, stage.Terrain) != null,
+                ["damage"] = main.Damage - damage
+            };
+            Expect(carrier != null && carrier.IsTurnedOn && !carrier.IsSuppressed && ward.IsTurnedOn &&
+                (bool)flight["withFreedom"]["aimedAt"] && (int)flight["withFreedom"]["checks"] == 1 &&
+                !(bool)flight["withFreedom"]["held"] && !(bool)flight["withFreedom"]["terrain"] &&
+                (int)flight["withFreedom"]["damage"] == 0, "Freedom of Movement should protect an otherwise reachable flyer");
+            yield return FieldsEnd(stage);
+            if (carrier != null) carrier.Remove();
+            ward.Remove();
+
             // Wings that do not carry, and protection from difficult ground alone.
             var step = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("f3c0b267dd17a2a45a40805e31fe3cd1").ComponentsArray.OfType<Kingmaker.UnitLogic.Abilities.Components.AbilityEffectRunAction>()
                 .SelectMany(value => value.Actions.Actions).OfType<Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff>().First().Buff;
@@ -530,8 +614,16 @@ namespace KmgLoaderCompatHarness
                 flight[control] = new JObject { ["buff"] = buff.Blueprint.name, ["checks"] = TraceCount("check", main) - checks, ["held"] = OnUnit(main, stage.Held) != null, ["damage"] = main.Damage - damage, ["slowedByTheGround"] = main.Descriptor.State.HasCondition(UnitCondition.DifficultTerrain) };
                 Expect((bool)flight[control]["held"] && (int)flight[control]["damage"] >= 5, control + ": a creature on the ground was not grabbed");
                 buff.Remove();
+                if (control == "featherStep")
+                {
+                    yield return GameFrames(5);
+                    flight[control]["slowedAfterExpiry"] = main.Descriptor.State.HasCondition(UnitCondition.DifficultTerrain);
+                    Expect((bool)flight[control]["slowedAfterExpiry"] && TraceCount("check", main) - checks == 1,
+                        "losing terrain protection in place must restore the slow without a second grapple");
+                }
                 yield return FieldsEnd(stage);
             }
+            Expect((bool)flight["suppressedWings"]["slowedByTheGround"], "suppressed Wings still protected against terrain");
             Expect(!(bool)flight["featherStep"]["slowedByTheGround"], "Feather Step no longer ignores the slow ground");
 
             // The aiming circle, the field and the edge of the bodies on open ground.

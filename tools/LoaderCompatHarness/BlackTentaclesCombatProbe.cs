@@ -67,12 +67,14 @@ namespace KmgLoaderCompatHarness
                 case "attacks": return TentacleScene(TentacleAttacks);
                 case "coincident": return TentacleScene(TentacleCoincident);
                 case "reach": return TentacleOutdoors(TentacleReach);
+                case "manticore": return TentacleScene(TentacleManticore);
                 case "crowd": return TentacleScene(TentacleCrowd);
                 case "numbers": return TentacleScene(TentacleNumbers);
                 case "orders": return TentacleScene(TentacleOrders);
                 case "restraints": return TentacleScene(TentacleRestraints);
                 case "retry": return TentacleScene(TentacleRetry);
                 case "effects": return TentacleScene(TentacleEffects);
+                case "shared-expanded":
                 case "shared": return TentacleScene(TentacleShared);
                 case "icons": return TentacleScene(TentacleIcons);
                 case "highlight": return TentacleScene(TentacleHighlight);
@@ -90,6 +92,22 @@ namespace KmgLoaderCompatHarness
                 case "persist-travel": return TentaclePersistTravel();
                 default: throw new InvalidOperationException("unknown Black Tentacles scene " + Id("scene"));
             }
+        }
+
+        // For scenes requiring manual play, opt out on the controlled actor's own switch once per hold.
+        // This leaves enemy decisions, the product blueprint, scheduling and costs alone.
+        private static void ChooseManualEscape(BlueprintActivatableAbility toggle)
+        {
+            TentacleTrace.OnNewHold = (id, row) =>
+            {
+                UnitEntityData unit = Game.Instance.State.Units.FirstOrDefault(value => value != null && value.UniqueId == id);
+                if (unit == null || !unit.IsDirectlyControllable) return;
+                ActivatableAbility fact = unit.Descriptor.ActivatableAbilities.Enumerable.FirstOrDefault(value => ReferenceEquals(value.Blueprint, toggle));
+                if (fact == null) return;
+                row["autoBeforeManualChoice"] = fact.IsOn;
+                fact.IsOn = false;
+                row["autoAfterManualChoice"] = fact.IsOn;
+            };
         }
 
         private IEnumerator<object> TentacleScene(Func<TentacleStage, IEnumerable<object>> scene)
@@ -156,6 +174,7 @@ namespace KmgLoaderCompatHarness
                 if (TentacleTrace.HooksLeft != 0) throw new InvalidOperationException(TentacleTrace.HooksLeft + " trace hooks are still installed");
             });
             TentacleTrace.Install(runtime, strikes: Id("scene") == "strikes" || Id("scene") == "pistol-strikes");
+            if (Id("scene") != "automatic") ChooseManualEscape(stage.Keep);
             Record["trace"] = TentacleTrace.Events;
             // Every die a scene does not choose itself is a ten, and a squeeze during a cast never loses the spell by chance.
             TentacleTrace.SteadyFieldSeed = Seed(10);
@@ -374,7 +393,7 @@ namespace KmgLoaderCompatHarness
             return new JObject { ["times"] = new JArray(rows.Select(value => value["gameSeconds"]).ToArray()), ["success"] = new JArray(rows.Select(value => value["Success"]).ToArray()) };
         }
 
-        /// <summary>BT15. The ally's opt-in switch in real time, then an enemy's own brain in real time and in turn-based combat.</summary>
+        /// <summary>BT15. Default escape, player opt-out and orders in real time, then an enemy in real time and in turns.</summary>
         private IEnumerable<object> TentacleAutomatic(TentacleStage stage)
         {
             UnitEntityData main = stage.Main, foe = stage.Foe;
@@ -382,16 +401,21 @@ namespace KmgLoaderCompatHarness
             Record["automatic"] = row;
             foe.Stats.AdditionalCMD.BaseValue += 30;
             // Tens hold the ally through two rounds; after that the tentacles miss whatever has broken free.
+            main.CombatState.Cooldown.StandardAction = 60f; // inspect the switch before an action is available
             foreach (object wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
             foreach (int natural in new[] { 10, 10, 2, 2, 2, 2 }) TentacleTrace.FieldSeeds.Enqueue(Seed(natural));
             Expect(OnUnit(main, stage.Held) != null, "the fixture needs the ally held");
-            Ready(main);
-            main.IsBrainActive = false;
-            yield return Running("two seconds without the switch", WaitSeconds(2), 20);
-            row["attemptsWithTheSwitchOff"] = TraceCount("break-free", main);
             ActivatableAbility keep = main.Descriptor.ActivatableAbilities.Enumerable.FirstOrDefault(value => ReferenceEquals(value.Blueprint, stage.Keep));
             Expect(keep != null, "the switch was not granted");
             if (keep == null) yield break;
+            row["onAtFirstGrab"] = keep.IsOn;
+            Expect(keep.IsOn && TraceCount("break-free", main) == 0, "escape was off by default or spent an unavailable action");
+            new MechanicActionBarSlotActivableAbility { Unit = main, ActivatableAbility = keep }.OnClick();
+            Ready(main);
+            main.IsBrainActive = false;
+            yield return Running("two seconds after opting out", WaitSeconds(2), 20);
+            row["attemptsWithTheSwitchOff"] = TraceCount("break-free", main);
+            Expect(!keep.IsOn && main.HasStandardAction(), "the player's opt-out did not stick");
             // An order the player gave comes first, even with the switch on.
             Wield(main, new ItemEntityWeapon(PlainWeapon("StandardLongsword", false)), null);
             var attack = new UnitAttack(foe);
@@ -413,6 +437,31 @@ namespace KmgLoaderCompatHarness
             Expect((bool)row["orderedAttack"]["struck"] && (int)row["orderedAttack"]["attemptsDuringIt"] == 0, "the automatic escape overruled the player's attack");
             Expect(times.Length == 2 && times[1] - times[0] >= 5.5 && times[1] - times[0] < 8, "the automatic attempts were not paid one by one");
             Expect(!(bool)row["heldAfterwards"] && !(bool)row["switchLeft"] && (int)row["attemptsAfterEscaping"] == 0, "the switch outlived the hold");
+
+            // A fresh hold must try on its own without a click.
+            yield return FieldsEnd(stage);
+            Ready(main);
+            TentacleTrace.FieldSeeds.Clear();
+            TentacleTrace.EscapeSeeds.Clear();
+            TentacleTrace.EscapeSeeds.Enqueue(Seed(2));
+            int previous = TraceCount("break-free", main), firstEvent = TentacleTrace.Events.Count;
+            TentacleTrace.WatchedUnit = main;
+            TentacleTrace.WatchedAbility = stage.BreakFree;
+            foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+            yield return Running("a new hold with no input", () => TraceCount("break-free", main) > previous, 10);
+            yield return GameFrames(5);
+            row["withoutClick"] = TraceCount("break-free", main) - previous;
+            TentacleTrace.WatchedUnit = null;
+            TentacleTrace.WatchedAbility = null;
+            var fresh = TentacleTrace.Events.Skip(firstEvent).Where(value => (string)value["unit"] == main.UniqueId).ToArray();
+            var grabs = fresh.Where(value => (string)value["event"] == "grab" && (bool)value["applied"]).ToArray();
+            var attempts = fresh.Where(value => (string)value["event"] == "break-free").ToArray();
+            var paid = fresh.Where(value => (string)value["event"] == "command" && (string)value["moment"] == "paid").ToArray();
+            row["paymentsWithoutClick"] = paid.Length;
+            Expect(grabs.Length == 1 && attempts.Length == 1 && (bool)attempts[0]["resolved"] &&
+                (int)attempts[0]["Generation"] == (int)grabs[0]["generation"] && paid.Length == 1 &&
+                (double)paid[0]["standardCooldown"] > 0 && main.CombatState.Cooldown.StandardAction > 0,
+                "the fresh hold must resolve one automatic attempt and charge exactly one standard action");
 
             // A real enemy with its own brain and a two-handed weapon, held where it can reach nobody.
             foreach (AreaEffectEntityData area in stage.Fields) area.ForceEnd();

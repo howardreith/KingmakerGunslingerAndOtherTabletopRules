@@ -29,10 +29,10 @@ If you fire your main pistol and get caught before your other pistol starts to f
 On your next full attack, you can fire that pistol if your main pistol is empty. The usual off-hand penalty applies.
 If you can't fire your main pistol at all, you can still swing a sword in your other hand without a two-weapon penalty.
 
-- **Break Free** appears on the action bar each time you are grabbed. It costs a standard action and provokes nothing. You need at least 15 + the caster level on a grapple or Mobility check.
+- **Escape Grapple** appears on the action bar each time you are grabbed. It costs a standard action and provokes nothing. You need at least 15 + the caster level on a grapple or Mobility check.
   The tooltip shows the number you need right now. The game uses whichever gives you the better chance. If you stay in the field, the next round can grab you again.
-- **Keep Breaking Free** is a switch for real-time play. It tries again every time you have the action, after any attack or spell you
-  ordered. It is off at first and switches itself off when you are free.
+- **Escape Grapple (Auto)** starts on with each new hold. In real time you try again when you have a standard action, after any
+  legal attack or spell you ordered. Switch it off to save that action. In turn-based play you choose every attempt yourself.
 - Outside combat you get one try every six seconds, even if another field takes hold of you in between.
 
 Enemies that are held and have nothing better to do try to break free too.
@@ -40,20 +40,26 @@ Enemies that are held and have nothing better to do try to break free too.
 ## Who is safe
 
 - Swarms, incorporeal creatures and anything immune to grapples or combat maneuvers.
-- Anyone with **Freedom of Movement**. If you get it while you are held, your next Break Free can't fail, and the tentacles let go by
+- Anyone with **Freedom of Movement**. If you get it while you are held, your next Escape Grapple can't fail, and the tentacles let go by
   themselves at the next round.
-- Creatures that really fly: under this mod's Wings of Air, or held in the air by the separate Kingmaker Flight mod. Wings alone do not count.
+
+Flying creatures can still be caught. **Wings of Air** lets you cross the field at normal speed until a tentacle grabs you.
+Gaining or losing flight while you stay in the same place changes the terrain penalty. It never breaks a hold or gives the
+tentacles an extra attack. **Feather Step** also protects your movement.
+
+The combat log shows the grapple roll against CMD. A message about difficult terrain applies only to movement.
+An immunity to the grapple gets its own message.
 
 ## Ending it
 
 Dismissing a field costs a standard action. Point at the field you want gone. It lights up and shows how long it would still last.
 
-- **With Call of the Wild**, use that mod's own **Dismiss Spell**. There is no second button. Point at free ground: Dismiss Spell refuses a
-  spot where a creature stands. Where several of your spells overlap, it picks the one that lights up; point at a spot that only one covers
-  to choose another.
+- **With Call of the Wild**, use **Dismiss Spell**. This includes CowWithHat's extension for releasing dominated creatures.
+  Point at unoccupied ground to dismiss an area. Where several of your spells overlap, the one that lights up will end.
+  Aim at a spot only one covers to choose another.
 - **Two of your fields on the same spot** share the ground around their center. Move the pointer around the center and each lights up in turn,
   marked "1 of 2 here".
-- **Without Call of the Wild**, **Dismiss Black Tentacles** appears while one of your fields is out, with the same icon. Where several overlap,
+- **Without a compatible Dismiss Spell**, **Dismiss Black Tentacles** appears while one of your fields is out, with the same icon. Where several overlap,
   the one whose center is nearest goes first. You must be able to speak.
 
 Dispel Magic cast on the area can end a field as well.

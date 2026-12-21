@@ -22,7 +22,7 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 | `BlackTentaclesRuntime.cs` | Native adapter, the per-frame pass and its clock patches |
 | `BlackTentaclesControl.cs` | Concentration, hands, escapes without a click, enemies, dismissal |
 | `BlackTentaclesAccess.cs` | The startup gate, spell lists, scroll, supplier stock, another mod's version |
-| `BlackTentaclesGround.cs`, `BlackTentaclesFlight.cs` | Storeys, walls and floors; the optional read of Kingmaker Flight |
+| `BlackTentaclesGround.cs`, `BlackTentaclesRuntime.cs` | Storeys, walls, floors and terrain immunity |
 | `BlackTentaclesPresence.cs` | The field's edge, the aimed dismissal's mark and time, the two sounds |
 | `BlackTentaclesComponents.cs`, `BlackTentaclesBlueprints.cs`, `BlackTentaclesModule.cs` | Cast, restraint, Break Free, blueprints and late registration |
 | `TentaclePose.cs`, `TentacleMeshBuilder.cs`, `BlackTentaclesView.cs` | Original motion, mesh and view. They read rules state only |
@@ -173,12 +173,13 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   (`BlueprintAiAction.IsTargetValid`, through `AiMovementForbidden`). Seam: after `AiBrainController.SelectAction`. A held creature the
   player does not command, with no command running or queued, uses the same Break Free command if it has the action. Any useful action
   the brain finds comes first. The brain's attack action reads as unavailable when the hands could make no attack.
-- **Real time.** `Keep Breaking Free` is a switch granted only with the hold. It is off at first and goes with the hold, so each new hold
-  asks again. It waits for any order the player gave, except walking or an attack on something out of reach, which the hold makes
+- **Real time, revised after owner playtest.** The command is now `Escape Grapple`. Its switch, `Escape Grapple (Auto)`, starts
+  on with each new hold. A player can opt out for that hold. It waits for any order the player gave, except walking or an attack on something out of reach, which the hold makes
   impossible. Such an unreachable attack order is replaced by the escape. It never touches the engine's auto-use slot and does nothing
   in turn-based combat.
-- **Dismissal.** The caster has one status while any of its fields lasts. It shows when the last one ends and grants
-  `Dismiss Black Tentacles`: a standard action that provokes nothing.
+- **Dismissal.** The caster has one status while any of its fields lasts. It shows when the last one ends.
+  With a compatible shared command the caster uses Dismiss Spell. Otherwise the status grants
+  `Dismiss Black Tentacles`, a standard action that provokes nothing.
   - *Selection.* It is aimed at a point. The caster's own fields that contain the point are candidates, and the nearest centre is taken.
     Fields whose centres lie within half a metre of each other cannot be told apart that way. They share the ground around their common
     centre like slices of a cake, in the order in which they end, so moving the pointer around the centre lights up each of them, with
@@ -201,7 +202,13 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
     once its own target has run out. Such an order is void, at no cost: nobody chose that field.
   - *Saves.* A save from a game without Call of the Wild can hold the spell's own command. It is taken away on the first pass, and given back
     the other way around.
-- **Without it**, the spell's own command stays, with the icon of Dismiss Spell, which is the game's Dispel Magic icon.
+- **Owner playtest follow-up.** CowWithHat's Custom Spells 1.4.8b can replace the action on the same ability with
+  `ExpandedContextActionDismissSpell`. It handles domination and delegates ground targeting to the original action.
+  Recognize that specific override with the original base type. Test the actual override with both mods present.
+- **Without a compatible action**, the spell's own command stays, with the icon of Dismiss Spell, which is the game's Dispel Magic icon.
+- **Terrain refusals.** The terrain buff has a Ground descriptor independent of the grapple. Check live protection before
+  applying the buff. Limit an otherwise unexplained rejection to one attempt per field, resident and round until departure.
+  A refusal never changes the grapple check. Prior evidence predates these changes.
 
 ### Hands and concentration (E05)
 
@@ -266,36 +273,35 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 
 - **Footprint.** The engine's cylinder plus body radius, line of effect from the centre, and the same storey: nearly level, or joined by a
   walkable slope that `ElementalTreacherousGroundRuntime` can trace. A PF1 spread can bend around a corner; the engine's line cannot.
-- **Airborne.** The 2.1.7b conditions have no flying state. This project does have one: the exact, active and unsuppressed Wings of Air
-  effect (`docs/research/AERIAL-OBSERVER-FLIGHT-CONTRACT.md`, `AerialObserverFlightContract.HasExactFlight`). Its bearer is outside the field,
-  and losing it inside is one entry. Wings as a body part, the feature that can grant them, a suppressed effect, hover art and immunity to
-  difficult terrain prove nothing. Grounded Feather Step subjects can be grabbed.
+- **Flight after the owner playtest.** Treat abstract flight as low enough to reach. All creatures inside the footprint face
+  the normal check against their own CMD, subject to actual grapple protection. Freedom of Movement still works.
+  Active Wings of Air already protects against difficult terrain and the Ground descriptor
+  ([flight contract](../docs/research/AERIAL-OBSERVER-FLIGHT-CONTRACT.md)). Other creatures can have either protection
+  independently. Do not identify flight by a model, movement animation, jump height, wings feature or terrain immunity.
+- **The ground.** Condition immunity removes an existing terrain contribution even if the creature stands still. Before adding a
+  missing contribution, check the terrain buff's descriptor with the existing immunity helper. An unexpected rejection gets at most
+  one attempt per resident, field and field round in a running session. Exit resets that limit. The field keeps its membership, die,
+  next attack and existing hold through a flight change. The combat log distinguishes a miss from immunity to the grapple.
 - **Who is told (source).** The engine's notice that an area spell was aimed at a creature drives hostility and stealth. It goes to exactly the
   creatures the tentacles can reach, also those they then miss, by the same test as the field itself (`BlackTentaclesRuntime.Reaches`).
 - **Preview.** The aiming circle, the field and its edge have one radius, and a creature counts when its body touches the circle. The circle does
   not know walls or storeys: that is the engine's preview for every area spell. The field's own edge is drawn only as high as its floor needs.
-- **Kingmaker Flight (source, 0.1.3, c04dd78).** `KingmakerFlight.Native.FlightApi.OwnedAltitude(UnitEntityData)` is public and static and
-  returns `float?`: the altitude of a unit the mod holds airborne, or null. Its `GroundHazards` list names only the Grease area, so this
-  field's native cylinder would include a flyer.
-- **Choice.** Bind that one method by reflection once, if the assembly is present with that exact signature, and never write to it. An
-  altitude above zero means outside, so takeoff is a departure and landing is an entry, even with no horizontal movement. If the mod or
-  the method is missing, or the call fails, the ordinary rule applies.
-- **Availability.** Flight is not in the normal installation. E08 used a stand-in class with the same public method: out of reach in the air,
-  one attack on landing. The two real mods have not been run together.
+- **Deferred.** The earlier E08 and E12 flight results describe the former rule. The updated probes exercise active Wings,
+  an existing hold, suppressed Wings, Freedom of Movement, Feather Step and a native Manticore. Collect fresh evidence.
+  Revisit altitude and optional Kingmaker Flight compatibility after that mod ships. No altitude query or test stand-in remains.
 
 ### Mounted units
 
-- **Membership (source, Mounted Combat 0.2.15, fb743911).** Rider and mount stay two ordinary units, each with its own position, body
-  radius and statistics. The field already treats every unit separately: two checks, two CMDs, two holds, two damage events. No pair
-  lookup is needed, and a repeated callback cannot add a check, because callbacks are not used.
-- **Movement ownership.** The mount owns the pair's movement. `PairedActivationLifecycle.CanMovePairedMount` refuses an order given through
-  the rider when the mount's `State.CanMove` is false, so a held mount stops the pair.
-- **Known gap.** That check does not read the rider. A held rider on a free mount can therefore be carried. The field sees the rider's real
-  position: carried out, the rider has departed and is released; carried within the field, the rider stays held. This mod will not force a
-  dismount, restrain the mount for the rider or change Mounted Combat.
-- **Costs.** Break Free is the held unit's own command, so the engine charges the actor that uses it.
-- **Availability.** Mounted Combat is not in the normal installation and was not run with this spell. The two points above come from its source
-  alone: an untested integration.
+- **Owner decision, native integration pending.** An actively ridden mount in a Black Tentacles hold automatically uses its own
+  available standard action to attempt Escape Grapple each turn, in place of its automatic melee attack. In real time use
+  the same native action budget. The rider's action, queued orders and repeat switch stay independent. When the pairing
+  ends, normal companion behavior resumes. An unmounted companion does not inherit the mounted rule.
+- **Membership.** One field die, independent defenses, damage, maintenance and releases. A successful escape frees only its actor.
+  Test all four hold combinations, including movement and charge through the rider. Do not unseat a rider on a grab.
+- **Integration.** [Mounted Combat 0.2.22](https://github.com/howardreith/KingmakerMountedCombat/blob/v0.2.22/docs/CURRENT-SUPPORT.md#L98-L112)
+  uses a shared activation. The mount has its own budget but no separate initiative turn. Verify escape can be the pair's
+  first action with no rider input, including when a melee target is within reach. Older evidence did not exercise this mod.
+  Verify travel when only the rider is held. Movement ownership alone does not establish whether a held rider can be carried.
 
 ### Overlapping fields
 
@@ -368,7 +374,7 @@ plain arithmetic (the same rotation, checked to 14 digits), searching limbs take
 field is not drawn at all.
 
 **Icons.** The owner supplied them on 2026-12-18 and chose which to use: the spell painting, its scroll and the generic break-grapple emblem
-([decision](../docs/evidence/black-tentacles/ICON-OWNER-DECISION.md)). Keep Breaking Free uses the repeat emblem of the same pack. The status of
+([decision](../docs/evidence/black-tentacles/ICON-OWNER-DECISION.md)). Escape Grapple (Auto) uses the repeat emblem of the same pack. The status of
 a held creature has the pack's painting of bound legs, so that it can't be confused with the ground and the caster's own status, which can
 last after an escape. The owner approved it for now and may later replace it with a generic grappled condition. The sources are kept byte for
 byte, and the catalog lists every consumer.
@@ -402,10 +408,10 @@ None of the printed numbers was changed. These adaptations are visible to a play
 **For the owner to decide:**
 
 1. **Look and motion**, from the films. **Sound**, by ear in the game.
-2. Whether to try the spell beside Kingmaker Flight and Mounted Combat before a release.
+2. Any residual gameplay limitations after the mounted tests. Altitude work is deferred until Kingmaker Flight ships.
 
 **Later, outside this mission:** the owner would like general grappling rules, perhaps with one generic grappled condition. This spell's hold is
-one buff (`KMG.Spells.BlackTentacles.Held`) with its own identity, and Break Free already has a generic emblem, so such a condition could take
+one buff (`KMG.Spells.BlackTentacles.Held`) with its own identity, and Escape Grapple already has a generic emblem, so such a condition could take
 over the name, the icon and the shared penalties without changing saved holds.
 
 ## Candidates and evidence

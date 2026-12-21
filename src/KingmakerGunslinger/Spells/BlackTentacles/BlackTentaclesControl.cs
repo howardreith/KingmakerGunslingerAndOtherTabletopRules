@@ -336,7 +336,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         // ---- Dismissal -----------------------------------------------------------------------------------------------
 
         // Call of the Wild's own "Dismiss Spell": every character has it, and it ends timed areas of its user.
-        private const string SharedDismissalId = "5b21f6f7f14347948a2b77e3ae7e1fc4", SharedDismissalAction = "CallOfTheWild.DismissSpells.ContextActionDismissSpell";
+        private const string SharedDismissalId = "5b21f6f7f14347948a2b77e3ae7e1fc4";
         private static readonly FieldInfo AreaDuration = typeof(AreaEffectEntityData).GetField("m_Duration", BindingFlags.Instance | BindingFlags.NonPublic);
 
         /// <summary>The general command that dismisses this spell too, or null. With it, this spell offers no command of its own.</summary>
@@ -347,9 +347,12 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             BlueprintScriptableObject found;
             var ability = library.BlueprintsByAssetId.TryGetValue(SharedDismissalId, out found) ? found as BlueprintAbility : null;
             AbilityEffectRunAction effect = ability == null ? null : ability.GetComponent<AbilityEffectRunAction>();
-            SharedDismissal = effect != null && effect.Actions != null && effect.Actions.Actions != null &&
-                effect.Actions.Actions.Any(action => action != null && action.GetType().FullName == SharedDismissalAction) ? ability : null;
-            if (SharedDismissal != null) SteerSharedDismissal(effect.Actions.Actions.First(action => action != null && action.GetType().FullName == SharedDismissalAction).GetType());
+            // CowWithHat adds a creature target to this command. On empty ground its override calls the original.
+            // Patch only the installed action. Other targets still run the entire override.
+            Type action = effect?.Actions?.Actions?.Where(value => value != null).Select(value => value.GetType())
+                .FirstOrDefault(type => BlackTentaclesRules.RecognizesDismissal(type.FullName, type.BaseType?.FullName));
+            SharedDismissal = action == null ? null : ability;
+            if (action != null) SteerSharedDismissal(action);
         }
 
         /// <summary>

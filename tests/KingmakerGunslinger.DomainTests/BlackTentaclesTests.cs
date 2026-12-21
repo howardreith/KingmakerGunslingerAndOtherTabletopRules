@@ -168,6 +168,37 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(field.Holds("late"), "24 does not maintain against 25");
             Assertions.Equal(1, world.Hits("late"), "a failed maintenance deals no damage");
             Assertions.True(world.Log.Contains("release.MaintenanceFailed:A/late"), "the failed maintenance releases");
+            RiderAndMountHaveSeparateHolds();
+        }
+
+        // The field knows two bodies, even on one tile. Only a native paired turn can prove action ownership.
+        private static void RiderAndMountHaveSeparateHolds()
+        {
+            foreach (int rider in new[] { 22, 23 })
+            foreach (int mount in new[] { 22, 23 })
+            {
+                var world = new World();
+                TentacleField field = world.Add("pair", 7, 7, 10, 7);
+                world.Creature("rider", rider, "pair");
+                world.Creature("mount", mount, "pair");
+                world.Step();
+                Assertions.Equal(1, world.Rolls, "one field roll for the pair");
+                Assertions.Equal(rider == 22, field.Holds("rider"), "only the rider's CMD decides the rider's hold");
+                Assertions.Equal(mount == 22, field.Holds("mount"), "only the mount's CMD decides the mount's hold");
+                Assertions.Equal(rider == 22 ? 1 : 0, world.Hits("rider"), "damage to the rider");
+                Assertions.Equal(mount == 22 ? 1 : 0, world.Hits("mount"), "damage to the mount");
+                int riderHold = field.HoldOf("rider");
+                if (field.Holds("mount")) TentacleEncounter.Release(world, field, "mount", TentacleRelease.Escaped);
+                world.Step(0);
+                Assertions.Equal(riderHold, field.HoldOf("rider"), "the mount's escape cannot release or replace the rider's grip");
+                Assertions.False(field.Holds("mount"), "no recapture in place");
+                Assertions.Equal(1, world.Checks("mount"), "escape causes no extra attack");
+                world.Step(6);
+                Assertions.Equal(rider == 22, field.Holds("rider"), "only a held rider gets the maintenance bonus");
+                Assertions.False(field.Holds("mount"), "the freed mount gets a fresh check without the maintenance bonus");
+                Assertions.Equal(2, world.Rolls, "one die on the next pulse");
+                Assertions.Equal(2, world.Checks("mount"), "the mount faces the next pulse");
+            }
         }
 
         internal static void EmptyCastKeepsItsDieForTheFirstEntrant()
@@ -449,6 +480,14 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void DismissalTakesThePointedField()
         {
+            const string original = "CallOfTheWild.DismissSpells.ContextActionDismissSpell";
+            const string expanded = "CowWithHatsCustomSpellsMod.ExpandedContextActionDismissSpell";
+            Assertions.True(BlackTentaclesRules.RecognizesDismissal(original, null), "stock Dismiss Spell");
+            Assertions.True(BlackTentaclesRules.RecognizesDismissal(expanded, original), "domination extension delegates area dismissal");
+            Assertions.False(BlackTentaclesRules.RecognizesDismissal(expanded, "Unrelated"), "different base behavior");
+            Assertions.False(BlackTentaclesRules.RecognizesDismissal("UnknownOverride", original), "unknown selection behavior");
+            Assertions.False(BlackTentaclesRules.RecognizesDismissal(null, null), "no compatible action");
+
             Func<string, double, double, long, DismissalCandidate> field = (id, x, distance, end) =>
                 new DismissalCandidate { Id = id, X = x, Distance = distance, Deadline = end };
             // Pointing a little east of the centre unless a case says otherwise: the first slice.
@@ -576,6 +615,22 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void ImmunityRemovalAndDeathLeaveNothingBehind()
         {
+            var first = new TentacleTerrainRefusals();
+            var other = new TentacleTerrainRefusals();
+            int applications = 0;
+            for (int tick = 0; tick < 240; tick++)
+            {
+                if (first.AlreadyRefused("manticore", 0)) continue;
+                applications++;
+                first.Refused("manticore", 0);
+            }
+            Assertions.Equal(1, applications, "a rejected terrain buff must not flood the log");
+            Assertions.False(other.AlreadyRefused("manticore", 0), "a second field has its own attempt");
+            Assertions.False(first.AlreadyRefused("ally", 0), "another resident is independent");
+            Assertions.False(first.AlreadyRefused("manticore", 1), "retry an unexplained rejection next round");
+            first.Forget("manticore");
+            Assertions.False(first.AlreadyRefused("manticore", 0), "leaving and returning starts a new visit");
+
             var world = new World();
             TentacleField field = world.Add("A", 7, 7, 20, 20, 20);
             world.Creature("immune", 0, "A");

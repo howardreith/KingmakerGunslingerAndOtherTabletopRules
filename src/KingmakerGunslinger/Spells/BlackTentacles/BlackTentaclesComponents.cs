@@ -34,7 +34,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             BlackTentaclesRuntime.FieldOf(area).Start(level, now, rounds);
             if (AbilityContext == null || area.View == null || area.View.Shape == null) return;
             // The engine's own notice that an area spell was aimed at these creatures (hostility, stealth): everyone the
-            // tentacles can reach, also those they will miss, and nobody behind a wall, on another storey or in the air.
+            // tentacles can reach, including flyers and those they miss. Walls and other storeys still block the spell.
             foreach (UnitEntityData unit in Game.Instance.State.Units)
             {
                 if (BlackTentaclesRuntime.Reaches(area, unit) != true) continue;
@@ -92,7 +92,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     [Serializable]
     public sealed class BlackTentaclesBreakFree : ContextAction
     {
-        public override string GetCaption() { return "Try to escape the Black Tentacles"; }
+        public override string GetCaption() { return "Escape Grapple"; }
 
         public override void RunAction()
         {

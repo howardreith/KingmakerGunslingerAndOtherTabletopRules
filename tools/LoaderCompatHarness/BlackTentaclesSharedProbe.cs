@@ -57,8 +57,20 @@ namespace KmgLoaderCompatHarness
             var ability = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(SharedDismissalId);
             Expect(ability != null && (ability.Name == "Dismiss Spell"), "Call of the Wild has no Dismiss Spell");
             if (ability == null) yield break;
+            var effect = ability.ComponentsArray.OfType<Kingmaker.UnitLogic.Abilities.Components.AbilityEffectRunAction>().FirstOrDefault();
+            if (effect?.Actions?.Actions == null) { Expect(false, "Dismiss Spell has no actions"); yield break; }
+            row["dismissActions"] = new JArray(effect.Actions.Actions.Select(action => action.GetType().FullName));
+            if (Id("scene") == "shared-expanded")
+                Expect(row["dismissActions"].Any(value => (string)value == "CowWithHatsCustomSpellsMod.ExpandedContextActionDismissSpell"),
+                    "the fixture needs CowWithHat's actual domination dismissal override");
             row["partyMemberHasDismissSpell"] = stage.Main.Descriptor.Abilities.GetAbility(ability) != null;
             row["fixtureWizardHadIt"] = stage.Caster.Descriptor.Abilities.GetAbility(ability) != null;
+            if (Id("scene") == "shared-expanded")
+            {
+                Expect((bool)row["partyMemberHasDismissSpell"] && (bool)row["fixtureWizardHadIt"],
+                    "the party member and wizard must receive Dismiss Spell without fixture grants");
+                if (!(bool)row["fixtureWizardHadIt"] || !(bool)row["partyMemberHasDismissSpell"]) yield break;
+            }
             if (!(bool)row["fixtureWizardHadIt"]) stage.Caster.Descriptor.AddFact(ResourcesLibrary.TryGetBlueprint<BlueprintUnitFact>(SharedDismissalFeatureId));
             AbilityData dismiss = new AbilityData(stage.Caster.Descriptor.Abilities.GetAbility(ability));
             stage.Foe.Stats.AdditionalCMD.BaseValue += 60;
@@ -220,7 +232,7 @@ namespace KmgLoaderCompatHarness
             yield return GameFrames(10);
             row["otherSpell"] = new JObject { ["result"] = plain.Result.ToString(), ["ended"] = slick.IsEnded || slick.Destroyed, ["fieldLives"] = !other.IsEnded };
             Expect((bool)row["otherSpell"]["ended"] && (bool)row["otherSpell"]["fieldLives"], "Dismiss Spell no longer ends another spell's area");
-            stage.Main.Descriptor.AddFact(ResourcesLibrary.TryGetBlueprint<BlueprintUnitFact>(SharedDismissalFeatureId));
+            if (!(bool)row["partyMemberHasDismissSpell"]) stage.Main.Descriptor.AddFact(ResourcesLibrary.TryGetBlueprint<BlueprintUnitFact>(SharedDismissalFeatureId));
             row["anotherCasterMayDismissIt"] = new AbilityData(stage.Main.Descriptor.Abilities.GetAbility(ability)).CanTarget(new TargetWrapper(FreeGround(stage, new[] { other }, new AreaEffectEntityData[0])));
             if (!(bool)row["partyMemberHasDismissSpell"]) stage.Main.Descriptor.RemoveFact(ResourcesLibrary.TryGetBlueprint<BlueprintUnitFact>(SharedDismissalFeatureId));
             Expect(!(bool)row["anotherCasterMayDismissIt"], "another character could dismiss the wizard's field");
@@ -286,8 +298,11 @@ namespace KmgLoaderCompatHarness
                 if (held != null && (held.name.StartsWith("KMG_Spells_BlackTentacles", StringComparison.Ordinal) || ReferenceEquals(held, shared))) bar.Add(new JObject { ["name"] = held.Name, ["icon"] = slot.GetIcon() == null ? null : slot.GetIcon().name });
             }
             Func<string, int> shown = name => bar.Count(value => (string)value["name"] == name);
-            Expect(shown("Break Free") == 1 && shown("Keep Breaking Free") == 1, "the escapes are not in the action bar");
+            Expect(shown("Escape Grapple") == 1 && shown("Escape Grapple (Auto)") == 1, "the escapes are not in the action bar");
             Expect(stage.Main.Descriptor.Abilities.GetAbility(stage.Dismiss) != null == (shared == null) && shown("Dismiss Black Tentacles") == (shared == null ? 1 : 0), "the spell's own dismissal is offered wrongly");
+            if (shared != null)
+                Expect(stage.Main.Descriptor.Abilities.GetAbility(shared) != null && shown("Dismiss Spell") == 1,
+                    "the fixture needs one working Dismiss Spell on the bar");
             row["beltSlotFilm"] = film.Frames;
             foreach (object wait in QuickItemsSlot(stage.Main, (ItemEntityUsable)item, row, slot => { })) yield return wait;
             yield return GameFrames(30);

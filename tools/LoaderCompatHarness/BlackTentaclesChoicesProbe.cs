@@ -166,8 +166,13 @@ namespace KmgLoaderCompatHarness
             row["inTurns"] = turns;
             JoinTentacleFight(stage, true);
             foreach (object wait in TentacleTurn(stage.Combat, main)) yield return wait;
+            // Exercise the turn-based guard with a live switch, even though this scene normally opts out.
+            var repeat = main.Descriptor.ActivatableAbilities.Enumerable.First(value => ReferenceEquals(value.Blueprint, stage.Keep));
+            repeat.IsOn = true;
             yield return GameFrames(30);
+            turns["autoArmed"] = repeat.IsOn;
             turns["fighterBefore"] = Budget(main);
+            Expect(repeat.IsOn && (bool)turns["fighterBefore"]["hasStandard"], "the real-time switch took the fighter's turn");
             var attack = new UnitAttack(foe);
             main.Commands.Run(attack);
             yield return Until("the held fighter's attack", () => attack.IsFinished, 20);
@@ -188,6 +193,7 @@ namespace KmgLoaderCompatHarness
             Expect((bool)turns["fighterBefore"]["hasStandard"] && (bool)turns["attack"]["struck"] && !(bool)turns["attack"]["budget"]["hasStandard"] && (bool)turns["attack"]["held"], "a held fighter could not attack in its turn, or paid something else for it");
             Expect((bool)turns["wizardBefore"]["hasStandard"] && cast.Result == UnitUseAbility.ResultType.Success && (bool)turns["spell"]["slotSpent"] && !(bool)turns["spell"]["budget"]["hasStandard"] && (bool)turns["spell"]["held"], "a held wizard could not cast in its turn, or paid something else for it");
             Expect((int)turns["escapesMade"] == 0, "somebody was made to struggle");
+            repeat.IsOn = false;
             JoinTentacleFight(stage, false);
 
             // BT01: strength and maneuver training change nothing. Two more caster levels change all three numbers.

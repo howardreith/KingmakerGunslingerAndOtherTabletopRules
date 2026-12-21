@@ -289,38 +289,33 @@ namespace KmgLoaderCompatHarness
                 texts[name] = fact.Name + ": " + fact.Description;
             }
 
-            // BT18, the optional Flight mod: a stand-in with the same public method. Off the ground is outside, landing is an entry.
-            Type flight = Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesFlight");
-            System.Reflection.FieldInfo bound = flight.GetField("s_altitude", Any);
-            object real = bound.GetValue(null);
-            tentacles.Own("flight stand-in", () => { bound.SetValue(null, real); KingmakerFlight.Native.FlightApi.Height = null; });
-            var air = new JObject { ["boundWithoutTheMod"] = (bool)ProductStatic("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesFlight", "Bound") };
-            row["flightStandIn"] = air;
-            bound.SetValue(null, flight.GetMethod("Bind", Any).Invoke(null, new object[] { typeof(KingmakerFlight.Native.FlightApi).Assembly }));
-            air["boundToTheStandIn"] = bound.GetValue(null) != null;
+            // BT18. Grant the real effect while already held and slowed, then remove it on the same tile.
             foreach (object wait in Renew(stage)) yield return wait;
-            air["heldOnTheGround"] = OnUnit(main, stage.Held) != null;
-            KingmakerFlight.Native.FlightApi.Flyer = main;
-            KingmakerFlight.Native.FlightApi.Height = 2f;
+            var heldBeforeFlight = OnUnit(main, stage.Held);
+            int beforeFlight = TraceCount("check", main), firstDamage = main.Damage, firstDice = TraceCount("field-die", null);
+            var changes = new JObject { ["heldBefore"] = heldBeforeFlight != null, ["terrainBefore"] = OnUnit(main, stage.Terrain) != null };
+            row["terrainWhileHeld"] = changes;
+            var carrier = ResourcesLibrary.TryGetBlueprint<Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff>(
+                (string)Product("KingmakerGunslinger.ElementalRaces.AerialObserverFlightContract").GetField("CarrierGuid", Any).GetValue(null));
+            var grantedWings = main.Descriptor.AddBuff(carrier, main, TimeSpan.FromMinutes(5));
+            Expect(grantedWings != null, "Wings of Air could not be applied");
+            if (grantedWings == null) yield break;
+            tentacles.Own("Wings of Air", () => { if (ReferenceEquals(OnUnit(main, carrier), grantedWings)) grantedWings.Remove(); });
             yield return GameFrames(5);
-            air["heldInTheAir"] = OnUnit(main, stage.Held) != null;
-            air["terrainInTheAir"] = OnUnit(main, stage.Terrain) != null;
-            int landed = TraceCount("check", main);
-            KingmakerFlight.Native.FlightApi.Height = null;
+            changes["active"] = grantedWings.IsTurnedOn && !grantedWings.IsSuppressed;
+            changes["terrainDuring"] = OnUnit(main, stage.Terrain) != null;
+            changes["sameHoldDuring"] = ReferenceEquals(heldBeforeFlight, OnUnit(main, stage.Held));
+            grantedWings.Remove();
             yield return GameFrames(5);
-            air["checksOnLanding"] = TraceCount("check", main) - landed;
-            Expect(!(bool)air["boundWithoutTheMod"] && (bool)air["boundToTheStandIn"] && (bool)air["heldOnTheGround"] && !(bool)air["heldInTheAir"] && !(bool)air["terrainInTheAir"] && (int)air["checksOnLanding"] == 1, "taking off or landing was not a departure and an entry");
+            changes["terrainAfter"] = OnUnit(main, stage.Terrain) != null;
+            changes["sameHoldAfter"] = ReferenceEquals(heldBeforeFlight, OnUnit(main, stage.Held));
+            changes["newChecks"] = TraceCount("check", main) - beforeFlight;
+            changes["newDice"] = TraceCount("field-die", null) - firstDice;
+            changes["newDamage"] = main.Damage - firstDamage;
+            Expect((bool)changes["heldBefore"] && (bool)changes["terrainBefore"] && (bool)changes["active"] &&
+                !(bool)changes["terrainDuring"] && (bool)changes["terrainAfter"] && (bool)changes["sameHoldDuring"] &&
+                (bool)changes["sameHoldAfter"] && (int)changes["newChecks"] == 0 && (int)changes["newDice"] == 0 &&
+                (int)changes["newDamage"] == 0, "changing flight in place changed the hold or failed to change the ground penalty");
         }
-    }
-}
-
-namespace KingmakerFlight.Native
-{
-    /// <summary>The public question Kingmaker Flight 0.1.3 answers, with an answer the test chooses. Not that mod.</summary>
-    public static class FlightApi
-    {
-        internal static UnitEntityData Flyer;
-        internal static float? Height;
-        public static float? OwnedAltitude(UnitEntityData unit) { return ReferenceEquals(unit, Flyer) ? Height : null; }
     }
 }

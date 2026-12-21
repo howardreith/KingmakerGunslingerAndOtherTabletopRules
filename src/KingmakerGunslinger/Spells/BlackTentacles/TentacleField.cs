@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace KingmakerGunslinger.Spells.BlackTentacles
 {
@@ -12,6 +13,24 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         int Get(string key);
         void Set(string key, int value);
         void Clear(string key);
+    }
+
+    /// <summary>
+    /// Per live area, remember unexpected terrain refusals until the next pulse or a fresh entry.
+    /// This only backs off failed applications. Known protections are checked live and never use up an attempt.
+    /// </summary>
+    internal sealed class TentacleTerrainRefusals
+    {
+        private readonly Dictionary<string, int> _rounds = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        internal bool AlreadyRefused(string unit, int round)
+        {
+            int refused;
+            return _rounds.TryGetValue(unit, out refused) && refused == round;
+        }
+
+        internal void Refused(string unit, int round) { _rounds[unit] = round; }
+        internal void Forget(string unit) { _rounds.Remove(unit); }
     }
 
     /// <summary>

@@ -123,6 +123,8 @@ namespace KmgLoaderCompatHarness
                 if (TentacleTrace.HooksLeft != 0) throw new InvalidOperationException(TentacleTrace.HooksLeft + " trace hooks are still installed");
             });
             TentacleTrace.Install(Product(TentacleRuntime));
+            object set = Product(TentacleRuntime).GetProperty("Blueprints", Any).GetValue(null, null);
+            ChooseManualEscape((BlueprintActivatableAbility)Member(set, "KeepStruggling"));
             Record["trace"] = TentacleTrace.Events;
         }
 

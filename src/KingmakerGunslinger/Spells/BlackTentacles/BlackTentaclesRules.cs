@@ -108,6 +108,14 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return -1;
         }
 
+        // The caller has already checked the exact Dismiss Spell ability. Only these two implementations
+        // have the ground selection and RunAction behavior that this spell knows how to share.
+        internal static bool RecognizesDismissal(string action, string parent)
+        {
+            const string original = "CallOfTheWild.DismissSpells.ContextActionDismissSpell";
+            return action == original || action == "CowWithHatsCustomSpellsMod.ExpandedContextActionDismissSpell" && parent == original;
+        }
+
         /// <summary>Centres this close together cannot be told apart by pointing.</summary>
         internal const double SamePlaceMeters = 0.5;
 
