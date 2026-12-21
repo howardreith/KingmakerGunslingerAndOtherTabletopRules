@@ -191,6 +191,7 @@ VALIDATORS = {
     "0.0.213": "validate_gun_chemist_release213.py",
     "0.0.214": "validate_player_text_release214.py",
     "0.0.215": "validate_refusal_log_release215.py",
+    "0.0.216": "validate_black_tentacles_release216.py",
     "0.0.212": "validate_gun_chemist_release212.py",
     "0.0.211": "validate_gun_chemist_release211.py",
 }
