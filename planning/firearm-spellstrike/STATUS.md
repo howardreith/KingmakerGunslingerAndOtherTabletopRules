@@ -6,11 +6,12 @@ one ordinary pistol hit for 7 physical damage. Target HP fell from 5,000 to
 Neither toggle was on. No spell was cast. B–D and both follow-ups remain
 unrun. This leaves the reported Spellstrike behavior unexplained.
 
-The [first setup](REVIEW-5.md) stopped before firing. The new harness
-records action and end callbacks separately and passed 90 offline checks.
-It has yet to run in Kingmaker. The [product observer and reader](REVIEW-2.md)
-are unchanged. Keep the original damage path. Adding damage on spell impact
-could pay twice or bypass a legitimate defense.
+The [first setup](REVIEW-5.md) stopped before firing. The [Review 7
+fixture](REVIEW-7.md) requires the initiating ability and its matching
+weapon command to succeed. It passed 106 offline checks and has yet to run
+in Kingmaker. The [product observer and reader](REVIEW-2.md) are unchanged.
+Keep the original damage path. Adding damage on spell impact could pay
+twice or bypass a legitimate defense.
 
 ## What the investigation established
 
@@ -85,7 +86,8 @@ were identified for the report. These controls cannot assign its cause.
 
 ## Resume with a controlled hit and retain Spell Combat for acceptance
 
-Next, [trace A's command through completion](REVIEW-6.md#next-guarded-session).
+Next, [use the corrected fixture](REVIEW-7.md#next-guarded-session) to
+trace A's command through completion.
 The second session released all 24 bystander holds and restored registry
 settings. The installation and saves were unchanged. The native damage
 trace and failed command are both retained. The revised harness needs a
@@ -107,6 +109,13 @@ First verify the [corrected harness evidence](REVIEW-4.md#first-guarded-run).
 Require the level 19 prepared Magus book, two spendable slots, party
 handoff and exactly one weapon projectile per A attempt. A timeout or
 interruption ends that comparison without reissuing the command.
+
+For every spell trial, inspect both the issued ability's `commandEvents`
+and the archer's `weaponCommands`. Require exactly one command whose first
+action's attack ID matches the weapon rule of the first roll bound to the
+cast. Verify action and successful completion of that command even if
+later shots replace its last rule. An empty queue, a successful ability
+or positive damage alone cannot establish weapon command success.
 
 Record the stacking provider and version, active mods, spellbook, actual
 class and archetype levels, turn-based mode, weapon blueprint and enchantments,
