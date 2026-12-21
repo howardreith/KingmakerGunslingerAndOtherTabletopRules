@@ -27,7 +27,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private const BindingFlags Instance = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
         private const BindingFlags Static = BindingFlags.NonPublic | BindingFlags.Static;
         private const string Integration = "KingmakerMountedCombat.Integration.";
-        private static MethodInfo s_owner, s_combat, s_exact, s_address;
+        private static MethodInfo s_owner, s_combat, s_exact, s_address, s_run;
         private static PropertyInfo s_state, s_mount, s_rider, s_generation, s_participant, s_sequence, s_partner;
         internal static bool Installed { get; private set; }
 
@@ -67,6 +67,9 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 context.Harmony.Patch(pair.GetMethod("NativeActorEligibleForCommand", Instance), null, Hook("ActorPostfix"));
                 context.Harmony.Patch(pair.GetMethod("AdmitExactMountCommand", Instance), null, Hook("PreparingPostfix"));
                 context.Harmony.Patch(combat.GetMethod("PlanStockDispatch", Instance), null, null, Hook("BeforeDispatch"));
+                s_run = typeof(UnitCommands).GetMethod("Run", Instance, null,
+                    new[] { typeof(UnitCommand), typeof(bool), typeof(bool) }, null);
+                context.Harmony.Patch(s_run, null, null, Hook("KeepGroundOrder"));
                 Installed = true;
                 context.Logger.Info("black-tentacles", "mounted.ready", "Kingmaker Mounted Combat 0.2.22");
             }
@@ -102,6 +105,42 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return eligible && (!Installed || BlackTentaclesRuntime.HoldOn(mount, out area) == null || !IsRidden(mount));
         }
 
+        // 2.1.7b Run normally clears both Standard and Move on admission. The first call
+        // restores a merged command and must stay untouched. At the second call use the
+        // engine's interruptPaired argument, normally true. Never detach or replay a move.
+        private static IEnumerable<CodeInstruction> KeepGroundOrder(IEnumerable<CodeInstruction> instructions)
+        {
+            var type = typeof(UnitCommand.CommandType);
+            var normal = typeof(UnitCommands).GetMethod("InterruptAndRemoveCommand", Instance, null, new[] { type }, null);
+            var selective = typeof(UnitCommands).GetMethod("InterruptAndRemoveCommand", Instance, null, new[] { type, typeof(bool) }, null);
+            if (normal == null || selective == null) throw new MissingMethodException("Command interruption contract");
+            int sites = 0;
+            foreach (var instruction in instructions)
+            {
+                if (instruction.opcode != OpCodes.Call || !normal.Equals(instruction.operand) || ++sites != 2)
+                {
+                    yield return instruction;
+                    continue;
+                }
+                // Keep labels on the first instruction. The stack already has the container and slot.
+                instruction.opcode = OpCodes.Ldarg_1;
+                instruction.operand = null;
+                yield return instruction;
+                yield return new CodeInstruction(OpCodes.Ldarg_0);
+                yield return new CodeInstruction(OpCodes.Call, typeof(MountedEscape).GetMethod("InterruptPaired", Static));
+                yield return new CodeInstruction(OpCodes.Call, selective);
+            }
+            if (sites != 2) throw new InvalidOperationException("Unexpected command admission sequence.");
+        }
+
+        private static bool InterruptPaired(UnitCommand command, UnitCommands slots)
+        {
+            Attempt attempt;
+            return !Installed || !(command is UnitUseAbility) || !Tracked.TryGetValue(command, out attempt) ||
+                attempt.Walk == null || !ReferenceEquals(slots, command.Executor?.Commands) ||
+                !ReferenceEquals(attempt.Walk, slots.Move);
+        }
+
         private static object Owner(UnitEntityData unit)
         {
             if (!Installed || unit == null) return null;
@@ -122,6 +161,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             internal AreaEffectEntityData Field;
             internal int Grip;
             internal UnitUseAbility Command;
+            internal UnitMoveTo Walk;
             internal long RetryAfter;
         }
 
@@ -206,8 +246,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     (turns || now < previous.RetryAfter || !command.IsFinished)) return true;
             }
             if (owner == null) return false;
-            if (turns && Game.Instance.TurnBasedCombatController.WaitingForUI ||
-                unit.Commands.Queue.Count != 0 || unit.Commands.HasUnfinished() || !unit.HasStandardAction() ||
+            if (turns && Game.Instance.TurnBasedCombatController.WaitingForUI || !unit.HasStandardAction() ||
                 !unit.Descriptor.State.CanAct || unit.IsInCombat && !unit.CombatState.CanActInCombat) return true;
             var turn = turns ? Game.Instance.TurnBasedCombatController.CurrentTurn : null;
             var pair = turns ? Grant(owner, unit, turn) : null;
@@ -215,19 +254,37 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             AreaEffectEntityData field;
             Buff hold = BlackTentaclesRuntime.HoldOn(unit, out field);
             if (hold == null) return true;
+            // A rider ground click can leave a real Move on the horse. Waiting for it
+            // to finish would prevent the very escape that makes movement possible.
+            var slots = unit.Commands;
+            var walk = slots.Move;
+            if (walk == null)
+            {
+                if (slots.Queue.Count != 0 || slots.HasUnfinished()) return true;
+            }
+            else
+            {
+                if (unit.Descriptor.State.CanMove || !ReferenceEquals(walk.Executor, unit)) return true;
+                foreach (var other in slots.Raw)
+                    if (other != null && !other.IsFinished && !ReferenceEquals(other, walk)) return true;
+                foreach (var later in slots.Queue)
+                    if (later is UnitUseAbility cast && ReferenceEquals(cast.Spell?.Blueprint, BlackTentaclesRuntime.Blueprints.BreakFree))
+                        return true;
+            }
             var escape = BlackTentaclesControl.CreateStruggle(unit);
             if (escape == null || escape.Type != UnitCommand.CommandType.Standard || escape.IsIgnoreCooldown) return true;
             var attempt = new Attempt
             {
                 Grant = new TentacleMountGrant(owner, (long)s_generation.GetValue(owner), turn, pair,
                     pair == null ? 0 : (long)s_sequence.GetValue(pair)), Field = field, Hold = hold,
-                Grip = BlackTentaclesRuntime.FieldOf(field).HoldOf(unit.UniqueId), Command = escape,
+                Grip = BlackTentaclesRuntime.FieldOf(field).HoldOf(unit.UniqueId), Command = escape, Walk = walk,
                 RetryAfter = now + TimeSpan.TicksPerSecond
             };
             Pending.Remove(unit);
             Pending.Add(unit, attempt);
             Tracked.Add(escape, attempt);
-            unit.Commands.Run(escape);
+            if (walk == null) slots.Run(escape);
+            else s_run.Invoke(slots, new object[] { escape, false, true }); // fresh command, preserve queued orders
             return true;
         }
 
