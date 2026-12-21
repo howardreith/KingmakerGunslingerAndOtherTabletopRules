@@ -1,0 +1,92 @@
+{
+  "ownerMods": [
+    "BagOfTricks",
+    "BetterVendors",
+    "CallOfTheWild",
+    "CheatMenu",
+    "CraftMagicItems",
+    "EddicKingmakerRespec",
+    "KingmakerBugfixes",
+    "ProperFlanking2",
+    "RacesUnleashed",
+    "SkipIntro",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "name": "black-tentacles-pistols-stack",
+  "description": "Real-time grabs during four-shot dual-pistol attacks and sword controls. Check each hand, skip, payment, cartridge and reload. Repeat on the owner stack with spell access.",
+  "launches": [
+    {
+      "label": "black-tentacles-pistols",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-pistols",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "scene": "pistol-strikes",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-access",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-access",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 120,
+            "continueOnFailure": true,
+            "invariants": {
+              "scene": "access",
+              "expect": "on"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

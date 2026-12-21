@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 44 44">
+ <title>Break Grapple</title>
+ <desc>Escape from restraint. A fist rises between two torn halves of a binding. The broken ring carries a violet split link. Original vector artwork based on the supplied project brief and a generated motif.</desc>
+ <defs>
+  <linearGradient id="wine" x1="0%" y1="100%" x2="100%" y2="0%">
+   <stop offset="0" stop-color="#280700"/><stop offset=".26" stop-color="#300803"/><stop offset=".5" stop-color="#390B04"/><stop offset=".72" stop-color="#410E06"/><stop offset="1" stop-color="#5E221A"/>
+  </linearGradient></defs>
+ <rect width="44" height="44" fill="url(#wine)"/>
+ <path id="ring" d="M41.97459 17.38850 A20.5 20.5 0 1 1 32.25000 4.24648" fill="none" stroke="#A25845" stroke-width="2.432" stroke-linecap="butt"/>
+ 
+ <g id="escape" fill="#A2523E" transform="translate(22 22) scale(0.958) translate(-22 -20.55)">
+  <g id="closed-fist">
+   <path d="M15.98 14.95Q15.27 13.09 16.84 11.03Q17.46 10.18 18.36 10.59L18.56 13.56L19.53 13.63L19.5 10.07Q19.77 8.81 22.37 9.53L21.92 14.12L22.92 14.31L23.54 10.23Q25.36 9.78 26.17 11.26L24.54 16.36Q24.19 17.33 22.53 16.54Q22.98 15.04 21.95 14.75L18.28 13.99Q17.35 13.88 15.98 14.95Z"/>
+   <path d="M27.09 11.91C28.44 11.88 29.19 12.94 28.69 14.62L28.62 17.39Q28.45 18.69 25.49 22.13Q24.99 25.21 26.62 33.64H17.58Q19.39 25.05 18.73 22.07L15.51 18.71Q14.86 17.69 17.53 15.31Q17.94 14.93 18.71 15.09L21.5 15.72Q22.02 17.72 18.81 16.79L17.91 18.98L19.65 18.05Q21.59 18.31 22.29 17.49Q23.87 18.48 24.92 17.54Q26.99 18.74 27.58 15.21Q26.78 17.45 25.47 16.52Z"/>
+  </g>
+  <path d="M8.1 24 C8.1 21.95 10.07 20.79 13.18 20.43 L12.96 22.51 Q10.7 22.8 10.05 23.85 C11.38 24.79 13.95 23.76 16.83 22.86 L15.67 24.49 17.1 25.4 15.7 26.58 16.84 27.6 C12.08 29.05 8.1 27.35 8.1 25.13Z" id="left-band"/>
+  <use xlink:href="#left-band" transform="translate(44 0) scale(-1 1)"/>
+  <path d="M10.77 17.1L12.58 16.1 14.8 20.18Z M33.23 17.1L31.42 16.1 29.2 20.18Z"/>
+ </g>
+ <g transform="translate(36.76010 10.55090) scale(0.875)">
+ <g id="separated-links" transform="rotate(-43)" fill="none" stroke="#5B476A" stroke-width="1.94" stroke-linecap="butt">
+ <path d="M-1.85 -2.05 H-4.7 A2.05 2.05 0 0 0 -4.7 2.05 H-1.85 M1.85 -2.05 H4.7 A2.05 2.05 0 0 1 4.7 2.05 H1.85"/>
+ <path d="M1.1 -4.91 L-1.1 4.91" stroke-width="1.52"/>
+</g>
+ </g>
+</svg>

@@ -1,0 +1,146 @@
+# Separate intake for the two Black Tentacles compatibility stacks. No overlay on the
+# pristine copy, historical controls or the pinned save-free Suggestion profile.
+function Select-LcTentacleRoute($Document, [string]$Loader, [string]$Purpose, [bool]$Suggestion, [string]$MountedVersion) {
+    $session = $Document.value
+    $mode = [string](Get-LcReportValue $session 'tentacleProfile')
+    $name = [string](Get-LcReportValue $session 'name')
+    if ($MountedVersion -and ($mode -cne 'paired' -or $MountedVersion -cnotin @('0.2.22','0.2.23'))) {
+        throw 'A validated Mounted Combat version requires a pinned paired session.'
+    }
+    $special = @(Get-LcReportValue $session 'ownerMods') -match '^(KingmakerMountedCombat|CowWithHatsCustomSpellsMod)(@|$)'
+    if (-not $mode -and ($Suggestion -or (-not $special -and $name -notmatch '^black-tentacles-(mounted|custom-spells)'))) { return }
+    $recipes = @{
+        'black-tentacles-custom-spells' = 'ed1e96f85859d1d494c8b01e646e34b7d8da464598baf4af98155cfc241a926f'
+        'black-tentacles-mounted' = 'fa2916abf00dfd4c48b7efb9a5b42134c11297e67af5d706cb36f143061370a0'
+        'black-tentacles-mounted-real' = 'b82643e71a05032eb2fb967f9bf48533f412b04470427ca937714c69d909eef3'
+        'black-tentacles-mounted-controls' = '3ce3bbad678f0ab73f27180bdc3c7bbd9289166ab9b9b1e0d30baf078ec6412d'
+        'black-tentacles-mounted-edges' = '77254eecee840747e458024e0dcbbdf3fa750f2319509b7e8b56f11721b37c18'
+        'black-tentacles-mounted-delay' = '21bc8fd3b2d04e3ac64046fefdf455de5762dfe73ab7d482c2fed72953ce7b83'
+        'black-tentacles-mounted-ordinary' = 'd6f8675aa492237232a08d262669c6223b79438e410116fff618b1c3f2f293ce'
+        'black-tentacles-mounted-persistence' = '3528f0154332c2b5e26bf28765747c8dd3b5c494c05278c187dd6df147f5ccf6'
+    }
+    if ($Suggestion -or $Loader -cne 'umm-0.31.1' -or $Purpose -cnotmatch '^bt-fix-[0-9]+$' -or
+        $mode -cnotin @('paired','expanded') -or -not $recipes.ContainsKey($name) -or
+        $Document.recipeSha256 -cne $recipes[$name]) {
+        throw 'Black Tentacles requires a pinned recipe, UMM 0.31.1 and an isolated development candidate.'
+    }
+    # Unversioned historical commands retain their original provider.
+    if ($MountedVersion -ceq '0.2.23') { return 'paired-023' }
+    return $mode
+}
+
+# The separate worktree is only for focused mounted follow-ups. The ordinary
+# admission process still verifies the common repository, exact package path,
+# receipt, clean producer, stamped DLL and current material inputs there.
+function Assert-LcTentacleProducer([string]$Root, [string]$Mode, [string]$Name) {
+    if ($Root -and ($Mode -cnotin @('paired','paired-023') -or $Name -cnotin @(
+        'black-tentacles-mounted-delay', 'black-tentacles-mounted-ordinary', 'black-tentacles-mounted-persistence'))) {
+        throw 'A separate tentacle producer requires a pinned mounted follow-up.'
+    }
+}
+
+function Get-LcTentaclePins([string]$Mode) {
+    # KMC release diagnostics. CowWithHat is an unmodified source build of
+    # d26793c14957db6fe947986730f4143b5a84a818, including the original settings.
+    $pins = @(
+        [ordered]@{
+            id = 'KingmakerMountedCombat'
+            version = '0.2.22'
+            destinationName = 'KingmakerMountedCombat'
+            assemblyFile = 'KingmakerMountedCombat.dll'
+            entryMethod = 'KingmakerMountedCombat.Main.Load'
+            referenceManifestSha256 = 'acbd9213fafbfba014a19d7ba6963859c1d7fe0ec3dd34b67247d3a05f97169d'
+            expectedSha256 = 'ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074'
+            expectedContentSha256 = '04e6e8d877e148599ad94add43148ed2b9fe4f20fd17d54ebcf8b3868b96a4f1'
+            mvid = '9b0077eb-746e-4079-a63f-c25a2e83e425'
+        }
+        [ordered]@{
+            id = 'KingmakerMountedCombat'
+            version = '0.2.23'
+            destinationName = 'KingmakerMountedCombat'
+            assemblyFile = 'KingmakerMountedCombat.dll'
+            entryMethod = 'KingmakerMountedCombat.Main.Load'
+            referenceManifestSha256 = 'ede24f8442d26dc7d45fb5713927b3efaeab9494834adf9e6b844cdcfb8b1927'
+            expectedSha256 = 'acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4'
+            expectedContentSha256 = '56118ea7b2aced7709cb1f09640cb30e329073fd35d8e2d2ef2708e3490b62c0'
+            mvid = '7448bb59-0547-44f0-97bd-6337f4724192'
+        }
+        [ordered]@{
+            id = 'CallOfTheWild'
+            version = '1.14.4c-2.1'
+            destinationName = 'CallOfTheWild'
+            assemblyFile = 'CallOfTheWild.dll'
+            entryMethod = 'CallOfTheWild.Main.Load'
+            referenceManifestSha256 = '32c0bc48c26eb22787e99fb1eb86d074df2cd7dcfe4804ce8eb381a3a589d44d'
+            expectedSha256 = '4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915'
+            expectedContentSha256 = '30080426dbe1499964f0f37eba33248fcf9e4b3dd30fe391086213988a53e050'
+            mvid = '8caab254-aacf-4811-8093-44b9184e6e53'
+        }
+        [ordered]@{
+            id = 'CowWithHatsCustomSpellsMod'
+            version = '1.4.8b'
+            destinationName = 'CowWithHatsCustomSpellsMod'
+            assemblyFile = 'CowWithHatsCustomSpellsMod.dll'
+            entryMethod = 'CowWithHatsCustomSpellsMod.Main.Load'
+            referenceManifestSha256 = '2b1e441a9476bc2d7a957b52922af2be97d055b281cb9865567d11411032286c'
+            expectedSha256 = '371dac8f68b1d02e2a6976510d607c785896a8a707f4ecae7c90e0768268a70e'
+            expectedContentSha256 = '397aa93dc2bdd950819b53af2323efa755f57acb8c25d7d840e3fefe59e84efc'
+            mvid = '82928974-c9b4-4188-b8d7-d7d61d760345'
+        }
+    )
+    if ($Mode -ceq 'paired') { return $pins[0] }
+    if ($Mode -ceq 'paired-023') { return $pins[1] }
+    if ($Mode -ceq 'expanded') { return $pins[2..3] }
+    throw 'Unknown tentacle profile.'
+}
+
+function Assert-LcTentacleTree([string]$Directory) {
+    if ((Get-Item -LiteralPath $Directory -Force -ErrorAction Stop).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw 'Linked tentacle reference directory.'
+    }
+    foreach ($child in Get-ChildItem -LiteralPath $Directory -Force -ErrorAction Stop) {
+        if ($child.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Linked tentacle reference.' }
+        if ($child.PSIsContainer) { Assert-LcTentacleTree $child.FullName }
+    }
+}
+
+function Resolve-LcTentacleIntake([string]$Mode, $Admitted, [string]$Harness, [string]$RepositoryRoot) {
+    $providers = @(Get-LcTentaclePins $Mode)
+    if ($Admitted.admissionMode -cne 'development' -or (Get-LcSha256 $Admitted.privateCopy) -cne $Admitted.packageSha256) {
+        throw 'Black Tentacles development candidate admission differs.'
+    }
+    $root = if ($Mode -ceq 'paired-023') {
+        Join-Path $script:LcLabRoot 'private\black-tentacles\mounted-023\reference\paired'
+    } else { Join-Path $script:LcLabRoot "private\black-tentacles\playtest-r2\reference\$Mode" }
+    $mods = Join-Path $root 'Mods'
+    Assert-LcTentacleTree $root
+    $entries = @(Get-ChildItem -LiteralPath $mods -Force)
+    if ($entries.Count -ne $providers.Count) { throw 'Unexpected tentacle provider count.' }
+    foreach ($provider in $providers) {
+        $provider.reference = Assert-LcSuggestionProviderArtifact $mods $provider
+    }
+    $receipt = [ordered]@{
+        dllSha256 = Get-LcSha256 (Join-Path $Harness 'KmgLoaderCompatHarness.dll')
+        manifestSha256 = Get-LcSha256 (Join-Path $RepositoryRoot 'tools\LoaderCompatHarness\Info.json')
+    }
+    [void](Assert-LcSuggestionHarnessFiles $Harness $receipt)
+    return [ordered]@{ mode=$Mode; root=$root; providers=$providers; harness=$receipt }
+}
+
+function Read-LcTentacleLoadedProviders($Identity, $Intake, [string]$ModsRoot) {
+    $expected = @('KingmakerGunslinger','KmgLoaderCompatHarness') + @($Intake.providers | ForEach-Object { $_.id })
+    $entries = $Identity.modEntries
+    if (@($entries).Count -ne $expected.Count) { throw 'Unexpected in-process mod count.' }
+    foreach ($id in $expected) {
+        $matching = @($entries | Where-Object { $_.id -ceq $id -and $_.active -and $_.loaded -and -not $_.errorOnLoading })
+        if ($matching.Count -ne 1) { throw "Missing or inactive mod: $id." }
+        if ($id -ceq 'KmgLoaderCompatHarness' -and $matching[0].assembly.sha256 -cne $Intake.harness.dllSha256) {
+            throw 'Black Tentacles in-process harness differs.'
+        }
+    }
+    foreach ($row in (Read-LcSuggestionLoadedProviders $Identity $Intake $ModsRoot)) {
+        $pin = $Intake.providers | Where-Object { $_.id -ceq $row.id }
+        if ($row.mvid -cne $pin.mvid) { throw "Unexpected module identity: $($row.id)." }
+        $row
+    }
+}

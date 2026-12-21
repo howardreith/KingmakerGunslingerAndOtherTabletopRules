@@ -1,0 +1,791 @@
+{
+  "session": "20261220T203558Z-umm-0.31.1-black-tentacles-recheck",
+  "source": "feb54c03fe741723e62e76c66cbe18da27073a62",
+  "package": "0677d04bed6d91b21367d881094d4d558a4e91e2ace7b2b9bc94ff428f818276",
+  "dll": "ee63d867159692ea58baed6345ba6f65cafbce03d0c952cc762a60fa4d63beb6",
+  "mvid": "999fe235-72cf-4dab-be8a-a0cdaf8ef31c",
+  "receipt": "27e37da1a5f0c6f88f15d31df6cef13e28945b63724de0125637294983725489",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "13f514c289d839720e608d326ab1d6b23107e79d9a8d7a7daf348fe785b82aa1",
+  "observer": "5f95546ff6bf77c58c2f3a2e6a858de9ec82d413",
+  "manifest": "3eb417b287b52bbae38e476e98102bcad26a036c58d103cfbe31aae65f6b7ad2",
+  "summary": "a8698034f509f73e78250c354f1a379cf222c5289b6e9635a93b0cdeb5adce6e",
+  "lease": "fa04ff993dbb05e7dcaec9d8faaa33cf3e3e03f9948e7d5167ed858e4cdb681d",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-collision",
+      "verdict": "PASS",
+      "identity": "8e1090c7475441ed8598559f10ae27478127630bfbc7904a10660a2e2fa29fc8",
+      "observation": "07aa907d0d4ed045b6ff9dcec5efb5ef7ee70076ed95f3bf5f97d0ad1aac0e17",
+      "steps": [
+        "kmgDeedLifecycle[black-tentacles-collision](blackTentaclesCombat)"
+      ],
+      "seconds": 202,
+      "publication": {
+        "settings": {
+          "initial": "Black Tentacles is still loading.",
+          "coreBlocked": "Black Tentacles could not load. See the mod log.",
+          "registrationFailed": "Black Tentacles could not load. See the mod log.",
+          "live": "Black Tentacles is available in this session."
+        },
+        "roads": {
+          "classFeature": "WizardFeatSelection",
+          "archetype": "ArcaneBomberArchetype",
+          "archetypeFeature": "OppositionSchoolSelection",
+          "creatureClass": "DragonClass"
+        },
+        "controls": {
+          "sameBuff": "696073ae669097a4ca3a5c8765fa4a3f",
+          "checkedFact": "00000000000000000000000000b1ac04",
+          "grant": "00000000000000000000000000b1ac01",
+          "not": false
+        },
+        "theEquivalentCast": {
+          "grapples": 2,
+          "hurt": true,
+          "holds": true,
+          "itsField": 1
+        },
+        "before": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1
+        },
+        "nameOnly": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1,
+          "settings": "Black Tentacles is available in this session.",
+          "casterMayCast": true,
+          "reason": null,
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "childTheParentDoesNotOffer": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1,
+          "settings": "Black Tentacles is available in this session.",
+          "casterMayCast": true,
+          "reason": null,
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "namedButNotGranted": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1,
+          "settings": "Black Tentacles is available in this session.",
+          "casterMayCast": true,
+          "reason": null,
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "onlyForCreatures": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1,
+          "settings": "Black Tentacles is available in this session.",
+          "casterMayCast": true,
+          "reason": null,
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "anotherThingOfTheName": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1,
+          "settings": "Black Tentacles is available in this session.",
+          "casterMayCast": true,
+          "reason": null,
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "aLongerName": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1,
+          "settings": "Black Tentacles is available in this session.",
+          "casterMayCast": true,
+          "reason": null,
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "inertOnAClassList": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1,
+          "settings": "Black Tentacles is available in this session.",
+          "casterMayCast": true,
+          "reason": null,
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "inertAsAnOfferedVariant": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1,
+          "settings": "Black Tentacles is available in this session.",
+          "casterMayCast": true,
+          "reason": null,
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "inertThroughAClassFeature": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1,
+          "settings": "Black Tentacles is available in this session.",
+          "casterMayCast": true,
+          "reason": null,
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "inertThroughAnArchetype": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1,
+          "settings": "Black Tentacles is available in this session.",
+          "casterMayCast": true,
+          "reason": null,
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "anotherFieldOnAClassList": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1,
+          "settings": "Black Tentacles is available in this session.",
+          "casterMayCast": true,
+          "reason": null,
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "removesRestraintOnAClassList": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1,
+          "settings": "Black Tentacles is available in this session.",
+          "casterMayCast": true,
+          "reason": null,
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "requiresCreatureFact": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1,
+          "settings": "Black Tentacles is available in this session.",
+          "casterMayCast": true,
+          "reason": null,
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "appliesRestraintOnAClassList": {
+          "state": "stood aside",
+          "open": false,
+          "listEntries": 0,
+          "links": 0,
+          "choices": 0,
+          "stockRows": 1,
+          "settings": "Black Tentacles comes from another mod in this session.",
+          "casterMayCast": false,
+          "reason": "Another mod adds its own Black Tentacles, so this version can't be cast.",
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "requiresGrantedFact": {
+          "state": "stood aside",
+          "open": false,
+          "listEntries": 0,
+          "links": 0,
+          "choices": 0,
+          "stockRows": 1,
+          "settings": "Black Tentacles comes from another mod in this session.",
+          "casterMayCast": false,
+          "reason": "Another mod adds its own Black Tentacles, so this version can't be cast.",
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "onAClassList": {
+          "state": "stood aside",
+          "open": false,
+          "listEntries": 0,
+          "links": 0,
+          "choices": 0,
+          "stockRows": 1,
+          "settings": "Black Tentacles comes from another mod in this session.",
+          "casterMayCast": false,
+          "reason": "Another mod adds its own Black Tentacles, so this version can't be cast.",
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "asAnOfferedVariant": {
+          "state": "stood aside",
+          "open": false,
+          "listEntries": 0,
+          "links": 0,
+          "choices": 0,
+          "stockRows": 1,
+          "settings": "Black Tentacles comes from another mod in this session.",
+          "casterMayCast": false,
+          "reason": "Another mod adds its own Black Tentacles, so this version can't be cast.",
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "throughAClassFeature": {
+          "state": "stood aside",
+          "open": false,
+          "listEntries": 0,
+          "links": 0,
+          "choices": 0,
+          "stockRows": 1,
+          "settings": "Black Tentacles comes from another mod in this session.",
+          "casterMayCast": false,
+          "reason": "Another mod adds its own Black Tentacles, so this version can't be cast.",
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "throughAnArchetype": {
+          "state": "stood aside",
+          "open": false,
+          "listEntries": 0,
+          "links": 0,
+          "choices": 0,
+          "stockRows": 1,
+          "settings": "Black Tentacles comes from another mod in this session.",
+          "casterMayCast": false,
+          "reason": "Another mod adds its own Black Tentacles, so this version can't be cast.",
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "brokenHalfway": {
+          "state": "failed",
+          "open": false,
+          "listEntries": 0,
+          "links": 0,
+          "choices": 0,
+          "stockRows": 1,
+          "settings": "Black Tentacles could not load. See the mod log.",
+          "casterMayCast": false,
+          "reason": "Black Tentacles could not be set up in this session. The mod's log says why.",
+          "allyStillHeld": true,
+          "othersSpellUntouched": true,
+          "savedReferenceResolves": true
+        },
+        "after": {
+          "state": "available",
+          "open": true,
+          "listEntries": 8,
+          "links": 8,
+          "choices": 2,
+          "stockRows": 1
+        }
+      }
+    },
+    {
+      "label": "02-black-tentacles-hands",
+      "verdict": "PASS",
+      "identity": "e9ddd6a668fad66eb32c3fa14f501b463e9606f7730f91479528190b2a16f56f",
+      "observation": "40c44474b23070c58b884e1c4ecaa2baa7d747f30b9143e72387589bb3ba1161",
+      "steps": [
+        "kmgDeedLifecycle[black-tentacles-hands](blackTentaclesCombat)"
+      ],
+      "seconds": 103,
+      "hands": {
+        "freeLongsword": {
+          "holdsInTwoHands": true,
+          "planned": [
+            "main:StandardLongsword"
+          ],
+          "result": "Success",
+          "struck": true,
+          "standardCooldown": 4.3
+        },
+        "heldLongsword": {
+          "holdsInTwoHands": false,
+          "planned": [
+            "main:StandardLongsword"
+          ],
+          "result": "Success",
+          "struck": true,
+          "standardCooldown": 4.4
+        },
+        "heldTwoWeapons": {
+          "holdsInTwoHands": false,
+          "planned": [
+            "main:StandardLongsword"
+          ],
+          "result": "Success",
+          "struck": true,
+          "standardCooldown": 4.42
+        },
+        "heldGreatsword": {
+          "holdsInTwoHands": true,
+          "planned": [
+            "main:StandardGreatsword"
+          ],
+          "result": "Interrupt",
+          "struck": false,
+          "standardCooldown": 0.0
+        },
+        "greatswordAfterwards": {
+          "holdsInTwoHands": true,
+          "planned": [
+            "main:StandardGreatsword",
+            "main:StandardGreatsword"
+          ],
+          "result": "Success",
+          "struck": true,
+          "standardCooldown": 1.3
+        }
+      }
+    },
+    {
+      "label": "03-black-tentacles-attacks",
+      "verdict": "PASS",
+      "identity": "1135edeb0692a456e6fe6a5d970824139b3b8e7dab9cb8a2ea59a7eed3ae8120",
+      "observation": "943ba882178087393b14e5ac5dd74a3aa8ca8c32f8aa0645d10f99ee4ff70736",
+      "steps": [
+        "kmgDeedLifecycle[black-tentacles-attacks](blackTentaclesCombat)"
+      ],
+      "seconds": 158,
+      "firearmOrders": {
+        "freeScatterShot": {
+          "weapon": "Blunderbuss",
+          "ability": "KMG_ScatterShot_Ability",
+          "held": false,
+          "offered": true,
+          "reason": null,
+          "loadedBefore": "LooseBasic",
+          "actionBarSlotActive": true,
+          "result": "Success",
+          "attacks": 1,
+          "roundsSpent": 1,
+          "gritSpent": 0,
+          "standardCooldown": 2.89,
+          "loadedAfter": "empty",
+          "cones": 0,
+          "damageDealt": 0
+        },
+        "freeTargetingTorso": {
+          "weapon": "Musket",
+          "ability": "KMG_TargetingTorso_Ability",
+          "held": false,
+          "offered": true,
+          "reason": null,
+          "loadedBefore": "LooseBasic",
+          "actionBarSlotActive": true,
+          "result": "Success",
+          "attacks": 1,
+          "roundsSpent": 1,
+          "gritSpent": 1,
+          "standardCooldown": 4.13,
+          "loadedAfter": "empty",
+          "cones": 0,
+          "damageDealt": 0
+        },
+        "freeDragonsBreath": {
+          "weapon": "Blunderbuss",
+          "ability": "KMG_GunChemist_DragonsBreathCone_Ability",
+          "held": false,
+          "offered": true,
+          "reason": null,
+          "loadedBefore": "DragonsBreathCartridge",
+          "actionBarSlotActive": true,
+          "result": "Success",
+          "attacks": 0,
+          "roundsSpent": 1,
+          "gritSpent": 0,
+          "standardCooldown": 2.9,
+          "loadedAfter": "empty",
+          "cones": 1,
+          "damageDealt": 9
+        },
+        "freeStopBleeding": {
+          "weapon": "Musket",
+          "ability": "KMG_UtilityShot_StopBleeding_Ability",
+          "held": false,
+          "offered": true,
+          "reason": null,
+          "loadedBefore": "LooseBasic",
+          "actionBarSlotActive": true,
+          "result": "Success",
+          "attacks": 0,
+          "roundsSpent": 1,
+          "gritSpent": 0,
+          "standardCooldown": 2.87,
+          "loadedAfter": "empty",
+          "cones": 0,
+          "damageDealt": 0,
+          "bleedingEnded": true
+        },
+        "holdBeginsAfterTheOrder": {
+          "weapon": "Blunderbuss",
+          "ability": "KMG_ScatterShot_Ability",
+          "held": true,
+          "offered": true,
+          "reason": null,
+          "loadedBefore": "LooseBasic",
+          "actionBarSlotActive": true,
+          "startedBeforeTheHold": false,
+          "actedBeforeTheHold": false,
+          "result": "Interrupt",
+          "attacks": 0,
+          "roundsSpent": 0,
+          "gritSpent": 0,
+          "standardCooldown": 0.0,
+          "loadedAfter": "LooseBasic",
+          "cones": 0,
+          "damageDealt": 0
+        },
+        "heldScatterShot": {
+          "weapon": "Blunderbuss",
+          "ability": "KMG_ScatterShot_Ability",
+          "held": true,
+          "offered": false,
+          "reason": "You can't use a two-handed weapon while held by the Black Tentacles.",
+          "loadedBefore": "LooseBasic",
+          "actionBarSlotActive": false,
+          "result": "Interrupt",
+          "attacks": 0,
+          "roundsSpent": 0,
+          "gritSpent": 0,
+          "standardCooldown": 0.0,
+          "loadedAfter": "LooseBasic",
+          "cones": 0,
+          "damageDealt": 0
+        },
+        "heldTargetingTorso": {
+          "weapon": "Musket",
+          "ability": "KMG_TargetingTorso_Ability",
+          "held": true,
+          "offered": false,
+          "reason": "You can't use a two-handed weapon while held by the Black Tentacles.",
+          "loadedBefore": "LooseBasic",
+          "actionBarSlotActive": false,
+          "result": "Interrupt",
+          "attacks": 0,
+          "roundsSpent": 0,
+          "gritSpent": 0,
+          "standardCooldown": 0.0,
+          "loadedAfter": "LooseBasic",
+          "cones": 0,
+          "damageDealt": 0
+        },
+        "heldPistolTargetingTorso": {
+          "weapon": "Pistol",
+          "ability": "KMG_TargetingTorso_Ability",
+          "held": true,
+          "offered": true,
+          "reason": null,
+          "loadedBefore": "LooseBasic",
+          "actionBarSlotActive": true,
+          "result": "Success",
+          "attacks": 1,
+          "roundsSpent": 1,
+          "gritSpent": 1,
+          "standardCooldown": 4.27,
+          "loadedAfter": "empty",
+          "cones": 0,
+          "damageDealt": 0
+        },
+        "heldDragonsBreath": {
+          "weapon": "Blunderbuss",
+          "ability": "KMG_GunChemist_DragonsBreathCone_Ability",
+          "held": true,
+          "offered": false,
+          "reason": "You can't use a two-handed weapon while held by the Black Tentacles.",
+          "loadedBefore": "DragonsBreathCartridge",
+          "actionBarSlotActive": false,
+          "result": "Interrupt",
+          "attacks": 0,
+          "roundsSpent": 0,
+          "gritSpent": 0,
+          "standardCooldown": 0.0,
+          "loadedAfter": "DragonsBreathCartridge",
+          "cones": 0,
+          "damageDealt": 0
+        },
+        "heldStopBleeding": {
+          "weapon": "Musket",
+          "ability": "KMG_UtilityShot_StopBleeding_Ability",
+          "held": true,
+          "offered": false,
+          "reason": "You can't use a two-handed weapon while held by the Black Tentacles.",
+          "loadedBefore": "LooseBasic",
+          "actionBarSlotActive": false,
+          "result": "Interrupt",
+          "attacks": 0,
+          "roundsSpent": 0,
+          "gritSpent": 0,
+          "standardCooldown": 0.0,
+          "loadedAfter": "LooseBasic",
+          "cones": 0,
+          "damageDealt": 0,
+          "bleedingEnded": false
+        },
+        "heldPistolStopBleeding": {
+          "weapon": "Pistol",
+          "ability": "KMG_UtilityShot_StopBleeding_Ability",
+          "held": true,
+          "offered": true,
+          "reason": null,
+          "loadedBefore": "LooseBasic",
+          "actionBarSlotActive": true,
+          "result": "Success",
+          "attacks": 0,
+          "roundsSpent": 1,
+          "gritSpent": 0,
+          "standardCooldown": 2.93,
+          "loadedAfter": "empty",
+          "cones": 0,
+          "damageDealt": 0,
+          "bleedingEnded": true
+        },
+        "holdBeginsAfterTheConeIsOrdered": {
+          "weapon": "Blunderbuss",
+          "ability": "KMG_GunChemist_DragonsBreathCone_Ability",
+          "held": true,
+          "offered": true,
+          "reason": null,
+          "loadedBefore": "DragonsBreathCartridge",
+          "actionBarSlotActive": true,
+          "startedBeforeTheHold": false,
+          "actedBeforeTheHold": false,
+          "result": "Interrupt",
+          "attacks": 0,
+          "roundsSpent": 0,
+          "gritSpent": 0,
+          "standardCooldown": 0.0,
+          "loadedAfter": "DragonsBreathCartridge",
+          "cones": 0,
+          "damageDealt": 0
+        },
+        "reloads": {
+          "lightningReloadKnown": true,
+          "heldLoaded": {
+            "held": true,
+            "reloadOffered": false,
+            "reloadReason": "You can't reload while held by the Black Tentacles.",
+            "lightningOffered": false,
+            "result": "Success",
+            "attacks": 1,
+            "roundsFired": 1,
+            "emptyClicks": 0,
+            "roundsLeft": 0,
+            "cartridgesSpent": 0,
+            "gritSpent": 0,
+            "lightningAllowanceUsed": false
+          },
+          "freeLoaded": {
+            "held": false,
+            "reloadOffered": false,
+            "reloadReason": "That firearm is already loaded.",
+            "lightningOffered": false,
+            "result": "Success",
+            "attacks": 3,
+            "roundsFired": 3,
+            "emptyClicks": 0,
+            "roundsLeft": 0,
+            "cartridgesSpent": 2,
+            "gritSpent": 0,
+            "lightningAllowanceUsed": false
+          },
+          "heldEmpty": {
+            "held": true,
+            "reloadOffered": false,
+            "reloadReason": "You can't reload while held by the Black Tentacles.",
+            "lightningOffered": false,
+            "result": "Success",
+            "attacks": 1,
+            "roundsFired": 0,
+            "emptyClicks": 1,
+            "roundsLeft": 0,
+            "cartridgesSpent": 0,
+            "gritSpent": 0,
+            "lightningAllowanceUsed": false
+          },
+          "freeEmpty": {
+            "held": false,
+            "reloadOffered": true,
+            "reloadReason": null,
+            "lightningOffered": true,
+            "result": "Success",
+            "attacks": 3,
+            "roundsFired": 2,
+            "emptyClicks": 1,
+            "roundsLeft": 0,
+            "cartridgesSpent": 2,
+            "gritSpent": 0,
+            "lightningAllowanceUsed": false
+          },
+          "heldTwirling": {
+            "held": true,
+            "reloadOffered": false,
+            "result": "Interrupt",
+            "rounds": 0,
+            "cartridgesSpent": 0,
+            "gritSpent": 0,
+            "bothPistolsInHand": true,
+            "standardCooldown": 0.0,
+            "moveCooldown": 0.0
+          },
+          "freeTwirling": {
+            "held": false,
+            "reloadOffered": true,
+            "result": "Success",
+            "rounds": 1,
+            "cartridgesSpent": 1,
+            "gritSpent": 0,
+            "bothPistolsInHand": true,
+            "standardCooldown": 0.0,
+            "moveCooldown": 2.43
+          },
+          "orderedBeforeTheHold": {
+            "offeredBefore": true,
+            "waiting": true,
+            "held": true,
+            "cooldownLeftAtTheHold": 2.93,
+            "result": "Interrupt",
+            "rounds": 0,
+            "powderSpent": 0,
+            "standardCooldown": 0.0,
+            "moveCooldown": 0.0,
+            "freeInTheField": {
+              "held": false,
+              "onTheGround": true,
+              "reloadOffered": true
+            },
+            "afterwards": {
+              "result": "Success",
+              "rounds": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "04-black-tentacles-choices",
+      "verdict": "PASS",
+      "identity": "17cc0c98c3c6226057723118ffe9d1964fca8ef0914b8eec601c5c3ba2f3f478",
+      "observation": "f05019b6b26611e735287297b92595efa0aa20db93f330e3f91a0fbf1c0d33a9",
+      "steps": [
+        "kmgDeedLifecycle[black-tentacles-choices](blackTentaclesCombat)"
+      ],
+      "seconds": 139,
+      "turnBased": {
+        "fighterBefore": {
+          "hasStandard": true,
+          "hasMove": true,
+          "hasFullRound": true,
+          "standardCooldown": 0.0,
+          "moveCooldown": 0.0
+        },
+        "attack": {
+          "result": "Interrupt",
+          "struck": true,
+          "budget": {
+            "hasStandard": false,
+            "hasMove": true,
+            "hasFullRound": false,
+            "standardCooldown": 6.0,
+            "moveCooldown": 0.0
+          },
+          "held": true
+        },
+        "wizardBefore": {
+          "hasStandard": true,
+          "hasMove": true,
+          "hasFullRound": true,
+          "standardCooldown": 0.0,
+          "moveCooldown": 0.0
+        },
+        "spell": {
+          "result": "Success",
+          "slotSpent": true,
+          "budget": {
+            "hasStandard": false,
+            "hasMove": true,
+            "hasFullRound": false,
+            "standardCooldown": 6.0,
+            "moveCooldown": 0.0
+          },
+          "held": true
+        },
+        "escapesMade": 0
+      }
+    }
+  ],
+  "secondsFromLog": 620.1,
+  "mods": {}
+}

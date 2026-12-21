@@ -1,0 +1,37 @@
+{
+  "session": "20261220T211616Z-umm-0.31.1-black-tentacles-strikes",
+  "source": "feb54c03fe741723e62e76c66cbe18da27073a62",
+  "package": "0677d04bed6d91b21367d881094d4d558a4e91e2ace7b2b9bc94ff428f818276",
+  "dll": "ee63d867159692ea58baed6345ba6f65cafbce03d0c952cc762a60fa4d63beb6",
+  "mvid": "999fe235-72cf-4dab-be8a-a0cdaf8ef31c",
+  "receipt": "27e37da1a5f0c6f88f15d31df6cef13e28945b63724de0125637294983725489",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "e190427ed8a9bf0fef33bcfb6537e7f54a7ed82cf37ac995ff811ea97427b6eb",
+  "observer": "9c0b2fe48bf86f2404612eafa0e90de15c414ae4",
+  "manifest": "955d7e863bb526afd5a31e2a89739e63e9bbe1af732aec2358e59621c1b66fe8",
+  "summary": "a6f5ff7c40263a001d40f6f1d12a3a149d209aad3fde3ceafb2c6798498447c8",
+  "lease": "93356f77a26eee6525ddc1ff832c0ef5d4bff1b9e457063a3dca38cfcd9ec710",
+  "status": "FAIL",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-strikes",
+      "verdict": "FAIL",
+      "identity": "8e5110e1aa64503930c370e2986251311a723efe5e69eff6424117ccfc236fb7",
+      "observation": "dbfb00a6a72a8e99e1fc40b96d13dc25a7e32514e48a9787153ec1d1023a9eeb",
+      "steps": [
+        "kmgDeedLifecycle[black-tentacles-strikes](blackTentaclesCombat)"
+      ],
+      "seconds": 115,
+      "setupFailure": "The fixture lacked the class ID. Eight sword orders were observed. The pistol attacker could not be created. No pistol result."
+    }
+  ],
+  "secondsFromLog": 132.3,
+  "mods": {}
+}

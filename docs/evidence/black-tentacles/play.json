@@ -1,0 +1,575 @@
+{
+ "session": "20261219T122031Z-umm-0.31.1-black-tentacles-play",
+ "verdict": "PASS",
+ "producerCommit": "daeca8a7bf821f913e8f661bc92aaebc64bdffd3",
+ "harnessDllSha256": "fbf0d34ef300c801de26b6860ec07a693a15280d440881ad897be5ee7d940da2",
+ "launches": [
+  [
+   "01-black-tentacles-acquisition",
+   158,
+   "PASS"
+  ],
+  [
+   "02-black-tentacles-scenery",
+   102,
+   "PASS"
+  ],
+  [
+   "03-black-tentacles-load",
+   151,
+   "PASS"
+  ],
+  [
+   "04-black-tentacles-remainder",
+   159,
+   "PASS"
+  ]
+ ],
+ "stagedMods": [
+  "KingmakerGunslinger",
+  "KmgLoaderCompatHarness"
+ ],
+ "fixture": "Characters are the fixture's; levels are gained through the game's own level-up, and copying, belt use and casting through its own controls. The supplier's goods are read from its shared table, and an older save and an empty shelf are imitated by taking the scrolls out of it; real purchases are in E14. The other scenes place creatures, seed dice and set defenses. The scroll cast ends as Interrupt after its passed check because that spell dazes its target, here the reader. The flight stand-in is a class of the test harness with the public method of Kingmaker Flight, not that mod.",
+ "scenes": {
+  "acquisition": {
+   "levelUp": {
+    "Tentacle Scholar": {
+     "class": "WizardClass",
+     "level": 9,
+     "choice": {
+      "list": "WizardSpellList",
+      "listGuid": "ba0401fdeb4062f40a7aa95b6f07fe89",
+      "offeredAtThatLevel": true,
+      "slot": 0,
+      "allowance": "any level",
+      "selected": true
+     },
+     "known": true,
+     "spellLevel": 4,
+     "cast": {
+      "spontaneous": false,
+      "prepared": true,
+      "clicked": true,
+      "fields": 1,
+      "casterLevel": 9,
+      "slotsSpent": 1
+     }
+    },
+    "Tentacle Sorcerer": {
+     "class": "SorcererClass",
+     "level": 8,
+     "choice": {
+      "list": "WizardSpellList",
+      "listGuid": "ba0401fdeb4062f40a7aa95b6f07fe89",
+      "offeredAtThatLevel": true,
+      "slot": 0,
+      "allowance": "that level",
+      "selected": true
+     },
+     "known": true,
+     "spellLevel": 4,
+     "cast": {
+      "spontaneous": true,
+      "clicked": true,
+      "fields": 1,
+      "casterLevel": 8,
+      "slotsSpent": 1
+     }
+    },
+    "Tentacle Magus": {
+     "class": "MagusClass",
+     "level": 10,
+     "choice": {
+      "list": "MagusSpellList",
+      "listGuid": "4d72e1e7bd6bc4f4caaea7aa43a14639",
+      "offeredAtThatLevel": true,
+      "slot": 0,
+      "allowance": "any level",
+      "selected": true
+     },
+     "known": true,
+     "spellLevel": 4,
+     "cast": {
+      "spontaneous": false,
+      "prepared": true,
+      "clicked": true,
+      "fields": 1,
+      "casterLevel": 10,
+      "slotsSpent": 1
+     }
+    }
+   },
+   "market": {
+    "newSupplier": 5,
+    "before": 0,
+    "firstVisit": 5,
+    "secondVisit": 5,
+    "afterTakingAllOut": 0,
+    "otherGoodsChanged": 0
+   },
+   "scroll": {
+    "copied": {
+     "reader": "Tentacle Scribe",
+     "offered": true,
+     "scrollsSpent": 1,
+     "castsFromTheMenu": 0,
+     "deviceRolls": 0,
+     "known": true,
+     "nominated": "Tentacle Scribe"
+    },
+    "wizardInventory": {
+     "reader": "Tentacle Scribe",
+     "offered": true,
+     "scrollsSpent": 0,
+     "castsFromTheMenu": 0,
+     "deviceRolls": 0,
+     "nominated": "Tentacle Scribe"
+    },
+    "nativeAimedInventory": {
+     "reader": "Tentacle Scribe",
+     "offered": true,
+     "scrollsSpent": 0,
+     "castsFromTheMenu": 0,
+     "deviceRolls": 0,
+     "nominated": "Tentacle Scribe"
+    },
+    "wizardBelt": {
+     "reader": "Tentacle Scribe",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 0,
+     "casters": [
+      "Tentacle Scribe"
+     ],
+     "device": null
+    },
+    "thiefBelt1": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 11,
+      "skill": 17,
+      "bonus": 0,
+      "total": 28,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt2": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 11,
+      "skill": 17,
+      "bonus": 0,
+      "total": 28,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt3": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 13,
+      "skill": 17,
+      "bonus": 0,
+      "total": 30,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt4": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 15,
+      "skill": 17,
+      "bonus": 0,
+      "total": 32,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt5": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 14,
+      "skill": 17,
+      "bonus": 0,
+      "total": 31,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt6": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 15,
+      "skill": 17,
+      "bonus": 0,
+      "total": 32,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt7": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 9,
+      "skill": 17,
+      "bonus": 0,
+      "total": 26,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt8": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 8,
+      "skill": 17,
+      "bonus": 0,
+      "total": 25,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt9": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 1,
+     "casterLevel": 7,
+     "scrollsSpent": 1,
+     "deviceRolls": 1,
+     "casters": [
+      "Tentacle Thief"
+     ],
+     "device": {
+      "d20": 10,
+      "skill": 17,
+      "bonus": 0,
+      "total": 27,
+      "dc": 24,
+      "passed": true
+     }
+    },
+    "thiefBelt10": {
+     "reader": "Tentacle Thief",
+     "clicked": true,
+     "fields": 0,
+     "scrollsSpent": 0,
+     "deviceRolls": 1,
+     "casters": [],
+     "device": {
+      "d20": 5,
+      "skill": 17,
+      "bonus": 0,
+      "total": 22,
+      "dc": 24,
+      "passed": false
+     }
+    },
+    "deviceFailureSeen": true,
+    "nativeForTheSoldier": {
+     "reader": "Tentacle Soldier",
+     "offered": true,
+     "scrollsSpent": 1,
+     "castsFromTheMenu": 1,
+     "deviceRolls": 0,
+     "nominated": "Tentacle Scholar"
+    },
+    "soldierInventory": {
+     "reader": "Tentacle Soldier",
+     "offered": true,
+     "scrollsSpent": 1,
+     "castsFromTheMenu": 1,
+     "deviceRolls": 0,
+     "nominated": "Tentacle Scholar",
+     "casters": [
+      "Tentacle Scholar"
+     ]
+    },
+    "soldierAlone": {
+     "reader": "Tentacle Soldier",
+     "offered": false,
+     "scrollsSpent": 0,
+     "castsFromTheMenu": 0,
+     "deviceRolls": 0,
+     "nominated": null
+    },
+    "soldierBelt": {
+     "reader": "Tentacle Soldier",
+     "clicked": false,
+     "fields": 0,
+     "scrollsSpent": 0,
+     "deviceRolls": 0,
+     "casters": [],
+     "device": null
+    }
+   }
+  },
+  "scenery": {
+   "area": "OlegsTradingPost",
+   "slopeMeters": 1.78,
+   "bodies": [
+    {
+     "blueprint": "Rival",
+     "size": "Small",
+     "corpulence": 0.5,
+     "held": true
+    },
+    {
+     "blueprint": "Kean",
+     "size": "Large",
+     "corpulence": 1.1,
+     "held": true
+    },
+    {
+     "blueprint": "Hydra",
+     "size": "Huge",
+     "corpulence": 1.2,
+     "held": true
+    }
+   ]
+  },
+  "load": {
+   "units": 27,
+   "with0": {
+    "frames": 300,
+    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.014,
+    "BlackTentaclesRuntime.Tick": 0.0051,
+    "totalMsPerFrame": 0.0191,
+    "held": 0
+   },
+   "with1": {
+    "frames": 300,
+    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0218,
+    "BlackTentaclesRuntime.Tick": 0.2677,
+    "BlackTentaclesView.LateUpdate": 0.9597,
+    "totalMsPerFrame": 1.2491,
+    "held": 3
+   },
+   "with3": {
+    "frames": 300,
+    "BlackTentaclesRuntime.BeforeTimeAdvances": 0.0242,
+    "BlackTentaclesRuntime.Tick": 1.2544,
+    "BlackTentaclesView.LateUpdate": 2.6979,
+    "totalMsPerFrame": 3.9765,
+    "held": 4
+   },
+   "leftAfterThree": {
+    "meshes": 0,
+    "materials": 0,
+    "textures": 2,
+    "objects": 0,
+    "views": 0
+   },
+   "leftAfterEight": {
+    "meshes": 0,
+    "materials": 0,
+    "textures": 2,
+    "objects": 0,
+    "views": 0
+   },
+   "diceUntouchedByTheLook": true
+  },
+  "remainder": {
+   "emptyCast": {
+    "checksAtTheCast": 0,
+    "dice": 1,
+    "entrantDie": 13,
+    "round": 0
+   },
+   "naturalOne": {
+    "held": false,
+    "reason": "MaintenanceFailed"
+   },
+   "edge": [
+    {
+     "metersPastTheEdge": -0.15,
+     "terrain": true
+    },
+    {
+     "metersPastTheEdge": 0.15,
+     "terrain": false
+    }
+   ],
+   "wallFound": true,
+   "behindTheWall": {
+    "meters": 4.06,
+    "terrain": false,
+    "held": false
+   },
+   "summon": {
+    "blueprint": "WolfSummon",
+    "isSummoned": true,
+    "held": true,
+    "dealt": 14
+   },
+   "besideAnEnemy": {
+    "spentByWaiting": false,
+    "enemyEngages": true,
+    "blowsLeftBefore": 1,
+    "health": 292,
+    "provokes": false,
+    "blowsLeftAfter": 1,
+    "healthAfter": 292,
+    "standardLeft": false
+   },
+   "fightEnds": {
+    "roundWasHeld": true,
+    "msFromTheEndToTheDie": 0.0,
+    "dice": 2
+   },
+   "mobility": {
+    "event": "break-free",
+    "gameSeconds": 43273.597,
+    "unit": "ally",
+    "resolved": true,
+    "ManeuverBonus": 6,
+    "MobilityBonus": 25,
+    "Defense": 22,
+    "Natural": 1,
+    "Total": 26,
+    "Generation": 1,
+    "Method": "Mobility",
+    "Success": true,
+    "Automatic": false
+   },
+   "concentration": {
+    "scroll": {
+     "ability": "EarPiercingScream",
+     "result": "Interrupt",
+     "checks": 1,
+     "DC": 23,
+     "spellLevel": 1,
+     "effectiveLevel": 1
+    },
+    "potion": {
+     "ability": "ReducePerson",
+     "result": "Success",
+     "checks": 0,
+     "DC": null,
+     "spellLevel": 1,
+     "effectiveLevel": 1
+    },
+    "spellLike": {
+     "ability": "TestEnchantWeapon",
+     "result": "Success",
+     "checks": 1,
+     "DC": 25,
+     "spellLevel": 0,
+     "effectiveLevel": 3
+    }
+   },
+   "twoCasters": {
+    "levels": [
+     7,
+     1
+    ],
+    "holder": "the stronger",
+    "checksByTheWeaker": 0,
+    "wizardDismisses": true,
+    "foeDismisses": true
+   },
+   "removed": {
+    "ofTheArea": {
+     "heldBefore": true,
+     "held": false,
+     "terrain": false,
+     "otherHeldBefore": true,
+     "otherHeld": true,
+     "fields": 2
+    },
+    "partyMember": {
+     "heldBefore": true,
+     "held": false,
+     "terrain": false,
+     "otherHeldBefore": true,
+     "otherHeld": true,
+     "fields": 2
+    }
+   },
+   "texts": {
+    "Spell": "Black Tentacles: Black tentacles fill a 20-foot radius with difficult terrain. They try to grapple every creature in the area, including your allies, when you cast the spell, at the start of each of your turns and whenever a creature enters.\nOne d20 + your caster level + 5 is compared with each creature's Combat Maneuver Defense, with another +5 against a creature already held. Each success deals 1d6 + 4 damage and holds the creature in place. A held creature can spend a standard action to break free with a grapple or Mobility check of at least 15 + your caster level. It can be grabbed again if it stays. You can end the spell early with Dismiss Black Tentacles.",
+    "BreakFree": "Break Free: Spend a standard action to escape the Black Tentacles. You need at least 15 + the spell's caster level on a grapple check or a Mobility check, whichever gives you the better chance. If you succeed, you can still move this turn, but the ground stays difficult terrain.",
+    "KeepStruggling": "Keep Breaking Free: In real time, use Break Free each time you have a standard action and no other attack or spell ordered. It switches off when you are free. In turn-based combat you always choose for yourself.",
+    "Dismiss": "Dismiss Black Tentacles: Spend a standard action to end one of your Black Tentacles. Point at the one you want gone. Where several overlap, the one whose center is nearest is chosen. Where several lie on the same spot, move the pointer around their center to go through them. The chosen one lights up and shows its time. You must be able to speak.",
+    "Held": "Held by Black Tentacles: You can't move, use two-handed weapons, reload a firearm, fight with two weapons or make attacks of opportunity. Casting a spell takes a concentration check (DC 15 + the tentacles' caster level + the spell's level). You take -4 Dexterity and -2 on attack rolls and on combat maneuvers other than grapples. The tentacles squeeze again at the start of each of their caster's turns. Use Break Free to try to escape.",
+    "Control": "Black Tentacles: Your Black Tentacles are still out. This shows when the last of them ends. Use Dismiss Black Tentacles to end one sooner.",
+    "Terrain": "Black Tentacles - Difficult Terrain: Writhing tentacles cover this ground. Moving through it costs twice as much."
+   },
+   "flightStandIn": {
+    "boundWithoutTheMod": false,
+    "boundToTheStandIn": true,
+    "heldOnTheGround": true,
+    "heldInTheAir": false,
+    "terrainInTheAir": false,
+    "checksOnLanding": 1
+   }
+  }
+ }
+}

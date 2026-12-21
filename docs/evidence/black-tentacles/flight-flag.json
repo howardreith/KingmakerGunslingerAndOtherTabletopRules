@@ -1,0 +1,206 @@
+{
+  "session": "20261221T050513Z-umm-0.31.1-black-tentacles-flight-proof",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "d838bb558d55a0b85913311df0f8797602987d81195e6c163e921236c7eefd63",
+  "observer": "962bc3b1f218c97e7668dda9928cf8882c1d41a1",
+  "manifest": "e1d9c66c9ec3bc6e25d42a97736c7645153c7fc9d105c66472368ddf419f1dd1",
+  "summary": "e1ee7da9ad3713d8ad6b3b276d869765682efd0c9f4df5240a80acd32b7dcbf3",
+  "lease": "7ee207deab5def916c18b0905218dd8165c0dd503936a3311b541c3c79311bb0",
+  "status": "FAIL",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-reach",
+      "verdict": "FAIL",
+      "identity": "47799179d73fcebc9395e0a2e975efa0affe690643449fe8a1b00762ecace6db",
+      "observation": "82e78e1438eed2df082c2150a6b1b78ba56aac9b0fa74a9348d283a57ca69245",
+      "steps": ["kmgDeedLifecycle[black-tentacles-reach](blackTentaclesCombat)"],
+      "seconds": 107,
+      "isolated": true,
+      "wingControls": {
+        "active": {
+          "carrier": "KMG_ElementalRaces_Feats_WingsOfAir_Buff",
+          "checks": 1,
+          "held": true,
+          "terrain": false,
+          "damage": 8,
+          "aimedAt": true,
+          "saves": 0,
+          "attempts": 0,
+          "canMove": false
+        },
+        "lost": {"sameHold": true, "terrain": true, "checks": 1, "newDice": 0},
+        "regained": {"originalDue": 432390850000, "stillDue": 432390850000, "sameHold": true, "generation": 1, "terrain": false, "checks": 1, "newDice": 0, "newDamage": 0},
+        "maintenance": {
+          "check": {"frame": 5315, "round": 1, "gameSeconds": 43239.087, "dieUsed": 15, "cmd": 16, "maintaining": true, "success": true},
+          "due": 432390850000,
+          "damage": 9,
+          "sameHold": true,
+          "attempts": 1,
+          "saves": 0,
+          "offsetMs": 2.0
+        },
+        "withFreedom": {"checks": 1, "aimedAt": true, "held": false, "terrain": false, "damage": 0},
+        "suppressedWings": {"buff": "KMG_ElementalRaces_Feats_WingsOfAir_Buff", "checks": 1, "held": true, "damage": 8, "slowedByTheGround": false},
+        "featherStep": {"buff": "FeatherStepBuff", "checks": 1, "held": true, "damage": 8, "slowedByTheGround": false, "slowedAfterExpiry": false}
+      },
+      "ring": {
+        "previewRadiusMeters": 6.096,
+        "abilityRadiusMeters": 6.096,
+        "fieldRadiusMeters": 6.096,
+        "edgeRadiusMeters": 6.096,
+        "edgeHeightMeters": 3.16,
+        "bodyRadiusMeters": 0.5,
+        "bodyTouchesTheRing": false,
+        "bodyJustOutside": false
+      },
+      "obstructions": {
+        "corner": {
+          "planted": false,
+          "meters": 4.0,
+          "insideTheEngineCylinder": true,
+          "creature": {"aimedAt": false, "checks": 0, "held": false, "terrain": false},
+          "inTheOpen": {"aimedAt": true, "held": true, "terrain": true}
+        },
+        "sealedWall": {
+          "planted": false,
+          "meters": 4.06,
+          "insideTheEngineCylinder": true,
+          "creature": {"aimedAt": false, "checks": 0, "held": false, "terrain": false},
+          "inTheOpen": {"aimedAt": true, "held": true, "terrain": true}
+        },
+        "storeyAbove": {
+          "planted": true,
+          "meters": 4.1,
+          "insideTheEngineCylinder": true,
+          "creature": {"aimedAt": false, "checks": 0, "held": false, "terrain": false},
+          "inTheOpen": {"aimedAt": true, "held": true, "terrain": true}
+        }
+      },
+      "missedButAimedAt": {"held": false, "aimedAt": true},
+      "allyThroughFirstDeparture": [
+        {"frame": 4490, "event": "check", "edgeMeters": -6.596, "dieUsed": 20, "cmd": 18, "maintaining": false, "success": true},
+        {"frame": 4490, "event": "grab", "edgeMeters": -6.596},
+        {"frame": 4490, "event": "dealt", "damage": 8},
+        {"frame": 4490, "event": "damage", "edgeMeters": -6.596},
+        {"frame": 4544, "event": "terrain-attempt"},
+        {"frame": 5315, "event": "check", "edgeMeters": -6.596, "dieUsed": 15, "cmd": 16, "maintaining": true, "success": true},
+        {"frame": 5315, "event": "tighten", "edgeMeters": -6.596},
+        {"frame": 5315, "event": "dealt", "damage": 9},
+        {"frame": 5315, "event": "damage", "edgeMeters": -6.596},
+        {"frame": 5321, "event": "release", "edgeMeters": -6.596, "reason": "FieldEnded"},
+        {"frame": 5643, "event": "check", "edgeMeters": -6.596, "dieUsed": 20, "maintaining": false, "success": false},
+        {"frame": 6002, "event": "check", "edgeMeters": -6.596, "dieUsed": 20, "cmd": 16, "maintaining": false, "success": true},
+        {"frame": 6002, "event": "grab", "edgeMeters": -6.596},
+        {"frame": 6002, "event": "dealt", "damage": 8},
+        {"frame": 6002, "event": "damage", "edgeMeters": -6.596},
+        {"frame": 6047, "event": "release", "edgeMeters": -6.596, "reason": "FieldEnded"},
+        {"frame": 6354, "event": "check", "edgeMeters": -6.596, "dieUsed": 20, "cmd": 16, "maintaining": false, "success": true},
+        {"frame": 6354, "event": "grab", "edgeMeters": -6.596},
+        {"frame": 6354, "event": "dealt", "damage": 8},
+        {"frame": 6354, "event": "damage", "edgeMeters": -6.596},
+        {"frame": 6405, "event": "release", "edgeMeters": -6.596, "reason": "FieldEnded"},
+        {"frame": 6809, "event": "check", "edgeMeters": -0.15, "dieUsed": 20, "cmd": 18, "maintaining": false, "success": true},
+        {"frame": 6809, "event": "grab", "edgeMeters": -0.15},
+        {"frame": 6809, "event": "dealt", "damage": 7},
+        {"frame": 6809, "event": "damage", "edgeMeters": -0.15},
+        {"frame": 6814, "event": "release", "edgeMeters": 5.404, "reason": "Departed"}
+      ],
+      "findings": [
+        "losing terrain protection in place must restore the slow without a second grapple",
+        "suppressed Wings still protected against terrain",
+        "the aiming circle, the field and its edge do not agree"
+      ]
+    },
+    {
+      "label": "02-black-tentacles-remainder",
+      "verdict": "PASS",
+      "identity": "b35d730244ca52f0e42865ef63231aa292222a71e72abee7400ef72a8c4474fd",
+      "observation": "b85e549935595f2a294d0234863774fd18bcc2c1cfa2218dc51b6dfdd0bd94ad",
+      "steps": ["kmgDeedLifecycle[black-tentacles-remainder](blackTentaclesCombat)"],
+      "seconds": 136,
+      "isolated": true,
+      "control": {
+        "emptyCast": {"checksAtTheCast": 0, "dice": 1, "entrantDie": 13, "round": 0},
+        "edge": [{"metersPastTheEdge": -0.15, "terrain": true}, {"metersPastTheEdge": 0.15, "terrain": false}],
+        "behindTheWall": {"meters": 4.06, "terrain": false, "held": false},
+        "summon": {"blueprint": "WolfSummon", "isSummoned": true, "held": true, "dealt": 19},
+        "naturalOne": {"held": false, "reason": "MaintenanceFailed"},
+        "concentration": {
+          "scroll": {"ability": "EarPiercingScream", "result": "Interrupt", "checks": 1, "DC": 23, "spellLevel": 1, "effectiveLevel": 1},
+          "potion": {"ability": "ReducePerson", "result": "Success", "checks": 0, "DC": null, "spellLevel": 1, "effectiveLevel": 1},
+          "spellLike": {"ability": "TestEnchantWeapon", "result": "Success", "checks": 1, "DC": 25, "spellLevel": 0, "effectiveLevel": 3}
+        },
+        "twoCasters": {"levels": [7, 1], "holder": "the stronger", "checksByTheWeaker": 0, "wizardDismisses": true, "foeDismisses": true},
+        "removed": {
+          "ofTheArea": {"heldBefore": true, "held": false, "terrain": false, "otherHeldBefore": true, "otherHeld": true, "fields": 2},
+          "partyMember": {"heldBefore": true, "held": false, "terrain": false, "otherHeldBefore": true, "otherHeld": true, "fields": 2}
+        },
+        "terrainWhileHeld": {
+          "heldBefore": true,
+          "terrainBefore": true,
+          "active": true,
+          "terrainDuring": false,
+          "sameHoldDuring": true,
+          "terrainAfter": true,
+          "sameHoldAfter": true,
+          "newChecks": 0,
+          "newDice": 0,
+          "newDamage": 0
+        }
+      },
+      "labels": {
+        "Spell": "Black Tentacles",
+        "BreakFree": "Escape Grapple",
+        "KeepStruggling": "Escape Grapple (Auto)",
+        "Dismiss": "Dismiss Black Tentacles",
+        "Held": "Held by Black Tentacles",
+        "Control": "Black Tentacles",
+        "Terrain": "Black Tentacles - Difficult Terrain"
+      }
+    },
+    {
+      "label": "03-black-tentacles-crowd",
+      "verdict": "PASS",
+      "identity": "5384987ed8ff4e1d8e57b6cf5dd0c2b9307fdd559eec287f4f012cb6846f2a12",
+      "observation": "db4dd6d7ffc4938fb27edd06fd050b96e220e4f0ef7618abac3cfa3039a405ab",
+      "steps": ["kmgDeedLifecycle[black-tentacles-crowd](blackTentaclesCombat)"],
+      "seconds": 121,
+      "isolated": true,
+      "group": {
+        "cost": {
+          "frames": 200,
+          "BlackTentaclesRuntime.BeforeTimeAdvances": 0.01,
+          "BlackTentaclesRuntime.Tick": 0.5223,
+          "BlackTentaclesView.LateUpdate": 2.0492,
+          "totalMsPerFrame": 2.5815,
+          "held": 26,
+          "groundOnly": 20,
+          "groundAttempts": 0,
+          "controls": 2
+        },
+        "crowd": {"held": 25, "shown": 25, "same": true, "meshes": 1},
+        "replacedWhileTheOldCoilsSink": {"held": 26, "shown": 26, "same": true, "meshes": 1, "newcomersShown": 10, "leaversShown": 0, "coilsDrawn": 36},
+        "restraintRemovedByAnother": {"held": 25, "shown": 25, "same": true, "meshes": 1},
+        "departed": {"held": 24, "shown": 24, "same": true, "meshes": 1},
+        "removedFromTheGame": {"held": 23, "shown": 23, "same": true, "meshes": 1},
+        "rebuiltWhilePaused": {"held": 23, "shown": 23, "same": true, "meshes": 3, "coilLimbsDrawn": 69, "newEvents": 0},
+        "afterTheEnd": {"meshes": 0, "views": 0}
+      }
+    }
+  ],
+  "secondsFromLog": 380.1,
+  "mods": {},
+  "loader": "umm-0.31.1"
+}

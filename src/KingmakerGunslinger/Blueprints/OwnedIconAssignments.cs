@@ -26,7 +26,9 @@ namespace KingmakerGunslinger.Blueprints
             internal Type BlueprintType { get; private set; }
             internal bool IsCharacterTrait => Symbol.StartsWith("KMG.ElementalRaces.CharacterTraits.", StringComparison.Ordinal);
             internal bool IsMagicCircle => Symbol.StartsWith("KMG.Spells.MagicCircle.", StringComparison.Ordinal);
-            internal bool IsStrategic => Symbol.StartsWith("KMG.Spells.", StringComparison.Ordinal) && !IsMagicCircle;
+            internal bool IsStrategic => Symbol.StartsWith("KMG.Spells.", StringComparison.Ordinal) && !IsMagicCircle && !IsLateBlackTentacles;
+            // Registered on the first update after the core bootstrap by BlackTentaclesModule, which applies these itself.
+            internal bool IsLateBlackTentacles => Symbol.StartsWith("KMG.Spells.BlackTentacles.", StringComparison.Ordinal);
             // Registered after core bootstrap by TurnUndeadModule, which applies
             // these bindings itself through ApplyTurnUndead.
             internal bool IsTurnUndead => Symbol.StartsWith("KMG.Feats.TurnUndead.", StringComparison.Ordinal);
@@ -272,6 +274,14 @@ namespace KingmakerGunslinger.Blueprints
             new Binding("KMG.Feats.QuickDraw", "quick-draw", typeof(BlueprintFeature)),
             new Binding("KMG.Feats.ExtraGrit", "extra-grit", typeof(BlueprintFeature)),
             new Binding("KMG.DualPistols.UseOffHandPistol", "use-off-hand-pistol", typeof(BlueprintActivatableAbility)),
+            new Binding("KMG.Spells.BlackTentacles.Spell", "black-tentacles", typeof(BlueprintAbility)),
+            new Binding("KMG.Spells.BlackTentacles.Control", "black-tentacles", typeof(BlueprintBuff)),
+            new Binding("KMG.Spells.BlackTentacles.Terrain", "black-tentacles", typeof(BlueprintBuff)),
+            new Binding("KMG.Spells.BlackTentacles.Held", "held-by-black-tentacles", typeof(BlueprintBuff)),
+            new Binding("KMG.Spells.BlackTentacles.BreakFree", "break-grapple", typeof(BlueprintAbility)),
+            new Binding("KMG.Spells.BlackTentacles.KeepStruggling", "keep-breaking-grapple", typeof(BlueprintActivatableAbility)),
+            new Binding("KMG.Spells.BlackTentacles.KeepStruggling.Buff", "keep-breaking-grapple", typeof(BlueprintBuff)),
+            new Binding("KMG.Spells.BlackTentacles.Scroll", "scroll-of-black-tentacles", typeof(BlueprintItemEquipmentUsable)),
         };
 
         internal static IEnumerable<Binding> Bindings => Entries;
@@ -284,7 +294,7 @@ namespace KingmakerGunslinger.Blueprints
             if (library == null || manifest == null) throw new ArgumentNullException("library/manifest");
             // Preserve the existing independent Teleportation registration failure
             // boundary. An OFF module still registers its save-hydration identities.
-            var targets = Entries.Where(value => !value.IsTurnUndead && !value.IsLateDualPistols && !value.IsLateGunChemist && (!value.IsCharacterTrait || KingmakerGunslinger.ElementalRaces.ElementalCharacterTraitPublicationCoordinator.GraphRegistered) && (!value.IsStrategic || strategicIdentitiesRegistered) &&
+            var targets = Entries.Where(value => !value.IsTurnUndead && !value.IsLateDualPistols && !value.IsLateGunChemist && !value.IsLateBlackTentacles && (!value.IsCharacterTrait || KingmakerGunslinger.ElementalRaces.ElementalCharacterTraitPublicationCoordinator.GraphRegistered) && (!value.IsStrategic || strategicIdentitiesRegistered) &&
                     (!value.IsMagicCircle || KingmakerGunslinger.Bootstrap.BlueprintBootstrap.MagicCircles != null))
                 .Select(value => new { Blueprint = value.Resolve(library, manifest),
                     Icon = ProjectAssetIcons.RequireIcon(value.Key) }).ToArray();
@@ -316,6 +326,18 @@ namespace KingmakerGunslinger.Blueprints
                 .ToArray();
             string missing = string.Join(", ", targets.Where(value => value.Blueprint == null).Select(value => value.Symbol).ToArray());
             if (missing.Length > 0) throw new InvalidOperationException("Missing exact Gun Chemist icon consumer: " + missing);
+            ApplyTargets(targets.Select(value => new KeyValuePair<BlueprintScriptableObject, UnityEngine.Sprite>(
+                value.Blueprint, ProjectAssetIcons.RequireIcon(value.Key))));
+        }
+
+        /// <summary>Applies the exact Black Tentacles bindings once its module has registered every identity.</summary>
+        internal static void ApplyBlackTentacles(BlueprintRegistry registry)
+        {
+            if (registry == null) throw new ArgumentNullException(nameof(registry));
+            var targets = Entries.Where(value => value.IsLateBlackTentacles)
+                .Select(value => new { Blueprint = registry.FindRegistered(value.Symbol), value.Symbol, value.Key }).ToArray();
+            string missing = string.Join(", ", targets.Where(value => value.Blueprint == null).Select(value => value.Symbol).ToArray());
+            if (missing.Length > 0) throw new InvalidOperationException("Missing exact Black Tentacles icon consumer: " + missing);
             ApplyTargets(targets.Select(value => new KeyValuePair<BlueprintScriptableObject, UnityEngine.Sprite>(
                 value.Blueprint, ProjectAssetIcons.RequireIcon(value.Key))));
         }

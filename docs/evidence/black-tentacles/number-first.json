@@ -1,0 +1,61 @@
+{
+  "session": "20261221T073915Z-umm-0.31.1-black-tentacles-bar-proof",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "58ba13cd6d4e5616ea1db6675142016cdb384580374ff63495d75e7ff652c506",
+  "observer": "ba496071fa9bd3d3d168ba4ed8a7133594cfb431",
+  "manifest": "531b801b5b9aebb1ac021b6a711445f052b22169f6b27e27ff0dd9ebfe14fc18",
+  "summary": "103142b27c22d34aaeb5c265b6184af293798a55822a701489fc72d78c3db07b",
+  "lease": "80ecaefa857fcfc4e51edce9f1668df8596f3151243d5cc3236c52d8bec1478a",
+  "status": "FAIL",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-numbers",
+      "verdict": "FAIL",
+      "identity": "d620bb095e1d3416ae7ecfd0745f09341bd999d651e9407d79b5275ef72ebc2d",
+      "observation": "164adb90ef626ffe209673f635fc003e1c3c941b2fa26c9784f6286435da594f",
+      "steps": ["kmgDeedLifecycle[black-tentacles-numbers](blackTentaclesCombat)"],
+      "seconds": 106,
+      "isolated": true,
+      "incomplete": "numbers",
+      "findings": [
+        "level7: the number shown before paying is not the one that counted",
+        "takeoverAtLevel9: the number shown before paying is not the one that counted",
+        "two creatures held at once do not each read their own number"
+      ],
+      "numbers": {
+        "level7": {"heldStatus": 22, "actionBarSlotFound": true, "tooltip": null, "breakFreeTooltip": -1, "attempt": 22},
+        "takeoverAtLevel9": {"heldStatus": 24, "actionBarSlotFound": true, "tooltip": null, "breakFreeTooltip": -1, "attempt": 24},
+        "twoAtOnce": {"ally": 22, "foe": 24, "allysTooltip": -1},
+        "onTheBarEachTime": [
+          {"breakFree": 1, "keepBreakingFree": 1, "dismiss": 1, "afterwards": 0},
+          {"breakFree": 1, "keepBreakingFree": 1, "dismiss": 1, "afterwards": 0},
+          {"breakFree": 1, "keepBreakingFree": 1, "dismiss": 1, "afterwards": 0}
+        ]
+      }
+    },
+    {
+      "label": "02-black-tentacles-steps",
+      "verdict": "PASS",
+      "identity": "ec53e1e3711765994bb8502f72e5fd1f66c7c0cbd151a7db8ae5d6fb3fba5898",
+      "observation": "b5e8e97825d9fad00f541f16c4ddb0fd6af65fdd8e033636c1955e445ac28d5f",
+      "steps": {"area": "JamandisMansionThroneroom", "heightMeters": 0.83, "skinLight": "CustomProvided", "allyHeld": true},
+      "seconds": 90,
+      "isolated": true
+    }
+  ],
+  "secondsFromLog": 212.3,
+  "mods": {},
+  "loader": "umm-0.31.1"
+}

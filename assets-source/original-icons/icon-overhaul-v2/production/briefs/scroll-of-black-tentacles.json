@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "key": "scroll-of-black-tentacles",
+  "behavior": "Single-use, copyable fourth-level arcane scroll at caster level 7.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Spells/BlackTentacles/BlackTentaclesBlueprints.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/scroll-of-black-tentacles.png",
+  "sourceSha256": "2b84b333b15f462fee8d7aeb2de17616115118309dacaa6f5a4f59444f8770c9",
+  "tool": "ImageMagick 7.1.1-43 deterministic parchment layout, following tools/icon-art/Compose-MagicCircleScrollIcons.ps1",
+  "referenceImages": [
+    {
+      "path": "assets-source/original-icons/icon-overhaul-v2/production/sources/scroll-of-word-of-recall.png",
+      "role": "Native shell source, including alpha."
+    },
+    {
+      "path": "assets-source/original-icons/icon-overhaul-v2/production/sources/black-tentacles.png",
+      "role": "Sole insert in the emblem window."
+    }
+  ],
+  "prompt": "Use scroll-of-word-of-recall.png (SHA-256 512c572bb55d6c9b182f4ede08041dd15c8c0c4aaa8617e26766853d832bec90) as the 128 px shell. Replicate each pixel at 10× with nearest neighbor into a 1280 px RGBA canvas. Render the opaque RGB Black Tentacles source into a 620 × 620 window using Catrom bicubic filtering on an #080B1C backing. Replace that entire window at x=320 and y=310. Keep every pixel outside unchanged, including alpha. No new painting or generative pass on the parchment.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "The exact native parchment silhouette surrounding the three-hook spell emblem.",
+  "artFamily": "painted-magical",
+  "reviewGroup": "black-tentacles",
+  "confusedWith": [
+    "black-tentacles",
+    "scroll-of-word-of-recall",
+    "scroll-of-teleport"
+  ],
+  "uiSurfaces": [
+    "inventory / vendor / tooltip / casting / scribing"
+  ],
+  "exportProfile": "project-painted-128",
+  "forbiddenInterpretations": [
+    "No residual donor emblem, replacement parchment or naked spell icon."
+  ]
+}

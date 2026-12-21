@@ -1,0 +1,48 @@
+{
+  "session": "20261221T080047Z-umm-0.31.1-black-tentacles-mounted-persistence",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "1daab4f5d87c7bce2187212f08425ebc043ad635c8a148a4feb0f8f3bb387c1b",
+  "observer": "62c210d04a6d65baa141eb82ec6388dcd521640d",
+  "manifest": "3528f0154332c2b5e26bf28765747c8dd3b5c494c05278c187dd6df147f5ccf6",
+  "summary": "9726fca2b7ac1a5565a08ce959345c95798e8e692e2c2aae9feba79387918e6b",
+  "lease": "088908f6a9c8e98d045942fcf3d2ed8917f38fdb5d89b120dfae60d9ba198127",
+  "status": "FAIL",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-save",
+      "verdict": "FAIL",
+      "providers": [
+        {
+          "id": "KingmakerMountedCombat",
+          "version": "0.2.22",
+          "assemblyFile": "KingmakerMountedCombat.dll",
+          "sha256": "ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074",
+          "mvid": "9b0077eb-746e-4079-a63f-c25a2e83e425",
+          "active": true
+        }
+      ],
+      "identity": "101353d103d65be05c0f226c6c2afcd253d4bdfbc2a73e5b346a4dae92976280",
+      "observation": "81c1108239080b16980337e1565b9c1c7d143561f925850335affb3a5cdb8340",
+      "steps": ["kmgDeedLifecycle[black-tentacles-mounted-save](blackTentaclesCombat)"],
+      "seconds": 75,
+      "isolated": true,
+      "finding": "The temporary wizard could not prepare the fourth-level spell. The observer had omitted the spellbook level setup. No pair or save was made."
+    },
+    {"label": "02-fresh-load", "verdict": "blocked", "seconds": null, "finding": "The required save did not exist. The reload never launched."}
+  ],
+  "secondsFromLog": 91.8,
+  "mods": {"KingmakerMountedCombat": "0.2.22"},
+  "loader": "umm-0.31.1"
+}

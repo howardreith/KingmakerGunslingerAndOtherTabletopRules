@@ -1,0 +1,175 @@
+{
+  "B": "76f508d95698958a72307d164fdcd967b9be5b43",
+  "H": "82a8229b42ca606c22305ef3062b2705cdac36b8",
+  "M": "54e396dacf00e4b44f5467d3422986e95f9eebab",
+  "amendment_revision": 3,
+  "amendment_sha256": "4a494680a9de06292583776d69bcc97495f88b0458eaef8bb9e7216345973fa4",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 375.8,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.179.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.3-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.3-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 4195160,
+        "input_tokens": 4370713,
+        "output_tokens": 12896,
+        "reasoning_output_tokens": 2097,
+        "total_tokens": 4383609
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.3-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a29816-9e5c-7cc0-860d-b76684f0cec1",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "black-tentacles",
+    "sha256": "dff397d3f33c9957dc6442c59c63f6464ac2ced375426377e1d6feb1bc56d596"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-black-tentacles-20261217221020-1171\\rounds\\r13\\envelope-1.json",
+  "pr": 301,
+  "project_sha256": "d4fa6b6f6cc11b162ac4134a4904b1f43c464beba8460e72ddb426fa8ed1f08b",
+  "protocol": "agent-review.v1",
+  "publication": "r13-review",
+  "published": [
+    {
+      "comment_id": 7908869912,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301#issuecomment-7908869912"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-black-tentacles-20261217221020-1171-r13-b953d4",
+  "response_sha256": "0f0ef96ce96ae63759fa925d36165cf57513c0985166df31d5bac834ff9c7772",
+  "result": {
+    "candidate_commit": "82a8229b42ca606c22305ef3062b2705cdac36b8",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "Both round 12 repairs are verified. All 36 acceptance identifiers have current dispositions, and the handoff separately establishes mechanical completion and readiness for owner visual review within the documented limits. E57 confirms the corrected fallback instructions and preserves the shared dismissal controls. The candidate's focused gate passed. One incorrect evidence reference in BT19 is nonblocking because the required combat-end observation exists in E08. Merge and release remain owner decisions.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "Verified the mission and owner-amendment SHA-256 hashes, snapshot HEAD, six-file repair diff and clean git diff --check result.",
+        "Confirmed the controller's focused receipt for 82a8229b42ca606c22305ef3062b2705cdac36b8 and independently matched its log SHA-256. Production compiled and all 17 selected black-tentacles tests passed in the 6.1-second gate.",
+        "Reconciled 18 superseding dispositions and 18 explicitly retained dispositions against the historical matrix. All 36 identifiers appear exactly once in the effective coverage, with no missing local evidence links.",
+        "Compared E56 and E57 shared dismissal observations. E57 records both natural grants, zero duplicate commands, the same retained status after grant withdrawal, both corrected descriptions, successful paid fallback dismissal, cleanup and an unaffected second caster.",
+        "Checked E34\u2013E57 producer, package, DLL and receipt identities across 48 distinct sessions and 90 launch records. The recorded totals are 63 passes, 26 failures and one blocked dependent launch. All 48 record completed restoration without recovery. The combined historical records contain 210 distinct sessions with consistent restoration results.",
+        "Checked native observations for ordinary acquisition, paid escape, player and enemy choices, pause and transitions, flight and terrain, overlap, persistence, dismissal and resource cleanup. E51b records two independent turn-based horse payments and two real-time payments followed by completion of the original move. E53b records the same movement refusal before any spell.",
+        "Verified the Git blob identities and parsed the video tracks of all ten WebM files. Inspected selected keyframes from the revised action bar, first fight and outdoor slope, the ten-image stills sheet, and the five icon export hashes."
+      ],
+      "inspected": [
+        "AGENTS.md, docs/VALIDATION-POLICY.md, docs/AGENT-REVIEW-WORKFLOW.md, the pinned mission, OWNER AMENDMENTS 1\u20133, developer report, transcript guide, controller receipt and prior findings ledger.",
+        "The complete round 12 repair diff, current acceptance and decision records, player guide, fallback-directions.json and relevant earlier native records.",
+        "BlackTentaclesBlueprints.cs, BlackTentaclesSharedProbe.cs and adjacent provider detection, per-caster grant reconciliation, fallback lifetime, targeting, command commitment and cleanup paths.",
+        "MountedEscape.cs, automatic escape and terrain handling, the combat-end and mode-switch observers, the viewing guide and evidence provenance."
+      ],
+      "limitations": [
+        "This was a read-only review. I did not run builds, launch Kingmaker, inspect the live installation or independently rehash private packages, assemblies, raw session summaries or leases. Native conclusions rely on committed structured observations and their recorded identities.",
+        "The foreground transcript supplies the controller gate receipt. Development packaging and supplementary validation timings are developer-recorded. Twelve focused session manifests, including E57's single-launch selection, were unavailable as separate snapshot files. Their relevant launch labels and E57's harness step match the repository scenarios.",
+        "Successful movement during the fixture's unprepared shared turn remains unverified. The matched no-spell refusal limits attribution. Real-time arrival and independent action payments are demonstrated.",
+        "The films retain their identified original producers. I inspected selected keyframes and container metadata without playing every frame. Sound and visual acceptance remain with the owner.",
+        "Optional providers were exercised in separate profiles. CowWithHat used a private build of unchanged upstream source. The original airborne playtest creature remains unidentified. Altitude-sensitive Kingmaker Flight integration is deferred under OWNER AMENDMENT 3."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "The only production change from bt-fix-15 to bt-fix-16 is the conditional fallback wording in the control status and spell description. The candidate differs from the E57 producer only in documentation and evidence.",
+        "The standalone registration path retains the local dismissal wording and grant. The compatible-provider path retains per-caster fallback selection and removal when the shared grant exists or the last field ends.",
+        "The earlier motion implementation and icon assets remain unchanged. The subsequent production changes preserve the previously reviewed attack-modifier paths."
+      ]
+    },
+    "findings": [
+      {
+        "acceptance_ids": [
+          "BT19"
+        ],
+        "actual": "The new BT19 row attributes the combat-end check to E04. E04 records switching off turn-based mode 10 ms before expiry. E08 contains the separate end-of-combat observation.",
+        "basis": {
+          "consequence": "A reader following the current row reaches the wrong experiment when checking the combat-end transition.",
+          "evidence": "planning/BLACK-TENTACLES-ACCEPTANCE.md line 492 cites E04. The retained BT19 row at line 1022 correctly cites E08. docs/evidence/black-tentacles/play.json lines 482\u2013485 record fightEnds with roundWasHeld true and zero milliseconds to the die. BlackTentaclesRemainderProbe.cs explicitly calls LeaveCombat for that observation.",
+          "kind": "follow_up",
+          "origin": "repair_regression",
+          "origin_rationale": "The incorrect citation was introduced in the newly written BT19 disposition during this correction.",
+          "reference": "file:planning/BLACK-TENTACLES-ACCEPTANCE.md",
+          "related_to": []
+        },
+        "blocking_rationale": "The required observation is present, identified correctly in the retained matrix and supported by its native record. The citation error does not change the gameplay verdict.",
+        "blocks_readiness": false,
+        "category": "optional_polish",
+        "expected": "The current BT19 disposition identifies E08 for combat end and E04 for the near-expiry mode switch.",
+        "id": "R13-F1",
+        "location": {
+          "file": "planning/BLACK-TENTACLES-ACCEPTANCE.md",
+          "line": 492
+        },
+        "priority": "P3",
+        "requested_correction": "When next updating the acceptance record, cite E08 for the combat-end check and retain E04 for the near-expiry mode switch.",
+        "requested_evidence": "Check the revised reference against the existing play.json fightEnds observation and mode-end.json. No additional native run is needed.",
+        "title": "Point BT19 to E08 for the combat-end observation",
+        "trigger": "An owner follows the current BT19 evidence reference to verify that a withheld round resolves when combat ends."
+      }
+    ],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R12-F1",
+        "rationale": "The amended matrix now assigns explicit passed dispositions to all 18 affected identifiers and carries forward the other 18 with their original evidence and limits. The current Section 12 handoff separately states mechanical completion, visual-review readiness, development-review status and unreleased status. It discloses the unverified shared-turn travel case, supported by the E53b no-spell comparison and E51b real-time arrival. The resume point links to the current dispositions and E34\u2013E57. Producer identities and the successor focused receipt are consistent."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R12-F2",
+        "rationale": "The compatible-provider descriptions now explicitly direct a caster without Dismiss Spell to Dismiss Black Tentacles. The revised probe compares both descriptions with the command actually granted after withdrawal. E57 records the matching text, unchanged status, absence of a duplicate under natural grants, unaffected other caster, successful payment and cleanup. The local-only path is unchanged, and the active production and probe source match E57's producer."
+      }
+    ],
+    "request_id": "kmg-codex-black-tentacles-20261217221020-1171-r13-b953d4",
+    "round": 13,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "Black Tentacles is mechanically complete within the documented scope and ready for owner visual review. The amended behavior includes default-on real-time Escape Grapple, independent mounted escape payments, flight protection from difficult terrain while retaining grapple eligibility, and one appropriate dismissal command with accurate fallback instructions. This is an unreleased development candidate.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Judge the motion, dark-scene readability, held and repeat-escape icons, and updated action bar at playing size.",
+        "Listen to the cast and contact sounds in game.",
+        "Decide separately on merging and release."
+      ],
+      "scope_reviewed": "Round 13 correction of R12-F1 and R12-F2 against the complete mission and three owner amendments. Reviewed the six changed files, adjacent dismissal registration, targeting, grant and teardown paths, mounted action ownership, terrain and automatic escape controls, retained acquisition and persistence evidence, restoration records, presentation artifacts and final handoff.",
+      "unresolved_questions": [
+        "The cause of the unprepared Mounted Combat movement allocation in the shared-turn fixture remains undetermined. The same refusal occurred before any spell.",
+        "The original airborne creature from the owner's playtest remains unidentified. Controlled grounded and airborne comparisons establish the intended behavior on the tested profiles."
+      ]
+    }
+  },
+  "round": 13,
+  "validated_at": "2026-12-21T10:18:45Z",
+  "workflow_fingerprint": "9cf87671937905fb011edfc8b85e48ca497f013a0b9539503d094825a6d3c03c"
+}

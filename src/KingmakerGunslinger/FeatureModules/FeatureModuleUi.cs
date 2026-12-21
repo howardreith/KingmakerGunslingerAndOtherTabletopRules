@@ -70,6 +70,8 @@ namespace KingmakerGunslinger.FeatureModules
                 _state.Pending.MagicCircleSpells, FeatureModuleLabels.MagicCircleSpells);
             _state.SetPendingTurnUndead(ImmediateModeGui.Toggle(
                 _state.PendingTurnUndead, FeatureModuleLabels.TurnUndead));
+            _state.SetPendingBlackTentacles(ImmediateModeGui.Toggle(
+                _state.PendingBlackTentacles, FeatureModuleLabels.BlackTentacles));
             _state.SetPending(gunslinger, acadamae, shieldOther, expandedSummoning,
                 elvenBranchedSpears, easternWeapons, brownFurTransmuter,
                 urbanBarbarian, bodyguardFeats,
@@ -97,6 +99,8 @@ namespace KingmakerGunslinger.FeatureModules
             ImmediateModeGui.Label(turnStatus == "pending" ? "Turn Undead is still loading." :
                 turnStatus.Contains("failed") ? "Turn Undead could not load. See the mod log." :
                 "Turn Undead is " + (turnStatus == "published" ? "available" : "off") + " in this session.");
+            ImmediateModeGui.Label(Spells.BlackTentacles.BlackTentaclesModule.SettingsLabel(
+                Spells.BlackTentacles.BlackTentaclesModule.Status, Spells.BlackTentacles.BlackTentaclesAccess.State));
             ImmediateModeGui.Label("Craft Magic Items compatibility: " +
                 CraftMagicItemsCompatibilityStatusRegistry.Current.Display);
             foreach (string change in _state.RestartChanges())

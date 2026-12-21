@@ -1,0 +1,142 @@
+{
+  "session": "20261221T080420Z-umm-0.31.1-black-tentacles-mounted-persistence",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "5593ccedc02bb6ada0484f0b4d725ff7478b0113507b10a48ea5137a8993e5ba",
+  "observer": "7209b196ed20ca813f82a6884624de98285ea056",
+  "manifest": "3528f0154332c2b5e26bf28765747c8dd3b5c494c05278c187dd6df147f5ccf6",
+  "summary": "fbb832ecf6b6d2cd4337eeb147fabd0070e062f63fcebc9908e365a57757e6c8",
+  "lease": "83c1513b09eb2a3f5ec676a36eadb14cfd3a70f390043add16247418660ed341",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-save",
+      "verdict": "PASS",
+      "providers": [
+        {
+          "id": "KingmakerMountedCombat",
+          "version": "0.2.22",
+          "assemblyFile": "KingmakerMountedCombat.dll",
+          "sha256": "ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074",
+          "mvid": "9b0077eb-746e-4079-a63f-c25a2e83e425",
+          "active": true
+        }
+      ],
+      "identity": "1588c0008d4d444a34e2020adb3efa9717d8c9a94f39a75cd7c5fdd190609482",
+      "observation": "bab5884cf98ff79847d14bf37a32480ebbf232debc4d0ad3f4a37de98d1dd867",
+      "steps": ["kmgDeedLifecycle[black-tentacles-mounted-save](blackTentaclesCombat)", "saveGame[btmount]"],
+      "seconds": 79,
+      "isolated": true,
+      "pair": {
+        "adapter": true,
+        "size": "Medium",
+        "riderBrain": true,
+        "EnableUnsafeMovementExperiment": true,
+        "EnablePairedActivation": true,
+        "EnablePairedCommandScheduler": false,
+        "EnableUnifiedMountedTurn": false,
+        "horseBlueprint": "4016c7db400ab721ff125aef9e65e202",
+        "exploration": true,
+        "admitted": true
+      },
+      "roll": {
+        "gameSeconds": 43233.028,
+        "frame": 3935,
+        "resolved": true,
+        "ManeuverBonus": 5,
+        "MobilityBonus": -1,
+        "Defense": 22,
+        "Natural": 1,
+        "Total": 6,
+        "Generation": 2,
+        "Method": "CombatManeuver",
+        "Success": false,
+        "Automatic": false
+      },
+      "columns": ["frame", "moment", "result", "acted", "horseGrip", "horseStandardSeconds", "horseMoveSeconds", "riderStandardSeconds", "riderMoveSeconds"],
+      "oneHorseSelfCommand": [
+        [3935, "start", "None", false, 2, 0.0, 0.0, 0.0, 0.0],
+        [3935, "acts", "None", false, 2, 0.0, 0.0, 0.0, 0.0],
+        [3935, "has acted", "None", false, 2, 0.0, 0.0, 0.0, 0.0],
+        [3935, "end", "Success", true, 2, 0.0, 0.0, 0.0, 0.0],
+        [3935, "before the price", "Success", true, 2, 0.0, 0.0, 0.0, 0.0],
+        [3935, "paid", "Success", true, 2, 0.0, 0.0, 0.0, 0.0]
+      ],
+      "generation": 2,
+      "states": [["before mounted save", 3960, 43233.625, true, 2, 1, 0]],
+      "stateColumns": ["when", "frame", "seconds", "attached", "horseGrip", "horseChecks", "riderChecks"]
+    },
+    {
+      "label": "02-fresh-load",
+      "verdict": "PASS",
+      "providers": [
+        {
+          "id": "KingmakerMountedCombat",
+          "version": "0.2.22",
+          "assemblyFile": "KingmakerMountedCombat.dll",
+          "sha256": "ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074",
+          "mvid": "9b0077eb-746e-4079-a63f-c25a2e83e425",
+          "active": true
+        }
+      ],
+      "identity": "225c49a9387fcb302cf7a1dd81d323b1339a21bfad59d484b4ec7824a4d80575",
+      "observation": "4c706142b2bd79a95038f146a3451e48f578122f73f89b545687491d10e84625",
+      "steps": ["expectLoadedFrom(btmount)", "kmgDeedLifecycle[black-tentacles-mounted-loaded](blackTentaclesCombat)"],
+      "seconds": 79,
+      "isolated": true,
+      "pair": {
+        "adapter": true,
+        "size": "Medium",
+        "riderBrain": true,
+        "EnableUnsafeMovementExperiment": true,
+        "EnablePairedActivation": true,
+        "EnablePairedCommandScheduler": false,
+        "EnableUnifiedMountedTurn": false,
+        "horseBlueprint": "4016c7db400ab721ff125aef9e65e202"
+      },
+      "roll": {
+        "gameSeconds": 43239.063,
+        "frame": 4100,
+        "resolved": true,
+        "ManeuverBonus": 5,
+        "MobilityBonus": -1,
+        "Defense": 22,
+        "Natural": 20,
+        "Total": 25,
+        "Generation": 2,
+        "Method": "CombatManeuver",
+        "Success": true,
+        "Automatic": false
+      },
+      "columns": ["frame", "moment", "result", "acted", "horseGrip", "horseStandardSeconds", "horseMoveSeconds", "riderStandardSeconds", "riderMoveSeconds"],
+      "oneHorseSelfCommand": [
+        [4100, "start", "None", false, 2, 0.0, 0.0, 0.0, 0.0],
+        [4100, "acts", "None", false, 2, 0.0, 0.0, 0.0, 0.0],
+        [4100, "has acted", "None", false, 2, 0.0, 0.0, 0.0, 0.0],
+        [4100, "end", "Success", true, 2, 0.0, 0.0, 0.0, 0.0],
+        [4100, "before the price", "Success", true, 2, 0.0, 0.0, 0.0, 0.0],
+        [4100, "paid", "Success", true, 2, 0.0, 0.0, 0.0, 0.0]
+      ],
+      "generation": 2,
+      "states": [["restored", 3887, 43233.625, true, 2, 0, 0], ["after retry", 4121, 43239.564999999995, true, 0, 1, 0]],
+      "stateColumns": ["when", "frame", "seconds", "attached", "horseGrip", "horseChecks", "riderChecks"]
+    }
+  ],
+  "secondsFromLog": 174.6,
+  "mods": {"KingmakerMountedCombat": "0.2.22"},
+  "loader": "umm-0.31.1",
+  "initialMatch": ["rider", "horse", "field", "grip", "lastAttempt", "clock", "next"],
+  "saved": {"grip": 2, "lastAttempt": 432330280000, "clock": 432336250000, "next": 432389480000},
+  "retryAfterSeconds": 6.035
+}

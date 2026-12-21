@@ -1,0 +1,1098 @@
+{
+ "session": "20261219T080334Z-umm-0.31.1-black-tentacles-boundaries",
+ "verdict": "PASS",
+ "producerCommit": "daeca8a7bf821f913e8f661bc92aaebc64bdffd3",
+ "harnessDllSha256": "85747d98ca90577b08dd9e5bb35158d90867be53a29e6e5221abb79f9983eec6",
+ "launches": [
+  [
+   "01-black-tentacles-orders",
+   205,
+   "PASS"
+  ],
+  [
+   "02-black-tentacles-restraints",
+   207,
+   "PASS"
+  ],
+  [
+   "03-black-tentacles-effects",
+   131,
+   "PASS"
+  ],
+  [
+   "04-black-tentacles-retry",
+   107,
+   "PASS"
+  ]
+ ],
+ "stagedMods": [
+  "KingmakerGunslinger",
+  "KmgLoaderCompatHarness"
+ ],
+ "fixture": "Positions, dice, defenses and protections are set by the fixture; orders are the action bar's own. The monster is a creature of the fixture that uses the engine's grapple action, with a threatening hand, and its victim's own tries are put off so that only the tested release can happen. Dimension Door and Fireball are lent abilities cast by ordinary command or rule. The observer triggers RuleDispelMagic in the command start notification. The check is between start and action in the same frame, with no ordinary input window. Timelines below refer only to the watched subject. The stronger and weaker keys refer to separate casts in each setup.",
+ "scenes": {
+  "orders": {
+   "dispelled": {
+    "orderIsBreakFree": true,
+    "waiting": true,
+    "holdGeneration": 1,
+    "dispelSucceeded": true,
+    "result": "Interrupt",
+    "acted": false,
+    "attempts": 0,
+    "standardCooldown": 0.0
+   },
+   "commitment": {
+    "valid": {
+     "steps": [
+      {
+       "gameSeconds": 43244.485,
+       "frame": 4466,
+       "moment": "has started",
+       "order": 1814314240,
+       "ticks": 432444850000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43244.485,
+       "frame": 4466,
+       "moment": "acts",
+       "order": 1814314240,
+       "ticks": 432444850000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43244.485,
+       "frame": 4466,
+       "moment": "has acted",
+       "order": 1814314240,
+       "ticks": 432444850000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43244.485,
+       "frame": 4466,
+       "moment": "has ended",
+       "order": 1814314240,
+       "ticks": 432444850000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43244.485,
+       "frame": 4466,
+       "moment": "before the price",
+       "order": 1814314240,
+       "ticks": 432444850000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43244.485,
+       "frame": 4466,
+       "moment": "paid",
+       "order": 1814314240,
+       "ticks": 432444850000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 1,
+       "standardCooldown": 5.966,
+       "hasStandard": false
+      }
+     ],
+     "orders": 1,
+     "frames": 1,
+     "moments": 1,
+     "dispelled": false,
+     "attempts": 1,
+     "result": "Success",
+     "acted": true,
+     "standardCooldown": 5.63,
+     "hasStandard": false,
+     "checks": [
+      {
+       "frame": 4466,
+       "gameSeconds": 43244.485,
+       "Generation": 1,
+       "Method": "CombatManeuver",
+       "Natural": 2,
+       "Total": 8,
+       "Defense": 22,
+       "Success": false
+      }
+     ]
+    },
+    "dispelledAsItStarts": {
+     "steps": [
+      {
+       "gameSeconds": 43248.767,
+       "frame": 4597,
+       "moment": "has started",
+       "order": 1669107456,
+       "ticks": 432487670000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43248.767,
+       "frame": 4597,
+       "moment": "the field is dispelled",
+       "order": 1669107456,
+       "ticks": 432487670000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43248.767,
+       "frame": 4597,
+       "moment": "has ended",
+       "order": 1669107456,
+       "ticks": 432487670000,
+       "started": true,
+       "acted": false,
+       "finished": true,
+       "result": "Interrupt",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      }
+     ],
+     "orders": 1,
+     "frames": 1,
+     "moments": 1,
+     "dispelled": true,
+     "attempts": 0,
+     "result": "Interrupt",
+     "acted": false,
+     "standardCooldown": 0.0,
+     "hasStandard": true,
+     "checks": []
+    }
+   },
+   "commitmentInTurns": {
+    "valid": {
+     "steps": [
+      {
+       "gameSeconds": 43250.251,
+       "frame": 4664,
+       "moment": "has started",
+       "order": 1088280320,
+       "ticks": 432502510000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43250.251,
+       "frame": 4664,
+       "moment": "acts",
+       "order": 1088280320,
+       "ticks": 432502510000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43250.251,
+       "frame": 4664,
+       "moment": "has acted",
+       "order": 1088280320,
+       "ticks": 432502510000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43250.251,
+       "frame": 4664,
+       "moment": "has ended",
+       "order": 1088280320,
+       "ticks": 432502510000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43250.251,
+       "frame": 4664,
+       "moment": "before the price",
+       "order": 1088280320,
+       "ticks": 432502510000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43250.251,
+       "frame": 4664,
+       "moment": "paid",
+       "order": 1088280320,
+       "ticks": 432502510000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 1,
+       "standardCooldown": 6.0,
+       "hasStandard": false
+      }
+     ],
+     "orders": 1,
+     "frames": 1,
+     "moments": 1,
+     "dispelled": false,
+     "attempts": 1,
+     "result": "Success",
+     "acted": true,
+     "standardCooldown": 6.0,
+     "hasStandard": false,
+     "checks": [
+      {
+       "frame": 4664,
+       "gameSeconds": 43250.251,
+       "Generation": 1,
+       "Method": "CombatManeuver",
+       "Natural": 2,
+       "Total": 8,
+       "Defense": 22,
+       "Success": false
+      }
+     ]
+    },
+    "dispelledAsItStarts": {
+     "steps": [
+      {
+       "gameSeconds": 43251.845,
+       "frame": 4739,
+       "moment": "has started",
+       "order": 1840528640,
+       "ticks": 432518450000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43251.845,
+       "frame": 4739,
+       "moment": "the field is dispelled",
+       "order": 1840528640,
+       "ticks": 432518450000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "gameSeconds": 43251.845,
+       "frame": 4739,
+       "moment": "has ended",
+       "order": 1840528640,
+       "ticks": 432518450000,
+       "started": true,
+       "acted": false,
+       "finished": true,
+       "result": "Interrupt",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      }
+     ],
+     "orders": 1,
+     "frames": 1,
+     "moments": 1,
+     "dispelled": true,
+     "attempts": 0,
+     "result": "Interrupt",
+     "acted": false,
+     "standardCooldown": 0.0,
+     "hasStandard": true,
+     "checks": []
+    }
+   },
+   "recaught": {
+    "orderIsBreakFree": true,
+    "waiting": true,
+    "holdGeneration": 1,
+    "releasedBetween": true,
+    "newGeneration": 7,
+    "result": "Interrupt",
+    "acted": false,
+    "attempts": 0,
+    "stillHeld": true,
+    "standardCooldown": 0.0,
+    "validOrder": {
+     "attempts": 1,
+     "standardCooldown": 5.8,
+     "free": true
+    }
+   },
+   "takenOver": {
+    "orderIsBreakFree": true,
+    "waiting": true,
+    "holdGeneration": 1,
+    "heldByTheStrongerField": true,
+    "result": "Interrupt",
+    "acted": false,
+    "attempts": 0,
+    "standardCooldown": 0.0
+   },
+   "intoTurnsWithoutTheAction": {
+    "orderIsBreakFree": true,
+    "waiting": true,
+    "holdGeneration": 1,
+    "result": "Success",
+    "acted": true,
+    "attempts": 0,
+    "standardCooldown": 0.0,
+    "hasStandard": true,
+    "paid": false,
+    "newOrder": {
+     "attempts": 1,
+     "hasStandard": false,
+     "standardCooldown": 6.0
+    }
+   },
+   "intoTurns": {
+    "orderIsBreakFree": true,
+    "waiting": true,
+    "holdGeneration": 1,
+    "result": "Interrupt",
+    "acted": false,
+    "attempts": 0,
+    "standardCooldown": 0.0,
+    "hasStandard": true,
+    "paid": false,
+    "newOrder": {
+     "attempts": 1,
+     "hasStandard": false,
+     "standardCooldown": 6.0
+    }
+   },
+   "outOfTurns": {
+    "waiting": true,
+    "result": "Interrupt",
+    "acted": false,
+    "attempts": 0,
+    "standardCooldown": 0.0,
+    "hasStandard": true,
+    "paid": false,
+    "newOrder": {
+     "attempts": 1,
+     "hasStandard": false,
+     "standardCooldown": 5.63
+    }
+   },
+   "withoutAnAction": {
+    "held": true,
+    "actionSpent": true,
+    "buttonActive": false,
+    "orderGiven": false,
+    "attempts": 0
+   },
+   "spellAgainstTheSwitch": {
+    "switchIsOn": true,
+    "spell": "Success",
+    "attemptsBeforeTheSpell": 0,
+    "attemptsAfterwards": 1,
+    "autoUseKept": true
+   },
+   "tie": {
+    "maneuverBonus": 6,
+    "mobilityBonus": 6,
+    "method": "CombatManeuver",
+    "mobilityChecksRolled": 0,
+    "attempts": 1
+   }
+  },
+  "restraints": {
+   "monsterGrapple": {
+    "grip": {
+     "begun": true,
+     "hand": "WeaponEmptyHand",
+     "meters": 1.3,
+     "inReach": true
+    },
+    "together": {
+     "tentacles": true,
+     "monster": true,
+     "canMove": false
+    },
+    "afterBreakingFree": {
+     "tentacles": false,
+     "monster": true,
+     "canMove": false
+    },
+    "caughtAgain": {
+     "tentacles": true,
+     "monster": true,
+     "canMove": false
+    },
+    "afterTheMonsterLetGo": {
+     "tentacles": true,
+     "monster": false,
+     "canMove": false
+    },
+    "afterBoth": {
+     "tentacles": false,
+     "monster": false,
+     "canMove": true
+    }
+   },
+   "teleport": {
+    "spell": "DimensionDoorCasterOnly",
+    "bothHeld": true,
+    "result": "Success",
+    "metersFromTheCentre": 14.0,
+    "wizardHeld": false,
+    "wizardSlowed": false,
+    "allyHeld": true,
+    "release": "Departed"
+   },
+   "overlap": {
+    "failedTakeover": {
+     "heldByTheWeakerFirst": true,
+     "before": {
+      "gameSeconds": 43249.975,
+      "holder": "weaker",
+      "grounds": 1,
+      "weakerIsDue": 43255.775,
+      "strongerIsDue": null
+     },
+     "after": {
+      "gameSeconds": 43252.537,
+      "holder": "nobody",
+      "grounds": 2,
+      "weakerIsDue": 43255.775,
+      "strongerIsDue": 43257.671
+     },
+     "during": {
+      "checksByTheStronger": 1,
+      "failedChecksByTheStronger": 1,
+      "checksByTheWeaker": 0,
+      "damageEvents": 0,
+      "events": [
+       {
+        "gameSeconds": 43251.705,
+        "event": "check",
+        "by": "stronger",
+        "dieUsed": 5,
+        "success": false,
+        "damage": null,
+        "reason": null
+       },
+       {
+        "gameSeconds": 43251.705,
+        "event": "release",
+        "by": "weaker",
+        "dieUsed": null,
+        "success": null,
+        "damage": null,
+        "reason": "Superseded"
+       }
+      ]
+     },
+     "levels": [
+      7,
+      9
+     ],
+     "heldByTheStronger": false,
+     "holdsBefore": 0,
+     "holdsAfter": 0,
+     "strongerLives": true,
+     "weakerLives": true,
+     "terrainStatuses": 2,
+     "checksAtOnce": 0,
+     "damageAtOnce": 0,
+     "nextCheck": {
+      "by": "stronger",
+      "maintaining": false,
+      "holds": 1,
+      "msAfterItsOwnDueTime": 29.0,
+      "damageEvents": 1
+     },
+     "fieldKeys": {
+      "weaker": "ee05db7da08ff5b5",
+      "stronger": "54d17a4f03a37b4f"
+     },
+     "watchedTimeline": [
+      {
+       "event": "check",
+       "gameSeconds": 43249.814,
+       "frame": 4700,
+       "round": 0,
+       "dieUsed": 20,
+       "maintaining": false,
+       "cmd": 18,
+       "success": true,
+       "sourceField": "weaker"
+      },
+      {
+       "event": "dealt",
+       "gameSeconds": 43249.814,
+       "frame": 4700,
+       "damage": 8,
+       "sourceField": null
+      },
+      {
+       "event": "damage",
+       "gameSeconds": 43249.814,
+       "frame": 4700,
+       "round": 0,
+       "sourceField": "weaker"
+      },
+      {
+       "event": "check",
+       "gameSeconds": 43251.705,
+       "frame": 4757,
+       "round": 0,
+       "dieUsed": 5,
+       "maintaining": false,
+       "cmd": 56,
+       "success": false,
+       "sourceField": "stronger"
+      },
+      {
+       "event": "release",
+       "gameSeconds": 43251.705,
+       "frame": 4757,
+       "round": 0,
+       "reason": "Superseded",
+       "sourceField": "weaker"
+      },
+      {
+       "event": "check",
+       "gameSeconds": 43257.7,
+       "frame": 4937,
+       "round": 1,
+       "dieUsed": 20,
+       "maintaining": false,
+       "cmd": 18,
+       "success": true,
+       "sourceField": "stronger"
+      },
+      {
+       "event": "dealt",
+       "gameSeconds": 43257.7,
+       "frame": 4937,
+       "damage": 8,
+       "sourceField": null
+      },
+      {
+       "event": "damage",
+       "gameSeconds": 43257.7,
+       "frame": 4937,
+       "round": 1,
+       "sourceField": "stronger"
+      }
+     ]
+    },
+    "escape": {
+     "heldByTheWeakerFirst": true,
+     "levels": [
+      7,
+      9
+     ],
+     "heldByTheStronger": true,
+     "holdsBefore": 1,
+     "holdsAfter": 0,
+     "strongerLives": true,
+     "weakerLives": true,
+     "terrainStatuses": 2,
+     "checksAtOnce": 0,
+     "damageAtOnce": 0,
+     "nextCheck": {
+      "by": "stronger",
+      "maintaining": false,
+      "holds": 1,
+      "msAfterItsOwnDueTime": 7.0,
+      "damageEvents": 1
+     }
+    },
+    "dispel": {
+     "heldByTheWeakerFirst": true,
+     "levels": [
+      7,
+      9
+     ],
+     "heldByTheStronger": true,
+     "holdsBefore": 1,
+     "holdsAfter": 0,
+     "strongerLives": false,
+     "weakerLives": true,
+     "terrainStatuses": 1,
+     "checksAtOnce": 0,
+     "damageAtOnce": 0,
+     "nextCheck": {
+      "by": "weaker",
+      "maintaining": false,
+      "holds": 1,
+      "msAfterItsOwnDueTime": 21.0,
+      "damageEvents": 1
+     }
+    },
+    "expiry": {
+     "levels": [
+      7,
+      9
+     ],
+     "heldByTheStronger": true,
+     "holdsBefore": 1,
+     "before": {
+      "gameSeconds": 43331.502,
+      "holder": "stronger",
+      "grounds": 2,
+      "weakerIsDue": 43333.231,
+      "strongerIsDue": 43332.478
+     },
+     "after": {
+      "gameSeconds": 43332.836,
+      "holder": "nobody",
+      "grounds": 1,
+      "weakerIsDue": 43333.231,
+      "strongerIsDue": null
+     },
+     "deadlineSeconds": 43332.478,
+     "weakerIsDueSeconds": 43333.231,
+     "untilTheDeadline": {
+      "checksByTheStronger": 3,
+      "failedChecksByTheStronger": 0,
+      "checksByTheWeaker": 0,
+      "damageEvents": 3,
+      "events": [
+       {
+        "gameSeconds": 43314.496,
+        "event": "check",
+        "by": "stronger",
+        "dieUsed": 20,
+        "success": true,
+        "damage": null,
+        "reason": null
+       },
+       {
+        "gameSeconds": 43314.496,
+        "event": "tighten",
+        "by": "stronger",
+        "dieUsed": null,
+        "success": null,
+        "damage": null,
+        "reason": null
+       },
+       {
+        "gameSeconds": 43314.496,
+        "event": "dealt",
+        "by": null,
+        "dieUsed": null,
+        "success": null,
+        "damage": 8,
+        "reason": null
+       },
+       {
+        "gameSeconds": 43314.496,
+        "event": "damage",
+        "by": "stronger",
+        "dieUsed": null,
+        "success": null,
+        "damage": null,
+        "reason": null
+       },
+       {
+        "gameSeconds": 43320.501,
+        "event": "check",
+        "by": "stronger",
+        "dieUsed": 20,
+        "success": true,
+        "damage": null,
+        "reason": null
+       },
+       {
+        "gameSeconds": 43320.501,
+        "event": "tighten",
+        "by": "stronger",
+        "dieUsed": null,
+        "success": null,
+        "damage": null,
+        "reason": null
+       },
+       {
+        "gameSeconds": 43320.501,
+        "event": "dealt",
+        "by": null,
+        "dieUsed": null,
+        "success": null,
+        "damage": 8,
+        "reason": null
+       },
+       {
+        "gameSeconds": 43320.501,
+        "event": "damage",
+        "by": "stronger",
+        "dieUsed": null,
+        "success": null,
+        "damage": null,
+        "reason": null
+       },
+       {
+        "gameSeconds": 43326.502,
+        "event": "check",
+        "by": "stronger",
+        "dieUsed": 10,
+        "success": true,
+        "damage": null,
+        "reason": null
+       },
+       {
+        "gameSeconds": 43326.502,
+        "event": "tighten",
+        "by": "stronger",
+        "dieUsed": null,
+        "success": null,
+        "damage": null,
+        "reason": null
+       },
+       {
+        "gameSeconds": 43326.502,
+        "event": "dealt",
+        "by": null,
+        "dieUsed": null,
+        "success": null,
+        "damage": 7,
+        "reason": null
+       },
+       {
+        "gameSeconds": 43326.502,
+        "event": "damage",
+        "by": "stronger",
+        "dieUsed": null,
+        "success": null,
+        "damage": null,
+        "reason": null
+       }
+      ]
+     },
+     "fromTheDeadlineOn": {
+      "checksByTheStronger": 0,
+      "failedChecksByTheStronger": 0,
+      "checksByTheWeaker": 0,
+      "damageEvents": 0,
+      "events": [
+       {
+        "gameSeconds": 43332.504,
+        "event": "release",
+        "by": "stronger",
+        "dieUsed": null,
+        "success": null,
+        "damage": null,
+        "reason": "FieldEnded"
+       }
+      ]
+     },
+     "holdsAfter": 0,
+     "strongerLives": false,
+     "weakerLives": true,
+     "terrainStatuses": 1,
+     "checksAtOnce": 0,
+     "damageAtOnce": 0,
+     "nextCheck": {
+      "by": "weaker",
+      "maintaining": false,
+      "holds": 1,
+      "msAfterItsOwnDueTime": 6.0,
+      "damageEvents": 1
+     },
+     "fieldKeys": {
+      "stronger": "db6d91d41db74c43",
+      "weaker": "bf34dd06d8403295"
+     },
+     "watchedTimeline": [
+      {
+       "event": "check",
+       "gameSeconds": 43314.496,
+       "frame": 6650,
+       "round": 6,
+       "dieUsed": 20,
+       "maintaining": true,
+       "cmd": 16,
+       "success": true,
+       "sourceField": "stronger"
+      },
+      {
+       "event": "dealt",
+       "gameSeconds": 43314.496,
+       "frame": 6650,
+       "damage": 8,
+       "sourceField": null
+      },
+      {
+       "event": "damage",
+       "gameSeconds": 43314.496,
+       "frame": 6650,
+       "round": 6,
+       "sourceField": "stronger"
+      },
+      {
+       "event": "check",
+       "gameSeconds": 43320.501,
+       "frame": 6830,
+       "round": 7,
+       "dieUsed": 20,
+       "maintaining": true,
+       "cmd": 16,
+       "success": true,
+       "sourceField": "stronger"
+      },
+      {
+       "event": "dealt",
+       "gameSeconds": 43320.501,
+       "frame": 6830,
+       "damage": 8,
+       "sourceField": null
+      },
+      {
+       "event": "damage",
+       "gameSeconds": 43320.501,
+       "frame": 6830,
+       "round": 7,
+       "sourceField": "stronger"
+      },
+      {
+       "event": "check",
+       "gameSeconds": 43326.502,
+       "frame": 7011,
+       "round": 8,
+       "dieUsed": 10,
+       "maintaining": true,
+       "cmd": 16,
+       "success": true,
+       "sourceField": "stronger"
+      },
+      {
+       "event": "dealt",
+       "gameSeconds": 43326.502,
+       "frame": 7011,
+       "damage": 7,
+       "sourceField": null
+      },
+      {
+       "event": "damage",
+       "gameSeconds": 43326.502,
+       "frame": 7011,
+       "round": 8,
+       "sourceField": "stronger"
+      },
+      {
+       "event": "release",
+       "gameSeconds": 43332.504,
+       "frame": 7191,
+       "round": 8,
+       "reason": "FieldEnded",
+       "sourceField": "stronger"
+      },
+      {
+       "event": "check",
+       "gameSeconds": 43333.237,
+       "frame": 7213,
+       "round": 4,
+       "dieUsed": 20,
+       "maintaining": false,
+       "cmd": 18,
+       "success": true,
+       "sourceField": "weaker"
+      },
+      {
+       "event": "dealt",
+       "gameSeconds": 43333.237,
+       "frame": 7213,
+       "damage": 8,
+       "sourceField": null
+      },
+      {
+       "event": "damage",
+       "gameSeconds": 43333.237,
+       "frame": 7213,
+       "round": 4,
+       "sourceField": "weaker"
+      }
+     ]
+    }
+   }
+  },
+  "effects": {
+   "maneuvers": {
+    "free": {
+     "Trip": 6,
+     "BullRush": 6,
+     "Disarm": 6,
+     "Grapple": 6
+    },
+    "held": {
+     "Trip": 4,
+     "BullRush": 4,
+     "Disarm": 4,
+     "Grapple": 6
+    },
+    "heldTripAttempt": {
+     "bonus": 4,
+     "roll": 10
+    }
+   },
+   "protections": {
+    "energyImmunity": {
+     "feature": "RingOfAcidImmunityFeature",
+     "components": "AddEnergyDamageImmunity",
+     "held": true,
+     "damage": 8,
+     "savingThrows": 0,
+     "resistanceChecks": 0
+    },
+    "mindAffectingImmunity": {
+     "feature": "VerminImmunities",
+     "components": "BuffDescriptorImmunity (MindAffecting, Compulsion, Charm), SpellImmunityToSpellDescriptor (MindAffecting, Compulsion, Charm)",
+     "held": true,
+     "damage": 8,
+     "savingThrows": 0,
+     "resistanceChecks": 0
+    },
+    "tripImmunity": {
+     "feature": "TripImmunityFeature",
+     "components": "ManeuverImmunity",
+     "held": true,
+     "damage": 8,
+     "savingThrows": 0,
+     "resistanceChecks": 0
+    },
+    "spellResistance": {
+     "feature": "SubtypeExtraplanar",
+     "components": "AddSpellResistance",
+     "held": true,
+     "damage": 8,
+     "savingThrows": 0,
+     "resistanceChecks": 0
+    },
+    "fireballAtTheSameCreature": {
+     "resistanceChecks": 1
+    },
+    "none": {
+     "feature": null,
+     "components": null,
+     "held": true,
+     "damage": 8,
+     "savingThrows": 0,
+     "resistanceChecks": 0
+    },
+    "maneuverImmunity": {
+     "feature": null,
+     "components": null,
+     "held": false,
+     "damage": 0,
+     "savingThrows": 0,
+     "resistanceChecks": 0
+    },
+    "fireballWithoutResistance": {
+     "savingThrows": 1
+    }
+   },
+   "opportunity": {
+    "allyHeld": true,
+    "enemyHeld": false,
+    "metersApart": 1.3,
+    "duringTwoRoundsOfTentacles": 0,
+    "thrown": "StandardBlowgun",
+    "allyEngaged": true,
+    "throws": 1,
+    "atTheAlliesOwnThrow": 1
+   }
+  },
+  "retry": {
+   "afterTheTakeover": {
+    "inCombat": false,
+    "heldByTheStronger": true,
+    "secondsSinceTheAttempt": 1.591,
+    "buttonActive": false,
+    "attempts": 1,
+    "otherMayTry": true
+   },
+   "nextAttempts": {
+    "bySwitchAfterSeconds": 6.051,
+    "byClicksAfterSeconds": 6.06,
+    "clicks": 181,
+    "stillHeld": true,
+    "inCombat": false
+   },
+   "afterANewCast": {
+    "held": true,
+    "secondsSinceTheAttempt": 3.765,
+    "buttonActive": false,
+    "attempts": 2,
+    "activeAgain": true,
+    "leftOnTheCreature": false
+   }
+  }
+ }
+}

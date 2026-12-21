@@ -1,0 +1,155 @@
+{
+  "session": "20261221T063149Z-umm-0.31.1-black-tentacles-enemies",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "e333f66f896175a9f9d07292089f2ab2d2755949577b95984794f014e30a038b",
+  "observer": "e3375cbfef290532e12a8af65b0f77732b9e3e0d",
+  "manifest": "951fdc64ceba41adfb6802cd85c81b0a2c764b6374b396fb7f181cc5fc65833f",
+  "summary": "ca08e6670608336b8c9b3e9d061fcd30357cbec7e137e8233e27516d0a3d868f",
+  "lease": "88fbf8338030f67751e2cca8b40f52da6d6b336be7daf72ff5a8559a9a2f36e6",
+  "status": "FAIL",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-manticore-standard",
+      "verdict": "FAIL",
+      "identity": "519d53f38214f3aa1b07dc65aea67b94d901036d1c5e8df86f72e8270989fc28",
+      "observation": "5fcd198c6c0ee16d57f5ade7eb991a8249d1c63e5ada32853335762cad3f72ae",
+      "steps": ["kmgDeedLifecycle[black-tentacles-manticore-standard](blackTentaclesCombat)"],
+      "seconds": 88,
+      "isolated": true,
+      "manticore": {
+        "blueprint": "CR5_ManticoreStandard",
+        "guid": "da807351572c540478b703957d863e68",
+        "hostile": true,
+        "terrainImmunity": false,
+        "traits": [
+          "BasicFeatsProgression/5b72dd2ca2cb73b49903806ee8986325",
+          "TripDefenseFourLegs/13c87ac5985cc85498ef9d1ac8b78923",
+          "MagicalBeastProgression/72e2c425695e97d4e8c12ee185ed7fff",
+          "BasicFeatSelection/247a4068296e8be42890143f451b4b45",
+          "FightDefensivelyFeature/ca22afeb94442b64fb8536e7a9f7dc11",
+          "CoupDeGraceFeature/3fbd5466fcc609d40bb2dfc3e502f4c4",
+          "TwoWeaponFightingBasicMechanics/6948b379c0562714d9f6d58ccbfa8faa",
+          "ImpatienceBaseFeature/109f01a0cbd151d44a98b17056460bc9",
+          "ImpatienceTickingFeature/1001e3eb456a0244e93c9179c3f4a1a2",
+          "DifficultyAdvancementBaseFeature/33bc1b86b3a2fa5489cc0a5bdcf3f6f8",
+          "DifficultOpponent/6e318c139554e3341b52991ba2c5a3c7",
+          "SkillAbilities/e4c33ff99d638744686112e2a5f49856",
+          "StormBuff/0aeba56961779e54a8a0f6dedef081ee",
+          "MagicalBeastType/625827490ea69d84d8e599a33929fdc6",
+          "Dodge/97e216dbb46ae3c4faef90cf6bbe6fd5",
+          "IronWill/175d1577bb6c9a04baf88eec99c66334",
+          "PowerAttackFeature/9972f33f977fc724c838e59641b2fca5",
+          "Toughness/d09b20029e9abfe4480b356c92095623",
+          "GreatFortitude/79042cb55f030614ea29956177977c52",
+          "WeaponFocus/1e1f627d26ad36f43bbd26cc2bf8ac7e"
+        ],
+        "startingSpeed": 30,
+        "groundControl": 1,
+        "miss": true,
+        "walk": [
+          {"metres": 7.20964241, "radius": 8.759872, "speed": 30, "maxSpeed": 3.048, "slowed": true, "checks": 1, "result": "Success"},
+          {"metres": 5.212755, "radius": 3.54713774, "speed": 30, "maxSpeed": 1.524, "slowed": true, "checks": 2, "result": "Success"}
+        ],
+        "attempts": 2,
+        "held": true,
+        "damage": 9,
+        "slowed": true,
+        "saves": 0,
+        "combatChannelEntries": 19,
+        "terrainMessages": 0,
+        "checks": [
+          {"frame": 3941, "round": 0, "dieUsed": 1, "edgeMeters": -4.996, "cmd": 23, "maintaining": false, "success": false},
+          {"frame": 4186, "round": 1, "dieUsed": 1, "edgeMeters": -0.016, "cmd": 23, "maintaining": false, "success": false},
+          {"frame": 4398, "round": 2, "dieUsed": 20, "edgeMeters": -3.949, "cmd": 23, "maintaining": false, "success": true}
+        ],
+        "logLines": [
+          "Black Tentacles miss Manticore (1 + 12 = 13 against CMD 23).",
+          "Black Tentacles miss Manticore (1 + 12 = 13 against CMD 23).",
+          "Black Tentacles grab Manticore (20 + 12 = 32 against CMD 23)."
+        ],
+        "creatureMessageCount": 5,
+        "terrainAttemptFrames": [3941, 4186]
+      },
+      "findings": [
+        "free Manticore failed to cross the boundary at normal speed",
+        "free Manticore failed to cross the boundary at normal speed",
+        "the Manticore was slowed or the game was asked to apply an immune ground effect"
+      ]
+    },
+    {
+      "label": "02-black-tentacles-ranged",
+      "verdict": "FAIL",
+      "identity": "70fb18368cb07e032442cc5f53de4ddd946c026019ff56358d4a66f7984d2816",
+      "observation": "87f77cb7b422435057557611992e7e0a5faacf1149c56715049579d58d2b2ef7",
+      "steps": ["kmgDeedLifecycle[black-tentacles-ranged](blackTentaclesCombat)"],
+      "seconds": 92,
+      "isolated": true,
+      "ranged": {
+        "realTime": {
+          "blueprint": "BanditLeader",
+          "weapon": "StandardBlowgun",
+          "brainActions": 1,
+          "before": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0},
+          "held": true,
+          "orders": [],
+          "escapes": 1,
+          "stillHeld": false,
+          "struckWith": null,
+          "range": 0.0,
+          "after": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 5.97, "moveCooldown": 0.0},
+          "escape": {
+            "frame": 3948,
+            "Method": "CombatManeuver",
+            "Natural": 11,
+            "Success": true,
+            "Total": 26,
+            "Defense": 22,
+            "Automatic": false,
+            "resolved": true,
+            "Generation": 3
+          }
+        },
+        "turns": {
+          "blueprint": "BanditLeader",
+          "weapon": "StandardBlowgun",
+          "brainActions": 1,
+          "before": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0},
+          "held": true,
+          "orders": [],
+          "escapes": 1,
+          "stillHeld": false,
+          "struckWith": null,
+          "range": 0.0,
+          "after": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 0.0},
+          "escape": {
+            "frame": 4446,
+            "Method": "CombatManeuver",
+            "Natural": 7,
+            "Success": true,
+            "Total": 22,
+            "Defense": 22,
+            "Automatic": false,
+            "resolved": true,
+            "Generation": 2
+          }
+        }
+      },
+      "findings": ["realTime: a held enemy with a legal throw did not attack and pay for it", "turns: a held enemy with a legal throw did not attack and pay for it"]
+    }
+  ],
+  "secondsFromLog": 197.5,
+  "mods": {},
+  "loader": "umm-0.31.1"
+}

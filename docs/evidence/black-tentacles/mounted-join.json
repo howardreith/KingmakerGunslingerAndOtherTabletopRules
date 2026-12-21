@@ -1,0 +1,247 @@
+{
+  "session": "20261221T071115Z-umm-0.31.1-black-tentacles-mounted-edges",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "c69a3e2de92aae27b561acb01fe4655e4fae3936f321bd3103425e260a30f906",
+  "observer": "780475850bde8cb23b6553ca8803570c8712f1b9",
+  "manifest": "77254eecee840747e458024e0dcbbdf3fa750f2319509b7e8b56f11721b37c18",
+  "summary": "de0e32465974542ba137a2be9f3d79f0a0b7d13bac7c09132507d1e5a9047a66",
+  "lease": "f9afd29f0c0017cc27b9c1e546e708bcf3cb691d4ae21f8f9336bb6daa1d1613",
+  "status": "FAIL",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-mounted-delay",
+      "verdict": "FAIL",
+      "providers": [
+        {
+          "id": "KingmakerMountedCombat",
+          "version": "0.2.22",
+          "assemblyFile": "KingmakerMountedCombat.dll",
+          "sha256": "ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074",
+          "mvid": "9b0077eb-746e-4079-a63f-c25a2e83e425",
+          "active": true
+        }
+      ],
+      "identity": "5384d6235e8d2eb23799da20654146710ec3a3b674aad6c6df027e58068e9d0c",
+      "observation": "0750d5aef45c96ec1843a57f220cc2bfecf87ff98ee160135302f1b21d812404",
+      "steps": ["kmgDeedLifecycle[black-tentacles-mounted-delay](blackTentaclesCombat)"],
+      "seconds": 105,
+      "isolated": true,
+      "pair": {
+        "adapter": true,
+        "size": "Medium",
+        "riderBrain": true,
+        "EnableUnsafeMovementExperiment": true,
+        "EnablePairedActivation": true,
+        "EnablePairedCommandScheduler": false,
+        "EnableUnifiedMountedTurn": false,
+        "horseBlueprint": "4016c7db400ab721ff125aef9e65e202",
+        "exploration": true,
+        "admitted": true,
+        "range": 1.49999976
+      },
+      "states": [["before combat", 3888, 43231.335, true, 2, null, 0, null, true, false, false, [0.0, 0.0, 0, 0, 0, true, true, null], [0.0, 0.0, 0, 0, 0, true, true, null]], ["roster joined", 3889, 43231.369, true, 2, null, 0, null, true, false, false, [0.0, 0.0, 0, 0, 0, true, true, null], [0.0, 0.0, 0, 0, 0, true, true, null]]],
+      "fieldChecks": [],
+      "damage": [],
+      "commands": [],
+      "attempts": [],
+      "findings": ["The fixture updated the party flag before the native join controller could publish the transition. The wait expired in round zero without an activation. No field was cast."],
+      "delayOpportunities": []
+    },
+    {
+      "label": "02-black-tentacles-mounted-spent",
+      "verdict": "PASS",
+      "providers": [
+        {
+          "id": "KingmakerMountedCombat",
+          "version": "0.2.22",
+          "assemblyFile": "KingmakerMountedCombat.dll",
+          "sha256": "ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074",
+          "mvid": "9b0077eb-746e-4079-a63f-c25a2e83e425",
+          "active": true
+        }
+      ],
+      "identity": "4905fa97215fb3340d2ca68097ced5bd256e74d4cdbc99b0aaffe048dcc902e1",
+      "observation": "5589adeb51314181e51410e86bc54fc16376bc3883064cb50309d9683d97e124",
+      "steps": ["kmgDeedLifecycle[black-tentacles-mounted-spent](blackTentaclesCombat)"],
+      "seconds": 95,
+      "isolated": true,
+      "pair": {
+        "adapter": true,
+        "size": "Medium",
+        "riderBrain": true,
+        "EnableUnsafeMovementExperiment": true,
+        "EnablePairedActivation": true,
+        "EnablePairedCommandScheduler": false,
+        "EnableUnifiedMountedTurn": false,
+        "horseBlueprint": "4016c7db400ab721ff125aef9e65e202",
+        "exploration": true,
+        "admitted": true,
+        "range": 1.49999976
+      },
+      "states": [
+        ["before combat", 3916, 43231.295, true, 2, null, 0, null, true, false, false, [0.0, 0.0, 0, 0, 0, true, true, null], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        ["roster joined", 3917, 43231.329, true, 2, null, 0, null, true, false, false, [0.0, 0.0, 0, 0, 0, true, true, null], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        ["before field", 4196, 43237.329, true, 2, "rider", 1, "Preparing", true, true, false, [0.0, 0.0, 0, 0, 0, true, true, null], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        ["rider clicks hostile", 4196, 43237.329, true, 2, "rider", 1, "Preparing", true, true, false, [0.0, 0.0, 0, 0, 0, true, true, null], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        ["native horse attack committed", 4253, 43237.329, true, 2, "rider", 1, "Acting", true, true, false, [0.0, 0.0, 0, 0, 0, true, true, null], [6.0, 0.0, 0, 1, 0, true, true, null]],
+        ["gripped during swing", 4255, 43237.329, true, 2, "rider", 1, "Acting", true, true, false, [0.0, 0.0, 1, 0, 0, false, true, true], [6.0, 0.0, 0, 1, 0, true, true, null]],
+        ["already paid", 4268, 43237.329, true, 2, "rider", 1, "Acting", true, true, false, [6.0, 3.0, 1, 1, 0, false, true, true], [6.0, 0.0, 0, 1, 0, true, true, null]],
+        ["cast", 4285, 43237.329, true, 2, "rider", 1, "Acting", true, true, false, [6.0, 3.0, 1, 1, 0, false, true, true], [6.0, 0.0, 0, 1, 0, true, true, null]],
+        ["first opportunity", 4487, 43243.329, true, 2, "rider", 2, "Preparing", true, true, false, [0.0, 0.0, 1, 1, 0, false, true, true], [0.0, 0.0, 0, 1, 0, true, true, null]],
+        ["idle rider", 4537, 43243.329, true, 2, "rider", 2, "Preparing", true, true, false, [6.0, 0.0, 1, 1, 1, false, true, true], [0.0, 0.0, 0, 1, 0, true, true, null]]
+      ],
+      "fieldChecks": [
+        {"actor": "rider", "source": 1, "frame": 4254, "die": 10, "cmd": 58, "round": 0, "maintaining": false, "success": false},
+        {"actor": "horse", "source": 1, "frame": 4254, "die": 10, "cmd": -23, "round": 0, "maintaining": false, "success": true},
+        {"actor": "rider", "source": 2, "frame": 4269, "die": 10, "cmd": 58, "round": 0, "maintaining": false, "success": false},
+        {"actor": "horse", "source": 2, "frame": 4269, "die": 10, "cmd": -25, "round": 0, "maintaining": false, "success": true}
+      ],
+      "damage": [{"actor": "horse", "frame": 4254, "damage": 7}, {"actor": "horse", "frame": 4269, "damage": 7}],
+      "commands": [
+        [1, "rider", "foe", "MountedPairAttackCommand", true, "Standard", false, "None", null, "start", 4197, 43237.329, true, 2, "rider", 1, "Acting", true, true, false, [0.0, 0.0, 0, 0, 0, true, true, null], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        [1, "rider", "foe", "MountedPairAttackCommand", true, "Standard", false, "Success", null, "paid", 4225, 43237.329, true, 2, "rider", 1, "Acting", true, true, false, [0.0, 0.0, 0, 0, 0, true, true, null], [6.0, 0.0, 0, 1, 0, true, true, null]],
+        [1, "rider", "foe", "MountedPairAttackCommand", true, "Standard", false, "Success", null, "end", 4251, 43237.329, true, 2, "rider", 1, "Acting", true, true, false, [0.0, 0.0, 0, 0, 0, true, true, null], [6.0, 0.0, 0, 1, 0, true, true, null]],
+        [2, "horse", "foe", "MountedPairAttackCommand", true, "Standard", false, "None", null, "start", 4252, 43237.329, true, 2, "rider", 1, "Acting", true, true, false, [0.0, 0.0, 0, 0, 0, true, true, null], [6.0, 0.0, 0, 1, 0, true, true, null]],
+        [2, "horse", "foe", "MountedPairAttackCommand", true, "Standard", false, "None", 1, "paid", 4267, 43237.329, true, 2, "rider", 1, "Acting", true, true, false, [6.0, 3.0, 1, 1, 0, false, true, true], [6.0, 0.0, 0, 1, 0, true, true, null]],
+        [2, "horse", "foe", "MountedPairAttackCommand", true, "Standard", false, "Interrupt", 2, "end", 4285, 43237.329, true, 2, "rider", 1, "Acting", true, false, false, [6.0, 3.0, 1, 1, 0, false, true, true], [6.0, 0.0, 0, 1, 0, true, true, null]],
+        [3, "horse", "horse", "UnitUseAbility", false, "Standard", true, "None", 2, "start", 4487, 43243.329, true, 2, "rider", 2, "Preparing", true, true, false, [0.0, 0.0, 1, 1, 0, false, true, true], [0.0, 0.0, 0, 1, 0, true, true, null]],
+        [3, "horse", "horse", "UnitUseAbility", false, "Standard", true, "None", 2, "acts", 4487, 43243.329, true, 2, "rider", 2, "Preparing", true, true, false, [0.0, 0.0, 1, 1, 0, false, true, true], [0.0, 0.0, 0, 1, 0, true, true, null]],
+        [3, "horse", "horse", "UnitUseAbility", false, "Standard", true, "Success", 2, "end", 4487, 43243.329, true, 2, "rider", 2, "Preparing", true, true, false, [0.0, 0.0, 1, 1, 0, false, true, true], [0.0, 0.0, 0, 1, 0, true, true, null]],
+        [3, "horse", "horse", "UnitUseAbility", false, "Standard", true, "Success", 2, "before the price", 4487, 43243.329, true, 2, "rider", 2, "Preparing", true, true, false, [0.0, 0.0, 1, 1, 0, false, true, true], [0.0, 0.0, 0, 1, 0, true, true, null]],
+        [3, "horse", "horse", "UnitUseAbility", false, "Standard", true, "Success", 2, "paid", 4487, 43243.329, true, 2, "rider", 2, "Preparing", true, true, false, [6.0, 0.0, 1, 1, 0, false, true, true], [0.0, 0.0, 0, 1, 0, true, true, null]]
+      ],
+      "attempts": [
+        {
+          "actor": "horse",
+          "field": 2,
+          "seq": 2,
+          "order": 3,
+          "before": [0.0, 0.0],
+          "after": [6.0, 0.0],
+          "otherUnchanged": [0.0, 0.0],
+          "frame": 4487,
+          "gameSeconds": 43243.329,
+          "resolved": true,
+          "Natural": 1,
+          "ManeuverBonus": 5,
+          "MobilityBonus": -1,
+          "Defense": 22,
+          "Total": 6,
+          "Generation": 1,
+          "Method": "CombatManeuver",
+          "Success": false,
+          "Automatic": false
+        }
+      ],
+      "committedAttack": 2
+    },
+    {
+      "label": "03-black-tentacles-mounted-switch",
+      "verdict": "PASS",
+      "providers": [
+        {
+          "id": "KingmakerMountedCombat",
+          "version": "0.2.22",
+          "assemblyFile": "KingmakerMountedCombat.dll",
+          "sha256": "ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074",
+          "mvid": "9b0077eb-746e-4079-a63f-c25a2e83e425",
+          "active": true
+        }
+      ],
+      "identity": "fa8ced1b7c36095e66402cc3477401d719ac6f9601b0a546bcdec333ea636a4b",
+      "observation": "fee5e0054bff927f6a55bd99311bd545ac54d4a3f82e5c19bc8bfe52d547a50c",
+      "steps": ["kmgDeedLifecycle[black-tentacles-mounted-switch](blackTentaclesCombat)"],
+      "seconds": 88,
+      "isolated": true,
+      "pair": {
+        "adapter": true,
+        "size": "Medium",
+        "riderBrain": true,
+        "EnableUnsafeMovementExperiment": true,
+        "EnablePairedActivation": true,
+        "EnablePairedCommandScheduler": false,
+        "EnableUnifiedMountedTurn": false,
+        "horseBlueprint": "4016c7db400ab721ff125aef9e65e202",
+        "exploration": true,
+        "admitted": true,
+        "range": 1.49999976
+      },
+      "states": [
+        ["before combat", 3891, 43231.686, true, 2, null, 0, null, true, false, false, [0.0, 0.0, 0, 0, 0, true, true, null], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        ["roster joined", 3892, 43231.718, true, 2, null, 0, null, true, false, false, [0.0, 0.0, 0, 0, 0, true, true, null], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        ["before field", 3977, 43236.518, true, 2, "caster", 0, "Preparing", true, false, false, [0.0, 0.0, 0, 0, 0, true, true, null], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        ["cast", 4065, 43236.518, true, 2, "caster", 0, "Acting", true, false, false, [0.0, 0.0, 1, 0, 0, false, true, true], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        ["first opportunity", 4261, 43237.718, true, 2, "rider", 1, "Preparing", true, true, false, [0.0, 0.0, 1, 0, 0, false, true, true], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        ["idle rider", 4311, 43237.718, true, 2, "rider", 1, "Preparing", true, true, false, [6.0, 0.0, 1, 0, 1, false, true, true], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        ["pause", 4311, 43237.718, true, 2, "rider", 1, "Preparing", true, true, false, [6.0, 0.0, 1, 0, 1, false, true, true], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        ["switched while paused", 4326, 43238.149, true, 2, null, 1, null, true, false, false, [6.0, 3.0, 1, 0, 1, false, true, true], [5.57, 2.57, 0, 0, 0, true, true, null]],
+        ["resumed in real time", 4336, 43238.481, true, 2, null, 1, null, true, false, false, [6.0, 3.0, 1, 0, 1, false, true, true], [5.23, 2.23, 0, 0, 0, true, true, null]],
+        ["dismounted", 4336, 43238.481, false, 2, null, 1, null, true, false, false, [6.0, 3.0, 1, 0, 1, false, true, true], [5.23, 2.23, 0, 0, 0, true, true, null]]
+      ],
+      "fieldChecks": [
+        {"actor": "rider", "source": 1, "frame": 4041, "die": 10, "cmd": 58, "round": 0, "maintaining": false, "success": false},
+        {"actor": "horse", "source": 1, "frame": 4041, "die": 10, "cmd": -25, "round": 0, "maintaining": false, "success": true}
+      ],
+      "damage": [{"actor": "horse", "frame": 4041, "damage": 7}],
+      "commands": [
+        [1, "horse", "horse", "UnitUseAbility", false, "Standard", true, "None", 1, "start", 4261, 43237.718, true, 2, "rider", 1, "Preparing", true, true, false, [0.0, 0.0, 1, 0, 0, false, true, true], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        [1, "horse", "horse", "UnitUseAbility", false, "Standard", true, "None", 1, "acts", 4261, 43237.718, true, 2, "rider", 1, "Preparing", true, true, false, [0.0, 0.0, 1, 0, 0, false, true, true], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        [1, "horse", "horse", "UnitUseAbility", false, "Standard", true, "Success", 1, "end", 4261, 43237.718, true, 2, "rider", 1, "Preparing", true, true, false, [0.0, 0.0, 1, 0, 0, false, true, true], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        [1, "horse", "horse", "UnitUseAbility", false, "Standard", true, "Success", 1, "before the price", 4261, 43237.718, true, 2, "rider", 1, "Preparing", true, true, false, [0.0, 0.0, 1, 0, 0, false, true, true], [0.0, 0.0, 0, 0, 0, true, true, null]],
+        [1, "horse", "horse", "UnitUseAbility", false, "Standard", true, "Success", 1, "paid", 4261, 43237.718, true, 2, "rider", 1, "Preparing", true, true, false, [6.0, 0.0, 1, 0, 0, false, true, true], [0.0, 0.0, 0, 0, 0, true, true, null]]
+      ],
+      "attempts": [
+        {
+          "actor": "horse",
+          "field": 1,
+          "seq": 1,
+          "order": 1,
+          "before": [0.0, 0.0],
+          "after": [6.0, 0.0],
+          "otherUnchanged": [0.0, 0.0],
+          "frame": 4261,
+          "gameSeconds": 43237.718,
+          "resolved": true,
+          "Natural": 1,
+          "ManeuverBonus": 5,
+          "MobilityBonus": -1,
+          "Defense": 22,
+          "Total": 6,
+          "Generation": 1,
+          "Method": "CombatManeuver",
+          "Success": false,
+          "Automatic": false
+        }
+      ],
+      "otherPair": {
+        "attachedThroughDismount": true,
+        "pair": 1,
+        "sequence": 0,
+        "orders": 0,
+        "escapeOrders": 0,
+        "mount": {"unchanged": [0.0, 0.0, 0, 0, 0], "slotUnchanged": true, "queueUnchanged": true, "fieldChecks": [[4041, 10, 57, false]]},
+        "rider": {"unchanged": [0.0, 0.0, 0, 0, 0], "slotUnchanged": true, "queueUnchanged": true, "fieldChecks": [[4041, 10, 50, false]]},
+        "riderAtRoot": true,
+        "riderRestored": true
+      }
+    }
+  ],
+  "secondsFromLog": 305.2,
+  "mods": {"KingmakerMountedCombat": "0.2.22"},
+  "loader": "umm-0.31.1",
+  "commandsColumns": ["order", "actor", "target", "kind", "player", "price", "escape", "result", "field", "when", "frame", "time", "attached", "pair", "principal", "seq", "phase", "autoEnd", "addressable", "paused", "horse", "rider"],
+  "statesColumns": ["when", "frame", "time", "attached", "pair", "principal", "seq", "phase", "autoEnd", "addressable", "paused", "horse", "rider"],
+  "budgetColumns": ["standardSeconds", "moveSeconds", "grip", "strikes", "escapePaymentsSoFar", "canMove", "canAct", "escapeToggle"]
+}

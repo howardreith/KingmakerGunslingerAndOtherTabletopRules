@@ -179,8 +179,13 @@ class IconCatalogTests(unittest.TestCase):
         for donor in ("flare-cartridge", "dragons-breath-cartridge"):
             self.assertEqual({"BlueprintItem", "BlueprintActivatableAbility"},
                              {c["type"] for c in gun_chemist_consumers if c["concept"] == donor})
-        self.assertEqual(104, mapping["paintedConceptCount"] - 1 - len(gun_chemist))
-        self.assertEqual(165, mapping["paintedConsumerCount"] - len(turn_undead) - len(gun_chemist_consumers))
+        # Black Tentacles adds the owner's spell painting for the spell and two statuses, another for a held creature, and the scroll.
+        tentacles = {c["key"] for c in self.catalog["concepts"] if c.get("reviewGroup") == "black-tentacles"}
+        tentacle_consumers = [c for c in self.catalog["consumers"] if c["concept"] in tentacles]
+        self.assertEqual({"black-tentacles", "held-by-black-tentacles", "scroll-of-black-tentacles"}, tentacles)
+        self.assertEqual(5, len(tentacle_consumers))
+        self.assertEqual(104, mapping["paintedConceptCount"] - 1 - len(gun_chemist) - len(tentacles))
+        self.assertEqual(165, mapping["paintedConsumerCount"] - len(turn_undead) - len(gun_chemist_consumers) - len(tentacle_consumers))
         self.assertEqual(9, sum(c["concept"] in {"crocodilian-sprint", "crocodilian-death-roll", "dire-crocodile-swallowed"}
                                 for c in self.catalog["consumers"]))
         self.assertEqual(mapping["additionalEmblemConsumerCount"],

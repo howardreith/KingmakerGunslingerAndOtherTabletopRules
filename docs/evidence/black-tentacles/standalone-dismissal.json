@@ -1,0 +1,127 @@
+{
+  "session": "20261221T092118Z-umm-0.31.1-black-tentacles-fallback-proof",
+  "source": "feaccbf12309a2a2ff454db7e9cdd2dc86683ed2",
+  "package": "50f6b853c886a06d6d97dddc4f2f3e19ae6e6b53893e7ce00adc3778b00231bb",
+  "dll": "6292edaa425ceb2140c6aef8da553dc25ca82b7cdf0f99ef4cc64e07117585cd",
+  "mvid": "b57095f0-d390-46ae-a500-8110c43afac9",
+  "receipt": "1abd06cb9977b3cb7ec4f049a3c73ad038c4f636ef4343c90288792727be6c1f",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "07384805146e54720f47714269b235bf3d6eb638f71dd799d3ef0570e2922b6e",
+  "observer": "61390d4228ad85ff2e7648681dbed2db8f529d26",
+  "manifest": "7c3961fbbbf33eb9be3767b0741e12d95e008733c5922130499b900cd8a13266",
+  "summary": "13ea96e46075b7689618f75c742f2c5b1f337336b5fd1e42721afae09eefe3c6",
+  "lease": "da28ff2089a26a806c887e6cc84c230c7fe2480294d3c50bbfc700a4f219d5c0",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-dismissal",
+      "verdict": "PASS",
+      "identity": "8a56a4f9ee3c941168d909c825ddae41a8e1c6c0976f0428e1c53ec1a118496a",
+      "observation": "bca899568031ac7a4e93a371b1fcc79812a3e84a1cb94da10064379f37f0dac5",
+      "steps": ["kmgDeedLifecycle[black-tentacles-dismissal](blackTentaclesCombat)"],
+      "seconds": 103,
+      "isolated": true,
+      "dismissal": {
+        "controlBefore": false,
+        "controlAfterOneCast": 41.26,
+        "controlAfterTwoCasts": 41.37,
+        "controlStatuses": 1,
+        "canTarget": {"insideBoth": true, "outside": false, "anotherCastersAbility": false},
+        "chosen": {
+          "before": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0},
+          "provokes": false,
+          "result": "Success",
+          "after": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 0.0},
+          "nearerFieldEnded": true,
+          "otherFieldLives": true,
+          "terrainStatusesOnTheAlly": 1,
+          "control": 32.24
+        },
+        "stale": {"sharingTheSpot": 2, "aimedAt": "the newer", "result": "Interrupt", "standardCooldown": 0.0, "otherFieldLives": true},
+        "afterTheLast": {"fields": 0, "control": false, "ability": false, "terrain": false}
+      }
+    },
+    {
+      "label": "02-black-tentacles-coincident",
+      "verdict": "PASS",
+      "identity": "0c565382f7960990d83964baff7de591a7171b27c95c14eb76573c1d101c1cf5",
+      "observation": "8a45b51d5398e0e1905810b22820259bcab76f75d743e62f8a8e630fd82c6acc",
+      "steps": ["kmgDeedLifecycle[black-tentacles-coincident](blackTentaclesCombat)"],
+      "seconds": 144,
+      "isolated": true,
+      "coincident": {
+        "command": "Dismiss Black Tentacles",
+        "earlier": {
+          "centresApartMeters": 0.0,
+          "before": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0},
+          "result": "Success",
+          "after": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 0.0},
+          "chosenEnded": true,
+          "otherLives": true,
+          "preparedSpellsUsed": 0,
+          "pointedAt": ["earlier", "earlier", "later", "later", "later", "later", "earlier", "earlier"],
+          "largestShare": 0.0,
+          "selected": "earlier",
+          "survivor": "later"
+        },
+        "later": {
+          "centresApartMeters": 0.0,
+          "before": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0},
+          "result": "Success",
+          "after": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 0.0},
+          "chosenEnded": true,
+          "otherLives": true,
+          "preparedSpellsUsed": 0,
+          "pointedAt": ["earlier", "earlier", "later", "later", "later", "later", "earlier", "earlier"],
+          "largestShare": 0.0,
+          "selected": "later",
+          "survivor": "earlier"
+        }
+      }
+    },
+    {
+      "label": "03-black-tentacles-icons",
+      "verdict": "PASS",
+      "identity": "8291194fdec05ef9cbb0bba30457ee31b79902d5f2511b412e4cf0ad27e29e79",
+      "observation": "02052e5b8c99e5b097e99efa08419cc99a3a0a3f092e0438611c46130b0936de",
+      "steps": ["kmgDeedLifecycle[black-tentacles-icons](blackTentaclesCombat)"],
+      "seconds": 82,
+      "isolated": true,
+      "icons": {
+        "objects": {
+          "Spell": {"key": "black-tentacles", "exact": true, "pixels": 128},
+          "Control": {"key": "black-tentacles", "exact": true, "pixels": 128},
+          "Terrain": {"key": "black-tentacles", "exact": true, "pixels": 128},
+          "Held": {"key": "held-by-black-tentacles", "exact": true, "pixels": 128},
+          "BreakFree": {"key": "break-grapple", "exact": true, "pixels": 64},
+          "KeepStruggling": {"key": "keep-breaking-grapple", "exact": true, "pixels": 64},
+          "StruggleMode": {"key": "keep-breaking-grapple", "exact": true, "pixels": 64},
+          "Scroll": {"key": "scroll-of-black-tentacles", "exact": true, "pixels": 128},
+          "Dismiss": {"key": "native Dispel Magic", "exact": true, "sameAsDismissSpell": null}
+        },
+        "actionBar": [
+          {"name": "Black Tentacles", "icon": "KMG_Icon_black-tentacles"},
+          {"name": "Escape Grapple", "icon": "KMG_Icon_break-grapple"},
+          {"name": "Dismiss Black Tentacles", "icon": "DispelMagic"},
+          {"name": "Escape Grapple (Auto)", "icon": "KMG_Icon_keep-breaking-grapple"}
+        ],
+        "callOfTheWildDismissSpell": false,
+        "beltSlotFilm": 30,
+        "statuses": {
+          "whileHeld": {"held": true, "onTheGround": true, "holdPaintings": 1, "groundPaintings": 3, "filmFrame": 76},
+          "afterTheEscape": {"held": false, "onTheGround": true, "holdPaintings": 0, "groundPaintings": 3, "filmFrame": 102}
+        }
+      }
+    }
+  ],
+  "secondsFromLog": 345.3,
+  "mods": {},
+  "loader": "umm-0.31.1"
+}

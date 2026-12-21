@@ -1,0 +1,183 @@
+{
+  "name": "black-tentacles-interrupted",
+  "description": "The first-proof script ended in ways it does not choose, each in its own launch: the harness times it out while it records, a pending condition throws, and setup fails after three of its trace hooks. A residue step then requires that the drill had really reached that point, with a live recorder and an injured main character where that applies, and that nothing is left: no hook, recorder, changed setting or brain, field, hold, terrain or actor, and the main character's capacity and injury as found. The fourth launch is a control: its timeout comes before recording starts, the step must find that stage missing, and every leftover still fails it. In each launch the clean observation with one value changed must also fail.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "interrupted-recording",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "interrupted-recording",
+            "match": "blackTentaclesFirstProof",
+            "invariants": {
+              "drill": "recording"
+            },
+            "timeoutSeconds": 45,
+            "expectFailure": "step timeout after"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "residue-after-recording",
+            "match": "blackTentaclesResidue",
+            "invariants": {
+              "drill": "recording"
+            },
+            "timeoutSeconds": 60,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "interrupted-predicate",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "interrupted-predicate",
+            "match": "blackTentaclesFirstProof",
+            "invariants": {
+              "drill": "predicate"
+            },
+            "timeoutSeconds": 120,
+            "expectFailure": "deliberate pending fault"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "residue-after-predicate",
+            "match": "blackTentaclesResidue",
+            "invariants": {
+              "drill": "predicate"
+            },
+            "timeoutSeconds": 60,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "interrupted-setup",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "interrupted-setup",
+            "match": "blackTentaclesFirstProof",
+            "invariants": {
+              "drill": "setup"
+            },
+            "timeoutSeconds": 60,
+            "expectFailure": "deliberate setup fault"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "residue-after-setup",
+            "match": "blackTentaclesResidue",
+            "invariants": {
+              "drill": "setup"
+            },
+            "timeoutSeconds": 60,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "interrupted-too-early",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "interrupted-too-early",
+            "match": "blackTentaclesFirstProof",
+            "invariants": {
+              "drill": "recording"
+            },
+            "timeoutSeconds": 2,
+            "expectFailure": "step timeout after"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "residue-after-an-early-timeout",
+            "match": "blackTentaclesResidue",
+            "invariants": {
+              "drill": "recording",
+              "stage": "refused"
+            },
+            "timeoutSeconds": 60,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

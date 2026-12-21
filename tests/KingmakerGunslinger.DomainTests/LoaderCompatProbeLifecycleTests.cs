@@ -150,6 +150,24 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        internal static void OwnedResourcesReleaseThroughTheReport()
+        {
+            var order = new List<string>();
+            var owned = new OwnedResources();
+            bool stuck = true;
+            owned.Own("first", () => order.Add("first"));
+            owned.Own("stuck", () => { if (stuck) throw new InvalidOperationException("still held"); order.Add("stuck"); });
+            owned.Own("last", () => order.Add("last"));
+            var releases = new[] { new KeyValuePair<string, Action>("script", owned.ReleaseAll), new KeyValuePair<string, Action>("next", () => order.Add("next")) };
+            CleanupReport report = ProbeCleanup.RunAll(releases);
+            Assertions.Equal("last,first,next", string.Join(",", order), "newest first, and one failure stops nothing else");
+            Assertions.False(report.Restored, "an incomplete release can never report restored isolation");
+            Assertions.True(report.Failures.Count == 1 && report.Failures[0].Contains("stuck: InvalidOperationException: still held"), "the report names what is left");
+            stuck = false;
+            Assertions.True(ProbeCleanup.RunAll(releases).Restored && owned.Count == 0, "a second attempt finishes the rest");
+            Assertions.Equal("last,first,next,stuck,next", string.Join(",", order), "and repeats nothing that worked");
+        }
+
         internal static void OneFailingCleanupDoesNotStopTheOthers()
         {
             var ran = new List<string>();

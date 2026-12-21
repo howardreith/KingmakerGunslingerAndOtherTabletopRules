@@ -9,6 +9,7 @@ param([switch]$ListChecks)
 # query only; no game, loader, registry or owner file is touched.
 . (Join-Path $PSScriptRoot 'LoaderCompat.Common.ps1')
 . (Join-Path $PSScriptRoot 'SuggestionProfile.Intake.ps1')
+. (Join-Path $PSScriptRoot 'BlackTentaclesProfile.Intake.ps1')
 
 $failures = [Collections.Generic.List[string]]::new()
 $ran = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -27,6 +28,54 @@ try {
     }
     foreach ($exe in @((Join-Path $owner 'Kingmaker.exe'), (Join-Path $copies 'good\Kingmaker.exe'), (Join-Path $fixture 'elsewhere\Kingmaker.exe'))) { 'x' | Set-Content $exe }
     $script:LcCopiesRoot = $copies
+
+    foreach ($leaf in @('mounted','mounted-real','mounted-controls','mounted-edges','custom-spells',
+            'mounted-delay','mounted-ordinary','mounted-persistence')) {
+        $bt = Read-LcJSONDocument (Join-Path $PSScriptRoot "sessions\black-tentacles-$leaf.json")
+        $mode = Select-LcTentacleRoute $bt 'umm-0.31.1' 'bt-fix-14' $false
+        $refusal = Get-Refusal { Assert-LcTentacleProducer 'producer' $mode $bt.value.name }
+        $focused = $leaf -cin @('mounted-delay','mounted-ordinary','mounted-persistence')
+        Assert-That (($focused -and -not $refusal) -or (-not $focused -and $refusal -like '*pinned mounted*')) "tentacle-$leaf-producer"
+        Assert-That ((Get-Refusal { Assert-LcTentacleProducer 'producer' '' $bt.value.name }) -like '*pinned mounted*') "tentacle-$leaf-profile-required"
+        $pins = @(Get-LcTentaclePins $mode)
+        Assert-That (($pins.id -join '|') -ceq ($bt.value.ownerMods -join '|')) "tentacle-$leaf-exact-route"
+        Assert-That ((Get-Refusal { Select-LcTentacleRoute $bt 'owner-0.33.0' 'bt-fix-14' $false }) -like '*pinned recipe*') "tentacle-$leaf-loader-refused"
+        Assert-That ((Get-Refusal { Select-LcTentacleRoute $bt 'umm-0.31.1' '' $false }) -like '*pinned recipe*') "tentacle-$leaf-purpose-required"
+        Assert-That ((Get-Refusal { Select-LcTentacleRoute $bt 'umm-0.31.1' 'bt-fix-14' $true }) -like '*pinned recipe*') "tentacle-$leaf-mixed-refused"
+        $bt.recipeSha256 = 'changed'
+        Assert-That ((Get-Refusal { Select-LcTentacleRoute $bt 'umm-0.31.1' 'bt-fix-14' $false }) -like '*pinned recipe*') "tentacle-$leaf-edit-refused"
+        $bt.value.PSObject.Properties.Remove('tentacleProfile')
+        Assert-That ((Get-Refusal { Select-LcTentacleRoute $bt 'umm-0.31.1' 'bt-fix-14' $false }) -like '*pinned recipe*') "tentacle-$leaf-missing-refused"
+    }
+    $paired = Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\black-tentacles-mounted.json')
+    $expanded = Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\black-tentacles-custom-spells.json')
+    Assert-That ((Get-Refusal { Select-LcTentacleRoute $paired 'umm-0.31.1' 'bt-fix-17' $false '0.2.24' }) -like '*validated Mounted*') 'tentacle-unknown-release'
+    Assert-That ((Get-Refusal { Select-LcTentacleRoute $expanded 'umm-0.31.1' 'bt-fix-17' $false '0.2.23' }) -like '*validated Mounted*') 'tentacle-wrong-stack'
+    foreach ($version in @('0.2.22','0.2.23')) {
+        $route = Select-LcTentacleRoute $paired 'umm-0.31.1' 'bt-fix-17' $false $version
+        $pin = Get-LcTentaclePins $route
+        Assert-That ($pin.version -ceq $version) "tentacle-selected-$version"
+        $btIntake = @{mode=$route;providers=@($pin);harness=@{dllSha256='harness'}}
+        $horse = @{id=$pin.id;version=$pin.version;active=$true;loaded=$true;errorOnLoading=$false
+            assembly=@{location=(Join-Path $fixture "$($pin.id)\$($pin.assemblyFile).42.cache");sha256=$pin.expectedSha256;mvid=$pin.mvid}}
+        $btIdentity = [pscustomobject]@{modEntries=@(
+            @{id='KingmakerGunslinger';active=$true;loaded=$true;errorOnLoading=$false},
+            @{id='KmgLoaderCompatHarness';active=$true;loaded=$true;errorOnLoading=$false;assembly=@{sha256='harness'}},
+            ([pscustomobject]$horse))}
+        $btIdentity.modEntries[2].assembly = [pscustomobject]$horse.assembly
+        Assert-That ((Read-LcTentacleLoadedProviders $btIdentity $btIntake $fixture).id -ceq $pin.id) "tentacle-exact-loaded-$version"
+        $other = if ($version -ceq '0.2.22') { Get-LcTentaclePins 'paired-023' } else { Get-LcTentaclePins 'paired' }
+        $btIdentity.modEntries[2].version = $other.version
+        Assert-That ((Get-Refusal { Read-LcTentacleLoadedProviders $btIdentity $btIntake $fixture }) -like '*location or bytes*') "tentacle-wrong-version-$version"
+        $btIdentity.modEntries[2].version = $pin.version
+        $btIdentity.modEntries[2].assembly.mvid = $other.mvid
+        Assert-That ((Get-Refusal { Read-LcTentacleLoadedProviders $btIdentity $btIntake $fixture }) -like '*module identity*') "tentacle-mvid-refused-$version"
+        $btIdentity.modEntries[2].assembly.mvid = $pin.mvid
+        $btIdentity.modEntries[2].assembly.sha256 = $other.expectedSha256
+        Assert-That ((Get-Refusal { Read-LcTentacleLoadedProviders $btIdentity $btIntake $fixture }) -like '*location or bytes*') "tentacle-dll-refused-$version"
+        $btIdentity.modEntries += $btIdentity.modEntries[2]
+        Assert-That ((Get-Refusal { Read-LcTentacleLoadedProviders $btIdentity $btIntake $fixture }) -like '*mod count*') "tentacle-extra-refused-$version"
+    }
 
     Assert-That ((Assert-LcGameCopy (Join-Path $copies 'good') $owner) -eq (Join-Path $copies 'good')) 'copy-under-root-accepted'
     Assert-That ((Get-Refusal { Assert-LcGameCopy $owner $owner }) -like "*owner's installation*") 'owner-install-refused'
@@ -770,6 +819,12 @@ $requiredCoverage = @(
     'staging-name-collision-with-product-refused', 'staging-name-collision-with-harness-refused',
     'staging-name-collision-between-owners-refused', 'staging-name-alternate-product-and-owner-folders-staged',
     'suggestion-pristine-only-settings-refused', 'suggestion-placed-settings-mismatch-refuses',
+    'tentacle-mounted-exact-route', 'tentacle-custom-spells-exact-route', 'tentacle-mounted-edit-refused',
+    'tentacle-unknown-release', 'tentacle-wrong-stack',
+    'tentacle-selected-0.2.22', 'tentacle-wrong-version-0.2.22', 'tentacle-exact-loaded-0.2.22',
+    'tentacle-mvid-refused-0.2.22', 'tentacle-dll-refused-0.2.22', 'tentacle-extra-refused-0.2.22',
+    'tentacle-selected-0.2.23', 'tentacle-wrong-version-0.2.23', 'tentacle-exact-loaded-0.2.23',
+    'tentacle-mvid-refused-0.2.23', 'tentacle-dll-refused-0.2.23', 'tentacle-extra-refused-0.2.23',
     'suggestion-placed-settings-mismatch-restores-and-cleans',
     'suggestion-old-native-observer-refused', 'suggestion-attributed-native-observer-accepted',
     'all-fixture-transactions-released')

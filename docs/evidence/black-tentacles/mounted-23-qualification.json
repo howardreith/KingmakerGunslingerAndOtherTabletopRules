@@ -1,0 +1,5501 @@
+{
+  "provider": {
+    "version": "0.2.23",
+    "commit": "dd0bdbddc5c3d12d9524bfd6459a19d3b9120107",
+    "packageSha256": "acf28d676ed5d5f06bb0543199c1a0854db51ad5ff864b55dbbfa2266f314150",
+    "dllSha256": "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4",
+    "dllMvid": "7448bb59-0547-44f0-97bd-6337f4724192",
+    "entries": [
+      {
+        "path": "KingmakerMountedCombat/Info.json",
+        "length": 333,
+        "sha256": "ede24f8442d26dc7d45fb5713927b3efaeab9494834adf9e6b844cdcfb8b1927"
+      },
+      {
+        "path": "KingmakerMountedCombat/KingmakerMountedCombat.dll",
+        "length": 10466816,
+        "sha256": "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4"
+      }
+    ],
+    "manifestSha256": "9d60e1f1f586ac41febd28500ab75e0da5c36b5d6f152a503f500b2a8354497f"
+  },
+  "sessions": [
+    {
+      "source": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+      "package": "45525abad5872e0448dc2a77a3efb243c969e99888112612896233c773372010",
+      "dll": "2dd1090f6f51e45c0e3380bc85d9e61514f96db80e4fab7c4e77a3e626fc638f",
+      "mvid": "eb84150b-8ae4-451a-b151-0f8604f8d67e",
+      "receipt": "f53b0f8df8852192b4a475ad3ec6e00d37cc3a5eff95ec56b04f84cbdaec88e1",
+      "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+      "harness": "3484cedb62a5b7213ad5e7c8232384dc60f287e2c10a89f332686bb9350e708a",
+      "observer": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+      "manifest": "d6f8675aa492237232a08d262669c6223b79438e410116fff618b1c3f2f293ce",
+      "summary": "4eafee3018729da3a32f687302a91e4f59e04f29ae65eafc9532b3a1e7f1f0ff",
+      "lease": "8009a5ac0a0e661f26a0b3ae11e6236a5e256b39358838b1cad7a51a2f4c245c",
+      "status": "PASS",
+      "cloud": true,
+      "registry": "verified",
+      "saves": 95,
+      "installation": true,
+      "protected": true,
+      "completed": "Completed",
+      "recoveryRequired": false,
+      "scenario": "ordinary",
+      "seconds": 190.3,
+      "provider": "0.2.23",
+      "launches": [
+        {
+          "label": "01-black-tentacles-mounted-ordinary",
+          "verdict": "PASS",
+          "identity": "ba97e1f0a83bb2bca1671194cebaff2e1c3309205ee276d86015cfef86d1b551",
+          "observation": "ae67d9c3b9a7b03025dd2ef903a2b4980387f9428f7567572f95c253d0f69382",
+          "seconds": 150,
+          "adjacentDistance": 1.49999976,
+          "states": {
+            "roster joined": {
+              "frame": 4766,
+              "time": 43231.104,
+              "turns": true,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "before field": {
+              "frame": 5029,
+              "time": 43237.104,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "untouched activation": {
+              "frame": 5049,
+              "time": 43237.104,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "rider paid before second field": {
+              "frame": 5147,
+              "time": 43237.104,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "ordinary shared turn": {
+              "frame": 5214,
+              "time": 43237.104,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "ordinary movement": {
+              "frame": 5247,
+              "time": 43237.104,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "before real-time order": {
+              "frame": 5263,
+              "time": 43237.591,
+              "turns": false,
+              "sequence": 1,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 5.51,
+                "moveCooldown": 2.51,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "real-time movement": {
+              "frame": 5275,
+              "time": 43237.972,
+              "turns": false,
+              "sequence": 1,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 5.13,
+                "moveCooldown": 2.13,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            }
+          },
+          "payments": [
+            {
+              "frame": 5133,
+              "time": 43237.104,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": false,
+              "actor": "rider",
+              "target": "foe",
+              "command": 1
+            },
+            {
+              "frame": 5265,
+              "time": 43237.693999999996,
+              "turns": false,
+              "sequence": 1,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 5.41,
+                "moveCooldown": 2.41,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "kind": "UnitAttackOfOpportunity",
+              "player": false,
+              "price": "Free",
+              "escape": false,
+              "actor": "rider",
+              "target": "foe",
+              "command": 2
+            }
+          ],
+          "openingMove": {
+            "riderSelected": true,
+            "distance": 2.00000024,
+            "input": {
+              "frame": 5049,
+              "metres": 6.096,
+              "horseMetres": 15.24,
+              "canMove": true,
+              "horseCanMove": true,
+              "Prepared": false,
+              "MoveUsed": 0.0,
+              "StandardUsed": false,
+              "TimeMoved": 0.0,
+              "mountMoves": 0,
+              "riderMoves": 0,
+              "feedback": "Mounted combat cancelled: real-time/turn-based mode changed.",
+              "rejections": []
+            },
+            "issued": {
+              "frame": 5049,
+              "metres": 6.096,
+              "horseMetres": 15.24,
+              "canMove": true,
+              "horseCanMove": true,
+              "Prepared": false,
+              "MoveUsed": 0.0,
+              "StandardUsed": false,
+              "TimeMoved": 0.0,
+              "mountMoves": 0,
+              "riderMoves": 0,
+              "feedback": "The mount has no movement available in this paired activation.",
+              "rejections": [
+                "WrongActionState"
+              ]
+            },
+            "settled": {
+              "frame": 5079,
+              "metres": 6.096,
+              "horseMetres": 15.24,
+              "canMove": true,
+              "horseCanMove": true,
+              "Prepared": false,
+              "MoveUsed": 0.0,
+              "StandardUsed": false,
+              "TimeMoved": 0.0,
+              "mountMoves": 0,
+              "riderMoves": 0,
+              "feedback": "The mount has no movement available in this paired activation.",
+              "rejections": [
+                "WrongActionState"
+              ]
+            },
+            "horseTravel": 0.0,
+            "riderTravel": 0.0
+          },
+          "turnMove": {
+            "riderSelected": true,
+            "distance": 2.00000024,
+            "input": {
+              "frame": 5214,
+              "metres": 3.048,
+              "horseMetres": 7.62,
+              "canMove": false,
+              "horseCanMove": true,
+              "Prepared": false,
+              "MoveUsed": 0.0,
+              "StandardUsed": false,
+              "TimeMoved": 0.0,
+              "mountMoves": 0,
+              "riderMoves": 0,
+              "feedback": "Mounted ability approach accepted: Horse approach, rider cast or delivery.",
+              "rejections": [
+                "WrongActionState"
+              ]
+            },
+            "issued": {
+              "frame": 5214,
+              "metres": 3.048,
+              "horseMetres": 7.62,
+              "canMove": false,
+              "horseCanMove": true,
+              "Prepared": false,
+              "MoveUsed": 0.0,
+              "StandardUsed": false,
+              "TimeMoved": 0.0,
+              "mountMoves": 0,
+              "riderMoves": 0,
+              "feedback": "The mount has no movement available in this paired activation.",
+              "rejections": [
+                "WrongActionState"
+              ]
+            },
+            "settled": {
+              "frame": 5247,
+              "metres": 3.048,
+              "horseMetres": 7.62,
+              "canMove": false,
+              "horseCanMove": true,
+              "Prepared": false,
+              "MoveUsed": 0.0,
+              "StandardUsed": false,
+              "TimeMoved": 0.0,
+              "mountMoves": 0,
+              "riderMoves": 0,
+              "feedback": "The mount has no movement available in this paired activation.",
+              "rejections": [
+                "WrongActionState"
+              ]
+            },
+            "horseTravel": 0.0,
+            "riderTravel": 0.0,
+            "refused": true
+          },
+          "realControl": {
+            "distance": 2.00000024,
+            "horseTravel": 0.6420556,
+            "riderTravel": 0.8652391,
+            "riderSelected": true
+          },
+          "startup": {
+            "release": "0.2.23",
+            "mvid": "7448bb59-0547-44f0-97bd-6337f4724192",
+            "dllSha256": "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4",
+            "active": true
+          },
+          "settings": {
+            "EnableUnsafeMovementExperiment": true,
+            "EnablePairedActivation": true,
+            "EnablePairedCommandScheduler": false,
+            "EnableUnifiedMountedTurn": false
+          },
+          "selection": [
+            {
+              "actor": "rider",
+              "frame": 5148,
+              "die": 1,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 5148,
+              "die": 1,
+              "held": false,
+              "maintaining": false
+            }
+          ]
+        }
+      ],
+      "id": "E58a"
+    },
+    {
+      "source": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+      "package": "45525abad5872e0448dc2a77a3efb243c969e99888112612896233c773372010",
+      "dll": "2dd1090f6f51e45c0e3380bc85d9e61514f96db80e4fab7c4e77a3e626fc638f",
+      "mvid": "eb84150b-8ae4-451a-b151-0f8604f8d67e",
+      "receipt": "f53b0f8df8852192b4a475ad3ec6e00d37cc3a5eff95ec56b04f84cbdaec88e1",
+      "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+      "harness": "3484cedb62a5b7213ad5e7c8232384dc60f287e2c10a89f332686bb9350e708a",
+      "observer": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+      "manifest": "fa2916abf00dfd4c48b7efb9a5b42134c11297e67af5d706cb36f143061370a0",
+      "summary": "e8ff82342aa85b856585d1420079c25db6d8311fe9c97b67e23dd22cd94d3ee6",
+      "lease": "0ffc3748c8e42ff99ec23be888b1488b2c9c0a7cd474af18ef854caf4872620d",
+      "status": "PASS",
+      "cloud": true,
+      "registry": "verified",
+      "saves": 95,
+      "installation": true,
+      "protected": true,
+      "completed": "Completed",
+      "recoveryRequired": false,
+      "scenario": "core",
+      "seconds": 187.0,
+      "provider": "0.2.23",
+      "launches": [
+        {
+          "label": "01-black-tentacles-mounted-turn",
+          "verdict": "PASS",
+          "identity": "0f8c5f0bf7c810a6450297008096b6df32ac0453d97ce6a20482d34def19a1a7",
+          "observation": "d17bf7c7494ebdda60493a32969644e8478bb8c2dea354ea0ba93814446961fa",
+          "seconds": 148,
+          "adjacentDistance": 1.49999976,
+          "states": {
+            "roster joined": {
+              "frame": 4312,
+              "time": 43231.17,
+              "turns": true,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "before field": {
+              "frame": 4429,
+              "time": 43235.17,
+              "turns": true,
+              "sequence": 0,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "cast": {
+              "frame": 4508,
+              "time": 43235.17,
+              "turns": true,
+              "sequence": 0,
+              "status": "Acting",
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "first opportunity": {
+              "frame": 4663,
+              "time": 43237.17,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "idle rider": {
+              "frame": 4713,
+              "time": 43237.17,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "rider clicks hostile": {
+              "frame": 4713,
+              "time": 43237.17,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "rider attacked": {
+              "frame": 4741,
+              "time": 43237.17,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "next activation": {
+              "frame": 5056,
+              "time": 43243.17,
+              "turns": true,
+              "sequence": 2,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "before real-time order": {
+              "frame": 5073,
+              "time": 43243.699,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 5.47,
+                "moveCooldown": 2.47,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "blocked ground order": {
+              "frame": 5073,
+              "time": 43243.699,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 5.47,
+                "moveCooldown": 2.47,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "standard available for payment 3": {
+              "frame": 5315,
+              "time": 43251.227999999996,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "ground order checkpoint 3": {
+              "frame": 5316,
+              "time": 43251.259,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.97,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "standard available for payment 4": {
+              "frame": 5520,
+              "time": 43257.244999999995,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "ground order checkpoint 4": {
+              "frame": 5521,
+              "time": 43257.269,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.98,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "real-time movement": {
+              "frame": 5532,
+              "time": 43257.595,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.65,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "ground order ended": {
+              "frame": 5555,
+              "time": 43258.184,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.06,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            }
+          },
+          "payments": [
+            {
+              "frame": 4663,
+              "time": 43237.17,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 1,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 0,
+                  "strikes": 0,
+                  "canMove": true
+                }
+              },
+              "roll": {
+                "Generation": 1,
+                "Natural": 1,
+                "Total": 6,
+                "Defense": 22,
+                "Success": false,
+                "Method": "CombatManeuver"
+              },
+              "command": 1,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 4663,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 4663,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 4663,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 4663,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            },
+            {
+              "frame": 4740,
+              "time": 43237.17,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "kind": "MountedPairAttackCommand",
+              "player": true,
+              "price": "Standard",
+              "escape": false,
+              "actor": "rider",
+              "target": "foe",
+              "command": 2
+            },
+            {
+              "frame": 5006,
+              "time": 43243.17,
+              "turns": true,
+              "sequence": 2,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 1,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 0,
+                  "strikes": 1,
+                  "canMove": true
+                }
+              },
+              "roll": {
+                "Generation": 1,
+                "Natural": 20,
+                "Total": 25,
+                "Defense": 22,
+                "Success": true,
+                "Method": "CombatManeuver"
+              },
+              "command": 3,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 5006,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 5006,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 5006,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 5006,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            },
+            {
+              "frame": 5315,
+              "time": 43251.259,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.97,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 2,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 0,
+                  "strikes": 1,
+                  "canMove": true
+                }
+              },
+              "roll": {
+                "Generation": 2,
+                "Natural": 1,
+                "Total": 6,
+                "Defense": 22,
+                "Success": false,
+                "Method": "CombatManeuver"
+              },
+              "command": 4,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 5315,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 5315,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 5315,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 5315,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ],
+              "pendingMove": 7
+            },
+            {
+              "frame": 5520,
+              "time": 43257.269,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.98,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 2,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 0,
+                  "strikes": 1,
+                  "canMove": true
+                }
+              },
+              "roll": {
+                "Generation": 2,
+                "Natural": 20,
+                "Total": 25,
+                "Defense": 22,
+                "Success": true,
+                "Method": "CombatManeuver"
+              },
+              "command": 5,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 5520,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 5520,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 5520,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 5520,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ],
+              "pendingMove": 7
+            },
+            {
+              "frame": 5522,
+              "time": 43257.343,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.9,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "kind": "UnitAttackOfOpportunity",
+              "player": false,
+              "price": "Free",
+              "escape": false,
+              "actor": "rider",
+              "target": "foe",
+              "command": 6,
+              "pendingMove": 7
+            },
+            {
+              "frame": 5554,
+              "time": 43258.184,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.06,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "kind": "UnitMoveTo",
+              "player": true,
+              "price": "Move",
+              "escape": false,
+              "actor": "horse",
+              "target": "other",
+              "command": 7
+            }
+          ],
+          "queuedMove": {
+            "riderSelected": true,
+            "distance": 2.00000024,
+            "targetDistance": 2.00000024,
+            "approachRemaining": 1.37479293,
+            "sameOrder": true,
+            "horseTravel": 0.6252075,
+            "riderTravel": 1.56170094,
+            "remaining": 0.0391510576,
+            "result": "Success",
+            "sameOrderAtBothPayments": true,
+            "retrySeconds": 6.01,
+            "command": 7,
+            "arrivalFrame": 5554,
+            "fieldRetained": true
+          },
+          "startup": {
+            "release": "0.2.23",
+            "mvid": "7448bb59-0547-44f0-97bd-6337f4724192",
+            "dllSha256": "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4",
+            "active": true
+          },
+          "settings": {
+            "EnableUnsafeMovementExperiment": true,
+            "EnablePairedActivation": true,
+            "EnablePairedCommandScheduler": false,
+            "EnableUnifiedMountedTurn": false
+          },
+          "selection": [
+            {
+              "actor": "rider",
+              "frame": 4485,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 4485,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            },
+            {
+              "actor": "rider",
+              "frame": 5057,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 5057,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            },
+            {
+              "actor": "rider",
+              "frame": 5185,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 5185,
+              "die": 10,
+              "held": true,
+              "maintaining": true
+            },
+            {
+              "actor": "rider",
+              "frame": 5377,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 5377,
+              "die": 10,
+              "held": true,
+              "maintaining": true
+            }
+          ]
+        }
+      ],
+      "id": "E58b"
+    },
+    {
+      "source": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+      "package": "45525abad5872e0448dc2a77a3efb243c969e99888112612896233c773372010",
+      "dll": "2dd1090f6f51e45c0e3380bc85d9e61514f96db80e4fab7c4e77a3e626fc638f",
+      "mvid": "eb84150b-8ae4-451a-b151-0f8604f8d67e",
+      "receipt": "f53b0f8df8852192b4a475ad3ec6e00d37cc3a5eff95ec56b04f84cbdaec88e1",
+      "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+      "harness": "3484cedb62a5b7213ad5e7c8232384dc60f287e2c10a89f332686bb9350e708a",
+      "observer": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+      "manifest": "3ce3bbad678f0ab73f27180bdc3c7bbd9289166ab9b9b1e0d30baf078ec6412d",
+      "summary": "e5c13ec8db56cb8f4ed1148ad37fc74bab433e01bf4f4bc850c10ce1cb40a146",
+      "lease": "0d97889275b259d8dfca31a77ffe030194abb92f5c78e3f67dbb067aad7fc38d",
+      "status": "PASS",
+      "cloud": true,
+      "registry": "verified",
+      "saves": 95,
+      "installation": true,
+      "protected": true,
+      "completed": "Completed",
+      "recoveryRequired": false,
+      "scenario": "controls",
+      "seconds": 459.3,
+      "provider": "0.2.23",
+      "launches": [
+        {
+          "label": "01-black-tentacles-mounted-both",
+          "verdict": "PASS",
+          "identity": "bb9a9affd4f4c142567f3c3d4008a0c4d0e6996bf98180bb3be96368328c636a",
+          "observation": "5cf3f58db661862f2cc64e0c9b70f6e70d50b2ad41e1df7116cf97eb637d7646",
+          "seconds": 144,
+          "adjacentDistance": 1.49999976,
+          "states": {
+            "roster joined": {
+              "frame": 4515,
+              "time": 43231.077,
+              "turns": true,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "before field": {
+              "frame": 4537,
+              "time": 43231.077,
+              "turns": true,
+              "sequence": 0,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "cast": {
+              "frame": 4614,
+              "time": 43231.077,
+              "turns": true,
+              "sequence": 0,
+              "status": "Acting",
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 3,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              }
+            },
+            "first opportunity": {
+              "frame": 4814,
+              "time": 43237.077,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 3,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              }
+            },
+            "idle rider": {
+              "frame": 4864,
+              "time": 43237.077,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              }
+            },
+            "rider's independent attempt": {
+              "frame": 4865,
+              "time": 43237.077,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "rider frees only the rider": {
+              "frame": 5228,
+              "time": 43243.077,
+              "turns": true,
+              "sequence": 2,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            }
+          },
+          "payments": [
+            {
+              "frame": 4814,
+              "time": 43237.077,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 3,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 3,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 1,
+                  "strikes": 0,
+                  "canMove": false
+                }
+              },
+              "roll": {
+                "Generation": 3,
+                "Natural": 20,
+                "Total": 25,
+                "Defense": 22,
+                "Success": true,
+                "Method": "CombatManeuver"
+              },
+              "command": 1,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 4814,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 4814,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 4814,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 4814,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            },
+            {
+              "frame": 4864,
+              "time": 43237.077,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "rider",
+              "target": "rider",
+              "beforeCost": {
+                "rider": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 1,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "mount": {
+                  "standardCooldown": 6.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": false,
+                  "hasMove": true,
+                  "grip": 0,
+                  "strikes": 0,
+                  "canMove": true
+                }
+              },
+              "roll": {
+                "Generation": 1,
+                "Natural": 20,
+                "Total": 26,
+                "Defense": 22,
+                "Success": true,
+                "Method": "CombatManeuver"
+              },
+              "command": 2,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 4864,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 4864,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 4864,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 4864,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            },
+            {
+              "frame": 5177,
+              "time": 43243.077,
+              "turns": true,
+              "sequence": 2,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 2,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 1,
+                  "strikes": 0,
+                  "canMove": false
+                }
+              },
+              "roll": {
+                "Generation": 2,
+                "Natural": 1,
+                "Total": 6,
+                "Defense": 22,
+                "Success": false,
+                "Method": "CombatManeuver"
+              },
+              "command": 3,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 5177,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 5177,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 5177,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 5177,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            },
+            {
+              "frame": 5227,
+              "time": 43243.077,
+              "turns": true,
+              "sequence": 2,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "rider",
+              "target": "rider",
+              "beforeCost": {
+                "rider": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 1,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "mount": {
+                  "standardCooldown": 6.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": false,
+                  "hasMove": true,
+                  "grip": 2,
+                  "strikes": 0,
+                  "canMove": false
+                }
+              },
+              "roll": {
+                "Generation": 1,
+                "Natural": 20,
+                "Total": 26,
+                "Defense": 22,
+                "Success": true,
+                "Method": "CombatManeuver"
+              },
+              "command": 4,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 5227,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 5227,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 5227,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 5227,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            }
+          ],
+          "horseHeld": {
+            "selected": true,
+            "chargeGranted": true,
+            "click": false,
+            "horseDisplacement": 0.0,
+            "riderDisplacement": 0.0
+          },
+          "startup": {
+            "release": "0.2.23",
+            "mvid": "7448bb59-0547-44f0-97bd-6337f4724192",
+            "dllSha256": "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4",
+            "active": true
+          },
+          "settings": {
+            "EnableUnsafeMovementExperiment": true,
+            "EnablePairedActivation": true,
+            "EnablePairedCommandScheduler": false,
+            "EnableUnifiedMountedTurn": false
+          },
+          "selection": [
+            {
+              "actor": "rider",
+              "frame": 4592,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 4592,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            },
+            {
+              "actor": "rider",
+              "frame": 5117,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 5117,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            }
+          ]
+        },
+        {
+          "label": "02-black-tentacles-mounted-rider",
+          "verdict": "PASS",
+          "identity": "bf4f423ffc4a22f8aa651620faf1de7e2f5fb24da58fc1467a8aa95f82e616a1",
+          "observation": "d7deb19e1f960a425cd0202a172f7d6cfddd93fc2a92dc6f0e43454ea56bbaf4",
+          "seconds": 142,
+          "adjacentDistance": 1.49999976,
+          "states": {
+            "roster joined": {
+              "frame": 4923,
+              "time": 43231.128,
+              "turns": true,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "before field": {
+              "frame": 5018,
+              "time": 43233.128,
+              "turns": true,
+              "sequence": 0,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "cast": {
+              "frame": 5095,
+              "time": 43233.128,
+              "turns": true,
+              "sequence": 0,
+              "status": "Acting",
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              }
+            },
+            "first opportunity": {
+              "frame": 5287,
+              "time": 43237.128,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              }
+            },
+            "ordinary control": {
+              "frame": 5327,
+              "time": 43237.128,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              }
+            },
+            "rider clicks hostile": {
+              "frame": 5378,
+              "time": 43237.128,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              }
+            },
+            "free horse attacked": {
+              "frame": 5446,
+              "time": 43237.128,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 1,
+                "canMove": false
+              }
+            }
+          },
+          "payments": [
+            {
+              "frame": 5404,
+              "time": 43237.128,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 1,
+                "canMove": false
+              },
+              "kind": "MountedPairAttackCommand",
+              "player": true,
+              "price": "Standard",
+              "escape": false,
+              "actor": "rider",
+              "target": "foe",
+              "command": 1
+            },
+            {
+              "frame": 5445,
+              "time": 43237.128,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 1,
+                "canMove": false
+              },
+              "kind": "MountedPairAttackCommand",
+              "player": true,
+              "price": "Standard",
+              "escape": false,
+              "actor": "horse",
+              "target": "foe",
+              "command": 2
+            }
+          ],
+          "riderHeld": {
+            "selected": true,
+            "chargeGranted": true,
+            "click": false,
+            "horseDisplacement": 0.0,
+            "riderDisplacement": 0.0
+          },
+          "startup": {
+            "release": "0.2.23",
+            "mvid": "7448bb59-0547-44f0-97bd-6337f4724192",
+            "dllSha256": "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4",
+            "active": true
+          },
+          "settings": {
+            "EnableUnsafeMovementExperiment": true,
+            "EnablePairedActivation": true,
+            "EnablePairedCommandScheduler": false,
+            "EnableUnifiedMountedTurn": false
+          },
+          "selection": [
+            {
+              "actor": "rider",
+              "frame": 5073,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 5073,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            }
+          ]
+        },
+        {
+          "label": "03-black-tentacles-mounted-unmounted",
+          "verdict": "PASS",
+          "identity": "e3ec7e38916d103ba05757b595c841a3abdd48945e5fae092ba3a1fff4837866",
+          "observation": "0bd78dbe6ed42ced2afcfc1f37ee5bb00d15aaff60fa9cf0638cbae7b2bb543d",
+          "seconds": 132,
+          "adjacentDistance": 1.49999976,
+          "states": {
+            "roster joined": {
+              "frame": 4688,
+              "time": 43230.975,
+              "turns": true,
+              "sequence": 0,
+              "status": null,
+              "attached": false,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "before field": {
+              "frame": 4854,
+              "time": 43236.975,
+              "turns": true,
+              "sequence": 0,
+              "status": "Preparing",
+              "attached": false,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "cast": {
+              "frame": 4931,
+              "time": 43236.975,
+              "turns": true,
+              "sequence": 0,
+              "status": "Acting",
+              "attached": false,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "first opportunity": {
+              "frame": 4968,
+              "time": 43236.975,
+              "turns": true,
+              "sequence": 0,
+              "status": "Preparing",
+              "attached": false,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "ordinary control": {
+              "frame": 5008,
+              "time": 43236.975,
+              "turns": true,
+              "sequence": 0,
+              "status": "Preparing",
+              "attached": false,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            }
+          },
+          "payments": [],
+          "startup": {
+            "release": "0.2.23",
+            "mvid": "7448bb59-0547-44f0-97bd-6337f4724192",
+            "dllSha256": "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4",
+            "active": true
+          },
+          "settings": {
+            "EnableUnsafeMovementExperiment": true,
+            "EnablePairedActivation": true,
+            "EnablePairedCommandScheduler": false,
+            "EnableUnifiedMountedTurn": false
+          },
+          "selection": [
+            {
+              "actor": "rider",
+              "frame": 4909,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 4909,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            }
+          ]
+        }
+      ],
+      "id": "E58c"
+    },
+    {
+      "source": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+      "package": "45525abad5872e0448dc2a77a3efb243c969e99888112612896233c773372010",
+      "dll": "2dd1090f6f51e45c0e3380bc85d9e61514f96db80e4fab7c4e77a3e626fc638f",
+      "mvid": "eb84150b-8ae4-451a-b151-0f8604f8d67e",
+      "receipt": "f53b0f8df8852192b4a475ad3ec6e00d37cc3a5eff95ec56b04f84cbdaec88e1",
+      "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+      "harness": "3484cedb62a5b7213ad5e7c8232384dc60f287e2c10a89f332686bb9350e708a",
+      "observer": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+      "manifest": "77254eecee840747e458024e0dcbbdf3fa750f2319509b7e8b56f11721b37c18",
+      "summary": "50e4ff7e21e8b707b1656c85c5ef4d6ad78bccc03aa9bdd38057650355e58b3e",
+      "lease": "70abe756e854e7a356bbf1047fef9737bd23a21931b80c3c5c03c4752172aff6",
+      "status": "PASS",
+      "cloud": true,
+      "registry": "verified",
+      "saves": 95,
+      "installation": true,
+      "protected": true,
+      "completed": "Completed",
+      "recoveryRequired": false,
+      "scenario": "edges",
+      "seconds": 348.4,
+      "provider": "0.2.23",
+      "launches": [
+        {
+          "label": "01-black-tentacles-mounted-delay",
+          "verdict": "PASS",
+          "identity": "b6975f7206c7dc6866d92fed3cc8b079e65e4bf78f42bec7930d076b1b8d97db",
+          "observation": "3eeb058815c5ac24853f160694de869cd17408d902212d5dd85e34ffd7525e81",
+          "seconds": 121,
+          "adjacentDistance": 1.49999976,
+          "states": {
+            "roster joined": {
+              "frame": 4043,
+              "time": 43231.191999999995,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "before delay": {
+              "frame": 4378,
+              "time": 43231.231999999996,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "delay": {
+              "frame": 4378,
+              "time": 43231.231999999996,
+              "turns": true,
+              "sequence": 1,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 3.6,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "before field": {
+              "frame": 4521,
+              "time": 43233.632,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 1.2,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "cast": {
+              "frame": 4675,
+              "time": 43233.632,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 1.2,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "first opportunity": {
+              "frame": 4876,
+              "time": 43234.831999999995,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "resumed": {
+              "frame": 4876,
+              "time": 43234.831999999995,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "idle rider": {
+              "frame": 4926,
+              "time": 43234.831999999995,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "dispel on command start": {
+              "frame": 5823,
+              "time": 43240.831999999995,
+              "turns": true,
+              "sequence": 2,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "after interruption": {
+              "frame": 5834,
+              "time": 43240.831999999995,
+              "turns": true,
+              "sequence": 2,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "rider paid before second field": {
+              "frame": 5945,
+              "time": 43240.831999999995,
+              "turns": true,
+              "sequence": 2,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "held but unable to act": {
+              "frame": 5962,
+              "time": 43240.831999999995,
+              "turns": true,
+              "sequence": 2,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "new field in the same activation": {
+              "frame": 6012,
+              "time": 43240.831999999995,
+              "turns": true,
+              "sequence": 2,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "movement after escape": {
+              "frame": 6045,
+              "time": 43240.831999999995,
+              "turns": true,
+              "sequence": 2,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "before real-time order": {
+              "frame": 6061,
+              "time": 43241.133,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 5.7,
+                "moveCooldown": 2.7,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "real-time movement": {
+              "frame": 6078,
+              "time": 43241.494999999995,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 5.34,
+                "moveCooldown": 2.34,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            }
+          },
+          "payments": [
+            {
+              "frame": 4876,
+              "time": 43234.831999999995,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 2,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 0,
+                  "strikes": 0,
+                  "canMove": true
+                }
+              },
+              "roll": {
+                "Generation": 2,
+                "Natural": 1,
+                "Total": 6,
+                "Defense": 22,
+                "Success": false,
+                "Method": "CombatManeuver"
+              },
+              "command": 1,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 4876,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 4876,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 4876,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 4876,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            },
+            {
+              "frame": 5924,
+              "time": 43240.831999999995,
+              "turns": true,
+              "sequence": 2,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": false,
+              "actor": "rider",
+              "target": "foe",
+              "command": 2
+            },
+            {
+              "frame": 5963,
+              "time": 43240.831999999995,
+              "turns": true,
+              "sequence": 2,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 1,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 6.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": false,
+                  "hasMove": true,
+                  "grip": 0,
+                  "strikes": 0,
+                  "canMove": true
+                }
+              },
+              "roll": {
+                "Generation": 1,
+                "Natural": 20,
+                "Total": 25,
+                "Defense": 22,
+                "Success": true,
+                "Method": "CombatManeuver"
+              },
+              "command": 3,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 5963,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 5963,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 5963,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 5963,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            },
+            {
+              "frame": 6063,
+              "time": 43241.204999999994,
+              "turns": false,
+              "sequence": 2,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 5.63,
+                "moveCooldown": 2.63,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "kind": "UnitAttackOfOpportunity",
+              "player": false,
+              "price": "Free",
+              "escape": false,
+              "actor": "rider",
+              "target": "foe",
+              "command": 4
+            }
+          ],
+          "turnMove": {
+            "riderSelected": true,
+            "distance": 2.00000024,
+            "input": {
+              "frame": 6012,
+              "metres": 3.048,
+              "horseMetres": 7.62,
+              "canMove": false,
+              "horseCanMove": false,
+              "Prepared": false,
+              "MoveUsed": 0.0,
+              "StandardUsed": true,
+              "TimeMoved": 0.0,
+              "mountMoves": 0,
+              "riderMoves": 0,
+              "feedback": "Mounted ability approach accepted: Horse approach, rider cast or delivery.",
+              "rejections": [
+                "WrongActionState"
+              ]
+            },
+            "issued": {
+              "frame": 6012,
+              "metres": 3.048,
+              "horseMetres": 7.62,
+              "canMove": false,
+              "horseCanMove": false,
+              "Prepared": false,
+              "MoveUsed": 0.0,
+              "StandardUsed": true,
+              "TimeMoved": 0.0,
+              "mountMoves": 0,
+              "riderMoves": 0,
+              "feedback": "The mount has no movement available in this paired activation.",
+              "rejections": [
+                "WrongActionState"
+              ]
+            },
+            "settled": {
+              "frame": 6045,
+              "metres": 3.048,
+              "horseMetres": 7.62,
+              "canMove": false,
+              "horseCanMove": false,
+              "Prepared": false,
+              "MoveUsed": 0.0,
+              "StandardUsed": true,
+              "TimeMoved": 0.0,
+              "mountMoves": 0,
+              "riderMoves": 0,
+              "feedback": "The mount has no movement available in this paired activation.",
+              "rejections": [
+                "WrongActionState"
+              ]
+            },
+            "horseTravel": 0.0,
+            "riderTravel": 0.0,
+            "refused": true
+          },
+          "realControl": {
+            "distance": 2.00000024,
+            "horseTravel": 0.6440162,
+            "riderTravel": 0.8670353,
+            "riderSelected": true
+          },
+          "interrupted": {
+            "frame": 5823,
+            "result": "Interrupt",
+            "acted": false
+          },
+          "horseHeld": {
+            "selected": true,
+            "chargeGranted": true,
+            "click": false,
+            "horseDisplacement": 0.0,
+            "riderDisplacement": 0.0
+          },
+          "startup": {
+            "release": "0.2.23",
+            "mvid": "7448bb59-0547-44f0-97bd-6337f4724192",
+            "dllSha256": "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4",
+            "active": true
+          },
+          "settings": {
+            "EnableUnsafeMovementExperiment": true,
+            "EnablePairedActivation": true,
+            "EnablePairedCommandScheduler": false,
+            "EnableUnifiedMountedTurn": false
+          },
+          "selection": [
+            {
+              "actor": "rider",
+              "frame": 4641,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 4641,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            },
+            {
+              "actor": "rider",
+              "frame": 5576,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 5576,
+              "die": 10,
+              "held": true,
+              "maintaining": true
+            },
+            {
+              "actor": "rider",
+              "frame": 5946,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 5946,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            }
+          ]
+        },
+        {
+          "label": "02-black-tentacles-mounted-spent",
+          "verdict": "PASS",
+          "identity": "9439426ff6651ebc402276211c1c9ad1f238f137ed248c559e19253ea987a004",
+          "observation": "6a6104be78d6be32a57ed9adf8b8470e89dd7f96352e1abb8f9ea7a32f2f0749",
+          "seconds": 104,
+          "adjacentDistance": 1.49999976,
+          "states": {
+            "roster joined": {
+              "frame": 3928,
+              "time": 43231.227,
+              "turns": true,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "before field": {
+              "frame": 4197,
+              "time": 43237.227,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "rider clicks hostile": {
+              "frame": 4197,
+              "time": 43237.227,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "native horse attack committed": {
+              "frame": 4251,
+              "time": 43237.227,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "gripped during swing": {
+              "frame": 4253,
+              "time": 43237.227,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "already paid": {
+              "frame": 4265,
+              "time": 43237.227,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 1,
+                "strikes": 1,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "cast": {
+              "frame": 4282,
+              "time": 43237.227,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 1,
+                "strikes": 1,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "first opportunity": {
+              "frame": 4585,
+              "time": 43243.227,
+              "turns": true,
+              "sequence": 2,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 1,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            },
+            "idle rider": {
+              "frame": 4635,
+              "time": 43243.227,
+              "turns": true,
+              "sequence": 2,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 1,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              }
+            }
+          },
+          "payments": [
+            {
+              "frame": 4225,
+              "time": 43237.227,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "kind": "MountedPairAttackCommand",
+              "player": true,
+              "price": "Standard",
+              "escape": false,
+              "actor": "rider",
+              "target": "foe",
+              "command": 1
+            },
+            {
+              "frame": 4264,
+              "time": 43237.227,
+              "turns": true,
+              "sequence": 1,
+              "status": "Acting",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 1,
+                "strikes": 1,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "kind": "MountedPairAttackCommand",
+              "player": true,
+              "price": "Standard",
+              "escape": false,
+              "actor": "horse",
+              "target": "foe",
+              "command": 2
+            },
+            {
+              "frame": 4585,
+              "time": 43243.227,
+              "turns": true,
+              "sequence": 2,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 1,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 1,
+                  "strikes": 1,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 0,
+                  "strikes": 1,
+                  "canMove": true
+                }
+              },
+              "roll": {
+                "Generation": 1,
+                "Natural": 1,
+                "Total": 6,
+                "Defense": 22,
+                "Success": false,
+                "Method": "CombatManeuver"
+              },
+              "command": 3,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 4585,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 4585,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 4585,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 4585,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            }
+          ],
+          "startup": {
+            "release": "0.2.23",
+            "mvid": "7448bb59-0547-44f0-97bd-6337f4724192",
+            "dllSha256": "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4",
+            "active": true
+          },
+          "settings": {
+            "EnableUnsafeMovementExperiment": true,
+            "EnablePairedActivation": true,
+            "EnablePairedCommandScheduler": false,
+            "EnableUnifiedMountedTurn": false
+          },
+          "selection": [
+            {
+              "actor": "rider",
+              "frame": 4252,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 4252,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            }
+          ]
+        },
+        {
+          "label": "03-black-tentacles-mounted-switch",
+          "verdict": "PASS",
+          "identity": "c87de7743f1ce0cc1fc2c979fe7aea77599d198df90ba684c1070da5bad51ab2",
+          "observation": "cc25cda63db2d1786708b4792247ebddd94cb517e7fbc0aa80b8518e17d0db62",
+          "seconds": 90,
+          "adjacentDistance": 1.49999976,
+          "states": {
+            "roster joined": {
+              "frame": 4030,
+              "time": 43231.412,
+              "turns": true,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "before field": {
+              "frame": 4137,
+              "time": 43233.812,
+              "turns": true,
+              "sequence": 0,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "cast": {
+              "frame": 4281,
+              "time": 43233.812,
+              "turns": true,
+              "sequence": 0,
+              "status": "Acting",
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "first opportunity": {
+              "frame": 4616,
+              "time": 43237.412,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "idle rider": {
+              "frame": 4666,
+              "time": 43237.412,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "pause": {
+              "frame": 4666,
+              "time": 43237.412,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "switched while paused": {
+              "frame": 4681,
+              "time": 43237.68,
+              "turns": false,
+              "sequence": 1,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 5.73,
+                "moveCooldown": 2.73,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "resumed in real time": {
+              "frame": 4702,
+              "time": 43237.985,
+              "turns": false,
+              "sequence": 1,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 5.43,
+                "moveCooldown": 2.43,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "dismounted": {
+              "frame": 4702,
+              "time": 43237.985,
+              "turns": false,
+              "sequence": 1,
+              "status": null,
+              "attached": false,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 3.0,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 5.43,
+                "moveCooldown": 2.43,
+                "hasStandard": false,
+                "hasMove": false,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            }
+          },
+          "payments": [
+            {
+              "frame": 4616,
+              "time": 43237.412,
+              "turns": true,
+              "sequence": 1,
+              "status": "Preparing",
+              "attached": true,
+              "addressable": true,
+              "horse": {
+                "standardCooldown": 6.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 2,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 0,
+                  "strikes": 0,
+                  "canMove": true
+                }
+              },
+              "roll": {
+                "Generation": 2,
+                "Natural": 1,
+                "Total": 6,
+                "Defense": 22,
+                "Success": false,
+                "Method": "CombatManeuver"
+              },
+              "command": 1,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 4616,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 4616,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 4616,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 4616,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            }
+          ],
+          "otherPairAttached": true,
+          "startup": {
+            "release": "0.2.23",
+            "mvid": "7448bb59-0547-44f0-97bd-6337f4724192",
+            "dllSha256": "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4",
+            "active": true
+          },
+          "settings": {
+            "EnableUnsafeMovementExperiment": true,
+            "EnablePairedActivation": true,
+            "EnablePairedCommandScheduler": false,
+            "EnableUnifiedMountedTurn": false
+          },
+          "selection": [
+            {
+              "actor": "rider",
+              "frame": 4249,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 4249,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            }
+          ]
+        }
+      ],
+      "id": "E58d"
+    },
+    {
+      "source": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+      "package": "45525abad5872e0448dc2a77a3efb243c969e99888112612896233c773372010",
+      "dll": "2dd1090f6f51e45c0e3380bc85d9e61514f96db80e4fab7c4e77a3e626fc638f",
+      "mvid": "eb84150b-8ae4-451a-b151-0f8604f8d67e",
+      "receipt": "f53b0f8df8852192b4a475ad3ec6e00d37cc3a5eff95ec56b04f84cbdaec88e1",
+      "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+      "harness": "3484cedb62a5b7213ad5e7c8232384dc60f287e2c10a89f332686bb9350e708a",
+      "observer": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+      "manifest": "b82643e71a05032eb2fb967f9bf48533f412b04470427ca937714c69d909eef3",
+      "summary": "d113ed51fe3b2eec26ec2e7630eccfc7bfaaad99bd05e3775055bdd22cb48c58",
+      "lease": "ae0ba5507dbeb8e503ff835d64a2a05b9216322f68f11d6393ac6013710364ae",
+      "status": "PASS",
+      "cloud": true,
+      "registry": "verified",
+      "saves": 95,
+      "installation": true,
+      "protected": true,
+      "completed": "Completed",
+      "recoveryRequired": false,
+      "scenario": "real",
+      "seconds": 135.8,
+      "provider": "0.2.23",
+      "launches": [
+        {
+          "label": "01-black-tentacles-mounted-real",
+          "verdict": "PASS",
+          "identity": "7acf6c631a9ab5c620db8be3da4e6db5d5ed66c73d08ebf2b096322a56e5da18",
+          "observation": "9f82cbf87a1af99c9f6eabfcfbdb3bba59cbcc50704e1bba9022f1c6eb618568",
+          "seconds": 114,
+          "adjacentDistance": 1.49999976,
+          "states": {
+            "roster joined": {
+              "frame": 4042,
+              "time": 43230.981999999996,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "before field": {
+              "frame": 4042,
+              "time": 43230.981999999996,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "rider clicks hostile": {
+              "frame": 6773,
+              "time": 43256.518,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 4.49,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.73,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 4,
+                "canMove": true
+              }
+            },
+            "queued before exposure": {
+              "frame": 5472,
+              "time": 43244.508,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 4.49,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.74,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 2,
+                "canMove": true
+              }
+            },
+            "real-time grip": {
+              "frame": 5474,
+              "time": 43244.536,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 4.46,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 3,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.71,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 2,
+                "canMove": false
+              }
+            },
+            "real-time escape": {
+              "frame": 6607,
+              "time": 43255.013,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.99,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 2.23,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 4,
+                "canMove": false
+              }
+            },
+            "resumed ordinary melee": {
+              "frame": 7256,
+              "time": 43261.422999999995,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.58,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 1.82,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 5,
+                "canMove": true
+              }
+            }
+          },
+          "payments": [
+            {
+              "frame": 4327,
+              "time": 43233.971,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 5.25,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "kind": "MountedPairAttackCommand",
+              "player": false,
+              "price": "Standard",
+              "escape": false,
+              "actor": "rider",
+              "target": "foe",
+              "command": 1
+            },
+            {
+              "frame": 4670,
+              "time": 43237.002,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.98,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 2.22,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 2,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 2.22,
+                  "moveCooldown": 0.0,
+                  "hasStandard": false,
+                  "hasMove": true,
+                  "grip": 0,
+                  "strikes": 1,
+                  "canMove": true
+                }
+              },
+              "roll": {
+                "Generation": 2,
+                "Natural": 1,
+                "Total": 6,
+                "Defense": 22,
+                "Success": false,
+                "Method": "CombatManeuver"
+              },
+              "command": 2,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 4670,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 4670,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 4670,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 4670,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            },
+            {
+              "frame": 4984,
+              "time": 43239.992,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 2.99,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 5.24,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 2,
+                "canMove": true
+              },
+              "kind": "MountedPairAttackCommand",
+              "player": false,
+              "price": "Standard",
+              "escape": false,
+              "actor": "rider",
+              "target": "foe",
+              "command": 3
+            },
+            {
+              "frame": 5309,
+              "time": 43242.998999999996,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.99,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 2.24,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 2,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 2,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 2.24,
+                  "moveCooldown": 0.0,
+                  "hasStandard": false,
+                  "hasMove": true,
+                  "grip": 0,
+                  "strikes": 2,
+                  "canMove": true
+                }
+              },
+              "roll": {
+                "Generation": 2,
+                "Natural": 20,
+                "Total": 25,
+                "Defense": 22,
+                "Success": true,
+                "Method": "CombatManeuver"
+              },
+              "command": 4,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 5309,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 5309,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 5309,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 5309,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            },
+            {
+              "frame": 5635,
+              "time": 43245.996,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 3.0,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 3,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 5.24,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 3,
+                "canMove": false
+              },
+              "kind": "MountedPairAttackCommand",
+              "player": true,
+              "price": "Standard",
+              "escape": false,
+              "actor": "rider",
+              "target": "foe",
+              "command": 5
+            },
+            {
+              "frame": 5969,
+              "time": 43249.009,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.99,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 3,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 2.23,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 3,
+                "canMove": false
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 3,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 2.23,
+                  "moveCooldown": 0.0,
+                  "hasStandard": false,
+                  "hasMove": true,
+                  "grip": 1,
+                  "strikes": 3,
+                  "canMove": false
+                }
+              },
+              "roll": {
+                "Generation": 3,
+                "Natural": 1,
+                "Total": 6,
+                "Defense": 22,
+                "Success": false,
+                "Method": "CombatManeuver"
+              },
+              "command": 6,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 5969,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 5969,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 5969,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 5969,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            },
+            {
+              "frame": 6279,
+              "time": 43252.001,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 2.99,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 3,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 5.24,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 4,
+                "canMove": false
+              },
+              "kind": "MountedPairAttackCommand",
+              "player": true,
+              "price": "Standard",
+              "escape": false,
+              "actor": "rider",
+              "target": "foe",
+              "command": 7
+            },
+            {
+              "frame": 6606,
+              "time": 43255.013,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.99,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 3,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 2.23,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 1,
+                "strikes": 4,
+                "canMove": false
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 3,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 2.23,
+                  "moveCooldown": 0.0,
+                  "hasStandard": false,
+                  "hasMove": true,
+                  "grip": 1,
+                  "strikes": 4,
+                  "canMove": false
+                }
+              },
+              "roll": {
+                "Generation": 3,
+                "Natural": 20,
+                "Total": 25,
+                "Defense": 22,
+                "Success": true,
+                "Method": "CombatManeuver"
+              },
+              "command": 8,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 6606,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 6606,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 6606,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 6606,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            },
+            {
+              "frame": 6901,
+              "time": 43258.030999999995,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 2.97,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 5.21,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 5,
+                "canMove": true
+              },
+              "kind": "MountedPairAttackCommand",
+              "player": true,
+              "price": "Standard",
+              "escape": false,
+              "actor": "rider",
+              "target": "foe",
+              "command": 9
+            },
+            {
+              "frame": 7255,
+              "time": 43261.422999999995,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 5.58,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 1,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 1.82,
+                "moveCooldown": 0.0,
+                "hasStandard": false,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 5,
+                "canMove": true
+              },
+              "kind": "MountedPairAttackCommand",
+              "player": true,
+              "price": "Standard",
+              "escape": false,
+              "actor": "horse",
+              "target": "foe",
+              "command": 10
+            }
+          ],
+          "startup": {
+            "release": "0.2.23",
+            "mvid": "7448bb59-0547-44f0-97bd-6337f4724192",
+            "dllSha256": "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4",
+            "active": true
+          },
+          "settings": {
+            "EnableUnsafeMovementExperiment": true,
+            "EnablePairedActivation": true,
+            "EnablePairedCommandScheduler": false,
+            "EnableUnifiedMountedTurn": false
+          },
+          "selection": [
+            {
+              "actor": "rider",
+              "frame": 4043,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 4043,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            },
+            {
+              "actor": "rider",
+              "frame": 4671,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 4671,
+              "die": 10,
+              "held": true,
+              "maintaining": true
+            },
+            {
+              "actor": "rider",
+              "frame": 5473,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 5473,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            },
+            {
+              "actor": "rider",
+              "frame": 6123,
+              "die": 10,
+              "held": true,
+              "maintaining": true
+            },
+            {
+              "actor": "horse",
+              "frame": 6123,
+              "die": 10,
+              "held": true,
+              "maintaining": true
+            }
+          ],
+          "riderAutoAtGrips": [
+            null,
+            false
+          ]
+        }
+      ],
+      "id": "E58e"
+    },
+    {
+      "source": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+      "package": "45525abad5872e0448dc2a77a3efb243c969e99888112612896233c773372010",
+      "dll": "2dd1090f6f51e45c0e3380bc85d9e61514f96db80e4fab7c4e77a3e626fc638f",
+      "mvid": "eb84150b-8ae4-451a-b151-0f8604f8d67e",
+      "receipt": "f53b0f8df8852192b4a475ad3ec6e00d37cc3a5eff95ec56b04f84cbdaec88e1",
+      "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+      "harness": "3484cedb62a5b7213ad5e7c8232384dc60f287e2c10a89f332686bb9350e708a",
+      "observer": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+      "manifest": "3528f0154332c2b5e26bf28765747c8dd3b5c494c05278c187dd6df147f5ccf6",
+      "summary": "f13b7aacd24058a09b092bdec2dc3c288af32ec184996977c9dec043647d992a",
+      "lease": "af1ab259fee8bc1afa91ed9e9b88a19a11ddfc53b2ce8b5b0f4bb614f88bf81f",
+      "status": "PASS",
+      "cloud": true,
+      "registry": "verified",
+      "saves": 95,
+      "installation": true,
+      "protected": true,
+      "completed": "Completed",
+      "recoveryRequired": false,
+      "scenario": "persistence",
+      "seconds": 199.4,
+      "provider": "0.2.23",
+      "launches": [
+        {
+          "label": "01-save",
+          "verdict": "PASS",
+          "identity": "1aab222875a39ec684403c851fafb35900823a8d07840361a779a6184f881907",
+          "observation": "4f032a0f506896e52dd266bd721c1df684f83214b5839e3acad70740133c428e",
+          "seconds": 90,
+          "states": {
+            "before mounted save": {
+              "frame": 4389,
+              "time": 43233.253,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            }
+          },
+          "payments": [
+            {
+              "frame": 4349,
+              "time": 43232.845,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 2,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 0,
+                  "strikes": 0,
+                  "canMove": true
+                }
+              },
+              "roll": {
+                "Generation": 2,
+                "Natural": 1,
+                "Total": 6,
+                "Defense": 22,
+                "Success": false,
+                "Method": "CombatManeuver"
+              },
+              "command": 1,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 4349,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 4349,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 4349,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 4349,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            }
+          ],
+          "atSave": {
+            "grip": 2,
+            "lastAttempt": 432328450000,
+            "clock": 432332530000,
+            "next": 432387650000
+          },
+          "startup": {
+            "release": "0.2.23",
+            "mvid": "7448bb59-0547-44f0-97bd-6337f4724192",
+            "dllSha256": "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4",
+            "active": true
+          },
+          "settings": {
+            "EnableUnsafeMovementExperiment": true,
+            "EnablePairedActivation": true,
+            "EnablePairedCommandScheduler": false,
+            "EnableUnifiedMountedTurn": false
+          },
+          "selection": [
+            {
+              "actor": "rider",
+              "frame": 4348,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 4348,
+              "die": 10,
+              "held": true,
+              "maintaining": false
+            }
+          ]
+        },
+        {
+          "label": "02-fresh-load",
+          "verdict": "PASS",
+          "identity": "124608dff2f0f3acd43d75dee2c41022c2b8ac92676042ece122a84b7efa2c1d",
+          "observation": "29da835e37dcecc1cd709414da5cb734159557458dabc7ed6aed5a115a289408",
+          "seconds": 85,
+          "states": {
+            "restored": {
+              "frame": 3924,
+              "time": 43233.253,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            },
+            "after retry": {
+              "frame": 4127,
+              "time": 43239.521,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              }
+            }
+          },
+          "payments": [
+            {
+              "frame": 4106,
+              "time": 43238.901,
+              "turns": false,
+              "sequence": 0,
+              "status": null,
+              "attached": true,
+              "addressable": false,
+              "horse": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 2,
+                "strikes": 0,
+                "canMove": false
+              },
+              "rider": {
+                "standardCooldown": 0.0,
+                "moveCooldown": 0.0,
+                "hasStandard": true,
+                "hasMove": true,
+                "grip": 0,
+                "strikes": 0,
+                "canMove": true
+              },
+              "kind": "UnitUseAbility",
+              "player": false,
+              "price": "Standard",
+              "escape": true,
+              "actor": "horse",
+              "target": "horse",
+              "beforeCost": {
+                "mount": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 2,
+                  "strikes": 0,
+                  "canMove": false
+                },
+                "rider": {
+                  "standardCooldown": 0.0,
+                  "moveCooldown": 0.0,
+                  "hasStandard": true,
+                  "hasMove": true,
+                  "grip": 0,
+                  "strikes": 0,
+                  "canMove": true
+                }
+              },
+              "roll": {
+                "Generation": 2,
+                "Natural": 20,
+                "Total": 25,
+                "Defense": 22,
+                "Success": true,
+                "Method": "CombatManeuver"
+              },
+              "command": 1,
+              "timeline": [
+                {
+                  "moment": "start",
+                  "frame": 4106,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "acts",
+                  "frame": 4106,
+                  "acted": false,
+                  "result": "None"
+                },
+                {
+                  "moment": "end",
+                  "frame": 4106,
+                  "acted": true,
+                  "result": "Success"
+                },
+                {
+                  "moment": "paid",
+                  "frame": 4106,
+                  "acted": true,
+                  "result": "Success"
+                }
+              ]
+            }
+          ],
+          "sameSavedHold": true,
+          "retrySeconds": 6.055999999996857,
+          "startup": {
+            "release": "0.2.23",
+            "mvid": "7448bb59-0547-44f0-97bd-6337f4724192",
+            "dllSha256": "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4",
+            "active": true
+          },
+          "settings": {
+            "EnableUnsafeMovementExperiment": true,
+            "EnablePairedActivation": true,
+            "EnablePairedCommandScheduler": false,
+            "EnableUnifiedMountedTurn": false
+          },
+          "selection": [
+            {
+              "actor": "rider",
+              "frame": 4102,
+              "die": 10,
+              "held": false,
+              "maintaining": false
+            },
+            {
+              "actor": "horse",
+              "frame": 4102,
+              "die": 10,
+              "held": true,
+              "maintaining": true
+            }
+          ]
+        }
+      ],
+      "id": "E58f"
+    }
+  ]
+}

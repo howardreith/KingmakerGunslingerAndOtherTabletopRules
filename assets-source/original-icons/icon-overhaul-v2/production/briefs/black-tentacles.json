@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "key": "black-tentacles",
+  "behavior": "Cast the stationary field. The caster status tracks the remaining field and grants dismissal. The terrain condition persists independently of a hold.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Spells/BlackTentacles/BlackTentaclesBlueprints.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/black-tentacles.png",
+  "sourceSha256": "32249081d21979f695f32b837f1da74a4de034ab511196db0115b49dd5f7589b",
+  "tool": "built-in image_gen",
+  "referenceImages": [
+    {
+      "path": "docs/evidence/black-tentacles/icon-sketches/spell.png",
+      "role": "Inspected placement and direction only. The written brief controls the subject. No pixels copied."
+    },
+    {
+      "path": "assets/game/icons/teleport.png",
+      "role": "Visual check of the project's small-scale magical contrast and violet lighting. No source pixels used."
+    }
+  ],
+  "prompt": "Edit this square Black Tentacles painting very conservatively to correct the framing for a tiny RPG icon. The top of the tallest tentacle and the outer edges of the side tentacles are too close to the picture edge. Slightly zoom out, reducing the subjects by about 12 percent, so there is a clearly visible margin of atmospheric painted violet shadow above the tallest hook and around both outer hooks. Allow about 9 percent breathing room to top, left and right. Preserve the same three thick inward-hooking black octopus arms in the exact same poses and proportions, with the tallest still in the middle hooking to the left, the same pale mauve row of suckers, dark craggy ground, violet light, brushwork, strong simple silhouette, directional highlights and heroic low perspective. Preserve the pale lilac negative space inside and between all three hooks. Do not add any tentacles or objects. Just enough extra room around the three hooks to keep all of them inside the game's mask. No new elements, no water or portal, no letters, no edge, no border, no UI or frame. Retain the full bleed painterly art to all four edges. Single opaque square high-resolution painting at 1536 x 1536 or larger.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "Three fast-rising inward hooks in silhouette against luminous violet mist, tallest at the center.",
+  "artFamily": "painted-magical",
+  "reviewGroup": "black-tentacles",
+  "confusedWith": [
+    "held-by-black-tentacles",
+    "scroll-of-black-tentacles",
+    "break-grapple"
+  ],
+  "uiSurfaces": [
+    "caster status / remaining duration / tooltip",
+    "difficult terrain status / tooltip",
+    "spellbook / preparation / action bar / tooltip"
+  ],
+  "exportProfile": "project-painted-128",
+  "forbiddenInterpretations": [
+    "No green vines, webbing, summon or pit.",
+    "Keep all three hooks distinct at small scale."
+  ],
+  "revisions": [
+    {
+      "path": "assets-source/original-icons/black-tentacles/black-tentacles-initial.png",
+      "sha256": "7095c6cc1bef41307a3ce7546f94e936fe85dbac4f9f864aefc3932a3b7cb364",
+      "prompt": "Paint 'Black Tentacles'. Seen from very low on the ground, exactly THREE massive sinuous black tentacles rear from fractured dark earth and hook INWARD in an ominous grasp. The tallest rises thickly from bottom center to near the top, leaning slightly right then curling left over its own shoulder like an enormous inverted J, tip hanging down into clear empty lilac air. One shorter tentacle rises on the LEFT curving right and in. A third on the RIGHT, a little taller than the left, curls toward the left. All three are clearly separated against the backlight from base to tip with generous breathing room. Three different heights. Strong black hooked silhouettes and large pale suckers visible on the inner faces. Fill most of the picture with the tentacles. A few upward-tilted slabs of dark ground at the bottom and a soft painted violet mist behind them, no horizon. No water, portal, summoning circle, central creature, people or other limbs. All tentacle skin is deep near-black with muted ultramarine and periwinkle reflected highlights on its wet ridges, a SINGLE spaced row of chunky pale dusty mauve suction cups only on the inside curve. Tapering, fleshy, strong octopus arms, never plant tendrils, spines, snakes or vines. Restrained cold palette of charcoal, ink blue and deep purple, a luminous atmospheric lilac light patch behind the dark subject to separate its outline, darkening towards all edges. Strong directional light from upper left. No warm color, no gold whatsoever. Create ONE square 1:1 high-resolution RGB painting, 1536 x 1536 or larger, an original classic fantasy CRPG ability icon. The painting fills the entire square edge to edge. Design it as an exquisite miniature readable even at 32 pixels. One bold silhouette with clear negative space and high value contrast. Painterly hand-laid opaque gouache and oils, lively confident broad brush marks like an old-school illustrated RPG manual, simplified planes, sculptural volumes, lost and found edges. No cutout or flat graphic. No text, no letters, no numerals, no border, no bevel, no framing, no corners or UI. No photographic texture, plastic 3D render, glossy game logo, rays everywhere, fine noodling or particle clutter. Keep the crucial silhouette comfortably inside the central 85 percent, peripheral corners dark and quiet."
+    }
+  ]
+}

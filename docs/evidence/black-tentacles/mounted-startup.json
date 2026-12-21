@@ -1,0 +1,35 @@
+{
+  "session": "20261221T084846Z-umm-0.31.1-black-tentacles-mounted",
+  "source": "feaccbf12309a2a2ff454db7e9cdd2dc86683ed2",
+  "package": "50f6b853c886a06d6d97dddc4f2f3e19ae6e6b53893e7ce00adc3778b00231bb",
+  "dll": "6292edaa425ceb2140c6aef8da553dc25ca82b7cdf0f99ef4cc64e07117585cd",
+  "mvid": "b57095f0-d390-46ae-a500-8110c43afac9",
+  "receipt": "1abd06cb9977b3cb7ec4f049a3c73ad038c4f636ef4343c90288792727be6c1f",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "f1188a458abcb6415b03465061de93a49a362ed6d8ece200b98e0627edc281e0",
+  "observer": "5b6e37ac72619330599c0408367011f4900cc35b",
+  "manifest": "fa2916abf00dfd4c48b7efb9a5b42134c11297e67af5d706cb36f143061370a0",
+  "summary": "cfac063afd204d6e9bbbd1b7a8b3cd9c3843b9c5b4c18ad51892ada06e0b2539",
+  "lease": "83092667cf759eeabea4c598d7dcffcd784cec2b81ad3e78706cb46f48cfaacc",
+  "status": "FAIL",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-mounted-turn",
+      "verdict": "FAIL",
+      "startup": "d56d0dc01b4aa53182b92288d5fca7bb2d003a8f009798426eb8afea4837589c",
+      "stopped": "stopped-after-timeout",
+      "finding": "Unity startup timed out before runtime identity or fixture results. No gameplay evidence.",
+      "seconds": 361
+    }
+  ],
+  "secondsFromLog": 377.4,
+  "mods": {"KingmakerMountedCombat": "0.2.22"},
+  "loader": "umm-0.31.1"
+}

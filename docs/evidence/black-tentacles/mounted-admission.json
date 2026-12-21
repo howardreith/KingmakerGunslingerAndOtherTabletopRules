@@ -1,0 +1,62 @@
+{
+  "session": "20261221T024033Z-umm-0.31.1-black-tentacles-mounted",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "8f43dd38d536abaadcaee12ff4ff33d86db6f12b5c4b05e84bd0cdeec6156eb5",
+  "observer": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "manifest": "fa2916abf00dfd4c48b7efb9a5b42134c11297e67af5d706cb36f143061370a0",
+  "summary": "36b9dfe59dcf4016177093be5b84c4e3cd1dd5d23700416768b25e98304e77a2",
+  "lease": "7f800cd527879392d91e94ac80bb7921190cd7e32ee05940dd9888bf775095bb",
+  "status": "FAIL",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-mounted-turn",
+      "verdict": "FAIL",
+      "providers": [
+        {
+          "id": "KingmakerMountedCombat",
+          "version": "0.2.22",
+          "assemblyFile": "KingmakerMountedCombat.dll",
+          "sha256": "ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074",
+          "mvid": "9b0077eb-746e-4079-a63f-c25a2e83e425",
+          "active": true
+        }
+      ],
+      "identity": "54f5bcd136564d4a33185e6396b92c66986806bd55965efad2a2048356c2e0fd",
+      "observation": "864f955fe33e3d3a1ea59414385ba4bc697ffd1177c2c060fcdf0e7d93a16717",
+      "steps": [
+        "kmgDeedLifecycle[black-tentacles-mounted-turn](blackTentaclesCombat)"
+      ],
+      "seconds": 83,
+      "isolated": true,
+      "pair": {
+        "adapter": true,
+        "size": "Medium",
+        "riderBrain": true,
+        "EnableUnsafeMovementExperiment": true,
+        "EnablePairedActivation": true,
+        "EnablePairedCommandScheduler": false,
+        "EnableUnifiedMountedTurn": false,
+        "horseBlueprint": "4016c7db400ab721ff125aef9e65e202",
+        "admitted": false
+      },
+      "finding": "The fixture spawned the enemy before mounting. KMC required voluntary combat control. No paired command was tested."
+    }
+  ],
+  "secondsFromLog": 104.6,
+  "mods": {
+    "KingmakerMountedCombat": "0.2.22"
+  },
+  "loader": "umm-0.31.1"
+}

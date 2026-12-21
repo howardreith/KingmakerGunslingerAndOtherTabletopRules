@@ -1,0 +1,235 @@
+{
+ "session": "20261219T123942Z-umm-0.31.1-black-tentacles-market",
+ "verdict": "PASS",
+ "producerCommit": "daeca8a7bf821f913e8f661bc92aaebc64bdffd3",
+ "harnessDllSha256": "fbf0d34ef300c801de26b6860ec07a693a15280d440881ad897be5ee7d940da2",
+ "launches": [
+  [
+   "01-first-visit",
+   81,
+   "PASS"
+  ],
+  [
+   "02-buy-the-rest",
+   80,
+   "PASS"
+  ],
+  [
+   "03-sold-out",
+   78,
+   "PASS"
+  ],
+  [
+   "04-switch-off",
+   71,
+   "PASS"
+  ],
+  [
+   "05-first-visit-while-off",
+   77,
+   "PASS"
+  ],
+  [
+   "06-old-market-while-off",
+   76,
+   "PASS"
+  ],
+  [
+   "07-switch-on",
+   66,
+   "PASS"
+  ],
+  [
+   "08-bought-out-while-off",
+   73,
+   "PASS"
+  ],
+  [
+   "09-old-market-afterwards",
+   71,
+   "PASS"
+  ]
+ ],
+ "stagedMods": [
+  "KingmakerGunslinger",
+  "KmgLoaderCompatHarness"
+ ],
+ "fixture": "The seller is a fixture; its goods are the game's own shared supplier in the save. Every purchase is the game's own trade, and every launch a fresh process. \"onTheCounter\" is what a visit shows; the spell was switched in the settings panel.",
+ "scenes": {
+  "first-visit": {
+   "phase": "newMarket",
+   "spellIsOn": true,
+   "visits": [
+    {
+     "onTheCounter": 5,
+     "bought": 0,
+     "paid": 0,
+     "left": 5,
+     "otherGoodsChanged": 0
+    },
+    {
+     "onTheCounter": 5,
+     "bought": 2,
+     "paid": 1400,
+     "left": 3,
+     "otherGoodsChanged": 0
+    },
+    {
+     "onTheCounter": 3,
+     "bought": 0,
+     "paid": 0,
+     "left": 3,
+     "otherGoodsChanged": 0
+    }
+   ],
+   "seen": "5-0 5-2 3-0"
+  },
+  "buy-the-rest": {
+   "phase": "again",
+   "spellIsOn": true,
+   "visits": [
+    {
+     "onTheCounter": 3,
+     "bought": 0,
+     "paid": 0,
+     "left": 3,
+     "otherGoodsChanged": 0
+    },
+    {
+     "onTheCounter": 3,
+     "bought": 3,
+     "paid": 2100,
+     "left": 0,
+     "otherGoodsChanged": 0
+    },
+    {
+     "onTheCounter": 0,
+     "bought": 0,
+     "paid": 0,
+     "left": 0,
+     "otherGoodsChanged": 0
+    }
+   ],
+   "seen": "3-0 3-3 0-0"
+  },
+  "sold-out": {
+   "phase": "again",
+   "spellIsOn": true,
+   "visits": [
+    {
+     "onTheCounter": 0,
+     "bought": 0,
+     "paid": 0,
+     "left": 0,
+     "otherGoodsChanged": 0
+    },
+    {
+     "onTheCounter": 0,
+     "bought": 0,
+     "paid": 0,
+     "left": 0,
+     "otherGoodsChanged": 0
+    }
+   ],
+   "seen": "0-0 0-0"
+  },
+  "first-visit-while-off": {
+   "phase": "newMarket",
+   "spellIsOn": false,
+   "visits": [
+    {
+     "onTheCounter": 5,
+     "bought": 0,
+     "paid": 0,
+     "left": 5,
+     "otherGoodsChanged": 0
+    },
+    {
+     "onTheCounter": 5,
+     "bought": 5,
+     "paid": 3500,
+     "left": 0,
+     "otherGoodsChanged": 0
+    },
+    {
+     "onTheCounter": 0,
+     "bought": 0,
+     "paid": 0,
+     "left": 0,
+     "otherGoodsChanged": 0
+    }
+   ],
+   "seen": "5-0 5-5 0-0"
+  },
+  "old-market-while-off": {
+   "phase": "oldMarket",
+   "spellIsOn": false,
+   "visits": [
+    {
+     "onTheCounter": 0,
+     "bought": 0,
+     "paid": 0,
+     "left": 0,
+     "otherGoodsChanged": 0
+    },
+    {
+     "onTheCounter": 0,
+     "bought": 0,
+     "paid": 0,
+     "left": 0,
+     "otherGoodsChanged": 0
+    }
+   ],
+   "seen": "0-0 0-0"
+  },
+  "bought-out-while-off": {
+   "phase": "again",
+   "spellIsOn": true,
+   "visits": [
+    {
+     "onTheCounter": 0,
+     "bought": 0,
+     "paid": 0,
+     "left": 0,
+     "otherGoodsChanged": 0
+    },
+    {
+     "onTheCounter": 0,
+     "bought": 0,
+     "paid": 0,
+     "left": 0,
+     "otherGoodsChanged": 0
+    }
+   ],
+   "seen": "0-0 0-0"
+  },
+  "old-market-afterwards": {
+   "phase": "again",
+   "spellIsOn": true,
+   "visits": [
+    {
+     "onTheCounter": 5,
+     "bought": 0,
+     "paid": 0,
+     "left": 5,
+     "otherGoodsChanged": 0
+    },
+    {
+     "onTheCounter": 5,
+     "bought": 5,
+     "paid": 3500,
+     "left": 0,
+     "otherGoodsChanged": 0
+    },
+    {
+     "onTheCounter": 0,
+     "bought": 0,
+     "paid": 0,
+     "left": 0,
+     "otherGoodsChanged": 0
+    }
+   ],
+   "seen": "5-0 5-5 0-0"
+  }
+ }
+}

@@ -1,0 +1,176 @@
+{
+  "session": "20261221T070747Z-umm-0.31.1-black-tentacles-manticore-cotw",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "7e626732c1715e16a6f60c2339d2cb5d61d25c94355ef85088201237659262e2",
+  "observer": "87de02367196e117480a42ad4038b184ed1e4b56",
+  "manifest": "0392717de31d9c7da9c62e71c872619059085a1fd281cc3e89e5c76bcd718083",
+  "summary": "bc287213783a4653c1e069ccea1272a4bcce14e5f521a4d004e00a6655043e3e",
+  "lease": "99c7e95fd591c7a1c94ab170072139b6f3429e8e19dd6f917ec92bf9c6c096fc",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-manticore-cotw",
+      "verdict": "PASS",
+      "identity": "c296565e937e9d1794f91a9d5885e215ef89cd74b896c267959784e2f2b56d72",
+      "observation": "67944995b7029e27b5428dc092314afd31d2a64771c3e49ddd12c2d4759da267",
+      "steps": ["kmgDeedLifecycle[black-tentacles-manticore-cotw](blackTentaclesCombat)"],
+      "seconds": 118,
+      "isolated": true,
+      "manticore": {
+        "blueprint": "CR5_ManticoreStandard",
+        "guid": "da807351572c540478b703957d863e68",
+        "creatureType": "248c45d90c2f6e7429358fbe503e9c08",
+        "airborne": true,
+        "hostile": true,
+        "terrainImmunity": true,
+        "traits": [
+          "BasicFeatsProgression/5b72dd2ca2cb73b49903806ee8986325",
+          "TripDefenseFourLegs/13c87ac5985cc85498ef9d1ac8b78923",
+          "Airborne/70cffb448c132fa409e49156d013b175",
+          "MagicalBeastProgression/72e2c425695e97d4e8c12ee185ed7fff",
+          "BasicFeatSelection/247a4068296e8be42890143f451b4b45",
+          "FightDefensivelyFeature/ca22afeb94442b64fb8536e7a9f7dc11",
+          "CoupDeGraceFeature/3fbd5466fcc609d40bb2dfc3e502f4c4",
+          "TwoWeaponFightingBasicMechanics/6948b379c0562714d9f6d58ccbfa8faa",
+          "ImpatienceBaseFeature/109f01a0cbd151d44a98b17056460bc9",
+          "ImpatienceTickingFeature/1001e3eb456a0244e93c9179c3f4a1a2",
+          "DifficultyAdvancementBaseFeature/33bc1b86b3a2fa5489cc0a5bdcf3f6f8",
+          "DifficultOpponent/6e318c139554e3341b52991ba2c5a3c7",
+          "SkillAbilities/e4c33ff99d638744686112e2a5f49856",
+          "StormBuff/0aeba56961779e54a8a0f6dedef081ee",
+          "CharacterArmorSpellStroingFeature/4f46e00716d142e2aa3e2d3ada1c4dc7",
+          "CharacterWeaponSpellStroingFeature/291391f0e1f94c908b7e6afd42f51786",
+          "AidAnotherFeature/b885901f47a94a0286f59ba38696afc7",
+          "RejectRageFeature/832d1e823bac492593272326244766e9",
+          "DismissSpellAbilityFeature/b11206110fde4d8db12148284e4e8ede",
+          "MagicalBeastType/625827490ea69d84d8e599a33929fdc6",
+          "Dodge/97e216dbb46ae3c4faef90cf6bbe6fd5",
+          "IronWill/175d1577bb6c9a04baf88eec99c66334",
+          "PowerAttackFeature/9972f33f977fc724c838e59641b2fca5",
+          "Toughness/d09b20029e9abfe4480b356c92095623",
+          "GreatFortitude/79042cb55f030614ea29956177977c52",
+          "WeaponFocus/1e1f627d26ad36f43bbd26cc2bf8ac7e"
+        ],
+        "startingSpeed": 30,
+        "groundControl": 1,
+        "miss": true,
+        "walk": [
+          {
+            "metres": 7.20933533,
+            "radius": 8.759575,
+            "speed": 30,
+            "maxSpeed": 3.048,
+            "terrainAtEnd": false,
+            "attempts": 0,
+            "slowed": false,
+            "checks": 1,
+            "result": "Success"
+          },
+          {
+            "metres": 5.223617,
+            "radius": 3.53597832,
+            "speed": 30,
+            "maxSpeed": 3.048,
+            "terrainAtEnd": false,
+            "attempts": 0,
+            "slowed": false,
+            "checks": 3,
+            "result": "Success"
+          }
+        ],
+        "attempts": 0,
+        "held": true,
+        "damage": 9,
+        "slowed": false,
+        "saves": 0,
+        "combatChannelEntries": 23,
+        "terrainMessages": 0,
+        "checks": [
+          {"frame": 3923, "round": 0, "dieUsed": 1, "edgeMeters": -4.996, "cmd": 23, "maintaining": false, "success": false},
+          {"frame": 4096, "round": 0, "dieUsed": 1, "edgeMeters": -0.033, "cmd": 23, "maintaining": false, "success": false},
+          {"frame": 4150, "round": 1, "dieUsed": 1, "edgeMeters": -3.96, "cmd": 23, "maintaining": false, "success": false},
+          {"frame": 4378, "round": 2, "dieUsed": 20, "edgeMeters": -3.96, "cmd": 23, "maintaining": false, "success": true}
+        ],
+        "logLines": [
+          "Black Tentacles miss Manticore (1 + 12 = 13 against CMD 23).",
+          "Black Tentacles miss Manticore (1 + 12 = 13 against CMD 23).",
+          "Black Tentacles miss Manticore (1 + 12 = 13 against CMD 23).",
+          "Black Tentacles grab Manticore (20 + 12 = 32 against CMD 23)."
+        ],
+        "creatureMessageCount": 9,
+        "variants": [
+          {
+            "name": "AbandonedKeep_Manticore",
+            "guid": "05c519378278f3b4a83e2a08c96f3cb5",
+            "creatureType": "248c45d90c2f6e7429358fbe503e9c08",
+            "hasAirborneFact": true
+          },
+          {
+            "name": "CR12_ManticorePoisonousBloomInfused",
+            "guid": "8347f8e5bd919514f8629b2c92b5c249",
+            "creatureType": "248c45d90c2f6e7429358fbe503e9c08",
+            "hasAirborneFact": true
+          },
+          {"name": "CR5_ManticoreStandard", "guid": "da807351572c540478b703957d863e68", "creatureType": "248c45d90c2f6e7429358fbe503e9c08", "hasAirborneFact": true},
+          {"name": "CR6_ManticoreAdvanced", "guid": "37f79d70c8914324e909dbccb227704e", "creatureType": "248c45d90c2f6e7429358fbe503e9c08", "hasAirborneFact": true},
+          {
+            "name": "CR7_ManticoreEnchantment",
+            "guid": "01f37ed680df5be4ba30a79b89f98072",
+            "creatureType": "248c45d90c2f6e7429358fbe503e9c08",
+            "hasAirborneFact": true
+          },
+          {
+            "name": "CR7_ManticoreTransmutation",
+            "guid": "397aaf105780aaf479c3b49c3bc64027",
+            "creatureType": "248c45d90c2f6e7429358fbe503e9c08",
+            "hasAirborneFact": true
+          },
+          {"name": "CR7_ManticoreVenomous", "guid": "d1e924177f4a9284e8c43a30719820e2", "creatureType": "248c45d90c2f6e7429358fbe503e9c08", "hasAirborneFact": true},
+          {
+            "name": "CR9_ManticoreMatureBloomInfused",
+            "guid": "667749d27f772ff4ba6d9d03d5afed63",
+            "creatureType": "248c45d90c2f6e7429358fbe503e9c08",
+            "hasAirborneFact": true
+          },
+          {"name": "ManticoreLairBoss", "guid": "fd58705a8c7138243b83a0e96d28cb6f", "creatureType": "248c45d90c2f6e7429358fbe503e9c08", "hasAirborneFact": true},
+          {"name": "ManticoreNeutral", "guid": "1c04297cc7b6e2545ad0d27c5ebf39e4", "creatureType": "248c45d90c2f6e7429358fbe503e9c08", "hasAirborneFact": true},
+          {"name": "ManticorePrologue", "guid": "3763ba2b75128994683017efa41275f4", "creatureType": "248c45d90c2f6e7429358fbe503e9c08", "hasAirborneFact": true},
+          {"name": "ManticoreSummoned", "guid": "7b7701ffc8f335a47a9ed97516531b71", "creatureType": "248c45d90c2f6e7429358fbe503e9c08", "hasAirborneFact": true},
+          {
+            "name": "RushlightManticoreNeutral",
+            "guid": "5a00bac90797ef246ad3545512e8ee50",
+            "creatureType": "248c45d90c2f6e7429358fbe503e9c08",
+            "hasAirborneFact": true
+          },
+          {
+            "name": "TempleOfTheElkManticore",
+            "guid": "90f7bafb458fb9b48bef03e29c1617ae",
+            "creatureType": "248c45d90c2f6e7429358fbe503e9c08",
+            "hasAirborneFact": true
+          },
+          {
+            "name": "TrialOfTheUnicornManticore",
+            "guid": "5975bd3a97a3bef4a9e0e1a9cf198341",
+            "creatureType": "248c45d90c2f6e7429358fbe503e9c08",
+            "hasAirborneFact": true
+          }
+        ]
+      }
+    }
+  ],
+  "secondsFromLog": 135.8,
+  "mods": {"CallOfTheWild": "1.14.4c-2.1"},
+  "loader": "umm-0.31.1"
+}

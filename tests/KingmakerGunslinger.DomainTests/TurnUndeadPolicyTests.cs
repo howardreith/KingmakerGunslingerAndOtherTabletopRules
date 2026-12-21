@@ -66,14 +66,17 @@ namespace KingmakerGunslinger.DomainTests
             }
             // Later missions append after Turn Undead; its block stays contiguous and immediately precedes them.
             int dualPistols = SummoningCurrentSurface.DualPistolsLedgerIdentityCount;
-            int laterAppends = dualPistols + SummoningCurrentSurface.GunChemistLedgerIdentityCount;
+            int gunChemist = SummoningCurrentSurface.GunChemistLedgerIdentityCount;
+            int laterAppends = dualPistols + gunChemist + SummoningCurrentSurface.BlackTentaclesLedgerIdentityCount;
             Assertions.True(manifest.Skip(manifest.Length - laterAppends - symbols.Length).Take(symbols.Length)
                     .Select(value => (string)value["symbol"]).SequenceEqual(symbols) &&
                 manifest.Skip(manifest.Length - laterAppends).Take(dualPistols)
                     .All(value => (string)value["milestone"] == "Dual pistols") &&
-                manifest.Skip(manifest.Length - laterAppends + dualPistols)
-                    .All(value => (string)value["milestone"] == "Gun Chemist"),
-                "Turn Undead identities are the exact append-only block before the later dual-pistols and Gun Chemist appends.");
+                manifest.Skip(manifest.Length - laterAppends + dualPistols).Take(gunChemist)
+                    .All(value => (string)value["milestone"] == "Gun Chemist") &&
+                manifest.Skip(manifest.Length - laterAppends + dualPistols + gunChemist)
+                    .All(value => (string)value["milestone"] == "Black Tentacles"),
+                "Turn Undead identities are the exact append-only block before the later dual-pistols, Gun Chemist and Black Tentacles appends.");
             Assertions.Equal(11, symbols.Distinct(StringComparer.Ordinal).Count(),
                 "Source-specific child identities never share a symbol.");
         }
