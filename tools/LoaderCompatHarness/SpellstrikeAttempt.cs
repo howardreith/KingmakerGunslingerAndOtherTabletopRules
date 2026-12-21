@@ -72,7 +72,7 @@ namespace KmgLoaderCompatHarness
     }
 
     // One subscription per issued command. The initiating UnitUseAbility finishes
-    // before its queued attack dispatches RuleCastSpell. Keep the rule itself
+    // separately from the attack that dispatches RuleCastSpell. Keep the rule itself
     // because LaunchProjectile sets Context.AttackRoll *after* the callbacks.
     internal sealed class SpellstrikeAttempt : IGlobalRulebookHandler<RuleCastSpell>,
         IGlobalRulebookHandler<RuleDealDamage>, IProjectileHitHandler,
@@ -83,10 +83,38 @@ namespace KmgLoaderCompatHarness
         private readonly AbilityData spell;
         private readonly UnitCommand issued;
         private readonly JArray commandEvents = new JArray();
+        private readonly List<WeaponCommand> weaponCommands = new List<WeaponCommand>();
         private readonly List<RuleCastSpell> casts = new List<RuleCastSpell>();
         private readonly List<Projectile> projectiles = new List<Projectile>();
         private readonly List<DamageObservation> damage = new List<DamageObservation>();
         private bool subscribed;
+
+        // The first callback may arrive before the queue can be polled. Freeze
+        // the first action's rule even when it is null. A later attack in the
+        // same full attack must never fill in for a missing first action.
+        private sealed class WeaponCommand
+        {
+            public readonly UnitAttack Command;
+            public readonly RuleAttackWithWeapon FirstAttack;
+            public readonly JArray Events = new JArray();
+            public RuleAttackWithWeapon LastAttack { get; private set; }
+            public bool? SuccessfulEnd { get; private set; }
+
+            public WeaponCommand(UnitAttack command, bool action)
+            {
+                Command = command;
+                if (action && command.IsActed) FirstAttack = command.LastAttackRule;
+            }
+
+            public void Observe(bool end)
+            {
+                LastAttack = Command.LastAttackRule;
+                if (!end) return;
+                // A second end callback cannot overwrite a failure with success.
+                SuccessfulEnd = !SuccessfulEnd.HasValue && Command.IsActed &&
+                    Command.IsFinished && Command.Result == UnitCommand.ResultType.Success;
+            }
+        }
 
         private sealed class DamageObservation
         {
@@ -110,9 +138,22 @@ namespace KmgLoaderCompatHarness
         // at dispatch. OnEnded may already have released the animation by then.
         private void RecordCommand(UnitCommand command, string phase)
         {
-            if (!ReferenceEquals(command, issued)) return;
+            var events = commandEvents;
+            if (!ReferenceEquals(command, issued))
+            {
+                if (ReferenceEquals(spell, null) || !(command is UnitAttack child) ||
+                    !ReferenceEquals(child.Executor, actor)) return;
+                var weapon = weaponCommands.FirstOrDefault(w => ReferenceEquals(w.Command, child));
+                if (weapon == null)
+                {
+                    weapon = new WeaponCommand(child, phase == "act");
+                    weaponCommands.Add(weapon);
+                }
+                weapon.Observe(phase == "end");
+                events = weapon.Events;
+            }
             var sample = new JObject { ["phase"] = phase };
-            commandEvents.Add(sample);
+            events.Add(sample);
             try
             {
                 sample["result"] = command.Result.ToString();
@@ -221,6 +262,19 @@ namespace KmgLoaderCompatHarness
 
         public string Status { get; private set; } = "not-issued";
 
+        private string WeaponStatus(RuleAttackWithWeapon first)
+        {
+            if (first == null) return "missing-weapon-command";
+            var matches = weaponCommands.Where(w => ReferenceEquals(w.FirstAttack, first)).ToArray();
+            if (matches.Length == 0) return "missing-weapon-command";
+            if (matches.Length != 1) return "ambiguous-weapon-command";
+            var weapon = matches[0];
+            if (!weapon.Command.IsFinished) return "weapon-command";
+            if (!weapon.Command.IsActed || weapon.Command.Result != UnitCommand.ResultType.Success ||
+                weapon.SuccessfulEnd == false) return "weapon-command-failed";
+            return weapon.SuccessfulEnd == true ? "complete" : "missing-weapon-end";
+        }
+
         public bool Poll(bool active, int queued, int flying, RuleAttackRoll first)
         {
             // No idle-frame threshold. Even an empty scene can be between rays.
@@ -242,7 +296,7 @@ namespace KmgLoaderCompatHarness
                 else if (!ReferenceEquals(cast.SpellTarget?.Unit, target) || cast.Context == null ||
                     !ReferenceEquals(cast.ExecutionProcess.Context, cast.Context) || first == null ||
                     !ReferenceEquals(cast.Context.AttackRoll, first)) Status = "unbound-cast";
-                else Status = "complete";
+                else Status = WeaponStatus(first.RuleAttackWithWeapon);
             }
 
             // Terminal failures stop this comparison. Missing events/processes stay
@@ -256,6 +310,9 @@ namespace KmgLoaderCompatHarness
                 case "spell-process":
                 case "missing-cast":
                 case "missing-process":
+                case "weapon-command":
+                case "missing-weapon-command":
+                case "missing-weapon-end":
                     return false;
                 default: return true;
             }
@@ -264,7 +321,13 @@ namespace KmgLoaderCompatHarness
         internal void Report(JObject row, Func<object, long> id)
         {
             row["delivery"] = Status;
+            row["issuedCommand"] = id(issued);
             row["commandEvents"] = commandEvents;
+            row["weaponCommands"] = new JArray(weaponCommands.Select(w => new JObject
+            {
+                ["command"] = id(w.Command), ["firstAttack"] = id(w.FirstAttack),
+                ["lastAttack"] = id(w.LastAttack), ["events"] = w.Events
+            }));
             row["casts"] = new JArray(casts.Select(c => new JObject
             {
                 ["cast"] = id(c), ["success"] = c.Success, ["target"] = id(c.SpellTarget?.Unit),

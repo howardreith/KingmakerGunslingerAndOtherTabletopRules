@@ -189,7 +189,9 @@ $ordinary = [Activator]::CreateInstance($attemptType,@($actor,$target,$null,$cmd
 function Test-Poll($capture, [string]$status, [bool]$done, [string]$label,
     [bool]$active=$false, [int]$queued=0, [int]$flying=0, $first=$roll) {
     $result = $capture.Poll($active,$queued,$flying,$first)
-    Confirm-Result ($result -eq $done -and $capture.Status -ceq $status) $true $label
+    $valid = $result -eq $done -and $capture.Status -ceq $status
+    if (!$valid) { $label += " expected $status (done=$done), got $($capture.Status) (done=$result)" }
+    Confirm-Result $valid $true $label
 }
 Test-Poll $attempt 'command' $false 'Command still running'
 Set-TrialField $cmd '<IsFinished>k__BackingField' $true
@@ -255,11 +257,21 @@ $attempt.HandleProjectileHit($ray2)
 $ordinary.HandleProjectileHit($ray1)
 Confirm-Result ($ordinary.SingleWeaponProjectile($roll)) $false 'A rejects extra projectiles'
 $record = [Newtonsoft.Json.Linq.JObject]::new()
+$laterAttack = New-TrialObject ([Kingmaker.RuleSystem.Rules.RuleAttackWithWeapon])
+Set-TrialField $later '<RuleAttackWithWeapon>k__BackingField' $laterAttack
+$testCommands = [Collections.Generic.List[Kingmaker.UnitLogic.Commands.UnitAttack]]::new()
 $testId = [Func[object,long]]{
     param($key)
     if ([object]::ReferenceEquals($key,$ray1)) { return 101L }
     if ([object]::ReferenceEquals($key,$ray2)) { return 102L }
     if ([object]::ReferenceEquals($key,$roll)) { return 103L }
+    if ([object]::ReferenceEquals($key,$attack)) { return 104L }
+    if ([object]::ReferenceEquals($key,$laterAttack)) { return 105L }
+    if ([object]::ReferenceEquals($key,$cmd)) { return 106L }
+    if ($key -is [Kingmaker.UnitLogic.Commands.UnitAttack]) {
+        if (!$testCommands.Contains($key)) { $testCommands.Add($key) }
+        return 107L + $testCommands.IndexOf($key)
+    }
     return 0L
 }
 $attemptType.GetMethod('Report',[Reflection.BindingFlags]'NonPublic,Instance').Invoke($attempt,@($record,$testId))
@@ -275,7 +287,125 @@ Set-TrialField $destination 'Unit' $target
 Set-TrialField $process '<Context>k__BackingField' (New-TrialObject ([Kingmaker.UnitLogic.Abilities.AbilityExecutionContext]))
 Test-Poll $attempt 'unbound-cast' $true 'Different process context rejected'
 Set-TrialField $process '<Context>k__BackingField' $context
-Test-Poll $attempt 'complete' $true 'Bound ended cast, no commands, queue or projectiles'
+
+# F7. A successful ability can finish separately from its weapon command.
+function New-TrialAttack($rule, $executor=$actor, [int]$planned=1) {
+    $child = New-TrialObject ([Kingmaker.UnitLogic.Commands.UnitAttack])
+    $hands = [Collections.Generic.List[Kingmaker.UnitLogic.Commands.AttackHandInfo]]::new()
+    foreach ($index in 1..$planned) { $hands.Add((New-TrialObject ([Kingmaker.UnitLogic.Commands.AttackHandInfo]))) }
+    Set-TrialField $child 'm_AllAttacks' $hands
+    Set-TrialField $child '<Executor>k__BackingField' $executor
+    Set-TrialField $child '<LastAttackRule>k__BackingField' $rule
+    Set-TrialField $child '<IsActed>k__BackingField' $true
+    Set-TrialField $child '<Result>k__BackingField' ([Kingmaker.UnitLogic.Commands.Base.UnitCommand+ResultType]::Success)
+    Set-TrialField $child 'm_AttackIndex' 1
+    return $child
+}
+function Complete-TrialAttack($capture, $child, [string]$result='Success') {
+    Set-TrialField $child '<IsFinished>k__BackingField' $true
+    Set-TrialField $child '<Result>k__BackingField' ([Kingmaker.UnitLogic.Commands.Base.UnitCommand+ResultType]$result)
+    $capture.HandleUnitCommandDidEnd($child)
+}
+$interrupted = [Activator]::CreateInstance($attemptType,@($actor,$target,$one.Spell,$cmd))
+$interrupted.OnEventDidTrigger($cast)
+Set-TrialField $cmd '<IsFinished>k__BackingField' $false
+$interrupted.HandleUnitCommandDidAct($cmd)
+Set-TrialField $cmd '<IsFinished>k__BackingField' $true
+$interrupted.HandleUnitCommandDidEnd($cmd)
+$child = New-TrialAttack $attack
+$interrupted.HandleUnitCommandDidAct($child)
+
+# Supply a positive event between act and end. Only the callbacks and HP
+# observations are real here. No native damage calculation or HP mutation runs.
+$descriptor = New-TrialObject ([Kingmaker.UnitLogic.UnitDescriptor])
+$stats = New-TrialObject ([Kingmaker.EntitySystem.Stats.CharacterStats])
+$hp = New-TrialObject ([Kingmaker.EntitySystem.Stats.ModifiableValueHitPoints])
+Set-TrialField $hp '<ModifiedValue>k__BackingField' 100
+Set-TrialField $stats 'HitPoints' $hp
+Set-TrialField $descriptor 'Stats' $stats
+Set-TrialField $target '<Descriptor>k__BackingField' $descriptor
+$packet = New-TrialObject ([Kingmaker.RuleSystem.Rules.Damage.RuleDealDamage])
+Set-TrialField $packet 'Initiator' $actor
+Set-TrialField $packet 'Target' $target
+Set-TrialField $packet '<AttackRoll>k__BackingField' $roll
+Set-TrialField $packet '<Projectile>k__BackingField' $weapon
+$interrupted.OnEventAboutToTrigger($packet)
+Set-TrialField $descriptor 'm_Damage' 7
+Set-TrialField $packet '<Damage>k__BackingField' 7
+$interrupted.OnEventDidTrigger($packet)
+Complete-TrialAttack $interrupted $child 'Interrupt'
+Test-Poll $interrupted 'weapon-command-failed' $true 'An interrupted weapon stops a successful bound spell'
+$record = [Newtonsoft.Json.Linq.JObject]::new()
+$attemptType.GetMethod('Report',[Reflection.BindingFlags]'NonPublic,Instance').Invoke($interrupted,@($record,$testId))
+$receipt = $record.ToString() | ConvertFrom-Json
+$observed = $receipt.weaponCommands[0]
+Confirm-Result ($receipt.issuedCommand -eq 106 -and $receipt.commandEvents[1].result -ceq 'Success' -and
+    $receipt.weaponCommands.Count -eq 1 -and $observed.command -eq 107 -and $observed.firstAttack -eq 104 -and
+    $observed.events[0].result -ceq 'Success' -and $observed.events[1].result -ceq 'Interrupt') $true 'Retain both command results and first weapon rule'
+Confirm-Result ($observed.events[0].damageCallbacksCompleted -eq 0 -and $observed.events[1].damageCallbacksCompleted -eq 1 -and
+    $receipt.damageEvents[0].damage -eq 7 -and $receipt.damageEvents[0].hpBefore -eq 100 -and
+    $receipt.damageEvents[0].hpAfter -eq 93) $true 'Completed positive damage between act and interrupt cannot rescue the command'
+Set-TrialField $child '<Result>k__BackingField' ([Kingmaker.UnitLogic.Commands.Base.UnitCommand+ResultType]::Success)
+Test-Poll $interrupted 'weapon-command-failed' $true 'A later field change cannot erase the interrupted end'
+
+Test-Poll $attempt 'missing-weapon-command' $false 'A bound cast without a weapon command stays incomplete'
+$other = New-TrialAttack $attack $target
+$attempt.HandleUnitCommandDidAct($other)
+Complete-TrialAttack $attempt $other
+Test-Poll $attempt 'missing-weapon-command' $false 'A different executor cannot provide the weapon command'
+$unrelated = New-TrialAttack $laterAttack
+$attempt.HandleUnitCommandDidAct($unrelated)
+Complete-TrialAttack $attempt $unrelated 'Interrupt'
+Test-Poll $attempt 'missing-weapon-command' $false 'An unrelated rule from the same archer cannot match'
+$unknown = New-TrialAttack $null -planned 2
+$attempt.HandleUnitCommandDidAct($unknown)
+Set-TrialField $roll '<RuleAttackWithWeapon>k__BackingField' $null
+Test-Poll $attempt 'missing-weapon-command' $false 'Two null rules cannot establish identity'
+Set-TrialField $roll '<RuleAttackWithWeapon>k__BackingField' $attack
+Set-TrialField $unknown '<LastAttackRule>k__BackingField' $attack
+Set-TrialField $unknown 'm_AttackIndex' 2
+$attempt.HandleUnitCommandDidAct($unknown)
+Complete-TrialAttack $attempt $unknown
+Test-Poll $attempt 'missing-weapon-command' $false 'A later action cannot fill in a missing first rule'
+$endOnly = New-TrialAttack $attack
+Complete-TrialAttack $attempt $endOnly
+Test-Poll $attempt 'missing-weapon-command' $false 'The end callback alone cannot establish a first action'
+
+# Both weapon callbacks can occur between polls. Retain the association
+# even after the full attack advances to another rule before its final end.
+$pair = [Activator]::CreateInstance($attemptType,@($actor,$target,$one.Spell,$cmd))
+$pair.OnEventDidTrigger($cast)
+$single = New-TrialAttack $attack
+$pair.HandleUnitCommandDidAct($single)
+Complete-TrialAttack $pair $single
+Test-Poll $pair 'complete' $true 'Immediate successful weapon and bound ability both count'
+Set-TrialField $cmd '<Result>k__BackingField' ([Kingmaker.UnitLogic.Commands.Base.UnitCommand+ResultType]::Interrupt)
+Test-Poll $pair 'command-failed' $true 'Weapon success cannot excuse an interrupted ability'
+Set-TrialField $cmd '<Result>k__BackingField' ([Kingmaker.UnitLogic.Commands.Base.UnitCommand+ResultType]::Success)
+$full = New-TrialAttack $attack -planned 2
+Set-TrialField $full '<Result>k__BackingField' ([Kingmaker.UnitLogic.Commands.Base.UnitCommand+ResultType]::None)
+$attempt.HandleUnitCommandDidAct($full)
+Test-Poll $attempt 'weapon-command' $false 'The matched weapon still has attacks pending'
+Set-TrialField $full '<LastAttackRule>k__BackingField' $laterAttack
+Set-TrialField $full 'm_AttackIndex' 2
+Set-TrialField $full '<Result>k__BackingField' ([Kingmaker.UnitLogic.Commands.Base.UnitCommand+ResultType]::Success)
+$attempt.HandleUnitCommandDidAct($full)
+Set-TrialField $full '<IsFinished>k__BackingField' $true
+Test-Poll $attempt 'missing-weapon-end' $false 'A finished field cannot replace the end observation'
+Complete-TrialAttack $attempt $full
+Test-Poll $attempt 'complete' $true 'D binds the first action across a later shot and ignores unrelated commands'
+Set-TrialField $full '<LastAttackRule>k__BackingField' $null
+$record = [Newtonsoft.Json.Linq.JObject]::new()
+$attemptType.GetMethod('Report',[Reflection.BindingFlags]'NonPublic,Instance').Invoke($attempt,@($record,$testId))
+$matchesByRule = @(($record.ToString() | ConvertFrom-Json).weaponCommands | Where-Object firstAttack -eq 104)
+Confirm-Result ($matchesByRule.Count -eq 1 -and $matchesByRule[0].lastAttack -eq 105 -and
+    $matchesByRule[0].events.Count -eq 3 -and $matchesByRule[0].events[0].result -ceq 'None' -and
+    $matchesByRule[0].events[2].result -ceq 'Success') $true 'D preserves first and last weapon identities separately'
+$duplicate = New-TrialAttack $attack
+$pair.HandleUnitCommandDidAct($duplicate)
+Complete-TrialAttack $pair $duplicate
+Test-Poll $pair 'ambiguous-weapon-command' $true 'Two commands claiming the same first rule cannot pass'
+
 $attempt.OnEventDidTrigger($cast)
 Test-Poll $attempt 'duplicate-cast' $true 'Multiple matching casts rejected'
 
