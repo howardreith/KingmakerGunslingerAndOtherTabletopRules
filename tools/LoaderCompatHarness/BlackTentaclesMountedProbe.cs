@@ -40,7 +40,9 @@ namespace KmgLoaderCompatHarness
             internal TentacleWitness Witness;
             internal readonly JObject Facts = new JObject();
             internal readonly JArray Orders = new JArray(), States = new JArray();
-            internal UnitEntityData Rider => Stage.Main;
+            internal UnitEntityData OtherRider;
+            internal RiddenPair Neighbour;
+            internal UnitEntityData Rider => OtherRider ?? Stage.Main;
             internal object Lookup(string name, UnitEntityData actor)
             {
                 return Bridge.GetMethod(name, Any, null, new[] { typeof(UnitEntityData) }, null).Invoke(null, new object[] { actor });
@@ -95,7 +97,7 @@ namespace KmgLoaderCompatHarness
             {
                 var turn = Stage.Combat.CurrentTurn;
                 var partner = Participant == null ? null : Member(Participant, "PartnerContext") as TurnController;
-                return new JObject
+                var state = new JObject
                 {
                     ["moment"] = moment, ["frame"] = Time.frameCount, ["time"] = Game.Instance.TimeController.GameTime.TotalSeconds,
                     ["turn"] = turn?.Unit?.UniqueId, ["status"] = turn?.Status.ToString(), ["paused"] = Game.Instance.IsPaused,
@@ -111,11 +113,14 @@ namespace KmgLoaderCompatHarness
                         (bool)Participant.GetType().GetMethod("CanAddressActor", Any).Invoke(Participant, new object[] { Horse, turn }),
                     ["mount"] = Actor(Horse), ["rider"] = Actor(Rider)
                 };
+                if (Neighbour != null) state["otherPair"] = Neighbour.Observe(moment);
+                return state;
             }
 
             internal void Mark(string moment) { States.Add(Observe(moment)); }
             internal void Order(string moment, UnitCommand command)
             {
+                Neighbour?.Order(moment, command);
                 if (command == null || command.Executor != Horse && command.Executor != Rider) return;
                 JObject row = Observe(moment);
                 row["actor"] = command.Executor.UniqueId;
@@ -235,6 +240,8 @@ namespace KmgLoaderCompatHarness
                 stage.Caster.Stats.Initiative.BaseValue = 40;
             }
             stage.Centre = mount.Position;
+            if (scene == "mounted-switch")
+                foreach (var wait in AddRiddenNeighbour(pair, rank, horse)) yield return wait;
             pair.Mark("before combat");
             SpawnTentacleFoe(stage);
             Record["ids"]["hostile"] = stage.Foe.UniqueId;
@@ -242,6 +249,11 @@ namespace KmgLoaderCompatHarness
             yield return Until("the adjacent hostile", () => stage.Foe.IsInState && stage.Foe.View != null, 15);
             facts["range"] = Vector3.Distance(stage.Foe.Position, mount.Position);
             mount.JoinCombat();
+            if (pair.Neighbour != null)
+            {
+                pair.Neighbour.Rider.JoinCombat();
+                pair.Neighbour.Horse.JoinCombat();
+            }
             tentacles.Own("horse combat", () => mount.CombatState.LeaveCombat());
             if (!mount.Memory.Contains(stage.Foe)) mount.Memory.Add(stage.Foe);
             if (!stage.Foe.Memory.Contains(mount)) stage.Foe.Memory.Add(mount);
@@ -370,11 +382,28 @@ namespace KmgLoaderCompatHarness
             if (pair.Paid(mount) != 1) yield break;
             if (scene == "mounted-delay")
             {
+                // Unlike the both-held control, the rider has spent nothing.
+                foreach (var wait in HeldTravel(pair, "horseHeld")) yield return wait;
+                Expect(main.HasStandardAction() && pair.Paid(mount) == 1 && OnUnit(mount, stage.Held) != null,
+                    "travel spent the free rider's action or freed the horse");
                 foreach (var wait in MountedDispel(pair)) yield return wait;
                 yield break;
             }
             if (scene == "mounted-switch")
             {
+                var neighbour = pair.Neighbour;
+                var start = pair.Orders.First(o => (bool)o["escape"] && (string)o["moment"] == "start")["otherPair"];
+                var paid = pair.Orders.First(o => (bool)o["escape"] && (string)o["moment"] == "paid")["otherPair"];
+                Expect((bool)start["attached"] && (bool)paid["attached"] && !(bool)paid["addressable"] &&
+                    (long)start["pair"] == (long)paid["pair"] && (long)start["sequence"] == (long)paid["sequence"],
+                    "the unrelated pair changed ownership during escape");
+                foreach (string actor in new[] { "mount", "rider" })
+                    foreach (string key in new[] { "slot", "queue", "standardCooldown", "moveCooldown", "grip", "checks" })
+                        Expect(JToken.DeepEquals(start[actor][key], paid[actor][key]), "changed another pair's " + actor + " " + key);
+                Expect(TraceCount("check", neighbour.Horse) > 0 && TraceCount("check", neighbour.Rider) > 0 &&
+                    OnUnit(neighbour.Horse, stage.Held) == null && OnUnit(neighbour.Rider, stage.Held) == null &&
+                    neighbour.Checks(neighbour.Horse).Length == 0 && neighbour.Checks(neighbour.Rider).Length == 0,
+                    "expected both unrelated actors to face the field and remain free");
                 game.IsPaused = true;
                 pair.Mark("pause");
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
@@ -389,6 +418,9 @@ namespace KmgLoaderCompatHarness
                 if (pair.Attached) pair.Dismount();
                 pair.Mark("dismounted");
                 Expect(!pair.Attached && OnUnit(mount, stage.Held) != null, "separation removed the grip");
+                Expect(neighbour.Attached && neighbour.Checks(neighbour.Horse).Length == 0 &&
+                    neighbour.Checks(neighbour.Rider).Length == 0 && !neighbour.Orders.Any(o => (bool)o["escape"]),
+                    "dismount changed the other pair or a command crossed between pairs");
                 yield break;
             }
             if (both)
@@ -433,6 +465,61 @@ namespace KmgLoaderCompatHarness
             CheckHorsePayment(pair, 1, true, true);
             Expect(pair.Paid(mount) == 2 && main.HasStandardAction() && !mount.HasStandardAction() && OnUnit(mount, stage.Held) == null &&
                 pair.Strikes(mount) == 0 && mount.Descriptor.State.CanMove, "no independent recovery after the second paid attempt");
+        }
+
+        // An actual second pair in the same field. The live world's admission service
+        // allocates the independent owner. Neither partner is given a KMG command.
+        private IEnumerable<object> AddRiddenNeighbour(RiddenPair first, BlueprintFeature rank, BlueprintFeature horse)
+        {
+            var stage = first.Stage;
+            var position = stage.Centre + Vector3.Cross(Vector3.up, stage.Away) * 4f;
+            var rider = StarterCompanion(position);
+            tentacles.Own("second rider", () =>
+            {
+                var player = Game.Instance.Player;
+                rider.CombatState.LeaveCombat();
+                rider.Descriptor.State.CanRemoveFromParty = true;
+                player.DismissCompanion(rider);
+                Game.Instance.EntityDestroyer.Tick();
+                if (player.PartyCharacters.Any(r => r.Value == rider) || player.RemoteCompanions.Any(r => r.Value == rider) ||
+                    player.ExCompanions.Any(r => r.Value == rider) || player.CrossSceneState.AllEntityData.Contains(rider) ||
+                    rider.HoldingState != null) throw new InvalidOperationException("second rider was not released");
+            });
+            if (!rider.Descriptor.IsTurnedOn) rider.Descriptor.TurnOn();
+            if (rider.Descriptor.Pet != null) throw new InvalidOperationException("second rider already has a pet");
+            var level = rider.Descriptor.AddFact(rank);
+            tentacles.Own("second rank", () => rider.Descriptor.RemoveFact(level));
+            var companion = rider.Descriptor.AddFact(horse);
+            tentacles.Own("second companion", () => rider.Descriptor.RemoveFact(companion));
+            yield return Until("second KMC Horse", () => rider.Descriptor.Pet != null && rider.Descriptor.Pet.IsInState &&
+                rider.Descriptor.Pet.View?.AgentASP != null, 15);
+            var animal = rider.Descriptor.Pet;
+            if (animal == null || animal == first.Horse || animal.Blueprint.AssetGuid != first.Horse.Blueprint.AssetGuid ||
+                animal.Descriptor.Master.Value != rider) throw new InvalidOperationException("wrong second horse");
+            animal.Position = position + stage.Away;
+            animal.Stats.AdditionalCMD.BaseValue += 40;
+            rider.Stats.AdditionalCMD.BaseValue += 40;
+            yield return GameFrames(6);
+            object world = first.Bridge.GetProperty("World", Any).GetValue(null, null);
+            var owner = world.GetType().GetMethod("GetOrCreateAdmission", Any).Invoke(world, new object[] { rider, animal });
+            if (owner == null || ReferenceEquals(owner, first.Service)) throw new InvalidOperationException("no independent KMC admission");
+            var next = new RiddenPair { Stage = stage, Service = owner, Bridge = first.Bridge, OtherRider = rider,
+                Horse = animal, Witness = first.Witness };
+            var result = owner.GetType().GetMethod("MountRiderOn", Any, null,
+                new[] { typeof(UnitEntityData), typeof(UnitEntityData) }, null).Invoke(owner, new object[] { rider, animal });
+            tentacles.Own("second horse combat", () => animal.CombatState.LeaveCombat());
+            tentacles.Own("second dismount", next.Dismount);
+            if (!(bool)Member(result, "Succeeded") || !next.Attached)
+                throw new InvalidOperationException("KMC second mount: " + string.Join(", ", (IEnumerable<string>)Member(result, "Errors")));
+            next.Participant = Member(next.Lookup("CombatFor", animal), "TurnParticipant");
+            if (next.Participant == null || ReferenceEquals(next.Participant, first.Participant))
+                throw new InvalidOperationException("KMC second participant missing or shared");
+            first.Neighbour = next;
+            first.Facts["otherHorse"] = animal.UniqueId;
+            first.Facts["otherRider"] = rider.UniqueId;
+            first.Facts["otherOrders"] = next.Orders;
+            yield return GameFrames(5);
+            Expect(first.Attached && next.Attached, "second admission displaced a rider");
         }
 
         private IEnumerable<object> PairedTurn(RiddenPair pair, UnitEntityData wanted)
@@ -534,6 +621,17 @@ namespace KmgLoaderCompatHarness
             Expect(stage.Fields.Single() != original && pair.Paid(horse) == 2 && pair.Checks(horse).Length == 2 &&
                 !horse.HasStandardAction() && !pair.Rider.HasStandardAction() && OnUnit(horse, stage.Held) == null &&
                 pair.Strikes(horse) == 0, "the new grip reused the stale command or lost the unspent action");
+            var from = horse.Position;
+            var seat = pair.Rider.Position;
+            Game.Instance.UI.SelectionManager.SelectUnit(pair.Rider.View, true, false, false);
+            ClickGroundHandler.MoveSelectedUnitsToPoint(from + stage.Away * 1.8f, false);
+            yield return Running("the freed pair to move", () => Vector3.Distance(horse.Position, from) > 0.6f &&
+                Vector3.Distance(pair.Rider.Position, seat) > 0.6f, 10);
+            pair.Mark("movement after escape");
+            pair.Facts["horseTravel"] = Vector3.Distance(horse.Position, from);
+            pair.Facts["riderTravel"] = Vector3.Distance(pair.Rider.Position, seat);
+            Expect(pair.Attached && pair.Paid(horse) == 2 && !horse.HasStandardAction() && !pair.Rider.HasStandardAction(),
+                "post-escape movement restored a standard action or split the pair");
         }
 
         private IEnumerable<object> MountedRealTime(RiddenPair pair)

@@ -503,6 +503,7 @@ namespace KmgLoaderCompatHarness
             if (beast == null) yield break;
             yield return Running("the Manticore", () => beast.IsInState && beast.View != null, 20);
             beast.Stats.HitPoints.BaseValue = 500;
+            row["unit"] = beast.UniqueId;
             row["blueprint"] = beast.Blueprint.name;
             row["guid"] = beast.Blueprint.AssetGuid;
             row["hostile"] = beast.IsEnemy(stage.Main);
@@ -513,6 +514,12 @@ namespace KmgLoaderCompatHarness
             TentacleTrace.SteadyFieldSeed = Seed(1);
             TentacleTrace.WatchedTerrain = stage.Terrain;
             TentacleWitness witness = OwnWitness();
+            // Read the native Combat channel, including game-generated immunity
+            // messages that don't pass through the mod's publication helper.
+            var log = (Kingmaker.UI.Log.LogDataManager)typeof(Kingmaker.UI.Log.BattleLogView)
+                .GetField("m_LogDataList", Any).GetValue(null);
+            var combat = log.GetChannelData((int)Kingmaker.UI.Log.LogChannel.Combat);
+            var prior = new HashSet<Kingmaker.UI.Log.LogItemData>(combat);
             foreach (object wait in CastTentacles(stage, stage.Centre, 1)) yield return wait;
             yield return GameFrames(30);
             row["miss"] = OnUnit(beast, stage.Held) == null && Dealt(beast) == 0;
@@ -560,6 +567,16 @@ namespace KmgLoaderCompatHarness
                 "the Manticore must be checked against CMD, missed, then caught and damaged without a save");
             Expect((int)row["attempts"] == 0 && !(bool)row["slowed"] && OnUnit(beast, stage.Terrain) == null,
                 "the Manticore was slowed or the game was asked to apply an immune ground effect");
+            var additions = combat.Where(item => item != null && !prior.Contains(item))
+                .Select(item => Regex.Replace(item.Msg ?? "", "<[^>]*>", "")).ToArray();
+            var messages = additions.Where(line => line.Contains(beast.CharacterName)).ToArray();
+            row["combatChannelEntries"] = additions.Length;
+            row["creatureMessages"] = new JArray(messages);
+            row["terrainMessages"] = messages.Count(line => line.IndexOf("difficult terrain", StringComparison.OrdinalIgnoreCase) >= 0);
+            Expect(messages.Count(line => line.Contains("Black Tentacles miss ") && line.Contains("against CMD")) == misses &&
+                messages.Count(line => line.Contains("Black Tentacles grab ") && line.Contains("against CMD")) == 1,
+                "the native combat channel does not match the Manticore's checks");
+            Expect((int)row["terrainMessages"] == 0, "the native combat channel still names difficult terrain for the Manticore");
             yield return FieldsEnd(stage);
             Expect(OnUnit(beast, stage.Held) == null && beast.Descriptor.State.CanMove, "the Manticore stayed held after the field ended");
         }
@@ -676,7 +693,10 @@ namespace KmgLoaderCompatHarness
                 .SelectMany(value => value.Actions.Actions).OfType<Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff>().First().Buff;
             foreach (string control in new[] { "suppressedWings", "featherStep" })
             {
-                Buff buff = main.Descriptor.AddBuff(control == "featherStep" ? step : wings, main, TimeSpan.FromMinutes(5));
+                bool initiallyImmune = main.Descriptor.State.HasConditionImmunity(UnitCondition.DifficultTerrain);
+                Expect(!initiallyImmune, control + ": the previous effect left a condition immunity");
+                Buff buff = main.Descriptor.AddBuff(control == "featherStep" ? step : wings, main,
+                    control == "featherStep" ? TimeSpan.FromSeconds(6) : TimeSpan.FromMinutes(5));
                 // Buff.IsSuppressed is just a flag. The native service first deactivates
                 // the fact, removing the granted condition and descriptor protections.
                 Kingmaker.UnitLogic.Parts.UnitPartBuffSuppress suppression = null;
@@ -690,26 +710,40 @@ namespace KmgLoaderCompatHarness
                 }
                 checks = TraceCount("check", main);
                 damage = main.Damage;
+                int terrainBefore = TraceCount("terrain-attempt", main);
                 foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
                 flight[control] = new JObject { ["buff"] = buff.Blueprint.name, ["checks"] = TraceCount("check", main) - checks, ["held"] = OnUnit(main, stage.Held) != null, ["damage"] = main.Damage - damage, ["slowedByTheGround"] = main.Descriptor.State.HasCondition(UnitCondition.DifficultTerrain) };
                 Expect((bool)flight[control]["held"] && (int)flight[control]["damage"] >= 5, control + ": a creature on the ground was not grabbed");
                 flight[control]["active"] = buff.IsTurnedOn;
                 flight[control]["suppressed"] = buff.IsSuppressed;
+                flight[control]["initiallyImmune"] = initiallyImmune;
+                flight[control]["applications"] = TraceCount("terrain-attempt", main) - terrainBefore;
                 flight[control]["conditionImmune"] = main.Descriptor.State.HasConditionImmunity(UnitCondition.DifficultTerrain);
                 flight[control]["terrain"] = OnUnit(main, stage.Terrain) != null;
-                buff.Remove();
                 if (suppression != null)
                 {
+                    buff.Remove();
                     suppression.Release(wings);
                     suppression = null;
                 }
                 if (control == "featherStep")
                 {
+                    Expect(buff.IsTurnedOn && OnUnit(main, step) == buff && (int)flight[control]["applications"] == 0,
+                        "Feather Step did not protect the subject until expiry");
+                    long expiry = buff.EndTime.Ticks;
+                    yield return Running("natural Feather Step expiry", () => OnUnit(main, step) == null, 10);
+                    flight[control]["expiryOffsetMs"] = (Game.Instance.TimeController.GameTime.Ticks - expiry) / TimeSpan.TicksPerMillisecond;
                     yield return GameFrames(5);
                     flight[control]["slowedAfterExpiry"] = main.Descriptor.State.HasCondition(UnitCondition.DifficultTerrain);
-                    Expect((bool)flight[control]["slowedAfterExpiry"] && TraceCount("check", main) - checks == 1,
-                        "losing terrain protection in place must restore the slow without a second grapple");
+                    flight[control]["checksAfterExpiry"] = TraceCount("check", main) - checks;
+                    Expect((bool)flight[control]["slowedAfterExpiry"] && OnUnit(main, stage.Terrain) != null,
+                        "losing Feather Step in place did not restore the slow");
+                    Expect(TraceCount("check", main) - checks == 1, "losing Feather Step triggered another grapple");
                 }
+                flight[control]["immuneAfter"] = main.Descriptor.State.HasConditionImmunity(UnitCondition.DifficultTerrain);
+                flight[control]["applicationsAfter"] = TraceCount("terrain-attempt", main) - terrainBefore;
+                Expect(!(bool)flight[control]["immuneAfter"] && (int)flight[control]["applicationsAfter"] == 1,
+                    control + ": expected one ground application and no remaining immunity");
                 yield return FieldsEnd(stage);
             }
             Expect((bool)flight["suppressedWings"]["slowedByTheGround"], "suppressed Wings still protected against terrain");
@@ -733,16 +767,36 @@ namespace KmgLoaderCompatHarness
             circle["edgeRadiusMeters"] = Math.Round(Resources.FindObjectsOfTypeAll<Kingmaker.Visual.Decals.ScreenSpaceDecal>().First(value => value.name == "KMG_BlackTentacles_Edge" && value.gameObject.activeInHierarchy).transform.lossyScale.x / 2, 3);
             circle["edgeHeightMeters"] = Math.Round(Resources.FindObjectsOfTypeAll<Kingmaker.Visual.Decals.ScreenSpaceDecal>().First(value => value.name == "KMG_BlackTentacles_Edge" && value.gameObject.activeInHierarchy).transform.lossyScale.y, 2);
             circle["bodyRadiusMeters"] = Math.Round(main.View.Corpulence, 3);
+            var edgeSamples = new JArray();
+            circle["edgeSamples"] = edgeSamples;
             foreach (float offset in new[] { -0.15f, 0.15f })
             {
                 main.Position = outside;
                 yield return GameFrames(5);
+                int beforeEdge = TraceCount("check", main), beforeTerrain = TraceCount("terrain-attempt", main);
                 main.Position = stage.Centre - stage.Away * (open.Blueprint.Size.Meters + main.View.Corpulence + offset);
                 yield return GameFrames(5);
-                circle[offset < 0 ? "bodyTouchesTheRing" : "bodyJustOutside"] = OnUnit(main, stage.Terrain) != null;
+                object field = stage.State(open);
+                bool resident = (bool)field.GetType().GetMethod("IsResident", Any).Invoke(field, new object[] { main.UniqueId });
+                Vector3 delta = main.Position - open.View.transform.position;
+                double actual = new Vector2(delta.x, delta.z).magnitude - open.Blueprint.Size.Meters - main.View.Corpulence;
+                bool terrain = OnUnit(main, stage.Terrain) != null;
+                circle[offset < 0 ? "bodyTouchesTheRing" : "bodyJustOutside"] = terrain;
+                edgeSamples.Add(new JObject
+                {
+                    ["offset"] = offset, ["actual"] = Math.Round(actual, 3), ["resident"] = resident, ["terrain"] = terrain,
+                    ["held"] = OnUnit(main, stage.Held) != null, ["checks"] = TraceCount("check", main) - beforeEdge,
+                    ["applications"] = TraceCount("terrain-attempt", main) - beforeTerrain,
+                    ["immune"] = main.Descriptor.State.HasConditionImmunity(UnitCondition.DifficultTerrain)
+                });
+                Expect(Math.Abs(actual - offset) < 0.05, "the body did not reach the requested edge position");
+                Expect(resident == (offset < 0) && TraceCount("check", main) - beforeEdge == (offset < 0 ? 1 : 0),
+                    "field membership or entry check did not follow the body edge");
+                Expect(terrain == (offset < 0) && TraceCount("terrain-attempt", main) - beforeTerrain == (offset < 0 ? 1 : 0),
+                    "ground contribution did not follow the unprotected body edge");
             }
-            Expect(Math.Abs((double)circle["previewRadiusMeters"] - (double)circle["fieldRadiusMeters"]) < 0.05 && Math.Abs((double)circle["edgeRadiusMeters"] - (double)circle["fieldRadiusMeters"]) < 0.05 &&
-                (bool)circle["bodyTouchesTheRing"] && !(bool)circle["bodyJustOutside"], "the aiming circle, the field and its edge do not agree");
+            foreach (string measure in new[] { "previewRadiusMeters", "abilityRadiusMeters", "edgeRadiusMeters", "fieldRadiusMeters" })
+                Expect(Math.Abs((double)circle[measure] - 6.096) < 0.05, measure + " differs from the twenty-foot radius");
             yield return FieldsEnd(stage);
 
             // Creatures that already stand behind something, or on another storey, when the spell resolves.
