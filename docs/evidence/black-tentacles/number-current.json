@@ -1,0 +1,46 @@
+{
+  "session": "20261221T074352Z-umm-0.31.1-black-tentacles-number-proof",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "493f081498f7ad4614d1a00e166980c4b81a181bbc89d4644ca37996a5a30f6b",
+  "observer": "c41485d73381a97c23ed215087340e8c6559306f",
+  "manifest": "f44997765b1875cde5273de0ce9e328fb45ff71dba3c5891cec30c65ba7a45f8",
+  "summary": "85e9584de7e1f38bacaedfe9d161e6f5286ee660c98970b17778a28cb721d676",
+  "lease": "232378bca0015ebcf13354542eeda24886d283f93af8192adf7d67b3e52e07ba",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-numbers",
+      "verdict": "PASS",
+      "identity": "6518c5618da9ac717f364624dd3ab365eb292d30a174960bc00dbab28c2ccfee",
+      "observation": "fcb3dfa1526d11c8b85b6001231568dd308212714e79ce19930dcb5c81a44e17",
+      "steps": ["kmgDeedLifecycle[black-tentacles-numbers](blackTentaclesCombat)"],
+      "seconds": 106,
+      "isolated": true,
+      "numbers": {
+        "level7": {"heldStatus": 22, "actionBarSlotFound": true, "breakFreeTooltip": 22, "attempt": 22},
+        "takeoverAtLevel9": {"heldStatus": 24, "actionBarSlotFound": true, "breakFreeTooltip": 24, "attempt": 24},
+        "twoAtOnce": {"ally": 22, "foe": 24, "allysTooltip": 22},
+        "onTheBarEachTime": [
+          {"breakFree": 1, "keepBreakingFree": 1, "dismiss": 1, "afterwards": 0},
+          {"breakFree": 1, "keepBreakingFree": 1, "dismiss": 1, "afterwards": 0},
+          {"breakFree": 1, "keepBreakingFree": 1, "dismiss": 1, "afterwards": 0}
+        ]
+      }
+    }
+  ],
+  "secondsFromLog": 122.2,
+  "mods": {},
+  "loader": "umm-0.31.1"
+}

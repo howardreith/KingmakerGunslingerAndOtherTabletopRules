@@ -1,0 +1,143 @@
+{
+  "session": "20261221T064103Z-umm-0.31.1-black-tentacles-persist-proof",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "58ba13cd6d4e5616ea1db6675142016cdb384580374ff63495d75e7ff652c506",
+  "observer": "ba496071fa9bd3d3d168ba4ed8a7133594cfb431",
+  "manifest": "23ea01d1c8786c28817d5df6e3e824f294d7ac9821147a294d25caac0f9c39b5",
+  "summary": "634c4b2ce126671aeddf473e6d652489a4a30c7ee48825317633862168309b7d",
+  "lease": "e0715b2d0b26e859b6c7c5574876f387e8de67720c4c5fe8976010689e9701a1",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-save",
+      "verdict": "PASS",
+      "identity": "a843ce30046448a72a8244b389912a11e40cf5543a802df14059c9714f59074c",
+      "observation": "aa0b13e1942beb85adecd3d35f89464c1a47d77bd7c55e886e469079d8d80341",
+      "steps": [
+        "kmgDeedLifecycle[black-tentacles-persist-setup](blackTentaclesCombat)",
+        "saveGame[bt1]",
+        "kmgDeedLifecycle[black-tentacles-persist-written](blackTentaclesCombat)",
+        "kmgDeedLifecycle[black-tentacles-persist-after-save](blackTentaclesCombat)"
+      ],
+      "seconds": 84,
+      "isolated": true,
+      "beforeSave": {
+        "off": {
+          "held": true,
+          "terrain": 1,
+          "holds": [3],
+          "mayTry": true,
+          "lastAttempt": null,
+          "autoEscape": false,
+          "autoEffect": false,
+          "standardCooldown": 0.0,
+          "moveCooldown": 0.0,
+          "canMove": false
+        },
+        "on": {
+          "held": true,
+          "terrain": 1,
+          "holds": [5],
+          "mayTry": false,
+          "lastAttempt": 432335760000,
+          "autoEscape": true,
+          "autoEffect": true,
+          "standardCooldown": 0.0,
+          "moveCooldown": 0.0,
+          "canMove": false
+        }
+      },
+      "field": {"casterLevel": 7, "cast": 432325520000, "deadline": 432745520000, "next": 432385520000, "round": 0, "die": 10, "view": true},
+      "clock": 432337090000,
+      "scrolls": {"belt": {"inASlot": true, "count": 1, "charges": 1, "identified": true}, "stash": {"inASlot": false, "count": 2, "charges": 1, "identified": true}},
+      "liveMatchesFile": true
+    },
+    {
+      "label": "02-fresh-load",
+      "verdict": "PASS",
+      "identity": "7876268b8f7d3a0267baae9e0e551722d03398dcb44ea3c0ad06994c3e66b8fa",
+      "observation": "32d82c4e380db833b4b75236b600d465f86dee0a661fa841d6c95646a2366749",
+      "steps": [
+        "expectLoadedFrom(bt1)",
+        "kmgDeedLifecycle[black-tentacles-persist-written](blackTentaclesCombat)",
+        "kmgDeedLifecycle[black-tentacles-persist-loaded](blackTentaclesCombat)"
+      ],
+      "seconds": 112,
+      "isolated": true,
+      "liveMatchesFile": true,
+      "initialClockHeld": true,
+      "onLoad": {
+        "off": {
+          "held": true,
+          "terrain": 1,
+          "holds": [3],
+          "mayTry": true,
+          "lastAttempt": null,
+          "autoEscape": false,
+          "autoEffect": false,
+          "standardCooldown": 0.0,
+          "moveCooldown": 0.0,
+          "canMove": false
+        },
+        "on": {
+          "held": true,
+          "terrain": 1,
+          "holds": [5],
+          "mayTry": false,
+          "lastAttempt": 432335760000,
+          "autoEscape": true,
+          "autoEffect": true,
+          "standardCooldown": 0.0,
+          "moveCooldown": 0.0,
+          "canMove": false
+        }
+      },
+      "afterTenFrames": {
+        "off": {
+          "held": true,
+          "terrain": 1,
+          "holds": [3],
+          "mayTry": true,
+          "lastAttempt": null,
+          "autoEscape": false,
+          "autoEffect": false,
+          "standardCooldown": 0.0,
+          "moveCooldown": 0.0,
+          "canMove": false
+        },
+        "on": {
+          "held": true,
+          "terrain": 1,
+          "holds": [5],
+          "mayTry": false,
+          "lastAttempt": 432335760000,
+          "autoEscape": true,
+          "autoEffect": true,
+          "standardCooldown": 0.0,
+          "moveCooldown": 0.0,
+          "canMove": false
+        }
+      },
+      "summonsGrapple": {"beforeTheSave": true, "afterLoading": false, "tentaclesHold": true},
+      "entry": {"frame": 3887, "round": 0, "dieUsed": 10, "cmd": 18, "success": true},
+      "nextRound": {"die": 12, "msAfterItsTime": 7.0, "round": 1, "captive": 1, "runaway": 1},
+      "end": {"msAfterTheDeadline": 21.0, "dice": 6, "captiveHeld": false, "captiveTerrain": false, "dismissLeft": false},
+      "zeroEarlyAttempts": true
+    }
+  ],
+  "secondsFromLog": 212.5,
+  "mods": {},
+  "loader": "umm-0.31.1"
+}

@@ -1,0 +1,465 @@
+{
+  "session": "20261221T064509Z-umm-0.31.1-black-tentacles-auto-proof",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "58ba13cd6d4e5616ea1db6675142016cdb384580374ff63495d75e7ff652c506",
+  "observer": "ba496071fa9bd3d3d168ba4ed8a7133594cfb431",
+  "manifest": "5950b0ba1477a8797fd9022ed4b3a426770dcdb29bca7ceb18ff224fd1823f51",
+  "summary": "a24830b096249c9051fa70462546dc16a6cfebfef30e950088420002ce86df12",
+  "lease": "3baf6dc8d3a4b17fb50fa8808cec964efd5dc9f2f3f9fb215bccefab08f4450d",
+  "status": "FAIL",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-automatic",
+      "verdict": "FAIL",
+      "identity": "c4b0f61353da72abbdf36aaa48b0f5320a3e2d77b6aba9a90939f8cb6da11aaf",
+      "observation": "bd59039a372dc47a9b5a6621ed5387ad88e6cacc77ebac0b183364ef3458e198",
+      "steps": ["kmgDeedLifecycle[black-tentacles-automatic](blackTentaclesCombat)"],
+      "seconds": 124,
+      "isolated": true,
+      "incomplete": "automatic",
+      "automatic": {
+        "onAtFirstGrab": true,
+        "attemptsWithTheSwitchOff": 1,
+        "switchIsOn": true,
+        "orderedAttack": {"result": "Success", "struck": true, "attemptsDuringIt": 1},
+        "ally": {"times": [43236.195, 43247.19], "success": [false, false]},
+        "heldAfterwards": true,
+        "switchLeft": true,
+        "attemptsAfterEscaping": 1,
+        "withoutClick": 1,
+        "paymentsWithoutClick": 1,
+        "enemyInRealTime": {
+          "blueprint": "BanditLeader",
+          "brainActions": 1,
+          "weapon": "MasterworkFalchion",
+          "held": true,
+          "startedByItsOwnBrain": 1,
+          "budget": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 5.4, "moveCooldown": 0.0},
+          "attempts": {"times": [43261.693], "success": [false]}
+        },
+        "enemyInTurns": {
+          "blueprint": "BanditLeader",
+          "brainActions": 1,
+          "weapon": "MasterworkFalchion",
+          "held": true,
+          "startedByItsOwnBrain": 1,
+          "budget": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 0.0},
+          "attempts": {"times": [43266.735], "success": [false]}
+        }
+      },
+      "findings": [
+        "escape was off by default or spent an unavailable action",
+        "the switch did nothing, or was not needed",
+        "the automatic escape overruled the player's attack",
+        "the automatic attempts were not paid one by one",
+        "the switch outlived the hold"
+      ],
+      "firstGrab": {"frame": 4064, "standardAvailable": true, "firstAttemptFrame": 4065},
+      "secondGrab": {"frame": 4875, "paymentFrame": 4876, "standardSeconds": 5.968},
+      "resolved": [
+        {"frame": 4065, "gameSeconds": 43236.195, "Generation": 1, "Method": "CombatManeuver", "Natural": 10, "Success": false, "Defense": 22, "Total": 16},
+        {"frame": 4471, "gameSeconds": 43247.19, "Generation": 1, "Method": "CombatManeuver", "Natural": 2, "Success": false, "Defense": 22, "Total": 8},
+        {"frame": 4677, "gameSeconds": 43253.186, "Generation": 1, "Method": "CombatManeuver", "Natural": 20, "Success": true, "Defense": 22, "Total": 26},
+        {"frame": 4876, "gameSeconds": 43258.417, "Generation": 1, "Method": "CombatManeuver", "Natural": 2, "Success": false, "Defense": 22, "Total": 8}
+      ]
+    },
+    {
+      "label": "02-black-tentacles-choices",
+      "verdict": "PASS",
+      "identity": "a1eac7712337a99dde9b228206a46787f8c74dda53f6bc4e0d174b5e2c32112d",
+      "observation": "2dbed7b37586aadd5301cc5c232adcd02214861969bbdfab2447da6c3540eaed",
+      "steps": ["kmgDeedLifecycle[black-tentacles-choices](blackTentaclesCombat)"],
+      "seconds": 138,
+      "isolated": true,
+      "choices": {
+        "metersPerSecond": {"openGround": 2.04, "insideAndFree": 1.02, "heldMeanwhile": false, "afterwards": 2.03},
+        "invisible": {"held": true, "heldBefore": 16, "freeBefore": 70, "conditions": [true, true], "heldAfter": 18, "freeAfter": 70},
+        "outsider": {
+          "blueprint": "KMG_Summoning_Unit_Dretch",
+          "mobility": -2,
+          "difference": 5,
+          "attempt": {
+            "event": "break-free",
+            "gameSeconds": 43261.773,
+            "frame": 5021,
+            "resolved": true,
+            "ManeuverBonus": -58,
+            "MobilityBonus": 3,
+            "Defense": 22,
+            "Natural": 11,
+            "Total": 14,
+            "Generation": 5,
+            "Method": "Mobility",
+            "Success": false,
+            "Automatic": false
+          }
+        },
+        "inTurns": {
+          "autoArmed": true,
+          "fighterBefore": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0},
+          "attack": {
+            "result": "Interrupt",
+            "struck": true,
+            "budget": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 0.0},
+            "held": true
+          },
+          "wizardBefore": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0},
+          "spell": {
+            "result": "Success",
+            "slotSpent": true,
+            "budget": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 0.0},
+            "held": true
+          },
+          "escapesMade": 0
+        },
+        "numbers": {"casterLevel7": {"catch": 12, "maintain": 17, "escapeDefense": 22}, "casterLevel9": {"catch": 14, "maintain": 19, "escapeDefense": 24}}
+      }
+    },
+    {
+      "label": "03-black-tentacles-orders",
+      "verdict": "PASS",
+      "identity": "94d692e49e7c2eeabb308979ed45a44b800743b30530468d448c75600944c569",
+      "observation": "22d756dbded18b89ccc82ef9a136a76601edc8c1112f1471b1862f6e1b3c23f7",
+      "steps": ["kmgDeedLifecycle[black-tentacles-orders](blackTentaclesCombat)"],
+      "seconds": 185,
+      "isolated": true,
+      "orders": {
+        "dispelled": {
+          "orderIsBreakFree": true,
+          "waiting": true,
+          "holdGeneration": 1,
+          "dispelSucceeded": true,
+          "result": "Interrupt",
+          "acted": false,
+          "attempts": 0,
+          "standardCooldown": 0.0
+        },
+        "commitment": {
+          "valid": {
+            "steps": [
+              {
+                "frame": 4391,
+                "moment": "has started",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": false,
+                "finished": false,
+                "hasStandard": true
+              },
+              {
+                "frame": 4391,
+                "moment": "acts",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": false,
+                "finished": false,
+                "hasStandard": true
+              },
+              {
+                "frame": 4391,
+                "moment": "has acted",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": false,
+                "finished": false,
+                "hasStandard": true
+              },
+              {
+                "frame": 4391,
+                "moment": "has ended",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": true,
+                "finished": true,
+                "hasStandard": true
+              },
+              {
+                "frame": 4391,
+                "moment": "before the price",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": true,
+                "finished": true,
+                "hasStandard": true
+              },
+              {
+                "frame": 4391,
+                "moment": "paid",
+                "holdGeneration": 1,
+                "standardCooldown": 5.977,
+                "started": true,
+                "acted": true,
+                "finished": true,
+                "hasStandard": false
+              }
+            ],
+            "orders": 1,
+            "frames": 1,
+            "moments": 1,
+            "dispelled": false,
+            "attempts": 1,
+            "result": "Success",
+            "acted": true,
+            "standardCooldown": 5.68,
+            "hasStandard": false
+          },
+          "dispelledAsItStarts": {
+            "steps": [
+              {
+                "frame": 4546,
+                "moment": "has started",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": false,
+                "finished": false,
+                "hasStandard": true
+              },
+              {
+                "frame": 4546,
+                "moment": "the field is dispelled",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": false,
+                "finished": false,
+                "hasStandard": true
+              },
+              {
+                "frame": 4546,
+                "moment": "has ended",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": false,
+                "finished": true,
+                "hasStandard": true
+              }
+            ],
+            "orders": 1,
+            "frames": 1,
+            "moments": 1,
+            "dispelled": true,
+            "attempts": 0,
+            "result": "Interrupt",
+            "acted": false,
+            "standardCooldown": 0.0,
+            "hasStandard": true
+          }
+        },
+        "commitmentInTurns": {
+          "valid": {
+            "steps": [
+              {
+                "frame": 4627,
+                "moment": "has started",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": false,
+                "finished": false,
+                "hasStandard": true
+              },
+              {
+                "frame": 4627,
+                "moment": "acts",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": false,
+                "finished": false,
+                "hasStandard": true
+              },
+              {
+                "frame": 4627,
+                "moment": "has acted",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": false,
+                "finished": false,
+                "hasStandard": true
+              },
+              {
+                "frame": 4627,
+                "moment": "has ended",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": true,
+                "finished": true,
+                "hasStandard": true
+              },
+              {
+                "frame": 4627,
+                "moment": "before the price",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": true,
+                "finished": true,
+                "hasStandard": true
+              },
+              {
+                "frame": 4627,
+                "moment": "paid",
+                "holdGeneration": 1,
+                "standardCooldown": 6.0,
+                "started": true,
+                "acted": true,
+                "finished": true,
+                "hasStandard": false
+              }
+            ],
+            "orders": 1,
+            "frames": 1,
+            "moments": 1,
+            "dispelled": false,
+            "attempts": 1,
+            "result": "Success",
+            "acted": true,
+            "standardCooldown": 6.0,
+            "hasStandard": false
+          },
+          "dispelledAsItStarts": {
+            "steps": [
+              {
+                "frame": 4708,
+                "moment": "has started",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": false,
+                "finished": false,
+                "hasStandard": true
+              },
+              {
+                "frame": 4708,
+                "moment": "the field is dispelled",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": false,
+                "finished": false,
+                "hasStandard": true
+              },
+              {
+                "frame": 4708,
+                "moment": "has ended",
+                "holdGeneration": 1,
+                "standardCooldown": 0.0,
+                "started": true,
+                "acted": false,
+                "finished": true,
+                "hasStandard": true
+              }
+            ],
+            "orders": 1,
+            "frames": 1,
+            "moments": 1,
+            "dispelled": true,
+            "attempts": 0,
+            "result": "Interrupt",
+            "acted": false,
+            "standardCooldown": 0.0,
+            "hasStandard": true
+          }
+        },
+        "recaught": {
+          "orderIsBreakFree": true,
+          "waiting": true,
+          "holdGeneration": 1,
+          "releasedBetween": true,
+          "newGeneration": 7,
+          "result": "Interrupt",
+          "acted": false,
+          "attempts": 0,
+          "stillHeld": true,
+          "standardCooldown": 0.0,
+          "validOrder": {"attempts": 1, "standardCooldown": 5.86, "free": true}
+        },
+        "takenOver": {
+          "orderIsBreakFree": true,
+          "waiting": true,
+          "holdGeneration": 1,
+          "heldByTheStrongerField": true,
+          "result": "Interrupt",
+          "acted": false,
+          "attempts": 0,
+          "standardCooldown": 0.0
+        },
+        "intoTurnsWithoutTheAction": {
+          "orderIsBreakFree": true,
+          "waiting": true,
+          "holdGeneration": 1,
+          "result": "Success",
+          "acted": true,
+          "attempts": 0,
+          "standardCooldown": 0.0,
+          "hasStandard": true,
+          "paid": false,
+          "newOrder": {"attempts": 1, "hasStandard": false, "standardCooldown": 6.0}
+        },
+        "intoTurns": {
+          "orderIsBreakFree": true,
+          "waiting": true,
+          "holdGeneration": 1,
+          "result": "Interrupt",
+          "acted": false,
+          "attempts": 0,
+          "standardCooldown": 0.0,
+          "hasStandard": true,
+          "paid": false,
+          "newOrder": {"attempts": 1, "hasStandard": false, "standardCooldown": 6.0}
+        },
+        "outOfTurns": {
+          "waiting": true,
+          "result": "Interrupt",
+          "acted": false,
+          "attempts": 0,
+          "standardCooldown": 0.0,
+          "hasStandard": true,
+          "paid": false,
+          "newOrder": {"attempts": 1, "hasStandard": false, "standardCooldown": 5.66}
+        },
+        "withoutAnAction": {"held": true, "actionSpent": true, "buttonActive": false, "orderGiven": false, "attempts": 0},
+        "spellAgainstTheSwitch": {"switchIsOn": true, "spell": "Success", "attemptsBeforeTheSpell": 0, "attemptsAfterwards": 1, "autoUseKept": true},
+        "tie": {"maneuverBonus": 6, "mobilityBonus": 6, "method": "CombatManeuver", "mobilityChecksRolled": 0, "attempts": 1}
+      }
+    },
+    {
+      "label": "04-black-tentacles-retry",
+      "verdict": "PASS",
+      "identity": "c3568e9c5647e2868854dc028838c714e36822c97f706a2a4a0e7ebade82648a",
+      "observation": "5001d4d7274978aedd857922dbef6e1f2f6a290c4ec16cf78d078112994f7469",
+      "steps": ["kmgDeedLifecycle[black-tentacles-retry](blackTentaclesCombat)"],
+      "seconds": 89,
+      "isolated": true,
+      "retry": {
+        "afterTheTakeover": {"inCombat": false, "heldByTheStronger": true, "secondsSinceTheAttempt": 1.469, "buttonActive": false, "attempts": 1, "otherMayTry": true},
+        "nextAttempts": {"bySwitchAfterSeconds": 6.042, "byClicksAfterSeconds": 6.032, "clicks": 233, "stillHeld": true, "inCombat": false},
+        "afterANewCast": {"held": true, "secondsSinceTheAttempt": 3.524, "buttonActive": false, "attempts": 2, "activeAgain": true, "leftOnTheCreature": false}
+      }
+    }
+  ],
+  "secondsFromLog": 552.8,
+  "mods": {},
+  "loader": "umm-0.31.1"
+}

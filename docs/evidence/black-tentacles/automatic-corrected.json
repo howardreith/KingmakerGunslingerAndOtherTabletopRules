@@ -1,0 +1,84 @@
+{
+  "session": "20261221T065548Z-umm-0.31.1-black-tentacles-default-proof",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "7e626732c1715e16a6f60c2339d2cb5d61d25c94355ef85088201237659262e2",
+  "observer": "87de02367196e117480a42ad4038b184ed1e4b56",
+  "manifest": "b20b5d29ee162dce4223cf4aeb11b0b068084455f658fe05662fbdf0dc067e3d",
+  "summary": "31d64f7c34301658c7b92f046ebb99a6352971ce1468c0efbf7b4f9d21105b85",
+  "lease": "8b3e6d2b9d6378a6a7706eff4552cf2dab122258d8610f8bec9123aba0091333",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-automatic",
+      "verdict": "PASS",
+      "identity": "583b6d23434a66a736fdcbc854adb4ed206a304731639e294699aa841f4e0c3b",
+      "observation": "03e27cba7c042e8ec9975466817173651567b70d36b90d6ad52eafebef90618d",
+      "steps": ["kmgDeedLifecycle[black-tentacles-automatic](blackTentaclesCombat)"],
+      "seconds": 127,
+      "isolated": true,
+      "automatic": {
+        "atFirstGrab": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 60.0, "moveCooldown": 0.0},
+        "onAtFirstGrab": true,
+        "attemptsWithTheSwitchOff": 0,
+        "switchIsOn": true,
+        "orderedAttack": {"result": "Success", "struck": true, "attemptsDuringIt": 0},
+        "ally": {"times": [43243.728, 43249.758], "success": [false, true]},
+        "heldAfterwards": false,
+        "switchLeft": false,
+        "attemptsAfterEscaping": 0,
+        "withoutClick": 1,
+        "paymentsWithoutClick": 1,
+        "enemyInRealTime": {
+          "blueprint": "BanditLeader",
+          "brainActions": 1,
+          "weapon": "MasterworkFalchion",
+          "held": true,
+          "startedByItsOwnBrain": 1,
+          "budget": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 5.43, "moveCooldown": 0.0},
+          "attempts": {"times": [43263.954], "success": [false]}
+        },
+        "enemyInTurns": {
+          "blueprint": "BanditLeader",
+          "brainActions": 1,
+          "weapon": "MasterworkFalchion",
+          "held": true,
+          "startedByItsOwnBrain": 1,
+          "budget": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 0.0},
+          "attempts": {"times": [43268.92], "success": [false]}
+        },
+        "freshAttempt": {
+          "generation": 1,
+          "frame": 4992,
+          "roll": {
+            "frame": 4993,
+            "Generation": 1,
+            "Natural": 2,
+            "Defense": 22,
+            "Method": "CombatManeuver",
+            "Success": false,
+            "Automatic": false,
+            "resolved": true,
+            "Total": 8
+          },
+          "commandFrames": [4993, 4993, 4993],
+          "standardSeconds": [0.0, 5.967]
+        }
+      }
+    }
+  ],
+  "secondsFromLog": 144.1,
+  "mods": {},
+  "loader": "umm-0.31.1"
+}

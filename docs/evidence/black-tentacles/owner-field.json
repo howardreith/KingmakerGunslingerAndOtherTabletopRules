@@ -1,0 +1,147 @@
+{
+  "session": "20261221T072406Z-umm-0.31.1-black-tentacles-field-proof",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "58ba13cd6d4e5616ea1db6675142016cdb384580374ff63495d75e7ff652c506",
+  "observer": "ba496071fa9bd3d3d168ba4ed8a7133594cfb431",
+  "manifest": "30c5a33b9bfd9b759bf21406c8e618376785b0a249343c7219583575dd0f4c07",
+  "summary": "271e48d5a3eb9230fd5cf5738ef0bee2f779a6a1ae772f6575100f5b2d8beec0",
+  "lease": "733fce1e55e04e73bf1bf903a6a8b11e8d971e34f8de16d017fd53e5efedda6a",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-defences",
+      "verdict": "PASS",
+      "identity": "4372d7c431d3be97ac9e5f720a229f4c50f571ab7e64300b670d600cb62914d9",
+      "observation": "d2d0e8c0312ad1b37bc11a04fa86085aef72d6e9b9a19bc765bf0fcaf9d93d24",
+      "steps": ["kmgDeedLifecycle[black-tentacles-defences](blackTentaclesCombat)"],
+      "seconds": 204,
+      "isolated": true,
+      "defences": {
+        "freedomFirst": {"allyHeld": false, "allyDamage": 0, "allyCanMove": true, "allySlowedByTerrain": false, "controlHeld": true, "controlDamage": 8},
+        "freedomDuringTheHold": {
+          "caughtWithout": true,
+          "stillHeldAfterTheBuff": true,
+          "attempt": {
+            "event": "break-free",
+            "gameSeconds": 43243.851,
+            "frame": 4353,
+            "resolved": true,
+            "ManeuverBonus": 0,
+            "MobilityBonus": 0,
+            "Defense": 22,
+            "Natural": 0,
+            "Total": 0,
+            "Generation": 4,
+            "Method": "CombatManeuver",
+            "Success": true,
+            "Automatic": true
+          },
+          "standardCooldown": 5.97,
+          "heldAfterwards": false
+        },
+        "freedomAtMaintenance": {"held": false, "damage": 0, "release": "MaintenanceFailed"},
+        "damageReduction": {"feature": "AmuletOfEvilDoomFeature", "physicalD8Before": 1, "physicalD8After": 0, "tentaclesDealt": 7, "healthLost": 7},
+        "otherRestraint": {"tentaclesHold": false, "webHolds": true, "canMove": false, "tentaclesHoldWithoutTheWeb": true},
+        "creatures": {
+          "swarm": {"blueprint": "CR2_RatSwarm", "swarmRules": true, "incorporealRules": false, "size": "Tiny", "held": false, "damage": 0},
+          "incorporeal": {"blueprint": "Fionn", "swarmRules": false, "incorporealRules": true, "size": "Large", "held": false, "damage": 0},
+          "large": {"blueprint": "Troll", "swarmRules": false, "incorporealRules": false, "size": "Large", "held": true, "damage": 10}
+        },
+        "dispel": {
+          "natural2": {"roll": 2, "DC": 18, "success": false, "fieldLives": true, "allyHeld": true, "allyTerrain": true, "openViews": 1},
+          "natural20": {"roll": 20, "DC": 18, "success": true, "fieldLives": false, "allyHeld": false, "allyTerrain": false, "openViews": 1}
+        },
+        "lethal": {
+          "blueprint": "BanditLeader",
+          "race": "DwarfRace",
+          "constitution": 16,
+          "aliveBefore": true,
+          "hitPointsAfter": -4,
+          "dead": true,
+          "lifeState": "Dead",
+          "held": false,
+          "damageEvents": 1,
+          "laterEvents": 0
+        },
+        "lethalFerocious": {
+          "blueprint": "BanditLeader",
+          "race": "HumanRace",
+          "constitution": 16,
+          "aliveBefore": true,
+          "hitPointsAfter": -4,
+          "dead": false,
+          "lifeState": "Conscious",
+          "held": true,
+          "damageEvents": 1,
+          "heldOnceDead": false,
+          "laterEvents": 0
+        },
+        "casterLost": {
+          "unconscious": {"state": "Unconscious", "attacker": "caster", "allyHeld": true},
+          "dead": {"state": "Dead", "attacker": "caster", "allyHeld": true, "dismissOffered": false},
+          "endedAfterDeadlineMs": 14.0,
+          "dice": 7
+        }
+      }
+    },
+    {
+      "label": "02-black-tentacles-timing",
+      "verdict": "PASS",
+      "identity": "cc9cd112081820a8a9d4cbb46bf6e6c6de60d046e21dafaa8331b68ab1906821",
+      "observation": "9b11774c046b8055f611c2f85c7e07c4059ff013c0f9320336112299ce6b9348",
+      "steps": ["kmgDeedLifecycle[black-tentacles-timing](blackTentaclesCombat)"],
+      "seconds": 175,
+      "isolated": true,
+      "timing": {
+        "reentry": {"terrainOutside": false, "checks": 2, "dice": [3, 3], "rounds": [0, 0], "diceRolled": 1},
+        "paused": {"events": 0, "clockMoved": 0},
+        "cancelled": {"attempts": 0, "standardCooldown": 0.0},
+        "doubleClick": {"attempts": 1, "standardCooldown": 4.95},
+        "delayed": {"delays": 3, "openedAt": [0.017, 9.235, 15.235, 21.235, 27.235, 33.235, 39.235], "onTheCastersTurn": [false, true, true, true, true, true, true]}
+      }
+    },
+    {
+      "label": "03-black-tentacles-overlap",
+      "verdict": "PASS",
+      "identity": "9a48bcadc8613814aea3ae9f81e9c1b1856bbd24de06bb50e8a165f91a511fe7",
+      "observation": "da031f218386824177f4de0798eb2a7918d9f37cbf8b3d25e2eaa1443d7e20a2",
+      "steps": ["kmgDeedLifecycle[black-tentacles-overlap](blackTentaclesCombat)"],
+      "seconds": 90,
+      "isolated": true,
+      "overlap": {
+        "takeover": {
+          "checks": 1,
+          "fields": ["level 9"],
+          "maintaining": [false],
+          "dealt": 1,
+          "levels": [7, 9],
+          "release": "Superseded",
+          "holds": 1,
+          "holder": "level 9",
+          "terrain": 2
+        },
+        "weakerRound": {"checks": 0, "fields": [], "maintaining": [], "dealt": 0},
+        "strongerRound": {"checks": 1, "fields": ["level 9"], "maintaining": [true], "dealt": 1},
+        "holdAfterLeaving": 0,
+        "entry": {"checks": 1, "fields": ["level 9"], "maintaining": [false], "dealt": 1},
+        "strongerGone": {"checks": 0, "fields": [], "maintaining": [], "dealt": 0, "holds": 0, "terrain": 1},
+        "weakerAlone": {"checks": 1, "fields": ["level 7"], "maintaining": [false], "dealt": 1}
+      }
+    }
+  ],
+  "secondsFromLog": 484.6,
+  "mods": {},
+  "loader": "umm-0.31.1"
+}

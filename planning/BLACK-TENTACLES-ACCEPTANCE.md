@@ -59,6 +59,11 @@ saves, Steam Cloud disabled and no recovery required. The standalone profile loa
 | [E37](../docs/evidence/black-tentacles/mounted-independent.json) | `962bc3b1f` | Both 103 s, rider 87 s, unmounted 87 s PASS | 293.9 s |
 | [E38a](../docs/evidence/black-tentacles/mounted-delay-refusal.json) | `962bc3b1f` | Delay 91 s FAIL, committed swing 90 s PASS, switch 84 s PASS | 282.5 s |
 | [E38b](../docs/evidence/black-tentacles/mounted-setup-controls.json) | `ba496071f` | Delay 82 s FAIL, committed swing 93 s PASS, second pair 75 s FAIL | 267 s |
+| [E38c](../docs/evidence/black-tentacles/mounted-first-round.json) | `e3375cbfe` | Delay 86 s FAIL, committed swing 93 s and second pair 89 s PASS | 284.8 s |
+| [E38d](../docs/evidence/black-tentacles/mounted-initial-waits.json) | `87de02367` | Delay 87 s FAIL, committed swing 91 s and second pair 89 s PASS | 283.8 s |
+| [E38e](../docs/evidence/black-tentacles/mounted-join.json) | `780475850` | Delay 105 s FAIL, committed swing 95 s and second pair 88 s PASS | 305.2 s |
+| [E38f](../docs/evidence/black-tentacles/mounted-delay.json) | `f38e3afc5` | Delay 119 s FAIL, committed swing 96 s and second pair 88 s PASS | 318.9 s |
+| [E38g](../docs/evidence/black-tentacles/mounted-ground-order.json) | `b2ea7190c` | Delay 120 s FAIL, committed swing 97 s and second pair 87 s PASS | 321.3 s |
 
 The records give each actor a role and each field and command a local number. Column names follow the launch rows.
 The two budget arrays give standard and move cooldowns in seconds, grip generation, ordinary strikes, prior escape
@@ -93,6 +98,22 @@ isolate each combination of grips. The mount kept its own brain and received no 
   The next enemy turn was six seconds away and the round had no time left. The observer declined to use that
   target. The committed swing passed again. Separately the second rider could not mount because KMC could
   not reserve the adjacent transform slot. Both failed setups stopped before the field was cast.
+- **E38c–e.** A temporary party container gave the second rider a real neighboring slot. The second pair
+  stayed mounted through the first pair's dismount. Neither of its actors received an escape order, lost
+  a slot or paid for the other horse. All committed swings passed. Delay still failed before the cast.
+  In E38c neither of two rounds had enough time remaining. In E38d the encounter began in real time.
+  [KMC postpones the pair's next grant](https://github.com/howardreith/KingmakerMountedCombat/blob/v0.2.22/src/KingmakerMountedCombat/Integration/PairedActivationLifecycle.cs#L668-L674)
+  for six seconds on adoption. In E38e the fixture set the party combat flag before the normal join
+  event and waited in round zero without a turn.
+- **E38f.** Letting the engine announce combat gave a full first round. The rider delayed past the wizard,
+  who cast during the delay. No escape order preceded resumption. The same grant resumed in Preparing.
+  The horse paid once and failed. On the second grant a dispel at command start interrupted the new
+  order without act or cost. The rider paid for Magic Missile. A new field caught the horse, which waited
+  while unable to act and then paid once to escape. Both had a move left, but the 1.8 m ground order
+  produced no observed movement. This failed the positive travel control.
+- **E38g.** Exact single rider selection and a 4 m click on the navigation mesh still moved neither
+  actor. No movement command appeared. After escape the rider turn reported CanMove false and
+  2.286 m remaining. The request exceeded that figure. Neither this sample nor E38f isolates a cause.
 
 ### Terrain and reach
 
@@ -160,6 +181,80 @@ passed in 594.5 s including restoration.
   Black Tentacles. The bound legs disappeared on release while the ground effect remained.
 - **Coincident fields, 180 s.** Pointer selection reached both fields at identical centers. Choosing either first
   ended exactly that field for one standard and no prepared slot. Each time the other field survived.
+
+### A regular Manticore and enemy orders
+
+| Record | Observer | Fresh processes | Including restoration |
+|---|---|---|---|
+| [E41a](../docs/evidence/black-tentacles/monster-first.json) | `e3375cbfe` | Regular 88 s and ranged 92 s FAIL | 197.5 s |
+| [E41b](../docs/evidence/black-tentacles/monster-choices.json) | `87de02367` | Regular 89 s and ranged 95 s PASS | 200.5 s |
+| [E41c](../docs/evidence/black-tentacles/manticore-airborne.json) | `87de02367` | Regular with Call of the Wild 118 s PASS | 135.8 s |
+
+E41a assumed the hostile `CR5_ManticoreStandard` had Airborne. In the standalone game this creature
+(`da807351572c540478b703957d863e68`) lacked both Airborne and terrain immunity. It received the slow
+twice in two entries. E41b tested the actual traits, including the positive slow, and E41c added only
+Call of the Wild to the standalone profile. The creature then had Airborne and immunity to difficult terrain.
+
+| Crossing | Outside / inside agent speed | Ground applications | Terrain log lines |
+|---|---|---|---|
+| E41b, grounded | 3.048 / 1.524 | Two, one on each entry | 0 |
+| E41c, airborne | 3.048 / 3.048 | 0 | 0 |
+
+Both missed on 1, then caught on 20 against CMD 23 for 9 damage with no save. Both included a grounded
+positive control. Neither this blueprint nor Oakenhide identifies the subjects of the three playtest screens.
+
+E41a's bandit chose escape in both modes with a 20 ft blowgun and a target initially 7.4 m away.
+With a 30 ft bola and target 4.2 m away, the same enemy brain made a paid ranged attack in each mode
+and no escape attempt in E41b. E43b shows the separate falchion control.
+
+### Real-time defaults, player orders and persistence
+
+| Record | Observer | Fresh processes | Including restoration |
+|---|---|---|---|
+| [E42](../docs/evidence/black-tentacles/escape-load.json) | `ba496071f` | Save 84 s and cold load 112 s PASS | 212.5 s |
+| [E43a](../docs/evidence/black-tentacles/automatic-first.json) | `ba496071f` | Automatic 124 s FAIL, choices 138 s, orders 185 s and retry 89 s PASS | 552.8 s |
+| [E43b](../docs/evidence/black-tentacles/automatic-corrected.json) | `87de02367` | Automatic 127 s PASS | 144.1 s |
+
+E42 reloaded one captive with automatic escape off and one with it on. The choice, grip and retry state
+survived without an early attempt. The next field roll arrived 7 ms after its saved deadline.
+
+In E43a combat preparation cleared the seeded cooldown. The actor had a standard action on frame 4064
+and tried to escape on frame 4065, before the opt-out click. E43b arranged the unavailable budget **after**
+combat preparation. The new grip had the switch on. Turning it off prevented attempts. A legal ordered
+attack struck first. On resuming automatic attempts, failure and success were 6.030 game seconds apart.
+A fresh untouched grip on frame 4992 produced one resolved failure and one payment on frame 4993
+(standard cooldown 0 to 5.967 s). An enemy with a falchion started an escape attempt through its own brain in each mode.
+
+In the other E43a processes the switch stayed armed in turns with zero automatic charges. The fighter
+struck and paid before the attack ended with Interrupt. The wizard spent a standard and a prepared slot.
+A real-time spell also went first and left autocast intact. Stale commands after dispel, a new grip or a
+change of mode produced no roll or payment. The retry intervals with the switch on and with 233 clicks outside combat
+were 6.042 and 6.032 game seconds.
+
+### Field behavior and the visible escape number
+
+[E44](../docs/evidence/black-tentacles/owner-field.json) used standalone `ba496071f`. Defenses (204 s),
+timing (175 s) and overlap (90 s) passed in 484.6 s including restoration. Freedom of Movement prevented
+a grip, enabled a guaranteed paid escape from an existing grip and prevented damage at maintenance.
+The swarm and incorporeal controls took no damage. A troll was grabbed for 10. Reentry made a second
+check with the same 3. Pause produced no events or clock movement. Cancellation cost nothing.
+A double click produced one attempt. After takeover the level 9 field alone maintained the grip.
+Ending it left one ground effect and no immediate grip. Level 7 checked on its own round.
+
+[E45a](../docs/evidence/black-tentacles/number-first.json) used standalone `ba496071f` (212.3 s).
+The slope passed in 90 s with an ally caught 0.83 m higher on the same floor. The number check
+failed in 106 s. The status and actual rolls used 22 and 24 but the observer still searched for a
+sentence removed from the ability description. No tooltip number was recorded.
+
+[E45b](../docs/evidence/black-tentacles/number-current.json) repeated just the number check with
+standalone `c41485d73` (106 s, 122.2 s with restoration, PASS). The rendered Escape Grapple tooltip,
+Held status and resolved action agreed on 22, then 24. With both values in use at once the selected
+ally's tooltip still showed its own 22. Three successive holds each provided one copy of each action
+and removed them on cleanup.
+
+All sessions E38c–g and E41–45 used the same development ZIP, with the observer identified in each
+record. Each lease completed, including the failed checks. Steam Cloud was disabled, the installation
+and 95 protected saves were unchanged and registry readback verified without recovery.
 
 ## Fresh orders during a hold
 

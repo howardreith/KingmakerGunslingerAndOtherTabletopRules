@@ -1,0 +1,227 @@
+{
+  "session": "20261221T070355Z-umm-0.31.1-black-tentacles-enemies",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "7e626732c1715e16a6f60c2339d2cb5d61d25c94355ef85088201237659262e2",
+  "observer": "87de02367196e117480a42ad4038b184ed1e4b56",
+  "manifest": "951fdc64ceba41adfb6802cd85c81b0a2c764b6374b396fb7f181cc5fc65833f",
+  "summary": "1b0c19fc9270765f71a1ef8b4e6cdb90c31be59dc85952bc7dcdff916bebe376",
+  "lease": "e9b19eeb57a31974c5639bf93c3ee515d59406332f0263eb6527875d8d8fd8c7",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-manticore-standard",
+      "verdict": "PASS",
+      "identity": "fd9a2303ecb19e1e38dde7ea584fa897de1ffdf9f5671e05e2173547b9a195db",
+      "observation": "19b5a5b39a7133c7b4d5c25f12c3701d353b96850158ef355b142b871b9de632",
+      "steps": ["kmgDeedLifecycle[black-tentacles-manticore-standard](blackTentaclesCombat)"],
+      "seconds": 89,
+      "isolated": true,
+      "manticore": {
+        "blueprint": "CR5_ManticoreStandard",
+        "guid": "da807351572c540478b703957d863e68",
+        "creatureType": "248c45d90c2f6e7429358fbe503e9c08",
+        "airborne": false,
+        "hostile": true,
+        "terrainImmunity": false,
+        "traits": [
+          "BasicFeatsProgression/5b72dd2ca2cb73b49903806ee8986325",
+          "TripDefenseFourLegs/13c87ac5985cc85498ef9d1ac8b78923",
+          "MagicalBeastProgression/72e2c425695e97d4e8c12ee185ed7fff",
+          "BasicFeatSelection/247a4068296e8be42890143f451b4b45",
+          "FightDefensivelyFeature/ca22afeb94442b64fb8536e7a9f7dc11",
+          "CoupDeGraceFeature/3fbd5466fcc609d40bb2dfc3e502f4c4",
+          "TwoWeaponFightingBasicMechanics/6948b379c0562714d9f6d58ccbfa8faa",
+          "ImpatienceBaseFeature/109f01a0cbd151d44a98b17056460bc9",
+          "ImpatienceTickingFeature/1001e3eb456a0244e93c9179c3f4a1a2",
+          "DifficultyAdvancementBaseFeature/33bc1b86b3a2fa5489cc0a5bdcf3f6f8",
+          "DifficultOpponent/6e318c139554e3341b52991ba2c5a3c7",
+          "SkillAbilities/e4c33ff99d638744686112e2a5f49856",
+          "StormBuff/0aeba56961779e54a8a0f6dedef081ee",
+          "MagicalBeastType/625827490ea69d84d8e599a33929fdc6",
+          "Dodge/97e216dbb46ae3c4faef90cf6bbe6fd5",
+          "IronWill/175d1577bb6c9a04baf88eec99c66334",
+          "PowerAttackFeature/9972f33f977fc724c838e59641b2fca5",
+          "Toughness/d09b20029e9abfe4480b356c92095623",
+          "GreatFortitude/79042cb55f030614ea29956177977c52",
+          "WeaponFocus/1e1f627d26ad36f43bbd26cc2bf8ac7e"
+        ],
+        "startingSpeed": 30,
+        "groundControl": 1,
+        "miss": true,
+        "walk": [
+          {
+            "metres": 7.207282,
+            "radius": 8.757583,
+            "speed": 30,
+            "maxSpeed": 3.048,
+            "terrainAtEnd": false,
+            "attempts": 1,
+            "slowed": true,
+            "checks": 1,
+            "result": "Success"
+          },
+          {
+            "metres": 5.233809,
+            "radius": 3.52379537,
+            "speed": 30,
+            "maxSpeed": 1.524,
+            "terrainAtEnd": true,
+            "attempts": 2,
+            "slowed": true,
+            "checks": 2,
+            "result": "Success"
+          }
+        ],
+        "attempts": 2,
+        "held": true,
+        "damage": 9,
+        "slowed": true,
+        "saves": 0,
+        "combatChannelEntries": 19,
+        "terrainMessages": 0,
+        "checks": [
+          {"frame": 3925, "round": 0, "dieUsed": 1, "edgeMeters": -4.996, "cmd": 23, "maintaining": false, "success": false},
+          {"frame": 4167, "round": 1, "dieUsed": 1, "edgeMeters": -0.093, "cmd": 23, "maintaining": false, "success": false},
+          {"frame": 4371, "round": 2, "dieUsed": 20, "edgeMeters": -3.972, "cmd": 23, "maintaining": false, "success": true}
+        ],
+        "logLines": [
+          "Black Tentacles miss Manticore (1 + 12 = 13 against CMD 23).",
+          "Black Tentacles miss Manticore (1 + 12 = 13 against CMD 23).",
+          "Black Tentacles grab Manticore (20 + 12 = 32 against CMD 23)."
+        ],
+        "creatureMessageCount": 5,
+        "variants": [
+          {
+            "name": "CR5_ManticoreStandard",
+            "guid": "da807351572c540478b703957d863e68",
+            "creatureType": "248c45d90c2f6e7429358fbe503e9c08",
+            "hasAirborneFact": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "02-black-tentacles-ranged",
+      "verdict": "PASS",
+      "identity": "b521b4315beef5b06e748ea7fc7dd4e20087ff630edb3a0cd28a75ccad31c3da",
+      "observation": "1f8a9e162cc8167e924cd3a50e34a62bb7278914ef75325b963490956fcb9be3",
+      "steps": ["kmgDeedLifecycle[black-tentacles-ranged](blackTentaclesCombat)"],
+      "seconds": 95,
+      "isolated": true,
+      "weaponRangesFeet": [
+        {"name": "StandardBola", "range": 30},
+        {"name": "StandardHandCrossbow", "range": 30},
+        {"name": "StandardJavelin", "range": 30},
+        {"name": "StandardThrowingAxe", "range": 30},
+        {"name": "StandardBlowgun", "range": 20},
+        {"name": "StandardDart", "range": 20},
+        {"name": "StandardShuriken", "range": 20}
+      ],
+      "ranged": {
+        "realTime": {
+          "blueprint": "BanditLeader",
+          "weapon": "StandardBola",
+          "actions": ["AiAction"],
+          "rangeMetres": 9.144,
+          "targetMetres": 4.200089,
+          "brainActions": 1,
+          "before": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0},
+          "held": true,
+          "orders": [
+            {
+              "moment": "start",
+              "frame": 3946,
+              "ai": "BlueprintAiAttack",
+              "player": false,
+              "held": true,
+              "command": "-934615552",
+              "budget": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0}
+            },
+            {
+              "moment": "before the price",
+              "frame": 3979,
+              "ai": "BlueprintAiAttack",
+              "player": false,
+              "held": true,
+              "command": "-934615552",
+              "budget": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0}
+            },
+            {
+              "moment": "paid",
+              "frame": 3979,
+              "ai": "BlueprintAiAttack",
+              "player": false,
+              "held": true,
+              "command": "-934615552",
+              "budget": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 5.13, "moveCooldown": 0.0}
+            }
+          ],
+          "escapes": 0,
+          "stillHeld": true,
+          "struckWith": "StandardBola",
+          "range": 4.200089,
+          "after": {"hasStandard": false, "hasMove": true, "hasFullRound": false, "standardCooldown": 5.13, "moveCooldown": 0.0}
+        },
+        "turns": {
+          "blueprint": "BanditLeader",
+          "weapon": "StandardBola",
+          "actions": ["AiAction"],
+          "rangeMetres": 9.144,
+          "targetMetres": 4.200089,
+          "brainActions": 1,
+          "before": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0},
+          "held": true,
+          "orders": [
+            {
+              "moment": "start",
+              "frame": 4504,
+              "ai": "BlueprintAiAttack",
+              "player": false,
+              "held": true,
+              "command": "-828449792",
+              "budget": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0}
+            },
+            {
+              "moment": "before the price",
+              "frame": 4530,
+              "ai": "BlueprintAiAttack",
+              "player": false,
+              "held": true,
+              "command": "-828449792",
+              "budget": {"hasStandard": true, "hasMove": true, "hasFullRound": true, "standardCooldown": 0.0, "moveCooldown": 0.0}
+            },
+            {
+              "moment": "paid",
+              "frame": 4530,
+              "ai": "BlueprintAiAttack",
+              "player": false,
+              "held": true,
+              "command": "-828449792",
+              "budget": {"hasStandard": false, "hasMove": false, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 3.0}
+            }
+          ],
+          "escapes": 0,
+          "stillHeld": true,
+          "struckWith": "StandardBola",
+          "range": 4.200089,
+          "after": {"hasStandard": false, "hasMove": false, "hasFullRound": false, "standardCooldown": 6.0, "moveCooldown": 3.0}
+        }
+      }
+    }
+  ],
+  "secondsFromLog": 200.5,
+  "mods": {},
+  "loader": "umm-0.31.1"
+}
