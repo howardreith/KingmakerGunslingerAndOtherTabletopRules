@@ -130,6 +130,24 @@ $one.Available = $true
 
 # F5. The same turn object can appear in many polls, including across a status change.
 $turns = [Activator]::CreateInstance($harness.GetType('KmgLoaderCompatHarness.SpellstrikeTurns',$true), $true)
+$turnType = $turns.GetType()
+$ignored = [Kingmaker.Utility.CountableFlag]::new()
+$release = $turnType::ExcludeBystander($ignored)
+Confirm-Result ($ignored.Count -eq 1) $true 'Bystander excluded from native combat joins'
+Confirm-Result ($null -eq $turnType::ExcludeBystander($ignored) -and $ignored.Count -eq 1) $true 'Leave existing combat hold untouched'
+$release.Invoke()
+Confirm-Result ($ignored.Count -eq 0) $true 'Bystander flag restored'
+$release = $turnType::ExcludeBystander($ignored)
+$ignored.Retain()
+$reported = $false
+try { $release.Invoke() } catch { $reported = $_.Exception.GetBaseException().Message -ceq 'Bystander combat flag changed.' }
+Confirm-Result ($reported -and $ignored.Count -eq 1) $true 'Report changed hold and preserve foreign retain'
+$ignored.Release()
+$release = $turnType::ExcludeBystander($ignored)
+$ignored.Release()
+$reported = $false
+try { $release.Invoke() } catch { $reported = $_.Exception.GetBaseException().Message -ceq 'Bystander combat hold lost.' }
+Confirm-Result ($reported -and $ignored.Count -eq 0) $true 'Do not release a lost hold'
 $party = New-TrialObject ([TurnBased.Controllers.TurnController])
 $archer = New-TrialObject ([TurnBased.Controllers.TurnController])
 $other = New-TrialObject ([TurnBased.Controllers.TurnController])

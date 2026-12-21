@@ -297,6 +297,21 @@ namespace KmgLoaderCompatHarness
                 });
                 unit.IsBrainActive = false;
             }
+            // The disposable scene also contains non-party groups. Keep them out
+            // of the native join controller without passing or cancelling their turns.
+            var bystanders = game.State.Units.Where(u => u?.View != null && u != actor && u != target &&
+                !anchors.Contains(u)).ToArray();
+            if (bystanders.Any(u => u.IsInCombat))
+                throw new InvalidOperationException("Bystander in combat at intake.");
+            Record["bystanders"] = bystanders.Length;
+            int held = 0;
+            foreach (var unit in bystanders)
+            {
+                var restore = SpellstrikeTurns.ExcludeBystander(unit.Descriptor.State.IsIgnoredByCombat);
+                if (restore == null) continue;
+                OnSpellstrikeExit("restore bystander combat flag " + (++held), restore);
+            }
+            Record["bystanderHolds"] = held;
             OnSpellstrikeExit("leave target combat", () => target.CombatState.LeaveCombat());
             OnSpellstrikeExit("leave caster combat", () => actor.CombatState.LeaveCombat());
             actor.JoinCombat();
@@ -330,13 +345,15 @@ namespace KmgLoaderCompatHarness
                 var decision = turns.Claim(current, ours, allowed, controller.WaitingForUI.Value,
                     !unit.Commands.Empty, unit.Commands.Queue.Count);
                 if (decision == "wait") return false;
-                if (decision == "unexpected" || !CanDrive(controller, current, unit))
-                    throw new InvalidOperationException("Unexpected combatant or changed turn during isolation.");
                 history.Add(new JObject
                 {
                     ["round"] = controller.RoundNumber, ["turn"] = TraceIdentity(current),
-                    ["unit"] = TraceIdentity(unit), ["status"] = current.Status.ToString(), ["decision"] = decision
+                    ["unit"] = TraceIdentity(unit), ["status"] = current.Status.ToString(), ["decision"] = decision,
+                    ["blueprint"] = unit.Blueprint.AssetGuid, ["bystander"] = bystanders.Contains(unit),
+                    ["active"] = !unit.Commands.Empty, ["queued"] = unit.Commands.Queue.Count
                 });
+                if (decision == "unexpected") throw new InvalidOperationException("Unrecognized combatant.");
+                if (!CanDrive(controller, current, unit)) throw new InvalidOperationException("Turn changed after claim.");
                 if (ours)
                 {
                     claimed = current;

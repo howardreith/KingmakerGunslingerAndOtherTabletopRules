@@ -11,6 +11,7 @@ using Kingmaker.RuleSystem.Rules.Damage;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Commands.Base;
+using Kingmaker.Utility;
 using Newtonsoft.Json.Linq;
 using TurnBased.Controllers;
 
@@ -19,6 +20,20 @@ namespace KmgLoaderCompatHarness
     internal sealed class SpellstrikeTurns
     {
         private readonly List<TurnController> claimed = new List<TurnController>();
+
+        // Suppress automatic combat entry only for pre-existing nonparticipants.
+        // Own exactly one retain on a clear flag. Never clear someone else's hold.
+        public static Action ExcludeBystander(CountableFlag ignored)
+        {
+            if (ignored.Count != 0) return null;
+            ignored.Retain();
+            return () =>
+            {
+                if (ignored.Count == 0) throw new InvalidOperationException("Bystander combat hold lost.");
+                ignored.Release();
+                if (ignored.Count != 0) throw new InvalidOperationException("Bystander combat flag changed.");
+            };
+        }
 
         public static bool Ready(TurnController.TurnStatus status, bool blocked, bool active, int queued)
         {
