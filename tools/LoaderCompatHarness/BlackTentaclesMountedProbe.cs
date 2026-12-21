@@ -369,6 +369,30 @@ namespace KmgLoaderCompatHarness
             pair.Witness.Clear();
             if (ordinary)
             {
+                // Before the first spell, attack, hold or use of either budget.
+                // Keep this observation separate from both post-spell clicks.
+                if (stage.Fields.Length != 0 || !main.HasStandardAction() || !mount.HasStandardAction())
+                    throw new InvalidOperationException("Missing a fresh shared activation.");
+                yield return GameFrames(20);
+                pair.Mark("untouched activation");
+                var opening = new JObject();
+                pair.Facts["openingMove"] = opening;
+                var start = mount.Position;
+                var seat = main.Position;
+                RequestTravel(pair, opening);
+                yield return GameFrames(30);
+                opening["settled"] = TravelState(pair);
+                opening["horseTravel"] = Vector3.Distance(mount.Position, start);
+                opening["riderTravel"] = Vector3.Distance(main.Position, seat);
+                if (!UnpreparedRefusal(opening))
+                {
+                    Expect((double)opening["horseTravel"] > 0.6 && (double)opening["riderTravel"] > 0.6 && pair.Attached,
+                        "neither movement nor an identified allocation refusal on the fresh turn");
+                    yield break;
+                }
+                if ((double)opening["horseTravel"] > 0.05 || (double)opening["riderTravel"] > 0.05 ||
+                    !main.HasStandardAction() || !mount.HasStandardAction() || !main.HasMoveAction() || !mount.HasMoveAction())
+                    throw new InvalidOperationException("The refused control displaced an actor or spent a budget.");
                 foreach (var wait in MountedGroundComparison(pair, null)) yield return wait;
                 yield break;
             }
@@ -755,6 +779,16 @@ namespace KmgLoaderCompatHarness
             foreach (var wait in FreeTravel(pair, false)) yield return wait;
         }
 
+        private static bool UnpreparedRefusal(JObject walk)
+        {
+            var issued = walk["issued"];
+            return (bool?)walk["input"]["Prepared"] == false && (bool?)issued["Prepared"] == false &&
+                (float)issued["MoveUsed"] == 0 && (float)issued["TimeMoved"] == 0 &&
+                (int)issued["mountMoves"] == 0 && (int)issued["riderMoves"] == 0 &&
+                (string)issued["feedback"] == "The mount has no movement available in this paired activation." &&
+                issued["rejections"].Values<string>().SequenceEqual(new[] { "WrongActionState" });
+        }
+
         private IEnumerable<object> FreeTravel(RiddenPair pair, bool ordinary, bool idleRider = false)
         {
             var horse = pair.Horse;
@@ -765,7 +799,13 @@ namespace KmgLoaderCompatHarness
             RequestTravel(pair, walk);
             yield return GameFrames(3);
             walk["running"] = TravelState(pair);
-            yield return Running("the freed pair to move", () => Vector3.Distance(horse.Position, from) > 0.6f &&
+            // KMC requires a prepared movement allocation even if both actors
+            // show a move left. Preserve that refusal and require a positive
+            // travel control in the same field once turns have ended.
+            bool refused = UnpreparedRefusal(walk);
+            walk["allocationRefused"] = refused;
+            if (refused) yield return GameFrames(30);
+            else yield return Running("the freed pair to move", () => Vector3.Distance(horse.Position, from) > 0.6f &&
                 Vector3.Distance(pair.Rider.Position, seat) > 0.6f, 10);
             walk["settled"] = TravelState(pair);
             pair.Mark(ordinary ? "ordinary movement" : "movement after escape");
@@ -773,6 +813,30 @@ namespace KmgLoaderCompatHarness
             pair.Facts["riderTravel"] = Vector3.Distance(pair.Rider.Position, seat);
             Expect(pair.Attached && pair.Paid(horse) == (ordinary ? 0 : 2) && horse.HasStandardAction() == ordinary && pair.Rider.HasStandardAction() == idleRider,
                 "post-escape movement restored a standard action or split the pair");
+            if (!refused) yield break;
+            Expect((double)pair.Facts["horseTravel"] < 0.05 && (double)pair.Facts["riderTravel"] < 0.05 &&
+                horse.HasMoveAction() && pair.Rider.HasMoveAction(), "the refused order moved or charged a participant");
+            var field = pair.Stage.Fields.Single();
+            var game = Game.Instance;
+            game.IsPaused = true;
+            SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
+            pair.Stage.Combat.Activate();
+            yield return GameFrames(15);
+            game.IsPaused = false;
+            yield return Running("return to real time", () => !CombatController.IsInTurnBasedCombat(), 10);
+            var live = new JObject();
+            pair.Facts["realMove"] = live;
+            RequestTravel(pair, live);
+            yield return Running("the same ground order in real time", () => Vector3.Distance(horse.Position, from) > 0.6f &&
+                Vector3.Distance(pair.Rider.Position, seat) > 0.6f, 10);
+            live["settled"] = TravelState(pair);
+            live["horseTravel"] = Vector3.Distance(horse.Position, from);
+            live["riderTravel"] = Vector3.Distance(pair.Rider.Position, seat);
+            pair.Mark("real-time movement");
+            Expect(pair.Attached && pair.Stage.Fields.Single() == field &&
+                pair.Paid(horse) == (ordinary ? 0 : 2) && pair.Checks(horse).Length == (ordinary ? 0 : 2) &&
+                OnUnit(horse, pair.Stage.Held) == null && OnUnit(pair.Rider, pair.Stage.Held) == null,
+                "the positive control lost the pair or field, or changed escape counts");
         }
 
         private IEnumerable<object> MountedRealTime(RiddenPair pair)
@@ -884,7 +948,7 @@ namespace KmgLoaderCompatHarness
             if (Math.Abs(Vector3.Distance(origin, target) - 2f) > 0.1f || Math.Abs(target.y - origin.y) > 0.25f)
                 throw new InvalidOperationException("Missing a comparable ground target for the pair.");
             row["input"] = TravelState(pair);
-            if (OnUnit(pair.Horse, pair.Stage.Held) == null && OnUnit(pair.Rider, pair.Stage.Held) == null &&
+            if (CombatController.IsInTurnBasedCombat() && OnUnit(pair.Horse, pair.Stage.Held) == null && OnUnit(pair.Rider, pair.Stage.Held) == null &&
                 !((float)row["input"]["metres"] >= (float)row["distance"] && (float)row["input"]["horseMetres"] >= (float)row["distance"]))
                 throw new InvalidOperationException("The ground destination exceeds the observed movement allowance.");
             ClickGroundHandler.MoveSelectedUnitsToPoint(target, false);
