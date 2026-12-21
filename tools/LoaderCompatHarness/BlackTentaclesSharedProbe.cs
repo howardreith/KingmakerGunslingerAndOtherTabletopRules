@@ -249,6 +249,47 @@ namespace KmgLoaderCompatHarness
             foreach (var wait in CreatureDismissal(stage, row, dismiss, false)) yield return wait;
             if (Id("scene") == "shared-expanded")
                 foreach (var wait in CreatureDismissal(stage, row, dismiss, true)) yield return wait;
+            else
+                foreach (var wait in CasterWithoutSharedGrant(stage, row, ability)) yield return wait;
+        }
+
+        // Separate from the natural-grant checks above. Withdraw just the temporary
+        // wizard's ability while the provider and the party member still have it.
+        private IEnumerable<object> CasterWithoutSharedGrant(TentacleStage stage, JObject row, BlueprintAbility shared)
+        {
+            var wizard = stage.Caster.Descriptor;
+            var other = stage.Main.Descriptor.Abilities.GetAbility(shared);
+            var probe = new JObject();
+            row["missingGrant"] = probe;
+            foreach (var wait in CastTentacles(stage, stage.Centre, 1)) yield return wait;
+            var field = stage.Fields.Single();
+            var control = OnUnit(stage.Caster, stage.Control);
+            Expect(other != null && wizard.Abilities.GetAbility(shared) != null &&
+                wizard.Abilities.GetAbility(stage.Dismiss) == null && control != null, "shared grant control failed");
+            wizard.RemoveFact(shared);
+            yield return GameFrames(10);
+            var fallback = wizard.Abilities.GetAbility(stage.Dismiss);
+            probe["sharedAbsent"] = wizard.Abilities.GetAbility(shared) == null;
+            probe["offered"] = fallback != null;
+            probe["sameStatus"] = ReferenceEquals(control, OnUnit(stage.Caster, stage.Control));
+            probe["otherUnaffected"] = other != null && ReferenceEquals(other, stage.Main.Descriptor.Abilities.GetAbility(shared)) &&
+                stage.Main.Descriptor.Abilities.GetAbility(stage.Dismiss) == null;
+            Expect((bool)probe["sharedAbsent"] && (bool)probe["offered"] && (bool)probe["sameStatus"] &&
+                (bool)probe["otherUnaffected"], "losing the shared grant did not isolate the fallback to that caster");
+            if (fallback == null) yield break;
+            Ready(stage.Caster);
+            var point = FreeGround(stage, new[] { field }, new AreaEffectEntityData[0]);
+            var command = new UnitUseAbility(fallback.Data, new TargetWrapper(point));
+            stage.Caster.Commands.Run(command);
+            yield return Running("the local dismissal", () => command.IsFinished &&
+                (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded), 20);
+            yield return GameFrames(10);
+            probe["result"] = command.Result.ToString();
+            probe["paid"] = stage.Caster.CombatState.Cooldown.StandardAction > 0;
+            probe["clean"] = stage.Fields.Length == 0 && wizard.Abilities.GetAbility(stage.Dismiss) == null &&
+                OnUnit(stage.Caster, stage.Control) == null;
+            Expect(command.Result == UnitCommand.ResultType.Success && (bool)probe["paid"] && (bool)probe["clean"],
+                "the per-caster fallback did not dismiss and retire for one standard action");
         }
 
         // A legitimate target on top of an owned area must still reach the provider's

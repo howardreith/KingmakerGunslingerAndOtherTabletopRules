@@ -208,10 +208,7 @@ namespace KmgLoaderCompatHarness
             JObject state = TentacleState(stage);
             Record["persistence"] = state;
             tentacleSaved = state;
-            Expect((bool?)state["units"]["Tentacle Captive"]["autoEscape"] == false &&
-                !(bool)state["units"]["Tentacle Captive"]["autoEffect"] &&
-                (bool?)state["units"]["Tentacle Twice"]["autoEscape"] == true &&
-                (bool)state["units"]["Tentacle Twice"]["autoEffect"], "the two escape choices were not distinct before saving");
+            CheckEscapeChoices(state, "before saving");
             Expect((bool)state["units"]["Tentacle Twice"]["held"] && (bool)state["units"]["Tentacle Twice"]["monster"] && (int)state["units"]["Tentacle Wizard"]["spellsReady"] > 0, "the fixture needs a creature held twice, and a prepared spell");
             Expect((bool)state["units"]["Tentacle Captive"]["mayTry"] && !(bool)state["units"]["Tentacle Twice"]["mayTry"] && state["units"]["Tentacle Twice"]["lastAttempt"].Type == JTokenType.Integer, "the fixture needs one creature that may try to escape and one that has just failed");
             Expect(stage.Fields.Length == 1 && OnUnit(cast[1], stage.Held) != null && OnUnit(cast[2], stage.Held) == null, "the fixture needs one held and one escaped creature");
@@ -232,6 +229,15 @@ namespace KmgLoaderCompatHarness
                 typeof(LevelUpController).GetMethod("ApplyLevelup", Any).Invoke(controller, new object[] { unit.Descriptor });
             }
             finally { controller.Cancel(); }
+        }
+
+        private void CheckEscapeChoices(JToken state, string when)
+        {
+            var optedOut = state["units"]["Tentacle Captive"];
+            var armed = state["units"]["Tentacle Twice"];
+            Expect((bool?)optedOut["autoEscape"] == false && !(bool)optedOut["autoEffect"] &&
+                (bool?)armed["autoEscape"] == true && (bool)armed["autoEffect"],
+                "the two escape choices were not distinct " + when);
         }
 
         /// <summary>The same session right after the save: nothing about the field, the hold or the escaped creature has changed.</summary>
@@ -260,6 +266,7 @@ namespace KmgLoaderCompatHarness
             Record["persistence"] = TentacleState(stage);
             Expect(stage.Fields.Length == 1, "the field is not in the loaded game");
             if (stage.Fields.Length != 1) yield break;
+            CheckEscapeChoices(Record["persistence"], "after loading");
             bool open = (bool)ProductStatic(TentacleAccess_, "Open");
             Record["openForNewCasts"] = open;
             Expect(open == (Id("expect") == "on"), "the spell's setting did not apply after the restart");
@@ -274,6 +281,9 @@ namespace KmgLoaderCompatHarness
             TentacleTrace.FieldSeeds.Enqueue(Seed(12));
             yield return GameFrames(10);
             Record["afterTenFrames"] = TentacleState(stage);
+            CheckEscapeChoices(Record["afterTenFrames"], "ten frames after loading");
+            Expect(TraceCount("break-free", CastMember(3)) == 0 && TraceCount("break-free", captive) == 0,
+                "loading granted an extra attempt");
             Expect(TentacleTrace.Events.Count(value => (string)value["event"] == "check") == 0, "loading brought an attack");
             stage.Main.Position = area.View.transform.position + Vector3.right * 1.5f;
             yield return Until("the party member to enter", () => TraceCount("check", stage.Main) > 0, 5);
