@@ -51,6 +51,7 @@ namespace KmgLoaderCompatHarness
                 case "pistol-strikes":
                 case "strikes": return TentacleScene(TentacleStrikes);
                 case "automatic": return TentacleScene(TentacleAutomatic);
+                case "ranged": return TentacleScene(TentacleRanged);
                 case "mounted-turn":
                 case "mounted-real":
                 case "mounted-both":
@@ -533,6 +534,90 @@ namespace KmgLoaderCompatHarness
                 yield return Running("the field's end", () => stage.Fields.Length == 0, 15);
                 TentacleTrace.FieldSeeds.Clear();
                 TentacleTrace.EscapeSeeds.Clear();
+                enemy.Position = stage.Centre - stage.Away * 10f;
+            }
+        }
+
+        // Match the stranded bandit's own brain, but offer a useful one-handed
+        // attack. The fixture gives this enemy neither an attack nor an escape order.
+        private IEnumerable<object> TentacleRanged(TentacleStage stage)
+        {
+            var results = new JObject();
+            Record["ranged"] = results;
+            stage.Foe.Position = stage.Centre - stage.Away * 11f;
+            stage.Main.Position = stage.Centre - stage.Away * 7.4f;
+            var witness = OwnWitness();
+            var thrown = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Where(w => w != null && w.Type != null &&
+                w.IsRanged && !w.IsTwoHanded && !w.IsMagic && w.name.StartsWith("Standard", StringComparison.Ordinal))
+                .OrderBy(w => w.name, StringComparer.Ordinal).ThenBy(w => w.AssetGuid, StringComparer.Ordinal).First();
+            foreach (bool turns in new[] { false, true })
+            {
+                string label = turns ? "turns" : "realTime";
+                var enemy = SpawnBandit(stage, stage.Centre, label);
+                yield return Running("the bandit to enter", () => enemy.IsInState, 20);
+                enemy.Stats.HitPoints.BaseValue = 300;
+                Wield(enemy, new ItemEntityWeapon(thrown), null);
+                TentacleTrace.FieldSeeds.Clear();
+                foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
+                TentacleTrace.SteadyFieldSeed = Seed(20);
+                enemy.JoinCombat();
+                if (!enemy.Memory.Contains(stage.Main)) enemy.Memory.Add(stage.Main);
+                if (!stage.Main.Memory.Contains(enemy)) stage.Main.Memory.Add(enemy);
+                Ready(enemy);
+                var events = new JArray();
+                var row = new JObject
+                {
+                    ["enemy"] = enemy.UniqueId, ["blueprint"] = enemy.Blueprint.name, ["weapon"] = thrown.name,
+                    ["brainActions"] = enemy.Brain.AvailableActions.Count, ["before"] = Budget(enemy),
+                    ["held"] = OnUnit(enemy, stage.Held) != null, ["orders"] = events
+                };
+                results[label] = row;
+                witness.Clear();
+                UnitCommand paid = null;
+                Action<string, UnitCommand> observe = (moment, command) =>
+                {
+                    if (!(command is UnitAttack) || command is UnitAttackOfOpportunity || command.Executor != enemy) return;
+                    if (moment == "paid") paid = command;
+                    events.Add(new JObject
+                    {
+                        ["moment"] = moment, ["frame"] = Time.frameCount, ["ai"] = command.AiAction?.GetType().Name,
+                        ["player"] = command.CreatedByPlayer, ["held"] = OnUnit(enemy, stage.Held) != null,
+                        ["command"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(command),
+                        ["budget"] = Budget(enemy)
+                    });
+                };
+                TentacleTrace.ObserveCommand = observe;
+                using (new TentacleCommandListener(c => observe("start", c), c => observe("end", c)))
+                {
+                    if (turns) JoinTentacleFight(stage, true);
+                    enemy.IsBrainActive = true;
+                    yield return Running("the bandit's own decision", () =>
+                    {
+                        var turn = stage.Combat.CurrentTurn;
+                        if (turns && turn != null && turn.Unit != enemy && !stage.Combat.WaitingForUI.Value &&
+                            (turn.Status == TurnController.TurnStatus.Preparing || turn.Status == TurnController.TurnStatus.Acting))
+                            turn.ForceToEnd(true);
+                        return TraceCount("break-free", enemy) > 0 || paid != null &&
+                            witness.Attacks.Any(a => a.Initiator == enemy && !a.IsAttackOfOpportunity);
+                    }, 45);
+                    enemy.IsBrainActive = false;
+                }
+                TentacleTrace.ObserveCommand = null;
+                var strike = witness.Attacks.FirstOrDefault(a => a.Initiator == enemy && !a.IsAttackOfOpportunity);
+                row["escapes"] = TraceCount("break-free", enemy);
+                row["stillHeld"] = OnUnit(enemy, stage.Held) != null;
+                row["struckWith"] = strike?.Weapon?.Blueprint?.name;
+                row["range"] = strike == null ? 0f : Vector3.Distance(enemy.Position, strike.Target.Position);
+                row["after"] = Budget(enemy);
+                Expect((bool)row["held"] && (bool)row["stillHeld"] && (int)row["brainActions"] > 0 &&
+                    (int)row["escapes"] == 0 && strike?.Weapon?.Blueprint == thrown && (float)row["range"] > 3f &&
+                    paid != null && !paid.CreatedByPlayer && paid.Target?.Unit == strike.Target &&
+                    events.Count(e => (string)e["moment"] == "paid" && (bool)e["held"] && !(bool)e["budget"]["hasStandard"]) == 1,
+                    label + ": a held enemy with a legal throw did not attack and pay for it");
+                enemy.Commands.InterruptAll(true);
+                enemy.CombatState.LeaveCombat();
+                JoinTentacleFight(stage, false);
+                yield return FieldsEnd(stage);
                 enemy.Position = stage.Centre - stage.Away * 10f;
             }
         }

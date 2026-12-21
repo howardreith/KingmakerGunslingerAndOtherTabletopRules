@@ -123,7 +123,7 @@ namespace KmgLoaderCompatHarness
 
         // One watched creature's orders of one ability: what the engine does to them, step by step.
         internal static UnitEntityData WatchedUnit;
-        internal static Action<string, UnitCommand> ObservePair;
+        internal static Action<string, UnitCommand> ObserveCommand;
         internal static BlueprintAbility WatchedAbility;
         internal static Func<int> WatchedGeneration;
         private static PropertyInfo defenseInProgress;
@@ -131,7 +131,7 @@ namespace KmgLoaderCompatHarness
 
         internal static void Command(string moment, UnitCommand command)
         {
-            ObservePair?.Invoke(moment, command);
+            ObserveCommand?.Invoke(moment, command);
             var use = command as UnitUseAbility;
             if (WatchedUnit == null || use == null || !ReferenceEquals(command.Executor, WatchedUnit) || !ReferenceEquals(use.Spell.Blueprint, WatchedAbility)) return;
             JObject row = Add("command", null, command.Executor.UniqueId);
@@ -175,7 +175,7 @@ namespace KmgLoaderCompatHarness
             HasHold = null;
             WatchPistols = null;
             WatchedUnit = null;
-            ObservePair = null;
+            ObserveCommand = null;
             WatchedAbility = null;
             WatchedGeneration = null;
             if (harmony != null) harmony.UnpatchAll(Id);

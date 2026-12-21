@@ -219,8 +219,8 @@ namespace KmgLoaderCompatHarness
                 if (!pair.Attached) throw new InvalidOperationException("KMC released the pair before the encounter.");
             }
             var listener = new TentacleCommandListener(c => pair.Order("start", c), c => pair.Order("end", c));
-            tentacles.Own("paired observers", () => { listener.Dispose(); TentacleTrace.ObservePair = null; });
-            TentacleTrace.ObservePair = pair.Order;
+            tentacles.Own("paired observers", () => { listener.Dispose(); TentacleTrace.ObserveCommand = null; });
+            TentacleTrace.ObserveCommand = pair.Order;
             TentacleTrace.WatchedUnit = mount;
             TentacleTrace.WatchedAbility = stage.BreakFree;
             TentacleTrace.WatchedGeneration = () => stage.Fields.Select(a => Generation(stage, a, mount)).FirstOrDefault(g => g != 0);
