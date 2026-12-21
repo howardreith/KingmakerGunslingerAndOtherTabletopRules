@@ -588,6 +588,9 @@ namespace KmgLoaderCompatHarness
             int checks = TraceCount("check", main), damage = main.Damage;
             foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
             Buff grip = OnUnit(main, stage.Held);
+            var firstField = stage.Fields.Single();
+            long due = (long)TentacleTrace.Read(stage.State(firstField), "NextPulse");
+            int generation = Generation(stage, firstField, main);
             int dice = TraceCount("field-die", null), damageAfterGrab = main.Damage;
             flight["active"] = new JObject
             {
@@ -610,6 +613,39 @@ namespace KmgLoaderCompatHarness
             Expect((bool)flight["lost"]["sameHold"] && (bool)flight["lost"]["terrain"] &&
                 (int)flight["lost"]["checks"] == 1 && (int)flight["lost"]["newDice"] == 0 && main.Damage == damageAfterGrab &&
                 TraceCount("terrain-attempt", main) == 1, "losing Wings should restore only the terrain penalty");
+            carrier = main.Descriptor.AddBuff(wings, main, TimeSpan.FromMinutes(5));
+            yield return GameFrames(5);
+            long stillDue = (long)TentacleTrace.Read(stage.State(firstField), "NextPulse");
+            flight["regained"] = new JObject
+            {
+                ["originalDue"] = due, ["stillDue"] = stillDue, ["sameHold"] = ReferenceEquals(grip, OnUnit(main, stage.Held)),
+                ["generation"] = Generation(stage, firstField, main), ["terrain"] = OnUnit(main, stage.Terrain) != null,
+                ["checks"] = TraceCount("check", main) - checks, ["newDice"] = TraceCount("field-die", null) - dice,
+                ["newDamage"] = main.Damage - damageAfterGrab
+            };
+            Expect(carrier != null && carrier.IsTurnedOn && !carrier.IsSuppressed && due == stillDue &&
+                ReferenceEquals(grip, OnUnit(main, stage.Held)) && generation > 0 && Generation(stage, firstField, main) == generation &&
+                OnUnit(main, stage.Terrain) == null && main.Damage == damageAfterGrab &&
+                TraceCount("check", main) == checks + 1 && TraceCount("field-die", null) == dice,
+                "regaining Wings changed the original grip or schedule");
+            yield return NextPulse(stage, 15);
+            yield return GameFrames(5);
+            var maintenance = TentacleTrace.Events.Last(e => (string)e["event"] == "check" && (string)e["unit"] == main.UniqueId);
+            flight["maintenance"] = new JObject
+            {
+                ["check"] = maintenance.DeepClone(), ["due"] = due, ["damage"] = main.Damage - damageAfterGrab,
+                ["sameHold"] = ReferenceEquals(grip, OnUnit(main, stage.Held)), ["attempts"] = TraceCount("terrain-attempt", main),
+                ["saves"] = witness.Saves.Count(id => id == main.UniqueId)
+            };
+            Expect(TraceCount("check", main) == checks + 2 && TraceCount("field-die", null) == dice + 1 &&
+                (string)maintenance["field"] == firstField.UniqueId && (int)maintenance["dieUsed"] == 15 &&
+                (bool)maintenance["maintaining"] && (bool)maintenance["success"] &&
+                Math.Abs((double)maintenance["gameSeconds"] - TimeSpan.FromTicks(due).TotalSeconds) < 0.2 &&
+                ReferenceEquals(grip, OnUnit(main, stage.Held)) && Generation(stage, firstField, main) == generation &&
+                main.Damage - damageAfterGrab >= 5 && !main.Descriptor.State.CanMove && OnUnit(main, stage.Terrain) == null &&
+                TraceCount("terrain-attempt", main) == 1 && !witness.Saves.Contains(main.UniqueId),
+                "the unchanged deadline did not produce one ordinary maintenance hit against the flyer");
+            if (carrier != null) carrier.Remove();
             yield return FieldsEnd(stage);
             // The same carrier and die, but now there is a separate reason the grapple must fail.
             var protection = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>("1533e782fca42b84ea370fc1dcbf4fc1");
