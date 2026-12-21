@@ -139,8 +139,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 Component<BlackTentaclesHeldChecker>(), Run(ScriptableObject.CreateInstance<BlackTentaclesBreakFree>()) };
             return Describe(ability, "BreakFree", "Escape Grapple",
                 "Spend a standard action to try to break a grapple. Against Black Tentacles, you need at least 15 + the spell's caster level on a grapple " +
-                "check or a Mobility check, whichever gives you the better chance. If you succeed, you can still move this turn, but the " +
-                "ground stays difficult terrain.", icon);
+                "check or a Mobility check, whichever gives you the better chance. Success frees you from this grapple. " +
+                "The ground remains difficult terrain. While riding, you and your mount must both be free before you can ride away.", icon);
         }
 
         private static BlueprintActivatableAbility CreateKeepStruggling(Sprite icon, BlueprintBuff mode)

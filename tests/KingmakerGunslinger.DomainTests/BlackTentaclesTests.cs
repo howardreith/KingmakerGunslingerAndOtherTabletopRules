@@ -171,6 +171,20 @@ namespace KingmakerGunslinger.DomainTests
             RiderAndMountHaveSeparateHolds();
         }
 
+        internal static void MountedReleaseIdentities()
+        {
+            var previous = new Guid("9b0077eb-746e-4079-a63f-c25a2e83e425");
+            var current = new Guid("7448bb59-0547-44f0-97bd-6337f4724192");
+            const string oldDll = "ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074";
+            const string newDll = "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4";
+            Assertions.Equal("0.2.22", TentacleMountedBuild.Identify(previous, oldDll), "original release diagnostic");
+            Assertions.Equal("0.2.23", TentacleMountedBuild.Identify(current, newDll), "current release diagnostic");
+            Assertions.True(TentacleMountedBuild.Identify(previous, newDll) == null &&
+                TentacleMountedBuild.Identify(current, oldDll) == null, "mixed module and release");
+            Assertions.True(TentacleMountedBuild.Identify(Guid.Empty, newDll) == null &&
+                TentacleMountedBuild.Identify(current, null) == null, "unknown or missing identity");
+        }
+
         // The field knows two bodies, even on one tile. Only a native paired turn can prove action ownership.
         private static void RiderAndMountHaveSeparateHolds()
         {

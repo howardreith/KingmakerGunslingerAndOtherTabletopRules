@@ -5,6 +5,22 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 {
     internal enum TentacleEscapeMethod { CombatManeuver, Mobility }
 
+    // Both release diagnostics report assembly version 0.1.0.0. Private hooks require
+    // the loaded module identity and the matching bytes at the loader's assembly path.
+    internal static class TentacleMountedBuild
+    {
+        internal static string Identify(System.Guid module, string sha256)
+        {
+            if (module == new System.Guid("9b0077eb-746e-4079-a63f-c25a2e83e425") &&
+                sha256 == "ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074")
+                return "0.2.22";
+            if (module == new System.Guid("7448bb59-0547-44f0-97bd-6337f4724192") &&
+                sha256 == "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4")
+                return "0.2.23";
+            return null;
+        }
+    }
+
     /// <summary>Identities outlive a UI poll but never a change of pair, grant, or mode.</summary>
     internal sealed class TentacleMountGrant
     {

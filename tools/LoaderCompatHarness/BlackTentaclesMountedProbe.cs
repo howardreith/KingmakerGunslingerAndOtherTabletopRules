@@ -395,9 +395,15 @@ namespace KmgLoaderCompatHarness
                 {
                     Expect((double)opening["horseTravel"] > 0.6 && (double)opening["riderTravel"] > 0.6 && pair.Attached,
                         "neither movement nor an identified allocation refusal on the fresh turn");
-                    yield break;
+                    // A successful opening click must not skip the matched terrain
+                    // control. Wait for a new, unspent shared activation.
+                    yield return Running("the ordinary move to settle", () => mount.Commands.Move == null, 10);
+                    if (combat.CurrentTurn?.Unit == main) EndTurn(combat);
+                    yield return Until("leaving the opening movement turn", () => combat.CurrentTurn?.Unit != main, 15);
+                    foreach (var wait in PairedTurn(pair, main)) yield return wait;
+                    stage.Centre = mount.Position;
                 }
-                if ((double)opening["horseTravel"] > 0.05 || (double)opening["riderTravel"] > 0.05 ||
+                else if ((double)opening["horseTravel"] > 0.05 || (double)opening["riderTravel"] > 0.05 ||
                     !main.HasStandardAction() || !mount.HasStandardAction() || !main.HasMoveAction() || !mount.HasMoveAction())
                     throw new InvalidOperationException("The refused control displaced an actor or spent a budget.");
                 foreach (var wait in MountedGroundComparison(pair, null)) yield return wait;
@@ -580,9 +586,9 @@ namespace KmgLoaderCompatHarness
             CheckHorsePayment(pair, 1, true, true);
             Expect(pair.Paid(mount) == 2 && main.HasStandardAction() && !mount.HasStandardAction() && OnUnit(mount, stage.Held) == null &&
                 pair.Strikes(mount) == 0 && mount.Descriptor.State.CanMove, "no independent recovery after the second paid attempt");
-            // The rider has given no order this turn. Compare movement here with
-            // the ground order after the rider has already cast a spell.
-            foreach (var wait in FreeTravel(pair, false, true)) yield return wait;
+            // Start the queued-order regression directly from this spent horse and
+            // idle rider. It must run even when KMC accepts paired travel in turns.
+            foreach (var wait in RealTimeTravel(pair, false, true)) yield return wait;
         }
 
         // An actual second pair in the same field. The live world's admission service
@@ -796,7 +802,7 @@ namespace KmgLoaderCompatHarness
                 issued["rejections"].Values<string>().SequenceEqual(new[] { "WrongActionState" });
         }
 
-        private IEnumerable<object> FreeTravel(RiddenPair pair, bool ordinary, bool idleRider = false)
+        private IEnumerable<object> FreeTravel(RiddenPair pair, bool ordinary)
         {
             var horse = pair.Horse;
             var from = horse.Position;
@@ -818,18 +824,26 @@ namespace KmgLoaderCompatHarness
             pair.Mark(ordinary ? "ordinary movement" : "movement after escape");
             pair.Facts["horseTravel"] = Vector3.Distance(horse.Position, from);
             pair.Facts["riderTravel"] = Vector3.Distance(pair.Rider.Position, seat);
-            Expect(pair.Attached && pair.Paid(horse) == (ordinary ? 0 : 2) && horse.HasStandardAction() == ordinary && pair.Rider.HasStandardAction() == idleRider,
+            Expect(pair.Attached && pair.Paid(horse) == (ordinary ? 0 : 2) && horse.HasStandardAction() == ordinary && !pair.Rider.HasStandardAction(),
                 "post-escape movement restored a standard action or split the pair");
             if (!refused) yield break;
             Expect((double)pair.Facts["horseTravel"] < 0.05 && (double)pair.Facts["riderTravel"] < 0.05 &&
                 horse.HasMoveAction() && pair.Rider.HasMoveAction(), "the refused order moved or charged a participant");
+            foreach (var wait in RealTimeTravel(pair, ordinary, false)) yield return wait;
+        }
+
+        private IEnumerable<object> RealTimeTravel(RiddenPair pair, bool ordinary, bool idleRider)
+        {
+            var horse = pair.Horse;
+            var from = horse.Position;
+            var seat = pair.Rider.Position;
             var field = pair.Stage.Fields.Single();
             var game = Game.Instance;
             if (idleRider)
             {
                 // The caster's initiative determines the next field deadline. It can
                 // be due at the mode boundary or still be several seconds away.
-                walk["nextPulse"] = (long)TentacleTrace.Read(pair.Stage.State(field), "NextPulse");
+                pair.Facts["nextPulse"] = (long)TentacleTrace.Read(pair.Stage.State(field), "NextPulse");
                 TentacleTrace.FieldSeeds.Enqueue(Seed(10));
                 TentacleTrace.EscapeSeeds.Enqueue(Seed(1));
                 TentacleTrace.EscapeSeeds.Enqueue(Seed(20));

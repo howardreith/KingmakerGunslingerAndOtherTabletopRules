@@ -50,6 +50,7 @@ param(
     [string]$SuggestionReferenceRoot,
     [string]$SuggestionCandidateProducerRoot,
     [string]$TentacleCandidateProducerRoot,
+    [ValidateSet('0.2.22','0.2.23')][string]$TentacleMountedVersion,
     [switch]$HistoricalReleaseControl,
     [string]$HarnessDir,
     [string]$GameCopy = 'C:\Dev\KingmakerGunslingerLab\game-copies\loader-compat',
@@ -160,7 +161,7 @@ $sessionDocument = Read-LcJSONDocument $SessionFile
 $session = $sessionDocument.value
 $repoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot))
 $suggestionSelected = Select-LcSuggestionRoute $sessionDocument $SuggestionReferenceRoot $SuggestionCandidateProducerRoot
-$tentacleMode = Select-LcTentacleRoute $sessionDocument $LoaderProfile $CandidateDevelopmentPurpose $suggestionSelected
+$tentacleMode = Select-LcTentacleRoute $sessionDocument $LoaderProfile $CandidateDevelopmentPurpose $suggestionSelected $TentacleMountedVersion
 Assert-LcTentacleProducer $TentacleCandidateProducerRoot $tentacleMode $session.name
 if ($suggestionSelected -and $LoaderProfile -cne 'umm-0.31.1') {
     throw 'The two pinned Suggestion recipes require the qualified UMM 0.31.1 loader profile.'

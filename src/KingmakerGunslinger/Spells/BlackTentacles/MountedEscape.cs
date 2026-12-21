@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
@@ -18,7 +20,7 @@ using TurnBased.Controllers;
 namespace KingmakerGunslinger.Spells.BlackTentacles
 {
     /// <summary>
-    /// Kingmaker Mounted Combat 0.2.22 owns the shared turn. Its partner is prepared but never
+    /// Kingmaker Mounted Combat owns the shared turn. Its partner is prepared but never
     /// CurrentTurn. Extend just its command checks for a single native paid self-cast. In particular,
     /// don't change its general command ownership test, which also controls movement cancellation.
     /// </summary>
@@ -40,11 +42,15 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         {
             try
             {
-                var assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "KingmakerMountedCombat");
+                var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a => a.GetName().Name == "KingmakerMountedCombat");
                 if (assembly == null) return;
-                // Private contracts, including the location of the dispatch test, are build-specific.
-                if (assembly.ManifestModule.ModuleVersionId != new Guid("9b0077eb-746e-4079-a63f-c25a2e83e425"))
-                    throw new NotSupportedException("Unknown Mounted Combat build");
+                var module = assembly.ManifestModule.ModuleVersionId;
+                string digest;
+                using (var file = File.OpenRead(assembly.Location))
+                using (var hash = SHA256.Create())
+                    digest = BitConverter.ToString(hash.ComputeHash(file)).Replace("-", "").ToLowerInvariant();
+                var release = TentacleMountedBuild.Identify(module, digest);
+                if (release == null) throw new NotSupportedException("Unknown Mounted Combat build " + module);
                 Type bridge = assembly.GetType(Integration + "MountedPatchController+PatchBridge", true);
                 Type pair = assembly.GetType(Integration + "MountedPairTurnParticipant", true);
                 Type[] unit = { typeof(UnitEntityData) };
@@ -64,14 +70,23 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 if (s_exact == null || s_address == null || s_state == null || s_mount == null || s_rider == null ||
                     s_generation == null || s_participant == null || s_sequence == null || s_partner == null)
                     throw new MissingMemberException("Mounted Combat pair contract");
-                context.Harmony.Patch(pair.GetMethod("NativeActorEligibleForCommand", Instance), null, Hook("ActorPostfix"));
-                context.Harmony.Patch(pair.GetMethod("AdmitExactMountCommand", Instance), null, Hook("PreparingPostfix"));
-                context.Harmony.Patch(combat.GetMethod("PlanStockDispatch", Instance), null, null, Hook("BeforeDispatch"));
+                var eligible = pair.GetMethod("NativeActorEligibleForCommand", Instance, null,
+                    new[] { typeof(UnitEntityData), typeof(UnitCommand) }, null);
+                var admit = pair.GetMethod("AdmitExactMountCommand", Instance, null,
+                    new[] { typeof(UnitCommand), typeof(bool).MakeByRefType() }, null);
+                var dispatch = combat.GetMethod("PlanStockDispatch", Instance);
+                var args = dispatch?.GetParameters();
                 s_run = typeof(UnitCommands).GetMethod("Run", Instance, null,
                     new[] { typeof(UnitCommand), typeof(bool), typeof(bool) }, null);
+                if (eligible?.ReturnType != typeof(bool) || admit?.ReturnType != typeof(void) || s_run == null ||
+                    args == null || args.Length != 10 || args[1].ParameterType != typeof(UnitEntityData) || args[1].Name != "mount")
+                    throw new MissingMethodException("Mounted Combat command contract");
+                context.Harmony.Patch(eligible, null, Hook("ActorPostfix"));
+                context.Harmony.Patch(admit, null, Hook("PreparingPostfix"));
+                context.Harmony.Patch(dispatch, null, null, Hook("BeforeDispatch"));
                 context.Harmony.Patch(s_run, null, null, Hook("KeepGroundOrder"));
                 Installed = true;
-                context.Logger.Info("black-tentacles", "mounted.ready", "Kingmaker Mounted Combat 0.2.22");
+                context.Logger.Info("black-tentacles", "mounted.ready", "Kingmaker Mounted Combat " + release + " (" + module + ")");
             }
             catch (Exception ex)
             {
@@ -87,7 +102,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             foreach (var instruction in instructions)
             {
                 var field = instruction.operand as FieldInfo;
-                if (instruction.opcode == OpCodes.Stfld && field != null && field.Name == "MountEligible" &&
+                if (instruction.opcode == OpCodes.Stfld && field != null && field.FieldType == typeof(bool) && field.Name == "MountEligible" &&
                     field.DeclaringType.FullName == "KingmakerMountedCombat.Domain.MountedDispatchFacts")
                 {
                     sites++;
