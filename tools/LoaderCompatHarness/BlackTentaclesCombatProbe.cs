@@ -241,11 +241,14 @@ namespace KmgLoaderCompatHarness
             if (secondary != null) unit.Body.SecondaryHand.InsertItem(secondary);
         }
 
-        private static void JoinTentacleFight(TentacleStage stage, bool turnBased)
+        private static void JoinTentacleFight(TentacleStage stage, bool turnBased, bool alreadyInTurns = false)
         {
             var mode = SettingsRoot.Instance.EnableTurnBasedMode;
-            mode.CurrentValue = false;
-            stage.Combat.Activate();
+            if (!alreadyInTurns)
+            {
+                mode.CurrentValue = false;
+                stage.Combat.Activate();
+            }
             foreach (UnitEntityData unit in new[] { stage.Caster, stage.Foe, stage.Main }) unit.JoinCombat();
             foreach (UnitEntityData unit in new[] { stage.Caster, stage.Main })
             {
@@ -253,7 +256,7 @@ namespace KmgLoaderCompatHarness
                 if (!stage.Foe.Memory.Contains(unit)) stage.Foe.Memory.Add(unit);
             }
             Game.Instance.Player.UpdateIsInCombat();
-            if (turnBased) { mode.CurrentValue = true; stage.Combat.Activate(); }
+            if (turnBased && !alreadyInTurns) { mode.CurrentValue = true; stage.Combat.Activate(); }
             foreach (var hint in Resources.FindObjectsOfTypeAll<Kingmaker.UI.Tooltip.TutorialWindow>()) hint.gameObject.SetActive(false);
         }
 

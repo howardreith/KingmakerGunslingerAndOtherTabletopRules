@@ -245,6 +245,12 @@ namespace KmgLoaderCompatHarness
                 main.Stats.Initiative.BaseValue = 120;
                 mount.Stats.Initiative.BaseValue = 110;
                 stage.Caster.Stats.Initiative.BaseValue = 75;
+                // KMC intentionally waits a full six seconds when it adopts a
+                // real-time encounter. Start this combat in turns so the first
+                // paired grant can be delayed before the end of the round.
+                if (game.Player.IsInCombat) throw new InvalidOperationException("combat started before the delay setup");
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
+                combat.Activate();
             }
             stage.Centre = mount.Position;
             if (scene == "mounted-switch")
@@ -272,19 +278,8 @@ namespace KmgLoaderCompatHarness
             tentacles.Own("horse combat", () => mount.CombatState.LeaveCombat());
             if (!mount.Memory.Contains(stage.Foe)) mount.Memory.Add(stage.Foe);
             if (!stage.Foe.Memory.Contains(mount)) stage.Foe.Memory.Add(mount);
-            JoinTentacleFight(stage, turns && !delay);
+            JoinTentacleFight(stage, turns, alreadyInTurns: delay);
             game.IsPaused = false;
-            if (delay)
-            {
-                // Switching modes snapshots the current waits. Let the engine
-                // distribute them first, before it starts ticking any actor.
-                var roster = new[] { main, mount, stage.Caster, stage.Foe, last };
-                yield return Until("native initiative before switching to turns", () =>
-                    roster.All(actor => actor.CombatState.Prepared), 15);
-                facts["preparedWaits"] = new JArray(roster.Select(actor => actor.GetTimeToNextTurn()));
-                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
-                combat.Activate();
-            }
             pair.Mark("roster joined");
             bool spent = scene == "mounted-spent";
             long delayedSequence = 0;
@@ -300,6 +295,7 @@ namespace KmgLoaderCompatHarness
                 {
                     foreach (var wait in PairedTurn(pair, main)) yield return wait;
                     var order = combat.SortedUnits.ToList();
+                    facts["pairedInitiative"] = (string)Member(pair.Participant, "LastInitiativeObservation");
                     facts["canDelay"] = combat.CurrentTurn.CanDelay();
                     facts["casterPosition"] = order.IndexOf(stage.Caster);
                     facts["foePosition"] = order.IndexOf(stage.Foe);
