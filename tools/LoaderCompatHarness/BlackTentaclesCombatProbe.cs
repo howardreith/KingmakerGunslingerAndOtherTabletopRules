@@ -52,12 +52,15 @@ namespace KmgLoaderCompatHarness
                 case "strikes": return TentacleScene(TentacleStrikes);
                 case "automatic": return TentacleScene(TentacleAutomatic);
                 case "ranged": return TentacleScene(TentacleRanged);
+                case "mounted-save": return MountedPersistence(false);
+                case "mounted-loaded": return MountedPersistence(true);
                 case "mounted-turn":
                 case "mounted-real":
                 case "mounted-both":
                 case "mounted-rider":
                 case "mounted-unmounted":
                 case "mounted-delay":
+                case "mounted-ordinary":
                 case "mounted-spent":
                 case "mounted-switch": return TentacleScene(TentacleMounted);
                 case "dismissal": return TentacleScene(TentacleDismissal);

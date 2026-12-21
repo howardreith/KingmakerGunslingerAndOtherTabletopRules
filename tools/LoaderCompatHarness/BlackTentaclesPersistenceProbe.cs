@@ -117,7 +117,7 @@ namespace KmgLoaderCompatHarness
 
         private static string WithoutClock(JObject state) { var copy = (JObject)state.DeepClone(); copy.Remove("clock"); return copy.ToString(Newtonsoft.Json.Formatting.None); }
 
-        private void OwnTentacleTrace()
+        private void OwnTentacleTrace(bool manual = true)
         {
             tentacles.Own("trace hooks", () =>
             {
@@ -126,8 +126,89 @@ namespace KmgLoaderCompatHarness
             });
             TentacleTrace.Install(Product(TentacleRuntime));
             object set = Product(TentacleRuntime).GetProperty("Blueprints", Any).GetValue(null, null);
-            ChooseManualEscape((BlueprintActivatableAbility)Member(set, "KeepStruggling"));
+            if (manual) ChooseManualEscape((BlueprintActivatableAbility)Member(set, "KeepStruggling"));
             Record["trace"] = TentacleTrace.Events;
+        }
+
+        private static JObject MountedSaveState(RiddenPair pair)
+        {
+            var stage = pair.Stage;
+            var horse = pair.Horse;
+            var area = stage.Fields.Single();
+            if (OnUnit(horse, stage.Held)?.SourceAreaEffectId != area.UniqueId ||
+                !horse.FreeformData.HasValue("KMG.BlackTentacles.tried.low"))
+                throw new InvalidOperationException("The saved horse needs an active grip and a prior attempt.");
+            long tried = ((long)horse.FreeformData["KMG.BlackTentacles.tried.high"] << 32) |
+                (uint)horse.FreeformData["KMG.BlackTentacles.tried.low"];
+            return new JObject
+            {
+                ["clock"] = Game.Instance.TimeController.GameTime.Ticks,
+                ["rider"] = pair.Rider.UniqueId, ["horse"] = horse.UniqueId, ["field"] = area.UniqueId,
+                ["grip"] = Generation(stage, area, horse), ["lastAttempt"] = tried,
+                ["next"] = (long)TentacleTrace.Read(stage.State(area), "NextPulse")
+            };
+        }
+
+        private IEnumerator<object> MountedPersistence(bool loaded)
+        {
+            var game = Game.Instance;
+            game.IsPaused = true;
+            var stage = SavedStage();
+            var main = stage.Main;
+            OwnTentacleTrace(manual: false);
+            if (!loaded)
+            {
+                Record["ground"] = TentacleGround(main.Position, out stage.Centre, out stage.Away);
+                main.Position = stage.Centre;
+                main.Stats.HitPoints.BaseValue = 300;
+                stage.Caster = game.EntityCreator.SpawnUnit(BlueprintRoot.Instance.DefaultPlayerCharacter,
+                    stage.Centre + stage.Away * 10.5f, Quaternion.identity, game.State.LoadedAreaState.MainState);
+                stage.Caster.Descriptor.CustomName = TentacleCast[0];
+                stage.Caster.IsBrainActive = false;
+                yield return Until("the caster to enter the area", () => stage.Caster.IsInState, 20);
+                stage.Caster.Descriptor.Stats.Intelligence.BaseValue = 20;
+                var wizard = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("ba34257984f4c41408ce1dc2004e342e");
+                Level(stage.Caster, wizard, null, 7);
+                stage.Book = stage.Caster.Descriptor.DemandSpellbook(wizard);
+                stage.Book.AddKnown(4, stage.Spell, true);
+                stage.Book.Rest();
+                if (!stage.Book.Memorize(new AbilityData(stage.Spell, stage.Book)))
+                    throw new InvalidOperationException("The mounted save fixture could not prepare Black Tentacles.");
+                game.IsPaused = false;
+                foreach (var wait in TentacleMounted(stage)) yield return wait;
+                yield break;
+            }
+
+            if (!HeldClock.Holding || game.Player.IsInCombat || stage.Caster == null || main.Descriptor.Pet == null)
+                throw new InvalidOperationException("The first frame of the mounted save was unavailable.");
+            var pair = ObservePair(stage);
+            var horse = pair.Horse = main.Descriptor.Pet;
+            var facts = pair.Facts;
+            facts["horse"] = horse.UniqueId;
+            facts["horseBlueprint"] = horse.Blueprint.AssetGuid;
+            facts["clockWasHeld"] = HeldClock.Holding;
+            var saved = MountedSaveState(pair);
+            facts["loadedHold"] = saved;
+            long tried = (long)saved["lastAttempt"];
+            ListenToPair(pair);
+            TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
+            TentacleTrace.FieldSeeds.Enqueue(Seed(10));
+            HeldClock.Holding = false;
+            yield return Running("KMC to restore the saved pair", () => pair.Attached, 12);
+            if (!pair.Attached || horse.Descriptor.Master.Value != main || horse.IsInCombat ||
+                horse.Blueprint.AssetGuid != "4016c7db400ab721ff125aef9e65e202")
+                throw new InvalidOperationException("The loaded pair was not restored in exploration.");
+            pair.Mark("restored");
+            yield return Running("one mounted retry after loading", () => pair.Checks(horse).Length > 0, 15);
+            yield return GameFrames(20);
+            pair.Mark("after retry");
+            var check = pair.Checks(horse).Single();
+            double seconds = (double)check["gameSeconds"] - TimeSpan.FromTicks(tried).TotalSeconds;
+            facts["retryAfter"] = seconds;
+            Expect(pair.Attached && !game.Player.IsInCombat && !horse.IsInCombat && pair.Checks(main).Length == 0 &&
+                seconds >= 5.999 && seconds < 7 && (int)check["Generation"] == (int)saved["grip"] &&
+                (bool)check["resolved"] && (bool)check["Success"] && !(bool)check["Automatic"] &&
+                OnUnit(horse, stage.Held) == null, "the mounted retry was early, late or for the wrong grip");
         }
 
         /// <summary>Leaves a live field in a peaceful area: one creature held, one that has broken free and stayed inside, the party outside.</summary>

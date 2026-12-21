@@ -49,6 +49,7 @@ param(
     # Explicit worktree-local references for the pinned, save-free Suggestion profile.
     [string]$SuggestionReferenceRoot,
     [string]$SuggestionCandidateProducerRoot,
+    [string]$TentacleCandidateProducerRoot,
     [switch]$HistoricalReleaseControl,
     [string]$HarnessDir,
     [string]$GameCopy = 'C:\Dev\KingmakerGunslingerLab\game-copies\loader-compat',
@@ -160,6 +161,7 @@ $session = $sessionDocument.value
 $repoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot))
 $suggestionSelected = Select-LcSuggestionRoute $sessionDocument $SuggestionReferenceRoot $SuggestionCandidateProducerRoot
 $tentacleMode = Select-LcTentacleRoute $sessionDocument $LoaderProfile $CandidateDevelopmentPurpose $suggestionSelected
+Assert-LcTentacleProducer $TentacleCandidateProducerRoot $tentacleMode $session.name
 if ($suggestionSelected -and $LoaderProfile -cne 'umm-0.31.1') {
     throw 'The two pinned Suggestion recipes require the qualified UMM 0.31.1 loader profile.'
 }
@@ -171,7 +173,8 @@ $evidence = Join-Path $script:LcEvidenceRoot $sessionId
 $profileDir = Join-Path $evidence 'profile'
 
 # Everything checkable is checked before anything is acquired.
-$admitted = Assert-LcSessionInputs $CandidateZip $HarnessDir $CandidateDevelopmentPurpose -HistoricalReleaseControl:$HistoricalReleaseControl -HistoricalReleaseVersion $HistoricalReleaseVersion -ProducerRoot $SuggestionCandidateProducerRoot
+$producerRoot = if ($TentacleCandidateProducerRoot) { $TentacleCandidateProducerRoot } else { $SuggestionCandidateProducerRoot }
+$admitted = Assert-LcSessionInputs $CandidateZip $HarnessDir $CandidateDevelopmentPurpose -HistoricalReleaseControl:$HistoricalReleaseControl -HistoricalReleaseVersion $HistoricalReleaseVersion -ProducerRoot $producerRoot
 $suggestionIntake = $null
 $tentacleIntake = $null
 try {

@@ -29,9 +29,14 @@ try {
     foreach ($exe in @((Join-Path $owner 'Kingmaker.exe'), (Join-Path $copies 'good\Kingmaker.exe'), (Join-Path $fixture 'elsewhere\Kingmaker.exe'))) { 'x' | Set-Content $exe }
     $script:LcCopiesRoot = $copies
 
-    foreach ($leaf in @('mounted','mounted-real','mounted-controls','mounted-edges','custom-spells')) {
+    foreach ($leaf in @('mounted','mounted-real','mounted-controls','mounted-edges','custom-spells',
+            'mounted-delay','mounted-ordinary','mounted-persistence')) {
         $bt = Read-LcJSONDocument (Join-Path $PSScriptRoot "sessions\black-tentacles-$leaf.json")
         $mode = Select-LcTentacleRoute $bt 'umm-0.31.1' 'bt-fix-14' $false
+        $refusal = Get-Refusal { Assert-LcTentacleProducer 'producer' $mode $bt.value.name }
+        $focused = $leaf -cin @('mounted-delay','mounted-ordinary','mounted-persistence')
+        Assert-That (($focused -and -not $refusal) -or (-not $focused -and $refusal -like '*pinned mounted*')) "tentacle-$leaf-producer"
+        Assert-That ((Get-Refusal { Assert-LcTentacleProducer 'producer' '' $bt.value.name }) -like '*pinned mounted*') "tentacle-$leaf-profile-required"
         $pins = @(Get-LcTentaclePins $mode)
         Assert-That (($pins.id -join '|') -ceq ($bt.value.ownerMods -join '|')) "tentacle-$leaf-exact-route"
         Assert-That ((Get-Refusal { Select-LcTentacleRoute $bt 'owner-0.33.0' 'bt-fix-14' $false }) -like '*pinned recipe*') "tentacle-$leaf-loader-refused"
