@@ -13,6 +13,7 @@ using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules.Abilities;
 using Kingmaker.UI.SettingsUI;
 using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
@@ -295,6 +296,7 @@ namespace KmgLoaderCompatHarness
                 Expect(pair.Paid(mount) == 0 && pair.Checks(mount).Length == 0 && mount.HasStandardAction(), "forced a companion action");
                 if (!unmounted)
                 {
+                    foreach (var wait in HeldTravel(pair, "riderHeld")) yield return wait;
                     pair.Attack();
                     yield return Running("the ridden pair's ordinary attacks", () => pair.Strikes(mount) > 0, 15);
                     pair.Mark("free horse attacked");
@@ -350,6 +352,27 @@ namespace KmgLoaderCompatHarness
                 yield return Running("rider's independent attempt", () => own != null && own.IsFinished, 15);
                 pair.Mark("rider's independent attempt");
                 Expect(pair.Paid(main) == 1 && pair.Checks(main).Length == 1 && OnUnit(main, stage.Held) == null, "rider could not pay separately");
+                // Reverse the two outcomes during a fresh activation, leaving the mount restrained.
+                foreach (var field in stage.Fields) field.ForceEnd();
+                if (combat.CurrentTurn?.Unit == main) EndTurn(combat);
+                foreach (var wait in TentacleTurn(combat, stage.Caster)) yield return wait;
+                TentacleTrace.EscapeSeeds.Enqueue(Seed(1));
+                TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
+                foreach (var wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
+                EndTurn(combat);
+                foreach (var wait in TentacleTurn(combat, main)) yield return wait;
+                yield return GameFrames(50);
+                CheckHorsePayment(pair, 1, false, true);
+                var remaining = OnUnit(mount, stage.Held);
+                Expect(remaining != null && OnUnit(main, stage.Held) != null && pair.Checks(main).Length == 1,
+                    "the second grip did not hold both independently");
+                var second = ClickBreakFree(stage, main);
+                yield return Running("rider frees only the rider", () => second != null && second.IsFinished, 15);
+                pair.Mark("rider frees only the rider");
+                Expect(pair.Paid(main) == 2 && pair.Paid(mount) == 2 && pair.Checks(main).Length == 2 &&
+                    OnUnit(main, stage.Held) == null && ReferenceEquals(remaining, OnUnit(mount, stage.Held)),
+                    "the rider's success removed or replaced the horse's grip");
+                foreach (var wait in HeldTravel(pair, "horseHeld")) yield return wait;
                 yield break;
             }
             pair.Attack();
@@ -364,6 +387,54 @@ namespace KmgLoaderCompatHarness
             CheckHorsePayment(pair, 1, true, true);
             Expect(pair.Paid(mount) == 2 && main.HasStandardAction() && !mount.HasStandardAction() && OnUnit(mount, stage.Held) == null &&
                 pair.Strikes(mount) == 0 && mount.Descriptor.State.CanMove, "no independent recovery after the second paid attempt");
+        }
+
+        // Use the game's rider selection and stock movement plus KMC's actual charge command.
+        // This is an observation of existing travel policy, not a new movement implementation.
+        private IEnumerable<object> HeldTravel(RiddenPair pair, string label)
+        {
+            var main = pair.Rider;
+            var horse = pair.Horse;
+            var stage = pair.Stage;
+            var row = new JObject();
+            pair.Facts[label] = row;
+            var start = horse.Position;
+            var seat = main.Position;
+            var selected = Game.Instance.UI.SelectionManager;
+            selected.SelectUnit(main.View, true, false, false);
+            var point = start + Vector3.Cross(Vector3.up, stage.Away) * 8f;
+            row["before"] = pair.Observe("before move");
+            ClickGroundHandler.MoveSelectedUnitsToPoint(point, false);
+            yield return GameFrames(25);
+            row["afterMove"] = pair.Observe("after move");
+            row["moveHorse"] = Vector3.Distance(horse.Position, start);
+            row["moveRider"] = Vector3.Distance(main.Position, seat);
+            var enemy = SpawnHostile(main, point);
+            enemy.IsBrainActive = false;
+            yield return Until("charge target", () => enemy.IsInState && enemy.View != null, 12);
+            var charge = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("d79eaec224a7a832e738eb81baef9d49");
+            var fact = charge == null ? null : main.Descriptor.Abilities.GetAbility(charge);
+            row["chargeGranted"] = fact != null;
+            if (fact != null)
+            {
+                selected.SelectUnit(main.View, true, false, false);
+                var input = Game.Instance.SelectedAbilityHandler;
+                row["chargeAvailable"] = fact.Data.IsAvailableForCast;
+                row["canTarget"] = fact.Data.CanTarget(new TargetWrapper(enemy));
+                input.SetAbility(fact.Data);
+                try
+                {
+                    row["selected"] = input.Ability == fact.Data;
+                    if ((bool)row["selected"]) row["click"] = input.OnClick(enemy.View.gameObject, enemy.Position, 0);
+                }
+                finally { input.DropAbility(); }
+                yield return GameFrames(25);
+            }
+            row["afterCharge"] = pair.Observe("after charge");
+            row["horseDisplacement"] = Vector3.Distance(horse.Position, start);
+            row["riderDisplacement"] = Vector3.Distance(main.Position, seat);
+            Expect(fact != null && pair.Attached && (double)row["horseDisplacement"] < 0.2 && (double)row["riderDisplacement"] < 0.2,
+                label + ": check KMC movement or charge availability");
         }
 
         private void CheckHorsePayment(RiddenPair pair, int index, bool success, bool turns)
