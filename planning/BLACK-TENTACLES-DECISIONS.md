@@ -1,6 +1,7 @@
 # Black Tentacles · implementation decisions
 
-Working record for the mission in [BLACK-TENTACLES-MISSION.md](BLACK-TENTACLES-MISSION.md). The mission is the contract.
+Working record for the [mission](BLACK-TENTACLES-MISSION.md) and its owner amendments. The playtest decisions below
+supersede the earlier real-time default, airborne exclusion and treatment of ridden mounts.
 Each decision names its basis: **source** (decompiled 2.1.7b), **domain** (repository tests), **native** (observed in the
 game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANCE.md](BLACK-TENTACLES-ACCEPTANCE.md), by the keys E01 to E33.
 
@@ -16,7 +17,8 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 
 | File in `Spells/BlackTentacles/` | Responsibility |
 |---|---|
-| `BlackTentaclesRules.cs` | Arithmetic and the escape choice. No engine types |
+| `BlackTentaclesRules.cs` | Arithmetic, the escape choice and identity of a paired activation. No engine types |
+| `MountedEscape.cs` | Optional Mounted Combat binding, automatic attack priority and admission of the mount's own escape |
 | `TentacleField.cs` | One cast's whole saved state, read and written through a string-to-integer store |
 | `TentacleEncounter.cs` | The one pass that schedules, governs and resolves every field. No engine types |
 | `BlackTentaclesRuntime.cs` | Native adapter, the per-frame pass and its clock patches |
@@ -24,7 +26,7 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 | `BlackTentaclesAccess.cs` | The startup gate, spell lists, scroll, supplier stock, another mod's version |
 | `BlackTentaclesGround.cs`, `BlackTentaclesRuntime.cs` | Storeys, walls, floors and terrain immunity |
 | `BlackTentaclesPresence.cs` | The field's edge, the aimed dismissal's mark and time, the two sounds |
-| `BlackTentaclesComponents.cs`, `BlackTentaclesBlueprints.cs`, `BlackTentaclesModule.cs` | Cast, restraint, Break Free, blueprints and late registration |
+| `BlackTentaclesComponents.cs`, `BlackTentaclesBlueprints.cs`, `BlackTentaclesModule.cs` | Cast, restraint, Escape Grapple, blueprints and late registration |
 | `TentaclePose.cs`, `TentacleMeshBuilder.cs`, `BlackTentaclesView.cs` | Original motion, mesh and view. They read rules state only |
 
 ## Findings and decisions
@@ -129,9 +131,9 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   the native grapple controller ever touches it.
 - Difficult terrain is a separate buff per field with the Ground descriptor. The hold deliberately does not carry that descriptor.
 
-### Break Free
+### Escape Grapple
 
-- **The number.** The text of the hold and of Break Free shows what the creature has to reach now, read from the field that holds it, so it
+- **The number.** The text of the hold and of Escape Grapple shows what the creature has to reach now, read from the field that holds it, so it
   changes with a takeover (a suffix on `Buff.Description`, and on the ability's text while its own tooltip is built).
 
 - The held buff grants a standard-action ability that targets only its user. The engine charges a command at the moment it acts and
@@ -157,21 +159,21 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   spent exactly the standard action. After the success the creature walked 1.607 m (E01) with its remaining movement, still inside the
   field, with no new attack. The engine placed the ability in the action bar by itself.
 - **On the action bar every time.** The engine places an ability on the bar only once per character and remembers it in the save, so after the
-  first escape Break Free would have been missing from the bar at the next hold. Right before the commands are granted, the bar is told to
-  forget that it placed them, unless a slot still shows them. This covers Break Free, its switch and the spell's own dismissal. With the
+  first escape the command would have been missing from the bar at the next hold. Right before the commands are granted, the bar is told to
+  forget that it placed them, unless a slot still shows them. This covers Escape Grapple, its switch and the spell's own dismissal. With the
   game's automatic filling of slots off, nothing is placed, as for every ability.
 - **Range.** Touch, not Personal. The engine offers its single auto-use slot to Personal abilities, and using it would replace the
-  player's own choice. Real time has a separate opt-in switch instead.
+  player's own choice. The separate real-time switch starts on at each new hold. The saved keys remain `BreakFree` and `KeepStruggling`.
 
 ### Player control, enemies and dismissal (E05)
 
-- **Attempts without actions.** Outside combat the engine charges no actions, so Break Free would be free to repeat. There each creature
+- **Attempts without actions.** Outside combat the engine charges no actions, so Escape Grapple would be free to repeat. There each creature
   gets one attempt per six seconds of game time. In combat only the action cost decides (domain: `attempts-without-actions`). The moment is
   kept with the creature, as two integers the game saves with every creature, and is removed once it is over. Kept with the field, as at first,
   a takeover, a dispel or a new cast within six seconds would have given a further free attempt (progress review, 2026-12-18).
 - **Enemy use.** A creature that can't move already has every action with an out-of-reach target rejected
   (`BlueprintAiAction.IsTargetValid`, through `AiMovementForbidden`). Seam: after `AiBrainController.SelectAction`. A held creature the
-  player does not command, with no command running or queued, uses the same Break Free command if it has the action. Any useful action
+  player does not command, with no command running or queued, uses the same Escape Grapple command if it has the action. Any useful action
   the brain finds comes first. The brain's attack action reads as unavailable when the hands could make no attack.
 - **Real time, revised after owner playtest.** The command is now `Escape Grapple`. Its switch, `Escape Grapple (Auto)`, starts
   on with each new hold. A player can opt out for that hold. It waits for any order the player gave, except walking or an attack on something out of reach, which the hold makes
@@ -189,9 +191,10 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   - *Limits.* Only fields whose saved caster reference is this caster are considered. Range is the engine's medium range. The engine has
     no separate rule for spoken dismissal, so a caster whose spellcasting is forbidden (`SpellCastingForbidden`) can't dismiss.
 
-- **Beside Call of the Wild (owner decision, 2026-12-18; E10).** That mod gives every character `Dismiss Spell` (1.14.4c-2.1, ability
-  `5b21f6f7...`), and it already ends timed areas of its user. So where that ability exists, this spell grants no command of its own, and the
-  texts name Dismiss Spell. The test is the exact ability with its own action, not the mod's name, so a field can always be dismissed.
+- **Beside Call of the Wild (owner decision, 2026-12-18, E10 and subsequent playtest).** The shared `Dismiss Spell`
+  (1.14.4c-2.1, ability `5b21f6f7...`) already ends timed areas of its user. Detection checks the precise blueprint and action.
+  Each caster who actually has that command uses it. If the blueprint exists but the caster lacks the grant,
+  the control buff manages a temporary `Dismiss Black Tentacles` until the shared command arrives or the last field ends.
   - *What stays that mod's.* Which area is taken, the cost and the range. It refuses a point where a creature stands, and where several timed
     areas of the caster overlap it takes the first in the engine's list, whichever spell made it.
   - *What this spell adds.* If that first area is one of these fields, the caster picks among all of them here as with the spell's own
@@ -231,8 +234,8 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   of loading asks `FirearmReloadHands` first and again right before it commits: Reload Firearm, auto-use, the reload inside a full attack, Gun
   Twirling's free holster and Lightning Reload. The hold is asked there before the ordinary hand rule. A refused reload spends no round, grit,
   ordnance or allowance, and shots already fired stay fired. Standing in the field without being held changes nothing.
-- **The same gate** ends a Break Free given against an earlier hold and a dismissal whose field has ended, also for nothing.
-- **When Break Free commits.** It has no animation, so the engine starts it, lets it act and charges it within one step of its command controller
+- **The same gate** ends an Escape Grapple given against an earlier hold and a dismissal whose field has ended, also for nothing.
+- **When Escape Grapple commits.** It has no animation, so the engine starts it, lets it act and charges it within one step of its command controller
   (`UnitActionController.TickCommand`): no frame and no game time lies between. The only moment in between is the notice that the command has
   started. An effect that ends the field inside that notice would have left an order that did nothing and was still charged. The gate is asked
   once more there, so such an order ends before it acts, rolls or costs anything (E13: the steps in real time and in turns, each with a valid
@@ -292,7 +295,7 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 
 ### Mounted units
 
-- **Owner decision, native integration pending.** An actively ridden mount in a Black Tentacles hold automatically uses its own
+- **Owner decision.** An actively ridden mount in a Black Tentacles hold automatically uses its own
   available standard action to attempt Escape Grapple each turn, in place of its automatic melee attack. In real time use
   the same native action budget. The rider's action, queued orders and repeat switch stay independent. When the pairing
   ends, normal companion behavior resumes. An unmounted companion does not inherit the mounted rule.
@@ -301,6 +304,17 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 - **Integration.** [Mounted Combat 0.2.22](https://github.com/howardreith/KingmakerMountedCombat/blob/v0.2.22/docs/CURRENT-SUPPORT.md#L98-L112)
   uses a shared activation. The mount has its own budget but no separate initiative turn. Verify escape can be the pair's
   first action with no rider input, including when a melee target is within reach. Older evidence did not exercise this mod.
+- **Binding (source).** The released 0.2.22 diagnostic assembly has module ID `9b0077eb-746e-4079-a63f-c25a2e83e425`.
+  The adapter checks this before accessing the private paired-turn contract. It stays inactive without that assembly
+  or with a different build. Ownership comes from the controller for each actor and the exact live relationship.
+  A pet link by itself confers nothing.
+- **Admission (source).** The field can offer one native self-targeted standard command. In turns, the rider has to own the
+  current activation and its prepared partner has to be addressable. Both KMC command gates recognize that exact
+  pending object, including during Preparing. The general command ownership predicate stays unchanged because
+  it also determines which movement orders survive. Pair and activation identities, field, hold, ability and command
+  are checked again before acting. The game charges the action. KMG never writes a rider or mount cooldown.
+- **Melee (source).** The stock attack planner leaves the held horse out of its next strike choice. A committed attack
+  finishes normally. The adapter leaves rider eligibility, selection and existing orders to the game and KMC.
   Verify travel when only the rider is held. Movement ownership alone does not establish whether a held rider can be carried.
 
 ### Overlapping fields
@@ -323,7 +337,7 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 | Registration | Built. `Main.cs` installs `BlackTentaclesModule`; on the first update after the bootstrap it registers the identities in every setting. Any failure rolls back this module's own registry only. The pinned `BlueprintBootstrap.cs` is untouched |
 | Setting | Key `black-tentacles`, read with `ReadDefaultOn` in `FeatureModuleSettingsStore`, with separate active and pending values in `FeatureModuleSettingsState` and a switch in `FeatureModuleUi`, as Turn Undead does. A missing key means on, so no schema change is needed |
 | New access | One gate, read once at startup. Off means no list entries, no scribing, no saved-market migration, and a caster check on the spell that refuses new casts from books and scrolls |
-| Existing casts | `BlackTentaclesRuntime` ticks, releases, ends and draws fields whatever the setting. Break Free and dismissal have no module check. A cast that is live at an off restart therefore keeps its deadline and every way out |
+| Existing casts | `BlackTentaclesRuntime` ticks, releases, ends and draws fields whatever the setting. Escape Grapple and dismissal have no module check. A cast that is live at an off restart therefore keeps its deadline and every way out |
 | Spell lists | `BlackTentaclesAccess.PublishLists`: the Sorcerer/Wizard and Magus lists at level 4, the matching school copies of the Wizard list, and the features that let a character choose an extra spell. Each entry is remembered; a failure takes back exactly those |
 | Optional lists | Call of the Wild 1.14.4c-2.1, bound by exact book and list identity: Bloodrager, Psychic, Spiritualist, Summoner and Witch, all at 4. Its Summoner has the unchained progression (Haste at 3, Dimension Door at 4). Arcanist archetypes inherit. A book that does not match is left alone and logged |
 | Equivalent spell | Look for the exact name, a point spell, creation of a field and a grapple action or an applied condition that blocks movement or entangles. Checking or removing a buff, or a suggestive type name, provides no evidence of applying it. Require a real path from the character screens through a spell list, offered variant or granted ability. Withdraw new casts and publication only for a match, leaving references and existing fields intact. Log other namesakes. Unknown mod components can leave two spells side by side. |
