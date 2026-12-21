@@ -1,14 +1,16 @@
 # Firearms and Eldritch Archer Ranged Spellstrike
 
-**Open on 2026-12-20.** No shot has been observed. We have no evidence that
-Call of the Wild cancels the pistol shot. Keep the original damage path.
-Adding damage on spell impact could pay twice or bypass a legitimate defense.
+**Open on 2026-12-20 EST.** The [second guarded run](REVIEW-6.md) captured
+one ordinary pistol hit for 7 physical damage. Target HP fell from 5,000 to
+4,993. A remains incomplete because the command ended with `Interrupt`.
+Neither toggle was on. No spell was cast. B–D and both follow-ups remain
+unrun. This leaves the reported Spellstrike behavior unexplained.
 
-[Review 5](REVIEW-5.md) records the first guarded native setup. The prepared
-CL 19 book, both spendable spells, party handoff and one loaded Paper
-Cartridge were confirmed. A stopped before firing. B–D and both follow-ups
-remain unrun. The revised isolation harness passed 84 offline checks.
-The [Review 2 observer and reader](REVIEW-2.md) are unchanged.
+The [first setup](REVIEW-5.md) stopped before firing. The new harness
+records action and end callbacks separately and passed 90 offline checks.
+It has yet to run in Kingmaker. The [product observer and reader](REVIEW-2.md)
+are unchanged. Keep the original damage path. Adding damage on spell impact
+could pay twice or bypass a legitimate defense.
 
 ## What the investigation established
 
@@ -83,13 +85,13 @@ were identified for the report. These controls cannot assign its cause.
 
 ## Resume with a controlled hit and retain Spell Combat for acceptance
 
-**First native setup stopped before firing.** Steam ownership and Cloud checks
-passed for the first session, which restored the registry and verified the
-owner's installation and saves. An unexpected combatant or changed turn
-stopped A. The revised harness distinguishes those failures and temporarily
-excludes bystanders from automatic combat entry. Windows denied process
-creation for that follow-up. [Reuse the validated producer](REVIEW-5.md#resume-from-the-validated-producer)
-after a new guarded preflight.
+Next, [trace A's command through completion](REVIEW-6.md#next-guarded-session).
+The second session released all 24 bystander holds and restored registry
+settings. The installation and saves were unchanged. The native damage
+trace and failed command are both retained. The revised harness needs a
+matching validated package and a fresh guarded session. Do not reclassify
+the interrupted attempt or skip A.
+
 The owner authorized a disposable copy of `KMCS_AFTER_NORMAL_012_MODONLY.zks`
 with Call of the Wild. The [new session](../../scripts/compatibility/loader-compat/sessions/firearm-spellstrike.json)
 uses that fixture only. The initial comparison omits Eldritch Scion.
@@ -121,7 +123,7 @@ no misfire and no deflection for each comparison. Retain excluded attempts.
 
 | Trial | Weapon and action | Spellstrike | Spell Combat | Native status |
 | --- | --- | --- | --- | --- |
-| A | One pistol attack | Off | Off | Loaded, stopped before firing |
+| A | One pistol attack | Off | Off | Incomplete. One hit for 7 physical damage. Command ended with Interrupt. |
 | B | Pistol with standard Snowball | On | Off | Unrun |
 | C | Stock light crossbow with standard Snowball | On | Off | Unrun |
 | D | Pistol with standard Snowball, first shot separately | On | On | Unrun |
