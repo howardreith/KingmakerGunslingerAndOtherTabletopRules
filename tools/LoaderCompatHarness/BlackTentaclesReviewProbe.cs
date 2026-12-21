@@ -497,9 +497,13 @@ namespace KmgLoaderCompatHarness
             var row = new JObject();
             Record["manticore"] = row;
             stage.Foe.Position = stage.Centre - stage.Away * 12f;
-            UnitEntityData beast = SpawnKind(stage, unit => unit.name.IndexOf("Manticore", StringComparison.OrdinalIgnoreCase) >= 0,
-                stage.Centre + stage.Away * 2.5f);
-            Expect(beast != null, "the fixture needs a native hostile Manticore");
+            // Oakenhide is a Manticore-like treant. Keep that control distinct from
+            // the ordinary enemy and never substitute a lookalike for either one.
+            bool regular = Id("scene") == "manticore-standard";
+            string guid = regular ? "da807351572c540478b703957d863e68" : "fd58705a8c7138243b83a0e96d28cb6f";
+            string name = regular ? "CR5_ManticoreStandard" : "ManticoreLairBoss";
+            UnitEntityData beast = SpawnKind(stage, unit => unit.AssetGuid == guid, stage.Centre + stage.Away * 2.5f);
+            Expect(beast != null, "the fixture needs a hostile " + name);
             if (beast == null) yield break;
             yield return Running("the Manticore", () => beast.IsInState && beast.View != null, 20);
             beast.Stats.HitPoints.BaseValue = 500;
@@ -507,6 +511,8 @@ namespace KmgLoaderCompatHarness
             row["blueprint"] = beast.Blueprint.name;
             row["guid"] = beast.Blueprint.AssetGuid;
             row["hostile"] = beast.IsEnemy(stage.Main);
+            Expect(beast.Blueprint.name == name && beast.Blueprint.AssetGuid == guid && beast.IsEnemy(stage.Main),
+                "unexpected identity or faction for " + name);
             row["terrainImmunity"] = beast.Descriptor.State.HasConditionImmunity(UnitCondition.DifficultTerrain);
             row["traits"] = new JArray(beast.Descriptor.Progression.Features.Enumerable.Where(f => f.IsTurnedOn)
                 .Select(f => f.Blueprint.name + "/" + f.Blueprint.AssetGuid));

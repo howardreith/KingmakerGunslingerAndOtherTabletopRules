@@ -75,7 +75,8 @@ namespace KmgLoaderCompatHarness
                 case "attacks": return TentacleScene(TentacleAttacks);
                 case "coincident": return TentacleScene(TentacleCoincident);
                 case "reach": return TentacleOutdoors(TentacleReach);
-                case "manticore": return TentacleScene(TentacleManticore);
+                case "manticore":
+                case "manticore-standard": return TentacleScene(TentacleManticore);
                 case "crowd": return TentacleScene(TentacleCrowd);
                 case "numbers": return TentacleScene(TentacleNumbers);
                 case "orders": return TentacleScene(TentacleOrders);

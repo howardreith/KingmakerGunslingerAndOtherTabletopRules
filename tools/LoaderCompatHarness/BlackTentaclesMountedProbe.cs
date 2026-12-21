@@ -229,15 +229,22 @@ namespace KmgLoaderCompatHarness
             main.Stats.AdditionalCMD.BaseValue += scene == "mounted-both" || scene == "mounted-rider" ? -40 : 40;
             mount.Stats.AdditionalCMD.BaseValue += scene == "mounted-rider" ? 40 : -40;
             bool delay = scene == "mounted-delay";
+            UnitEntityData last = null;
             if (delay)
             {
-                // The principal needs two later actors in the same round. Seed only
-                // initiative order, never the current turn, cost or paired grants.
+                // The last initiative can fall exactly on the round boundary, where
+                // the game ends the turn instead of delaying. Give the enemy a
+                // later neighbour and form the full roster before time advances.
+                game.IsPaused = true;
+                last = SpawnFriendly("DelayWitness", stage.Caster.Position + stage.Away * 1.8f);
+                last.IsBrainActive = false;
+                last.Stats.Initiative.BaseValue = -40;
+                yield return Until("the last actor", () => last.IsInState && last.View != null, 15);
                 int prior = main.Stats.Initiative.BaseValue;
                 tentacles.Own("rider initiative", () => main.Stats.Initiative.BaseValue = prior);
-                main.Stats.Initiative.BaseValue = 90;
-                mount.Stats.Initiative.BaseValue = 80;
-                stage.Caster.Stats.Initiative.BaseValue = 40;
+                main.Stats.Initiative.BaseValue = 120;
+                mount.Stats.Initiative.BaseValue = 110;
+                stage.Caster.Stats.Initiative.BaseValue = 75;
             }
             stage.Centre = mount.Position;
             if (scene == "mounted-switch")
@@ -246,8 +253,16 @@ namespace KmgLoaderCompatHarness
             SpawnTentacleFoe(stage);
             Record["ids"]["hostile"] = stage.Foe.UniqueId;
             stage.Foe.Stats.AdditionalCMD.BaseValue += 50;
+            if (delay) stage.Foe.Stats.Initiative.BaseValue = 35;
             yield return Until("the adjacent hostile", () => stage.Foe.IsInState && stage.Foe.View != null, 15);
             facts["range"] = Vector3.Distance(stage.Foe.Position, mount.Position);
+            if (delay)
+            {
+                main.JoinCombat();
+                last.JoinCombat();
+                if (!last.Memory.Contains(stage.Foe)) last.Memory.Add(stage.Foe);
+                if (!stage.Foe.Memory.Contains(last)) stage.Foe.Memory.Add(last);
+            }
             mount.JoinCombat();
             if (pair.Neighbour != null)
             {
@@ -262,26 +277,47 @@ namespace KmgLoaderCompatHarness
             pair.Mark("roster joined");
             bool spent = scene == "mounted-spent";
             long delayedSequence = 0;
+            int delayedRound = 0;
             if (delay)
             {
                 // CanDelayPaired requires both command containers to be empty. Ask
                 // before exposure, let the caster catch the horse during suspension,
                 // then require resumption of this very grant on a new boundary.
-                foreach (var wait in PairedTurn(pair, main)) yield return wait;
-                var principal = combat.CurrentTurn;
-                var order = combat.SortedUnits.ToList();
-                facts["canDelay"] = principal.CanDelay();
-                facts["casterPosition"] = order.IndexOf(stage.Caster);
-                facts["foePosition"] = order.IndexOf(stage.Foe);
-                facts["riderPosition"] = order.IndexOf(main);
-                facts["foeDelay"] = stage.Foe.GetTimeToNextTurn();
-                facts["roundLeft"] = combat.TimeToNextRound;
+                var opportunities = new JArray();
+                facts["opportunities"] = opportunities;
+                for (int opportunity = 0; ; opportunity++)
+                {
+                    foreach (var wait in PairedTurn(pair, main)) yield return wait;
+                    var order = combat.SortedUnits.ToList();
+                    facts["canDelay"] = combat.CurrentTurn.CanDelay();
+                    facts["casterPosition"] = order.IndexOf(stage.Caster);
+                    facts["foePosition"] = order.IndexOf(stage.Foe);
+                    facts["riderPosition"] = order.IndexOf(main);
+                    facts["foeDelay"] = stage.Foe.GetTimeToNextTurn();
+                    facts["roundLeft"] = combat.TimeToNextRound;
+                    opportunities.Add(new JObject
+                    {
+                        ["round"] = combat.RoundNumber, ["remaining"] = combat.TimeToNextRound,
+                        ["canDelay"] = (bool)facts["canDelay"],
+                        ["order"] = new JArray(order.Select(unit => new JObject
+                        {
+                            ["id"] = unit.UniqueId, ["bonus"] = unit.Stats.Initiative.ModifiedValue,
+                            ["initiative"] = unit.CombatState.Initiative, ["wait"] = unit.GetTimeToNextTurn()
+                        }))
+                    });
+                    if ((bool)facts["canDelay"] && order.IndexOf(main) >= 0 && order.IndexOf(stage.Caster) > order.IndexOf(main) &&
+                        order.IndexOf(stage.Foe) > order.IndexOf(stage.Caster) && stage.Foe.GetTimeToNextTurn() < combat.TimeToNextRound) break;
+                    if (opportunity != 0) throw new InvalidOperationException("No legal pair delay across the wizard within a round");
+                    // One empty opening turn is allowed if combat started late in
+                    // the initiative order. No field, hold or escape exists yet.
+                    pair.Mark("opening turn without a delay target");
+                    EndTurn(combat);
+                    yield return Until("leaving the opening turn", () => combat.CurrentTurn?.Unit != main, 15);
+                }
+                delayedRound = combat.RoundNumber;
                 delayedSequence = (long)Member(pair.Participant, "ActivationSequence");
-                if (!(bool)facts["canDelay"] || order.IndexOf(main) < 0 || order.IndexOf(stage.Caster) <= order.IndexOf(main) ||
-                    order.IndexOf(stage.Foe) <= order.IndexOf(stage.Caster) || stage.Foe.GetTimeToNextTurn() >= combat.TimeToNextRound)
-                    throw new InvalidOperationException("No legal pair delay across the wizard and before the round boundary");
                 pair.Mark("before delay");
-                principal.DelayInitiaive(stage.Foe);
+                combat.CurrentTurn.DelayInitiaive(stage.Foe);
                 pair.Mark("delay");
                 yield return Until("delayed turn to yield", () => combat.CurrentTurn?.Unit != main, 15);
             }
@@ -350,7 +386,8 @@ namespace KmgLoaderCompatHarness
             if (delay)
             {
                 pair.Mark("resumed");
-                Expect(delayedSequence > 0 && (long)Member(pair.Participant, "ActivationSequence") == delayedSequence,
+                Expect(combat.RoundNumber == delayedRound && delayedSequence > 0 &&
+                    (long)Member(pair.Participant, "ActivationSequence") == delayedSequence,
                     "the activation did not resume with the same grant");
             }
             if (unmounted || scene == "mounted-rider")
@@ -505,6 +542,28 @@ namespace KmgLoaderCompatHarness
             if (owner == null || ReferenceEquals(owner, first.Service)) throw new InvalidOperationException("no independent KMC admission");
             var next = new RiddenPair { Stage = stage, Service = owner, Bridge = first.Bridge, OtherRider = rider,
                 Horse = animal, Witness = first.Witness };
+            // This newly spawned companion has no authored scene hierarchy. Give
+            // its view a stable container for KMC's own sibling reservation. KMC
+            // still owns the entire attachment, restoration and dismount.
+            var body = rider.View.transform;
+            var previous = body.parent;
+            int index = body.GetSiblingIndex();
+            var container = new GameObject("TentacleSecondRider");
+            first.Facts["secondRiderAtRoot"] = previous == null;
+            tentacles.Own("second rider container", () =>
+            {
+                if (next.Attached || body.parent != container.transform || container.transform.childCount != 1)
+                    throw new InvalidOperationException("KMC did not restore the second rider's sibling slot");
+                body.SetParent(previous, true);
+                body.SetSiblingIndex(index);
+                if (container.transform.childCount != 0 || body.parent != previous)
+                    throw new InvalidOperationException("second rider container still occupied");
+                UnityEngine.Object.Destroy(container);
+                first.Facts["secondRiderRestored"] = true;
+            });
+            body.SetParent(container.transform, true);
+            if (body.GetSiblingIndex() != 0 || container.transform.childCount != 1)
+                throw new InvalidOperationException("no stable second rider sibling slot");
             var result = owner.GetType().GetMethod("MountRiderOn", Any, null,
                 new[] { typeof(UnitEntityData), typeof(UnitEntityData) }, null).Invoke(owner, new object[] { rider, animal });
             tentacles.Own("second horse combat", () => animal.CombatState.LeaveCombat());
