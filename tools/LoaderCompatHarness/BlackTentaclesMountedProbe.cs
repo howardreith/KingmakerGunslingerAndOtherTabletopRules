@@ -12,6 +12,7 @@ using Kingmaker.Items;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules.Abilities;
 using Kingmaker.UI.SettingsUI;
+using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Commands;
@@ -79,6 +80,9 @@ namespace KmgLoaderCompatHarness
                     data["cooldown"] = actor.CombatState.HasCooldownForCommand(current);
                 }
                 data["brain"] = actor.IsBrainActive;
+                data["autoUse"] = actor.AutoUseAbility?.Blueprint?.AssetGuid;
+                var toggle = actor.Descriptor.ActivatableAbilities.Enumerable.FirstOrDefault(a => ReferenceEquals(a.Blueprint, Stage.Keep));
+                data["autoEscape"] = toggle?.IsOn;
                 data["x"] = actor.Position.x;
                 data["z"] = actor.Position.z;
                 return data;
@@ -116,6 +120,7 @@ namespace KmgLoaderCompatHarness
                 row["acted"] = command.IsActed;
                 row["result"] = command.Result.ToString();
                 row["target"] = command.Target?.Unit?.UniqueId;
+                row["attack"] = command is UnitAttack && !(command is UnitAttackOfOpportunity);
                 row["escape"] = command is UnitUseAbility use && ReferenceEquals(use.Spell.Blueprint, Stage.BreakFree);
                 Orders.Add(row);
             }
@@ -231,6 +236,11 @@ namespace KmgLoaderCompatHarness
             pair.Mark("before field");
             if (pair.Attached == unmounted) throw new InvalidOperationException("Unexpected relationship entering combat.");
             pair.Witness.Clear();
+            if (!turns)
+            {
+                foreach (var wait in MountedRealTime(pair)) yield return wait;
+                yield break;
+            }
             TentacleTrace.EscapeSeeds.Enqueue(Seed(scene == "mounted-both" ? 20 : 1));
             TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
             if (spent)
@@ -302,17 +312,6 @@ namespace KmgLoaderCompatHarness
                     pair.Mark("free horse attacked");
                     Expect(pair.Strikes(mount) > 0 && OnUnit(main, stage.Held) != null && pair.Checks(main).Length == 0, "rider-only control failed");
                 }
-                yield break;
-            }
-            if (!turns)
-            {
-                pair.Attack();
-                yield return Running("two real-time mount attempts and the rider's attack",
-                    () => pair.Paid(mount) >= 2 && pair.Strikes(main) > 0, 22);
-                pair.Mark("real time");
-                CheckHorsePayment(pair, 0, false, false);
-                CheckHorsePayment(pair, 1, true, false);
-                Expect(pair.Strikes(main) > 0 && pair.Paid(main) == 0 && pair.Strikes(mount) == 0, "wrong real-time attack owner");
                 yield break;
             }
             yield return Until("observe the mount without rider input", monitor, 15);
@@ -387,6 +386,69 @@ namespace KmgLoaderCompatHarness
             CheckHorsePayment(pair, 1, true, true);
             Expect(pair.Paid(mount) == 2 && main.HasStandardAction() && !mount.HasStandardAction() && OnUnit(mount, stage.Held) == null &&
                 pair.Strikes(mount) == 0 && mount.Descriptor.State.CanMove, "no independent recovery after the second paid attempt");
+        }
+
+        private IEnumerable<object> MountedRealTime(RiddenPair pair)
+        {
+            var stage = pair.Stage;
+            var main = pair.Rider;
+            var horse = pair.Horse;
+            var autoUse = main.AutoUseAbility;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                bool both = pass == 1;
+                if (both) main.Stats.AdditionalCMD.BaseValue -= 80;
+                TentacleTrace.EscapeSeeds.Enqueue(Seed(1));
+                TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
+                int first = pair.Orders.Count;
+                int hits = pair.Strikes(main);
+                int attempts = pass * 2;
+                // Queue the rider's actual attack on pause. Leave both native budgets, the
+                // mount's brain and KMC's attack intent alone while the field takes effect.
+                Game.Instance.IsPaused = true;
+                pair.Attack();
+                pair.Mark("queued before exposure");
+                if (both) TentacleTrace.OnNewHold = (id, row) =>
+                {
+                    if (id != main.UniqueId) return;
+                    var keep = main.Descriptor.ActivatableAbilities.Enumerable.Single(a => ReferenceEquals(a.Blueprint, stage.Keep));
+                    row["beforeChoice"] = keep.IsOn;
+                    new MechanicActionBarSlotActivableAbility { Unit = main, ActivatableAbility = keep }.OnClick();
+                    row["afterChoice"] = keep.IsOn;
+                    Expect((bool)row["beforeChoice"] && !keep.IsOn, "rider could not opt out on this hold");
+                };
+                stage.Book.Rest();
+                TentacleTrace.FieldSeeds.Enqueue(Seed(10));
+                Rulebook.Trigger(new RuleCastSpell(stage.Book.GetMemorizedSpells(4).First(value =>
+                    value.Spell != null && ReferenceEquals(value.Spell.Blueprint, stage.Spell)).Spell, new TargetWrapper(stage.Centre)));
+                Game.Instance.IsPaused = false;
+                yield return FieldStarts(stage, 1);
+                pair.Mark("real-time grip");
+                TentacleTrace.OnNewHold = null;
+                Expect(OnUnit(horse, stage.Held) != null && (OnUnit(main, stage.Held) != null) == both, "wrong real-time grips");
+                yield return Running("the mount's two checks and the rider's attack",
+                    () => pair.Paid(horse) >= attempts + 2 && pair.Checks(horse).Length >= attempts + 2 &&
+                        pair.Strikes(main) > hits && OnUnit(horse, stage.Held) == null, 25);
+                pair.Mark("real-time escape");
+                CheckHorsePayment(pair, attempts, false, false);
+                CheckHorsePayment(pair, attempts + 1, true, false);
+                var orders = pair.Orders.Skip(first).ToArray();
+                var attacks = orders.Where(o => (bool)o["attack"]).ToArray(); // includes KMC's MountedPairSingleAttack
+                var prices = orders.Where(o => (string)o["actor"] == horse.UniqueId && (bool)o["escape"] && (string)o["moment"] == "paid").ToArray();
+                Expect(prices.Length == 2 && (double)prices[1]["time"] - (double)prices[0]["time"] >= 5.5 &&
+                    pair.Paid(horse) == attempts + 2 && pair.Checks(horse).Length == attempts + 2 &&
+                    pair.Paid(main) == 0 && pair.Checks(main).Length == 0 && (OnUnit(main, stage.Held) != null) == both &&
+                    ReferenceEquals(autoUse, main.AutoUseAbility), "real-time cadence, independence or rider choice changed");
+                Expect(attacks.Any(o => (string)o["actor"] == main.UniqueId && (string)o["target"] == stage.Foe.UniqueId &&
+                    (string)o["moment"] == "paid") && !attacks.Any(o => (string)o["actor"] == horse.UniqueId &&
+                    (string)o["moment"] == "start" && (int)o["mount"]["grip"] != 0), "lost the rider order or started horse melee under a grip");
+                yield return FieldsEnd(stage);
+            }
+            int prior = pair.Strikes(horse);
+            pair.Attack();
+            yield return Running("the free mount to resume ordinary melee", () => pair.Strikes(horse) > prior, 20);
+            pair.Mark("resumed ordinary melee");
+            Expect(pair.Attached && pair.Paid(horse) == 4 && pair.Checks(horse).Length == 4, "mount repeated an attempt after release");
         }
 
         // Use the game's rider selection and stock movement plus KMC's actual charge command.
