@@ -71,6 +71,8 @@ namespace KmgLoaderCompatHarness
                     ["breakFree"] = unit.Descriptor.Abilities.GetAbility(stage.BreakFree) != null, ["mayTry"] = unit.Descriptor.Abilities.GetAbility(stage.BreakFree) != null && new AbilityData(unit.Descriptor.Abilities.GetAbility(stage.BreakFree)).IsAvailableForCast,
                     ["lastAttempt"] = unit.FreeformData.HasValue("KMG.BlackTentacles.tried.low") ? (JToken)(((long)unit.FreeformData["KMG.BlackTentacles.tried.high"] << 32) | (uint)unit.FreeformData["KMG.BlackTentacles.tried.low"]) : null,
                     ["keep"] = unit.Descriptor.ActivatableAbilities.Enumerable.Any(value => ReferenceEquals(value.Blueprint, stage.Keep)),
+                    ["autoEscape"] = unit.Descriptor.ActivatableAbilities.Enumerable.SingleOrDefault(value => ReferenceEquals(value.Blueprint, stage.Keep))?.IsOn,
+                    ["autoEffect"] = OnUnit(unit, stage.Keep.Buff) != null,
                     ["dismiss"] = unit.Descriptor.Abilities.GetAbility(stage.Dismiss) != null, ["dexterity"] = unit.Stats.Dexterity.ModifiedValue, ["canMove"] = unit.Descriptor.State.CanMove,
                     ["monster"] = unit.Get<UnitPartGrappleTarget>() != null, ["buffs"] = unit.Buffs.Enumerable.Count(), ["spellsReady"] = unit.Descriptor.Spellbooks.Sum(book => book.GetMemorizedSpells(4).Count(value => value.Available && value.Spell != null)),
                     ["standardCooldown"] = Math.Round(unit.CombatState.Cooldown.StandardAction, 3), ["moveCooldown"] = Math.Round(unit.CombatState.Cooldown.MoveAction, 3), ["swiftCooldown"] = Math.Round(unit.CombatState.Cooldown.SwiftAction, 3)
@@ -181,6 +183,10 @@ namespace KmgLoaderCompatHarness
             TentacleTrace.EscapeSeeds.Enqueue(Seed(2));
             UnitUseAbility failed = ClickBreakFree(stage, cast[3]);
             yield return Until("the failed escape", () => failed == null || failed.IsFinished, 20);
+            // Keep opposite choices across the save. The second actor's last attempt also
+            // has to survive, so its enabled switch cannot grant an extra immediate check.
+            cast[1].Descriptor.ActivatableAbilities.Enumerable.Single(a => a.Blueprint == stage.Keep).IsOn = false;
+            cast[3].Descriptor.ActivatableAbilities.Enumerable.Single(a => a.Blueprint == stage.Keep).IsOn = true;
             stage.Book.Rest(); // the spell stands prepared again for the loaded games
             // Two kinds of scroll the player keeps: one on the main character's belt and two in the common inventory. The belt has to
             // be a party member's: the game writes the party and its bag into one file, and creatures of the area into another. The
@@ -202,6 +208,10 @@ namespace KmgLoaderCompatHarness
             JObject state = TentacleState(stage);
             Record["persistence"] = state;
             tentacleSaved = state;
+            Expect((bool?)state["units"]["Tentacle Captive"]["autoEscape"] == false &&
+                !(bool)state["units"]["Tentacle Captive"]["autoEffect"] &&
+                (bool?)state["units"]["Tentacle Twice"]["autoEscape"] == true &&
+                (bool)state["units"]["Tentacle Twice"]["autoEffect"], "the two escape choices were not distinct before saving");
             Expect((bool)state["units"]["Tentacle Twice"]["held"] && (bool)state["units"]["Tentacle Twice"]["monster"] && (int)state["units"]["Tentacle Wizard"]["spellsReady"] > 0, "the fixture needs a creature held twice, and a prepared spell");
             Expect((bool)state["units"]["Tentacle Captive"]["mayTry"] && !(bool)state["units"]["Tentacle Twice"]["mayTry"] && state["units"]["Tentacle Twice"]["lastAttempt"].Type == JTokenType.Integer, "the fixture needs one creature that may try to escape and one that has just failed");
             Expect(stage.Fields.Length == 1 && OnUnit(cast[1], stage.Held) != null && OnUnit(cast[2], stage.Held) == null, "the fixture needs one held and one escaped creature");
