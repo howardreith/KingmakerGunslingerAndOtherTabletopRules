@@ -1,0 +1,66 @@
+{
+  "session": "20261221T030018Z-umm-0.31.1-black-tentacles-mounted",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "45fd4cb9bde76cb5902e334dea70287c84757d0c7bd9427862d249320c3c33a0",
+  "observer": "9c85c8f3f7da787ac96d1b5875e901e0776bcf79",
+  "manifest": "fa2916abf00dfd4c48b7efb9a5b42134c11297e67af5d706cb36f143061370a0",
+  "summary": "5122a6a3e2512c80cc3e4a00a28c3365767fa19780056892a0d56e5f060bdd72",
+  "lease": "3518b8365e2ea666c41ba35dddbfeae55ba09c82aabed1f9c46b821b1bd41417",
+  "status": "FAIL",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-mounted-turn",
+      "verdict": "FAIL",
+      "providers": [
+        {
+          "id": "KingmakerMountedCombat",
+          "version": "0.2.22",
+          "assemblyFile": "KingmakerMountedCombat.dll",
+          "sha256": "ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074",
+          "mvid": "9b0077eb-746e-4079-a63f-c25a2e83e425",
+          "active": true
+        }
+      ],
+      "identity": "7f9bdd531fe78d5e4944d87cf4462846e9b866a9f6c6898b0205f3b5a009509c",
+      "observation": "3b1c8d53ba6dc86add004b42366010ff28d9a79389bc27bd6bf874360fae2725",
+      "steps": [
+        "kmgDeedLifecycle[black-tentacles-mounted-turn](blackTentaclesCombat)"
+      ],
+      "seconds": 147,
+      "isolated": true,
+      "pair": {
+        "adapter": true,
+        "size": "Medium",
+        "riderBrain": true,
+        "EnableUnsafeMovementExperiment": true,
+        "EnablePairedActivation": true,
+        "EnablePairedCommandScheduler": false,
+        "EnableUnifiedMountedTurn": false,
+        "horseBlueprint": "4016c7db400ab721ff125aef9e65e202",
+        "exploration": true,
+        "admitted": true,
+        "range": 1.49999976,
+        "generation": 2,
+        "horseBrain": true
+      },
+      "finding": "Mounted during exploration. Wizard turn timed out before the cast. No paired escape or payment observed."
+    }
+  ],
+  "secondsFromLog": 172.5,
+  "mods": {
+    "KingmakerMountedCombat": "0.2.22"
+  },
+  "loader": "umm-0.31.1"
+}

@@ -4,6 +4,46 @@ Outcomes are defined in Section 10 of the [mission](BLACK-TENTACLES-MISSION.md).
 been observed; "D1 only" names a branch that rests on the domain tests alone. The
 evidence column says where each claim comes from, and the last column what it does not cover.
 
+## Owner playtest follow-up
+
+Round 11 accepted the source archived at `b0225caa5`. The subsequent
+[Alpha 1](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/releases/tag/v0.0.215-black-tentacles-alpha.1)
+used `bt-fix-13`. Keep those results with that build. Two further owner messages changed the real-time default,
+flight and mounted behavior and called for a working shared dismissal with CowWithHat. The earlier off-by-default
+switch in E05 and airborne exclusion in E08 and E12 are historical. No altitude or Kingmaker Flight integration is planned here.
+
+### Development build after playtest
+
+Kingmaker 2.1.7b, UMM 0.31.1 and Harmony12. The focused `black-tentacles` gate compiled production in 20.6 s
+and ran 17 domain tests in 6 s. `Build-Local.ps1 -DevelopmentPurpose bt-fix-14 -DevelopmentTestFilter 'black-tentacles;loader.production-dll'`
+used pinned game and loader references and took 360.5 s. The selected log records 18 selections out of 3,480,
+zero failures and one loader check deferred until compilation. That check passed on the exact compiler output.
+Package validation and the runtime identity records independently
+bind the DLL to its producer. The harness runs separately from the package.
+
+| bt-fix-14 | Identity |
+|---|---|
+| Producer | `e5d91adaee866ce54454105b60d852ed192426ab` |
+| ZIP SHA-256 | `324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569` |
+| DLL SHA-256 | `a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7` |
+| Development receipt SHA-256 | `a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876` |
+
+### Forming the pair
+
+The isolated profile loads the released [Mounted Combat 0.2.22 diagnostic](https://github.com/howardreith/KingmakerMountedCombat/releases/tag/v0.2.22).
+Paired activation and the movement experiment were enabled. The optional paired command scheduler and legacy unified turn were off.
+Only KMG, KMC and the observer were active. Both runs used fresh processes and completed restoration. Steam Cloud was
+disabled for App 640820, all 95 protected saves and the installation were unchanged, registry verification passed
+and each lease completed without recovery.
+
+| Record | Observer | Process / including restoration | Result |
+|---|---|---|---|
+| [E34a](../docs/evidence/black-tentacles/mounted-admission.json) | `e5d91adae` | 83 / 104.6 s | FAIL. The nearby hostile had opened combat. KMC refused the exploration mount request. |
+| [E34b](../docs/evidence/black-tentacles/mounted-turn-wait.json) | `9c85c8f3f` | 147 / 172.5 s | FAIL. Mounting before spawning the foe succeeded. No usable wizard turn arrived before timeout. |
+
+E34b confirmed an attached horse with both brains active and a hostile 1.5 m away. Neither run reached a grapple.
+The next observer joins the entire combat roster before activating turns and records transitions including the UI wait.
+
 ## Fresh orders during a hold
 
 Round 10 verified R9-F1 on `1b2ee12d6` and reopened BT09 and BT36. E26 reproduced both fresh-order
@@ -450,6 +490,9 @@ not, so a hold on one of those ends with no release event in the trace.
 
 ## Viewing guide
 
+The older recordings use the original escape labels. They cannot demonstrate the new switch default, revised flight
+rule, mounted actions or CowWithHat compatibility. Sound and visual judgments remain with the owner.
+
 Start with the [ten stills](../docs/evidence/black-tentacles/stills.jpg). The clips below are silent, 1280 × 720 at
 30 fps. All nine clips and the stills come from the `bt-fix-8` sessions in the round 8 index. The correction keeps
 the palette, motion and icon artwork. Check repeat at playing size and listen to the sounds in game.
@@ -470,7 +513,7 @@ For an owner playtest, use the [player guide](../docs/BLACK-TENTACLES.md). Try t
 and enemy in range. Compare the escape DC before and after a stronger cast. In real time the repeat switch starts off.
 Listen for the opening and contact sounds in game. Visual and audio approval remain with the owner.
 
-## Coverage
+## Coverage through round 11
 
 The first final review (round 6, findings R6-F1 to R6-F15) had reopened 27 of these rows. The second (round 7) confirmed eight of those
 corrections and reopened BT06, BT08, BT09, BT13, BT20, BT21, BT27, BT28, BT30 and BT36. Round 9 reopened BT09 and BT36 for the dual-pistol case. Round 10 reopened the same rows for fresh orders. The evidence for each repair is listed below.
@@ -515,7 +558,7 @@ The session descriptions and records identify the fixture setup. The last column
 | BT35 | Isolation and performance | passed | E08 measured 0.019, 1.249 and 4.0 ms per frame with zero, one and three fields among 27 creatures. After both three and eight casts, two reusable textures remained cached and counts of meshes, materials, objects and views returned to zero. The drawing check found no change to gameplay RNG. E12 measured 3.137 ms with 25 held. | One machine. Figures are the spell's own work only |
 | BT36 | Compatibility and restoration | passed | E10 adds Call of the Wild alone. E11 runs the twelve listed mods. E12 checks firearm neighbors and E09 checks alternate publication. E03 covers restoration through round 8. E15–E21 and E22a–E25 include the subsequent restored failures and passes. E23–E25 cover seven launches on the corrected build including the twelve-mod stack. E19 and E24 repeat timed attacks and list checks with the installed mod set. E26a–E29 add two restored failures and seven passing launches on the R10-F1 correction, including the twelve-mod stack. E30 adds a restored failure and E31–E33 seven passing launches on the final package. | Kingmaker Flight and Mounted Combat were not run together with it |
 
-## Owner handoff
+## Historical handoff before playtest
 
 | Conclusion | State |
 |---|---|
