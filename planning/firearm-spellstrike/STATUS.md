@@ -1,17 +1,18 @@
 # Firearms and Eldritch Archer Ranged Spellstrike
 
-**Open on 2026-12-20 EST.** The [second guarded run](REVIEW-6.md) captured
-one ordinary pistol hit for 7 physical damage. Target HP fell from 5,000 to
-4,993. A remains incomplete because the command ended with `Interrupt`.
-Neither toggle was on. No spell was cast. B–D and both follow-ups remain
-unrun. This leaves the reported Spellstrike behavior unexplained.
+**Open on 2026-12-20 EST.** The [third guarded run](RUN-3.md) recorded
+one ordinary pistol hit for 2 physical damage. The action returned Success.
+Damage completed before `UnitAttack.OnTick` interrupted the command.
+The caller is known, but the reported offset does not identify the branch.
+**A is incomplete.** Neither toggle was on. No spell was cast. B–D and
+both follow-ups remain unrun.
 
-The [first setup](REVIEW-5.md) stopped before firing. The [Review 7
-fixture](REVIEW-7.md) requires the initiating ability and its matching
-weapon command to succeed. It passed 106 offline checks and has yet to run
-in Kingmaker. The [product observer and reader](REVIEW-2.md) are unchanged.
-Keep the original damage path. Adding damage on spell impact could pay
-twice or bypass a legitimate defense.
+The [first setup](REVIEW-5.md) stopped before firing. The [second run](REVIEW-6.md)
+recorded 7 physical damage and an interruption with no caller information.
+The [Review 7 fixture](REVIEW-7.md) passed 106 offline checks. The third
+run exercised its directly issued attack path. The separate spell and
+weapon command checks still need native coverage. Keep the original damage
+path. Adding damage on spell impact could pay twice or bypass a defense.
 
 ## What the investigation established
 
@@ -86,13 +87,11 @@ were identified for the report. These controls cannot assign its cause.
 
 ## Resume with a controlled hit and retain Spell Combat for acceptance
 
-Next, [use the corrected fixture](REVIEW-7.md#next-guarded-session) to
-trace A's command through completion.
-The second session released all 24 bystander holds and restored registry
-settings. The installation and saves were unchanged. The native damage
-trace and failed command are both retained. The revised harness needs a
-matching validated package and a fresh guarded session. Do not reclassify
-the interrupted attempt or skip A.
+Next, [distinguish the two native interrupt sites](RUN-3.md#remaining-question)
+on A before another comparison. Keep the failed command and damage evidence
+together. Do not reclassify the attempt, skip A or repeat the unchanged
+session. The third session released all 24 bystander holds and restored
+registry settings. The installation and saves were unchanged.
 
 The owner authorized a disposable copy of `KMCS_AFTER_NORMAL_012_MODONLY.zks`
 with Call of the Wild. The [new session](../../scripts/compatibility/loader-compat/sessions/firearm-spellstrike.json)
@@ -132,7 +131,7 @@ no misfire and no deflection for each comparison. Retain excluded attempts.
 
 | Trial | Weapon and action | Spellstrike | Spell Combat | Native status |
 | --- | --- | --- | --- | --- |
-| A | One pistol attack | Off | Off | Incomplete. One hit for 7 physical damage. Command ended with Interrupt. |
+| A | One pistol attack | Off | Off | Incomplete. Separate hits for 7 and 2 physical damage in two sessions. Both commands ended with Interrupt. |
 | B | Pistol with standard Snowball | On | Off | Unrun |
 | C | Stock light crossbow with standard Snowball | On | Off | Unrun |
 | D | Pistol with standard Snowball, first shot separately | On | On | Unrun |
