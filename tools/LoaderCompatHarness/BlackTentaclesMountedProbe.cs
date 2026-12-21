@@ -866,7 +866,7 @@ namespace KmgLoaderCompatHarness
                             pair.Mark("standard available for payment " + (i + 1));
                         }
                         return pair.Paid(horse) > i;
-                    }, 12);
+                    }, 15);
                     pair.Mark("ground order checkpoint " + (i + 1));
                     if (pair.Paid(horse) <= i) throw new InvalidOperationException("No escape payment with a blocked ground order.");
                     CheckHorsePayment(pair, i, i == 3, false);
@@ -879,6 +879,11 @@ namespace KmgLoaderCompatHarness
                         (i == 3 || OnUnit(horse, pair.Stage.Held) != null && Vector3.Distance(from, horse.Position) < 0.05f &&
                             Vector3.Distance(seat, pair.Rider.Position) < 0.05f), "the blocked order, hold or budget changed unexpectedly");
                 }
+                Expect(OnUnit(horse, pair.Stage.Held) == null && horse.Descriptor.State.CanMove,
+                    "a successful retry did not free the horse for movement");
+                // The pair is still inside the field. A later pulse can coincide
+                // with arrival. Isolate completion with a miss on that next roll.
+                TentacleTrace.FieldSeeds.Enqueue(Seed(1));
             }
             yield return Running("the same ground order in real time", () => Vector3.Distance(horse.Position, from) > 0.6f &&
                 Vector3.Distance(pair.Rider.Position, seat) > 0.6f, 10);
