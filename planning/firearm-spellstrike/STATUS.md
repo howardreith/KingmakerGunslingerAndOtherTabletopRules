@@ -1,18 +1,19 @@
 # Firearms and Eldritch Archer Ranged Spellstrike
 
-**Open on 2026-12-20 EST.** The [third guarded run](RUN-3.md) recorded
-one ordinary pistol hit for 2 physical damage. The action returned Success.
-Damage completed before `UnitAttack.OnTick` interrupted the command.
-The caller is known, but the reported offset does not identify the branch.
-**A is incomplete.** Neither toggle was on. No spell was cast. B–D and
-both follow-ups remain unrun.
+**Not reproduced in the unstacked control, 2026-12-20 EST.**
+Both [native spell trials](SPELL-TRIALS.md) produced a noncritical first
+pistol hit and separate spell damage with both toggles enabled. The
+pistol dealt 5 physical damage alongside 69 fire from Scorching Ray,
+and 1 physical alongside 29 cold from Snowball. Each HP change matched
+its own damage event. The Scorching Ray weapon command ended with
+Interrupt after all damage.
+Both Snowball commands succeeded.
 
-The [first setup](REVIEW-5.md) stopped before firing. The [second run](REVIEW-6.md)
-recorded 7 physical damage and an interruption with no caller information.
-The [Review 7 fixture](REVIEW-7.md) passed 106 offline checks. The third
-run exercised its directly issued attack path. The separate spell and
-weapon command checks still need native coverage. Keep the original damage
-path. Adding damage on spell impact could pay twice or bypass a defense.
+The reporter's Eldritch Scion stack and target remain unverified.
+Keep the gameplay report open and the diagnostic PR in draft. No
+supplemental damage is justified. The earlier [first setup](REVIEW-5.md)
+and two interrupted ordinary attacks ([7 HP](REVIEW-6.md), [2 HP](RUN-3.md))
+retain their original outcomes.
 
 ## What the investigation established
 
@@ -87,11 +88,11 @@ were identified for the report. These controls cannot assign its cause.
 
 ## Resume with a controlled hit and retain Spell Combat for acceptance
 
-Next, [distinguish the two native interrupt sites](RUN-3.md#remaining-question)
-on A before another comparison. Keep the failed command and damage evidence
-together. Do not reclassify the attempt, skip A or repeat the unchanged
-session. The third session released all 24 bystander holds and restored
-registry settings. The installation and saves were unchanged.
+The owner authorized independent spell trials without requiring A to
+finish successfully. The earlier A–D sequence remains documented below.
+No further ordinary attack or interrupt tracing is planned. For a closer
+comparison the useful additional evidence would be the stacking provider
+and version, enemy and a reproducible save or log.
 
 The owner authorized a disposable copy of `KMCS_AFTER_NORMAL_012_MODONLY.zks`
 with Call of the Wild. The [new session](../../scripts/compatibility/loader-compat/sessions/firearm-spellstrike.json)
@@ -134,10 +135,11 @@ no misfire and no deflection for each comparison. Retain excluded attempts.
 | A | One pistol attack | Off | Off | Incomplete. Separate hits for 7 and 2 physical damage in two sessions. Both commands ended with Interrupt. |
 | B | Pistol with standard Snowball | On | Off | Unrun |
 | C | Stock light crossbow with standard Snowball | On | Off | Unrun |
-| D | Pistol with standard Snowball, first shot separately | On | On | Unrun |
+| D | Pistol with standard Snowball, first shot separately | On | On | Independent session passed. Both damage events confirmed. |
+| D-ray | Pistol with Scorching Ray, each projectile separately | On | On | All damage confirmed. Weapon command interrupted after delivery. |
 
-B is a useful first diagnostic. Complete A and C even if B fails. A must
-show positive physical damage. B and C each need one resolved weapon event
+If missing damage is observed, B and C can isolate the weapon or toggle
+dependency. B and C each need one resolved weapon event
 with positive physical damage and separate positive Snowball damage. D must
 demonstrate that same delivery on the **first spell-carrying attack** with
 both toggles enabled. Record each planned and actual attack, reload and
