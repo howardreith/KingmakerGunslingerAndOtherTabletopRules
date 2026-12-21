@@ -3,11 +3,11 @@
 Working record for the [mission](BLACK-TENTACLES-MISSION.md) and its owner amendments. The playtest decisions below
 supersede the earlier real-time default, airborne exclusion and treatment of ridden mounts.
 Each decision names its basis: **source** (decompiled 2.1.7b), **domain** (repository tests), **native** (observed in the
-game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANCE.md](BLACK-TENTACLES-ACCEPTANCE.md), by the keys E01 to E33.
+game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANCE.md](BLACK-TENTACLES-ACCEPTANCE.md), including the [mounted follow-up](BLACK-TENTACLES-ACCEPTANCE.md#mounted-combat-compatibility).
 
 | Context | Observed value |
 |---|---|
-| Branch, PR, base | `codex/black-tentacles`, draft PR #301, `origin/master` 54e396dac (v0.0.215) |
+| Branch, PR, base | `codex/black-tentacles`, draft PR #301, merge base 54e396dac (v0.0.215), target `master` at 76f508d95 when reopened |
 | Review | Enrollment `kmg-codex-black-tentacles-20261217221020-1171`, plan `black-tentacles`. `phase-0-1` passed in round 5; now `final` |
 | Game and loader | Kingmaker 2.1.7b, pinned UMM 0.31.1 with Harmony12 1.2.0.1 references |
 | Collisions | No symbol, key or file for this spell at the base commit; the review workflow guide mentions the mission. No competing spell in the sixteen installed mods (search scope below). No earlier branch, PR or enrollment for this spell. The GUIDs were checked against all 8,013 ledger rows; registration refuses a GUID already in the library |
@@ -309,9 +309,11 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 - **Integration.** [Mounted Combat 0.2.22](https://github.com/howardreith/KingmakerMountedCombat/blob/v0.2.22/docs/CURRENT-SUPPORT.md#L98-L112)
   uses a shared activation. The mount has its own budget and no separate initiative turn. E35 verifies that its escape can
   be the pair's first action with no rider input, even with a melee target 1.5 m away and automatic end of turn enabled.
-- **Binding (source).** The released 0.2.22 diagnostic assembly has module ID `9b0077eb-746e-4079-a63f-c25a2e83e425`.
-  The adapter checks this before accessing the private paired-turn contract. It stays inactive without that assembly
-  or with a different build. Ownership comes from the controller for each actor and the exact live relationship.
+- **Binding (source).** [0.2.23](https://github.com/howardreith/KingmakerMountedCombat/releases/tag/v0.2.23)
+  and [0.2.22](https://github.com/howardreith/KingmakerMountedCombat/releases/tag/v0.2.22) both report assembly
+  version 0.1.0.0. Match each release diagnostic’s module ID to its own DLL SHA-256 before installing the hooks.
+  The adapter stays inactive for an absent, ambiguous or unfamiliar assembly. The startup log identifies the
+  accepted release and module. Ownership comes from the controller for each actor and the exact live relationship.
   A pet link by itself confers nothing.
 - **Admission (source).** The field can offer one native self-targeted standard command. In turns, the rider has to own the
   current activation and its prepared partner has to be addressable. Both KMC command gates recognize that exact
@@ -326,12 +328,16 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   against both displayed movement allowances. Even before a spell, KMC refused it with an unprepared
   movement allocation. The rider's CanMove alone does not explain that refusal. We could verify
   actual movement after escape in real time. We could not demonstrate it during the shared turn.
+  [E58 and E59](BLACK-TENTACLES-ACCEPTANCE.md#shared-turn-movement-remains-unverified) repeat that comparison
+  with both releases and record each actor's budget and CanMove flag.
 - **Pending ground order.** A real-time ground click can leave the horse with a player-issued Move
   it cannot start while held. Waiting for that move starved the next escape in E48h. By default
   Kingmaker 2.1.7b clears Move when admitting Standard. For the tracked escape beside that exact
   blocked move, use the native Run path with the queue preserved and paired interruption disabled.
   The rider's original order can then finish after release, as observed in
-  [E51b](BLACK-TENTACLES-ACCEPTANCE.md#escape-with-a-ground-order-pending). Travel, dismounting and
+  [E51b](BLACK-TENTACLES-ACCEPTANCE.md#escape-with-a-ground-order-pending) and independently of the
+  turn-based movement result in [E58b and E59b](BLACK-TENTACLES-ACCEPTANCE.md#action-and-order-ownership).
+  Travel, dismounting and
   attack selection remain Mounted Combat responsibilities.
 
 ### Overlapping fields
@@ -507,6 +513,9 @@ and [Section 12 handoff](BLACK-TENTACLES-ACCEPTANCE.md#current-handoff-under-sec
 E34–E48 cover `bt-fix-14` and the blocked ground order. E49–E56 verify the correction on `bt-fix-15`.
 E57 addresses the fallback wording on `bt-fix-16`. The round 12 follow-up retains the shared-turn travel
 limitation and separates mechanical completion from the owner's visual review.
+Round 13 accepted that scope and archived it at `3b9cc0651`. The next amendment adds
+[the two-release comparison](BLACK-TENTACLES-ACCEPTANCE.md#mounted-combat-compatibility) on `bt-fix-17`.
+R13-F1 now points to E08 for combat end and E04 for the near-expiry mode switch.
 See the controller's latest verdict and archive
 on [draft #301](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/301).
 The owner retains presentation and release decisions.

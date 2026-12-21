@@ -1,0 +1,76 @@
+{
+  "source": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+  "package": "45525abad5872e0448dc2a77a3efb243c969e99888112612896233c773372010",
+  "dll": "2dd1090f6f51e45c0e3380bc85d9e61514f96db80e4fab7c4e77a3e626fc638f",
+  "mvid": "eb84150b-8ae4-451a-b151-0f8604f8d67e",
+  "receipt": "f53b0f8df8852192b4a475ad3ec6e00d37cc3a5eff95ec56b04f84cbdaec88e1",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "3484cedb62a5b7213ad5e7c8232384dc60f287e2c10a89f332686bb9350e708a",
+  "observer": "11351d71d28a9ac1af7c83eac77295b126d2c3e6",
+  "manifest": "f44997765b1875cde5273de0ce9e328fb45ff71dba3c5891cec30c65ba7a45f8",
+  "summary": "d4849560e15bfe6cf07ebbd837032a83fca533fac399b376ca9b02ed267efead",
+  "lease": "52ecff9da8536d1638a2c43e115828977c6098a74c40776868d0cd019622385e",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "id": "E60",
+  "seconds": 138.3,
+  "mods": [
+    "KingmakerGunslinger",
+    "KmgLoaderCompatHarness"
+  ],
+  "launch": {
+    "label": "01-black-tentacles-numbers",
+    "verdict": "PASS",
+    "identity": "ae647fadc3260f4300dd8477003c48c857294b2b9fec37969c6b915c4f1c7836",
+    "observation": "f38c1384f1aa47468ca5a30b9493bc302d2d8910da1a428f8565353c74c7562c"
+  },
+  "gameSeconds": 115,
+  "numbers": {
+    "level7": {
+      "heldStatus": 22,
+      "actionBarSlotFound": true,
+      "tooltip": "Spend a standard action to try to break a grapple. Against Black Tentacles, you need at least 15 + the spell's caster level on a grapple check or a Mobility check, whichever gives you the better chance. Success frees you from this grapple. The ground remains difficult terrain. While riding, you and your mount must both be free before you can ride away.\n<b>You need 22 or more now.</b>",
+      "breakFreeTooltip": 22,
+      "attempt": 22
+    },
+    "takeoverAtLevel9": {
+      "heldStatus": 24,
+      "actionBarSlotFound": true,
+      "tooltip": "Spend a standard action to try to break a grapple. Against Black Tentacles, you need at least 15 + the spell's caster level on a grapple check or a Mobility check, whichever gives you the better chance. Success frees you from this grapple. The ground remains difficult terrain. While riding, you and your mount must both be free before you can ride away.\n<b>You need 24 or more now.</b>",
+      "breakFreeTooltip": 24,
+      "attempt": 24
+    },
+    "twoAtOnce": {
+      "ally": 22,
+      "foe": 24,
+      "tooltip": "Spend a standard action to try to break a grapple. Against Black Tentacles, you need at least 15 + the spell's caster level on a grapple check or a Mobility check, whichever gives you the better chance. Success frees you from this grapple. The ground remains difficult terrain. While riding, you and your mount must both be free before you can ride away.\n<b>You need 22 or more now.</b>",
+      "allysTooltip": 22
+    },
+    "onTheBarEachTime": [
+      {
+        "breakFree": 1,
+        "keepBreakingFree": 1,
+        "dismiss": 1,
+        "afterwards": 0
+      },
+      {
+        "breakFree": 1,
+        "keepBreakingFree": 1,
+        "dismiss": 1,
+        "afterwards": 0
+      },
+      {
+        "breakFree": 1,
+        "keepBreakingFree": 1,
+        "dismiss": 1,
+        "afterwards": 0
+      }
+    ]
+  }
+}
