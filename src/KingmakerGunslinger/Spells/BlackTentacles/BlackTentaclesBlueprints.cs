@@ -61,7 +61,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             set.Dismiss = registry.Register(Prefix + "Dismiss", () => CreateDismiss(dismissal));
             set.Control = registry.Register(Prefix + "Control", () => Buff("Control", "Black Tentacles",
                 "Your Black Tentacles are still out. This shows when the last of them ends. Use " + command + " to end one sooner.",
-                icon, shared ? Array.Empty<BlueprintComponent>() : new BlueprintComponent[] { Grant(set.Dismiss) }));
+                icon, shared ? (BlueprintComponent)Component<BlackTentaclesFallback>() : Grant(set.Dismiss)));
             set.Held = registry.Register(Prefix + "Held", () => Buff("Held", "Held by Black Tentacles",
                 "You can't move, use two-handed weapons, reload a firearm, fight with two weapons or make attacks of opportunity. Casting a spell takes a " +
                 "concentration check (DC 15 + the tentacles' caster level + the spell's level). You take -4 Dexterity and -2 on attack rolls and on combat " +

@@ -57,6 +57,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 s_context.Logger.Info("black-tentacles", "initialize.complete", "registered=" + registry.RegisteredCount + ";dismissal=" +
                     (BlackTentaclesControl.SharedDismissal == null ? "own" : "Dismiss Spell of Call of the Wild"));
                 BlackTentaclesAccess.Publish(s_context, library, BlackTentaclesRuntime.Blueprints);
+                MountedEscape.Install(s_context);
             }
             catch (Exception exception)
             {

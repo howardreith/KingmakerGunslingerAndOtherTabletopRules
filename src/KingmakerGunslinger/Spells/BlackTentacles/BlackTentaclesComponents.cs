@@ -7,6 +7,7 @@ using Kingmaker.EntitySystem.Entities;
 using Kingmaker.PubSubSystem;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
+using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components.Base;
@@ -71,6 +72,18 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         public override void OnFactDeactivate()
         {
             if (Owner != null) BlackTentaclesRuntime.CancelStruggles(Owner.Unit);
+        }
+    }
+
+    /// <summary>With a shared dismissal installed, only casters who lack that grant need a local one.</summary>
+    [Serializable]
+    public sealed class BlackTentaclesFallback : BuffLogic
+    {
+        public override void OnFactDeactivate()
+        {
+            var set = BlackTentaclesRuntime.Blueprints;
+            if (Owner != null && set != null && Owner.Abilities.GetAbility(set.Dismiss) != null)
+                Owner.RemoveFact(set.Dismiss);
         }
     }
 

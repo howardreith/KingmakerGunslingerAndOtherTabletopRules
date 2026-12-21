@@ -310,6 +310,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal static void CancelStruggles(UnitEntityData unit)
         {
             if (unit == null || unit.Commands == null || Blueprints == null) return;
+            MountedEscape.Forget(unit);
             Func<UnitCommand, bool> stale = command =>
             {
                 var use = command as UnitUseAbility;
@@ -528,14 +529,25 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                             if (!Ended(field) && field.Deadline > Now && BlackTentaclesControl.Owns(unit, _areas[field.Id])) end = Math.Max(end, field.Deadline);
                     Buff shown = unit.Buffs.Enumerable.FirstOrDefault(buff => ReferenceEquals(buff.Blueprint, Blueprints.Control));
                     // A save can come from a game with or without Call of the Wild. Its "Dismiss Spell" replaces this spell's own command.
-                    bool own = unit.Descriptor.Abilities.GetAbility(Blueprints.Dismiss) != null, wanted = end != 0 && BlackTentaclesControl.SharedDismissal == null;
-                    if (own && BlackTentaclesControl.SharedDismissal != null) unit.Descriptor.RemoveFact(Blueprints.Dismiss);
-                    if (shown != null && end != 0 && (own || !wanted) && Math.Abs(shown.EndTime.Ticks - end) < TimeSpan.TicksPerSecond) continue;
-                    if (shown != null) shown.Remove();
-                    if (end == 0) continue;
-                    if (wanted) BlackTentaclesControl.OfferAgain(unit, Blueprints.Dismiss, null);
-                    shown = unit.Descriptor.AddBuff(Blueprints.Control, unit, TimeSpan.FromTicks(end - Now));
-                    if (shown != null) shown.IsNotDispelable = true;
+                    var shared = BlackTentaclesControl.SharedDismissal;
+                    bool own = unit.Descriptor.Abilities.GetAbility(Blueprints.Dismiss) != null;
+                    bool wanted = end != 0 && (shared == null || unit.Descriptor.Abilities.GetAbility(shared) == null);
+                    if (own && !wanted) unit.Descriptor.RemoveFact(Blueprints.Dismiss);
+                    if (end == 0) { if (shown != null) shown.Remove(); continue; }
+                    if (shown == null || Math.Abs(shown.EndTime.Ticks - end) >= TimeSpan.TicksPerSecond || shared == null && !own)
+                    {
+                        if (shown != null) shown.Remove();
+                        if (wanted) BlackTentaclesControl.OfferAgain(unit, Blueprints.Dismiss, null);
+                        shown = unit.Descriptor.AddBuff(Blueprints.Control, unit, TimeSpan.FromTicks(end - Now));
+                        if (shown != null) shown.IsNotDispelable = true;
+                    }
+                    // A blueprint can be installed without the corresponding feature on this caster.
+                    // The control buff owns the fallback's lifetime even across save, dispel and death.
+                    if (shared != null && shown != null && wanted && unit.Descriptor.Abilities.GetAbility(Blueprints.Dismiss) == null)
+                    {
+                        BlackTentaclesControl.OfferAgain(unit, Blueprints.Dismiss, null);
+                        unit.Descriptor.AddFact(Blueprints.Dismiss);
+                    }
                 }
             }
 
@@ -546,9 +558,11 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
             internal void StruggleAutomatically()
             {
-                if (CombatController.IsInTurnBasedCombat() || Game.Instance.IsPaused) return;
+                if (Game.Instance.IsPaused) return;
+                bool turns = CombatController.IsInTurnBasedCombat();
+                if (turns && !MountedEscape.Installed) return;
                 foreach (UnitEntityData unit in _units.Values.Where(unit => _fields.Any(field => !Ended(field) && field.Holds(unit.UniqueId))).ToArray())
-                    BlackTentaclesControl.StruggleAutomatically(unit);
+                    if (!MountedEscape.Handle(unit, turns) && !turns) BlackTentaclesControl.StruggleAutomatically(unit);
             }
 
             // Only the terrain buff carries Ground. Checking the spell itself would miss the immunity.

@@ -273,7 +273,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             if (command.IsActed || command.IsFinished || command.Spell == null || command.Executor == null) return false;
             string id;
             if (ReferenceEquals(command.Spell.Blueprint, BlackTentaclesRuntime.Blueprints.BreakFree))
-                return !Held(command.Executor) || command.Spell.Fact == null || !command.Executor.Descriptor.Abilities.Enumerable.Contains(command.Spell.Fact);
+                return !Held(command.Executor) || command.Spell.Fact == null || !command.Executor.Descriptor.Abilities.Enumerable.Contains(command.Spell.Fact) ||
+                    MountedEscape.Stale(command);
             if (IsDismissal(command))
             {
                 if (StillThere(command, out id)) return false;
@@ -301,10 +302,17 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         /// <summary>The same paid command the action bar gives. Does nothing without the action for it.</summary>
         private static void TryStruggle(UnitEntityData unit)
         {
+            UnitUseAbility command = CreateStruggle(unit);
+            if (command != null) unit.Commands.Run(command);
+        }
+
+        internal static UnitUseAbility CreateStruggle(UnitEntityData unit)
+        {
             var granted = unit.Descriptor.Abilities.GetAbility(BlackTentaclesRuntime.Blueprints.BreakFree);
-            if (granted == null || !unit.Descriptor.State.CanAct || !granted.Data.IsAvailableForCast) return;
-            UnitCommand command = UnitUseAbility.CreateCastCommand(granted.Data, unit);
-            if (!unit.CombatState.HasCooldownForCommand(command)) unit.Commands.Run(command);
+            if (granted == null || !unit.Descriptor.State.CanAct || !granted.Data.IsAvailableForCast ||
+                !BlackTentaclesRuntime.MayStruggle(unit) || !granted.Data.CanTarget(unit)) return null;
+            var command = UnitUseAbility.CreateCastCommand(granted.Data, unit) as UnitUseAbility;
+            return command == null || unit.CombatState.HasCooldownForCommand(command) ? null : command;
         }
 
         /// <summary>
@@ -313,7 +321,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         /// </summary>
         internal static void AfterBrain(UnitEntityData unit)
         {
-            if (unit == null || unit.IsDirectlyControllable || unit.Commands.Queue.Count > 0 || unit.Commands.HasUnfinished() || !Held(unit)) return;
+            if (unit == null || unit.IsDirectlyControllable || unit.Commands.Queue.Count > 0 || unit.Commands.HasUnfinished() ||
+                !Held(unit) || MountedEscape.IsRidden(unit)) return;
             TryStruggle(unit);
         }
 

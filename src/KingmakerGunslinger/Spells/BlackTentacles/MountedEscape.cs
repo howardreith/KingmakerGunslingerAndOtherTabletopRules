@@ -1,0 +1,236 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
+using Harmony12;
+using Kingmaker;
+using Kingmaker.EntitySystem;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
+using KingmakerGunslinger.Bootstrap;
+using TurnBased.Controllers;
+
+namespace KingmakerGunslinger.Spells.BlackTentacles
+{
+    /// <summary>
+    /// Kingmaker Mounted Combat 0.2.22 owns the shared turn. Its partner is prepared but never
+    /// CurrentTurn. Extend just its command checks for a single native paid self-cast. In particular,
+    /// don't change its general command ownership test, which also controls movement cancellation.
+    /// </summary>
+    internal static class MountedEscape
+    {
+        private const BindingFlags Instance = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
+        private const BindingFlags Static = BindingFlags.NonPublic | BindingFlags.Static;
+        private const string Integration = "KingmakerMountedCombat.Integration.";
+        private static MethodInfo s_owner, s_combat, s_exact, s_address;
+        private static PropertyInfo s_state, s_mount, s_rider, s_generation, s_participant, s_sequence, s_partner;
+        internal static bool Installed { get; private set; }
+
+        private static HarmonyMethod Hook(string name)
+        {
+            return new HarmonyMethod(typeof(MountedEscape).GetMethod(name, Static));
+        }
+
+        internal static void Install(ModContext context)
+        {
+            try
+            {
+                var assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "KingmakerMountedCombat");
+                if (assembly == null) return;
+                // Private contracts, including the location of the dispatch test, are build-specific.
+                if (assembly.ManifestModule.ModuleVersionId != new Guid("9b0077eb-746e-4079-a63f-c25a2e83e425"))
+                    throw new NotSupportedException("Unknown Mounted Combat build");
+                Type bridge = assembly.GetType(Integration + "MountedPatchController+PatchBridge", true);
+                Type pair = assembly.GetType(Integration + "MountedPairTurnParticipant", true);
+                Type[] unit = { typeof(UnitEntityData) };
+                s_owner = bridge.GetMethod("Owner", Static, null, unit, null);
+                s_combat = bridge.GetMethod("CombatFor", Static, null, unit, null);
+                Type service = s_owner.ReturnType;
+                Type combat = s_combat.ReturnType;
+                s_exact = service.GetMethod("IsExactActivePairUnit", Instance);
+                s_address = pair.GetMethod("CanAddressActor", Instance);
+                s_state = service.GetProperty("State", Instance);
+                s_mount = service.GetProperty("Mount", Instance);
+                s_rider = service.GetProperty("Rider", Instance);
+                s_generation = service.GetProperty("MountedPairGeneration", Instance);
+                s_participant = combat.GetProperty("TurnParticipant", Instance);
+                s_sequence = pair.GetProperty("ActivationSequence", Instance);
+                s_partner = pair.GetProperty("PartnerContext", Instance);
+                if (s_exact == null || s_address == null || s_state == null || s_mount == null || s_rider == null ||
+                    s_generation == null || s_participant == null || s_sequence == null || s_partner == null)
+                    throw new MissingMemberException("Mounted Combat pair contract");
+                context.Harmony.Patch(pair.GetMethod("NativeActorEligibleForCommand", Instance), null, Hook("ActorPostfix"));
+                context.Harmony.Patch(pair.GetMethod("AdmitExactMountCommand", Instance), null, Hook("PreparingPostfix"));
+                context.Harmony.Patch(combat.GetMethod("PlanStockDispatch", Instance), null, null, Hook("BeforeDispatch"));
+                Installed = true;
+                context.Logger.Info("black-tentacles", "mounted.ready", "Kingmaker Mounted Combat 0.2.22");
+            }
+            catch (Exception ex)
+            {
+                context.Logger.Failure("black-tentacles", "mounted.unavailable", "Automatic mount escape is unavailable.", ex);
+            }
+        }
+
+        // Remove only the horse from the stock strike choice before KMC picks an actor. Its rider's
+        // readiness, orders and target, and strikes already in progress, remain entirely KMC's.
+        private static IEnumerable<CodeInstruction> BeforeDispatch(IEnumerable<CodeInstruction> instructions)
+        {
+            int sites = 0;
+            foreach (var instruction in instructions)
+            {
+                var field = instruction.operand as FieldInfo;
+                if (instruction.opcode == OpCodes.Stfld && field != null && field.Name == "MountEligible" &&
+                    field.DeclaringType.FullName == "KingmakerMountedCombat.Domain.MountedDispatchFacts")
+                {
+                    sites++;
+                    yield return new CodeInstruction(OpCodes.Ldarg_2);
+                    yield return new CodeInstruction(OpCodes.Call, typeof(MountedEscape).GetMethod("MayStrike", Static));
+                }
+                yield return instruction;
+            }
+            if (sites != 1) throw new InvalidOperationException("Expected one stock mount decision.");
+        }
+
+        private static bool MayStrike(bool eligible, UnitEntityData mount)
+        {
+            AreaEffectEntityData area;
+            return eligible && (!Installed || BlackTentaclesRuntime.HoldOn(mount, out area) == null || !IsRidden(mount));
+        }
+
+        private static object Owner(UnitEntityData unit)
+        {
+            if (!Installed || unit == null) return null;
+            var owner = s_owner.Invoke(null, new object[] { unit });
+            if (owner == null || !ReferenceEquals(s_mount.GetValue(owner), unit) || s_state.GetValue(owner).ToString() != "Mounted" ||
+                !(bool)s_exact.Invoke(owner, new object[] { unit })) return null;
+            var rider = s_rider.GetValue(owner) as UnitEntityData;
+            return rider != null && ReferenceEquals(owner, s_owner.Invoke(null, new object[] { rider })) &&
+                (bool)s_exact.Invoke(owner, new object[] { rider }) ? owner : null;
+        }
+
+        internal static bool IsRidden(UnitEntityData unit) { return Owner(unit) != null; }
+
+        private sealed class Attempt
+        {
+            internal TentacleMountGrant Grant;
+            internal Buff Hold;
+            internal AreaEffectEntityData Field;
+            internal int Grip;
+            internal UnitUseAbility Command;
+            internal long RetryAfter;
+        }
+
+        private static readonly ConditionalWeakTable<UnitEntityData, Attempt> Pending = new ConditionalWeakTable<UnitEntityData, Attempt>();
+        private static readonly ConditionalWeakTable<UnitCommand, Attempt> Tracked = new ConditionalWeakTable<UnitCommand, Attempt>();
+
+        // CanAddressActor checks both preparations, suspension, split, end, actor and exact boundary.
+        private static object Grant(object owner, UnitEntityData unit, TurnController turn)
+        {
+            if (turn == null || !ReferenceEquals(turn.Unit, s_rider.GetValue(owner))) return null;
+            var combat = s_combat.Invoke(null, new object[] { unit });
+            var pair = combat == null ? null : s_participant.GetValue(combat);
+            if (pair == null || !(bool)s_address.Invoke(pair, new object[] { unit, turn })) return null;
+            var partner = s_partner.GetValue(pair) as TurnController;
+            return partner != null && ReferenceEquals(partner.Unit, unit) ? pair : null;
+        }
+
+        private static bool Current(Attempt attempt, object owner, UnitEntityData unit, bool turns)
+        {
+            if (owner == null) return false;
+            var turn = turns ? Game.Instance.TurnBasedCombatController.CurrentTurn : null;
+            var pair = turns ? Grant(owner, unit, turn) : null;
+            return attempt.Grant.Matches(owner, (long)s_generation.GetValue(owner), turns, turn, pair,
+                pair == null ? 0 : (long)s_sequence.GetValue(pair));
+        }
+
+        internal static bool Stale(UnitUseAbility command)
+        {
+            Attempt attempt, latest;
+            if (!Installed || !Tracked.TryGetValue(command, out attempt)) return false;
+            UnitEntityData unit = command.Executor;
+            AreaEffectEntityData field;
+            return unit == null || !Pending.TryGetValue(unit, out latest) || !ReferenceEquals(attempt, latest) ||
+                !ReferenceEquals(unit.Commands.GetCommand(command.Type), command) ||
+                !ReferenceEquals(command.Spell.Caster.Unit, unit) || !ReferenceEquals(command.Target.Unit, unit) ||
+                command.CreatedByPlayer || command.IsIgnoreCooldown || command.Type != UnitCommand.CommandType.Standard ||
+                !Current(attempt, Owner(unit), unit, CombatController.IsInTurnBasedCombat()) ||
+                !ReferenceEquals(BlackTentaclesRuntime.HoldOn(unit, out field), attempt.Hold) || !ReferenceEquals(field, attempt.Field) ||
+                BlackTentaclesRuntime.FieldOf(field).HoldOf(unit.UniqueId) != attempt.Grip ||
+                !ReferenceEquals(unit.Descriptor.Abilities.GetAbility(BlackTentaclesRuntime.Blueprints.BreakFree), command.Spell.Fact) ||
+                !unit.Descriptor.State.CanAct || !BlackTentaclesRuntime.MayStruggle(unit) ||
+                !command.IsStarted && (!command.Spell.IsAvailableForCast || !command.Spell.CanTarget(command.Target) ||
+                    !command.IsUnitEnoughClose || unit.CombatState.HasCooldownForCommand(command));
+        }
+
+        private static bool Exact(object pair, UnitCommand command)
+        {
+            Attempt attempt;
+            if (!Installed || command == null || command.IsFinished || !Tracked.TryGetValue(command, out attempt) ||
+                !ReferenceEquals(pair, attempt.Grant.Participant) || Game.Instance.IsPaused ||
+                Game.Instance.TurnBasedCombatController.WaitingForUI || !CombatController.IsInTurnBasedCombat() ||
+                !ReferenceEquals(command.Executor?.Commands?.GetCommand(command.Type), command)) return false;
+            // Let native finish a command which already paid and may just have removed its own hold.
+            return command.IsActed ? Current(attempt, Owner(command.Executor), command.Executor, true) : !Stale(attempt.Command);
+        }
+
+        private static void ActorPostfix(object __instance, UnitEntityData actor, UnitCommand command, ref bool __result)
+        {
+            if (!__result && command != null && ReferenceEquals(actor, command.Executor) && Exact(__instance, command))
+                __result = true;
+        }
+
+        private static void PreparingPostfix(object __instance, UnitCommand command, ref bool result)
+        {
+            // As with KMC's Smite, Preparing won't advance on the partner's command alone.
+            if (!result && Game.Instance?.TurnBasedCombatController?.CurrentTurn?.Status == TurnController.TurnStatus.Preparing &&
+                Exact(__instance, command)) result = true;
+        }
+
+        /// <returns>True for a ridden mount, including while waiting for its next budget.</returns>
+        internal static bool Handle(UnitEntityData unit, bool turns)
+        {
+            if (!Installed) return false;
+            object owner = Owner(unit);
+            Attempt previous;
+            long now = Game.Instance.TimeController.GameTime.Ticks;
+            if (Pending.TryGetValue(unit, out previous))
+            {
+                var command = previous.Command;
+                if (!command.IsFinished && !command.IsActed && Stale(command)) command.Interrupt();
+                if (owner != null && Current(previous, owner, unit, turns) &&
+                    (turns || now < previous.RetryAfter || !command.IsFinished)) return true;
+            }
+            if (owner == null) return false;
+            if (turns && Game.Instance.TurnBasedCombatController.WaitingForUI ||
+                unit.Commands.Queue.Count != 0 || unit.Commands.HasUnfinished() || !unit.HasStandardAction() ||
+                !unit.Descriptor.State.CanAct || unit.IsInCombat && !unit.CombatState.CanActInCombat) return true;
+            var turn = turns ? Game.Instance.TurnBasedCombatController.CurrentTurn : null;
+            var pair = turns ? Grant(owner, unit, turn) : null;
+            if (turns && pair == null) return true;
+            AreaEffectEntityData field;
+            Buff hold = BlackTentaclesRuntime.HoldOn(unit, out field);
+            if (hold == null) return true;
+            var escape = BlackTentaclesControl.CreateStruggle(unit);
+            if (escape == null || escape.Type != UnitCommand.CommandType.Standard || escape.IsIgnoreCooldown) return true;
+            var attempt = new Attempt
+            {
+                Grant = new TentacleMountGrant(owner, (long)s_generation.GetValue(owner), turn, pair,
+                    pair == null ? 0 : (long)s_sequence.GetValue(pair)), Field = field, Hold = hold,
+                Grip = BlackTentaclesRuntime.FieldOf(field).HoldOf(unit.UniqueId), Command = escape,
+                RetryAfter = now + TimeSpan.TicksPerSecond
+            };
+            Pending.Remove(unit);
+            Pending.Add(unit, attempt);
+            Tracked.Add(escape, attempt);
+            unit.Commands.Run(escape);
+            return true;
+        }
+
+        internal static void Forget(UnitEntityData unit) { Pending.Remove(unit); }
+    }
+}

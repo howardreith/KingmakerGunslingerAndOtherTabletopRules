@@ -174,6 +174,20 @@ namespace KingmakerGunslinger.DomainTests
         // The field knows two bodies, even on one tile. Only a native paired turn can prove action ownership.
         private static void RiderAndMountHaveSeparateHolds()
         {
+            object owner = new object(), pair = new object(), turn = new object();
+            var grant = new TentacleMountGrant(owner, 4, turn, pair, 7);
+            Assertions.True(grant.Matches(owner, 4, true, turn, pair, 7), "same actor grant");
+            Assertions.False(grant.Matches(null, 4, true, turn, pair, 7), "dismounted");
+            Assertions.False(grant.Matches(owner, 5, true, turn, pair, 7), "remounted on the same horse");
+            Assertions.False(grant.Matches(new object(), 4, true, turn, pair, 7), "another owner's matching counters");
+            Assertions.False(grant.Matches(owner, 4, true, turn, new object(), 7), "different partner controller");
+            Assertions.False(grant.Matches(owner, 4, true, turn, null, 7), "grant suspended");
+            Assertions.False(grant.Matches(owner, 4, true, turn, pair, 8), "reused turn, fresh activation");
+            Assertions.False(grant.Matches(owner, 4, true, new object(), pair, 7), "enemy turn");
+            Assertions.False(grant.Matches(owner, 4, false, null, null, 0), "changed to real time");
+            var live = new TentacleMountGrant(owner, 4, null, null, 0);
+            Assertions.True(live.Matches(owner, 4, false, null, null, 0), "same real-time pair");
+            Assertions.False(live.Matches(owner, 4, true, null, null, 0), "between turns");
             foreach (int rider in new[] { 22, 23 })
             foreach (int mount in new[] { 22, 23 })
             {

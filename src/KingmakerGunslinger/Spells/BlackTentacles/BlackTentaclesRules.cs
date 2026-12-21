@@ -5,6 +5,30 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 {
     internal enum TentacleEscapeMethod { CombatManeuver, Mobility }
 
+    /// <summary>Identities outlive a UI poll but never a change of pair, grant, or mode.</summary>
+    internal sealed class TentacleMountGrant
+    {
+        internal readonly object Owner, Participant, Turn;
+        private readonly long _generation, _sequence;
+
+        internal TentacleMountGrant(object owner, long generation, object turn, object participant, long sequence)
+        {
+            Owner = owner;
+            _generation = generation;
+            Turn = turn;
+            Participant = participant;
+            _sequence = sequence;
+        }
+
+        internal bool Matches(object owner, long generation, bool turns, object turn, object participant, long sequence)
+        {
+            if (owner == null || !ReferenceEquals(owner, Owner) || generation != _generation) return false;
+            if (!turns) return Turn == null && Participant == null;
+            return turn != null && participant != null && ReferenceEquals(turn, Turn) &&
+                ReferenceEquals(participant, Participant) && sequence == _sequence;
+        }
+    }
+
     /// <summary>One attack of a planned command, as far as a held creature's hands are concerned.</summary>
     internal struct HeldAttack
     {

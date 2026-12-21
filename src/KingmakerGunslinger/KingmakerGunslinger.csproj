@@ -1341,6 +1341,7 @@
     <Compile Include="Spells\BlackTentacles\BlackTentaclesView.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesRuntime.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesControl.cs" />
+    <Compile Include="Spells\BlackTentacles\MountedEscape.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesComponents.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesBlueprints.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesAccess.cs" />
