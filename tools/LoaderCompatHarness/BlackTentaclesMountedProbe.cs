@@ -8,8 +8,10 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Controllers.Clicks.Handlers;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
 using Kingmaker.Items;
 using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
 using Kingmaker.RuleSystem.Rules.Abilities;
 using Kingmaker.UI.SettingsUI;
 using Kingmaker.UI.UnitSettings;
@@ -326,6 +328,11 @@ namespace KmgLoaderCompatHarness
             }
             Expect(pair.Strikes(mount) == 0 && pair.Checks(main).Length == 0 && main.HasStandardAction(), "idle rider or mount made another action");
             if (pair.Paid(mount) != 1) yield break;
+            if (scene == "mounted-delay")
+            {
+                foreach (var wait in MountedDispel(pair)) yield return wait;
+                yield break;
+            }
             if (scene == "mounted-switch")
             {
                 game.IsPaused = true;
@@ -386,6 +393,52 @@ namespace KmgLoaderCompatHarness
             CheckHorsePayment(pair, 1, true, true);
             Expect(pair.Paid(mount) == 2 && main.HasStandardAction() && !mount.HasStandardAction() && OnUnit(mount, stage.Held) == null &&
                 pair.Strikes(mount) == 0 && mount.Descriptor.State.CanMove, "no independent recovery after the second paid attempt");
+        }
+
+        private IEnumerable<object> MountedDispel(RiddenPair pair)
+        {
+            var stage = pair.Stage;
+            var horse = pair.Horse;
+            var original = stage.Fields.Single();
+            UnitUseAbility interrupted = null;
+            bool dispelled = false;
+            // Start and act share a frame. Use the native start notification to end the
+            // old field at the last possible point, then let the game settle the command.
+            Action<UnitCommand> started = command =>
+            {
+                var use = command as UnitUseAbility;
+                if (interrupted != null || use == null || command.Executor != horse || use.Spell.Blueprint != stage.BreakFree) return;
+                interrupted = use;
+                UnityEngine.Random.InitState(Seed(20));
+                var dispel = new RuleDispelMagic(stage.Caster, stage.Caster, original, RuleDispelMagic.CheckType.CasterLevel, StatType.Unknown);
+                Rulebook.Trigger(dispel);
+                dispelled = dispel.Success;
+                pair.Mark("dispel on command start");
+            };
+            using (new TentacleCommandListener(started, command => { }))
+            {
+                EndTurn(stage.Combat);
+                yield return Until("leaving the pair before dispel", () => stage.Combat.CurrentTurn?.Unit != pair.Rider, 15);
+                foreach (var wait in TentacleTurn(stage.Combat, pair.Rider)) yield return wait;
+                yield return Until("canceled horse command", () => interrupted != null && interrupted.IsFinished, 15);
+            }
+            yield return GameFrames(10);
+            pair.Mark("after interruption");
+            Expect(dispelled && !interrupted.IsActed && stage.Fields.Length == 0 && horse.HasStandardAction() &&
+                pair.Rider.HasStandardAction() && pair.Checks(horse).Length == 1 && pair.Paid(horse) == 1,
+                "canceled horse order rolled, paid or occupied the new activation");
+            if (!dispelled || stage.Fields.Length != 0) yield break;
+            stage.Book.Rest();
+            TentacleTrace.FieldSeeds.Enqueue(Seed(10));
+            Rulebook.Trigger(new RuleCastSpell(stage.Book.GetMemorizedSpells(4).First(value =>
+                value.Spell != null && ReferenceEquals(value.Spell.Blueprint, stage.Spell)).Spell, new TargetWrapper(stage.Centre)));
+            yield return FieldStarts(stage, 1);
+            yield return GameFrames(50);
+            pair.Mark("new field in the same activation");
+            CheckHorsePayment(pair, 1, true, true);
+            Expect(stage.Fields.Single() != original && pair.Paid(horse) == 2 && pair.Checks(horse).Length == 2 &&
+                !horse.HasStandardAction() && pair.Rider.HasStandardAction() && OnUnit(horse, stage.Held) == null &&
+                pair.Strikes(horse) == 0, "the new grip reused the stale command or lost the unspent action");
         }
 
         private IEnumerable<object> MountedRealTime(RiddenPair pair)
