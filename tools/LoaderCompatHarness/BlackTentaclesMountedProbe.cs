@@ -689,10 +689,14 @@ namespace KmgLoaderCompatHarness
                 pair.Strikes(horse) == 0, "the new grip reused the stale command or lost the unspent action");
             var from = horse.Position;
             var seat = pair.Rider.Position;
-            Game.Instance.UI.SelectionManager.SelectUnit(pair.Rider.View, true, false, false);
-            ClickGroundHandler.MoveSelectedUnitsToPoint(from + stage.Away * 1.8f, false);
+            var walk = new JObject();
+            pair.Facts["freeMove"] = walk;
+            RequestTravel(pair, walk);
+            yield return GameFrames(3);
+            walk["running"] = TravelState(pair);
             yield return Running("the freed pair to move", () => Vector3.Distance(horse.Position, from) > 0.6f &&
                 Vector3.Distance(pair.Rider.Position, seat) > 0.6f, 10);
+            walk["settled"] = TravelState(pair);
             pair.Mark("movement after escape");
             pair.Facts["horseTravel"] = Vector3.Distance(horse.Position, from);
             pair.Facts["riderTravel"] = Vector3.Distance(pair.Rider.Position, seat);
@@ -760,6 +764,41 @@ namespace KmgLoaderCompatHarness
             Expect(pair.Attached && pair.Paid(horse) == 4 && pair.Checks(horse).Length == 4, "mount repeated an attempt after release");
         }
 
+        private static JObject TravelState(RiddenPair pair)
+        {
+            var turn = pair.Stage.Combat.CurrentTurn;
+            var control = pair.Lookup("CombatFor", pair.Horse);
+            var row = new JObject
+            {
+                ["frame"] = Time.frameCount, ["paused"] = Game.Instance.IsPaused,
+                ["canMove"] = turn?.CanMove, ["metres"] = turn?.GetRemainingMovementRange(false, true),
+                ["mountMoves"] = pair.Horse.Commands.Raw.OfType<UnitMoveTo>().Count(c => !c.IsFinished),
+                ["riderMoves"] = pair.Rider.Commands.Raw.OfType<UnitMoveTo>().Count(c => !c.IsFinished)
+            };
+            foreach (string key in new[] { "LastPlayerMoveOutcome", "LastGroundMoveResult", "LastGroundMoveDriveCount",
+                "HasActiveGroundMovement", "LastPairedMovementObservation" })
+                row[key] = Member(control, key)?.ToString();
+            return row;
+        }
+
+        // Use the same stock click and clear stretch of ground with and without a grip.
+        private static void RequestTravel(RiddenPair pair, JObject row)
+        {
+            var selected = Game.Instance.UI.SelectionManager;
+            selected.SelectUnit(pair.Rider.View, true, true, false);
+            bool single = selected.SelectedUnits.Count == 1 && selected.SelectedUnits[0] == pair.Rider;
+            row["riderSelected"] = single;
+            if (!single) throw new InvalidOperationException("Expected only the rider selected for the ground order.");
+            var origin = pair.Horse.Position;
+            var target = Kingmaker.View.ObstacleAnalyzer.GetNearestNode(origin + pair.Stage.Away * 4f).clampedPosition;
+            row["distance"] = Vector3.Distance(origin, target);
+            if (Math.Abs(Vector3.Distance(origin, target) - 4f) > 0.5f || Math.Abs(target.y - origin.y) > 0.5f)
+                throw new InvalidOperationException("Missing a comparable ground target for the pair.");
+            row["input"] = TravelState(pair);
+            ClickGroundHandler.MoveSelectedUnitsToPoint(target, false);
+            row["issued"] = TravelState(pair);
+        }
+
         // Use the game's rider selection and stock movement plus KMC's actual charge command.
         // This is an observation of existing travel policy, not a new movement implementation.
         private IEnumerable<object> HeldTravel(RiddenPair pair, string label)
@@ -772,11 +811,11 @@ namespace KmgLoaderCompatHarness
             var start = horse.Position;
             var seat = main.Position;
             var selected = Game.Instance.UI.SelectionManager;
-            selected.SelectUnit(main.View, true, false, false);
             var point = start + Vector3.Cross(Vector3.up, stage.Away) * 8f;
             row["before"] = pair.Observe("before move");
-            ClickGroundHandler.MoveSelectedUnitsToPoint(point, false);
+            RequestTravel(pair, row);
             yield return GameFrames(25);
+            row["settled"] = TravelState(pair);
             row["afterMove"] = pair.Observe("after move");
             row["moveHorse"] = Vector3.Distance(horse.Position, start);
             row["moveRider"] = Vector3.Distance(main.Position, seat);
