@@ -184,6 +184,8 @@ namespace KmgLoaderCompatHarness
             mount.Position = stage.Centre + stage.Away;
             mount.Stats.HitPoints.BaseValue = 300;
             yield return GameFrames(6);
+            facts["exploration"] = !main.IsInCombat && !mount.IsInCombat && !game.Player.IsInCombat;
+            if (!(bool)facts["exploration"]) throw new InvalidOperationException("Fixture was in combat before any hostile was created.");
             if (!unmounted)
             {
                 object result = pair.Service.GetType().GetMethod("MountRiderOn", Any, null,
@@ -193,6 +195,8 @@ namespace KmgLoaderCompatHarness
                 tentacles.Own("dismount", pair.Dismount);
                 if (!(bool)facts["admitted"] || !pair.Attached) throw new InvalidOperationException("KMC did not admit the exact pair: " + facts["errors"]);
                 pair.Participant = Member(pair.Lookup("CombatFor", mount), "TurnParticipant");
+                yield return GameFrames(5);
+                if (!pair.Attached) throw new InvalidOperationException("KMC released the pair before the encounter.");
             }
             var listener = new TentacleCommandListener(c => pair.Order("start", c), c => pair.Order("end", c));
             tentacles.Own("paired observers", () => { listener.Dispose(); TentacleTrace.ObservePair = null; });
@@ -204,10 +208,13 @@ namespace KmgLoaderCompatHarness
             tentacles.Own("rider defence", () => main.Stats.AdditionalCMD.BaseValue = cmd);
             main.Stats.AdditionalCMD.BaseValue += scene == "mounted-both" || scene == "mounted-rider" ? -40 : 40;
             mount.Stats.AdditionalCMD.BaseValue += scene == "mounted-rider" ? 40 : -40;
-            stage.Foe.Stats.AdditionalCMD.BaseValue += 50;
             stage.Centre = mount.Position;
-            stage.Foe.Position = stage.Centre - stage.Away * 1.5f;
             pair.Mark("before combat");
+            SpawnTentacleFoe(stage);
+            Record["ids"]["hostile"] = stage.Foe.UniqueId;
+            stage.Foe.Stats.AdditionalCMD.BaseValue += 50;
+            yield return Until("the adjacent hostile", () => stage.Foe.IsInState && stage.Foe.View != null, 15);
+            facts["range"] = Vector3.Distance(stage.Foe.Position, mount.Position);
             foreach (var actor in new[] { main, mount, stage.Caster, stage.Foe }) actor.JoinCombat();
             tentacles.Own("horse combat", () => mount.CombatState.LeaveCombat());
             foreach (var actor in new[] { main, mount, stage.Caster })

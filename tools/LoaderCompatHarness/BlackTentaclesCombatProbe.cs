@@ -196,16 +196,17 @@ namespace KmgLoaderCompatHarness
             main.Position = stage.Centre;
             main.Stats.HitPoints.BaseValue = 300;
             stage.Caster = SpawnFriendly("TentacleWizard", stage.Centre + stage.Away * 7.6f);
-            stage.Foe = SpawnHostile(main, stage.Centre - stage.Away * 1.5f);
-            stage.Foe.Stats.HitPoints.BaseValue = stage.Caster.Stats.HitPoints.BaseValue = 300;
-            stage.Foe.IsBrainActive = stage.Caster.IsBrainActive = false;
+            // A real enemy joins combat on sight, even before JoinTentacleFight. KMC's
+            // exploration admission must have happened before that enemy exists.
+            if (!mounted) SpawnTentacleFoe(stage);
+            stage.Caster.Stats.HitPoints.BaseValue = 300;
+            stage.Caster.IsBrainActive = false;
             tentacleWizard = stage.Caster;
             tentaclePost = stage.Centre + stage.Away * 9.5f;
             stage.Caster.Descriptor.CustomName = "Wizard";
-            stage.Foe.Descriptor.CustomName = "Foe";
             BlueprintRoot.Instance.UITutorials.TBMStarted.Lock?.Unlock();
             foreach (var hint in UnityEngine.Object.FindObjectsOfType<Kingmaker.UI.Tooltip.TutorialWindow>()) if (hint.isActiveAndEnabled) hint.CloseWindow();
-            yield return Until("the spawned units to enter the area", () => stage.Caster.IsInState && stage.Foe.IsInState, 20);
+            yield return Until("the spawned units to enter the area", () => stage.Caster.IsInState && (mounted || stage.Foe.IsInState), 20);
 
             stage.Caster.Descriptor.Stats.Intelligence.BaseValue = 20;
             var wizard = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("ba34257984f4c41408ce1dc2004e342e");
@@ -216,9 +217,17 @@ namespace KmgLoaderCompatHarness
             stage.Book.Rest();
             Expect(stage.Book.Memorize(new AbilityData(stage.Spell, stage.Book)), "Black Tentacles could not be prepared");
             stage.Book.Rest();
-            Record["ids"] = new JObject { ["caster"] = stage.Caster.UniqueId, ["ally"] = main.UniqueId, ["hostile"] = stage.Foe.UniqueId };
+            Record["ids"] = new JObject { ["caster"] = stage.Caster.UniqueId, ["ally"] = main.UniqueId, ["hostile"] = stage.Foe?.UniqueId };
             if (!mounted) JoinTentacleFight(stage, false);
             foreach (object wait in scene(stage)) yield return wait;
+        }
+
+        private void SpawnTentacleFoe(TentacleStage stage)
+        {
+            stage.Foe = SpawnHostile(stage.Main, stage.Centre - stage.Away * 1.5f);
+            stage.Foe.Stats.HitPoints.BaseValue = 300;
+            stage.Foe.IsBrainActive = false;
+            stage.Foe.Descriptor.CustomName = "Foe";
         }
 
         private static void Wield(UnitEntityData unit, ItemEntity primary, ItemEntity secondary)
