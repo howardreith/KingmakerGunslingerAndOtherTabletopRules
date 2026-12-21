@@ -1,0 +1,163 @@
+{
+  "session": "20261221T054154Z-umm-0.31.1-black-tentacles-reach-proof",
+  "source": "e5d91adaee866ce54454105b60d852ed192426ab",
+  "package": "324daf943a37ca9df80a4dd4d39640f639527b8a16e43344bf572ef7b7ef9569",
+  "dll": "a2fc81886314a4f2da22764a80223ae904523a39c701118ff60e726a3fbc02d7",
+  "mvid": "a222f044-901b-467a-aa6d-606bd54112f0",
+  "receipt": "a9e470783b774e55cc97beb5a43bd7f09508a1a09b5d32ee3552a0f12900a876",
+  "references": "9f2bcd6fcb029d23b0b35a22bcf691993088acbc36b6f4b6f9404543832ccbc4",
+  "harness": "58ba13cd6d4e5616ea1db6675142016cdb384580374ff63495d75e7ff652c506",
+  "observer": "ba496071fa9bd3d3d168ba4ed8a7133594cfb431",
+  "manifest": "2f9073a2d839b88124ea59e2b0a32ef8f80d3bd382a4f67d4b6ac7a06625dede",
+  "summary": "19f26d862c3bdb7654181dd0245e523c5ba145c1dcd27fff7bd272d6e71772c1",
+  "lease": "9422df486a981d1c439f8432fb3054cf931982a322f2e5d6728e5673d709e054",
+  "status": "PASS",
+  "cloud": true,
+  "registry": "verified",
+  "saves": 95,
+  "installation": true,
+  "protected": true,
+  "completed": "Completed",
+  "recoveryRequired": false,
+  "launches": [
+    {
+      "label": "01-black-tentacles-reach",
+      "verdict": "PASS",
+      "identity": "029c3aca72f0aa695548afd089c3aa239979c917d81155a8d080818e56a33fd4",
+      "observation": "d8c932013ff28af19f6654597c5e140a9832185aa50d482cbe7e5a481e2d0989",
+      "steps": ["kmgDeedLifecycle[black-tentacles-reach](blackTentaclesCombat)"],
+      "seconds": 116,
+      "isolated": true,
+      "wingControls": {
+        "active": {
+          "carrier": "KMG_ElementalRaces_Feats_WingsOfAir_Buff",
+          "checks": 1,
+          "held": true,
+          "terrain": false,
+          "damage": 8,
+          "aimedAt": true,
+          "saves": 0,
+          "attempts": 0,
+          "canMove": false
+        },
+        "lost": {"sameHold": true, "terrain": true, "checks": 1, "newDice": 0},
+        "regained": {"originalDue": 432396740000, "stillDue": 432396740000, "sameHold": true, "generation": 1, "terrain": false, "checks": 1, "newDice": 0, "newDamage": 0},
+        "maintenance": {
+          "check": {"frame": 4312, "round": 1, "gameSeconds": 43239.694, "dieUsed": 15, "cmd": 16, "maintaining": true, "success": true},
+          "due": 432396740000,
+          "damage": 9,
+          "sameHold": true,
+          "attempts": 1,
+          "saves": 0,
+          "offsetMs": 20.0
+        },
+        "withFreedom": {"checks": 1, "aimedAt": true, "held": false, "terrain": false, "damage": 0},
+        "suppressedWings": {
+          "buff": "KMG_ElementalRaces_Feats_WingsOfAir_Buff",
+          "checks": 1,
+          "held": true,
+          "damage": 8,
+          "slowedByTheGround": true,
+          "active": false,
+          "suppressed": true,
+          "initiallyImmune": false,
+          "applications": 1,
+          "conditionImmune": false,
+          "terrain": true,
+          "immuneAfter": false,
+          "applicationsAfter": 1
+        },
+        "featherStep": {
+          "buff": "FeatherStepBuff",
+          "checks": 1,
+          "held": true,
+          "damage": 8,
+          "slowedByTheGround": false,
+          "active": true,
+          "suppressed": false,
+          "initiallyImmune": false,
+          "applications": 0,
+          "conditionImmune": true,
+          "terrain": false,
+          "expiryOffsetMs": 28,
+          "slowedAfterExpiry": true,
+          "checksAfterExpiry": 1,
+          "immuneAfter": false,
+          "applicationsAfter": 1
+        }
+      },
+      "ring": {
+        "previewRadiusMeters": 6.096,
+        "abilityRadiusMeters": 6.096,
+        "fieldRadiusMeters": 6.096,
+        "edgeRadiusMeters": 6.096,
+        "edgeHeightMeters": 3.19,
+        "bodyRadiusMeters": 0.5,
+        "edgeSamples": [
+          {"offset": -0.15, "actual": -0.15, "resident": true, "terrain": true, "held": true, "checks": 1, "applications": 1, "immune": false},
+          {"offset": 0.15, "actual": 0.15, "resident": false, "terrain": false, "held": false, "checks": 0, "applications": 0, "immune": false}
+        ],
+        "bodyTouchesTheRing": true,
+        "bodyJustOutside": false
+      },
+      "obstructions": {
+        "corner": {
+          "planted": false,
+          "meters": 4.0,
+          "insideTheEngineCylinder": true,
+          "creature": {"aimedAt": false, "checks": 0, "held": false, "terrain": false},
+          "inTheOpen": {"aimedAt": true, "held": true, "terrain": true}
+        },
+        "sealedWall": {
+          "planted": false,
+          "meters": 4.06,
+          "insideTheEngineCylinder": true,
+          "creature": {"aimedAt": false, "checks": 0, "held": false, "terrain": false},
+          "inTheOpen": {"aimedAt": true, "held": true, "terrain": true}
+        },
+        "storeyAbove": {
+          "planted": true,
+          "meters": 4.1,
+          "insideTheEngineCylinder": true,
+          "creature": {"aimedAt": false, "checks": 0, "held": false, "terrain": false},
+          "inTheOpen": {"aimedAt": true, "held": true, "terrain": true}
+        }
+      },
+      "missedButAimedAt": {"held": false, "aimedAt": true},
+      "allyThroughFirstDeparture": [
+        {"frame": 4085, "event": "check", "edgeMeters": -6.596, "dieUsed": 20, "cmd": 18, "maintaining": false, "success": true},
+        {"frame": 4085, "event": "grab", "edgeMeters": -6.596},
+        {"frame": 4085, "event": "dealt", "damage": 8},
+        {"frame": 4085, "event": "damage", "edgeMeters": -6.596},
+        {"frame": 4108, "event": "terrain-attempt"},
+        {"frame": 4312, "event": "check", "edgeMeters": -6.596, "dieUsed": 15, "cmd": 16, "maintaining": true, "success": true},
+        {"frame": 4312, "event": "tighten", "edgeMeters": -6.596},
+        {"frame": 4312, "event": "dealt", "damage": 9},
+        {"frame": 4312, "event": "damage", "edgeMeters": -6.596},
+        {"frame": 4318, "event": "release", "edgeMeters": -6.596, "reason": "FieldEnded"},
+        {"frame": 4436, "event": "check", "edgeMeters": -6.596, "dieUsed": 20, "maintaining": false, "success": false},
+        {"frame": 4566, "event": "check", "edgeMeters": -6.596, "dieUsed": 20, "cmd": 16, "maintaining": false, "success": true},
+        {"frame": 4566, "event": "grab", "edgeMeters": -6.596},
+        {"frame": 4566, "event": "dealt", "damage": 8},
+        {"frame": 4566, "event": "damage", "edgeMeters": -6.596},
+        {"frame": 4566, "event": "terrain-attempt"},
+        {"frame": 4590, "event": "release", "edgeMeters": -6.596, "reason": "FieldEnded"},
+        {"frame": 4709, "event": "check", "edgeMeters": -6.596, "dieUsed": 20, "cmd": 16, "maintaining": false, "success": true},
+        {"frame": 4709, "event": "grab", "edgeMeters": -6.596},
+        {"frame": 4709, "event": "dealt", "damage": 8},
+        {"frame": 4709, "event": "damage", "edgeMeters": -6.596},
+        {"frame": 4882, "event": "terrain-attempt"},
+        {"frame": 4888, "event": "release", "edgeMeters": -6.596, "reason": "FieldEnded"},
+        {"frame": 5057, "event": "check", "edgeMeters": -0.15, "dieUsed": 20, "cmd": 18, "maintaining": false, "success": true},
+        {"frame": 5057, "event": "grab", "edgeMeters": -0.15},
+        {"frame": 5057, "event": "dealt", "damage": 10},
+        {"frame": 5057, "event": "damage", "edgeMeters": -0.15},
+        {"frame": 5057, "event": "terrain-attempt"},
+        {"frame": 5062, "event": "release", "edgeMeters": 5.404, "reason": "Departed"}
+      ]
+    }
+  ],
+  "secondsFromLog": 134.1,
+  "mods": {},
+  "loader": "umm-0.31.1"
+}

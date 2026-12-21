@@ -58,6 +58,7 @@ saves, Steam Cloud disabled and no recovery required. The standalone profile loa
 | [E36](../docs/evidence/black-tentacles/mounted-real-time.json) | `962bc3b1f` | Real time 107 s PASS | 127 s |
 | [E37](../docs/evidence/black-tentacles/mounted-independent.json) | `962bc3b1f` | Both 103 s, rider 87 s, unmounted 87 s PASS | 293.9 s |
 | [E38a](../docs/evidence/black-tentacles/mounted-delay-refusal.json) | `962bc3b1f` | Delay 91 s FAIL, committed swing 90 s PASS, switch 84 s PASS | 282.5 s |
+| [E38b](../docs/evidence/black-tentacles/mounted-setup-controls.json) | `ba496071f` | Delay 82 s FAIL, committed swing 93 s PASS, second pair 75 s FAIL | 267 s |
 
 The records give each actor a role and each field and command a local number. Column names follow the launch rows.
 The two budget arrays give standard and move cooldowns in seconds, grip generation, ordinary strikes, prior escape
@@ -88,6 +89,10 @@ isolate each combination of grips. The mount kept its own brain and received no 
   process a swing already in progress finished and cost a standard action. Two fields still produced just one
   escape on the next activation. In the third process a pause and a switch to real time gave no extra attempt,
   and a manual dismount left the grip on the horse.
+- **E38b.** With the two command slots clear, KMC allowed delay. The wizard and enemy had already acted.
+  The next enemy turn was six seconds away and the round had no time left. The observer declined to use that
+  target. The committed swing passed again. Separately the second rider could not mount because KMC could
+  not reserve the adjacent transform slot. Both failed setups stopped before the field was cast.
 
 ### Terrain and reach
 
@@ -111,6 +116,50 @@ The crowd included 20 creatures protected by the Ground descriptor alone. They r
 with two positive controls. The 200-frame sample averaged 0.5223 ms in the field tick and 2.5815 ms across the
 three measured methods. All views and meshes were gone at the end. This measures the whole tick, including
 the immunity query. It does not isolate the query's cost.
+
+[E39b](../docs/evidence/black-tentacles/flight-reach.json) repeated reach alone with the native suppression service
+and observer `ba496071f` (116 s, 134.1 s with restoration, **PASS**). Suppressed Wings permitted one ground
+application. Feather Step prevented all attempts until natural expiry. At the first observation 28 ms after its
+deadline the buff was gone. The slow returned once without another grapple. All four radii measured 6.096 m.
+At −0.15 m the field recorded membership, one check, a grip and one terrain application. At +0.15 m all were
+absent. The active Wings hold still received its maintenance roll within 20 ms of the original deadline.
+The walls and upper floor blocked the attack while the open controls were caught. No product change separated
+E39a and E39b.
+
+### CowWithHat and Call of the Wild
+
+[E40](../docs/evidence/black-tentacles/expanded-dismissal.json) used `bt-fix-14` with `ba496071f`.
+The observer DLL SHA-256 for E38b, E39b and E40 was
+`58ba13cd6d4e5616ea1db6675142016cdb384580374ff63495d75e7ff652c506`.
+These three sessions completed with verified registry restoration, 95 unchanged protected saves, unchanged
+installation and no recovery required. E40 loaded only KMG, its observer and the following providers.
+
+| Provider | DLL SHA-256 |
+|---|---|
+| Call of the Wild 1.14.4c-2.1 | `4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915` |
+| CowWithHat 1.4.8b | `371dac8f68b1d02e2a6976510d607c785896a8a707f4ecae7c90e0768268a70e` |
+
+CowWithHat was built privately from [unmodified upstream source](https://github.com/MangledMouse/KingmakerCustomSpellsMod/tree/d26793c14957db6fe947986730f4143b5a84a818)
+with its original settings and `domination_dismissal` enabled. The owner's distributed DLL was unavailable.
+The loaded override was `CowWithHatsCustomSpellsMod.ExpandedContextActionDismissSpell`. Four fresh processes
+passed in 594.5 s including restoration.
+
+- **Oakenhide, 118 s.** The first name-based fixture selected `ManticoreLairBoss`, a poisonous Manticore-like
+  treant with Airborne and difficult terrain immunity. The native Combat channel recorded three misses on 1
+  and a grab on 20 against CMD 39, with 9 damage and no save. Both trips across the boundary kept speed 60
+  and maximum agent speed 3.048. The boss had zero terrain attempts or terrain messages. A grounded actor
+  in the same field got one application. This control cannot identify the creature in the owner's three screens.
+- **Shared dismissal, 163 s.** Both the wizard and party member had the shared ability naturally. A leftover
+  local command disappeared. A marked field ended for one standard action. Stale field and expired Grease
+  orders cost nothing and left their neighbors alone. Another caster could not dismiss the wizard's field.
+  After the last dismissal no field, hold, terrain or control status remained. One view was still visible at the
+  30-frame sample during the sinking animation. Subsequent cleanup waited for zero open views. The provider
+  separately dismissed a summoned wolf and removed a caster-owned Domination buff. Each command cost a
+  standard action and left the field underneath intact.
+- **Action bar, 112 s.** One Dismiss Spell, one Escape Grapple and one Escape Grapple (Auto). No Dismiss
+  Black Tentacles. The bound legs disappeared on release while the ground effect remained.
+- **Coincident fields, 180 s.** Pointer selection reached both fields at identical centers. Choosing either first
+  ended exactly that field for one standard and no prepared slot. Each time the other field survived.
 
 ## Fresh orders during a hold
 
@@ -558,6 +607,12 @@ not, so a hold on one of those ends with no release event in the trace.
 
 ## Viewing guide
 
+Open the [playtest action bar](../docs/evidence/black-tentacles/expanded-action-bar.webm) from E40 at
+1920 × 1080. The 4.4-second clip is silent at 30 fps. At 0.9 s look at slots 6–9 for the single shared
+dismissal, spell and two escape icons. The belt opens over the field. By 3.4 s the log names Escape Grapple,
+the escape buttons are gone and the ground effect remains. This scene uses a manual escape.
+The structured controls establish the default and the action cost.
+
 The older recordings use the original escape labels. They cannot demonstrate the new switch default, revised flight
 rule, mounted actions or CowWithHat compatibility. Sound and visual judgments remain with the owner.
 
@@ -578,7 +633,7 @@ show the previous camera position. The two same-spot clips omit the opening tuto
 | [Same spot](../docs/evidence/black-tentacles/dismiss-one-spot.webm) · E12 and [Dismiss Spell](../docs/evidence/black-tentacles/dismiss-spell.webm) · E10 | Compare the standalone and Call of the Wild controls. Watch “1 of 2 here” switch to “2 of 2 here” in the first two seconds. The structured records cover both dismissal orders. |
 
 For an owner playtest, use the [player guide](../docs/BLACK-TENTACLES.md). Try the level 4 spell with an ally
-and enemy in range. Compare the escape DC before and after a stronger cast. In real time the repeat switch starts off.
+and enemy in range. Compare the escape DC before and after a stronger cast. In real time the repeat switch starts on.
 Listen for the opening and contact sounds in game. Visual and audio approval remain with the owner.
 
 ## Coverage through round 11

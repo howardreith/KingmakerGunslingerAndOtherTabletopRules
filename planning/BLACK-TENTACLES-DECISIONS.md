@@ -207,11 +207,14 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
     the other way around.
 - **Owner playtest follow-up.** CowWithHat's Custom Spells 1.4.8b can replace the action on the same ability with
   `ExpandedContextActionDismissSpell`. It handles domination and delegates ground targeting to the original action.
-  Recognize that specific override with the original base type. Test the actual override with both mods present.
+  Recognize that specific override with the original base type. [E40](BLACK-TENTACLES-ACCEPTANCE.md#cowwithhat-and-call-of-the-wild)
+  used the actual override built from unmodified upstream source with domination dismissal enabled. The caster
+  received one shared command. Both dismissals of creatures over a field preserved the field.
 - **Without a compatible action**, the spell's own command stays, with the icon of Dismiss Spell, which is the game's Dispel Magic icon.
 - **Terrain refusals.** The terrain buff has a Ground descriptor independent of the grapple. Check live protection before
   applying the buff. Limit an otherwise unexplained rejection to one attempt per field, resident and round until departure.
-  A refusal never changes the grapple check. Prior evidence predates these changes.
+  A refusal never changes the grapple check. E39a measured zero attempts on 20 creatures protected only by
+  Ground. E40 recorded no terrain messages or application attempts for Oakenhide.
 
 ### Hands and concentration (E05)
 
@@ -291,7 +294,8 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   not know walls or storeys: that is the engine's preview for every area spell. The field's own edge is drawn only as high as its floor needs.
 - **Flight evidence.** The earlier E08 and E12 results describe the former rule. [E39a](BLACK-TENTACLES-ACCEPTANCE.md#terrain-and-reach)
   records an ordinary catch and maintenance with active Wings, and protection from Freedom of Movement. Its direct
-  suppression flag invalidated later terrain observations. Retain those failures separately from native suppression.
+  suppression flag invalidated later terrain observations. E39b used native suppression and timed Feather Step
+  expiry. Both restored the slow without changing the field radius.
   Revisit altitude and optional Kingmaker Flight compatibility after that mod ships. No altitude query or test stand-in remains.
 
 ### Mounted units
