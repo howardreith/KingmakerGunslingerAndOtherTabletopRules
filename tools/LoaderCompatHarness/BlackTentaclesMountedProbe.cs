@@ -854,9 +854,19 @@ namespace KmgLoaderCompatHarness
                     horse.HasStandardAction() || pair.Rider.CombatState.Cooldown.StandardAction != riderClock)
                     throw new InvalidOperationException("Missing fresh hold, spent horse or live stationary ground order.");
                 live["order"] = RuntimeHelpers.GetHashCode(order);
+                live["targetDistance"] = Vector3.Distance(from, order.Target);
                 for (int i = 2; i <= 3; i++)
                 {
-                    yield return Running("paid escape with a blocked ground order", () => pair.Paid(horse) > i, 10);
+                    bool ready = false;
+                    yield return Running("paid escape with a blocked ground order", () =>
+                    {
+                        if (!ready && horse.HasStandardAction() && horse.CombatState.CanActInCombat)
+                        {
+                            ready = true;
+                            pair.Mark("standard available for payment " + (i + 1));
+                        }
+                        return pair.Paid(horse) > i;
+                    }, 12);
                     pair.Mark("ground order checkpoint " + (i + 1));
                     if (pair.Paid(horse) <= i) throw new InvalidOperationException("No escape payment with a blocked ground order.");
                     CheckHorsePayment(pair, i, i == 3, false);
@@ -880,8 +890,18 @@ namespace KmgLoaderCompatHarness
             if (idleRider)
             {
                 live["sameOrder"] = ReferenceEquals(order, horse.Commands.Move);
-                Expect((bool)live["sameOrder"] && order.IsStarted && pair.Rider.HasStandardAction() && pair.Paid(pair.Rider) == 0,
-                    "the original ground command did not resume independently");
+                live["approachRemaining"] = Vector3.Distance(horse.Position, order.Target);
+                // UnitMoveTo approaches before its action starts. Observe that same
+                // command all the way to its native completion at the destination.
+                Expect((bool)live["sameOrder"] && (float)live["approachRemaining"] < (float)live["targetDistance"] - 0.4f,
+                    "the original order did not approach its destination");
+                yield return Running("arrival on the original order", () => order.IsFinished, 4);
+                pair.Mark("ground order ended");
+                live["result"] = order.Result.ToString();
+                live["remaining"] = Vector3.Distance(horse.Position, order.Target);
+                Expect(order.IsFinished && order.Result == UnitCommand.ResultType.Success &&
+                    (float)live["remaining"] < 0.5f && pair.Rider.HasStandardAction() && pair.Paid(pair.Rider) == 0,
+                    "the original ground command did not finish independently");
             }
             Expect(pair.Attached && pair.Stage.Fields.Single() == field &&
                 pair.Paid(horse) == expected && pair.Checks(horse).Length == expected &&
