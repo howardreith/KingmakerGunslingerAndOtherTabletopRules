@@ -255,8 +255,14 @@ namespace KmgLoaderCompatHarness
                 if (!unit.Memory.Contains(stage.Foe)) unit.Memory.Add(stage.Foe);
                 if (!stage.Foe.Memory.Contains(unit)) stage.Foe.Memory.Add(unit);
             }
-            Game.Instance.Player.UpdateIsInCombat();
-            if (turnBased && !alreadyInTurns) { mode.CurrentValue = true; stage.Combat.Activate(); }
+            // UnitCombatJoinController compares the party flag before and after
+            // updating it. In a native turn-based start let that controller see
+            // the transition and publish it to KMC and the game's turn controller.
+            if (!alreadyInTurns)
+            {
+                Game.Instance.Player.UpdateIsInCombat();
+                if (turnBased) { mode.CurrentValue = true; stage.Combat.Activate(); }
+            }
             foreach (var hint in Resources.FindObjectsOfTypeAll<Kingmaker.UI.Tooltip.TutorialWindow>()) hint.gameObject.SetActive(false);
         }
 
