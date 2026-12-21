@@ -98,6 +98,10 @@ namespace KmgLoaderCompatHarness
                 {
                     ["moment"] = moment, ["frame"] = Time.frameCount, ["time"] = Game.Instance.TimeController.GameTime.TotalSeconds,
                     ["turn"] = turn?.Unit?.UniqueId, ["status"] = turn?.Status.ToString(), ["paused"] = Game.Instance.IsPaused,
+                    ["waitingForUI"] = Stage.Combat.WaitingForUI.Value, ["turns"] = CombatController.IsInTurnBasedCombat(),
+                    ["autoEnd"] = SettingsRoot.Instance.AutoEndTurn.CurrentValue, ["round"] = Stage.Combat.RoundNumber,
+                    ["partyInCombat"] = Game.Instance.Player.IsInCombat, ["casterInCombat"] = Stage.Caster.IsInCombat,
+                    ["foeInCombat"] = Stage.Foe?.IsInCombat,
                     ["partner"] = partner?.Unit?.UniqueId, ["partnerStatus"] = partner?.Status.ToString(),
                     ["pair"] = (long)Member(Service, "MountedPairGeneration"), ["attached"] = Attached,
                     ["activation"] = Participant == null ? null : (string)Member(Participant, "ActivationIdentity"),
@@ -176,7 +180,9 @@ namespace KmgLoaderCompatHarness
             if (main.Descriptor.Pet != null || rank == null || horse == null || main.Descriptor.HasFact(rank) || main.Descriptor.HasFact(horse))
                 throw new InvalidOperationException("The KMC Horse requires the petless fixture and both companion features.");
             Wield(main, new ItemEntityWeapon(PlainWeapon("StandardShortsword", false)), null);
-            SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = turns;
+            // The hostile can open combat as soon as it spawns. Build the full roster
+            // before activating turns, as in the other combat probes.
+            SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
             combat.Activate();
             var rankFact = main.Descriptor.AddFact(rank);
             tentacles.Own("companion rank", () => main.Descriptor.RemoveFact(rankFact));
@@ -223,18 +229,15 @@ namespace KmgLoaderCompatHarness
             stage.Foe.Stats.AdditionalCMD.BaseValue += 50;
             yield return Until("the adjacent hostile", () => stage.Foe.IsInState && stage.Foe.View != null, 15);
             facts["range"] = Vector3.Distance(stage.Foe.Position, mount.Position);
-            foreach (var actor in new[] { main, mount, stage.Caster, stage.Foe }) actor.JoinCombat();
+            mount.JoinCombat();
             tentacles.Own("horse combat", () => mount.CombatState.LeaveCombat());
-            foreach (var actor in new[] { main, mount, stage.Caster })
-            {
-                if (!actor.Memory.Contains(stage.Foe)) actor.Memory.Add(stage.Foe);
-                if (!stage.Foe.Memory.Contains(actor)) stage.Foe.Memory.Add(actor);
-            }
-            game.Player.UpdateIsInCombat();
-            combat.Activate();
+            if (!mount.Memory.Contains(stage.Foe)) mount.Memory.Add(stage.Foe);
+            if (!stage.Foe.Memory.Contains(mount)) stage.Foe.Memory.Add(mount);
+            JoinTentacleFight(stage, turns);
             game.IsPaused = false;
+            pair.Mark("roster joined");
             bool spent = scene == "mounted-spent";
-            if (turns) foreach (var wait in TentacleTurn(combat, spent ? main : stage.Caster)) yield return wait;
+            if (turns) foreach (var wait in PairedTurn(pair, spent ? main : stage.Caster)) yield return wait;
             pair.Mark("before field");
             if (pair.Attached == unmounted) throw new InvalidOperationException("Unexpected relationship entering combat.");
             pair.Witness.Clear();
@@ -273,7 +276,7 @@ namespace KmgLoaderCompatHarness
                 Expect(pair.Paid(mount) == 0 && pair.Checks(mount).Length == 0, "horse acted before an available paired budget");
                 EndTurn(combat);
                 if (spent) yield return Until("leaving the spent activation", () => combat.CurrentTurn?.Unit != main, 15);
-                foreach (var wait in TentacleTurn(combat, unmounted ? mount : main)) yield return wait;
+                foreach (var wait in PairedTurn(pair, unmounted ? mount : main)) yield return wait;
             }
             pair.Mark("first opportunity");
             int observed = 0;
@@ -296,7 +299,7 @@ namespace KmgLoaderCompatHarness
                     pair.Mark("delay");
                     yield return Until("delayed turn to yield", () => combat.CurrentTurn?.Unit != main, 15);
                     Expect(pair.Checks(mount).Length == 0 && pair.Paid(mount) == 0, "an escape fired during delay");
-                    foreach (var wait in TentacleTurn(combat, main)) yield return wait;
+                    foreach (var wait in PairedTurn(pair, main)) yield return wait;
                     pair.Mark("resumed");
                 }
                 else Expect(pair.Paid(mount) == 1, "delay unavailable before either actor spent a standard");
@@ -361,12 +364,12 @@ namespace KmgLoaderCompatHarness
                 // Reverse the two outcomes during a fresh activation, leaving the mount restrained.
                 foreach (var field in stage.Fields) field.ForceEnd();
                 if (combat.CurrentTurn?.Unit == main) EndTurn(combat);
-                foreach (var wait in TentacleTurn(combat, stage.Caster)) yield return wait;
+                foreach (var wait in PairedTurn(pair, stage.Caster)) yield return wait;
                 TentacleTrace.EscapeSeeds.Enqueue(Seed(1));
                 TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
                 foreach (var wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
                 EndTurn(combat);
-                foreach (var wait in TentacleTurn(combat, main)) yield return wait;
+                foreach (var wait in PairedTurn(pair, main)) yield return wait;
                 yield return GameFrames(50);
                 CheckHorsePayment(pair, 1, false, true);
                 var remaining = OnUnit(mount, stage.Held);
@@ -387,12 +390,40 @@ namespace KmgLoaderCompatHarness
             Expect(pair.Strikes(main) > 0 && pair.Strikes(mount) == 0 && pair.Paid(mount) == 1 && !main.HasStandardAction(), "wrong rider attack payment");
             if (combat.CurrentTurn?.Unit == main) EndTurn(combat);
             yield return Until("leaving the rider turn", () => combat.CurrentTurn?.Unit != main, 15);
-            foreach (var wait in TentacleTurn(combat, main)) yield return wait;
+            foreach (var wait in PairedTurn(pair, main)) yield return wait;
             yield return GameFrames(50);
             pair.Mark("next activation");
             CheckHorsePayment(pair, 1, true, true);
             Expect(pair.Paid(mount) == 2 && main.HasStandardAction() && !mount.HasStandardAction() && OnUnit(mount, stage.Held) == null &&
                 pair.Strikes(mount) == 0 && mount.Descriptor.State.CanMove, "no independent recovery after the second paid attempt");
+        }
+
+        private IEnumerable<object> PairedTurn(RiddenPair pair, UnitEntityData wanted)
+        {
+            var combat = pair.Stage.Combat;
+            var transitions = new JArray();
+            var waits = (JArray)(pair.Facts["turnWaits"] ?? (pair.Facts["turnWaits"] = new JArray()));
+            waits.Add(new JObject { ["wanted"] = wanted.UniqueId, ["transitions"] = transitions });
+            string previous = null;
+            yield return Until("the native turn of " + wanted.CharacterName, () =>
+            {
+                var turn = combat.CurrentTurn;
+                var key = turn?.Unit?.UniqueId + "/" + turn?.Status + "/" + combat.WaitingForUI.Value + "/" +
+                    Game.Instance.IsPaused + "/" + combat.RoundNumber;
+                if (previous != key && transitions.Count < 32)
+                {
+                    transitions.Add(pair.Observe("waiting"));
+                    previous = key;
+                }
+                if (turn == null || combat.WaitingForUI.Value || Game.Instance.IsPaused) return false;
+                if (turn.Status != TurnController.TurnStatus.Preparing && turn.Status != TurnController.TurnStatus.Acting) return false;
+                if (turn.Unit == wanted) return true;
+                turn.ForceToEnd(true);
+                return false;
+            }, 30);
+            pair.Mark("turn wait ended");
+            if (combat.CurrentTurn?.Unit != wanted || combat.WaitingForUI.Value || Game.Instance.IsPaused)
+                throw new InvalidOperationException("No usable activation for " + wanted.CharacterName);
         }
 
         private IEnumerable<object> MountedDispel(RiddenPair pair)
@@ -419,7 +450,7 @@ namespace KmgLoaderCompatHarness
             {
                 EndTurn(stage.Combat);
                 yield return Until("leaving the pair before dispel", () => stage.Combat.CurrentTurn?.Unit != pair.Rider, 15);
-                foreach (var wait in TentacleTurn(stage.Combat, pair.Rider)) yield return wait;
+                foreach (var wait in PairedTurn(pair, pair.Rider)) yield return wait;
                 yield return Until("canceled horse command", () => interrupted != null && interrupted.IsFinished, 15);
             }
             yield return GameFrames(10);
