@@ -1,0 +1,389 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Controllers.Clicks.Handlers;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Items;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.UI.SettingsUI;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
+using Kingmaker.Utility;
+using Newtonsoft.Json.Linq;
+using TurnBased.Controllers;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    internal sealed partial class DeedLifecycleProbe
+    {
+        // Real KMC companion feature and relationship. Never issue an escape order to the horse,
+        // change either actor's action budget, or drive the partner context from the fixture.
+        private sealed class RiddenPair
+        {
+            internal TentacleStage Stage;
+            internal UnitEntityData Horse;
+            internal object Service, Participant;
+            internal Type Bridge;
+            internal TentacleWitness Witness;
+            internal readonly JObject Facts = new JObject();
+            internal readonly JArray Orders = new JArray(), States = new JArray();
+            internal UnitEntityData Rider => Stage.Main;
+            internal object Lookup(string name, UnitEntityData actor)
+            {
+                return Bridge.GetMethod(name, Any, null, new[] { typeof(UnitEntityData) }, null).Invoke(null, new object[] { actor });
+            }
+            internal bool Attached => ReferenceEquals(Member(Service, "Mount"), Horse) && ReferenceEquals(Member(Service, "Rider"), Rider)
+                && Member(Service, "State").ToString() == "Mounted" && ReferenceEquals(Lookup("Owner", Horse), Service)
+                && ReferenceEquals(Lookup("Owner", Rider), Service);
+            internal int Strikes(UnitEntityData actor) => Witness.Attacks.Count(a => a.Initiator == actor && !a.IsAttackOfOpportunity);
+            internal int Paid(UnitEntityData actor) => Orders.Count(o => (string)o["moment"] == "paid" && (bool)o["escape"] && (string)o["actor"] == actor.UniqueId);
+            internal JToken[] Checks(UnitEntityData actor) => TentacleTrace.Events.Where(r => (string)r["event"] == "break-free" && (string)r["unit"] == actor.UniqueId).ToArray();
+
+            private JObject Actor(UnitEntityData actor)
+            {
+                JObject data = Budget(actor);
+                var hold = OnUnit(actor, Stage.Held);
+                var area = hold == null ? null : Stage.Fields.FirstOrDefault(a => a.UniqueId == hold.SourceAreaEffectId);
+                var current = actor.Commands.Standard;
+                var escape = actor.Descriptor.Abilities.GetAbility(Stage.BreakFree);
+                data["field"] = hold?.SourceAreaEffectId;
+                data["grip"] = area == null ? 0 : Generation(Stage, area, actor);
+                data["canMove"] = actor.Descriptor.State.CanMove;
+                data["canAct"] = actor.Descriptor.State.CanAct;
+                data["hp"] = actor.HPLeft;
+                data["strikes"] = Strikes(actor);
+                data["payments"] = Paid(actor);
+                data["checks"] = Checks(actor).Length;
+                data["slot"] = current == null ? null : current.GetType().Name + "/" + RuntimeHelpers.GetHashCode(current);
+                data["queue"] = actor.Commands.Queue.Count;
+                data["inCombat"] = actor.IsInCombat;
+                data["canActInCombat"] = actor.CombatState.CanActInCombat;
+                data["granted"] = escape != null;
+                data["available"] = escape != null && escape.Data.IsAvailableForCast;
+                data["unfinished"] = actor.Commands.HasUnfinished();
+                if (current != null)
+                {
+                    data["started"] = current.IsStarted;
+                    data["finished"] = current.IsFinished;
+                    data["acted"] = current.IsActed;
+                    data["inReach"] = current.IsUnitEnoughClose;
+                    data["cooldown"] = actor.CombatState.HasCooldownForCommand(current);
+                }
+                data["brain"] = actor.IsBrainActive;
+                data["x"] = actor.Position.x;
+                data["z"] = actor.Position.z;
+                return data;
+            }
+
+            internal JObject Observe(string moment)
+            {
+                var turn = Stage.Combat.CurrentTurn;
+                var partner = Participant == null ? null : Member(Participant, "PartnerContext") as TurnController;
+                return new JObject
+                {
+                    ["moment"] = moment, ["frame"] = Time.frameCount, ["time"] = Game.Instance.TimeController.GameTime.TotalSeconds,
+                    ["turn"] = turn?.Unit?.UniqueId, ["status"] = turn?.Status.ToString(), ["paused"] = Game.Instance.IsPaused,
+                    ["partner"] = partner?.Unit?.UniqueId, ["partnerStatus"] = partner?.Status.ToString(),
+                    ["pair"] = (long)Member(Service, "MountedPairGeneration"), ["attached"] = Attached,
+                    ["activation"] = Participant == null ? null : (string)Member(Participant, "ActivationIdentity"),
+                    ["sequence"] = Participant == null ? 0L : (long)Member(Participant, "ActivationSequence"),
+                    ["addressable"] = turn != null && Participant != null &&
+                        (bool)Participant.GetType().GetMethod("CanAddressActor", Any).Invoke(Participant, new object[] { Horse, turn }),
+                    ["mount"] = Actor(Horse), ["rider"] = Actor(Rider)
+                };
+            }
+
+            internal void Mark(string moment) { States.Add(Observe(moment)); }
+            internal void Order(string moment, UnitCommand command)
+            {
+                if (command == null || command.Executor != Horse && command.Executor != Rider) return;
+                JObject row = Observe(moment);
+                row["actor"] = command.Executor.UniqueId;
+                row["kind"] = command.GetType().Name;
+                row["id"] = RuntimeHelpers.GetHashCode(command);
+                row["price"] = command.Type.ToString();
+                row["player"] = command.CreatedByPlayer;
+                row["started"] = command.IsStarted;
+                row["acted"] = command.IsActed;
+                row["result"] = command.Result.ToString();
+                row["target"] = command.Target?.Unit?.UniqueId;
+                row["escape"] = command is UnitUseAbility use && ReferenceEquals(use.Spell.Blueprint, Stage.BreakFree);
+                Orders.Add(row);
+            }
+
+            internal void Dismount()
+            {
+                if (!Attached) return;
+                MethodInfo method = Service.GetType().GetMethod("Dismount", Any);
+                object result = method.Invoke(Service, new[] { Enum.Parse(method.GetParameters()[0].ParameterType, "Manual") });
+                if (!(bool)Member(result, "Succeeded") || Attached) throw new InvalidOperationException("KMC refused dismount: " +
+                    string.Join(", ", (IEnumerable<string>)Member(result, "Errors")));
+            }
+
+            internal void Attack()
+            {
+                Game.Instance.UI.SelectionManager.SelectUnit(Rider.View, true, false, false);
+                var row = Observe("rider clicks hostile");
+                States.Add(row);
+                row["handled"] = new ClickUnitHandler().OnClick(Stage.Foe.View.gameObject, Stage.Foe.Position, 0);
+            }
+        }
+
+        private IEnumerable<object> TentacleMounted(TentacleStage stage)
+        {
+            string scene = Id("scene");
+            bool turns = scene != "mounted-real", unmounted = scene == "mounted-unmounted";
+            var game = Game.Instance;
+            var main = stage.Main;
+            var combat = stage.Combat;
+            var kmc = AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == "KingmakerMountedCombat");
+            var pair = new RiddenPair
+            {
+                Stage = stage, Bridge = kmc.GetType("KingmakerMountedCombat.Integration.MountedPatchController+PatchBridge", true),
+                Witness = OwnWitness()
+            };
+            var facts = pair.Facts;
+            Record["mounted"] = facts;
+            facts["states"] = pair.States;
+            facts["orders"] = pair.Orders;
+            facts["mvid"] = kmc.ManifestModule.ModuleVersionId.ToString();
+            facts["adapter"] = (bool)ProductStatic("KingmakerGunslinger.Spells.BlackTentacles.MountedEscape", "Installed");
+            facts["rider"] = main.UniqueId;
+            facts["size"] = main.Descriptor.State.Size.ToString();
+            facts["riderBrain"] = main.IsBrainActive;
+            pair.Service = pair.Bridge.GetField("Service", Any).GetValue(null);
+            object settings = Member(pair.Service, "settings");
+            foreach (string setting in new[] { "EnableUnsafeMovementExperiment", "EnablePairedActivation", "EnablePairedCommandScheduler", "EnableUnifiedMountedTurn" })
+                facts[setting] = (bool)Member(settings, setting);
+            var rank = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("1670990255e4fe948a863bafd5dbda5d");
+            var horse = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("7db7c50677e39f09feef56f3831fc723");
+            if (main.Descriptor.Pet != null || rank == null || horse == null || main.Descriptor.HasFact(rank) || main.Descriptor.HasFact(horse))
+                throw new InvalidOperationException("The KMC Horse requires the petless fixture and both companion features.");
+            Wield(main, new ItemEntityWeapon(PlainWeapon("StandardShortsword", false)), null);
+            SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = turns;
+            combat.Activate();
+            var rankFact = main.Descriptor.AddFact(rank);
+            tentacles.Own("companion rank", () => main.Descriptor.RemoveFact(rankFact));
+            var horseFact = main.Descriptor.AddFact(horse);
+            tentacles.Own("horse feature", () => main.Descriptor.RemoveFact(horseFact));
+            yield return Until("real KMC Horse", () => main.Descriptor.Pet != null && main.Descriptor.Pet.IsInState &&
+                main.Descriptor.Pet.View?.AgentASP != null, 15);
+            var mount = pair.Horse = main.Descriptor.Pet;
+            facts["horse"] = mount.UniqueId;
+            facts["horseBlueprint"] = mount.Blueprint.AssetGuid;
+            if (mount.Blueprint.AssetGuid != "4016c7db400ab721ff125aef9e65e202" || mount.Descriptor.Master.Value != main)
+                throw new InvalidOperationException("Wrong KMC companion.");
+            mount.Position = stage.Centre + stage.Away;
+            mount.Stats.HitPoints.BaseValue = 300;
+            yield return GameFrames(6);
+            if (!unmounted)
+            {
+                object result = pair.Service.GetType().GetMethod("MountRiderOn", Any, null,
+                    new[] { typeof(UnitEntityData), typeof(UnitEntityData) }, null).Invoke(pair.Service, new object[] { main, mount });
+                facts["admitted"] = (bool)Member(result, "Succeeded");
+                facts["errors"] = new JArray((IEnumerable<string>)Member(result, "Errors"));
+                tentacles.Own("dismount", pair.Dismount);
+                if (!(bool)facts["admitted"] || !pair.Attached) throw new InvalidOperationException("KMC did not admit the exact pair: " + facts["errors"]);
+                pair.Participant = Member(pair.Lookup("CombatFor", mount), "TurnParticipant");
+            }
+            var listener = new TentacleCommandListener(c => pair.Order("start", c), c => pair.Order("end", c));
+            tentacles.Own("paired observers", () => { listener.Dispose(); TentacleTrace.ObservePair = null; });
+            TentacleTrace.ObservePair = pair.Order;
+            TentacleTrace.WatchedUnit = mount;
+            TentacleTrace.WatchedAbility = stage.BreakFree;
+            TentacleTrace.WatchedGeneration = () => stage.Fields.Select(a => Generation(stage, a, mount)).FirstOrDefault(g => g != 0);
+            int cmd = main.Stats.AdditionalCMD.BaseValue;
+            tentacles.Own("rider defence", () => main.Stats.AdditionalCMD.BaseValue = cmd);
+            main.Stats.AdditionalCMD.BaseValue += scene == "mounted-both" || scene == "mounted-rider" ? -40 : 40;
+            mount.Stats.AdditionalCMD.BaseValue += scene == "mounted-rider" ? 40 : -40;
+            stage.Foe.Stats.AdditionalCMD.BaseValue += 50;
+            stage.Centre = mount.Position;
+            stage.Foe.Position = stage.Centre - stage.Away * 1.5f;
+            pair.Mark("before combat");
+            foreach (var actor in new[] { main, mount, stage.Caster, stage.Foe }) actor.JoinCombat();
+            tentacles.Own("horse combat", () => mount.CombatState.LeaveCombat());
+            foreach (var actor in new[] { main, mount, stage.Caster })
+            {
+                if (!actor.Memory.Contains(stage.Foe)) actor.Memory.Add(stage.Foe);
+                if (!stage.Foe.Memory.Contains(actor)) stage.Foe.Memory.Add(actor);
+            }
+            game.Player.UpdateIsInCombat();
+            combat.Activate();
+            game.IsPaused = false;
+            bool spent = scene == "mounted-spent";
+            if (turns) foreach (var wait in TentacleTurn(combat, spent ? main : stage.Caster)) yield return wait;
+            pair.Mark("before field");
+            if (pair.Attached == unmounted) throw new InvalidOperationException("Unexpected relationship entering combat.");
+            pair.Witness.Clear();
+            TentacleTrace.EscapeSeeds.Enqueue(Seed(scene == "mounted-both" ? 20 : 1));
+            TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
+            if (spent)
+            {
+                // Put the field down partway through the pair's own activation, after real paid attacks.
+                // The effect-only cast establishes the hazard. It proves nothing about the wizard's budget.
+                pair.Attack();
+                yield return Running("the pair's paid strikes", () => pair.Strikes(mount) > 0 && !mount.HasStandardAction() &&
+                    pair.Strikes(main) > 0 && !main.HasStandardAction(), 20);
+                pair.Mark("already paid");
+                Expect(combat.CurrentTurn?.Unit == main, "activation ended before the mid-turn field");
+                foreach (int count in new[] { 1, 2 })
+                {
+                    stage.Book.Rest();
+                    TentacleTrace.FieldSeeds.Enqueue(Seed(10));
+                    Rulebook.Trigger(new RuleCastSpell(stage.Book.GetMemorizedSpells(4).First(value =>
+                        value.Spell != null && ReferenceEquals(value.Spell.Blueprint, stage.Spell)).Spell, new TargetWrapper(stage.Centre)));
+                    yield return FieldStarts(stage, count);
+                }
+                yield return GameFrames(15);
+            }
+            else foreach (var wait in CastTentacles(stage, stage.Centre, 10)) yield return wait;
+            pair.Mark("cast");
+            Expect((OnUnit(main, stage.Held) != null) == (scene == "mounted-both" || scene == "mounted-rider"), "wrong rider hold");
+            Expect((OnUnit(mount, stage.Held) != null) == (scene != "mounted-rider"), "wrong horse hold");
+            if (turns)
+            {
+                Expect(pair.Paid(mount) == 0 && pair.Checks(mount).Length == 0, "horse acted before an available paired budget");
+                EndTurn(combat);
+                if (spent) yield return Until("leaving the spent activation", () => combat.CurrentTurn?.Unit != main, 15);
+                foreach (var wait in TentacleTurn(combat, unmounted ? mount : main)) yield return wait;
+            }
+            pair.Mark("first opportunity");
+            int observed = 0;
+            string lastSlot = null;
+            Func<bool> monitor = () =>
+            {
+                var command = mount.Commands.Standard;
+                string slot = command == null ? "empty" : RuntimeHelpers.GetHashCode(command) + "/" + command.IsStarted + "/" + command.IsActed;
+                if (slot != lastSlot && observed < 12) { pair.Mark("slot " + slot); lastSlot = slot; }
+                return ++observed >= 50;
+            };
+            if (scene == "mounted-delay")
+            {
+                var turn = combat.CurrentTurn;
+                bool allowed = turn != null && turn.Unit == main && turn.CanDelay();
+                facts["canDelay"] = allowed;
+                if (allowed)
+                {
+                    turn.DelayInitiaive(stage.Foe);
+                    pair.Mark("delay");
+                    yield return Until("delayed turn to yield", () => combat.CurrentTurn?.Unit != main, 15);
+                    Expect(pair.Checks(mount).Length == 0 && pair.Paid(mount) == 0, "an escape fired during delay");
+                    foreach (var wait in TentacleTurn(combat, main)) yield return wait;
+                    pair.Mark("resumed");
+                }
+                else Expect(pair.Paid(mount) == 1, "delay unavailable before either actor spent a standard");
+            }
+            if (unmounted || scene == "mounted-rider")
+            {
+                yield return GameFrames(40);
+                pair.Mark("ordinary control");
+                Expect(pair.Paid(mount) == 0 && pair.Checks(mount).Length == 0 && mount.HasStandardAction(), "forced a companion action");
+                if (!unmounted)
+                {
+                    pair.Attack();
+                    yield return Running("the ridden pair's ordinary attacks", () => pair.Strikes(mount) > 0, 15);
+                    pair.Mark("free horse attacked");
+                    Expect(pair.Strikes(mount) > 0 && OnUnit(main, stage.Held) != null && pair.Checks(main).Length == 0, "rider-only control failed");
+                }
+                yield break;
+            }
+            if (!turns)
+            {
+                pair.Attack();
+                yield return Running("two real-time mount attempts and the rider's attack",
+                    () => pair.Paid(mount) >= 2 && pair.Strikes(main) > 0, 22);
+                pair.Mark("real time");
+                CheckHorsePayment(pair, 0, false, false);
+                CheckHorsePayment(pair, 1, true, false);
+                Expect(pair.Strikes(main) > 0 && pair.Paid(main) == 0 && pair.Strikes(mount) == 0, "wrong real-time attack owner");
+                yield break;
+            }
+            yield return Until("observe the mount without rider input", monitor, 15);
+            pair.Mark("idle rider");
+            bool both = scene == "mounted-both";
+            CheckHorsePayment(pair, 0, both, true);
+            if (spent)
+            {
+                Expect(stage.Fields.Length == 2 && pair.Paid(mount) == 1 && pair.Checks(mount).Length == 1,
+                    "a spent horse did not wait for the next activation or escaped twice across two fields");
+                yield break;
+            }
+            Expect(pair.Strikes(mount) == 0 && pair.Checks(main).Length == 0 && main.HasStandardAction(), "idle rider or mount made another action");
+            if (pair.Paid(mount) != 1) yield break;
+            if (scene == "mounted-switch")
+            {
+                game.IsPaused = true;
+                pair.Mark("pause");
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
+                combat.Activate();
+                yield return GameFrames(15);
+                pair.Mark("switched while paused");
+                Expect(pair.Checks(mount).Length == 1 && pair.Paid(mount) == 1, "duplicate across pause or mode switch");
+                game.IsPaused = false;
+                yield return Running("ordinary time to resume", WaitSeconds(0.3), 10);
+                pair.Mark("resumed in real time");
+                Expect(pair.Checks(mount).Length == 1 && pair.Paid(mount) == 1, "switch refunded the spent standard");
+                if (pair.Attached) pair.Dismount();
+                pair.Mark("dismounted");
+                Expect(!pair.Attached && OnUnit(mount, stage.Held) != null, "separation removed the grip");
+                yield break;
+            }
+            if (both)
+            {
+                Expect(OnUnit(main, stage.Held) != null && OnUnit(mount, stage.Held) == null, "mount escape transferred");
+                var own = ClickBreakFree(stage, main);
+                yield return Running("rider's independent attempt", () => own != null && own.IsFinished, 15);
+                pair.Mark("rider's independent attempt");
+                Expect(pair.Paid(main) == 1 && pair.Checks(main).Length == 1 && OnUnit(main, stage.Held) == null, "rider could not pay separately");
+                yield break;
+            }
+            pair.Attack();
+            yield return Running("rider's independent attack", () => pair.Strikes(main) > 0 && !main.HasStandardAction(), 15);
+            pair.Mark("rider attacked");
+            Expect(pair.Strikes(main) > 0 && pair.Strikes(mount) == 0 && pair.Paid(mount) == 1 && !main.HasStandardAction(), "wrong rider attack payment");
+            if (combat.CurrentTurn?.Unit == main) EndTurn(combat);
+            yield return Until("leaving the rider turn", () => combat.CurrentTurn?.Unit != main, 15);
+            foreach (var wait in TentacleTurn(combat, main)) yield return wait;
+            yield return GameFrames(50);
+            pair.Mark("next activation");
+            CheckHorsePayment(pair, 1, true, true);
+            Expect(pair.Paid(mount) == 2 && main.HasStandardAction() && !mount.HasStandardAction() && OnUnit(mount, stage.Held) == null &&
+                pair.Strikes(mount) == 0 && mount.Descriptor.State.CanMove, "no independent recovery after the second paid attempt");
+        }
+
+        private void CheckHorsePayment(RiddenPair pair, int index, bool success, bool turns)
+        {
+            var actor = pair.Horse;
+            var checks = pair.Checks(actor);
+            var orders = pair.Orders.Where(r => (string)r["actor"] == actor.UniqueId && (bool)r["escape"]).ToArray();
+            var prices = orders.Where(r => (string)r["moment"] == "paid").ToArray();
+            Expect(prices.Length > index && checks.Length > index, "missing native escape check or payment " + index);
+            if (prices.Length <= index || checks.Length <= index) return;
+            var check = checks[index];
+            var paid = prices[index];
+            var command = orders.Where(r => (int)r["id"] == (int)paid["id"]).ToArray();
+            var start = command.FirstOrDefault(r => (string)r["moment"] == "start");
+            Expect(start != null && command.Count(r => (string)r["moment"] == "acts") == 1 &&
+                command.Count(r => (string)r["moment"] == "paid") == 1 && (bool)check["resolved"] &&
+                (bool)check["Success"] == success && !(bool)check["Automatic"] &&
+                (int)check["Generation"] == (int)start["mount"]["grip"] && !(bool)start["player"] &&
+                (string)start["price"] == "Standard" && (string)start["target"] == actor.UniqueId &&
+                (double)paid["mount"]["standardCooldown"] > (double)start["mount"]["standardCooldown"],
+                "horse check, grant or standard payment mismatch " + index);
+            if (turns && start != null)
+                Expect((bool)start["addressable"] && (string)start["partner"] == actor.UniqueId &&
+                    (string)start["turn"] == pair.Rider.UniqueId && (string)start["status"] == "Preparing" &&
+                    (bool)start["rider"]["hasStandard"] && (bool)paid["rider"]["hasStandard"] &&
+                    (long)start["sequence"] == (long)paid["sequence"] && (long)start["pair"] == (long)paid["pair"],
+                    "escape lacked the exact idle rider activation " + index);
+        }
+    }
+}

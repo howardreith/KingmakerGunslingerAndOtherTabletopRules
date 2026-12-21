@@ -51,6 +51,14 @@ namespace KmgLoaderCompatHarness
                 case "pistol-strikes":
                 case "strikes": return TentacleScene(TentacleStrikes);
                 case "automatic": return TentacleScene(TentacleAutomatic);
+                case "mounted-turn":
+                case "mounted-real":
+                case "mounted-both":
+                case "mounted-rider":
+                case "mounted-unmounted":
+                case "mounted-delay":
+                case "mounted-spent":
+                case "mounted-switch": return TentacleScene(TentacleMounted);
                 case "dismissal": return TentacleScene(TentacleDismissal);
                 case "defences": return TentacleScene(TentacleDefences);
                 case "timing": return TentacleScene(TentacleTiming);
@@ -174,12 +182,15 @@ namespace KmgLoaderCompatHarness
                 if (TentacleTrace.HooksLeft != 0) throw new InvalidOperationException(TentacleTrace.HooksLeft + " trace hooks are still installed");
             });
             TentacleTrace.Install(runtime, strikes: Id("scene") == "strikes" || Id("scene") == "pistol-strikes");
-            if (Id("scene") != "automatic") ChooseManualEscape(stage.Keep);
+            bool mounted = Id("scene").StartsWith("mounted-", StringComparison.Ordinal);
+            if (Id("scene") != "automatic" && !mounted) ChooseManualEscape(stage.Keep);
             Record["trace"] = TentacleTrace.Events;
             // Every die a scene does not choose itself is a ten, and a squeeze during a cast never loses the spell by chance.
             TentacleTrace.SteadyFieldSeed = Seed(10);
             TentacleTrace.DamageCheckSeed = Seed(19);
+            bool mainBrain = main.IsBrainActive;
             SilenceOthers();
+            if (mounted) main.IsBrainActive = mainBrain;
             JObject place = TentacleGround(main.Position, out stage.Centre, out stage.Away);
             Record["ground"] = place;
             main.Position = stage.Centre;
@@ -206,7 +217,7 @@ namespace KmgLoaderCompatHarness
             Expect(stage.Book.Memorize(new AbilityData(stage.Spell, stage.Book)), "Black Tentacles could not be prepared");
             stage.Book.Rest();
             Record["ids"] = new JObject { ["caster"] = stage.Caster.UniqueId, ["ally"] = main.UniqueId, ["hostile"] = stage.Foe.UniqueId };
-            JoinTentacleFight(stage, false);
+            if (!mounted) JoinTentacleFight(stage, false);
             foreach (object wait in scene(stage)) yield return wait;
         }
 

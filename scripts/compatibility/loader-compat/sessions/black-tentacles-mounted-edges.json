@@ -1,0 +1,124 @@
+{
+  "name": "black-tentacles-mounted-edges",
+  "description": "Paired activation and mount command checks with released Mounted Combat.",
+  "ownerMods": [
+    "KingmakerMountedCombat"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "black-tentacles-mounted-delay",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]",
+          "[black-tentacles][mounted.ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]",
+          "[dismissal.unsteered]",
+          "[mounted.unavailable]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-mounted-delay",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 180,
+            "continueOnFailure": false,
+            "invariants": {
+              "scene": "mounted-delay"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-mounted-spent",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]",
+          "[black-tentacles][mounted.ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]",
+          "[dismissal.unsteered]",
+          "[mounted.unavailable]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-mounted-spent",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 180,
+            "continueOnFailure": false,
+            "invariants": {
+              "scene": "mounted-spent"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-mounted-switch",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]",
+          "[black-tentacles][mounted.ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]",
+          "[dismissal.unsteered]",
+          "[mounted.unavailable]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-mounted-switch",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 180,
+            "continueOnFailure": false,
+            "invariants": {
+              "scene": "mounted-switch"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tentacleProfile": "paired"
+}

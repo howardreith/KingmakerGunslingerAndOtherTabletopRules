@@ -69,6 +69,7 @@ param(
 
 . (Join-Path $PSScriptRoot 'LoaderCompat.Common.ps1')
 . (Join-Path $PSScriptRoot 'SuggestionProfile.Intake.ps1')
+. (Join-Path $PSScriptRoot 'BlackTentaclesProfile.Intake.ps1')
 
 if ($Report) {
     if ($Report -notmatch '^[0-9]{8}T[0-9]{6}Z-[A-Za-z0-9.\-]+$') { throw '-Report takes a session id such as 20261121T171410Z-umm-0.31.1-spear-bootstrap-simulated.' }
@@ -158,6 +159,7 @@ $sessionDocument = Read-LcJSONDocument $SessionFile
 $session = $sessionDocument.value
 $repoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot))
 $suggestionSelected = Select-LcSuggestionRoute $sessionDocument $SuggestionReferenceRoot $SuggestionCandidateProducerRoot
+$tentacleMode = Select-LcTentacleRoute $sessionDocument $LoaderProfile $CandidateDevelopmentPurpose $suggestionSelected
 if ($suggestionSelected -and $LoaderProfile -cne 'umm-0.31.1') {
     throw 'The two pinned Suggestion recipes require the qualified UMM 0.31.1 loader profile.'
 }
@@ -171,7 +173,11 @@ $profileDir = Join-Path $evidence 'profile'
 # Everything checkable is checked before anything is acquired.
 $admitted = Assert-LcSessionInputs $CandidateZip $HarnessDir $CandidateDevelopmentPurpose -HistoricalReleaseControl:$HistoricalReleaseControl -HistoricalReleaseVersion $HistoricalReleaseVersion -ProducerRoot $SuggestionCandidateProducerRoot
 $suggestionIntake = $null
+$tentacleIntake = $null
 try {
+    if ($tentacleMode) {
+        $tentacleIntake = Resolve-LcTentacleIntake $tentacleMode $admitted $HarnessDir $repoRoot
+    }
     if ($suggestionSelected) {
         $suggestionIntake = Resolve-LcSuggestionIntake $sessionDocument $paths $admitted $SuggestionReferenceRoot $repoRoot
         $suggestionIntake.harness = $suggestionHarness
@@ -184,6 +190,7 @@ $summary = [ordered]@{ sessionId = $sessionId; session = $session.name; loaderPr
         releaseTag = $admitted.releaseTag; packageSha256 = [string]$admitted.packageSha256; dllSha256 = [string]$admitted.dllSha256; dllMvid = [string]$admitted.dllMvid }
     git = (& git -C (Split-Path (Split-Path (Split-Path $PSScriptRoot))) rev-parse HEAD); launches = @(); status = 'started' }
 if ($suggestionIntake) { $summary.suggestionIntake = $suggestionIntake }
+if ($tentacleIntake) { $summary.tentacleIntake = $tentacleIntake }
 # A busy host or a refused acquisition stops the session before staging; the admitted private copy is removed then.
 # One journaled transaction for the whole session: the shared runtime lease (compatibility.lock) and the private
 # loader-compat lock. From here on every fallible step is inside the try, whose finally completes or retains it.
@@ -214,7 +221,15 @@ try {
     $verifyModSet = if ($suggestionIntake) { { param($mods) Verify-LcSuggestionModSet $mods $suggestionIntake } } else { $null }
     $productFolder = if ($session.PSObject.Properties['productFolder'] -and $session.productFolder) { [string]$session.productFolder } else { 'KingmakerGunslinger' }
     $summary.productFolder = $productFolder
-    $summary.stagedMods = Set-LcGameCopyMods $paths @($session.ownerMods) $admitted $HarnessDir -VerifyMods $verifyModSet -ProductFolder $productFolder
+    $stagePaths = $paths
+    if ($tentacleIntake) {
+        # Only the provider source for this copy operation differs. The copy, loader, fixtures,
+        # lease, owner snapshot and restoration all use the original paths and guards.
+        $stagePaths = Get-LcCopyPaths $copyRoot
+        $stagePaths.Pristine = $tentacleIntake.root
+        $verifyModSet = { param($mods) Verify-LcSuggestionModSet $mods $tentacleIntake }
+    }
+    $summary.stagedMods = Set-LcGameCopyMods $stagePaths @($session.ownerMods) $admitted $HarnessDir -VerifyMods $verifyModSet -ProductFolder $productFolder
     # The product's guarded request must name the staged candidate's own version.
     $candidateVersion = [string](Get-Content -LiteralPath (Join-Path (Join-Path $paths.ModsDir $productFolder) 'Info.json') -Raw | ConvertFrom-Json).Version
     $summary.candidateVersion = $candidateVersion
@@ -324,6 +339,10 @@ try {
             if (@($identity.harmony2).Count -ne 1 -or $identity.harmony2[0].sha256 -ne $expectedHarmony2) { $record.problems += 'in-process 0Harmony is not exactly the profile file' }
             if ($identity.harmony12.sha256 -ne $expectedHarmony12) { $record.problems += 'in-process 0Harmony12 is not the profile file' }
             if ($record.identity.productSha256 -ne $expectedProduct) { $record.problems += 'in-process product DLL is not the candidate' }
+            if ($tentacleIntake) {
+                try { $record.tentacleProviders = @(Read-LcTentacleLoadedProviders $identity $tentacleIntake $paths.ModsDir) }
+                catch { $record.problems += $_.Exception.Message }
+            }
             if ($suggestionIntake) {
                 try { $record.suggestionProviders = @(Read-LcSuggestionLoadedProviders $identity $suggestionIntake $paths.ModsDir) }
                 catch { $record.problems += $_.Exception.Message }
