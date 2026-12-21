@@ -1,14 +1,14 @@
 # Firearms and Eldritch Archer Ranged Spellstrike
 
-**Open on 2026-12-20.** No in-game result yet. We have no evidence that
+**Open on 2026-12-20.** No shot has been observed. We have no evidence that
 Call of the Wild cancels the pistol shot. Keep the original damage path.
 Adding damage on spell impact could pay twice or bypass a legitimate defense.
 
-[Review 4](REVIEW-4.md) corrects the isolated fixture's spellbook, turn
-handling and cast completion. All 79 offline checks passed. Kingmaker was
-already running at preflight. The four native trials and conditional
-follow-ups remain unrun. The [Review 2 observer and reader](REVIEW-2.md)
-are unchanged.
+[Review 5](REVIEW-5.md) records the first guarded native setup. The prepared
+CL 19 book, both spendable spells, party handoff and one loaded Paper
+Cartridge were confirmed. A stopped before firing. B–D and both follow-ups
+remain unrun. The revised isolation harness passed 84 offline checks.
+The [Review 2 observer and reader](REVIEW-2.md) are unchanged.
 
 ## What the investigation established
 
@@ -83,10 +83,13 @@ were identified for the report. These controls cannot assign its cause.
 
 ## Resume with a controlled hit and retain Spell Combat for acceptance
 
-**Runtime blocked before staging.** The [latest preflight](REVIEW-4.md#windows-stop)
-stopped at `Assert-KmgNotRunning`. The existing game session was left alone.
-The [earlier ownership failure](REVIEW-3.md#windows-stop) remains unverified.
-No new launch, deployment, save access or lease acquisition occurred.
+**First native setup stopped before firing.** Steam ownership and Cloud checks
+passed for the first session, which restored the registry and verified the
+owner's installation and saves. An unexpected combatant or changed turn
+stopped A. The revised harness distinguishes those failures and temporarily
+excludes bystanders from automatic combat entry. Windows denied process
+creation for that follow-up. [Reuse the validated producer](REVIEW-5.md#resume-from-the-validated-producer)
+after a new guarded preflight.
 The owner authorized a disposable copy of `KMCS_AFTER_NORMAL_012_MODONLY.zks`
 with Call of the Wild. The [new session](../../scripts/compatibility/loader-compat/sessions/firearm-spellstrike.json)
 uses that fixture only. The initial comparison omits Eldritch Scion.
@@ -118,7 +121,7 @@ no misfire and no deflection for each comparison. Retain excluded attempts.
 
 | Trial | Weapon and action | Spellstrike | Spell Combat | Native status |
 | --- | --- | --- | --- | --- |
-| A | One pistol attack | Off | Off | Unrun |
+| A | One pistol attack | Off | Off | Loaded, stopped before firing |
 | B | Pistol with standard Snowball | On | Off | Unrun |
 | C | Stock light crossbow with standard Snowball | On | Off | Unrun |
 | D | Pistol with standard Snowball, first shot separately | On | On | Unrun |
