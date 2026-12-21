@@ -1153,10 +1153,10 @@ namespace KmgLoaderCompatHarness
                     ((MechanicActionBarSlotAbility)value.MechanicSlot).Ability != null && ReferenceEquals(((MechanicActionBarSlotAbility)value.MechanicSlot).Ability.Blueprint, stage.BreakFree));
                 TooltipTrigger tooltip = slot == null ? null : slot.GetComponentInChildren<TooltipTrigger>(true) ?? slot.GetComponentInParent<TooltipTrigger>();
                 one["actionBarSlotFound"] = slot != null && tooltip != null;
-                if (tooltip == null) { Expect(false, "Break Free has no slot with a tooltip"); yield break; }
+                if (tooltip == null) { Expect(false, "Escape Grapple has no slot with a tooltip"); yield break; }
                 tooltip.ShowTooltipManual(true);
                 yield return Running("the tooltip", WaitSeconds(0.8), 10);
-                string shown = ScreenTexts().FirstOrDefault(text => text.Contains("to escape the Black Tentacles"));
+                string shown = VisibleEscapeText();
                 one["tooltip"] = shown;
                 one["breakFreeTooltip"] = LastNumber(shown);
                 tooltip.ShowTooltipManual(false);
@@ -1195,7 +1195,8 @@ namespace KmgLoaderCompatHarness
             {
                 hint.ShowTooltipManual(true);
                 yield return Running("the tooltip", WaitSeconds(0.8), 10);
-                two["allysTooltip"] = LastNumber(ScreenTexts().FirstOrDefault(text => text.Contains("to escape the Black Tentacles")));
+                two["tooltip"] = VisibleEscapeText();
+                two["allysTooltip"] = LastNumber((string)two["tooltip"]);
                 hint.ShowTooltipManual(false);
             }
             Expect((int)two["ally"] == 22 && (int)two["foe"] == 24 && two["allysTooltip"] != null && (int)two["allysTooltip"] == 22, "two creatures held at once do not each read their own number");
@@ -1224,6 +1225,14 @@ namespace KmgLoaderCompatHarness
             return (unit.UISettings.Slots ?? new MechanicActionBarSlot[0]).Count(slot => slot != null && !slot.IsBad() && (slot is MechanicActionBarSlotAbility && ((MechanicActionBarSlotAbility)slot).Ability != null &&
                 ReferenceEquals(((MechanicActionBarSlotAbility)slot).Ability.Blueprint, command) || slot is MechanicActionBarSlotActivableAbility && ((MechanicActionBarSlotActivableAbility)slot).ActivatableAbility != null &&
                 ReferenceEquals(((MechanicActionBarSlotActivableAbility)slot).ActivatableAbility.Blueprint, command)));
+        }
+
+        // Read the live target from the rendered action description. Exclude the
+        // separate Held status and the generic "15 + caster level" rule.
+        private static string VisibleEscapeText()
+        {
+            return ScreenTexts().Where(text => text.Contains("to try to break a grapple.") &&
+                Regex.IsMatch(text, @"You need \d+ or more now\.")).Distinct().SingleOrDefault();
         }
 
         private static int LastNumber(string text)
