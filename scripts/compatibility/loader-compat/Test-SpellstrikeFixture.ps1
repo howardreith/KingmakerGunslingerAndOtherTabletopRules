@@ -184,11 +184,11 @@ $cmd = New-TrialObject ([Kingmaker.UnitLogic.Commands.UnitUseAbility])
 $cast = New-TrialObject ([Kingmaker.RuleSystem.Rules.Abilities.RuleCastSpell])
 $context = New-TrialObject ([Kingmaker.UnitLogic.Abilities.AbilityExecutionContext])
 $process = New-TrialObject ([Kingmaker.Controllers.AbilityExecutionProcess])
-$attempt = [Activator]::CreateInstance($attemptType,@($actor,$target,$one.Spell))
-$ordinary = [Activator]::CreateInstance($attemptType,@($actor,$target,$null))
+$attempt = [Activator]::CreateInstance($attemptType,@($actor,$target,$one.Spell,$cmd))
+$ordinary = [Activator]::CreateInstance($attemptType,@($actor,$target,$null,$cmd))
 function Test-Poll($capture, [string]$status, [bool]$done, [string]$label,
     [bool]$active=$false, [int]$queued=0, [int]$flying=0, $first=$roll) {
-    $result = $capture.Poll($cmd,$active,$queued,$flying,$first)
+    $result = $capture.Poll($active,$queued,$flying,$first)
     Confirm-Result ($result -eq $done -and $capture.Status -ceq $status) $true $label
 }
 Test-Poll $attempt 'command' $false 'Command still running'
@@ -244,7 +244,7 @@ Test-Poll $attempt 'projectiles' $false 'First ray in flight' -flying $count
 $attempt.HandleProjectileHit($ray1)
 $pending = $true
 foreach ($i in 1..20) {
-    if ($attempt.Poll($cmd,$false,0,$attempt.Observe($empty,$empty),$roll) -or
+    if ($attempt.Poll($false,0,$attempt.Observe($empty,$empty),$roll) -or
         $attempt.Status -cne 'spell-process') { $pending = $false }
 }
 Confirm-Result $pending $true 'Twenty empty polls between rays cannot close the attempt'
@@ -278,4 +278,37 @@ Set-TrialField $process '<Context>k__BackingField' $context
 Test-Poll $attempt 'complete' $true 'Bound ended cast, no commands, queue or projectiles'
 $attempt.OnEventDidTrigger($cast)
 Test-Poll $attempt 'duplicate-cast' $true 'Multiple matching casts rejected'
+
+# Model a successful action whose result changes before the end callback.
+# Invoke handlers directly. The native Interrupt caller must remain unknown here.
+$shot = New-TrialObject ([Kingmaker.UnitLogic.Commands.UnitAttack])
+$watch = [Activator]::CreateInstance($attemptType,@($actor,$target,$null,$shot))
+$hands = [Collections.Generic.List[Kingmaker.UnitLogic.Commands.AttackHandInfo]]::new()
+$hands.Add((New-TrialObject ([Kingmaker.UnitLogic.Commands.AttackHandInfo])))
+Set-TrialField $shot 'm_AllAttacks' $hands
+Set-TrialField $shot 'm_AttackIndex' 1
+$animation = New-TrialObject ([Kingmaker.Visual.Animation.Kingmaker.UnitAnimationActionHandle])
+Set-TrialField $shot '<Animation>k__BackingField' $animation
+Set-TrialField $shot '<IsActed>k__BackingField' $true
+Set-TrialField $shot '<Result>k__BackingField' ([Kingmaker.UnitLogic.Commands.Base.UnitCommand+ResultType]::Success)
+$otherShot = New-TrialObject ([Kingmaker.UnitLogic.Commands.UnitAttack])
+$watch.HandleUnitCommandDidAct($otherShot)
+$watch.HandleUnitCommandDidAct($shot)
+Set-TrialField $animation '<IsFinished>k__BackingField' $true
+Set-TrialField $shot '<IsFinished>k__BackingField' $true
+Set-TrialField $shot '<Result>k__BackingField' ([Kingmaker.UnitLogic.Commands.Base.UnitCommand+ResultType]::Interrupt)
+$watch.HandleUnitCommandDidEnd($shot)
+$watch.HandleUnitCommandDidEnd($otherShot)
+Confirm-Result ($watch.Poll($false,0,0,$roll) -and $watch.Status -ceq 'command-failed') $true 'An observed action cannot excuse Interrupt'
+$record = [Newtonsoft.Json.Linq.JObject]::new()
+$attemptType.GetMethod('Report',[Reflection.BindingFlags]'NonPublic,Instance').Invoke($watch,@($record,$testId))
+$samples = ($record.ToString() | ConvertFrom-Json).commandEvents
+Confirm-Result ($samples.Count -eq 2 -and $samples[0].phase -ceq 'act' -and $samples[1].phase -ceq 'end') $true 'Only the issued command is traced'
+Confirm-Result ($samples[0].result -ceq 'Success' -and $samples[0].acted -and !$samples[0].finished -and
+    $samples[0].animationFinished -eq $false) $true 'Action snapshot preserves the unfinished animation and original result'
+Confirm-Result ($samples[0].attackIndex -eq 1 -and $samples[0].attacks -eq 1) $true 'Snapshot retains the exhausted attack plan'
+Confirm-Result ($samples[1].result -ceq 'Interrupt' -and $samples[1].finished -and $samples[1].animationFinished -and
+    $samples[1].damageCallbacksCompleted -eq 0) $true 'End snapshot preserves interruption separately'
+Confirm-Result ($samples[1].PSObject.Properties.Name -contains 'interruptCaller' -and $null -eq $samples[1].interruptCaller -and
+    $samples[1].PSObject.Properties.Name -notcontains 'observationError') $true 'No invented caller outside native dispatch'
 Write-Output "$script:passed offline checks passed. No save access or native trials."

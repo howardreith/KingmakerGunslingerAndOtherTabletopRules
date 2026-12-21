@@ -452,7 +452,7 @@ namespace KmgLoaderCompatHarness
                     row["slotsBefore"] = new JArray(available.Select(SlotEvidence));
                     if (slot != null) row["selected"] = SlotEvidence(slot);
                     row["captureComplete"] = false;
-                    var capture = new SpellstrikeAttempt(actor, target, slot?.Spell);
+                    var capture = new SpellstrikeAttempt(actor, target, slot?.Spell, command);
                     OnSpellstrikeExit("unsubscribe " + trial + " attempt " + attempt, capture.Unsubscribe);
                     capture.Subscribe();
                     if (!CanDrive(controller, turn, actor) ||
@@ -465,7 +465,7 @@ namespace KmgLoaderCompatHarness
                         int flying = capture.Observe(controllerShots.Projectiles,
                             (IEnumerable<Projectile>)Member(controllerShots, "m_NewProjectiles"));
                         var roll = observer.Shots.Skip(first).Select(s => s.Key).FirstOrDefault(r => r.RuleAttackWithWeapon != null);
-                        return capture.Poll(command, !actor.Commands.Empty, actor.Commands.Queue.Count, flying, roll);
+                        return capture.Poll(!actor.Commands.Empty, actor.Commands.Queue.Count, flying, roll);
                     }, 60);
                     capture.Unsubscribe();
                     capture.Report(row, TraceIdentity);
@@ -474,14 +474,8 @@ namespace KmgLoaderCompatHarness
                     var prepared = PreparedSlots(book);
                     row["slotsAfter"] = new JArray(prepared.Select(SlotEvidence));
                     row["slotChangeCorrect"] = SpellstrikeSlots.SpentOnly(slot, available, prepared);
-                    if (findings.Count != 0) yield break;
-                    if (capture.Status != "complete" || !(bool)row["slotChangeCorrect"])
-                        throw new InvalidOperationException("Incomplete delivery or wrong slot change for " + trial + " (" + capture.Status + ").");
-                    row["hpAfter"] = target.HPLeft;
-                    row["paperAfter"] = inventory.Count(cartridges);
-                    row["pistolAfter"] = FullState(pistol);
-                    row["countersAfter"] = AttackCounters();
-                    row["after"] = States(turn);
+                    // Retain the observed roll IDs even on interruption. Only a
+                    // completed capture can nominate a first attack for review.
                     var rolls = observer.Shots.Skip(first).Select(pair => pair.Key).ToArray();
                     var shots = rolls.Where(r => r.RuleAttackWithWeapon != null).ToArray();
                     row["rolls"] = new JArray(rolls.Select(r => new JObject
@@ -491,6 +485,13 @@ namespace KmgLoaderCompatHarness
                         ["index"] = r.RuleAttackWithWeapon?.AttackNumber, ["planned"] = r.RuleAttackWithWeapon?.AttacksCount
                     }));
                     if (findings.Count != 0) yield break;
+                    if (capture.Status != "complete" || !(bool)row["slotChangeCorrect"])
+                        throw new InvalidOperationException("Incomplete delivery or wrong slot change for " + trial + " (" + capture.Status + ").");
+                    row["hpAfter"] = target.HPLeft;
+                    row["paperAfter"] = inventory.Count(cartridges);
+                    row["pistolAfter"] = FullState(pistol);
+                    row["countersAfter"] = AttackCounters();
+                    row["after"] = States(turn);
                     if (observer.Damage.Skip(damageStart).Any(d => (string)d["kind"] == "hitPoints" &&
                         ((string)d["targetId"] != target.UniqueId || (string)d["sourceId"] != actor.UniqueId)))
                         throw new InvalidOperationException("Unrelated damage during " + trial);

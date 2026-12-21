@@ -10,6 +10,7 @@ using Kingmaker.RuleSystem.Rules.Abilities;
 using Kingmaker.RuleSystem.Rules.Damage;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
 using Newtonsoft.Json.Linq;
@@ -74,11 +75,14 @@ namespace KmgLoaderCompatHarness
     // before its queued attack dispatches RuleCastSpell. Keep the rule itself
     // because LaunchProjectile sets Context.AttackRoll *after* the callbacks.
     internal sealed class SpellstrikeAttempt : IGlobalRulebookHandler<RuleCastSpell>,
-        IGlobalRulebookHandler<RuleDealDamage>, IProjectileHitHandler
+        IGlobalRulebookHandler<RuleDealDamage>, IProjectileHitHandler,
+        IUnitCommandActHandler, IUnitCommandEndHandler
     {
         private readonly UnitEntityData actor;
         private readonly UnitEntityData target;
         private readonly AbilityData spell;
+        private readonly UnitCommand issued;
+        private readonly JArray commandEvents = new JArray();
         private readonly List<RuleCastSpell> casts = new List<RuleCastSpell>();
         private readonly List<Projectile> projectiles = new List<Projectile>();
         private readonly List<DamageObservation> damage = new List<DamageObservation>();
@@ -91,11 +95,66 @@ namespace KmgLoaderCompatHarness
             public int? After;
         }
 
-        public SpellstrikeAttempt(UnitEntityData actor, UnitEntityData target, AbilityData spell)
+        public SpellstrikeAttempt(UnitEntityData actor, UnitEntityData target, AbilityData spell, UnitCommand issued)
         {
             this.actor = actor;
             this.target = target;
             this.spell = spell;
+            this.issued = issued;
+        }
+
+        public void HandleUnitCommandDidAct(UnitCommand command) => RecordCommand(command, "act");
+        public void HandleUnitCommandDidEnd(UnitCommand command) => RecordCommand(command, "end");
+
+        // The command's result can change while waiting for animation. Snapshot it
+        // at dispatch. OnEnded may already have released the animation by then.
+        private void RecordCommand(UnitCommand command, string phase)
+        {
+            if (!ReferenceEquals(command, issued)) return;
+            var sample = new JObject { ["phase"] = phase };
+            commandEvents.Add(sample);
+            try
+            {
+                sample["result"] = command.Result.ToString();
+                sample["acted"] = command.IsActed;
+                sample["finished"] = command.IsFinished;
+                sample["seconds"] = command.TimeSinceStart;
+                sample["animationFinished"] = command.Animation?.IsFinished;
+                sample["damageCallbacksCompleted"] = damage.Count(d => d.After.HasValue);
+                if (command is UnitAttack attack)
+                {
+                    sample["attackIndex"] = attack.GetAttackIndex();
+                    sample["attacks"] = attack.AllAttacks.Count;
+                }
+                if (phase == "end" && command.Result == UnitCommand.ResultType.Interrupt)
+                    sample["interruptCaller"] = InterruptCaller();
+            }
+            catch (Exception error)
+            {
+                // Diagnostics must not propagate a reflection failure into the game's event bus.
+                sample["observationError"] = error.GetType().Name;
+            }
+        }
+
+        // OnEnded dispatches synchronously. Retain only the immediate native caller,
+        // never a full stack or file paths. Mono may omit frames or IL offsets.
+        private static JObject InterruptCaller()
+        {
+            var stack = new System.Diagnostics.StackTrace(false);
+            for (int i = 0; i + 1 < stack.FrameCount; i++)
+            {
+                var method = stack.GetFrame(i)?.GetMethod();
+                if (method?.DeclaringType != typeof(UnitCommand) || method.Name != "Interrupt") continue;
+                var frame = stack.GetFrame(i + 1);
+                var caller = frame?.GetMethod();
+                if (caller?.DeclaringType?.Assembly != typeof(UnitCommand).Assembly) return null;
+                return new JObject
+                {
+                    ["type"] = caller.DeclaringType.FullName, ["method"] = caller.Name,
+                    ["ilOffset"] = frame.GetILOffset()
+                };
+            }
+            return null;
         }
 
         internal void Subscribe()
@@ -162,16 +221,16 @@ namespace KmgLoaderCompatHarness
 
         public string Status { get; private set; } = "not-issued";
 
-        public bool Poll(UnitCommand command, bool active, int queued, int flying, RuleAttackRoll first)
+        public bool Poll(bool active, int queued, int flying, RuleAttackRoll first)
         {
             // No idle-frame threshold. Even an empty scene can be between rays.
-            if (!command.IsFinished) Status = "command";
+            if (!issued.IsFinished) Status = "command";
             else if (active) Status = "active-command";
             else if (queued != 0) Status = "queued-command";
             else if (flying != 0) Status = "projectiles";
             else if (casts.Any(c => c.ExecutionProcess != null && !c.ExecutionProcess.IsEnded)) Status = "spell-process";
-            else if (!command.IsActed) Status = "interrupted-before-action";
-            else if (command.Result != UnitCommand.ResultType.Success) Status = "command-failed";
+            else if (!issued.IsActed) Status = "interrupted-before-action";
+            else if (issued.Result != UnitCommand.ResultType.Success) Status = "command-failed";
             else if (ReferenceEquals(spell, null)) Status = casts.Count == 0 ? "complete" : "unexpected-cast";
             else if (casts.Count == 0) Status = "missing-cast";
             else if (casts.Count != 1) Status = "duplicate-cast";
@@ -205,6 +264,7 @@ namespace KmgLoaderCompatHarness
         internal void Report(JObject row, Func<object, long> id)
         {
             row["delivery"] = Status;
+            row["commandEvents"] = commandEvents;
             row["casts"] = new JArray(casts.Select(c => new JObject
             {
                 ["cast"] = id(c), ["success"] = c.Success, ["target"] = id(c.SpellTarget?.Unit),
