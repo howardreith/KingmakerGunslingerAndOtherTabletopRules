@@ -1,3 +1,9 @@
+## 0.0.216 - Black Tentacles
+
+- Added Black Tentacles, a 4th-level conjuration with a scroll, a settings switch and a choice of which field to dismiss. The tentacles can grab allies and flying creatures too. Flight protects against the difficult terrain.
+- Escape Grapple shows the live target number. With Kingmaker Mounted Combat 0.2.23 or 0.2.22, a ridden mount attempts to escape using its own standard action. The rider keeps an independent action.
+- Fixed divider lines overlapping text in Teleport confirmation windows.
+
 ## 0.0.215 - Firearm refusal log per route
 
 - The diagnostic log line for a refused firearm use is now limited to one every three seconds for each character and each refusal route. Switching routes no longer bypasses the limit, and a line reports only its own route's suppressed repeats (#272). Gameplay, on-screen warnings and saves are unchanged.
