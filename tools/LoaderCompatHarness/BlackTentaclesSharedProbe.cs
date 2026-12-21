@@ -12,12 +12,14 @@ using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
 using Kingmaker.Items.Slots;
 using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
 using Kingmaker.RuleSystem.Rules.Abilities;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
@@ -244,6 +246,71 @@ namespace KmgLoaderCompatHarness
             yield return GameFrames(30);
             row["afterTheLast"] = new JObject { ["fields"] = stage.Fields.Length, ["status"] = control() != null, ["terrain"] = OnUnit(stage.Main, stage.Terrain) != null, ["hold"] = OnUnit(stage.Main, stage.Held) != null, ["views"] = (int)ProductStatic(TentacleViews, "OpenCount") };
             Expect((int)row["afterTheLast"]["fields"] == 0 && !(bool)row["afterTheLast"]["status"] && !(bool)row["afterTheLast"]["terrain"] && !(bool)row["afterTheLast"]["hold"], "the last Dismiss Spell left something behind");
+            foreach (var wait in CreatureDismissal(stage, row, dismiss, false)) yield return wait;
+            if (Id("scene") == "shared-expanded")
+                foreach (var wait in CreatureDismissal(stage, row, dismiss, true)) yield return wait;
+        }
+
+        // A legitimate target on top of an owned area must still reach the provider's
+        // original action. Establish the native summon or domination before aiming.
+        private IEnumerable<object> CreatureDismissal(TentacleStage stage, JObject row, AbilityData dismiss, bool dominate)
+        {
+            string label = dominate ? "domination" : "summon";
+            var seen = new JObject();
+            row[label] = seen;
+            Vector3 point = stage.Centre + Vector3.Cross(Vector3.up, stage.Away) * 3.5f;
+            UnitEntityData actor;
+            Func<bool> targetPresent;
+            if (dominate)
+            {
+                actor = SpawnHostile(stage.Main, point);
+                actor.IsBrainActive = false;
+                yield return Running("domination target", () => actor.IsInState && actor.View != null, 12);
+                var blueprint = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>("c0f4e1c24c9cd334ca988ed1bd9d201f");
+                var effect = actor.Descriptor.AddBuff(blueprint, stage.Caster, TimeSpan.FromMinutes(2));
+                targetPresent = () => effect != null && actor.Buffs.Enumerable.Contains(effect);
+                seen["buff"] = blueprint.Name;
+                Expect(effect != null && actor.IsPlayerFaction && effect.Context.MaybeCaster == stage.Caster &&
+                    blueprint.Name == "Domination", "no native domination owned by this caster");
+            }
+            else
+            {
+                var wolf = ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(u => u != null && u.name.Contains("Summon") && u.name.Contains("Wolf"))
+                    .OrderBy(u => u.name.Length).ThenBy(u => u.AssetGuid, StringComparer.Ordinal).First();
+                actor = Rulebook.Trigger(new RuleSummonUnit(stage.Caster, wolf, point, new Rounds(20), 5)).SummonedUnit;
+                if (actor == null) throw new InvalidOperationException("the wizard could not summon the wolf");
+                spawned.Add(actor);
+                actor.IsBrainActive = false;
+                yield return Running("summon target", () => actor.IsInState && actor.View != null, 12);
+                targetPresent = () => actor.IsInState && actor.Descriptor.HasFact(Game.Instance.BlueprintRoot.SystemMechanics.SummonedUnitBuff);
+                UnitEntityData owner;
+                Expect(actor.IsSummoned(out owner) && owner == stage.Caster, "wrong summoner");
+            }
+            actor.Stats.HitPoints.BaseValue = 300;
+            actor.Stats.AdditionalCMD.BaseValue += 50;
+            foreach (var wait in CastTentacles(stage, stage.Centre, 1)) yield return wait;
+            var field = stage.Fields.Single();
+            var target = new TargetWrapper(actor.Position);
+            seen["unit"] = actor.UniqueId;
+            seen["present"] = targetPresent();
+            seen["covered"] = field.View.Shape.Contains(actor.Position);
+            seen["accepted"] = dismiss.CanTarget(target);
+            seen["id"] = field.UniqueId;
+            Expect((bool)seen["present"] && (bool)seen["accepted"] && (bool)seen["covered"], "missing " + label + " over a field");
+            Ready(stage.Caster);
+            var command = new UnitUseAbility(dismiss, target);
+            stage.Caster.Commands.Run(command);
+            yield return Running("shared dismissal of " + label, () => command.IsFinished &&
+                (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded), 20);
+            yield return GameFrames(10);
+            seen["result"] = command.Result.ToString();
+            seen["removed"] = !targetPresent();
+            seen["paid"] = stage.Caster.CombatState.Cooldown.StandardAction > 0;
+            seen["fieldLives"] = !field.IsEnded && !field.Destroyed && stage.Fields.Contains(field);
+            Expect(command.Result == UnitCommand.ResultType.Success && (bool)seen["removed"] && (bool)seen["paid"] &&
+                (bool)seen["fieldLives"], label + " dismissal failed or ended the field beneath it");
+            if (!actor.IsInState) spawned.Remove(actor);
+            yield return FieldsEnd(stage);
         }
 
         /// <summary>BT32: each icon on its exact object, and the player's own action bar with the spell, both escapes and the dismissal.</summary>

@@ -6,6 +6,8 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Kingmaker;
 using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Spells;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
 using Kingmaker.PubSubSystem;
@@ -503,6 +505,12 @@ namespace KmgLoaderCompatHarness
             beast.Stats.HitPoints.BaseValue = 500;
             row["blueprint"] = beast.Blueprint.name;
             row["guid"] = beast.Blueprint.AssetGuid;
+            row["hostile"] = beast.IsEnemy(stage.Main);
+            row["terrainImmunity"] = beast.Descriptor.State.HasConditionImmunity(UnitCondition.DifficultTerrain);
+            row["traits"] = new JArray(beast.Descriptor.Progression.Features.Enumerable.Where(f => f.IsTurnedOn)
+                .Select(f => f.Blueprint.name + "/" + f.Blueprint.AssetGuid));
+            row["startingSpeed"] = beast.Stats.Speed.ModifiedValue;
+            TentacleTrace.SteadyFieldSeed = Seed(1);
             TentacleTrace.WatchedTerrain = stage.Terrain;
             TentacleWitness witness = OwnWitness();
             foreach (object wait in CastTentacles(stage, stage.Centre, 1)) yield return wait;
@@ -512,6 +520,31 @@ namespace KmgLoaderCompatHarness
             Expect((int)row["groundControl"] == 1 && OnUnit(stage.Main, stage.Terrain) != null, "no positive control for terrain applications");
             Expect((bool)row["miss"] && TraceCount("check", beast) == 1 && beast.Descriptor.State.CanMove,
                 "the first roll did not miss a mobile Manticore");
+            var walk = new JArray();
+            row["walk"] = walk;
+            foreach (float distance in new[] { 8.8f, 3.5f })
+            {
+                var from = beast.Position;
+                var target = stage.Centre + Quaternion.Euler(0, 45f, 0) * stage.Away * distance;
+                Ready(beast);
+                var move = new UnitMoveTo(target, 0.15f);
+                beast.Commands.Run(move);
+                bool slowed = false;
+                yield return Running("the Manticore crossing the edge", () =>
+                {
+                    slowed |= beast.Descriptor.State.HasCondition(UnitCondition.DifficultTerrain);
+                    return move.IsFinished;
+                }, 12);
+                yield return GameFrames(3);
+                float actual = Vector3.Distance(stage.Centre, beast.Position);
+                walk.Add(new JObject { ["metres"] = Vector3.Distance(from, beast.Position), ["radius"] = actual,
+                    ["speed"] = beast.Stats.Speed.ModifiedValue, ["maxSpeed"] = beast.View.AgentASP.MaxSpeed,
+                    ["slowed"] = slowed, ["checks"] = TraceCount("check", beast), ["result"] = move.Result.ToString() });
+                Expect((distance > 6 ? actual > 7.5f : actual < 5.5f) && !slowed && beast.Stats.Speed.ModifiedValue == (int)row["startingSpeed"],
+                    "free Manticore failed to cross the boundary at normal speed");
+            }
+            int misses = TraceCount("check", beast);
+            Expect(misses >= 2 && OnUnit(beast, stage.Held) == null, "no miss on reentry");
             yield return NextPulse(stage, 20);
             yield return GameFrames(5);
             var checks = TentacleTrace.Events.Where(value => (string)value["event"] == "check" && (string)value["unit"] == beast.UniqueId).ToArray();
@@ -520,8 +553,9 @@ namespace KmgLoaderCompatHarness
             row["damage"] = Dealt(beast);
             row["slowed"] = beast.Descriptor.State.HasCondition(UnitCondition.DifficultTerrain);
             row["saves"] = witness.Saves.Count(id => id == beast.UniqueId);
-            Expect(checks.Length == 2 && checks.All(value => value["cmd"] != null) &&
-                (int)checks[0]["dieUsed"] == 1 && !(bool)checks[0]["success"] && (int)checks[1]["dieUsed"] == 20 && (bool)checks[1]["success"] &&
+            Expect(checks.Length == misses + 1 && checks.All(value => value["cmd"] != null) &&
+                checks.Take(misses).All(c => (int)c["dieUsed"] == 1 && !(bool)c["success"]) &&
+                (int)checks.Last()["dieUsed"] == 20 && (bool)checks.Last()["success"] &&
                 (bool)row["held"] && (int)row["damage"] >= 5 && (int)row["saves"] == 0,
                 "the Manticore must be checked against CMD, missed, then caught and damaged without a save");
             Expect((int)row["attempts"] == 0 && !(bool)row["slowed"] && OnUnit(beast, stage.Terrain) == null,
@@ -766,6 +800,21 @@ namespace KmgLoaderCompatHarness
                 reserve.Add(unit);
             }
             yield return Running("the crowd", () => crowd.Concat(reserve).All(unit => unit.IsInState), 30);
+            // Exercise the engine's conditional buff immunity predicate without granting
+            // flight, movement protection, or a difficult-terrain condition immunity.
+            var ground = ScriptableObject.CreateInstance<BuffDescriptorImmunity>();
+            ground.Descriptor = SpellDescriptor.Ground;
+            var guard = ScriptableObject.CreateInstance<BlueprintFeature>();
+            guard.name = "TentacleGroundOnly";
+            guard.Ranks = 1;
+            guard.ComponentsArray = new BlueprintComponent[] { ground };
+            var guarded = crowd.Take(20).ToArray();
+            foreach (var actor in guarded)
+            {
+                var fact = actor.Descriptor.AddFact(guard);
+                tentacles.Own("Ground only " + actor.UniqueId, () => { if (actor.IsInState) actor.Descriptor.RemoveFact(fact); });
+            }
+            TentacleTrace.WatchedTerrain = stage.Terrain;
             Func<JObject> counts = () => new JObject { ["meshes"] = Resources.FindObjectsOfTypeAll<Mesh>().Count(value => value.name.StartsWith("KMG_BlackTentacles", StringComparison.Ordinal)), ["views"] = (int)ProductStatic(TentacleViews, "OpenCount") };
             foreach (object wait in CastTentacles(stage, stage.Centre, 20)) yield return wait;
             AreaEffectEntityData area = stage.Fields.Single();
@@ -795,6 +844,13 @@ namespace KmgLoaderCompatHarness
             TentacleCost.Remove();
             cost["held"] = HeldIn(stage, area).Length;
             row["cost"] = cost;
+            cost["groundOnly"] = guarded.Count(actor => actor.Descriptor.HasFact(guard) &&
+                !actor.Descriptor.State.HasConditionImmunity(UnitCondition.DifficultTerrain) &&
+                OnUnit(actor, stage.Terrain) == null && OnUnit(actor, stage.Held) != null);
+            cost["groundAttempts"] = guarded.Sum(actor => TraceCount("terrain-attempt", actor));
+            cost["controls"] = crowd.Skip(20).Count(actor => OnUnit(actor, stage.Terrain) != null);
+            Expect((int)cost["groundOnly"] == guarded.Length && (int)cost["groundAttempts"] == 0 && (int)cost["controls"] > 0,
+                "descriptor-only group did not retain grapples without rejected applications");
             Expect((int)cost["held"] > 16 && (double)cost["totalMsPerFrame"] < 5, "a crowd in one field costs more than five milliseconds a frame");
 
             // Ten leave and ten others take their places in the same frame, while the coils of the first are still sinking.
