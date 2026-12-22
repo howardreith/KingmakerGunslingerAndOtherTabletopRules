@@ -67,9 +67,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Func<IEnumerable<int>> wait = () => console ? WaitTeleportGamepadPanel(pad) : WaitTeleportDisabledPanel(desktop);
                 Action hide = () => { if (console) WorldMapPointConsoleSpellActionPatches.Model(pad)?.Cancel(); else desktop.Hide(); };
                 Func<int> containers = () => console ? host.GetComponentsInChildren<TeleportConsoleDestinationRows>(true).Length : host.GetComponentsInChildren<TeleportDestinationRows>(true).Length;
-                // While spell rows coexist, the only authorized native difference is
-                // the settlement button's distinguishing label; normalize it for
-                // exact inventory comparison.
+                // Compare the native inventory independently of the settlement
+                // label. The desktop checks below read the live label directly.
                 Func<string> native = () => console ? TeleportGamepadNativeButtons(pad) :
                     TeleportationNativeButtons(desktop).Replace(TeleportContextPresentation.SettlementTeleportLabel(TeleportationText.Get), "Teleport");
                 select(); foreach (int tick in wait()) yield return tick;
@@ -91,6 +90,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (!book.Memorize(new AbilityData(spell, book), null)) throw new InvalidOperationException("Real coexistence preparation failed.");
                 }
                 book.Rest(); string slots = TeleportResourceFingerprint(book);
+                Action exhaust = () =>
+                {
+                    foreach (var source in TeleportationSpellbookAdapter.Enumerate(player).Where(source => ReferenceEquals(source.Book, book)).ToArray())
+                        if (!book.Spend(source.Ability, false)) throw new InvalidOperationException("Native coexistence exhaustion fixture failed.");
+                };
                 for (int repeat = 0; repeat < 3; repeat++)
                 {
                     select(); foreach (int tick in wait()) yield return tick;
@@ -269,20 +273,53 @@ namespace KingmakerGunslinger.RuntimeTesting
                             nativeGeometries() == travelGeometryBefore &&
                             Math.Abs(reopenedRowWidthAgain - innerWidth) <= 0.5f &&
                             teleportButton.GetComponents<UnityEngine.UI.LayoutElement>().Length <= originalTeleportElements + 1);
+                    exhaust();
+                    for (int frame = 0; frame < 6; frame++) yield return 0;
+                    string settlementLabel = TeleportContextPresentation.SettlementTeleportLabel(TeleportationText.Get);
+                    TeleportInteractionAssert("settlement-last-spell-removed",
+                        "the settlement button keeps its label and width when the last spell row disappears",
+                        "label=" + teleportLabel.text + ";containers=" + containers(),
+                        containers() == 0 && teleportButton.gameObject.activeInHierarchy && teleportLabel.text == settlementLabel &&
+                            Math.Abs(teleportRect.rect.width - widenedWidth) <= 0.5f);
                     hide(); yield return 0;
                     TeleportInteractionAssert("settlement-width-restored-again",
                         "the second cycle restores the exact native settlement geometry again",
                         "width=" + teleportRect.rect.width.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture),
-                        containers() == 0 && Math.Abs(teleportRect.rect.width - originalTeleportWidth) <= 0.5f &&
+                        containers() == 0 && teleportLabel.text == originalTeleportLabel && Math.Abs(teleportRect.rect.width - originalTeleportWidth) <= 0.5f &&
+                            teleportButton.GetComponents<UnityEngine.UI.LayoutElement>().Length == originalTeleportElements);
+
+                    // Reproduce the arrival dialog's combination of an active
+                    // settlement button and zero spell rows on the first fill.
+                    select(); foreach (int tick in wait()) yield return tick;
+                    int constructions = foreign.KmgConstructions;
+                    int callbacks = teleportButton.onClick.GetPersistentEventCount();
+                    string exhaustedSlots = TeleportResourceFingerprint(book);
+                    string neighborsBefore = nativeGeometries();
+                    controllers.SetActive(true);
+                    WorldMapPointSpellActionRuntime.Append(desktop);
+                    yield return 0;
+                    TeleportInteractionAssert("settlement-only",
+                        "the native settlement action alone uses the same fitted label without adding spell controls or changing neighbors",
+                        "label=" + teleportLabel.text + ";width=" + teleportRect.rect.width + ";containers=" + containers(),
+                        teleportButton.gameObject.activeInHierarchy && teleportLabel.text == settlementLabel &&
+                            Math.Abs(teleportRect.rect.width - widenedWidth) <= 0.5f && nativeGeometries() == neighborsBefore &&
+                            containers() == 0 && foreign.KmgConstructions == constructions && foreign.ControlMatches() &&
+                            callbacks > 0 && teleportButton.onClick.GetPersistentEventCount() == callbacks &&
+                            movement.Starts == 0 && TeleportResourceFingerprint(book) == exhaustedSlots);
+                    hide(); yield return 0;
+                    TeleportInteractionAssert("settlement-only-restored",
+                        "dismissal without spell rows restores the original label, width and layout components",
+                        "label=" + teleportLabel.text + ";width=" + teleportRect.rect.width,
+                        teleportLabel.text == originalTeleportLabel && Math.Abs(teleportRect.rect.width - originalTeleportWidth) <= 0.5f &&
                             teleportButton.GetComponents<UnityEngine.UI.LayoutElement>().Length == originalTeleportElements);
                     controllers.SetActive(controllersActive);
+                    book.Rest(); slots = TeleportResourceFingerprint(book);
                 }
                 if (enabled)
                 {
                     foreach (int tick in RunTeleportCoexistenceModals(desktop, pad, target, foreign, () => TeleportResourceFingerprint(book))) yield return tick;
                     select(); foreach (int tick in wait()) yield return tick;
-                    foreach (var source in TeleportationSpellbookAdapter.Enumerate(player).Where(source => ReferenceEquals(source.Book, book)).ToArray())
-                        if (!book.Spend(source.Ability, false)) throw new InvalidOperationException("Native coexistence exhaustion fixture failed.");
+                    exhaust();
                     for (int frame = 0; frame < 6; frame++) yield return 0;
                     TeleportInteractionAssert("foreign-exhaustion-refresh", "Live exhaustion removes only KMG rows and leaves foreign callback/content/navigation unchanged",
                         "containers=" + containers(), containers() == 0 && foreign.ControlMatches() && foreign.NavigationMatches(false) && originalNative == native());

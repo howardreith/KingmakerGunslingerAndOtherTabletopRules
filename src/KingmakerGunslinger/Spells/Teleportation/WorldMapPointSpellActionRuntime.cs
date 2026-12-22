@@ -27,42 +27,48 @@ namespace KingmakerGunslinger.Spells.Teleportation
             {
                 Clear(panel);
                 if (panel == null || !panel.gameObject.activeInHierarchy || Game.Instance.IsControllerGamepad) return;
-                var context = TeleportationWorldMapAdapter.Capture(TeleportContextConfirmationPresenter.Pending);
-                var location = (GlobalMapLocation)WorldMapPointSpellActionPatches.LocationField.GetValue(panel);
-                var offered = TeleportationWorldMapAdapter.Compose(context, location == null ? null : location.Blueprint);
-                // Critical vanilla path: no executable action means no UI.
-                // Executability is per action — an unavailable confirmation
-                // presenter removes only confirmed spells, never the direct
-                // Greater Teleport action; an unrelated modal removes all.
-                if (!TeleportContextConfirmationPresenter.CanBegin(offered)) return;
-                var actions = offered.Where(TeleportContextConfirmationPresenter.CanExecute).ToArray();
-                if (actions.Length == 0) return;
-                TeleportationTravelers.Read(context.Player); // prove canonical associated units before offering a cast
-                var dialog = (CanvasGroup)WorldMapPointSpellActionPatches.DialogField.GetValue(panel);
-                var label = (TextMeshProUGUI)WorldMapPointSpellActionPatches.AcceptTextField.GetValue(panel);
-                Button donor = label == null ? null : label.GetComponentInParent<Button>();
-                if (dialog == null || donor == null || dialog.GetComponent<LayoutGroup>() == null)
-                    throw new InvalidOperationException("Native destination layout/button donor is unavailable.");
-                var rows = TeleportDestinationRows.Create(panel, dialog, donor, actions);
-                Owned.Add(panel, rows);
+                // Measure the original buttons first. The settlement action
+                // keeps its name even if the optional spell rows cannot fit.
+                try { AppendSpellRows(panel); }
+                catch (Exception exception) { RemoveSpellRows(panel); Report(exception); }
                 RelabelSettlementControl(panel);
             }
             catch (Exception exception) { Clear(panel); Report(exception); }
         }
+        private static void AppendSpellRows(GlobalMapMessageBox panel)
+        {
+            var context = TeleportationWorldMapAdapter.Capture(TeleportContextConfirmationPresenter.Pending);
+            var location = (GlobalMapLocation)WorldMapPointSpellActionPatches.LocationField.GetValue(panel);
+            var offered = TeleportationWorldMapAdapter.Compose(context, location == null ? null : location.Blueprint);
+            // An unavailable confirmation presenter removes only confirmed
+            // spells. An unrelated modal removes all spell actions.
+            if (!TeleportContextConfirmationPresenter.CanBegin(offered)) return;
+            var actions = offered.Where(TeleportContextConfirmationPresenter.CanExecute).ToArray();
+            if (actions.Length == 0) return;
+            TeleportationTravelers.Read(context.Player); // prove canonical associated units before offering a cast
+            var dialog = (CanvasGroup)WorldMapPointSpellActionPatches.DialogField.GetValue(panel);
+            var label = (TextMeshProUGUI)WorldMapPointSpellActionPatches.AcceptTextField.GetValue(panel);
+            Button donor = label == null ? null : label.GetComponentInParent<Button>();
+            if (dialog == null || donor == null || dialog.GetComponent<LayoutGroup>() == null)
+                throw new InvalidOperationException("Native destination layout/button donor is unavailable.");
+            var rows = TeleportDestinationRows.Create(panel, dialog, donor, actions);
+            Owned.Add(panel, rows);
+        }
         internal static void Clear(GlobalMapMessageBox panel)
         {
             if (ReferenceEquals(panel, null)) return;
-            TeleportDestinationRows rows;
-            if (!Owned.TryGetValue(panel, out rows) && !RelabeledSettlement.ContainsKey(panel)) return;
-            Owned.Remove(panel);
-            if (rows != null) rows.Remove();
+            RemoveSpellRows(panel);
             RestoreSettlementControl(panel);
         }
-        // While spell rows coexist with the native settlement-teleport control,
-        // its serialized "Teleport" label is ambiguous with "Cast Teleport".
-        // The exact native label is relabeled presentationally and restored
-        // byte-for-byte when the rows are removed; callbacks, ownership and
-        // eligibility are untouched, and no shared localization asset changes.
+        internal static void RemoveSpellRows(GlobalMapMessageBox panel)
+        {
+            TeleportDestinationRows rows;
+            if (!Owned.TryGetValue(panel, out rows)) return;
+            Owned.Remove(panel);
+            if (rows != null) rows.Remove();
+        }
+        // The label belongs to this opening of the native dialog. Restore it
+        // on dismissal or reselection, even when there were never any rows.
         private static void RelabelSettlementControl(GlobalMapMessageBox panel)
         {
             try
@@ -70,7 +76,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 // The settlement teleport button is located through the panel's own
                 // hierarchy by its exact serialized OnTeleportPressed callback; the
                 // control's own active state is the native eligibility gate.
-                var button = panel.GetComponentsInChildren<Button>(true).FirstOrDefault(value =>
+                var button = panel.GetComponentsInChildren<Button>(false).FirstOrDefault(value =>
                 {
                     int count = value.onClick.GetPersistentEventCount();
                     for (int index = 0; index < count; index++)
@@ -79,7 +85,12 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 });
                 var label = button == null ? null : button.GetComponentInChildren<TextMeshProUGUI>(true);
                 if (label == null || RelabeledSettlement.ContainsKey(panel)) return;
-                if (!button.gameObject.activeSelf) return;
+                var dialog = (CanvasGroup)WorldMapPointSpellActionPatches.DialogField.GetValue(panel);
+                if (dialog == null) return;
+                // With no rows, Create has not settled the native layout for us.
+                TeleportDestinationRows rows;
+                if (!Owned.TryGetValue(panel, out rows))
+                    LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)dialog.transform);
                 RelabeledSettlement.Add(panel, label);
                 SettlementLabelBefore[label] = label.text;
                 // The pristine settled geometry — captured before the longer text
@@ -89,7 +100,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 float nativeButtonWidth = ((RectTransform)button.transform).rect.width;
                 float nativeLabelWidth = WorldWidth((RectTransform)label.transform) / buttonScale;
                 label.text = TeleportContextPresentation.SettlementTeleportLabel(TeleportationText.Get);
-                WidenSettlementControl(panel, button, label, nativeButtonWidth, nativeLabelWidth);
+                WidenSettlementControl(panel, dialog, rows, button, label, nativeButtonWidth, nativeLabelWidth);
             }
             catch (Exception exception) { Report(exception); }
         }
@@ -103,21 +114,18 @@ namespace KingmakerGunslinger.Spells.Teleportation
         // open/close cycles cannot accumulate growth; a failing containment
         // verification reverts the widening and keeps only the accepted
         // relabel, never the native callback or artwork.
-        private static void WidenSettlementControl(GlobalMapMessageBox panel, Button button, TextMeshProUGUI label,
-            float nativeButtonWidth, float nativeLabelWidth)
+        private static void WidenSettlementControl(GlobalMapMessageBox panel, CanvasGroup dialog, TeleportDestinationRows rows,
+            Button button, TextMeshProUGUI label, float nativeButtonWidth, float nativeLabelWidth)
         {
             if (WidenedSettlement.ContainsKey(panel)) return;
-            var dialog = (CanvasGroup)WorldMapPointSpellActionPatches.DialogField.GetValue(panel);
-            TeleportDestinationRows rows;
-            if (dialog == null || !Owned.TryGetValue(panel, out rows) || rows == null) return;
             var rect = (RectTransform)button.transform;
             float buttonScale = Math.Max(button.transform.lossyScale.x, 0.0001f);
             float labelScale = Math.Max(label.transform.lossyScale.x, 0.0001f) / buttonScale;
-            // The other settled native action buttons (Travel and Cancel) are
+            // The other native actions (Enter or Travel, plus Cancel) are
             // the established parchment content region the widened control must
             // stay inside; the appended rows are excluded like the control
             // itself.
-            var region = NativeActionExtent(dialog, rows.transform, value => value is Button && !ReferenceEquals(value, button));
+            var region = NativeActionExtent(dialog, rows == null ? null : rows.transform, value => value is Button && !ReferenceEquals(value, button));
             float preferred = LayoutUtility.GetPreferredWidth(label.rectTransform) * labelScale;
             // Without a proven region or label no safe width choice exists; the
             // native width stays and only the accepted relabel remains.
@@ -218,7 +226,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
             foreach (Component selectable in dialog.GetComponentsInChildren<Component>(true))
             {
                 if (selectable == null || !isNativeAction(selectable) || !selectable.gameObject.activeInHierarchy ||
-                    selectable.transform.IsChildOf(appended) || appended.IsChildOf(selectable.transform)) continue;
+                    (appended != null && (selectable.transform.IsChildOf(appended) || appended.IsChildOf(selectable.transform)))) continue;
                 var rect = selectable.transform as RectTransform;
                 if (rect == null) continue;
                 rect.GetWorldCorners(corners);
@@ -466,7 +474,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 if (row.Action == null || !row.Action.ReaderResolved) return;
                 var context = TeleportationWorldMapAdapter.Capture(false);
                 var current = TeleportationWorldMapAdapter.Compose(context, _location.Blueprint).SingleOrDefault(value => value.Key == row.Action.Key);
-                if (current == null) { _ready = false; TeleportContextConfirmationPresenter.Unavailable(row.Action, context); WorldMapPointSpellActionRuntime.Clear(_panel); return; }
+                if (current == null) { _ready = false; TeleportContextConfirmationPresenter.Unavailable(row.Action, context); WorldMapPointSpellActionRuntime.RemoveSpellRows(_panel); return; }
                 // Hide the destination presenter before executing; its global
                 // Accept handler can no longer start normal travel. Greater
                 // Teleport and Recall settle directly; ordinary Teleport confirms first.
@@ -485,7 +493,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 // actions: remove the rows rather than leave stale controls
                 // beneath (or clickable through) another dialog.
                 if (TeleportationConfirmationSurface.UnrelatedModalShown())
-                { WorldMapPointSpellActionRuntime.Clear(_panel); return; }
+                { WorldMapPointSpellActionRuntime.RemoveSpellRows(_panel); return; }
                 var context = TeleportationWorldMapAdapter.Capture(TeleportContextConfirmationPresenter.Pending);
                 var current = TeleportationWorldMapAdapter.Compose(context, _location == null ? null : _location.Blueprint).ToDictionary(value => value.Key, StringComparer.Ordinal);
                 foreach (Row row in _rows.ToArray())
@@ -496,10 +504,10 @@ namespace KingmakerGunslinger.Spells.Teleportation
                         row.Button.transform.SetParent(null, false); Destroy(row.Button.gameObject);
                     } else { row.Action = fresh; row.Label.text = TeleportContextPresentation.CompactRow(fresh, TeleportationText.Get); ApplyReaderAvailability(row); }
                 }
-                if (_rows.Count == 0) WorldMapPointSpellActionRuntime.Clear(_panel);
+                if (_rows.Count == 0) WorldMapPointSpellActionRuntime.RemoveSpellRows(_panel);
                 else { RefreshGroupSeparators(); Resize(); }
             }
-            catch (Exception exception) { WorldMapPointSpellActionRuntime.Clear(_panel); WorldMapPointSpellActionRuntime.Report(exception); }
+            catch (Exception exception) { WorldMapPointSpellActionRuntime.RemoveSpellRows(_panel); WorldMapPointSpellActionRuntime.Report(exception); }
         }
         // Modest separation where road travel/settlement teleport (the native
         // controls) and magical spell/scroll actions coexist: a hairline marks
