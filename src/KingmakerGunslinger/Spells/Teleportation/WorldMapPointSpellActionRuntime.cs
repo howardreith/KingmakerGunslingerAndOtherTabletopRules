@@ -27,9 +27,10 @@ namespace KingmakerGunslinger.Spells.Teleportation
             {
                 Clear(panel);
                 if (panel == null || !panel.gameObject.activeInHierarchy || Game.Instance.IsControllerGamepad) return;
-                // Spell rows measure the original buttons. On arrival there are
-                // no rows, but the native settlement action still needs its name.
-                AppendSpellRows(panel);
+                // Measure the original buttons first. The settlement action
+                // keeps its name even if the optional spell rows cannot fit.
+                try { AppendSpellRows(panel); }
+                catch (Exception exception) { RemoveSpellRows(panel); Report(exception); }
                 RelabelSettlementControl(panel);
             }
             catch (Exception exception) { Clear(panel); Report(exception); }
@@ -506,7 +507,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 if (_rows.Count == 0) WorldMapPointSpellActionRuntime.RemoveSpellRows(_panel);
                 else { RefreshGroupSeparators(); Resize(); }
             }
-            catch (Exception exception) { WorldMapPointSpellActionRuntime.Clear(_panel); WorldMapPointSpellActionRuntime.Report(exception); }
+            catch (Exception exception) { WorldMapPointSpellActionRuntime.RemoveSpellRows(_panel); WorldMapPointSpellActionRuntime.Report(exception); }
         }
         // Modest separation where road travel/settlement teleport (the native
         // controls) and magical spell/scroll actions coexist: a hairline marks
