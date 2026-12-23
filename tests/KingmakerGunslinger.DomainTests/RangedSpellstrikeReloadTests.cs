@@ -67,6 +67,10 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(RangedSpellstrikePolicy.MayReplaceHeldCast(true, false, false), "A player order replaces it.");
             Assertions.True(RangedSpellstrikePolicy.MayReplaceHeldCast(true, true, true), "The cast and its reload proceed.");
             Assertions.True(RangedSpellstrikePolicy.MayReplaceHeldCast(false, true, false), "Without one the AI is unchanged.");
+            Assertions.True(RangedSpellstrikePolicy.HeldCastStays(true, false, true), "A swift or free action leaves it waiting.");
+            Assertions.False(RangedSpellstrikePolicy.HeldCastStays(true, false, false), "An attack, a move or another cast replaces it.");
+            Assertions.False(RangedSpellstrikePolicy.HeldCastStays(true, true, true), "So does a reload ordered by hand.");
+            Assertions.False(RangedSpellstrikePolicy.HeldCastStays(false, false, true), "Other queues are cleared as before.");
             Assertions.True(RangedSpellstrikePolicy.Announce(false, true), "Every player cast gets its answer.");
             Assertions.True(RangedSpellstrikePolicy.Announce(true, false) && !RangedSpellstrikePolicy.Announce(true, true),
                 "An automatic cast reports the same refusal once.");
