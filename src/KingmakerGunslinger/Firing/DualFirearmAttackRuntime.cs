@@ -453,14 +453,25 @@ namespace KingmakerGunslinger.Firing
             finally { _constructing = previous; }
         }
 
+        /// <summary>
+        /// Whether one of the two pistols itself can fire. A spell carried by the shot needs that; another limb does not help.
+        /// </summary>
+        internal static bool MayFirePistol(UnitEntityData actor, out string reason)
+        {
+            reason = null;
+            ExactEquippedFirearmContext primary, secondary;
+            return actor != null && ExactEquippedFirearmResolver.TryResolveDualEarlyPistols(actor.Descriptor, out primary, out secondary) &&
+                MayConstructAttackNow(actor, primary, secondary, out reason, out _, false);
+        }
+
         private static bool MayConstructAttackNow(UnitEntityData actor, ExactEquippedFirearmContext primary,
-            ExactEquippedFirearmContext secondary, out string reason, out bool roundLimit)
+            ExactEquippedFirearmContext secondary, out string reason, out bool roundLimit, bool otherLimbs = true)
         {
             roundLimit = false;
             reason = null;
             // An attack that uses neither pistol (a natural or other limb the native full attack includes) can still be
             // made when neither pistol can fire.
-            if (OtherLimb(actor) != null) return true;
+            if (otherLimbs && OtherLimb(actor) != null) return true;
             Planning planning = Plan(actor, primary.Weapon, ConstructionAuthorizes(actor, primary.Weapon),
                 secondary.Weapon, ConstructionAuthorizes(actor, secondary.Weapon));
             if (DualFirearmAttackPlanPolicy.SelectSingleAttack(planning.Primary, planning.Secondary,

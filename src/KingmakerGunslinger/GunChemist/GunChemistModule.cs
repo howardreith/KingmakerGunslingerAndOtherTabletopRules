@@ -89,6 +89,7 @@ namespace KingmakerGunslinger.GunChemist
                 GunChemistRuntime.Configure(set);
                 bool publish = context.FeatureModules.Active.Gunslinger;
                 GunChemistBlueprints.OfferDiscoveries(library, set, publish);
+                OrdnanceBombBonusRuntime.Configure(library, set, publish, changes);
                 changes.Assign(Published, value => Published = value,
                     Publish(set.AlchemistClass, set.Archetype, publish, changes));
                 context.Logger.Info("gun-chemist", "ready", "archetype=" + set.Archetype.AssetGuid + ";published=" +

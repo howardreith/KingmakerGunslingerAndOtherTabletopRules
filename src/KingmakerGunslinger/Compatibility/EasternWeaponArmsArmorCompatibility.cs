@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using Harmony12;
 using Kingmaker.Blueprints.Items.Weapons;
+using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
 using Kingmaker.UnitLogic;
 using KingmakerGunslinger.Blueprints;
@@ -24,6 +25,7 @@ namespace KingmakerGunslinger.Compatibility
         private const string MethodName = "IsExoticTwoHandedMartialWeapon";
         private const string GripTypeName = "ArmsArmor.ItemEntityWeaponPatch";
         private const string GripMethodName = "IsTwoHanded";
+        private const string PenaltyFeatureGuid = "cba13eb341a44bb2ae7742b7fe0f0a1f";
         private static bool _installed;
         private static string _status = "not-evaluated";
 
@@ -79,6 +81,22 @@ namespace KingmakerGunslinger.Compatibility
             harmony.Patch(grip, null, new HarmonyMethod(gripPostfix), null);
             _installed = true;
             _status = "installed:" + matches[0].GetName().Version;
+        }
+
+        /// <summary>
+        /// Arms and Armor can let characters equip any weapon and then gives its own -4 to a party member whose category
+        /// proficiency is missing. That is the same penalty this mod's weapons apply, so theirs stands and ours is left out.
+        /// The conditions are the ones its component reads. Its code is not patched: the component looks up a blueprint in
+        /// its type initializer, which must not run before the library is loaded.
+        /// </summary>
+        internal static bool AppliesOwnPenalty(UnitEntityData unit, ItemEntityWeapon weapon)
+        {
+            if (unit == null || weapon == null || unit.Descriptor == null || !unit.Descriptor.IsPlayerFaction ||
+                unit.Body == null || unit.Body.IsPolymorphed || unit.Descriptor.Progression == null ||
+                !ReferenceEquals(unit.Body.PrimaryHand.MaybeWeapon, weapon) &&
+                !ReferenceEquals(unit.Body.SecondaryHand.MaybeWeapon, weapon)) return false;
+            return unit.Descriptor.Progression.Features.Enumerable.Any(value => value.Active &&
+                value.Blueprint.AssetGuid == PenaltyFeatureGuid);
         }
 
         private static void ClassificationPostfix(BlueprintItemWeapon weapon,

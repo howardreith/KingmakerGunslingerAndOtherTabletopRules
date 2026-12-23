@@ -87,6 +87,7 @@ namespace KingmakerGunslinger.Blueprints
                     BlueprintWeaponType clone = BlueprintCloneService.Clone(
                         nativeWeaponType,
                         WeaponTypeInternalName);
+                    WeaponTypeMechanicalAccess.Resolve().DetachFromDonorGroup(clone);
                     AppendMarker(clone, definition);
                     return clone;
                 });

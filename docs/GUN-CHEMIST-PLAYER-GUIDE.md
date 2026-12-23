@@ -117,6 +117,8 @@ plus its creator’s Intelligence modifier.
 
 - **Cartridge Savant** (2nd level and every three levels after) raises your cartridges' save DCs and adds your
   Intelligence to Dragon's Breath damage.
+- **Ability Focus (Bombs)** raises ordnance save DCs by 2, and some bomb gear also helps. See the
+  [list of what applies](GUN-CHEMIST-BOMB-GEAR.md).
 - **Repeat Fire** (6th level) adds Rapid Reload for one firearm type alongside your normal discovery.
   If you already have Rapid Reload, choose another firearm type or a combat feat you qualify for.
   Existing Gun Chemists keep this class benefit when new Gunslinger content is switched off.
