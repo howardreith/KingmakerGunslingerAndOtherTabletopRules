@@ -907,6 +907,25 @@ namespace KingmakerGunslinger.DomainTests
                 "Eastern Arms and Armor bridge is not installed at bootstrap.");
         }
 
+        internal static void ArmsArmorPenaltyIsNeverDoubled()
+        {
+            string source = Path.Combine(Environment.CurrentDirectory, "src", "KingmakerGunslinger");
+            string bridge = File.ReadAllText(Path.Combine(source, "Compatibility", "EasternWeaponArmsArmorCompatibility.cs"));
+            Assertions.True(bridge.Contains("cba13eb341a44bb2ae7742b7fe0f0a1f") && bridge.Contains("Body.IsPolymorphed") &&
+                bridge.Contains("Descriptor.IsPlayerFaction") && bridge.Contains("SecondaryHand.MaybeWeapon, weapon"),
+                "the conditions under which Arms and Armor penalizes the attack itself");
+            Assertions.False(bridge.Contains("\"ArmsArmor.NonProficiencyAttackPenalty\""),
+                "its component must not be patched before the library is loaded");
+            foreach (string file in new[] { Path.Combine("EasternWeapons", "EasternWeaponProficiencyRuntime.cs"),
+                Path.Combine("ElvenBranchedSpear", "MovementOpportunityAccuracyComponent.cs") })
+            {
+                string text = File.ReadAllText(Path.Combine(source, file));
+                int check = text.IndexOf(".AppliesOwnPenalty(evt.Initiator, evt.Weapon))", StringComparison.Ordinal);
+                Assertions.True(check > 0 && check < text.IndexOf("evt.SetAttackBonusPenalty(evt.AttackBonusPenalty + 4)",
+                    StringComparison.Ordinal), file + " adds a second penalty");
+            }
+        }
+
         internal static void CallOfTheWildFocusedWeaponIsExactAndOptional()
         {
             string root = Environment.CurrentDirectory;

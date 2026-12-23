@@ -84,7 +84,9 @@ namespace KingmakerGunslinger.EasternWeapons
             if (!EasternWeaponCategoryRuntime.TryGet(
                     evt.Weapon.Blueprint.Type.Category, out definition) ||
                 EasternWeaponProficiencyRuntime.IsProficient(
-                    evt.Initiator.Descriptor, evt.Weapon))
+                    evt.Initiator.Descriptor, evt.Weapon) ||
+                Compatibility.EasternWeaponArmsArmorCompatibility
+                    .AppliesOwnPenalty(evt.Initiator, evt.Weapon))
                 return;
             evt.SetAttackBonusPenalty(evt.AttackBonusPenalty + 4);
         }
