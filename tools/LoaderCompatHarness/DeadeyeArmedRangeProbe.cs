@@ -93,37 +93,30 @@ namespace KmgLoaderCompatHarness
             return false;
         }
 
-        /// <summary>Two standable points beyond the native reach, inside the armed reach, with scenery between them.</summary>
-        private static bool ReachBlockedPair(out Vector3 target, out Vector3 shooter)
+        /// <summary>
+        /// The fixture room has no scenery on a lane this long, so one temporary segment is added to the engine's own sight
+        /// geometry (the same call a map's sight blocker uses) and removed right after the measured turn.
+        /// </summary>
+        private sealed class ReachScreen : IDisposable
         {
-            Vector3 main = Game.Instance.Player.MainCharacter.Value.Position;
-            var units = Game.Instance.State.Units.Where(unit => unit?.View != null).ToArray();
-            Func<Vector3, float, Vector3?> standable = (raw, clear) =>
+            private readonly FogOfWarBlocker owner;
+
+            internal ReachScreen(Vector3 middle, Vector3 along)
             {
-                Vector3 spot = ObstacleAnalyzer.GetNearestNode(raw).clampedPosition;
-                return ObstacleAnalyzer.IsPointInsideNavMesh(spot) && new Vector2(raw.x - spot.x, raw.z - spot.z).magnitude < 0.6f &&
-                    !units.Any(unit => unit.DistanceTo(spot) < clear) ? spot : (Vector3?)null;
-            };
-            for (float offset = 4f; offset <= 28f; offset += 2f)
-                for (int sector = 0; sector < 36; sector++)
-                {
-                    float angle = sector * Mathf.PI / 18f;
-                    Vector3? spot = standable(main + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * offset, 2.5f);
-                    if (!spot.HasValue) continue;
-                    foreach (float distance in new[] { 9f, 10.5f, 12f })
-                        for (int heading = 0; heading < 36; heading++)
-                        {
-                            float turn = heading * Mathf.PI / 18f;
-                            Vector3? place = standable(spot.Value + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * distance, 1.5f);
-                            if (!place.HasValue || Math.Abs(place.Value.y - spot.Value.y) > 2f || !LineOfSightGeometry.Instance.HasObstacle(
-                                place.Value + LineOfSightGeometry.EyeShift, spot.Value + LineOfSightGeometry.EyeShift)) continue;
-                            target = spot.Value;
-                            shooter = place.Value;
-                            return true;
-                        }
-                }
-            target = shooter = Vector3.zero;
-            return false;
+                var holder = new GameObject("KmgLoaderCompat_ReachScreen");
+                holder.SetActive(false);
+                owner = holder.AddComponent<FogOfWarBlocker>();
+                owner.HeightMinMax = new Vector2(middle.y - 10f, middle.y + 10f);
+                Vector3 side = Vector3.Cross(along, Vector3.up).normalized * 2f;
+                LineOfSightGeometry.Instance.AddPointsList(new[] { new Vector2(middle.x - side.x, middle.z - side.z),
+                    new Vector2(middle.x + side.x, middle.z + side.z) }, false, owner);
+            }
+
+            public void Dispose()
+            {
+                LineOfSightGeometry.Instance.RemoveBlocker(owner);
+                UnityEngine.Object.DestroyImmediate(owner.gameObject);
+            }
         }
 
         /// <summary>Within one turn the game clock stands still, so a settling wait uses real time.</summary>
@@ -345,10 +338,9 @@ namespace KmgLoaderCompatHarness
         private static void SetReachCondition(ItemEntityWeapon weapon, string condition)
         {
             Type stateType = Product("KingmakerGunslinger.Firearms.FirearmState");
-            object lead = ProductStatic("KingmakerGunslinger.Firearms.FirearmStateTokenCatalog", "DiagnosticLeadBall");
             object value = Enum.Parse(Product("KingmakerGunslinger.Firearms.FirearmCondition"), condition);
             object schema = stateType.GetField("CurrentSchemaVersion", Any).GetValue(null);
-            object state = stateType.GetConstructors(Any).Single(constructor => constructor.GetParameters().Length == 4).Invoke(new[] { schema, 1, lead, value });
+            object state = stateType.GetConstructors(Any).Single(constructor => constructor.GetParameters().Length == 4).Invoke(new[] { schema, 0, null, value });
             object service = ProductStatic("KingmakerGunslinger.Firearms.FirearmRuntimeState", "Service");
             service.GetType().GetMethods(Any).Single(method => method.Name == "Set" && method.GetParameters().Length == 2)
                 .Invoke(service, new[] { (object)weapon, state });
@@ -382,7 +374,6 @@ namespace KmgLoaderCompatHarness
                 ["targetOrdinaryAc"] = target.Stats.AC.ModifiedValue, ["targetTouchAc"] = target.Stats.AC.Touch,
                 ["baseAttackBonus"] = actor.Stats.BaseAttackBonus.ModifiedValue, ["routes"] = "registered Deadeye ability, native hover prediction, native click"
             };
-            bool hasBlocked = ReachBlockedPair(out Vector3 blockedTarget, out Vector3 blockedShooter);
             var rows = new JObject();
             Record["cases"] = rows;
             var cases = new List<ReachCase>
@@ -399,13 +390,12 @@ namespace KmgLoaderCompatHarness
                 new ReachCase { Name = "armed-45-edge", EdgeFeet = 45d, Armed = true },
                 new ReachCase { Name = "armed-30-hover-only", EdgeFeet = 30d, Armed = true, HoverOnly = true },
                 new ReachCase { Name = "after-expiry-30", InPlace = true },
+                new ReachCase { Name = "musket-armed-60-edge", Weapon = "Musket", EdgeFeet = 60d, Armed = true },
                 new ReachCase { Name = "dual-armed-30-edge", Weapon = "Dual", EdgeFeet = 30d, Armed = true },
                 new ReachCase { Name = "dual-armed-15-edge", Weapon = "Dual", EdgeFeet = 15d, Armed = true },
-                new ReachCase { Name = "musket-armed-60-edge", Weapon = "Musket", EdgeFeet = 60d, Armed = true },
                 new ReachCase { Name = "pistol-and-sword-armed-30-edge", Weapon = "PistolAndSword", EdgeFeet = 30d, Armed = true }
             };
-            if (hasBlocked) cases.Add(new ReachCase { Name = "armed-blocked-sight", Blocked = true, Armed = true });
-            else findings.Add("the fixture has no blocked firing line inside the armed reach");
+            cases.Add(new ReachCase { Name = "armed-blocked-sight", EdgeFeet = 30d, Blocked = true, Armed = true });
             // Last: these need a second iterative attack and a legal free reload between shots.
             cases.Add(new ReachCase { Name = "iterative-armed-30-edge", EdgeFeet = 30d, Armed = true, FreeReload = true });
             cases.Add(new ReachCase { Name = "iterative-armed-15-edge", EdgeFeet = 15d, Armed = true, FreeReload = true });
@@ -431,7 +421,7 @@ namespace KmgLoaderCompatHarness
                     var row = new JObject();
                     rows[test.Name] = row;
                     double center = test.CenterFeet ?? (test.EdgeFeet ?? 0d) + radii * FeetPerMeter;
-                    if (!test.InPlace && !test.Blocked && center / FeetPerMeter > reachLaneMeters)
+                    if (!test.InPlace && center / FeetPerMeter > reachLaneMeters)
                     {
                         findings.Add(test.Name + ": the fixture lane is too short");
                         continue;
@@ -444,10 +434,9 @@ namespace KmgLoaderCompatHarness
                     }
                     // Placement and equipment change between turns, never inside the measured one.
                     actor.Commands.InterruptAll(true);
-                    target.Translocate(test.Blocked ? blockedTarget : spot, null);
                     if (!test.InPlace)
                     {
-                        Vector3 place = test.Blocked ? blockedShooter : spot + away * (float)(center / FeetPerMeter);
+                        Vector3 place = spot + away * (float)(center / FeetPerMeter);
                         actor.Translocate(ObstacleAnalyzer.GetNearestNode(place).clampedPosition, null);
                         ReachWeapon(actor, test.Weapon);
                     }
@@ -468,7 +457,11 @@ namespace KmgLoaderCompatHarness
                         yield break;
                     }
                     previous = controller.CurrentTurn;
-                    foreach (object wait in ReachOrder(test, actor, target, previous, row)) yield return wait;
+                    ReachScreen screen = test.Blocked ? new ReachScreen(Vector3.Lerp(actor.Position, target.Position, 0.35f), away) : null;
+                    try { foreach (object wait in ReachOrder(test, actor, target, previous, row)) yield return wait; }
+                    finally { if (screen != null) screen.Dispose(); }
+                    if (test.Blocked) row["sightRestored"] = !LineOfSightGeometry.Instance.HasObstacle(spot + away * 9f + LineOfSightGeometry.EyeShift,
+                        spot + LineOfSightGeometry.EyeShift);
                 }
 
                 // The game's own charge with the armed pistol as the first weapon must still run to its ordinary range and attack.
