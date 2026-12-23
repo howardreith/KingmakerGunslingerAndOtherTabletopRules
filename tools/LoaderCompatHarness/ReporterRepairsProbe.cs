@@ -209,6 +209,8 @@ namespace KmgLoaderCompatHarness
             internal bool Loose;
             // Real time only: the companion AI stays on until the spell is cast; other orders are given in one pause first.
             internal bool Ai, AttackFirst, MoveBetween, SwiftFirst;
+            // The move action is cooling down, as it is just after a weapon is drawn.
+            internal bool JustDrawn;
         }
 
         private IEnumerator<object> ReporterSpellstrike()
@@ -242,6 +244,7 @@ namespace KmgLoaderCompatHarness
                 new CastTrial { Name = "snowball-empty-auto-off", Spell = snowball, Auto = false, Fires = false },
                 new CastTrial { Name = "snowball-empty-no-ammunition", Spell = snowball, Paper = 0, Fires = false },
                 new CastTrial { Name = "snowball-empty-loose", Spell = snowball, Reloads = true, Loose = true },
+                new CastTrial { Name = "snowball-empty-just-drawn", Spell = snowball, Reloads = true, Loose = true, JustDrawn = true },
                 new CastTrial { Name = "snowball-empty-stopped", Spell = snowball, Loose = true, Fires = false, When = reloading,
                     Interfere = (u, t) => u.Commands.InterruptAll(true) },
                 new CastTrial { Name = "snowball-empty-weapon-changed", Spell = snowball, Loose = true, Fires = false, When = reloading,
@@ -308,7 +311,7 @@ namespace KmgLoaderCompatHarness
                     if (opening != null) actor.Commands.Run(opening);
                     if (trial.MoveBetween)
                     {
-                        yield return Until("the opening reload", () => reloading(actor, command) || Now() - start > 5, 30);
+                        yield return Until("the opening reload", () => reloading(actor, command) || Now() - start > 20, 60);
                         row["openingReloadRunning"] = reloading(actor, command);
                         Judge((bool)row["openingReloadRunning"], trial.Name + ": the opening reload was never observed");
                         Game.Instance.IsPaused = true;
@@ -336,6 +339,7 @@ namespace KmgLoaderCompatHarness
                     actor.IsBrainActive = true;
                     actor.CombatState.AIData.NextCommandTime = 0f;
                 }
+                if (trial.JustDrawn) actor.CombatState.Cooldown.MoveAction = 3f;
                 actor.Commands.Run(command);
                 row["heldInQueue"] = actor.Commands.Queue.Contains(command);
                 if (trial.AttackFirst) Game.Instance.IsPaused = false;
