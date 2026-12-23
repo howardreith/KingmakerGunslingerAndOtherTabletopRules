@@ -2029,6 +2029,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("eastern-weapons.katana-stance-follows-grip", EasternWeaponFoundationTests.KatanaStanceFollowsItsGrip),
             Case("weapon-focus-plus.exact-categories", WeaponFocusPlusCompatibilityTests.EntriesNameTheExactCategories),
             Case("weapon-focus-plus.adds-and-removes", WeaponFocusPlusCompatibilityTests.AdditionsAreReversible),
+            Case("weapon-focus-plus.one-feat-counts-once", WeaponFocusPlusCompatibilityTests.OneFeatCountsOnce),
             Case("weapon-focus-plus.keeps-player-groups", WeaponFocusPlusCompatibilityTests.PlayerGroupsWin),
             Case("weapon-focus-plus.memory-only", WeaponFocusPlusCompatibilityTests.OnlyTheLoadedMapChanges),
             Case("eastern-weapons.category-collision", EasternWeaponFoundationTests.RegistryFailsClosedOnCollisions),

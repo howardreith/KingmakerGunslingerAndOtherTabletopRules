@@ -53,6 +53,20 @@ namespace KingmakerGunslinger.DomainTests
                 "taking the additions back restores the map exactly");
         }
 
+        internal static void OneFeatCountsOnce()
+        {
+            const string Katana = "4934985", Nodachi = "4934986";
+            var added = new[] { Katana, Nodachi };
+            Func<string, string[], int> applying = (weapon, feats) => WeaponFocusPlusGroupPolicy.Applying(feats, weapon, added);
+            Assertions.Equal(1, applying(Katana, new[] { "Longsword", Katana }), "both feats, Katana in hand: its own copy");
+            Assertions.Equal(0, applying("Longsword", new[] { "Longsword", Katana }), "both feats, Longsword in hand: its own copy");
+            Assertions.Equal(1, applying("Greatsword", new[] { Katana, "Longsword" }), "a third weapon of the group: the native copy");
+            Assertions.Equal(0, applying("Greatsword", new[] { Katana, Nodachi }), "two added weapons: still one copy");
+            Assertions.Equal(0, applying(Katana, new[] { "Longsword", "Greatsword" }), "no exact copy: still one");
+            Assertions.Equal(-1, applying(Katana, new[] { "Longsword" }), "a single feat is untouched");
+            Assertions.Equal(-1, applying("Longsword", new[] { "Longsword", "Greatsword" }), "native weapons stay Weapon Focus Plus's");
+        }
+
         internal static void PlayerGroupsWin()
         {
             Dictionary<string, string> groups = Released();
