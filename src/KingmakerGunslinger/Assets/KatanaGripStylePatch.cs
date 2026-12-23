@@ -9,8 +9,9 @@ namespace KingmakerGunslinger.Assets
     /// <summary>
     /// Keeps the Katana's stance in step with its actual grip. The game turns a one-handed style into a two-handed one while
     /// both hands hold the weapon, but never the reverse. Call of the Wild gives the native Bastard Sword, the Katana's
-    /// donor, a two-handed style, so a Katana beside a Wakizashi kept the two-handed pose and the preview pulled the off
-    /// hand (and the Wakizashi in it) onto the Katana's hilt.
+    /// donor, a two-handed style, so a Katana beside a Wakizashi keeps the two-handed pose in the world. In the inventory
+    /// preview that style also pulls the off hand onto the Katana's hilt; the Call of the Wild build examined corrects the
+    /// preview itself, so there this only matters for builds that do not.
     /// </summary>
     [HarmonyPatch(typeof(ItemEntityWeapon), "GetAnimationStyle", new[] { typeof(bool) })]
     internal static class KatanaGripStylePatch
