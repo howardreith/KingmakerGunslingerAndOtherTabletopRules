@@ -2025,6 +2025,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("urban-barbarian.blueprint-source", UrbanBarbarianPolicyTests.BlueprintAndRageSourceContractsAreNarrow),
             Case("eastern-weapons.locked-category-profiles", EasternWeaponFoundationTests.LockedCategoryProfilesAreExact),
             Case("eastern-weapons.generic-catalog", EasternWeaponFoundationTests.GenericCatalogIsExact),
+            Case("eastern-weapons.katana-stance-follows-grip", EasternWeaponFoundationTests.KatanaStanceFollowsItsGrip),
             Case("eastern-weapons.category-collision", EasternWeaponFoundationTests.RegistryFailsClosedOnCollisions),
             Case("eastern-weapons.generic-blueprint-source", EasternWeaponFoundationTests.GenericBlueprintSourceContractsAreExact),
             Case("eastern-weapons.proficiency-selectors-groups", EasternWeaponFoundationTests.ProficiencySelectorAndGroupContractsAreExact),
