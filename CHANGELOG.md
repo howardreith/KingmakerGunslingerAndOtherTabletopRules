@@ -4,6 +4,13 @@
 - Elves can also choose Heirloom Weapon: Elven Branched Spear.
 - Characters with martial weapon proficiency can now equip a katana without Weapon Proficiency (Katana), as its rules describe. Wielding it in one hand still takes the -4 penalty.
 - Some polymorphs left bonuses that depend on the weapon in hand switched off after the form ended, until the next equipment change. They now return at once. This covers the combat maneuver bonus of the Nodachi, Katana and Elven Branched Spear heirlooms, Wayfarer's Oath, Falling Petal, Moonlit Crossing and Boughkeeper. The heirloom bonus also no longer stays on in forms without attacks. Use Off-Hand Pistol now stays available, with your setting, when a polymorph ends.
+- Ranged Spellstrike with an empty firearm now reloads first, then casts the spell once on the first loaded shot. If the gun can't be reloaded, the cast is refused with a message and the spell slot is kept. A shot that misses or misfires still spends the slot.
+- Firearms no longer benefit from Crossbow Training, or from crossbow versions of Weapon Focus and similar feats. Real crossbows keep them. Point-Blank Master and Weapon Mastery taken for a crossbow therefore no longer cover firearms, and neither feat has a firearm choice.
+- A katana held with a wakizashi now uses its one-handed grip in the world and on the inventory character. A katana held alone is unchanged.
+- With Arms and Armor, wielding a katana, wakizashi or elven branched spear without proficiency no longer applies the -4 penalty twice.
+- The Heirloom Weapon choices now appear with a translated Favored Class.
+- With Weapon Focus Plus, Elven Branched Spear joins Spears, Wakizashi joins Light Blades, and Katana and Nodachi join Heavy Blades.
+- Gun Chemists can take Ability Focus (Bombs), which raises the save DC of infused rounds by 2. Items that improve bombs also apply where they make sense; see [Gun Chemist bomb gear](docs/GUN-CHEMIST-BOMB-GEAR.md).
 
 ## 0.0.216 - Black Tentacles
 

@@ -92,6 +92,8 @@ namespace KingmakerGunslinger.Blueprints
             Set(result, "m_CriticalModifier", DamageCriticalModifierType.X2);
             Set(result, "m_IsTwoHanded", twoHanded);
             Set(result, "m_IsLight", false);
+            WeaponTypeMechanicalAccess.Resolve().DetachFromDonorGroup(result);
+            Feats.FirearmCrossbowFeatIsolation.RegisterSurrogate(result);
             return result;
         }
 
