@@ -21,6 +21,14 @@ namespace KingmakerGunslinger.EasternWeapons
         private static readonly object Sync = new object();
         private static BlueprintFeature[] _broadMartialFacts =
             Array.Empty<BlueprintFeature>();
+        private static BlueprintFeature _twoHandedKatana;
+
+        /// <summary>The Heirloom Weapon choice that trains a two-handed katana.</summary>
+        internal static void ConfigureTwoHandedKatana(BlueprintFeature training)
+        {
+            if (training == null) throw new ArgumentNullException("training");
+            lock (Sync) _twoHandedKatana = training;
+        }
 
         internal static void Configure(BlueprintFeature[] broadMartialFacts)
         {
@@ -47,6 +55,27 @@ namespace KingmakerGunslinger.EasternWeapons
             return facts.Any(unit.HasFact);
         }
 
+        /// <summary>
+        /// A katana held in two hands is a martial weapon. Broad martial
+        /// training or the heirloom choice covers that grip and no other.
+        /// </summary>
+        internal static bool HasTwoHandedKatanaTraining(UnitDescriptor unit)
+        {
+            if (unit == null) return false;
+            BlueprintFeature heirloom;
+            lock (Sync) heirloom = _twoHandedKatana;
+            return heirloom != null && unit.HasFact(heirloom) ||
+                HasBroadMartial(unit);
+        }
+
+        internal static bool HasAnyKatanaTraining(UnitDescriptor unit)
+        {
+            return unit != null && (unit.Proficiencies.Contains(
+                EasternWeaponCategoryRuntime.Category(
+                    EasternWeaponFamily.Katana)) ||
+                HasTwoHandedKatanaTraining(unit));
+        }
+
         internal static bool IsProficient(UnitDescriptor unit,
             ItemEntityWeapon weapon)
         {
@@ -55,8 +84,33 @@ namespace KingmakerGunslinger.EasternWeapons
             WeaponCategory category = weapon.Blueprint.Type.Category;
             if (unit.Proficiencies.Contains(category)) return true;
             if (EasternWeaponCategoryRuntime.IsKatana(category))
-                return weapon.HoldInTwoHands && HasBroadMartial(unit);
+                return weapon.HoldInTwoHands &&
+                    HasTwoHandedKatanaTraining(unit);
             return false;
+        }
+    }
+
+    /// <summary>
+    /// The game equips a weapon only for a unit that holds its exact category.
+    /// Two-handed katana training does not grant the category, so the katana
+    /// is allowed here. Holding it in one hand keeps the ordinary -4, and every
+    /// other equipment restriction still applies.
+    /// </summary>
+    [HarmonyPatch(typeof(ItemEntityWeapon), "CanBeEquippedInternal",
+        new[] { typeof(UnitDescriptor) })]
+    internal static class EasternWeaponKatanaEquipPatch
+    {
+        private static void Postfix(ItemEntityWeapon __instance,
+            UnitDescriptor owner, ref bool __result)
+        {
+            if (__result || __instance == null || owner == null) return;
+            BlueprintItemWeapon blueprint = __instance.Blueprint;
+            if (blueprint == null || blueprint.Type == null ||
+                !EasternWeaponCategoryRuntime.IsKatana(
+                    blueprint.Type.Category)) return;
+            __result = blueprint.CanBeEquippedBy(owner) &&
+                EasternWeaponProficiencyRuntime.HasTwoHandedKatanaTraining(
+                    owner);
         }
     }
 

@@ -35,7 +35,8 @@ namespace KingmakerGunslinger.Compatibility
             return unit != null &&
                 CustomWeaponMartialPerformanceProficiencyPolicy.CanUse(
                     unit.Proficiencies.Contains(Category),
-                    EasternWeaponProficiencyRuntime.HasBroadMartial(unit),
+                    EasternWeaponProficiencyRuntime
+                        .HasTwoHandedKatanaTraining(unit),
                     KatanaGripDependent);
         }
 

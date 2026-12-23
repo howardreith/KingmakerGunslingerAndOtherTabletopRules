@@ -6,6 +6,7 @@ using Kingmaker.Blueprints.Classes;
 using KingmakerGunslinger.AidAnotherCompatibility;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.Blueprints;
+using KingmakerGunslinger.HeirloomWeapons;
 using UnityModManagerNet;
 
 namespace KingmakerGunslinger.EasternWeapons
@@ -207,6 +208,8 @@ namespace KingmakerGunslinger.EasternWeapons
                     return;
                 }
                 lock (Gate) _tweakOrTreat = tweak.Contract;
+                HeirloomWeaponPublication.TryPublish(context, checkpoint,
+                    favored);
 
                 EasternWeaponBlueprintSet eastern =
                     BlueprintBootstrap.EasternWeapons;

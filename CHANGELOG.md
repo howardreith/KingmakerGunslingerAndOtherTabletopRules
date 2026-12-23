@@ -1,3 +1,9 @@
+## Unreleased
+
+- With Favored Class traits enabled, Equipment Traits now offer Heirloom Weapon: Katana. Its proficiency choice covers wielding a katana in two hands. Wielding one in one hand still requires Weapon Proficiency (Katana).
+- Elves can also choose Heirloom Weapon: Elven Branched Spear.
+- Characters with martial weapon proficiency can now equip a katana without Weapon Proficiency (Katana), as its rules describe. Wielding it in one hand still takes the -4 penalty.
+
 ## 0.0.216 - Black Tentacles
 
 - Added Black Tentacles, a 4th-level conjuration with a scroll, a settings switch and a choice of which field to dismiss. The tentacles can grab allies and flying creatures too. Flight protects against the difficult terrain.
