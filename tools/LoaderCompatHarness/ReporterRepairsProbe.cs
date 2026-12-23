@@ -70,6 +70,13 @@ namespace KmgLoaderCompatHarness
             IGlobalRulebookHandler<RuleCastSpell>, IGlobalRulebookHandler<RuleSavingThrow>, IGlobalRulebookHandler<RuleAttackRoll>, IUnitCommandEndHandler
         {
             internal UnitEntityData Actor;
+            // Turn-based only: whether the watched turn was still the current one.
+            internal Func<bool> SameTurn;
+            private JObject Timed(JObject row)
+            {
+                if (SameTurn != null) row["sameTurn"] = SameTurn();
+                return row;
+            }
             internal JArray Attacks = new JArray(), Damage = new JArray(), Casts = new JArray(), Saves = new JArray(), Ends = new JArray(), Rolls = new JArray();
             internal void Clear()
             {
@@ -79,8 +86,8 @@ namespace KmgLoaderCompatHarness
             public void OnEventDidTrigger(RuleAttackWithWeapon evt)
             {
                 if (ReferenceEquals(evt.Initiator, Actor))
-                    Attacks.Add(new JObject { ["weapon"] = evt.Weapon.Blueprint.name, ["target"] = evt.Target.UniqueId,
-                        ["result"] = evt.AttackRoll?.Result.ToString(), ["hit"] = evt.AttackRoll?.IsHit, ["seconds"] = Math.Round(Now(), 2) });
+                    Attacks.Add(Timed(new JObject { ["weapon"] = evt.Weapon.Blueprint.name, ["target"] = evt.Target.UniqueId,
+                        ["result"] = evt.AttackRoll?.Result.ToString(), ["hit"] = evt.AttackRoll?.IsHit, ["seconds"] = Math.Round(Now(), 2) }));
             }
             public void OnEventAboutToTrigger(RuleAttackRoll evt) { }
             public void OnEventDidTrigger(RuleAttackRoll evt)
@@ -106,8 +113,8 @@ namespace KmgLoaderCompatHarness
             public void OnEventDidTrigger(RuleCastSpell evt)
             {
                 if (ReferenceEquals(evt.Initiator, Actor))
-                    Casts.Add(new JObject { ["spell"] = evt.Spell.Blueprint.name, ["target"] = evt.SpellTarget?.Unit?.UniqueId,
-                        ["success"] = evt.Success, ["seconds"] = Math.Round(Now(), 2) });
+                    Casts.Add(Timed(new JObject { ["spell"] = evt.Spell.Blueprint.name, ["target"] = evt.SpellTarget?.Unit?.UniqueId,
+                        ["success"] = evt.Success, ["seconds"] = Math.Round(Now(), 2) }));
             }
             public void OnEventAboutToTrigger(RuleSavingThrow evt) { }
             public void OnEventDidTrigger(RuleSavingThrow evt)
@@ -167,11 +174,43 @@ namespace KmgLoaderCompatHarness
             part = actor.Get<UnitPartMagus>();
             if (part == null || !part.EldritchArcher || part.Spellbook == null) throw new InvalidOperationException("no Eldritch Archer");
             AddFeat(actor, "070f4f07b5164d8a82d647a93539746d"); // Rapid Reload (pistol)
-            actor.Descriptor.ActivatableAbilities.Enumerable.Single(t => t.Blueprint.Buff != null && t.Blueprint.Buff.ComponentsArray
-                .OfType<SetMagusFeatureActive>().Any(c => Member(c, "m_Feature").ToString() == "Spellstrike")).IsOn = true;
+            // The state a new archer has before any trial touches it: the class unlocks both features switched on.
+            Record["untouchedToggles"] = new JObject { ["spellCombat"] = (bool)part.SpellCombat.Active, ["spellCombatToggle"] = MagusToggle(actor, "SpellCombat").IsOn,
+                ["spellstrike"] = (bool)part.Spellstrike.Active, ["spellstrikeToggle"] = MagusToggle(actor, "Spellstrike").IsOn };
             Activatable(actor, (BlueprintActivatableAbility)Member(ProductStatic(Bootstrap, "PaperCartridgeMode"), "Ability")).IsOn = true;
             return actor;
         }
+
+        private static ActivatableAbility MagusToggle(UnitEntityData actor, string feature)
+        {
+            return actor.Descriptor.ActivatableAbilities.Enumerable.Single(t => t.Blueprint.Buff != null && t.Blueprint.Buff.ComponentsArray
+                .OfType<SetMagusFeatureActive>().Any(c => Member(c, "m_Feature").ToString() == feature));
+        }
+
+        /// <summary>
+        /// Sets both Magus toggles as a player does. The features start active while their toggles are off, and only switching a
+        /// running toggle off clears one, so "off" goes through "on" first.
+        /// </summary>
+        private IEnumerable<object> SetMagus(UnitEntityData actor, UnitPartMagus part, bool combat)
+        {
+            ActivatableAbility strikeToggle = MagusToggle(actor, "Spellstrike"), combatToggle = MagusToggle(actor, "SpellCombat");
+            strikeToggle.IsOn = true;
+            combatToggle.IsOn = true;
+            yield return Until("both Magus toggles to run", () => strikeToggle.IsRunning && combatToggle.IsRunning, 20);
+            combatToggle.IsOn = combat;
+            yield return Until("Spell Combat to be " + (combat ? "on" : "off"), () => part.Spellstrike.Active && part.SpellCombat.Active == combat &&
+                combatToggle.IsRunning == combat, 20);
+        }
+
+        /// <summary>Spell Combat makes the order that carries the spell a full attack; without it that order is one shot.</summary>
+        private static bool WholeAttack(int shots, int fullAttack, bool combat, bool gunBroke, bool oneRoundOnly)
+        {
+            if (!combat) return shots == 1;
+            // A misfire ends the attack, and loose powder cannot be reloaded between shots.
+            return shots == fullAttack || gunBroke && shots >= 1 && shots < fullAttack || oneRoundOnly && shots == 1;
+        }
+
+        private static int CastsOf(JArray casts, BlueprintAbility spell) => casts.Count(c => (string)c["spell"] == spell.name);
 
         private static SpellSlot Prepare(Spellbook book, BlueprintAbility spell, int level)
         {
@@ -211,7 +250,8 @@ namespace KmgLoaderCompatHarness
             internal int Paper = 5, Natural = 19;
             internal Func<UnitEntityData, UnitUseAbility, bool> When;
             internal Action<UnitEntityData, UnitEntityData> Interfere;
-            internal bool Fires = true, Hits = true, Reloads, Misfires;
+            // Reloads: the cast itself orders the reload. Combat: the Spell Combat toggle; the reporter plays with it on.
+            internal bool Fires = true, Hits = true, Reloads, Misfires, Combat = true;
             // A touch spell: with Reach Spellstrike it travels with the shot on its own roll, without it the gun is not used.
             internal bool Touch, Reach;
             // Loose powder and ball: a real reload action that can be interrupted, and no free reload between shots.
@@ -254,6 +294,8 @@ namespace KmgLoaderCompatHarness
             {
                 new CastTrial { Name = "snowball-preloaded", Spell = snowball, Loaded = true },
                 new CastTrial { Name = "snowball-empty", Spell = snowball, Reloads = true },
+                new CastTrial { Name = "snowball-preloaded-combat-off", Spell = snowball, Loaded = true, Combat = false },
+                new CastTrial { Name = "snowball-empty-combat-off", Spell = snowball, Reloads = true, Combat = false },
                 new CastTrial { Name = "ray-preloaded", Spell = ray, Level = 2, Loaded = true },
                 new CastTrial { Name = "ray-empty", Spell = ray, Level = 2, Reloads = true },
                 new CastTrial { Name = "grasp-touch-empty", Spell = grasp, Touch = true, Fires = false },
@@ -271,21 +313,22 @@ namespace KmgLoaderCompatHarness
                         if (swift == null) throw new InvalidOperationException("No swift ability is available.");
                         u.Commands.Run(new UnitUseAbility(swift.Data, new TargetWrapper(u)));
                     } },
-                new CastTrial { Name = "snowball-just-drawn-stopped", Spell = snowball, Loose = true, Fires = false, JustDrawn = true, When = waiting,
+                new CastTrial { Name = "snowball-just-drawn-stopped", Spell = snowball, Reloads = true, Loose = true, Fires = false, JustDrawn = true, When = waiting,
                     Interfere = (u, t) => u.Commands.InterruptAll(true) },
-                new CastTrial { Name = "snowball-just-drawn-weapon-changed", Spell = snowball, Loose = true, Fires = false, JustDrawn = true, When = waiting,
+                new CastTrial { Name = "snowball-just-drawn-weapon-changed", Spell = snowball, Reloads = true, Loose = true, Fires = false, JustDrawn = true, When = waiting,
                     Interfere = (u, t) => { u.Body.PrimaryHand.RemoveItem(false); u.Body.PrimaryHand.InsertItem(crossbow); } },
-                new CastTrial { Name = "snowball-empty-stopped", Spell = snowball, Loose = true, Fires = false, When = reloading,
+                new CastTrial { Name = "snowball-empty-stopped", Spell = snowball, Reloads = true, Loose = true, Fires = false, When = reloading,
                     Interfere = (u, t) => u.Commands.InterruptAll(true) },
-                new CastTrial { Name = "snowball-empty-weapon-changed", Spell = snowball, Loose = true, Fires = false, When = reloading,
+                new CastTrial { Name = "snowball-empty-weapon-changed", Spell = snowball, Reloads = true, Loose = true, Fires = false, When = reloading,
                     Interfere = (u, t) => { u.Body.PrimaryHand.RemoveItem(false); u.Body.PrimaryHand.InsertItem(crossbow); } },
-                new CastTrial { Name = "snowball-empty-new-order", Spell = snowball, Loose = true, Fires = false, When = reloading,
+                new CastTrial { Name = "snowball-empty-new-order", Spell = snowball, Reloads = true, Loose = true, Fires = false, When = reloading,
                     Interfere = (u, t) => u.Commands.Run(new UnitMoveTo(u.Position + new Vector3(1.5f, 0f, 0f), 0.1f)) },
-                new CastTrial { Name = "snowball-empty-target-dies", Spell = snowball, Loose = true, Fires = false, When = reloading,
+                new CastTrial { Name = "snowball-empty-target-dies", Spell = snowball, Reloads = true, Loose = true, Fires = false, When = reloading,
                     Interfere = (u, t) => t.Descriptor.State.MarkedForDeath = true },
                 new CastTrial { Name = "snowball-empty-ai-on", Spell = snowball, Reloads = true, Ai = true },
                 new CastTrial { Name = "snowball-after-swift-action", Spell = snowball, Reloads = true, SwiftFirst = true },
-                new CastTrial { Name = "snowball-over-paused-attack", Spell = snowball, Reloads = true, AttackFirst = true },
+                // The earlier attack order opened this reload; the cast only waits for it.
+                new CastTrial { Name = "snowball-over-paused-attack", Spell = snowball, AttackFirst = true },
                 new CastTrial { Name = "snowball-over-paused-move", Spell = snowball, Loose = true, Reloads = true, AttackFirst = true, MoveBetween = true },
                 new CastTrial { Name = "snowball-crossbow", Spell = snowball, Crossbow = true },
                 new CastTrial { Name = "snowball-empty-misfire", Spell = snowball, Reloads = true, Natural = 2, Hits = false, Misfires = true },
@@ -311,6 +354,7 @@ namespace KmgLoaderCompatHarness
             {
                 var row = new JObject();
                 rows[trial.Name] = row;
+                foreach (object wait in SetMagus(actor, part, trial.Combat)) yield return wait;
                 UnitEntityData target = Dummy(actor, to);
                 if (!trial.Hits && !trial.OrdinaryTarget) target.Stats.AC.AddModifier(100, (Kingmaker.Blueprints.GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
                 yield return GameSeconds(0.4);
@@ -338,7 +382,8 @@ namespace KmgLoaderCompatHarness
                 int slotsBefore = slots(), paperBefore = paper();
                 long reloadsBefore = Reload("Reloads"), resumedBefore = Reload("Resumed"), refusedBefore = Reload("RefusedCasts");
                 row["before"] = new JObject { ["weapon"] = FullState(weapon), ["slots"] = slotsBefore, ["paper"] = paperBefore,
-                    ["targetHp"] = target.HPLeft, ["spellstrike"] = (bool)part.Spellstrike.Active, ["canTarget"] = slot.Spell.CanTarget(new TargetWrapper(target)),
+                    ["targetHp"] = target.HPLeft, ["spellstrike"] = (bool)part.Spellstrike.Active,
+                    ["spellCombat"] = (bool)part.SpellCombat.Active, ["fullAttack"] = UnitAttack.EstimateFullAttacks(actor), ["canTarget"] = slot.Spell.CanTarget(new TargetWrapper(target)),
                     ["suitable"] = part.IsSuitableForEldritchArcherSpellStrike(slot.Spell) };
                 actor.CombatState.Cooldown.StandardAction = actor.CombatState.Cooldown.MoveAction = actor.CombatState.Cooldown.SwiftAction = 0f;
                 repairWatch.Clear();
@@ -418,6 +463,9 @@ namespace KmgLoaderCompatHarness
                 row["reloads"] = Reload("Reloads") - reloadsBefore;
                 row["resumed"] = Reload("Resumed") - resumedBefore;
                 row["refused"] = Reload("RefusedCasts") - refusedBefore;
+                row["reloadCasts"] = CastsOf(repairWatch.Casts, reload.Blueprint);
+                row["spellCombatAfter"] = (bool)part.SpellCombat.Active;
+                row["spellstrikeAfter"] = (bool)part.Spellstrike.Active;
                 row["pendingSpell"] = PendingSpell(part);
                 int weaponHits = repairWatch.Damage.Count(d => (string)d["kind"] == "weapon");
                 int spellEvents = repairWatch.Damage.Count(d => ((string)d["kind"]).StartsWith("spell:"));
@@ -429,12 +477,21 @@ namespace KmgLoaderCompatHarness
                 int rounds = trial.Crossbow ? shotCount : paperSpent + (trial.Loaded ? 1 : 0) - (int)row["after"]["loadedRounds"];
                 row["roundsFired"] = rounds;
                 bool casts = trial.Fires || trial.Touch;
+                Judge((bool)row["before"]["spellstrike"] && (bool)row["spellstrikeAfter"], label + "Spellstrike was not on throughout");
+                Judge((bool)row["before"]["spellCombat"] == trial.Combat && (bool)row["spellCombatAfter"] == trial.Combat,
+                    label + "Spell Combat was not " + (trial.Combat ? "on" : "off") + " throughout");
+                Judge((int)row["reloads"] == (trial.Reloads ? 1 : 0), label + "the cast ordered " + row["reloads"] + " reloads");
                 Judge(slotsSpent == (casts ? 1 : 0), label + slotsSpent + " slots spent");
                 Judge(weaponHits == hits, label + weaponHits + " weapon damage events for " + hits + " hits");
                 Judge((string)row["pendingSpell"] == "none", label + "a pending spell remains");
                 if (trial.Fires)
                 {
                     Judge(shotCount >= 1 && rounds == shotCount, label + shotCount + " shots used " + rounds + " rounds");
+                    Judge(WholeAttack(shotCount, (int)row["before"]["fullAttack"], trial.Combat, (string)row["after"]["condition"] == "Broken", trial.Loose),
+                        label + shotCount + " shots, the full attack being " + row["before"]["fullAttack"]);
+                    // One reload finishes before the spell when the gun was empty, whoever ordered it.
+                    int reloadCasts = (int)row["reloadCasts"], emptyGun = trial.Loaded || trial.Crossbow ? 0 : 1;
+                    Judge(reloadCasts == emptyGun, label + reloadCasts + " reload actions were completed");
                     if (shotCount >= 1) Judge((bool)repairWatch.Attacks[0]["hit"] == trial.Hits, label + "the first shot was " + repairWatch.Attacks[0]["result"]);
                     Judge(repairWatch.Attacks.All(x => (string)x["target"] == target.UniqueId), label + "wrong target");
                     JToken first = repairWatch.Damage.FirstOrDefault(d => (string)d["kind"] == "weapon");
@@ -494,6 +551,7 @@ namespace KmgLoaderCompatHarness
         {
             var row = new JObject();
             Record["turnBased"] = row;
+            foreach (object wait in SetMagus(actor, part, true)) yield return wait;
             Game game = Game.Instance;
             CombatController controller = game.TurnBasedCombatController;
             var turnMode = SettingsRoot.Instance.EnableTurnBasedMode;
@@ -551,12 +609,23 @@ namespace KmgLoaderCompatHarness
             int slotsBefore = part.Spellbook.GetMemorizedSpells(1).Count(s => s.Available);
             repairWatch.Clear();
             QueueNatural(19);
+            row["spellstrike"] = (bool)part.Spellstrike.Active;
+            row["spellCombat"] = (bool)part.SpellCombat.Active;
+            row["fullAttack"] = UnitAttack.EstimateFullAttacks(actor);
+            long reloadsBefore = Reload("Reloads");
+            repairWatch.SameTurn = () => ReferenceEquals(controller.CurrentTurn, mine);
             row["standardBefore"] = actor.HasStandardAction();
             double start = Clock(true), quiet = start;
             actor.Commands.Run(new UnitUseAbility(slot.Spell, new TargetWrapper(target)));
             yield return Until("the turn-based cast to settle", () => ActorSettled(actor, ref quiet, true) || Clock(true) - start > 40, 90);
             CancelNatural();
-            row["sameTurn"] = ReferenceEquals(controller.CurrentTurn, mine);
+            repairWatch.SameTurn = null;
+            // The turn ends by itself once every action is spent, so each shot and cast records whether it fell inside it.
+            row["turnStillOpenAfterwards"] = ReferenceEquals(controller.CurrentTurn, mine);
+            row["spellCombatAfter"] = (bool)part.SpellCombat.Active;
+            row["reloads"] = Reload("Reloads") - reloadsBefore;
+            row["reloadCasts"] = CastsOf(repairWatch.Casts, reload.Blueprint);
+            row["pendingSpell"] = PendingSpell(part);
             row["standardAfter"] = actor.HasStandardAction();
             row["moveAfter"] = actor.HasMoveAction();
             row["attacks"] = repairWatch.Attacks;
@@ -566,9 +635,20 @@ namespace KmgLoaderCompatHarness
             row["slotsSpent"] = slotsBefore - part.Spellbook.GetMemorizedSpells(1).Count(s => s.Available);
             row["paperSpent"] = 5 - game.Player.Inventory.Count(ammo.Paper);
             row["after"] = FullState(pistol);
-            Judge(repairWatch.Attacks.Count >= 1 && (bool)repairWatch.Attacks[0]["hit"] && (int)row["slotsSpent"] == 1 &&
-                (int)row["paperSpent"] - (int)row["after"]["loadedRounds"] == repairWatch.Attacks.Count &&
-                repairWatch.Damage.Count(d => ((string)d["kind"]).StartsWith("spell:")) == 1, "turn-based: the empty cast did not reload and then deliver the spell with a real shot");
+            int shots = repairWatch.Attacks.Count, rounds = (int)row["paperSpent"] - (int)row["after"]["loadedRounds"];
+            row["roundsFired"] = rounds;
+            JToken[] spells = repairWatch.Damage.Where(d => ((string)d["kind"]).StartsWith("spell:")).ToArray();
+            JToken firstShot = repairWatch.Damage.FirstOrDefault(d => (string)d["kind"] == "weapon");
+            Judge((bool)row["spellstrike"] && (bool)row["spellCombat"] && (bool)row["spellCombatAfter"], "turn-based: both Magus toggles were not on throughout");
+            Judge((int)row["slotsSpent"] == 1, "turn-based: " + row["slotsSpent"] + " slots spent");
+            Judge((int)row["reloads"] == 1 && (int)row["reloadCasts"] == 1, "turn-based: the cast ordered " + row["reloads"] + " reloads and " + row["reloadCasts"] + " completed");
+            Judge(shots >= 1 && (bool)repairWatch.Attacks[0]["hit"], "turn-based: the first shot did not hit");
+            Judge(WholeAttack(shots, (int)row["fullAttack"], true, (string)row["after"]["condition"] == "Broken", false),
+                "turn-based: " + shots + " shots, the full attack being " + row["fullAttack"]);
+            Judge(shots == rounds, "turn-based: " + shots + " shots used " + rounds + " rounds");
+            Judge(spells.Length == 1 && firstShot != null && (int)spells[0]["roll"] == (int)firstShot["roll"], "turn-based: " + spells.Length + " spell damage events, or not on the first shot's roll");
+            Judge((string)row["pendingSpell"] == "none", "turn-based: a pending spell remains");
+            Judge(repairWatch.Attacks.Concat(repairWatch.Casts).All(e => (bool)e["sameTurn"]), "turn-based: a cast or a shot fell outside the archer's turn");
         }
 
         // ---- repairs 2 and 5 ----
@@ -1141,6 +1221,49 @@ namespace KmgLoaderCompatHarness
                     ["without"] = without, ["with"] = with, ["penalty"] = with - without };
                 Judge(with - without == test.Delta, test.Name + ": the proficiency penalty is " + (with - without) + ", not " + test.Delta);
             }
+            foreach (object wait in HeirloomKatanaOnly(other, rows)) yield return wait;
+        }
+
+        /// <summary>
+        /// Recorded, not judged: a wizard whose only katana training is the Heirloom Weapon: Katana proficiency choice, with the
+        /// katana in two hands. The rules expect 0. Arms and Armor's own component knows only the exact category and Martial
+        /// Weapon Proficiency, so the same roll is repeated without that component.
+        /// </summary>
+        private IEnumerable<object> HeirloomKatanaOnly(BlueprintFeature armsArmor, JObject rows)
+        {
+            UnitEntityData wizard = SpawnFriendly("HeirloomKatana", Near(3f, 0f));
+            wizard.IsBrainActive = false;
+            Level(wizard, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("ba34257984f4c41408ce1dc2004e342e"), null, 1);
+            UnitEntityData target = Dummy(wizard, wizard.Position + wizard.OrientationDirection * 1.5f);
+            var martial = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("203992ef5b35c864390b4e4a1e200629");
+            var heirloom = (BlueprintFeature)Member(ProductStatic("KingmakerGunslinger.HeirloomWeapons.HeirloomWeaponModule", "Katana"), "Proficiency");
+            var category = (WeaponCategory)4934985;
+            var weapon = new ItemEntityWeapon(PlainWeapon(category));
+            HandsEquipmentSet hands = wizard.Body.CurrentHandsEquipmentSet;
+            if (hands.PrimaryHand.HasItem) hands.PrimaryHand.RemoveItem(false);
+            if (hands.SecondaryHand.HasItem) hands.SecondaryHand.RemoveItem(false);
+            hands.PrimaryHand.InsertItem(weapon);
+            yield return null;
+            Func<int> penalty = () =>
+            {
+                int without = Rulebook.Trigger(new RuleAttackRoll(wizard, target, weapon, 0)).AttackBonus;
+                wizard.Descriptor.Proficiencies.Add(category);
+                int with = Rulebook.Trigger(new RuleAttackRoll(wizard, target, weapon, 0)).AttackBonus;
+                wizard.Descriptor.Proficiencies.Remove(category);
+                return with - without;
+            };
+            var row = new JObject { ["weapon"] = weapon.Blueprint.name, ["playerFaction"] = wizard.Descriptor.IsPlayerFaction,
+                ["martialProficiency"] = wizard.Descriptor.HasFact(martial), ["exactAlready"] = wizard.Descriptor.Proficiencies.Contains(category), ["expected"] = 0 };
+            rows["katana-two-hands-heirloom-only"] = row;
+            wizard.Descriptor.AddFact(heirloom);
+            wizard.Descriptor.Progression.Features.RemoveFact(armsArmor);
+            row["twoHands"] = weapon.HoldInTwoHands;
+            row["penaltyWithoutArmsArmorComponent"] = penalty();
+            wizard.Descriptor.AddFact(armsArmor);
+            row["armsArmorPenalty"] = wizard.Descriptor.HasFact(armsArmor);
+            row["penalty"] = penalty();
+            wizard.Descriptor.RemoveFact(heirloom);
+            row["penaltyWithoutHeirloom"] = penalty();
         }
 
         private IEnumerator<object> ReporterSaveCheck()
