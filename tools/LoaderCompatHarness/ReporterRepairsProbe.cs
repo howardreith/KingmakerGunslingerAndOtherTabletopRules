@@ -202,6 +202,16 @@ namespace KmgLoaderCompatHarness
                 combatToggle.IsRunning == combat, 20);
         }
 
+        /// <summary>
+        /// The full attack of an order that carries a spell with Spell Combat on: the unit's own full attack and the extra attack
+        /// of the game's Spellstrike effect, which is on the unit only while that order runs.
+        /// </summary>
+        private static int FullSpellAttack(UnitEntityData actor)
+        {
+            return UnitAttack.EstimateFullAttacks(actor) + BlueprintRoot.Instance.SystemMechanics.MagusSpellStrikeBuff.ComponentsArray
+                .OfType<Kingmaker.Designers.Mechanics.Buffs.BuffExtraAttack>().Sum(c => c.Number);
+        }
+
         /// <summary>Spell Combat makes the order that carries the spell a full attack; without it that order is one shot.</summary>
         private static bool WholeAttack(int shots, int fullAttack, bool combat, bool gunBroke, bool oneRoundOnly)
         {
@@ -383,7 +393,7 @@ namespace KmgLoaderCompatHarness
                 long reloadsBefore = Reload("Reloads"), resumedBefore = Reload("Resumed"), refusedBefore = Reload("RefusedCasts");
                 row["before"] = new JObject { ["weapon"] = FullState(weapon), ["slots"] = slotsBefore, ["paper"] = paperBefore,
                     ["targetHp"] = target.HPLeft, ["spellstrike"] = (bool)part.Spellstrike.Active,
-                    ["spellCombat"] = (bool)part.SpellCombat.Active, ["fullAttack"] = UnitAttack.EstimateFullAttacks(actor), ["canTarget"] = slot.Spell.CanTarget(new TargetWrapper(target)),
+                    ["spellCombat"] = (bool)part.SpellCombat.Active, ["fullAttack"] = FullSpellAttack(actor), ["canTarget"] = slot.Spell.CanTarget(new TargetWrapper(target)),
                     ["suitable"] = part.IsSuitableForEldritchArcherSpellStrike(slot.Spell) };
                 actor.CombatState.Cooldown.StandardAction = actor.CombatState.Cooldown.MoveAction = actor.CombatState.Cooldown.SwiftAction = 0f;
                 repairWatch.Clear();
@@ -611,7 +621,7 @@ namespace KmgLoaderCompatHarness
             QueueNatural(19);
             row["spellstrike"] = (bool)part.Spellstrike.Active;
             row["spellCombat"] = (bool)part.SpellCombat.Active;
-            row["fullAttack"] = UnitAttack.EstimateFullAttacks(actor);
+            row["fullAttack"] = FullSpellAttack(actor);
             long reloadsBefore = Reload("Reloads");
             repairWatch.SameTurn = () => ReferenceEquals(controller.CurrentTurn, mine);
             row["standardBefore"] = actor.HasStandardAction();
