@@ -1,6 +1,6 @@
 {
   "name": "weapon-bonus-saved-form-alone",
-  "description": "A real save made while the party is polymorphed, loaded in a fresh process with no other mod. First launch: the four named weapons' bonuses are read inside one form of each kind; then two pistols with the off-hand choice on and companions with the heirloom katana, the heirloom spear, Wayfarer's Oath and Falling Petal take a form with hand attacks only, and the game is saved. Second launch: the forms end, and the weapon slots, the weapon the game reports, the bonuses and the off-hand choice are recorded, then again after the weapon is put back and after weapon sets are switched. The outcome is recorded, not judged.",
+  "description": "A real save made while the party is polymorphed, loaded in a fresh process with no other mod. First launch: two pistols with the off-hand choice on and companions with the heirloom katana, the heirloom spear, Wayfarer's Oath and Falling Petal take a form with hand attacks only, and the game is saved. Second launch: the forms end, and the weapon slots, the weapon the game reports, the bonuses and the off-hand choice are recorded, then again after the weapon is put back and after weapon sets are switched. The outcome is recorded, not judged.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"

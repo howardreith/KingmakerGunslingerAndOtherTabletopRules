@@ -530,6 +530,7 @@ namespace KmgLoaderCompatHarness
                     case "heirloomCreation": routine = HeirloomCreation(); break;
                     case "heirloomPersistCheck": routine = HeirloomPersistCheck(); break;
                     case "weaponBonusPolymorph": routine = WeaponBonusPolymorph(); break;
+                    case "weaponBonusNamedInForm": routine = WeaponBonusNamedInForm(); break;
                     case "weaponBonusSavedFormSetup": routine = WeaponBonusSavedFormSetup(); break;
                     case "weaponBonusSavedFormCheck": routine = WeaponBonusSavedFormCheck(); break;
                     default: return Verdict("unknown deed lifecycle script " + script);

@@ -103,10 +103,10 @@ namespace KmgLoaderCompatHarness
             return unit;
         }
 
-        private IEnumerator<object> WeaponBonusSavedFormSetup()
+        /// <summary>"weaponBonusNamedInForm": the four named weapons' bonuses inside one form of each kind.</summary>
+        private IEnumerator<object> WeaponBonusNamedInForm()
         {
-            Game game = Game.Instance;
-            game.IsPaused = true;
+            Game.Instance.IsPaused = true;
             BlueprintBuff[] forms = PolymorphBuffs();
             var inForm = new JObject();
             Record["namedWeaponsInForm"] = inForm;
@@ -120,7 +120,6 @@ namespace KmgLoaderCompatHarness
                 {
                     var row = new JObject();
                     inForm[bonus.Key] = row;
-                    // No enemy here: the game does not save while the party is in combat.
                     UnitEntityData unit = SpawnFriendly("InForm_" + bonus.Key, from);
                     Level(unit, ClassOf(FighterClass), null, 1);
                     unit.IsBrainActive = false;
@@ -155,7 +154,15 @@ namespace KmgLoaderCompatHarness
             {
                 Restore(silenced);
             }
+        }
 
+        private IEnumerator<object> WeaponBonusSavedFormSetup()
+        {
+            // Party members only: a disposable character of these scenes has no blueprint a save could name, and the game does
+            // not save while an enemy keeps the party in combat.
+            Game game = Game.Instance;
+            game.IsPaused = true;
+            BlueprintBuff[] forms = PolymorphBuffs();
             UnitEntityData main = game.Player.MainCharacter.Value;
             Func<bool> maySave = () => !game.Player.IsInCombat && game.SaveManager.IsSaveAllowed();
             Record["maySaveAtStart"] = maySave();
@@ -198,10 +205,13 @@ namespace KmgLoaderCompatHarness
             Record["form"] = chosen.name;
             foreach (UnitEntityData unit in new[] { main }.Concat(units.Values)) unit.Descriptor.AddBuff(chosen, unit, TimeSpan.FromHours(24));
             foreach (object w in Frames(10)) yield return w;
-            var during2 = new JObject { [PistolKey] = SavedFormState(main, null) };
-            Record["inFormBeforeSaving"] = during2;
-            foreach (HeldBonus bonus in cast) during2[bonus.Key] = SavedFormState(units[bonus.Key], bonus);
-            foreach (JProperty row in during2.Properties()) Expect((bool)row.Value["inForm"], row.Name + " is not in the form before saving");
+            var during = new JObject { [PistolKey] = SavedFormState(main, null) };
+            Record["inFormBeforeSaving"] = during;
+            foreach (HeldBonus bonus in cast) during[bonus.Key] = SavedFormState(units[bonus.Key], bonus);
+            foreach (JProperty row in during.Properties()) Expect((bool)row.Value["inForm"], row.Name + " is not in the form before saving");
+            string[] nameless = game.State.LoadedAreaState.MainState.AllEntityData.Concat(game.Player.CrossSceneState.AllEntityData).OfType<UnitEntityData>()
+                .Where(unit => ResourcesLibrary.TryGetBlueprint(unit.Blueprint.AssetGuid) != unit.Blueprint).Select(unit => unit.UniqueId).ToArray();
+            Expect(nameless.Length == 0, nameless.Length + " characters have no blueprint the save could name");
             Record["atSaving"] = new JObject { ["inCombat"] = game.Player.IsInCombat, ["saveAllowed"] = game.SaveManager.IsSaveAllowed(), ["mode"] = game.CurrentMode.ToString() };
             Expect(maySave(), "the game does not allow a save here");
             game.IsPaused = true;
