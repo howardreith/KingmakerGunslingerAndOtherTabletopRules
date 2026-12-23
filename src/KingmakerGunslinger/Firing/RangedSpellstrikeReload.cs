@@ -42,8 +42,16 @@ namespace KingmakerGunslinger.Firing
             internal UnitUseAbility Reload;
         }
 
+        private sealed class AiRefusal
+        {
+            internal SpellstrikeRefusal Reason;
+            internal object Spell;
+        }
+
         private static readonly ConditionalWeakTable<UnitUseAbility, Ticket> Tickets =
             new ConditionalWeakTable<UnitUseAbility, Ticket>();
+        private static readonly ConditionalWeakTable<UnitEntityData, AiRefusal> AiRefusals =
+            new ConditionalWeakTable<UnitEntityData, AiRefusal>();
         private static MethodInfo _enqueue, _run, _remove, _interruptFx;
         private static FieldInfo _prediction;
         private static long _reloads, _resumed, _refused;
@@ -79,12 +87,29 @@ namespace KingmakerGunslinger.Firing
         /// <summary>Native submission, including release from the queue. False drops the cast before it does anything.</summary>
         internal static bool Submitting(UnitCommands commands, UnitEntityData actor, UnitCommand command)
         {
+            UnitUseAbility held = HeldCast(commands);
+            if (held != null && !IsPrediction(commands))
+            {
+                Ticket waiting;
+                bool own = ReferenceEquals(command, held) ||
+                    Tickets.TryGetValue(held, out waiting) && ReferenceEquals(waiting.Reload, command);
+                if (!RangedSpellstrikePolicy.MayReplaceHeldCast(true, command.AiAction != null, own)) return false;
+            }
             var cast = command as UnitUseAbility;
             SpellstrikeRefusal refusal;
             SpellstrikeFirearm firearm;
             if (cast == null || Decide(commands, actor, cast, out firearm, out refusal) != SpellstrikeStep.Refuse) return true;
             Refuse(actor, cast, refusal, "submission");
             return false;
+        }
+
+        /// <summary>The cast waiting in this queue for its reload, or null.</summary>
+        internal static UnitUseAbility HeldCast(UnitCommands commands)
+        {
+            if (commands == null || commands.Queue.Count == 0) return null;
+            Ticket ticket;
+            return commands.Queue.OfType<UnitUseAbility>().FirstOrDefault(value =>
+                Tickets.TryGetValue(value, out ticket) && ticket.ReloadRequested);
         }
 
         // Runs where the native game asks whether another command must go first (Gather Power, blade activation).
@@ -102,7 +127,10 @@ namespace KingmakerGunslinger.Firing
                 if (Tickets.TryGetValue(cast, out finished) && finished.ReloadRequested)
                     Interlocked.Increment(ref _resumed);
                 else if (firearm != SpellstrikeFirearm.None)
+                {
                     Track(cast, ___m_Owner);
+                    AiRefusals.Remove(___m_Owner);
+                }
                 return;
             }
             if (step == SpellstrikeStep.Refuse)
@@ -113,13 +141,13 @@ namespace KingmakerGunslinger.Firing
                 return;
             }
             Ticket ticket = Track(cast, ___m_Owner);
-            UnitUseAbility running = RunningReload(__instance);
             if (ticket.ReloadRequested)
             {
                 _enqueue.Invoke(__instance, new object[] { cast, true });
                 __result = true;
                 return;
             }
+            UnitUseAbility running = RunningReload(__instance);
             UnitUseAbility reload = running ?? CreateReload(___m_Owner);
             if (reload == null)
             {
@@ -134,12 +162,26 @@ namespace KingmakerGunslinger.Firing
             Displace(__instance, UnitCommand.CommandType.Standard, reload);
             Displace(__instance, UnitCommand.CommandType.Move, reload);
             _enqueue.Invoke(__instance, new object[] { cast, true });
-            if (running == null)
+            if (running != null)
+            {
+                // The reload may have opened an ordinary attack. This cast replaces that attack, as it would have natively;
+                // the reload itself keeps its own order until it is delivered.
+                EmptyFirearmAttackCommandPatch.SupersedePendingAttack(running);
+            }
+            else
             {
                 Interlocked.Increment(ref _reloads);
                 Log("spellstrike.reload-first", ___m_Owner, cast, "action=" + reload.Type);
                 reload.DoNotUpdateManualTarget();
                 _run.Invoke(__instance, new object[] { reload, false, true });
+                // While paused, a reload displaced a moment ago takes this one in, and that merge clears the queue.
+                UnitUseAbility survivor = RunningReload(__instance);
+                if (survivor != null && !ReferenceEquals(survivor, reload))
+                {
+                    ticket.Reload = survivor;
+                    EmptyFirearmAttackCommandPatch.SupersedePendingAttack(survivor);
+                }
+                if (!__instance.Queue.Contains(cast)) _enqueue.Invoke(__instance, new object[] { cast, true });
             }
             __result = true;
         }
@@ -179,9 +221,10 @@ namespace KingmakerGunslinger.Firing
             if (!requested && (firearm == SpellstrikeFirearm.None || firearm == SpellstrikeFirearm.Ready))
                 return SpellstrikeStep.Native;
             bool running = RunningReload(commands) != null || requested && StillDelivering(ticket.Reload);
+            bool actionLeft = requested ? HasAction(actor, cast) : !KnownWithoutAction(actor, cast);
             return RangedSpellstrikePolicy.Submit(firearm, requested,
                 requested && ReferenceEquals(ticket.Weapon, actor.GetFirstWeapon()), running,
-                !requested && !running && AvailableReload(actor) != null, TargetValid(cast), HasStandardAction(actor),
+                !requested && !running && AvailableReload(actor) != null, TargetValid(cast), actionLeft,
                 out refusal);
         }
 
@@ -204,7 +247,7 @@ namespace KingmakerGunslinger.Firing
             if (!ExactEquippedFirearmResolver.IsMarkedFirearm(actor.GetFirstWeapon())) return SpellstrikeFirearm.None;
             if (FirearmUseEligibility.DeniesFiring(actor, out detail)) return SpellstrikeFirearm.Blocked;
             if (ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor))
-                return DualFirearmAttackRuntime.MayConstructAttack(actor, out detail)
+                return DualFirearmAttackRuntime.MayFirePistol(actor, out detail)
                     ? SpellstrikeFirearm.Ready : SpellstrikeFirearm.Empty;
             ExactEquippedFirearmContext firearm;
             if (!ExactEquippedFirearmResolver.TryResolve(actor.Descriptor, out firearm, out detail))
@@ -214,6 +257,7 @@ namespace KingmakerGunslinger.Firing
                 case EmptyFirearmCommandDisposition.Allow: return SpellstrikeFirearm.Ready;
                 case EmptyFirearmCommandDisposition.QueueReload:
                 case EmptyFirearmCommandDisposition.RejectUnloaded: return SpellstrikeFirearm.Empty;
+                case EmptyFirearmCommandDisposition.RejectInterrupted: return SpellstrikeFirearm.Held;
                 default: return SpellstrikeFirearm.Blocked;
             }
         }
@@ -258,12 +302,28 @@ namespace KingmakerGunslinger.Firing
                 cast.Spell.CanTarget(cast.Target);
         }
 
-        private static bool HasStandardAction(UnitEntityData actor)
+        // The action the native game will ask for; without it, it drops the command and clears the queue silently.
+        private static bool HasAction(UnitEntityData actor, UnitUseAbility cast)
         {
             if (!CombatController.IsInTurnBasedCombat() || !actor.IsInCombat) return true;
+            return OwnTurn(actor) && ActionRemains(actor, cast);
+        }
+
+        private static bool KnownWithoutAction(UnitEntityData actor, UnitUseAbility cast)
+        {
+            return CombatController.IsInTurnBasedCombat() && actor.IsInCombat && OwnTurn(actor) && !ActionRemains(actor, cast);
+        }
+
+        private static bool ActionRemains(UnitEntityData actor, UnitUseAbility cast)
+        {
+            return cast.Spell.RequireFullRoundAction ? actor.HasFullRoundAction() : actor.HasStandardAction();
+        }
+
+        private static bool OwnTurn(UnitEntityData actor)
+        {
             var controller = Game.Instance == null ? null : Game.Instance.TurnBasedCombatController;
             var turn = controller == null ? null : controller.CurrentTurn;
-            return turn != null && ReferenceEquals(turn.Unit, actor) && actor.HasStandardAction();
+            return turn != null && ReferenceEquals(turn.Unit, actor);
         }
 
         private static bool IsPrediction(UnitCommands commands)
@@ -293,6 +353,7 @@ namespace KingmakerGunslinger.Firing
         {
             Interlocked.Increment(ref _refused);
             LastRefusal = refusal;
+            if (!Announced(actor, cast, refusal)) return;
             Log("spellstrike.refused", actor, cast, "stage=" + stage + ";reason=" + refusal);
             if (actor == null || !actor.IsPlayerFaction) return;
             try
@@ -308,6 +369,18 @@ namespace KingmakerGunslinger.Firing
                     context.Logger.Failure("firearms", "spellstrike.warning-failed",
                         "The Ranged Spellstrike refusal stood, but its warning could not be shown.", exception);
             }
+        }
+
+        private static bool Announced(UnitEntityData actor, UnitUseAbility cast, SpellstrikeRefusal refusal)
+        {
+            if (actor == null) return true;
+            AiRefusal last;
+            bool known = AiRefusals.TryGetValue(actor, out last);
+            bool same = known && last.Reason == refusal && ReferenceEquals(last.Spell, cast.Spell.Blueprint);
+            if (known && !same) AiRefusals.Remove(actor);
+            if (cast.AiAction != null && !same)
+                AiRefusals.Add(actor, new AiRefusal { Reason = refusal, Spell = cast.Spell.Blueprint });
+            return RangedSpellstrikePolicy.Announce(cast.AiAction != null, same);
         }
 
         private static void Log(string name, UnitEntityData actor, UnitUseAbility cast, string detail)

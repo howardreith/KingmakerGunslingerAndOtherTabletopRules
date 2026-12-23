@@ -44,6 +44,24 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(SpellstrikeStep.Refuse, Submit(SpellstrikeFirearm.Blocked, out refusal, available: true, running: true),
                 "A Wrecked or held firearm must never buy a reload for a spell.");
             Assertions.Equal(SpellstrikeRefusal.CannotFire, refusal, "The refusal must name the firearm's condition.");
+            Assertions.Equal(SpellstrikeStep.Refuse, Submit(SpellstrikeFirearm.Held, out refusal, available: true),
+                "A firearm held after a misfire must not spend a slot.");
+            Assertions.Equal(SpellstrikeRefusal.HeldAfterMisfire, refusal, "The refusal must say what releases it.");
+            Assertions.Equal(SpellstrikeStep.Refuse, Submit(SpellstrikeFirearm.Empty, out refusal, available: true, action: false),
+                "No reload may be bought for a cast whose own action (standard, or full round) is gone.");
+            Assertions.Equal(SpellstrikeRefusal.ActionUnavailable, refusal, "Missing action reason.");
+        }
+
+        internal static void HeldCastSurvivesTheAi()
+        {
+            Assertions.False(RangedSpellstrikePolicy.MayReplaceHeldCast(true, true, false),
+                "An AI order must not clear the player's waiting cast.");
+            Assertions.True(RangedSpellstrikePolicy.MayReplaceHeldCast(true, false, false), "A player order replaces it.");
+            Assertions.True(RangedSpellstrikePolicy.MayReplaceHeldCast(true, true, true), "The cast and its reload proceed.");
+            Assertions.True(RangedSpellstrikePolicy.MayReplaceHeldCast(false, true, false), "Without one the AI is unchanged.");
+            Assertions.True(RangedSpellstrikePolicy.Announce(false, true), "Every player cast gets its answer.");
+            Assertions.True(RangedSpellstrikePolicy.Announce(true, false) && !RangedSpellstrikePolicy.Announce(true, true),
+                "An automatic cast reports the same refusal once.");
         }
 
         internal static void ResumesOnceAfterRevalidation()
@@ -62,7 +80,10 @@ namespace KingmakerGunslinger.DomainTests
                 "Another firearm must not receive the captured cast.");
             Assertions.Equal(SpellstrikeRefusal.WeaponChanged, refusal, "Changed weapon reason.");
             Assertions.Equal(SpellstrikeStep.Refuse, Submit(SpellstrikeFirearm.None, out refusal, requested: true),
-                "A bow equipped during the reload, or Spellstrike switched off, must drop the captured cast.");
+                "Spellstrike switched off during the reload must drop the captured cast.");
+            Assertions.Equal(SpellstrikeRefusal.SpellstrikeOff, refusal, "Switched-off reason.");
+            Assertions.Equal(SpellstrikeStep.Refuse, Submit(SpellstrikeFirearm.None, out refusal, requested: true, sameWeapon: false),
+                "A bow equipped during the reload must drop the captured cast.");
             Assertions.Equal(SpellstrikeRefusal.WeaponChanged, refusal, "Replaced firearm reason.");
             Assertions.Equal(SpellstrikeStep.Refuse, Submit(SpellstrikeFirearm.Ready, out refusal, requested: true, target: false),
                 "A lost target must drop the cast.");
@@ -81,6 +102,8 @@ namespace KingmakerGunslinger.DomainTests
                 refusal == SpellstrikeRefusal.Unloaded, "An empty firearm must never spend the slot.");
             Assertions.True(!RangedSpellstrikePolicy.MayCommit(SpellstrikeFirearm.Blocked, true, out refusal) &&
                 refusal == SpellstrikeRefusal.CannotFire, "A Wrecked firearm must never spend the slot.");
+            Assertions.True(!RangedSpellstrikePolicy.MayCommit(SpellstrikeFirearm.Held, true, out refusal) &&
+                refusal == SpellstrikeRefusal.HeldAfterMisfire, "A held firearm must never spend the slot.");
             Assertions.True(!RangedSpellstrikePolicy.MayCommit(SpellstrikeFirearm.Ready, false, out refusal) &&
                 refusal == SpellstrikeRefusal.WeaponChanged, "A swapped firearm must never spend the slot.");
         }
