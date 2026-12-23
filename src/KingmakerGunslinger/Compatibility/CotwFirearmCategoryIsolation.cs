@@ -5,8 +5,10 @@ using System.Reflection;
 using Harmony12;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Facts;
 using Kingmaker.Items;
 using Kingmaker.RuleSystem.Rules;
+using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Parts;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.Feats;
@@ -137,8 +139,9 @@ namespace KingmakerGunslinger.Compatibility
         private static void FirearmWeaponRank(UnitPartWeaponTraining __instance, ItemEntityWeapon __0, ref int __result)
         {
             if (__result == 0 || __0 == null || !FirearmCrossbowFeatIsolation.IsFirearm(__0)) return;
-            __result = __0.Blueprint.IsMelee && __0.Blueprint.IsTwoHanded ? __instance.Owner.Progression.Features
-                .GetRank(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(TwoHandedTraining)) : 0;
+            Fact training = __0.Blueprint.IsMelee && __0.Blueprint.IsTwoHanded
+                ? __instance.Owner.GetFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(TwoHandedTraining)) : null;
+            __result = training == null ? 0 : training.GetRank();
         }
     }
 }
