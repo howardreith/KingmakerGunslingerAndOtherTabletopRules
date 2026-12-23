@@ -801,7 +801,8 @@ namespace KmgLoaderCompatHarness
             Expect(shot("ring-armed-30-edge", 1, -2, "touch", true), "ring-armed-30-edge: expected one stationary touch shot with exactly -2");
             Expect(ran("armed-50-cancelled") && !((JArray)rows["armed-50-cancelled"]["rolls"]).Any() && (double?)value("armed-50-cancelled", "cancel.movedFeet") > 1d &&
                 (bool?)value("armed-50-cancelled", "cancel.started") == false && (bool?)value("armed-50-cancelled", "cancel.finished") == false &&
-                (string)value("armed-50-cancelled", "commandResult") == "Interrupt" && (bool?)value("armed-50-cancelled", "sameArmedState") == true &&
+                (string)value("armed-50-cancelled", "commandResult") == "Interrupt" && (bool?)value("armed-50-cancelled", "commandFinishedByItself") == true &&
+                (bool?)value("armed-50-cancelled", "sameArmedState") == true &&
                 (int?)value("armed-50-cancelled", "gritDuringOrder") == 0 && (string)value("armed-50-cancelled", "roundsAfter[0]") == "loaded",
                 "armed-50-cancelled: a cancelled approach did not leave the armed state, grit and round alone");
             Expect((bool?)value("armed-30-hover-only", "hover.gritAndBuffUnchanged") == true && (int?)value("after-expiry-30", "armedBeforeTurnOrders") == 0,
