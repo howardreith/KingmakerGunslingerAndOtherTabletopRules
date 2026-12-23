@@ -279,7 +279,7 @@ namespace KmgLoaderCompatHarness
             game.IsPaused = true;
             observe("3 after some play");
 
-            // The spear's wielder takes the weapon out and puts one back before anybody changes weapon sets.
+            // The spear is taken out and a second copy is equipped before anybody changes weapon sets.
             if (units.ContainsKey("heirloomSpear")) Wield(units["heirloomSpear"], bonuses["heirloomSpear"]);
             foreach (object w in Frames(3)) yield return w;
             observe("4 spear taken out and put back");
