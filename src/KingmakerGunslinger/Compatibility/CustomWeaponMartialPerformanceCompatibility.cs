@@ -11,6 +11,7 @@ using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Class.LevelUp;
 using Kingmaker.UnitLogic.FactLogic;
 using KingmakerGunslinger.Blueprints;
+using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.CustomWeapons;
 using KingmakerGunslinger.EasternWeapons;
 using KingmakerGunslinger.ElvenBranchedSpear;
@@ -118,6 +119,10 @@ namespace KingmakerGunslinger.Compatibility
         {
             if (library == null) throw new ArgumentNullException("library");
             if (registry == null) throw new ArgumentNullException("registry");
+
+            // The other Call of the Wild rule that lists weapon groups without firearms. It logs its own refusal.
+            ModContext context;
+            if (ModContext.TryGet(out context)) CotwAirBlessingFirearms.Publish(library, context.Logger);
 
             BlueprintFeatureSelection selection = FindSelection(library);
             var publication =
