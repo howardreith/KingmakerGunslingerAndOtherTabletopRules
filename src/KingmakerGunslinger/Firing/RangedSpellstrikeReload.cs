@@ -39,6 +39,8 @@ namespace KingmakerGunslinger.Firing
         {
             internal ItemEntityWeapon Weapon;
             internal bool ReloadRequested;
+            /// <summary>Waiting in the queue, for its reload or for the moment that reload can start.</summary>
+            internal bool Held;
             internal UnitUseAbility Reload;
         }
 
@@ -109,7 +111,7 @@ namespace KingmakerGunslinger.Firing
             if (commands == null || commands.Queue.Count == 0) return null;
             Ticket ticket;
             return commands.Queue.OfType<UnitUseAbility>().FirstOrDefault(value =>
-                Tickets.TryGetValue(value, out ticket) && ticket.ReloadRequested);
+                Tickets.TryGetValue(value, out ticket) && ticket.Held);
         }
 
         // Runs where the native game asks whether another command must go first (Gather Power, blade activation).
@@ -148,6 +150,14 @@ namespace KingmakerGunslinger.Firing
                 return;
             }
             UnitUseAbility running = RunningReload(__instance);
+            ticket.Held = true;
+            if (running == null && __instance.HasUniterrapitble())
+            {
+                // A swift or free action is still playing. The game would queue the reload behind this cast, so wait for it.
+                _enqueue.Invoke(__instance, new object[] { cast, true });
+                __result = true;
+                return;
+            }
             UnitUseAbility reload = running ?? CreateReload(___m_Owner);
             if (reload == null)
             {
@@ -305,13 +315,13 @@ namespace KingmakerGunslinger.Firing
         // The action the native game will ask for; without it, it drops the command and clears the queue silently.
         private static bool HasAction(UnitEntityData actor, UnitUseAbility cast)
         {
-            if (!CombatController.IsInTurnBasedCombat() || !actor.IsInCombat) return true;
+            if (cast.IsIgnoreCooldown || !CombatController.IsInTurnBasedCombat() || !actor.IsInCombat) return true;
             return OwnTurn(actor) && ActionRemains(actor, cast);
         }
 
         private static bool KnownWithoutAction(UnitEntityData actor, UnitUseAbility cast)
         {
-            return CombatController.IsInTurnBasedCombat() && actor.IsInCombat && OwnTurn(actor) && !ActionRemains(actor, cast);
+            return !cast.IsIgnoreCooldown && CombatController.IsInTurnBasedCombat() && actor.IsInCombat && OwnTurn(actor) && !ActionRemains(actor, cast);
         }
 
         private static bool ActionRemains(UnitEntityData actor, UnitUseAbility cast)

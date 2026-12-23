@@ -34,7 +34,7 @@ namespace KingmakerGunslinger.Firing
         Empty = 2,
         /// <summary>Wrecked, held after a misfire, restricted or otherwise refused; a reload does not help.</summary>
         Blocked = 3,
-        /// <summary>Held after a misfire until the player gives an ordinary attack order.</summary>
+        /// <summary>Broken by a misfire: only an ordinary attack order fires it before it is repaired.</summary>
         Held = 4
     }
 
@@ -125,8 +125,8 @@ namespace KingmakerGunslinger.Firing
                     return chinese ? "远程法术打击已关闭，未施放" + spell + "。"
                         : "Ranged Spellstrike is off. " + spell + " was not cast.";
                 case SpellstrikeRefusal.HeldAfterMisfire:
-                    return chinese ? weapon + "哑火后已停止射击，未施放" + spell + "。请先下达普通攻击指令。"
-                        : weapon + " is held after a misfire. " + spell + " was not cast; order a normal attack first.";
+                    return chinese ? weapon + "哑火后已停止射击，未施放" + spell + "。请先修理枪械。"
+                        : weapon + " is held after a misfire. " + spell + " was not cast; repair the firearm first.";
                 default:
                     return null;
             }

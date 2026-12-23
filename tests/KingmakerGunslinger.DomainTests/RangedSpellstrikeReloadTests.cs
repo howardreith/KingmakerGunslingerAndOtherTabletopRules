@@ -128,7 +128,7 @@ namespace KingmakerGunslinger.DomainTests
         {
             string source = Read("RangedSpellstrikeReload.cs");
             foreach (string required in new[] { "\"TryUseCustomHandler\"", "\"OnAction\"", "m_IsEldritchArcherSpell",
-                "GetAvailableAutoUseAbility", "AutomaticReloadScope.Enter", "\"m_PredictionCommands\"" })
+                "GetAvailableAutoUseAbility", "AutomaticReloadScope.Enter", "\"m_PredictionCommands\"", "HasUniterrapitble()" })
                 Assertions.True(source.Contains(required), "Spellstrike reload lacks: " + required);
             foreach (string forbidden in new[] { "ResumeAttack", "new UnitAttack", "SetEldritchArcherSpell", ".Spend(" })
                 Assertions.True(!source.Contains(forbidden), "Spellstrike reload must not itself: " + forbidden);
