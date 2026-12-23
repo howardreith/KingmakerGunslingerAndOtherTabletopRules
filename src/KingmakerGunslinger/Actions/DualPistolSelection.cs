@@ -12,6 +12,7 @@ using Kingmaker.PubSubSystem;
 using Kingmaker.ResourceLinks;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.ActivatableAbilities;
+using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.Bootstrap;
@@ -170,13 +171,17 @@ namespace KingmakerGunslinger.Actions
             return ability;
         }
 
-        /// <summary>Grants the toggle while the unit holds two supported early pistols, and removes it otherwise.</summary>
+        /// <summary>
+        /// Grants the toggle while the unit holds two supported early pistols, and removes it otherwise. A polymorph only
+        /// sets the pistols aside, so the toggle and the player's setting wait unchanged until the form ends.
+        /// </summary>
         internal static void Refresh(UnitDescriptor unit)
         {
             BlueprintActivatableAbility ability = Ability;
             if (unit == null || ability == null) return;
             try
             {
+                if (unit.Body != null && unit.Body.IsPolymorphed) return;
                 bool dual = ExactEquippedFirearmResolver.IsDualEarlyPistols(unit);
                 ActivatableAbility fact = unit.ActivatableAbilities.RawFacts
                     .OfType<ActivatableAbility>().FirstOrDefault(value => ReferenceEquals(value.Blueprint, ability));
@@ -196,7 +201,7 @@ namespace KingmakerGunslinger.Actions
             }
         }
 
-        private sealed class Handler : IUnitEquipmentHandler, IUnitActiveEquipmentSetHandler, IAreaLoadingStagesHandler
+        private sealed class Handler : IUnitEquipmentHandler, IUnitActiveEquipmentSetHandler, IUnitBuffHandler, IAreaLoadingStagesHandler
         {
             public void HandleEquipmentSlotUpdated(ItemSlot slot, ItemEntity previousItem)
             {
@@ -206,6 +211,15 @@ namespace KingmakerGunslinger.Actions
             public void HandleUnitChangeActiveEquipmentSet(UnitDescriptor unit)
             {
                 Refresh(unit);
+            }
+
+            public void HandleBuffDidAdded(Buff buff) { }
+
+            // Equipment changes during a form are not followed, and a form can end without any equipment event.
+            public void HandleBuffDidRemoved(Buff buff)
+            {
+                if (buff != null && buff.Blueprint != null && buff.Blueprint.ComponentsArray.Any(component => component is Polymorph))
+                    Refresh(buff.Owner);
             }
 
             public void OnAreaScenesLoaded() { }

@@ -8,6 +8,7 @@ using Kingmaker.Items.Slots;
 using Kingmaker.PubSubSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Buffs;
 using Newtonsoft.Json;
 
 namespace KingmakerGunslinger.HeirloomWeapons
@@ -47,7 +48,7 @@ namespace KingmakerGunslinger.HeirloomWeapons
     [Serializable]
     internal sealed class HeirloomWeaponCombatManeuverCarrier :
         OwnedGameLogicComponent<UnitDescriptor>, IUnitEquipmentHandler,
-        IUnitActiveEquipmentSetHandler, IUnitSubscriber
+        IUnitActiveEquipmentSetHandler, IUnitBuffHandler, IUnitSubscriber
     {
         public WeaponCategory Category;
         public BlueprintFeature Feature;
@@ -69,14 +70,31 @@ namespace KingmakerGunslinger.HeirloomWeapons
             if (ReferenceEquals(unit, Owner)) Apply();
         }
 
+        // A form can end without any equipment event: the engine leaves its
+        // hand weapons in locked slots. The end of its buff is always sent.
+        public void HandleBuffDidAdded(Buff buff) { FollowForm(buff); }
+
+        public void HandleBuffDidRemoved(Buff buff) { FollowForm(buff); }
+
+        private void FollowForm(Buff buff)
+        {
+            if (buff != null && ReferenceEquals(buff.Owner, Owner) &&
+                ShouldApply() != (_appliedFact != null)) Apply();
+        }
+
         private void Apply()
         {
             Remove();
-            if (Owner == null || Owner.Body == null ||
-                Owner.Body.IsPolymorphed || Feature == null ||
-                !IsHeld(Owner.Body.PrimaryHand) &&
-                !IsHeld(Owner.Body.SecondaryHand)) return;
-            _appliedFact = Owner.AddFact(Feature, null, null);
+            if (ShouldApply())
+                _appliedFact = Owner.AddFact(Feature, null, null);
+        }
+
+        private bool ShouldApply()
+        {
+            return Owner != null && Owner.Body != null &&
+                !Owner.Body.IsPolymorphed && Feature != null &&
+                (IsHeld(Owner.Body.PrimaryHand) ||
+                    IsHeld(Owner.Body.SecondaryHand));
         }
 
         private void Remove()

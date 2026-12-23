@@ -279,7 +279,7 @@ namespace KingmakerGunslinger.ElvenBranchedSpear
     [Serializable]
     internal sealed class BoughkeeperArmorClassBonus :
         OwnedGameLogicComponent<UnitDescriptor>, IUnitEquipmentHandler,
-        IUnitActiveEquipmentSetHandler, IUnitSubscriber
+        IUnitActiveEquipmentSetHandler, IUnitBuffHandler, IUnitSubscriber
     {
         public BlueprintItemWeapon Boughkeeper;
         private ModifiableValue.Modifier _modifier;
@@ -294,18 +294,36 @@ namespace KingmakerGunslinger.ElvenBranchedSpear
         public void HandleUnitChangeActiveEquipmentSet(UnitDescriptor unit)
         { if (ReferenceEquals(unit, Owner)) Refresh(); }
 
-        private void Refresh()
+        // A form can end without any equipment event: the engine leaves its
+        // hand weapons in locked slots. The end of its buff is always sent.
+        public void HandleBuffDidAdded(Buff buff) { FollowForm(buff); }
+
+        public void HandleBuffDidRemoved(Buff buff) { FollowForm(buff); }
+
+        private void FollowForm(Buff buff)
         {
-            Remove();
+            if (buff != null && ReferenceEquals(buff.Owner, Owner) &&
+                ShouldApply() != (_modifier != null)) Refresh();
+        }
+
+        private bool ShouldApply()
+        {
             if (Owner == null || Owner.Body == null || Owner.Stats == null ||
-                Boughkeeper == null) return;
+                Boughkeeper == null) return false;
             ItemEntityWeapon primary = Owner.Body.PrimaryHand == null ? null :
                 Owner.Body.PrimaryHand.MaybeWeapon;
             ItemEntityWeapon secondary = Owner.Body.SecondaryHand == null ? null :
                 Owner.Body.SecondaryHand.MaybeWeapon;
-            if ((primary != null && ReferenceEquals(primary.Blueprint, Boughkeeper)) ||
-                (secondary != null && ReferenceEquals(secondary.Blueprint,
-                    Boughkeeper)))
+            return (primary != null &&
+                    ReferenceEquals(primary.Blueprint, Boughkeeper)) ||
+                (secondary != null &&
+                    ReferenceEquals(secondary.Blueprint, Boughkeeper));
+        }
+
+        private void Refresh()
+        {
+            Remove();
+            if (ShouldApply())
                 _modifier = Owner.Stats.AC.AddModifier(1, Fact,
                     GetType().FullName, ModifierDescriptor.Dodge);
         }
