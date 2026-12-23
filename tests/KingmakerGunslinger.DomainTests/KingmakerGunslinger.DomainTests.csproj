@@ -124,6 +124,7 @@
     <Compile Include="FavoredClassScopeStackTests.cs" />
     <Compile Include="FavoredClassRangePresentationTests.cs" />
     <Compile Include="GunslingerDeedFixTests.cs" />
+    <Compile Include="FirearmCrossbowIsolationTests.cs" />
     <Compile Include="UpCloseAndDeadlyCaseVerdictTests.cs" />
     <Compile Include="PistoleroRepairsTests.cs" />
     <Compile Include="HarnessEvidenceTests.cs" />
