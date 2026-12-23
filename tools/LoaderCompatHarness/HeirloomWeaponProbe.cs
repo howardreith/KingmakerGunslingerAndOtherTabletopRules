@@ -547,17 +547,20 @@ namespace KmgLoaderCompatHarness
                 BlueprintFeature benefit = value.Key == "spear" ? value.Opportunity : value.Proficiency;
                 if (wield)
                 {
-                    // The starting item reached the shared inventory or a hand; the inventory's own helper equips it.
+                    // The game puts a one-handed starting weapon in the first free hand, even an off hand beside a class weapon.
+                    // As a player would, move an heirloom that is not in a main hand to an empty weapon set, then draw its set.
                     ItemEntity owned = unit.Inventory.FirstOrDefault(item => ReferenceEquals(item.Blueprint, value.Masterwork));
-                    row["startsIn"] = owned == null ? null : owned.HoldingSlot == null ? "inventory" : owned.HoldingSlot.GetType().Name;
-                    if (owned != null && owned.HoldingSlot == null)
+                    var sets = unit.Body.HandsEquipmentSets;
+                    for (int i = 0; i < sets.Count; i++)
+                        row["startingSet" + i] = ItemName(sets[i].PrimaryHand.MaybeItem) + " / " + ItemName(sets[i].SecondaryHand.MaybeItem);
+                    int set = owned == null ? -1 : Enumerable.Range(0, sets.Count).Where(i => ReferenceEquals(sets[i].PrimaryHand.MaybeItem, owned)).DefaultIfEmpty(-1).First();
+                    if (owned != null && set < 0)
                     {
-                        if (unit.Body.SecondaryHand.HasItem) unit.Body.SecondaryHand.RemoveItem();
-                        row["insertedNatively"] = InsertNatively(owned, unit.Body.PrimaryHand);
+                        set = Enumerable.Range(0, sets.Count).First(i => !sets[i].PrimaryHand.HasItem && !sets[i].SecondaryHand.HasItem);
+                        row["movedNatively"] = InsertNatively(owned, sets[set].PrimaryHand);
                     }
-                    // A class with its own starting weapon gets the heirloom in a later weapon set; draw that set.
-                    int set = Enumerable.Range(0, unit.Body.HandsEquipmentSets.Count).FirstOrDefault(i => owned != null && ReferenceEquals(unit.Body.HandsEquipmentSets[i].PrimaryHand.MaybeItem, owned));
                     row["weaponSet"] = set;
+                    if (set < 0) set = 0;
                     unit.Body.CurrentHandEquipmentSetIndex = set;
                 }
                 bool fact = unit.Descriptor.HasFact(benefit), category = unit.Descriptor.Proficiencies.Contains(value.Masterwork.Category);
@@ -569,6 +572,9 @@ namespace KmgLoaderCompatHarness
                 row["masterworkEquipped"] = equipped;
                 row["masterworkCount"] = held;
                 row["primary"] = ItemName(unit.Body.PrimaryHand.MaybeItem);
+                bool twoHands = equipped && ((ItemEntityWeapon)unit.Body.PrimaryHand.MaybeItem).HoldInTwoHands;
+                row["twoHands"] = twoHands;
+                Expect(twoHands, label + ": " + heir.Key + " does not hold the heirloom in two hands");
                 Expect(fact, label + ": " + heir.Key + " lacks the chosen benefit");
                 Expect(equipped, label + ": " + heir.Key + " does not wield the heirloom");
                 Expect(category == (value.Key == "spear"), label + ": " + heir.Key + " category=" + category);
