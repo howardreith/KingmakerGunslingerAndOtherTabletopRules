@@ -205,6 +205,8 @@ namespace KmgLoaderCompatHarness
             internal bool Fires = true, Hits = true, Reloads, Misfires;
             // A touch spell: with Reach Spellstrike it travels with the shot on its own roll, without it the gun is not used.
             internal bool Touch, Reach;
+            // Loose powder and ball: a real reload action that can be interrupted, and no free reload between shots.
+            internal bool Loose;
             // Real time only: the companion AI stays on until the spell is cast; other orders are given in one pause first.
             internal bool Ai, AttackFirst, MoveBetween, SwiftFirst;
         }
@@ -239,14 +241,15 @@ namespace KmgLoaderCompatHarness
                 new CastTrial { Name = "snowball-empty-miss", Spell = snowball, Reloads = true, Natural = 5, Hits = false },
                 new CastTrial { Name = "snowball-empty-auto-off", Spell = snowball, Auto = false, Fires = false },
                 new CastTrial { Name = "snowball-empty-no-ammunition", Spell = snowball, Paper = 0, Fires = false },
-                new CastTrial { Name = "snowball-empty-stopped", Spell = snowball, Fires = false, When = reloading,
+                new CastTrial { Name = "snowball-empty-loose", Spell = snowball, Reloads = true, Loose = true },
+                new CastTrial { Name = "snowball-empty-stopped", Spell = snowball, Loose = true, Fires = false, When = reloading,
                     Interfere = (u, t) => u.Commands.InterruptAll(true) },
-                new CastTrial { Name = "snowball-empty-weapon-changed", Spell = snowball, Fires = false, When = reloading,
+                new CastTrial { Name = "snowball-empty-weapon-changed", Spell = snowball, Loose = true, Fires = false, When = reloading,
                     Interfere = (u, t) => { u.Body.PrimaryHand.RemoveItem(false); u.Body.PrimaryHand.InsertItem(crossbow); } },
                 new CastTrial { Name = "snowball-empty-ai-on", Spell = snowball, Reloads = true, Ai = true },
                 new CastTrial { Name = "snowball-after-swift-action", Spell = snowball, Reloads = true, SwiftFirst = true },
                 new CastTrial { Name = "snowball-over-paused-attack", Spell = snowball, Reloads = true, AttackFirst = true },
-                new CastTrial { Name = "snowball-over-paused-move", Spell = snowball, Reloads = true, AttackFirst = true, MoveBetween = true },
+                new CastTrial { Name = "snowball-over-paused-move", Spell = snowball, Loose = true, Reloads = true, AttackFirst = true, MoveBetween = true },
                 new CastTrial { Name = "snowball-crossbow", Spell = snowball, Crossbow = true },
                 new CastTrial { Name = "snowball-empty-misfire", Spell = snowball, Reloads = true, Natural = 2, Hits = false, Misfires = true },
             };
@@ -272,17 +275,17 @@ namespace KmgLoaderCompatHarness
                     yield return GameSeconds(1.0);
                 }
                 SetState(pistol, EmptyNormal());
-                ammo.Exactly(0, 0, trial.Loaded ? trial.Paper + 1 : trial.Paper);
+                if (trial.Loose) ammo.Exactly(trial.Paper, trial.Paper, 0); else ammo.Exactly(0, 0, trial.Loaded ? trial.Paper + 1 : trial.Paper);
                 if (trial.Loaded) row["preload"] = ProductReload(actor, ammo.Powder, ammo.Ball);
                 actor.AutoUseAbility = trial.Auto ? new AbilityData(reload) : null;
                 ActivatableAbility paperMode = Activatable(actor, (BlueprintActivatableAbility)Member(ProductStatic(Bootstrap, "PaperCartridgeMode"), "Ability"));
                 row["leftBehind"] = new JObject { ["pendingSpell"] = PendingSpell(part), ["paperMode"] = paperMode.IsOn };
                 part.SetEldritchArcherSpell(null);
-                paperMode.IsOn = true;
+                paperMode.IsOn = !trial.Loose;
                 Feature reach = trial.Reach ? AddFeat(actor, "12ebb355c7e34596badbf3cf5b88c30f") : null;
                 SpellSlot slot = Prepare(book, trial.Spell, trial.Level);
                 Func<int> slots = () => book.GetMemorizedSpells(trial.Level).Count(s => s.Available);
-                Func<int> paper = () => Game.Instance.Player.Inventory.Count(ammo.Paper);
+                Func<int> paper = () => Game.Instance.Player.Inventory.Count(ammo.Paper) + Game.Instance.Player.Inventory.Count(ammo.Ball);
                 int slotsBefore = slots(), paperBefore = paper();
                 long reloadsBefore = Reload("Reloads"), resumedBefore = Reload("Resumed"), refusedBefore = Reload("RefusedCasts");
                 row["before"] = new JObject { ["weapon"] = FullState(weapon), ["slots"] = slotsBefore, ["paper"] = paperBefore,
@@ -566,6 +569,7 @@ namespace KmgLoaderCompatHarness
             training["none"] = plain;
             var gloves = new ItemEntityUsable[0];
             var glove = Kingmaker.Items.ItemsEntityFactory.CreateEntity(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipmentGloves>("c8f949c03b92f714b83edd610f3e9348"));
+            glove.Identify(); // an unidentified item gives its wearer nothing
             unit.Body.Gloves.InsertItem(glove);
             training["gloves"] = ModifiersOf(unit, ranged);
             Feature crossbows = AddFeat(unit, "9cdfc2a236ee6d349ad6d8a2170477d5");
@@ -874,7 +878,12 @@ namespace KmgLoaderCompatHarness
             foreach (object wait in FireHeld(chemist, warmup, shots, "warmup")) yield return wait;
             yield return GameSeconds(6.5);
             WatchRepairs(chemist);
-            Func<string, ItemEntity> gear = guid => Kingmaker.Items.ItemsEntityFactory.CreateEntity(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipment>(guid));
+            Func<string, ItemEntity> gear = guid =>
+            {
+                ItemEntity made = Kingmaker.Items.ItemsEntityFactory.CreateEntity(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipment>(guid));
+                made.Identify(); // an unidentified item gives its wearer nothing
+                return made;
+            };
             // name, feat, worn when infused, worn when fired, force, expected DC, dice, separate direct damage
             var cases = new[]
             {
