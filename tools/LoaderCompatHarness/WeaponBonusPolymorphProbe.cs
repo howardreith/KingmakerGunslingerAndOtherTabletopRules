@@ -127,7 +127,8 @@ namespace KmgLoaderCompatHarness
             Record[bonus.Key] = row;
             UnitEntityData unit = Heir("Form_" + bonus.Key, FighterClass, from, to, out UnitEntityData target);
             yield return Until("the shapechanger", () => unit.IsInState && target.IsInState, 10);
-            Equip(unit, ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardGreatsword"));
+            BlueprintItemWeapon other = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardGreatsword");
+            Equip(unit, other);
             int bare = bonus.Read(unit, target);
             Wield(unit, bonus);
             bonus.Grant(unit);
@@ -154,18 +155,20 @@ namespace KmgLoaderCompatHarness
                 Expect(!unit.Body.IsPolymorphed, bonus.Key + ": " + form.name + " did not end");
                 Expect(!leaked, bonus.Key + ": the bonus stayed on in " + form.name);
                 tried[kind] = (tried[kind] == null ? 0 : (int)tried[kind]) + 1;
-                int after = bonus.Read(unit, target);
-                if (after == held && (bonus.Hidden == null || unit.Descriptor.HasFact(bonus.Hidden))) continue;
-                lost.Add(kind + ": " + form.name + " " + (after - held));
-                // Start the next form from a working bonus again: a weapon change is what a player would do.
+                // Some forms leave effects of their own behind, so the bonus is measured against another weapon each time.
+                int after = bonus.Read(unit, target), copies = bonus.Hidden == null ? 1 : unit.Descriptor.Progression.Features.Enumerable.Count(fact => ReferenceEquals(fact.Blueprint, bonus.Hidden));
+                Equip(unit, other);
+                int without = bonus.Read(unit, target);
                 Wield(unit, bonus);
-                if (bonus.Read(unit, target) != held) bonus.Grant(unit);
-                Expect(bonus.Read(unit, target) == held, bonus.Key + ": a weapon change did not restore the bonus after " + form.name);
+                bonus.Grant(unit);
+                int again = bonus.Read(unit, target);
+                Expect(again - without == bonus.Value, bonus.Key + ": a weapon change after " + form.name + " gives " + (again - without));
+                if (after - without != bonus.Value || copies != 1) lost.Add(kind + ": " + form.name + " bonus " + (after - without) + ", copies " + copies);
             }
-            row["afterReequip"] = bonus.Read(unit, target) - bare;
+            row["drift"] = bonus.Read(unit, target) - held;
             foreach (string kind in forms.Select(form => FormKind(form.ComponentsArray.OfType<Polymorph>().First())).Distinct())
                 Expect(tried[kind] != null, bonus.Key + ": no form with " + kind + " was applied");
-            Expect(lost.Count == 0, bonus.Key + ": the bonus was gone after " + lost.Count + " forms");
+            Expect(lost.Count == 0, bonus.Key + ": the bonus was wrong after " + lost.Count + " forms");
             Discard(unit, target);
             yield return null;
         }
@@ -181,28 +184,29 @@ namespace KmgLoaderCompatHarness
             BlueprintItemWeapon pistol = Firearm("Pistol");
             Equip(unit, pistol);
             unit.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(pistol));
-            row["before"] = unit.Descriptor.HasFact(toggle);
-            Expect((bool)row["before"], "two pistols did not grant the off-hand toggle");
+            Func<int> toggles = () => unit.Descriptor.ActivatableAbilities.RawFacts.Count(fact => ReferenceEquals(fact.Blueprint, toggle));
             foreach (string kind in forms.Select(form => FormKind(form.ComponentsArray.OfType<Polymorph>().First())).Distinct().ToArray())
             {
-                bool applied = false;
+                int applied = 0;
                 foreach (BlueprintBuff form in forms.Where(value => FormKind(value.ComponentsArray.OfType<Polymorph>().First()) == kind))
                 {
+                    int before = toggles();
                     Buff buff = unit.Descriptor.AddBuff(form, unit, TimeSpan.FromHours(1));
-                    applied = buff != null && unit.Body.IsPolymorphed;
+                    bool changed = buff != null && unit.Body.IsPolymorphed;
                     foreach (object w in Frames(2)) yield return w;
-                    bool during = unit.Descriptor.HasFact(toggle);
+                    int during = toggles();
+                    string hands = ItemName(unit.Body.PrimaryHand.MaybeWeapon) + " / " + ItemName(unit.Body.SecondaryHand.MaybeWeapon);
                     if (buff != null) buff.Remove();
                     foreach (object w in Frames(2)) yield return w;
-                    if (!applied) continue;
-                    bool after = unit.Descriptor.HasFact(toggle);
-                    row[kind] = new JArray(during, after);
-                    Expect(!during && after, "off-hand toggle through " + form.name + " (" + kind + "): during=" + during + ", after=" + after);
-                    break;
+                    if (!changed) continue;
+                    int after = toggles();
+                    row[form.name] = new JObject { ["kind"] = kind, ["beforeDuringAfter"] = new JArray(before, during, after), ["handsInForm"] = hands };
+                    Expect(before == 1 && during == 0 && after == 1, "off-hand toggle through " + form.name + " (" + kind + "): " + before + "," + during + "," + after);
+                    Equip(unit, pistol);
+                    unit.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(pistol));
+                    if (++applied == 3) break;
                 }
-                Expect(applied, "off-hand toggle: no form with " + kind + " was applied");
-                Equip(unit, pistol);
-                unit.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(pistol));
+                Expect(applied > 0, "off-hand toggle: no form with " + kind + " was applied");
             }
 
             // What loading a save inside a form does to the character's own weapon slots, induced with the engine's own call.
