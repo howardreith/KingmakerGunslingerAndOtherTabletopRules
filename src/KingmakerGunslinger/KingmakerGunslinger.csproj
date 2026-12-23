@@ -1167,6 +1167,8 @@
     <Compile Include="Firing\NativeFirearmAttackOrderPatch.cs" />
     <Compile Include="Recovery\RepairAvailabilityReasonPatch.cs" />
     <Compile Include="Firing\EmptyFirearmAttackCommandPatch.cs" />
+    <Compile Include="Firing\RangedSpellstrikePolicy.cs" />
+    <Compile Include="Firing\RangedSpellstrikeReload.cs" />
     <Compile Include="Firing\FreeActionFullAttackReloadPatch.cs" />
     <Compile Include="Firing\FirearmDischargeRuntimeDiagnostics.cs" />
     <Compile Include="Firing\FirearmDischargeService.cs" />

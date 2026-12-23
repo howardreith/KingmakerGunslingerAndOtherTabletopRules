@@ -96,6 +96,7 @@ namespace KingmakerGunslinger.Firing
             harmony.Patch(create, new HarmonyMethod(prefix), null, null);
             harmony.Patch(ended, null, new HarmonyMethod(endedPostfix), null);
             NativeFirearmAttackOrderPatch.Install(harmony);
+            RangedSpellstrikeReload.Install(harmony);
         }
 
         private static bool Prefix(UnitEntityData __0, UnitEntityData __1,
