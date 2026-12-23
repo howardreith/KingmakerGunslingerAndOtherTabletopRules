@@ -104,19 +104,19 @@ namespace KmgLoaderCompatHarness
                 return ObstacleAnalyzer.IsPointInsideNavMesh(spot) && new Vector2(raw.x - spot.x, raw.z - spot.z).magnitude < 0.6f &&
                     !units.Any(unit => unit.DistanceTo(spot) < clear) ? spot : (Vector3?)null;
             };
-            foreach (float offset in new[] { 5f, 7f, 9f, 11f, 14f, 17f })
-                for (int sector = 0; sector < 24; sector++)
+            for (float offset = 4f; offset <= 28f; offset += 2f)
+                for (int sector = 0; sector < 36; sector++)
                 {
-                    float angle = sector * Mathf.PI / 12f;
-                    Vector3? spot = standable(main + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * offset, 3f);
+                    float angle = sector * Mathf.PI / 18f;
+                    Vector3? spot = standable(main + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * offset, 2.5f);
                     if (!spot.HasValue) continue;
-                    foreach (float distance in new[] { 9f, 10f, 11f, 12f })
-                        for (int heading = 0; heading < 24; heading++)
+                    foreach (float distance in new[] { 9f, 10.5f, 12f })
+                        for (int heading = 0; heading < 36; heading++)
                         {
-                            float turn = heading * Mathf.PI / 12f;
+                            float turn = heading * Mathf.PI / 18f;
                             Vector3? place = standable(spot.Value + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * distance, 1.5f);
-                            if (!place.HasValue || Math.Abs(place.Value.y - spot.Value.y) > 1.5f ||
-                                !LineOfSightGeometry.Instance.HasObstacle(place.Value, spot.Value)) continue;
+                            if (!place.HasValue || Math.Abs(place.Value.y - spot.Value.y) > 2f || !LineOfSightGeometry.Instance.HasObstacle(
+                                place.Value + LineOfSightGeometry.EyeShift, spot.Value + LineOfSightGeometry.EyeShift)) continue;
                             target = spot.Value;
                             shooter = place.Value;
                             return true;
@@ -124,6 +124,13 @@ namespace KmgLoaderCompatHarness
                 }
             target = shooter = Vector3.zero;
             return false;
+        }
+
+        /// <summary>Within one turn the game clock stands still, so a settling wait uses real time.</summary>
+        private object ReachRealSeconds(float seconds)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            return Until("a short settling wait", () => Time.realtimeSinceStartup >= end, seconds + 20d);
         }
 
         private static JObject ReachStates(TurnController turn)
@@ -194,7 +201,8 @@ namespace KmgLoaderCompatHarness
             double meters = actor.DistanceTo(target);
             row["range"] = ShotGeometry.Measure(actor, target, meters);
             row["centerMetersUnrounded"] = meters;
-            row["lineOfSightBlocked"] = LineOfSightGeometry.Instance.HasObstacle(actor.Position, target.Position);
+            row["lineOfSightBlocked"] = LineOfSightGeometry.Instance.HasObstacle(actor.Position + LineOfSightGeometry.EyeShift,
+                target.Position + LineOfSightGeometry.EyeShift);
             row["armedBeforeTurnOrders"] = LiveDeadeye(actor, armed).Length;
             if (turn != null) row["statesBefore"] = States(turn);
             if (test.Armed)
@@ -242,15 +250,23 @@ namespace KmgLoaderCompatHarness
                 row["orderShouldApproach"] = attack.ShouldUnitApproach;
                 float began = Time.realtimeSinceStartup;
                 bool real = turn == null;
-                yield return Until("reach order " + test.Name, () => attack.IsFinished || Time.realtimeSinceStartup > began + 14f ||
-                    real && observer.Shots.Count > rolls, 40);
+                int seen = rolls;
+                float last = began;
+                // Follow-up attacks start within the turn-based delay of the previous one, so four quiet seconds end the order.
+                yield return Until("reach order " + test.Name, () =>
+                {
+                    if (observer.Shots.Count != seen) { seen = observer.Shots.Count; last = Time.realtimeSinceStartup; }
+                    return attack.IsFinished || Time.realtimeSinceStartup > began + 14f ||
+                        seen > rolls && (real || Time.realtimeSinceStartup > last + 4f);
+                }, 40);
+                row["commandFinishedByItself"] = attack.IsFinished;
                 row["commandResult"] = attack.Result.ToString();
                 row["isFullAttack"] = attack.IsFullAttack;
                 row["plannedAttacks"] = attack.AllAttacks.Count;
                 if (!attack.IsFinished && !real) attack.Interrupt();
             }
             CancelNatural();
-            yield return GameSeconds(0.2);
+            yield return ReachRealSeconds(0.3f);
             var shots = observer.Shots.Skip(rolls).ToArray();
             row["rolls"] = new JArray(shots.Select(shot =>
             {
@@ -298,7 +314,7 @@ namespace KmgLoaderCompatHarness
             float began = Time.realtimeSinceStartup;
             yield return Until("the charge", () => observer.Shots.Count > rolls || Time.realtimeSinceStartup > began + 12f, 40);
             CancelNatural();
-            yield return GameSeconds(0.2);
+            yield return ReachRealSeconds(0.3f);
             row["commandResult"] = command.Result.ToString();
             row["movedFeet"] = ReachFeet(start, actor.Position);
             row["rolls"] = new JArray(observer.Shots.Skip(rolls).Select(shot =>
@@ -488,7 +504,7 @@ namespace KmgLoaderCompatHarness
                 radiusRow["armedLive"] = LiveDeadeye(actor, armed).Length;
                 radiusRow["armed"] = ReachTable(actor, target);
                 radiusRow["armedStillLive"] = LiveDeadeye(actor, armed).Length;
-                yield return GameSeconds(0.1);
+                yield return ReachRealSeconds(0.1f);
             }
             finally
             {
