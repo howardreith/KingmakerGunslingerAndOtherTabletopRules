@@ -256,6 +256,7 @@ namespace KmgLoaderCompatHarness
                 row["commandResult"] = attack.Result.ToString();
                 row["isFullAttack"] = attack.IsFullAttack;
                 row["plannedAttacks"] = attack.AllAttacks.Count;
+                row["plannedWeapons"] = new JArray(attack.AllAttacks.Select(planned => planned.Hand?.MaybeWeapon?.Blueprint.name));
                 if (!attack.IsFinished && !real) attack.Interrupt();
             }
             CancelNatural();
@@ -443,6 +444,7 @@ namespace KmgLoaderCompatHarness
                         Vector3 place = spot + away * (float)(center / FeetPerMeter);
                         actor.Translocate(ObstacleAnalyzer.GetNearestNode(place).clampedPosition, null);
                         ReachWeapon(actor, test.Weapon);
+                        row["offHandAfterEquip"] = actor.Body.SecondaryHand.MaybeItem?.Blueprint.name;
                     }
                     else foreach (ItemEntityWeapon item in new[] { actor.Body.PrimaryHand.MaybeWeapon }) SetRounds(item, true);
                     if (test.FreeReload && actor.AutoUseAbility == null)
@@ -461,6 +463,12 @@ namespace KmgLoaderCompatHarness
                         yield break;
                     }
                     previous = controller.CurrentTurn;
+                    row["offHandOnTurn"] = actor.Body.SecondaryHand.MaybeItem?.Blueprint.name;
+                    // Only the two cases that ask for an off-hand weapon may be measured with one.
+                    bool wantsOffHand = test.Weapon == "Dual" || test.Weapon == "PistolAndSword";
+                    if (!wantsOffHand && actor.Body.SecondaryHand.HasItem) row["offHandRemovedOnTurn"] = actor.Body.SecondaryHand.RemoveItem();
+                    if (wantsOffHand != actor.Body.SecondaryHand.HasItem) findings.Add(test.Name + ": the off hand does not hold what the case asks for");
+                    row["mainHandOnTurn"] = actor.Body.PrimaryHand.MaybeItem?.Blueprint.name;
                     ReachScreen screen = test.Blocked ? new ReachScreen(Vector3.Lerp(actor.Position, target.Position, 0.35f), away) : null;
                     try { foreach (object wait in ReachOrder(test, actor, target, previous, row)) yield return wait; }
                     finally { if (screen != null) screen.Dispose(); }
