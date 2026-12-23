@@ -110,12 +110,14 @@ namespace KingmakerGunslinger.GunChemist
 
         private static int Count(FactCollection facts, BlueprintFeature granted)
         {
-            return facts == null || granted == null ? 0 : facts.Enumerable.Count(value => ReferenceEquals(value.Blueprint, granted));
+            return facts == null || granted == null ? 0 : facts.Enumerable.Count(value =>
+                value.Active && ReferenceEquals(value.Blueprint, granted));
         }
 
         private static int Sum(FactCollection facts)
         {
-            return facts == null ? 0 : facts.SelectFactComponents<IncreaseSpellDescriptorDC>()
+            return facts == null ? 0 : facts.Enumerable.Where(fact => fact.Active)
+                .SelectMany(fact => fact.SelectComponents<IncreaseSpellDescriptorDC>())
                 .Where(value => value.Descriptor.HasAnyFlag(SpellDescriptor.Bomb)).Sum(value => value.BonusDC);
         }
 
