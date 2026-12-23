@@ -366,13 +366,6 @@ namespace KmgLoaderCompatHarness
             return null;
         }
 
-        private static string[] ShownRows(CharBFeatureSelector selector)
-        {
-            var layer = (CharBSelectorLayer)Member(selector, "SelectorLayerBody");
-            return layer.SelectorItems.Where(item => item != null && item.gameObject.activeSelf)
-                .Select(item => Member(Member(item, "m_ItemName"), "text") as string).ToArray();
-        }
-
         private IEnumerable<object> CreateHeir(string name, string raceName, Heirloom value, BlueprintFeature benefit)
         {
             var row = new JObject();
@@ -388,17 +381,53 @@ namespace KmgLoaderCompatHarness
             if (controller == null || !screen.IsShow) { findings.Add(name + ": the new-character screen did not open"); yield break; }
             try
             {
-                screen.SetPortrait(BlueprintRoot.Instance.CharGen.Portraits.First());
-                screen.SetGender(Kingmaker.Blueprints.Gender.Female);
-                screen.SetRace(RaceNamed(raceName));
-                foreach (object w in Frames(10)) yield return w;
-                if (controller.State.CanSelectRaceStat) screen.SetRacialBonus(StatType.Dexterity);
-                screen.SetClass(ClassOf(RogueClass));
-                foreach (object w in Frames(10)) yield return w;
+                // Each choice is made on its own native phase, as a player makes it: the race panel only exists there.
+                var walked = new JArray();
+                row["phases"] = walked;
                 var order = new[] { StatType.Dexterity, StatType.Constitution, StatType.Strength, StatType.Wisdom, StatType.Intelligence, StatType.Charisma };
-                for (int guard = 0; guard < 200 && !controller.State.StatsDistribution.IsComplete(); guard++)
-                    if (!order.Any(stat => controller.AddStatPoint(stat))) break;
-                SpendSkills(controller);
+                for (int step = 0; step < 16; step++)
+                {
+                    CharBPhase.Type? phase = screen.CurrentPhase;
+                    walked.Add(phase.ToString());
+                    if (phase == CharBPhase.Type.Portrait) screen.SetPortrait(BlueprintRoot.Instance.CharGen.Portraits.First());
+                    else if (phase == CharBPhase.Type.Race)
+                    {
+                        screen.SetGender(Kingmaker.Blueprints.Gender.Female);
+                        foreach (object w in Frames(5)) yield return w;
+                        screen.SetRace(RaceNamed(raceName));
+                        foreach (object w in Frames(10)) yield return w;
+                        if (controller.State.CanSelectRaceStat) screen.SetRacialBonus(StatType.Dexterity);
+                    }
+                    else if (phase == CharBPhase.Type.Class || phase == CharBPhase.Type.ClassInChargen) screen.SetClass(ClassOf(RogueClass));
+                    else if (phase == CharBPhase.Type.Determinator || phase == CharBPhase.Type.Skills || phase == CharBPhase.Type.Abilities)
+                    {
+                        for (int guard = 0; guard < 200 && !controller.State.StatsDistribution.IsComplete(); guard++)
+                            if (!order.Any(stat => controller.AddStatPoint(stat))) break;
+                        SpendSkills(controller);
+                    }
+                    if (phase == CharBPhase.Type.Determinator)
+                    {
+                        // The screen holds a player here until each choice on this page is made.
+                        var chosen = new JArray();
+                        row["determinators"] = chosen;
+                        for (int guard = 0; guard < 12; guard++)
+                        {
+                            FeatureSelectionState next = screen.Determinators.FeatureCollections.FirstOrDefault(s => !s.Selected && s.CanSelectAnything(controller.State, controller.Preview));
+                            IFeatureSelectionItem choice = next == null ? null : FirstChoice(controller, next);
+                            if (choice == null) break;
+                            chosen.Add(((BlueprintScriptableObject)next.Selection).name + "=" + choice.Feature.name);
+                            screen.SetFeature(next, choice);
+                            foreach (object w in Frames(5)) yield return w;
+                        }
+                    }
+                    foreach (object w in Frames(15)) yield return w;
+                    if (phase == CharBPhase.Type.Abilities) break;
+                    typeof(CharacterBuildController).GetMethod("SetupButton", Any).Invoke(screen, null);
+                    screen.ToNextPhase();
+                    foreach (object w in Frames(18)) yield return w;
+                    if (screen.CurrentPhase == phase) { walked.Add("stayed"); break; }
+                }
+                Expect(controller.Preview.Progression.Race != null && controller.Preview.Progression.Race.name == raceName, name + ": the race was not taken");
 
                 // The path a player clicks: Trait, Equipment Trait, the weapon, then one benefit.
                 List<BlueprintFeature> path = null;
@@ -432,15 +461,15 @@ namespace KmgLoaderCompatHarness
                 {
                     FeatureSelectionState next = controller.State.Selections.FirstOrDefault(s => !s.Selected && s.CanSelectAnything(controller.State, controller.Preview));
                     if (next == null) break;
-                    IFeatureSelectionItem choice = next.Selection.ExtractSelectionItems(controller.Unit, controller.Preview)
-                        .Where(i => i.Feature != null && next.Selection.CanSelect(controller.Preview, controller.State, next, i))
-                        .OrderBy(i => i.Feature is IFeatureSelection).ThenBy(i => i.Feature.AssetGuid, StringComparer.Ordinal).FirstOrDefault();
+                    IFeatureSelectionItem choice = FirstChoice(controller, next);
                     if (choice == null) break;
                     screen.SetFeature(next, choice);
                     foreach (object w in Frames(2)) yield return w;
                 }
                 SpendSkills(controller);
-                if (controller.State.CanSelectAlignment) screen.SelectAlignment(Kingmaker.Enums.Alignment.NeutralGood);
+                // A deity narrows the alignments, so take the first one the game accepts.
+                foreach (Kingmaker.Enums.Alignment alignment in Enum.GetValues(typeof(Kingmaker.Enums.Alignment)))
+                    if (controller.State.CanSelectAlignment) screen.SelectAlignment(alignment);
                 if (controller.State.CanSelectName) screen.SetName(name);
                 if (controller.State.CanSelectVoice) screen.SetVoice(BlueprintRoot.Instance.CharGen.FemaleVoices.First());
                 row["complete"] = controller.State.IsComplete();
@@ -448,6 +477,13 @@ namespace KmgLoaderCompatHarness
                 {
                     row["open"] = new JArray(controller.State.Selections.Where(s => !s.Selected && s.CanSelectAnything(controller.State, controller.Preview))
                         .Select(s => (object)((BlueprintScriptableObject)s.Selection).name).ToArray());
+                    row["pending"] = new JObject
+                    {
+                        ["stats"] = !controller.State.StatsDistribution.IsComplete(), ["skills"] = !controller.State.IsSkillPointsComplete(),
+                        ["race"] = controller.State.CanSelectRace, ["raceStat"] = controller.State.CanSelectRaceStat, ["alignment"] = controller.State.CanSelectAlignment,
+                        ["name"] = controller.State.CanSelectName, ["portrait"] = controller.State.CanSelectPortrait, ["gender"] = controller.State.CanSelectGender,
+                        ["voice"] = controller.State.CanSelectVoice, ["class"] = controller.State.SelectedClass == null
+                    };
                     findings.Add(name + ": the native character is incomplete");
                     yield break;
                 }
@@ -466,34 +502,37 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        private static IFeatureSelectionItem FirstChoice(LevelUpController controller, FeatureSelectionState state)
+        {
+            return state.Selection.ExtractSelectionItems(controller.Unit, controller.Preview)
+                .Where(i => i.Feature != null && state.Selection.CanSelect(controller.Preview, controller.State, state, i))
+                .OrderBy(i => i.Feature is IFeatureSelection).ThenBy(i => i.Feature.AssetGuid, StringComparer.Ordinal).FirstOrDefault();
+        }
+
         private IEnumerable<object> ShowList(CharacterBuildController screen, FeatureSelectionState list, JObject row, JArray photos, Heirloom value, string name)
         {
-            foreach (CharBPhase phase in new CharBPhase[] { screen.Determinators, screen.Abilities })
+            row["listPhase"] = screen.CurrentPhase.ToString();
+            var selector = (CharBFeatureSelector)Member(screen.Abilities, "m_Selector");
+            // What the screen does when a player clicks this selection's tab: a nested list opens beside its parent.
+            selector.FillData(list.Parent ?? list);
+            foreach (object w in Frames(30)) yield return w;
+            CharBSelectorLayer layer = new[] { selector.SelectorLayerBody, selector.SelectorLayerBodySecond }
+                .FirstOrDefault(l => l != null && l.CurrentSelectionState != null && ReferenceEquals(l.CurrentSelectionState.Selection, list.Selection));
+            if (screen.CurrentPhase != CharBPhase.Type.Abilities || layer == null) { findings.Add(name + ": the screen does not show the Equipment Trait list"); yield break; }
+            string[] shown = layer.SelectorItems.Where(item => item != null && item.gameObject.activeSelf)
+                .Select(item => Member(Member(item, "m_ItemName"), "text") as string).ToArray();
+            row["shownRows"] = new JArray(shown.Cast<object>().ToArray());
+            int at = Array.FindIndex(shown, text => text != null && text.IndexOf(value.Selection.Name, StringComparison.OrdinalIgnoreCase) >= 0);
+            row["shownAt"] = at;
+            Expect(at >= 0, name + ": the screen does not show " + value.Selection.Name);
+            if (at >= 0)
             {
-                var selector = (CharBFeatureSelector)Member(phase, "m_Selector");
-                var phases = (System.Collections.IList)Member(screen, "CharacterBuildPhaseStates");
-                phase.IsUnlocked = true;
-                screen.SetPhase(phases.IndexOf(phase));
-                foreach (object w in Frames(30)) yield return w;
-                var layer = (CharBSelectorLayer)Member(selector, "SelectorLayerBody");
-                if (layer.CurrentSelectionState == null || !ReferenceEquals(layer.CurrentSelectionState.Selection, list.Selection)) continue;
-                string[] shown = ShownRows(selector);
-                row["phase"] = phase.GetType().Name;
-                row["shownRows"] = new JArray(shown.Cast<object>().ToArray());
-                int at = Array.FindIndex(shown, text => text != null && text.IndexOf(value.Selection.Name, StringComparison.OrdinalIgnoreCase) >= 0);
-                row["shownAt"] = at;
-                Expect(at >= 0, name + ": the screen does not show " + value.Selection.Name);
-                if (at >= 0)
-                {
-                    row["neighbours"] = new JArray(shown.Skip(Math.Max(0, at - 1)).Take(3).Cast<object>().ToArray());
-                    var bar = layer.GetComponentInChildren<UnityEngine.UI.ScrollRect>() ?? layer.GetComponentInParent<UnityEngine.UI.ScrollRect>();
-                    if (bar != null) bar.verticalNormalizedPosition = 1f - (float)at / Math.Max(1, shown.Length - 1);
-                    foreach (object w in Frames(10)) yield return w;
-                }
-                foreach (object w in CaptureNamed(photos, "heirloom-" + value.Key + "-list")) yield return w;
-                yield break;
+                row["neighbours"] = new JArray(shown.Skip(Math.Max(0, at - 1)).Take(3).Cast<object>().ToArray());
+                var bar = layer.GetComponentInChildren<UnityEngine.UI.ScrollRect>() ?? layer.GetComponentInParent<UnityEngine.UI.ScrollRect>();
+                if (bar != null) bar.verticalNormalizedPosition = 1f - (float)at / Math.Max(1, shown.Length - 1);
+                foreach (object w in Frames(10)) yield return w;
             }
-            findings.Add(name + ": no screen phase shows the Equipment Trait list");
+            foreach (object w in CaptureNamed(photos, "heirloom-" + value.Key + "-list")) yield return w;
         }
 
         private IEnumerable<object> HeirState(string label, bool wield)
@@ -516,6 +555,10 @@ namespace KmgLoaderCompatHarness
                         if (unit.Body.SecondaryHand.HasItem) unit.Body.SecondaryHand.RemoveItem();
                         row["insertedNatively"] = InsertNatively(owned, unit.Body.PrimaryHand);
                     }
+                    // A class with its own starting weapon gets the heirloom in a later weapon set; draw that set.
+                    int set = Enumerable.Range(0, unit.Body.HandsEquipmentSets.Count).FirstOrDefault(i => owned != null && ReferenceEquals(unit.Body.HandsEquipmentSets[i].PrimaryHand.MaybeItem, owned));
+                    row["weaponSet"] = set;
+                    unit.Body.CurrentHandEquipmentSetIndex = set;
                 }
                 bool fact = unit.Descriptor.HasFact(benefit), category = unit.Descriptor.Proficiencies.Contains(value.Masterwork.Category);
                 bool equipped = unit.Body.PrimaryHand.MaybeItem != null && ReferenceEquals(unit.Body.PrimaryHand.MaybeItem.Blueprint, value.Masterwork);
