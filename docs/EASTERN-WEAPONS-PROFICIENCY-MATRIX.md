@@ -6,7 +6,7 @@ Status: source and live publication qualified; request-local attack-roll combat 
 | --- | --- | --- | --- | --- |
 | Wakizashi | Exotic only | Wakizashi | Either hand | `-4` without the exact fact; `0` with it |
 | Katana | Martial or exotic | Katana | One-handed | `-4` without the exact exotic fact; `0` with it |
-| Katana | Martial or exotic | Katana | Two-handed | `0` with a broad martial grant or the exact exotic fact; otherwise `-4` |
+| Katana | Martial or exotic | Katana | Two-handed | `0` with a broad martial grant, the Heirloom Weapon: Katana proficiency choice or the exact exotic fact; otherwise `-4` |
 | Nodachi | Martial | Nodachi | Two-handed | `0` with a broad martial or exact category grant; otherwise `-4` |
 
 The static Exotic Weapon Proficiency children are titled exactly:

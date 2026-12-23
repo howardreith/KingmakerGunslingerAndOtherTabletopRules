@@ -585,6 +585,11 @@ Class traits and Eastern Weapons are both enabled, Equipment Traits also gain
 one save-stable **Heirloom Weapon: Nodachi** choice without replacing native or
 third-party options.
 
+**Heirloom Weapon: Katana** follows the same settings. Its proficiency choice
+covers wielding a katana in two hands. Wielding one in one hand still requires
+Weapon Proficiency (Katana). Only elves can choose **Heirloom Weapon: Elven
+Branched Spear**, which requires Elven Branched Spears to be enabled.
+
 Every successful Bodyguard contribution remains explicit in Kingmaker's native
 expanded attack-roll AC details, sourced from the protector's actual Bodyguard
 feat fact and scoped to the exact `RuleCalculateAC` event. Variable Helpful and

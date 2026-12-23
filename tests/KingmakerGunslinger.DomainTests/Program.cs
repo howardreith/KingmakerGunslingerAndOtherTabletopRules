@@ -2044,6 +2044,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("eastern-favored.rollback-and-retry", EasternFavoredCompatibilityTests.LateCoordinatorRollbackAndRetryAreExact),
             Case("eastern-favored.foreign-contracts", EasternFavoredCompatibilityTests.FavoredAndTweakContractsAreExact),
             Case("eastern-favored.heirloom-blueprints", EasternFavoredCompatibilityTests.HeirloomNodachiIdentityAndMechanicsAreExact),
+            Case("eastern-favored.heirloom-katana-and-spear", EasternFavoredCompatibilityTests.HeirloomKatanaAndSpearContractsAreExact),
             Case("eastern-favored.heirloom-publication", EasternFavoredCompatibilityTests.HeirloomForeignPublicationIsAtomic),
             Case("eastern-favored.heirloom-partial-rollback", EasternFavoredCompatibilityTests.HeirloomPartialFailureRestoresEveryArray),
             Case("eastern-favored.runtime-profiles", EasternFavoredCompatibilityTests.RuntimeProfilesAndSettingsRestorationAreExact),

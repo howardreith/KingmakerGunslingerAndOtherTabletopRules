@@ -160,6 +160,7 @@ namespace KingmakerGunslinger
                 ShieldOtherFinalLiveReconciler.AttachFirstUpdate(context);
                 Spells.MagicCircle.MagicCircleFinalLiveReconciler.AttachFirstUpdate(context);
                 Spells.Teleportation.TeleportationFinalLiveReconciler.AttachFirstUpdate(context);
+                HeirloomWeapons.HeirloomWeaponModule.Install(context);
                 EasternWeaponLatePublicationCoordinator.AttachFirstUpdate(
                     context);
                 FavoredClass.FavoredClassIntegrationCoordinator.AttachFirstUpdate(context);

@@ -1,0 +1,62 @@
+{
+  "name": "heirloom-weapons-owner-stack",
+  "description": "The Heirloom Weapon mechanics scene and the Aid Another compatibility observer beside every mod of the normal installation, including Tweak or Treat.",
+  "ownerMods": [
+    "BagOfTricks",
+    "BetterVendors",
+    "CallOfTheWild",
+    "CheatMenu",
+    "CraftMagicItems",
+    "EddicKingmakerRespec",
+    "KingmakerBugfixes",
+    "ProperFlanking2",
+    "RacesUnleashed",
+    "SkipIntro",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "heirloom-mechanics",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[heirloom-weapons][initialize.complete]",
+          "[eastern-weapons-compatibility][heirloom-weapon.published]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[heirloom-weapon.blocked]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "heirloomMechanics",
+            "match": "heirloomMechanics",
+            "timeoutSeconds": 240,
+            "continueOnFailure": true,
+            "invariants": {}
+          }
+        ]
+      }
+    },
+    {
+      "label": "heirloom-observer",
+      "product": {
+        "scenario": "observe-aid-another-compatibility-contracts",
+        "parameters": {},
+        "timeoutSeconds": 900
+      }
+    }
+  ]
+}
