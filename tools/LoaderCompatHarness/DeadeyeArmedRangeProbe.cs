@@ -93,19 +93,37 @@ namespace KmgLoaderCompatHarness
             return false;
         }
 
-        private static Vector3? ReachBlockedSpot(Vector3 target)
+        /// <summary>Two standable points beyond the native reach, inside the armed reach, with scenery between them.</summary>
+        private static bool ReachBlockedPair(out Vector3 target, out Vector3 shooter)
         {
-            foreach (float distance in new[] { 9f, 8f, 10f })
-                for (int heading = 0; heading < 48; heading++)
+            Vector3 main = Game.Instance.Player.MainCharacter.Value.Position;
+            var units = Game.Instance.State.Units.Where(unit => unit?.View != null).ToArray();
+            Func<Vector3, float, Vector3?> standable = (raw, clear) =>
+            {
+                Vector3 spot = ObstacleAnalyzer.GetNearestNode(raw).clampedPosition;
+                return ObstacleAnalyzer.IsPointInsideNavMesh(spot) && new Vector2(raw.x - spot.x, raw.z - spot.z).magnitude < 0.6f &&
+                    !units.Any(unit => unit.DistanceTo(spot) < clear) ? spot : (Vector3?)null;
+            };
+            foreach (float offset in new[] { 5f, 7f, 9f, 11f, 14f, 17f })
+                for (int sector = 0; sector < 24; sector++)
                 {
-                    float turn = heading * Mathf.PI / 24f;
-                    Vector3 raw = target + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * distance;
-                    Vector3 spot = ObstacleAnalyzer.GetNearestNode(raw).clampedPosition;
-                    if (ObstacleAnalyzer.IsPointInsideNavMesh(spot) && new Vector2(raw.x - spot.x, raw.z - spot.z).magnitude < 0.4f &&
-                        Math.Abs(spot.y - target.y) < 1f && LineOfSightGeometry.Instance.HasObstacle(spot, target) &&
-                        !Game.Instance.State.Units.Any(unit => unit?.View != null && unit.DistanceTo(spot) < 1.5f)) return spot;
+                    float angle = sector * Mathf.PI / 12f;
+                    Vector3? spot = standable(main + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * offset, 3f);
+                    if (!spot.HasValue) continue;
+                    foreach (float distance in new[] { 9f, 10f, 11f, 12f })
+                        for (int heading = 0; heading < 24; heading++)
+                        {
+                            float turn = heading * Mathf.PI / 12f;
+                            Vector3? place = standable(spot.Value + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * distance, 1.5f);
+                            if (!place.HasValue || Math.Abs(place.Value.y - spot.Value.y) > 1.5f ||
+                                !LineOfSightGeometry.Instance.HasObstacle(place.Value, spot.Value)) continue;
+                            target = spot.Value;
+                            shooter = place.Value;
+                            return true;
+                        }
                 }
-            return null;
+            target = shooter = Vector3.zero;
+            return false;
         }
 
         private static JObject ReachStates(TurnController turn)
@@ -156,7 +174,7 @@ namespace KmgLoaderCompatHarness
             var arguments = new object[] { item, null, null };
             MethodInfo read = service.GetType().GetMethods(Any).Single(method => method.Name == "TryGetExisting" && method.GetParameters().Length == 3);
             if (!(bool)read.Invoke(service, arguments)) return "unread";
-            object repository = Member(arguments[1], "State");
+            object repository = Member(Member(arguments[1], "Repository"), "State");
             return (bool)Member(repository, "IsEmpty") ? "empty" : "loaded";
         }
 
@@ -348,7 +366,7 @@ namespace KmgLoaderCompatHarness
                 ["targetOrdinaryAc"] = target.Stats.AC.ModifiedValue, ["targetTouchAc"] = target.Stats.AC.Touch,
                 ["baseAttackBonus"] = actor.Stats.BaseAttackBonus.ModifiedValue, ["routes"] = "registered Deadeye ability, native hover prediction, native click"
             };
-            Vector3? blocked = ReachBlockedSpot(spot);
+            bool hasBlocked = ReachBlockedPair(out Vector3 blockedTarget, out Vector3 blockedShooter);
             var rows = new JObject();
             Record["cases"] = rows;
             var cases = new List<ReachCase>
@@ -370,8 +388,8 @@ namespace KmgLoaderCompatHarness
                 new ReachCase { Name = "musket-armed-60-edge", Weapon = "Musket", EdgeFeet = 60d, Armed = true },
                 new ReachCase { Name = "pistol-and-sword-armed-30-edge", Weapon = "PistolAndSword", EdgeFeet = 30d, Armed = true }
             };
-            if (blocked.HasValue) cases.Add(new ReachCase { Name = "armed-blocked-sight", Blocked = true, Armed = true });
-            else findings.Add("the fixture has no blocked firing line near 30 ft");
+            if (hasBlocked) cases.Add(new ReachCase { Name = "armed-blocked-sight", Blocked = true, Armed = true });
+            else findings.Add("the fixture has no blocked firing line inside the armed reach");
             // Last: these need a second iterative attack and a legal free reload between shots.
             cases.Add(new ReachCase { Name = "iterative-armed-30-edge", EdgeFeet = 30d, Armed = true, FreeReload = true });
             cases.Add(new ReachCase { Name = "iterative-armed-15-edge", EdgeFeet = 15d, Armed = true, FreeReload = true });
@@ -410,9 +428,10 @@ namespace KmgLoaderCompatHarness
                     }
                     // Placement and equipment change between turns, never inside the measured one.
                     actor.Commands.InterruptAll(true);
+                    target.Translocate(test.Blocked ? blockedTarget : spot, null);
                     if (!test.InPlace)
                     {
-                        Vector3 place = test.Blocked ? blocked.Value : spot + away * (float)(center / FeetPerMeter);
+                        Vector3 place = test.Blocked ? blockedShooter : spot + away * (float)(center / FeetPerMeter);
                         actor.Translocate(ObstacleAnalyzer.GetNearestNode(place).clampedPosition, null);
                         ReachWeapon(actor, test.Weapon);
                     }
