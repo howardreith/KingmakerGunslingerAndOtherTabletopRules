@@ -70,6 +70,15 @@ namespace KingmakerGunslinger.Firing
             return actionLeft ? SpellstrikeStep.Native : Refuse(SpellstrikeRefusal.NoStandardAction, out refusal);
         }
 
+        /// <summary>
+        /// In real time a spent action returns within seconds, so a reload that lacks nothing else waits for it. In turn-based
+        /// combat it is gone for the turn, and the cast is refused.
+        /// </summary>
+        internal static bool ReloadMayWait(bool turnBasedCombat, bool actionCoolingDown, bool otherwiseAvailable)
+        {
+            return !turnBasedCombat && actionCoolingDown && otherwiseAvailable;
+        }
+
         /// <summary>The last check, immediately before the native cast spends its slot.</summary>
         internal static bool MayCommit(SpellstrikeFirearm firearm, bool sameWeapon, out SpellstrikeRefusal refusal)
         {

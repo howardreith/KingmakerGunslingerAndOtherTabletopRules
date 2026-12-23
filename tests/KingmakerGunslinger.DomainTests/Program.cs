@@ -2357,6 +2357,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("grit.recovery-target-exclusions", GritRecoveryTargetExclusions),
             Case("grit.recovery-half-level-boundary", GritRecoveryHalfLevelBoundary),
             Case("grit.recovery-invalid-request", GritRecoveryInvalidRequestRejected),
+            Case("spellstrike-reload.waits-for-real-time-cooldown", RangedSpellstrikeReloadTests.ReloadWaitsOnlyForARealTimeCooldown),
             Case("spellstrike-reload.empty-opening-reloads-first", RangedSpellstrikeReloadTests.EmptyOpeningReloadsFirst),
             Case("spellstrike-reload.loaded-and-other-weapons-native", RangedSpellstrikeReloadTests.LoadedAndOtherWeaponsAreNative),
             Case("spellstrike-reload.refuses-before-commitment", RangedSpellstrikeReloadTests.RefusesBeforeCommitment),

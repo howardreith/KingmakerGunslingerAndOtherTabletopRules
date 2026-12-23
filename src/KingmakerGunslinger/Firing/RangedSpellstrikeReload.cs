@@ -276,7 +276,19 @@ namespace KingmakerGunslinger.Firing
         {
             if (actor.AutoUseAbility == null || BlueprintBootstrap.ReloadTestMusketAbility == null ||
                 !ReferenceEquals(actor.AutoUseAbility.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return null;
-            return actor.GetAvailableAutoUseAbility();
+            AbilityData ready = actor.GetAvailableAutoUseAbility();
+            if (ready != null) return ready;
+            // The game's automatic use skips a move action for a few seconds after a weapon is drawn, for example. An
+            // ordered command waits for that instead, so the reload of an ordered cast does too.
+            AbilityData reload = actor.AutoUseAbility;
+            AutomaticReloadScope.Enter();
+            try
+            {
+                return RangedSpellstrikePolicy.ReloadMayWait(CombatController.IsInTurnBasedCombat() && actor.IsInCombat,
+                    actor.CombatState.HasCooldownForCommand(reload.ActionType),
+                    reload.IsSuitableForAutoUse && reload.IsAvailable) ? reload : null;
+            }
+            finally { AutomaticReloadScope.Exit(); }
         }
 
         private static UnitUseAbility CreateReload(UnitEntityData actor)

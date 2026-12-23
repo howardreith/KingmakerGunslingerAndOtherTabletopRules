@@ -13,6 +13,14 @@ namespace KingmakerGunslinger.DomainTests
             return RangedSpellstrikePolicy.Submit(firearm, requested, sameWeapon, running, available, target, action, out refusal);
         }
 
+        internal static void ReloadWaitsOnlyForARealTimeCooldown()
+        {
+            Assertions.True(RangedSpellstrikePolicy.ReloadMayWait(false, true, true), "a weapon was just drawn");
+            Assertions.False(RangedSpellstrikePolicy.ReloadMayWait(true, true, true), "the action is spent for this turn");
+            Assertions.False(RangedSpellstrikePolicy.ReloadMayWait(false, false, true), "something else forbids the reload");
+            Assertions.False(RangedSpellstrikePolicy.ReloadMayWait(false, true, false), "no ammunition, or not selected");
+        }
+
         internal static void EmptyOpeningReloadsFirst()
         {
             SpellstrikeRefusal refusal;
