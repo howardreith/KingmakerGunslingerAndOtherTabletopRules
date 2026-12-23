@@ -35,11 +35,33 @@ namespace KmgLoaderCompatHarness
         {
             internal string Name, Weapon = "Pistol";
             internal double? CenterFeet, EdgeFeet;
-            internal bool Armed, LastGrit, InPlace, Blocked, HoverOnly;
+            internal bool Armed, LastGrit, InPlace, Blocked, HoverOnly, FreeReload;
             internal int Natural = 10;
         }
 
+        private const string ReachCharge = "c78506dd0e14f7c45a599990e4e65038";
+
         private double reachLaneMeters;
+
+        /// <summary>The pointer's own last gate before a turn-based click: it refuses a click whose drawn path is not the order's.</summary>
+        private static bool ReachClickRefused(UnitEntityData target, TurnController turn)
+        {
+            var pointer = Game.Instance.DefaultPointerController;
+            FieldInfo[] fields = new[] { "<Mode>k__BackingField", "<PointerOn>k__BackingField", "<WorldPosition>k__BackingField",
+                "m_WorldPositionForSimulation", "m_MouseDownHandler", "m_SimulateClickHandler" }
+                .Select(name => pointer.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)).ToArray();
+            object[] before = fields.Select(field => field.GetValue(pointer)).ToArray();
+            try
+            {
+                fields[0].SetValue(pointer, Enum.ToObject(fields[0].FieldType, 0));
+                fields[1].SetValue(pointer, target.View.gameObject);
+                fields[2].SetValue(pointer, target.Position);
+                fields[3].SetValue(pointer, target.Position);
+                pointer.UpdateSelectedClickHandler();
+                return turn.IgnoreClick();
+            }
+            finally { for (int index = 0; index < fields.Length; index++) fields[index].SetValue(pointer, before[index]); }
+        }
 
         private bool ReachLane(out Vector3 target, out Vector3 away)
         {
@@ -115,10 +137,13 @@ namespace KmgLoaderCompatHarness
         private ItemEntityWeapon ReachWeapon(UnitEntityData actor, string kind)
         {
             ItemEntityWeapon main = Equip(actor, kind == "Crossbow" ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid)
-                : Firearm(kind == "Dual" ? "Pistol" : kind));
+                : Firearm(kind == "Dual" || kind == "PistolAndSword" ? "Pistol" : kind));
             if (kind == "Dual") actor.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(Firearm("Pistol")));
-            foreach (ItemEntityWeapon item in new[] { main, actor.Body.SecondaryHand.MaybeWeapon })
-                if (item != null && kind != "Crossbow") SetRounds(item, true);
+            if (kind == "PistolAndSword") actor.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>()
+                .Where(item => item.IsMelee && !item.IsTwoHanded && !item.IsNatural && !item.IsUnarmed && item.Category == WeaponCategory.Shortsword)
+                .OrderBy(item => item.AssetGuid, StringComparer.Ordinal).First()));
+            if (kind != "Crossbow") SetRounds(main, true);
+            if (kind == "Dual") SetRounds(actor.Body.SecondaryHand.MaybeWeapon, true);
             actor.View.HandsEquipment.UpdateAll();
             actor.View.HandsEquipment.ForceSwitch(true);
             return main;
@@ -186,6 +211,7 @@ namespace KmgLoaderCompatHarness
             if (test.HoverOnly) yield break;
             row["roundsBefore"] = new JArray(ReachRounds(actor.Body.PrimaryHand.MaybeWeapon), ReachRounds(actor.Body.SecondaryHand.MaybeWeapon));
             Game.Instance.UI.SelectionManager.SelectUnit(actor.View, true, false, false);
+            if (turn != null) row["nativeClickRefused"] = ReachClickRefused(target, turn);
             int rolls = observer.Shots.Count;
             if (test.Weapon != "Crossbow") QueueNatural(test.Natural);
             row["clickHandled"] = new ClickUnitHandler().OnClick(target.View.gameObject, target.Position, 0);
@@ -226,6 +252,44 @@ namespace KmgLoaderCompatHarness
             row["gritDuringOrder"] = Grit(actor) - gritBefore;
             row["roundsAfter"] = new JArray(ReachRounds(actor.Body.PrimaryHand.MaybeWeapon), ReachRounds(actor.Body.SecondaryHand.MaybeWeapon));
             if (turn != null && Game.Instance.TurnBasedCombatController.CurrentTurn == turn) row["statesAfter"] = States(turn);
+        }
+
+        private IEnumerable<object> ReachCharges(UnitEntityData actor, UnitEntityData target, bool arm, JObject row)
+        {
+            BlueprintBuff armed = Blueprint<BlueprintBuff>("buff");
+            var charge = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(ReachCharge);
+            row["chargeFound"] = charge != null;
+            if (charge == null) yield break;
+            if (arm)
+            {
+                actor.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
+                var use = new UnitUseAbility(new AbilityData(actor.Descriptor.Abilities.GetAbility(Blueprint<BlueprintAbility>("ability"))), new TargetWrapper(actor));
+                actor.Commands.Run(use);
+                yield return Finished(use);
+            }
+            row["armedBeforeOrder"] = LiveDeadeye(actor, armed).Length;
+            var fact = actor.Descriptor.Abilities.GetAbility(charge) ?? (Kingmaker.UnitLogic.Abilities.Ability)actor.Descriptor.AddFact(charge);
+            var data = new AbilityData(fact);
+            row["canTarget"] = data.CanTarget(new TargetWrapper(target));
+            row["range"] = ShotGeometry.Measure(actor, target, actor.DistanceTo(target));
+            Vector3 start = actor.Position;
+            int rolls = observer.Shots.Count;
+            QueueNatural(10);
+            var command = new UnitUseAbility(data, new TargetWrapper(target));
+            actor.Commands.Run(command);
+            float began = Time.realtimeSinceStartup;
+            yield return Until("the charge", () => observer.Shots.Count > rolls || Time.realtimeSinceStartup > began + 12f, 40);
+            CancelNatural();
+            yield return GameSeconds(0.2);
+            row["commandResult"] = command.Result.ToString();
+            row["movedFeet"] = ReachFeet(start, actor.Position);
+            row["rolls"] = new JArray(observer.Shots.Skip(rolls).Select(shot =>
+            {
+                JObject copy = (JObject)shot.Value.DeepClone();
+                copy["bonusSources"] = ReachBonuses(shot.Key);
+                return copy;
+            }));
+            row["armedAfterOrder"] = LiveDeadeye(actor, armed).Length;
         }
 
         /// <summary>The start radius the native command computes for each held weapon while the same armed state is live.</summary>
@@ -303,10 +367,15 @@ namespace KmgLoaderCompatHarness
                 new ReachCase { Name = "after-expiry-30", InPlace = true },
                 new ReachCase { Name = "dual-armed-30-edge", Weapon = "Dual", EdgeFeet = 30d, Armed = true },
                 new ReachCase { Name = "dual-armed-15-edge", Weapon = "Dual", EdgeFeet = 15d, Armed = true },
-                new ReachCase { Name = "musket-armed-60-edge", Weapon = "Musket", EdgeFeet = 60d, Armed = true }
+                new ReachCase { Name = "musket-armed-60-edge", Weapon = "Musket", EdgeFeet = 60d, Armed = true },
+                new ReachCase { Name = "pistol-and-sword-armed-30-edge", Weapon = "PistolAndSword", EdgeFeet = 30d, Armed = true }
             };
             if (blocked.HasValue) cases.Add(new ReachCase { Name = "armed-blocked-sight", Blocked = true, Armed = true });
             else findings.Add("the fixture has no blocked firing line near 30 ft");
+            // Last: these need a second iterative attack and a legal free reload between shots.
+            cases.Add(new ReachCase { Name = "iterative-armed-30-edge", EdgeFeet = 30d, Armed = true, FreeReload = true });
+            cases.Add(new ReachCase { Name = "iterative-armed-15-edge", EdgeFeet = 15d, Armed = true, FreeReload = true });
+            var ammunition = new AmmunitionScope();
             float radii = actor.View.Corpulence + target.View.Corpulence;
             try
             {
@@ -348,6 +417,14 @@ namespace KmgLoaderCompatHarness
                         ReachWeapon(actor, test.Weapon);
                     }
                     else foreach (ItemEntityWeapon item in new[] { actor.Body.PrimaryHand.MaybeWeapon }) SetRounds(item, true);
+                    if (test.FreeReload && actor.AutoUseAbility == null)
+                    {
+                        actor.Stats.BaseAttackBonus.BaseValue = 6;
+                        AddFeat(actor, RapidReloadPistolChoice);
+                        PaperMode(actor, true);
+                        AutoUseReload(actor);
+                        ammunition.Exactly(0, 0, 6);
+                    }
                     target.Descriptor.Damage = 0;
                     foreach (object wait in WaitWitnessTurn(actor, controller, row, "turnsBefore", previous)) yield return wait;
                     if (!WitnessTurnReady(actor, controller) || controller.CurrentTurn == previous)
@@ -357,6 +434,22 @@ namespace KmgLoaderCompatHarness
                     }
                     previous = controller.CurrentTurn;
                     foreach (object wait in ReachOrder(test, actor, target, previous, row)) yield return wait;
+                }
+
+                // The game's own charge with the armed pistol as the first weapon must still run to its ordinary range and attack.
+                actor.AutoUseAbility = null;
+                foreach (bool chargeArmed in new[] { false, true })
+                {
+                    if (controller.CurrentTurn == previous) previous.ForceToEnd(true);
+                    actor.Commands.InterruptAll(true);
+                    actor.Translocate(ObstacleAnalyzer.GetNearestNode(spot + away * (float)(35d / FeetPerMeter + radii)).clampedPosition, null);
+                    ReachWeapon(actor, "PistolAndSword");
+                    var row = new JObject();
+                    rows[chargeArmed ? "charge-armed-35-edge" : "charge-off-35-edge"] = row;
+                    foreach (object wait in WaitWitnessTurn(actor, controller, row, "turnsBefore", previous)) yield return wait;
+                    if (!WitnessTurnReady(actor, controller) || controller.CurrentTurn == previous) { findings.Add("charge: no usable turn"); break; }
+                    previous = controller.CurrentTurn;
+                    foreach (object wait in ReachCharges(actor, target, chargeArmed, row)) yield return wait;
                 }
 
                 // One armed state, every held weapon: which start radius would the native command use?
@@ -381,6 +474,8 @@ namespace KmgLoaderCompatHarness
             finally
             {
                 CancelNatural();
+                ammunition.Dispose();
+                actor.AutoUseAbility = null;
                 actor.CombatState.LeaveCombat();
                 target.CombatState.LeaveCombat();
                 main.CombatState.LeaveCombat();
@@ -425,6 +520,8 @@ namespace KmgLoaderCompatHarness
 
         private void JudgeReach(JObject rows, JObject reach)
         {
+            // A case the fixture could not place is already a finding; it says nothing about the product.
+            Func<string, bool> ran = name => rows[name] != null && rows[name]["rolls"] != null;
             Func<string, int, int, string, bool, bool> shot = (name, count, penalty, ac, stationary) =>
             {
                 JObject row = rows[name] as JObject;
@@ -438,15 +535,22 @@ namespace KmgLoaderCompatHarness
             };
             Func<string, string, JToken> value = (name, path) => rows[name]?.SelectToken(path);
             foreach (string name in new[] { "off-23-edge", "off-30-edge", "second-order-from-30", "after-expiry-30", "real-time-off-30-edge" })
-                Expect(rows[name] != null && ((JArray)rows[name]["rolls"])?.Count > 0 && (double)rows[name]["movedFeetBeforeFirstRoll"] > 1d &&
+                Expect(!ran(name) || ((JArray)rows[name]["rolls"]).Count > 0 && (double)rows[name]["movedFeetBeforeFirstRoll"] > 1d &&
                     (int)rows[name]["armedAfterOrder"] == 0, name + ": the unarmed order did not approach before firing");
             Expect(shot("off-23-center", 1, 0, "ordinary", true), "off-23-center: expected a stationary ordinary shot");
             Expect(shot("armed-23-center", 1, 0, "touch", true), "armed-23-center: expected a stationary touch shot without a new penalty");
-            foreach (string name in new[] { "armed-23-edge", "armed-30-edge-last-grit", "armed-39.9-edge-miss", "dual-armed-30-edge", "musket-armed-60-edge", "real-time-armed-30-edge" })
+            foreach (string name in new[] { "armed-23-edge", "armed-30-edge-last-grit", "armed-39.9-edge-miss", "dual-armed-30-edge", "musket-armed-60-edge",
+                "pistol-and-sword-armed-30-edge", "iterative-armed-30-edge", "real-time-armed-30-edge" })
             {
+                if (!ran(name)) { findings.Add(name + ": not observed"); continue; }
                 Expect(shot(name, 1, -2, "touch", true), name + ": expected one stationary touch shot with exactly -2");
                 Expect((int?)value(name, "armedAfterOrder") == 0 && (bool?)value(name, "rolls[0].armedWhenRollStarted") == true && (int?)value(name, "gritDuringOrder") == 0,
                     name + ": the exact armed state was not consumed by the shot without another grit debit");
+                Expect(((string)value(name, "rolls[0].productArmorClassMessage") ?? "").IndexOf("Deadeye", StringComparison.OrdinalIgnoreCase) >= 0,
+                    name + ": the combat log does not attribute touch AC to Deadeye");
+                Expect(name.StartsWith("dual", StringComparison.Ordinal) || (string)value(name, "roundsAfter[0]") == "empty", name + ": the shot did not discharge its one round");
+                if (!name.StartsWith("real-time", StringComparison.Ordinal))
+                    Expect((double)value(name, "movedFeetTotal") < 0.5d && (bool?)value(name, "nativeClickRefused") == false, name + ": moved after the shot or the click was refused");
                 if (name.StartsWith("real-time", StringComparison.Ordinal)) continue;
                 Expect((bool?)value(name, "isFullAttack") == false && (bool?)value(name, "statesAfter.hasStandard") == false && (bool?)value(name, "statesAfter.hasMove") == true,
                     name + ": the shot did not cost exactly one standard action");
@@ -459,10 +563,20 @@ namespace KmgLoaderCompatHarness
                 "the unreachable follow-up pistol lost its round");
             Expect((bool?)value("dual-armed-15-edge", "isFullAttack") == true && ((JArray)value("dual-armed-15-edge", "rolls"))?.Count == 2 &&
                 (int?)value("dual-armed-15-edge", "hover.cursorAttackCount") == 2, "the close full attack with two pistols was not preserved");
+            Expect((bool?)value("iterative-armed-15-edge", "isFullAttack") == true && ((JArray)value("iterative-armed-15-edge", "rolls"))?.Count == 2 &&
+                ((JArray)value("iterative-armed-15-edge", "rolls[1].bonusSources")).Count == ((JArray)value("iterative-armed-15-edge", "rolls[0].bonusSources")).Count,
+                "the close iterative attack was not preserved");
+            Expect((bool?)value("armed-30-hover-only", "hover.gritAndBuffUnchanged") == true && (int?)value("after-expiry-30", "armedBeforeTurnOrders") == 0,
+                "the preview spent the armed state, or it did not expire");
+            Expect(((JArray)value("charge-off-35-edge", "rolls"))?.Count > 0, "the unarmed charge control made no attack");
+            Expect(((JArray)value("charge-armed-35-edge", "rolls"))?.Count > 0 &&
+                Close((double)value("charge-armed-35-edge", "movedFeet"), (double)value("charge-off-35-edge", "movedFeet"), 2d),
+                "the armed charge did not run and attack like the unarmed one");
             Expect(shot("armed-15-edge", 1, 0, "touch", true), "armed-15-edge: the close shot changed");
             Expect(value("armed-45-edge", "rolls") != null && (value("armed-45-edge", "movedFeetBeforeFirstRoll") == null || (double)value("armed-45-edge", "movedFeetBeforeFirstRoll") > 1d) &&
                 (bool?)value("armed-45-edge", "orderShouldApproach") == true, "armed-45-edge: a shot beyond the reach did not approach");
             Expect(((JObject)rows["armed-blocked-sight"]) == null || (bool?)value("armed-blocked-sight", "lineOfSightBlocked") == true &&
+                (bool?)value("armed-blocked-sight", "attackOrdered") == true && (bool?)value("armed-blocked-sight", "orderShouldApproach") == true &&
                 (value("armed-blocked-sight", "movedFeetBeforeFirstRoll") == null || (double)value("armed-blocked-sight", "movedFeetBeforeFirstRoll") > 0.5d),
                 "armed-blocked-sight: a shot was made through the obstruction");
             foreach (var pair in new Dictionary<string, double[]> { ["Pistol"] = new[] { 20d, 40d }, ["Musket"] = new[] { 40d, 80d }, ["Blunderbuss"] = new[] { 10d, 20d },

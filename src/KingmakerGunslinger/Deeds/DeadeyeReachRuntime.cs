@@ -50,7 +50,17 @@ namespace KingmakerGunslinger.Deeds
         private static readonly FieldInfo HighlightedUnit = AccessTools.Field(typeof(TurnController), "m_HighlightedUnit");
 
         // Commands whose radius was extended, so a later loss of the armed state is noticed before they start.
-        private static readonly ConditionalWeakTable<UnitAttack, object> Extended = new ConditionalWeakTable<UnitAttack, object>();
+        private sealed class ExtendedOrder
+        {
+            // The target this order started against while its native reach already covered it.
+            internal UnitEntityData NativeStart;
+        }
+
+        private static readonly ConditionalWeakTable<UnitAttack, ExtendedOrder> Extended =
+            new ConditionalWeakTable<UnitAttack, ExtendedOrder>();
+        // The armed reach each shown range ring was last drawn with (0 for the native range).
+        private static readonly ConditionalWeakTable<CharacterUIDecal, StrongBox<float>> Rings =
+            new ConditionalWeakTable<CharacterUIDecal, StrongBox<float>>();
         private static readonly ConditionalWeakTable<RuleAttackRoll, RollPenalty> Penalties =
             new ConditionalWeakTable<RuleAttackRoll, RollPenalty>();
 
@@ -74,7 +84,8 @@ namespace KingmakerGunslinger.Deeds
             var request = new DeadeyeReachRequest
             {
                 MayFire = FirearmUseEligibility.MayFire(actor),
-                IsCharge = charge,
+                // The native charge ability measures its run with an attack that is marked as a charge only afterwards.
+                IsCharge = charge || actor.Descriptor.State.IsCharging,
                 IsRestricted = FirearmUseEligibility.ItemShotRefusal(actor, weapon) != null,
                 CanDischarge = !firearm.Firearm.Repository.State.IsEmpty ||
                     DualFirearmAttackRuntime.LegalFreeReload(actor, weapon) != null ||
@@ -130,8 +141,12 @@ namespace KingmakerGunslinger.Deeds
             AttackHandInfo planned = command == null ? null : command.PlannedAttack;
             bool own = planned != null && !command.IsCharge && ReferenceEquals(planned.Weapon, roll.Weapon) &&
                 ReferenceEquals(command.Target, target);
-            int penalty = DeadeyeReachPolicy.Penalty(own, decision.UsesTouchArmorClass, actor.DistanceTo(target),
-                actor.View.Corpulence + target.View.Corpulence + (own ? planned.WeaponRange : 0f));
+            ExtendedOrder order;
+            if (!own || !Extended.TryGetValue(command, out order)) return;
+            float native = actor.View.Corpulence + target.View.Corpulence + planned.WeaponRange;
+            // In real time a started native attack still resolves against its target up to 5 ft farther out.
+            if (ReferenceEquals(order.NativeStart, target) && !CombatController.IsInTurnBasedCombat()) native += 5.Feet().Meters;
+            int penalty = DeadeyeReachPolicy.Penalty(true, decision.UsesTouchArmorClass, actor.DistanceTo(target), native);
             if (penalty == 0) return;
             lock (Penalties) { Penalties.GetValue(roll, _ => new RollPenalty()); }
         }
@@ -153,9 +168,17 @@ namespace KingmakerGunslinger.Deeds
             SetApproachRadius(command, NativeRadius(command, command.Target));
         }
 
+        private static void ObserveStart(UnitAttack command)
+        {
+            ExtendedOrder order;
+            AttackHandInfo planned = command.PlannedAttack;
+            if (planned == null || command.Target == null || !Extended.TryGetValue(command, out order)) return;
+            order.NativeStart = BeyondNative(command.Executor, command.Target, planned.WeaponRange) ? null : command.Target;
+        }
+
         private static bool WasExtended(UnitAttack command)
         {
-            object ignored;
+            ExtendedOrder ignored;
             return Extended.TryGetValue(command, out ignored);
         }
 
@@ -181,7 +204,7 @@ namespace KingmakerGunslinger.Deeds
                     if (!armed.HasValue) return;
                     float extended = DeadeyeReachPolicy.ApproachRadius(__result, planned.WeaponRange, armed.Value);
                     if (extended <= __result) return;
-                    Extended.GetValue(__instance, _ => new object());
+                    Extended.GetValue(__instance, _ => new ExtendedOrder());
                     __result = extended;
                 }
                 catch (Exception exception) { Failure("reach.failed", exception); }
@@ -204,7 +227,11 @@ namespace KingmakerGunslinger.Deeds
                 {
                     AttackHandInfo planned = attack.PlannedAttack;
                     if (WasExtended(attack) || planned != null &&
-                        ArmedReach(attack.Executor, planned.Hand.MaybeWeapon, attack.IsCharge).HasValue) Refresh(attack);
+                        ArmedReach(attack.Executor, planned.Hand.MaybeWeapon, attack.IsCharge).HasValue)
+                    {
+                        Refresh(attack);
+                        ObserveStart(attack);
+                    }
                 }
                 catch (Exception exception) { Failure("reach.refresh-failed", exception); }
             }
@@ -278,15 +305,41 @@ namespace KingmakerGunslinger.Deeds
             {
                 try
                 {
-                    UnitEntityData actor = __instance.Unit;
-                    if (___m_AttackRange == null || ArmedBuff(actor) == null) return;
-                    ItemEntityWeapon weapon = actor.GetFirstWeapon();
-                    float? armed = ArmedReach(actor, weapon);
-                    if (armed.HasValue && armed.Value > weapon.AttackRange.Meters)
-                        ___m_AttackRange.SetSpellRangeScale((actor.View.Corpulence + armed.Value) * 2f);
+                    float armed = RingReach(__instance.Unit);
+                    Rings.GetValue(__instance, _ => new StrongBox<float>()).Value = armed;
+                    if (___m_AttackRange != null && armed > 0f)
+                        ___m_AttackRange.SetSpellRangeScale((__instance.Unit.View.Corpulence + armed) * 2f);
                 }
                 catch (Exception exception) { Failure("reach.ring-failed", exception); }
             }
+        }
+
+        /// <summary>The game draws a ring once and keeps it; arming, expiry and the shot itself redraw the shown one.</summary>
+        [HarmonyPatch(typeof(CharacterUIDecal), "ShowAttackRange")]
+        private static class ArmedRangeRingChange
+        {
+            private static readonly Action<CharacterUIDecal> Redraw = (Action<CharacterUIDecal>)Delegate.CreateDelegate(
+                typeof(Action<CharacterUIDecal>), AccessTools.Method(typeof(CharacterUIDecal), "UpdateAttackRange"));
+
+            private static void Postfix(CharacterUIDecal __instance, bool ___m_IsAttackShow)
+            {
+                try
+                {
+                    StrongBox<float> drawn;
+                    if (___m_IsAttackShow && __instance.Unit != null && Rings.TryGetValue(__instance, out drawn) &&
+                        drawn.Value != RingReach(__instance.Unit)) Redraw(__instance);
+                }
+                catch (Exception exception) { Failure("reach.ring-failed", exception); }
+            }
+        }
+
+        /// <summary>The armed reach of the unit's first weapon when it exceeds the native range, otherwise 0.</summary>
+        private static float RingReach(UnitEntityData actor)
+        {
+            if (ArmedBuff(actor) == null) return 0f;
+            ItemEntityWeapon weapon = actor.GetFirstWeapon();
+            float? armed = ArmedReach(actor, weapon);
+            return armed.HasValue && armed.Value > weapon.AttackRange.Meters ? armed.Value : 0f;
         }
     }
 }
