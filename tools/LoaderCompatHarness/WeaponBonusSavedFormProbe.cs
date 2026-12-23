@@ -21,15 +21,27 @@ using UnityEngine;
 namespace KmgLoaderCompatHarness
 {
     /// <summary>
-    /// "weaponBonusSavedFormSetup" and "weaponBonusSavedFormCheck": a real save made while the party is polymorphed, loaded in
-    /// a fresh process. The main character holds two pistols with the off-hand choice switched on; companions hold weapons with
-    /// a bonus that depends on the weapon in hand. The check ends the forms and records what the game and the bonuses report.
+    /// "weaponBonusSavedFormSetup", "weaponBonusSavedFormKeepPlaying" and "weaponBonusSavedFormCheck": a real save made while
+    /// the party is polymorphed, first played on in the same process, then loaded in a fresh one. The main character holds two
+    /// pistols with the off-hand choice switched on; companions hold weapons with a bonus that depends on the weapon in hand;
+    /// one more companion holds an ordinary game weapon and nothing of this mod. Between them they take a form of each kind.
+    /// Both checks end the forms and record what the game and the bonuses report.
     /// What comes back is recorded, never judged: only the setup itself can fail these scenes.
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
         private const string SavedFormPrefix = "KmgForm ";
         private const string PistolKey = "pistols";
+        private const string PlainKey = "plainControl";
+        private const string ControlWeapon = "StandardLongsword";
+
+        /// <summary>Who takes which form: the game's own forms, one of each kind, the same in every session.</summary>
+        private static readonly Dictionary<string, string> SavedForms = new Dictionary<string, string>
+        {
+            [PistolKey] = "AdventurerDwarfWarrior_IllusionShape", [PlainKey] = "AdventurerDwarfWarrior_IllusionShape",
+            ["heirloomKatana"] = "Artifact_TigerArmorSmilodonBuff", ["heirloomSpear"] = "DragonEssenceFormOfTheDragonIIIGreenBuff",
+            ["KMG_WayfarersOath_Equipped_Feature"] = "BalefulPolymorphBuff", ["KMG_FallingPetal_AC_Buff"] = "BalefulPolymorphBuff"
+        };
 
         private static BlueprintBuff[] PolymorphBuffs()
         {
@@ -67,6 +79,7 @@ namespace KmgLoaderCompatHarness
                 ["weaponInHand"] = ItemName(unit.Body.PrimaryHand.MaybeWeapon), ["offHand"] = ItemName(unit.Body.SecondaryHand.MaybeWeapon),
                 ["ownSlotActive"] = own.Active, ["itemInOwnSlot"] = own.HasItem ? ItemName(own.MaybeItem) : null
             };
+            if (bonus == null && unit != Game.Instance.Player.MainCharacter.Value) return row;
             if (bonus == null)
             {
                 ActivatableAbility toggle = SelectionToggle(unit);
@@ -172,7 +185,8 @@ namespace KmgLoaderCompatHarness
             int room = 6 - game.Player.PartyCharacters.Count;
             Record["partyBefore"] = game.Player.PartyCharacters.Count;
             Expect(room >= 1, "the party has no room for the katana's wielder");
-            HeldBonus[] cast = SavedFormCast().Take(Math.Max(0, room)).ToArray();
+            HeldBonus[] cast = SavedFormCast().Take(Math.Max(0, room - 1)).ToArray();
+            Expect(cast.Length == 4, "the party has no room for everybody");
             var units = new Dictionary<string, UnitEntityData>();
             BlueprintItemWeapon pistol = Firearm("Pistol");
             Equip(main, pistol);
@@ -189,6 +203,11 @@ namespace KmgLoaderCompatHarness
                 Wield(unit, cast[i]);
                 cast[i].Grant(unit);
             }
+            UnitEntityData plain = FormCompanion(PlainKey, main.Position + new Vector3(-1.2f, 0f, 0.8f));
+            units[PlainKey] = plain;
+            yield return Until(PlainKey + " to join", () => plain.IsInState, 15);
+            Level(plain, ClassOf(FighterClass), null, 1);
+            Equip(plain, ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == ControlWeapon));
             foreach (object w in Frames(5)) yield return w;
 
             var before = new JObject { [PistolKey] = SavedFormState(main, null) };
@@ -198,16 +217,24 @@ namespace KmgLoaderCompatHarness
                 before[bonus.Key] = SavedFormState(units[bonus.Key], bonus);
                 Expect(bonus.Hidden != null ? (int)before[bonus.Key]["hiddenFacts"] == 1 : (int)before[bonus.Key]["bonus"] == bonus.Value, bonus.Key + ": no bonus before the form");
             }
+            before[PlainKey] = SavedFormState(plain, null);
+            Expect((string)before[PlainKey]["weaponInHand"] == ControlWeapon, "the control character does not hold the ordinary weapon");
             Expect((bool)before[PistolKey]["toggleOn"] && (bool)before[PistolKey]["marksOffHand"], "the off-hand choice is not switched on before the form");
 
-            // One form for everybody: hand attacks only, the kind the induced check of weaponBonusPolymorph used.
-            BlueprintBuff chosen = forms.First(form => KindOf(form) == "hands only");
-            Record["form"] = chosen.name;
-            foreach (UnitEntityData unit in new[] { main }.Concat(units.Values)) unit.Descriptor.AddBuff(chosen, unit, TimeSpan.FromHours(24));
+            var kinds = new JObject();
+            Record["formKinds"] = kinds;
+            foreach (KeyValuePair<string, UnitEntityData> pair in new Dictionary<string, UnitEntityData>(units) { [PistolKey] = main })
+            {
+                BlueprintBuff form = forms.Single(value => value.name == SavedForms[pair.Key]);
+                kinds[pair.Key] = KindOf(form);
+                pair.Value.Descriptor.AddBuff(form, pair.Value, TimeSpan.FromHours(24));
+            }
+            Expect(kinds.Properties().Select(value => (string)value.Value).Distinct().Count() == 4, "the party does not cover the four kinds of form");
             foreach (object w in Frames(10)) yield return w;
             var during = new JObject { [PistolKey] = SavedFormState(main, null) };
             Record["inFormBeforeSaving"] = during;
             foreach (HeldBonus bonus in cast) during[bonus.Key] = SavedFormState(units[bonus.Key], bonus);
+            during[PlainKey] = SavedFormState(plain, null);
             foreach (JProperty row in during.Properties()) Expect((bool)row.Value["inForm"], row.Name + " is not in the form before saving");
             string[] nameless = game.State.LoadedAreaState.MainState.AllEntityData.Concat(game.Player.CrossSceneState.AllEntityData).OfType<UnitEntityData>()
                 .Where(unit => ResourcesLibrary.TryGetBlueprint(unit.Blueprint.AssetGuid) != unit.Blueprint).Select(unit => unit.UniqueId).ToArray();
@@ -217,7 +244,8 @@ namespace KmgLoaderCompatHarness
             game.IsPaused = true;
         }
 
-        private IEnumerator<object> WeaponBonusSavedFormCheck()
+        /// <summary>Ends the forms and records every moment. <paramref name="first"/> names how the party got here: saved, or loaded.</summary>
+        private IEnumerator<object> WeaponBonusSavedFormCheck(string first)
         {
             Game game = Game.Instance;
             game.IsPaused = true;
@@ -232,12 +260,14 @@ namespace KmgLoaderCompatHarness
                 bonuses[bonus.Key] = bonus;
                 units[bonus.Key] = unit;
             }
+            bonuses[PlainKey] = null;
+            units[PlainKey] = game.Player.PartyCharacters.Select(value => value.Value).Single(value => value != null && value.Descriptor.CustomName == SavedFormPrefix + PlainKey);
             Record["cast"] = new JArray(units.Keys.Cast<object>().ToArray());
-            Expect(units.ContainsKey("heirloomKatana"), "the katana's wielder is not in the loaded party");
+            Expect(units.Count == 6, "the party is not complete: " + units.Count);
             Action<string> observe = moment => Record[moment] = new JObject(units.Select(pair => new JProperty(pair.Key, SavedFormState(pair.Value, bonuses[pair.Key]))));
 
-            observe("1 loaded, in the form");
-            foreach (JProperty row in ((JObject)Record["1 loaded, in the form"]).Properties()) Expect((bool)row.Value["inForm"], row.Name + " is not in the form after loading");
+            observe(first);
+            foreach (JProperty row in ((JObject)Record[first]).Properties()) Expect((bool)row.Value["inForm"], row.Name + " is not in the form: " + first);
             foreach (UnitEntityData unit in units.Values)
                 foreach (Buff form in unit.Buffs.RawFacts.OfType<Buff>().Where(fact => fact.Blueprint.ComponentsArray.OfType<Polymorph>().Any()).ToArray())
                     form.Remove();

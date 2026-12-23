@@ -532,7 +532,8 @@ namespace KmgLoaderCompatHarness
                     case "weaponBonusPolymorph": routine = WeaponBonusPolymorph(); break;
                     case "weaponBonusNamedInForm": routine = WeaponBonusNamedInForm(); break;
                     case "weaponBonusSavedFormSetup": routine = WeaponBonusSavedFormSetup(); break;
-                    case "weaponBonusSavedFormCheck": routine = WeaponBonusSavedFormCheck(); break;
+                    case "weaponBonusSavedFormKeepPlaying": routine = WeaponBonusSavedFormCheck("1 saved, in the form"); break;
+                    case "weaponBonusSavedFormCheck": routine = WeaponBonusSavedFormCheck("1 loaded, in the form"); break;
                     default: return Verdict("unknown deed lifecycle script " + script);
                 }
             }

@@ -1,6 +1,6 @@
 {
   "name": "weapon-bonus-saved-form",
-  "description": "A real save made while the party is polymorphed, loaded in a fresh process beside Call of the Wild and Favored Class. First launch: two pistols with the off-hand choice on and companions with the heirloom katana, the heirloom spear, Wayfarer's Oath and Falling Petal take a form with hand attacks only, and the game is saved. Second launch: the forms end, and the weapon slots, the weapon the game reports, the bonuses and the off-hand choice are recorded, then again after the weapon is put back and after weapon sets are switched. The outcome is recorded, not judged.",
+  "description": "A real save made while the party is polymorphed, played on in the same process and then loaded in a fresh one, beside Call of the Wild and Favored Class. First launch: two pistols with the off-hand choice on, and companions with the heirloom katana, the heirloom spear, Wayfarer's Oath, Falling Petal and an ordinary longsword take a form of each kind; the game is saved, the forms end and the readings are taken. Second launch: the save is loaded, the forms end and the same readings are taken. The outcome is recorded, not judged.",
   "ownerMods": [
     "CallOfTheWild",
     "ZFavoredClass"
@@ -40,6 +40,13 @@
             "op": "saveGame",
             "label": "wbsf1",
             "timeoutSeconds": 120
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "weaponBonusSavedFormKeepPlaying",
+            "match": "weaponBonusSavedFormKeepPlaying",
+            "timeoutSeconds": 180,
+            "invariants": {}
           }
         ]
       }
