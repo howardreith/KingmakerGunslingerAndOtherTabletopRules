@@ -53,6 +53,11 @@ namespace KingmakerGunslinger.HeirloomWeapons
     internal static class HeirloomWeaponBlueprints
     {
         internal const string SymbolPrefix = "KMG.Traits.HeirloomWeapon.";
+        /// <summary>
+        /// Two weapons with a selection, three choices and a hidden bonus each.
+        /// BlueprintBootstrap refuses to start on any other registration total.
+        /// </summary>
+        internal const int IdentityCount = 2 * 5;
         internal const string KatanaKey = "Katana";
         internal const string ElvenBranchedSpearKey = "ElvenBranchedSpear";
 

@@ -39,7 +39,8 @@ namespace KingmakerGunslinger.Bootstrap
             ExpandedSummoningIdentityCatalog.FoundationIdentityCount +
             UrbanBarbarianIdentityCatalog.IdentityCount +
             ElementalRaceIdentityCatalog.IdentityCount +
-            Acquisition.ProgressionWeaponCatalog.NewBlueprintCount;
+            Acquisition.ProgressionWeaponCatalog.NewBlueprintCount +
+            HeirloomWeapons.HeirloomWeaponBlueprints.IdentityCount;
 
         private static readonly object Gate = new object();
         private static LibraryScriptableObject _pendingLibrary;

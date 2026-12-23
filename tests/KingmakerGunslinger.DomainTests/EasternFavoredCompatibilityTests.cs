@@ -238,6 +238,17 @@ namespace KingmakerGunslinger.DomainTests
 
             string blueprints = Read("src", "KingmakerGunslinger",
                 "HeirloomWeapons", "HeirloomWeaponBlueprints.cs");
+            // The bootstrap rolls back the whole mod on a wrong total.
+            string bootstrap = Read("src", "KingmakerGunslinger", "Bootstrap",
+                "BlueprintBootstrap.cs");
+            int registrations = blueprints.Split(new[] {
+                "registry.Register<" }, StringSplitOptions.None).Length - 1;
+            Assertions.True(symbols.Length == 2 * registrations &&
+                    blueprints.Contains("IdentityCount = 2 * " +
+                        registrations + ";") &&
+                    bootstrap.Contains(
+                        "HeirloomWeapons.HeirloomWeaponBlueprints.IdentityCount;"),
+                "The bootstrap total does not count every heirloom identity.");
             string katana = blueprints.Substring(0, blueprints.IndexOf(
                 "HeirloomWeaponBlueprintSet RegisterElvenBranchedSpear",
                 StringComparison.Ordinal));
