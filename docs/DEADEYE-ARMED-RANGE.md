@@ -28,9 +28,10 @@ The code is in `Deeds/DeadeyeReachPolicy.cs` (the rule) and `Deeds/DeadeyeReachR
 Read from the IL of the 2.1.7b `Assembly-CSharp.dll` (MVID `07fa1e4d-8618-41b3-9b8d-faa17d3b26f7`), not observed in play:
 
 - `TickCommandTurnBased` is not a separate route. `UnitActionController.TickCommand` calls it as its first step (IL_0002) and returns if it answers false. Nothing else calls it, and only `TickOnUnit` calls `TickCommand`. The `RevalidateBeforeStart` prefix is on `TickCommand`, so it runs before that gate on every turn-based tick. No second patch is needed.
-- `TickCommand` is also the only place where an attack order approaches its target or starts. A lost armed state is therefore measured again before either can happen.
-- An ordinary order does not reach the next turn: `TurnController.End` and `Prepare` both interrupt the unit's commands. The exception is a unit acting in a surprise round, whose orders both methods leave alone. Such an order still passes through the guarded tick.
-- Without the guard, the order would most likely be lost rather than fired from too far away. An attack measures its reach again in its first tick after starting (`UnitAttack.OnTick`, `UpdateTarget`) and is interrupted if the target is out of range.
+- For an attack order in the unit's command list, `TickCommand` is also the only place where it approaches its target or starts. A lost armed state is therefore measured again before either can happen. Two abilities handle an attack themselves. `AbilityDeliverAttackWithWeapon` creates, measures and starts it back to back, so nothing can lapse in between. The charge ability runs its own approach, where the armed reach is switched off.
+- An ordinary order does not reach the next turn: `TurnController.End` and `Prepare` both interrupt the unit's commands. The exception is a unit's surprise-round turn, where both leave them alone. An order given before that turn can enter it, but still passes through the guarded tick, and the unit's next normal turn interrupts it.
+- Without the guard, a turn-based order would be lost rather than fired from too far away. An attack measures its reach again in its first tick after starting (`UnitAttack.OnTick`, `UpdateTarget`). If the target is out of range, it switches to another enemy in reach or is interrupted. Real time is looser: that check still accepts a target up to 5 ft beyond the normal reach, so there an unguarded shot could be fired from that far.
+- The guard prevents a wrong start; it does not rescue a turn-based order that is already walking. When such a walk ends short of the new reach, the engine finishes the order without a shot.
 
 ## Native observations
 
@@ -92,7 +93,7 @@ The shot used ordinary AC 18 at the full +10, with no Deadeye entry.
 | Two pistols, 18 ft armed | 40 ft | 20 ft | 20 ft |
 | Two iterative attacks, 15 ft armed | 40 ft | 20 ft | 20 ft |
 
-**Range ring.** The turn's own update showed the ring around the same shooter. The probe only read its settled size.
+**Range ring.** The turn's own update showed the ring around the same shooter. The probe moved the pointer off the target and read the settled size.
 
 | State | Ring diameter | Reach from the shooter's edge |
 |---|---|---|
@@ -102,12 +103,14 @@ The shot used ordinary AC 18 at the full +10, with no Deadeye entry.
 
 **What the single shot replaces.** The shooter has two iterative attacks and a pistol. The unarmed rows were recorded without an expectation. They stand in for the old armed movement, because unarmed behaviour is unchanged.
 
-| Edge to edge (between centers) | Click | Cursor count | Walked | Rolls | Action cost |
+| Edge to edge (between centers) | Click | Full attack offered by the preview | Walked | Rolls | Action cost |
 |---|---|---|---|---|---|
-| 23 ft (26.28 ft) | Unarmed | 2 | 3.03 ft | 2, full attack | The turn was over afterwards |
-| 23 ft (26.28 ft) | Armed | 1 | 0 ft | 1, touch AC, −2 | Standard action; move action left |
-| 27 ft (30.28 ft) | Unarmed | 2 | 7.27 ft | 1, single attack | The turn was over afterwards |
-| 29 ft (32.28 ft) | Unarmed | 2 | 9.37 ft | 1, single attack | The turn was over afterwards |
+| 23 ft (26.28 ft) | Unarmed | Yes | 3.03 ft | 2, full attack | The turn was over afterwards |
+| 23 ft (26.28 ft) | Armed | No | 0 ft | 1, touch AC, −2 | Standard action; move action left |
+| 27 ft (30.28 ft) | Unarmed | No | 7.27 ft | 1, single attack | The turn was over afterwards |
+| 29 ft (32.28 ft) | Unarmed | No | 9.37 ft | 1, single attack | The turn was over afterwards |
+
+The preview column is the turn's own full-attack mode, which decides whether the cursor shows a number of attacks. The game's separate estimate of attacks in a full attack was 2 in the unarmed rows and 1 in the armed row.
 
 So the unarmed click does step and full attack at 23 ft edge to edge, and no longer does at 27 ft. The band starts just beyond 20 ft edge to edge (23.3 ft between centers) and ends somewhere between 23 and 27 ft (26.3 and 30.3 ft). From the code, the game's 5-foot step covers up to 7.5 ft of path, which would put the end near 27.5 ft in a straight line. At 27 ft the drawn path was 7.57 ft, just too long.
 
