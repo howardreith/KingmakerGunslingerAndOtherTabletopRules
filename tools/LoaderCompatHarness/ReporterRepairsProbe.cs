@@ -1,0 +1,773 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.Blueprints.Items.Equipment;
+using Kingmaker.Blueprints.Items.Weapons;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
+using Kingmaker.Enums;
+using Kingmaker.Items;
+using Kingmaker.Items.Slots;
+using Kingmaker.PubSubSystem;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.RuleSystem.Rules.Damage;
+using Kingmaker.UI.SettingsUI;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.ActivatableAbilities;
+using Kingmaker.UnitLogic.Class.LevelUp;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
+using Kingmaker.UnitLogic.FactLogic;
+using Kingmaker.UnitLogic.Parts;
+using Kingmaker.Utility;
+using Kingmaker.View.Animation;
+using Newtonsoft.Json.Linq;
+using TurnBased.Controllers;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// The December 2026 reporter repairs, each on disposable units through the game's own commands and rules. The step's
+    /// "product" invariant is "baseline" (record only) or "candidate" (record and judge), so that one script measures the
+    /// released behavior and the repaired one from the same starting state.
+    /// </summary>
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private const string SpellstrikeReloadType = "KingmakerGunslinger.Firing.RangedSpellstrikeReload";
+        private RepairWatch repairWatch;
+        private readonly List<Action> repairReleases = new List<Action>();
+
+        private bool Candidate => Id("product") == "candidate";
+
+        private void Judge(bool condition, string finding)
+        {
+            if (Candidate) Expect(condition, finding);
+        }
+
+        private void ReleaseReporterRepairs()
+        {
+            if (repairWatch != null) EventBus.Unsubscribe(repairWatch);
+            repairWatch = null;
+            var faults = new List<string>();
+            for (int i = repairReleases.Count - 1; i >= 0; i--)
+                try { repairReleases[i](); } catch (Exception exception) { faults.Add(exception.Message); }
+            repairReleases.Clear();
+            if (faults.Count != 0) throw new InvalidOperationException(string.Join("; ", faults.ToArray()));
+        }
+
+        private sealed class RepairWatch : IGlobalRulebookHandler<RuleAttackWithWeapon>, IGlobalRulebookHandler<RuleDealDamage>,
+            IGlobalRulebookHandler<RuleCastSpell>, IGlobalRulebookHandler<RuleSavingThrow>, IUnitCommandEndHandler
+        {
+            internal UnitEntityData Actor;
+            internal JArray Attacks = new JArray(), Damage = new JArray(), Casts = new JArray(), Saves = new JArray(), Ends = new JArray();
+            internal void Clear()
+            {
+                Attacks = new JArray(); Damage = new JArray(); Casts = new JArray(); Saves = new JArray(); Ends = new JArray();
+            }
+            public void OnEventAboutToTrigger(RuleAttackWithWeapon evt) { }
+            public void OnEventDidTrigger(RuleAttackWithWeapon evt)
+            {
+                if (ReferenceEquals(evt.Initiator, Actor))
+                    Attacks.Add(new JObject { ["weapon"] = evt.Weapon.Blueprint.name, ["target"] = evt.Target.UniqueId,
+                        ["result"] = evt.AttackRoll?.Result.ToString(), ["hit"] = evt.AttackRoll?.IsHit, ["seconds"] = Math.Round(Now(), 2) });
+            }
+            public void OnEventAboutToTrigger(RuleDealDamage evt) { }
+            public void OnEventDidTrigger(RuleDealDamage evt)
+            {
+                if (!ReferenceEquals(evt.Initiator, Actor)) return;
+                Damage.Add(new JObject { ["target"] = evt.Target.UniqueId, ["damage"] = evt.Damage,
+                    ["kind"] = evt.SourceAbility != null ? "spell:" + evt.SourceAbility.name
+                        : evt.AttackRoll?.RuleAttackWithWeapon != null ? "weapon" : "other",
+                    ["packets"] = new JArray(evt.ResultDamage.Select(v => v.Source.GetType().Name + ":" + v.Source.Dice + "+" + v.Source.Bonus + "=" + v.FinalValue)),
+                    ["roll"] = evt.AttackRoll == null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(evt.AttackRoll),
+                    ["seconds"] = Math.Round(Now(), 2) });
+            }
+            public void OnEventAboutToTrigger(RuleCastSpell evt) { }
+            public void OnEventDidTrigger(RuleCastSpell evt)
+            {
+                if (ReferenceEquals(evt.Initiator, Actor))
+                    Casts.Add(new JObject { ["spell"] = evt.Spell.Blueprint.name, ["target"] = evt.SpellTarget?.Unit?.UniqueId,
+                        ["success"] = evt.Success, ["seconds"] = Math.Round(Now(), 2) });
+            }
+            public void OnEventAboutToTrigger(RuleSavingThrow evt) { }
+            public void OnEventDidTrigger(RuleSavingThrow evt)
+            {
+                Saves.Add(new JObject { ["who"] = evt.Initiator.UniqueId, ["type"] = evt.Type.ToString(), ["dc"] = evt.DifficultyClass });
+            }
+            public void HandleUnitCommandDidEnd(UnitCommand command)
+            {
+                if (ReferenceEquals(command.Executor, Actor))
+                    Ends.Add(new JObject { ["command"] = command.GetType().Name + ":" + ((command as UnitUseAbility)?.Spell?.Blueprint.name ?? ""),
+                        ["result"] = command.Result.ToString(), ["acted"] = command.IsActed, ["seconds"] = Math.Round(Now(), 2) });
+            }
+        }
+
+        private void WatchRepairs(UnitEntityData actor)
+        {
+            if (repairWatch == null) EventBus.Subscribe(repairWatch = new RepairWatch());
+            repairWatch.Actor = actor;
+            repairWatch.Clear();
+        }
+
+        private static BlueprintItemWeapon PlainWeapon(WeaponCategory category)
+        {
+            return ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Where(w => w.Category == category && !w.IsNatural &&
+                    (w.Enchantments == null || w.Enchantments.Count == 0) && w.Type != null)
+                .OrderBy(w => w.name.StartsWith("Standard", StringComparison.Ordinal) || w.name.Contains("Standard") ? 0 : 1)
+                .ThenBy(w => w.AssetGuid, StringComparer.Ordinal).First();
+        }
+
+        // ---- repair 1 ----
+
+        private UnitEntityData Archer(out UnitPartMagus part, Vector3 at)
+        {
+            UnitEntityData actor = SpawnFriendly("Spellstrike", at);
+            actor.IsBrainActive = false;
+            actor.Stats.Dexterity.BaseValue = 18;
+            actor.Stats.Intelligence.BaseValue = 20;
+            var gunClass = (BlueprintCharacterClass)Member(ProductStatic(Bootstrap, "GunslingerClass"), "CharacterClass");
+            var magus = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("45a4607686d96a1498891b3286121780");
+            Level(actor, gunClass, null, 1);
+            MethodInfo apply = typeof(LevelUpController).GetMethod("ApplyLevelup", Any);
+            for (int level = 1; level <= 7; level++)
+            {
+                var controller = LevelUpController.StartWithoutAssigningStaticInstance(actor.Descriptor, false, null, null, LevelUpState.CharBuildMode.LevelUp);
+                try
+                {
+                    if (!controller.SelectClass(magus, false) || level == 1 && !controller.AddArchetype(magus.Archetypes.Single(a => a.name == "EldritchArcherArchetype")))
+                        throw new InvalidOperationException("Magus level or Eldritch Archer refused at " + level);
+                    controller.ApplyClassMechanics();
+                    controller.ApplySpellbook();
+                    apply.Invoke(controller, new object[] { actor.Descriptor });
+                }
+                finally { controller.Cancel(); }
+            }
+            part = actor.Get<UnitPartMagus>();
+            if (part == null || !part.EldritchArcher || part.Spellbook == null) throw new InvalidOperationException("no Eldritch Archer");
+            AddFeat(actor, "070f4f07b5164d8a82d647a93539746d"); // Rapid Reload (pistol)
+            actor.Descriptor.ActivatableAbilities.Enumerable.Single(t => t.Blueprint.Buff != null && t.Blueprint.Buff.ComponentsArray
+                .OfType<SetMagusFeatureActive>().Any(c => Member(c, "m_Feature").ToString() == "Spellstrike")).IsOn = true;
+            Activatable(actor, (BlueprintActivatableAbility)Member(ProductStatic(Bootstrap, "PaperCartridgeMode"), "Ability")).IsOn = true;
+            return actor;
+        }
+
+        private static SpellSlot Prepare(Spellbook book, BlueprintAbility spell, int level)
+        {
+            if (!book.IsKnown(spell)) book.AddKnown(level, spell, true);
+            Func<SpellSlot> find = () => book.GetMemorizedSpells(level).FirstOrDefault(s => ReferenceEquals(s.Spell?.Blueprint, spell));
+            if (find() == null)
+            {
+                foreach (SpellSlot slot in book.GetMemorizedSpells(level).ToArray()) book.ForgetMemorized(slot);
+                if (!book.Memorize(new AbilityData(spell, book))) throw new InvalidOperationException("could not prepare " + spell.name);
+            }
+            book.Rest();
+            return find();
+        }
+
+        private static long Reload(string member)
+        {
+            Type type = ProductProbes.Entry().Assembly.GetType(SpellstrikeReloadType, false);
+            return type == null ? -1 : Convert.ToInt64(type.GetProperty(member, Any).GetValue(null, null));
+        }
+
+        private bool ActorSettled(UnitEntityData actor, ref double quietSince)
+        {
+            var shots = Game.Instance.ProjectileController;
+            bool busy = !actor.Commands.Empty || actor.Commands.Queue.Count != 0 || shots.Projectiles
+                .Concat((IEnumerable<Kingmaker.Controllers.Projectiles.Projectile>)Member(shots, "m_NewProjectiles"))
+                .Any(p => ReferenceEquals(p.Launcher, actor));
+            if (busy) quietSince = Now();
+            return Now() - quietSince > 1.5;
+        }
+
+        private sealed class CastTrial
+        {
+            internal string Name;
+            internal BlueprintAbility Spell;
+            internal int Level = 1;
+            internal bool Loaded, Auto = true, Crossbow, Broken;
+            internal int Paper = 5, Natural = 19;
+            internal Func<UnitEntityData, UnitUseAbility, bool> When;
+            internal Action<UnitEntityData, UnitEntityData> Interfere;
+            internal bool Fires = true, Hits = true, Reloads;
+        }
+
+        private IEnumerator<object> ReporterSpellstrike()
+        {
+            Game.Instance.IsPaused = true;
+            Record["clearanceMeters"] = FindProjectileLane(out Vector3 from, out Vector3 to);
+            UnitPartMagus part;
+            UnitEntityData actor = Archer(out part, from);
+            Spellbook book = part.Spellbook;
+            observer.Shooters.Add(actor);
+            var snowball = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("9f10909f0be1f5141bf1c102041f93d9");
+            var ray = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("cdb106d53c65bbc4086183d54c3b97c7");
+            var grasp = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("ab395d2335d3f384e99dddee8562978f");
+            var reload = actor.Descriptor.Abilities.GetAbility((BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility"));
+            var ammo = new AmmunitionScope();
+            repairReleases.Add(ammo.Dispose);
+            ItemEntityWeapon pistol = Equip(actor, Firearm("Pistol"));
+            var crossbow = new ItemEntityWeapon(PlainWeapon(WeaponCategory.LightCrossbow));
+            Func<UnitEntityData, UnitUseAbility, bool> reloading = (u, cast) => u.Commands.Raw.OfType<UnitUseAbility>()
+                .Any(c => !c.IsFinished && c.IsStarted && ReferenceEquals(c.Spell?.Blueprint, reload.Blueprint));
+            var trials = new List<CastTrial>
+            {
+                new CastTrial { Name = "snowball-preloaded", Spell = snowball, Loaded = true },
+                new CastTrial { Name = "snowball-empty", Spell = snowball, Reloads = true },
+                new CastTrial { Name = "ray-preloaded", Spell = ray, Level = 2, Loaded = true },
+                new CastTrial { Name = "ray-empty", Spell = ray, Level = 2, Reloads = true },
+                new CastTrial { Name = "grasp-preloaded", Spell = grasp, Loaded = true },
+                new CastTrial { Name = "grasp-empty", Spell = grasp, Reloads = true },
+                new CastTrial { Name = "snowball-empty-miss", Spell = snowball, Reloads = true, Natural = 2, Hits = false },
+                new CastTrial { Name = "snowball-empty-auto-off", Spell = snowball, Auto = false, Fires = false },
+                new CastTrial { Name = "snowball-empty-no-ammunition", Spell = snowball, Paper = 0, Fires = false },
+                new CastTrial { Name = "snowball-empty-stopped", Spell = snowball, Fires = false, When = reloading,
+                    Interfere = (u, t) => u.Commands.InterruptAll(true) },
+                new CastTrial { Name = "snowball-empty-weapon-changed", Spell = snowball, Fires = false, When = reloading,
+                    Interfere = (u, t) => { u.Body.PrimaryHand.RemoveItem(false); u.Body.PrimaryHand.InsertItem(crossbow); } },
+                new CastTrial { Name = "snowball-crossbow", Spell = snowball, Crossbow = true },
+            };
+            var rows = new JObject();
+            Record["trials"] = rows;
+            WatchRepairs(actor);
+            Game.Instance.IsPaused = false;
+            yield return GameSeconds(0.5);
+            foreach (CastTrial trial in trials)
+            {
+                var row = new JObject();
+                rows[trial.Name] = row;
+                UnitEntityData target = Dummy(actor, to);
+                if (trial.Natural == 2) target.Stats.AC.AddModifier(100, (Kingmaker.Blueprints.GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
+                yield return GameSeconds(0.4);
+                ItemEntityWeapon weapon = trial.Crossbow ? crossbow : pistol;
+                if (!ReferenceEquals(actor.Body.PrimaryHand.MaybeItem, weapon))
+                {
+                    if (actor.Body.PrimaryHand.HasItem) actor.Body.PrimaryHand.RemoveItem(false);
+                    actor.Body.PrimaryHand.InsertItem(weapon);
+                    yield return GameSeconds(1.0);
+                }
+                SetState(pistol, EmptyNormal());
+                ammo.Exactly(0, 0, trial.Loaded ? trial.Paper + 1 : trial.Paper);
+                if (trial.Loaded) row["preload"] = ProductReload(actor, ammo.Powder, ammo.Ball);
+                actor.AutoUseAbility = trial.Auto ? new AbilityData(reload) : null;
+                SpellSlot slot = Prepare(book, trial.Spell, trial.Level);
+                Func<int> slots = () => book.GetMemorizedSpells(trial.Level).Count(s => s.Available);
+                Func<int> paper = () => Game.Instance.Player.Inventory.Count(ammo.Paper);
+                int slotsBefore = slots(), paperBefore = paper();
+                long reloadsBefore = Reload("Reloads"), resumedBefore = Reload("Resumed"), refusedBefore = Reload("RefusedCasts");
+                row["before"] = new JObject { ["weapon"] = FullState(weapon), ["slots"] = slotsBefore, ["paper"] = paperBefore,
+                    ["targetHp"] = target.HPLeft, ["spellstrike"] = (bool)part.Spellstrike.Active, ["canTarget"] = slot.Spell.CanTarget(new TargetWrapper(target)),
+                    ["suitable"] = part.IsSuitableForEldritchArcherSpellStrike(slot.Spell) };
+                actor.CombatState.Cooldown.StandardAction = actor.CombatState.Cooldown.MoveAction = actor.CombatState.Cooldown.SwiftAction = 0f;
+                repairWatch.Clear();
+                QueueNatural(trial.Natural);
+                double start = Now(), quiet = start;
+                var command = new UnitUseAbility(slot.Spell, new TargetWrapper(target));
+                actor.Commands.Run(command);
+                if (trial.Interfere != null)
+                {
+                    bool reached = false;
+                    yield return Until("the reload or the end of the order", () => (reached = trial.When(actor, command)) || Now() - start > 5, 30);
+                    row["interfered"] = reached;
+                    if (reached) trial.Interfere(actor, target);
+                }
+                yield return Until(trial.Name + " to settle", () => ActorSettled(actor, ref quiet) || Now() - start > 25, 90);
+                CancelNatural();
+                row["startedAt"] = Math.Round(start, 2);
+                row["settledAt"] = Math.Round(Now(), 2);
+                row["attacks"] = repairWatch.Attacks;
+                row["casts"] = repairWatch.Casts;
+                row["damage"] = repairWatch.Damage;
+                row["commandEnds"] = repairWatch.Ends;
+                JToken firstHit = repairWatch.Damage.FirstOrDefault();
+                row["firstDamageAfter"] = firstHit == null ? null : (JToken)Math.Round((double)firstHit["seconds"] - start, 2);
+                row["attackCommandEndedAfter"] = repairWatch.Ends.Where(e => ((string)e["command"]).StartsWith("UnitAttack"))
+                    .Select(e => (JToken)Math.Round((double)e["seconds"] - start, 2)).LastOrDefault();
+                int slotsSpent = slotsBefore - slots(), paperSpent = paperBefore - paper();
+                row["slotsSpent"] = slotsSpent;
+                row["paperSpent"] = paperSpent;
+                row["after"] = FullState(weapon);
+                row["reloads"] = Reload("Reloads") - reloadsBefore;
+                row["resumed"] = Reload("Resumed") - resumedBefore;
+                row["refused"] = Reload("RefusedCasts") - refusedBefore;
+                row["pendingSpell"] = PendingSpell(part);
+                int weaponHits = repairWatch.Damage.Count(d => (string)d["kind"] == "weapon");
+                int spellEvents = repairWatch.Damage.Count(d => ((string)d["kind"]).StartsWith("spell:"));
+                row["weaponDamageEvents"] = weaponHits;
+                row["spellDamageEvents"] = spellEvents;
+                string label = trial.Name + ": ";
+                Judge(repairWatch.Attacks.Count == (trial.Fires ? 1 : 0), label + repairWatch.Attacks.Count + " weapon attacks");
+                Judge(slotsSpent == (trial.Fires ? 1 : 0), label + slotsSpent + " slots spent");
+                bool usesPaper = !trial.Crossbow && (trial.Reloads || trial.Interfere != null && paperSpent == 1);
+                Judge(paperSpent == (usesPaper ? 1 : 0), label + paperSpent + " cartridges spent");
+                Judge(weaponHits == (trial.Fires && trial.Hits ? 1 : 0), label + weaponHits + " weapon damage events");
+                Judge(trial.Fires && trial.Hits ? spellEvents >= 1 : trial.Fires || spellEvents == 0, label + spellEvents + " spell damage events");
+                Judge((string)row["pendingSpell"] == "none", label + "a pending spell remains");
+                Judge(!trial.Fires || repairWatch.Attacks.All(a => (string)a["target"] == target.UniqueId), label + "wrong target");
+                if (trial.Interfere != null) Judge((bool)row["interfered"], label + "the reload was never observed, so nothing was interrupted");
+                Unqueue(target);
+                RemoveWitness(target);
+                yield return GameSeconds(6.2);
+            }
+            // The null-ammunition hover: the tooltip of an empty exact firearm.
+            SetState(pistol, EmptyNormal());
+            try
+            {
+                object service = ProductStatic("KingmakerGunslinger.Firearms.FirearmRuntimeState", "Service");
+                var held = new object[] { pistol, null, null };
+                if (!(bool)service.GetType().GetMethod("TryGetExisting", Any).Invoke(service, held)) throw new InvalidOperationException("no state");
+                Record["emptyTooltip"] = (string)Product("KingmakerGunslinger.Firearms.FirearmQualitiesTooltipPatch").GetMethod("Describe", Any)
+                    .Invoke(null, new[] { (object)pistol, held[1] });
+            }
+            catch (Exception exception)
+            {
+                Record["emptyTooltip"] = (exception.InnerException ?? exception).GetType().Name;
+                Judge(false, "the empty firearm's tooltip data threw " + exception.GetType().Name);
+            }
+            foreach (object wait in SpellstrikeTurn(actor, part, pistol, to, snowball, ammo, reload)) yield return wait;
+            Game.Instance.IsPaused = true;
+        }
+
+        private static string PendingSpell(UnitPartMagus part)
+        {
+            foreach (FieldInfo field in typeof(UnitPartMagus).GetFields(Any).Where(f => f.FieldType == typeof(AbilityData)))
+                if (field.GetValue(part) != null) return field.Name + "=" + ((AbilityData)field.GetValue(part)).Blueprint.name;
+            foreach (PropertyInfo property in typeof(UnitPartMagus).GetProperties(Any).Where(p => p.PropertyType == typeof(AbilityData)))
+                if (property.GetValue(part, null) != null) return property.Name;
+            return "none";
+        }
+
+        /// <summary>One empty-pistol cast on the archer's own native turn.</summary>
+        private IEnumerable<object> SpellstrikeTurn(UnitEntityData actor, UnitPartMagus part, ItemEntityWeapon pistol, Vector3 to,
+            BlueprintAbility spell, AmmunitionScope ammo, Ability reload)
+        {
+            var row = new JObject();
+            Record["turnBased"] = row;
+            Game game = Game.Instance;
+            CombatController controller = game.TurnBasedCombatController;
+            var turnMode = SettingsRoot.Instance.EnableTurnBasedMode;
+            bool previous = turnMode.CurrentValue;
+            var anchors = game.Player.Party.ToArray();
+            UnitEntityData target = Dummy(actor, to);
+            var others = game.State.Units.Where(u => u?.View != null && u != actor && u != target && !anchors.Contains(u) &&
+                u.Descriptor.State.IsIgnoredByCombat.Count == 0).ToArray();
+            foreach (UnitEntityData unit in others) unit.Descriptor.State.IsIgnoredByCombat.Retain();
+            var brains = anchors.ToDictionary(u => u, u => u.IsBrainActive);
+            repairReleases.Add(() =>
+            {
+                foreach (UnitEntityData unit in others) unit.Descriptor.State.IsIgnoredByCombat.Release();
+                foreach (var pair in brains) { pair.Key.IsBrainActive = pair.Value; if (pair.Key.IsInCombat) pair.Key.CombatState.LeaveCombat(); }
+                if (actor.IsInCombat) actor.CombatState.LeaveCombat();
+                game.Player.UpdateIsInCombat();
+                turnMode.CurrentValue = previous;
+                controller.Activate();
+            });
+            foreach (UnitEntityData unit in anchors) unit.IsBrainActive = false;
+            if (!ReferenceEquals(actor.Body.PrimaryHand.MaybeItem, pistol))
+            {
+                if (actor.Body.PrimaryHand.HasItem) actor.Body.PrimaryHand.RemoveItem(false);
+                actor.Body.PrimaryHand.InsertItem(pistol);
+            }
+            actor.JoinCombat();
+            target.JoinCombat();
+            game.Player.MainCharacter.Value.JoinCombat();
+            if (!target.Memory.Contains(actor)) target.Memory.Add(actor);
+            if (!actor.Memory.Contains(target)) actor.Memory.Add(target);
+            game.Player.UpdateIsInCombat();
+            turnMode.CurrentValue = true;
+            controller.Activate();
+            SpellSlot slot = null;
+            int phase = 0;
+            TurnController passed = null, mine = null;
+            Func<bool> myTurn = () =>
+            {
+                TurnController turn = controller.CurrentTurn;
+                if (turn?.Unit == null || controller.WaitingForUI.Value || ReferenceEquals(turn, passed) || !turn.Unit.Commands.Empty ||
+                    turn.Unit.Commands.Queue.Count != 0 || turn.Status != TurnController.TurnStatus.Preparing && turn.Status != TurnController.TurnStatus.Acting) return false;
+                if (ReferenceEquals(turn.Unit, actor) && phase > 0) { mine = turn; return true; }
+                if (ReferenceEquals(turn.Unit, actor)) phase++;
+                passed = turn;
+                turn.ForceToEnd(true);
+                return false;
+            };
+            // The first turn only settles equipment and combat entry.
+            yield return Until("the archer's own turn", myTurn, 120);
+            if (mine == null) yield break;
+            SetState(pistol, EmptyNormal());
+            ammo.Exactly(0, 0, 5);
+            actor.AutoUseAbility = new AbilityData(reload);
+            slot = Prepare(part.Spellbook, spell, 1);
+            int slotsBefore = part.Spellbook.GetMemorizedSpells(1).Count(s => s.Available);
+            repairWatch.Clear();
+            QueueNatural(19);
+            row["standardBefore"] = actor.HasStandardAction();
+            double start = Now(), quiet = start;
+            actor.Commands.Run(new UnitUseAbility(slot.Spell, new TargetWrapper(target)));
+            yield return Until("the turn-based cast to settle", () => ActorSettled(actor, ref quiet) || Now() - start > 25, 90);
+            CancelNatural();
+            row["sameTurn"] = ReferenceEquals(controller.CurrentTurn, mine);
+            row["standardAfter"] = actor.HasStandardAction();
+            row["moveAfter"] = actor.HasMoveAction();
+            row["attacks"] = repairWatch.Attacks;
+            row["casts"] = repairWatch.Casts;
+            row["damage"] = repairWatch.Damage;
+            row["commandEnds"] = repairWatch.Ends;
+            row["slotsSpent"] = slotsBefore - part.Spellbook.GetMemorizedSpells(1).Count(s => s.Available);
+            row["paperSpent"] = 5 - game.Player.Inventory.Count(ammo.Paper);
+            row["after"] = FullState(pistol);
+            Judge(repairWatch.Attacks.Count == 1 && (int)row["slotsSpent"] == 1 && (int)row["paperSpent"] == 1 &&
+                repairWatch.Damage.Count(d => (string)d["kind"] == "weapon") == 1, "turn-based: the empty cast did not reload and fire once");
+        }
+
+        // ---- repairs 2 and 5 ----
+
+        private static JObject Modifiers(UnitEntityData unit, ItemEntityWeapon weapon)
+        {
+            var attack = Rulebook.Trigger(new RuleCalculateAttackBonusWithoutTarget(unit, weapon, 0));
+            var stats = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, weapon));
+            return new JObject { ["attack"] = attack.Result, ["damage"] = stats.DamageDescription.Sum(d => d.Bonus),
+                ["edge"] = stats.CriticalEdge, ["damageStat"] = stats.DamageBonusStat?.ToString() };
+        }
+
+        private JObject ModifiersOf(UnitEntityData unit, BlueprintItemWeapon[] weapons)
+        {
+            var row = new JObject();
+            foreach (BlueprintItemWeapon blueprint in weapons)
+            {
+                ItemEntityWeapon weapon = Equip(unit, blueprint);
+                row[blueprint.name] = Modifiers(unit, weapon);
+                unit.Body.PrimaryHand.RemoveItem(false);
+            }
+            return row;
+        }
+
+        private static bool Same(JObject a, JObject b, string weapon) => JToken.DeepEquals(a[weapon], b[weapon]);
+
+        private IEnumerator<object> ReporterModifiers()
+        {
+            Game.Instance.IsPaused = true;
+            UnitEntityData unit = SpawnFriendly("Modifiers", Near(3f, 0f));
+            unit.IsBrainActive = false;
+            unit.Stats.Strength.BaseValue = 14;
+            unit.Stats.Dexterity.BaseValue = 18;
+            Level(unit, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("48ac8db94d5de7645906c7d0ad3bcfbd"), null, 9);
+            unit.Descriptor.AddFact((BlueprintFeature)ProductStatic(Bootstrap, "FirearmProficiency"));
+            foreach (WeaponCategory category in new[] { (WeaponCategory)4934983, (WeaponCategory)4934984, (WeaponCategory)4934985, (WeaponCategory)4934986 })
+                unit.Descriptor.Proficiencies.Add(category);
+            BlueprintItemWeapon pistol = Firearm("Pistol"), musket = Firearm("Musket");
+            BlueprintItemWeapon light = PlainWeapon(WeaponCategory.LightCrossbow), heavy = PlainWeapon(WeaponCategory.HeavyCrossbow);
+            var guns = new[] { pistol, musket };
+            var ranged = new[] { pistol, musket, light, heavy };
+            var training = new JObject();
+            Record["crossbowTraining"] = training;
+            Record["donors"] = new JObject { ["pistol"] = pistol.Category + "/" + pistol.Type.FighterGroup, ["musket"] = musket.Category + "/" + musket.Type.FighterGroup,
+                ["light"] = light.Type.FighterGroup.ToString(), ["heavy"] = heavy.Type.FighterGroup.ToString() };
+            JObject plain = ModifiersOf(unit, ranged);
+            training["none"] = plain;
+            var gloves = new ItemEntityUsable[0];
+            var glove = Kingmaker.Items.ItemsEntityFactory.CreateEntity(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipmentGloves>("c8f949c03b92f714b83edd610f3e9348"));
+            unit.Body.Gloves.InsertItem(glove);
+            training["gloves"] = ModifiersOf(unit, ranged);
+            Feature crossbows = AddFeat(unit, "9cdfc2a236ee6d349ad6d8a2170477d5");
+            JObject both = ModifiersOf(unit, ranged);
+            training["training+gloves"] = both;
+            unit.Body.Gloves.RemoveItem(false);
+            JObject trained = ModifiersOf(unit, ranged);
+            training["training"] = trained;
+            foreach (BlueprintItemWeapon gun in guns)
+                Judge(Same(plain, trained, gun.name) && Same(plain, both, gun.name), gun.name + " still reads Crossbow Training");
+            foreach (BlueprintItemWeapon bow in new[] { light, heavy })
+                Judge((int)trained[bow.name]["attack"] == (int)plain[bow.name]["attack"] + 1 && (int)both[bow.name]["attack"] > (int)trained[bow.name]["attack"],
+                    bow.name + " lost its own Crossbow Training");
+            unit.Descriptor.RemoveFact(crossbows);
+
+            var focusBlueprint = ResourcesLibrary.TryGetBlueprint<BlueprintParametrizedFeature>("1e1f627d26ad36f43bbd26cc2bf8ac7e");
+            var focus = new JObject();
+            Record["weaponFocus"] = focus;
+            Func<FeatureParam, BlueprintItemWeapon[], JObject> with = (param, weapons) =>
+            {
+                Feature feature = unit.Descriptor.Progression.Features.AddFeature(focusBlueprint, null);
+                feature.Param = param;
+                feature.Deactivate();
+                feature.Activate();
+                try { return ModifiersOf(unit, weapons); }
+                finally { unit.Descriptor.RemoveFact(feature); }
+            };
+            foreach (WeaponCategory category in new[] { WeaponCategory.LightCrossbow, WeaponCategory.HeavyCrossbow })
+            {
+                JObject row = with(new FeatureParam(category), ranged);
+                focus[category.ToString()] = row;
+                foreach (BlueprintItemWeapon gun in guns) Judge(Same(plain, row, gun.name), gun.name + " takes Weapon Focus (" + category + ")");
+                string own = category == WeaponCategory.LightCrossbow ? light.name : heavy.name;
+                Judge((int)row[own]["attack"] == (int)plain[own]["attack"] + 1, own + " lost its own Weapon Focus");
+            }
+            JObject pistolFocus = with(PistolFocusParam(), ranged);
+            focus["pistol"] = pistolFocus;
+            Judge((int)pistolFocus[pistol.name]["attack"] == (int)plain[pistol.name]["attack"] + 1, "Weapon Focus (pistol) is not exactly +1");
+            Judge(Same(plain, pistolFocus, light.name) && Same(plain, pistolFocus, heavy.name), "Weapon Focus (pistol) reaches a crossbow");
+
+            // Weapon Focus Plus: one +1 in both directions inside a pairing, none outside it.
+            bool plus = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "WeaponFocusPlus") && Id("groups") == "on";
+            Record["weaponFocusPlus"] = plus;
+            Type integration = ProductProbes.Entry().Assembly.GetType("KingmakerGunslinger.Compatibility.WeaponFocusPlusCompatibility", false);
+            Record["weaponFocusPlusStatus"] = integration == null ? "none" : (string)integration.GetProperty("Status", Any).GetValue(null, null);
+            var pairs = new[]
+            {
+                new[] { (WeaponCategory)4934983, WeaponCategory.Longspear }, new[] { (WeaponCategory)4934984, WeaponCategory.Kukri },
+                new[] { (WeaponCategory)4934985, WeaponCategory.Longsword }, new[] { (WeaponCategory)4934986, WeaponCategory.Greatsword }
+            };
+            var pairRows = new JObject();
+            Record["pairings"] = pairRows;
+            foreach (WeaponCategory[] pair in pairs)
+            {
+                BlueprintItemWeapon own = PlainWeapon(pair[0]), native = PlainWeapon(pair[1]);
+                var weapons = new[] { own, native, light };
+                JObject none = ModifiersOf(unit, weapons), ownFocus = with(new FeatureParam(pair[0]), weapons), nativeFocus = with(new FeatureParam(pair[1]), weapons),
+                    unrelated = with(new FeatureParam(WeaponCategory.Longbow), weapons);
+                pairRows[own.name + "+" + native.name] = new JObject { ["none"] = none, ["ownFocus"] = ownFocus, ["nativeFocus"] = nativeFocus, ["longbowFocus"] = unrelated };
+                Func<JObject, string, int> gain = (row, name) => (int)row[name]["attack"] - (int)none[name]["attack"];
+                int shared = plus ? 1 : 0;
+                Judge(gain(ownFocus, own.name) == 1 && gain(ownFocus, native.name) == shared && gain(nativeFocus, native.name) == 1 &&
+                    gain(nativeFocus, own.name) == shared && gain(ownFocus, light.name) == 0 && gain(unrelated, own.name) == 0,
+                    own.name + " and " + native.name + ": wrong Weapon Focus sharing");
+            }
+            var map = AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name == "WeaponFocusPlus")
+                .Select(a => a.GetType("WeaponFocusPlus.WeaponFocus").GetProperty("WeaponGroupsMap", Any).GetValue(null, null) as Dictionary<string, string>).FirstOrDefault();
+            if (map != null) Record["groupMap"] = new JObject(map.Where(p => p.Key.StartsWith("49349")).Select(p => new JProperty(p.Key, p.Value)));
+
+            var finesse = new JObject();
+            Record["finesseTraining"] = finesse;
+            var selection = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>("b78d146cea711a84598f0acef69462ea");
+            foreach (int category in new[] { 4934983, 4934984 })
+            {
+                BlueprintItemWeapon own = PlainWeapon((WeaponCategory)category);
+                BlueprintFeature[] choices = selection.AllFeatures.Where(f => f.ComponentsArray.Any(c => c.GetType().GetFields(Any)
+                    .Any(x => x.FieldType == typeof(WeaponCategory) && Convert.ToInt32(x.GetValue(c)) == category))).ToArray();
+                var row = new JObject { ["choices"] = new JArray(choices.Select(c => c.Name)), ["before"] = ModifiersOf(unit, new[] { own })[own.name] };
+                finesse[own.name] = row;
+                if (choices.Length == 0) continue;
+                Feature feature = AddFeat(unit, choices[0].AssetGuid);
+                row["after"] = ModifiersOf(unit, new[] { own })[own.name];
+                unit.Descriptor.RemoveFact(feature);
+                Judge(choices.Length == 1 && (string)row["after"]["damageStat"] == "Dexterity", own.name + ": Finesse Training does not give Dexterity to damage");
+            }
+            yield return null;
+        }
+
+        // ---- repairs 3 and 4 ----
+
+        private IEnumerator<object> ReporterPresentation()
+        {
+            Game.Instance.IsPaused = true;
+            Record["locale"] = Kingmaker.Localization.LocalizationManager.CurrentLocale.ToString();
+            var heirlooms = new JArray();
+            Record["heirlooms"] = heirlooms;
+            BlueprintFeatureSelection[] selections = ResourcesLibrary.GetBlueprints<BlueprintFeatureSelection>().ToArray();
+            BlueprintFeature[] nodachi = ResourcesLibrary.GetBlueprints<BlueprintFeature>()
+                .Where(f => f.name.StartsWith("KMG", StringComparison.Ordinal) && f.name.Contains("Heirloom") && f.name.Contains("Nodachi")).ToArray();
+            int offered = 0;
+            foreach (BlueprintFeature feature in nodachi)
+            {
+                BlueprintFeatureSelection[] owners = selections.Where(s => s.AllFeatures != null && s.AllFeatures.Contains(feature)).ToArray();
+                offered += owners.Length;
+                heirlooms.Add(new JObject { ["guid"] = feature.AssetGuid, ["blueprint"] = feature.name, ["name"] = feature.Name, ["icon"] = feature.Icon != null,
+                    ["type"] = feature.GetType().Name, ["offeredBy"] = new JArray(owners.Select(s => s.name)),
+                    ["times"] = owners.Sum(s => s.AllFeatures.Count(f => ReferenceEquals(f, feature))),
+                    ["choices"] = feature is BlueprintFeatureSelection inner ? new JArray(inner.AllFeatures.Select(f => f.name + "|" + f.Name)) : null });
+            }
+            Record["heirloomOffers"] = offered;
+            if (Id("heirloom") == "offered") Judge(offered > 0 && nodachi.All(f => f.Icon != null), "Heirloom Weapon (Nodachi) is not offered");
+            if (Id("heirloom") == "absent") Judge(offered == 0, "Heirloom Weapon (Nodachi) is offered without its provider");
+
+            UnitEntityData unit = Game.Instance.Player.MainCharacter.Value;
+            foreach (int category in new[] { 4934984, 4934985 }) unit.Descriptor.Proficiencies.Add((WeaponCategory)category);
+            var katana = new ItemEntityWeapon(PlainWeapon((WeaponCategory)4934985));
+            var wakizashi = new ItemEntityWeapon(PlainWeapon((WeaponCategory)4934984));
+            HandsEquipmentSet set = unit.Body.CurrentHandsEquipmentSet;
+            if (set.PrimaryHand.HasItem) set.PrimaryHand.RemoveItem(false);
+            if (set.SecondaryHand.HasItem) set.SecondaryHand.RemoveItem(false);
+            Record["katanaDonorStyle"] = katana.Blueprint.VisualParameters.AnimStyle.ToString();
+            var photos = new JArray();
+            Record["photos"] = photos;
+            var stances = new JObject();
+            Record["stances"] = stances;
+            set.PrimaryHand.InsertItem(katana);
+            Game.Instance.IsPaused = false;
+            foreach (string stage in new[] { "alone", "paired", "off-hand-cleared", "paired-again" })
+            {
+                if (stage.StartsWith("paired")) set.SecondaryHand.InsertItem(wakizashi);
+                if (stage == "off-hand-cleared") set.SecondaryHand.RemoveItem(false);
+                yield return GameSeconds(0.5);
+                unit.View.HandsEquipment.UpdateAll();
+                var row = new JObject();
+                stances[stage] = row;
+                row["world"] = katana.GetAnimationStyle(false).ToString();
+                row["preview"] = katana.GetAnimationStyle(true).ToString();
+                row["twoHands"] = katana.HoldInTwoHands;
+                row["viewMain"] = unit.View.HandsEquipment.ActiveMainHandWeaponStyle.ToString();
+                row["viewOff"] = unit.View.HandsEquipment.ActiveOffHandWeaponStyle.ToString();
+                if (stage.StartsWith("paired"))
+                    Judge(katana.GetAnimationStyle(false) == WeaponAnimationStyle.SlashingOneHanded && katana.GetAnimationStyle(true) == WeaponAnimationStyle.SlashingOneHanded,
+                        stage + ": the Katana still uses a two-handed stance");
+                else Judge(katana.GetAnimationStyle(true) == WeaponAnimationStyle.SlashingTwoHanded, stage + ": the lone Katana lost its two-handed preview stance");
+                EventBus.RaiseEvent<IServiceWindowUIHandler>(h => h.HandleOpenInventory());
+                float opened = Time.realtimeSinceStartup;
+                yield return Until("the inventory", () => UnityEngine.Object.FindObjectOfType<Kingmaker.UI.ServiceWindow.Inventory>()?.IsShow == true &&
+                    Time.realtimeSinceStartup - opened > 3f, 30);
+                foreach (object wait in CaptureGc(photos, Id("product") + "-katana-" + stage)) yield return wait;
+                var room = UnityEngine.Object.FindObjectOfType<Kingmaker.UI.ServiceWindow.DollRoom>();
+                if (room?.AvatarHands != null)
+                {
+                    row["dollMain"] = room.AvatarHands.ActiveMainHandWeaponStyle.ToString();
+                    row["dollOff"] = room.AvatarHands.ActiveOffHandWeaponStyle.ToString();
+                }
+                EventBus.RaiseEvent<IServiceWindowUIHandler>(h => h.HandleOpenInventory());
+                opened = Time.realtimeSinceStartup;
+                yield return Until("the inventory to close", () => Time.realtimeSinceStartup - opened > 1.5f, 10);
+            }
+
+            UnitEntityData target = Dummy(unit, unit.Position + unit.OrientationDirection * 1.8f);
+            unit.IsBrainActive = false;
+            yield return GameSeconds(0.5);
+            WatchRepairs(unit);
+            unit.CombatState.Cooldown.StandardAction = unit.CombatState.Cooldown.MoveAction = 0f;
+            var attack = new UnitAttack(target);
+            attack.IgnoreCooldown(null);
+            unit.Commands.Run(attack);
+            double begin = Now();
+            for (int shot = 1; shot <= 3; shot++)
+            {
+                yield return GameSeconds(0.45);
+                foreach (object wait in CaptureGc(photos, Id("product") + "-katana-attack-" + shot)) yield return wait;
+            }
+            yield return Until("the paired attack", () => attack.IsFinished || Now() - begin > 12, 60);
+            Record["pairedAttacks"] = repairWatch.Attacks;
+            Judge(repairWatch.Attacks.Any(a => (string)a["weapon"] == katana.Blueprint.name) &&
+                repairWatch.Attacks.Any(a => (string)a["weapon"] == wakizashi.Blueprint.name), "both hands did not attack");
+            Game.Instance.IsPaused = true;
+        }
+
+        // ---- repair 6 ----
+
+        private IEnumerator<object> ReporterOrdnance()
+        {
+            Game.Instance.IsPaused = true;
+            var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
+            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
+            var resource = (BlueprintAbilityResource)Member(set, "Resource");
+            var toggles = (IDictionary)Member(set, "ConversionToggles");
+            var force = (BlueprintFeature)((IDictionary)Member(set, "ConversionFeatures"))[3];
+            UnitEntityData chemist = PersistentWitness(Near(3f, 0f));
+            chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
+            chemist.Descriptor.Stats.Dexterity.BaseValue = 18;
+            Level(chemist, alchemist, archetype, 8);
+            chemist.Descriptor.AddFact(force);
+            chemist.IsBrainActive = false;
+            chemist.Stats.AdditionalAttackBonus.BaseValue = 100;
+            observer.Shooters.Add(chemist);
+            var focus = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("f864101ab0cdb4b418c7d62d2b24eee5");
+            var feats = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>("247a4068296e8be42890143f451b4b45");
+            Func<UnitEntityData, bool> eligible = u => focus.MeetsPrerequisites(null, u.Descriptor, null);
+            UnitEntityData fighter = SpawnFriendly("Fighter", Near(-4f, 0f));
+            Level(fighter, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("48ac8db94d5de7645906c7d0ad3bcfbd"), null, 8);
+            fighter.IsBrainActive = false;
+            UnitEntityData bomber = SpawnFriendly("Bomber", Near(-4f, 2f));
+            Level(bomber, alchemist, null, 8);
+            bomber.IsBrainActive = false;
+            Record["feat"] = new JObject { ["name"] = focus.Name, ["offered"] = feats.AllFeatures.Count(f => ReferenceEquals(f, focus)),
+                ["gunChemist"] = eligible(chemist), ["bombAlchemist"] = eligible(bomber), ["fighter"] = eligible(fighter),
+                ["prerequisites"] = new JArray(focus.ComponentsArray.OfType<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteFeature>().Select(p => p.Feature?.name + ":" + p.Group)) };
+            Judge(eligible(chemist) && eligible(bomber) && !eligible(fighter), "Ability Focus (Bombs) eligibility is wrong");
+
+            var ammo = new AmmunitionScope();
+            repairReleases.Add(ammo.Dispose);
+            ammo.Exactly(60, 60, 0);
+            ItemEntityWeapon pistol = new ItemEntityWeapon(Firearm("Pistol"));
+            chemist.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(pistol);
+            chemist.Body.CurrentHandEquipmentSetIndex = 0;
+            ActivatableAbility intent = Toggle(chemist), forceToggle = Owned(chemist, (BlueprintActivatableAbility)toggles[3]);
+            Game.Instance.IsPaused = false;
+            var shots = new JObject();
+            Record["shots"] = shots;
+            UnitEntityData warmup = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 6f + new Vector3(0f, 0f, 4f));
+            yield return GameSeconds(0.3);
+            intent.IsOn = false;
+            ProductReload(chemist, ammo.Powder, ammo.Ball);
+            foreach (object wait in FireHeld(chemist, warmup, shots, "warmup")) yield return wait;
+            yield return GameSeconds(6.5);
+            WatchRepairs(chemist);
+            Func<string, ItemEntity> gear = guid => Kingmaker.Items.ItemsEntityFactory.CreateEntity(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipment>(guid));
+            // name, feat, worn when infused, worn when fired, force, expected DC, dice, separate direct damage
+            var cases = new[]
+            {
+                new { Name = "plain", Feat = false, Item = (string)null, Off = false, Force = true, Dc = 18, Dice = 4, Direct = 0 },
+                new { Name = "ability-focus", Feat = true, Item = (string)null, Off = false, Force = true, Dc = 20, Dice = 4, Direct = 0 },
+                new { Name = "gloves", Feat = false, Item = "7cd1af0658cea0348b9ee109b8a36f24", Off = false, Force = true, Dc = 20, Dice = 4, Direct = 0 },
+                new { Name = "gloves+feat", Feat = true, Item = "7cd1af0658cea0348b9ee109b8a36f24", Off = false, Force = true, Dc = 22, Dice = 4, Direct = 0 },
+                new { Name = "gloves-removed-before-firing", Feat = false, Item = "7cd1af0658cea0348b9ee109b8a36f24", Off = true, Force = true, Dc = 20, Dice = 4, Direct = 0 },
+                new { Name = "acerbic-ring", Feat = false, Item = "1f34a6b309907a44681c689709976bff", Off = false, Force = false, Dc = 18, Dice = 5, Direct = 0 },
+                new { Name = "explosion-ring", Feat = false, Item = "a4aa862b9e7771d4fae3402aa905ae3b", Off = false, Force = false, Dc = 18, Dice = 4, Direct = 12 },
+                new { Name = "plain-after", Feat = false, Item = (string)null, Off = false, Force = false, Dc = 18, Dice = 4, Direct = 0 }
+            };
+            foreach (var test in cases)
+            {
+                UnitEntityData target = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 5f);
+                target.Descriptor.Stats.Dexterity.BaseValue = 1;
+                yield return GameSeconds(0.3);
+                Feature feat = test.Feat ? AddFeat(chemist, focus.AssetGuid) : null;
+                ItemEntity item = test.Item == null ? null : gear(test.Item);
+                ItemSlot slot = item == null ? null : item is ItemEntity && item.Blueprint is BlueprintItemEquipmentGloves ? (ItemSlot)chemist.Body.Gloves : chemist.Body.Ring1;
+                if (item != null) slot.InsertItem(item);
+                JObject shot = null;
+                for (int attempt = 1; attempt <= 3; attempt++)
+                {
+                    if ((int)FullState(pistol)["loadedRounds"] > 0) SetState(pistol, EmptyNormal());
+                    chemist.Descriptor.Resources.Restore(resource);
+                    forceToggle.IsOn = test.Force;
+                    intent.IsOn = true;
+                    int uses = Uses(chemist);
+                    if (item != null && !slot.HasItem) slot.InsertItem(item);
+                    JObject reload = ProductReload(chemist, ammo.Powder, ammo.Ball);
+                    JObject layer = ItemProof(pistol);
+                    if (test.Off) slot.RemoveItem(false);
+                    repairWatch.Clear();
+                    foreach (object wait in FireHeld(chemist, target, shots, test.Name)) yield return wait;
+                    shot = (JObject)shots[test.Name];
+                    shot["reload"] = reload["status"];
+                    shot["usesSpent"] = uses - Uses(chemist);
+                    shot["layer"] = layer;
+                    shot["saves"] = repairWatch.Saves;
+                    shot["packets"] = repairWatch.Damage;
+                    if ((int)shot["deliveriesDelta"] == 1) break;
+                    yield return GameSeconds(6.5);
+                }
+                string record = (string)shot["layer"]["record"] ?? "";
+                string delivery = (string)shot["lastDelivery"] ?? "";
+                int direct = ((JArray)shot["packets"]).Count(p => ((JArray)p["packets"]).Any(x => ((string)x).StartsWith("ForceDamage:0d6") || ((string)x).StartsWith("ForceDamage") && ((string)x).EndsWith("=" + test.Direct)));
+                Judge((int)shot["deliveriesDelta"] == 1 && (int)shot["usesSpent"] == 1, test.Name + ": not exactly one delivery for one use");
+                Judge(record.Contains("dc=" + test.Dc) || record.Contains("saveDc=" + test.Dc) || record.Contains("DC " + test.Dc), test.Name + ": record " + record);
+                if (test.Force) Judge(((JArray)shot["saves"]).Any(s => (int)s["dc"] == test.Dc), test.Name + ": no actual save at DC " + test.Dc);
+                Judge(delivery.Contains(test.Dice + "d" + (test.Force ? 4 : 6)) || delivery.Contains("dice=" + test.Dice), test.Name + ": delivery " + delivery);
+                if (Candidate) Judge(delivery.Contains(";gear=" + test.Direct + ";") || test.Direct > 0 && delivery.Contains(";gear=") && !delivery.Contains(";gear=0;"), test.Name + ": direct gear damage in " + delivery);
+                if (item != null && slot.HasItem) slot.RemoveItem(false);
+                if (feat != null) chemist.Descriptor.RemoveFact(feat);
+                RemoveWitness(target);
+                for (int frame = 0; frame < 5; frame++) yield return null;
+                yield return GameSeconds(6.5);
+            }
+            Game.Instance.IsPaused = true;
+        }
+    }
+}
