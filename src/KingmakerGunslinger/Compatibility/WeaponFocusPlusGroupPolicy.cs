@@ -71,19 +71,20 @@ namespace KingmakerGunslinger.Compatibility
         }
 
         /// <summary>
-        /// Which of the character's copies of one feat applies to the wielded weapon, when several of them cover it. Before
-        /// these weapons had a group, a player could take the same feat for one of them and for another weapon of that
-        /// group. The feat still counts once: the copy for the exact weapon, else one for a weapon the game itself has.
-        /// Returns -1 when no added weapon is involved, so Weapon Focus Plus's own behaviour is left alone.
+        /// Whether one of the character's copies of a feat applies to the wielded weapon, when several of them cover it.
+        /// Before these weapons had a group, a player could take the same feat for one of them and for another weapon of that
+        /// group; it still counts once. An added weapon takes the copy for exactly that weapon, else one for a weapon the
+        /// game itself has. On a native weapon only the added weapons' copies give way, so what Weapon Focus Plus does with
+        /// native weapons alone never changes.
         /// </summary>
-        internal static int Applying(IList<string> covering, string weapon, ICollection<string> added)
+        internal static bool Applies(IList<string> covering, int copy, string weapon, ICollection<string> added)
         {
-            if (covering == null || covering.Count < 2 || !added.Contains(weapon) && !covering.Any(added.Contains)) return -1;
-            int exact = covering.IndexOf(weapon);
-            if (exact >= 0) return exact;
-            for (int index = 0; index < covering.Count; index++)
-                if (!added.Contains(covering[index])) return index;
-            return 0;
+            if (covering == null || copy < 0 || covering.Count < 2) return true;
+            if (!added.Contains(weapon) && !added.Contains(covering[copy])) return true;
+            int applying = covering.IndexOf(weapon);
+            for (int index = 0; applying < 0 && index < covering.Count; index++)
+                if (!added.Contains(covering[index])) applying = index;
+            return copy == Math.Max(applying, 0);
         }
 
         /// <summary>Takes back exactly the additions that still hold the value this mod wrote.</summary>
