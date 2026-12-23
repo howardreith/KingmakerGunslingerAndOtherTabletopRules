@@ -2044,6 +2044,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("eastern-weapons.original-asset-pipeline", EasternWeaponFoundationTests.OriginalAssetPipelineIsExactAndFailSafe),
             Case("eastern-weapons.combat-scenario-contract", EasternWeaponFoundationTests.CombatScenarioUsesLiveRulesAndCleansUp),
             Case("eastern-weapons.arms-armor-grip-bridge", EasternWeaponFoundationTests.ArmsArmorGripBridgeIsExactAndOptional),
+            Case("eastern-weapons.arms-armor-single-penalty", EasternWeaponFoundationTests.ArmsArmorPenaltyIsNeverDoubled),
             Case("eastern-weapons.cotw-focused-weapon", EasternWeaponFoundationTests.CallOfTheWildFocusedWeaponIsExactAndOptional),
             Case("eastern-favored.nodachi-late-policy", EasternFavoredCompatibilityTests.NodachiValueAndLateMartialPolicyAreExact),
             Case("eastern-favored.martial-fact-shapes", EasternFavoredCompatibilityTests.LateMartialPolicyPreservesNativeFactShapes),

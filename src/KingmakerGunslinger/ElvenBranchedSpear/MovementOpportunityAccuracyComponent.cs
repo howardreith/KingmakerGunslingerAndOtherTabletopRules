@@ -94,7 +94,9 @@ namespace KingmakerGunslinger.ElvenBranchedSpear
                 !ElvenBranchedSpearCategoryRuntime.Owns(
                     evt.Weapon.Blueprint.Type.Category) ||
                 evt.Initiator.Descriptor.Proficiencies.Contains(
-                    ElvenBranchedSpearCategoryRuntime.Category))
+                    ElvenBranchedSpearCategoryRuntime.Category) ||
+                Compatibility.EasternWeaponArmsArmorCompatibility
+                    .AppliesOwnPenalty(evt.Initiator, evt.Weapon))
                 return;
             evt.SetAttackBonusPenalty(evt.AttackBonusPenalty + 4);
         }
