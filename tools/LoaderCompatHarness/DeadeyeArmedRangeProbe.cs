@@ -1,0 +1,475 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Items.Weapons;
+using Kingmaker.Blueprints.Root;
+using Kingmaker.Controllers.Clicks.Handlers;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Enums;
+using Kingmaker.Items;
+using Kingmaker.TurnBasedMode;
+using Kingmaker.UI.SettingsUI;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.Utility;
+using Kingmaker.View;
+using Kingmaker.Visual.FogOfWar;
+using Newtonsoft.Json.Linq;
+using TurnBased.Controllers;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    // Armed Deadeye reach: matched unarmed and armed orders through the turn's own hover prediction and the native desktop
+    // click. The registered ability arms the shot on the actor's own turn. No cooldown is cleared and no attack is forced;
+    // only the natural d20 is fixed. With "mode" = "baseline" the same cases are recorded without the repaired expectations.
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private sealed class ReachCase
+        {
+            internal string Name, Weapon = "Pistol";
+            internal double? CenterFeet, EdgeFeet;
+            internal bool Armed, LastGrit, InPlace, Blocked, HoverOnly;
+            internal int Natural = 10;
+        }
+
+        private double reachLaneMeters;
+
+        private bool ReachLane(out Vector3 target, out Vector3 away)
+        {
+            Vector3 main = Game.Instance.Player.MainCharacter.Value.Position;
+            var units = Game.Instance.State.Units.Where(unit => unit?.View != null).ToArray();
+            foreach (float length in new[] { 21f, 15f, 11f })
+                foreach (float offset in new[] { 5f, 7f, 9f })
+                    for (int sector = 0; sector < 16; sector++)
+                    {
+                        float angle = sector * Mathf.PI / 8f;
+                        Vector3 spot = ObstacleAnalyzer.GetNearestNode(main + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * offset).clampedPosition;
+                        if (!ObstacleAnalyzer.IsPointInsideNavMesh(spot) || units.Any(unit => unit.DistanceTo(spot) < 4f)) continue;
+                        for (int heading = 0; heading < 24; heading++)
+                        {
+                            float turn = heading * Mathf.PI / 12f;
+                            Vector3 direction = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
+                            Vector3 end = spot + direction * length, reached = ObstacleAnalyzer.TraceAlongNavmesh(spot, end);
+                            if (new Vector2(reached.x - end.x, reached.z - end.z).magnitude > 0.05f ||
+                                LineOfSightGeometry.Instance.HasObstacle(reached, spot) || LineOfSightGeometry.Instance.HasObstacle(spot, reached)) continue;
+                            // Nobody stands on the firing line or the walk.
+                            if (Enumerable.Range(0, 12).Any(step => units.Any(unit => unit.DistanceTo(Vector3.Lerp(spot, reached, step / 11f)) < 2f))) continue;
+                            target = spot;
+                            away = direction;
+                            reachLaneMeters = length;
+                            return true;
+                        }
+                    }
+            target = away = Vector3.zero;
+            return false;
+        }
+
+        private static Vector3? ReachBlockedSpot(Vector3 target)
+        {
+            foreach (float distance in new[] { 9f, 8f, 10f })
+                for (int heading = 0; heading < 48; heading++)
+                {
+                    float turn = heading * Mathf.PI / 24f;
+                    Vector3 raw = target + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * distance;
+                    Vector3 spot = ObstacleAnalyzer.GetNearestNode(raw).clampedPosition;
+                    if (ObstacleAnalyzer.IsPointInsideNavMesh(spot) && new Vector2(raw.x - spot.x, raw.z - spot.z).magnitude < 0.4f &&
+                        Math.Abs(spot.y - target.y) < 1f && LineOfSightGeometry.Instance.HasObstacle(spot, target) &&
+                        !Game.Instance.State.Units.Any(unit => unit?.View != null && unit.DistanceTo(spot) < 1.5f)) return spot;
+                }
+            return null;
+        }
+
+        private static JObject ReachStates(TurnController turn)
+        {
+            JObject row = States(turn);
+            row["approachRadiusMeters"] = turn.ActionsStates.ApproachRadius;
+            row["outOfRange"] = turn.ActionsStates.IsOutOfRange;
+            row["overused"] = turn.ActionsStates.Overused;
+            row["predictsMovement"] = turn.ActionsStates.IsMove();
+            row["predictsAttack"] = turn.ActionsStates.IsAttack();
+            row["standardMovement"] = turn.ActionsStates.Standard.MovementActivityStatePredicted?.ToString();
+            row["standardAttack"] = turn.ActionsStates.Standard.AttackActivityStatePredicted?.ToString();
+            row["moveMovement"] = turn.ActionsStates.Move.MovementActivityStatePredicted?.ToString();
+            row["moveAttack"] = turn.ActionsStates.Move.AttackActivityStatePredicted?.ToString();
+            return row;
+        }
+
+        private static double ReachFeet(Vector3 a, Vector3 b) => Math.Round(new Vector2(a.x - b.x, a.z - b.z).magnitude * FeetPerMeter, 3);
+
+        private static JObject ReachPath(UnitEntityData actor)
+        {
+            var path = PathVisualizer.Instance.CurrentPathForUnit(actor.View);
+            var points = path?.vectorPath;
+            double feet = 0d;
+            for (int index = 1; points != null && index < points.Count; index++) feet += ReachFeet(points[index - 1], points[index]);
+            return new JObject { ["present"] = points != null, ["points"] = points == null ? 0 : points.Count, ["feet"] = Math.Round(feet, 2) };
+        }
+
+        private ItemEntityWeapon ReachWeapon(UnitEntityData actor, string kind)
+        {
+            ItemEntityWeapon main = Equip(actor, kind == "Crossbow" ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid)
+                : Firearm(kind == "Dual" ? "Pistol" : kind));
+            if (kind == "Dual") actor.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(Firearm("Pistol")));
+            foreach (ItemEntityWeapon item in new[] { main, actor.Body.SecondaryHand.MaybeWeapon })
+                if (item != null && kind != "Crossbow") SetRounds(item, true);
+            actor.View.HandsEquipment.UpdateAll();
+            actor.View.HandsEquipment.ForceSwitch(true);
+            return main;
+        }
+
+        private static JToken ReachRounds(ItemEntityWeapon item)
+        {
+            if (item == null) return null;
+            object service = ProductStatic("KingmakerGunslinger.Firearms.FirearmRuntimeState", "Service");
+            var arguments = new object[] { item, null, null };
+            MethodInfo read = service.GetType().GetMethods(Any).Single(method => method.Name == "TryGetExisting" && method.GetParameters().Length == 3);
+            if (!(bool)read.Invoke(service, arguments)) return "unread";
+            object repository = Member(arguments[1], "State");
+            return (bool)Member(repository, "IsEmpty") ? "empty" : "loaded";
+        }
+
+        private JArray ReachBonuses(Kingmaker.RuleSystem.Rules.RuleAttackRoll roll)
+        {
+            return new JArray((roll.AttackBonusRule?.BonusSources ?? new List<Kingmaker.RuleSystem.Rules.BonusSource>())
+                .Select(source => new JObject { ["bonus"] = source.Bonus, ["source"] = source.Source == null ? null : source.Source.Name,
+                    ["blueprint"] = source.Source?.Blueprint?.name }));
+        }
+
+        /// <summary>One order: arm on the turn, hover, click, and everything up to the end of the command.</summary>
+        private IEnumerable<object> ReachOrder(ReachCase test, UnitEntityData actor, UnitEntityData target, TurnController turn, JObject row)
+        {
+            BlueprintAbility ability = Blueprint<BlueprintAbility>("ability");
+            BlueprintBuff armed = Blueprint<BlueprintBuff>("buff");
+            BlueprintAbilityResource grit = Blueprint<BlueprintAbilityResource>("grit");
+            double meters = actor.DistanceTo(target);
+            row["range"] = ShotGeometry.Measure(actor, target, meters);
+            row["centerMetersUnrounded"] = meters;
+            row["lineOfSightBlocked"] = LineOfSightGeometry.Instance.HasObstacle(actor.Position, target.Position);
+            row["armedBeforeTurnOrders"] = LiveDeadeye(actor, armed).Length;
+            if (turn != null) row["statesBefore"] = States(turn);
+            if (test.Armed)
+            {
+                actor.Descriptor.Resources.Restore(grit, 100);
+                if (test.LastGrit) actor.Descriptor.Resources.Spend(grit, Grit(actor) - 1);
+                var arming = new JObject { ["gritBefore"] = Grit(actor) };
+                row["arming"] = arming;
+                var data = new AbilityData(actor.Descriptor.Abilities.GetAbility(ability));
+                arming["available"] = data.IsAvailable;
+                arming["type"] = data.ActionType.ToString();
+                var command = new UnitUseAbility(data, new TargetWrapper(actor));
+                actor.Commands.Run(command);
+                yield return Finished(command);
+                arming.Merge(Used(command));
+                arming["gritAfter"] = Grit(actor);
+                arming["buff"] = SnapshotDeadeye(actor, armed);
+                if (turn != null) arming["statesAfter"] = States(turn);
+            }
+            int gritBefore = Grit(actor);
+            var buff = LiveDeadeye(actor, armed).FirstOrDefault();
+            row["armedBeforeOrder"] = buff != null;
+            Vector3 start = actor.Position;
+            if (turn != null)
+            {
+                row["hover"] = R6NativeHoverPrediction(actor, target, turn);
+                row["hover"]["states"] = ReachStates(turn);
+                row["hover"]["path"] = ReachPath(actor);
+                row["hover"]["cursorAttackCount"] = UnitAttack.EstimateFullAttacks(actor);
+                row["hover"]["gritAndBuffUnchanged"] = Grit(actor) == gritBefore && ReferenceEquals(LiveDeadeye(actor, armed).FirstOrDefault(), buff);
+            }
+            if (test.HoverOnly) yield break;
+            row["roundsBefore"] = new JArray(ReachRounds(actor.Body.PrimaryHand.MaybeWeapon), ReachRounds(actor.Body.SecondaryHand.MaybeWeapon));
+            Game.Instance.UI.SelectionManager.SelectUnit(actor.View, true, false, false);
+            int rolls = observer.Shots.Count;
+            if (test.Weapon != "Crossbow") QueueNatural(test.Natural);
+            row["clickHandled"] = new ClickUnitHandler().OnClick(target.View.gameObject, target.Position, 0);
+            UnitAttack attack = actor.Commands.Raw.Concat(actor.Commands.Queue).OfType<UnitAttack>().FirstOrDefault(c => c != null && !c.IsFinished);
+            row["attackOrdered"] = attack != null;
+            if (attack != null)
+            {
+                row["orderApproachRadiusMeters"] = attack.ApproachRadius;
+                row["orderReachEdgeFeet"] = Math.Round((attack.ApproachRadius - actor.View.Corpulence - target.View.Corpulence) * FeetPerMeter, 3);
+                row["orderShouldApproach"] = attack.ShouldUnitApproach;
+                float began = Time.realtimeSinceStartup;
+                bool real = turn == null;
+                yield return Until("reach order " + test.Name, () => attack.IsFinished || Time.realtimeSinceStartup > began + 14f ||
+                    real && observer.Shots.Count > rolls, 40);
+                row["commandResult"] = attack.Result.ToString();
+                row["isFullAttack"] = attack.IsFullAttack;
+                row["plannedAttacks"] = attack.AllAttacks.Count;
+                if (!attack.IsFinished && !real) attack.Interrupt();
+            }
+            CancelNatural();
+            yield return GameSeconds(0.2);
+            var shots = observer.Shots.Skip(rolls).ToArray();
+            row["rolls"] = new JArray(shots.Select(shot =>
+            {
+                JObject copy = (JObject)shot.Value.DeepClone();
+                copy["rollIsTheCommandsOwn"] = attack != null && shot.Key.RuleAttackWithWeapon != null &&
+                    (shots.Length > 1 || ReferenceEquals(attack.LastAttackRule, shot.Key.RuleAttackWithWeapon));
+                copy["bonusSources"] = ReachBonuses(shot.Key);
+                return copy;
+            }));
+            if (shots.Length > 0)
+            {
+                JToken at = shots[0].Value["rangeGeometry"]["shooterPositionMeters"];
+                row["movedFeetBeforeFirstRoll"] = ReachFeet(start, new Vector3((float)at[0], 0f, (float)at[2]));
+            }
+            row["movedFeetTotal"] = ReachFeet(start, actor.Position);
+            row["armedAfterOrder"] = LiveDeadeye(actor, armed).Length;
+            row["gritDuringOrder"] = Grit(actor) - gritBefore;
+            row["roundsAfter"] = new JArray(ReachRounds(actor.Body.PrimaryHand.MaybeWeapon), ReachRounds(actor.Body.SecondaryHand.MaybeWeapon));
+            if (turn != null && Game.Instance.TurnBasedCombatController.CurrentTurn == turn) row["statesAfter"] = States(turn);
+        }
+
+        /// <summary>The start radius the native command computes for each held weapon while the same armed state is live.</summary>
+        private JObject ReachTable(UnitEntityData actor, UnitEntityData target)
+        {
+            var table = new JObject();
+            foreach (string kind in new[] { "Pistol", "Musket", "Blunderbuss", "Crossbow", "EmptyPistol", "WreckedPistol", "Dual" })
+            {
+                ItemEntityWeapon weapon = ReachWeapon(actor, kind == "EmptyPistol" || kind == "WreckedPistol" ? "Pistol" : kind);
+                if (kind == "EmptyPistol") SetRounds(weapon, false);
+                if (kind == "WreckedPistol") SetReachCondition(weapon, "Wrecked");
+                var attack = new UnitAttack(target);
+                attack.Init(actor);
+                table[kind] = Math.Round((attack.ApproachRadius - actor.View.Corpulence - target.View.Corpulence) * FeetPerMeter, 3);
+            }
+            return table;
+        }
+
+        private static void SetReachCondition(ItemEntityWeapon weapon, string condition)
+        {
+            Type stateType = Product("KingmakerGunslinger.Firearms.FirearmState");
+            object lead = ProductStatic("KingmakerGunslinger.Firearms.FirearmStateTokenCatalog", "DiagnosticLeadBall");
+            object value = Enum.Parse(Product("KingmakerGunslinger.Firearms.FirearmCondition"), condition);
+            object schema = stateType.GetField("CurrentSchemaVersion", Any).GetValue(null);
+            object state = stateType.GetConstructors(Any).Single(constructor => constructor.GetParameters().Length == 4).Invoke(new[] { schema, 1, lead, value });
+            object service = ProductStatic("KingmakerGunslinger.Firearms.FirearmRuntimeState", "Service");
+            service.GetType().GetMethods(Any).Single(method => method.Name == "Set" && method.GetParameters().Length == 2)
+                .Invoke(service, new[] { (object)weapon, state });
+        }
+
+        private IEnumerator<object> DeadeyeArmedRange()
+        {
+            Game game = Game.Instance;
+            CombatController controller = game.TurnBasedCombatController;
+            bool wasEnabled = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue, repaired = Id("mode") == "repaired";
+            BlueprintBuff armed = Blueprint<BlueprintBuff>("buff");
+            Watch(armed);
+            observer.ArmedState = armed;
+            game.IsPaused = true;
+            var silenced = SilenceOthers();
+            if (!ReachLane(out Vector3 spot, out Vector3 away)) throw new InvalidOperationException("The fixture has no clear firing lane.");
+            Record["mode"] = Id("mode");
+            Record["laneMeters"] = reachLaneMeters;
+            UnitEntityData actor = Gunslinger("ReachGunslinger", spot + away * 10f, 1, 20), target = SpawnHostile(actor, spot);
+            UnitEntityData main = game.Player.MainCharacter.Value;
+            actor.IsBrainActive = target.IsBrainActive = false;
+            target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+            target.Descriptor.Stats.Dexterity.BaseValue = 10;
+            target.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
+            target.Descriptor.Stats.AC.AddModifier(8, (GameLogicComponent)null, ModifierDescriptor.NaturalArmor);
+            observer.Shooters.Add(actor);
+            ReachWeapon(actor, "Pistol");
+            Record["fixture"] = new JObject
+            {
+                ["weapon"] = Firearm("Pistol").AssetGuid, ["cartridge"] = "one prepared lead ball per loaded pistol; automatic reload off",
+                ["targetOrdinaryAc"] = target.Stats.AC.ModifiedValue, ["targetTouchAc"] = target.Stats.AC.Touch,
+                ["baseAttackBonus"] = actor.Stats.BaseAttackBonus.ModifiedValue, ["routes"] = "registered Deadeye ability, native hover prediction, native click"
+            };
+            Vector3? blocked = ReachBlockedSpot(spot);
+            var rows = new JObject();
+            Record["cases"] = rows;
+            var cases = new List<ReachCase>
+            {
+                new ReachCase { Name = "off-23-center", CenterFeet = 23d },
+                new ReachCase { Name = "armed-23-center", CenterFeet = 23d, Armed = true },
+                new ReachCase { Name = "off-23-edge", EdgeFeet = 23d },
+                new ReachCase { Name = "armed-23-edge", EdgeFeet = 23d, Armed = true },
+                new ReachCase { Name = "off-30-edge", EdgeFeet = 30d },
+                new ReachCase { Name = "armed-30-edge-last-grit", EdgeFeet = 30d, Armed = true, LastGrit = true },
+                new ReachCase { Name = "second-order-from-30", InPlace = true },
+                new ReachCase { Name = "armed-15-edge", EdgeFeet = 15d, Armed = true },
+                new ReachCase { Name = "armed-39.9-edge-miss", EdgeFeet = 39.9d, Armed = true, Natural = 3 },
+                new ReachCase { Name = "armed-45-edge", EdgeFeet = 45d, Armed = true },
+                new ReachCase { Name = "armed-30-hover-only", EdgeFeet = 30d, Armed = true, HoverOnly = true },
+                new ReachCase { Name = "after-expiry-30", InPlace = true },
+                new ReachCase { Name = "dual-armed-30-edge", Weapon = "Dual", EdgeFeet = 30d, Armed = true },
+                new ReachCase { Name = "dual-armed-15-edge", Weapon = "Dual", EdgeFeet = 15d, Armed = true },
+                new ReachCase { Name = "musket-armed-60-edge", Weapon = "Musket", EdgeFeet = 60d, Armed = true }
+            };
+            if (blocked.HasValue) cases.Add(new ReachCase { Name = "armed-blocked-sight", Blocked = true, Armed = true });
+            else findings.Add("the fixture has no blocked firing line near 30 ft");
+            float radii = actor.View.Corpulence + target.View.Corpulence;
+            try
+            {
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
+                controller.Activate();
+                Fight(actor, target);
+                actor.Memory.Add(target).Visible = true;
+                target.Memory.Add(actor).Visible = true;
+                main.JoinCombat();
+                if (!target.Memory.Contains(main)) target.Memory.Add(main);
+                game.Player.UpdateIsInCombat();
+                yield return GameSeconds(0.3);
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
+                controller.Activate();
+                yield return Until("turn-based combat", () => CombatController.IsInTurnBasedCombat() && controller.CurrentTurn != null, 15);
+                TurnController previous = null;
+                foreach (ReachCase test in cases)
+                {
+                    var row = new JObject();
+                    rows[test.Name] = row;
+                    double center = test.CenterFeet ?? (test.EdgeFeet ?? 0d) + radii * FeetPerMeter;
+                    if (!test.InPlace && !test.Blocked && center / FeetPerMeter > reachLaneMeters)
+                    {
+                        findings.Add(test.Name + ": the fixture lane is too short");
+                        continue;
+                    }
+                    if (previous != null && controller.CurrentTurn == previous)
+                    {
+                        previous.OnHoverObjectChanged(target.View.gameObject, null);
+                        previous.ForceToEnd(true);
+                        yield return Until("the previous turn to end", () => controller.CurrentTurn != previous, 15);
+                    }
+                    // Placement and equipment change between turns, never inside the measured one.
+                    actor.Commands.InterruptAll(true);
+                    if (!test.InPlace)
+                    {
+                        Vector3 place = test.Blocked ? blocked.Value : spot + away * (float)(center / FeetPerMeter);
+                        actor.Translocate(ObstacleAnalyzer.GetNearestNode(place).clampedPosition, null);
+                        ReachWeapon(actor, test.Weapon);
+                    }
+                    else foreach (ItemEntityWeapon item in new[] { actor.Body.PrimaryHand.MaybeWeapon }) SetRounds(item, true);
+                    target.Descriptor.Damage = 0;
+                    foreach (object wait in WaitWitnessTurn(actor, controller, row, "turnsBefore", previous)) yield return wait;
+                    if (!WitnessTurnReady(actor, controller) || controller.CurrentTurn == previous)
+                    {
+                        findings.Add(test.Name + ": the actor never got a usable turn");
+                        yield break;
+                    }
+                    previous = controller.CurrentTurn;
+                    foreach (object wait in ReachOrder(test, actor, target, previous, row)) yield return wait;
+                }
+
+                // One armed state, every held weapon: which start radius would the native command use?
+                if (controller.CurrentTurn == previous) previous.ForceToEnd(true);
+                actor.Translocate(ObstacleAnalyzer.GetNearestNode(spot + away * 9f).clampedPosition, null);
+                ReachWeapon(actor, "Pistol");
+                var radiusRow = new JObject();
+                Record["startReachEdgeFeet"] = radiusRow;
+                foreach (object wait in WaitWitnessTurn(actor, controller, radiusRow, "turnsBefore", previous)) yield return wait;
+                previous = controller.CurrentTurn;
+                radiusRow["off"] = ReachTable(actor, target);
+                ReachWeapon(actor, "Pistol");
+                actor.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
+                var use = new UnitUseAbility(new AbilityData(actor.Descriptor.Abilities.GetAbility(Blueprint<BlueprintAbility>("ability"))), new TargetWrapper(actor));
+                actor.Commands.Run(use);
+                yield return Finished(use);
+                radiusRow["armedLive"] = LiveDeadeye(actor, armed).Length;
+                radiusRow["armed"] = ReachTable(actor, target);
+                radiusRow["armedStillLive"] = LiveDeadeye(actor, armed).Length;
+                yield return GameSeconds(0.1);
+            }
+            finally
+            {
+                CancelNatural();
+                actor.CombatState.LeaveCombat();
+                target.CombatState.LeaveCombat();
+                main.CombatState.LeaveCombat();
+                game.Player.UpdateIsInCombat();
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
+                controller.Activate();
+            }
+
+            try
+            {
+                // Real time: the same click from the same distance, then an unarmed second order.
+                yield return Until("the armed state to expire", () => LiveDeadeye(actor, armed).Length == 0, 60);
+                foreach (ReachCase test in new[] { new ReachCase { Name = "real-time-armed-30-edge", EdgeFeet = 30d, Armed = true },
+                    new ReachCase { Name = "real-time-off-30-edge", EdgeFeet = 30d } })
+                {
+                    var row = new JObject();
+                    rows[test.Name] = row;
+                    actor.Commands.InterruptAll(true);
+                    actor.Translocate(ObstacleAnalyzer.GetNearestNode(spot + away * (float)(test.EdgeFeet.Value / FeetPerMeter + radii)).clampedPosition, null);
+                    ReachWeapon(actor, "Pistol");
+                    Fight(actor, target);
+                    game.Player.UpdateIsInCombat();
+                    yield return Until("real-time cooldowns", () => actor.CombatState.Cooldown.StandardAction <= 0f && actor.CombatState.Cooldown.MoveAction <= 0f, 40);
+                    foreach (object wait in ReachOrder(test, actor, target, null, row)) yield return wait;
+                    actor.Commands.InterruptAll(true);
+                }
+            }
+            finally
+            {
+                CancelNatural();
+                actor.CombatState.LeaveCombat();
+                target.CombatState.LeaveCombat();
+                game.Player.UpdateIsInCombat();
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = wasEnabled;
+                controller.Activate();
+                Restore(silenced);
+                Record["turnBasedRestored"] = !CombatController.IsInTurnBasedCombat() && SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == wasEnabled;
+            }
+            if (repaired) JudgeReach(rows, (JObject)Record["startReachEdgeFeet"]);
+            ReleaseWitness(actor, target);
+        }
+
+        private void JudgeReach(JObject rows, JObject reach)
+        {
+            Func<string, int, int, string, bool, bool> shot = (name, count, penalty, ac, stationary) =>
+            {
+                JObject row = rows[name] as JObject;
+                var rolls = row?["rolls"] as JArray;
+                if (rolls == null || rolls.Count != count) return false;
+                JObject roll = (JObject)rolls[0];
+                double moved = (double)row["movedFeetBeforeFirstRoll"];
+                int total = ((JArray)roll["bonusSources"]).Where(source => ((string)source["blueprint"] ?? "").IndexOf("Deadeye", StringComparison.Ordinal) >= 0)
+                    .Sum(source => (int)source["bonus"]);
+                return (stationary ? moved < 0.5d : moved > 1d) && total == penalty && (string)roll["selected"] == ac && (bool)roll["rollIsTheCommandsOwn"];
+            };
+            Func<string, string, JToken> value = (name, path) => rows[name]?.SelectToken(path);
+            foreach (string name in new[] { "off-23-edge", "off-30-edge", "second-order-from-30", "after-expiry-30", "real-time-off-30-edge" })
+                Expect(rows[name] != null && ((JArray)rows[name]["rolls"])?.Count > 0 && (double)rows[name]["movedFeetBeforeFirstRoll"] > 1d &&
+                    (int)rows[name]["armedAfterOrder"] == 0, name + ": the unarmed order did not approach before firing");
+            Expect(shot("off-23-center", 1, 0, "ordinary", true), "off-23-center: expected a stationary ordinary shot");
+            Expect(shot("armed-23-center", 1, 0, "touch", true), "armed-23-center: expected a stationary touch shot without a new penalty");
+            foreach (string name in new[] { "armed-23-edge", "armed-30-edge-last-grit", "armed-39.9-edge-miss", "dual-armed-30-edge", "musket-armed-60-edge", "real-time-armed-30-edge" })
+            {
+                Expect(shot(name, 1, -2, "touch", true), name + ": expected one stationary touch shot with exactly -2");
+                Expect((int?)value(name, "armedAfterOrder") == 0 && (bool?)value(name, "rolls[0].armedWhenRollStarted") == true && (int?)value(name, "gritDuringOrder") == 0,
+                    name + ": the exact armed state was not consumed by the shot without another grit debit");
+                if (name.StartsWith("real-time", StringComparison.Ordinal)) continue;
+                Expect((bool?)value(name, "isFullAttack") == false && (bool?)value(name, "statesAfter.hasStandard") == false && (bool?)value(name, "statesAfter.hasMove") == true,
+                    name + ": the shot did not cost exactly one standard action");
+                Expect((bool?)value(name, "hover.states.predictsMovement") == false && (int?)value(name, "hover.cursorAttackCount") == 1 &&
+                    (bool?)value(name, "hover.gritAndBuffUnchanged") == true, name + ": the preview did not show one stationary attack without side effects");
+            }
+            Expect((int?)value("armed-30-edge-last-grit", "arming.gritAfter") == 0, "the last grit point did not arm the shot");
+            Expect((string)value("armed-39.9-edge-miss", "rolls[0].result") == "Miss", "the limit shot was meant to miss");
+            Expect((string)value("dual-armed-30-edge", "roundsAfter[1]") == "loaded" || (string)value("dual-armed-30-edge", "roundsAfter[0]") == "loaded",
+                "the unreachable follow-up pistol lost its round");
+            Expect((bool?)value("dual-armed-15-edge", "isFullAttack") == true && ((JArray)value("dual-armed-15-edge", "rolls"))?.Count == 2 &&
+                (int?)value("dual-armed-15-edge", "hover.cursorAttackCount") == 2, "the close full attack with two pistols was not preserved");
+            Expect(shot("armed-15-edge", 1, 0, "touch", true), "armed-15-edge: the close shot changed");
+            Expect(value("armed-45-edge", "rolls") != null && (value("armed-45-edge", "movedFeetBeforeFirstRoll") == null || (double)value("armed-45-edge", "movedFeetBeforeFirstRoll") > 1d) &&
+                (bool?)value("armed-45-edge", "orderShouldApproach") == true, "armed-45-edge: a shot beyond the reach did not approach");
+            Expect(((JObject)rows["armed-blocked-sight"]) == null || (bool?)value("armed-blocked-sight", "lineOfSightBlocked") == true &&
+                (value("armed-blocked-sight", "movedFeetBeforeFirstRoll") == null || (double)value("armed-blocked-sight", "movedFeetBeforeFirstRoll") > 0.5d),
+                "armed-blocked-sight: a shot was made through the obstruction");
+            foreach (var pair in new Dictionary<string, double[]> { ["Pistol"] = new[] { 20d, 40d }, ["Musket"] = new[] { 40d, 80d }, ["Blunderbuss"] = new[] { 10d, 20d },
+                ["EmptyPistol"] = new[] { 20d, 20d }, ["WreckedPistol"] = new[] { 20d, 20d }, ["Dual"] = new[] { 20d, 40d } })
+                Expect(Close((double)reach["off"][pair.Key], pair.Value[0], 0.05) && Close((double)reach["armed"][pair.Key], pair.Value[1], 0.05), pair.Key + ": unexpected start reach");
+            Expect((double)reach["off"]["Crossbow"] == (double)reach["armed"]["Crossbow"] && (int)reach["armedStillLive"] == 1,
+                "the armed state changed a crossbow or was consumed by a query");
+        }
+    }
+}

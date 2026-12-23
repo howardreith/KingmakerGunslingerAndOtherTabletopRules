@@ -971,6 +971,8 @@
     <Compile Include="Deeds\DeadeyeCostPolicy.cs" />
     <Compile Include="Deeds\DeadeyeRuntime.cs" />
     <Compile Include="Deeds\DeadeyeRuntimeDiagnostics.cs" />
+    <Compile Include="Deeds\DeadeyeReachPolicy.cs" />
+    <Compile Include="Deeds\DeadeyeReachRuntime.cs" />
     <Compile Include="Deeds\DeadeyeRequest.cs" />
     <Compile Include="Deeds\DeadeyeService.cs" />
     <Compile Include="Deeds\DeadeyeStatus.cs" />
