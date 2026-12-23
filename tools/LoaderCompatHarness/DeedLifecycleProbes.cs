@@ -524,6 +524,8 @@ namespace KmgLoaderCompatHarness
                     case "reporterModifiers": routine = ReporterModifiers(); break;
                     case "reporterPresentation": routine = ReporterPresentation(); break;
                     case "reporterOrdnance": routine = ReporterOrdnance(); break;
+                    case "reporterSaveSetup": routine = ReporterSaveSetup(); break;
+                    case "reporterSaveCheck": routine = ReporterSaveCheck(); break;
                     case "deadeyeRearming": routine = DeadeyeRearming(); break;
                     case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
                     case "blackTentaclesCombat": routine = BlackTentaclesCombat(); break;

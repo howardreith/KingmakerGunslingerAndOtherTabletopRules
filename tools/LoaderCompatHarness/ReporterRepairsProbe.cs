@@ -944,5 +944,158 @@ namespace KmgLoaderCompatHarness
             }
             Game.Instance.IsPaused = true;
         }
+
+        // ---- a save written with the repaired state, read in a fresh process ----
+
+        private const string SavedChemist = "Reporter Chemist", SavedWielder = "Reporter Wielder";
+
+        private IEnumerator<object> ReporterSaveSetup()
+        {
+            Game.Instance.IsPaused = true;
+            object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
+            var toggles = (IDictionary)Member(set, "ConversionToggles");
+            UnitEntityData chemist = PersistentWitness(Near(3f, 0f)), wielder = PersistentWitness(Near(3f, 2f));
+            chemist.Descriptor.Stats.Intelligence.BaseValue = 30; // DC 24 and a ten-round infusion, long enough for the check
+            chemist.Descriptor.Stats.Dexterity.BaseValue = 18;
+            Level(chemist, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
+                ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid), 8);
+            chemist.Descriptor.AddFact((BlueprintFeature)((IDictionary)Member(set, "ConversionFeatures"))["force-bomb"]);
+            chemist.Descriptor.AddFact((BlueprintFeature)Member(set, "ExplodingBullet"));
+            AddFeat(chemist, "f864101ab0cdb4b418c7d62d2b24eee5");
+            ItemEntity gloves = Kingmaker.Items.ItemsEntityFactory.CreateEntity(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipment>("7cd1af0658cea0348b9ee109b8a36f24"));
+            gloves.Identify();
+            chemist.Body.Gloves.InsertItem(gloves);
+            Level(wielder, Blueprint<BlueprintCharacterClass>("class"), null, 1);
+            chemist.Descriptor.CustomName = SavedChemist;
+            wielder.Descriptor.CustomName = SavedWielder;
+            chemist.IsBrainActive = wielder.IsBrainActive = false;
+            var ammo = new AmmunitionScope();
+            ammo.Exactly(20, 20, 0);
+            chemist.Descriptor.Resources.Restore((BlueprintAbilityResource)Member(set, "Resource"));
+            ActivatableAbility intent = Toggle(chemist), force = Owned(chemist, (BlueprintActivatableAbility)toggles[3]),
+                exploding = Owned(chemist, (BlueprintActivatableAbility)Member(set, "ExplodingBulletToggle"));
+            var rows = new JObject();
+            Record["infused"] = rows;
+            var made = new List<ItemEntityWeapon>();
+            foreach (string kind in new[] { "force", "exploding", "transferred" })
+            {
+                int index = made.Count;
+                HandsEquipmentSet hands = chemist.Body.HandsEquipmentSets[index];
+                if (hands.PrimaryHand.HasItem) hands.PrimaryHand.RemoveItem(false);
+                if (hands.SecondaryHand.HasItem) hands.SecondaryHand.RemoveItem(false);
+                chemist.Body.CurrentHandEquipmentSetIndex = index;
+                var pistol = new ItemEntityWeapon(Firearm("Pistol"));
+                hands.PrimaryHand.InsertItem(pistol);
+                SetState(pistol, EmptyNormal());
+                force.IsOn = kind == "force";
+                exploding.IsOn = kind == "exploding";
+                intent.IsOn = true;
+                ProductReload(chemist, ammo.Powder, ammo.Ball);
+                rows[kind] = ItemProof(pistol);
+                Judge(((string)rows[kind]["record"] ?? "").Contains("dc=28;") && ((string)rows[kind]["record"]).Contains("bombBonuses=dc+4"),
+                    kind + ": record at save " + rows[kind]["record"]);
+                made.Add(pistol);
+            }
+            intent.IsOn = false;
+            chemist.Body.HandsEquipmentSets[2].PrimaryHand.RemoveItem(false);
+            foreach (HandsEquipmentSet hands in wielder.Body.HandsEquipmentSets.Take(1))
+            {
+                if (hands.PrimaryHand.HasItem) hands.PrimaryHand.RemoveItem(false);
+                if (hands.SecondaryHand.HasItem) hands.SecondaryHand.RemoveItem(false);
+                hands.PrimaryHand.InsertItem(made[2]);
+            }
+            wielder.Body.CurrentHandEquipmentSetIndex = 0;
+            chemist.Body.CurrentHandEquipmentSetIndex = 0;
+
+            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
+            foreach (int category in new[] { 4934984, 4934985 }) main.Descriptor.Proficiencies.Add((WeaponCategory)category);
+            for (int index = 0; index < 2; index++)
+            {
+                HandsEquipmentSet hands = main.Body.HandsEquipmentSets[index];
+                if (hands.PrimaryHand.HasItem) hands.PrimaryHand.RemoveItem(false);
+                if (hands.SecondaryHand.HasItem) hands.SecondaryHand.RemoveItem(false);
+            }
+            main.Body.CurrentHandEquipmentSetIndex = 0;
+            main.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(new ItemEntityWeapon(PlainWeapon((WeaponCategory)4934985)));
+            main.Body.HandsEquipmentSets[0].SecondaryHand.InsertItem(new ItemEntityWeapon(PlainWeapon((WeaponCategory)4934984)));
+            main.Body.HandsEquipmentSets[1].PrimaryHand.InsertItem(new ItemEntityWeapon(PlainWeapon(WeaponCategory.Greatsword)));
+            Record["savedPair"] = Stance(main);
+            Game.Instance.IsPaused = false;
+            yield return GameSeconds(0.2);
+        }
+
+        private static JObject Stance(UnitEntityData unit)
+        {
+            ItemEntityWeapon held = unit.Body.PrimaryHand.MaybeWeapon;
+            return new JObject { ["set"] = unit.Body.CurrentHandEquipmentSetIndex, ["main"] = held?.Blueprint.name, ["off"] = unit.Body.SecondaryHand.MaybeWeapon?.Blueprint.name,
+                ["world"] = held?.GetAnimationStyle(false).ToString(), ["preview"] = held?.GetAnimationStyle(true).ToString(),
+                ["viewMain"] = unit.View.HandsEquipment.ActiveMainHandWeaponStyle.ToString(), ["viewOff"] = unit.View.HandsEquipment.ActiveOffHandWeaponStyle.ToString() };
+        }
+
+        private IEnumerator<object> ReporterSaveCheck()
+        {
+            UnitEntityData chemist = NamedUnit(SavedChemist), wielder = NamedUnit(SavedWielder), main = Game.Instance.Player.MainCharacter.Value;
+            if (chemist == null || wielder == null) { findings.Add("the saved units were not found"); yield break; }
+            Game.Instance.IsPaused = true;
+            var rows = new JObject();
+            Record["loaded"] = rows;
+            rows["force"] = ItemProof(chemist.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon);
+            rows["exploding"] = ItemProof(chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeWeapon);
+            rows["transferred"] = ItemProof(wielder.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon);
+            foreach (var row in rows.Properties())
+                Judge(((string)row.Value["record"] ?? "").Contains("dc=28;") && ((string)row.Value["record"]).Contains("bombBonuses=dc+4"), row.Name + ": record after load " + row.Value["record"]);
+            // The bonuses belong to the round: the creator gives both up before firing.
+            chemist.Body.Gloves.RemoveItem(false);
+            chemist.Descriptor.RemoveFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("f864101ab0cdb4b418c7d62d2b24eee5"));
+            chemist.Stats.AdditionalAttackBonus.BaseValue = wielder.Stats.AdditionalAttackBonus.BaseValue = 100;
+            observer.Shooters.Add(chemist);
+            observer.Shooters.Add(wielder);
+            UnitEntityData target = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 6f);
+            UnitEntityData beside = Dummy(chemist, target.Position + new Vector3(1f, 0f, 0f));
+            WatchRepairs(chemist);
+            Game.Instance.IsPaused = false;
+            yield return GameSeconds(0.4);
+            var shots = new JObject();
+            Record["shots"] = shots;
+            foreach (string kind in new[] { "force", "exploding", "transferred" })
+            {
+                UnitEntityData shooter = kind == "transferred" ? wielder : chemist;
+                int index = kind == "exploding" ? 1 : 0;
+                if (shooter.Body.CurrentHandEquipmentSetIndex != index)
+                {
+                    shooter.Body.CurrentHandEquipmentSetIndex = index;
+                    yield return GameSeconds(2.5);
+                }
+                repairWatch.Clear();
+                foreach (object wait in FireHeld(shooter, target, shots, kind)) yield return wait;
+                shots[kind]["saves"] = repairWatch.Saves;
+                string who = kind == "exploding" ? beside.UniqueId : target.UniqueId;
+                Judge((int)shots[kind]["deliveriesDelta"] == 1, kind + ": not delivered exactly once after loading");
+                if (kind != "transferred") Judge(repairWatch.Saves.Any(s => (string)s["who"] == who && (int)s["dc"] == 28), kind + ": no save at DC 28 after loading");
+                else Judge(((string)shots[kind]["lastDelivery"] ?? "").Contains("creator=" + chemist.UniqueId), "the transferred round lost its creator");
+            }
+
+            var stances = new JObject();
+            Record["stances"] = stances;
+            var photos = new JArray();
+            Record["photos"] = photos;
+            stances["loaded"] = Stance(main);
+            foreach (object wait in CaptureGc(photos, Id("product") + "-katana-loaded")) yield return wait;
+            main.Body.CurrentHandEquipmentSetIndex = 1;
+            yield return GameSeconds(3);
+            stances["other-set"] = Stance(main);
+            main.Body.CurrentHandEquipmentSetIndex = 0;
+            yield return GameSeconds(3);
+            stances["back"] = Stance(main);
+            foreach (string stage in new[] { "loaded", "back" })
+                Judge((string)stances[stage]["world"] == "SlashingOneHanded" && (string)stances[stage]["preview"] == "SlashingOneHanded" &&
+                    (string)stances[stage]["viewMain"] == "SlashingOneHanded", stage + ": the paired Katana is not held in one hand");
+            Judge((string)stances["other-set"]["world"] == "SlashingTwoHanded", "the greatsword set lost its own stance");
+            main.Body.SecondaryHand.RemoveItem(false);
+            yield return GameSeconds(1);
+            stances["off-hand-cleared"] = Stance(main);
+            Judge((string)stances["off-hand-cleared"]["world"] == "SlashingTwoHanded", "the lone Katana lost its two-handed stance after loading");
+            Game.Instance.IsPaused = true;
+        }
     }
 }
