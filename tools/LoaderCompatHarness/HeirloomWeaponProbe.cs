@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using Kingmaker;
 using Kingmaker.Assets.UI.LevelUp;
 using Kingmaker.Blueprints;
@@ -89,6 +90,7 @@ namespace KmgLoaderCompatHarness
 
                 BlueprintItemWeapon dagger = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardDagger");
                 BlueprintItemWeapon greatsword = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardGreatsword");
+                foreach (object w in KatanaEquip(katana, dagger, from, to)) yield return w;
                 foreach (object w in Proficiency(katana, dagger, from, to)) yield return w;
                 foreach (object w in Proficiency(spear, dagger, from, to)) yield return w;
                 foreach (Heirloom value in new[] { katana, spear })
@@ -152,7 +154,9 @@ namespace KmgLoaderCompatHarness
                             row[value.Key + "Choices"] = new JArray(choices.Cast<object>().ToArray());
                             Expect(offered == (value == katana || elf), where + ": " + value.Key + " offered=" + offered);
                             if (!offered) continue;
-                            Expect(choices[0] == !fighter && choices[1] == fighter && choices[2] == fighter, where + ": " + value.Key + " choices are " + string.Join(",", choices.Select(c => c.ToString()).ToArray()));
+                            // The native Elf race already grants the spear through Elven Weapon Familiarity.
+                            bool trained = value == katana ? fighter : elf;
+                            Expect(choices[0] == !trained && choices[1] == trained && choices[2] == trained, where + ": " + value.Key + " choices are " + string.Join(",", choices.Select(c => c.ToString()).ToArray()));
                         }
                     }
                     finally
@@ -188,6 +192,64 @@ namespace KmgLoaderCompatHarness
                 unit.Commands.InterruptAll(true);
                 unit.Dispose();
                 spawned.Remove(unit);
+            }
+        }
+
+        private static bool InsertNatively(ItemEntity item, Kingmaker.Items.Slots.ItemSlot slot)
+        {
+            MethodInfo insert = typeof(Kingmaker.UI.Common.UIUtilityItem).GetMethod("TryInsertItemTo", BindingFlags.Static | BindingFlags.NonPublic);
+            if (insert == null) throw new MissingMethodException("UIUtilityItem.TryInsertItemTo");
+            return (bool)insert.Invoke(null, new object[] { item, slot });
+        }
+
+        /// <summary>
+        /// Equipping a katana from the shared inventory with the helper the inventory screen uses: refused without
+        /// training, allowed with broad martial training or the heirloom choice, and -4 in one hand either way.
+        /// </summary>
+        private IEnumerable<object> KatanaEquip(Heirloom katana, BlueprintItemWeapon offHand, Vector3 from, Vector3 to)
+        {
+            var rows = new JObject();
+            Record["katanaEquip"] = rows;
+            var focus = ResourcesLibrary.TryGetBlueprint<BlueprintParametrizedFeature>(WeaponFocusParametrized);
+            rows["weaponFocusRequiresCategory"] = focus.RequireProficiency;
+            foreach (string kind in new[] { "wizard", "wizardWithHeirloom", "fighter" })
+            {
+                var row = new JObject();
+                rows[kind] = row;
+                UnitEntityData unit = Heir("Equip_" + kind, kind == "fighter" ? FighterClass : WizardClass, from, to, out UnitEntityData target);
+                yield return Until("the equipping heir", () => unit.IsInState && target.IsInState, 10);
+                if (kind == "wizardWithHeirloom") unit.Descriptor.Progression.Features.AddFeature(katana.Proficiency);
+                if (unit.Body.SecondaryHand.HasItem) unit.Body.SecondaryHand.RemoveItem();
+                if (unit.Body.PrimaryHand.HasItem) unit.Body.PrimaryHand.RemoveItem();
+                var inventory = Game.Instance.Player.Inventory;
+                var item = (ItemEntityWeapon)inventory.Add(new ItemEntityWeapon(katana.Masterwork));
+                try
+                {
+                    bool expected = kind != "wizard";
+                    row["playerFaction"] = unit.Descriptor.IsPlayerFaction;
+                    row["category"] = unit.Descriptor.Proficiencies.Contains(katana.Masterwork.Category);
+                    row["canBeEquipped"] = item.CanBeEquippedBy(unit.Descriptor);
+                    bool inserted = InsertNatively(item, unit.Body.PrimaryHand);
+                    row["inserted"] = inserted;
+                    Expect(!(bool)row["category"], kind + " already holds the katana category");
+                    Expect(inserted == expected && (bool)row["canBeEquipped"] == expected, kind + ": native katana equip=" + inserted);
+                    if (!inserted) continue;
+                    int two = AttackBonus(unit, target, item, false);
+                    unit.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(offHand));
+                    int paired = AttackBonus(unit, target, item, false);
+                    unit.Descriptor.Proficiencies.Add(katana.Masterwork.Category);
+                    int pairedProficient = AttackBonus(unit, target, item, false);
+                    unit.Descriptor.Proficiencies.Remove(katana.Masterwork.Category);
+                    unit.Body.SecondaryHand.RemoveItem();
+                    row["twoHandsOneHandOneHandProficient"] = new JArray(two, paired, pairedProficient);
+                    Expect(pairedProficient - paired == 4, kind + ": the one-handed penalty is " + (pairedProficient - paired));
+                }
+                finally
+                {
+                    if (item.HoldingSlot != null) item.HoldingSlot.RemoveItem();
+                    if (item.Collection != null) item.Collection.Remove(item);
+                    Discard(unit, target);
+                }
             }
         }
 
@@ -278,8 +340,8 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerator<object> HeirloomCreation()
         {
-            foreach (object w in CreateHeir(ElfHeir, "ElfRace", SpearHeirloom())) yield return w;
-            foreach (object w in CreateHeir(HumanHeir, "HumanRace", KatanaHeirloom())) yield return w;
+            foreach (object w in CreateHeir(ElfHeir, "ElfRace", SpearHeirloom(), SpearHeirloom().Opportunity)) yield return w;
+            foreach (object w in CreateHeir(HumanHeir, "HumanRace", KatanaHeirloom(), KatanaHeirloom().Proficiency)) yield return w;
             foreach (object w in HeirState("created", true)) yield return w;
         }
 
@@ -311,7 +373,7 @@ namespace KmgLoaderCompatHarness
                 .Select(item => Member(Member(item, "m_ItemName"), "text") as string).ToArray();
         }
 
-        private IEnumerable<object> CreateHeir(string name, string raceName, Heirloom value)
+        private IEnumerable<object> CreateHeir(string name, string raceName, Heirloom value, BlueprintFeature benefit)
         {
             var row = new JObject();
             Record[value.Key + "Creation"] = row;
@@ -338,12 +400,12 @@ namespace KmgLoaderCompatHarness
                     if (!order.Any(stat => controller.AddStatPoint(stat))) break;
                 SpendSkills(controller);
 
-                // The path a player clicks: Trait, Equipment Trait, the weapon, then its proficiency benefit.
+                // The path a player clicks: Trait, Equipment Trait, the weapon, then one benefit.
                 List<BlueprintFeature> path = null;
                 FeatureSelectionState open = null;
                 foreach (FeatureSelectionState state in controller.State.Selections.Where(s => !s.Selected).ToArray())
                 {
-                    path = PathTo(state.Selection, value.Proficiency, new HashSet<object>(), 5);
+                    path = PathTo(state.Selection, benefit, new HashSet<object>(), 5);
                     open = state;
                     if (path != null) break;
                 }
@@ -443,16 +505,29 @@ namespace KmgLoaderCompatHarness
                 Record[label + "-" + value.Key] = row;
                 UnitEntityData unit = Game.Instance.Player.AllCharacters.FirstOrDefault(u => u.CharacterName == heir.Key);
                 if (unit == null) { findings.Add(label + ": " + heir.Key + " is missing"); continue; }
-                bool fact = unit.Descriptor.HasFact(value.Proficiency), category = unit.Descriptor.Proficiencies.Contains(value.Masterwork.Category);
+                BlueprintFeature benefit = value.Key == "spear" ? value.Opportunity : value.Proficiency;
+                if (wield)
+                {
+                    // The starting item reached the shared inventory or a hand; the inventory's own helper equips it.
+                    ItemEntity owned = unit.Inventory.FirstOrDefault(item => ReferenceEquals(item.Blueprint, value.Masterwork));
+                    row["startsIn"] = owned == null ? null : owned.HoldingSlot == null ? "inventory" : owned.HoldingSlot.GetType().Name;
+                    if (owned != null && owned.HoldingSlot == null)
+                    {
+                        if (unit.Body.SecondaryHand.HasItem) unit.Body.SecondaryHand.RemoveItem();
+                        row["insertedNatively"] = InsertNatively(owned, unit.Body.PrimaryHand);
+                    }
+                }
+                bool fact = unit.Descriptor.HasFact(benefit), category = unit.Descriptor.Proficiencies.Contains(value.Masterwork.Category);
                 bool equipped = unit.Body.PrimaryHand.MaybeItem != null && ReferenceEquals(unit.Body.PrimaryHand.MaybeItem.Blueprint, value.Masterwork);
                 int held = unit.Inventory.Count(item => ReferenceEquals(item.Blueprint, value.Masterwork));
                 row["race"] = unit.Descriptor.Progression.Race.name;
-                row["proficiencyFact"] = fact;
+                row["benefitFact"] = fact;
                 row["category"] = category;
                 row["masterworkEquipped"] = equipped;
                 row["masterworkCount"] = held;
                 row["primary"] = ItemName(unit.Body.PrimaryHand.MaybeItem);
-                Expect(fact, label + ": " + heir.Key + " lacks the proficiency choice");
+                Expect(fact, label + ": " + heir.Key + " lacks the chosen benefit");
+                Expect(equipped, label + ": " + heir.Key + " does not wield the heirloom");
                 Expect(category == (value.Key == "spear"), label + ": " + heir.Key + " category=" + category);
                 Expect(held == 1, label + ": " + heir.Key + " holds " + held + " heirlooms");
             }
