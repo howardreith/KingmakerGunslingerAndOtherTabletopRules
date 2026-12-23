@@ -474,8 +474,25 @@ namespace KingmakerGunslinger.Firing
             Kingmaker.Game.Instance?.ScheduleAction(() => ResumeAttack(pending));
         }
 
+        /// <summary>
+        /// A Ranged Spellstrike cast took over this reload. Its delivery still belongs to the order that opened it, so only
+        /// the attack that would have followed is given up. A later attack order brings its own capture.
+        /// </summary>
+        internal static void SupersedePendingAttack(UnitUseAbility reload)
+        {
+            PendingAttack pending;
+            lock (PendingGate)
+                if (reload != null && Pending.TryGetValue(reload, out pending)) pending.Superseded = true;
+        }
+
         private static UnitCommand ResumeAttack(PendingAttack pending)
         {
+            if (pending != null && pending.Superseded)
+            {
+                NativeFirearmAttackOrder.Invalidate(pending.Binding);
+                Interlocked.Increment(ref _autoReloadCanceledAttacks);
+                return null;
+            }
             UnitEntityData executor = pending == null ? null : pending.Executor;
             UnitEntityData target = pending == null ? null : pending.Target;
             ExactEquippedFirearmContext resolved;
@@ -580,6 +597,8 @@ namespace KingmakerGunslinger.Firing
 
         private sealed class PendingAttack
         {
+            internal bool Superseded;
+
             internal PendingAttack(UnitEntityData executor, UnitEntityData target,
                 Kingmaker.Items.ItemEntityWeapon firearmWeapon, GunChemist.SelectedCartridgeSupply supply,
                 int degradationEpoch)

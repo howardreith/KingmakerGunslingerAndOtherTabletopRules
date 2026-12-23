@@ -2369,6 +2369,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("spellstrike-reload.resumes-once", RangedSpellstrikeReloadTests.ResumesOnceAfterRevalidation),
             Case("spellstrike-reload.commit-boundary", RangedSpellstrikeReloadTests.CommitBoundary),
             Case("spellstrike-reload.feedback-localized", RangedSpellstrikeReloadTests.FeedbackIsLocalized),
+            Case("spellstrike-reload.held-cast-survives-ai", RangedSpellstrikeReloadTests.HeldCastSurvivesTheAi),
             Case("spellstrike-reload.native-queue-wiring", RangedSpellstrikeReloadTests.UsesNativeQueueAndNormalReload),
             Case("full-attack-reload.free-eligible", FullAttackAutoReloadEligibleFreeAction),
             Case("full-attack-reload.nonfree-ended", FullAttackAutoReloadInterruptsNonFreeActions),

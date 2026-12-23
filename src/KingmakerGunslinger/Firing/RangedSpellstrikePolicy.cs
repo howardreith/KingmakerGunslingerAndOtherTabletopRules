@@ -20,7 +20,10 @@ namespace KingmakerGunslinger.Firing
         ReloadDidNotLoad = 3,
         WeaponChanged = 4,
         TargetLost = 5,
-        NoStandardAction = 6
+        NoStandardAction = 6,
+        ActionUnavailable = 7,
+        SpellstrikeOff = 8,
+        HeldAfterMisfire = 9
     }
 
     internal enum SpellstrikeFirearm
@@ -30,7 +33,9 @@ namespace KingmakerGunslinger.Firing
         Ready = 1,
         Empty = 2,
         /// <summary>Wrecked, held after a misfire, restricted or otherwise refused; a reload does not help.</summary>
-        Blocked = 3
+        Blocked = 3,
+        /// <summary>Held after a misfire until the player gives an ordinary attack order.</summary>
+        Held = 4
     }
 
     /// <summary>
@@ -41,23 +46,28 @@ namespace KingmakerGunslinger.Firing
     internal static class RangedSpellstrikePolicy
     {
         internal static SpellstrikeStep Submit(SpellstrikeFirearm firearm, bool reloadRequested, bool sameWeapon,
-            bool reloadRunning, bool reloadAvailable, bool targetValid, bool standardAction, out SpellstrikeRefusal refusal)
+            bool reloadRunning, bool reloadAvailable, bool targetValid, bool actionLeft, out SpellstrikeRefusal refusal)
         {
             refusal = SpellstrikeRefusal.None;
             if (!reloadRequested)
             {
                 if (firearm == SpellstrikeFirearm.None || firearm == SpellstrikeFirearm.Ready) return SpellstrikeStep.Native;
                 if (firearm == SpellstrikeFirearm.Blocked) return Refuse(SpellstrikeRefusal.CannotFire, out refusal);
+                if (firearm == SpellstrikeFirearm.Held) return Refuse(SpellstrikeRefusal.HeldAfterMisfire, out refusal);
+                // Never buy a reload for a cast whose own action is already gone.
+                if (!actionLeft) return Refuse(SpellstrikeRefusal.ActionUnavailable, out refusal);
                 if (reloadRunning) return SpellstrikeStep.Wait;
                 return reloadAvailable ? SpellstrikeStep.Reload : Refuse(SpellstrikeRefusal.Unloaded, out refusal);
             }
             // One reload is requested for a cast, never a second: whatever is true now decides it.
+            if (firearm == SpellstrikeFirearm.None && sameWeapon) return Refuse(SpellstrikeRefusal.SpellstrikeOff, out refusal);
             if (firearm == SpellstrikeFirearm.None || !sameWeapon) return Refuse(SpellstrikeRefusal.WeaponChanged, out refusal);
             if (!targetValid) return Refuse(SpellstrikeRefusal.TargetLost, out refusal);
             if (firearm == SpellstrikeFirearm.Blocked) return Refuse(SpellstrikeRefusal.CannotFire, out refusal);
+            if (firearm == SpellstrikeFirearm.Held) return Refuse(SpellstrikeRefusal.HeldAfterMisfire, out refusal);
             if (reloadRunning) return SpellstrikeStep.Wait;
             if (firearm == SpellstrikeFirearm.Empty) return Refuse(SpellstrikeRefusal.ReloadDidNotLoad, out refusal);
-            return standardAction ? SpellstrikeStep.Native : Refuse(SpellstrikeRefusal.NoStandardAction, out refusal);
+            return actionLeft ? SpellstrikeStep.Native : Refuse(SpellstrikeRefusal.NoStandardAction, out refusal);
         }
 
         /// <summary>The last check, immediately before the native cast spends its slot.</summary>
@@ -66,8 +76,24 @@ namespace KingmakerGunslinger.Firing
             refusal = !sameWeapon || firearm == SpellstrikeFirearm.None ? SpellstrikeRefusal.WeaponChanged
                 : firearm == SpellstrikeFirearm.Empty ? SpellstrikeRefusal.Unloaded
                 : firearm == SpellstrikeFirearm.Blocked ? SpellstrikeRefusal.CannotFire
+                : firearm == SpellstrikeFirearm.Held ? SpellstrikeRefusal.HeldAfterMisfire
                 : SpellstrikeRefusal.None;
             return refusal == SpellstrikeRefusal.None;
+        }
+
+        /// <summary>
+        /// While a cast waits for its reload, the companion AI may not replace it: native submission clears the whole queue,
+        /// which would drop the player's cast without a word. The player's own orders always replace it.
+        /// </summary>
+        internal static bool MayReplaceHeldCast(bool heldCast, bool fromAi, bool isHeldCastOrItsReload)
+        {
+            return !heldCast || !fromAi || isHeldCastOrItsReload;
+        }
+
+        /// <summary>The AI reissues an automatic cast several times a second; the same refusal is reported once.</summary>
+        internal static bool Announce(bool fromAi, bool sameAsLastAiRefusal)
+        {
+            return !fromAi || !sameAsLastAiRefusal;
         }
 
         internal static string Message(SpellstrikeRefusal refusal, string weapon, string spell, bool chinese)
@@ -90,8 +116,17 @@ namespace KingmakerGunslinger.Firing
                     return chinese ? "目标已失效，未施放" + spell + "。"
                         : "The target is no longer valid. " + spell + " was not cast.";
                 case SpellstrikeRefusal.NoStandardAction:
-                    return chinese ? weapon + "已装填，但没有剩余的标准动作，未施放" + spell + "。"
-                        : weapon + " is reloaded, but no standard action is left. " + spell + " was not cast.";
+                    return chinese ? weapon + "已装填，但剩余动作不足，未施放" + spell + "。"
+                        : weapon + " is reloaded, but too few actions are left. " + spell + " was not cast.";
+                case SpellstrikeRefusal.ActionUnavailable:
+                    return chinese ? "剩余动作不足，未施放" + spell + "。"
+                        : "Too few actions are left. " + spell + " was not cast.";
+                case SpellstrikeRefusal.SpellstrikeOff:
+                    return chinese ? "远程法术打击已关闭，未施放" + spell + "。"
+                        : "Ranged Spellstrike is off. " + spell + " was not cast.";
+                case SpellstrikeRefusal.HeldAfterMisfire:
+                    return chinese ? weapon + "哑火后已停止射击，未施放" + spell + "。请先下达普通攻击指令。"
+                        : weapon + " is held after a misfire. " + spell + " was not cast; order a normal attack first.";
                 default:
                     return null;
             }
