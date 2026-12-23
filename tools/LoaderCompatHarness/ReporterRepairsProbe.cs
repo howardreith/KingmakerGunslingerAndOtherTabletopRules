@@ -67,13 +67,13 @@ namespace KmgLoaderCompatHarness
         }
 
         private sealed class RepairWatch : IGlobalRulebookHandler<RuleAttackWithWeapon>, IGlobalRulebookHandler<RuleDealDamage>,
-            IGlobalRulebookHandler<RuleCastSpell>, IGlobalRulebookHandler<RuleSavingThrow>, IUnitCommandEndHandler
+            IGlobalRulebookHandler<RuleCastSpell>, IGlobalRulebookHandler<RuleSavingThrow>, IGlobalRulebookHandler<RuleAttackRoll>, IUnitCommandEndHandler
         {
             internal UnitEntityData Actor;
-            internal JArray Attacks = new JArray(), Damage = new JArray(), Casts = new JArray(), Saves = new JArray(), Ends = new JArray();
+            internal JArray Attacks = new JArray(), Damage = new JArray(), Casts = new JArray(), Saves = new JArray(), Ends = new JArray(), Rolls = new JArray();
             internal void Clear()
             {
-                Attacks = new JArray(); Damage = new JArray(); Casts = new JArray(); Saves = new JArray(); Ends = new JArray();
+                Attacks = new JArray(); Damage = new JArray(); Casts = new JArray(); Saves = new JArray(); Ends = new JArray(); Rolls = new JArray();
             }
             public void OnEventAboutToTrigger(RuleAttackWithWeapon evt) { }
             public void OnEventDidTrigger(RuleAttackWithWeapon evt)
@@ -81,6 +81,15 @@ namespace KmgLoaderCompatHarness
                 if (ReferenceEquals(evt.Initiator, Actor))
                     Attacks.Add(new JObject { ["weapon"] = evt.Weapon.Blueprint.name, ["target"] = evt.Target.UniqueId,
                         ["result"] = evt.AttackRoll?.Result.ToString(), ["hit"] = evt.AttackRoll?.IsHit, ["seconds"] = Math.Round(Now(), 2) });
+            }
+            public void OnEventAboutToTrigger(RuleAttackRoll evt) { }
+            public void OnEventDidTrigger(RuleAttackRoll evt)
+            {
+                if (!ReferenceEquals(evt.Initiator, Actor)) return;
+                Rolls.Add(new JObject { ["weapon"] = evt.Weapon.Blueprint.name, ["type"] = evt.AttackType.ToString(),
+                    ["ofWeaponAttack"] = evt.RuleAttackWithWeapon != null, ["die"] = (int)evt.Roll, ["bonus"] = evt.AttackBonus, ["penalty"] = evt.AttackBonusPenalty,
+                    ["ac"] = evt.TargetAC, ["result"] = evt.Result.ToString(), ["autoMiss"] = evt.AutoMiss, ["autoHit"] = evt.AutoHit,
+                    ["missChance"] = evt.MissChance, ["seconds"] = Math.Round(Now(), 2) });
             }
             public void OnEventAboutToTrigger(RuleDealDamage evt) { }
             public void OnEventDidTrigger(RuleDealDamage evt)
@@ -211,6 +220,8 @@ namespace KmgLoaderCompatHarness
             internal bool Ai, AttackFirst, MoveBetween, SwiftFirst;
             // The move action is cooling down, as it is just after a weapon is drawn.
             internal bool JustDrawn;
+            // The bullet misses by its own roll; the target keeps its ordinary armor class.
+            internal bool OrdinaryTarget;
         }
 
         private static Ability SwiftSelfAbility(UnitEntityData unit)
@@ -219,7 +230,7 @@ namespace KmgLoaderCompatHarness
                 a.Data.IsAvailableForCast && a.Data.CanTarget(new TargetWrapper(unit)) && !a.Blueprint.HasVariants);
         }
 
-        private IEnumerator<object> ReporterSpellstrike()
+        private IEnumerator<object> ReporterSpellstrike(bool reachOnly = false)
         {
             Game.Instance.IsPaused = true;
             Record["clearanceMeters"] = FindProjectileLane(out Vector3 from, out Vector3 to);
@@ -279,6 +290,18 @@ namespace KmgLoaderCompatHarness
                 new CastTrial { Name = "snowball-crossbow", Spell = snowball, Crossbow = true },
                 new CastTrial { Name = "snowball-empty-misfire", Spell = snowball, Reloads = true, Natural = 2, Hits = false, Misfires = true },
             };
+            if (reachOnly)
+            {
+                // Does a held touch spell that travels with the shot follow the shot, and is a firearm different from a crossbow?
+                trials.Clear();
+                for (int i = 1; i <= 4; i++)
+                {
+                    trials.Add(new CastTrial { Name = "reach-hit-" + i, Spell = grasp, Touch = true, Reach = true, Loaded = true });
+                    trials.Add(new CastTrial { Name = "reach-miss-" + i, Spell = grasp, Touch = true, Reach = true, Loaded = true, Natural = 2, Hits = false,
+                        Misfires = true, OrdinaryTarget = true });
+                    trials.Add(new CastTrial { Name = "reach-crossbow-" + i, Spell = grasp, Touch = true, Reach = true, Crossbow = true });
+                }
+            }
             var rows = new JObject();
             Record["trials"] = rows;
             WatchRepairs(actor);
@@ -289,7 +312,7 @@ namespace KmgLoaderCompatHarness
                 var row = new JObject();
                 rows[trial.Name] = row;
                 UnitEntityData target = Dummy(actor, to);
-                if (!trial.Hits) target.Stats.AC.AddModifier(100, (Kingmaker.Blueprints.GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
+                if (!trial.Hits && !trial.OrdinaryTarget) target.Stats.AC.AddModifier(100, (Kingmaker.Blueprints.GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
                 yield return GameSeconds(0.4);
                 // A misfire holds back its own pistol until the next attack order, so every trial has a pistol of its own.
                 pistol = new ItemEntityWeapon(Firearm("Pistol"));
@@ -381,6 +404,7 @@ namespace KmgLoaderCompatHarness
                 row["settledAt"] = Math.Round(Now(), 2);
                 row["attacks"] = repairWatch.Attacks;
                 row["casts"] = repairWatch.Casts;
+                row["rolls"] = repairWatch.Rolls;
                 row["damage"] = repairWatch.Damage;
                 row["commandEnds"] = repairWatch.Ends;
                 JToken firstHit = repairWatch.Damage.FirstOrDefault();
@@ -432,6 +456,7 @@ namespace KmgLoaderCompatHarness
                 RemoveWitness(target);
                 yield return GameSeconds(6.2);
             }
+            if (reachOnly) { Game.Instance.IsPaused = true; yield break; }
             // The null-ammunition hover: the tooltip of an empty exact firearm.
             SetState(pistol, EmptyNormal());
             try
@@ -1126,7 +1151,7 @@ namespace KmgLoaderCompatHarness
             var rows = new JObject();
             Record["loaded"] = rows;
             rows["force"] = ItemProof(chemist.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon);
-            rows["exploding"] = ItemProof(chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeWeapon);
+            rows["exploding"] = ItemProof(chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeItem as ItemEntityWeapon); // an inactive set reports the empty hand as its weapon
             rows["transferred"] = ItemProof(wielder.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon);
             foreach (var row in rows.Properties())
                 Judge(((string)row.Value["record"] ?? "").Contains("dc=28;") && ((string)row.Value["record"]).Contains("bombBonuses=dc+4"), row.Name + ": record after load " + row.Value["record"]);
