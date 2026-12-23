@@ -23,7 +23,9 @@ This branch combines all six for testing. It also carries the game tests, the ch
 | Package SHA-256 | `40896fac17f02ca95137f822373fad10cfb2375fc4f5fdc24816d05b7c948fa7` | `6ff4923d34ca7bc30600122e6229e0f3c16145292c3f6295be0fafb7a2433b5c` |
 | DLL SHA-256 | `8a2b5aab2c319899d0edce82cc3a3887b474ad4679aae3eb350d62ba292b05eb` | `843d74a42728fbb10f9797a7438d81ac591768ab74b798a487ac2f2739343dbc` |
 
-- Focused tests on the candidate: 213 run, 0 failures (3507 registered).
+- Focused tests on the candidate: 213 run, 0 failures.
+- All 3507 registered tests: 0 failures, run at `06eb29399`. Its product code is the same as the candidate's. Two runs of
+  the focused gate covered them, 3503 (95.5 s) and the remaining four. The repository checks passed too.
 - Game: Kingmaker 2.1.7b with Unity Mod Manager 0.32.4, in the disposable copy.
 - Mods: Call of the Wild 1.14.4c-2.1, Favored Class 1.3.1, Tweak or Treat 1.1.0, Arms and Armor 1.0.10, Weapon Focus
   Plus 1.1.0. The last two were compiled from their public source, because the released files were not available.
@@ -127,5 +129,6 @@ hit while the other misses. A loaded gun does the same.
 
 ## Merging
 
-The six branches start from `master` at `c8171700f` and merge together without conflicts. Merge this branch last. Two other
-open drafts, #307 and #308, may touch the same test harness file.
+Merging this branch brings in all six repairs. Merged one by one, #311 conflicts with the others in `Main.cs` and the two
+lists of source files and tests, where each adds a line; keep both sides. Merge this branch last. Two other open drafts,
+#307 and #308, may touch the same test harness file.
