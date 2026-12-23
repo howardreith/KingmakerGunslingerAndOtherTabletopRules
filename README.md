@@ -587,8 +587,8 @@ third-party options.
 
 **Heirloom Weapon: Katana** follows the same settings. Its proficiency choice
 covers wielding a katana in two hands. Wielding one in one hand still requires
-Weapon Proficiency (Katana). **Heirloom Weapon: Elven Branched Spear** appears
-for characters of the Elf race when Elven Branched Spears are enabled.
+Weapon Proficiency (Katana). Only elves can choose **Heirloom Weapon: Elven
+Branched Spear**, which requires Elven Branched Spears to be enabled.
 
 Every successful Bodyguard contribution remains explicit in Kingmaker's native
 expanded attack-roll AC details, sourced from the protector's actual Bodyguard

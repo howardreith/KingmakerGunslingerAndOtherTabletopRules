@@ -91,6 +91,30 @@ namespace KingmakerGunslinger.EasternWeapons
     }
 
     /// <summary>
+    /// The game equips a weapon only for a unit that holds its exact category.
+    /// Two-handed katana training does not grant the category, so the katana
+    /// is allowed here. Holding it in one hand keeps the ordinary -4, and every
+    /// other equipment restriction still applies.
+    /// </summary>
+    [HarmonyPatch(typeof(ItemEntityWeapon), "CanBeEquippedInternal",
+        new[] { typeof(UnitDescriptor) })]
+    internal static class EasternWeaponKatanaEquipPatch
+    {
+        private static void Postfix(ItemEntityWeapon __instance,
+            UnitDescriptor owner, ref bool __result)
+        {
+            if (__result || __instance == null || owner == null) return;
+            BlueprintItemWeapon blueprint = __instance.Blueprint;
+            if (blueprint == null || blueprint.Type == null ||
+                !EasternWeaponCategoryRuntime.IsKatana(
+                    blueprint.Type.Category)) return;
+            __result = blueprint.CanBeEquippedBy(owner) &&
+                EasternWeaponProficiencyRuntime.HasTwoHandedKatanaTraining(
+                    owner);
+        }
+    }
+
+    /// <summary>
     /// Runtime-added categories are outside Kingmaker's closed native enum
     /// switch. Apply the ordinary -4 only when the exact category/grip policy
     /// says the wielder is not proficient.

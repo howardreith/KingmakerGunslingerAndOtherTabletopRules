@@ -293,9 +293,8 @@ namespace KingmakerGunslinger.DomainTests
                 "KingmakerGunslinger", "EasternWeapons",
                 "EasternWeaponProficiencyRuntime.cs"));
             foreach (string token in new[] {
-                "weapon.HoldInTwoHands &&",
-                "HasTwoHandedKatanaTraining(unit)",
-                "HasBroadMartial(unit)",
+                "\"CanBeEquippedInternal\"",
+                "blueprint.CanBeEquippedBy(owner)",
                 "unit.Proficiencies.Contains(category)",
                 "evt.SetAttackBonusPenalty(evt.AttackBonusPenalty + 4)",
                 "UnitPartWeaponTraining", "WeaponFighterGroup.BladesHeavy",
@@ -303,6 +302,13 @@ namespace KingmakerGunslinger.DomainTests
                 "Math.Max(__result, fact.GetRank())" })
                 Assertions.True(policy.Contains(token),
                     "Eastern proficiency/group runtime is missing: " + token);
+            string flat = string.Join(" ", policy.Split((char[])null,
+                StringSplitOptions.RemoveEmptyEntries));
+            foreach (string rule in new[] {
+                "return weapon.HoldInTwoHands && HasTwoHandedKatanaTraining(unit);",
+                "return heirloom != null && unit.HasFact(heirloom) || HasBroadMartial(unit);" })
+                Assertions.True(flat.Contains(rule),
+                    "Two-handed katana training lost its grip rule: " + rule);
             Assertions.False(policy.Contains("GetType().Name") ||
                 policy.Contains("animation") || policy.Contains("race ==") ||
                 policy.Contains("class =="),
