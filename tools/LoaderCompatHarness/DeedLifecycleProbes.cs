@@ -521,6 +521,7 @@ namespace KmgLoaderCompatHarness
                     case "upCloseDamage": routine = UpCloseDamage(); break;
                     case "deadeyeCost": routine = DeadeyeCost(); break;
                     case "reporterSpellstrike": routine = ReporterSpellstrike(); break;
+                    case "reporterReach": routine = ReporterSpellstrike(true); break;
                     case "reporterModifiers": routine = ReporterModifiers(); break;
                     case "reporterPresentation": routine = ReporterPresentation(); break;
                     case "reporterOrdnance": routine = ReporterOrdnance(); break;
