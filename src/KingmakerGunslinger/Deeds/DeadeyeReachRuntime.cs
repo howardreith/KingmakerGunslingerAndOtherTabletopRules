@@ -163,11 +163,13 @@ namespace KingmakerGunslinger.Deeds
             }
         }
 
-        private static void Refresh(UnitAttack command)
+        /// <summary>False when either unit has no view, so nothing was measured.</summary>
+        private static bool Refresh(UnitAttack command)
         {
             if (command.Executor == null || command.Executor.View == null || command.Target == null ||
-                command.Target.View == null) return;
+                command.Target.View == null) return false;
             SetApproachRadius(command, NativeRadius(command, command.Target));
+            return true;
         }
 
         private static void ObserveStart(UnitAttack command)
@@ -229,12 +231,9 @@ namespace KingmakerGunslinger.Deeds
                 try
                 {
                     AttackHandInfo planned = attack.PlannedAttack;
-                    if (WasExtended(attack) || planned != null &&
-                        ArmedReach(attack.Executor, planned.Hand.MaybeWeapon, attack.IsCharge).HasValue)
-                    {
-                        Refresh(attack);
+                    if ((WasExtended(attack) || planned != null &&
+                        ArmedReach(attack.Executor, planned.Hand.MaybeWeapon, attack.IsCharge).HasValue) && Refresh(attack))
                         ObserveStart(attack);
-                    }
                 }
                 catch (Exception exception) { Failure("reach.refresh-failed", exception); }
             }
@@ -263,19 +262,26 @@ namespace KingmakerGunslinger.Deeds
             [HarmonyPriority(Priority.Last)]
             private static void Postfix(UnitAttack __instance, ref List<AttackHandInfo> __result)
             {
+                bool cleared = false;
                 try
                 {
                     if (__instance.ForceFullAttack || !__instance.IsFullAttack || __instance.IsCharge || __result == null ||
                         __result.Count < 2 || !ArmedReach(__instance.Executor, __result[0].Hand.MaybeWeapon).HasValue ||
                         !OnlyArmedShotReaches(__instance.Executor, __instance.Target, __result.Select(a => a.Hand.MaybeWeapon).ToList()))
                         return;
+                    // The single plan is made as a single attack, so the flag goes first and comes back if planning fails.
                     SetFullAttack.Invoke(__instance, new object[] { false });
+                    cleared = true;
                     // Two pistols are planned again as one shot, so no off-hand penalty or reload is held for the rest.
                     List<AttackHandInfo> single = ExactEquippedFirearmResolver.IsDualEarlyPistols(__instance.Executor.Descriptor)
                         ? __instance.CreateSingleAttack() : null;
                     __result = single != null && single.Count == 1 ? single : new List<AttackHandInfo> { __result[0] };
                 }
-                catch (Exception exception) { Failure("reach.single-failed", exception); }
+                catch (Exception exception)
+                {
+                    if (cleared) SetFullAttack.Invoke(__instance, new object[] { true });
+                    Failure("reach.single-failed", exception);
+                }
             }
         }
 
