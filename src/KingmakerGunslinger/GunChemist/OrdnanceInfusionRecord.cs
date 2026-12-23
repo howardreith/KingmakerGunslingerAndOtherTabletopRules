@@ -12,15 +12,27 @@ namespace KingmakerGunslinger.GunChemist
     {
         internal const int CurrentSchemaVersion = 2;
 
+        /// <summary>Schema 2 plus the creator's bomb bonuses. Written only when there are any, so every other record stays
+        /// readable by earlier versions; those drop a schema 3 layer and keep the base round.</summary>
+        internal const int BonusSchemaVersion = 3;
+
+        internal static bool IsKnownSchema(int version)
+        {
+            return version == 1 || version == CurrentSchemaVersion || version == BonusSchemaVersion;
+        }
+
         /// <summary>No starred modifier was applied (the plain fire infusion).</summary>
         internal const int UnmodifiedCode = 0;
 
         internal OrdnanceInfusionRecord(int schemaVersion, string creatorId, int alchemistLevel,
             int intelligenceModifier, int dice, int saveDc, int modifierCode, int riderFlags,
-            decimal appliedSeconds, decimal minimumEndSeconds, decimal expirySeconds)
+            decimal appliedSeconds, decimal minimumEndSeconds, decimal expirySeconds, OrdnanceBombBonuses bonuses = null)
         {
-            if (schemaVersion != 1 && schemaVersion != CurrentSchemaVersion)
+            bonuses = bonuses ?? OrdnanceBombBonuses.None;
+            if (!IsKnownSchema(schemaVersion))
                 throw new NotSupportedException("Unknown ordnance infusion schema " + schemaVersion + ".");
+            if ((schemaVersion == BonusSchemaVersion) == bonuses.IsNone)
+                throw new ArgumentException("Bomb bonuses belong to schema 3 records only.", "bonuses");
             if (string.IsNullOrWhiteSpace(creatorId))
                 throw new ArgumentException("An exact creator identity is required.", "creatorId");
             if (alchemistLevel < OrdnanceRules.MinimumAlchemistLevel ||
@@ -28,9 +40,9 @@ namespace KingmakerGunslinger.GunChemist
                 throw new ArgumentOutOfRangeException("alchemistLevel");
             if (intelligenceModifier < -5 || intelligenceModifier > 30)
                 throw new ArgumentOutOfRangeException("intelligenceModifier");
-            if (dice != OrdnanceRules.Dice(alchemistLevel))
+            if (dice != OrdnanceRules.Dice(alchemistLevel) + bonuses.Dice)
                 throw new ArgumentException("The dice do not match the creator's Alchemist level.", "dice");
-            if (saveDc != OrdnanceRules.SaveDc(alchemistLevel, intelligenceModifier))
+            if (saveDc != OrdnanceRules.SaveDc(alchemistLevel, intelligenceModifier) + bonuses.Dc)
                 throw new ArgumentException("The save DC does not match the creator's values.", "saveDc");
             if (!OrdnanceModifierCodes.IsKnown(modifierCode)) throw new ArgumentOutOfRangeException("modifierCode");
             if (riderFlags < 0 || (riderFlags & ~OrdnanceRiderFlags.Known) != 0)
@@ -53,6 +65,7 @@ namespace KingmakerGunslinger.GunChemist
             AppliedSeconds = appliedSeconds;
             MinimumEndSeconds = minimumEndSeconds;
             ExpirySeconds = expirySeconds;
+            Bonuses = bonuses;
         }
 
         internal int SchemaVersion { get; private set; }
@@ -67,22 +80,28 @@ namespace KingmakerGunslinger.GunChemist
         internal decimal MinimumEndSeconds { get; private set; }
         internal decimal ExpirySeconds { get; private set; }
 
+        /// <summary>The bomb bonuses already included in <see cref="Dice"/> and <see cref="SaveDc"/>, plus the separate
+        /// direct-hit damage.</summary>
+        internal OrdnanceBombBonuses Bonuses { get; private set; }
+
         internal TimeSpan Deadline { get { return TimeSpan.FromTicks((long)(ExpirySeconds * TimeSpan.TicksPerSecond)); } }
 
         /// <summary>The direct extra fire packet's flat bonus (the creator's Intelligence modifier).</summary>
         internal int DamageBonus { get { return IntelligenceModifier; } }
 
         internal int MinimumDamage
-        { get { return OrdnanceRules.MinimumDamage(AlchemistLevel, IntelligenceModifier); } }
+        { get { return Math.Max(0, Dice + IntelligenceModifier); } }
 
         /// <summary>Creates the record for an infused reload committed at <paramref name="appliedSeconds"/> of game time.</summary>
         internal static OrdnanceInfusionRecord Create(string creatorId, int alchemistLevel, int intelligenceModifier,
-            int modifierCode, int riderFlags, decimal appliedSeconds)
+            int modifierCode, int riderFlags, decimal appliedSeconds, OrdnanceBombBonuses bonuses = null)
         {
+            bonuses = bonuses ?? OrdnanceBombBonuses.None;
             OrdnanceLifetime lifetime = OrdnanceLifetimePolicy.Compute(appliedSeconds, intelligenceModifier);
-            return new OrdnanceInfusionRecord(CurrentSchemaVersion, creatorId, alchemistLevel, intelligenceModifier,
-                OrdnanceRules.Dice(alchemistLevel), OrdnanceRules.SaveDc(alchemistLevel, intelligenceModifier),
-                modifierCode, riderFlags, appliedSeconds, lifetime.MinimumEndSeconds, lifetime.ExpirySeconds);
+            return new OrdnanceInfusionRecord(bonuses.IsNone ? CurrentSchemaVersion : BonusSchemaVersion, creatorId,
+                alchemistLevel, intelligenceModifier, OrdnanceRules.Dice(alchemistLevel) + bonuses.Dice,
+                OrdnanceRules.SaveDc(alchemistLevel, intelligenceModifier) + bonuses.Dc, modifierCode, riderFlags,
+                appliedSeconds, lifetime.MinimumEndSeconds, lifetime.ExpirySeconds, bonuses);
         }
 
         /// <summary>True from the expiry instant on. A shot committed before expiry keeps its own snapshot.</summary>
@@ -103,7 +122,8 @@ namespace KingmakerGunslinger.GunChemist
                 AlchemistLevel == other.AlchemistLevel && IntelligenceModifier == other.IntelligenceModifier &&
                 Dice == other.Dice && SaveDc == other.SaveDc && ModifierCode == other.ModifierCode &&
                 RiderFlags == other.RiderFlags && AppliedSeconds == other.AppliedSeconds &&
-                MinimumEndSeconds == other.MinimumEndSeconds && ExpirySeconds == other.ExpirySeconds;
+                MinimumEndSeconds == other.MinimumEndSeconds && ExpirySeconds == other.ExpirySeconds &&
+                Bonuses.Equals(other.Bonuses);
         }
 
         public override bool Equals(object obj) { return Equals(obj as OrdnanceInfusionRecord); }
@@ -127,7 +147,7 @@ namespace KingmakerGunslinger.GunChemist
             return string.Format(CultureInfo.InvariantCulture,
                 "creator={0};level={1};int={2};dice={3}d6;dc={4};modifier={5};riders={6};applied={7};minimumEnd={8};expiry={9}",
                 CreatorId, AlchemistLevel, IntelligenceModifier, Dice, SaveDc, ModifierCode, RiderFlags,
-                AppliedSeconds, MinimumEndSeconds, ExpirySeconds);
+                AppliedSeconds, MinimumEndSeconds, ExpirySeconds) + (Bonuses.IsNone ? string.Empty : ";bombBonuses=" + Bonuses);
         }
     }
 
@@ -163,7 +183,8 @@ namespace KingmakerGunslinger.GunChemist
             slots[DiceSlot] = record.Dice;
             slots[DcSlot] = record.SaveDc;
             slots[ModifierSlot] = record.ModifierCode;
-            slots[RiderSlot] = record.RiderFlags;
+            // Schema 3 shares this slot with the bomb bonuses, which are already counted in the dice and the DC.
+            slots[RiderSlot] = record.Bonuses.Pack(record.RiderFlags);
             slots[AppliedSlot] = Seconds(record.AppliedSeconds);
             slots[MinimumOrFractionSlot] = record.SchemaVersion == 1 ? Seconds(record.MinimumEndSeconds)
                 : (int)((record.AppliedSeconds % 1m) * TimeSpan.TicksPerSecond);
@@ -181,7 +202,7 @@ namespace KingmakerGunslinger.GunChemist
                     " integer slots; " + SlotCount + " are required.";
                 return null;
             }
-            if (slots[SchemaSlot] != 1 && slots[SchemaSlot] != OrdnanceInfusionRecord.CurrentSchemaVersion)
+            if (!OrdnanceInfusionRecord.IsKnownSchema(slots[SchemaSlot]))
             {
                 rejection = "Unknown infusion schema " + slots[SchemaSlot].ToString(CultureInfo.InvariantCulture) + ".";
                 return null;
@@ -191,7 +212,10 @@ namespace KingmakerGunslinger.GunChemist
                 decimal applied = slots[AppliedSlot];
                 decimal minimum = slots[MinimumOrFractionSlot];
                 decimal expiry = slots[ExpirySlot];
-                if (slots[SchemaSlot] == 2)
+                int riders = slots[RiderSlot];
+                OrdnanceBombBonuses bonuses = slots[SchemaSlot] == OrdnanceInfusionRecord.BonusSchemaVersion
+                    ? OrdnanceBombBonuses.Unpack(riders, out riders) : OrdnanceBombBonuses.None;
+                if (slots[SchemaSlot] != 1)
                 {
                     int ticks = slots[MinimumOrFractionSlot];
                     if (ticks < 0 || ticks >= TimeSpan.TicksPerSecond)
@@ -202,7 +226,7 @@ namespace KingmakerGunslinger.GunChemist
                     minimum = applied + OrdnanceLifetimePolicy.MinimumRounds * OrdnanceLifetimePolicy.SecondsPerRound;
                 }
                 return new OrdnanceInfusionRecord(slots[SchemaSlot], creatorId, slots[LevelSlot], slots[IntelligenceSlot],
-                    slots[DiceSlot], slots[DcSlot], slots[ModifierSlot], slots[RiderSlot], applied, minimum, expiry);
+                    slots[DiceSlot], slots[DcSlot], slots[ModifierSlot], riders, applied, minimum, expiry, bonuses);
             }
             catch (Exception exception)
             {
