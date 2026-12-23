@@ -229,6 +229,7 @@
     <Compile Include="Blueprints\ExpandedSummoningNaturalBuilder.Griffon.cs" />
     <Compile Include="Compatibility\CotwSpontaneousSlotCompatibility.cs" />
     <Compile Include="Compatibility\CotwWeaponFocusCasterCheckCompatibility.cs" />
+    <Compile Include="Compatibility\CotwAirBlessingFirearms.cs" />
     <Compile Include="Acquisition\CampaignWeaponRegistry.cs" />
     <Compile Include="Acquisition\CampaignWeaponNativeReference.cs" />
     <Compile Include="Acquisition\CampaignWeaponSceneObservation.cs" />
@@ -1420,6 +1421,7 @@
     <Compile Include="Feats\FirearmWeaponFocusAttackBonus.cs" />
     <Compile Include="Feats\FirearmWeaponFeatBonus.cs" />
     <Compile Include="Feats\NativeFirearmFeatIntegration.cs" />
+    <Compile Include="Feats\FirearmCrossbowFeatIsolation.cs" />
     <Compile Include="Feats\FirearmNativeMonogramPolicy.cs" />
     <Compile Include="Feats\FirearmNativeMonogramPresentation.cs" />
     <Compile Include="Feats\FirearmNativeFactSlotMonogram.cs" />

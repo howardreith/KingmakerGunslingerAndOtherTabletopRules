@@ -30,6 +30,7 @@ namespace KingmakerGunslinger.Blueprints
         private readonly FieldInfo _criticalModifier;
         private readonly FieldInfo _weight;
         private readonly FieldInfo _isTwoHanded;
+        private readonly FieldInfo _fighterGroup;
 
         private WeaponTypeMechanicalAccess()
         {
@@ -45,6 +46,7 @@ namespace KingmakerGunslinger.Blueprints
             _criticalModifier = Require(type, "m_CriticalModifier", typeof(DamageCriticalModifierType));
             _weight = Require(type, "m_Weight", typeof(float));
             _isTwoHanded = Require(type, "m_IsTwoHanded", typeof(bool));
+            _fighterGroup = Require(type, "m_FighterGroup", typeof(WeaponFighterGroup));
         }
 
         internal static WeaponTypeMechanicalAccess Resolve()
@@ -91,8 +93,26 @@ namespace KingmakerGunslinger.Blueprints
                 (DamageCriticalModifierType)spec.CriticalMultiplier);
             _weight.SetValue(weaponType, spec.WeightPounds);
             _isTwoHanded.SetValue(weaponType, spec.IsTwoHanded);
+            DetachFromDonorGroup(weaponType);
 
             Validate(weaponType, spec, name, description);
+        }
+
+        /// <summary>
+        /// A firearm uses a crossbow only as an engine adapter (ADR-0004). Kingmaker has no firearm fighter group, so a
+        /// firearm belongs to none: Weapon Training (Crossbows) and the items that raise it must not treat it as a crossbow.
+        /// </summary>
+        internal void DetachFromDonorGroup(BlueprintWeaponType weaponType)
+        {
+            if (weaponType == null) throw new ArgumentNullException("weaponType");
+            _fighterGroup.SetValue(weaponType, WeaponFighterGroup.None);
+            RequireNoDonorGroup(weaponType);
+        }
+
+        private static void RequireNoDonorGroup(BlueprintWeaponType weaponType)
+        {
+            if (weaponType.FighterGroup != WeaponFighterGroup.None)
+                throw new InvalidOperationException("A firearm kept its donor's fighter weapon group.");
         }
 
         internal void Validate(
@@ -110,6 +130,8 @@ namespace KingmakerGunslinger.Blueprints
                 throw new InvalidOperationException(
                     "Production firearm localization did not persist through the public read surface.");
             }
+
+            RequireNoDonorGroup(weaponType);
 
             var expectedDamage = new DiceFormula(
                 spec.DamageDiceCount,
