@@ -63,8 +63,10 @@ namespace KingmakerGunslinger.DomainTests
         {
             string source = Source("Compatibility", "CotwFirearmCategoryIsolation.cs");
             foreach (string rule in new[] { "WeaponTrainingIfHasParametrizedFeatures", "ContextWeaponDamageDiceReplacement\"",
-                "ContextWeaponDamageDiceReplacementForSpecificCategory", "Patch_UnitPartWeaponTraining_GetWeaponRank" })
+                "ContextWeaponDamageDiceReplacementForSpecificCategory", "GetMethod(\"GetWeaponRank\"" })
                 Assertions.True(source.Contains(rule), "Missing Call of the Wild category rule: " + rule);
+            Assertions.True(!source.Contains("Patch_UnitPartWeaponTraining"),
+                "Preparing Call of the Wild's own rank patch before its library loads would break it for the session.");
             Assertions.True(Source("Main.cs").Contains("CotwFirearmCategoryIsolation.Install(context);"), "It must be installed.");
         }
 
