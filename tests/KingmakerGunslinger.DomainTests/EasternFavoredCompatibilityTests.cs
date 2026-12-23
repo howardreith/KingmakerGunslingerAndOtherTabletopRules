@@ -207,6 +207,23 @@ namespace KingmakerGunslinger.DomainTests
                 "PrimaryHand", "SecondaryHand", "Owner.RemoveFact" })
                 Assertions.True(effects.Contains(token),
                     "Nodachi Heirloom runtime effect lacks: " + token);
+            // Every bonus held with a weapon must also follow the end of a form.
+            foreach (string[] file in new[] {
+                new[] { "EasternWeapons", "HeirloomNodachiEffects.cs" },
+                new[] { "HeirloomWeapons", "HeirloomWeaponEffects.cs" },
+                new[] { "EasternWeapons", "EasternWeaponNamedEffects.cs" },
+                new[] { "ElvenBranchedSpear",
+                    "ElvenBranchedSpearNamedEffects.cs" } })
+            {
+                string held = Read("src", "KingmakerGunslinger", file[0],
+                    file[1]);
+                Assertions.True(held.Contains(
+                        "IUnitActiveEquipmentSetHandler, IUnitBuffHandler") &&
+                    held.Contains(
+                        "HandleBuffDidRemoved(Buff buff) { FollowForm(buff); }") &&
+                    held.Contains("ReferenceEquals(buff.Owner, Owner) &&"),
+                    file[1] + " does not follow the end of a polymorph.");
+            }
             string project = Read("src", "KingmakerGunslinger",
                 "KingmakerGunslinger.csproj");
             Assertions.False(project.Contains(

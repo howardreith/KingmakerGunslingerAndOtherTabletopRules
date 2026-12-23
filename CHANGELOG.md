@@ -3,6 +3,7 @@
 - With Favored Class traits enabled, Equipment Traits now offer Heirloom Weapon: Katana. Its proficiency choice covers wielding a katana in two hands. Wielding one in one hand still requires Weapon Proficiency (Katana).
 - Elves can also choose Heirloom Weapon: Elven Branched Spear.
 - Characters with martial weapon proficiency can now equip a katana without Weapon Proficiency (Katana), as its rules describe. Wielding it in one hand still takes the -4 penalty.
+- Bonuses that depend on the weapon in hand now return when a polymorph ends. This covers the combat maneuver bonus of the Nodachi, Katana and Elven Branched Spear heirlooms, and the bonuses of Wayfarer's Oath, Falling Petal, Moonlit Crossing and Boughkeeper. Some forms left them off until the next equipment change or reload.
 
 ## 0.0.216 - Black Tentacles
 

@@ -128,7 +128,7 @@ namespace KingmakerGunslinger.EasternWeapons
     [Serializable]
     internal sealed class EasternEquipmentStatBonus :
         OwnedGameLogicComponent<UnitDescriptor>, IUnitEquipmentHandler,
-        IUnitActiveEquipmentSetHandler, IUnitSubscriber
+        IUnitActiveEquipmentSetHandler, IUnitBuffHandler, IUnitSubscriber
     {
         public BlueprintItemWeapon Weapon;
         public StatType Stat;
@@ -147,14 +147,31 @@ namespace KingmakerGunslinger.EasternWeapons
         public void HandleUnitChangeActiveEquipmentSet(UnitDescriptor unit)
         { if (ReferenceEquals(unit, Owner)) Refresh(); }
 
+        // A form can end without any equipment event: the engine leaves its
+        // hand weapons in locked slots. The end of its buff is always sent.
+        public void HandleBuffDidAdded(Buff buff) { FollowForm(buff); }
+
+        public void HandleBuffDidRemoved(Buff buff) { FollowForm(buff); }
+
+        private void FollowForm(Buff buff)
+        {
+            if (buff != null && ReferenceEquals(buff.Owner, Owner) &&
+                ShouldApply() != (_modifier != null)) Refresh();
+        }
+
+        private bool ShouldApply()
+        {
+            if (Owner == null || Owner.Body == null || Owner.Stats == null ||
+                Weapon == null || !IsElectedFact()) return false;
+            ItemEntityWeapon active = ActiveWeapon();
+            return active != null &&
+                !(RequireOneHanded && active.HoldInTwoHands);
+        }
+
         private void Refresh()
         {
             Remove();
-            if (Owner == null || Owner.Body == null || Owner.Stats == null ||
-                Weapon == null || !IsElectedFact()) return;
-            ItemEntityWeapon active = ActiveWeapon();
-            if (active == null || (RequireOneHanded && active.HoldInTwoHands))
-                return;
+            if (!ShouldApply()) return;
             ModifiableValue stat = Owner.Stats.GetStat(Stat);
             if (stat != null)
                 _modifier = stat.AddModifier(Value, Fact, GetType().FullName,
