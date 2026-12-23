@@ -201,6 +201,8 @@ namespace KmgLoaderCompatHarness
             internal Func<UnitEntityData, UnitUseAbility, bool> When;
             internal Action<UnitEntityData, UnitEntityData> Interfere;
             internal bool Fires = true, Hits = true, Reloads;
+            // Real time only: the companion AI stays on until the spell is cast; other orders are given in one pause first.
+            internal bool Ai, AttackFirst, MoveBetween;
         }
 
         private IEnumerator<object> ReporterSpellstrike()
@@ -236,6 +238,9 @@ namespace KmgLoaderCompatHarness
                     Interfere = (u, t) => u.Commands.InterruptAll(true) },
                 new CastTrial { Name = "snowball-empty-weapon-changed", Spell = snowball, Fires = false, When = reloading,
                     Interfere = (u, t) => { u.Body.PrimaryHand.RemoveItem(false); u.Body.PrimaryHand.InsertItem(crossbow); } },
+                new CastTrial { Name = "snowball-empty-ai-on", Spell = snowball, Reloads = true, Ai = true },
+                new CastTrial { Name = "snowball-over-paused-attack", Spell = snowball, Reloads = true, AttackFirst = true },
+                new CastTrial { Name = "snowball-over-paused-move", Spell = snowball, Reloads = true, AttackFirst = true, MoveBetween = true },
                 new CastTrial { Name = "snowball-crossbow", Spell = snowball, Crossbow = true },
             };
             var rows = new JObject();
@@ -274,7 +279,39 @@ namespace KmgLoaderCompatHarness
                 QueueNatural(trial.Natural);
                 double start = Now(), quiet = start;
                 var command = new UnitUseAbility(slot.Spell, new TargetWrapper(target));
+                if (trial.AttackFirst)
+                {
+                    if (!trial.MoveBetween) Game.Instance.IsPaused = true;
+                    UnitCommand opening = UnitAttack.CreateAttackCommand(actor, target);
+                    row["openingOrder"] = opening == null ? "refused" : opening.GetType().Name;
+                    if (opening != null) actor.Commands.Run(opening);
+                    if (trial.MoveBetween)
+                    {
+                        yield return Until("the opening reload", () => reloading(actor, command) || Now() - start > 5, 30);
+                        row["openingReloadRunning"] = reloading(actor, command);
+                        Judge((bool)row["openingReloadRunning"], trial.Name + ": the opening reload was never observed");
+                        Game.Instance.IsPaused = true;
+                        actor.Commands.Run(new UnitMoveTo(actor.Position + new Vector3(1.5f, 0f, 0f), 0.1f));
+                    }
+                }
+                if (trial.Ai)
+                {
+                    actor.JoinCombat();
+                    target.JoinCombat();
+                    if (!actor.Memory.Contains(target)) actor.Memory.Add(target);
+                    actor.IsBrainActive = true;
+                    actor.CombatState.AIData.NextCommandTime = 0f;
+                }
                 actor.Commands.Run(command);
+                row["heldInQueue"] = actor.Commands.Queue.Contains(command);
+                if (trial.AttackFirst) Game.Instance.IsPaused = false;
+                if (trial.Ai)
+                {
+                    row["inCombat"] = actor.IsInCombat;
+                    yield return Until("the cast with the AI on", () => repairWatch.Casts.Count != 0 || Now() - start > 8, 40);
+                    actor.IsBrainActive = false;
+                    Judge((bool)row["inCombat"], trial.Name + ": never in combat, so the AI never ran");
+                }
                 if (trial.Interfere != null)
                 {
                     bool reached = false;
@@ -437,6 +474,7 @@ namespace KmgLoaderCompatHarness
             var attack = Rulebook.Trigger(new RuleCalculateAttackBonusWithoutTarget(unit, weapon, 0));
             var stats = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, weapon));
             return new JObject { ["attack"] = attack.Result, ["damage"] = stats.DamageDescription.Sum(d => d.Bonus),
+                ["dice"] = string.Join("+", stats.DamageDescription.Select(d => d.Dice.ToString()).ToArray()),
                 ["edge"] = stats.CriticalEdge, ["damageStat"] = stats.DamageBonusStat?.ToString() };
         }
 
@@ -461,7 +499,7 @@ namespace KmgLoaderCompatHarness
             unit.IsBrainActive = false;
             unit.Stats.Strength.BaseValue = 14;
             unit.Stats.Dexterity.BaseValue = 18;
-            Level(unit, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("48ac8db94d5de7645906c7d0ad3bcfbd"), null, 9);
+            Level(unit, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>("48ac8db94d5de7645906c7d0ad3bcfbd"), null, 10);
             unit.Descriptor.AddFact((BlueprintFeature)ProductStatic(Bootstrap, "FirearmProficiency"));
             foreach (WeaponCategory category in new[] { (WeaponCategory)4934983, (WeaponCategory)4934984, (WeaponCategory)4934985, (WeaponCategory)4934986 })
                 unit.Descriptor.Proficiencies.Add(category);
@@ -517,6 +555,28 @@ namespace KmgLoaderCompatHarness
             Judge((int)pistolFocus[pistol.name]["attack"] == (int)plain[pistol.name]["attack"] + 1, "Weapon Focus (pistol) is not exactly +1");
             Judge(Same(plain, pistolFocus, light.name) && Same(plain, pistolFocus, heavy.name), "Weapon Focus (pistol) reaches a crossbow");
 
+            // Call of the Wild's own category rules, each from the same Weapon Focus (Light Crossbow) state.
+            Assembly cotw = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "CallOfTheWild");
+            if (cotw != null)
+            {
+                Type isolation = ProductProbes.Entry().Assembly.GetType("KingmakerGunslinger.Compatibility.CotwFirearmCategoryIsolation", false);
+                var wild = new JObject { ["status"] = isolation == null ? "none" : (string)isolation.GetProperty("Status", Any).GetValue(null, null) };
+                Record["callOfTheWild"] = wild;
+                var chaplain = (BlueprintFeature)cotw.GetType("CallOfTheWild.Warpriest").GetField("arsenal_chaplain_weapon_training", Any).GetValue(null);
+                BlueprintFeature focused = ResourcesLibrary.GetBlueprints<BlueprintFeature>()
+                    .Single(f => f.name == "LightCrossbowFocusedWeaponAdvancedWeaponTrainingFeatureSelection");
+                foreach (BlueprintFeature rule in new[] { chaplain, focused })
+                {
+                    Feature fact = AddFeat(unit, rule.AssetGuid);
+                    JObject row = with(new FeatureParam(WeaponCategory.LightCrossbow), ranged);
+                    unit.Descriptor.RemoveFact(fact);
+                    wild[rule.name] = row;
+                    JObject focusOnly = (JObject)focus[WeaponCategory.LightCrossbow.ToString()];
+                    foreach (BlueprintItemWeapon gun in guns) Judge(Same(plain, row, gun.name), gun.name + " takes " + rule.name);
+                    Judge(!Same(focusOnly, row, light.name), light.name + " lost " + rule.name);
+                }
+            }
+
             // Weapon Focus Plus: one +1 in both directions inside a pairing, none outside it.
             bool plus = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "WeaponFocusPlus") && Id("groups") == "on";
             Record["weaponFocusPlus"] = plus;
@@ -538,6 +598,16 @@ namespace KmgLoaderCompatHarness
                 pairRows[own.name + "+" + native.name] = new JObject { ["none"] = none, ["ownFocus"] = ownFocus, ["nativeFocus"] = nativeFocus, ["longbowFocus"] = unrelated };
                 Func<JObject, string, int> gain = (row, name) => (int)row[name]["attack"] - (int)none[name]["attack"];
                 int shared = plus ? 1 : 0;
+                // A character who took the feat for both weapons before they shared a group.
+                Feature other = unit.Descriptor.Progression.Features.AddFeature(focusBlueprint, null);
+                other.Param = new FeatureParam(pair[1]);
+                other.Deactivate();
+                other.Activate();
+                JObject twice;
+                try { twice = with(new FeatureParam(pair[0]), weapons); }
+                finally { unit.Descriptor.RemoveFact(other); }
+                pairRows[own.name + "+" + native.name]["bothFocus"] = twice;
+                Judge(gain(twice, own.name) == 1 && gain(twice, native.name) == 1, own.name + " and " + native.name + ": two Weapon Focus feats add up");
                 Judge(gain(ownFocus, own.name) == 1 && gain(ownFocus, native.name) == shared && gain(nativeFocus, native.name) == 1 &&
                     gain(nativeFocus, own.name) == shared && gain(ownFocus, light.name) == 0 && gain(unrelated, own.name) == 0,
                     own.name + " and " + native.name + ": wrong Weapon Focus sharing");
