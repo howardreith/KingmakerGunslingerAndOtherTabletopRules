@@ -231,6 +231,7 @@ namespace KingmakerGunslinger.DomainTests
                 "DualPistolSelection.cs");
             Assertions.True(pistols.Contains("IUnitBuffHandler") &&
                 pistols.Contains("component is Polymorph") &&
+                pistols.Contains("unit.Body.IsPolymorphed) return;") &&
                 pistols.Contains("Refresh(buff.Owner);"),
                 "The off-hand pistol choice does not follow a polymorph.");
             string project = Read("src", "KingmakerGunslinger",

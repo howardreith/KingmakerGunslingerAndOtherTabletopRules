@@ -13,6 +13,7 @@ using Kingmaker.Items;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Newtonsoft.Json.Linq;
@@ -184,7 +185,17 @@ namespace KmgLoaderCompatHarness
             BlueprintItemWeapon pistol = Firearm("Pistol");
             Equip(unit, pistol);
             unit.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(pistol));
-            Func<int> toggles = () => unit.Descriptor.ActivatableAbilities.RawFacts.Count(fact => ReferenceEquals(fact.Blueprint, toggle));
+            // Counts the toggles that are present, switched on and actually choosing the off-hand pistol.
+            var marker = (BlueprintBuff)ProductStatic("KingmakerGunslinger.Actions.DualPistolSelection", "Marker");
+            Func<int> toggles = () => unit.Descriptor.ActivatableAbilities.RawFacts.OfType<ActivatableAbility>()
+                .Count(fact => ReferenceEquals(fact.Blueprint, toggle) && fact.IsOn && unit.Descriptor.HasFact(marker));
+            Action switchOn = () =>
+            {
+                foreach (ActivatableAbility fact in unit.Descriptor.ActivatableAbilities.RawFacts.OfType<ActivatableAbility>())
+                    if (ReferenceEquals(fact.Blueprint, toggle)) fact.IsOn = true;
+            };
+            switchOn();
+            foreach (object w in Frames(2)) yield return w;
             foreach (string kind in forms.Select(form => FormKind(form.ComponentsArray.OfType<Polymorph>().First())).Distinct().ToArray())
             {
                 int applied = 0;
@@ -202,11 +213,12 @@ namespace KmgLoaderCompatHarness
                     if (!changed) continue;
                     int after = toggles();
                     row[form.name] = new JObject { ["kind"] = kind, ["beforeDuringAfter"] = new JArray(before, during, after), ["handsInForm"] = hands, ["stillInForm"] = lasted };
-                    if (!lasted) continue;
-                    Expect(before == 1 && during == 0 && after == 1, "off-hand toggle through " + form.name + " (" + kind + "): " + before + "," + during + "," + after);
+                    Expect(before == 1 && after == 1, "off-hand toggle through " + form.name + " (" + kind + "): " + before + "," + during + "," + after);
                     Equip(unit, pistol);
                     unit.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(pistol));
-                    if (++applied == 3) break;
+                    switchOn();
+                    foreach (object w in Frames(2)) yield return w;
+                    if (lasted && ++applied == 3) break;
                 }
                 Expect(applied > 0, "off-hand toggle: no form with " + kind + " was applied");
             }
@@ -214,12 +226,13 @@ namespace KmgLoaderCompatHarness
             // What loading a save inside a form does to the character's own weapon slots, induced with the engine's own call.
             BlueprintBuff loaded = forms.First(form => FormKind(form.ComponentsArray.OfType<Polymorph>().First()) == "hands only");
             Buff held = unit.Descriptor.AddBuff(loaded, unit, TimeSpan.FromHours(1));
+            bool inForm = unit.Body.IsPolymorphed;
             foreach (var set in unit.Body.HandsEquipmentSets) { set.PrimaryHand.UpdateActive(); set.SecondaryHand.UpdateActive(); }
             if (held != null) held.Remove();
             foreach (object w in Frames(2)) yield return w;
             row["inducedLoadInForm"] = new JObject
             {
-                ["form"] = loaded.name, ["slotActiveAfter"] = unit.Body.PrimaryHand.Active, ["itemStillInSlot"] = unit.Body.PrimaryHand.HasItem,
+                ["form"] = loaded.name, ["applied"] = inForm, ["slotActiveAfter"] = unit.Body.PrimaryHand.Active, ["itemStillInSlot"] = unit.Body.PrimaryHand.HasItem,
                 ["weaponAfter"] = unit.Body.PrimaryHand.MaybeWeapon == null ? null : unit.Body.PrimaryHand.MaybeWeapon.Blueprint.name
             };
             Discard(unit, target);
