@@ -839,6 +839,15 @@ namespace KmgLoaderCompatHarness
 
         // ---- repair 6 ----
 
+        // The game keeps gloves and rings on during combat, and a refused removal would leave their effects behind.
+        private static void TakeOff(ItemSlot slot)
+        {
+            ItemSlot.IgnoreLock.Retain();
+            try { slot.RemoveItem(false); }
+            finally { ItemSlot.IgnoreLock.Release(); }
+            if (slot.HasItem) throw new InvalidOperationException("the worn item was not taken off");
+        }
+
         private IEnumerator<object> ReporterOrdnance()
         {
             Game.Instance.IsPaused = true;
@@ -925,7 +934,7 @@ namespace KmgLoaderCompatHarness
                     if (item != null && !slot.HasItem) slot.InsertItem(item);
                     JObject reload = ProductReload(chemist, ammo.Powder, ammo.Ball);
                     JObject layer = ItemProof(pistol);
-                    if (test.Off) slot.RemoveItem(false);
+                    if (test.Off) TakeOff(slot);
                     repairWatch.Clear();
                     foreach (object wait in FireHeld(chemist, target, shots, test.Name)) yield return wait;
                     shot = (JObject)shots[test.Name];
@@ -945,7 +954,7 @@ namespace KmgLoaderCompatHarness
                 if (test.Force) Judge(((JArray)shot["saves"]).Any(s => (int)s["dc"] == test.Dc), test.Name + ": no actual save at DC " + test.Dc);
                 Judge(delivery.Contains(test.Dice + "d" + (test.Force ? 4 : 6)) || delivery.Contains("dice=" + test.Dice), test.Name + ": delivery " + delivery);
                 if (Candidate) Judge(delivery.Contains(";gear=" + test.Direct + ";") || test.Direct > 0 && delivery.Contains(";gear=") && !delivery.Contains(";gear=0;"), test.Name + ": direct gear damage in " + delivery);
-                if (item != null && slot.HasItem) slot.RemoveItem(false);
+                if (item != null && slot.HasItem) TakeOff(slot);
                 if (feat != null) chemist.Descriptor.RemoveFact(feat);
                 RemoveWitness(target);
                 for (int frame = 0; frame < 5; frame++) yield return null;
@@ -986,8 +995,11 @@ namespace KmgLoaderCompatHarness
             var rows = new JObject();
             Record["infused"] = rows;
             var made = new List<ItemEntityWeapon>();
+            Game.Instance.IsPaused = false;
             foreach (string kind in new[] { "force", "exploding", "transferred" })
             {
+                // One infused reload a round.
+                if (made.Count > 0) yield return GameSeconds(6.5);
                 int index = made.Count;
                 HandsEquipmentSet hands = chemist.Body.HandsEquipmentSets[index];
                 if (hands.PrimaryHand.HasItem) hands.PrimaryHand.RemoveItem(false);
@@ -1041,6 +1053,49 @@ namespace KmgLoaderCompatHarness
                 ["viewMain"] = unit.View.HandsEquipment.ActiveMainHandWeaponStyle.ToString(), ["viewOff"] = unit.View.HandsEquipment.ActiveOffHandWeaponStyle.ToString() };
         }
 
+        /// <summary>Each hold is rolled without and with the exact proficiency, so any other penalty cancels out.</summary>
+        private IEnumerator<object> ReporterProficiency()
+        {
+            Game.Instance.IsPaused = true;
+            UnitEntityData unit = Game.Instance.Player.MainCharacter.Value;
+            UnitEntityData target = Dummy(unit, unit.Position + unit.OrientationDirection * 1.5f);
+            var other = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("cba13eb341a44bb2ae7742b7fe0f0a1f");
+            if (other != null && !unit.Descriptor.HasFact(other)) unit.Descriptor.AddFact(other);
+            Record["armsArmorPenalty"] = other != null && unit.Descriptor.HasFact(other);
+            Record["playerFaction"] = unit.Descriptor.IsPlayerFaction;
+            HandsEquipmentSet hands = unit.Body.CurrentHandsEquipmentSet;
+            var rows = new JObject();
+            Record["proficiency"] = rows;
+            var cases = new[]
+            {
+                new { Name = "katana-two-hands", Category = 4934985, Paired = false, OffHand = false, Delta = 0 },
+                new { Name = "katana-one-hand", Category = 4934985, Paired = true, OffHand = false, Delta = 4 },
+                new { Name = "wakizashi-main-hand", Category = 4934984, Paired = false, OffHand = false, Delta = 4 },
+                new { Name = "wakizashi-off-hand", Category = 4934984, Paired = true, OffHand = true, Delta = 4 },
+                new { Name = "nodachi", Category = 4934986, Paired = false, OffHand = false, Delta = 0 },
+                new { Name = "elven-branched-spear", Category = 4934983, Paired = false, OffHand = false, Delta = 4 }
+            };
+            foreach (var test in cases)
+            {
+                if (hands.PrimaryHand.HasItem) hands.PrimaryHand.RemoveItem(false);
+                if (hands.SecondaryHand.HasItem) hands.SecondaryHand.RemoveItem(false);
+                var weapon = new ItemEntityWeapon(PlainWeapon((WeaponCategory)test.Category));
+                var beside = new ItemEntityWeapon(PlainWeapon(WeaponCategory.Dagger));
+                (test.OffHand ? hands.SecondaryHand : hands.PrimaryHand).InsertItem(weapon);
+                if (test.Paired) (test.OffHand ? hands.PrimaryHand : hands.SecondaryHand).InsertItem(beside);
+                yield return null;
+                var category = (WeaponCategory)test.Category;
+                bool already = unit.Descriptor.Proficiencies.Contains(category);
+                int without = Rulebook.Trigger(new RuleAttackRoll(unit, target, weapon, 0)).AttackBonus;
+                unit.Descriptor.Proficiencies.Add(category);
+                int with = Rulebook.Trigger(new RuleAttackRoll(unit, target, weapon, 0)).AttackBonus;
+                unit.Descriptor.Proficiencies.Remove(category);
+                rows[test.Name] = new JObject { ["weapon"] = weapon.Blueprint.name, ["twoHands"] = weapon.HoldInTwoHands, ["exactAlready"] = already,
+                    ["without"] = without, ["with"] = with, ["penalty"] = with - without };
+                Judge(with - without == test.Delta, test.Name + ": the proficiency penalty is " + (with - without) + ", not " + test.Delta);
+            }
+        }
+
         private IEnumerator<object> ReporterSaveCheck()
         {
             UnitEntityData chemist = NamedUnit(SavedChemist), wielder = NamedUnit(SavedWielder), main = Game.Instance.Player.MainCharacter.Value;
@@ -1054,7 +1109,7 @@ namespace KmgLoaderCompatHarness
             foreach (var row in rows.Properties())
                 Judge(((string)row.Value["record"] ?? "").Contains("dc=28;") && ((string)row.Value["record"]).Contains("bombBonuses=dc+4"), row.Name + ": record after load " + row.Value["record"]);
             // The bonuses belong to the round: the creator gives both up before firing.
-            chemist.Body.Gloves.RemoveItem(false);
+            TakeOff(chemist.Body.Gloves);
             chemist.Descriptor.RemoveFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("f864101ab0cdb4b418c7d62d2b24eee5"));
             chemist.Stats.AdditionalAttackBonus.BaseValue = wielder.Stats.AdditionalAttackBonus.BaseValue = 100;
             observer.Shooters.Add(chemist);
