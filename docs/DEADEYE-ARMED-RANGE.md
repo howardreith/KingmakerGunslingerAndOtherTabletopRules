@@ -1,6 +1,6 @@
 # Armed Deadeye shots can start from two range increments away
 
-Status: in review, not merged and not released. Branch `codex/deadeye-armed-range`.
+Status: merged through #307 and released in v0.0.217.
 
 A player reported that, in turn-based combat, a pistol shooter 23 ft from an enemy walked into the pistol's 20 ft range before firing, with Deadeye armed as well as without it. The report is reproduced on master `c8171700f` and repaired. Deadeye's cost and duration are unchanged ([cost policy](GUNSLINGER-DEADEYE-COST-POLICY.md)).
 

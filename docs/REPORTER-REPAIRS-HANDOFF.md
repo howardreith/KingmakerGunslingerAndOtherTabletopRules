@@ -1,6 +1,6 @@
 # Reporter repairs: handoff
 
-Six reported problems, each with its own pull request, merged together through #315. Nothing is released.
+Six reported problems, each with its own pull request, merged together through #315 and released in v0.0.217.
 
 | Repair | Pull request | Commit | State |
 | --- | --- | --- | --- |
