@@ -181,14 +181,17 @@ namespace KmgLoaderCompatHarness
             return type == null ? -1 : Convert.ToInt64(type.GetProperty(member, Any).GetValue(null, null));
         }
 
-        private bool ActorSettled(UnitEntityData actor, ref double quietSince)
+        // Game time stands still during a turn, so a turn is measured in real seconds.
+        private static double Clock(bool realTime) => realTime ? Time.realtimeSinceStartup : Now();
+
+        private bool ActorSettled(UnitEntityData actor, ref double quietSince, bool realTime = false)
         {
             var shots = Game.Instance.ProjectileController;
             bool busy = !actor.Commands.Empty || actor.Commands.Queue.Count != 0 || shots.Projectiles
                 .Concat((IEnumerable<Kingmaker.Controllers.Projectiles.Projectile>)Member(shots, "m_NewProjectiles"))
                 .Any(p => ReferenceEquals(p.Launcher, actor));
-            if (busy) quietSince = Now();
-            return Now() - quietSince > 1.5;
+            if (busy) quietSince = Clock(realTime);
+            return Clock(realTime) - quietSince > 1.5;
         }
 
         private sealed class CastTrial
@@ -463,9 +466,9 @@ namespace KmgLoaderCompatHarness
             repairWatch.Clear();
             QueueNatural(19);
             row["standardBefore"] = actor.HasStandardAction();
-            double start = Now(), quiet = start;
+            double start = Clock(true), quiet = start;
             actor.Commands.Run(new UnitUseAbility(slot.Spell, new TargetWrapper(target)));
-            yield return Until("the turn-based cast to settle", () => ActorSettled(actor, ref quiet) || Now() - start > 25, 90);
+            yield return Until("the turn-based cast to settle", () => ActorSettled(actor, ref quiet, true) || Clock(true) - start > 40, 90);
             CancelNatural();
             row["sameTurn"] = ReferenceEquals(controller.CurrentTurn, mine);
             row["standardAfter"] = actor.HasStandardAction();
