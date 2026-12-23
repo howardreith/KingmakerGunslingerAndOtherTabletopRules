@@ -232,6 +232,7 @@
     <Compile Include="Compatibility\CotwAirBlessingFirearms.cs" />
     <Compile Include="Compatibility\WeaponFocusPlusGroupPolicy.cs" />
     <Compile Include="Compatibility\WeaponFocusPlusCompatibility.cs" />
+    <Compile Include="Compatibility\CotwFirearmCategoryIsolation.cs" />
     <Compile Include="Acquisition\CampaignWeaponRegistry.cs" />
     <Compile Include="Acquisition\CampaignWeaponNativeReference.cs" />
     <Compile Include="Acquisition\CampaignWeaponSceneObservation.cs" />
@@ -1428,6 +1429,7 @@
     <Compile Include="Feats\FirearmWeaponFocusAttackBonus.cs" />
     <Compile Include="Feats\FirearmWeaponFeatBonus.cs" />
     <Compile Include="Feats\NativeFirearmFeatIntegration.cs" />
+    <Compile Include="Feats\FirearmCategoryIsolationPolicy.cs" />
     <Compile Include="Feats\FirearmCrossbowFeatIsolation.cs" />
     <Compile Include="Feats\FirearmNativeMonogramPolicy.cs" />
     <Compile Include="Feats\FirearmNativeMonogramPresentation.cs" />

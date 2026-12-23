@@ -80,7 +80,7 @@ namespace KingmakerGunslinger.Feats
             return !IsFirearm(WeaponOf(__0));
         }
 
-        private static ItemEntityWeapon WeaponOf(object rule)
+        internal static ItemEntityWeapon WeaponOf(object rule)
         {
             var stats = rule as RuleCalculateWeaponStats;
             if (stats != null) return stats.Weapon;
@@ -94,9 +94,9 @@ namespace KingmakerGunslinger.Feats
         {
             Firearms.FirearmKind kind;
             object surrogate;
-            return NativeFirearmFeatIntegration.TryWeaponKind(weapon, out kind) ||
+            return FirearmCategoryIsolationPolicy.IsFirearm(NativeFirearmFeatIntegration.TryWeaponKind(weapon, out kind),
                 weapon != null && weapon.Blueprint != null && weapon.Blueprint.Type != null &&
-                Surrogates.TryGetValue(weapon.Blueprint.Type, out surrogate);
+                Surrogates.TryGetValue(weapon.Blueprint.Type, out surrogate));
         }
     }
 }

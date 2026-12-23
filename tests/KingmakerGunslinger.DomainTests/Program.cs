@@ -2603,6 +2603,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("bonus-feats.invalid-levels", BonusFeatsRejectInvalidLevels),
             Case("firearm-crossbow.fighter-group", FirearmCrossbowIsolationTests.EveryFirearmTypeLeavesTheCrossbowGroup),
             Case("firearm-crossbow.category-feats", FirearmCrossbowIsolationTests.CrossbowCategoryFeatsSkipFirearms),
+            Case("firearm-crossbow.only-firearms-excluded", FirearmCrossbowIsolationTests.OnlyFirearmsAreExcluded),
+            Case("firearm-crossbow.call-of-the-wild-rules", FirearmCrossbowIsolationTests.CallOfTheWildCategoryRulesSkipFirearms),
             Case("firearm-crossbow.any-ranged-weapon", FirearmCrossbowIsolationTests.ZephyrsGiftStillCoversFirearms),
             Case("gun-training.exact-levels", GunTrainingExactLevels),
             Case("gun-training.damage-kind", GunTrainingDamageKind),
