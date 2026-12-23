@@ -14,8 +14,8 @@ spends the infusion as usual. Loads infused by an earlier version keep their old
 | Ability Focus — Bombs (feat) | +2 to ordnance save DCs. Alchemical Ordnance satisfies its bomb prerequisite. |
 | Bombthrower's Gloves | +2 to ordnance save DCs |
 | Gear's Rule | +1 to ordnance save DCs |
-| Acerbic Ring | +1 ordnance die (d6, or d4 for Force). It counts toward splash minimums, as it does for bombs. |
-| Explosion Ring | +12 damage as its own force packet, on a direct hit that deals ordnance damage. No splash. |
+| Acerbic Ring | +1 ordnance die (d6, or d4 for Force). It counts toward splash minimums, as it does for bombs, and adds one round to Choking ordnance, whose length follows the dice. |
+| Explosion Ring | +12 damage as its own force packet, on a direct hit that deals ordnance damage. No splash. Like other ordnance damage it is not multiplied on a critical hit; the ring's bonus to a thrown bomb is. |
 
 DC sources add together, as the game does for bombs. Any other worn or active effect that uses the game's own "bomb save
 DC" component counts the same way.
