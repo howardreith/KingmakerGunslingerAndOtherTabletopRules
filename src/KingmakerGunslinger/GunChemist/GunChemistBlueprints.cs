@@ -131,7 +131,9 @@ namespace KingmakerGunslinger.GunChemist
             "Breath deal the minimum extra damage as splash damage. Precise Bomb protects you, allies and bystanders " +
             "from ordnance splash only.\n\n" +
             "Ordnance counts as bombs for compatible alchemist discoveries. You can apply one starred discovery per " +
-            "infusion. The save DC is 10 + half your alchemist level + your Intelligence modifier.\n\n" +
+            "infusion. The save DC is 10 + half your alchemist level + your Intelligence modifier. Ability Focus — Bombs, " +
+            "Bombthrower's Gloves and Gear's Rule raise it. The Acerbic Ring and Explosion Ring add their bomb damage. " +
+            "These bonuses are set when you infuse the shot.\n\n" +
             "This ability replaces bombs and Throw Anything " +
             "and lets you use firearms without grit.";
         internal const string InfuseName = "Infuse Reloads";

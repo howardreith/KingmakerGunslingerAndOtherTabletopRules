@@ -520,7 +520,16 @@ namespace KmgLoaderCompatHarness
                     case "steadyAimFirearmRoutes": routine = SteadyAimFirearmRoutes(); break;
                     case "upCloseDamage": routine = UpCloseDamage(); break;
                     case "deadeyeCost": routine = DeadeyeCost(); break;
+                    case "reporterSpellstrike": routine = ReporterSpellstrike(); break;
+                    case "reporterReach": routine = ReporterSpellstrike(true); break;
+                    case "reporterModifiers": routine = ReporterModifiers(); break;
+                    case "reporterPresentation": routine = ReporterPresentation(); break;
+                    case "reporterOrdnance": routine = ReporterOrdnance(); break;
+                    case "reporterSaveSetup": routine = ReporterSaveSetup(); break;
+                    case "reporterSaveCheck": routine = ReporterSaveCheck(); break;
+                    case "reporterProficiency": routine = ReporterProficiency(); break;
                     case "deadeyeRearming": routine = DeadeyeRearming(); break;
+                    case "deadeyeArmedRange": routine = DeadeyeArmedRange(); break;
                     case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
                     case "blackTentaclesCombat": routine = BlackTentaclesCombat(); break;
                     case "blackTentaclesResidue": routine = BlackTentaclesResidue(); break;
@@ -579,6 +588,7 @@ namespace KmgLoaderCompatHarness
             {
                 new KeyValuePair<string, Action>("black tentacles resources", tentacles.ReleaseAll),
                 new KeyValuePair<string, Action>("magic circle scroll state", ReleaseMagicCircleScroll),
+                new KeyValuePair<string, Action>("reporter repairs state", ReleaseReporterRepairs),
                 new KeyValuePair<string, Action>("native projectile reader", ReleaseProjectileReader),
                 new KeyValuePair<string, Action>("projectile camera", RestoreProjectileCamera),
                 new KeyValuePair<string, Action>("event subscription", () =>

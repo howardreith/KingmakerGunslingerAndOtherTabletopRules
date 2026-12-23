@@ -213,7 +213,8 @@ namespace KingmakerGunslinger.GunChemist
             if (choice != OrdnanceReloadChoice.Infuse)
                 return new GunChemistReloadPlan(choice, null, caster, viaFullAttack ? fullAttack : null);
             OrdnanceInfusionRecord record = OrdnanceInfusionRecord.Create(caster.Unit.UniqueId, AlchemistLevel(caster),
-                IntelligenceModifier(caster), ArmedModifier(caster), RiderFlagsOf(caster), GameSeconds());
+                IntelligenceModifier(caster), ArmedModifier(caster), RiderFlagsOf(caster), GameSeconds(),
+                OrdnanceBombBonusRuntime.Capture(caster));
             return new GunChemistReloadPlan(choice, new OrdnanceInfusionAttachment(Carrier.Instance, weapon, record,
                 new Uses(caster), caster.Unit), caster, viaFullAttack ? fullAttack : null);
         }
@@ -670,18 +671,19 @@ namespace KingmakerGunslinger.GunChemist
             string conversion, rider;
             int applied = OrdnanceConversionRuntime.DeliverDirect(shot.Wielder ?? attack.Initiator, target, record,
                 out rolled, out total, out conversion, out dispel, out rider);
+            int gear = total > 0 ? OrdnanceBombBonusRuntime.DeliverDirect(shot.Wielder ?? attack.Initiator, target, record) : 0;
             int previousImpacts = OrdnanceCue.Impacts;
             OrdnanceCue.Impact(target, record, applied, dispel);
             Firing.FirearmAttackPreview.RecordContact(roll, target, applied,
                 OrdnanceCue.Impacts == previousImpacts + 1 ? OrdnanceCue.Last : null);
             NativeCombatLog.Publish("gun-chemist", "delivery-log.failed",
                 OrdnancePresentation.ConvertedDelivery(Name(shot.Wielder), target.CharacterName, shot.ItemName,
-                    OrdnanceConversionCatalog.For(record.ModifierCode), record.Dice, record.DamageBonus, applied, dispel, rider),
+                    OrdnanceConversionCatalog.For(record.ModifierCode), record.Dice, record.DamageBonus, applied, dispel, rider, gear),
                 "Alchemical ordnance was delivered, but its combat-log line failed.");
             System.Threading.Interlocked.Increment(ref _deliveries);
             _lastDelivery = "creator=" + record.CreatorId + ";target=" + target.UniqueId + ";dice=" + record.Dice +
                 ";bonus=" + record.DamageBonus + ";rolled=" + rolled + ";total=" + total + ";applied=" + applied +
-                ";" + conversion;
+                ";gear=" + gear + ";" + conversion;
             ExplodingBulletSplash(shot, record, target);
             Log("delivery.applied", "unit=" + Name(shot.Wielder) + ";target=" + target.CharacterName + ";dice=" +
                 record.Dice + "d" + OrdnanceConversionCatalog.For(record.ModifierCode).DieSides + "+" + record.DamageBonus + ";rolled=" + rolled + ";total=" + total + ";applied=" + applied +

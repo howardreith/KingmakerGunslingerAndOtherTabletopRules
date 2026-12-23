@@ -8,6 +8,20 @@ separate v0.0.198 published-byte smoke.
 The notes below include historical incident and version-specific verification limits. Use the register to
 trace superseding repairs and to distinguish development evidence from release delivery.
 
+- Loading a save made during a polymorph (observed 2026-12-23 with PR #308; not repaired).
+  - **What you see:** when the form ends, the character's weapon is still in its slot but counts as an empty hand. Bonuses
+    that depend on the weapon in hand stay off, and Use Off-Hand Pistol disappears.
+  - **Workaround:** switch to another weapon set and back. Two-pistol wielders then need to switch Use Off-Hand Pistol on
+    again. Playing on doesn't help, and neither does taking the weapon out of its slot and putting it back (tried with
+    the spear).
+  - Saving during a form and playing on without loading isn't affected.
+  - **Tested:** one of the game's own forms of each kind: hand attacks only (`AdventurerDwarfWarrior_IllusionShape`),
+    hand and limb attacks (`Artifact_TigerArmorSmilodonBuff`), limb attacks only
+    (`DragonEssenceFormOfTheDragonIIIGreenBuff`) and no attacks (`BalefulPolymorphBuff`), without other mods and with Call
+    of the Wild and Favored Class. The form was removed directly; other ways for it to end weren't tried.
+  - **Cause:** the evidence points to the game's own handling of weapon slots, not to this mod's weapons or PR #308. In the
+    same saves, a character with an ordinary longsword and nothing from this mod loses the weapon too. Without other mods,
+    the build before PR #308 gives the same result once the form ends. The game was not run without this mod.
 - Tabletop follow-up Sprints 4 and 5 (released in v0.0.201 and v0.0.203; owner packets
   `docs/TABLETOP-S4-FINAL-OWNER-PACKET.md` and `docs/TABLETOP-S5-FINAL-OWNER-PACKET.md`; closeout audit
   `docs/TABLETOP-S6-CLOSEOUT.md`).

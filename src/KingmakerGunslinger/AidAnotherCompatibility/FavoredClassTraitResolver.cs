@@ -118,13 +118,14 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
                     combat.AllFeatures == null || combat.AllFeatures.Length == 0)
                     return Result(OptionalAidAnotherAvailability.Blocked,
                         "favored-class-combat-array-contract", null);
-                if (!string.Equals(helpful.Name, "Helpful",
-                        StringComparison.Ordinal) || helpful.Ranks != 1 ||
-                    helpful.HideInUI || helpful.IsClassFeature ||
-                    helpful.Groups == null || helpful.Groups.Length != 1 ||
-                    !helpful.Groups.Contains(FeatureGroup.Trait))
+                string helpfulStructure = FavoredClassHelpfulPolicy.FailedCheck(
+                    helpful.Ranks, helpful.HideInUI, helpful.IsClassFeature,
+                    helpful.Groups == null ? 0 : helpful.Groups.Length,
+                    helpful.Groups != null &&
+                        helpful.Groups.Contains(FeatureGroup.Trait));
+                if (helpfulStructure != null)
                     return Result(OptionalAidAnotherAvailability.Blocked,
-                        "favored-class-helpful-presentation", null);
+                        helpfulStructure, null);
 
                 BlueprintComponent[] helpfulComponents =
                     helpful.ComponentsArray ?? new BlueprintComponent[0];

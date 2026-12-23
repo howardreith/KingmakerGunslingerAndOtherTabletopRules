@@ -124,6 +124,7 @@
     <Compile Include="FavoredClassScopeStackTests.cs" />
     <Compile Include="FavoredClassRangePresentationTests.cs" />
     <Compile Include="GunslingerDeedFixTests.cs" />
+    <Compile Include="FirearmCrossbowIsolationTests.cs" />
     <Compile Include="UpCloseAndDeadlyCaseVerdictTests.cs" />
     <Compile Include="PistoleroRepairsTests.cs" />
     <Compile Include="HarnessEvidenceTests.cs" />
@@ -231,10 +232,13 @@
     <Compile Include="ElvenBranchedSpearCatalogTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Assets\WeaponVisualVariantCatalog.cs"><Link>Assets\WeaponVisualVariantCatalog.cs</Link></Compile>
     <Compile Include="EasternWeaponFoundationTests.cs" />
+    <Compile Include="WeaponFocusPlusCompatibilityTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Compatibility\WeaponFocusPlusGroupPolicy.cs"><Link>Compatibility\WeaponFocusPlusGroupPolicy.cs</Link></Compile>
     <Compile Include="EasternFavoredCompatibilityTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\CustomWeapons\CustomWeaponCategoryDefinition.cs"><Link>CustomWeapons\CustomWeaponCategoryDefinition.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\CustomWeapons\CustomWeaponCategoryRegistry.cs"><Link>CustomWeapons\CustomWeaponCategoryRegistry.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\EasternWeapons\EasternWeaponCatalog.cs"><Link>EasternWeapons\EasternWeaponCatalog.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\EasternWeapons\KatanaGripStylePolicy.cs"><Link>EasternWeapons\KatanaGripStylePolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\EasternWeapons\EasternWeaponMartialPublicationPolicy.cs"><Link>EasternWeapons\EasternWeaponMartialPublicationPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\ElvenBranchedSpear\ElvenBranchedSpearCatalog.cs"><Link>ElvenBranchedSpear\ElvenBranchedSpearCatalog.cs</Link></Compile>
     <Compile Include="SpearBootstrapTooltipRepairTests.cs" />
@@ -539,6 +543,7 @@
     <Compile Include="ImmediateActionEconomyPolicyTests.cs" />
     <Compile Include="BodyguardRuntimeContractTests.cs" />
     <Compile Include="AidAnotherCompatibilityTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\AidAnotherCompatibility\FavoredClassHelpfulPolicy.cs"><Link>AidAnotherCompatibility\FavoredClassHelpfulPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\AidAnotherCompatibility\AidAnotherGrantResolver.cs"><Link>AidAnotherCompatibility\AidAnotherGrantResolver.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\AidAnotherCompatibility\HelpfulPublicationTransaction.cs"><Link>AidAnotherCompatibility\HelpfulPublicationTransaction.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\AidAnotherCompatibility\AidAnotherCompatibilityStatus.cs"><Link>AidAnotherCompatibility\AidAnotherCompatibilityStatus.cs</Link></Compile>
@@ -713,6 +718,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnanceInfusionRecord.cs"><Link>GunChemist\OrdnanceInfusionRecord.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\RegistrationJournal.cs"><Link>GunChemist\RegistrationJournal.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnancePolicies.cs"><Link>GunChemist\OrdnancePolicies.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnanceBombBonuses.cs"><Link>GunChemist\OrdnanceBombBonuses.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnanceInfusionService.cs"><Link>GunChemist\OrdnanceInfusionService.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Reloading\IFirearmReloadAttachment.cs"><Link>Reloading\IFirearmReloadAttachment.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Ammunition\ReloadAmmunitionSourceKind.cs"><Link>Ammunition\ReloadAmmunitionSourceKind.cs</Link></Compile>
@@ -739,6 +745,7 @@
     <Compile Include="..\..\tools\LoaderCompatHarness\FirearmDecisionObservation.cs"><Link>LoaderCompatHarness\FirearmDecisionObservation.cs</Link></Compile>
     <Compile Include="FirearmFeatIconTests.cs" />
     <Compile Include="ScrollItemIconTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmCategoryIsolationPolicy.cs"><Link>Feats\FirearmCategoryIsolationPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmNativeMonogramPolicy.cs"><Link>Feats\FirearmNativeMonogramPolicy.cs</Link></Compile>
     <Compile Include="NativeRacialActionIconFixtureTests.cs" />
     <Compile Include="FirearmHigherFeatRootsTests.cs" />
@@ -781,6 +788,8 @@
     <Compile Include="DualPistolPolicyTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Firearms\FirearmBrokenConditionPolicy.cs"><Link>Firearms\FirearmBrokenConditionPolicy.cs</Link></Compile>
     <Compile Include="GritFeatPolicyTests.cs" />
+    <Compile Include="RangedSpellstrikeReloadTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Firing\RangedSpellstrikePolicy.cs"><Link>Firing\RangedSpellstrikePolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Firing\EmptyFirearmAttackPolicy.cs"><Link>Firing\EmptyFirearmAttackPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Firing\FirearmUsePolicy.cs"><Link>Firing\FirearmUsePolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Firing\AutomaticAttackPolicy.cs"><Link>Firing\AutomaticAttackPolicy.cs</Link></Compile>
@@ -822,6 +831,8 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\TrueGritService.cs"><Link>Deeds\TrueGritService.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\DeadeyeCostPolicy.cs"><Link>Deeds\DeadeyeCostPolicy.cs</Link></Compile>
     <Compile Include="DeadeyeCostPolicyTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Deeds\DeadeyeReachPolicy.cs"><Link>Deeds\DeadeyeReachPolicy.cs</Link></Compile>
+    <Compile Include="DeadeyeReachPolicyTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\CheatDeathStatus.cs"><Link>Deeds\CheatDeathStatus.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\CheatDeathRequest.cs"><Link>Deeds\CheatDeathRequest.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\CheatDeathDecision.cs"><Link>Deeds\CheatDeathDecision.cs</Link></Compile>

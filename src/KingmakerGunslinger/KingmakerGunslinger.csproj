@@ -229,6 +229,10 @@
     <Compile Include="Blueprints\ExpandedSummoningNaturalBuilder.Griffon.cs" />
     <Compile Include="Compatibility\CotwSpontaneousSlotCompatibility.cs" />
     <Compile Include="Compatibility\CotwWeaponFocusCasterCheckCompatibility.cs" />
+    <Compile Include="Compatibility\CotwAirBlessingFirearms.cs" />
+    <Compile Include="Compatibility\WeaponFocusPlusGroupPolicy.cs" />
+    <Compile Include="Compatibility\WeaponFocusPlusCompatibility.cs" />
+    <Compile Include="Compatibility\CotwFirearmCategoryIsolation.cs" />
     <Compile Include="Acquisition\CampaignWeaponRegistry.cs" />
     <Compile Include="Acquisition\CampaignWeaponNativeReference.cs" />
     <Compile Include="Acquisition\CampaignWeaponSceneObservation.cs" />
@@ -288,6 +292,7 @@
     <Compile Include="Compatibility\CustomWeaponMartialPerformancePolicy.cs" />
     <Compile Include="Compatibility\CustomWeaponMartialPerformanceCompatibility.cs" />
     <Compile Include="EasternWeapons\EasternWeaponCatalog.cs" />
+    <Compile Include="EasternWeapons\KatanaGripStylePolicy.cs" />
     <Compile Include="EasternWeapons\EasternWeaponNamedCatalog.cs" />
     <Compile Include="EasternWeapons\EasternWeaponNamedEffects.cs" />
     <Compile Include="EasternWeapons\EasternWeaponCategoryRuntime.cs" />
@@ -739,6 +744,7 @@
     <Compile Include="Assets\FirearmProjectileVisualPatch.cs" />
     <Compile Include="Assets\FirearmMuzzleDischargeCue.cs" />
     <Compile Include="Assets\DualPistolAnimationStylePatch.cs" />
+    <Compile Include="Assets\KatanaGripStylePatch.cs" />
     <Compile Include="Assets\PistolAttackStylePolicy.cs" />
     <Compile Include="Assets\FirearmHiddenHolsterPatch.cs" />
     <Compile Include="Assets\FirearmPresentationProfile.cs" />
@@ -901,6 +907,7 @@
     <Compile Include="AidAnotherCompatibility\AidAnotherCompatibilityStatus.cs" />
     <Compile Include="AidAnotherCompatibility\AidAnotherCompatibilityContract.cs" />
     <Compile Include="AidAnotherCompatibility\CotwAidAnotherResolver.cs" />
+    <Compile Include="AidAnotherCompatibility\FavoredClassHelpfulPolicy.cs" />
     <Compile Include="AidAnotherCompatibility\FavoredClassTraitResolver.cs" />
     <Compile Include="AidAnotherCompatibility\AidAnotherGrantRuntime.cs" />
     <Compile Include="AidAnotherCompatibility\AidAnotherContextRankPatch.cs" />
@@ -976,6 +983,8 @@
     <Compile Include="Deeds\DeadeyeCostPolicy.cs" />
     <Compile Include="Deeds\DeadeyeRuntime.cs" />
     <Compile Include="Deeds\DeadeyeRuntimeDiagnostics.cs" />
+    <Compile Include="Deeds\DeadeyeReachPolicy.cs" />
+    <Compile Include="Deeds\DeadeyeReachRuntime.cs" />
     <Compile Include="Deeds\DeadeyeRequest.cs" />
     <Compile Include="Deeds\DeadeyeService.cs" />
     <Compile Include="Deeds\DeadeyeStatus.cs" />
@@ -1172,6 +1181,8 @@
     <Compile Include="Firing\NativeFirearmAttackOrderPatch.cs" />
     <Compile Include="Recovery\RepairAvailabilityReasonPatch.cs" />
     <Compile Include="Firing\EmptyFirearmAttackCommandPatch.cs" />
+    <Compile Include="Firing\RangedSpellstrikePolicy.cs" />
+    <Compile Include="Firing\RangedSpellstrikeReload.cs" />
     <Compile Include="Firing\FreeActionFullAttackReloadPatch.cs" />
     <Compile Include="Firing\FirearmDischargeRuntimeDiagnostics.cs" />
     <Compile Include="Firing\FirearmDischargeService.cs" />
@@ -1355,6 +1366,8 @@
     <Compile Include="GunChemist\OrdnanceInfusionRecord.cs" />
     <Compile Include="GunChemist\RegistrationJournal.cs" />
     <Compile Include="GunChemist\OrdnancePolicies.cs" />
+    <Compile Include="GunChemist\OrdnanceBombBonuses.cs" />
+    <Compile Include="GunChemist\OrdnanceBombBonusRuntime.cs" />
     <Compile Include="GunChemist\OrdnanceInfusionService.cs" />
     <Compile Include="GunChemist\OrdnancePresentation.cs" />
     <Compile Include="GunChemist\GunChemistComponents.cs" />
@@ -1423,6 +1436,8 @@
     <Compile Include="Feats\FirearmWeaponFocusAttackBonus.cs" />
     <Compile Include="Feats\FirearmWeaponFeatBonus.cs" />
     <Compile Include="Feats\NativeFirearmFeatIntegration.cs" />
+    <Compile Include="Feats\FirearmCategoryIsolationPolicy.cs" />
+    <Compile Include="Feats\FirearmCrossbowFeatIsolation.cs" />
     <Compile Include="Feats\FirearmNativeMonogramPolicy.cs" />
     <Compile Include="Feats\FirearmNativeMonogramPresentation.cs" />
     <Compile Include="Feats\FirearmNativeFactSlotMonogram.cs" />

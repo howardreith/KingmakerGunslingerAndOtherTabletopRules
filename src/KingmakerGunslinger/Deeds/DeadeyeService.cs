@@ -6,8 +6,9 @@ namespace KingmakerGunslinger.Deeds
 {
     /// <summary>
     /// Pure Deadeye range policy for an armed shot. It authorizes only the
-    /// touch-AC delta beyond the first range increment; native range
-    /// penalties remain in Kingmaker's ordinary attack pipeline. It decides
+    /// touch-AC delta beyond the first range increment. Kingmaker has no range
+    /// penalty of its own; DeadeyeReachPolicy decides the one for a shot that
+    /// only the armed reach makes possible. This service decides
     /// no cost: arming is paid once at activation (DeadeyeCostPolicy).
     /// </summary>
     internal sealed class DeadeyeService

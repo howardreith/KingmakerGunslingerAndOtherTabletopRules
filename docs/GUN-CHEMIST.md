@@ -104,8 +104,9 @@ native discovery list's bomb entries. It adds three Toxicant-only discoveries (S
 Poison), the Toxicant, Beastmorph and Preservationist archetypes (all keep bombs), a second Fast Bombs mode
 (`FastBombs2Ability`, granted to holders of the native feature, so the exclusion above also covers it), and, under
 `balance_fixes`, shifts bomb damage dice from d6 to d8. That shift applies to native bomb abilities only; ordnance
-damage is d6 by the archetype's rules and is not a bomb ability. CotW's Bomb-descriptor DC bonuses do not reach
-ordnance, which carries no Bomb descriptor.
+damage is d6 by the archetype's rules and is not a bomb ability. Bomb save DC bonuses that use the game's own
+component (Ability Focus (Bombs) and bomb gear among them) are read from the infusing character at the infused
+reload; see [bomb feat and gear](GUN-CHEMIST-BOMB-GEAR.md).
 
 **Firing permission.** Only `FirearmUseEligibility.MayFire` and the automatic-attack cache used class grit as
 firing permission. Grit recovery, Amateur retirement and the grit feats are genuine grit benefits and keep reading

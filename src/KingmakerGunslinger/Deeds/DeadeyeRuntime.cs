@@ -51,6 +51,7 @@ namespace KingmakerGunslinger.Deeds
                 if (decision.UsesTouchArmorClass)
                 {
                     lock (Decisions) { Decisions.Add(attackRoll, decision); }
+                    DeadeyeReachRuntime.ShotResolved(attackRoll, decision);
                 }
                 DeadeyeRuntimeDiagnostics.Record(decision);
             }
