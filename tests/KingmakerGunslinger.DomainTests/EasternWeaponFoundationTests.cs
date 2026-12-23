@@ -293,7 +293,9 @@ namespace KingmakerGunslinger.DomainTests
                 "KingmakerGunslinger", "EasternWeapons",
                 "EasternWeaponProficiencyRuntime.cs"));
             foreach (string token in new[] {
-                "weapon.HoldInTwoHands && HasBroadMartial(unit)",
+                "weapon.HoldInTwoHands &&",
+                "HasTwoHandedKatanaTraining(unit)",
+                "HasBroadMartial(unit)",
                 "unit.Proficiencies.Contains(category)",
                 "evt.SetAttackBonusPenalty(evt.AttackBonusPenalty + 4)",
                 "UnitPartWeaponTraining", "WeaponFighterGroup.BladesHeavy",

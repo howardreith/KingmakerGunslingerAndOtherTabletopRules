@@ -21,6 +21,7 @@ using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.BodyguardFeats;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.EasternWeapons;
+using KingmakerGunslinger.HeirloomWeapons;
 using Newtonsoft.Json;
 using UnityEngine;
 
@@ -239,6 +240,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                     CountHeirloom(favored, eastern) ==
                         (shouldPublish ? 1 : 0),
                     "live foreign Equipment Trait array by reference and AssetGuid");
+                AddHeirloomWeapon(assertions, favored,
+                    eastern == null ? null : eastern.HeirloomKatana,
+                    context.FeatureModules.Active.EasternWeapons);
+                AddHeirloomWeapon(assertions, favored,
+                    BlueprintBootstrap.ElvenBranchedSpears == null ? null :
+                        BlueprintBootstrap.ElvenBranchedSpears.Heirloom,
+                    context.FeatureModules.Active.ElvenBranchedSpears);
                 Add(assertions, "tweak-or-treat-heirloom-contract",
                     tweakLoaded ?
                         "Tweak or Treat Heirloom reconciliation completed before KMG append" :
@@ -558,6 +566,20 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ";raceChoices=" + (favored.RaceTraits.AllFeatures == null ? 0 :
                     favored.RaceTraits.AllFeatures.Length) +
                 ";traitsEnabled=" + favored.TraitsEnabled;
+        }
+
+        private static void AddHeirloomWeapon(
+            ICollection<RuntimeTestAssertion> assertions,
+            FavoredClassTraitContract favored, HeirloomWeaponBlueprintSet set,
+            bool moduleEnabled)
+        {
+            int expected = favored.TraitsEnabled && moduleEnabled ? 1 : 0;
+            int count = HeirloomWeaponPublication.Count(favored, set);
+            Add(assertions, "heirloom-weapon-publication-" +
+                    (set == null ? "missing" : set.Key),
+                "listed " + expected + " times in Equipment Traits",
+                "count=" + count, set != null && count == expected,
+                "live foreign Equipment Trait array by reference and AssetGuid");
         }
 
         private static int CountHeirloom(FavoredClassTraitContract favored,

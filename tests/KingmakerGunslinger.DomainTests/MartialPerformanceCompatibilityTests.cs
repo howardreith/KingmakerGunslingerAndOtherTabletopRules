@@ -179,7 +179,7 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(source.Contains(
                     "unit.Proficiencies.Contains(Category)") &&
                 source.Contains(
-                    "EasternWeaponProficiencyRuntime.HasBroadMartial(unit)") &&
+                    ".HasTwoHandedKatanaTraining(unit)") &&
                 source.Contains("PrerequisiteFirearmProficiency firearm"),
                 "Production bypasses the authoritative category or firearm proficiency rules.");
         }

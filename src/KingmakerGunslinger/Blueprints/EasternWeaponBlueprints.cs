@@ -17,6 +17,7 @@ using Kingmaker.UnitLogic.FactLogic;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.CustomWeapons;
 using KingmakerGunslinger.EasternWeapons;
+using KingmakerGunslinger.HeirloomWeapons;
 
 namespace KingmakerGunslinger.Blueprints
 {
@@ -195,6 +196,12 @@ namespace KingmakerGunslinger.Blueprints
             HeirloomNodachiBlueprintSet heirloomNodachi =
                 HeirloomNodachiBlueprints.Register(registry,
                     masterworkNodachi);
+            HeirloomWeaponBlueprintSet heirloomKatana =
+                HeirloomWeaponBlueprints.RegisterKatana(registry,
+                    families.Single(value => value.Family ==
+                        EasternWeaponFamily.Katana).Entries.Single(value =>
+                            value.Spec.Kind ==
+                                EasternWeaponGenericKind.Masterwork).Item);
 
             BlueprintFeature nativeEwpDonor = BlueprintLibraryLookup
                 .RequireExact<BlueprintFeature>(library,
@@ -247,7 +254,8 @@ namespace KingmakerGunslinger.Blueprints
 
             var result = new EasternWeaponBlueprintSet(families.ToArray(),
                 proficiencyPolicy, wakizashiEwp, katanaEwp,
-                wakizashiFinesse, heirloomNodachi, publication);
+                wakizashiFinesse, heirloomNodachi, heirloomKatana,
+                publication);
             Validate(result, typeAccess, typeAdapter, itemAdapter);
             logger.Info("eastern-weapons", "generic-catalog.ready",
                 "Registered three stable categories, twelve generic items, exact proficiency children, and one merged selector publication; selectors=" +
@@ -769,6 +777,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintFeature katanaProficiency,
             BlueprintFeature wakizashiFinesseTraining,
             HeirloomNodachiBlueprintSet heirloomNodachi,
+            HeirloomWeaponBlueprintSet heirloomKatana,
             EasternWeaponSelectorPublication publication)
         {
             Families = families ?? throw new ArgumentNullException("families");
@@ -782,6 +791,8 @@ namespace KingmakerGunslinger.Blueprints
                 throw new ArgumentNullException("wakizashiFinesseTraining");
             HeirloomNodachi = heirloomNodachi ??
                 throw new ArgumentNullException("heirloomNodachi");
+            HeirloomKatana = heirloomKatana ??
+                throw new ArgumentNullException("heirloomKatana");
             Publication = publication ?? throw new ArgumentNullException(
                 "publication");
         }
@@ -791,6 +802,8 @@ namespace KingmakerGunslinger.Blueprints
         internal BlueprintFeature KatanaProficiency { get; private set; }
         internal BlueprintFeature WakizashiFinesseTraining { get; private set; }
         internal HeirloomNodachiBlueprintSet HeirloomNodachi
+        { get; private set; }
+        internal HeirloomWeaponBlueprintSet HeirloomKatana
         { get; private set; }
         internal EasternWeaponSelectorPublication Publication { get; private set; }
         internal EasternWeaponNamedBlueprintSet Named { get; private set; }
