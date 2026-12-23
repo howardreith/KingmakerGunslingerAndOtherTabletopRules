@@ -541,6 +541,7 @@
     <Compile Include="ImmediateActionEconomyPolicyTests.cs" />
     <Compile Include="BodyguardRuntimeContractTests.cs" />
     <Compile Include="AidAnotherCompatibilityTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\AidAnotherCompatibility\FavoredClassHelpfulPolicy.cs"><Link>AidAnotherCompatibility\FavoredClassHelpfulPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\AidAnotherCompatibility\AidAnotherGrantResolver.cs"><Link>AidAnotherCompatibility\AidAnotherGrantResolver.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\AidAnotherCompatibility\HelpfulPublicationTransaction.cs"><Link>AidAnotherCompatibility\HelpfulPublicationTransaction.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\AidAnotherCompatibility\AidAnotherCompatibilityStatus.cs"><Link>AidAnotherCompatibility\AidAnotherCompatibilityStatus.cs</Link></Compile>

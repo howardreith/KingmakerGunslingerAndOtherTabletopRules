@@ -899,6 +899,7 @@
     <Compile Include="AidAnotherCompatibility\AidAnotherCompatibilityStatus.cs" />
     <Compile Include="AidAnotherCompatibility\AidAnotherCompatibilityContract.cs" />
     <Compile Include="AidAnotherCompatibility\CotwAidAnotherResolver.cs" />
+    <Compile Include="AidAnotherCompatibility\FavoredClassHelpfulPolicy.cs" />
     <Compile Include="AidAnotherCompatibility\FavoredClassTraitResolver.cs" />
     <Compile Include="AidAnotherCompatibility\AidAnotherGrantRuntime.cs" />
     <Compile Include="AidAnotherCompatibility\AidAnotherContextRankPatch.cs" />
