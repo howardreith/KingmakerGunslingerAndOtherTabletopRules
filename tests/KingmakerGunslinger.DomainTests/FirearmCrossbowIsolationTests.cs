@@ -75,6 +75,8 @@ namespace KingmakerGunslinger.DomainTests
                 source.Contains("evt.DoNotProvokeAttacksOfOpportunity = true") &&
                 source.Contains("FirearmCrossbowFeatIsolation.IsFirearm(weapon) && weapon.Blueprint.IsRanged"),
                 "The any-ranged-weapon blessing must keep covering ranged firearms.");
+            Assertions.True(Source("Compatibility", "CustomWeaponMartialPerformanceCompatibility.cs")
+                .Contains("CotwAirBlessingFirearms.Publish(library, context.Logger)"), "It must be published.");
             Assertions.True(source.Contains("if (buffs.Length == 0) return;"),
                 "Nothing may change without Call of the Wild.");
         }

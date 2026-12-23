@@ -818,8 +818,6 @@ namespace KingmakerGunslinger.Bootstrap
                         easternWeapons, context.Logger));
                 easternSelectorPublication = easternWeapons.Publication;
 
-                CotwAirBlessingFirearms.Publish(library, context.Logger);
-
                 focusedWeaponPublication = CustomWeaponFocusedWeaponPublication
                     .RegisterAndPublish(library, registry,
                         publicationPlan.ElvenBranchedSpearSelectors,
