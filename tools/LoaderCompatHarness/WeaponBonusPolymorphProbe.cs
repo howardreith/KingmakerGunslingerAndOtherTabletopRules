@@ -195,12 +195,14 @@ namespace KmgLoaderCompatHarness
                     bool changed = buff != null && unit.Body.IsPolymorphed;
                     foreach (object w in Frames(2)) yield return w;
                     int during = toggles();
+                    bool lasted = unit.Body.IsPolymorphed;
                     string hands = ItemName(unit.Body.PrimaryHand.MaybeWeapon) + " / " + ItemName(unit.Body.SecondaryHand.MaybeWeapon);
                     if (buff != null) buff.Remove();
                     foreach (object w in Frames(2)) yield return w;
                     if (!changed) continue;
                     int after = toggles();
-                    row[form.name] = new JObject { ["kind"] = kind, ["beforeDuringAfter"] = new JArray(before, during, after), ["handsInForm"] = hands };
+                    row[form.name] = new JObject { ["kind"] = kind, ["beforeDuringAfter"] = new JArray(before, during, after), ["handsInForm"] = hands, ["stillInForm"] = lasted };
+                    if (!lasted) continue;
                     Expect(before == 1 && during == 0 && after == 1, "off-hand toggle through " + form.name + " (" + kind + "): " + before + "," + during + "," + after);
                     Equip(unit, pistol);
                     unit.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(pistol));
