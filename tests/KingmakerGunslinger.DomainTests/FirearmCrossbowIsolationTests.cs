@@ -48,6 +48,26 @@ namespace KingmakerGunslinger.DomainTests
                 "The isolation must be installed.");
         }
 
+        internal static void OnlyFirearmsAreExcluded()
+        {
+            Assertions.True(KingmakerGunslinger.Feats.FirearmCategoryIsolationPolicy.IsFirearm(true, false), "a marked firearm");
+            Assertions.True(KingmakerGunslinger.Feats.FirearmCategoryIsolationPolicy.IsFirearm(false, true), "a firearm used as a club");
+            Assertions.False(KingmakerGunslinger.Feats.FirearmCategoryIsolationPolicy.IsFirearm(false, false), "a real crossbow");
+            Assertions.True(KingmakerGunslinger.Feats.FirearmCategoryIsolationPolicy.Skips(true, true), "crossbow feat on a firearm");
+            Assertions.False(KingmakerGunslinger.Feats.FirearmCategoryIsolationPolicy.Skips(false, true), "crossbow feat on a crossbow");
+            Assertions.False(KingmakerGunslinger.Feats.FirearmCategoryIsolationPolicy.Skips(true, false),
+                "a rule for every weapon still covers firearms");
+        }
+
+        internal static void CallOfTheWildCategoryRulesSkipFirearms()
+        {
+            string source = Source("Compatibility", "CotwFirearmCategoryIsolation.cs");
+            foreach (string rule in new[] { "WeaponTrainingIfHasParametrizedFeatures", "ContextWeaponDamageDiceReplacement\"",
+                "ContextWeaponDamageDiceReplacementForSpecificCategory", "Patch_UnitPartWeaponTraining_GetWeaponRank" })
+                Assertions.True(source.Contains(rule), "Missing Call of the Wild category rule: " + rule);
+            Assertions.True(Source("Main.cs").Contains("CotwFirearmCategoryIsolation.Install(context);"), "It must be installed.");
+        }
+
         internal static void ZephyrsGiftStillCoversFirearms()
         {
             string source = Source("Compatibility", "CotwAirBlessingFirearms.cs");
