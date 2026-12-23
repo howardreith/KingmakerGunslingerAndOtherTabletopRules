@@ -276,6 +276,29 @@ namespace KingmakerGunslinger.DomainTests
                 "The exact installed Favored Class boundary is not recorded honestly.");
         }
 
+        internal static void FavoredClassContractIgnoresDisplayText()
+        {
+            Assertions.True(FavoredClassHelpfulPolicy.FailedCheck(1, false, false, 1, true) == null,
+                "The verified Helpful structure must be accepted without reading its translated name.");
+            Assertions.Equal("favored-class-helpful-structure:ranks",
+                FavoredClassHelpfulPolicy.FailedCheck(2, false, false, 1, true), "A changed rank count must block.");
+            Assertions.Equal("favored-class-helpful-structure:hidden",
+                FavoredClassHelpfulPolicy.FailedCheck(1, true, false, 1, true), "A hidden trait must block.");
+            Assertions.Equal("favored-class-helpful-structure:class-feature",
+                FavoredClassHelpfulPolicy.FailedCheck(1, false, true, 1, true), "A class feature must block.");
+            foreach (int groups in new[] { 0, 2 })
+                Assertions.Equal("favored-class-helpful-structure:trait-group",
+                    FavoredClassHelpfulPolicy.FailedCheck(1, false, false, groups, true), "A changed group list must block.");
+            Assertions.Equal("favored-class-helpful-structure:trait-group",
+                FavoredClassHelpfulPolicy.FailedCheck(1, false, false, 1, false), "A trait outside the Trait group must block.");
+            string resolver = Read("src", "KingmakerGunslinger", "AidAnotherCompatibility", "FavoredClassTraitResolver.cs");
+            foreach (string forbidden in new[] { "helpful.Name", ".DisplayName", ".Description" })
+                Assertions.True(!resolver.Contains(forbidden),
+                    "The Favored Class contract depends on translatable text: " + forbidden);
+            Assertions.True(resolver.Contains("Exact(helpful, HalflingHelpfulGuid, \"HelpfulTrait\")"),
+                "Helpful must still be identified by its GUID and internal name.");
+        }
+
         internal static void LifecycleAndStatusRemainOptional()
         {
             string coordinator = Read("src", "KingmakerGunslinger",

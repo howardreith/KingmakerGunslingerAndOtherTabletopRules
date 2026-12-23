@@ -2007,6 +2007,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("aid-another.helpful-blueprint", AidAnotherCompatibilityTests.HelpfulBlueprintAndIdentityAreExact),
             Case("aid-another.cotw-contract", AidAnotherCompatibilityTests.CotwStructuralContractIsExact),
             Case("aid-another.favored-contract", AidAnotherCompatibilityTests.FavoredClassSourceContractIsFailClosed),
+            Case("aid-another.favored-contract-ignores-display-text", AidAnotherCompatibilityTests.FavoredClassContractIgnoresDisplayText),
             Case("aid-another.optional-lifecycle", AidAnotherCompatibilityTests.LifecycleAndStatusRemainOptional),
             Case("aid-another.guarded-runtime", AidAnotherCompatibilityTests.GuardedRuntimeContractIsExact),
             Case("urban-barbarian.allocations", UrbanBarbarianPolicyTests.AllocationSetsAreCompleteAndExact),
