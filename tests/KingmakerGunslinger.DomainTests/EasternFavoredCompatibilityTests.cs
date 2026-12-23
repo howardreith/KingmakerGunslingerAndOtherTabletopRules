@@ -245,6 +245,8 @@ namespace KingmakerGunslinger.DomainTests
             string main = Read("src", "KingmakerGunslinger", "Main.cs");
             Assertions.True(module.Contains("new BlueprintRegistry(") &&
                     module.Contains("registry.RollbackAll()") &&
+                    module.Split(new[] { "= Register(context, manifest," },
+                        StringSplitOptions.None).Length == 3 &&
                     main.IndexOf("HeirloomWeaponModule.Install(context)",
                         StringComparison.Ordinal) >= 0 &&
                     !Read("src", "KingmakerGunslinger", "Bootstrap",
