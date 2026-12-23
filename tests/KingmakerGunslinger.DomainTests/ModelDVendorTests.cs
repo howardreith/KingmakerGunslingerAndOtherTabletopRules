@@ -282,12 +282,10 @@ namespace KingmakerGunslinger.DomainTests
             // Gun Chemist E2 updates only localized four-recipe descriptions in these two pinned sources.
             AssertHash(Source("Blueprints/GunsmithingSupplyBlueprints.cs"), "bc1a53838a0111c3ad97b40c225e69c1b5304fcf9d64d77af338b6412d12eb74", "Blueprints/GunsmithingSupplyBlueprints.cs");
             AssertHash(Source("Blueprints/GunsmithingCraftingBlueprints.cs"), "3ff48d6e03a048eb8f381d35f578afd3b26b94a9d17fedb50e940069e753913a", "Blueprints/GunsmithingCraftingBlueprints.cs");
-            // Heirloom Weapon: Katana / Elven Branched Spear: this file and the spear file below only register the new
-            // trait identities beside the existing ones. No item, enchantment, price or vendor row changes.
-            AssertHash(Source("Blueprints/EasternWeaponBlueprints.cs"), "16a5c2b46bdfc8ef6c317e612c644cc040fc23c393f001e16b0f005c235f9e40", "Blueprints/EasternWeaponBlueprints.cs");
+            AssertHash(Source("Blueprints/EasternWeaponBlueprints.cs"), "197fb470e6477108b7fce3e68be0aa52a490aac0f9dbd8bbe5c0291ccfc9860b", "Blueprints/EasternWeaponBlueprints.cs");
             // Owner-authorized refresh (2026-11-22, v0.0.193 release): PR #195 deliberately configures the owned
             // spear's profile explicitly and validates its effective values in this file.
-            AssertHash(Source("Blueprints/ElvenBranchedSpearBlueprints.cs"), "5d77ae918df7d32c4b8f9b4d180efb6695911d4479f1d0c80b94e817c3650185", "Blueprints/ElvenBranchedSpearBlueprints.cs");
+            AssertHash(Source("Blueprints/ElvenBranchedSpearBlueprints.cs"), "fb2e1f754e58b9198493fbabc83abcf13cfefbfdc916decc5380c06860e6877a", "Blueprints/ElvenBranchedSpearBlueprints.cs");
         }
         private static void AssertHash(string source, string expected, string path)
         {

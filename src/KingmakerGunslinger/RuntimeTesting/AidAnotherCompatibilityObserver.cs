@@ -241,11 +241,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                         (shouldPublish ? 1 : 0),
                     "live foreign Equipment Trait array by reference and AssetGuid");
                 AddHeirloomWeapon(assertions, favored,
-                    eastern == null ? null : eastern.HeirloomKatana,
+                    HeirloomWeapons.HeirloomWeaponModule.Katana,
                     context.FeatureModules.Active.EasternWeapons);
                 AddHeirloomWeapon(assertions, favored,
-                    BlueprintBootstrap.ElvenBranchedSpears == null ? null :
-                        BlueprintBootstrap.ElvenBranchedSpears.Heirloom,
+                    HeirloomWeapons.HeirloomWeaponModule.ElvenBranchedSpear,
                     context.FeatureModules.Active.ElvenBranchedSpears);
                 Add(assertions, "tweak-or-treat-heirloom-contract",
                     tweakLoaded ?

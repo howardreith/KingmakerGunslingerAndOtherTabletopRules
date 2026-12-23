@@ -17,6 +17,7 @@
       "expectLog": {
         "present": [
           "[blueprints][initialize.complete]",
+          "[heirloom-weapons][initialize.complete]",
           "[eastern-weapons-compatibility][heirloom-weapon.published]"
         ],
         "absent": [
@@ -47,6 +48,7 @@
       "expectLog": {
         "present": [
           "[blueprints][initialize.complete]",
+          "[heirloom-weapons][initialize.complete]",
           "[eastern-weapons-compatibility][heirloom-weapon.published]"
         ],
         "absent": [
@@ -82,6 +84,7 @@
       "expectLog": {
         "present": [
           "[blueprints][initialize.complete]",
+          "[heirloom-weapons][initialize.complete]",
           "[eastern-weapons-compatibility][heirloom-weapon.published]"
         ],
         "absent": [

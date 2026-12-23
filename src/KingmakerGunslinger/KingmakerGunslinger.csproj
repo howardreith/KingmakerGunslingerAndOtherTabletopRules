@@ -302,6 +302,7 @@
     <Compile Include="Blueprints\HeirloomNodachiBlueprints.cs" />
     <Compile Include="HeirloomWeapons\HeirloomWeaponBlueprints.cs" />
     <Compile Include="HeirloomWeapons\HeirloomWeaponEffects.cs" />
+    <Compile Include="HeirloomWeapons\HeirloomWeaponModule.cs" />
     <Compile Include="HeirloomWeapons\HeirloomWeaponPrerequisites.cs" />
     <Compile Include="HeirloomWeapons\HeirloomWeaponPublication.cs" />
     <Compile Include="Blueprints\EasternWeaponCampaignBlueprints.cs" />

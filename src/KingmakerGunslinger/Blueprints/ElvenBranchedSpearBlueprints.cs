@@ -18,7 +18,6 @@ using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.Utility;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.ElvenBranchedSpear;
-using KingmakerGunslinger.HeirloomWeapons;
 using UnityEngine;
 
 namespace KingmakerGunslinger.Blueprints
@@ -181,11 +180,6 @@ namespace KingmakerGunslinger.Blueprints
                     return clone;
                 });
 
-            HeirloomWeaponBlueprintSet heirloom =
-                HeirloomWeaponBlueprints.RegisterElvenBranchedSpear(library,
-                    registry, entries.Single(value => value.Spec.Kind ==
-                        ElvenBranchedSpearItemKind.Masterwork).Item);
-
             BlueprintFeatureSelection ewpSelection = BlueprintLibraryLookup.RequireExact<
                 BlueprintFeatureSelection>(library,
                     NativeExoticWeaponProficiencySelectionGuid,
@@ -237,7 +231,7 @@ namespace KingmakerGunslinger.Blueprints
             // have also registered (AttachNamed). Publish rolls itself back if
             // it fails, and the bootstrap takes the handle immediately after.
             var result = new ElvenBranchedSpearBlueprintSet(weaponType,
-                entries.ToArray(), ewp, finesseTraining, heirloom,
+                entries.ToArray(), ewp, finesseTraining,
                 () => ElvenBranchedSpearSelectorPublication.Publish(ewpSelection,
                     ewp, ewpOrderingAnchor, finesseSelection, finesseTraining,
                     familiarity, category, parameterSelectors, publishSelectors),
@@ -1217,7 +1211,6 @@ namespace KingmakerGunslinger.Blueprints
             ElvenBranchedSpearBlueprintEntry[] entries,
             BlueprintFeature exoticWeaponProficiency,
             BlueprintFeature finesseTraining,
-            HeirloomWeaponBlueprintSet heirloom,
             Func<ElvenBranchedSpearSelectorPublication> publish,
             bool exoticWeaponProficiencyUsesCategoryIcon,
             bool finesseTrainingUsesCategoryIcon,
@@ -1228,7 +1221,6 @@ namespace KingmakerGunslinger.Blueprints
             Entries = entries;
             ExoticWeaponProficiency = exoticWeaponProficiency;
             FinesseTraining = finesseTraining;
-            Heirloom = heirloom ?? throw new ArgumentNullException("heirloom");
             _publish = publish ?? throw new ArgumentNullException("publish");
             ExoticWeaponProficiencyUsesCategoryIcon =
                 exoticWeaponProficiencyUsesCategoryIcon;
@@ -1240,7 +1232,6 @@ namespace KingmakerGunslinger.Blueprints
         internal ElvenBranchedSpearBlueprintEntry[] Entries { get; private set; }
         internal BlueprintFeature ExoticWeaponProficiency { get; private set; }
         internal BlueprintFeature FinesseTraining { get; private set; }
-        internal HeirloomWeaponBlueprintSet Heirloom { get; private set; }
         internal bool ExoticWeaponProficiencyUsesCategoryIcon { get; private set; }
         internal bool FinesseTrainingUsesCategoryIcon { get; private set; }
         internal Sprite ExoticWeaponProficiencyNativeIcon { get; private set; }

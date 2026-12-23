@@ -238,23 +238,24 @@ namespace KingmakerGunslinger.DomainTests
 
             string blueprints = Read("src", "KingmakerGunslinger",
                 "HeirloomWeapons", "HeirloomWeaponBlueprints.cs");
-            // The bootstrap rolls back the whole mod on a wrong total.
-            string bootstrap = Read("src", "KingmakerGunslinger", "Bootstrap",
-                "BlueprintBootstrap.cs");
-            int registrations = blueprints.Split(new[] {
-                "registry.Register<" }, StringSplitOptions.None).Length - 1;
-            Assertions.True(symbols.Length == 2 * registrations &&
-                    blueprints.Contains("IdentityCount = 2 * " +
-                        registrations + ";") &&
-                    bootstrap.Contains(
-                        "HeirloomWeapons.HeirloomWeaponBlueprints.IdentityCount;"),
-                "The bootstrap total does not count every heirloom identity.");
+            // The bootstrap fails the whole mod when its own registry holds an
+            // uncounted identity, so these belong to a registry of their own.
+            string module = Read("src", "KingmakerGunslinger",
+                "HeirloomWeapons", "HeirloomWeaponModule.cs");
+            string main = Read("src", "KingmakerGunslinger", "Main.cs");
+            Assertions.True(module.Contains("new BlueprintRegistry(") &&
+                    module.Contains("registry.RollbackAll()") &&
+                    main.IndexOf("HeirloomWeaponModule.Install(context)",
+                        StringComparison.Ordinal) >= 0 &&
+                    !Read("src", "KingmakerGunslinger", "Bootstrap",
+                        "BlueprintBootstrap.cs").Contains("HeirloomWeapon"),
+                "The heirlooms do not register in their own contained registry.");
             string katana = blueprints.Substring(0, blueprints.IndexOf(
                 "HeirloomWeaponBlueprintSet RegisterElvenBranchedSpear",
                 StringComparison.Ordinal));
             Assertions.False(katana.Contains("ProficiencyGrant ="),
                 "The Heirloom Katana grants the whole category, which would remove the one-handed penalty.");
-            Assertions.True(katana.Contains("ConfigureTwoHandedKatana(") &&
+            Assertions.True(module.Contains("ConfigureTwoHandedKatana(") &&
                     blueprints.Contains("FavoredClassAncestry.Elf"),
                 "Two-handed Katana training or the Elf race gate is missing.");
 

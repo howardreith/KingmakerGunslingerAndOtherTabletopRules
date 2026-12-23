@@ -42,9 +42,9 @@ namespace KmgLoaderCompatHarness
             public BlueprintItemWeapon Masterwork;
         }
 
-        private static Heirloom ReadHeirloom(string family, string member, string key)
+        private static Heirloom ReadHeirloom(string member, string key)
         {
-            object set = Member(ProductStatic(Bootstrap, family), member);
+            object set = ProductStatic("KingmakerGunslinger.HeirloomWeapons.HeirloomWeaponModule", member);
             var value = new Heirloom
             {
                 Key = key, Selection = (BlueprintFeatureSelection)Member(set, "Selection"), Proficiency = (BlueprintFeature)Member(set, "Proficiency"),
@@ -55,9 +55,9 @@ namespace KmgLoaderCompatHarness
             return value;
         }
 
-        private static Heirloom KatanaHeirloom() => ReadHeirloom("EasternWeapons", "HeirloomKatana", "katana");
+        private static Heirloom KatanaHeirloom() => ReadHeirloom("Katana", "katana");
 
-        private static Heirloom SpearHeirloom() => ReadHeirloom("ElvenBranchedSpears", "Heirloom", "spear");
+        private static Heirloom SpearHeirloom() => ReadHeirloom("ElvenBranchedSpear", "spear");
 
         /// <summary>Favored Class's Equipment Trait list, found by its own blueprint name.</summary>
         private static BlueprintFeatureSelection EquipmentTraits()

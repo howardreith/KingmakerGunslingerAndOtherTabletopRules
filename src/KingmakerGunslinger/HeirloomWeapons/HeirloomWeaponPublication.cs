@@ -26,13 +26,14 @@ namespace KingmakerGunslinger.HeirloomWeapons
             FavoredClassTraitContract favored)
         {
             if (context == null || favored == null) return;
+            HeirloomWeaponModule.EnsureRegistered(context);
             Publish(context, checkpoint, favored,
                 HeirloomWeaponBlueprints.KatanaKey,
-                () => BlueprintBootstrap.EasternWeapons.HeirloomKatana,
+                HeirloomWeaponModule.Katana,
                 context.FeatureModules.Active.EasternWeapons);
             Publish(context, checkpoint, favored,
                 HeirloomWeaponBlueprints.ElvenBranchedSpearKey,
-                () => BlueprintBootstrap.ElvenBranchedSpears.Heirloom,
+                HeirloomWeaponModule.ElvenBranchedSpear,
                 context.FeatureModules.Active.ElvenBranchedSpears);
         }
 
@@ -50,13 +51,14 @@ namespace KingmakerGunslinger.HeirloomWeapons
 
         private static void Publish(ModContext context, string checkpoint,
             FavoredClassTraitContract favored, string key,
-            Func<HeirloomWeaponBlueprintSet> read, bool moduleEnabled)
+            HeirloomWeaponBlueprintSet set, bool moduleEnabled)
         {
             string record = "checkpoint=" + checkpoint + ";weapon=" + key;
             HelpfulPublicationTransaction transaction = null;
             try
             {
-                HeirloomWeaponBlueprintSet set = read();
+                if (set == null) throw new InvalidOperationException(
+                    "Heirloom Weapon (" + key + ") was not registered.");
                 bool requested = favored.TraitsEnabled && moduleEnabled;
                 if (requested)
                 {

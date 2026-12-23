@@ -53,11 +53,6 @@ namespace KingmakerGunslinger.HeirloomWeapons
     internal static class HeirloomWeaponBlueprints
     {
         internal const string SymbolPrefix = "KMG.Traits.HeirloomWeapon.";
-        /// <summary>
-        /// Two weapons with a selection, three choices and a hidden bonus each.
-        /// BlueprintBootstrap refuses to start on any other registration total.
-        /// </summary>
-        internal const int IdentityCount = 2 * 5;
         internal const string KatanaKey = "Katana";
         internal const string ElvenBranchedSpearKey = "ElvenBranchedSpear";
 
@@ -68,7 +63,7 @@ namespace KingmakerGunslinger.HeirloomWeapons
                 EasternWeaponFamily.Katana);
             // Katana is exotic in one hand, so this choice never grants the
             // category: that would also remove the one-handed penalty.
-            HeirloomWeaponBlueprintSet set = Register(registry, new Spec
+            return Register(registry, new Spec
             {
                 Key = KatanaKey,
                 DisplayName = "Katana",
@@ -84,9 +79,6 @@ namespace KingmakerGunslinger.HeirloomWeapons
                 Proficient = () => KatanaPrerequisite(true),
                 NotProficient = () => KatanaPrerequisite(false)
             });
-            EasternWeaponProficiencyRuntime.ConfigureTwoHandedKatana(
-                set.Proficiency);
-            return set;
         }
 
         internal static HeirloomWeaponBlueprintSet RegisterElvenBranchedSpear(
