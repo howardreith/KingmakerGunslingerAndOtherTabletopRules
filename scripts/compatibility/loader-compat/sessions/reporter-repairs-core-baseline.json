@@ -3,6 +3,7 @@
   "description": "Reporter repairs 1, 2, 3, 4 and 6 with Call of the Wild, Tweak or Treat and Favored Class, on the baseline build: empty and preloaded Ranged Spellstrike, crossbow training and feats, ordnance bonuses, Katana stance and the Nodachi heirloom in Chinese and English.",
   "ownerMods": [
     "CallOfTheWild",
+    "RacesUnleashed",
     "TweakOrTreat",
     "ZFavoredClass"
   ],
@@ -29,7 +30,7 @@
         "steps": [
           {
             "op": "expectMods",
-            "match": "KingmakerGunslinger,CallOfTheWild,TweakOrTreat,ZFavoredClass,KmgLoaderCompatHarness"
+            "match": "KingmakerGunslinger,CallOfTheWild,RacesUnleashed,TweakOrTreat,ZFavoredClass,KmgLoaderCompatHarness"
           },
           {
             "op": "kmgDeedLifecycle",
@@ -64,7 +65,7 @@
         "steps": [
           {
             "op": "expectMods",
-            "match": "KingmakerGunslinger,CallOfTheWild,TweakOrTreat,ZFavoredClass,KmgLoaderCompatHarness"
+            "match": "KingmakerGunslinger,CallOfTheWild,RacesUnleashed,TweakOrTreat,ZFavoredClass,KmgLoaderCompatHarness"
           },
           {
             "op": "kmgDeedLifecycle",
@@ -100,7 +101,7 @@
         "steps": [
           {
             "op": "expectMods",
-            "match": "KingmakerGunslinger,CallOfTheWild,TweakOrTreat,ZFavoredClass,KmgLoaderCompatHarness"
+            "match": "KingmakerGunslinger,CallOfTheWild,RacesUnleashed,TweakOrTreat,ZFavoredClass,KmgLoaderCompatHarness"
           },
           {
             "op": "kmgDeedLifecycle",
@@ -135,7 +136,7 @@
         "steps": [
           {
             "op": "expectMods",
-            "match": "KingmakerGunslinger,CallOfTheWild,TweakOrTreat,ZFavoredClass,KmgLoaderCompatHarness"
+            "match": "KingmakerGunslinger,CallOfTheWild,RacesUnleashed,TweakOrTreat,ZFavoredClass,KmgLoaderCompatHarness"
           },
           {
             "op": "kmgDeedLifecycle",
@@ -171,7 +172,7 @@
         "steps": [
           {
             "op": "expectMods",
-            "match": "KingmakerGunslinger,CallOfTheWild,TweakOrTreat,ZFavoredClass,KmgLoaderCompatHarness"
+            "match": "KingmakerGunslinger,CallOfTheWild,RacesUnleashed,TweakOrTreat,ZFavoredClass,KmgLoaderCompatHarness"
           },
           {
             "op": "kmgDeedLifecycle",

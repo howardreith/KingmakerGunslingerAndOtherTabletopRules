@@ -3,6 +3,7 @@
   "description": "Reporter repairs 2, 3 and 5 with Weapon Focus Plus 1.1.0 and Arms and Armor 1.0.10 added (both built from their public sources), on the candidate build.",
   "ownerMods": [
     "CallOfTheWild",
+    "RacesUnleashed",
     "TweakOrTreat",
     "ZFavoredClass",
     "WeaponFocusPlus",
@@ -32,7 +33,7 @@
         "steps": [
           {
             "op": "expectMods",
-            "match": "KingmakerGunslinger,CallOfTheWild,TweakOrTreat,ZFavoredClass,WeaponFocusPlus,ArmsArmor,KmgLoaderCompatHarness"
+            "match": "KingmakerGunslinger,CallOfTheWild,RacesUnleashed,TweakOrTreat,ZFavoredClass,WeaponFocusPlus,ArmsArmor,KmgLoaderCompatHarness"
           },
           {
             "op": "kmgDeedLifecycle",
@@ -69,7 +70,7 @@
         "steps": [
           {
             "op": "expectMods",
-            "match": "KingmakerGunslinger,CallOfTheWild,TweakOrTreat,ZFavoredClass,WeaponFocusPlus,ArmsArmor,KmgLoaderCompatHarness"
+            "match": "KingmakerGunslinger,CallOfTheWild,RacesUnleashed,TweakOrTreat,ZFavoredClass,WeaponFocusPlus,ArmsArmor,KmgLoaderCompatHarness"
           },
           {
             "op": "kmgDeedLifecycle",
