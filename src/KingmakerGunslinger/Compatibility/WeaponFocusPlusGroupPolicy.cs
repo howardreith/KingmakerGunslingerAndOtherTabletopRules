@@ -70,6 +70,22 @@ namespace KingmakerGunslinger.Compatibility
             return added.ToArray();
         }
 
+        /// <summary>
+        /// Which of the character's copies of one feat applies to the wielded weapon, when several of them cover it. Before
+        /// these weapons had a group, a player could take the same feat for one of them and for another weapon of that
+        /// group. The feat still counts once: the copy for the exact weapon, else one for a weapon the game itself has.
+        /// Returns -1 when no added weapon is involved, so Weapon Focus Plus's own behaviour is left alone.
+        /// </summary>
+        internal static int Applying(IList<string> covering, string weapon, ICollection<string> added)
+        {
+            if (covering == null || covering.Count < 2 || !added.Contains(weapon) && !covering.Any(added.Contains)) return -1;
+            int exact = covering.IndexOf(weapon);
+            if (exact >= 0) return exact;
+            for (int index = 0; index < covering.Count; index++)
+                if (!added.Contains(covering[index])) return index;
+            return 0;
+        }
+
         /// <summary>Takes back exactly the additions that still hold the value this mod wrote.</summary>
         internal static void Remove(IDictionary<string, string> groups, IEnumerable<WeaponFocusPlusEntry> added)
         {

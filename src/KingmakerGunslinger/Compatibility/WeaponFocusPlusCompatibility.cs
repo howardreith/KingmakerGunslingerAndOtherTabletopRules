@@ -2,6 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Harmony12;
+using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.Designers.Mechanics.Facts;
+using Kingmaker.Enums;
+using Kingmaker.Items;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.UnitLogic;
 using KingmakerGunslinger.Bootstrap;
 
 namespace KingmakerGunslinger.Compatibility
@@ -20,6 +27,8 @@ namespace KingmakerGunslinger.Compatibility
         private static bool _installed;
         private static IDictionary<string, string> _groups;
         private static WeaponFocusPlusEntry[] _added = new WeaponFocusPlusEntry[0];
+        private static string[] _addedCategories = new string[0];
+        private static bool _singleInstalled;
 
         internal static string Status { get; private set; }
 
@@ -66,10 +75,13 @@ namespace KingmakerGunslinger.Compatibility
                         "This version of Weapon Focus Plus has no readable weapon group map; it was left unchanged.");
                     return;
                 }
+                // First, so that no weapon can join a group while its feats could count twice.
+                InstallSingleApplication(context);
                 var skipped = new List<string>();
                 _groups = groups;
                 _added = WeaponFocusPlusGroupPolicy.Add(groups, WeaponFocusPlusGroupPolicy.Enabled(
                     context.FeatureModules.Active.ElvenBranchedSpears, context.FeatureModules.Active.EasternWeapons), skipped);
+                _addedCategories = _added.Select(value => value.Category).ToArray();
                 Status = "ready";
                 string message = "added=" + string.Join(",", _added.Select(value => value.Weapon + ":" + value.Group).ToArray()) +
                     ";skipped=" + string.Join(",", skipped.ToArray());
@@ -90,6 +102,62 @@ namespace KingmakerGunslinger.Compatibility
             if (_groups != null) WeaponFocusPlusGroupPolicy.Remove(_groups, _added);
             _groups = null;
             _added = new WeaponFocusPlusEntry[0];
+            _addedCategories = new string[0];
+        }
+
+        // The native feats that add up when two copies cover one weapon. The others only switch something on.
+        private static void InstallSingleApplication(ModContext context)
+        {
+            if (_singleInstalled) return;
+            var prefix = typeof(WeaponFocusPlusCompatibility).GetMethod("AppliesOnce", BindingFlags.Static | BindingFlags.NonPublic);
+            var targets = new[]
+            {
+                Handler(typeof(WeaponFocusParametrized), typeof(RuleCalculateAttackBonusWithoutTarget)),
+                Handler(typeof(WeaponSpecializationParametrized), typeof(RuleCalculateWeaponStats)),
+                Handler(typeof(WeaponMasteryParametrized), typeof(RuleCalculateWeaponStats))
+            };
+            var installed = new List<MethodInfo>();
+            try
+            {
+                foreach (MethodInfo target in targets)
+                {
+                    context.Harmony.Patch(target, new HarmonyMethod(prefix), null, null);
+                    installed.Add(target);
+                }
+                _singleInstalled = true;
+            }
+            catch
+            {
+                foreach (MethodInfo target in installed) context.Harmony.Unpatch(target, prefix);
+                throw;
+            }
+        }
+
+        private static MethodInfo Handler(Type type, Type rule)
+        {
+            MethodInfo method = type.GetMethod("OnEventAboutToTrigger",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly, null, new[] { rule }, null);
+            if (method == null) throw new MissingMethodException(type.FullName, "OnEventAboutToTrigger(" + rule.Name + ")");
+            return method;
+        }
+
+        private static bool AppliesOnce(ParametrizedFeatureComponent __instance, object __0)
+        {
+            string[] added = _addedCategories;
+            if (added.Length == 0) return true;
+            var fact = __instance.Fact as Feature;
+            var stats = __0 as RuleCalculateWeaponStats;
+            var bonus = __0 as RuleCalculateAttackBonusWithoutTarget;
+            ItemEntityWeapon weapon = stats != null ? stats.Weapon : bonus == null ? null : bonus.Weapon;
+            if (fact == null || __instance.Owner == null || weapon == null || weapon.Blueprint == null) return true;
+            WeaponCategory category = weapon.Blueprint.Category;
+            // Weapon Focus Plus widens this comparison to the weapon group, exactly as it does inside the feat itself.
+            Feature[] covering = __instance.Owner.Progression.Features.Enumerable.Where(value => value.Active &&
+                ReferenceEquals(value.Blueprint, fact.Blueprint) && !ReferenceEquals(value.Param, null) &&
+                value.Param.WeaponCategory.HasValue && value.Param == category).ToArray();
+            int applying = WeaponFocusPlusGroupPolicy.Applying(
+                covering.Select(value => value.Param.WeaponCategory.Value.ToString()).ToArray(), category.ToString(), added);
+            return applying < 0 || ReferenceEquals(covering[applying], fact);
         }
     }
 }
