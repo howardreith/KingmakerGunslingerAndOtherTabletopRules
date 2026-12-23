@@ -25,7 +25,7 @@ DC" component counts the same way.
 | Source | Reason |
 | --- | --- |
 | Bombardier's Vest; the attack bonuses of Bombthrower's Gloves and Gear's Rule | They apply to attack rolls with thrown bombs. Ordnance uses the firearm's attack. |
-| Gear's Rule, "2 levels higher" dice | The game raises the bomb's caster level, which its own bombs' dice do not use. |
+| Gear's Rule, "2 levels higher" dice | The game raises the bomb's caster level, which an alchemist's bomb dice do not use. |
 | Bombardier's Utility Belt; Extra Bombs | They change the daily number of bombs, which ordnance does not use. |
 | Alkaline Mace | It throws its own separate acid bomb. |
 | Weapon Focus (Bomb), Bomber's Eye, Targeted Bomb Admixture | They need a thrown bomb attack. |
