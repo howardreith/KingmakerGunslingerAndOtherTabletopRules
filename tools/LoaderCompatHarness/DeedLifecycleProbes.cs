@@ -526,6 +526,9 @@ namespace KmgLoaderCompatHarness
                     case "blackTentaclesResidue": routine = BlackTentaclesResidue(); break;
                     case "magicCircleScroll": routine = MagicCircleScroll(); break;
                     case "magicCircleScrollResidue": routine = MagicCircleScrollResidue(); break;
+                    case "heirloomMechanics": routine = HeirloomMechanics(); break;
+                    case "heirloomCreation": routine = HeirloomCreation(); break;
+                    case "heirloomPersistCheck": routine = HeirloomPersistCheck(); break;
                     default: return Verdict("unknown deed lifecycle script " + script);
                 }
             }

@@ -218,6 +218,69 @@ namespace KingmakerGunslinger.DomainTests
                 "The optional Heirloom integration gained a compile dependency.");
         }
 
+        internal static void HeirloomKatanaAndSpearContractsAreExact()
+        {
+            JObject manifest = JObject.Parse(Read("blueprints",
+                "blueprints.json"));
+            string[] symbols = ((JArray)manifest["entries"]).Cast<JObject>()
+                .Where(value => (string)value["milestone"] ==
+                    "Heirloom weapon additions" &&
+                    (string)value["status"] == "active")
+                .Select(value => (string)value["symbol"]).ToArray();
+            string[] expected = new[] { "Katana", "ElvenBranchedSpear" }
+                .SelectMany(weapon => new[] { "Selection", "Proficiency",
+                    "AttackOfOpportunity", "CombatManeuver",
+                    "CombatManeuverBonus" }.Select(choice =>
+                        "KMG.Traits.HeirloomWeapon." + weapon + "." + choice))
+                .ToArray();
+            Assertions.True(symbols.SequenceEqual(expected),
+                "Heirloom Katana/Elven Branched Spear identities changed.");
+
+            string blueprints = Read("src", "KingmakerGunslinger",
+                "HeirloomWeapons", "HeirloomWeaponBlueprints.cs");
+            // The bootstrap fails the whole mod when its own registry holds an
+            // uncounted identity, so these belong to a registry of their own.
+            string module = Read("src", "KingmakerGunslinger",
+                "HeirloomWeapons", "HeirloomWeaponModule.cs");
+            string main = Read("src", "KingmakerGunslinger", "Main.cs");
+            Assertions.True(module.Contains("new BlueprintRegistry(") &&
+                    module.Contains("registry.RollbackAll()") &&
+                    module.Split(new[] { "= Register(context, manifest," },
+                        StringSplitOptions.None).Length == 3 &&
+                    main.IndexOf("HeirloomWeaponModule.Install(context)",
+                        StringComparison.Ordinal) >= 0 &&
+                    !Read("src", "KingmakerGunslinger", "Bootstrap",
+                        "BlueprintBootstrap.cs").Contains("HeirloomWeapon"),
+                "The heirlooms do not register in their own contained registry.");
+            string katana = blueprints.Substring(0, blueprints.IndexOf(
+                "HeirloomWeaponBlueprintSet RegisterElvenBranchedSpear",
+                StringComparison.Ordinal));
+            Assertions.False(katana.Contains("ProficiencyGrant ="),
+                "The Heirloom Katana grants the whole category, which would remove the one-handed penalty.");
+            Assertions.True(module.Contains("ConfigureTwoHandedKatana(") &&
+                    blueprints.Contains("FavoredClassAncestry.Elf"),
+                "Two-handed Katana training or the Elf race gate is missing.");
+
+            // Tweak or Treat's observer counts exact PrerequisiteFeature
+            // components across the shared list and requires five.
+            foreach (string file in new[] { "HeirloomWeaponBlueprints.cs",
+                "HeirloomWeaponPrerequisites.cs" })
+                Assertions.False(Read("src", "KingmakerGunslinger",
+                        "HeirloomWeapons", file).Contains(
+                            "<PrerequisiteFeature>"),
+                    "A counted prerequisite would block the next Tweak or Treat reconciliation: " +
+                    file);
+
+            string publication = Read("src", "KingmakerGunslinger",
+                "HeirloomWeapons", "HeirloomWeaponPublication.cs");
+            Assertions.True(publication.Contains(
+                    "context.FeatureModules.Active.EasternWeapons") &&
+                    publication.Contains(
+                    "context.FeatureModules.Active.ElvenBranchedSpears") &&
+                    publication.Contains("favored.TraitsEnabled"),
+                "A heirloom choice does not follow its own weapon module.");
+        }
+
         internal static void HeirloomForeignPublicationIsAtomic()
         {
             var nativeOne = new Identity("native-one");
