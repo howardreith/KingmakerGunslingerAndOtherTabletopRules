@@ -155,9 +155,8 @@ namespace KingmakerGunslinger.Compatibility
             Feature[] covering = __instance.Owner.Progression.Features.Enumerable.Where(value => value.Active &&
                 ReferenceEquals(value.Blueprint, fact.Blueprint) && !ReferenceEquals(value.Param, null) &&
                 value.Param.WeaponCategory.HasValue && value.Param == category).ToArray();
-            int applying = WeaponFocusPlusGroupPolicy.Applying(
-                covering.Select(value => value.Param.WeaponCategory.Value.ToString()).ToArray(), category.ToString(), added);
-            return applying < 0 || ReferenceEquals(covering[applying], fact);
+            return WeaponFocusPlusGroupPolicy.Applies(covering.Select(value => value.Param.WeaponCategory.Value.ToString()).ToArray(),
+                Array.IndexOf(covering, fact), category.ToString(), added);
         }
     }
 }

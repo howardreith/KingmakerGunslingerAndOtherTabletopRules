@@ -57,14 +57,18 @@ namespace KingmakerGunslinger.DomainTests
         {
             const string Katana = "4934985", Nodachi = "4934986";
             var added = new[] { Katana, Nodachi };
-            Func<string, string[], int> applying = (weapon, feats) => WeaponFocusPlusGroupPolicy.Applying(feats, weapon, added);
-            Assertions.Equal(1, applying(Katana, new[] { "Longsword", Katana }), "both feats, Katana in hand: its own copy");
-            Assertions.Equal(0, applying("Longsword", new[] { "Longsword", Katana }), "both feats, Longsword in hand: its own copy");
-            Assertions.Equal(1, applying("Greatsword", new[] { Katana, "Longsword" }), "a third weapon of the group: the native copy");
-            Assertions.Equal(0, applying("Greatsword", new[] { Katana, Nodachi }), "two added weapons: still one copy");
-            Assertions.Equal(0, applying(Katana, new[] { "Longsword", "Greatsword" }), "no exact copy: still one");
-            Assertions.Equal(-1, applying(Katana, new[] { "Longsword" }), "a single feat is untouched");
-            Assertions.Equal(-1, applying("Longsword", new[] { "Longsword", "Greatsword" }), "native weapons stay Weapon Focus Plus's");
+            Func<string, string[], string> applying = (weapon, feats) => string.Join(",", Enumerable.Range(0, feats.Length)
+                .Where(copy => WeaponFocusPlusGroupPolicy.Applies(feats, copy, weapon, added)).Select(copy => feats[copy]).ToArray());
+            Assertions.Equal(Katana, applying(Katana, new[] { "Longsword", Katana }), "both feats, Katana in hand");
+            Assertions.Equal("Longsword", applying("Longsword", new[] { "Longsword", Katana }), "both feats, Longsword in hand");
+            Assertions.Equal("Longsword", applying("Greatsword", new[] { Katana, "Longsword" }), "a third weapon of the group");
+            Assertions.Equal(Katana, applying("Greatsword", new[] { Katana, Nodachi }), "two added weapons: one copy");
+            Assertions.Equal("Longsword", applying(Katana, new[] { "Longsword", "Greatsword" }), "no exact copy: still one");
+            Assertions.Equal("Longsword", applying(Katana, new[] { "Longsword" }), "a single feat is untouched");
+            Assertions.Equal("Longsword,Greatsword", applying("Longsword", new[] { "Longsword", "Greatsword" }),
+                "native weapons stay as Weapon Focus Plus has them");
+            Assertions.Equal("Longsword,Greatsword", applying("Longsword", new[] { "Longsword", "Greatsword", Nodachi }),
+                "an added weapon's feat never lowers what native weapons already had");
         }
 
         internal static void PlayerGroupsWin()
