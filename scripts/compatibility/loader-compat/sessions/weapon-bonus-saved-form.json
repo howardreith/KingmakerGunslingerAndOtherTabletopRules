@@ -1,0 +1,83 @@
+{
+  "name": "weapon-bonus-saved-form",
+  "description": "A real save made while the party is polymorphed, loaded in a fresh process beside Call of the Wild and Favored Class. First launch: the four named weapons' bonuses are read inside one form of each kind; then two pistols with the off-hand choice on and companions with the heirloom katana, the heirloom spear, Wayfarer's Oath and Falling Petal take a form with hand attacks only, and the game is saved. Second launch: the forms end, and the weapon slots, the weapon the game reports, the bonuses and the off-hand choice are recorded, then again after the weapon is put back and after weapon sets are switched. The outcome is recorded, not judged.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "saved-form-setup",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[heirloom-weapons][initialize.complete]",
+          "[eastern-weapons-compatibility][heirloom-weapon.published]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[heirloom-weapon.blocked]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "weaponBonusSavedFormSetup",
+            "match": "weaponBonusSavedFormSetup",
+            "timeoutSeconds": 240,
+            "invariants": {}
+          },
+          {
+            "op": "saveGame",
+            "label": "wbsf1",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "saved-form-check",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[heirloom-weapons][initialize.complete]",
+          "[eastern-weapons-compatibility][heirloom-weapon.published]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[heirloom-weapon.blocked]"
+        ]
+      },
+      "harness": {
+        "save": "$written:wbsf1",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "wbsf1",
+            "label": "loaded-from-wbsf1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "weaponBonusSavedFormCheck",
+            "match": "weaponBonusSavedFormCheck",
+            "timeoutSeconds": 180,
+            "invariants": {}
+          }
+        ]
+      }
+    }
+  ]
+}

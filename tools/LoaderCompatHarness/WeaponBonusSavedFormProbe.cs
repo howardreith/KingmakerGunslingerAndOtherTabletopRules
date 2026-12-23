@@ -1,0 +1,263 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Items.Weapons;
+using Kingmaker.Blueprints.Root;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
+using Kingmaker.Items;
+using Kingmaker.Items.Slots;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.ActivatableAbilities;
+using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// "weaponBonusSavedFormSetup" and "weaponBonusSavedFormCheck": a real save made while the party is polymorphed, loaded in
+    /// a fresh process. The main character holds two pistols with the off-hand choice switched on; companions hold weapons with
+    /// a bonus that depends on the weapon in hand. The check ends the forms and records what the game and the bonuses report.
+    /// What comes back is recorded, never judged: only the setup itself can fail these scenes.
+    /// </summary>
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private const string SavedFormPrefix = "KmgForm ";
+        private const string PistolKey = "pistols";
+
+        private static BlueprintBuff[] PolymorphBuffs()
+        {
+            return ResourcesLibrary.GetBlueprints<BlueprintBuff>().Where(buff => buff.ComponentsArray.OfType<Polymorph>().Any())
+                .OrderBy(buff => buff.name, StringComparer.Ordinal).ToArray();
+        }
+
+        private static string KindOf(BlueprintBuff form) { return FormKind(form.ComponentsArray.OfType<Polymorph>().First()); }
+
+        /// <summary>The companions in order of importance; a full party leaves out the last ones.</summary>
+        private static HeldBonus[] SavedFormCast()
+        {
+            Heirloom katana = KatanaHeirloom(), spear = SpearHeirloom();
+            HeldBonus[] named = NamedWeaponBonuses().ToArray();
+            return new[]
+            {
+                ManeuverHeirloom("heirloomKatana", katana.Maneuver, katana.ManeuverBonus, katana.Masterwork),
+                ManeuverHeirloom("heirloomSpear", spear.Maneuver, spear.ManeuverBonus, spear.Masterwork)
+            }.Concat(named.Where(value => value.Key.Contains("WayfarersOath") || value.Key.Contains("FallingPetal"))).ToArray();
+        }
+
+        /// <summary>A named weapon's bonus as armor class or initiative holds it: every modifier whose source is that weapon's feature or buff.</summary>
+        private static int NamedModifiers(UnitEntityData unit, string factName)
+        {
+            return new ModifiableValue[] { unit.Stats.AC, unit.Stats.Initiative }.SelectMany(stat => stat.Modifiers)
+                .Where(value => value.Source != null && value.Source.Blueprint != null && value.Source.Blueprint.name == factName).Sum(value => value.ModValue);
+        }
+
+        private JObject SavedFormState(UnitEntityData unit, HeldBonus bonus)
+        {
+            HandSlot own = unit.Body.HandsEquipmentSets[unit.Body.CurrentHandEquipmentSetIndex].PrimaryHand;
+            var row = new JObject
+            {
+                ["inForm"] = unit.Body.IsPolymorphed, ["forms"] = new JArray(unit.Buffs.RawFacts.Where(fact => fact.Blueprint.ComponentsArray.OfType<Polymorph>().Any()).Select(fact => (object)fact.Blueprint.name).ToArray()),
+                ["weaponInHand"] = ItemName(unit.Body.PrimaryHand.MaybeWeapon), ["offHand"] = ItemName(unit.Body.SecondaryHand.MaybeWeapon),
+                ["ownSlotActive"] = own.Active, ["itemInOwnSlot"] = own.HasItem ? ItemName(own.MaybeItem) : null
+            };
+            if (bonus == null)
+            {
+                ActivatableAbility toggle = SelectionToggle(unit);
+                row["togglePresent"] = toggle != null;
+                row["toggleOn"] = toggle != null && toggle.IsOn;
+                row["marksOffHand"] = unit.Descriptor.HasFact((BlueprintBuff)ProductStatic(SelectionType, "Marker"));
+            }
+            else if (bonus.Hidden != null)
+            {
+                row["maneuver"] = bonus.Read(unit, Game.Instance.Player.MainCharacter.Value);
+                row["hiddenFacts"] = unit.Descriptor.Progression.Features.Enumerable.Count(fact => ReferenceEquals(fact.Blueprint, bonus.Hidden));
+            }
+            else
+            {
+                row["bonus"] = NamedModifiers(unit, bonus.Key);
+                row["sourceFacts"] = unit.Descriptor.Progression.Features.Enumerable.Count(fact => fact.Blueprint.name == bonus.Key) + unit.Buffs.RawFacts.Count(fact => fact.Blueprint.name == bonus.Key);
+            }
+            return row;
+        }
+
+        private static UnitEntityData FormCompanion(string key, Vector3 at)
+        {
+            MethodInfo add = typeof(Game).GetMethod("AddUnitToPersistentSate", BindingFlags.Instance | BindingFlags.NonPublic);
+            var unit = (UnitEntityData)add.Invoke(Game.Instance, new object[] { BlueprintRoot.Instance.DefaultPlayerCharacter });
+            unit.Descriptor.State.CanRemoveFromParty = true;
+            unit.Descriptor.CustomName = SavedFormPrefix + key;
+            unit.AttachToViewOnLoad(null);
+            Game.Instance.Player.AddCompanion(unit);
+            unit.IsInGame = true;
+            unit.Position = at;
+            if (unit.View == null) throw new InvalidOperationException("no view for " + key);
+            if (!unit.Descriptor.IsTurnedOn) unit.Descriptor.TurnOn();
+            unit.IsBrainActive = false;
+            return unit;
+        }
+
+        private IEnumerator<object> WeaponBonusSavedFormSetup()
+        {
+            Game game = Game.Instance;
+            game.IsPaused = true;
+            BlueprintBuff[] forms = PolymorphBuffs();
+            var inForm = new JObject();
+            Record["namedWeaponsInForm"] = inForm;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            List<UnitEntityData> silenced = SilenceOthers();
+            try
+            {
+                HeldBonus[] named = NamedWeaponBonuses().ToArray();
+                Expect(named.Length == 4, "expected four named weapon bonuses, found " + named.Length);
+                foreach (HeldBonus bonus in named)
+                {
+                    var row = new JObject();
+                    inForm[bonus.Key] = row;
+                    UnitEntityData unit = Heir("InForm_" + bonus.Key, FighterClass, from, to, out UnitEntityData target);
+                    yield return Until("the named weapon's wielder", () => unit.IsInState && target.IsInState, 10);
+                    Wield(unit, bonus);
+                    bonus.Grant(unit);
+                    foreach (object w in Frames(2)) yield return w;
+                    row["before"] = NamedModifiers(unit, bonus.Key);
+                    Expect((int)row["before"] == bonus.Value, bonus.Key + ": the bonus before any form is " + row["before"]);
+                    foreach (string kind in forms.Select(KindOf).Distinct())
+                    {
+                        bool lasted = false;
+                        foreach (BlueprintBuff form in forms.Where(value => KindOf(value) == kind))
+                        {
+                            Buff buff = unit.Descriptor.AddBuff(form, unit, TimeSpan.FromHours(1));
+                            foreach (object w in Frames(2)) yield return w;
+                            lasted = buff != null && unit.Body.IsPolymorphed;
+                            JObject during = SavedFormState(unit, bonus);
+                            if (buff != null) buff.Remove();
+                            foreach (object w in Frames(2)) yield return w;
+                            if (!lasted) continue;
+                            row[kind] = new JObject { ["form"] = form.name, ["during"] = during, ["after"] = SavedFormState(unit, bonus) };
+                            break;
+                        }
+                        Expect(lasted, bonus.Key + ": no form with " + kind + " lasted");
+                    }
+                    Discard(unit, target);
+                    yield return null;
+                }
+            }
+            finally
+            {
+                Restore(silenced);
+            }
+
+            UnitEntityData main = game.Player.MainCharacter.Value;
+            int room = 6 - game.Player.PartyCharacters.Count;
+            Record["partyBefore"] = game.Player.PartyCharacters.Count;
+            Expect(room >= 1, "the party has no room for the katana's wielder");
+            HeldBonus[] cast = SavedFormCast().Take(Math.Max(0, room)).ToArray();
+            var units = new Dictionary<string, UnitEntityData>();
+            BlueprintItemWeapon pistol = Firearm("Pistol");
+            Equip(main, pistol);
+            main.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(pistol));
+            ActivatableAbility toggle = SelectionToggle(main);
+            if (toggle == null) throw new InvalidOperationException("two pistols did not grant the off-hand choice");
+            toggle.IsOn = true;
+            for (int i = 0; i < cast.Length; i++)
+            {
+                UnitEntityData unit = FormCompanion(cast[i].Key, main.Position + new Vector3(1.2f * (i + 1), 0f, 0.8f));
+                units[cast[i].Key] = unit;
+                yield return Until(cast[i].Key + " to join", () => unit.IsInState, 15);
+                Level(unit, ClassOf(FighterClass), null, 1);
+                Wield(unit, cast[i]);
+                cast[i].Grant(unit);
+            }
+            foreach (object w in Frames(5)) yield return w;
+
+            var before = new JObject { [PistolKey] = SavedFormState(main, null) };
+            Record["beforeForm"] = before;
+            foreach (HeldBonus bonus in cast)
+            {
+                before[bonus.Key] = SavedFormState(units[bonus.Key], bonus);
+                Expect(bonus.Hidden != null ? (int)before[bonus.Key]["hiddenFacts"] == 1 : (int)before[bonus.Key]["bonus"] == bonus.Value, bonus.Key + ": no bonus before the form");
+            }
+            Expect((bool)before[PistolKey]["toggleOn"] && (bool)before[PistolKey]["marksOffHand"], "the off-hand choice is not switched on before the form");
+
+            // One form for everybody: hand attacks only, the kind the induced check of weaponBonusPolymorph used.
+            BlueprintBuff chosen = forms.First(form => KindOf(form) == "hands only");
+            Record["form"] = chosen.name;
+            foreach (UnitEntityData unit in new[] { main }.Concat(units.Values)) unit.Descriptor.AddBuff(chosen, unit, TimeSpan.FromHours(24));
+            foreach (object w in Frames(10)) yield return w;
+            var during2 = new JObject { [PistolKey] = SavedFormState(main, null) };
+            Record["inFormBeforeSaving"] = during2;
+            foreach (HeldBonus bonus in cast) during2[bonus.Key] = SavedFormState(units[bonus.Key], bonus);
+            foreach (JProperty row in during2.Properties()) Expect((bool)row.Value["inForm"], row.Name + " is not in the form before saving");
+            Expect(!game.Player.IsInCombat && game.SaveManager.IsSaveAllowed(), "the game does not allow a save here");
+            game.IsPaused = true;
+        }
+
+        private IEnumerator<object> WeaponBonusSavedFormCheck()
+        {
+            Game game = Game.Instance;
+            game.IsPaused = true;
+            foreach (object w in Frames(5)) yield return w;
+            UnitEntityData main = game.Player.MainCharacter.Value;
+            var bonuses = new Dictionary<string, HeldBonus> { [PistolKey] = null };
+            var units = new Dictionary<string, UnitEntityData> { [PistolKey] = main };
+            foreach (HeldBonus bonus in SavedFormCast())
+            {
+                UnitEntityData unit = game.Player.PartyCharacters.Select(value => value.Value).FirstOrDefault(value => value != null && value.Descriptor.CustomName == SavedFormPrefix + bonus.Key);
+                if (unit == null) continue;
+                bonuses[bonus.Key] = bonus;
+                units[bonus.Key] = unit;
+            }
+            Record["cast"] = new JArray(units.Keys.Cast<object>().ToArray());
+            Expect(units.ContainsKey("heirloomKatana"), "the katana's wielder is not in the loaded party");
+            Action<string> observe = moment => Record[moment] = new JObject(units.Select(pair => new JProperty(pair.Key, SavedFormState(pair.Value, bonuses[pair.Key]))));
+
+            observe("1 loaded, in the form");
+            foreach (JProperty row in ((JObject)Record["1 loaded, in the form"]).Properties()) Expect((bool)row.Value["inForm"], row.Name + " is not in the form after loading");
+            foreach (UnitEntityData unit in units.Values)
+                foreach (Buff form in unit.Buffs.RawFacts.OfType<Buff>().Where(fact => fact.Blueprint.ComponentsArray.OfType<Polymorph>().Any()).ToArray())
+                    form.Remove();
+            foreach (object w in Frames(5)) yield return w;
+            observe("2 form ended");
+            foreach (JProperty row in ((JObject)Record["2 form ended"]).Properties()) Expect(!(bool)row.Value["inForm"], row.Name + " is still in the form");
+            game.IsPaused = false;
+            foreach (object w in Frames(60)) yield return w;
+            game.IsPaused = true;
+            observe("3 after some play");
+
+            // The spear's wielder takes the weapon out and puts one back before anybody changes weapon sets.
+            if (units.ContainsKey("heirloomSpear")) Wield(units["heirloomSpear"], bonuses["heirloomSpear"]);
+            foreach (object w in Frames(3)) yield return w;
+            observe("4 spear taken out and put back");
+
+            foreach (UnitEntityData unit in units.Values)
+            {
+                int set = unit.Body.CurrentHandEquipmentSetIndex;
+                unit.Body.CurrentHandEquipmentSetIndex = (set + 1) % 4;
+                unit.Body.CurrentHandEquipmentSetIndex = set;
+            }
+            foreach (object w in Frames(3)) yield return w;
+            observe("5 weapon sets switched and back");
+
+            // The yardstick for the maneuver bonus: the same character with another weapon that is really in hand.
+            BlueprintItemWeapon other = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardGreatsword");
+            foreach (string key in units.Keys.Where(value => value != PistolKey)) Equip(units[key], other);
+            foreach (object w in Frames(3)) yield return w;
+            observe("6 another weapon in hand");
+            var measured = new JObject();
+            Record["maneuverBonusAgainstAnotherWeapon"] = measured;
+            foreach (string key in units.Keys.Where(value => bonuses[value] != null && bonuses[value].Hidden != null))
+            {
+                Expect((string)Record["6 another weapon in hand"][key]["weaponInHand"] == other.name, key + ": the other weapon is not in hand, so there is nothing to measure against");
+                int without = (int)Record["6 another weapon in hand"][key]["maneuver"];
+                measured[key] = new JObject(new[] { "2 form ended", "3 after some play", "4 spear taken out and put back", "5 weapon sets switched and back" }
+                    .Select(moment => new JProperty(moment, (int)Record[moment][key]["maneuver"] - without)));
+            }
+        }
+    }
+}
