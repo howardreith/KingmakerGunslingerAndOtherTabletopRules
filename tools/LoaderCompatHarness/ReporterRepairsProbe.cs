@@ -664,21 +664,30 @@ namespace KmgLoaderCompatHarness
             var heirlooms = new JArray();
             Record["heirlooms"] = heirlooms;
             BlueprintFeatureSelection[] selections = ResourcesLibrary.GetBlueprints<BlueprintFeatureSelection>().ToArray();
-            BlueprintFeature[] nodachi = ResourcesLibrary.GetBlueprints<BlueprintFeature>()
-                .Where(f => f.name.StartsWith("KMG", StringComparison.Ordinal) && f.name.Contains("Heirloom") && f.name.Contains("Nodachi")).ToArray();
-            int offered = 0;
-            foreach (BlueprintFeature feature in nodachi)
+            // Each heirloom's own three-way entry; its three choices belong to that entry and are listed with it.
+            var expected = new Dictionary<string, string> { ["Nodachi"] = "5ae9f898e45846d19d3802caf91e06b6", ["Katana"] = "98b8ced28a554577a4ee6eb08fd661db",
+                ["ElvenBranchedSpear"] = "25579f95f6e14efb8f40b0d6d7553856" };
+            foreach (var pair in expected)
             {
+                var feature = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>(pair.Value);
+                var row = new JObject { ["weapon"] = pair.Key, ["registered"] = feature != null };
+                heirlooms.Add(row);
+                if (feature == null)
+                {
+                    Judge(false, "Heirloom Weapon (" + pair.Key + ") is not registered");
+                    continue;
+                }
                 BlueprintFeatureSelection[] owners = selections.Where(s => s.AllFeatures != null && s.AllFeatures.Contains(feature)).ToArray();
-                offered += owners.Length;
-                heirlooms.Add(new JObject { ["guid"] = feature.AssetGuid, ["blueprint"] = feature.name, ["name"] = feature.Name, ["icon"] = feature.Icon != null,
-                    ["type"] = feature.GetType().Name, ["offeredBy"] = new JArray(owners.Select(s => s.name)),
-                    ["times"] = owners.Sum(s => s.AllFeatures.Count(f => ReferenceEquals(f, feature))),
-                    ["choices"] = feature is BlueprintFeatureSelection inner ? new JArray(inner.AllFeatures.Select(f => f.name + "|" + f.Name)) : null });
+                int times = owners.Sum(s => s.AllFeatures.Count(f => ReferenceEquals(f, feature)));
+                row["name"] = feature.Name;
+                row["icon"] = feature.Icon != null;
+                row["offeredBy"] = new JArray(owners.Select(s => s.name));
+                row["times"] = times;
+                row["choices"] = new JArray(feature.AllFeatures.Select(f => f.name + "|" + f.Name + "|icon=" + (f.Icon != null)));
+                if (Id("heirloom") == "offered") Judge(times == 1 && feature.Icon != null && feature.AllFeatures.Length == 3 && feature.AllFeatures.All(f => f.Icon != null),
+                    "Heirloom Weapon (" + pair.Key + ") is offered " + times + " times with " + feature.AllFeatures.Length + " choices");
+                if (Id("heirloom") == "absent") Judge(times == 0, "Heirloom Weapon (" + pair.Key + ") is offered without its provider");
             }
-            Record["heirloomOffers"] = offered;
-            if (Id("heirloom") == "offered") Judge(offered > 0 && nodachi.All(f => f.Icon != null), "Heirloom Weapon (Nodachi) is not offered");
-            if (Id("heirloom") == "absent") Judge(offered == 0, "Heirloom Weapon (Nodachi) is offered without its provider");
 
             UnitEntityData unit = Game.Instance.Player.MainCharacter.Value;
             foreach (int category in new[] { 4934984, 4934985 }) unit.Descriptor.Proficiencies.Add((WeaponCategory)category);
