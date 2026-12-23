@@ -770,6 +770,8 @@ namespace KingmakerGunslinger.DomainTests
                 "an infusion that deals no ordnance damage has no damage to raise");
             Assertions.True(bonus.Contains("HasAnyFlag(SpellDescriptor.Bomb)") &&
                 bonus.Contains("ordnance.Group = Prerequisite.GroupType.Any;"), "exact bomb descriptor and alternative prerequisite");
+            Assertions.True(bonus.Contains("{ creator.Progression.Features, creator.Buffs, creator.Logic }"),
+                "learned features, buffs and what items grant are three separate native collections");
             Assertions.True(!bonus.Contains("BombsResource") && !bonus.Contains("WeaponCategory"),
                 "daily uses and bomb attack bonuses are never read");
         }

@@ -101,15 +101,16 @@ namespace KingmakerGunslinger.GunChemist
         {
             Sources sources = _sources;
             if (creator == null || creator.Progression == null || sources == null) return OrdnanceBombBonuses.None;
-            FeatureCollection features = creator.Progression.Features;
-            int dc = Sum(features) + Sum(creator.Buffs);
-            return OrdnanceBombBonuses.FromTotals(dc, Worn(features, sources.AcerbicRing),
-                Worn(features, sources.ExplosionRing) * sources.ExplosionDamage);
+            // Three separate places: learned features, buffs, and what items grant (AddUnitFeatureEquipment uses Logic).
+            FactCollection[] held = { creator.Progression.Features, creator.Buffs, creator.Logic };
+            return OrdnanceBombBonuses.FromTotals(held.Sum(facts => Sum(facts)),
+                held.Sum(facts => Count(facts, sources.AcerbicRing)),
+                held.Sum(facts => Count(facts, sources.ExplosionRing)) * sources.ExplosionDamage);
         }
 
-        private static int Worn(FeatureCollection features, BlueprintFeature granted)
+        private static int Count(FactCollection facts, BlueprintFeature granted)
         {
-            return granted == null ? 0 : features.Enumerable.Count(value => ReferenceEquals(value.Blueprint, granted));
+            return facts == null || granted == null ? 0 : facts.Enumerable.Count(value => ReferenceEquals(value.Blueprint, granted));
         }
 
         private static int Sum(FactCollection facts)
