@@ -110,7 +110,7 @@ namespace KmgLoaderCompatHarness
             BlueprintBuff[] forms = PolymorphBuffs();
             var inForm = new JObject();
             Record["namedWeaponsInForm"] = inForm;
-            FindProjectileLane(out Vector3 from, out Vector3 to);
+            FindProjectileLane(out Vector3 from, out Vector3 _);
             List<UnitEntityData> silenced = SilenceOthers();
             try
             {
@@ -120,8 +120,11 @@ namespace KmgLoaderCompatHarness
                 {
                     var row = new JObject();
                     inForm[bonus.Key] = row;
-                    UnitEntityData unit = Heir("InForm_" + bonus.Key, FighterClass, from, to, out UnitEntityData target);
-                    yield return Until("the named weapon's wielder", () => unit.IsInState && target.IsInState, 10);
+                    // No enemy here: the game does not save while the party is in combat.
+                    UnitEntityData unit = SpawnFriendly("InForm_" + bonus.Key, from);
+                    Level(unit, ClassOf(FighterClass), null, 1);
+                    unit.IsBrainActive = false;
+                    yield return Until("the named weapon's wielder", () => unit.IsInState, 10);
                     Wield(unit, bonus);
                     bonus.Grant(unit);
                     foreach (object w in Frames(2)) yield return w;
@@ -144,7 +147,7 @@ namespace KmgLoaderCompatHarness
                         }
                         Expect(lasted, bonus.Key + ": no form with " + kind + " lasted");
                     }
-                    Discard(unit, target);
+                    Discard(unit);
                     yield return null;
                 }
             }
@@ -154,6 +157,11 @@ namespace KmgLoaderCompatHarness
             }
 
             UnitEntityData main = game.Player.MainCharacter.Value;
+            Func<bool> maySave = () => !game.Player.IsInCombat && game.SaveManager.IsSaveAllowed();
+            Record["maySaveAtStart"] = maySave();
+            game.IsPaused = false;
+            yield return Until("the game to allow a save", maySave, 40);
+            game.IsPaused = true;
             int room = 6 - game.Player.PartyCharacters.Count;
             Record["partyBefore"] = game.Player.PartyCharacters.Count;
             Expect(room >= 1, "the party has no room for the katana's wielder");
@@ -194,7 +202,8 @@ namespace KmgLoaderCompatHarness
             Record["inFormBeforeSaving"] = during2;
             foreach (HeldBonus bonus in cast) during2[bonus.Key] = SavedFormState(units[bonus.Key], bonus);
             foreach (JProperty row in during2.Properties()) Expect((bool)row.Value["inForm"], row.Name + " is not in the form before saving");
-            Expect(!game.Player.IsInCombat && game.SaveManager.IsSaveAllowed(), "the game does not allow a save here");
+            Record["atSaving"] = new JObject { ["inCombat"] = game.Player.IsInCombat, ["saveAllowed"] = game.SaveManager.IsSaveAllowed(), ["mode"] = game.CurrentMode.ToString() };
+            Expect(maySave(), "the game does not allow a save here");
             game.IsPaused = true;
         }
 
