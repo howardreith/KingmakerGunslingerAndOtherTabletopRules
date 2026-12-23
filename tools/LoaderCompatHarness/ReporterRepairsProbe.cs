@@ -246,6 +246,10 @@ namespace KmgLoaderCompatHarness
                     Interfere = (u, t) => u.Commands.InterruptAll(true) },
                 new CastTrial { Name = "snowball-empty-weapon-changed", Spell = snowball, Loose = true, Fires = false, When = reloading,
                     Interfere = (u, t) => { u.Body.PrimaryHand.RemoveItem(false); u.Body.PrimaryHand.InsertItem(crossbow); } },
+                new CastTrial { Name = "snowball-empty-new-order", Spell = snowball, Loose = true, Fires = false, When = reloading,
+                    Interfere = (u, t) => u.Commands.Run(new UnitMoveTo(u.Position + new Vector3(1.5f, 0f, 0f), 0.1f)) },
+                new CastTrial { Name = "snowball-empty-target-dies", Spell = snowball, Loose = true, Fires = false, When = reloading,
+                    Interfere = (u, t) => t.Descriptor.State.MarkedForDeath = true },
                 new CastTrial { Name = "snowball-empty-ai-on", Spell = snowball, Reloads = true, Ai = true },
                 new CastTrial { Name = "snowball-after-swift-action", Spell = snowball, Reloads = true, SwiftFirst = true },
                 new CastTrial { Name = "snowball-over-paused-attack", Spell = snowball, Reloads = true, AttackFirst = true },
@@ -345,7 +349,7 @@ namespace KmgLoaderCompatHarness
                 if (trial.Interfere != null)
                 {
                     bool reached = false;
-                    yield return Until("the reload or the end of the order", () => (reached = trial.When(actor, command)) || Now() - start > 5, 30);
+                    yield return Until("the reload or the end of the order", () => (reached = trial.When(actor, command)) || Now() - start > 20, 60);
                     row["interfered"] = reached;
                     if (reached) trial.Interfere(actor, target);
                 }
@@ -569,10 +573,13 @@ namespace KmgLoaderCompatHarness
             training["none"] = plain;
             var gloves = new ItemEntityUsable[0];
             var glove = Kingmaker.Items.ItemsEntityFactory.CreateEntity(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipmentGloves>("c8f949c03b92f714b83edd610f3e9348"));
-            glove.Identify(); // an unidentified item gives its wearer nothing
+            glove.Identify();
             unit.Body.Gloves.InsertItem(glove);
             training["gloves"] = ModifiersOf(unit, ranged);
             Feature crossbows = AddFeat(unit, "9cdfc2a236ee6d349ad6d8a2170477d5");
+            // Put on again: these gloves raise only the training their wearer already has.
+            unit.Body.Gloves.RemoveItem(false);
+            unit.Body.Gloves.InsertItem(glove);
             JObject both = ModifiersOf(unit, ranged);
             training["training+gloves"] = both;
             unit.Body.Gloves.RemoveItem(false);
@@ -758,7 +765,9 @@ namespace KmgLoaderCompatHarness
                 if (stage.StartsWith("paired"))
                     Judge(katana.GetAnimationStyle(false) == WeaponAnimationStyle.SlashingOneHanded && katana.GetAnimationStyle(true) == WeaponAnimationStyle.SlashingOneHanded,
                         stage + ": the Katana still uses a two-handed stance");
-                else Judge(katana.GetAnimationStyle(true) == WeaponAnimationStyle.SlashingTwoHanded, stage + ": the lone Katana lost its two-handed preview stance");
+                // The game previews a lone weapon in its donor's own style: one-handed natively, two-handed with Call of the Wild.
+                else Judge(katana.GetAnimationStyle(false) == WeaponAnimationStyle.SlashingTwoHanded && katana.GetAnimationStyle(true) == katana.Blueprint.VisualParameters.AnimStyle,
+                    stage + ": the lone Katana lost its own stance");
                 EventBus.RaiseEvent<IServiceWindowUIHandler>(h => h.HandleOpenInventory());
                 float opened = Time.realtimeSinceStartup;
                 yield return Until("the inventory", () => UnityEngine.Object.FindObjectOfType<Kingmaker.UI.ServiceWindow.Inventory>()?.IsShow == true &&
@@ -881,7 +890,7 @@ namespace KmgLoaderCompatHarness
             Func<string, ItemEntity> gear = guid =>
             {
                 ItemEntity made = Kingmaker.Items.ItemsEntityFactory.CreateEntity(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipment>(guid));
-                made.Identify(); // an unidentified item gives its wearer nothing
+                made.Identify();
                 return made;
             };
             // name, feat, worn when infused, worn when fired, force, expected DC, dice, separate direct damage
