@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Harmony12;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
 using Kingmaker.Items;
 using Kingmaker.RuleSystem.Rules;
+using Kingmaker.UnitLogic.Parts;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.Feats;
 
@@ -19,7 +22,7 @@ namespace KingmakerGunslinger.Compatibility
     internal static class CotwFirearmCategoryIsolation
     {
         private const string Mechanics = "CallOfTheWild.NewMechanics.";
-        private const string RankPatch = "CallOfTheWild.WeaponTrainingMechanics.Patch_UnitPartWeaponTraining_GetWeaponRank";
+        private const string TwoHandedTraining = "88da2a5dfc505054f933bb81014e864f";
         private const string RequiredFeatures = "required_parametrized_features";
         private const BindingFlags Declared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public |
             BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
@@ -51,11 +54,12 @@ namespace KingmakerGunslinger.Compatibility
             if (matches.Length == 0) return false;
             _done = true;
             var installed = new List<KeyValuePair<MethodInfo, MethodInfo>>();
+            MethodInfo ranks = null, rank = Own("FirearmWeaponRank");
             try
             {
                 if (matches.Length != 1) throw new InvalidOperationException("Ambiguous Call of the Wild assembly.");
                 Assembly cotw = matches[0];
-                MethodInfo category = Own("SkipCategoryRule"), rank = Own("SkipWeaponRank");
+                MethodInfo category = Own("SkipCategoryRule");
                 var patches = new List<KeyValuePair<MethodInfo, MethodInfo>>();
                 foreach (string name in new[] { "WeaponTrainingIfHasParametrizedFeatures", "ContextWeaponDamageDiceReplacement" })
                 {
@@ -70,22 +74,28 @@ namespace KingmakerGunslinger.Compatibility
                 }
                 patches.Add(Pair(Handler(cotw.GetType(Mechanics + "ContextWeaponDamageDiceReplacementForSpecificCategory", true),
                     typeof(RuleCalculateWeaponStats)), category));
-                MethodInfo ranks = cotw.GetType(RankPatch, true).GetMethod("Postfix", Declared);
-                ParameterInfo[] parameters = ranks == null ? new ParameterInfo[0] : ranks.GetParameters();
-                if (parameters.Length != 3 || parameters[1].ParameterType != typeof(ItemEntityWeapon))
-                    throw new MissingMethodException(RankPatch, "Postfix");
-                patches.Add(Pair(ranks, rank));
+                // Call of the Wild's own rank patch must not be touched here: its class reads the blueprint library when it
+                // is first prepared, and that library is not loaded yet. This runs after it, on the game's method.
+                MethodInfo target = typeof(UnitPartWeaponTraining).GetMethod("GetWeaponRank", Declared, null,
+                    new[] { typeof(ItemEntityWeapon) }, null);
+                if (target == null || target.ReturnType != typeof(int))
+                    throw new MissingMethodException(typeof(UnitPartWeaponTraining).FullName, "GetWeaponRank");
                 foreach (KeyValuePair<MethodInfo, MethodInfo> patch in patches)
                 {
                     _context.Harmony.Patch(patch.Key, new HarmonyMethod(patch.Value), null, null);
                     installed.Add(patch);
                 }
+                var last = new HarmonyMethod(rank);
+                last.prioritiy = Priority.Last;
+                _context.Harmony.Patch(target, null, last, null);
+                ranks = target;
                 Status = "ready";
-                _context.Logger.Info("cotw-firearm-categories", "isolated", "handlers=" + installed.Count);
+                _context.Logger.Info("cotw-firearm-categories", "isolated", "handlers=" + (installed.Count + 1));
             }
             catch (Exception exception)
             {
                 foreach (KeyValuePair<MethodInfo, MethodInfo> patch in installed) _context.Harmony.Unpatch(patch.Key, patch.Value);
+                if (ranks != null) _context.Harmony.Unpatch(ranks, rank);
                 Status = "refused";
                 _context.Logger.Failure("cotw-firearm-categories", "refused",
                     "Call of the Wild's crossbow category rules could not be separated from firearms.", exception);
@@ -122,10 +132,13 @@ namespace KingmakerGunslinger.Compatibility
             return !FirearmCategoryIsolationPolicy.Skips(true, compares);
         }
 
-        // The same method adds two-handed weapon training to melee weapons, so a firearm swung as a club keeps it.
-        private static bool SkipWeaponRank(ItemEntityWeapon __1)
+        // A firearm belongs to no fighter weapon group, so its native rank is always zero. What remains is what Call of the
+        // Wild added: its two-handed training, which a two-handed firearm swung as a club keeps, and the crossbow match.
+        private static void FirearmWeaponRank(UnitPartWeaponTraining __instance, ItemEntityWeapon __0, ref int __result)
         {
-            return __1 == null || !__1.Blueprint.IsRanged || !FirearmCrossbowFeatIsolation.IsFirearm(__1);
+            if (__result == 0 || __0 == null || !FirearmCrossbowFeatIsolation.IsFirearm(__0)) return;
+            __result = __0.Blueprint.IsMelee && __0.Blueprint.IsTwoHanded ? __instance.Owner.Progression.Features
+                .GetRank(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(TwoHandedTraining)) : 0;
         }
     }
 }
