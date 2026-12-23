@@ -32,9 +32,10 @@
               "buff": "88ca4220e3944b65b2b9fb3afea35b08",
               "class": "abca4797366d4df0831a418eee39069a",
               "grit": "9876b3e744dd422b9c259d19861ad222",
+              "scatter": "3bf6d00c24d94d32a69c1f700a6eeb36",
               "mode": "baseline"
             },
-            "timeoutSeconds": 420,
+            "timeoutSeconds": 540,
             "continueOnFailure": true
           }
         ]

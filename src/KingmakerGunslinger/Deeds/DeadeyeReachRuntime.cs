@@ -52,8 +52,8 @@ namespace KingmakerGunslinger.Deeds
         // Commands whose radius was extended, so a later loss of the armed state is noticed before they start.
         private sealed class ExtendedOrder
         {
-            // The target this order started against while its native reach already covered it.
-            internal UnitEntityData NativeStart;
+            // The order started while its native reach already covered the target.
+            internal bool NativeStart;
         }
 
         private static readonly ConditionalWeakTable<UnitAttack, ExtendedOrder> Extended =
@@ -115,7 +115,9 @@ namespace KingmakerGunslinger.Deeds
             if (order.Contains(null) && actor.Body.AdditionalLimbs != null)
                 foreach (WeaponSlot limb in actor.Body.AdditionalLimbs)
                     if (limb != null && limb.HasWeapon) longest = Math.Max(longest, limb.Weapon.AttackRange.Meters);
-            return BeyondNative(actor, target, longest) && order.Any(weapon => ArmedReach(actor, weapon).HasValue);
+            // The command extends its first attack only; two pistols are planned with whichever of them can fire.
+            return BeyondNative(actor, target, longest) && (ArmedReach(actor, order[0]).HasValue ||
+                ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor) && order.Any(weapon => ArmedReach(actor, weapon).HasValue));
         }
 
         /// <summary>The enemy the player points at during this unit's own turn, or null.</summary>
@@ -144,8 +146,8 @@ namespace KingmakerGunslinger.Deeds
             ExtendedOrder order;
             if (!own || !Extended.TryGetValue(command, out order)) return;
             float native = actor.View.Corpulence + target.View.Corpulence + planned.WeaponRange;
-            // In real time a started native attack still resolves against its target up to 5 ft farther out.
-            if (ReferenceEquals(order.NativeStart, target) && !CombatController.IsInTurnBasedCombat()) native += 5.Feet().Meters;
+            // In real time a started native attack still resolves up to 5 ft farther out, also against its next target.
+            if (order.NativeStart && !CombatController.IsInTurnBasedCombat()) native += 5.Feet().Meters;
             int penalty = DeadeyeReachPolicy.Penalty(true, decision.UsesTouchArmorClass, actor.DistanceTo(target), native);
             if (penalty == 0) return;
             lock (Penalties) { Penalties.GetValue(roll, _ => new RollPenalty()); }
@@ -173,7 +175,7 @@ namespace KingmakerGunslinger.Deeds
             ExtendedOrder order;
             AttackHandInfo planned = command.PlannedAttack;
             if (planned == null || command.Target == null || !Extended.TryGetValue(command, out order)) return;
-            order.NativeStart = BeyondNative(command.Executor, command.Target, planned.WeaponRange) ? null : command.Target;
+            order.NativeStart = !BeyondNative(command.Executor, command.Target, planned.WeaponRange);
         }
 
         private static bool WasExtended(UnitAttack command)
@@ -204,7 +206,8 @@ namespace KingmakerGunslinger.Deeds
                     if (!armed.HasValue) return;
                     float extended = DeadeyeReachPolicy.ApproachRadius(__result, planned.WeaponRange, armed.Value);
                     if (extended <= __result) return;
-                    Extended.GetValue(__instance, _ => new ExtendedOrder());
+                    // An order first extended after it started did start with its native reach.
+                    Extended.GetValue(__instance, _ => new ExtendedOrder { NativeStart = __instance.IsStarted });
                     __result = extended;
                 }
                 catch (Exception exception) { Failure("reach.failed", exception); }
