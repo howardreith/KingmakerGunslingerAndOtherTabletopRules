@@ -822,6 +822,8 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\TrueGritService.cs"><Link>Deeds\TrueGritService.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\DeadeyeCostPolicy.cs"><Link>Deeds\DeadeyeCostPolicy.cs</Link></Compile>
     <Compile Include="DeadeyeCostPolicyTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Deeds\DeadeyeReachPolicy.cs"><Link>Deeds\DeadeyeReachPolicy.cs</Link></Compile>
+    <Compile Include="DeadeyeReachPolicyTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\CheatDeathStatus.cs"><Link>Deeds\CheatDeathStatus.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\CheatDeathRequest.cs"><Link>Deeds\CheatDeathRequest.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\CheatDeathDecision.cs"><Link>Deeds\CheatDeathDecision.cs</Link></Compile>

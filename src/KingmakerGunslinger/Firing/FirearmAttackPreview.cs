@@ -447,7 +447,9 @@ namespace KingmakerGunslinger.Firing
                 if (order.Count > __result) return;
                 while (order.Count < __result) order.Add(null); // other limbs
                 reading.Order = order;
-                __result = Count(reading.Actor, order, out reading.Label);
+                // An armed Deadeye shot that alone reaches the hovered enemy is previewed as the single attack it is.
+                __result = Count(reading.Actor, order, out reading.Label, Deeds.DeadeyeReachRuntime.OnlyArmedShotReaches(
+                    reading.Actor, Deeds.DeadeyeReachRuntime.HoveredTarget(reading.Actor), order));
                 Recent.Add(reading.Actor, reading);
             }
         }

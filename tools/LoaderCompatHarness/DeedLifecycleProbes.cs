@@ -521,6 +521,7 @@ namespace KmgLoaderCompatHarness
                     case "upCloseDamage": routine = UpCloseDamage(); break;
                     case "deadeyeCost": routine = DeadeyeCost(); break;
                     case "deadeyeRearming": routine = DeadeyeRearming(); break;
+                    case "deadeyeArmedRange": routine = DeadeyeArmedRange(); break;
                     case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
                     case "blackTentaclesCombat": routine = BlackTentaclesCombat(); break;
                     case "blackTentaclesResidue": routine = BlackTentaclesResidue(); break;
