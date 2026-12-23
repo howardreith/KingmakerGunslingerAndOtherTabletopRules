@@ -31,7 +31,8 @@ This branch combines all six for testing. It also carries the game tests, the ch
   Plus 1.1.0. The last two were compiled from their public source, because the released files were not available.
 - "Earlier" is package `reporter-repairs-5` (commit `019606bb9`, SHA-256
   `43196434354957d7e9de92db0eb307e618854dea3d29a79ebd494698457246e4`). Repairs 2, 4, 5 and 6 are identical in both packages.
-- The three test faults were in the test scripts and were corrected. The affected parts passed when repeated.
+- The later spellstrike and proficiency runs used the same package with a newer test harness.
+- The three test faults on the first night were in the test scripts and were corrected. The affected parts passed when repeated.
 
 | Session | Package | Launch times | Result |
 | --- | --- | --- | --- |
@@ -47,6 +48,9 @@ This branch combines all six for testing. It also carries the game tests, the ch
 | save-candidate | final | 89, 96, 71, 168 s | 3 and 6 pass without other mods; one test fault after loading |
 | saveload-candidate | final | 88, 94 s | 3 and 6 pass through a save and a load |
 | proficiency-candidate | final | 107 s | Single penalty with Arms and Armor |
+| spellstrike-candidate, second run | final | 639 s | Marked failed: the test expected two shots, the game's full attack has three |
+| spellstrike-candidate, third run | final | 615 s | 1 passes, with the expected number corrected |
+| proficiency-candidate, second run | final | 116 s | Unchanged, one row added (see 3) |
 
 Every session restored the disposable copy and the owner's files, and checked both.
 
@@ -61,6 +65,25 @@ Every session restored the disposable copy and the owner's files, and checked bo
   misfire cost the slot. Automatic reload off and no ammunition cost nothing. Stop, a move order, a weapon change and the
   target's death during the reload each kept the slot. The first game run of this repair found one more fault, a refusal
   just after drawing the gun; it is fixed and tested.
+- **Spell Combat:** the trials in core-baseline, core-candidate, the first spellstrike-candidate and reach-candidate ran
+  with Spell Combat and Spellstrike both on, in real time and turn-based. The script did not set or record Spell Combat
+  then. Two things show it: the character starts with both on, recorded in the second run before anything touched them, and
+  casts in every one of those sessions were followed by a full attack, which the game allows only with Spell Combat on.
+- **Both states:** the later spellstrike runs set both toggles in every trial and record them. Real time covers Spell
+  Combat on and off, with a loaded and an empty gun. The turn-based empty cast has both on.
+
+| Snowball trial, third run | Spell Combat | Shots and rounds | Reloads ordered | Slots | Result |
+| --- | --- | --- | --- | --- | --- |
+| Loaded gun | on | 3 of 3 | 0 | 1 | Pass |
+| Empty gun | on | 3 of 3 | 1 | 1 | Pass |
+| Loaded gun | off | 1 | 0 | 1 | Pass |
+| Empty gun | off | 1 | 1 | 1 | Pass |
+| Turn-based, empty gun | on | 3 of 3, all in the same turn | 1 | 1 | Pass |
+
+  In all five, the spell's damage used the first shot's roll and no spell was left pending.
+
+- **Three shots:** the character's own full attack is two. The game's Spellstrike effect adds one attack while the
+  spell-carrying attack runs. The `master` package and a crossbow also fire three.
 - **Remaining:** tested with a prepared Eldritch Archer 7 / Gunslinger 1, not the reporter's save. Not tested in the game:
   an Eldritch Scion's spontaneous slots, a full-round cast in turn-based combat. An ordinary attack order with an empty gun
   can still be refused in the three seconds after drawing it; that is older behaviour and was left alone.
@@ -72,7 +95,8 @@ hit while the other misses. A loaded gun does the same.
 
 - **Baseline:** reproduced. Guns got +1/+1, and +3/+3 with Gloves of Dueling. Crossbow Weapon Focus and two Call of the
   Wild class features also reached them.
-- **Change:** those rules pass over firearms.
+- **Change:** those rules pass over firearms. Point-Blank Master and Weapon Mastery taken for a crossbow therefore no longer
+  cover firearms, and neither feat has a firearm choice.
 - **Focused:** 30 tests, 0 failures.
 - **In the game:** guns get 0 with and without the gloves; both donor crossbows keep +1/+1 and +3/+3. The same with Weapon
   Focus Plus active.
@@ -88,6 +112,8 @@ hit while the other misses. A loaded gun does the same.
 - **In the game:** one-handed beside a wakizashi in the world, inventory and preview, two-handed when alone or in another set,
   and unchanged by a save and a load. The penalty with Arms and Armor went from -8 to -4.
 - **Evidence:** `evidence/reporter-repairs/katana-wakizashi-preview.png`, before and after.
+- **Found, not changed:** a character whose only katana training is Heirloom Weapon still gets -4 with a katana in two hands
+  while Arms and Armor's default option is on; 0 was expected. Without that mod's penalty it is 0.
 - **Remaining:** attacks in the world were checked through the game's animation state. The screenshots of them are unclear.
 
 ## 4. Heirloom Weapon (Nodachi)
