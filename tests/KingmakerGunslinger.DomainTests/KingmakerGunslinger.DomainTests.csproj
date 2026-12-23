@@ -236,6 +236,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\CustomWeapons\CustomWeaponCategoryDefinition.cs"><Link>CustomWeapons\CustomWeaponCategoryDefinition.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\CustomWeapons\CustomWeaponCategoryRegistry.cs"><Link>CustomWeapons\CustomWeaponCategoryRegistry.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\EasternWeapons\EasternWeaponCatalog.cs"><Link>EasternWeapons\EasternWeaponCatalog.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\EasternWeapons\KatanaGripStylePolicy.cs"><Link>EasternWeapons\KatanaGripStylePolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\EasternWeapons\EasternWeaponMartialPublicationPolicy.cs"><Link>EasternWeapons\EasternWeaponMartialPublicationPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\ElvenBranchedSpear\ElvenBranchedSpearCatalog.cs"><Link>ElvenBranchedSpear\ElvenBranchedSpearCatalog.cs</Link></Compile>
     <Compile Include="SpearBootstrapTooltipRepairTests.cs" />

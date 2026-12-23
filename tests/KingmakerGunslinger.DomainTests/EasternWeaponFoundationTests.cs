@@ -960,6 +960,25 @@ namespace KingmakerGunslinger.DomainTests
                 "Focused Weapon persistent identity count changed.");
         }
 
+        internal static void KatanaStanceFollowsItsGrip()
+        {
+            Assertions.True(KatanaGripStylePolicy.ShowsOneHanded(true, false, true),
+                "A Katana beside a Wakizashi must not keep the two-handed stance.");
+            Assertions.True(KatanaGripStylePolicy.ShowsOneHanded(true, true, true),
+                "An occupied other hand decides even if another mod still reports a two-handed grip.");
+            Assertions.True(KatanaGripStylePolicy.ShowsOneHanded(true, false, false),
+                "A hand kept free (Spell Combat) must not be drawn onto the hilt.");
+            Assertions.True(!KatanaGripStylePolicy.ShowsOneHanded(true, true, false),
+                "A Katana held alone in both hands keeps its two-handed stance.");
+            Assertions.True(!KatanaGripStylePolicy.ShowsOneHanded(false, false, true),
+                "A style that is not two-handed is left alone.");
+            string patch = File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "src", "KingmakerGunslinger",
+                "Assets", "KatanaGripStylePatch.cs"));
+            Assertions.True(patch.Contains("EasternWeaponCategoryRuntime.Category(EasternWeaponFamily.Katana)") &&
+                patch.Contains("HarmonyPriority(Priority.Last)"),
+                "Only the exact Katana category may change, after every other mod's grip rule.");
+        }
+
         private static void AssertRgbaPng128(string path)
         {
             byte[] bytes = File.ReadAllBytes(path);
