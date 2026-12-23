@@ -1,6 +1,6 @@
 # Reporter repairs: handoff
 
-Six reported problems, each with its own draft pull request. Nothing is merged or released.
+Six reported problems, each with its own pull request, merged together through #315. Nothing is released.
 
 | Repair | Pull request | Commit | State |
 | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ Six reported problems, each with its own draft pull request. Nothing is merged o
 | 5. Weapon Focus Plus groups | #311 | `656639980` | Confirmed in the game |
 | 6. Gun Chemist bomb feat and gear | #314 | `622abf668` | Confirmed in the game |
 
-This branch combines all six for testing. It also carries the game tests, the changelog and the
+The combined branch also carries the game tests, the changelog and the
 [archetype stacking assessment](GUN-CHEMIST-ARCHETYPE-STACKING.md).
 
 ## What was tested
@@ -26,6 +26,9 @@ This branch combines all six for testing. It also carries the game tests, the ch
 - Focused tests on the candidate: 213 run, 0 failures.
 - All 3507 registered tests: 0 failures, run at `06eb29399`. Its product code is the same as the candidate's. Two runs of
   the focused gate covered them, 3503 (95.5 s) and the remaining four. The repository checks passed too.
+- With `master` at `b2cfce6a8` merged in, which adds #307 (Deadeye armed range): the mod and the test harness compile, and
+  all 3513 registered tests pass, run at `6b405c033`. The game sessions below ran on `reporter-repairs-7`, which was built
+  before #307. No game session has run on the combination.
 - Game: Kingmaker 2.1.7b with Unity Mod Manager 0.32.4, in the disposable copy.
 - Mods: Call of the Wild 1.14.4c-2.1, Favored Class 1.3.1, Tweak or Treat 1.1.0, Arms and Armor 1.0.10, Weapon Focus
   Plus 1.1.0. The last two were compiled from their public source, because the released files were not available.
@@ -155,6 +158,5 @@ hit while the other misses. A loaded gun does the same.
 
 ## Merging
 
-Merging this branch brings in all six repairs. Merged one by one, #311 conflicts with the others in `Main.cs` and the two
-lists of source files and tests, where each adds a line; keep both sides. Merge this branch last. Two other open drafts,
-#307 and #308, may touch the same test harness file.
+All six repairs go into `master` together through #315, as one merge commit. The six separate pull requests are contained
+in it. It is not released.
