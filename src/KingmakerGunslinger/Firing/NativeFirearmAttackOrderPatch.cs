@@ -69,8 +69,11 @@ namespace KingmakerGunslinger.Firing
         { if (__result != null) NativeFirearmAttackOrder.CreatedAutomatic(__result, __0.Unit, __1); }
         private static void Initialized(UnitCommand __instance, UnitEntityData __0)
         { NativeFirearmAttackOrder.Initialized(__instance, __0); }
-        private static bool Submitting(UnitCommand __0, bool __1, UnitEntityData ___m_Owner)
-        { return NativeFirearmAttackOrder.Submitting(___m_Owner, __0, __1); }
+        private static bool Submitting(UnitCommands __instance, UnitCommand __0, bool __1, UnitEntityData ___m_Owner)
+        {
+            return RangedSpellstrikeReload.Submitting(__instance, ___m_Owner, __0) &&
+                NativeFirearmAttackOrder.Submitting(___m_Owner, __0, __1);
+        }
         private static bool Queued(UnitCommand __0, UnitEntityData ___m_Owner)
         { return NativeFirearmAttackOrder.Submitting(___m_Owner, __0, false); }
         private static void Submitted(UnitCommands __instance, UnitCommand __0, UnitEntityData ___m_Owner)
