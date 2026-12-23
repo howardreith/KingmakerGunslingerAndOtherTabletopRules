@@ -707,6 +707,73 @@ namespace KingmakerGunslinger.DomainTests
                 out rejection) == null, "all-zero (never written) slots are rejected");
         }
 
+        internal static void BombBonusesAreCapturedOnce()
+        {
+            // Level 8, Intelligence +4, Ability Focus (Bombs): 18 becomes 20.
+            var focus = OrdnanceInfusionRecord.Create("c", 8, 4, 0, 0, 100, OrdnanceBombBonuses.FromTotals(2, 0, 0));
+            Assertions.Equal(20, focus.SaveDc, "Ability Focus raises the DC by 2");
+            Assertions.Equal(4, focus.Dice, "a DC bonus adds no dice");
+            Assertions.Equal(8, focus.MinimumDamage, "a DC bonus adds no damage");
+            var rings = OrdnanceInfusionRecord.Create("c", 8, 4, 0, 0, 100, OrdnanceBombBonuses.FromTotals(0, 1, 12));
+            Assertions.Equal(18, rings.SaveDc, "damage gear leaves the DC alone");
+            Assertions.Equal(5, rings.Dice, "the Acerbic Ring adds one die");
+            Assertions.Equal(9, rings.MinimumDamage, "the added die counts toward splash");
+            Assertions.Equal(4, rings.DamageBonus, "the Explosion Ring's damage is never part of the splash bonus");
+            Assertions.Equal(12, rings.Bonuses.DirectDamage, "the Explosion Ring's damage is separate");
+            Assertions.True(ReferenceEquals(OrdnanceBombBonuses.None, OrdnanceBombBonuses.FromTotals(-3, 0, 0)),
+                "a penalty is not a bomb bonus");
+            Assertions.Equal(OrdnanceBombBonuses.MaximumDc, OrdnanceBombBonuses.FromTotals(999, 0, 0).Dc, "held in range");
+        }
+
+        internal static void BombBonusRecordsKeepOlderSchemas()
+        {
+            string reason;
+            var plain = OrdnanceInfusionRecord.Create("c", 8, 4, 0, OrdnanceRiderFlags.PreciseBomb, 100.5m);
+            Assertions.Equal(OrdnanceInfusionRecord.CurrentSchemaVersion, plain.SchemaVersion,
+                "a record without bonuses stays on the released schema");
+            Assertions.Equal(OrdnanceRiderFlags.PreciseBomb,
+                OrdnanceInfusionRecordCodec.Encode(plain)[OrdnanceInfusionRecordCodec.RiderSlot], "released rider encoding");
+            var full = OrdnanceInfusionRecord.Create("c", 8, 4, 0, OrdnanceRiderFlags.PreciseBomb, 100.5m,
+                new OrdnanceBombBonuses(5, 1, 12));
+            int[] slots = OrdnanceInfusionRecordCodec.Encode(full);
+            Assertions.Equal(OrdnanceInfusionRecord.BonusSchemaVersion, slots[OrdnanceInfusionRecordCodec.SchemaSlot], "schema 3");
+            var loaded = OrdnanceInfusionRecordCodec.TryDecode("c", slots, out reason);
+            Assertions.True(full.Equals(loaded), "bonus round trip: " + reason);
+            Assertions.Equal(full.Deadline, loaded.Deadline, "fractional deadline");
+            Assertions.True(loaded.SaveDc == 23 && loaded.Dice == 5 && loaded.RiderFlags == OrdnanceRiderFlags.PreciseBomb,
+                "values and riders survive: " + loaded);
+            Assertions.False(full.Equals(OrdnanceInfusionRecord.Create("c", 8, 4, 0, OrdnanceRiderFlags.PreciseBomb, 100.5m,
+                new OrdnanceBombBonuses(5, 1, 11))), "the direct damage is part of the identity");
+            foreach (int slot in new[] { OrdnanceInfusionRecordCodec.DcSlot, OrdnanceInfusionRecordCodec.DiceSlot,
+                OrdnanceInfusionRecordCodec.RiderSlot })
+            {
+                int[] broken = (int[])slots.Clone();
+                broken[slot] = slot == OrdnanceInfusionRecordCodec.RiderSlot ? OrdnanceRiderFlags.PreciseBomb : broken[slot] + 1;
+                Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("c", broken, out reason) == null, "inconsistent slot " + slot);
+            }
+            int[] relabelled = (int[])slots.Clone();
+            relabelled[OrdnanceInfusionRecordCodec.SchemaSlot] = 2;
+            Assertions.True(OrdnanceInfusionRecordCodec.TryDecode("c", relabelled, out reason) == null,
+                "bonuses can never hide in an older schema");
+            var old = OrdnanceInfusionRecordCodec.TryDecode("old", new[] { 1, 8, 4, 4, 18, 0, 0, 100, 112, 124 }, out reason);
+            Assertions.True(old != null && old.Bonuses.IsNone && old.SaveDc == 18, "schema 1 keeps its base values: " + reason);
+        }
+
+        internal static void BombBonusesNeverUseNativeBombContexts()
+        {
+            string folder = System.IO.Path.Combine(Environment.CurrentDirectory, "src", "KingmakerGunslinger", "GunChemist");
+            string bonus = System.IO.File.ReadAllText(System.IO.Path.Combine(folder, "OrdnanceBombBonusRuntime.cs"));
+            string runtime = System.IO.File.ReadAllText(System.IO.Path.Combine(folder, "GunChemistRuntime.cs"));
+            Assertions.Equal(2, runtime.Split(new[] { "OrdnanceBombBonusRuntime." }, StringSplitOptions.None).Length - 1,
+                "bonuses are read once at the infused reload and delivered once on a direct hit");
+            Assertions.True(runtime.Contains("int gear = total > 0 ? OrdnanceBombBonusRuntime.DeliverDirect("),
+                "an infusion that deals no ordnance damage has no damage to raise");
+            Assertions.True(bonus.Contains("HasAnyFlag(SpellDescriptor.Bomb)") &&
+                bonus.Contains("ordnance.Group = Prerequisite.GroupType.Any;"), "exact bomb descriptor and alternative prerequisite");
+            Assertions.True(!bonus.Contains("BombsResource") && !bonus.Contains("WeaponCategory"),
+                "daily uses and bomb attack bonuses are never read");
+        }
+
         internal static void FractionalDeadlineSurvivesRoundTrip()
         {
             string reason;

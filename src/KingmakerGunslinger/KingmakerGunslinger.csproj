@@ -1358,6 +1358,8 @@
     <Compile Include="GunChemist\OrdnanceInfusionRecord.cs" />
     <Compile Include="GunChemist\RegistrationJournal.cs" />
     <Compile Include="GunChemist\OrdnancePolicies.cs" />
+    <Compile Include="GunChemist\OrdnanceBombBonuses.cs" />
+    <Compile Include="GunChemist\OrdnanceBombBonusRuntime.cs" />
     <Compile Include="GunChemist\OrdnanceInfusionService.cs" />
     <Compile Include="GunChemist\OrdnancePresentation.cs" />
     <Compile Include="GunChemist\GunChemistComponents.cs" />
