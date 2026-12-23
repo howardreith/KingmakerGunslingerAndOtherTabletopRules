@@ -152,7 +152,18 @@ namespace KmgLoaderCompatHarness
             return new JObject { ["present"] = points != null, ["points"] = points == null ? 0 : points.Count, ["feet"] = Math.Round(feet, 2) };
         }
 
+        /// <summary>
+        /// Equips between turns. WeaponSlot.CanRemoveItem refuses, silently, while another unit's turn runs, which would leave
+        /// the previous case's off-hand weapon in place; the engine's own IgnoreLock lifts that for this fixture setup.
+        /// </summary>
         private ItemEntityWeapon ReachWeapon(UnitEntityData actor, string kind)
+        {
+            Kingmaker.Items.Slots.ItemSlot.IgnoreLock.Retain();
+            try { return ReachEquip(actor, kind); }
+            finally { Kingmaker.Items.Slots.ItemSlot.IgnoreLock.Release(); }
+        }
+
+        private ItemEntityWeapon ReachEquip(UnitEntityData actor, string kind)
         {
             ItemEntityWeapon main = Equip(actor, kind == "Crossbow" ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid)
                 : Firearm(kind == "Dual" || kind == "PistolAndSword" ? "Pistol" : kind));
@@ -596,7 +607,7 @@ namespace KmgLoaderCompatHarness
             {
                 JObject row = rows[name] as JObject;
                 var rolls = row?["rolls"] as JArray;
-                if (rolls == null || rolls.Count != count) return false;
+                if (rolls == null || rolls.Count != count || row["offHandRemovedOnTurn"] != null) return false;
                 JObject roll = (JObject)rolls[0];
                 double moved = (double)row["movedFeetBeforeFirstRoll"];
                 int total = ((JArray)roll["bonusSources"]).Where(source => ((string)source["blueprint"] ?? "").IndexOf("Deadeye", StringComparison.Ordinal) >= 0)
@@ -639,7 +650,7 @@ namespace KmgLoaderCompatHarness
                 if (name.StartsWith("real-time", StringComparison.Ordinal)) continue;
                 Expect((bool?)value(name, "isFullAttack") == false && (bool?)value(name, "statesAfter.hasStandard") == false && (bool?)value(name, "statesAfter.hasMove") == true,
                     name + ": the shot did not cost exactly one standard action");
-                Expect(predicted(name) && (double?)value(name, "hover.path.feet") < 0.5d &&
+                Expect(predicted(name) && (bool?)value(name, "hover.path.present") == true && (double?)value(name, "hover.path.feet") < 0.5d &&
                     (bool?)value(name, "hover.states.predictsMovement") == false && (int?)value(name, "hover.cursorAttackCount") == 1 &&
                     (bool?)value(name, "hover.gritAndBuffUnchanged") == true, name + ": the preview did not show one stationary attack without side effects");
             }
