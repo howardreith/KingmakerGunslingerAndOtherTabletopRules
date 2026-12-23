@@ -213,6 +213,12 @@ namespace KmgLoaderCompatHarness
             internal bool JustDrawn;
         }
 
+        private static Ability SwiftSelfAbility(UnitEntityData unit)
+        {
+            return unit.Descriptor.Abilities.Enumerable.FirstOrDefault(a => a.Blueprint.ActionType == UnitCommand.CommandType.Swift &&
+                a.Data.IsAvailableForCast && a.Data.CanTarget(new TargetWrapper(unit)) && !a.Blueprint.HasVariants);
+        }
+
         private IEnumerator<object> ReporterSpellstrike()
         {
             Game.Instance.IsPaused = true;
@@ -231,6 +237,8 @@ namespace KmgLoaderCompatHarness
             var crossbow = new ItemEntityWeapon(PlainWeapon(WeaponCategory.LightCrossbow));
             Func<UnitEntityData, UnitUseAbility, bool> reloading = (u, cast) => u.Commands.Raw.OfType<UnitUseAbility>()
                 .Any(c => !c.IsFinished && c.IsStarted && ReferenceEquals(c.Spell?.Blueprint, reload.Blueprint));
+            // Waiting for the action the reload needs: the reload is ordered but has not begun.
+            Func<UnitEntityData, UnitUseAbility, bool> waiting = (u, cast) => u.Commands.Queue.Contains(cast) && !reloading(u, cast);
             var trials = new List<CastTrial>
             {
                 new CastTrial { Name = "snowball-preloaded", Spell = snowball, Loaded = true },
@@ -245,6 +253,17 @@ namespace KmgLoaderCompatHarness
                 new CastTrial { Name = "snowball-empty-no-ammunition", Spell = snowball, Paper = 0, Fires = false },
                 new CastTrial { Name = "snowball-empty-loose", Spell = snowball, Reloads = true, Loose = true },
                 new CastTrial { Name = "snowball-empty-just-drawn", Spell = snowball, Reloads = true, Loose = true, JustDrawn = true },
+                new CastTrial { Name = "snowball-just-drawn-swift", Spell = snowball, Reloads = true, Loose = true, JustDrawn = true, When = waiting,
+                    Interfere = (u, t) =>
+                    {
+                        Ability swift = SwiftSelfAbility(u);
+                        if (swift == null) throw new InvalidOperationException("No swift ability is available.");
+                        u.Commands.Run(new UnitUseAbility(swift.Data, new TargetWrapper(u)));
+                    } },
+                new CastTrial { Name = "snowball-just-drawn-stopped", Spell = snowball, Loose = true, Fires = false, JustDrawn = true, When = waiting,
+                    Interfere = (u, t) => u.Commands.InterruptAll(true) },
+                new CastTrial { Name = "snowball-just-drawn-weapon-changed", Spell = snowball, Loose = true, Fires = false, JustDrawn = true, When = waiting,
+                    Interfere = (u, t) => { u.Body.PrimaryHand.RemoveItem(false); u.Body.PrimaryHand.InsertItem(crossbow); } },
                 new CastTrial { Name = "snowball-empty-stopped", Spell = snowball, Loose = true, Fires = false, When = reloading,
                     Interfere = (u, t) => u.Commands.InterruptAll(true) },
                 new CastTrial { Name = "snowball-empty-weapon-changed", Spell = snowball, Loose = true, Fires = false, When = reloading,
@@ -320,8 +339,7 @@ namespace KmgLoaderCompatHarness
                 }
                 if (trial.SwiftFirst)
                 {
-                    Ability swift = actor.Descriptor.Abilities.Enumerable.FirstOrDefault(a => a.Blueprint.ActionType == UnitCommand.CommandType.Swift &&
-                        a.Data.IsAvailableForCast && a.Data.CanTarget(new TargetWrapper(actor)) && !a.Blueprint.HasVariants);
+                    Ability swift = SwiftSelfAbility(actor);
                     row["swift"] = swift?.Blueprint.name ?? "none";
                     if (swift != null)
                     {
