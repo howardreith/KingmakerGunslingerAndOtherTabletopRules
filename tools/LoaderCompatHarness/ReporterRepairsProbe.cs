@@ -202,7 +202,7 @@ namespace KmgLoaderCompatHarness
             internal Action<UnitEntityData, UnitEntityData> Interfere;
             internal bool Fires = true, Hits = true, Reloads;
             // Real time only: the companion AI stays on until the spell is cast; other orders are given in one pause first.
-            internal bool Ai, AttackFirst, MoveBetween;
+            internal bool Ai, AttackFirst, MoveBetween, SwiftFirst;
         }
 
         private IEnumerator<object> ReporterSpellstrike()
@@ -239,6 +239,7 @@ namespace KmgLoaderCompatHarness
                 new CastTrial { Name = "snowball-empty-weapon-changed", Spell = snowball, Fires = false, When = reloading,
                     Interfere = (u, t) => { u.Body.PrimaryHand.RemoveItem(false); u.Body.PrimaryHand.InsertItem(crossbow); } },
                 new CastTrial { Name = "snowball-empty-ai-on", Spell = snowball, Reloads = true, Ai = true },
+                new CastTrial { Name = "snowball-after-swift-action", Spell = snowball, Reloads = true, SwiftFirst = true },
                 new CastTrial { Name = "snowball-over-paused-attack", Spell = snowball, Reloads = true, AttackFirst = true },
                 new CastTrial { Name = "snowball-over-paused-move", Spell = snowball, Reloads = true, AttackFirst = true, MoveBetween = true },
                 new CastTrial { Name = "snowball-crossbow", Spell = snowball, Crossbow = true },
@@ -292,6 +293,19 @@ namespace KmgLoaderCompatHarness
                         Judge((bool)row["openingReloadRunning"], trial.Name + ": the opening reload was never observed");
                         Game.Instance.IsPaused = true;
                         actor.Commands.Run(new UnitMoveTo(actor.Position + new Vector3(1.5f, 0f, 0f), 0.1f));
+                    }
+                }
+                if (trial.SwiftFirst)
+                {
+                    Ability swift = actor.Descriptor.Abilities.Enumerable.FirstOrDefault(a => a.Blueprint.ActionType == UnitCommand.CommandType.Swift &&
+                        a.Data.IsAvailableForCast && a.Data.CanTarget(new TargetWrapper(actor)) && !a.Blueprint.HasVariants);
+                    row["swift"] = swift?.Blueprint.name ?? "none";
+                    if (swift != null)
+                    {
+                        var opening = new UnitUseAbility(swift.Data, new TargetWrapper(actor));
+                        actor.Commands.Run(opening);
+                        yield return Until("the swift action to start", () => actor.Commands.HasUniterrapitble() || opening.IsFinished || Now() - start > 5, 30);
+                        row["swiftStillPlaying"] = actor.Commands.HasUniterrapitble();
                     }
                 }
                 if (trial.Ai)
@@ -475,6 +489,7 @@ namespace KmgLoaderCompatHarness
             var stats = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, weapon));
             return new JObject { ["attack"] = attack.Result, ["damage"] = stats.DamageDescription.Sum(d => d.Bonus),
                 ["dice"] = string.Join("+", stats.DamageDescription.Select(d => d.Dice.ToString()).ToArray()),
+                ["trainingRank"] = unit.Get<UnitPartWeaponTraining>()?.GetWeaponRank(weapon) ?? 0,
                 ["edge"] = stats.CriticalEdge, ["damageStat"] = stats.DamageBonusStat?.ToString() };
         }
 
@@ -528,6 +543,8 @@ namespace KmgLoaderCompatHarness
             foreach (BlueprintItemWeapon bow in new[] { light, heavy })
                 Judge((int)trained[bow.name]["attack"] == (int)plain[bow.name]["attack"] + 1 && (int)both[bow.name]["attack"] > (int)trained[bow.name]["attack"],
                     bow.name + " lost its own Crossbow Training");
+            foreach (BlueprintItemWeapon bow in new[] { light, heavy })
+                Judge((int)trained[bow.name]["trainingRank"] == 1, bow.name + ": weapon training rank " + trained[bow.name]["trainingRank"]);
             unit.Descriptor.RemoveFact(crossbows);
 
             var focusBlueprint = ResourcesLibrary.TryGetBlueprint<BlueprintParametrizedFeature>("1e1f627d26ad36f43bbd26cc2bf8ac7e");
