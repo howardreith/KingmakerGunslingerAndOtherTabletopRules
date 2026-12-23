@@ -10,15 +10,20 @@ using Kingmaker.Controllers.Clicks.Handlers;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Enums;
 using Kingmaker.Items;
+using Kingmaker.PubSubSystem;
+using Kingmaker.RuleSystem.Rules;
 using Kingmaker.TurnBasedMode;
+using Kingmaker.UI.Selection;
 using Kingmaker.UI.SettingsUI;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
 using Kingmaker.View;
+using Kingmaker.Visual.Decals;
 using Kingmaker.Visual.FogOfWar;
 using Newtonsoft.Json.Linq;
 using TurnBased.Controllers;
@@ -35,13 +40,75 @@ namespace KmgLoaderCompatHarness
         {
             internal string Name, Weapon = "Pistol";
             internal double? CenterFeet, EdgeFeet;
-            internal bool Armed, LastGrit, InPlace, Blocked, HoverOnly, FreeReload;
+            internal bool Armed, LastGrit, InPlace, Blocked, HoverOnly, FreeReload, Ring, Cancel, ExpireInFlight;
             internal int Natural = 10;
         }
 
         private const string ReachCharge = "c78506dd0e14f7c45a599990e4e65038";
 
         private double reachLaneMeters;
+        private readonly ReachCommandWatch reachWatch = new ReachCommandWatch();
+
+        /// <summary>
+        /// The start radius the ordered command holds as each of its rolls starts, and right after each of its actions. The
+        /// engine raises the second event before its own next range check, so that value was left there by the product.
+        /// </summary>
+        private sealed class ReachCommandWatch : IUnitCommandActHandler, IGlobalRulebookHandler<RuleAttackRoll>
+        {
+            private UnitAttack attack;
+            internal JArray AtRoll, AfterAct;
+
+            internal void Follow(UnitAttack command)
+            {
+                attack = command;
+                AtRoll = new JArray();
+                AfterAct = new JArray();
+            }
+
+            internal static double EdgeFeet(UnitAttack command) =>
+                Math.Round((command.ApproachRadius - command.Executor.View.Corpulence - command.Target.View.Corpulence) * FeetPerMeter, 3);
+
+            public void OnEventAboutToTrigger(RuleAttackRoll evt)
+            {
+                if (attack == null || evt.RuleAttackWithWeapon == null || !ReferenceEquals(attack.LastAttackRule, evt.RuleAttackWithWeapon)) return;
+                AtRoll.Add(new JObject { ["approachRadiusMeters"] = attack.ApproachRadius, ["reachEdgeFeet"] = EdgeFeet(attack) });
+            }
+
+            public void OnEventDidTrigger(RuleAttackRoll evt) { }
+
+            public void HandleUnitCommandDidAct(UnitCommand command)
+            {
+                if (attack == null || !ReferenceEquals(command, attack)) return;
+                AfterAct.Add(new JObject { ["approachRadiusMeters"] = attack.ApproachRadius, ["reachEdgeFeet"] = EdgeFeet(attack),
+                    ["attacksLeft"] = attack.AllAttacks.Count - attack.GetAttackIndex() });
+            }
+        }
+
+        /// <summary>
+        /// The attack-range ring the turn itself shows for its unit while the pointer is over open ground. Nothing here draws,
+        /// shows or resizes it; the reading waits until the ring's own 0.2 s animation is over.
+        /// </summary>
+        private IEnumerable<object> ReachRing(UnitEntityData actor, UnitEntityData target, TurnController turn, JObject ring, string key)
+        {
+            const BindingFlags own = BindingFlags.Instance | BindingFlags.NonPublic;
+            FieldInfo range = typeof(CharacterUIDecal).GetField("m_AttackRange", own), shown = typeof(CharacterUIDecal).GetField("m_IsAttackShow", own);
+            turn.OnHoverObjectChanged(target.View.gameObject, null);
+            Func<CharacterUIDecal[]> decals = () => actor.View.GetComponentsInChildren<CharacterUIDecal>(true).Where(decal => ReferenceEquals(decal.Unit, actor)).ToArray();
+            float began = Time.realtimeSinceStartup;
+            yield return Until("the range ring", () => Time.realtimeSinceStartup > began + 1f && decals().Any(decal => (bool)shown.GetValue(decal)) ||
+                Time.realtimeSinceStartup > began + 6f, 20);
+            CharacterUIDecal[] found = decals();
+            var row = new JObject { ["decals"] = found.Length, ["armed"] = LiveDeadeye(actor, Blueprint<BlueprintBuff>("buff")).Length };
+            ring[key] = row;
+            if (found.Length != 1) yield break;
+            var decalRing = (GUIDecal)range.GetValue(found[0]);
+            Vector3 scale = decalRing.transform.localScale;
+            row["shown"] = (bool)shown.GetValue(found[0]) && decalRing.IsShowed && decalRing.gameObject.activeInHierarchy;
+            row["scaleX"] = scale.x;
+            row["scaleZ"] = scale.z;
+            row["worldScaleX"] = decalRing.transform.lossyScale.x;
+            row["edgeFeet"] = Math.Round((scale.x / 2f - actor.View.Corpulence) * FeetPerMeter, 3);
+        }
 
         /// <summary>The pointer's own last gate before a turn-based click: it refuses a click whose drawn path is not the order's.</summary>
         private static bool ReachClickRefused(UnitEntityData target, TurnController turn)
@@ -209,6 +276,12 @@ namespace KmgLoaderCompatHarness
                 target.Position + LineOfSightGeometry.EyeShift);
             row["armedBeforeTurnOrders"] = LiveDeadeye(actor, armed).Length;
             if (turn != null) row["statesBefore"] = States(turn);
+            var ring = new JObject();
+            if (test.Ring)
+            {
+                row["ring"] = ring;
+                foreach (object wait in ReachRing(actor, target, turn, ring, "unarmed")) yield return wait;
+            }
             if (test.Armed)
             {
                 actor.Descriptor.Resources.Restore(grit, 100);
@@ -225,6 +298,13 @@ namespace KmgLoaderCompatHarness
                 arming["gritAfter"] = Grit(actor);
                 arming["buff"] = SnapshotDeadeye(actor, armed);
                 if (turn != null) arming["statesAfter"] = States(turn);
+            }
+            if (test.Ring) foreach (object wait in ReachRing(actor, target, turn, ring, "armed")) yield return wait;
+            if (test.ExpireInFlight)
+            {
+                // The armed state runs out by the game's own clock; the order is given in its last second.
+                yield return Until("the last second of the armed state", () => LiveDeadeye(actor, armed).All(live => live.TimeLeft.TotalSeconds < 0.9d), 40);
+                row["armedSecondsLeftAtOrder"] = LiveDeadeye(actor, armed).Select(live => (double?)live.TimeLeft.TotalSeconds).FirstOrDefault();
             }
             int gritBefore = Grit(actor);
             var buff = LiveDeadeye(actor, armed).FirstOrDefault();
@@ -252,19 +332,45 @@ namespace KmgLoaderCompatHarness
                 row["orderApproachRadiusMeters"] = attack.ApproachRadius;
                 row["orderReachEdgeFeet"] = Math.Round((attack.ApproachRadius - actor.View.Corpulence - target.View.Corpulence) * FeetPerMeter, 3);
                 row["orderShouldApproach"] = attack.ShouldUnitApproach;
+                reachWatch.Follow(attack);
                 float began = Time.realtimeSinceStartup;
+                float limit = test.ExpireInFlight ? 30f : 14f;
+                if (test.Cancel)
+                {
+                    yield return Until("the approach to begin", () => ReachFeet(start, actor.Position) > 1d || attack.IsFinished || Time.realtimeSinceStartup > began + 10f, 30);
+                    row["cancel"] = new JObject { ["movedFeet"] = ReachFeet(start, actor.Position), ["started"] = attack.IsStarted, ["finished"] = attack.IsFinished };
+                    // The player's own stop order.
+                    Game.Instance.UI.SelectionManager.Stop();
+                    limit = 3f;
+                    began = Time.realtimeSinceStartup;
+                }
+                var course = new JArray();
+                if (test.ExpireInFlight) row["course"] = course;
+                double? reachSeen = null;
+                bool? armedSeen = null;
                 bool real = turn == null;
                 int seen = rolls;
                 float last = began;
                 // Follow-up attacks start within the turn-based delay of the previous one, so four quiet seconds end the order.
                 yield return Until("reach order " + test.Name, () =>
                 {
+                    double reach = ReachCommandWatch.EdgeFeet(attack);
+                    bool live = LiveDeadeye(actor, armed).Length > 0;
+                    if (test.ExpireInFlight && (reach != reachSeen || live != armedSeen))
+                    {
+                        reachSeen = reach;
+                        armedSeen = live;
+                        course.Add(new JObject { ["reachEdgeFeet"] = reach, ["armed"] = live, ["started"] = attack.IsStarted, ["rolls"] = observer.Shots.Count - rolls,
+                            ["movedFeet"] = ReachFeet(start, actor.Position), ["seconds"] = Math.Round(Time.realtimeSinceStartup - began, 2) });
+                    }
                     if (observer.Shots.Count != seen) { seen = observer.Shots.Count; last = Time.realtimeSinceStartup; }
-                    return attack.IsFinished || Time.realtimeSinceStartup > began + 14f ||
+                    return attack.IsFinished || Time.realtimeSinceStartup > began + limit ||
                         seen > rolls && (real || Time.realtimeSinceStartup > last + 4f);
                 }, 40);
                 row["commandFinishedByItself"] = attack.IsFinished;
                 row["commandResult"] = attack.Result.ToString();
+                row["radiusAtRoll"] = reachWatch.AtRoll;
+                row["radiusAfterAct"] = reachWatch.AfterAct;
                 row["isFullAttack"] = attack.IsFullAttack;
                 row["plannedAttacks"] = attack.AllAttacks.Count;
                 row["plannedWeapons"] = new JArray(attack.AllAttacks.Select(planned => planned.Hand?.MaybeWeapon?.Blueprint.name));
@@ -288,9 +394,11 @@ namespace KmgLoaderCompatHarness
             }
             row["movedFeetTotal"] = ReachFeet(start, actor.Position);
             row["armedAfterOrder"] = LiveDeadeye(actor, armed).Length;
+            if (test.Cancel) row["sameArmedState"] = buff != null && ReferenceEquals(LiveDeadeye(actor, armed).FirstOrDefault(), buff);
             row["gritDuringOrder"] = Grit(actor) - gritBefore;
             row["roundsAfter"] = new JArray(ReachRounds(actor.Body.PrimaryHand.MaybeWeapon), ReachRounds(actor.Body.SecondaryHand.MaybeWeapon));
             if (turn != null && Game.Instance.TurnBasedCombatController.CurrentTurn == turn) row["statesAfter"] = States(turn);
+            if (test.Ring) foreach (object wait in ReachRing(actor, target, turn, ring, "afterShot")) yield return wait;
         }
 
         private IEnumerable<object> ReachCharges(UnitEntityData actor, UnitEntityData target, bool arm, JObject row)
@@ -408,15 +516,25 @@ namespace KmgLoaderCompatHarness
                 new ReachCase { Name = "dual-armed-18-edge", Weapon = "Dual", EdgeFeet = 18d, Armed = true },
                 new ReachCase { Name = "pistol-and-sword-armed-30-edge", Weapon = "PistolAndSword", EdgeFeet = 30d, Armed = true }
             };
+            cases.Add(new ReachCase { Name = "blunderbuss-armed-18-edge", Weapon = "Blunderbuss", EdgeFeet = 18d, Armed = true });
+            cases.Add(new ReachCase { Name = "ring-armed-30-edge", EdgeFeet = 30d, Armed = true, Ring = true });
+            cases.Add(new ReachCase { Name = "armed-50-cancelled", EdgeFeet = 50d, Armed = true, Cancel = true });
             cases.Add(new ReachCase { Name = "armed-blocked-sight", EdgeFeet = 30d, Blocked = true, Armed = true });
             // Last: these need a second iterative attack and a legal free reload between shots.
             cases.Add(new ReachCase { Name = "iterative-armed-30-edge", EdgeFeet = 30d, Armed = true, FreeReload = true });
             cases.Add(new ReachCase { Name = "iterative-armed-15-edge", EdgeFeet = 15d, Armed = true, FreeReload = true });
+            // The unarmed rows are recorded without an expectation: they show what a click did before the armed reach existed.
+            cases.Add(new ReachCase { Name = "iterative-off-23-edge", EdgeFeet = 23d, FreeReload = true });
+            cases.Add(new ReachCase { Name = "iterative-armed-23-edge", EdgeFeet = 23d, Armed = true, FreeReload = true });
+            cases.Add(new ReachCase { Name = "iterative-off-27-edge", EdgeFeet = 27d, FreeReload = true });
+            cases.Add(new ReachCase { Name = "iterative-off-29-edge", EdgeFeet = 29d, FreeReload = true });
             var ammunition = new AmmunitionScope();
             float radii = actor.View.Corpulence + target.View.Corpulence;
+            IDisposable watching = null;
             // Wrapped around both phases, so an early exit from either one restores the fixture.
             try
             {
+            watching = EventBus.Subscribe(reachWatch);
             try
             {
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
@@ -464,8 +582,8 @@ namespace KmgLoaderCompatHarness
                         AddFeat(actor, RapidReloadPistolChoice);
                         PaperMode(actor, true);
                         AutoUseReload(actor);
-                        ammunition.Exactly(0, 0, 6);
                     }
+                    if (test.FreeReload) ammunition.Exactly(0, 0, 6);
                     target.Descriptor.Damage = 0;
                     foreach (object wait in WaitWitnessTurn(actor, controller, row, "turnsBefore", previous)) yield return wait;
                     if (!WitnessTurnReady(actor, controller) || controller.CurrentTurn == previous)
@@ -540,7 +658,8 @@ namespace KmgLoaderCompatHarness
                 // Real time: the same click from the same distance, then an unarmed second order.
                 yield return Until("the armed state to expire", () => LiveDeadeye(actor, armed).Length == 0, 60);
                 foreach (ReachCase test in new[] { new ReachCase { Name = "real-time-armed-30-edge", EdgeFeet = 30d, Armed = true },
-                    new ReachCase { Name = "real-time-off-30-edge", EdgeFeet = 30d } })
+                    new ReachCase { Name = "real-time-off-30-edge", EdgeFeet = 30d },
+                    new ReachCase { Name = "real-time-expiring-62-edge", EdgeFeet = 62d, Armed = true, ExpireInFlight = true } })
                 {
                     var row = new JObject();
                     rows[test.Name] = row;
@@ -590,6 +709,7 @@ namespace KmgLoaderCompatHarness
             }
             finally
             {
+                watching?.Dispose();
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = wasEnabled;
                 controller.Activate();
                 Restore(silenced);
@@ -629,7 +749,7 @@ namespace KmgLoaderCompatHarness
             Expect(shot("off-23-center", 1, 0, "ordinary", true), "off-23-center: expected a stationary ordinary shot");
             Expect(shot("armed-23-center", 1, 0, "touch", true), "armed-23-center: expected a stationary touch shot without a new penalty");
             foreach (string name in new[] { "armed-23-edge", "armed-30-edge-last-grit", "armed-39.9-edge-miss", "dual-armed-30-edge", "musket-armed-60-edge",
-                "pistol-and-sword-armed-30-edge", "iterative-armed-30-edge", "real-time-armed-30-edge" })
+                "pistol-and-sword-armed-30-edge", "iterative-armed-30-edge", "real-time-armed-30-edge", "blunderbuss-armed-18-edge", "iterative-armed-23-edge" })
             {
                 if (!ran(name)) { findings.Add(name + ": not observed"); continue; }
                 Expect(shot(name, 1, -2, "touch", true), name + ": expected one stationary touch shot with exactly -2");
@@ -666,6 +786,24 @@ namespace KmgLoaderCompatHarness
             Expect((bool?)value("iterative-armed-15-edge", "isFullAttack") == true && ((JArray)value("iterative-armed-15-edge", "rolls"))?.Count == 2 &&
                 ((JArray)value("iterative-armed-15-edge", "rolls[1].bonusSources")).Count == ((JArray)value("iterative-armed-15-edge", "rolls[0].bonusSources")).Count,
                 "the close iterative attack was not preserved");
+            foreach (string name in new[] { "dual-armed-18-edge", "iterative-armed-15-edge" })
+                Expect(Close((double?)value(name, "radiusAtRoll[0].reachEdgeFeet") ?? 0d, 40d, 0.05) && (int?)value(name, "radiusAfterAct[0].attacksLeft") == 1 &&
+                    Close((double?)value(name, "radiusAfterAct[0].reachEdgeFeet") ?? 0d, 20d, 0.05), name + ": the second attack did not get the native start radius back right after the armed shot");
+            const string expiring = "real-time-expiring-62-edge";
+            Expect((bool?)value(expiring, "armedBeforeOrder") == true && Close((double?)value(expiring, "orderReachEdgeFeet") ?? 0d, 40d, 0.05) &&
+                (bool?)value(expiring, "orderShouldApproach") == true, expiring + ": the order was not given with the armed reach");
+            Expect(shot(expiring, 1, 0, "ordinary", false) && (bool?)value(expiring, "rolls[0].armedWhenRollStarted") == false &&
+                Close((double?)value(expiring, "radiusAtRoll[0].reachEdgeFeet") ?? 0d, 20d, 0.05) &&
+                (double?)value(expiring, "rolls[0].rangeGeometry.edgeFeet") <= 20.05d, expiring + ": the shot was not an ordinary one from native reach after the armed state ran out");
+            foreach (var part in new Dictionary<string, double> { ["unarmed"] = 20d, ["armed"] = 40d, ["afterShot"] = 20d })
+                Expect((bool?)value("ring-armed-30-edge", "ring." + part.Key + ".shown") == true && (int?)value("ring-armed-30-edge", "ring." + part.Key + ".armed") == (part.Key == "armed" ? 1 : 0) &&
+                    Close((double?)value("ring-armed-30-edge", "ring." + part.Key + ".edgeFeet") ?? 0d, part.Value, 0.05), "ring-armed-30-edge: the " + part.Key + " range ring was not shown at " + part.Value + " ft");
+            Expect(shot("ring-armed-30-edge", 1, -2, "touch", true), "ring-armed-30-edge: expected one stationary touch shot with exactly -2");
+            Expect(ran("armed-50-cancelled") && !((JArray)rows["armed-50-cancelled"]["rolls"]).Any() && (double?)value("armed-50-cancelled", "cancel.movedFeet") > 1d &&
+                (bool?)value("armed-50-cancelled", "cancel.started") == false && (bool?)value("armed-50-cancelled", "cancel.finished") == false &&
+                (string)value("armed-50-cancelled", "commandResult") == "Interrupt" && (bool?)value("armed-50-cancelled", "sameArmedState") == true &&
+                (int?)value("armed-50-cancelled", "gritDuringOrder") == 0 && (string)value("armed-50-cancelled", "roundsAfter[0]") == "loaded",
+                "armed-50-cancelled: a cancelled approach did not leave the armed state, grit and round alone");
             Expect((bool?)value("armed-30-hover-only", "hover.gritAndBuffUnchanged") == true && (int?)value("after-expiry-30", "armedBeforeTurnOrders") == 0,
                 "the preview spent the armed state, or it did not expire");
             Expect(((JArray)value("charge-off-35-edge", "rolls"))?.Count > 0, "the unarmed charge control made no attack");

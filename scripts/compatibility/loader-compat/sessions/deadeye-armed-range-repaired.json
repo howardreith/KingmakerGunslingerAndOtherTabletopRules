@@ -35,7 +35,7 @@
               "scatter": "3bf6d00c24d94d32a69c1f700a6eeb36",
               "mode": "repaired"
             },
-            "timeoutSeconds": 540,
+            "timeoutSeconds": 780,
             "continueOnFailure": true
           }
         ]
