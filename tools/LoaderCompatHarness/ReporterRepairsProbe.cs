@@ -208,7 +208,7 @@ namespace KmgLoaderCompatHarness
         /// </summary>
         private static int FullSpellAttack(UnitEntityData actor)
         {
-            return UnitAttack.EstimateFullAttacks(actor) + BlueprintRoot.Instance.SystemMechanics.MagusSpellStrikeBuff.ComponentsArray
+            return UnitAttack.EstimateFullAttacks(actor) + Kingmaker.Blueprints.Root.BlueprintRoot.Instance.SystemMechanics.MagusSpellStrikeBuff.ComponentsArray
                 .OfType<Kingmaker.Designers.Mechanics.Buffs.BuffExtraAttack>().Sum(c => c.Number);
         }
 
