@@ -87,7 +87,7 @@ namespace KingmakerGunslinger.Firing
         }
 
         /// <summary>Native submission, including release from the queue. False drops the cast before it does anything.</summary>
-        internal static bool Submitting(UnitCommands commands, UnitEntityData actor, UnitCommand command)
+        internal static bool Submitting(UnitCommands commands, UnitEntityData actor, UnitCommand command, ref bool keepQueue)
         {
             UnitUseAbility held = HeldCast(commands);
             if (held != null && !IsPrediction(commands))
@@ -96,6 +96,8 @@ namespace KingmakerGunslinger.Firing
                 bool own = ReferenceEquals(command, held) ||
                     Tickets.TryGetValue(held, out waiting) && ReferenceEquals(waiting.Reload, command);
                 if (!RangedSpellstrikePolicy.MayReplaceHeldCast(true, command.AiAction != null, own)) return false;
+                if (RangedSpellstrikePolicy.HeldCastStays(true, own || IsReload(command),
+                    command.Type == UnitCommand.CommandType.Swift || command.Type == UnitCommand.CommandType.Free)) keepQueue = true;
             }
             var cast = command as UnitUseAbility;
             SpellstrikeRefusal refusal;
@@ -276,7 +278,19 @@ namespace KingmakerGunslinger.Firing
         {
             if (actor.AutoUseAbility == null || BlueprintBootstrap.ReloadTestMusketAbility == null ||
                 !ReferenceEquals(actor.AutoUseAbility.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return null;
-            return actor.GetAvailableAutoUseAbility();
+            AbilityData ready = actor.GetAvailableAutoUseAbility();
+            if (ready != null) return ready;
+            // The game's automatic use skips a move action for a few seconds after a weapon is drawn, for example. An
+            // ordered command waits for that instead, so the reload of an ordered cast does too.
+            AbilityData reload = actor.AutoUseAbility;
+            AutomaticReloadScope.Enter();
+            try
+            {
+                return RangedSpellstrikePolicy.ReloadMayWait(CombatController.IsInTurnBasedCombat() && actor.IsInCombat,
+                    actor.CombatState.HasCooldownForCommand(reload.ActionType),
+                    reload.IsSuitableForAutoUse && reload.IsAvailable) ? reload : null;
+            }
+            finally { AutomaticReloadScope.Exit(); }
         }
 
         private static UnitUseAbility CreateReload(UnitEntityData actor)
@@ -294,8 +308,14 @@ namespace KingmakerGunslinger.Firing
 
         private static UnitUseAbility RunningReload(UnitCommands commands)
         {
-            return commands.Raw.OfType<UnitUseAbility>().FirstOrDefault(command => !command.IsFinished &&
-                command.Spell != null && ReferenceEquals(command.Spell.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility));
+            return commands.Raw.OfType<UnitUseAbility>().FirstOrDefault(command => !command.IsFinished && IsReload(command));
+        }
+
+        private static bool IsReload(UnitCommand command)
+        {
+            var ability = command as UnitUseAbility;
+            return ability != null && ability.Spell != null &&
+                ReferenceEquals(ability.Spell.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility);
         }
 
         // The command can finish a moment before its load is committed.

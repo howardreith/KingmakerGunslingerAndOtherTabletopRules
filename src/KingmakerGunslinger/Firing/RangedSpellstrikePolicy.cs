@@ -70,6 +70,15 @@ namespace KingmakerGunslinger.Firing
             return actionLeft ? SpellstrikeStep.Native : Refuse(SpellstrikeRefusal.NoStandardAction, out refusal);
         }
 
+        /// <summary>
+        /// In real time a spent action returns within seconds, so a reload that lacks nothing else waits for it. In turn-based
+        /// combat it is gone for the turn, and the cast is refused.
+        /// </summary>
+        internal static bool ReloadMayWait(bool turnBasedCombat, bool actionCoolingDown, bool otherwiseAvailable)
+        {
+            return !turnBasedCombat && actionCoolingDown && otherwiseAvailable;
+        }
+
         /// <summary>The last check, immediately before the native cast spends its slot.</summary>
         internal static bool MayCommit(SpellstrikeFirearm firearm, bool sameWeapon, out SpellstrikeRefusal refusal)
         {
@@ -83,11 +92,20 @@ namespace KingmakerGunslinger.Firing
 
         /// <summary>
         /// While a cast waits for its reload, the companion AI may not replace it: native submission clears the whole queue,
-        /// which would drop the player's cast without a word. The player's own orders always replace it.
+        /// which would drop the player's cast without a word. The player's own orders replace it, except as HeldCastStays says.
         /// </summary>
         internal static bool MayReplaceHeldCast(bool heldCast, bool fromAi, bool isHeldCastOrItsReload)
         {
             return !heldCast || !fromAi || isHeldCastOrItsReload;
+        }
+
+        /// <summary>
+        /// A swift or free action does not replace a cast that waits in its own slot, so it does not replace one that waits
+        /// for its reload either. A reload ordered by hand is a new order for the same firearm and does replace it.
+        /// </summary>
+        internal static bool HeldCastStays(bool heldCast, bool isHeldCastOrAReload, bool swiftOrFreeAction)
+        {
+            return heldCast && !isHeldCastOrAReload && swiftOrFreeAction;
         }
 
         /// <summary>The AI reissues an automatic cast several times a second; the same refusal is reported once.</summary>
