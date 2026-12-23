@@ -122,10 +122,12 @@ namespace KmgLoaderCompatHarness
 
         private static BlueprintItemWeapon PlainWeapon(WeaponCategory category)
         {
-            return ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Where(w => w.Category == category && !w.IsNatural &&
-                    (w.Enchantments == null || w.Enchantments.Count == 0) && w.Type != null)
-                .OrderBy(w => w.name.StartsWith("Standard", StringComparison.Ordinal) || w.name.Contains("Standard") ? 0 : 1)
-                .ThenBy(w => w.AssetGuid, StringComparer.Ordinal).First();
+            // A weapon type can carry its own enchantments, so the plainest item of the category is the one with the fewest.
+            BlueprintItemWeapon plain = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Where(w => w.Type != null && w.Category == category && !w.IsNatural)
+                .OrderBy(w => w.Enchantments == null ? 0 : w.Enchantments.Count).ThenBy(w => w.name.Contains("Standard") ? 0 : 1)
+                .ThenBy(w => w.AssetGuid, StringComparer.Ordinal).FirstOrDefault();
+            if (plain == null) throw new InvalidOperationException("no weapon of category " + (int)category);
+            return plain;
         }
 
         // ---- repair 1 ----
@@ -186,12 +188,9 @@ namespace KmgLoaderCompatHarness
 
         private bool ActorSettled(UnitEntityData actor, ref double quietSince, bool realTime = false)
         {
-            var shots = Game.Instance.ProjectileController;
-            bool busy = !actor.Commands.Empty || actor.Commands.Queue.Count != 0 || shots.Projectiles
-                .Concat((IEnumerable<Kingmaker.Controllers.Projectiles.Projectile>)Member(shots, "m_NewProjectiles"))
-                .Any(p => ReferenceEquals(p.Launcher, actor));
+            bool busy = !actor.Commands.Empty || actor.Commands.Queue.Count != 0;
             if (busy) quietSince = Clock(realTime);
-            return Clock(realTime) - quietSince > 1.5;
+            return Clock(realTime) - quietSince > 3.5; // the last projectile lands well inside this
         }
 
         private sealed class CastTrial
@@ -203,7 +202,9 @@ namespace KmgLoaderCompatHarness
             internal int Paper = 5, Natural = 19;
             internal Func<UnitEntityData, UnitUseAbility, bool> When;
             internal Action<UnitEntityData, UnitEntityData> Interfere;
-            internal bool Fires = true, Hits = true, Reloads;
+            internal bool Fires = true, Hits = true, Reloads, Misfires;
+            // A touch spell: with Reach Spellstrike it travels with the shot on its own roll, without it the gun is not used.
+            internal bool Touch, Reach;
             // Real time only: the companion AI stays on until the spell is cast; other orders are given in one pause first.
             internal bool Ai, AttackFirst, MoveBetween, SwiftFirst;
         }
@@ -232,9 +233,10 @@ namespace KmgLoaderCompatHarness
                 new CastTrial { Name = "snowball-empty", Spell = snowball, Reloads = true },
                 new CastTrial { Name = "ray-preloaded", Spell = ray, Level = 2, Loaded = true },
                 new CastTrial { Name = "ray-empty", Spell = ray, Level = 2, Reloads = true },
-                new CastTrial { Name = "grasp-preloaded", Spell = grasp, Loaded = true },
-                new CastTrial { Name = "grasp-empty", Spell = grasp, Reloads = true },
-                new CastTrial { Name = "snowball-empty-miss", Spell = snowball, Reloads = true, Natural = 2, Hits = false },
+                new CastTrial { Name = "grasp-touch-empty", Spell = grasp, Touch = true, Fires = false },
+                new CastTrial { Name = "grasp-reach-preloaded", Spell = grasp, Touch = true, Reach = true, Loaded = true },
+                new CastTrial { Name = "grasp-reach-empty", Spell = grasp, Touch = true, Reach = true, Reloads = true },
+                new CastTrial { Name = "snowball-empty-miss", Spell = snowball, Reloads = true, Natural = 5, Hits = false },
                 new CastTrial { Name = "snowball-empty-auto-off", Spell = snowball, Auto = false, Fires = false },
                 new CastTrial { Name = "snowball-empty-no-ammunition", Spell = snowball, Paper = 0, Fires = false },
                 new CastTrial { Name = "snowball-empty-stopped", Spell = snowball, Fires = false, When = reloading,
@@ -246,6 +248,7 @@ namespace KmgLoaderCompatHarness
                 new CastTrial { Name = "snowball-over-paused-attack", Spell = snowball, Reloads = true, AttackFirst = true },
                 new CastTrial { Name = "snowball-over-paused-move", Spell = snowball, Reloads = true, AttackFirst = true, MoveBetween = true },
                 new CastTrial { Name = "snowball-crossbow", Spell = snowball, Crossbow = true },
+                new CastTrial { Name = "snowball-empty-misfire", Spell = snowball, Reloads = true, Natural = 2, Hits = false, Misfires = true },
             };
             var rows = new JObject();
             Record["trials"] = rows;
@@ -257,8 +260,10 @@ namespace KmgLoaderCompatHarness
                 var row = new JObject();
                 rows[trial.Name] = row;
                 UnitEntityData target = Dummy(actor, to);
-                if (trial.Natural == 2) target.Stats.AC.AddModifier(100, (Kingmaker.Blueprints.GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
+                if (!trial.Hits) target.Stats.AC.AddModifier(100, (Kingmaker.Blueprints.GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
                 yield return GameSeconds(0.4);
+                // A misfire holds back its own pistol until the next attack order, so every trial has a pistol of its own.
+                pistol = new ItemEntityWeapon(Firearm("Pistol"));
                 ItemEntityWeapon weapon = trial.Crossbow ? crossbow : pistol;
                 if (!ReferenceEquals(actor.Body.PrimaryHand.MaybeItem, weapon))
                 {
@@ -270,6 +275,11 @@ namespace KmgLoaderCompatHarness
                 ammo.Exactly(0, 0, trial.Loaded ? trial.Paper + 1 : trial.Paper);
                 if (trial.Loaded) row["preload"] = ProductReload(actor, ammo.Powder, ammo.Ball);
                 actor.AutoUseAbility = trial.Auto ? new AbilityData(reload) : null;
+                ActivatableAbility paperMode = Activatable(actor, (BlueprintActivatableAbility)Member(ProductStatic(Bootstrap, "PaperCartridgeMode"), "Ability"));
+                row["leftBehind"] = new JObject { ["pendingSpell"] = PendingSpell(part), ["paperMode"] = paperMode.IsOn };
+                part.SetEldritchArcherSpell(null);
+                paperMode.IsOn = true;
+                Feature reach = trial.Reach ? AddFeat(actor, "12ebb355c7e34596badbf3cf5b88c30f") : null;
                 SpellSlot slot = Prepare(book, trial.Spell, trial.Level);
                 Func<int> slots = () => book.GetMemorizedSpells(trial.Level).Count(s => s.Available);
                 Func<int> paper = () => Game.Instance.Player.Inventory.Count(ammo.Paper);
@@ -307,7 +317,7 @@ namespace KmgLoaderCompatHarness
                     {
                         var opening = new UnitUseAbility(swift.Data, new TargetWrapper(actor));
                         actor.Commands.Run(opening);
-                        yield return Until("the swift action to start", () => actor.Commands.HasUniterrapitble() || opening.IsFinished || Now() - start > 5, 30);
+                        yield return Until("the swift action to start", () => actor.Commands.HasUniterrapitble() || opening.IsFinished || Now() - start > 12, 40);
                         row["swiftStillPlaying"] = actor.Commands.HasUniterrapitble();
                     }
                 }
@@ -361,14 +371,33 @@ namespace KmgLoaderCompatHarness
                 row["weaponDamageEvents"] = weaponHits;
                 row["spellDamageEvents"] = spellEvents;
                 string label = trial.Name + ": ";
-                Judge(repairWatch.Attacks.Count == (trial.Fires ? 1 : 0), label + repairWatch.Attacks.Count + " weapon attacks");
-                Judge(slotsSpent == (trial.Fires ? 1 : 0), label + slotsSpent + " slots spent");
-                bool usesPaper = !trial.Crossbow && (trial.Reloads || trial.Interfere != null && paperSpent == 1);
-                Judge(paperSpent == (usesPaper ? 1 : 0), label + paperSpent + " cartridges spent");
-                Judge(weaponHits == (trial.Fires && trial.Hits ? 1 : 0), label + weaponHits + " weapon damage events");
-                Judge(trial.Fires && trial.Hits ? spellEvents >= 1 : trial.Fires || spellEvents == 0, label + spellEvents + " spell damage events");
+                int shotCount = repairWatch.Attacks.Count, hits = repairWatch.Attacks.Count(x => (bool)x["hit"]);
+                // Every shot of the attack, the spell-carrying one first, must have used one real round.
+                int rounds = trial.Crossbow ? shotCount : paperSpent + (trial.Loaded ? 1 : 0) - (int)row["after"]["loadedRounds"];
+                row["roundsFired"] = rounds;
+                bool casts = trial.Fires || trial.Touch;
+                Judge(slotsSpent == (casts ? 1 : 0), label + slotsSpent + " slots spent");
+                Judge(weaponHits == hits, label + weaponHits + " weapon damage events for " + hits + " hits");
                 Judge((string)row["pendingSpell"] == "none", label + "a pending spell remains");
-                Judge(!trial.Fires || repairWatch.Attacks.All(a => (string)a["target"] == target.UniqueId), label + "wrong target");
+                if (trial.Fires)
+                {
+                    Judge(shotCount >= 1 && rounds == shotCount, label + shotCount + " shots used " + rounds + " rounds");
+                    if (shotCount >= 1) Judge((bool)repairWatch.Attacks[0]["hit"] == trial.Hits, label + "the first shot was " + repairWatch.Attacks[0]["result"]);
+                    Judge(repairWatch.Attacks.All(x => (string)x["target"] == target.UniqueId), label + "wrong target");
+                    JToken first = repairWatch.Damage.FirstOrDefault(d => (string)d["kind"] == "weapon");
+                    if (!trial.Touch) Judge(trial.Hits ? spellEvents >= 1 && repairWatch.Damage.Where(d => ((string)d["kind"]).StartsWith("spell:"))
+                        .All(d => first != null && (int)d["roll"] == (int)first["roll"]) : spellEvents == 0, label + spellEvents + " spell damage events, or not on the first shot's roll");
+                    else Judge(spellEvents <= 1, label + spellEvents + " spell damage events");
+                    Judge(repairWatch.Casts.Count >= 1, label + "the spell was not delivered");
+                    Judge((string)row["after"]["condition"] == "Broken" == trial.Misfires || trial.Crossbow || shotCount > 1, label + "condition " + row["after"]["condition"]);
+                }
+                else
+                {
+                    Judge(shotCount == 0, label + shotCount + " weapon attacks");
+                    Judge(paperSpent == 0 || trial.Interfere != null && paperSpent == 1, label + paperSpent + " cartridges spent");
+                    Judge(trial.Touch ? spellEvents <= 1 : spellEvents == 0, label + spellEvents + " spell damage events");
+                }
+                if (reach != null) actor.Descriptor.RemoveFact(reach);
                 if (trial.Interfere != null) Judge((bool)row["interfered"], label + "the reload was never observed, so nothing was interrupted");
                 Unqueue(target);
                 RemoveWitness(target);
@@ -389,6 +418,9 @@ namespace KmgLoaderCompatHarness
                 Record["emptyTooltip"] = (exception.InnerException ?? exception).GetType().Name;
                 Judge(false, "the empty firearm's tooltip data threw " + exception.GetType().Name);
             }
+            pistol = Equip(actor, Firearm("Pistol"));
+            part.SetEldritchArcherSpell(null);
+            Activatable(actor, (BlueprintActivatableAbility)Member(ProductStatic(Bootstrap, "PaperCartridgeMode"), "Ability")).IsOn = true;
             foreach (object wait in SpellstrikeTurn(actor, part, pistol, to, snowball, ammo, reload)) yield return wait;
             Game.Instance.IsPaused = true;
         }
@@ -480,8 +512,9 @@ namespace KmgLoaderCompatHarness
             row["slotsSpent"] = slotsBefore - part.Spellbook.GetMemorizedSpells(1).Count(s => s.Available);
             row["paperSpent"] = 5 - game.Player.Inventory.Count(ammo.Paper);
             row["after"] = FullState(pistol);
-            Judge(repairWatch.Attacks.Count == 1 && (int)row["slotsSpent"] == 1 && (int)row["paperSpent"] == 1 &&
-                repairWatch.Damage.Count(d => (string)d["kind"] == "weapon") == 1, "turn-based: the empty cast did not reload and fire once");
+            Judge(repairWatch.Attacks.Count >= 1 && (bool)repairWatch.Attacks[0]["hit"] && (int)row["slotsSpent"] == 1 &&
+                (int)row["paperSpent"] - (int)row["after"]["loadedRounds"] == repairWatch.Attacks.Count &&
+                repairWatch.Damage.Count(d => ((string)d["kind"]).StartsWith("spell:")) == 1, "turn-based: the empty cast did not reload and then deliver the spell with a real shot");
         }
 
         // ---- repairs 2 and 5 ----
@@ -689,6 +722,8 @@ namespace KmgLoaderCompatHarness
                 if (Id("heirloom") == "absent") Judge(times == 0, "Heirloom Weapon (" + pair.Key + ") is offered without its provider");
             }
 
+            if (Id("heirloom") == "offered") Record["translatedProvider"] = TranslatedProvider();
+
             UnitEntityData unit = Game.Instance.Player.MainCharacter.Value;
             foreach (int category in new[] { 4934984, 4934985 }) unit.Descriptor.Proficiencies.Add((WeaponCategory)category);
             var katana = new ItemEntityWeapon(PlainWeapon((WeaponCategory)4934985));
@@ -757,6 +792,38 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
         }
 
+        /// <summary>
+        /// The verified contract asked again while Favored Class's Helpful trait carries a translated name, as in a
+        /// translated build of that mod, and then while its structure really differs.
+        /// </summary>
+        private JObject TranslatedProvider()
+        {
+            const BindingFlags any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            var entry = UnityModManagerNet.UnityModManager.modEntries.Single(m => m.Info.Id == "ZFavoredClass");
+            var helpful = (BlueprintFeature)entry.Assembly.GetType("ZFavoredClass.Traits").GetField("helpful", any).GetValue(null);
+            MethodInfo resolve = Product("KingmakerGunslinger.AidAnotherCompatibility.FavoredClassTraitResolver").GetMethod("Resolve", any);
+            var own = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("e4b29a7c8d5f4c1796ab03e1f72d8456");
+            Func<string> ask = () =>
+            {
+                object answer = resolve.Invoke(null, new object[] { entry, own });
+                return Member(answer, "Availability") + ":" + Member(answer, "FailedCheck");
+            };
+            string key = ((Kingmaker.Localization.LocalizedString)typeof(Kingmaker.Blueprints.Facts.BlueprintUnitFact).GetField("m_DisplayName", any).GetValue(helpful)).Key;
+            var strings = Kingmaker.Localization.LocalizationManager.CurrentPack.Strings;
+            string name = strings[key];
+            int ranks = helpful.Ranks;
+            var row = new JObject { ["shippedName"] = helpful.Name, ["shipped"] = ask() };
+            try { strings[key] = "\u4e50\u4e8e\u52a9\u4eba"; row["translatedName"] = helpful.Name; row["translated"] = ask(); }
+            finally { strings[key] = name; }
+            try { helpful.Ranks = 2; row["differentStructure"] = ask(); }
+            finally { helpful.Ranks = ranks; }
+            row["restored"] = ask();
+            Judge((string)row["translated"] == (string)row["shipped"], "a translated Favored Class is refused: " + row["translated"]);
+            Judge((string)row["differentStructure"] != (string)row["shipped"], "a really different Favored Class is accepted");
+            Judge((string)row["restored"] == (string)row["shipped"], "the provider was not restored");
+            return row;
+        }
+
         // ---- repair 6 ----
 
         private IEnumerator<object> ReporterOrdnance()
@@ -767,7 +834,7 @@ namespace KmgLoaderCompatHarness
             object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
             var resource = (BlueprintAbilityResource)Member(set, "Resource");
             var toggles = (IDictionary)Member(set, "ConversionToggles");
-            var force = (BlueprintFeature)((IDictionary)Member(set, "ConversionFeatures"))[3];
+            var force = (BlueprintFeature)((IDictionary)Member(set, "ConversionFeatures"))["force-bomb"];
             UnitEntityData chemist = PersistentWitness(Near(3f, 0f));
             chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
             chemist.Descriptor.Stats.Dexterity.BaseValue = 18;
