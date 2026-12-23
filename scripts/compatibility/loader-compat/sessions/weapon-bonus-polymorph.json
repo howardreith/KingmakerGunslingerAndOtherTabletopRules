@@ -1,6 +1,6 @@
 {
   "name": "weapon-bonus-polymorph",
-  "description": "Bonuses held only while a weapon is wielded (the three KMG heirlooms and the named weapons with a stat bonus) before, during and after real polymorph buffs, beside Call of the Wild and Favored Class.",
+  "description": "Bonuses held only while a weapon is wielded (the three KMG heirlooms, the named weapons with a stat bonus and the off-hand pistol choice) before, during and after real polymorph buffs, beside Call of the Wild and Favored Class.",
   "ownerMods": [
     "CallOfTheWild",
     "ZFavoredClass"

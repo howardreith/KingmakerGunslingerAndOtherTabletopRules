@@ -5,9 +5,11 @@ using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.Blueprints.Facts;
 using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Stats;
+using Kingmaker.Items;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UnitLogic;
@@ -21,7 +23,7 @@ namespace KmgLoaderCompatHarness
     /// <summary>
     /// "weaponBonusPolymorph": bonuses held only while a weapon is wielded, through real polymorph buffs. Every form in the
     /// loaded library is applied to and removed from a wielder of the heirloom katana; one form of each kind is applied to
-    /// wielders of the other heirlooms and of the named weapons with a stat bonus. Nothing is equipped in between, so only
+    /// wielders of the other heirlooms, of the named weapons with a stat bonus and of two pistols. Nothing is equipped in between, so only
     /// the end of the form can bring a bonus back.
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
@@ -35,6 +37,7 @@ namespace KmgLoaderCompatHarness
             public int Value;
             /// <summary>The hidden fact a heirloom holds while its weapon is wielded; null for the named weapons.</summary>
             public BlueprintFeature Hidden;
+            public bool OneHanded;
         }
 
         private static string FormKind(Polymorph form)
@@ -53,24 +56,38 @@ namespace KmgLoaderCompatHarness
             };
         }
 
+        /// <summary>Two of these bonuses sit on a feature the item grants, two on a buff its effect adds.</summary>
         private static IEnumerable<HeldBonus> NamedWeaponBonuses()
         {
-            foreach (BlueprintBuff buff in ResourcesLibrary.GetBlueprints<BlueprintBuff>())
-                foreach (BlueprintComponent component in buff.ComponentsArray)
+            foreach (BlueprintUnitFact fact in ResourcesLibrary.GetBlueprints<BlueprintUnitFact>())
+                foreach (BlueprintComponent component in fact.ComponentsArray)
                 {
                     string type = component == null ? null : component.GetType().Name;
                     if (type != "EasternEquipmentStatBonus" && type != "BoughkeeperArmorClassBonus") continue;
                     bool spear = type == "BoughkeeperArmorClassBonus";
                     StatType stat = spear ? StatType.AC : (StatType)Member(component, "Stat");
-                    BlueprintBuff granted = buff;
+                    var buff = fact as BlueprintBuff;
+                    BlueprintUnitFact granted = fact;
                     yield return new HeldBonus
                     {
-                        Key = buff.name, Weapon = (BlueprintItemWeapon)Member(component, spear ? "Boughkeeper" : "Weapon"),
-                        Value = spear ? 1 : (int)Member(component, "Value"),
-                        Grant = unit => { if (!unit.Descriptor.HasFact(granted)) unit.Descriptor.AddBuff(granted, unit, TimeSpan.FromHours(1)); },
+                        Key = fact.name, Weapon = (BlueprintItemWeapon)Member(component, spear ? "Boughkeeper" : "Weapon"),
+                        Value = spear ? 1 : (int)Member(component, "Value"), OneHanded = !spear && (bool)Member(component, "RequireOneHanded"),
+                        Grant = unit =>
+                        {
+                            if (unit.Descriptor.HasFact(granted)) return;
+                            if (buff == null) throw new InvalidOperationException(granted.name + " was not granted by its weapon");
+                            unit.Descriptor.AddBuff(buff, unit, TimeSpan.FromHours(1));
+                        },
                         Read = (unit, target) => unit.Stats.GetStat(stat).ModifiedValue
                     };
                 }
+        }
+
+        private void Wield(UnitEntityData unit, HeldBonus bonus)
+        {
+            Equip(unit, bonus.Weapon);
+            if (bonus.OneHanded)
+                unit.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardDagger")));
         }
 
         private IEnumerator<object> WeaponBonusPolymorph()
@@ -84,16 +101,19 @@ namespace KmgLoaderCompatHarness
                     .OrderBy(buff => buff.name, StringComparer.Ordinal).ToArray();
                 Record["forms"] = new JObject(forms.GroupBy(buff => FormKind(buff.ComponentsArray.OfType<Polymorph>().First()))
                     .Select(group => new JProperty(group.Key, group.Count())));
-                BlueprintBuff[] oneOfEach = forms.GroupBy(buff => FormKind(buff.ComponentsArray.OfType<Polymorph>().First())).Select(group => group.First()).ToArray();
 
                 object nodachi = Member(ProductStatic(Bootstrap, "EasternWeapons"), "HeirloomNodachi");
                 var nodachiWeapon = (BlueprintItemWeapon)((BlueprintFeatureSelection)Member(nodachi, "Selection")).ComponentsArray
                     .OfType<Kingmaker.UnitLogic.FactLogic.AddStartingEquipment>().Single().BasicItems.Single();
                 Heirloom katana = KatanaHeirloom(), spear = SpearHeirloom();
-                foreach (object w in ThroughForms(ManeuverHeirloom("heirloomKatana", katana.Maneuver, katana.ManeuverBonus, katana.Masterwork), forms, from, to)) yield return w;
+                HeldBonus[] named = NamedWeaponBonuses().ToArray();
+                Record["namedBonuses"] = new JArray(named.Select(value => (object)value.Key).ToArray());
+                Expect(named.Length == 4, "expected four named weapon bonuses, found " + named.Length);
+                foreach (object w in PistolToggle(forms, from, to)) yield return w;
+                foreach (object w in ThroughForms(ManeuverHeirloom("heirloomKatana", katana.Maneuver, katana.ManeuverBonus, katana.Masterwork), forms, true, from, to)) yield return w;
                 foreach (HeldBonus bonus in new[] { ManeuverHeirloom("heirloomSpear", spear.Maneuver, spear.ManeuverBonus, spear.Masterwork),
-                    ManeuverHeirloom("heirloomNodachi", (BlueprintFeature)Member(nodachi, "CombatManeuver"), (BlueprintFeature)Member(nodachi, "CombatManeuverBonus"), nodachiWeapon) }.Concat(NamedWeaponBonuses().ToArray()))
-                    foreach (object w in ThroughForms(bonus, oneOfEach, from, to)) yield return w;
+                    ManeuverHeirloom("heirloomNodachi", (BlueprintFeature)Member(nodachi, "CombatManeuver"), (BlueprintFeature)Member(nodachi, "CombatManeuverBonus"), nodachiWeapon) }.Concat(named))
+                    foreach (object w in ThroughForms(bonus, forms, false, from, to)) yield return w;
             }
             finally
             {
@@ -101,14 +121,15 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        private IEnumerable<object> ThroughForms(HeldBonus bonus, BlueprintBuff[] forms, Vector3 from, Vector3 to)
+        private IEnumerable<object> ThroughForms(HeldBonus bonus, BlueprintBuff[] forms, bool everyForm, Vector3 from, Vector3 to)
         {
             var row = new JObject();
             Record[bonus.Key] = row;
             UnitEntityData unit = Heir("Form_" + bonus.Key, FighterClass, from, to, out UnitEntityData target);
             yield return Until("the shapechanger", () => unit.IsInState && target.IsInState, 10);
-            Equip(unit, bonus.Weapon);
+            Equip(unit, ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardGreatsword"));
             int bare = bonus.Read(unit, target);
+            Wield(unit, bonus);
             bonus.Grant(unit);
             int held = bonus.Read(unit, target);
             row["bonus"] = held - bare;
@@ -122,6 +143,7 @@ namespace KmgLoaderCompatHarness
             foreach (BlueprintBuff form in forms)
             {
                 string kind = FormKind(form.ComponentsArray.OfType<Polymorph>().First());
+                if (!everyForm && tried[kind] != null) continue;
                 Buff buff = unit.Descriptor.AddBuff(form, unit, TimeSpan.FromHours(1));
                 bool changed = buff != null && unit.Body.IsPolymorphed;
                 foreach (object w in Frames(2)) yield return w;
@@ -133,15 +155,67 @@ namespace KmgLoaderCompatHarness
                 Expect(!leaked, bonus.Key + ": the bonus stayed on in " + form.name);
                 tried[kind] = (tried[kind] == null ? 0 : (int)tried[kind]) + 1;
                 int after = bonus.Read(unit, target);
-                if (after == held) continue;
+                if (after == held && (bonus.Hidden == null || unit.Descriptor.HasFact(bonus.Hidden))) continue;
                 lost.Add(kind + ": " + form.name + " " + (after - held));
                 // Start the next form from a working bonus again: a weapon change is what a player would do.
-                Equip(unit, bonus.Weapon);
+                Wield(unit, bonus);
                 if (bonus.Read(unit, target) != held) bonus.Grant(unit);
+                Expect(bonus.Read(unit, target) == held, bonus.Key + ": a weapon change did not restore the bonus after " + form.name);
             }
             row["afterReequip"] = bonus.Read(unit, target) - bare;
-            Expect(tried.Count > 0, bonus.Key + ": no form was applied");
+            foreach (string kind in forms.Select(form => FormKind(form.ComponentsArray.OfType<Polymorph>().First())).Distinct())
+                Expect(tried[kind] != null, bonus.Key + ": no form with " + kind + " was applied");
             Expect(lost.Count == 0, bonus.Key + ": the bonus was gone after " + lost.Count + " forms");
+            Discard(unit, target);
+            yield return null;
+        }
+
+        /// <summary>The "Use Off-Hand Pistol" toggle is granted while two pistols are held.</summary>
+        private IEnumerable<object> PistolToggle(BlueprintBuff[] forms, Vector3 from, Vector3 to)
+        {
+            var row = new JObject();
+            Record["pistolToggle"] = row;
+            var toggle = (BlueprintUnitFact)ProductStatic("KingmakerGunslinger.Actions.DualPistolSelection", "Ability");
+            UnitEntityData unit = Heir("Form_pistols", FighterClass, from, to, out UnitEntityData target);
+            yield return Until("the pistol wielder", () => unit.IsInState && target.IsInState, 10);
+            BlueprintItemWeapon pistol = Firearm("Pistol");
+            Equip(unit, pistol);
+            unit.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(pistol));
+            row["before"] = unit.Descriptor.HasFact(toggle);
+            Expect((bool)row["before"], "two pistols did not grant the off-hand toggle");
+            foreach (string kind in forms.Select(form => FormKind(form.ComponentsArray.OfType<Polymorph>().First())).Distinct().ToArray())
+            {
+                bool applied = false;
+                foreach (BlueprintBuff form in forms.Where(value => FormKind(value.ComponentsArray.OfType<Polymorph>().First()) == kind))
+                {
+                    Buff buff = unit.Descriptor.AddBuff(form, unit, TimeSpan.FromHours(1));
+                    applied = buff != null && unit.Body.IsPolymorphed;
+                    foreach (object w in Frames(2)) yield return w;
+                    bool during = unit.Descriptor.HasFact(toggle);
+                    if (buff != null) buff.Remove();
+                    foreach (object w in Frames(2)) yield return w;
+                    if (!applied) continue;
+                    bool after = unit.Descriptor.HasFact(toggle);
+                    row[kind] = new JArray(during, after);
+                    Expect(!during && after, "off-hand toggle through " + form.name + " (" + kind + "): during=" + during + ", after=" + after);
+                    break;
+                }
+                Expect(applied, "off-hand toggle: no form with " + kind + " was applied");
+                Equip(unit, pistol);
+                unit.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(pistol));
+            }
+
+            // What loading a save inside a form does to the character's own weapon slots, induced with the engine's own call.
+            BlueprintBuff loaded = forms.First(form => FormKind(form.ComponentsArray.OfType<Polymorph>().First()) == "hands only");
+            Buff held = unit.Descriptor.AddBuff(loaded, unit, TimeSpan.FromHours(1));
+            foreach (var set in unit.Body.HandsEquipmentSets) { set.PrimaryHand.UpdateActive(); set.SecondaryHand.UpdateActive(); }
+            if (held != null) held.Remove();
+            foreach (object w in Frames(2)) yield return w;
+            row["inducedLoadInForm"] = new JObject
+            {
+                ["form"] = loaded.name, ["slotActiveAfter"] = unit.Body.PrimaryHand.Active, ["itemStillInSlot"] = unit.Body.PrimaryHand.HasItem,
+                ["weaponAfter"] = unit.Body.PrimaryHand.MaybeWeapon == null ? null : unit.Body.PrimaryHand.MaybeWeapon.Blueprint.name
+            };
             Discard(unit, target);
             yield return null;
         }

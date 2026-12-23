@@ -12,6 +12,7 @@ using Kingmaker.PubSubSystem;
 using Kingmaker.ResourceLinks;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.ActivatableAbilities;
+using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.Bootstrap;
@@ -196,7 +197,7 @@ namespace KingmakerGunslinger.Actions
             }
         }
 
-        private sealed class Handler : IUnitEquipmentHandler, IUnitActiveEquipmentSetHandler, IAreaLoadingStagesHandler
+        private sealed class Handler : IUnitEquipmentHandler, IUnitActiveEquipmentSetHandler, IUnitBuffHandler, IAreaLoadingStagesHandler
         {
             public void HandleEquipmentSlotUpdated(ItemSlot slot, ItemEntity previousItem)
             {
@@ -206,6 +207,17 @@ namespace KingmakerGunslinger.Actions
             public void HandleUnitChangeActiveEquipmentSet(UnitDescriptor unit)
             {
                 Refresh(unit);
+            }
+
+            // A polymorph can end without any equipment event: the engine leaves the form's hand weapons in locked slots.
+            public void HandleBuffDidAdded(Buff buff) { FollowForm(buff); }
+
+            public void HandleBuffDidRemoved(Buff buff) { FollowForm(buff); }
+
+            private static void FollowForm(Buff buff)
+            {
+                if (buff != null && buff.Blueprint != null && buff.Blueprint.ComponentsArray.Any(component => component is Polymorph))
+                    Refresh(buff.Owner);
             }
 
             public void OnAreaScenesLoaded() { }

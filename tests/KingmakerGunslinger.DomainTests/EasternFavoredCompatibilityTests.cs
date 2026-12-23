@@ -220,10 +220,19 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.True(held.Contains(
                         "IUnitActiveEquipmentSetHandler, IUnitBuffHandler") &&
                     held.Contains(
+                        "HandleBuffDidAdded(Buff buff) { FollowForm(buff); }") &&
+                    held.Contains(
                         "HandleBuffDidRemoved(Buff buff) { FollowForm(buff); }") &&
-                    held.Contains("ReferenceEquals(buff.Owner, Owner) &&"),
+                    held.Contains("ReferenceEquals(buff.Owner, Owner) &&") &&
+                    held.Contains("ShouldApply() != ("),
                     file[1] + " does not follow the end of a polymorph.");
             }
+            string pistols = Read("src", "KingmakerGunslinger", "Actions",
+                "DualPistolSelection.cs");
+            Assertions.True(pistols.Contains("IUnitBuffHandler") &&
+                pistols.Contains("component is Polymorph") &&
+                pistols.Contains("Refresh(buff.Owner);"),
+                "The off-hand pistol choice does not follow a polymorph.");
             string project = Read("src", "KingmakerGunslinger",
                 "KingmakerGunslinger.csproj");
             Assertions.False(project.Contains(
