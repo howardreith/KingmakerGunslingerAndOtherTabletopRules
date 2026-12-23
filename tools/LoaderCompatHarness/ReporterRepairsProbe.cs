@@ -839,6 +839,15 @@ namespace KmgLoaderCompatHarness
 
         // ---- repair 6 ----
 
+        // The game keeps gloves and rings on during combat, and a refused removal would leave their effects behind.
+        private static void TakeOff(ItemSlot slot)
+        {
+            ItemSlot.IgnoreLock.Retain();
+            try { slot.RemoveItem(false); }
+            finally { ItemSlot.IgnoreLock.Release(); }
+            if (slot.HasItem) throw new InvalidOperationException("the worn item was not taken off");
+        }
+
         private IEnumerator<object> ReporterOrdnance()
         {
             Game.Instance.IsPaused = true;
@@ -925,7 +934,7 @@ namespace KmgLoaderCompatHarness
                     if (item != null && !slot.HasItem) slot.InsertItem(item);
                     JObject reload = ProductReload(chemist, ammo.Powder, ammo.Ball);
                     JObject layer = ItemProof(pistol);
-                    if (test.Off) slot.RemoveItem(false);
+                    if (test.Off) TakeOff(slot);
                     repairWatch.Clear();
                     foreach (object wait in FireHeld(chemist, target, shots, test.Name)) yield return wait;
                     shot = (JObject)shots[test.Name];
@@ -945,7 +954,7 @@ namespace KmgLoaderCompatHarness
                 if (test.Force) Judge(((JArray)shot["saves"]).Any(s => (int)s["dc"] == test.Dc), test.Name + ": no actual save at DC " + test.Dc);
                 Judge(delivery.Contains(test.Dice + "d" + (test.Force ? 4 : 6)) || delivery.Contains("dice=" + test.Dice), test.Name + ": delivery " + delivery);
                 if (Candidate) Judge(delivery.Contains(";gear=" + test.Direct + ";") || test.Direct > 0 && delivery.Contains(";gear=") && !delivery.Contains(";gear=0;"), test.Name + ": direct gear damage in " + delivery);
-                if (item != null && slot.HasItem) slot.RemoveItem(false);
+                if (item != null && slot.HasItem) TakeOff(slot);
                 if (feat != null) chemist.Descriptor.RemoveFact(feat);
                 RemoveWitness(target);
                 for (int frame = 0; frame < 5; frame++) yield return null;
@@ -1100,7 +1109,7 @@ namespace KmgLoaderCompatHarness
             foreach (var row in rows.Properties())
                 Judge(((string)row.Value["record"] ?? "").Contains("dc=28;") && ((string)row.Value["record"]).Contains("bombBonuses=dc+4"), row.Name + ": record after load " + row.Value["record"]);
             // The bonuses belong to the round: the creator gives both up before firing.
-            chemist.Body.Gloves.RemoveItem(false);
+            TakeOff(chemist.Body.Gloves);
             chemist.Descriptor.RemoveFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("f864101ab0cdb4b418c7d62d2b24eee5"));
             chemist.Stats.AdditionalAttackBonus.BaseValue = wielder.Stats.AdditionalAttackBonus.BaseValue = 100;
             observer.Shooters.Add(chemist);
