@@ -4,7 +4,7 @@
 - Elves can also choose Heirloom Weapon: Elven Branched Spear.
 - Characters with martial weapon proficiency can now equip a katana without Weapon Proficiency (Katana), as its rules describe. Wielding it in one hand still takes the -4 penalty.
 - Ranged Spellstrike with an empty firearm now reloads first, then casts the spell once on the first loaded shot. If the gun can't be reloaded, the cast is refused with a message and the spell slot is kept. A shot that misses or misfires still spends the slot.
-- Firearms no longer benefit from Crossbow Training, or from crossbow versions of Weapon Focus and similar feats. Real crossbows keep them.
+- Firearms no longer benefit from Crossbow Training, or from crossbow versions of Weapon Focus and similar feats. Real crossbows keep them. Point-Blank Master and Weapon Mastery taken for a crossbow therefore no longer cover firearms, and neither feat has a firearm choice.
 - A katana held with a wakizashi now uses its one-handed grip in the world and on the inventory character. A katana held alone is unchanged.
 - With Arms and Armor, wielding a katana, wakizashi or elven branched spear without proficiency no longer applies the -4 penalty twice.
 - The Heirloom Weapon choices now appear with a translated Favored Class.
