@@ -21,7 +21,8 @@
         ],
         "absent": [
           "[initialize.root-cause]",
-          "[initialize.failed]"
+          "[initialize.failed]",
+          "TypeInitializationException"
         ]
       },
       "harness": {
@@ -56,7 +57,8 @@
         ],
         "absent": [
           "[initialize.root-cause]",
-          "[initialize.failed]"
+          "[initialize.failed]",
+          "TypeInitializationException"
         ]
       },
       "harness": {
@@ -92,7 +94,8 @@
         ],
         "absent": [
           "[initialize.root-cause]",
-          "[initialize.failed]"
+          "[initialize.failed]",
+          "TypeInitializationException"
         ]
       },
       "harness": {
@@ -127,7 +130,8 @@
         ],
         "absent": [
           "[initialize.root-cause]",
-          "[initialize.failed]"
+          "[initialize.failed]",
+          "TypeInitializationException"
         ]
       },
       "harness": {
@@ -163,7 +167,8 @@
         ],
         "absent": [
           "[initialize.root-cause]",
-          "[initialize.failed]"
+          "[initialize.failed]",
+          "TypeInitializationException"
         ]
       },
       "harness": {
