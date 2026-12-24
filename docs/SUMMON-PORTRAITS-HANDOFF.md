@@ -6,7 +6,7 @@ game. **Visual approval of the artwork is pending the owner**; no check below gr
 - **Reviewed source:** `26178f0f3`. Later commits change only this file.
 - **Review:** self-review in rounds by a fresh reviewer at each milestone, as the owner asked. The agent-review controller was
   not used and holds no enrollment for this work.
-- **Pull request:** a draft for the owner, opened after the final review.
+- **Pull request:** #318, a draft for the owner.
 - **Evidence:** the DATA sessions are in the lab's `runtime-evidence/loader-compat`, the laptop sessions in
   `private/summon-portraits/laptop-evidence`, each in a folder that starts with the time stamp used below.
 
@@ -91,6 +91,7 @@ summon (Mite), plain copies of both creatures, a portrait chosen for the unit, S
   the game's own picture shows. This was seen in one test session (`153001Z`), on two Movanic Devas: one whose summon had
   already ended when turn-based mode opened, and one dismissed in combat that the test's Immortality held in place. Once the
   test let it leave, a dismissed Movanic Deva went from its own picture straight to gone (`170440Z`, `175021Z`).
+- Ambiguous routes: none. `menu-routes` matches every published route to its audited creature, in both directions.
 - If another mod changes only the Mite's portrait, Axiomite is left alone.
 - Natural expiry, for example at a turn change, was not run; dismissal was.
 - **Class gap:** of the 20 class entries for the two fixed creatures, two were cast: the Monster Tactician's Movanic Deva at
@@ -161,13 +162,13 @@ folder it was built from.
 - Focused gate on `fd8699785`, the final source: production compilation PASS, 3.9 s; 14 tests, 0 failures, 9 s.
   `powershell.exe -File scripts/Invoke-KmgGate.ps1 -Filter 'summon-portraits.;summon-playtest-r3.;expanded-summoning.icon-catalog;expanded-summoning.native-reconciliation;alternate-summoning.menu-composition;summon-spider-summoner.matrix'`
 - New domain tests: `summon-portraits.menu-routes`, `.portrait-columns`, `.reviewed-paintings`, `.art-consumers` and
-  `.tracker-fallback`. The gate log also holds two failed runs at 15:22Z and 15:23Z. They are deliberate: a wrong Vrock frame
+  `.tracker-fallback`. The timing record `artifacts/gate-timings.jsonl` also holds two failed runs at 15:22Z and 15:23Z. They are deliberate: a wrong Vrock frame
   and two swapped pictures, to prove that the tests catch them.
 - `python planning/summon-portraits/check_portraits.py --repo . --phase candidate`: PASS, 148 pictures, 1,263 spell routes and
-  4,073 class entries; 0 archives skipped.
-- `python tools/validate_icon_catalog.py`: PASS; `python tools/test_icon_catalog.py`: 42 PASS.
+  4,073 class entries; 0 archives skipped; 1.2 s.
+- `python tools/validate_icon_catalog.py`: PASS, 7.7 s; `python tools/test_icon_catalog.py`: 42 PASS, 20.7 s.
 - `powershell.exe -File tools/New-ExpandedSummoningIcons.ps1 -VerifyOnly`: PASS, 148 pictures, 141 s.
-- `powershell.exe -File scripts/compatibility/loader-compat/Invoke-LoaderCompatSession.ps1 -SafetyTests`: 242 PASS.
+- `powershell.exe -File scripts/compatibility/loader-compat/Invoke-LoaderCompatSession.ps1 -SafetyTests`: 242 PASS, 12 s.
 
 **Older summoning tests on the laptop.** Each fails one check, on this branch and on the unchanged release alike, so this
 branch is not the cause. Another mod installed on the laptop probably is; that is not proven. The laptop's restoration was
