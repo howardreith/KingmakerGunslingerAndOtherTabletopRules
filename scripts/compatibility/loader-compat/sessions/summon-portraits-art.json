@@ -1,0 +1,103 @@
+{
+  "name": "summon-portraits-art",
+  "description": "The 27 repainted and six reframed creatures in the turn-based tracker, each cast from its own menu entry and read from the visible slot bound to that exact unit while it waits and on its own turn.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "portraits-art-a",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "portraits-art-a",
+            "match": "summonPortraits",
+            "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "casts": "ape=8d1dc9853b8747338f743eb88545b294>c53c3e23097e4f25a411c50ce2868c60,bulette=66dc2f30f97f4d00b04aeee18224fb0d>f84a0babcc864630bae225b2019d6bba,crocodile=719e5dba1c084acb873e5543b144a25a>ed3fa562802b418ab062a7da622874da,deinonychus=46a5cfe1ffae4b57acb94077ceb0ffaa>10a13f87e3664e30b642a3c59cc8c700,dire-ape=6107587a56f44c17a9273d591222eca9>5482b49785a3492aa7d29a4ee575cd66,dire-crocodile=3591a9213c054dc1ade0ce5a5aed5dbc>95bd522bb3a444d49986ba12b7822f10,dire-rat=6f79f507409a4ff688ad84a49c52c344>e7e43c80489a48e1b562fe6ac11c33ee,dust-mephit=eff27d99ab3b476cbbd1d23e933a6391>30f6615badf14d21b41d6468d5c93ac3,fire-beetle=c7ef177436854efca42ac4ae0a068610>714b04102eae4cd2be200a8f09f04bc3,giant-ant-drone=7adae2aaf97b476b8c5b3c4d680e6de7>9387ef0ca1cd403a985893a85a6c7806,giant-ant-soldier=6240a681e641499e86c5cca672d3aebb>ef2cd2abd3254cb2a90952253add918a",
+              "tier": "9"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "portraits-art-b",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "portraits-art-b",
+            "match": "summonPortraits",
+            "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "casts": "giant-ant-worker=707e5611e7a544a3ab33cbf66fde9d3d>9db94712f7b540679b8ff650dbaf746a,giant-crab=6937eb7feef94ed89fb8707b7d21a30c>5965d242ffe1409d98e38f2793543aad,giant-flytrap=085adbcd4ba540f7b73802bb114c6bbf>287490e71bed46bd92adef60489ecb4c,giant-scorpion=2c359917f3864867a85c6cb293d9e0f0>4b5ec54e8e7a4e57b838541006affd3d,giant-stag-beetle=e424243e56494b46ae993f4c90659f21>fc294cc691284525814324ac5bc5bf75,girallon=49122b0855ca458786eb286c4a8a2539>b9187f2a07a74c84b07d5a34280753a6,glabrezu=19985d3c659148cc8eb9756a1c68dae4>3824e7589ae548f79a3eb8369f50359f,ice-mephit=f7fb199319e0401ebe4a6d78f21b66d3>b37cdd78c8cc43be8799e9ffd6953ba2,magma-mephit=7dcc9bc37ddd4b86af4fa448ab687376>ce9551f1413d4fdcb59941734d4546b1,monitor-lizard=e517634b59814dc78346de6de04bdccb>10b148d216364b509cd2c665a47b2950,nalfeshnee=62430452ae08025b0e104089c49868e8>9930f78084f0fe78d1de849aed58b753",
+              "tier": "9"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "portraits-art-c",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "portraits-art-c",
+            "match": "summonPortraits",
+            "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "casts": "ooze-mephit=24e332e41d8f41488096c18c54dcab65>7cbf19a6c83f4b8e849d17b8a54e6d51,owlbear=d8df6662e6074ce4924f514225168596>7bde6f94222c47f687ed68c752cb24cb,pteranodon=363f8720d078460d99deacc51f609a22>c9a94142c9164ab793f7a06ae3fdcf56,purple-worm=ac4f08e655f34b86865d19b4f86cb45f>8739fe771e5b4f3fa3acbb10dd969892,salt-mephit=371461a919fe43e79f3f9af1f9353069>8c8fe6eb536b450a9a2c10b8cbef9fbe,shadow-mastiff=b5b7c84f9b364d5fa9bd6351181ba9db>c0c955211eda4de18df0dcb4870eede2,shambling-mound=d9df6491b93b4b97a15014bbc43dcf36>c0680a67c42f4d17b3b55c011a8f9c56,steam-mephit=dbd3825fc6684c9494ef99066acb714b>047f68ee53554d8ab1702de189ecd85d,tiger=11803dae3bbd4aa2b724e198723cf823>5182125341e34ae98491eaf991bc0ef3,vrock=0f055b7e0eb449ee8d49395a78eff1b9>5f4aa097fc3e4fa4a627ce5d5be6509e,xill=5e8fec5f2e214ea6a1e5c94826f36f04>440bd760511f4bdd9515ff59a0c5eb33",
+              "tier": "9"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Root;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.UI._ConsoleUI.TurnBasedMode;
+using Kingmaker.UI.SettingsUI;
+using Kingmaker.UI.TurnBasedMode;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Buffs;
+using Newtonsoft.Json.Linq;
+using TurnBased.Controllers;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// What the turn-based initiative tracker really shows for a summon. Each named option is cast by a disposable
+    /// caster, real turns run, and the picture is read from the visible portrait zone of the slot bound to that exact
+    /// unit: once while the unit waits and once on its own turn. The order view's private m_Portrait is a pooled image
+    /// for delayed turns and is recorded only as a decoy. Nothing here changes a portrait.
+    ///
+    /// invariants: casts = "label=abilityGuid>unitGuid,..."; spawns = "label=unitGuid,..." puts the same blueprint in
+    /// the fight without any summon spell; dismiss = label of the subject whose summon ends while the tracker is up;
+    /// tier = spell level for the casts. For a save and a load, keep = yes has the main character cast and leaves the
+    /// summons in the area for the next step to save, and loaded = "label=unitGuid,..." finds them again afterwards.
+    /// </summary>
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private sealed class PortraitSubject
+        {
+            internal string Label;
+            internal UnitEntityData Unit;
+            internal JObject Row;
+            internal bool Waiting, Active, Photographed;
+        }
+
+        private static readonly FieldInfo ZonePicture = typeof(InitiativeTrackerPortraitZone).GetField("m_Picture", Any);
+        private readonly Dictionary<Sprite, string> dumpedSprites = new Dictionary<Sprite, string>();
+
+        private IEnumerator<object> SummonPortraits()
+        {
+            Game game = Game.Instance;
+            CombatController controller = game.TurnBasedCombatController;
+            var mode = SettingsRoot.Instance.EnableTurnBasedMode;
+            bool wasEnabled = mode.CurrentValue;
+            UnitEntityData main = game.Player.MainCharacter.Value;
+            var silenced = SilenceOthers();
+            var subjects = new List<PortraitSubject>();
+            var rows = new JArray();
+            var photos = new JArray();
+            var strangers = new JArray();
+            Record["subjects"] = rows;
+            Record["photos"] = photos;
+            Record["slotsShowingAnotherPicture"] = strangers;
+            Record["screen"] = Screen.width + "x" + Screen.height;
+            Expect(ZonePicture != null, "InitiativeTrackerPortraitZone.m_Picture is missing");
+            if (ZonePicture == null) yield break;
+            mode.CurrentValue = false;
+            controller.Activate();
+            BlueprintRoot.Instance.UITutorials.TBMStarted.Lock?.Unlock();
+            main.Stats.HitPoints.BaseValue = 500;
+            bool keep = Pairs("keep").Any();
+            UnitEntityData caster = keep ? main : SpawnFriendly("PortraitCaster", main.Position + new Vector3(1.5f, 0f, 0f));
+            caster.IsBrainActive = false;
+            yield return Until("the caster to enter the area", () => caster.IsInState, 20);
+
+            MethodInfo cast = Product("KingmakerGunslinger.RuntimeTesting.RuntimeTestRunner").GetMethods(Any).Single(method =>
+                method.Name == "ExecuteExpandedSummoningRuntimeAbility" && method.GetParameters().Length == 3);
+            foreach (KeyValuePair<string, string> named in Pairs("casts"))
+            {
+                string[] ids = named.Value.Split('>');
+                var ability = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(ids[0]);
+                if (ability == null) { findings.Add(named.Key + ": ability " + ids[0] + " is not registered"); continue; }
+                var before = new HashSet<UnitEntityData>(game.State.Units);
+                string fault = null;
+                try
+                {
+                    caster.Descriptor.AddFact(ability);
+                    cast.Invoke(null, new object[] { caster, ability, int.Parse(Id("tier")) });
+                }
+                catch (TargetInvocationException exception) { fault = exception.InnerException.Message; }
+                finally { if (caster.Descriptor.HasFact(ability)) caster.Descriptor.RemoveFact(ability); }
+                if (fault != null) { findings.Add(named.Key + ": cast failed: " + fault); continue; }
+                Func<UnitEntityData[]> arrived = () => game.State.Units.Where(unit => unit != null && !before.Contains(unit) && unit.IsInState).ToArray();
+                yield return Until(named.Key + " to arrive", () => arrived().Any(unit => unit.Blueprint.AssetGuid == ids[1]), 20);
+                foreach (UnitEntityData unit in arrived()) subjects.Add(Subject(named.Key, unit, ids[1], rows));
+            }
+
+            foreach (KeyValuePair<string, string> named in Pairs("spawns"))
+            {
+                var blueprint = ResourcesLibrary.TryGetBlueprint<BlueprintUnit>(named.Value);
+                if (blueprint == null) { findings.Add(named.Key + ": unit " + named.Value + " is not registered"); continue; }
+                UnitEntityData unit = game.EntityCreator.SpawnUnit(blueprint, main.Position + new Vector3(-2f, 0f, 1f), Quaternion.identity,
+                    game.State.LoadedAreaState.MainState);
+                yield return Until(named.Key + " to arrive", () => unit.IsInState, 20);
+                // A plain copy of the creature, on the party's side only so that it shares this fight.
+                unit.Descriptor.SwitchFactions(main.Faction, true);
+                subjects.Add(Subject(named.Key, unit, named.Value, rows));
+            }
+            foreach (KeyValuePair<string, string> named in Pairs("loaded"))
+            {
+                UnitEntityData[] found = game.State.Units.Where(unit => unit != null && unit.IsInState && unit.Blueprint.AssetGuid == named.Value &&
+                    unit.Descriptor.Buffs.GetBuff(BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff) != null).ToArray();
+                Expect(found.Length > 0, named.Key + ": no summon of this creature was loaded");
+                foreach (UnitEntityData unit in found) subjects.Add(Subject(named.Key, unit, named.Value, rows));
+            }
+            if (subjects.Count == 0) { findings.Add("no subject arrived"); yield break; }
+            if (keep)
+            {
+                foreach (PortraitSubject subject in subjects)
+                {
+                    spawned.Remove(subject.Unit);
+                    subject.Unit.IsBrainActive = false;
+                }
+                Restore(silenced);
+                mode.CurrentValue = wasEnabled;
+                yield break;
+            }
+
+            UnitEntityData foe = SpawnHostile(main, main.Position + new Vector3(0f, 0f, 6f));
+            foe.IsBrainActive = false;
+            foe.Stats.HitPoints.BaseValue = 5000;
+            yield return Until("the hostile to enter the area", () => foe.IsInState, 20);
+            var fighters = subjects.Select(subject => subject.Unit).Concat(new[] { main, caster }).ToArray();
+            foreach (UnitEntityData unit in fighters)
+            {
+                unit.IsBrainActive = false;
+                unit.JoinCombat();
+                if (!unit.Memory.Contains(foe)) unit.Memory.Add(foe);
+                if (!foe.Memory.Contains(unit)) foe.Memory.Add(unit);
+            }
+            foe.JoinCombat();
+            game.Player.UpdateIsInCombat();
+            mode.CurrentValue = true;
+            controller.Activate();
+            foreach (var hint in Resources.FindObjectsOfTypeAll<Kingmaker.UI.Tooltip.TutorialWindow>()) hint.gameObject.SetActive(false);
+
+            float deadline = Time.realtimeSinceStartup + 40f + 8f * subjects.Count;
+            int settled = 0;
+            TurnController held = null;
+            while (Time.realtimeSinceStartup < deadline && !subjects.All(subject => subject.Waiting && subject.Active && subject.Photographed))
+            {
+                yield return null;
+                ReadTracker(subjects, strangers);
+                TurnController turn = controller.CurrentTurn;
+                if (turn == null || controller.WaitingForUI.Value || turn.Status != TurnController.TurnStatus.Acting &&
+                    turn.Status != TurnController.TurnStatus.Preparing) continue;
+                if (!ReferenceEquals(turn, held)) { held = turn; settled = 0; }
+                settled++;
+                PortraitSubject current = subjects.FirstOrDefault(subject => ReferenceEquals(subject.Unit, turn.Unit));
+                if (current != null && !current.Photographed)
+                {
+                    // The list slides into place first; a picture that never appears is a finding, not a wait.
+                    if (settled < 45 || !current.Active && settled < 240) continue;
+                    foreach (object wait in PhotographTracker(photos, "tracker-" + current.Label + "-" + (subjects.IndexOf(current) + 1))) yield return wait;
+                    current.Photographed = true;
+                }
+                turn.ForceToEnd(true);
+            }
+            Record["round"] = controller.RoundNumber;
+            foreach (PortraitSubject subject in subjects)
+            {
+                Expect(subject.Waiting, subject.Label + " " + subject.Unit.UniqueId + ": no visible waiting slot was seen");
+                Expect(subject.Active, subject.Label + " " + subject.Unit.UniqueId + ": no visible active slot was seen");
+            }
+
+            string dismissed = Pairs("dismiss").Select(pair => pair.Key).FirstOrDefault();
+            PortraitSubject leaving = dismissed == null ? null : subjects.FirstOrDefault(subject => subject.Label == dismissed);
+            if (leaving != null)
+            {
+                Buff summoned = leaving.Unit.Descriptor.Buffs.GetBuff(BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff);
+                var after = new JObject { ["unit"] = leaving.Unit.UniqueId, ["hadSummonBuff"] = summoned != null };
+                Record["dismissal"] = after;
+                if (summoned != null) summoned.Remove();
+                strangers.Clear();
+                for (int frame = 0; frame < 240; frame++)
+                {
+                    yield return null;
+                    if (frame > 120) ReadTracker(subjects.Where(subject => subject != leaving).ToList(), strangers);
+                }
+                int bound = TrackerSlots().Count(slot => ReferenceEquals(slot.Key, leaving.Unit) && Pictures(slot.Value).Any(Visible));
+                after["slotsStillBoundToIt"] = bound;
+                after["slotsVisible"] = TrackerSlots().Count(slot => Pictures(slot.Value).Any(Visible));
+                Expect(summoned != null && bound == 0, dismissed + ": a slot still shows the dismissed summon");
+                foreach (object wait in PhotographTracker(photos, "tracker-after-dismissal")) yield return wait;
+            }
+            Expect(strangers.Count == 0, "a visible slot showed a picture that is not its own unit's");
+
+            foreach (UnitEntityData unit in fighters.Concat(new[] { foe })) if (unit.IsInState) unit.CombatState.LeaveCombat();
+            game.Player.UpdateIsInCombat();
+            mode.CurrentValue = wasEnabled;
+            controller.Activate();
+            Restore(silenced);
+        }
+
+        private IEnumerable<object> PhotographTracker(JArray photos, string name)
+        {
+            string path = Path.Combine(evidenceDirectory, name + ".png");
+            ScreenCapture.CaptureScreenshot(path);
+            float until = Time.realtimeSinceStartup + 10f;
+            while ((!File.Exists(path) || new FileInfo(path).Length == 0) && Time.realtimeSinceStartup < until) yield return null;
+            photos.Add(File.Exists(path) && new FileInfo(path).Length > 0 ? Path.GetFileName(path) : "MISSING:" + Path.GetFileName(path));
+        }
+
+        private IEnumerable<KeyValuePair<string, string>> Pairs(string name)
+        {
+            string text;
+            if (!ids.TryGetValue(name, out text) || string.IsNullOrEmpty(text)) return new KeyValuePair<string, string>[0];
+            return text.Split(',').Select(part => part.Split(new[] { '=' }, 2))
+                .Select(part => new KeyValuePair<string, string>(part[0].Trim(), part.Length > 1 ? part[1].Trim() : ""));
+        }
+
+        private PortraitSubject Subject(string label, UnitEntityData unit, string expectedGuid, JArray rows)
+        {
+            spawned.Add(unit);
+            unit.Descriptor.State.Immortality.Retain();
+            Buff summoned = unit.Descriptor.Buffs.GetBuff(BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff);
+            BlueprintAbility source = summoned?.Context?.SourceAbility;
+            object settings = unit.UISettings;
+            var own = typeof(BlueprintUnit).GetField("m_Portrait", Any).GetValue(unit.Blueprint) as BlueprintPortrait;
+            PortraitData resolved = unit.Portrait;
+            var row = new JObject
+            {
+                ["label"] = label, ["unit"] = unit.UniqueId, ["name"] = unit.CharacterName, ["blueprint"] = unit.Blueprint.name,
+                ["guid"] = unit.Blueprint.AssetGuid, ["guidExpected"] = expectedGuid, ["sourceAbility"] = source?.name, ["sourceGuid"] = source?.AssetGuid,
+                ["customPortrait"] = Member(settings, "m_CustomPortrait") != null,
+                ["uiOverride"] = (Member(settings, "m_Portrait") as BlueprintPortrait)?.name,
+                ["blueprintPortrait"] = own == null ? null : own.name, ["blueprintPortraitGuid"] = own == null ? null : own.AssetGuid,
+                ["portraitSafe"] = unit.Blueprint.PortraitSafe == null ? null : unit.Blueprint.PortraitSafe.name,
+                ["resolved"] = resolved == null ? null : Describe(resolved.SmallPortrait)
+            };
+            Expect(unit.Blueprint.AssetGuid == expectedGuid, label + ": spawned " + unit.Blueprint.AssetGuid + " instead of " + expectedGuid);
+            rows.Add(row);
+            return new PortraitSubject { Label = label, Unit = unit, Row = row };
+        }
+
+        private static IEnumerable<KeyValuePair<UnitEntityData, Component>> TrackerSlots()
+        {
+            return UnityEngine.Object.FindObjectsOfType<InitiativeTrackerUnitBaseView>().Where(view => view != null && view.isActiveAndEnabled)
+                .Select(view => new KeyValuePair<UnitEntityData, Component>((Member(view, "ViewModel") as InitiativeTrackerUnitVM)?.Unit, view));
+        }
+
+        private static IEnumerable<Image> Pictures(Component view)
+        {
+            return view.GetComponentsInChildren<InitiativeTrackerPortraitZone>(true).Where(zone => zone.isActiveAndEnabled)
+                .Select(zone => ZonePicture.GetValue(zone) as Image).Where(image => image != null);
+        }
+
+        /// <summary>Drawn, opaque, and inside the screen and every mask above it.</summary>
+        private static bool Visible(Image image)
+        {
+            if (!image.isActiveAndEnabled || image.sprite == null || image.color.a < 0.9f || image.canvas == null) return false;
+            if (image.GetComponentsInParent<CanvasGroup>(true).Any(group => group.alpha < 0.9f)) return false;
+            Rect area = WorldRect(image.rectTransform);
+            if (area.width < 2f || area.height < 2f) return false;
+            var masks = image.GetComponentsInParent<RectMask2D>(true).Where(mask => mask.isActiveAndEnabled).Select(mask => mask.rectTransform)
+                .Concat(image.GetComponentsInParent<Mask>(true).Where(mask => mask.isActiveAndEnabled).Select(mask => mask.rectTransform));
+            return masks.All(mask => WorldRect(mask).Contains(area.center));
+        }
+
+        private static Rect WorldRect(RectTransform transform)
+        {
+            var corners = new Vector3[4];
+            transform.GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners.Min(corner => corner.x), corners.Min(corner => corner.y), corners.Max(corner => corner.x), corners.Max(corner => corner.y));
+        }
+
+        private void ReadTracker(List<PortraitSubject> subjects, JArray strangers)
+        {
+            foreach (KeyValuePair<UnitEntityData, Component> slot in TrackerSlots())
+            {
+                if (slot.Key == null) continue;
+                Image shown = Pictures(slot.Value).FirstOrDefault(Visible);
+                if (shown == null) continue;
+                Sprite own = slot.Key.Portrait == null ? null : slot.Key.Portrait.SmallPortrait;
+                if (own != null && !ReferenceEquals(own, shown.sprite) && strangers.Count < 20 && !ReplacementAllowed(slot.Key, shown.sprite))
+                    strangers.Add(new JObject { ["unit"] = slot.Key.UniqueId, ["own"] = own.name, ["shown"] = shown.sprite.name });
+                bool active = slot.Value is InitiativeTrackerCurrentUnitPCView;
+                PortraitSubject subject = subjects.FirstOrDefault(value => ReferenceEquals(value.Unit, slot.Key));
+                if (subject == null || (active ? subject.Active : subject.Waiting)) continue;
+                if (active) subject.Active = true; else subject.Waiting = true;
+                Rect area = WorldRect(shown.rectTransform);
+                var seen = new JObject
+                {
+                    ["view"] = slot.Value.GetType().Name, ["shown"] = Describe(shown.sprite), ["isResolvedPortrait"] = ReferenceEquals(own, shown.sprite),
+                    ["slotSize"] = Math.Round(area.width, 1) + "x" + Math.Round(area.height, 1),
+                    ["preserveAspect"] = shown.preserveAspect, ["imageType"] = shown.type.ToString()
+                };
+                if (!active) seen["pooledDecoy"] = (Member(slot.Value, "m_Portrait") as Image)?.sprite?.name;
+                subject.Row[active ? "active" : "waiting"] = seen;
+            }
+        }
+
+        /// <summary>A product replacement is not a stranger: its sprite is named as the product names its summon portraits.</summary>
+        private static bool ReplacementAllowed(UnitEntityData unit, Sprite shown)
+        {
+            return shown.name.StartsWith("KMG_SummonPortrait_", StringComparison.Ordinal) &&
+                unit.Descriptor.Buffs.GetBuff(BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff) != null;
+        }
+
+        private JObject Describe(Sprite sprite)
+        {
+            if (sprite == null) return null;
+            string file;
+            if (!dumpedSprites.TryGetValue(sprite, out file)) dumpedSprites[sprite] = file = DumpSprite(sprite, dumpedSprites.Count + 1);
+            return new JObject
+            {
+                ["sprite"] = sprite.name, ["texture"] = sprite.texture == null ? null : sprite.texture.name,
+                ["textureSize"] = sprite.texture == null ? null : sprite.texture.width + "x" + sprite.texture.height,
+                ["rect"] = sprite.rect.x + "," + sprite.rect.y + "," + sprite.rect.width + "," + sprite.rect.height, ["file"] = file
+            };
+        }
+
+        /// <summary>The harness is not compiled against Unity's image module; the running game has it.</summary>
+        private static byte[] EncodePng(Texture2D texture)
+        {
+            Type conversion = Type.GetType("UnityEngine.ImageConversion, UnityEngine.ImageConversionModule", true);
+            return (byte[])conversion.GetMethod("EncodeToPNG", new[] { typeof(Texture2D) }).Invoke(null, new object[] { texture });
+        }
+
+        private string DumpSprite(Sprite sprite, int index)
+        {
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture target = null;
+            Texture2D copy = null;
+            try
+            {
+                Texture2D texture = sprite.texture;
+                target = RenderTexture.GetTemporary(texture.width, texture.height, 0, RenderTextureFormat.ARGB32);
+                Graphics.Blit(texture, target);
+                RenderTexture.active = target;
+                Rect area = sprite.textureRect;
+                copy = new Texture2D((int)area.width, (int)area.height, TextureFormat.RGBA32, false);
+                copy.ReadPixels(area, 0, 0);
+                copy.Apply();
+                string name = "sprite-" + index.ToString("00") + "-" + string.Concat(sprite.name.Split(Path.GetInvalidFileNameChars())) + ".png";
+                File.WriteAllBytes(Path.Combine(evidenceDirectory, name), EncodePng(copy));
+                return name;
+            }
+            catch (Exception exception) { return "not dumped: " + exception.Message; }
+            finally
+            {
+                RenderTexture.active = previous;
+                if (target != null) RenderTexture.ReleaseTemporary(target);
+                if (copy != null) UnityEngine.Object.Destroy(copy);
+            }
+        }
+    }
+}

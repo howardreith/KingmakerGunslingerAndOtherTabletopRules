@@ -1,0 +1,114 @@
+{
+  "name": "summon-portraits-lifecycle",
+  "description": "One creature from a single cast, a 1d3 cast, both templates and two class projections beside other creatures, then one summon ended while the tracker is up. A second launch saves summons and a third, in a fresh process, loads them and reads the tracker again.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "portraits-variants",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "portraits-variants",
+            "match": "summonPortraits",
+            "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "casts": "ratSingle=6f79f507409a4ff688ad84a49c52c344>e7e43c80489a48e1b562fe6ac11c33ee,ratD3=9e5f7215f7144ec88a50d07c45561b4f>e7e43c80489a48e1b562fe6ac11c33ee,ratCelestial=124be45fda2341e28771e94a54c44b67>e7e43c80489a48e1b562fe6ac11c33ee,ratFiendish=cdef70a440d94ea8b12b4011237743e8>e7e43c80489a48e1b562fe6ac11c33ee,ratTactician=754f83cf1f7950219048cc40f1f4cc3e>e7e43c80489a48e1b562fe6ac11c33ee,tigerPreservationist=bcf380fcf0e053839c3303035f75051b>5182125341e34ae98491eaf991bc0ef3,ape=8d1dc9853b8747338f743eb88545b294>c53c3e23097e4f25a411c50ce2868c60,nalfeshnee=62430452ae08025b0e104089c49868e8>9930f78084f0fe78d1de849aed58b753",
+              "tier": "9",
+              "dismiss": "ratSingle"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "portraits-save",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "portraits-save",
+            "match": "summonPortraits",
+            "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "casts": "dire-rat=6f79f507409a4ff688ad84a49c52c344>e7e43c80489a48e1b562fe6ac11c33ee,tiger=11803dae3bbd4aa2b724e198723cf823>5182125341e34ae98491eaf991bc0ef3,nalfeshnee=62430452ae08025b0e104089c49868e8>9930f78084f0fe78d1de849aed58b753,movanic=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e",
+              "tier": "9",
+              "keep": "yes"
+            }
+          },
+          {
+            "op": "saveGame",
+            "label": "portraits",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "portraits-load",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:portraits",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "portraits"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "portraits-load",
+            "match": "summonPortraits",
+            "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "loaded": "dire-rat=e7e43c80489a48e1b562fe6ac11c33ee,tiger=5182125341e34ae98491eaf991bc0ef3,nalfeshnee=9930f78084f0fe78d1de849aed58b753,movanic=afe56099ff6046b40a359b7562c0424e",
+              "tier": "9"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

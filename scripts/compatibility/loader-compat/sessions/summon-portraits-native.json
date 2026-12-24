@@ -1,0 +1,105 @@
+{
+  "name": "summon-portraits-native",
+  "description": "What the turn-based tracker really shows for each native creature the summon menus add, read from the visible slot bound to that exact unit while it waits and on its own turn. Movanic Deva comes first, from Summon Monster VIII, IX and a class projection, beside a plain copy of the same blueprint that no spell summoned.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "portraits-movanic",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "portraits-movanic",
+            "match": "summonPortraits",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "casts": "movanic8=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e,movanic9=a2c344e3d8e2406ba61888c08f71a22f>afe56099ff6046b40a359b7562c0424e,movanicTactician=ac592b4fc853518a9bf6eb5f9662bb2f>afe56099ff6046b40a359b7562c0424e",
+              "tier": "9",
+              "spawns": "movanicPlain=afe56099ff6046b40a359b7562c0424e",
+              "dismiss": "movanic8"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "portraits-native-a",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "portraits-native-a",
+            "match": "summonPortraits",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "casts": "soulEater=a7f6bc14c684421c9e881a7b6f757f0d>1832be68f9814254dbbdab6df7fd5d0b,frostGiant=2d7ae7107cd4403fa328b3b2a3a75989>590cd3d5e76fdc649a5f97bc984cd3c4,redcap=0036dce5aac1431593832e7e45df0e00>af8bcff074b93c84b97938e486184222,axiomite=2b2482ec87264320869aced047645321>5adafaa653dc4de40b3ac73fa002a2ec,bogeyman=8ac7546c513a417db1b03a3a9524ed9a>4f04734e4ad930e438eec3182dfd95fe",
+              "tier": "9"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "portraits-native-b",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "portraits-native-b",
+            "match": "summonPortraits",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "casts": "thanadaemon=9a5a4002aba04eec8df7904464471890>e287515e761bb1a48a61e1bbcb3527b1,mite=a274c1f96fee44668504b0d4484c8d57>0c433dcdefcaaeb4db78b07c3ebf4c94,manticore=cc495f34c8a14e68824b808bd4360314>7b7701ffc8f335a47a9ed97516531b71,nereid=cd906413987c452e98dcb996fc0ff0b1>1618961b217a446459c6a91481065d2c,hamadryad=022820de9fe846099b84e74f65bb98e6>32a7776fb5bb9fa408b97757c04d4247",
+              "tier": "9"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
