@@ -21,6 +21,7 @@ namespace KingmakerGunslinger.DomainTests
         private const string ArtRoot = "assets-source/original-icons/expanded-summoning/";
         private const string GameRoot = "assets/game/icons/expanded-summoning/";
         // The mission's audit of the released menus and art, made apart from the code under test.
+        // A later release that adds a creature or repaints one updates these tables with the reviewed values.
         private const string AuditRoot = "planning/summon-portraits/data/";
 
         // Reviewed painting for each creature, by content: a swapped pair stays
