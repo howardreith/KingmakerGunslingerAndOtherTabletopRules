@@ -95,7 +95,8 @@ summon (Mite), plain copies of both creatures, a portrait chosen for the unit, S
 - Natural expiry, for example at a turn change, was not run; dismissal was.
 - **Class gap:** of the 20 class entries for the two fixed creatures, two were cast: the Monster Tactician's Movanic Deva at
   tier 8 and Axiomite at tier 6. No Summoner, Master Summoner or Occultist entry was, and neither was Axiomite from Summon
-  Monster VIII. The same code serves them all, but only the `tracker-fallback` test covers the ones not cast. A plain test caster cast every entry; what each class can select in play is not claimed here.
+  Monster VIII. The same code serves them all, but only the `tracker-fallback` test covers the ones not cast. A plain
+  test caster cast every entry; what each class can select in play is not claimed here.
 - The tracker's guard for a summon buff that names one creature on a different unit was tested in code, never in the game.
 - For the spiders, one original and one generated entry per species was cast, not every quantity. Races Unleashed was 1.0.11.
 - The tests lengthen a summon that would end within a minute, because the plain caster has no class levels. This affects the
@@ -134,9 +135,9 @@ F marks the launch that failed. Why each one failed:
 - **Unfixed game:** the helmet, as expected. Two test faults as well: the Monster Tactician entry could not be cast, and no
   waiting slot was read.
 - **`153001Z`, on the product candidate:** the Monster Tactician's Movanic Deva showed the helmet, and a dismissed one stayed in
-  its slot and showed the helmet too. Both came from the test. The plain caster has no class levels, so that summon lasted zero seconds and had already
-  lost its summon buff, and the test's Immortality kept creatures from leaving. With the test corrected, the same product build
-  passed in `170440Z`.
+  its slot and showed the helmet too. Both came from the test. The plain caster has no class levels, so the Tactician's summon
+  lasted zero seconds and had already lost its summon buff, and the test's Immortality kept creatures from leaving. With the
+  test corrected, the same product build passed in `170440Z`.
 - **`171437Z`:** a Monster Tactician cast dismisses the previous Tactician summon, so two of the test's three were gone. Every
   picture still shown was right. The casts now use separate launches.
 - **`183052Z`:** the spider entries need a feature that the test caster lacked, so nothing was summoned. The caster now learns it.
@@ -169,7 +170,8 @@ folder it was built from.
 - `powershell.exe -File scripts/compatibility/loader-compat/Invoke-LoaderCompatSession.ps1 -SafetyTests`: 242 PASS.
 
 **Older summoning tests on the laptop.** Each fails one check, on this branch and on the unchanged release alike, so this
-branch is not the cause. The laptop's restoration was verified after all four. Another mod installed on the laptop probably is; that is not proven.
+branch is not the cause. Another mod installed on the laptop probably is; that is not proven. The laptop's restoration was
+verified after all four runs.
 
 | Scenario | This branch (`730a325e7`) | Release (`b7b3d5948`) | Failed check |
 |---|---|---|---|
