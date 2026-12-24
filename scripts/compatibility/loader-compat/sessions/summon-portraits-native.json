@@ -34,7 +34,8 @@
               "tier": "9",
               "spawns": "movanicPlain=afe56099ff6046b40a359b7562c0424e,axiomitePlain=5adafaa653dc4de40b3ac73fa002a2ec",
               "dismiss": "movanic8",
-              "shows": "movanic8=KMG_SummonPortrait_movanic-deva,movanic9=KMG_SummonPortrait_movanic-deva,movanicTactician=KMG_SummonPortrait_movanic-deva,movanicPlain=EquipIcon_Head,axiomitePlain=Mite"
+              "shows": "movanic8=KMG_SummonPortrait_movanic-deva,movanic9=KMG_SummonPortrait_movanic-deva,movanicTactician=KMG_SummonPortrait_movanic-deva,movanicPlain=EquipIcon_Head,axiomitePlain=Mite",
+              "registry": "yes"
             }
           }
         ]
@@ -128,10 +129,10 @@
             "timeoutSeconds": 420,
             "continueOnFailure": true,
             "invariants": {
-              "casts": "movanicOriginal=eb6df7ddfc0669d4fb3fc9af4bd34bca>afe56099ff6046b40a359b7562c0424e,movanicScroll=scroll:eb6df7ddfc0669d4fb3fc9af4bd34bca>afe56099ff6046b40a359b7562c0424e,axiomiteOriginal=02de4dd8add69aa42a3d1330b573e2ab>5adafaa653dc4de40b3ac73fa002a2ec,movanicChosen=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e,summonElemental=107788f47c4481f4db6da06498b28270>56372b0a2749c224392a5ee74105c534,tritonPortal=e116e1e0a17a4aceb001000000000025>56372b0a2749c224392a5ee74105c534,movanicOurs=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e",
+              "casts": "movanicOriginal=eb6df7ddfc0669d4fb3fc9af4bd34bca>afe56099ff6046b40a359b7562c0424e,movanicScroll=scroll:eb6df7ddfc0669d4fb3fc9af4bd34bca>afe56099ff6046b40a359b7562c0424e,axiomiteOriginal=02de4dd8add69aa42a3d1330b573e2ab>5adafaa653dc4de40b3ac73fa002a2ec,movanicChosen=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e,summonElemental=107788f47c4481f4db6da06498b28270>56372b0a2749c224392a5ee74105c534,tritonPortal=e116e1e0a17a4aceb001000000000025>56372b0a2749c224392a5ee74105c534,movanicOurs=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e,axiomiteChosen=2b2482ec87264320869aced047645321>5adafaa653dc4de40b3ac73fa002a2ec",
               "tier": "9",
-              "override": "movanicChosen=590cd3d5e76fdc649a5f97bc984cd3c4",
-              "shows": "movanicOriginal=EquipIcon_Head,movanicScroll=EquipIcon_Head,axiomiteOriginal=Mite,movanicChosen=FrostGiant,summonElemental=own,tritonPortal=own,movanicOurs=KMG_SummonPortrait_movanic-deva"
+              "override": "movanicChosen=590cd3d5e76fdc649a5f97bc984cd3c4,axiomiteChosen=0c433dcdefcaaeb4db78b07c3ebf4c94",
+              "shows": "movanicOriginal=EquipIcon_Head,movanicScroll=EquipIcon_Head,axiomiteOriginal=Mite,movanicChosen=FrostGiant,summonElemental=own,tritonPortal=own,movanicOurs=KMG_SummonPortrait_movanic-deva,axiomiteChosen=Mite"
             }
           }
         ]

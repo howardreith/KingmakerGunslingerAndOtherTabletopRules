@@ -35,6 +35,7 @@ namespace KmgLoaderCompatHarness
     /// invariants: casts = "label=abilityGuid>unitGuid,..." ("scroll:abilityGuid" reads the game's own scroll of that
     /// spell instead); override = "label=unitGuid" gives that subject the named unit's portrait, as a player would; spawns = "label=unitGuid,..." puts the same blueprint in
     /// the fight without any summon spell; dismiss = label of the subject whose summon ends while the tracker is up;
+    /// registry = yes first compares all registered portraits with their art and configures them once more;
     /// tier = spell level for the casts; shows = "label=sprite name,..." is the picture each subject must have in both
     /// slots, and every label needs one ("?" only records what is there, "own" means the
     /// game's portrait for that unit). A picture must also be in the frame the game uses for it: the portrait frame, fully
@@ -52,7 +53,8 @@ namespace KmgLoaderCompatHarness
             internal bool Waiting, Active, Photographed;
         }
 
-        private const string Helmet = "EquipIcon_Head";
+        private const string Helmet = "EquipIcon_Head", PortraitPrefix = "KMG_SummonPortrait_";
+        private readonly HashSet<Sprite> checkedCrops = new HashSet<Sprite>();
         private static readonly FieldInfo ZonePicture = typeof(InitiativeTrackerPortraitZone).GetField("m_Picture", Any);
         private static readonly FieldInfo PortraitFrame = typeof(InitiativeTrackerUnitBaseView).GetField("m_CharacetrPortraitZone", Any);
         private readonly Dictionary<Sprite, string> dumpedSprites = new Dictionary<Sprite, string>();
@@ -75,6 +77,7 @@ namespace KmgLoaderCompatHarness
             Record["screen"] = Screen.width + "x" + Screen.height;
             Expect(ZonePicture != null && PortraitFrame != null, "the tracker's picture or frame field is missing");
             if (ZonePicture == null || PortraitFrame == null) yield break;
+            if (Pairs("registry").Any()) CheckRegisteredPortraits();
             mode.CurrentValue = false;
             controller.Activate();
             BlueprintRoot.Instance.UITutorials.TBMStarted.Lock?.Unlock();
@@ -99,6 +102,7 @@ namespace KmgLoaderCompatHarness
                     if (fromScroll) ReadScroll(caster, ability, named.Key);
                     else
                     {
+                        MakeEligible(caster, ability);
                         caster.Descriptor.AddFact(ability);
                         // A class entry spends that class's daily pool, which this plain caster does not have.
                         foreach (AbilityResourceLogic cost in ability.ComponentsArray.OfType<AbilityResourceLogic>().Where(cost => cost.RequiredResource != null))
@@ -110,11 +114,13 @@ namespace KmgLoaderCompatHarness
                     }
                 }
                 catch (Exception exception) { fault = (exception is TargetInvocationException ? exception.InnerException : exception).Message; }
-                finally { if (caster.Descriptor.HasFact(ability)) caster.Descriptor.RemoveFact(ability); }
+                finally { if (!fromScroll && caster.Descriptor.HasFact(ability)) caster.Descriptor.RemoveFact(ability); }
                 if (fault != null) { findings.Add(named.Key + ": cast failed: " + fault); continue; }
                 Func<UnitEntityData[]> arrived = () => game.State.Units.Where(unit => unit != null && !before.Contains(unit) && unit.IsInState).ToArray();
                 yield return Until(named.Key + " to arrive", () => arrived().Any(unit => unit.Blueprint.AssetGuid == ids[1]), 20);
                 foreach (UnitEntityData unit in arrived()) subjects.Add(Subject(named.Key, unit, ids[1], rows));
+                // The game carries a scroll's cast out in a later frame, so the scroll stays in hand until then.
+                if (fromScroll) caster.Body.QuickSlots.First().RemoveItem();
             }
 
             foreach (KeyValuePair<string, string> named in Pairs("spawns"))
@@ -193,6 +199,7 @@ namespace KmgLoaderCompatHarness
             {
                 Expect(subject.Waiting, subject.Label + " " + subject.Unit.UniqueId + ": no visible waiting slot was seen");
                 Expect(subject.Active, subject.Label + " " + subject.Unit.UniqueId + ": no visible active slot was seen");
+                Expect(subject.Photographed, subject.Label + " " + subject.Unit.UniqueId + ": its turn was not photographed");
                 foreach (string slot in new[] { "waiting", "active" })
                 {
                     string shown = (string)subject.Row.SelectToken(slot + ".shown.sprite");
@@ -218,7 +225,10 @@ namespace KmgLoaderCompatHarness
                 }
                 int bound = TrackerSlots().Count(slot => ReferenceEquals(slot.Key, leaving.Unit) && Pictures(slot.Value).Any(Visible));
                 after["slotsStillBoundToIt"] = bound;
-                after["slotsVisible"] = TrackerSlots().Count(slot => Pictures(slot.Value).Any(Visible));
+                int others = TrackerSlots().Count(slot => !ReferenceEquals(slot.Key, leaving.Unit) &&
+                    subjects.Any(subject => ReferenceEquals(subject.Unit, slot.Key)) && Pictures(slot.Value).Any(Visible));
+                after["otherSubjectsStillShown"] = others;
+                Expect(others > 0, dismissed + ": the tracker shows no other subject after the dismissal, so nothing was checked");
                 Expect(summoned != null && bound == 0, dismissed + ": a slot still shows the dismissed summon");
                 foreach (object wait in PhotographTracker(photos, "tracker-after-dismissal")) yield return wait;
             }
@@ -229,6 +239,73 @@ namespace KmgLoaderCompatHarness
             mode.CurrentValue = wasEnabled;
             controller.Activate();
             Restore(silenced);
+        }
+
+        private static bool CropIsReviewed(Sprite sprite, string key)
+        {
+            var crop = (int[])Product("KingmakerGunslinger.Summoning.SummonPortraitPolicy").GetMethod("CropRect", Any, null,
+                new[] { typeof(int), typeof(string) }, null).Invoke(null, new object[] { 128, key });
+            var art = (Sprite)Product("KingmakerGunslinger.Blueprints.ExpandedSummoningProjectIcons").GetMethod("Require", Any).Invoke(null, new object[] { key });
+            return sprite.rect == new Rect(crop[0], crop[1], crop[2], crop[3]) && ReferenceEquals(sprite.texture, art.texture);
+        }
+
+        private static Dictionary<BlueprintUnit, BlueprintPortrait> ProjectPortraits()
+        {
+            FieldInfo field = typeof(BlueprintUnit).GetField("m_Portrait", Any);
+            return ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(unit => unit != null)
+                .Select(unit => new { unit, portrait = field.GetValue(unit) as BlueprintPortrait })
+                .Where(pair => pair.portrait != null && pair.portrait.name.StartsWith(PortraitPrefix)).ToDictionary(pair => pair.unit, pair => pair.portrait);
+        }
+
+        /// <summary>
+        /// Every project creature has its own art in every slot and no other unit in the game has any of it. Configuring
+        /// again, as a reload does, must reuse the same portraits and pictures.
+        /// </summary>
+        private void CheckRegisteredPortraits()
+        {
+            Type builder = Product("KingmakerGunslinger.Blueprints.ExpandedSummoningPortraitBuilder");
+            MethodInfo symbolOf = Product("KingmakerGunslinger.Summoning.ExpandedSummoningIdentityCatalog").GetMethod("UnitSymbol", Any);
+            var creatures = ((System.Collections.IEnumerable)Product("KingmakerGunslinger.Summoning.SummonPortraitPolicy")
+                .GetMethod("PortraitCreatures", Any).Invoke(null, null)).Cast<object>().ToArray();
+            Dictionary<BlueprintUnit, BlueprintPortrait> before = ProjectPortraits();
+            var units = before.Keys.ToDictionary(unit => unit.name, StringComparer.Ordinal);
+            var registered = new Dictionary<string, BlueprintScriptableObject>(StringComparer.Ordinal);
+            foreach (object creature in creatures)
+            {
+                string key = (string)Member(creature, "Key"), symbol = (string)symbolOf.Invoke(null, new[] { creature });
+                BlueprintUnit unit;
+                if (!units.TryGetValue(symbol.Replace('.', '_'), out unit)) { findings.Add(key + ": its unit has no project portrait"); continue; }
+                registered[symbol] = unit;
+                PortraitData data = before[unit].Data;
+                Expect(before[unit].name == PortraitPrefix + key && data.SmallPortrait != null && data.SmallPortrait.name == PortraitPrefix + key &&
+                    ReferenceEquals(data.SmallPortrait, data.HalfLengthPortrait) && ReferenceEquals(data.SmallPortrait, data.FullLengthPortrait) &&
+                    CropIsReviewed(data.SmallPortrait, key), key + ": its registered portrait is not its own art");
+            }
+            Func<int> sprites = () => Resources.FindObjectsOfTypeAll<Sprite>().Count(sprite => sprite.name.StartsWith(PortraitPrefix));
+            int spritesBefore = sprites();
+            if (registered.Count == creatures.Length) builder.GetMethod("Configure", Any).Invoke(null, new object[] { registered });
+            Dictionary<BlueprintUnit, BlueprintPortrait> after = ProjectPortraits();
+            Record["registry"] = new JObject { ["creatures"] = creatures.Length, ["unitsWithProjectPortraits"] = before.Count,
+                ["afterSecondConfigure"] = after.Count, ["sprites"] = spritesBefore, ["spritesAfter"] = sprites() };
+            Expect(creatures.Length == 134 && before.Count == 134, "exactly the 134 project creatures have project portraits");
+            Expect(after.Count == before.Count && after.All(pair => ReferenceEquals(before[pair.Key], pair.Value)) && sprites() == spritesBefore,
+                "configuring again replaced a portrait or made another picture");
+        }
+
+        /// <summary>Triton Portal asks for the Undine race and its Hydraulic Push; the disposable caster is given exactly what it names.</summary>
+        private static void MakeEligible(UnitEntityData caster, BlueprintAbility ability)
+        {
+            object need = ability.ComponentsArray.FirstOrDefault(component => component != null && component.GetType().Name == "ElementalHydraulicSharedResourceAvailability");
+            if (need == null) return;
+            var resource = (BlueprintAbilityResource)Member(need, "Resource");
+            caster.Descriptor.Progression.SetRace((Kingmaker.Blueprints.Classes.BlueprintRace)Member(need, "Undine"));
+            foreach (string name in new[] { "HydraulicPushFeature", "HydraulicPushAbility" })
+            {
+                var fact = (Kingmaker.Blueprints.Facts.BlueprintUnitFact)Member(need, name);
+                if (!caster.Descriptor.HasFact(fact)) caster.Descriptor.AddFact(fact);
+            }
+            if (!caster.Descriptor.Resources.ContainsResource(resource)) caster.Descriptor.Resources.Add(resource, true);
+            caster.Descriptor.Resources.Restore(resource, 20);
         }
 
         private void ReadScroll(UnitEntityData reader, BlueprintAbility ability, string label)
@@ -243,7 +320,17 @@ namespace KmgLoaderCompatHarness
             slot.InsertItem(item);
             Record["scroll_" + label] = new JObject { ["item"] = scroll.name, ["guid"] = scroll.AssetGuid, ["fromItem"] = item.Ability.Data.SourceItem != null };
             Expect(item.Ability.Data.SourceItem != null, label + ": the cast does not come from the scroll");
-            Rulebook.Trigger(new RuleCastSpell(item.Ability.Data, new TargetWrapper(reader.Position)));
+            // This plain reader has no class that knows the spell; the game lets a "cheater" unit read it anyway.
+            bool before = reader.Blueprint.IsCheater;
+            RuleCastSpell read;
+            try
+            {
+                reader.Blueprint.IsCheater = true;
+                read = Rulebook.Trigger(new RuleCastSpell(item.Ability.Data, new TargetWrapper(reader.Position)));
+            }
+            finally { reader.Blueprint.IsCheater = before; }
+            Record["scroll_" + label]["success"] = read.Success;
+            Expect(read.Success, label + ": the scroll was not read");
         }
 
         private IEnumerable<object> PhotographTracker(JArray photos, string name)
@@ -341,6 +428,8 @@ namespace KmgLoaderCompatHarness
                 // Every frame counts, not only the first: a subject must keep its named picture, and any other unit its own.
                 bool right = subject != null && subject.Expected != "?" ? shown.sprite.name == subject.Expected
                     : own == null ? !shown.sprite.name.StartsWith("KMG_") : ReferenceEquals(own, shown.sprite);
+                if (shown.sprite.name.StartsWith(PortraitPrefix) && checkedCrops.Add(shown.sprite))
+                    Expect(CropIsReviewed(shown.sprite, shown.sprite.name.Substring(PortraitPrefix.Length)), shown.sprite.name + " is drawn from the wrong part of its art");
                 bool helmet = own == null && !shown.sprite.name.StartsWith("KMG_");
                 bool framed = visible.Length == 1 && portraitFrame == !helmet && (helmet || shown.color.a > 0.9f);
                 if ((!right || !framed) && strangers.Count < 20)

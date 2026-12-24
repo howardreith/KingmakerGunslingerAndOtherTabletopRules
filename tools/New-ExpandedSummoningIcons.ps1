@@ -321,6 +321,9 @@ if (-not $VerifyOnly) {
         @($checkedRuntime.icons).Count -ne $icons.Count) {
         throw 'Runtime manifest concept count is stale.'
     }
+    if (@($checkedRuntime.icons.key | Sort-Object -Unique).Count -ne $icons.Count) {
+        throw 'Runtime manifest repeats a concept and so lacks another.'
+    }
     foreach ($row in $checkedRuntime.icons) {
         $match = @($runtimeRows | Where-Object key -eq $row.key)
         if ($match.Count -ne 1 -or $match[0].sha256 -ne $row.sha256) { throw "Runtime manifest is stale for $($row.key)." }

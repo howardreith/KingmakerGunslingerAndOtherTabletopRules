@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using KingmakerGunslinger.Summoning;
 using Newtonsoft.Json.Linq;
 
@@ -19,6 +20,8 @@ namespace KingmakerGunslinger.DomainTests
     {
         private const string ArtRoot = "assets-source/original-icons/expanded-summoning/";
         private const string GameRoot = "assets/game/icons/expanded-summoning/";
+        // The mission's audit of the released menus and art, made apart from the code under test.
+        private const string AuditRoot = "planning/summon-portraits/data/";
 
         // Reviewed painting for each creature, by content: a swapped pair stays
         // wrong here even when every manifest hash is regenerated around it.
@@ -101,9 +104,58 @@ namespace KingmakerGunslinger.DomainTests
             foreach (SummonCreatureSpec creature in SummonPortraitPolicy.PortraitCreatures())
                 Assertions.True(ledger.ContainsKey(ExpandedSummoningIdentityCatalog.UnitSymbol(creature)),
                     creature.Key + " has a registered unit of its own.");
+            RoutesMatchTheAudit(ledger);
             foreach (string unit in NativeUnits.Values)
                 Assertions.False(ledger.Values.Any(value => (string)value["guid"] == unit),
                     "A native creature is never one of the project's own registered blueprints: " + unit + ".");
+        }
+
+        /// <summary>
+        /// Both ways: no audited route is missing and no other route exists.
+        /// Spider rows are compared by summon-spider-summoner.matrix, and what
+        /// a class can select in play is not a static fact.
+        /// </summary>
+        private static void RoutesMatchTheAudit(Dictionary<string, JToken> ledger)
+        {
+            Func<string, string> guid = symbol => ledger.ContainsKey(symbol) ? (string)ledger[symbol]["guid"] : "";
+            var routes = new List<string>();
+            foreach (SummonFamily family in new[] { SummonFamily.Monster, SummonFamily.NaturesAlly })
+                foreach (SummonVariantSpec variant in ExpandedSummoningCatalog.GenerateVariants(family))
+                {
+                    string symbol = ExpandedSummoningIdentityCatalog.AbilitySymbol(variant);
+                    routes.Add(string.Join("|", variant.Creature.Key, family == SummonFamily.Monster ? "SM" : "SNA", variant.ParentTier,
+                        variant.Multiplicity, SummonVisibilityCatalog.IsPublished(variant) ? "owned" : "withheld", guid(symbol), symbol,
+                        guid(ExpandedSummoningIdentityCatalog.UnitSymbol(variant.Creature)), guid(symbol + ".Celestial"), guid(symbol + ".Fiendish"), ""));
+                }
+            foreach (SummonNativeExpansionSpec option in SummonNativeExpansionCatalog.All)
+                routes.Add(string.Join("|", option.IconKey, option.Family == SummonFamily.Monster ? "SM" : "SNA", option.Tier, option.Multiplicity,
+                    "native", guid(option.Symbol), option.Symbol, option.UnitGuid, "", "", option.SourceAbilityGuid));
+            string[] columns = { "key", "family", "tier", "quantity", "route", "ability_id", "ability_symbol_or_provider_name", "expected_unit_guid",
+                "celestial_id", "fiendish_id", "native_source_id" };
+            Same(Table("spell-routes.csv").Where(row => !row["route"].StartsWith("spider", StringComparison.Ordinal))
+                .Select(row => string.Join("|", columns.Select(column => row[column]))), routes, "spell route");
+            Same(Table("class-adapters.csv").Select(row => row["symbol"] + "|" + row["adapter_id"]),
+                ledger.Keys.Where(symbol => symbol.StartsWith(AlternateSummoningProjection.SymbolPrefix, StringComparison.Ordinal))
+                    .Select(symbol => symbol + "|" + guid(symbol)), "class entry");
+        }
+
+        private static void Same(IEnumerable<string> audited, IEnumerable<string> current, string what)
+        {
+            string[] before = audited.ToArray(), now = current.ToArray();
+            string wrong = before.Except(now).Select(value => "missing " + value)
+                .Concat(now.Except(before).Select(value => "unexpected " + value)).FirstOrDefault();
+            Assertions.True(wrong == null, what + " differs from the audit: " + wrong);
+            Assertions.Equal(before.Length, now.Length, what + " count.");
+        }
+
+        private static List<Dictionary<string, string>> Table(string name)
+        {
+            string[][] lines = File.ReadAllLines(Full(AuditRoot + name)).Where(line => line.Length > 0)
+                .Select(line => Regex.Matches(line, "(?:^|,)(?:\"([^\"]*)\"|([^,]*))").Cast<Match>()
+                    .Select(cell => cell.Groups[1].Success ? cell.Groups[1].Value : cell.Groups[2].Value).ToArray()).ToArray();
+            Assertions.True(lines.All(line => line.Length == lines[0].Length), name + " is complete.");
+            return lines.Skip(1).Select(line => lines[0].Select((column, index) => new { column, index })
+                .ToDictionary(cell => cell.column, cell => line[cell.index], StringComparer.Ordinal)).ToList();
         }
 
         internal static void EveryPortraitColumnStaysInsideItsArt()
@@ -121,10 +173,11 @@ namespace KingmakerGunslinger.DomainTests
                     crop[2] == centred[2] && crop[3] == size, key + " keeps a full-height portrait column inside its art.");
                 Assertions.Equal(moved.Contains(key), crop[0] != centred[0], key + " moves only when it is listed.");
             }
-            foreach (KeyValuePair<string, int> reviewed in new Dictionary<string, int> {
-                { "dire-rat", 28 }, { "crocodile", 4 }, { "bulette", 25 }, { "monitor-lizard", 3 }, { "pteranodon", 7 },
-                { "deinonychus", 23 }, { "tiger", 20 }, { "dire-ape", 20 }, { "dire-crocodile", 2 }, { "giant-ant-worker", 26 } })
-                Assertions.Equal(reviewed.Value, SummonPortraitPolicy.CropRect(size, reviewed.Key)[0], reviewed.Key + " left edge.");
+            Dictionary<string, int> audited = Table("creatures.csv").Where(row => row["unit_owner"] == "owned")
+                .ToDictionary(row => row["key"], row => int.Parse(row["suggested_x"]), StringComparer.Ordinal);
+            Same(audited.Keys, keys, "portrait creature");
+            foreach (string key in keys)
+                Assertions.Equal(audited[key], SummonPortraitPolicy.CropRect(size, key)[0], key + " left edge.");
             SummonPortraitPolicy.CropRect(size, "dire-rat")[0] = 0;
             Assertions.Equal(28, SummonPortraitPolicy.CropRect(size, "dire-rat")[0], "A caller cannot change the stored edge.");
             Assertions.Equal(15, SummonPortraitPolicy.CropRect(size)[0], "The general column stays centred.");
@@ -147,6 +200,11 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.Equal((string)row["outputSha256"], game[key], key + " game manifest.");
                 Assertions.Equal((string)row["sourceSha256"], Sha((string)row["sourceFile"]), key + " source bytes.");
             }
+            var released = (JObject)Json(AuditRoot + "baseline.json")["all_runtime_sha256"];
+            Same(released.Properties().Select(value => value.Name), rows.Select(row => (string)row["key"]), "art concept");
+            foreach (JProperty before in released.Properties())
+                Assertions.Equal(Paintings.ContainsKey(before.Name), Sha(GameRoot + before.Name + ".png") != (string)before.Value,
+                    before.Name + ": exactly the repainted pictures differ from the released ones.");
             var thumbnails = Paintings.Keys.ToDictionary(key => key, key => Thumbnail(ArtRoot + "edits/" + key + "/" + key + ".png"));
             foreach (KeyValuePair<string, string> painting in Paintings)
             {

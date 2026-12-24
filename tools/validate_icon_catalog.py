@@ -259,7 +259,7 @@ def summon_consumer_errors(icons, registry_entries):
         token = next(group for group in match.groups() if group)
         if token in names:
             required[symbol] = names[token]
-        elif not match.group(2):
+        elif not match.group(2):  # A shared creature type (GiantAnt) may serve several concepts.
             errors.append("Summon consumer has no art concept: " + symbol)
     for key, symbols in SUMMON_EXTRA_CONSUMERS.items():
         if key not in names.values():
