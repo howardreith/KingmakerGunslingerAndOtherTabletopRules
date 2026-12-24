@@ -3,6 +3,13 @@
 Branch `codex/summon-portraits`, from `b7b3d5948` (v0.0.217). Not merged, released, tagged or installed into the player's
 game. **Visual approval of the artwork is pending the owner**; no check below grants it.
 
+- **Reviewed source:** `26178f0f3`. Later commits change only this file.
+- **Review:** self-review in rounds by a fresh reviewer at each milestone, as the owner asked. The agent-review controller was
+  not used and holds no enrollment for this work.
+- **Pull request:** a draft for the owner, opened after the final review.
+- **Evidence:** the DATA sessions are in the lab's `runtime-evidence/loader-compat`, the laptop sessions in
+  `private/summon-portraits/laptop-evidence`, each in a folder that starts with the time stamp used below.
+
 ## What was wrong
 
 | Problem | Confirmed cause | Kind |
@@ -66,14 +73,14 @@ SHA-256, first 16 digits; full values are in the manifests. The left edge is in 
 "Shows" is the sprite read from the visible tracker slot bound to that exact unit, waiting and on its own turn. One exception:
 in the unfixed game Movanic Deva was read on its own turn only; its waiting helmets are in the screenshot of that run.
 
-| Creature | Shows in the unfixed game | Action | Shows now |
-|---|---|---|---|
-| Movanic Deva | `EquipIcon_Head` | Fixed for this mod's entries | `KMG_SummonPortrait_movanic-deva` |
-| Axiomite | `Mite` | Fixed for this mod's entries | `KMG_SummonPortrait_axiomite` |
-| Soul Eater, Frost Giant, Redcap, Bogeyman, Thanadaemon, Mite, Manticore, Nereid | Their own portraits | Kept | Unchanged |
-| Hamadryad | `Dryad` | Kept: a working native portrait | Unchanged; owner may want to look |
-| Astral Deva, Trumpet Archon | Not run | Kept: this mod's existing portraits | `KMG_SummonPortrait_astral-deva`, `KMG_SummonPortrait_trumpet-archon` |
-| Races Unleashed spiders: Giant Crab Spider, Giant Black Widow, Ogre Spider, Giant Tarantula | Not run | Kept: no defect found | `GiantSpider`, the same for all four; owner may want to look |
+| Creature | Shows in the unfixed game (`145850Z`) | Action | Shows now | Evidence now |
+|---|---|---|---|---|
+| Movanic Deva | `EquipIcon_Head` | Fixed for this mod's entries | `KMG_SummonPortrait_movanic-deva` | `170440Z`, `175021Z`, `180516Z` |
+| Axiomite | `Mite` | Fixed for this mod's entries | `KMG_SummonPortrait_axiomite` | `170440Z`, `175021Z`, `180516Z` |
+| Soul Eater, Frost Giant, Redcap, Bogeyman, Thanadaemon, Mite, Manticore, Nereid | Their own portraits | Kept | Unchanged | `170440Z`, `175021Z` |
+| Hamadryad | `Dryad` | Kept: a working native portrait | Unchanged; owner may want to look | `170440Z`, `175021Z` |
+| Astral Deva, Trumpet Archon | Not run | Kept: this mod's existing portraits | `KMG_SummonPortrait_astral-deva`, `KMG_SummonPortrait_trumpet-archon` | `175021Z` |
+| Races Unleashed spiders: Giant Crab Spider, Giant Black Widow, Ogre Spider, Giant Tarantula | Not run | Kept: no defect found | `GiantSpider`, the same for all four; owner may want to look | `184705Z` |
 
 Controls that must not change, and did not: the game's own Summon Monster VIII and its scroll (helmet), the original Axiomite
 summon (Mite), plain copies of both creatures, a portrait chosen for the unit, Summon Elemental and Triton Portal.
@@ -81,11 +88,16 @@ summon (Mite), plain copies of both creatures, a portrait chosen for the unit, S
 ## Limits
 
 - The fix recognises a summon by its summon buff. If the tracker redraws after the buff ends and before the creature leaves,
-  the game's own picture can show for a moment. This was seen once, when a summon ended just before turn-based mode opened;
-  dismissal during combat did not show it.
+  the game's own picture shows. This was seen in one test session (`153001Z`), on two Movanic Devas: one whose summon had
+  already ended when turn-based mode opened, and one dismissed in combat that the test's Immortality held in place. Once the
+  test let it leave, a dismissed Movanic Deva went from its own picture straight to gone (`170440Z`, `175021Z`).
 - If another mod changes only the Mite's portrait, Axiomite is left alone.
 - Natural expiry, for example at a turn change, was not run; dismissal was.
-- Class entries were cast by a plain test caster. What each class can select in play is not claimed here.
+- **Class gap:** of the 20 class entries for the two fixed creatures, two were cast: the Monster Tactician's Movanic Deva at
+  tier 8 and Axiomite at tier 6. No Summoner, Master Summoner or Occultist entry was, and neither was Axiomite from Summon
+  Monster VIII. The same code serves them all, but only the `tracker-fallback` test covers the ones not cast. A plain test caster cast every entry; what each class can select in play is not claimed here.
+- The tracker's guard for a summon buff that names one creature on a different unit was tested in code, never in the game.
+- For the spiders, one original and one generated entry per species was cast, not every quantity. Races Unleashed was 1.0.11.
 - The tests lengthen a summon that would end within a minute, because the plain caster has no class levels. This affects the
   Monster Tactician entries only, so their real duration is not shown.
 - A preserved class cast and a unit with a custom image file as portrait were checked by code and policy tests, not in play.
@@ -97,6 +109,13 @@ summon (Mite), plain copies of both creatures, a portrait chosen for the unit, S
 DATA is the owner's main PC and the laptop is HOWARD-LAPTOP. Each portrait session starts several fresh games from a separate
 copy of the game, with only this mod and the test tool (plus Races Unleashed for the spiders), on Unity Mod Manager 0.32.4.
 After every session below, the owner's saves and installed game were verified unchanged.
+
+- **native:** the two fixed creatures, the other native creatures, and the controls listed above, including a dismissal.
+- **lifecycle:** repeated, 1d3, Celestial and Fiendish summons; a dismissal; then a save, a load in a new process, and the
+  same save with Expanded Summoning switched off. Every picture was right after the load. With the module off, the game's own
+  helmet and Mite return, as intended.
+- **art:** all 33 creatures with a new painting or frame, each read in the tracker while waiting and on its own turn.
+- **spiders:** the optional Races Unleashed spiders.
 
 | Session | Machine | Commit | Result | Launches, seconds |
 |---|---|---|---|---|
@@ -114,16 +133,16 @@ F marks the launch that failed. Why each one failed:
 
 - **Unfixed game:** the helmet, as expected. Two test faults as well: the Monster Tactician entry could not be cast, and no
   waiting slot was read.
-- **`153001Z`, on the product candidate:** the Monster Tactician's Movanic Deva showed the helmet, and a dismissed summon stayed
-  in its slot. Both came from the test. The plain caster has no class levels, so that summon lasted zero seconds and had already
+- **`153001Z`, on the product candidate:** the Monster Tactician's Movanic Deva showed the helmet, and a dismissed one stayed in
+  its slot and showed the helmet too. Both came from the test. The plain caster has no class levels, so that summon lasted zero seconds and had already
   lost its summon buff, and the test's Immortality kept creatures from leaving. With the test corrected, the same product build
   passed in `170440Z`.
 - **`171437Z`:** a Monster Tactician cast dismisses the previous Tactician summon, so two of the test's three were gone. Every
   picture still shown was right. The casts now use separate launches.
 - **`183052Z`:** the spider entries need a feature that the test caster lacked, so nothing was summoned. The caster now learns it.
 
-**Product identity.** The last product change is `05d9a1b35`; later commits change only tests, sessions and the launcher's Steam
-Cloud check.
+**Product identity.** The last product change is `05d9a1b35`; later commits change only tests, sessions, the
+launcher's Steam Cloud check, a duplicate-key check in the icon exporter and a comment in the icon validator.
 
 | Build | Package SHA-256 | DLL SHA-256 |
 |---|---|---|
@@ -137,15 +156,20 @@ folder it was built from.
 
 **Offline checks**
 
-- Complete domain suite, in the laptop build of `51293837b`: 3,518 tests, 0 failures.
-- `Invoke-KmgGate.ps1`, Focused with the portrait filter and production compilation: PASS.
-- `python planning/summon-portraits/check_portraits.py --repo . --phase candidate`: PASS.
-- `tools/validate_icon_catalog.py`: PASS; `tools/test_icon_catalog.py`: 42 PASS.
-- `tools/New-ExpandedSummoningIcons.ps1 -VerifyOnly`: PASS, 148 pictures.
-- `Invoke-LoaderCompatSession.ps1 -SafetyTests`: 242 PASS.
+- Complete domain suite, in the laptop build of `51293837b`: 3,518 tests, 0 failures, 144.2 s.
+- Focused gate on `fd8699785`, the final source: production compilation PASS, 3.9 s; 14 tests, 0 failures, 9 s.
+  `powershell.exe -File scripts/Invoke-KmgGate.ps1 -Filter 'summon-portraits.;summon-playtest-r3.;expanded-summoning.icon-catalog;expanded-summoning.native-reconciliation;alternate-summoning.menu-composition;summon-spider-summoner.matrix'`
+- New domain tests: `summon-portraits.menu-routes`, `.portrait-columns`, `.reviewed-paintings`, `.art-consumers` and
+  `.tracker-fallback`. The gate log also holds two failed runs at 15:22Z and 15:23Z. They are deliberate: a wrong Vrock frame
+  and two swapped pictures, to prove that the tests catch them.
+- `python planning/summon-portraits/check_portraits.py --repo . --phase candidate`: PASS, 148 pictures, 1,263 spell routes and
+  4,073 class entries; 0 archives skipped.
+- `python tools/validate_icon_catalog.py`: PASS; `python tools/test_icon_catalog.py`: 42 PASS.
+- `powershell.exe -File tools/New-ExpandedSummoningIcons.ps1 -VerifyOnly`: PASS, 148 pictures, 141 s.
+- `powershell.exe -File scripts/compatibility/loader-compat/Invoke-LoaderCompatSession.ps1 -SafetyTests`: 242 PASS.
 
 **Older summoning tests on the laptop.** Each fails one check, on this branch and on the unchanged release alike, so this
-branch is not the cause. Another mod installed on the laptop probably is; that is not proven.
+branch is not the cause. The laptop's restoration was verified after all four. Another mod installed on the laptop probably is; that is not proven.
 
 | Scenario | This branch (`730a325e7`) | Release (`b7b3d5948`) | Failed check |
 |---|---|---|---|
