@@ -17,6 +17,7 @@ using Kingmaker.UI.TurnBasedMode;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.Abilities.Components.CasterCheckers;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.Utility;
 using Newtonsoft.Json.Linq;
@@ -323,6 +324,11 @@ namespace KmgLoaderCompatHarness
         /// <summary>Triton Portal asks for the Undine race and its Hydraulic Push; the disposable caster is given exactly what it names.</summary>
         private static void MakeEligible(UnitEntityData caster, BlueprintAbility ability)
         {
+            // Some entries ask for a feature, such as the spider summoner's; the plain caster learns it.
+            IEnumerable<Kingmaker.Blueprints.Facts.BlueprintUnitFact> asked = ability.ComponentsArray.OfType<AbilityShowIfCasterHasFact>().Select(show => show.UnitFact)
+                .Concat(ability.ComponentsArray.OfType<AbilityCasterHasFacts>().SelectMany(check => check.Facts ?? new Kingmaker.Blueprints.Facts.BlueprintUnitFact[0]));
+            foreach (Kingmaker.Blueprints.Facts.BlueprintUnitFact fact in asked)
+                if (fact != null && !caster.Descriptor.HasFact(fact)) caster.Descriptor.AddFact(fact);
             object need = ability.ComponentsArray.FirstOrDefault(component => component != null && component.GetType().Name == "ElementalHydraulicSharedResourceAvailability");
             if (need == null) return;
             var resource = (BlueprintAbilityResource)Member(need, "Resource");
