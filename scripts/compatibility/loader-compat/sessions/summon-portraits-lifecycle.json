@@ -30,10 +30,10 @@
             "timeoutSeconds": 600,
             "continueOnFailure": true,
             "invariants": {
-              "casts": "ratSingle=6f79f507409a4ff688ad84a49c52c344>e7e43c80489a48e1b562fe6ac11c33ee,ratD3=9e5f7215f7144ec88a50d07c45561b4f>e7e43c80489a48e1b562fe6ac11c33ee,ratCelestial=124be45fda2341e28771e94a54c44b67>e7e43c80489a48e1b562fe6ac11c33ee,ratFiendish=cdef70a440d94ea8b12b4011237743e8>e7e43c80489a48e1b562fe6ac11c33ee,ratTactician=754f83cf1f7950219048cc40f1f4cc3e>e7e43c80489a48e1b562fe6ac11c33ee,nalfeshneeTactician=56b749f99a1a5f25bceb76efbfae7cb7>9930f78084f0fe78d1de849aed58b753,ape=8d1dc9853b8747338f743eb88545b294>c53c3e23097e4f25a411c50ce2868c60,nalfeshnee=62430452ae08025b0e104089c49868e8>9930f78084f0fe78d1de849aed58b753",
+              "casts": "ratSingle=6f79f507409a4ff688ad84a49c52c344>e7e43c80489a48e1b562fe6ac11c33ee,ratD3=9e5f7215f7144ec88a50d07c45561b4f>e7e43c80489a48e1b562fe6ac11c33ee,ratCelestial=124be45fda2341e28771e94a54c44b67>e7e43c80489a48e1b562fe6ac11c33ee,ratFiendish=cdef70a440d94ea8b12b4011237743e8>e7e43c80489a48e1b562fe6ac11c33ee,ratTactician=754f83cf1f7950219048cc40f1f4cc3e>e7e43c80489a48e1b562fe6ac11c33ee,nalfeshneeTactician=56b749f99a1a5f25bceb76efbfae7cb7>9930f78084f0fe78d1de849aed58b753,ape=8d1dc9853b8747338f743eb88545b294>c53c3e23097e4f25a411c50ce2868c60,nalfeshnee=62430452ae08025b0e104089c49868e8>9930f78084f0fe78d1de849aed58b753,axiomiteThree=0c11d85f81064ce19b183ba49efec94c>5adafaa653dc4de40b3ac73fa002a2ec,axiomiteTactician=5839823624a759bf88891feb9fcb1888>5adafaa653dc4de40b3ac73fa002a2ec",
               "tier": "9",
               "dismiss": "ratSingle",
-              "shows": "ratSingle=KMG_SummonPortrait_dire-rat,ratD3=KMG_SummonPortrait_dire-rat,ratCelestial=KMG_SummonPortrait_dire-rat,ratFiendish=KMG_SummonPortrait_dire-rat,ratTactician=KMG_SummonPortrait_dire-rat,nalfeshneeTactician=KMG_SummonPortrait_nalfeshnee,ape=KMG_SummonPortrait_ape,nalfeshnee=KMG_SummonPortrait_nalfeshnee"
+              "shows": "ratSingle=KMG_SummonPortrait_dire-rat,ratD3=KMG_SummonPortrait_dire-rat,ratCelestial=KMG_SummonPortrait_dire-rat,ratFiendish=KMG_SummonPortrait_dire-rat,ratTactician=KMG_SummonPortrait_dire-rat,nalfeshneeTactician=KMG_SummonPortrait_nalfeshnee,ape=KMG_SummonPortrait_ape,nalfeshnee=KMG_SummonPortrait_nalfeshnee,axiomiteThree=KMG_SummonPortrait_axiomite,axiomiteTactician=KMG_SummonPortrait_axiomite"
             }
           }
         ]
@@ -63,10 +63,10 @@
             "timeoutSeconds": 600,
             "continueOnFailure": true,
             "invariants": {
-              "casts": "dire-rat=6f79f507409a4ff688ad84a49c52c344>e7e43c80489a48e1b562fe6ac11c33ee,tiger=11803dae3bbd4aa2b724e198723cf823>5182125341e34ae98491eaf991bc0ef3,nalfeshnee=62430452ae08025b0e104089c49868e8>9930f78084f0fe78d1de849aed58b753,movanic=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e",
+              "casts": "dire-rat=6f79f507409a4ff688ad84a49c52c344>e7e43c80489a48e1b562fe6ac11c33ee,tiger=11803dae3bbd4aa2b724e198723cf823>5182125341e34ae98491eaf991bc0ef3,nalfeshnee=62430452ae08025b0e104089c49868e8>9930f78084f0fe78d1de849aed58b753,movanic=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e,axiomite=2b2482ec87264320869aced047645321>5adafaa653dc4de40b3ac73fa002a2ec",
               "tier": "9",
               "keep": "yes",
-              "shows": "dire-rat=KMG_SummonPortrait_dire-rat,tiger=KMG_SummonPortrait_tiger,nalfeshnee=KMG_SummonPortrait_nalfeshnee,movanic=KMG_SummonPortrait_movanic-deva"
+              "shows": "dire-rat=KMG_SummonPortrait_dire-rat,tiger=KMG_SummonPortrait_tiger,nalfeshnee=KMG_SummonPortrait_nalfeshnee,movanic=KMG_SummonPortrait_movanic-deva,axiomite=KMG_SummonPortrait_axiomite"
             }
           },
           {
@@ -105,9 +105,9 @@
             "timeoutSeconds": 600,
             "continueOnFailure": true,
             "invariants": {
-              "loaded": "dire-rat=e7e43c80489a48e1b562fe6ac11c33ee,tiger=5182125341e34ae98491eaf991bc0ef3,nalfeshnee=9930f78084f0fe78d1de849aed58b753,movanic=afe56099ff6046b40a359b7562c0424e",
+              "loaded": "dire-rat=e7e43c80489a48e1b562fe6ac11c33ee,tiger=5182125341e34ae98491eaf991bc0ef3,nalfeshnee=9930f78084f0fe78d1de849aed58b753,movanic=afe56099ff6046b40a359b7562c0424e,axiomite=5adafaa653dc4de40b3ac73fa002a2ec",
               "tier": "9",
-              "shows": "dire-rat=KMG_SummonPortrait_dire-rat,tiger=KMG_SummonPortrait_tiger,nalfeshnee=KMG_SummonPortrait_nalfeshnee,movanic=KMG_SummonPortrait_movanic-deva"
+              "shows": "dire-rat=KMG_SummonPortrait_dire-rat,tiger=KMG_SummonPortrait_tiger,nalfeshnee=KMG_SummonPortrait_nalfeshnee,movanic=KMG_SummonPortrait_movanic-deva,axiomite=KMG_SummonPortrait_axiomite"
             }
           },
           {
@@ -154,9 +154,9 @@
             "timeoutSeconds": 600,
             "continueOnFailure": true,
             "invariants": {
-              "loaded": "dire-rat=e7e43c80489a48e1b562fe6ac11c33ee,tiger=5182125341e34ae98491eaf991bc0ef3,nalfeshnee=9930f78084f0fe78d1de849aed58b753,movanic=afe56099ff6046b40a359b7562c0424e",
+              "loaded": "dire-rat=e7e43c80489a48e1b562fe6ac11c33ee,tiger=5182125341e34ae98491eaf991bc0ef3,nalfeshnee=9930f78084f0fe78d1de849aed58b753,movanic=afe56099ff6046b40a359b7562c0424e,axiomite=5adafaa653dc4de40b3ac73fa002a2ec",
               "tier": "9",
-              "shows": "dire-rat=KMG_SummonPortrait_dire-rat,tiger=KMG_SummonPortrait_tiger,nalfeshnee=KMG_SummonPortrait_nalfeshnee,movanic=EquipIcon_Head"
+              "shows": "dire-rat=KMG_SummonPortrait_dire-rat,tiger=KMG_SummonPortrait_tiger,nalfeshnee=KMG_SummonPortrait_nalfeshnee,movanic=EquipIcon_Head,axiomite=Mite"
             }
           }
         ]
