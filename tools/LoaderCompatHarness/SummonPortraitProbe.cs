@@ -199,6 +199,8 @@ namespace KmgLoaderCompatHarness
             {
                 Expect(subject.Waiting, subject.Label + " " + subject.Unit.UniqueId + ": no visible waiting slot was seen");
                 Expect(subject.Active, subject.Label + " " + subject.Unit.UniqueId + ": no visible active slot was seen");
+                bool summonedStill = subject.Unit.Descriptor.Buffs.GetBuff(BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff) != null;
+                Expect((string)subject.Row["sourceAbility"] == null || summonedStill, subject.Label + " " + subject.Unit.UniqueId + ": its summon ended during the test, so its picture proves nothing");
                 Expect(subject.Photographed, subject.Label + " " + subject.Unit.UniqueId + ": its turn was not photographed");
                 foreach (string slot in new[] { "waiting", "active" })
                 {
@@ -216,12 +218,20 @@ namespace KmgLoaderCompatHarness
                 Buff summoned = leaving.Unit.Descriptor.Buffs.GetBuff(BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff);
                 var after = new JObject { ["unit"] = leaving.Unit.UniqueId, ["hadSummonBuff"] = summoned != null };
                 Record["dismissal"] = after;
+                // The test keeps its creatures from dying; this one has to be able to leave as it does in play.
+                leaving.Unit.Descriptor.State.Immortality.Release();
                 if (summoned != null) summoned.Remove();
                 strangers = new JArray();
+                var timeline = new JArray();
+                string last = null;
+                after["itsSlotFrameByFrame"] = timeline;
                 after["slotsShowingAnotherPicture"] = strangers;
                 for (int frame = 0; frame < 240; frame++)
                 {
                     yield return null;
+                    string seen = TrackerSlots().Where(slot => ReferenceEquals(slot.Key, leaving.Unit)).SelectMany(slot => Pictures(slot.Value)).Where(Visible)
+                        .Select(image => image.sprite.name).FirstOrDefault() ?? "gone";
+                    if (seen != last) timeline.Add(new JObject { ["frame"] = frame, ["shows"] = last = seen });
                     if (frame > 120) ReadTracker(subjects, strangers);
                 }
                 int bound = TrackerSlots().Count(slot => ReferenceEquals(slot.Key, leaving.Unit) && Pictures(slot.Value).Any(Visible));
@@ -232,6 +242,7 @@ namespace KmgLoaderCompatHarness
                 Expect(others > 0, dismissed + ": the tracker shows no other subject after the dismissal, so nothing was checked");
                 Expect(summoned != null && bound == 0, dismissed + ": a slot still shows the dismissed summon");
                 foreach (object wait in PhotographTracker(photos, "tracker-after-dismissal")) yield return wait;
+                if (!leaving.Unit.IsInState) spawned.Remove(leaving.Unit);
             }
             Expect(leaving == null || strangers.Count == 0, "after the dismissal a visible slot showed the wrong picture, or the right one in the wrong frame");
 
@@ -365,6 +376,10 @@ namespace KmgLoaderCompatHarness
             unit.Descriptor.State.Immortality.Retain();
             Buff summoned = unit.Descriptor.Buffs.GetBuff(BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff);
             BlueprintAbility source = summoned?.Context?.SourceAbility;
+            JToken lasts = TimeLeft(summoned);
+            // A class entry lasts minutes per class level and this plain caster has none, so its summon would end at once.
+            bool prolonged = summoned != null && !summoned.IsPermanent && summoned.TimeLeft.TotalSeconds < 600;
+            if (prolonged) summoned.MakePermanent();
             string chosen = Pairs("override").Where(pair => pair.Key == label).Select(pair => pair.Value).FirstOrDefault();
             if (chosen != null) unit.UISettings.SetPortrait(ResourcesLibrary.TryGetBlueprint<BlueprintUnit>(chosen).PortraitSafe);
             object settings = unit.UISettings;
@@ -374,6 +389,7 @@ namespace KmgLoaderCompatHarness
             {
                 ["label"] = label, ["unit"] = unit.UniqueId, ["name"] = unit.CharacterName, ["blueprint"] = unit.Blueprint.name,
                 ["guid"] = unit.Blueprint.AssetGuid, ["guidExpected"] = expectedGuid, ["sourceAbility"] = source?.name, ["sourceGuid"] = source?.AssetGuid,
+                ["summonSecondsLeft"] = lasts, ["prolongedByTheTest"] = prolonged,
                 ["customPortrait"] = Member(settings, "m_CustomPortrait") != null,
                 ["uiOverride"] = (Member(settings, "m_Portrait") as BlueprintPortrait)?.name,
                 ["blueprintPortrait"] = own == null ? null : own.name, ["blueprintPortraitGuid"] = own == null ? null : own.AssetGuid,
