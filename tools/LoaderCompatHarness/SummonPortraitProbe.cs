@@ -210,6 +210,7 @@ namespace KmgLoaderCompatHarness
             Expect(strangers.Count == 0, "a visible slot showed the wrong picture, or the right one in the wrong frame");
             string dismissed = Pairs("dismiss").Select(pair => pair.Key).FirstOrDefault();
             PortraitSubject leaving = dismissed == null ? null : subjects.FirstOrDefault(subject => subject.Label == dismissed);
+            Expect(dismissed == null || leaving != null, dismissed + ": the summon to dismiss is not in this fight");
             if (leaving != null)
             {
                 Buff summoned = leaving.Unit.Descriptor.Buffs.GetBuff(BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff);
@@ -287,6 +288,12 @@ namespace KmgLoaderCompatHarness
             Dictionary<BlueprintUnit, BlueprintPortrait> after = ProjectPortraits();
             Record["registry"] = new JObject { ["creatures"] = creatures.Length, ["unitsWithProjectPortraits"] = before.Count,
                 ["afterSecondConfigure"] = after.Count, ["sprites"] = spritesBefore, ["spritesAfter"] = sprites() };
+            Expect(spritesBefore == 136, "there is one picture per project creature and one for each of the two native creatures repaired");
+            var pictures = new HashSet<Sprite>(before.Values.Select(portrait => portrait.Data.SmallPortrait));
+            FieldInfo own = typeof(BlueprintUnit).GetField("m_Portrait", Any);
+            string borrower = ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(unit => unit != null && !before.ContainsKey(unit))
+                .Where(unit => pictures.Contains((own.GetValue(unit) as BlueprintPortrait)?.Data?.SmallPortrait)).Select(unit => unit.name).FirstOrDefault();
+            Expect(borrower == null, borrower + " uses a project creature's picture");
             Expect(creatures.Length == 134 && before.Count == 134, "exactly the 134 project creatures have project portraits");
             Expect(after.Count == before.Count && after.All(pair => ReferenceEquals(before[pair.Key], pair.Value)) && sprites() == spritesBefore,
                 "configuring again replaced a portrait or made another picture");
