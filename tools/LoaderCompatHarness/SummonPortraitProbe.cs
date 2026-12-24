@@ -118,7 +118,12 @@ namespace KmgLoaderCompatHarness
                 if (fault != null) { findings.Add(named.Key + ": cast failed: " + fault); continue; }
                 Func<UnitEntityData[]> arrived = () => game.State.Units.Where(unit => unit != null && !before.Contains(unit) && unit.IsInState).ToArray();
                 yield return Until(named.Key + " to arrive", () => arrived().Any(unit => unit.Blueprint.AssetGuid == ids[1]), 20);
-                foreach (UnitEntityData unit in arrived()) subjects.Add(Subject(named.Key, unit, ids[1], rows));
+                foreach (UnitEntityData unit in arrived())
+                {
+                    PortraitSubject subject = Subject(named.Key, unit, ids[1], rows);
+                    subjects.Add(subject);
+                    Expect((string)subject.Row["sourceGuid"] == ids[0], named.Key + ": the summon does not name the spell that was cast");
+                }
                 // The game carries a scroll's cast out in a later frame, so the scroll stays in hand until then.
                 if (fromScroll) caster.Body.QuickSlots.First().RemoveItem();
             }
@@ -200,7 +205,7 @@ namespace KmgLoaderCompatHarness
                 Expect(subject.Waiting, subject.Label + " " + subject.Unit.UniqueId + ": no visible waiting slot was seen");
                 Expect(subject.Active, subject.Label + " " + subject.Unit.UniqueId + ": no visible active slot was seen");
                 bool summonedStill = subject.Unit.Descriptor.Buffs.GetBuff(BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff) != null;
-                Expect((string)subject.Row["sourceAbility"] == null || summonedStill, subject.Label + " " + subject.Unit.UniqueId + ": its summon ended during the test, so its picture proves nothing");
+                Expect(subject.Row["summonSecondsLeft"].Type == JTokenType.Null || summonedStill, subject.Label + " " + subject.Unit.UniqueId + ": its summon ended during the test, so its picture proves nothing");
                 Expect(subject.Photographed, subject.Label + " " + subject.Unit.UniqueId + ": its turn was not photographed");
                 foreach (string slot in new[] { "waiting", "active" })
                 {
@@ -221,6 +226,8 @@ namespace KmgLoaderCompatHarness
                 // The test keeps its creatures from dying; this one has to be able to leave as it does in play.
                 leaving.Unit.Descriptor.State.Immortality.Release();
                 if (summoned != null) summoned.Remove();
+                after["immortalAfterwards"] = (bool)leaving.Unit.Descriptor.State.Immortality;
+                after["leavingBuff"] = leaving.Unit.Descriptor.Buffs.GetBuff(BlueprintRoot.Instance.SystemMechanics.DismemberedUnitBuff) != null;
                 strangers = new JArray();
                 var timeline = new JArray();
                 string last = null;
@@ -240,6 +247,9 @@ namespace KmgLoaderCompatHarness
                     subjects.Any(subject => ReferenceEquals(subject.Unit, slot.Key)) && Pictures(slot.Value).Any(Visible));
                 after["otherSubjectsStillShown"] = others;
                 Expect(others > 0, dismissed + ": the tracker shows no other subject after the dismissal, so nothing was checked");
+                Expect(timeline.Count > 0 && (string)timeline.Last["shows"] == "gone" &&
+                    timeline.All(entry => (string)entry["shows"] == leaving.Expected || (string)entry["shows"] == "gone"),
+                    dismissed + ": its slot did not go straight from its own picture to nothing");
                 Expect(summoned != null && bound == 0, dismissed + ": a slot still shows the dismissed summon");
                 foreach (object wait in PhotographTracker(photos, "tracker-after-dismissal")) yield return wait;
                 if (!leaving.Unit.IsInState) spawned.Remove(leaving.Unit);
@@ -378,7 +388,7 @@ namespace KmgLoaderCompatHarness
             BlueprintAbility source = summoned?.Context?.SourceAbility;
             JToken lasts = TimeLeft(summoned);
             // A class entry lasts minutes per class level and this plain caster has none, so its summon would end at once.
-            bool prolonged = summoned != null && !summoned.IsPermanent && summoned.TimeLeft.TotalSeconds < 600;
+            bool prolonged = summoned != null && !summoned.IsPermanent && summoned.TimeLeft.TotalSeconds < 60;
             if (prolonged) summoned.MakePermanent();
             string chosen = Pairs("override").Where(pair => pair.Key == label).Select(pair => pair.Value).FirstOrDefault();
             if (chosen != null) unit.UISettings.SetPortrait(ResourcesLibrary.TryGetBlueprint<BlueprintUnit>(chosen).PortraitSafe);
