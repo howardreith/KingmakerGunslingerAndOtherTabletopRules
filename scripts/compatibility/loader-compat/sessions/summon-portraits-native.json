@@ -65,9 +65,9 @@
             "timeoutSeconds": 420,
             "continueOnFailure": true,
             "invariants": {
-              "casts": "soulEater=a7f6bc14c684421c9e881a7b6f757f0d>1832be68f9814254dbbdab6df7fd5d0b,frostGiant=2d7ae7107cd4403fa328b3b2a3a75989>590cd3d5e76fdc649a5f97bc984cd3c4,redcap=0036dce5aac1431593832e7e45df0e00>af8bcff074b93c84b97938e486184222,axiomite=2b2482ec87264320869aced047645321>5adafaa653dc4de40b3ac73fa002a2ec,bogeyman=8ac7546c513a417db1b03a3a9524ed9a>4f04734e4ad930e438eec3182dfd95fe",
+              "casts": "soulEater=a7f6bc14c684421c9e881a7b6f757f0d>1832be68f9814254dbbdab6df7fd5d0b,frostGiant=2d7ae7107cd4403fa328b3b2a3a75989>590cd3d5e76fdc649a5f97bc984cd3c4,redcap=0036dce5aac1431593832e7e45df0e00>af8bcff074b93c84b97938e486184222,axiomite=2b2482ec87264320869aced047645321>5adafaa653dc4de40b3ac73fa002a2ec,bogeyman=8ac7546c513a417db1b03a3a9524ed9a>4f04734e4ad930e438eec3182dfd95fe,astral=b338704e3f0f4ec3ad1928664c25fb84>2814e9aa55e34dda8f3322d84a5fe5e2,trumpet=b94fadda3c9449bdb39585a1f5567425>b6359294f13a4adab626d14c5ededd50,movanic=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e",
               "tier": "9",
-              "shows": "soulEater=SoulEater,frostGiant=FrostGiant,redcap=Redcap,axiomite=KMG_SummonPortrait_axiomite,bogeyman=Bogeyman"
+              "shows": "soulEater=SoulEater,frostGiant=FrostGiant,redcap=Redcap,axiomite=KMG_SummonPortrait_axiomite,bogeyman=Bogeyman,astral=KMG_SummonPortrait_astral-deva,trumpet=KMG_SummonPortrait_trumpet-archon,movanic=KMG_SummonPortrait_movanic-deva"
             }
           }
         ]
