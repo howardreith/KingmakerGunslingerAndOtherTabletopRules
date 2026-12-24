@@ -121,6 +121,15 @@ try {
     Assert-That ((Get-LcSteamCloudEvidence $steamFixture 42).reason -like '*not recorded*') 'steam-cloud-evidence-other-active-account-refused'
     & $writeShared '1'
     Assert-That ((Get-LcSteamCloudEvidence $steamFixture 0).reason -like '*not "0"*') 'steam-cloud-evidence-setting-enabled-refused'
+    # The account-wide switch counts only when it reads "0" and the app has no setting of its own.
+    $writeAccount = { param($account, $apps) [IO.File]::WriteAllText((Join-Path $shared 'sharedconfig.vdf'), "`"UserRoamingConfigStore`"`n{`n`"Software`"`n{`n`"Valve`"`n{`n`"Steam`"`n{`n`"CloudEnabled`"`t`"$account`"`n$apps}`n}`n}`n}`n") }
+    & $writeAccount '0' ''
+    $accountWide = Get-LcSteamCloudEvidence $steamFixture 0
+    Assert-That ($accountWide.proven -and $accountWide.storedSetting -ceq '0' -and $accountWide.storedSettingScope -ceq 'account') 'steam-cloud-account-wide-off-accepted'
+    & $writeAccount '1' ''
+    Assert-That ((Get-LcSteamCloudEvidence $steamFixture 0).reason -like '*not recorded*') 'steam-cloud-account-wide-on-refused'
+    & $writeAccount '0' "`"apps`"`n{`n`"640820`"`n{`n`"cloudenabled`"`t`"1`"`n}`n}`n"
+    Assert-That ((Get-LcSteamCloudEvidence $steamFixture 0).reason -like '*not "0"*') 'steam-cloud-account-wide-off-but-app-on-refused'
     & $writeShared '0'
     [IO.File]::WriteAllText((Join-Path $steamFixture 'config\loginusers.vdf'), "`"users`"`n{`n`"76561198118554691`"`n{`n}`n`"76561198118554692`"`n{`n}`n}`n")
     Assert-That ((Get-LcSteamCloudEvidence $steamFixture 0).reason -like '*account is not identified (2 candidates)*') 'steam-cloud-evidence-two-accounts-refused'

@@ -72,7 +72,8 @@ function Get-LcCopyPaths([string]$CopyRoot) {
 # A session launches the game copy under Kingmaker's Steam App ID, so Steam Cloud must be off for that app. The proof
 # has three parts, and all three must agree; anything missing, ambiguous or contradictory refuses:
 #   1. exactly one Steam account is identified (the logged-in one, or the only one this Steam installation knows);
-#   2. that account's stored setting for the app reads cloudenabled "0" (sharedconfig.vdf);
+#   2. that account's stored setting for the app reads cloudenabled "0" (sharedconfig.vdf), or, only where the app has
+#      no setting of its own, the account-wide Steam Cloud switch reads "0", which turns it off for every app;
 #   3. Steam's own cloud log: the most recent launch or exit sync entry for the app (in the current log, else the
 #      previous one) says "Sync Disabled", and no later entry for the app reports a transfer or a conflict.
 # The former check looked for "Sync Disabled" among the app's last six log entries: unrelated entries (a Steam
@@ -159,13 +160,15 @@ function Get-LcSteamCloudEvidence([string]$SteamPath, [long]$ActiveUser) {
             }
         }
     }
-    $stored = $null; $settingFile = $null; $settingWritten = $null
+    $stored = $null; $settingFile = $null; $settingWritten = $null; $settingScope = $null
     if ($accounts.Count -eq 1) {
         $settingFile = Join-Path $SteamPath ("userdata\{0}\7\remote\sharedconfig.vdf" -f $accounts[0])
         if (Test-Path -LiteralPath $settingFile -PathType Leaf) {
             $settingWritten = (Get-Item -LiteralPath $settingFile).LastWriteTimeUtc.ToString('o')
-            $value = Get-LcVdfValue (ConvertFrom-LcVdf ([IO.File]::ReadAllText($settingFile))) @('UserRoamingConfigStore', 'Software', 'Valve', 'Steam', 'apps', $script:LcSteamAppId, 'cloudenabled')
-            if ($value -is [string]) { $stored = $value }
+            $steam = Get-LcVdfValue (ConvertFrom-LcVdf ([IO.File]::ReadAllText($settingFile))) @('UserRoamingConfigStore', 'Software', 'Valve', 'Steam')
+            $value = Get-LcVdfValue $steam @('apps', $script:LcSteamAppId, 'cloudenabled')
+            if ($value -is [string]) { $stored = $value; $settingScope = 'app' }
+            elseif ((Get-LcVdfValue $steam @('cloudenabled')) -ceq '0') { $stored = '0'; $settingScope = 'account' }
         }
     }
     $pattern = '\[AppID ' + [regex]::Escape($script:LcSteamAppId) + '\]'
@@ -182,7 +185,7 @@ function Get-LcSteamCloudEvidence([string]$SteamPath, [long]$ActiveUser) {
     return [pscustomobject][ordered]@{
         checkedUtc = [DateTime]::UtcNow.ToString('o'); appId = $script:LcSteamAppId; proven = $state.proven; reason = $state.reason
         account = $state.account; accountSource = $source; accountCandidates = @($accounts)
-        storedSetting = $stored; storedSettingFile = $settingFile; storedSettingWrittenUtc = $settingWritten
+        storedSetting = $stored; storedSettingScope = $settingScope; storedSettingFile = $settingFile; storedSettingWrittenUtc = $settingWritten
         logsRead = @($logs); appLogEntries = $lines.Count; lastLaunchOrExitEntry = $state.lastLaunchOrExitEntry
         entriesAfterIt = $state.laterEntries; contraryEntry = $state.contraryEntry; lastAppLogEntries = $tail
     }
