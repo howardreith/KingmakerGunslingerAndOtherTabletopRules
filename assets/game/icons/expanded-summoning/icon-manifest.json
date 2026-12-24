@@ -113,7 +113,7 @@
                   {
                       "key":  "dire-crocodile",
                       "file":  "dire-crocodile.png",
-                      "sha256":  "77a7395a6fe17e1528b8a8778fa28f77f1c02bb1ad50ab92888688625666116b",
+                      "sha256":  "e1ef38f060dfd3e59081e5573f017582b41ff584e8f2b6f9f62a81ba9f2fea8f",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -203,7 +203,7 @@
                   {
                       "key":  "dust-mephit",
                       "file":  "dust-mephit.png",
-                      "sha256":  "805eba6909b5ab087a39a027548058caba8a9a0a2dc3444cdbff975a5413f38b",
+                      "sha256":  "485f3012dffa066390e8061b645b077c45379ad8d94dbe82b8abb7c6c9f06fcd",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -284,7 +284,7 @@
                   {
                       "key":  "fire-beetle",
                       "file":  "fire-beetle.png",
-                      "sha256":  "8cf768ad12c58ad863cce3de5fd78bfb6ef3565a01b54a46d367006d77265fc5",
+                      "sha256":  "37d5c649ead1ea6d1949268330ef78e07a5cdc1a14f1292ef4dff0044ec6cbc7",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -320,7 +320,7 @@
                   {
                       "key":  "giant-ant-soldier",
                       "file":  "giant-ant-soldier.png",
-                      "sha256":  "7a8c26c35d1dd6394f59d53cf29e605d4af808df25d3355a66e0e8d380a08870",
+                      "sha256":  "3cfd3351e426a980328b18658fbe37f2ab6b5b7ffe59a1ec53f271dceb4674d3",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -329,7 +329,7 @@
                   {
                       "key":  "giant-ant-worker",
                       "file":  "giant-ant-worker.png",
-                      "sha256":  "2d37bc50cd2fcb19f2701d54704929c7d013026ed050f33e16271f084a81bf86",
+                      "sha256":  "177a44274616794a5539a7c88cbda756b13e9624566ff6a9a09f625e06dd57a8",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -347,7 +347,7 @@
                   {
                       "key":  "giant-flytrap",
                       "file":  "giant-flytrap.png",
-                      "sha256":  "ac8efbf7cc54e781589b87b06f0dadff3082ab7d245709d6a36afbfa1d5e248c",
+                      "sha256":  "0683621dc2f37224a4812bf6e13ad40ef93cbf39d98f2c5b4a2bffb3994a2039",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -509,7 +509,7 @@
                   {
                       "key":  "ice-mephit",
                       "file":  "ice-mephit.png",
-                      "sha256":  "075d04d41a82300aa25b2bb00b256fd99ba0e6c3f0f588f28ebf2240b2bc7037",
+                      "sha256":  "ecfb598f3e118e507709c4dba1d8515df1bac2654d263c34c86ddc85b626af4f",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -590,7 +590,7 @@
                   {
                       "key":  "magma-mephit",
                       "file":  "magma-mephit.png",
-                      "sha256":  "b9bf70f00c90ca5f21a83dffa9d0a31aba2d21889f44109be6197927f027d10a",
+                      "sha256":  "84228696f0a08ebcfa67d3214baf83f6d508dd2cd34ff65082468e7d9f5c6117",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -689,7 +689,7 @@
                   {
                       "key":  "ooze-mephit",
                       "file":  "ooze-mephit.png",
-                      "sha256":  "05b85958c8cf46930a65d79ba0cd406d2a851906536d7b2ac318fb7ebe0272f6",
+                      "sha256":  "3c3d10051fcf72b2763e223722f1154db11bfa83376bb696da9b602c8c9eae95",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -698,7 +698,7 @@
                   {
                       "key":  "owlbear",
                       "file":  "owlbear.png",
-                      "sha256":  "3b43da63e97f4f57c1987fe8fea1ffcaecfa78f1068b04caa63c637d6cdbe699",
+                      "sha256":  "a7eb5b610e790376396c2cf7dae32c5cf808d2950736db83dfd56cf9e2b7c4b5",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -743,7 +743,7 @@
                   {
                       "key":  "purple-worm",
                       "file":  "purple-worm.png",
-                      "sha256":  "cb235f3f9fbb4e865b17982abad1df6faad5c0a7ce884e130027430763f8e20d",
+                      "sha256":  "190907bf65ea3a3b487ecaf7a21e0fc27d5064e7db7896c0c8f28f257fcd8ad1",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -797,7 +797,7 @@
                   {
                       "key":  "salt-mephit",
                       "file":  "salt-mephit.png",
-                      "sha256":  "06dd69fadd0baf907e5d3084fb5d2ed20874902a00a5b17fb9c81ce2f1b6f778",
+                      "sha256":  "b92a6fab714ce837071579f6328484e96268c333b89cd28dcd43567126f1cc7c",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -815,7 +815,7 @@
                   {
                       "key":  "shadow-mastiff",
                       "file":  "shadow-mastiff.png",
-                      "sha256":  "0448be750969434b6766b8767388da80814db2afbe5eadc40607579413489baa",
+                      "sha256":  "febf4c6f2d34ac7fda4295ba6fc0c9d483c643a7542892ff0a83cb48f5c27b38",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -824,7 +824,7 @@
                   {
                       "key":  "shambling-mound",
                       "file":  "shambling-mound.png",
-                      "sha256":  "ada7978d2a31da033809a5fb6bd25bc75ea77ee2b9d7712049abca195938ad5d",
+                      "sha256":  "f4dd51bfe69e8ba2a232ee41efa9a094dbf2b7e6764c8647ba9f8786df76a4fd",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -878,7 +878,7 @@
                   {
                       "key":  "steam-mephit",
                       "file":  "steam-mephit.png",
-                      "sha256":  "10df7e50b2650cc661b5645c43ed28b5850b39dc44ab8590f36951fcd72f51a8",
+                      "sha256":  "05f0bd25c3f1e6273489ec72abc16b8692662531964ac9aadc534d705afb562f",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -914,7 +914,7 @@
                   {
                       "key":  "tiger",
                       "file":  "tiger.png",
-                      "sha256":  "0c2c7447cf4c8559f5bc2bd0882aac5140b84c75dd2022edb90d2fe87a1c1ae4",
+                      "sha256":  "291b987ce27038179e14ef56615f65ea312d6e81fed8fe708651436a9f381f3e",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -959,7 +959,7 @@
                   {
                       "key":  "giant-ant-drone",
                       "file":  "giant-ant-drone.png",
-                      "sha256":  "61c529722f74f148920982a1c0258b1d34adcf2b577c4f6316e4b152f3e89b68",
+                      "sha256":  "b0b5149a65dde16e7e386260fcf4e7d4caef38e72f37e50e740fa4a81c915c5b",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -968,7 +968,7 @@
                   {
                       "key":  "giant-stag-beetle",
                       "file":  "giant-stag-beetle.png",
-                      "sha256":  "4e8ff343aefdd5f8ed85830193fe6c4df10dfc2baf91b2087e1726a8d1cf896c",
+                      "sha256":  "7cd7fe95783f4cb0018053bebcfea0b723863efa38f7b4400501ba32450ee701",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -995,7 +995,7 @@
                   {
                       "key":  "ape",
                       "file":  "ape.png",
-                      "sha256":  "a232e33fb6d1e4918cc805a27a8bd3317af1907757349425c26e69a4adfdf411",
+                      "sha256":  "94582fb39aba798f427f4b66bdc842574af8fc58cc9c923e047eba74a1c2f7cc",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -1004,7 +1004,7 @@
                   {
                       "key":  "dire-ape",
                       "file":  "dire-ape.png",
-                      "sha256":  "92ae297cd83269ff5245221d4d35bac33a9ccf3475b956a80684fc81ba4ef407",
+                      "sha256":  "ea39747f5572d6f434bfc37014917b8ef9fb07837639716dc9636dbe0800948f",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -1013,7 +1013,7 @@
                   {
                       "key":  "girallon",
                       "file":  "girallon.png",
-                      "sha256":  "beac44a33d67a741fb2fd79d41ac412313c3fdc4ea687981a80a97d69afa8497",
+                      "sha256":  "3cf8f72cf61ff7276e708afa8985016f37608c37514ed2e386ef0247ef38682e",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -1022,7 +1022,7 @@
                   {
                       "key":  "xill",
                       "file":  "xill.png",
-                      "sha256":  "eb8673752c7e26c914f72412bab480be7b5bf6f68b1bfec3b0d732434cb82e42",
+                      "sha256":  "0a0015b8e7d9a45de1da77b64eab903f794985a8733bc24eca457cb83239796a",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -1031,7 +1031,7 @@
                   {
                       "key":  "giant-scorpion",
                       "file":  "giant-scorpion.png",
-                      "sha256":  "91f309af50d8a523cbd194a427695ebf71a406dc2d67a4c60401680bef10ef28",
+                      "sha256":  "7584e0d7cc7dc4986a1014c169de520a16ea4e1043216de38809f6b78685663f",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -1040,7 +1040,7 @@
                   {
                       "key":  "giant-crab",
                       "file":  "giant-crab.png",
-                      "sha256":  "f5d2496f8b9bb100ffd628ee0eb41f3796898b5cf0025fde57fb200839ca9147",
+                      "sha256":  "1f07b840e7b0cf57d7f70cc7c104bfc88dbec1b763123907486b8d0e409d284f",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -1301,7 +1301,7 @@
                   {
                       "key":  "vrock",
                       "file":  "vrock.png",
-                      "sha256":  "80ba028c4405dfd2a09f3e5ecaa526cacc17b8c053187462e827b34d82134ed2",
+                      "sha256":  "26c8430ccfad568fa80c094089f6127e478fddd4a7e0305468448e2e6cf8fdc2",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -1310,7 +1310,7 @@
                   {
                       "key":  "glabrezu",
                       "file":  "glabrezu.png",
-                      "sha256":  "f69dee9fc9bbd7330e393f8bc2bcb1b5d9416eea67710a40e8476dd4a5b1d71f",
+                      "sha256":  "791337a3636b80ba36683bd01c2a12d4892c84292c40fcb30fd7d20e0c4ee0a9",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",
@@ -1319,7 +1319,7 @@
                   {
                       "key":  "nalfeshnee",
                       "file":  "nalfeshnee.png",
-                      "sha256":  "e7dbde2cf744d56b265a0ae79b286843ef8f2a2c555917eb01dba5dda1aed73a",
+                      "sha256":  "e79d6f2926c8e336d13ce8dce900c5b92bc9e992a18ab755cf13e075009aa9c8",
                       "width":  128,
                       "height":  128,
                       "format":  "RGBA PNG",

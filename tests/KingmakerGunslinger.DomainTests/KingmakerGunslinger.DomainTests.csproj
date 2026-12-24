@@ -50,6 +50,7 @@
     <Compile Include="SummonPlaytestR1Tests.cs" />
     <Compile Include="SummonPlaytestR2Tests.cs" />
     <Compile Include="SummonPlaytestR3Tests.cs" />
+    <Compile Include="SummonPortraitsTests.cs" />
     <Compile Include="SummonPlaytestR4Tests.cs" />
     <Compile Include="SummonPlaytestR5Tests.cs" />
     <Compile Include="MastodonTrampleAiTests.cs" />

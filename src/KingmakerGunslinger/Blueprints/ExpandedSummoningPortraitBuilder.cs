@@ -30,7 +30,6 @@ namespace KingmakerGunslinger.Blueprints
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             if (field == null || field.FieldType != typeof(BlueprintPortrait))
                 throw new MissingFieldException(typeof(BlueprintUnit).FullName, "m_Portrait");
-            int[] crop = SummonPortraitPolicy.CropRect(SummonPortraitPolicy.IconSize);
             int assigned = 0;
             foreach (SummonCreatureSpec creature in SummonPortraitPolicy.PortraitCreatures())
             {
@@ -46,6 +45,7 @@ namespace KingmakerGunslinger.Blueprints
                     if (art.texture == null || art.texture.width != SummonPortraitPolicy.IconSize ||
                         art.texture.height != SummonPortraitPolicy.IconSize)
                         throw new InvalidOperationException("Summon portrait art has an unexpected texture: " + creature.Key + ".");
+                    int[] crop = SummonPortraitPolicy.CropRect(SummonPortraitPolicy.IconSize, creature.Key);
                     Sprite small = Sprite.Create(art.texture, new Rect(crop[0], crop[1], crop[2], crop[3]),
                         new Vector2(0.5f, 0.5f), 100f);
                     small.name = SummonPortraitPolicy.PortraitName(creature.Key);
