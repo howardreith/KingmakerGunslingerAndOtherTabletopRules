@@ -1302,6 +1302,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("summon-portraits.portrait-columns", SummonPortraitsTests.EveryPortraitColumnStaysInsideItsArt),
             Case("summon-portraits.reviewed-paintings", SummonPortraitsTests.ShippedPicturesAreTheReviewedPaintings),
             Case("summon-portraits.art-consumers", SummonPortraitsTests.EveryArtConsumerIsRecordedOnce),
+            Case("summon-portraits.tracker-fallback", SummonPortraitsTests.TrackerFallbackReachesOnlyItsOwnSummons),
             Case("summon-playtest-r3.ghaele-ray-identities", SummonPlaytestR3Tests.GhaeleLightRayIdentitiesAreRegistered),
             Case("summon-playtest-r3.trample-overrun-rows", SummonPlaytestR3Tests.TrampleAndOverrunRowsStateTheImplementedContract),
             Case("summon-playtest-r3.surface-modal-refusal", SummonPlaytestR3Tests.UnrelatedModalRefusesEveryR3Surface),

@@ -21,6 +21,9 @@ namespace KingmakerGunslinger.Blueprints
         private static readonly Dictionary<string, BlueprintPortrait> Portraits =
             new Dictionary<string, BlueprintPortrait>(StringComparer.Ordinal);
 
+        private static readonly Dictionary<string, Sprite> Fallbacks =
+            new Dictionary<string, Sprite>(StringComparer.Ordinal);
+
         internal static IDictionary<string, BlueprintPortrait> Created { get { return Portraits; } }
 
         internal static void Configure(IDictionary<string, BlueprintScriptableObject> bySymbol)
@@ -41,15 +44,7 @@ namespace KingmakerGunslinger.Blueprints
                 BlueprintPortrait portrait;
                 if (!Portraits.TryGetValue(creature.Key, out portrait) || portrait == null)
                 {
-                    Sprite art = ExpandedSummoningProjectIcons.Require(SummonPortraitPolicy.ArtKey(creature));
-                    if (art.texture == null || art.texture.width != SummonPortraitPolicy.IconSize ||
-                        art.texture.height != SummonPortraitPolicy.IconSize)
-                        throw new InvalidOperationException("Summon portrait art has an unexpected texture: " + creature.Key + ".");
-                    int[] crop = SummonPortraitPolicy.CropRect(SummonPortraitPolicy.IconSize, creature.Key);
-                    Sprite small = Sprite.Create(art.texture, new Rect(crop[0], crop[1], crop[2], crop[3]),
-                        new Vector2(0.5f, 0.5f), 100f);
-                    small.name = SummonPortraitPolicy.PortraitName(creature.Key);
-                    small.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                    Sprite small = Cut(SummonPortraitPolicy.ArtKey(creature));
                     portrait = ScriptableObject.CreateInstance<BlueprintPortrait>();
                     portrait.name = SummonPortraitPolicy.PortraitName(creature.Key);
                     portrait.hideFlags = HideFlags.DontUnloadUnusedAsset;
@@ -62,6 +57,32 @@ namespace KingmakerGunslinger.Blueprints
             if (assigned != ExpandedSummoningIdentityCatalog.UnitCount)
                 throw new InvalidOperationException("Summon portraits must cover every registered summon unit: " +
                     assigned + " of " + ExpandedSummoningIdentityCatalog.UnitCount + ".");
+            foreach (string key in SummonTrackerPortraitPolicy.ArtKeysInUse)
+            {
+                Sprite existing;
+                if (!Fallbacks.TryGetValue(key, out existing) || existing == null) Fallbacks[key] = Cut(key);
+            }
+        }
+
+        /// <summary>The tracker picture for one of the game's own creatures, cut once from its menu art.</summary>
+        internal static Sprite TrackerFallback(string key)
+        {
+            Sprite sprite;
+            return Fallbacks.TryGetValue(key, out sprite) && sprite != null ? sprite : null;
+        }
+
+        private static Sprite Cut(string key)
+        {
+            Sprite art = ExpandedSummoningProjectIcons.Require(key);
+            if (art.texture == null || art.texture.width != SummonPortraitPolicy.IconSize ||
+                art.texture.height != SummonPortraitPolicy.IconSize)
+                throw new InvalidOperationException("Summon portrait art has an unexpected texture: " + key + ".");
+            int[] crop = SummonPortraitPolicy.CropRect(SummonPortraitPolicy.IconSize, key);
+            Sprite small = Sprite.Create(art.texture, new Rect(crop[0], crop[1], crop[2], crop[3]),
+                new Vector2(0.5f, 0.5f), 100f);
+            small.name = SummonPortraitPolicy.PortraitName(key);
+            small.hideFlags = HideFlags.DontUnloadUnusedAsset;
+            return small;
         }
     }
 }

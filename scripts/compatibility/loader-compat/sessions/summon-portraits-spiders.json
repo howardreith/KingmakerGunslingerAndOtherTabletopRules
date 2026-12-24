@@ -33,7 +33,8 @@
             "continueOnFailure": true,
             "invariants": {
               "casts": "giant-crab-spider-original=130211b7fcb443e9b67d5561d75cf6a0SummonMonsterIGiantCrabSpider>b7e1252281ee46ea8dcd045aa1e56ee9,giant-crab-spider-generated=277840a48dfa5d1f82e52e7b2f8d9c3a>b7e1252281ee46ea8dcd045aa1e56ee9,giant-black-widow-original=130211b7fcb443e9b67d5561d75cf6a0SummonMonsterGiantBlackWidow>9b1fda47e300491ab44011be9f8ef755,giant-black-widow-generated=6aa7c191c654573a906379201538ebe6>9b1fda47e300491ab44011be9f8ef755,ogre-spider-original=130211b7fcb443e9b67d5561d75cf6a0SummonMonsterOgreSpider>4a205de6d159483d99eba5aa05dd8f48,ogre-spider-generated=03159c2852ec52afad5d1ba602d614b3>4a205de6d159483d99eba5aa05dd8f48,giant-tarantula-original=130211b7fcb443e9b67d5561d75cf6a0SummonMonsterGiantTarantula>2ea0fc9b62634a1b99073119c02e673f,giant-tarantula-generated=96c74600a94d5bc89cabbbaca109b8f3>2ea0fc9b62634a1b99073119c02e673f",
-              "tier": "9"
+              "tier": "9",
+              "shows": "giant-crab-spider-original=?,giant-crab-spider-generated=?,giant-black-widow-original=?,giant-black-widow-generated=?,ogre-spider-original=?,ogre-spider-generated=?,giant-tarantula-original=?,giant-tarantula-generated=?"
             }
           }
         ]

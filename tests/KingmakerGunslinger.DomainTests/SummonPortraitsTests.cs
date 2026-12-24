@@ -198,6 +198,45 @@ namespace KingmakerGunslinger.DomainTests
                 "Nalfeshnee has exactly its unit and its one spell entry.");
         }
 
+        internal static void TrackerFallbackReachesOnlyItsOwnSummons()
+        {
+            const string movanic = "afe56099ff6046b40a359b7562c0424e", axiomite = "5adafaa653dc4de40b3ac73fa002a2ec";
+            Dictionary<string, JToken> ledger = Ledger();
+            foreach (var creature in new[] {
+                new { Unit = movanic, Art = "movanic-deva", Token = "MovanicDeva", Defect = SummonNativePicture.Missing, Spells = 2, Classes = 8 },
+                new { Unit = axiomite, Art = "axiomite", Token = "Axiomite", Defect = SummonNativePicture.AnotherCreature, Spells = 3, Classes = 12 } })
+            {
+                string[] sources = SummonTrackerPortraitPolicy.SourceNames(creature.Unit).ToArray();
+                string[] registered = ledger.Keys.Where(symbol => symbol.Contains(".NativeOption.") && symbol.Contains("." + creature.Token + "."))
+                    .Select(symbol => symbol.Replace('.', '_')).ToArray();
+                Assertions.Equal(creature.Spells + creature.Classes, sources.Length, creature.Art + " source count.");
+                Assertions.True(new HashSet<string>(sources).SetEquals(registered), creature.Art + " sources are exactly its registered entries.");
+                foreach (string source in sources)
+                {
+                    Assertions.Equal(creature.Art, Fallback(creature.Unit, source, creature.Defect), source + " shows its menu art.");
+                    Assertions.Equal(null, SummonTrackerPortraitPolicy.ArtKeyFor(creature.Unit, false, false, source, true, creature.Defect), "Module off.");
+                    Assertions.Equal(null, SummonTrackerPortraitPolicy.ArtKeyFor(creature.Unit, true, true, source, true, creature.Defect), "A portrait set on the unit wins.");
+                    Assertions.Equal(null, SummonTrackerPortraitPolicy.ArtKeyFor(creature.Unit, true, false, source, false, creature.Defect), "The spell must summon this creature and no other.");
+                    Assertions.Equal(null, Fallback(creature.Unit, source, SummonNativePicture.Own), "A picture of its own wins.");
+                    Assertions.Equal(null, Fallback(creature.Unit == movanic ? axiomite : movanic, source, creature.Defect), "Another creature's entry.");
+                }
+                foreach (string other in new[] { null, "", "SummonMonsterVIII", "KMG_Summoning_NativeOption_SM_Tier8_FrostGiant_One",
+                    "KMG_Summoning_Adapter_MonsterTactician_Preserved_Tier8_One", sources[0] + "_Copy", sources[0].ToLowerInvariant() })
+                    Assertions.Equal(null, Fallback(creature.Unit, other, creature.Defect), "Not an entry for this creature: " + other + ".");
+            }
+            Assertions.Equal(null, Fallback(movanic, "KMG_Summoning_NativeOption_SM_Tier8_MovanicDeva_One", SummonNativePicture.AnotherCreature),
+                "Movanic Deva is replaced only while it has no picture.");
+            foreach (SummonNativeExpansionSpec option in SummonNativeExpansionCatalog.All.Where(value => value.UnitGuid != movanic && value.UnitGuid != axiomite))
+                foreach (SummonNativePicture picture in Enum.GetValues(typeof(SummonNativePicture)))
+                    Assertions.Equal(null, Fallback(option.UnitGuid, option.Symbol.Replace('.', '_'), picture), option.CreatureKey + " keeps the game's picture.");
+            Assertions.Equal(null, Fallback(null, "KMG_Summoning_NativeOption_SM_Tier8_MovanicDeva_One", SummonNativePicture.Missing), "No unit.");
+            foreach (string key in SummonTrackerPortraitPolicy.ArtKeysInUse)
+                Assertions.True(SummonIconCatalog.All.Any(icon => icon.Key == key), key + " uses art the menu already shows.");
+        }
+
+        private static string Fallback(string unit, string source, SummonNativePicture picture)
+        { return SummonTrackerPortraitPolicy.ArtKeyFor(unit, true, false, source, true, picture); }
+
         private static void Owned(IDictionary<string, string> owners, string symbol, string key)
         {
             string owner;

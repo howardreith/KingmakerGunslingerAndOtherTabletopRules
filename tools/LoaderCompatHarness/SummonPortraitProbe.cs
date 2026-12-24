@@ -12,6 +12,7 @@ using Kingmaker.UI.SettingsUI;
 using Kingmaker.UI.TurnBasedMode;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Abilities.Components;
 using Kingmaker.UnitLogic.Buffs;
 using Newtonsoft.Json.Linq;
 using TurnBased.Controllers;
@@ -28,14 +29,16 @@ namespace KmgLoaderCompatHarness
     ///
     /// invariants: casts = "label=abilityGuid>unitGuid,..."; spawns = "label=unitGuid,..." puts the same blueprint in
     /// the fight without any summon spell; dismiss = label of the subject whose summon ends while the tracker is up;
-    /// tier = spell level for the casts. For a save and a load, keep = yes has the main character cast and leaves the
-    /// summons in the area for the next step to save, and loaded = "label=unitGuid,..." finds them again afterwards.
+    /// tier = spell level for the casts; shows = "label=sprite name,..." is the picture each subject must have in both
+    /// slots, and every label needs one ("?" only records what is there). For a save and a load, keep = yes has
+    /// the main character cast and leaves the summons in the area for the next step to save, and loaded =
+    /// "label=unitGuid,..." finds them again afterwards.
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
         private sealed class PortraitSubject
         {
-            internal string Label;
+            internal string Label, Expected;
             internal UnitEntityData Unit;
             internal JObject Row;
             internal bool Waiting, Active, Photographed;
@@ -83,6 +86,12 @@ namespace KmgLoaderCompatHarness
                 try
                 {
                     caster.Descriptor.AddFact(ability);
+                    // A class entry spends that class's daily pool, which this plain caster does not have.
+                    foreach (AbilityResourceLogic cost in ability.ComponentsArray.OfType<AbilityResourceLogic>().Where(cost => cost.RequiredResource != null))
+                    {
+                        if (!caster.Descriptor.Resources.ContainsResource(cost.RequiredResource)) caster.Descriptor.Resources.Add(cost.RequiredResource, true);
+                        caster.Descriptor.Resources.Restore(cost.RequiredResource, 20);
+                    }
                     cast.Invoke(null, new object[] { caster, ability, int.Parse(Id("tier")) });
                 }
                 catch (TargetInvocationException exception) { fault = exception.InnerException.Message; }
@@ -157,8 +166,8 @@ namespace KmgLoaderCompatHarness
                 PortraitSubject current = subjects.FirstOrDefault(subject => ReferenceEquals(subject.Unit, turn.Unit));
                 if (current != null && !current.Photographed)
                 {
-                    // The list slides into place first; a picture that never appears is a finding, not a wait.
-                    if (settled < 45 || !current.Active && settled < 240) continue;
+                    // A summon with nothing to do ends its own turn soon, so the photo is taken as soon as its slot is up.
+                    if (!current.Active && settled < 240) continue;
                     foreach (object wait in PhotographTracker(photos, "tracker-" + current.Label + "-" + (subjects.IndexOf(current) + 1))) yield return wait;
                     current.Photographed = true;
                 }
@@ -169,6 +178,11 @@ namespace KmgLoaderCompatHarness
             {
                 Expect(subject.Waiting, subject.Label + " " + subject.Unit.UniqueId + ": no visible waiting slot was seen");
                 Expect(subject.Active, subject.Label + " " + subject.Unit.UniqueId + ": no visible active slot was seen");
+                foreach (string slot in new[] { "waiting", "active" })
+                {
+                    string shown = (string)subject.Row.SelectToken(slot + ".shown.sprite");
+                    if (shown != null && subject.Expected != "?") Expect(shown == subject.Expected, subject.Label + ": its " + slot + " slot shows " + shown + " instead of " + subject.Expected);
+                }
             }
 
             string dismissed = Pairs("dismiss").Select(pair => pair.Key).FirstOrDefault();
@@ -183,7 +197,7 @@ namespace KmgLoaderCompatHarness
                 for (int frame = 0; frame < 240; frame++)
                 {
                     yield return null;
-                    if (frame > 120) ReadTracker(subjects.Where(subject => subject != leaving).ToList(), strangers);
+                    if (frame > 120) ReadTracker(subjects, strangers);
                 }
                 int bound = TrackerSlots().Count(slot => ReferenceEquals(slot.Key, leaving.Unit) && Pictures(slot.Value).Any(Visible));
                 after["slotsStillBoundToIt"] = bound;
@@ -206,7 +220,9 @@ namespace KmgLoaderCompatHarness
             ScreenCapture.CaptureScreenshot(path);
             float until = Time.realtimeSinceStartup + 10f;
             while ((!File.Exists(path) || new FileInfo(path).Length == 0) && Time.realtimeSinceStartup < until) yield return null;
-            photos.Add(File.Exists(path) && new FileInfo(path).Length > 0 ? Path.GetFileName(path) : "MISSING:" + Path.GetFileName(path));
+            bool saved = File.Exists(path) && new FileInfo(path).Length > 0;
+            photos.Add((saved ? "" : "MISSING:") + Path.GetFileName(path));
+            Expect(saved, name + ": the photo was not saved");
         }
 
         private IEnumerable<KeyValuePair<string, string>> Pairs(string name)
@@ -238,7 +254,10 @@ namespace KmgLoaderCompatHarness
             };
             Expect(unit.Blueprint.AssetGuid == expectedGuid, label + ": spawned " + unit.Blueprint.AssetGuid + " instead of " + expectedGuid);
             rows.Add(row);
-            return new PortraitSubject { Label = label, Unit = unit, Row = row };
+            string expected = Pairs("shows").Where(pair => pair.Key == label).Select(pair => pair.Value).FirstOrDefault();
+            Expect(!string.IsNullOrEmpty(expected), label + ": the step names no expected picture");
+            row["expected"] = expected;
+            return new PortraitSubject { Label = label, Unit = unit, Row = row, Expected = expected };
         }
 
         private static IEnumerable<KeyValuePair<UnitEntityData, Component>> TrackerSlots()
@@ -253,11 +272,11 @@ namespace KmgLoaderCompatHarness
                 .Select(zone => ZonePicture.GetValue(zone) as Image).Where(image => image != null);
         }
 
-        /// <summary>Drawn, opaque, and inside the screen and every mask above it.</summary>
+        /// <summary>Drawn and inside every mask above it. The game's helmet placeholder is drawn half transparent.</summary>
         private static bool Visible(Image image)
         {
-            if (!image.isActiveAndEnabled || image.sprite == null || image.color.a < 0.9f || image.canvas == null) return false;
-            if (image.GetComponentsInParent<CanvasGroup>(true).Any(group => group.alpha < 0.9f)) return false;
+            if (!image.isActiveAndEnabled || image.sprite == null || image.color.a < 0.2f || image.canvas == null) return false;
+            if (image.GetComponentsInParent<CanvasGroup>(true).Any(group => group.alpha < 0.2f)) return false;
             Rect area = WorldRect(image.rectTransform);
             if (area.width < 2f || area.height < 2f) return false;
             var masks = image.GetComponentsInParent<RectMask2D>(true).Where(mask => mask.isActiveAndEnabled).Select(mask => mask.rectTransform)
@@ -280,10 +299,13 @@ namespace KmgLoaderCompatHarness
                 Image shown = Pictures(slot.Value).FirstOrDefault(Visible);
                 if (shown == null) continue;
                 Sprite own = slot.Key.Portrait == null ? null : slot.Key.Portrait.SmallPortrait;
-                if (own != null && !ReferenceEquals(own, shown.sprite) && strangers.Count < 20 && !ReplacementAllowed(slot.Key, shown.sprite))
-                    strangers.Add(new JObject { ["unit"] = slot.Key.UniqueId, ["own"] = own.name, ["shown"] = shown.sprite.name });
                 bool active = slot.Value is InitiativeTrackerCurrentUnitPCView;
                 PortraitSubject subject = subjects.FirstOrDefault(value => ReferenceEquals(value.Unit, slot.Key));
+                // Every frame counts, not only the first: a subject must keep its named picture, and any other unit its own.
+                bool right = subject != null && subject.Expected != "?" ? shown.sprite.name == subject.Expected
+                    : own == null ? !shown.sprite.name.StartsWith("KMG_") : ReferenceEquals(own, shown.sprite);
+                if (!right && strangers.Count < 20)
+                    strangers.Add(new JObject { ["unit"] = slot.Key.UniqueId, ["own"] = own == null ? null : own.name, ["shown"] = shown.sprite.name });
                 if (subject == null || (active ? subject.Active : subject.Waiting)) continue;
                 if (active) subject.Active = true; else subject.Waiting = true;
                 Rect area = WorldRect(shown.rectTransform);
@@ -291,18 +313,11 @@ namespace KmgLoaderCompatHarness
                 {
                     ["view"] = slot.Value.GetType().Name, ["shown"] = Describe(shown.sprite), ["isResolvedPortrait"] = ReferenceEquals(own, shown.sprite),
                     ["slotSize"] = Math.Round(area.width, 1) + "x" + Math.Round(area.height, 1),
-                    ["preserveAspect"] = shown.preserveAspect, ["imageType"] = shown.type.ToString()
+                    ["alpha"] = Math.Round(shown.color.a, 2), ["zone"] = shown.GetComponentInParent<InitiativeTrackerPortraitZone>().name, ["preserveAspect"] = shown.preserveAspect, ["imageType"] = shown.type.ToString()
                 };
                 if (!active) seen["pooledDecoy"] = (Member(slot.Value, "m_Portrait") as Image)?.sprite?.name;
                 subject.Row[active ? "active" : "waiting"] = seen;
             }
-        }
-
-        /// <summary>A product replacement is not a stranger: its sprite is named as the product names its summon portraits.</summary>
-        private static bool ReplacementAllowed(UnitEntityData unit, Sprite shown)
-        {
-            return shown.name.StartsWith("KMG_SummonPortrait_", StringComparison.Ordinal) &&
-                unit.Descriptor.Buffs.GetBuff(BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff) != null;
         }
 
         private JObject Describe(Sprite sprite)
