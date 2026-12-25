@@ -1,3 +1,9 @@
+## 0.0.218 - Summon portraits
+
+- A summoned Movanic Deva now shows its own portrait in the turn order instead of a helmet, and a summoned Axiomite no longer shows a Mite. Only this mod's summons change.
+- 27 summoned creatures have new paintings that are easier to recognise at turn-order size: Ape, Dire Ape, Dire Crocodile, the Dust, Ice, Magma, Ooze, Salt and Steam Mephits, Fire Beetle, the three Giant Ants, Giant Crab, Giant Flytrap, Giant Scorpion, Giant Stag Beetle, Girallon, Glabrezu, Nalfeshnee, Owlbear, Purple Worm, Shadow Mastiff, Shambling Mound, Tiger, Vrock and Xill. Their summoning spells use the new paintings as icons too.
+- The turn-order portraits of Bulette, Crocodile, Deinonychus, Dire Rat, Monitor Lizard and Pteranodon are framed to show more of the creature.
+
 ## 0.0.217 - Heirloom weapons, polymorph and firearm repairs
 
 - With Favored Class traits enabled, Equipment Traits now offer Heirloom Weapon: Katana. Its proficiency choice covers wielding a katana in two hands. Wielding one in one hand still requires Weapon Proficiency (Katana).

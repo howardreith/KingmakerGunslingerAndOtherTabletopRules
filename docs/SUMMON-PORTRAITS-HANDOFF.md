@@ -1,12 +1,12 @@
 # Summon portraits: handoff
 
-Branch `codex/summon-portraits`, from `b7b3d5948` (v0.0.217). Not merged, released, tagged or installed into the player's
-game. **Visual approval of the artwork is pending the owner**; no check below grants it.
+Branch `codex/summon-portraits`, from `b7b3d5948` (v0.0.217). The owner approved it, artwork included, on 2026-12-24. Merged
+through #318 and released in v0.0.218.
 
 - **Reviewed source:** `26178f0f3`. Later commits change only this file.
 - **Review:** self-review in rounds by a fresh reviewer at each milestone, as the owner asked. The agent-review controller was
   not used and holds no enrollment for this work.
-- **Pull request:** #318, a draft for the owner.
+- **Pull request:** #318, merged as `2094502ce`.
 - **Evidence:** the DATA sessions are in the lab's `runtime-evidence/loader-compat`, the laptop sessions in
   `private/summon-portraits/laptop-evidence`, each in a folder that starts with the time stamp used below.
 
@@ -179,8 +179,8 @@ verified after all four runs.
 | `disposable-alternate-summoning-contracts` | 51632153889 | 51635751543 | `inherited-template-census-per-placement`, 1 of 23 |
 | `disposable-expanded-summoning-projected-menu` | 51632177013 | 51640276261 | `expanded-summoning-projected-menu`, 1 of 3 |
 
-## Waiting for the owner
+## Owner approval
 
-- Visual approval of the 27 paintings, the 20 frames, and the Movanic Deva and Axiomite portraits. The before-and-after sheets
-  are kept outside the repository, in the private `summon-portraits/owner-packet` folder.
-- Merge and release.
+The owner approved the merge and release on 2026-12-24, after receiving the before-and-after sheets of the 27 paintings, the
+20 frames, and the Movanic Deva and Axiomite portraits. The sheets are kept outside the repository, in the private
+`summon-portraits/owner-packet` folder.
