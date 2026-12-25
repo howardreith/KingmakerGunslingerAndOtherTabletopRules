@@ -1,0 +1,142 @@
+{
+  "name": "summon-portraits-native",
+  "description": "What the turn-based tracker really shows for each native creature the summon menus add, read from the visible slot bound to that exact unit while it waits and on its own turn. Movanic Deva comes first, from Summon Monster VIII, IX and a class projection, beside a plain copy of the same blueprint that no spell summoned. The last launch is the control: the game's own Summon Monster spells, a scroll, Summon Elemental, Triton Portal and a portrait set on the unit all keep the game's picture beside one of ours.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "portraits-movanic",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "portraits-movanic",
+            "match": "summonPortraits",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "casts": "movanic8=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e,movanic9=a2c344e3d8e2406ba61888c08f71a22f>afe56099ff6046b40a359b7562c0424e,movanicTactician=ac592b4fc853518a9bf6eb5f9662bb2f>afe56099ff6046b40a359b7562c0424e",
+              "tier": "9",
+              "spawns": "movanicPlain=afe56099ff6046b40a359b7562c0424e,axiomitePlain=5adafaa653dc4de40b3ac73fa002a2ec",
+              "dismiss": "movanic8",
+              "shows": "movanic8=KMG_SummonPortrait_movanic-deva,movanic9=KMG_SummonPortrait_movanic-deva,movanicTactician=KMG_SummonPortrait_movanic-deva,movanicPlain=EquipIcon_Head,axiomitePlain=Mite",
+              "registry": "yes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "portraits-native-a",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "portraits-native-a",
+            "match": "summonPortraits",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "casts": "soulEater=a7f6bc14c684421c9e881a7b6f757f0d>1832be68f9814254dbbdab6df7fd5d0b,frostGiant=2d7ae7107cd4403fa328b3b2a3a75989>590cd3d5e76fdc649a5f97bc984cd3c4,redcap=0036dce5aac1431593832e7e45df0e00>af8bcff074b93c84b97938e486184222,axiomite=2b2482ec87264320869aced047645321>5adafaa653dc4de40b3ac73fa002a2ec,bogeyman=8ac7546c513a417db1b03a3a9524ed9a>4f04734e4ad930e438eec3182dfd95fe,astral=b338704e3f0f4ec3ad1928664c25fb84>2814e9aa55e34dda8f3322d84a5fe5e2,trumpet=b94fadda3c9449bdb39585a1f5567425>b6359294f13a4adab626d14c5ededd50,movanic=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e",
+              "tier": "9",
+              "shows": "soulEater=SoulEater,frostGiant=FrostGiant,redcap=Redcap,axiomite=KMG_SummonPortrait_axiomite,bogeyman=Bogeyman,astral=KMG_SummonPortrait_astral-deva,trumpet=KMG_SummonPortrait_trumpet-archon,movanic=KMG_SummonPortrait_movanic-deva"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "portraits-native-b",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "portraits-native-b",
+            "match": "summonPortraits",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "casts": "thanadaemon=9a5a4002aba04eec8df7904464471890>e287515e761bb1a48a61e1bbcb3527b1,mite=a274c1f96fee44668504b0d4484c8d57>0c433dcdefcaaeb4db78b07c3ebf4c94,manticore=cc495f34c8a14e68824b808bd4360314>7b7701ffc8f335a47a9ed97516531b71,nereid=cd906413987c452e98dcb996fc0ff0b1>1618961b217a446459c6a91481065d2c,hamadryad=022820de9fe846099b84e74f65bb98e6>32a7776fb5bb9fa408b97757c04d4247",
+              "tier": "9",
+              "shows": "thanadaemon=Thanadaemon,mite=Mite,manticore=Manticore,nereid=Nereid,hamadryad=Dryad"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "portraits-original",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "portraits-original",
+            "match": "summonPortraits",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "casts": "movanicOriginal=eb6df7ddfc0669d4fb3fc9af4bd34bca>afe56099ff6046b40a359b7562c0424e,movanicScroll=scroll:eb6df7ddfc0669d4fb3fc9af4bd34bca>afe56099ff6046b40a359b7562c0424e,axiomiteOriginal=02de4dd8add69aa42a3d1330b573e2ab>5adafaa653dc4de40b3ac73fa002a2ec,movanicChosen=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e,summonElemental=107788f47c4481f4db6da06498b28270>56372b0a2749c224392a5ee74105c534,tritonPortal=e116e1e0a17a4aceb001000000000025>56372b0a2749c224392a5ee74105c534,movanicOurs=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e,axiomiteChosen=2b2482ec87264320869aced047645321>5adafaa653dc4de40b3ac73fa002a2ec",
+              "tier": "9",
+              "override": "movanicChosen=590cd3d5e76fdc649a5f97bc984cd3c4,axiomiteChosen=0c433dcdefcaaeb4db78b07c3ebf4c94",
+              "shows": "movanicOriginal=EquipIcon_Head,movanicScroll=EquipIcon_Head,axiomiteOriginal=Mite,movanicChosen=FrostGiant,summonElemental=own,tritonPortal=own,movanicOurs=KMG_SummonPortrait_movanic-deva,axiomiteChosen=Mite"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

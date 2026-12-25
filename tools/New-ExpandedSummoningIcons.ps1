@@ -168,6 +168,35 @@ $editedSources = @{
     # remaining procedural busts the owner named; approval remains pending.
     'pony' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/pony/pony.png'; size = 1254 }
     'cyclops' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/cyclops/cyclops.png'; size = 1254 }
+    # Summon portrait repair: supplied painted replacements for the 27 remaining
+    # procedural renders. Development review only; owner acceptance is pending.
+    'ape' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/ape/ape.png'; size = 1254 }
+    'dire-ape' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/dire-ape/dire-ape.png'; size = 1254 }
+    'dire-crocodile' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/dire-crocodile/dire-crocodile.png'; size = 1254 }
+    'dust-mephit' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/dust-mephit/dust-mephit.png'; size = 1254 }
+    'fire-beetle' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/fire-beetle/fire-beetle.png'; size = 1254 }
+    'giant-ant-drone' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/giant-ant-drone/giant-ant-drone.png'; size = 1254 }
+    'giant-ant-soldier' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/giant-ant-soldier/giant-ant-soldier.png'; size = 1254 }
+    'giant-ant-worker' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/giant-ant-worker/giant-ant-worker.png'; size = 1254 }
+    'giant-crab' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/giant-crab/giant-crab.png'; size = 1254 }
+    'giant-flytrap' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/giant-flytrap/giant-flytrap.png'; size = 1254 }
+    'giant-scorpion' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/giant-scorpion/giant-scorpion.png'; size = 1254 }
+    'giant-stag-beetle' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/giant-stag-beetle/giant-stag-beetle.png'; size = 1254 }
+    'girallon' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/girallon/girallon.png'; size = 1254 }
+    'glabrezu' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/glabrezu/glabrezu.png'; size = 1254 }
+    'ice-mephit' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/ice-mephit/ice-mephit.png'; size = 1254 }
+    'magma-mephit' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/magma-mephit/magma-mephit.png'; size = 1254 }
+    'nalfeshnee' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/nalfeshnee/nalfeshnee.png'; size = 1254 }
+    'ooze-mephit' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/ooze-mephit/ooze-mephit.png'; size = 1254 }
+    'owlbear' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/owlbear/owlbear.png'; size = 1254 }
+    'purple-worm' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/purple-worm/purple-worm.png'; size = 1254 }
+    'salt-mephit' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/salt-mephit/salt-mephit.png'; size = 1254 }
+    'shadow-mastiff' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/shadow-mastiff/shadow-mastiff.png'; size = 1254 }
+    'shambling-mound' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/shambling-mound/shambling-mound.png'; size = 1254 }
+    'steam-mephit' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/steam-mephit/steam-mephit.png'; size = 1254 }
+    'tiger' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/tiger/tiger.png'; size = 1254 }
+    'vrock' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/vrock/vrock.png'; size = 1254 }
+    'xill' = @{ path = 'assets-source/original-icons/expanded-summoning/edits/xill/xill.png'; size = 1254 }
 }
 
 if (-not $VerifyOnly -and -not (Test-Path -LiteralPath $outputRoot)) {
@@ -273,7 +302,7 @@ if (@(Compare-Object $expectedOutputs $actualOutputs).Count -ne 0) {
 }
 
 $provenance = [ordered]@{
-    schemaVersion = 1; provenance = 'Project-owned original artwork: 77 AI-assisted roster-mission concepts, Phase 1 procedural Blender additions, Phase 2 original creature/action paintings, and Sprint 24 original theropod paintings; no copied game or third-party pixels.'
+    schemaVersion = 1; provenance = 'Project-owned original artwork: 77 AI-assisted roster-mission concepts, Phase 1 procedural Blender additions (all since replaced in production by original paintings recorded per row, their renders preserved under sources/), Phase 2 original creature/action paintings, and Sprint 24 original theropod paintings; no copied game or third-party pixels.'
     generator = 'tools/New-ExpandedSummoningIcons.ps1'; count = $icons.Count; icons = $provenanceRows
 }
 $runtime = [ordered]@{
@@ -292,9 +321,36 @@ if (-not $VerifyOnly) {
         @($checkedRuntime.icons).Count -ne $icons.Count) {
         throw 'Runtime manifest concept count is stale.'
     }
+    if (@($checkedRuntime.icons.key | Sort-Object -Unique).Count -ne $icons.Count) {
+        throw 'Runtime manifest repeats a concept and so lacks another.'
+    }
     foreach ($row in $checkedRuntime.icons) {
         $match = @($runtimeRows | Where-Object key -eq $row.key)
         if ($match.Count -ne 1 -or $match[0].sha256 -ne $row.sha256) { throw "Runtime manifest is stale for $($row.key)." }
+    }
+    # A selected export keeps the other rows as they were recorded, so a row
+    # exported before its blueprints were registered stays without consumers.
+    # Nalfeshnee shipped that way. Compare every recorded authoring row with
+    # the row the current sources and the active ledger require.
+    $checkedProvenance = Get-Content -LiteralPath $provenancePath -Raw | ConvertFrom-Json
+    if ($checkedProvenance.count -ne $icons.Count -or
+        @($checkedProvenance.icons).Count -ne $icons.Count) {
+        throw 'Authoring manifest concept count is stale.'
+    }
+    foreach ($row in $provenanceRows) {
+        $match = @($checkedProvenance.icons | Where-Object key -eq $row.key)
+        if ($match.Count -ne 1) { throw "Authoring manifest lacks one row for $($row.key)." }
+        foreach ($field in @('sourceFile', 'sourceSha256', 'originalSourceFile', 'originalSourceSha256',
+            'productionFile', 'outputSha256', 'scope')) {
+            if ([string]$match[0].$field -cne [string]$row.$field) {
+                throw "Authoring manifest is stale for $($row.key): $field."
+            }
+        }
+        $required = @(Get-Consumers ([string]$row.key) $blueprints)
+        $recorded = @($match[0].blueprintSymbols)
+        if (($recorded -join "`n") -cne ($required -join "`n")) {
+            throw "Authoring manifest consumers are stale for $($row.key): $($recorded.Count) recorded, $($required.Count) required."
+        }
     }
 }
 

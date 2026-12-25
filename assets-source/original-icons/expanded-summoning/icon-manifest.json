@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "provenance": "Project-owned original artwork: 77 AI-assisted roster-mission concepts, Phase 1 procedural Blender additions, Phase 2 original creature/action paintings, and Sprint 24 original theropod paintings; no copied game or third-party pixels.",
+  "provenance": "Project-owned original artwork: 77 AI-assisted roster-mission concepts, Phase 1 procedural Blender additions (all since replaced in production by original paintings recorded per row, their renders preserved under sources/), Phase 2 original creature/action paintings, and Sprint 24 original theropod paintings; no copied game or third-party pixels.",
   "generator": "tools/New-ExpandedSummoningIcons.ps1",
   "count": 148,
   "icons": [
@@ -372,10 +372,10 @@
     {
       "key": "dire-crocodile",
       "displayName": "Dire Crocodile",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/dire-crocodile.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/dire-crocodile/dire-crocodile.png",
       "productionFile": "assets/game/icons/expanded-summoning/dire-crocodile.png",
-      "sourceSha256": "bb5f282d769cdc7e1be047ba7d2161529f52443abc0550d1f8d1d37aacd6ffa2",
-      "outputSha256": "77a7395a6fe17e1528b8a8778fa28f77f1c02bb1ad50ab92888688625666116b",
+      "sourceSha256": "7121758f7b07ae9cc533298c178c89d6d49b6e30a03307c15887a2eac1487be6",
+      "outputSha256": "e1ef38f060dfd3e59081e5573f017582b41ff584e8f2b6f9f62a81ba9f2fea8f",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -394,7 +394,9 @@
         "KMG.Summoning.Ability.SNA.Tier8.DireCrocodile.OneD3",
         "KMG.Summoning.Ability.SNA.Tier9.DireCrocodile.OneD4PlusOne",
         "KMG.Summoning.Unit.DireCrocodile"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/dire-crocodile.png",
+      "originalSourceSha256": "bb5f282d769cdc7e1be047ba7d2161529f52443abc0550d1f8d1d37aacd6ffa2"
     },
     {
       "key": "cyclops",
@@ -743,10 +745,10 @@
     {
       "key": "dust-mephit",
       "displayName": "Dust Mephit",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/dust-mephit.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/dust-mephit/dust-mephit.png",
       "productionFile": "assets/game/icons/expanded-summoning/dust-mephit.png",
-      "sourceSha256": "071e792bd033d98f82e02fe7a23b33314257fe6f6a2b804c1eb94bec67c70568",
-      "outputSha256": "805eba6909b5ab087a39a027548058caba8a9a0a2dc3444cdbff975a5413f38b",
+      "sourceSha256": "3c327c732472fe676b92e99d42aff2486bc399885ba6acca19c46d49a7188442",
+      "outputSha256": "485f3012dffa066390e8061b645b077c45379ad8d94dbe82b8abb7c6c9f06fcd",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -765,7 +767,9 @@
         "KMG.Summoning.Ability.SNA.Tier8.DustMephit.OneD4PlusOne",
         "KMG.Summoning.Ability.SNA.Tier9.DustMephit.OneD4PlusOne",
         "KMG.Summoning.Unit.DustMephit"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/dust-mephit.png",
+      "originalSourceSha256": "071e792bd033d98f82e02fe7a23b33314257fe6f6a2b804c1eb94bec67c70568"
     },
     {
       "key": "eagle",
@@ -974,10 +978,10 @@
     {
       "key": "fire-beetle",
       "displayName": "Fire Beetle",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/fire-beetle.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/fire-beetle/fire-beetle.png",
       "productionFile": "assets/game/icons/expanded-summoning/fire-beetle.png",
-      "sourceSha256": "2ab817dd53e02e0eec2e0e10f2ae92896fe71f192004adbb97ebe0d949f1e532",
-      "outputSha256": "8cf768ad12c58ad863cce3de5fd78bfb6ef3565a01b54a46d367006d77265fc5",
+      "sourceSha256": "f756793809d99633309a133b1e151fc12d58ccb3a69afb3d9624964a18977af6",
+      "outputSha256": "37d5c649ead1ea6d1949268330ef78e07a5cdc1a14f1292ef4dff0044ec6cbc7",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -1021,7 +1025,9 @@
         "KMG.Summoning.Ability.SNA.Tier9.FireBeetle.OneD4PlusOne",
         "KMG.Summoning.Natural.FireBeetle.UnitType",
         "KMG.Summoning.Unit.FireBeetle"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/fire-beetle.png",
+      "originalSourceSha256": "2ab817dd53e02e0eec2e0e10f2ae92896fe71f192004adbb97ebe0d949f1e532"
     },
     {
       "key": "fire-mephit",
@@ -1088,10 +1094,10 @@
     {
       "key": "giant-ant-soldier",
       "displayName": "Giant Ant (Soldier)",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-ant-soldier.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/giant-ant-soldier/giant-ant-soldier.png",
       "productionFile": "assets/game/icons/expanded-summoning/giant-ant-soldier.png",
-      "sourceSha256": "6e4ed05b84040b7fae49c9e141b2a1875eb86105e94270367dcd8fa18668039b",
-      "outputSha256": "7a8c26c35d1dd6394f59d53cf29e605d4af808df25d3355a66e0e8d380a08870",
+      "sourceSha256": "494130dbf3488e34c455ce1fb23e2c617b5298c22f3e05d0e87496ab6087ae05",
+      "outputSha256": "3cfd3351e426a980328b18658fbe37f2ab6b5b7ffe59a1ec53f271dceb4674d3",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -1126,15 +1132,17 @@
         "KMG.Summoning.Ability.SNA.Tier8.GiantAntSoldier.OneD4PlusOne",
         "KMG.Summoning.Ability.SNA.Tier9.GiantAntSoldier.OneD4PlusOne",
         "KMG.Summoning.Unit.GiantAntSoldier"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-ant-soldier.png",
+      "originalSourceSha256": "6e4ed05b84040b7fae49c9e141b2a1875eb86105e94270367dcd8fa18668039b"
     },
     {
       "key": "giant-ant-worker",
       "displayName": "Giant Ant (Worker)",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-ant-worker.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/giant-ant-worker/giant-ant-worker.png",
       "productionFile": "assets/game/icons/expanded-summoning/giant-ant-worker.png",
-      "sourceSha256": "0a6930b44a628e66c39002cc61a1a1ac64fe920f597b60bf808e374b4e47c565",
-      "outputSha256": "2d37bc50cd2fcb19f2701d54704929c7d013026ed050f33e16271f084a81bf86",
+      "sourceSha256": "de5ac3dda67462cd34ba5b460adf3b18596840dd4e5b6766f2d9e7ad31f11ea7",
+      "outputSha256": "177a44274616794a5539a7c88cbda756b13e9624566ff6a9a09f625e06dd57a8",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -1173,7 +1181,9 @@
         "KMG.Summoning.Ability.SNA.Tier8.GiantAntWorker.OneD4PlusOne",
         "KMG.Summoning.Ability.SNA.Tier9.GiantAntWorker.OneD4PlusOne",
         "KMG.Summoning.Unit.GiantAntWorker"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-ant-worker.png",
+      "originalSourceSha256": "0a6930b44a628e66c39002cc61a1a1ac64fe920f597b60bf808e374b4e47c565"
     },
     {
       "key": "giant-centipede",
@@ -1226,10 +1236,10 @@
     {
       "key": "giant-flytrap",
       "displayName": "Giant Flytrap",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-flytrap.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/giant-flytrap/giant-flytrap.png",
       "productionFile": "assets/game/icons/expanded-summoning/giant-flytrap.png",
-      "sourceSha256": "fe7d7b87439ee240cee49108422d0f038cf8f149ccb5884e72f9273c3481b992",
-      "outputSha256": "ac8efbf7cc54e781589b87b06f0dadff3082ab7d245709d6a36afbfa1d5e248c",
+      "sourceSha256": "fbbe40291fb8cd79f9a399cb6597604c58ac58097733fb6cfcdb55f09dc92842",
+      "outputSha256": "0683621dc2f37224a4812bf6e13ad40ef93cbf39d98f2c5b4a2bffb3994a2039",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -1239,7 +1249,9 @@
         "KMG.Summoning.Ability.SNA.Tier8.GiantFlytrap.OneD3",
         "KMG.Summoning.Ability.SNA.Tier9.GiantFlytrap.OneD4PlusOne",
         "KMG.Summoning.Unit.GiantFlytrap"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-flytrap.png",
+      "originalSourceSha256": "fe7d7b87439ee240cee49108422d0f038cf8f149ccb5884e72f9273c3481b992"
     },
     {
       "key": "giant-frog",
@@ -1772,10 +1784,10 @@
     {
       "key": "ice-mephit",
       "displayName": "Ice Mephit",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/ice-mephit.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/ice-mephit/ice-mephit.png",
       "productionFile": "assets/game/icons/expanded-summoning/ice-mephit.png",
-      "sourceSha256": "6bdbac4ab7d7f3693830c3d7194424a83e487536f5f7427ef6bdbd1d55a2a3b7",
-      "outputSha256": "075d04d41a82300aa25b2bb00b256fd99ba0e6c3f0f588f28ebf2240b2bc7037",
+      "sourceSha256": "4b7abe16f1341d3b591c41d03b741193af52f2109aa739cb363f389e89c20204",
+      "outputSha256": "ecfb598f3e118e507709c4dba1d8515df1bac2654d263c34c86ddc85b626af4f",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -1794,7 +1806,9 @@
         "KMG.Summoning.Ability.SNA.Tier8.IceMephit.OneD4PlusOne",
         "KMG.Summoning.Ability.SNA.Tier9.IceMephit.OneD4PlusOne",
         "KMG.Summoning.Unit.IceMephit"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/ice-mephit.png",
+      "originalSourceSha256": "6bdbac4ab7d7f3693830c3d7194424a83e487536f5f7427ef6bdbd1d55a2a3b7"
     },
     {
       "key": "invisible-stalker",
@@ -2022,10 +2036,10 @@
     {
       "key": "magma-mephit",
       "displayName": "Magma Mephit",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/magma-mephit.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/magma-mephit/magma-mephit.png",
       "productionFile": "assets/game/icons/expanded-summoning/magma-mephit.png",
-      "sourceSha256": "7cf3e8be22320ef75961b3888a2184234372dc657f2ddb8235f48e6fd5bb443e",
-      "outputSha256": "b9bf70f00c90ca5f21a83dffa9d0a31aba2d21889f44109be6197927f027d10a",
+      "sourceSha256": "1cc99898c5ff6229f5790de954d14007df71ccd9d84211e5f2bf5ed6ec471542",
+      "outputSha256": "84228696f0a08ebcfa67d3214baf83f6d508dd2cd34ff65082468e7d9f5c6117",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -2044,7 +2058,9 @@
         "KMG.Summoning.Ability.SNA.Tier8.MagmaMephit.OneD4PlusOne",
         "KMG.Summoning.Ability.SNA.Tier9.MagmaMephit.OneD4PlusOne",
         "KMG.Summoning.Unit.MagmaMephit"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/magma-mephit.png",
+      "originalSourceSha256": "7cf3e8be22320ef75961b3888a2184234372dc657f2ddb8235f48e6fd5bb443e"
     },
     {
       "key": "manticore",
@@ -2293,10 +2309,10 @@
     {
       "key": "ooze-mephit",
       "displayName": "Ooze Mephit",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/ooze-mephit.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/ooze-mephit/ooze-mephit.png",
       "productionFile": "assets/game/icons/expanded-summoning/ooze-mephit.png",
-      "sourceSha256": "5d4973f9841f54d5e57c5a4e3c9bd4ef91dabcf66d6f92a1d9994c1ac584b757",
-      "outputSha256": "05b85958c8cf46930a65d79ba0cd406d2a851906536d7b2ac318fb7ebe0272f6",
+      "sourceSha256": "1fe82263626dadb9584848d6ec65241ac8804a55ea2a0aba7546e25242d670c3",
+      "outputSha256": "3c3d10051fcf72b2763e223722f1154db11bfa83376bb696da9b602c8c9eae95",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -2315,15 +2331,17 @@
         "KMG.Summoning.Ability.SNA.Tier8.OozeMephit.OneD4PlusOne",
         "KMG.Summoning.Ability.SNA.Tier9.OozeMephit.OneD4PlusOne",
         "KMG.Summoning.Unit.OozeMephit"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/ooze-mephit.png",
+      "originalSourceSha256": "5d4973f9841f54d5e57c5a4e3c9bd4ef91dabcf66d6f92a1d9994c1ac584b757"
     },
     {
       "key": "owlbear",
       "displayName": "Owlbear",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/owlbear.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/owlbear/owlbear.png",
       "productionFile": "assets/game/icons/expanded-summoning/owlbear.png",
-      "sourceSha256": "bc10b793b333b31979cf9a9f782681a27920e036301b7f353093f0ee6cda814d",
-      "outputSha256": "3b43da63e97f4f57c1987fe8fea1ffcaecfa78f1068b04caa63c637d6cdbe699",
+      "sourceSha256": "b8ff9ecd728234c751faa1a5a542f9829626fde1b10ff93f6c0cbe20eb997a4c",
+      "outputSha256": "a7eb5b610e790376396c2cf7dae32c5cf808d2950736db83dfd56cf9e2b7c4b5",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -2336,7 +2354,9 @@
         "KMG.Summoning.Ability.SNA.Tier8.Owlbear.OneD4PlusOne",
         "KMG.Summoning.Ability.SNA.Tier9.Owlbear.OneD4PlusOne",
         "KMG.Summoning.Unit.Owlbear"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/owlbear.png",
+      "originalSourceSha256": "bc10b793b333b31979cf9a9f782681a27920e036301b7f353093f0ee6cda814d"
     },
     {
       "key": "pixie",
@@ -2500,10 +2520,10 @@
     {
       "key": "purple-worm",
       "displayName": "Purple Worm",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/purple-worm.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/purple-worm/purple-worm.png",
       "productionFile": "assets/game/icons/expanded-summoning/purple-worm.png",
-      "sourceSha256": "4bff30711f698099d91bcac9ea4ae00f7bb3d9c49e8c98898c45dc0b99bbd61a",
-      "outputSha256": "cb235f3f9fbb4e865b17982abad1df6faad5c0a7ce884e130027430763f8e20d",
+      "sourceSha256": "cfad7a39936200b0149734c72cf36339699ce8137b2518d4245900bb64387689",
+      "outputSha256": "190907bf65ea3a3b487ecaf7a21e0fc27d5064e7db7896c0c8f28f257fcd8ad1",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -2512,7 +2532,9 @@
         "KMG.Summoning.Ability.SNA.Tier8.PurpleWorm.One",
         "KMG.Summoning.Ability.SNA.Tier9.PurpleWorm.OneD3",
         "KMG.Summoning.Unit.PurpleWorm"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/purple-worm.png",
+      "originalSourceSha256": "4bff30711f698099d91bcac9ea4ae00f7bb3d9c49e8c98898c45dc0b99bbd61a"
     },
     {
       "key": "redcap",
@@ -2637,10 +2659,10 @@
     {
       "key": "salt-mephit",
       "displayName": "Salt Mephit",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/salt-mephit.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/salt-mephit/salt-mephit.png",
       "productionFile": "assets/game/icons/expanded-summoning/salt-mephit.png",
-      "sourceSha256": "3085dcced753ad948881b5cdb34fd0b5c711e29146c4d4801e1a328f021d94f8",
-      "outputSha256": "06dd69fadd0baf907e5d3084fb5d2ed20874902a00a5b17fb9c81ce2f1b6f778",
+      "sourceSha256": "2cea8afcca4cab152504e47ece361fc2b579fce15825c7cc8283bacb0fd485b2",
+      "outputSha256": "b92a6fab714ce837071579f6328484e96268c333b89cd28dcd43567126f1cc7c",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -2659,7 +2681,9 @@
         "KMG.Summoning.Ability.SNA.Tier8.SaltMephit.OneD4PlusOne",
         "KMG.Summoning.Ability.SNA.Tier9.SaltMephit.OneD4PlusOne",
         "KMG.Summoning.Unit.SaltMephit"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/salt-mephit.png",
+      "originalSourceSha256": "3085dcced753ad948881b5cdb34fd0b5c711e29146c4d4801e1a328f021d94f8"
     },
     {
       "key": "shadow-demon",
@@ -2683,10 +2707,10 @@
     {
       "key": "shadow-mastiff",
       "displayName": "Shadow Mastiff",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/shadow-mastiff.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/shadow-mastiff/shadow-mastiff.png",
       "productionFile": "assets/game/icons/expanded-summoning/shadow-mastiff.png",
-      "sourceSha256": "2b7560be441c652a4751f34614a86cdb122ab1614782e1554a624fd0e987884c",
-      "outputSha256": "0448be750969434b6766b8767388da80814db2afbe5eadc40607579413489baa",
+      "sourceSha256": "2018922449394fed7155ece3507adec60b9fa21da01b0a4d409d5f71958da0e8",
+      "outputSha256": "febf4c6f2d34ac7fda4295ba6fc0c9d483c643a7542892ff0a83cb48f5c27b38",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -2697,15 +2721,17 @@
         "KMG.Summoning.Ability.SM.Tier8.ShadowMastiff.OneD4PlusOne",
         "KMG.Summoning.Ability.SM.Tier9.ShadowMastiff.OneD4PlusOne",
         "KMG.Summoning.Unit.ShadowMastiff"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/shadow-mastiff.png",
+      "originalSourceSha256": "2b7560be441c652a4751f34614a86cdb122ab1614782e1554a624fd0e987884c"
     },
     {
       "key": "shambling-mound",
       "displayName": "Shambling Mound",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/shambling-mound.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/shambling-mound/shambling-mound.png",
       "productionFile": "assets/game/icons/expanded-summoning/shambling-mound.png",
-      "sourceSha256": "ba02ab5f4c55ee6d59ae01d6f2b6f5485b88ad4b866d577b24341e33cc61d0e2",
-      "outputSha256": "ada7978d2a31da033809a5fb6bd25bc75ea77ee2b9d7712049abca195938ad5d",
+      "sourceSha256": "ae31e385aae5870b6f1875d6f9f27cd45c29ac410a7b5bb85ae4c6c33a0fba94",
+      "outputSha256": "f4dd51bfe69e8ba2a232ee41efa9a094dbf2b7e6764c8647ba9f8786df76a4fd",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -2716,7 +2742,9 @@
         "KMG.Summoning.Ability.SNA.Tier8.ShamblingMound.OneD4PlusOne",
         "KMG.Summoning.Ability.SNA.Tier9.ShamblingMound.OneD4PlusOne",
         "KMG.Summoning.Unit.ShamblingMound"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/shambling-mound.png",
+      "originalSourceSha256": "ba02ab5f4c55ee6d59ae01d6f2b6f5485b88ad4b866d577b24341e33cc61d0e2"
     },
     {
       "key": "small-air-elemental",
@@ -2862,10 +2890,10 @@
     {
       "key": "steam-mephit",
       "displayName": "Steam Mephit",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/steam-mephit.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/steam-mephit/steam-mephit.png",
       "productionFile": "assets/game/icons/expanded-summoning/steam-mephit.png",
-      "sourceSha256": "6635a3013168f41304941fa95b018501a7477c60c1004a0f04b44f165478ccfb",
-      "outputSha256": "10df7e50b2650cc661b5645c43ed28b5850b39dc44ab8590f36951fcd72f51a8",
+      "sourceSha256": "cb91cc997bce2577029c881f553e90a10507df5faf50f3156e8829f981653b4a",
+      "outputSha256": "05f0bd25c3f1e6273489ec72abc16b8692662531964ac9aadc534d705afb562f",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -2884,7 +2912,9 @@
         "KMG.Summoning.Ability.SNA.Tier8.SteamMephit.OneD4PlusOne",
         "KMG.Summoning.Ability.SNA.Tier9.SteamMephit.OneD4PlusOne",
         "KMG.Summoning.Unit.SteamMephit"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/steam-mephit.png",
+      "originalSourceSha256": "6635a3013168f41304941fa95b018501a7477c60c1004a0f04b44f165478ccfb"
     },
     {
       "key": "stirge",
@@ -2947,10 +2977,10 @@
     {
       "key": "tiger",
       "displayName": "Tiger",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/tiger.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/tiger/tiger.png",
       "productionFile": "assets/game/icons/expanded-summoning/tiger.png",
-      "sourceSha256": "5acdef2253aa46565b4588e6134c9893e8ece4b85816827426f1e47769c800b4",
-      "outputSha256": "0c2c7447cf4c8559f5bc2bd0882aac5140b84c75dd2022edb90d2fe87a1c1ae4",
+      "sourceSha256": "a12057c288a7c4f9472a8714e2c350b8121e1b88941b8efde076266456cafe57",
+      "outputSha256": "291b987ce27038179e14ef56615f65ea312d6e81fed8fe708651436a9f381f3e",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -2963,7 +2993,9 @@
         "KMG.Summoning.Ability.SNA.Tier8.Tiger.OneD4PlusOne",
         "KMG.Summoning.Ability.SNA.Tier9.Tiger.OneD4PlusOne",
         "KMG.Summoning.Unit.Tiger"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/tiger.png",
+      "originalSourceSha256": "5acdef2253aa46565b4588e6134c9893e8ece4b85816827426f1e47769c800b4"
     },
     {
       "key": "water-mephit",
@@ -3120,10 +3152,10 @@
     {
       "key": "giant-ant-drone",
       "displayName": "Giant Ant (Drone)",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-ant-drone.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/giant-ant-drone/giant-ant-drone.png",
       "productionFile": "assets/game/icons/expanded-summoning/giant-ant-drone.png",
-      "sourceSha256": "67b0a0ca2b5d48433a9aff553f28e5f40ff0a5f258b3b00253e07ca27f36225f",
-      "outputSha256": "61c529722f74f148920982a1c0258b1d34adcf2b577c4f6316e4b152f3e89b68",
+      "sourceSha256": "11a0ffb4a401bbc5d094e85cc8b36fe3aba6388a6ec62f82d2bee5c6d08f4b9b",
+      "outputSha256": "b0b5149a65dde16e7e386260fcf4e7d4caef38e72f37e50e740fa4a81c915c5b",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -3154,15 +3186,17 @@
         "KMG.Summoning.Ability.SNA.Tier8.GiantAntDrone.OneD4PlusOne",
         "KMG.Summoning.Ability.SNA.Tier9.GiantAntDrone.OneD4PlusOne",
         "KMG.Summoning.Unit.GiantAntDrone"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-ant-drone.png",
+      "originalSourceSha256": "67b0a0ca2b5d48433a9aff553f28e5f40ff0a5f258b3b00253e07ca27f36225f"
     },
     {
       "key": "giant-stag-beetle",
       "displayName": "Giant Stag Beetle",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-stag-beetle.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/giant-stag-beetle/giant-stag-beetle.png",
       "productionFile": "assets/game/icons/expanded-summoning/giant-stag-beetle.png",
-      "sourceSha256": "b961e23aa4a6c8461ae14846c24ae68382221fcb532c98ccfefb1ac4441549eb",
-      "outputSha256": "4e8ff343aefdd5f8ed85830193fe6c4df10dfc2baf91b2087e1726a8d1cf896c",
+      "sourceSha256": "83b3f7f3d8badabe0db1e6b814b1b522747ae18a54f5030dc55d19ca7f1ba613",
+      "outputSha256": "7cd7fe95783f4cb0018053bebcfea0b723863efa38f7b4400501ba32450ee701",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -3176,7 +3210,9 @@
         "KMG.Summoning.Ability.SNA.Tier9.GiantStagBeetle.OneD4PlusOne",
         "KMG.Summoning.Natural.GiantStagBeetle.UnitType",
         "KMG.Summoning.Unit.GiantStagBeetle"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-stag-beetle.png",
+      "originalSourceSha256": "b961e23aa4a6c8461ae14846c24ae68382221fcb532c98ccfefb1ac4441549eb"
     },
     {
       "key": "viper",
@@ -3278,10 +3314,10 @@
     {
       "key": "ape",
       "displayName": "Ape",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/ape.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/ape/ape.png",
       "productionFile": "assets/game/icons/expanded-summoning/ape.png",
-      "sourceSha256": "c5eddea658704dc084b50ecf5e1cc075cb73749755b57531ec7236a8c40d79fb",
-      "outputSha256": "a232e33fb6d1e4918cc805a27a8bd3317af1907757349425c26e69a4adfdf411",
+      "sourceSha256": "3fd58bb97d0964dcc64a22bdfd36fe940d0bc66b54ec4f26c036d63970d2fc9b",
+      "outputSha256": "94582fb39aba798f427f4b66bdc842574af8fc58cc9c923e047eba74a1c2f7cc",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -3317,15 +3353,17 @@
         "KMG.Summoning.Ability.SNA.Tier9.Ape.OneD4PlusOne",
         "KMG.Summoning.Natural.Ape.UnitType",
         "KMG.Summoning.Unit.Ape"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/ape.png",
+      "originalSourceSha256": "c5eddea658704dc084b50ecf5e1cc075cb73749755b57531ec7236a8c40d79fb"
     },
     {
       "key": "dire-ape",
       "displayName": "Dire Ape",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/dire-ape.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/dire-ape/dire-ape.png",
       "productionFile": "assets/game/icons/expanded-summoning/dire-ape.png",
-      "sourceSha256": "f4d50fc0fcdef5e2a1fcc39ab4d53019fa50d317564d62a57c89050b2a51a5c1",
-      "outputSha256": "92ae297cd83269ff5245221d4d35bac33a9ccf3475b956a80684fc81ba4ef407",
+      "sourceSha256": "39d59730d7ddfe65e5cac15379031c746b96291dc4422b3620e8486a52e072ed",
+      "outputSha256": "ea39747f5572d6f434bfc37014917b8ef9fb07837639716dc9636dbe0800948f",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -3357,15 +3395,17 @@
         "KMG.Summoning.Ability.SNA.Tier9.DireApe.OneD4PlusOne",
         "KMG.Summoning.Natural.DireApe.UnitType",
         "KMG.Summoning.Unit.DireApe"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/dire-ape.png",
+      "originalSourceSha256": "f4d50fc0fcdef5e2a1fcc39ab4d53019fa50d317564d62a57c89050b2a51a5c1"
     },
     {
       "key": "girallon",
       "displayName": "Girallon",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/girallon.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/girallon/girallon.png",
       "productionFile": "assets/game/icons/expanded-summoning/girallon.png",
-      "sourceSha256": "f6c6952c8b60ab0e82def1f953c2167e8f26f7395ea14f6b090d8b1abc264f5d",
-      "outputSha256": "beac44a33d67a741fb2fd79d41ac412313c3fdc4ea687981a80a97d69afa8497",
+      "sourceSha256": "090d823c537936d93d8d0fd92deeba26c8d1787eb5846594559c27c5a4cab22e",
+      "outputSha256": "3cf8f72cf61ff7276e708afa8985016f37608c37514ed2e386ef0247ef38682e",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -3378,15 +3418,17 @@
         "KMG.Summoning.Ability.SNA.Tier9.Girallon.OneD4PlusOne",
         "KMG.Summoning.Natural.Girallon.UnitType",
         "KMG.Summoning.Unit.Girallon"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/girallon.png",
+      "originalSourceSha256": "f6c6952c8b60ab0e82def1f953c2167e8f26f7395ea14f6b090d8b1abc264f5d"
     },
     {
       "key": "xill",
       "displayName": "Xill",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/xill.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/xill/xill.png",
       "productionFile": "assets/game/icons/expanded-summoning/xill.png",
-      "sourceSha256": "0e25949eeb70c1f122e250f0c69a2ba2d1deadc72be89fb049800e6d05f00fb2",
-      "outputSha256": "eb8673752c7e26c914f72412bab480be7b5bf6f68b1bfec3b0d732434cb82e42",
+      "sourceSha256": "3ccda4a7ce587fd8ab26962e9b8c8f172692827d33739a6037ba1a8440d87206",
+      "outputSha256": "0a0015b8e7d9a45de1da77b64eab903f794985a8733bc24eca457cb83239796a",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -3398,15 +3440,17 @@
         "KMG.Summoning.Ability.SM.Tier8.Xill.OneD4PlusOne",
         "KMG.Summoning.Ability.SM.Tier9.Xill.OneD4PlusOne",
         "KMG.Summoning.Unit.Xill"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/xill.png",
+      "originalSourceSha256": "0e25949eeb70c1f122e250f0c69a2ba2d1deadc72be89fb049800e6d05f00fb2"
     },
     {
       "key": "giant-scorpion",
       "displayName": "Giant Scorpion",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-scorpion.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/giant-scorpion/giant-scorpion.png",
       "productionFile": "assets/game/icons/expanded-summoning/giant-scorpion.png",
-      "sourceSha256": "180c34a13ca3a68de4de0d14aaa202e5fa9edb488c6eec85b648c62cb4f59b47",
-      "outputSha256": "91f309af50d8a523cbd194a427695ebf71a406dc2d67a4c60401680bef10ef28",
+      "sourceSha256": "0d9933847c7810e1a7adbdd2d4fb0cd1ca29553ee576a65075d6c7af04cf85a2",
+      "outputSha256": "7584e0d7cc7dc4986a1014c169de520a16ea4e1043216de38809f6b78685663f",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -3438,15 +3482,17 @@
         "KMG.Summoning.Ability.SNA.Tier9.GiantScorpion.OneD4PlusOne",
         "KMG.Summoning.Natural.GiantScorpion.UnitType",
         "KMG.Summoning.Unit.GiantScorpion"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-scorpion.png",
+      "originalSourceSha256": "180c34a13ca3a68de4de0d14aaa202e5fa9edb488c6eec85b648c62cb4f59b47"
     },
     {
       "key": "giant-crab",
       "displayName": "Giant Crab",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-crab.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/giant-crab/giant-crab.png",
       "productionFile": "assets/game/icons/expanded-summoning/giant-crab.png",
-      "sourceSha256": "dc98229c13d06fc62889f935799521f72cd16b84334dc179181094e588dc8cea",
-      "outputSha256": "f5d2496f8b9bb100ffd628ee0eb41f3796898b5cf0025fde57fb200839ca9147",
+      "sourceSha256": "61480db627cca6b41a660ed690a8b5d321ed27a9d95a2b3bd8e989a19638e055",
+      "outputSha256": "1f07b840e7b0cf57d7f70cc7c104bfc88dbec1b763123907486b8d0e409d284f",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -3461,7 +3507,9 @@
         "KMG.Summoning.Ability.SNA.Tier9.GiantCrab.OneD4PlusOne",
         "KMG.Summoning.Natural.GiantCrab.UnitType",
         "KMG.Summoning.Unit.GiantCrab"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/giant-crab.png",
+      "originalSourceSha256": "dc98229c13d06fc62889f935799521f72cd16b84334dc179181094e588dc8cea"
     },
     {
       "key": "deinonychus",
@@ -4040,10 +4088,10 @@
     {
       "key": "vrock",
       "displayName": "Vrock",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/vrock.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/vrock/vrock.png",
       "productionFile": "assets/game/icons/expanded-summoning/vrock.png",
-      "sourceSha256": "83f6ea7aa377eafe4461c64619b909edadf8a1c1934899d340cb1fbdabcbf0eb",
-      "outputSha256": "80ba028c4405dfd2a09f3e5ecaa526cacc17b8c053187462e827b34d82134ed2",
+      "sourceSha256": "048dce54ff872e745857166729269d20899c594d787c8f6764692e66fede663a",
+      "outputSha256": "26c8430ccfad568fa80c094089f6127e478fddd4a7e0305468448e2e6cf8fdc2",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -4053,15 +4101,17 @@
         "KMG.Summoning.Ability.SM.Tier8.Vrock.OneD3",
         "KMG.Summoning.Ability.SM.Tier9.Vrock.OneD4PlusOne",
         "KMG.Summoning.Unit.Vrock"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/vrock.png",
+      "originalSourceSha256": "83f6ea7aa377eafe4461c64619b909edadf8a1c1934899d340cb1fbdabcbf0eb"
     },
     {
       "key": "glabrezu",
       "displayName": "Glabrezu",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/glabrezu.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/glabrezu/glabrezu.png",
       "productionFile": "assets/game/icons/expanded-summoning/glabrezu.png",
-      "sourceSha256": "a1301475f563195849fb686e883503dbd21fe9e22c53757407763ca62563d2ed",
-      "outputSha256": "f69dee9fc9bbd7330e393f8bc2bcb1b5d9416eea67710a40e8476dd4a5b1d71f",
+      "sourceSha256": "e853dc98ae0b920d6f21167d4cb5e4d4fb030c1ffddb3a6d82c6e9e357cf369b",
+      "outputSha256": "791337a3636b80ba36683bd01c2a12d4892c84292c40fcb30fd7d20e0c4ee0a9",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
@@ -4069,20 +4119,27 @@
       "blueprintSymbols": [
         "KMG.Summoning.Ability.SM.Tier9.Glabrezu.One",
         "KMG.Summoning.Unit.Glabrezu"
-      ]
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/glabrezu.png",
+      "originalSourceSha256": "a1301475f563195849fb686e883503dbd21fe9e22c53757407763ca62563d2ed"
     },
     {
       "key": "nalfeshnee",
       "displayName": "Nalfeshnee",
-      "sourceFile": "assets-source/original-icons/expanded-summoning/sources/nalfeshnee.png",
+      "sourceFile": "assets-source/original-icons/expanded-summoning/edits/nalfeshnee/nalfeshnee.png",
       "productionFile": "assets/game/icons/expanded-summoning/nalfeshnee.png",
-      "sourceSha256": "487b96fb88f360ad06a506cc7b145215c58c98cb0ae8efb138cb744943290fa8",
-      "outputSha256": "e7dbde2cf744d56b265a0ae79b286843ef8f2a2c555917eb01dba5dda1aed73a",
+      "sourceSha256": "3cc2649c7d65fdc0340e01bbee5c960eab429a0bd1d38d256f607cc6a723c498",
+      "outputSha256": "e79d6f2926c8e336d13ce8dce900c5b92bc9e992a18ab755cf13e075009aa9c8",
       "width": 128,
       "height": 128,
       "format": "RGBA PNG",
       "scope": "kmg-catalog",
-      "blueprintSymbols": []
+      "blueprintSymbols": [
+        "KMG.Summoning.Ability.SM.Tier9.Nalfeshnee.One",
+        "KMG.Summoning.Unit.Nalfeshnee"
+      ],
+      "originalSourceFile": "assets-source/original-icons/expanded-summoning/sources/nalfeshnee.png",
+      "originalSourceSha256": "487b96fb88f360ad06a506cc7b145215c58c98cb0ae8efb138cb744943290fa8"
     },
     {
       "key": "ice-devil",

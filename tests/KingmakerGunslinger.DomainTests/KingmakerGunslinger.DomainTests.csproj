@@ -50,6 +50,7 @@
     <Compile Include="SummonPlaytestR1Tests.cs" />
     <Compile Include="SummonPlaytestR2Tests.cs" />
     <Compile Include="SummonPlaytestR3Tests.cs" />
+    <Compile Include="SummonPortraitsTests.cs" />
     <Compile Include="SummonPlaytestR4Tests.cs" />
     <Compile Include="SummonPlaytestR5Tests.cs" />
     <Compile Include="MastodonTrampleAiTests.cs" />
@@ -66,6 +67,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\InfernalRules35Policy.cs"><Link>Summoning\InfernalRules35Policy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\SummonActionTimingPolicy.cs"><Link>Summoning\SummonActionTimingPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\SummonPortraitPolicy.cs"><Link>Summoning\SummonPortraitPolicy.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Summoning\SummonTrackerPortraitPolicy.cs"><Link>Summoning\SummonTrackerPortraitPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\SummonActionTooltipPolicy.cs"><Link>Summoning\SummonActionTooltipPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\MephitBreathPolicy.cs"><Link>Summoning\MephitBreathPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\SummonPlaytestR5Policy.cs"><Link>Summoning\SummonPlaytestR5Policy.cs</Link></Compile>

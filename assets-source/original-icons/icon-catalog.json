@@ -96,8 +96,8 @@
     },
     {
       "path": "assets-source/original-icons/expanded-summoning/icon-manifest.json",
-      "sha256": "ca33775e90addf129437df2f7448b8643ab19e3f5f7036fcb3224b37436003fa",
-      "scope": "Preserved all earlier concepts and pixels; Sprint 37 appended the original Vrock source/export with its exact hidden unit and three route consumers, Sprint 38 appended the original Glabrezu source/export with its exact hidden unit and single Summon Monster IX route consumer, and Sprint 39 appends the original Nalfeshnee source/export the same way, with its own exact hidden unit and single Summon Monster IX route consumer, all through the delegated summoning manifest. All three are Blender 4.5 procedural renders from the repository's own renderer, the established path for a session without image generation, not placeholders. Technical native presentation remains separately recorded; no owner aesthetic approval claimed."
+      "sha256": "c826da079dee681f5b4b9fe51cad1da8188d51ec9ace55bdc640c597e4f11e5a",
+      "scope": "Preserved all earlier concepts and pixels; Sprint 37 appended the original Vrock source/export with its exact hidden unit and three route consumers, Sprint 38 appended the original Glabrezu source/export with its exact hidden unit and single Summon Monster IX route consumer, and Sprint 39 appends the original Nalfeshnee source/export the same way, with its own exact hidden unit and single Summon Monster IX route consumer, all through the delegated summoning manifest. All three are Blender 4.5 procedural renders from the repository's own renderer, the established path for a session without image generation, not placeholders. Technical native presentation remains separately recorded; no owner aesthetic approval claimed. The summon portrait repair replaces the 27 remaining procedural renders with supplied paintings and records Nalfeshnee's two consumers; every other pixel and consumer is preserved, and owner acceptance of the 27 is pending."
     },
     {
       "path": "assets-source/original-icons/cord-of-stubborn-resolve/cord-of-stubborn-resolve-assets.json",
@@ -473,8 +473,8 @@
     },
     {
       "path": "assets/game/icons/expanded-summoning/owlbear.png",
-      "sha256": "3b43da63e97f4f57c1987fe8fea1ffcaecfa78f1068b04caa63c637d6cdbe699",
-      "reason": "Project-owned Blender render added by Expanded Summoning Phase 1 Sprint 3; internally reviewed, HumanReview NOT_PERFORMED_NONBLOCKING. Protection is not fresh visual approval."
+      "sha256": "a7eb5b610e790376396c2cf7dae32c5cf808d2950736db83dfd56cf9e2b7c4b5",
+      "reason": "Owner-requested summon portrait repair: supplied painted replacement for the procedural render, previous sha256 3b43da63e97f4f57c1987fe8fea1ffcaecfa78f1068b04caa63c637d6cdbe699; admitted for development review, not owner-approved. Original source retained; all consumers share one concept."
     },
     {
       "path": "assets/game/icons/expanded-summoning/cyclops.png",
@@ -713,53 +713,53 @@
     },
     {
       "path": "assets/game/icons/expanded-summoning/shambling-mound.png",
-      "sha256": "ada7978d2a31da033809a5fb6bd25bc75ea77ee2b9d7712049abca195938ad5d",
-      "reason": "Project-owned Blender render added by Expanded Summoning Phase 1 Sprint 4; internally reviewed, HumanReview NOT_PERFORMED_NONBLOCKING. Protection is not fresh visual approval."
+      "sha256": "f4dd51bfe69e8ba2a232ee41efa9a094dbf2b7e6764c8647ba9f8786df76a4fd",
+      "reason": "Owner-requested summon portrait repair: supplied painted replacement for the procedural render, previous sha256 ada7978d2a31da033809a5fb6bd25bc75ea77ee2b9d7712049abca195938ad5d; admitted for development review, not owner-approved. Original source retained; all consumers share one concept."
     },
     {
       "path": "assets/game/icons/expanded-summoning/giant-flytrap.png",
-      "sha256": "ac8efbf7cc54e781589b87b06f0dadff3082ab7d245709d6a36afbfa1d5e248c",
-      "reason": "Project-owned Blender render added by Expanded Summoning Phase 1 Sprint 4; internally reviewed, HumanReview NOT_PERFORMED_NONBLOCKING. Protection is not fresh visual approval."
+      "sha256": "0683621dc2f37224a4812bf6e13ad40ef93cbf39d98f2c5b4a2bffb3994a2039",
+      "reason": "Owner-requested summon portrait repair: supplied painted replacement for the procedural render, previous sha256 ac8efbf7cc54e781589b87b06f0dadff3082ab7d245709d6a36afbfa1d5e248c; admitted for development review, not owner-approved. Original source retained; all consumers share one concept."
     },
     {
       "path": "assets/game/icons/expanded-summoning/purple-worm.png",
-      "sha256": "cb235f3f9fbb4e865b17982abad1df6faad5c0a7ce884e130027430763f8e20d",
-      "reason": "Project-owned Blender render added by Expanded Summoning Phase 1 Sprint 4; internally reviewed, HumanReview NOT_PERFORMED_NONBLOCKING. Protection is not fresh visual approval."
+      "sha256": "190907bf65ea3a3b487ecaf7a21e0fc27d5064e7db7896c0c8f28f257fcd8ad1",
+      "reason": "Owner-requested summon portrait repair: supplied painted replacement for the procedural render, previous sha256 cb235f3f9fbb4e865b17982abad1df6faad5c0a7ce884e130027430763f8e20d; admitted for development review, not owner-approved. Original source retained; all consumers share one concept."
     },
     {
       "path": "assets/game/icons/expanded-summoning/dust-mephit.png",
-      "sha256": "805eba6909b5ab087a39a027548058caba8a9a0a2dc3444cdbff975a5413f38b",
-      "reason": "Project-owned Blender render added by Expanded Summoning Phase 1 Sprint 5; internally reviewed, HumanReview NOT_PERFORMED_NONBLOCKING. Protection is not fresh visual approval."
+      "sha256": "485f3012dffa066390e8061b645b077c45379ad8d94dbe82b8abb7c6c9f06fcd",
+      "reason": "Owner-requested summon portrait repair: supplied painted replacement for the procedural render, previous sha256 805eba6909b5ab087a39a027548058caba8a9a0a2dc3444cdbff975a5413f38b; admitted for development review, not owner-approved. Original source retained; all consumers share one concept."
     },
     {
       "path": "assets/game/icons/expanded-summoning/ice-mephit.png",
-      "sha256": "075d04d41a82300aa25b2bb00b256fd99ba0e6c3f0f588f28ebf2240b2bc7037",
-      "reason": "Project-owned Blender render added by Expanded Summoning Phase 1 Sprint 5; internally reviewed, HumanReview NOT_PERFORMED_NONBLOCKING. Protection is not fresh visual approval."
+      "sha256": "ecfb598f3e118e507709c4dba1d8515df1bac2654d263c34c86ddc85b626af4f",
+      "reason": "Owner-requested summon portrait repair: supplied painted replacement for the procedural render, previous sha256 075d04d41a82300aa25b2bb00b256fd99ba0e6c3f0f588f28ebf2240b2bc7037; admitted for development review, not owner-approved. Original source retained; all consumers share one concept."
     },
     {
       "path": "assets/game/icons/expanded-summoning/magma-mephit.png",
-      "sha256": "b9bf70f00c90ca5f21a83dffa9d0a31aba2d21889f44109be6197927f027d10a",
-      "reason": "Project-owned Blender render added by Expanded Summoning Phase 1 Sprint 5; internally reviewed, HumanReview NOT_PERFORMED_NONBLOCKING. Protection is not fresh visual approval."
+      "sha256": "84228696f0a08ebcfa67d3214baf83f6d508dd2cd34ff65082468e7d9f5c6117",
+      "reason": "Owner-requested summon portrait repair: supplied painted replacement for the procedural render, previous sha256 b9bf70f00c90ca5f21a83dffa9d0a31aba2d21889f44109be6197927f027d10a; admitted for development review, not owner-approved. Original source retained; all consumers share one concept."
     },
     {
       "path": "assets/game/icons/expanded-summoning/ooze-mephit.png",
-      "sha256": "05b85958c8cf46930a65d79ba0cd406d2a851906536d7b2ac318fb7ebe0272f6",
-      "reason": "Project-owned Blender render added by Expanded Summoning Phase 1 Sprint 5; internally reviewed, HumanReview NOT_PERFORMED_NONBLOCKING. Protection is not fresh visual approval."
+      "sha256": "3c3d10051fcf72b2763e223722f1154db11bfa83376bb696da9b602c8c9eae95",
+      "reason": "Owner-requested summon portrait repair: supplied painted replacement for the procedural render, previous sha256 05b85958c8cf46930a65d79ba0cd406d2a851906536d7b2ac318fb7ebe0272f6; admitted for development review, not owner-approved. Original source retained; all consumers share one concept."
     },
     {
       "path": "assets/game/icons/expanded-summoning/salt-mephit.png",
-      "sha256": "06dd69fadd0baf907e5d3084fb5d2ed20874902a00a5b17fb9c81ce2f1b6f778",
-      "reason": "Project-owned Blender render added by Expanded Summoning Phase 1 Sprint 5; internally reviewed, HumanReview NOT_PERFORMED_NONBLOCKING. Protection is not fresh visual approval."
+      "sha256": "b92a6fab714ce837071579f6328484e96268c333b89cd28dcd43567126f1cc7c",
+      "reason": "Owner-requested summon portrait repair: supplied painted replacement for the procedural render, previous sha256 06dd69fadd0baf907e5d3084fb5d2ed20874902a00a5b17fb9c81ce2f1b6f778; admitted for development review, not owner-approved. Original source retained; all consumers share one concept."
     },
     {
       "path": "assets/game/icons/expanded-summoning/steam-mephit.png",
-      "sha256": "10df7e50b2650cc661b5645c43ed28b5850b39dc44ab8590f36951fcd72f51a8",
-      "reason": "Project-owned Blender render added by Expanded Summoning Phase 1 Sprint 5; internally reviewed, HumanReview NOT_PERFORMED_NONBLOCKING. Protection is not fresh visual approval."
+      "sha256": "05f0bd25c3f1e6273489ec72abc16b8692662531964ac9aadc534d705afb562f",
+      "reason": "Owner-requested summon portrait repair: supplied painted replacement for the procedural render, previous sha256 10df7e50b2650cc661b5645c43ed28b5850b39dc44ab8590f36951fcd72f51a8; admitted for development review, not owner-approved. Original source retained; all consumers share one concept."
     },
     {
       "path": "assets/game/icons/expanded-summoning/tiger.png",
-      "sha256": "0c2c7447cf4c8559f5bc2bd0882aac5140b84c75dd2022edb90d2fe87a1c1ae4",
-      "reason": "Project-owned Blender render added by Expanded Summoning Phase 1 Sprint 8; internally reviewed, HumanReview NOT_PERFORMED_NONBLOCKING. Protection is not fresh visual approval."
+      "sha256": "291b987ce27038179e14ef56615f65ea312d6e81fed8fe708651436a9f381f3e",
+      "reason": "Owner-requested summon portrait repair: supplied painted replacement for the procedural render, previous sha256 0c2c7447cf4c8559f5bc2bd0882aac5140b84c75dd2022edb90d2fe87a1c1ae4; admitted for development review, not owner-approved. Original source retained; all consumers share one concept."
     },
     {
       "path": "assets/game/icons/fiery-glare.png",

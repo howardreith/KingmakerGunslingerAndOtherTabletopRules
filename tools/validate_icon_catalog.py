@@ -221,7 +221,68 @@ def runtime_mapping_errors(root, catalog, source_text=None):
         errors.append("Live native icon reuse rules disagree with catalog")
     return errors
 
-def validate(root, catalog=None, pilot=None, references=None, registry=None, production=None):
+# Consumers a concept's own name cannot imply. Each is a deliberate extra use of
+# that concept's art; anything else outside the roster pattern is a defect.
+SUMMON_EXTRA_CONSUMERS = {
+    "remove-stirge": ["KMG.Summoning.Special.Stirge.Remove"],
+    "salamander": ["KMG.Summoning.Special.Salamander.CombatTraits",
+                   "KMG.Summoning.Special.Salamander.UnitType"],
+    "constrictor-snake": ["KMG.Summoning.Special.ConstrictorSnake.CombatTraits"],
+    "hill-giant": ["KMG.Summoning.Giant.HillUnitType"],
+    "stone-giant": ["KMG.Summoning.Giant.StoneUnitType"],
+    "fire-giant": ["KMG.Summoning.Giant.FireUnitType"],
+    "trumpet-blast": ["KMG.Summoning.OutsiderCelestial.TrumpetArchon.TrumpetBlast",
+                      "KMG.Summoning.OutsiderCelestial.TrumpetArchon.TrumpetParalyzed"],
+    "lullaby": ["KMG.Summoning.FeyCelestial.LillendAzata.Lullaby",
+                "KMG.Summoning.FeyCelestial.LillendAzata.LullabyBuff"],
+}
+SUMMON_ROSTER_SYMBOL = re.compile(
+    r"KMG\.Summoning\.(?:Unit\.([A-Za-z0-9]+)|Natural\.([A-Za-z0-9]+)\.UnitType"
+    r"|Ability\.(?:SM|SNA)\.Tier\d\.([A-Za-z0-9]+)\.[A-Za-z0-9.]+"
+    r"|NativeOption\.(?:SM|SNA)\.Tier\d\.([A-Za-z0-9]+)\.[A-Za-z0-9]+)")
+
+def summon_consumer_errors(icons, registry_entries):
+    """Compare the summon manifest with the active ledger in both directions."""
+    errors = []
+    names = {}
+    for icon in icons:
+        token = "".join(part[:1].upper() + part[1:] for part in icon["key"].split("-") if part)
+        if token in names:
+            errors.append("Duplicate summon concept: " + icon["key"])
+        names[token] = icon["key"]
+    active = {e["symbol"] for e in registry_entries if e.get("status") == "active"}
+    required = {}
+    for symbol in active:
+        match = SUMMON_ROSTER_SYMBOL.fullmatch(symbol)
+        if not match:
+            continue
+        token = next(group for group in match.groups() if group)
+        if token in names:
+            required[symbol] = names[token]
+        elif not match.group(2):  # A shared creature type (GiantAnt) may serve several concepts.
+            errors.append("Summon consumer has no art concept: " + symbol)
+    for key, symbols in SUMMON_EXTRA_CONSUMERS.items():
+        if key not in names.values():
+            errors.append("Extra summon consumer names no concept: " + key)
+        for symbol in symbols:
+            required[symbol] = key
+    recorded = {}
+    for icon in icons:
+        for symbol in icon["blueprintSymbols"]:
+            if symbol in recorded:
+                errors.append("Duplicate summon consumer: " + symbol)
+            recorded[symbol] = icon["key"]
+            if symbol not in active:
+                errors.append("Stale delegated summon consumer: " + symbol)
+            elif symbol not in required:
+                errors.append("Unexpected summon consumer: " + symbol + " on " + icon["key"])
+            elif required[symbol] != icon["key"]:
+                errors.append("Summon consumer on the wrong concept: " + symbol + " on " + icon["key"])
+    for symbol in sorted(set(required) - set(recorded)):
+        errors.append("Missing summon consumer: " + symbol + " on " + required[symbol])
+    return errors
+
+def validate(root, catalog=None, pilot=None, references=None, registry=None, production=None, summoning=None):
     """Optional in-memory documents support corruption tests without mutating files."""
     root = Path(root).resolve()
     catalog = read_json(root, CATALOG) if catalog is None else catalog
@@ -438,10 +499,8 @@ def validate(root, catalog=None, pilot=None, references=None, registry=None, pro
     require(len(ui_ids) == 15, "Expected 5 parametrized families x 3 native firearm entries")
 
     # Delegate summoning placement ownership rather than copying its 693-entry mapping.
-    summoning = read_json(root, "assets-source/original-icons/expanded-summoning/icon-manifest.json")
-    for icon in summoning["icons"]:
-        for symbol in icon["blueprintSymbols"]:
-            require(symbol in entries, "Stale delegated summon consumer: " + symbol)
+    summoning = read_json(root, "assets-source/original-icons/expanded-summoning/icon-manifest.json") if summoning is None else summoning
+    errors.extend(summon_consumer_errors(summoning["icons"], registry["entries"]))
     prompts = read_json(root, "assets-source/original-icons/icon-overhaul-v2/pilot/production-prompts.json")
     for revision in prompts["revisionInputs"]:
         file_check(revision["path"], revision["sha256"])

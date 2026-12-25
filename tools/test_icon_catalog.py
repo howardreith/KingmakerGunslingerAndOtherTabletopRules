@@ -139,6 +139,29 @@ class IconCatalogTests(unittest.TestCase):
         stale = copy.deepcopy(self.catalog)
         next(d for d in stale["delegatedManifests"] if d["path"] == path)["sha256"] = "08e26335a0256ed34af2bbbaae70d3e7e354f63a7bb47033d9d368485f332284"
         self.rejects("Hash mismatch: " + path, catalog=stale)
+
+    def test_summon_consumers_match_the_active_ledger_both_ways(self):
+        summoning = read_json(ROOT, "assets-source/original-icons/expanded-summoning/icon-manifest.json")
+        nalfeshnee = next(i for i in summoning["icons"] if i["key"] == "nalfeshnee")
+        self.assertEqual(["KMG.Summoning.Ability.SM.Tier9.Nalfeshnee.One", "KMG.Summoning.Unit.Nalfeshnee"],
+                         sorted(nalfeshnee["blueprintSymbols"]))
+        def changed(edit):
+            copied = copy.deepcopy(summoning)
+            edit({i["key"]: i["blueprintSymbols"] for i in copied["icons"]})
+            return copied
+        unit = "KMG.Summoning.Unit.Nalfeshnee"
+        # An empty list is the defect that shipped unnoticed.
+        self.rejects("Missing summon consumer: " + unit, summoning=changed(lambda r: r["nalfeshnee"].clear()))
+        self.rejects("Duplicate summon consumer: " + unit, summoning=changed(lambda r: r["dretch"].append(unit)))
+        def move(rows):
+            rows["nalfeshnee"].remove(unit)
+            rows["dretch"].append(unit)
+        self.rejects("Summon consumer on the wrong concept: " + unit, summoning=changed(move))
+        self.rejects("Stale delegated summon consumer: KMG.Summoning.Unit.Absent",
+                     summoning=changed(lambda r: r["dretch"].append("KMG.Summoning.Unit.Absent")))
+        self.rejects("Missing summon consumer: KMG.Summoning.Special.Stirge.Remove",
+                     summoning=changed(lambda r: r["remove-stirge"].clear()))
+
     def test_crocodilian_emblems_retain_the_approved_size_family(self):
         for key in ("crocodilian-sprint", "crocodilian-death-roll", "dire-crocodile-swallowed"):
             record = next(row for row in self.production["records"] if row["key"] == key)
