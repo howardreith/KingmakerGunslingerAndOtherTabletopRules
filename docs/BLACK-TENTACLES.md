@@ -39,7 +39,7 @@ Enemies that are held and have nothing better to do try to break free too.
 
 ## While riding
 
-With the official **Kingmaker Mounted Combat 0.2.23 or 0.2.22** release diagnostic, a caught mount
+With the official **Kingmaker Mounted Combat 0.2.30, 0.2.23 or 0.2.22** release diagnostic, a caught mount
 automatically spends its own standard action trying to escape each turn, even with an enemy in reach.
 In real time it tries as soon as that action is available.
 You can leave the rider idle. You can also attack, cast or try to escape with the rider's own action.
