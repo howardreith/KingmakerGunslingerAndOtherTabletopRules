@@ -293,12 +293,16 @@ namespace KmgLoaderCompatHarness
                 {
                     ready(true);
                     R6NativeHoverPrediction(actor, foe, turn);
+                    FieldInfo stale = typeof(TurnController).GetField("m_NeedNewPredictions", Any) ?? throw new MissingFieldException("m_NeedNewPredictions");
                     var row = new JObject { ["attack"] = LineOf(actor) };
                     rows["attack-becomes-reload"] = row;
+                    // The pointer stays where it is; the turn is asked for a new prediction, as the game does after any change.
                     SetRounds(pistol, false);
+                    stale.SetValue(turn, true);
                     R6NativeHoverPrediction(actor, foe, turn);
                     row["reload"] = LineOf(actor);
                     SetRounds(pistol, true);
+                    stale.SetValue(turn, true);
                     R6NativeHoverPrediction(actor, foe, turn);
                     row["attackAgain"] = LineOf(actor);
                     Judge(Shown((JObject)row["attack"]) && !Shown((JObject)row["reload"]) && Shown((JObject)row["attackAgain"]) && (string)row["attackAgain"]["to"] == "the enemy", "the line does not follow the predicted order: " + row);
@@ -382,7 +386,7 @@ namespace KmgLoaderCompatHarness
                     rows["fight-ends"] = row;
                     R6NativeHoverPrediction(actor, foe, turn);
                     row["hover"] = LineOf(actor);
-                    foreach (UnitEntityData unit in new[] { actor, second, foe, main }) unit.CombatState.LeaveCombat();
+                    foreach (UnitEntityData unit in game.State.Units.Where(value => value.IsInCombat).ToArray()) unit.CombatState.LeaveCombat();
                     game.Player.UpdateIsInCombat();
                     float began = Time.realtimeSinceStartup;
                     yield return Until("real time", () => !CombatController.IsInTurnBasedCombat() || Time.realtimeSinceStartup > began + 8f, 20);
