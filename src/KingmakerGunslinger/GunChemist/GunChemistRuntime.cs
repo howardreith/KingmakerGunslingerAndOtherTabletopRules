@@ -162,6 +162,15 @@ namespace KingmakerGunslinger.GunChemist
             return Firing.OrdnanceBudget.NextReloadBuys(Budget(actor, null, null));
         }
 
+        /// <summary>
+        /// Whether a single shot made right after an automatic reload would be allowed: the reload may buy an infusion, and
+        /// one infused shot a round is the wielder's limit. Reads only.
+        /// </summary>
+        internal static bool CanFireAfterAutomaticReload(UnitEntityData actor)
+        {
+            return !NextReloadBuys(actor) || !UsedAllowance(actor);
+        }
+
         // Attack preparation only. Explicit reload commands are allowed
         // to load and hold a paid round regardless of the firing marker.
         internal static bool CanFireAfterReload(Kingmaker.UnitLogic.Commands.UnitAttack command)

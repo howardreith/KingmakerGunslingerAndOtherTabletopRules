@@ -717,6 +717,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnanceConversionRules.cs"><Link>GunChemist\OrdnanceConversionRules.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnancePresentation.cs"><Link>GunChemist\OrdnancePresentation.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnanceConversionPresentation.cs"><Link>GunChemist\OrdnanceConversionPresentation.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Firing\ReactionReloadPolicy.cs"><Link>Firing\ReactionReloadPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\FastOrdnanceRules.cs"><Link>GunChemist\FastOrdnanceRules.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\OrdnanceInfusionRecord.cs"><Link>GunChemist\OrdnanceInfusionRecord.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\RegistrationJournal.cs"><Link>GunChemist\RegistrationJournal.cs</Link></Compile>

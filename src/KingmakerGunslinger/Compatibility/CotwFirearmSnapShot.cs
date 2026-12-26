@@ -9,7 +9,10 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Controllers.Combat;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
+using Kingmaker.Enums;
 using Kingmaker.Items;
+using Kingmaker.Items.Slots;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
@@ -27,36 +30,73 @@ namespace KingmakerGunslinger.Compatibility
     /// Call of the Wild's Snap Shot feats for firearms. The provider keeps its reach, its bonuses and its rule that the
     /// reaction does not provoke; it only asked for a crossbow category, which a firearm merely borrows. Here the main-hand
     /// firearm threatens when its wielder has Weapon Focus with that firearm and it could really fire: loaded, or empty with
-    /// automatic reloading on and an ordinary reload that is a free action now. Asking changes nothing. A reaction that
-    /// cannot fire is refused before the game counts it. An empty firearm is reloaded once, after any attacks that reload
-    /// provokes, and then fires once at the same target or not at all. Nothing is installed without Call of the Wild.
+    /// automatic reloading on and a reload that is free now. Asking changes nothing.
+    /// A reaction is allowed only for a foe the firearm threatens now, or threatened until it just left, and is refused
+    /// before the game counts it otherwise. It belongs to that firearm, hand and foe: it is reloaded and fired with exactly
+    /// those or not at all. A melee weapon that reaches the foe always comes first. Nothing is installed without the provider.
     /// </summary>
     internal static class CotwFirearmSnapShot
     {
         private const string FeatType = "CallOfTheWild.NewFeats";
         private const string ThreatType = "CallOfTheWild.AooMechanics.AooWithRangedWeapon";
+        private const string SnapShotGuid = "cd0f3d027f524388816392715ff65488";
+        private const string ImprovedSnapShotGuid = "9ee609ba035a4b7db7c8e321337a2e5b";
+        private const string PointBlankShotGuid = "0da0c194d6e1d43419eb8d990b28e0ab";
+        private const string RapidShotGuid = "9c928dc570bb9e54a9649b3ebfe47a41";
+        /// <summary>The game asks about threat every tick, so an older answer is not from the moment a foe left.</summary>
+        private const double ThreatSeconds = 0.5;
         private const BindingFlags Declared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public |
             BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
         private static ModContext _context;
-        private static FieldInfo _range;
+        private static FieldInfo _range, _focus, _categories;
+        private static PropertyInfo _hand;
         private static bool _ready;
 
         internal static string Status { get; private set; }
 
-        /// <summary>One reaction shot: the firearm it was provoked with, and the reload it still waits for.</summary>
+        /// <summary>The provider's last "yes" for one foe: the feat that gave it and the firearm it was given for.</summary>
+        private sealed class Threat
+        {
+            internal OwnedGameLogicComponent<UnitDescriptor> Feat;
+            internal ItemEntityWeapon Weapon;
+            internal double Time;
+        }
+
+        /// <summary>One allowed reaction shot, bound when it was provoked.</summary>
         private sealed class Reaction
         {
+            internal UnitEntityData Unit, Target;
+            internal HandSlot Hand;
             internal ItemEntityWeapon Weapon;
+            internal OwnedGameLogicComponent<UnitDescriptor> Feat;
+            internal object Supply;
+            internal int Epoch;
+            internal bool Unconscious;
             internal FirearmHandlingTicket Ticket;
             internal double Guard;
+            internal ReloadHandling Holstered;
+            internal bool Provoked, Settled;
+        }
+
+        private sealed class FreeReload
+        {
+            internal ReloadTestMusketAvailability Load;
+            internal bool Lightning;
+            internal bool NeedsHolster { get { return Load.HandDecision == ReloadHandDecision.FreeHolsterAndDraw; } }
         }
 
         private static readonly ConditionalWeakTable<UnitAttackOfOpportunity, Reaction> Reactions =
             new ConditionalWeakTable<UnitAttackOfOpportunity, Reaction>();
+        private static readonly ConditionalWeakTable<UnitEntityData, Dictionary<UnitEntityData, Threat>> Threats =
+            new ConditionalWeakTable<UnitEntityData, Dictionary<UnitEntityData, Threat>>();
         // One frame's answer per wielder: many units ask about the same empty firearm in the same tick.
         private static readonly Dictionary<UnitEntityData, KeyValuePair<ItemEntityWeapon, bool>> Answers =
             new Dictionary<UnitEntityData, KeyValuePair<ItemEntityWeapon, bool>>();
         private static int _answersFrame = -1;
+        // Both hold only while the engine method they belong to runs: a foe leaving reach, and a reaction being ordered.
+        private static UnitCombatState _leftReach;
+        private static UnitEntityData _leaving;
+        private static Reaction _allowed;
 
         internal static void Install(ModContext context)
         {
@@ -80,35 +120,49 @@ namespace KingmakerGunslinger.Compatibility
             var changed = new List<KeyValuePair<BlueprintFeature, BlueprintComponent[]>>();
             try
             {
-                Assembly[] matches = AppDomain.CurrentDomain.GetAssemblies()
-                    .Where(value => value.GetName().Name == "CallOfTheWild").ToArray();
-                if (matches.Length == 0) return "absent";
-                if (matches.Length != 1) throw new InvalidOperationException("Ambiguous CotW assembly.");
-                Type threat = matches[0].GetType(ThreatType, true);
+                string state;
+                Assembly provider = OptionalProvider.Find("CallOfTheWild", out state);
+                if (provider == null) return state;
+                Type threat = provider.GetType(ThreatType, true);
                 MethodInfo asks = threat.GetMethod("canMakeAoo", Declared, null, new[] { typeof(UnitEntityData) }, null);
                 _range = threat.GetField("max_range", Declared);
+                _focus = threat.GetField("required_feature", Declared);
+                _categories = threat.GetField("weapon_categories", Declared);
+                _hand = typeof(UnitAttackOfOpportunity).GetProperty("Hand", Declared);
                 MethodInfo provoked = typeof(UnitCombatState).GetMethod("AttackOfOpportunity", Declared, null,
                     new[] { typeof(UnitEntityData), typeof(bool) }, null);
+                MethodInfo leaves = typeof(UnitCombatState).GetMethod("Disengage", Declared, null, new[] { typeof(UnitEntityData) }, null);
+                MethodInfo begins = typeof(UnitAttackOfOpportunity).GetMethod("Init", Declared, null, new[] { typeof(UnitEntityData) }, null);
                 MethodInfo tick = typeof(UnitCommand).GetMethod("Tick", Declared, null, Type.EmptyTypes, null);
                 MethodInfo action = typeof(UnitAttackOfOpportunity).GetMethod("OnAction", Declared, null, Type.EmptyTypes, null);
                 if (asks == null || asks.ReturnType != typeof(bool) || _range == null || _range.FieldType != typeof(Feet) ||
+                    _focus == null || !typeof(BlueprintFeature).IsAssignableFrom(_focus.FieldType) ||
+                    _categories == null || _categories.FieldType != typeof(WeaponCategory[]) ||
                     !typeof(OwnedGameLogicComponent<UnitDescriptor>).IsAssignableFrom(threat) ||
-                    provoked == null || provoked.ReturnType != typeof(bool) || tick == null || action == null)
+                    _hand == null || _hand.GetSetMethod(true) == null || provoked == null || provoked.ReturnType != typeof(bool) ||
+                    leaves == null || begins == null || tick == null || action == null)
                     throw new MissingMethodException("The Snap Shot or native attack-of-opportunity contract changed.");
-                foreach (var pair in new[] { Pair(asks, "BeforeThreat"), Pair(provoked, "BeforeOpportunity"),
-                    Pair(tick, "BeforeTick"), Pair(action, "BeforeAction") })
+
+                var shots = new[] { ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(PointBlankShotGuid),
+                    ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(RapidShotGuid) };
+                BlueprintFeature basic = CotwFirearmFocusCompatibility.Feature(provider, FeatType, "snap_shot", SnapShotGuid);
+                BlueprintFeature improved = CotwFirearmFocusCompatibility.Feature(provider, FeatType, "improved_snap_shot", ImprovedSnapShotGuid);
+                foreach (BlueprintFeature feature in new[] { basic, improved })
                 {
-                    var prefix = new HarmonyMethod(pair.Value);
-                    prefix.prioritiy = Priority.First;
-                    _context.Harmony.Patch(pair.Key, prefix, null, null);
-                    installed.Add(pair);
-                }
-                foreach (string field in new[] { "snap_shot", "improved_snap_shot" })
-                {
-                    BlueprintFeature feature = CotwFirearmFocusCompatibility.Feature(matches[0], FeatType, field);
+                    RequireThreat(feature, threat);
                     changed.Add(new KeyValuePair<BlueprintFeature, BlueprintComponent[]>(feature, feature.ComponentsArray));
-                    CotwFirearmFocusCompatibility.AddAlternative(feature);
+                    CotwFirearmFocusCompatibility.AddAlternative(feature,
+                        ReferenceEquals(feature, basic) ? shots : shots.Concat(new[] { basic }).ToArray(),
+                        new[] { StatType.Dexterity, StatType.BaseAttackBonus }, false);
                 }
+                Patch(installed, asks, "BeforeThreat", true);
+                Patch(installed, leaves, "BeforeDisengage", true);
+                Patch(installed, leaves, "AfterDisengage", false);
+                Patch(installed, provoked, "BeforeOpportunity", true);
+                Patch(installed, provoked, "AfterOpportunity", false);
+                Patch(installed, begins, "AfterInit", false);
+                Patch(installed, tick, "BeforeTick", true);
+                Patch(installed, action, "BeforeAction", true);
                 _ready = true;
                 _context.Logger.Info("cotw-firearm-snap-shot", "installed", "feats=2;patches=" + installed.Count);
                 return "ready";
@@ -124,11 +178,25 @@ namespace KingmakerGunslinger.Compatibility
             }
         }
 
-        private static KeyValuePair<MethodInfo, MethodInfo> Pair(MethodInfo target, string prefix)
+        /// <summary>The feat threatens by the provider's own rule: Weapon Focus with one of its listed ranged weapons.</summary>
+        internal static void RequireThreat(BlueprintFeature feature, Type threat)
         {
-            MethodInfo own = typeof(CotwFirearmSnapShot).GetMethod(prefix, BindingFlags.Static | BindingFlags.NonPublic);
-            if (own == null) throw new MissingMethodException(typeof(CotwFirearmSnapShot).FullName, prefix);
-            return new KeyValuePair<MethodInfo, MethodInfo>(target, own);
+            BlueprintComponent[] found = (feature.ComponentsArray ?? Array.Empty<BlueprintComponent>())
+                .Where(value => value != null && value.GetType() == threat).ToArray();
+            var categories = found.Length != 1 ? null : _categories.GetValue(found[0]) as WeaponCategory[];
+            if (categories == null || !categories.Contains(WeaponCategory.LightCrossbow) ||
+                !ReferenceEquals(_focus.GetValue(found[0]), FirearmFeatOwnership.WeaponFocus))
+                throw new InvalidOperationException(feature.name + " no longer threatens through Weapon Focus.");
+        }
+
+        private static void Patch(List<KeyValuePair<MethodInfo, MethodInfo>> installed, MethodInfo target, string name, bool before)
+        {
+            MethodInfo own = typeof(CotwFirearmSnapShot).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic);
+            if (own == null) throw new MissingMethodException(typeof(CotwFirearmSnapShot).FullName, name);
+            var patch = new HarmonyMethod(own);
+            if (before) patch.prioritiy = Priority.First;
+            _context.Harmony.Patch(target, before ? patch : null, before ? null : patch, null);
+            installed.Add(new KeyValuePair<MethodInfo, MethodInfo>(target, own));
         }
 
         private static ItemEntityWeapon MainHandFirearm(UnitEntityData unit)
@@ -144,6 +212,8 @@ namespace KingmakerGunslinger.Compatibility
                 Game.Instance.TimeController.GameTime.TotalSeconds;
         }
 
+        // ---- what the firearm could do now ----
+
         private static bool Waiting(UnitEntityData unit)
         {
             Reaction reaction;
@@ -152,37 +222,49 @@ namespace KingmakerGunslinger.Compatibility
         }
 
         /// <summary>
-        /// The ordinary free reload that could precede a reaction shot, or null. A reload that would first holster another
-        /// pistol is not made for a reaction. Neither is one that a foe could answer while that foe's own reaction still
-        /// waits for a reload: two such wielders would wait for each other.
+        /// The free reload that could precede a reaction shot, or null: the ordinary one, otherwise this round's free
+        /// Lightning Reload, exactly as a full attack would choose. Only the party has ammunition to load. A reload whose
+        /// infused round could not be fired now is not made for a reaction. Neither is one that a foe could answer while that
+        /// foe's own reaction still waits for a reload: two such wielders would wait for each other.
         /// </summary>
-        private static ReloadTestMusketAvailability FreeReload(UnitEntityData unit, ItemEntityWeapon weapon)
+        private static FreeReload FindReload(UnitEntityData unit, ItemEntityWeapon weapon)
         {
-            if (!DualFirearmAttackRuntime.AutoUseReload(unit) || BlueprintBootstrap.BasicAmmunition == null) return null;
-            ReloadTestMusketAvailability reload = ReloadTestMusketRuntime.EvaluateItem(unit.Descriptor, weapon,
-                BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, false);
-            if (!reload.IsAvailable || reload.Plan == null || reload.Plan.Action != EffectiveReloadAction.Free ||
-                reload.Plan.Profile.SourceKind == Ammunition.ReloadAmmunitionSourceKind.DragonsBreathCartridge ||
-                reload.HandDecision == ReloadHandDecision.FreeHolsterAndDraw) return null;
-            return ReloadTestMusketRuntime.ProvokesHandling(reload) && FirearmHandlingProvocation.WouldProvoke(unit) &&
-                unit.CombatState.EngagedBy.Any(Waiting) ? null : reload;
+            if (!unit.IsPlayerFaction || !GunChemist.GunChemistRuntime.CanFireAfterAutomaticReload(unit)) return null;
+            var reload = new FreeReload { Load = DualFirearmAttackRuntime.LegalFreeReload(unit, weapon) };
+            if (reload.Load == null)
+            {
+                if (DualFirearmAttackRuntime.FreeLightning(unit, weapon, false) == null) return null;
+                reload.Lightning = true;
+                reload.Load = ReloadTestMusketRuntime.EvaluateItem(unit.Descriptor, weapon,
+                    BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall);
+                if (!reload.Load.IsAvailable) return null;
+            }
+            bool answered = reload.NeedsHolster || !reload.Lightning && ReloadTestMusketRuntime.ProvokesHandling(reload.Load);
+            return answered && FirearmHandlingProvocation.WouldProvoke(unit) && unit.CombatState.EngagedBy.Any(Waiting) ? null : reload;
+        }
+
+        /// <summary>Whether this wielder may make a reaction shot with this main-hand firearm, whatever its load.</summary>
+        private static bool MayShoot(UnitEntityData unit, ItemEntityWeapon weapon, out ExactEquippedFirearmContext firearm)
+        {
+            firearm = null;
+            string reason;
+            bool roundLimit;
+            FirearmKind kind;
+            return unit != null && weapon != null && ReferenceEquals(MainHandFirearm(unit), weapon) &&
+                NativeFirearmFeatIntegration.TryWeaponKind(weapon, out kind) &&
+                FirearmFeatOwnership.Owns(unit.Descriptor, FirearmFeatOwnership.WeaponFocus, kind) &&
+                !FirearmUseEligibility.WithholdsShotsFrom(unit, weapon, out reason, out roundLimit) &&
+                !BrokenSequenceSuppressionRuntime.IsSuppressed(unit, weapon) &&
+                ExactEquippedFirearmResolver.TryResolveItem(unit.Descriptor, weapon, out firearm, out reason) &&
+                firearm.EffectiveCondition != FirearmCondition.Wrecked;
         }
 
         /// <summary>Whether this wielder's main-hand firearm could make one reaction shot now. Read-only.</summary>
         internal static bool CanReact(UnitEntityData unit, ItemEntityWeapon weapon)
         {
-            string reason;
-            bool roundLimit;
-            FirearmKind kind;
             ExactEquippedFirearmContext firearm;
-            if (unit == null || weapon == null || !ReferenceEquals(MainHandFirearm(unit), weapon) ||
-                !NativeFirearmFeatIntegration.TryWeaponKind(weapon, out kind) ||
-                !FirearmFeatOwnership.Owns(unit.Descriptor, FirearmFeatOwnership.WeaponFocus, kind) ||
-                FirearmUseEligibility.WithholdsShotsFrom(unit, weapon, out reason, out roundLimit) ||
-                BrokenSequenceSuppressionRuntime.IsSuppressed(unit, weapon) ||
-                !ExactEquippedFirearmResolver.TryResolveItem(unit.Descriptor, weapon, out firearm, out reason) ||
-                firearm.EffectiveCondition == FirearmCondition.Wrecked) return false;
-            return !firearm.Firearm.Repository.State.IsEmpty || FreeReload(unit, weapon) != null;
+            return MayShoot(unit, weapon, out firearm) &&
+                (!firearm.Firearm.Repository.State.IsEmpty || FindReload(unit, weapon) != null);
         }
 
         private static bool CanReactThisFrame(UnitEntityData unit, ItemEntityWeapon weapon)
@@ -200,12 +282,14 @@ namespace KingmakerGunslinger.Compatibility
             return result;
         }
 
+        // ---- threat ----
+
         // The provider's own question, asked for every nearby enemy. Its answer for real crossbows and bows is untouched.
         private static bool BeforeThreat(object __instance, UnitEntityData enemy, ref bool __result)
         {
             if (!_ready) return true;
-            UnitDescriptor owner = ((OwnedGameLogicComponent<UnitDescriptor>)__instance).Owner;
-            UnitEntityData unit = owner == null ? null : owner.Unit;
+            var feat = (OwnedGameLogicComponent<UnitDescriptor>)__instance;
+            UnitEntityData unit = feat.Owner == null ? null : feat.Owner.Unit;
             ItemEntityWeapon weapon = MainHandFirearm(unit);
             if (weapon == null) return true;
             __result = false;
@@ -214,35 +298,117 @@ namespace KingmakerGunslinger.Compatibility
                 if (enemy != null && (unit.DistanceTo(enemy) >= unit.View.Corpulence + enemy.View.Corpulence +
                     ((Feet)_range.GetValue(__instance)).Meters)) return false;
                 __result = CanReactThisFrame(unit, weapon) && (enemy == null || unit.HasLOS(enemy));
+                if (__result && enemy != null) Remember(unit, enemy, feat, weapon);
             }
             catch (Exception exception) { Fail("threat", exception); }
             return false;
         }
 
-        // The provider lets any ranged main hand take a provoked attack once a Snap Shot feat is owned. A melee hand always
-        // comes first; without one, a firearm reaction that cannot fire ends here, before the game counts the opportunity.
-        private static bool BeforeOpportunity(UnitCombatState __instance, UnitEntityData target, ref bool __result)
+        private static void Remember(UnitEntityData unit, UnitEntityData enemy, OwnedGameLogicComponent<UnitDescriptor> feat, ItemEntityWeapon weapon)
         {
-            if (!_ready || __instance == null) return true;
+            Dictionary<UnitEntityData, Threat> known = Threats.GetOrCreateValue(unit);
+            double now = Now();
+            Threat threat;
+            if (!known.TryGetValue(enemy, out threat))
+            {
+                foreach (UnitEntityData old in known.Where(pair => now - pair.Value.Time > ThreatSeconds).Select(pair => pair.Key).ToArray())
+                    known.Remove(old);
+                known[enemy] = threat = new Threat();
+            }
+            threat.Feat = feat;
+            threat.Weapon = weapon;
+            threat.Time = now;
+        }
+
+        private static bool Live(OwnedGameLogicComponent<UnitDescriptor> feat, UnitEntityData unit)
+        {
+            return feat != null && feat.Fact != null && feat.Fact.Active && feat.Owner != null && ReferenceEquals(feat.Owner.Unit, unit);
+        }
+
+        /// <summary>The threat this firearm posed to this foe at its last tick in reach and sight, or null.</summary>
+        private static Threat LastThreat(UnitEntityData unit, UnitEntityData enemy, ItemEntityWeapon weapon)
+        {
+            Dictionary<UnitEntityData, Threat> known;
+            Threat threat;
+            return Threats.TryGetValue(unit, out known) && known.TryGetValue(enemy, out threat) &&
+                ReferenceEquals(threat.Weapon, weapon) && Math.Abs(Now() - threat.Time) <= ThreatSeconds &&
+                Live(threat.Feat, unit) ? threat : null;
+        }
+
+        // ---- the opportunity ----
+
+        private static void BeforeDisengage(UnitCombatState __instance, UnitEntityData target)
+        {
+            _leftReach = __instance;
+            _leaving = target;
+        }
+
+        private static void AfterDisengage()
+        {
+            _leftReach = null;
+            _leaving = null;
+        }
+
+        // The provider lets any ranged main hand take a provoked attack once a Snap Shot feat is owned. A melee weapon that
+        // reaches comes first. A firearm takes the opportunity only for a foe it threatens, or that is just leaving its
+        // threat; without either, and without a melee weapon, it ends here, before the game counts anything.
+        private static bool BeforeOpportunity(UnitCombatState __instance, UnitEntityData target, bool simulate, ref bool __result)
+        {
+            _allowed = null;
+            if (!_ready || __instance == null || target == null) return true;
             UnitEntityData unit = __instance.Unit;
             ItemEntityWeapon weapon = MainHandFirearm(unit);
-            if (weapon == null || unit.GetThreatHand() != null) return true;
+            if (weapon == null) return true;
+            WeaponSlot melee = unit.GetThreatHand();
             try
             {
-                // A second provocation would replace a reaction that has not fired yet. Reach is not asked again: a foe that
-                // leaves it provokes just after it has left.
-                if (!unit.Commands.Raw.OfType<UnitAttackOfOpportunity>().Any(command => !command.IsFinished && !command.IsActed) &&
-                    CanReact(unit, weapon)) return true;
+                bool leaving = ReferenceEquals(_leftReach, __instance) && ReferenceEquals(_leaving, target);
+                if (melee != null && !leaving && unit.IsReach(target, melee)) return true;
+                // A forecast is asked for a foe that is threatened where it stands and would leave.
+                Threat threat = simulate || leaving ? __instance.IsEngage(target) ? LastThreat(unit, target, weapon) : null :
+                    unit.IsEngage(target) ? LastThreat(unit, target, weapon) : null;
+                // A second provocation would replace a reaction that has not fired yet.
+                if (threat != null && unit.CanAttack(target) && CanReact(unit, weapon) &&
+                    !unit.Commands.Raw.OfType<UnitAttackOfOpportunity>().Any(command => !command.IsFinished && !command.IsActed))
+                {
+                    if (!simulate) _allowed = new Reaction
+                    {
+                        Unit = unit, Target = target, Hand = unit.Body.PrimaryHand, Weapon = weapon, Feat = threat.Feat,
+                        Supply = GunChemist.AlchemicalCartridgeRuntime.SelectedSupply(unit.Descriptor),
+                        Epoch = BrokenSequenceSuppressionRuntime.GetDegradationEpoch(unit, weapon),
+                        Unconscious = target.Descriptor.State.IsUnconscious
+                    };
+                    return true;
+                }
             }
             catch (Exception exception) { Fail("opportunity", exception); }
+            if (melee != null) return true;
             __result = false;
             return false;
         }
 
-        private static bool IsFirearmReaction(UnitAttackOfOpportunity command)
+        private static void AfterOpportunity()
         {
-            return command.Executor != null && command.Hand != null && ReferenceEquals(command.Hand, command.Executor.Body.PrimaryHand) &&
-                MainHandFirearm(command.Executor) != null;
+            _allowed = null;
+        }
+
+        /// <summary>The one command the allowed opportunity creates takes over its firearm, hand and target.</summary>
+        private static void AfterInit(UnitAttackOfOpportunity __instance, UnitEntityData executor)
+        {
+            Reaction reaction = _allowed;
+            if (reaction == null || !ReferenceEquals(reaction.Unit, executor) || !ReferenceEquals(reaction.Target, __instance.Target)) return;
+            _allowed = null;
+            Reactions.Add(__instance, reaction);
+            if (!ReferenceEquals(__instance.Hand, reaction.Hand)) _hand.SetValue(__instance, reaction.Hand, null);
+        }
+
+        // ---- the reaction ----
+
+        /// <summary>A reaction with a firearm that no allowed opportunity created is never made.</summary>
+        private static bool HoldsFirearm(UnitAttackOfOpportunity command)
+        {
+            ItemEntityWeapon weapon = command.Hand == null ? null : command.Hand.MaybeWeapon;
+            return weapon != null && ExactEquippedFirearmResolver.IsMarkedFirearm(weapon);
         }
 
         /// <summary>Runs before the reaction's first moment, and again while it waits for the reload's own reactions.</summary>
@@ -251,49 +417,52 @@ namespace KingmakerGunslinger.Compatibility
             var command = __instance as UnitAttackOfOpportunity;
             if (command == null || !_ready || !command.IsRunning) return true;
             Reaction reaction;
-            bool known = Reactions.TryGetValue(command, out reaction);
-            if (known && reaction.Ticket == null) return true;
+            if (!Reactions.TryGetValue(command, out reaction)) return !HoldsFirearm(command) || Stop(command, "not-provoked");
+            if (reaction.Settled) return true;
             try
             {
-                if (!known)
-                {
-                    if (!IsFirearmReaction(command)) return true;
-                    reaction = new Reaction { Weapon = command.Hand.MaybeWeapon };
-                    Reactions.Add(command, reaction);
-                }
-                UnitEntityData unit = command.Executor;
-                if (!unit.Descriptor.State.CanAct || !Valid(command, reaction)) return Stop(command, "no-longer-legal");
+                UnitEntityData unit = reaction.Unit;
+                ExactEquippedFirearmContext firearm;
+                if (!unit.Descriptor.State.CanAct || !Valid(command, reaction, out firearm)) return Stop(command, "no-longer-legal");
                 if (reaction.Ticket != null)
                 {
                     if (!reaction.Ticket.Resolved && Now() < reaction.Guard) return false;
                     if (!reaction.Ticket.Resolved || !reaction.Ticket.Authorizes) return Stop(command, "reload-reactions-unresolved");
+                    reaction.Ticket = null;
                 }
-                ExactEquippedFirearmContext firearm;
-                string reason;
-                if (!ExactEquippedFirearmResolver.TryResolveItem(unit.Descriptor, reaction.Weapon, out firearm, out reason))
-                    return Stop(command, "firearm-changed");
-                if (firearm.Firearm.Repository.State.IsEmpty)
+                while (true)
                 {
-                    ReloadTestMusketAvailability reload = FreeReload(unit, reaction.Weapon);
-                    if (reload == null) return Stop(command, "reload-no-longer-free");
-                    if (reaction.Ticket == null)
+                    bool loaded = !firearm.Firearm.Repository.State.IsEmpty;
+                    FreeReload reload = loaded ? null : FindReload(unit, reaction.Weapon);
+                    ItemEntity other;
+                    ReloadHandDecision hands = ReloadTestMusketRuntime.HandsNow(unit.Descriptor, reaction.Weapon, out other);
+                    switch (ReactionReloadPolicy.Next(loaded, reload != null && !reload.Lightning, reload != null && reload.Lightning,
+                        reload != null && reload.NeedsHolster, reaction.Holstered != null, reaction.Provoked,
+                        reaction.Holstered != null && ReloadHandling.Changed(reaction.Holstered, hands, other)))
                     {
-                        FirearmHandlingTicket ticket = ReloadTestMusketRuntime.ProvokeReload(unit.Descriptor, reload, true);
-                        if (ticket.Reserved > 0)
-                        {
-                            reaction.Ticket = ticket;
-                            reaction.Guard = Now() + DualFirearmAttackRuntime.ReactionWaitSeconds;
-                            Log("reload-awaiting-reactions", unit, "reserved=" + ticket.Reserved);
-                            return false;
-                        }
+                        case ReactionReloadStep.Fire:
+                            reaction.Settled = true;
+                            return true;
+                        case ReactionReloadStep.Holster:
+                            reaction.Holstered = ReloadHandling.From(reload.Load);
+                            if (Awaits(reaction, "holster", FirearmHandlingProvocation.Provoke(unit, FirearmHandlingAction.Holster, null))) return false;
+                            break;
+                        case ReactionReloadStep.Provoke:
+                            reaction.Provoked = true;
+                            if (Awaits(reaction, "reload", ReloadTestMusketRuntime.ProvokeReload(unit.Descriptor, reload.Load, true))) return false;
+                            break;
+                        case ReactionReloadStep.Load:
+                            // The reload is worth making only with the cartridges chosen when the foe provoked.
+                            if (!Equals(reaction.Supply, GunChemist.AlchemicalCartridgeRuntime.SelectedSupply(unit.Descriptor)))
+                                return Stop(command, "supply-changed");
+                            if (!Load(reaction, reload)) return Stop(command, "reload-refused");
+                            if (!Valid(command, reaction, out firearm) || firearm.Firearm.Repository.State.IsEmpty)
+                                return Stop(command, "loaded-round-withheld");
+                            break;
+                        default:
+                            return Stop(command, "reload-no-longer-free");
                     }
-                    FirearmReloadResult result = ReloadTestMusketRuntime.Commit(unit.Descriptor,
-                        BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, reload);
-                    if (!result.Succeeded) return Stop(command, "reload-refused");
-                    Log("reloaded", unit, "rounds=" + result.RoundsLoaded);
                 }
-                reaction.Ticket = null;
-                return true;
             }
             catch (Exception exception)
             {
@@ -302,37 +471,66 @@ namespace KingmakerGunslinger.Compatibility
             }
         }
 
-        private static bool Valid(UnitAttackOfOpportunity command, Reaction reaction)
+        private static bool Awaits(Reaction reaction, string step, FirearmHandlingTicket ticket)
         {
-            string reason;
-            bool roundLimit;
-            UnitEntityData target = command.Target;
-            return ReferenceEquals(MainHandFirearm(command.Executor), reaction.Weapon) && target != null && !target.Destroyed &&
-                target.IsInGame && !target.Descriptor.State.IsDead &&
-                !FirearmUseEligibility.WithholdsShotsFrom(command.Executor, reaction.Weapon, out reason, out roundLimit);
+            if (ticket.Reserved == 0) return false;
+            reaction.Ticket = ticket;
+            reaction.Guard = Now() + DualFirearmAttackRuntime.ReactionWaitSeconds;
+            Log(step + "-awaiting-reactions", reaction.Unit, "reserved=" + ticket.Reserved);
+            return true;
         }
 
-        /// <summary>The reaction's one shot: the same firearm, loaded, at the same target. Otherwise nothing is fired.</summary>
+        /// <summary>Loads and pays once. It is an automatic reload the player chose, so it buys infusions like any other.</summary>
+        private static bool Load(Reaction reaction, FreeReload reload)
+        {
+            FirearmReloadResult result = reload.Lightning
+                ? Deeds.LightningReloadRuntime.ExecuteInline(reaction.Unit, reaction.Weapon,
+                    BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
+                    BlueprintBootstrap.GunslingerClass.LightningReload.UsedMarker, false, null, GunChemist.ReloadOccasion.AutoUse)
+                : ReloadTestMusketRuntime.Commit(reaction.Unit.Descriptor,
+                    BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, reload.Load,
+                    reaction.Holstered ?? ReloadHandling.From(reload.Load), null, GunChemist.ReloadOccasion.AutoUse);
+            Log("reloaded", reaction.Unit, "lightning=" + reload.Lightning + ";rounds=" + result.RoundsLoaded + ";status=" + result.Status);
+            return result.Succeeded;
+        }
+
+        /// <summary>
+        /// Whether this is still the provoked shot: the same hand, firearm and foe, a foe that can be attacked and did not
+        /// fall meanwhile, the feat still active, no misfire since, and a wielder who may fire this firearm.
+        /// </summary>
+        private static bool Valid(UnitAttackOfOpportunity command, Reaction reaction, out ExactEquippedFirearmContext firearm)
+        {
+            firearm = null;
+            UnitEntityData target = command.Target;
+            return ReferenceEquals(command.Executor, reaction.Unit) && ReferenceEquals(command.Hand, reaction.Hand) &&
+                ReferenceEquals(target, reaction.Target) && target != null && !target.Destroyed && target.IsInGame &&
+                !target.Descriptor.State.IsDead &&
+                !GunChemist.FastOrdnanceRules.LostConsciousness(reaction.Unconscious, target.Descriptor.State.IsUnconscious) &&
+                reaction.Unit.CanAttack(target) && !UnitCommand.CommandTargetUntargetable(reaction.Unit, target) &&
+                Live(reaction.Feat, reaction.Unit) &&
+                reaction.Epoch == BrokenSequenceSuppressionRuntime.GetDegradationEpoch(reaction.Unit, reaction.Weapon) &&
+                MayShoot(reaction.Unit, reaction.Weapon, out firearm);
+        }
+
+        /// <summary>The reaction's one shot: the bound firearm, loaded, at the bound foe. Otherwise nothing is fired.</summary>
         private static bool BeforeAction(UnitAttackOfOpportunity __instance, ref UnitCommand.ResultType __result)
         {
             if (!_ready || __instance == null) return true;
             Reaction reaction;
-            if (!Reactions.TryGetValue(__instance, out reaction)) return true;
+            if (!Reactions.TryGetValue(__instance, out reaction) && !HoldsFirearm(__instance)) return true;
             try
             {
                 ExactEquippedFirearmContext firearm;
-                string reason;
-                if (Valid(__instance, reaction) && ExactEquippedFirearmResolver.TryResolveItem(__instance.Executor.Descriptor,
-                        reaction.Weapon, out firearm, out reason) && !firearm.Firearm.Repository.State.IsEmpty &&
-                    firearm.EffectiveCondition != FirearmCondition.Wrecked)
+                if (reaction != null && reaction.Settled && Valid(__instance, reaction, out firearm) &&
+                    !firearm.Firearm.Repository.State.IsEmpty)
                 {
-                    Log("fired", __instance.Executor, "target=" + __instance.Target.CharacterName);
+                    Log("fired", reaction.Unit, "target=" + reaction.Target.CharacterName);
                     return true;
                 }
-                Log("withheld", __instance.Executor, "reason=firearm-or-target-changed");
+                Log("withheld", __instance.Executor, reaction == null ? "reason=not-provoked" : "reason=no-longer-legal");
             }
             catch (Exception exception) { Fail("shot", exception); }
-            __result = UnitCommand.ResultType.Success;
+            __result = UnitCommand.ResultType.Fail;
             return false;
         }
 

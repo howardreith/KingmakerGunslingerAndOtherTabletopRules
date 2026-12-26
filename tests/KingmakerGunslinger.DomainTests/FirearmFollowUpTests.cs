@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using KingmakerGunslinger.Firing;
 using KingmakerGunslinger.GunChemist;
 
 namespace KingmakerGunslinger.DomainTests
@@ -61,36 +62,61 @@ namespace KingmakerGunslinger.DomainTests
         internal static void RangedStudyGainsOneAlternative()
         {
             string source = Source("Compatibility", "CotwFirearmFocusCompatibility.cs");
-            Assertions.True(source.Contains("value.Group == Prerequisite.GroupType.Any") &&
-                source.Contains("alternative.Group = Prerequisite.GroupType.Any") &&
-                source.Contains("source.OfType<PrerequisiteFirearmWeaponFocus>().Any()) return;"),
-                "The firearm alternative must join the existing group once.");
-            Assertions.True(source.Contains("if (matches.Length == 0) return \"absent\";") &&
+            Assertions.True(source.Contains("ranged.Length + included != any.Length || included > 1") &&
+                source.Contains("alternative.Group = Prerequisite.GroupType.Any") && source.Contains("if (included == 1) return;"),
+                "The firearm alternative must join the provider's own group once.");
+            Assertions.True(source.Contains("feature.AssetGuid != guid") && source.Contains("value.Group == Prerequisite.GroupType.All") &&
+                source.Contains("excludesArchetype && !needed.OfType<PrerequisiteNoArchetype>().Any()"),
+                "The feat's identity and its other requirements are checked before it is changed.");
+            Assertions.True(source.Contains("if (provider == null) return state;") &&
                 source.Contains("!_context.FeatureModules.Active.Gunslinger ? \"module-off\""),
-                "Nothing may be added without Call of the Wild or with the Gunslinger module off.");
+                "Nothing may be added without an enabled Call of the Wild or with the Gunslinger module off.");
+            Assertions.True(Source("Compatibility", "OptionalProvider.cs").Contains("owners[0].Active ? matches[0] : null"),
+                "A loaded mod that is switched off is not a provider.");
             Assertions.True(Source("Main.cs").Contains("CotwFirearmFocusCompatibility.Install(context);"), "It must be installed.");
         }
 
         internal static void SnapShotRefusesBeforeTheOpportunityIsCounted()
         {
             string source = Source("Compatibility", "CotwFirearmSnapShot.cs");
-            Assertions.True(source.Contains("if (matches.Length == 0) return \"absent\";") && source.Contains("? \"module-off\" : Apply()"),
-                "Nothing may be installed without Call of the Wild or with the Gunslinger module off.");
+            Assertions.True(source.Contains("if (provider == null) return state;") && source.Contains("? \"module-off\" : Apply()"),
+                "Nothing may be installed without an enabled Call of the Wild or with the Gunslinger module off.");
             int threat = source.IndexOf("private static bool BeforeThreat(", StringComparison.Ordinal);
-            string query = source.Substring(threat, source.IndexOf("private static bool BeforeOpportunity(", threat, StringComparison.Ordinal) - threat);
+            string query = source.Substring(threat, source.IndexOf("private static void BeforeDisengage(", threat, StringComparison.Ordinal) - threat);
             foreach (string change in new[] { "Commit(", "Execute(", "Provoke", "Interrupt(" })
                 Assertions.False(query.Contains(change), "Asking about threat may not act: " + change);
             Assertions.True(source.Contains("FirearmFeatOwnership.Owns(unit.Descriptor, FirearmFeatOwnership.WeaponFocus, kind)") &&
-                source.Contains("reload.Plan.Action != EffectiveReloadAction.Free") && source.Contains("weapon == null || unit.GetThreatHand() != null) return true;"),
-                "The firearm's own Weapon Focus, a free reload and the melee hand first are all required.");
+                source.Contains("unit.IsEngage(target) ? LastThreat(unit, target, weapon) : null") &&
+                source.Contains("return !HoldsFirearm(command) || Stop(command, \"not-provoked\")"),
+                "The firearm's own Weapon Focus, a threatened foe and an allowed opportunity are all required.");
+            Assertions.True(source.Contains("if (!unit.IsPlayerFaction ||") && source.Contains("ReloadOccasion.AutoUse"),
+                "Only the party reloads from the party's stock, and its automatic reload buys infusions.");
             Assertions.True(Source("Main.cs").Contains("CotwFirearmSnapShot.Install(context);"), "It must be installed.");
+        }
+
+        internal static void AReactionReloadsInOrder()
+        {
+            // loaded, ordinary, lightning, needs holster, holstered, loading provoked, hands changed
+            Func<bool, bool, bool, bool, bool, bool, bool, ReactionReloadStep> next = ReactionReloadPolicy.Next;
+            Assertions.Equal(ReactionReloadStep.Fire, next(true, false, false, false, false, false, false), "a loaded firearm fires");
+            Assertions.Equal(ReactionReloadStep.Stop, next(false, false, false, false, false, false, false), "no free reload");
+            Assertions.Equal(ReactionReloadStep.Provoke, next(false, true, false, false, false, false, false), "ordinary loading is answered first");
+            Assertions.Equal(ReactionReloadStep.Load, next(false, true, false, false, false, true, false), "then it loads");
+            Assertions.Equal(ReactionReloadStep.Load, next(false, false, true, false, false, false, false), "Lightning Reload is not answered");
+            Assertions.Equal(ReactionReloadStep.Holster, next(false, true, false, true, false, false, false), "the other pistol goes away first");
+            Assertions.Equal(ReactionReloadStep.Provoke, next(false, true, false, true, true, false, false), "loading is answered separately");
+            Assertions.Equal(ReactionReloadStep.Load, next(false, false, true, true, true, false, false), "Lightning Reload after the holster");
+            Assertions.Equal(ReactionReloadStep.Stop, next(false, true, false, true, true, true, true), "another weapon came into the hand");
+            Assertions.Equal(ReactionReloadStep.Stop, next(false, true, false, true, false, true, false), "a new holster after loading began");
+            Assertions.Equal(ReactionReloadStep.Stop, next(false, false, true, false, false, true, false), "an answered ordinary reload is not swapped");
         }
 
         internal static void ExtraDiscoveryIsTheExactFeat()
         {
             string source = Source("GunChemist", "GunChemistBlueprints.cs");
             Assertions.True(source.Contains("ExtraDiscoverySelectionGuid = \"5d506b45f1ed4d739c7703d3ed5e2fdd\"") &&
-                source.Contains(".Any(value => ReferenceEquals(value.Feature, native))"),
+                source.Contains(".Any(value => ReferenceEquals(value.Feature, native) && value.Group == Prerequisite.GroupType.All)") &&
+                source.Contains("!extra.IgnorePrerequisites && !native.IgnorePrerequisites"),
                 "Only the feat that requires the ordinary Discovery selection may be extended.");
             Assertions.False(source.Contains("69f7b8b8940244a6be18a9e9d83f5674") || source.Contains("9bc057a352764dec98f5d6c6a4b1270b"),
                 "The Vivisectionist and Mindchemist feats must stay untouched.");
@@ -159,7 +185,7 @@ namespace KingmakerGunslinger.DomainTests
         {
             string source = Source("Firing", "ReloadPredictionLinePatch.cs");
             Assertions.True(source.Contains("ReferenceEquals(use.Spell.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)") &&
-                source.Contains("ReferenceEquals(use.TargetUnit, use.Executor)") && source.Contains("if (!IsOwnReload(command)) return true;"),
+                source.Contains("ReferenceEquals(use.TargetUnit, use.Executor)") && source.Contains("if (!IsOwnReload(command) || !ReferenceEquals(__instance.Unit, command.Executor)) return true;"),
                 "Only the firearm reload that targets its own user may lose its predicted line.");
         }
     }

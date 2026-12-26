@@ -5,6 +5,8 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Prerequisites;
 using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.EntitySystem.Stats;
+using Kingmaker.Enums;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Class.LevelUp;
 using KingmakerGunslinger.Blueprints;
@@ -25,6 +27,12 @@ namespace KingmakerGunslinger.Compatibility
     {
         private const string InvestigatorType = "CallOfTheWild.Investigator";
         private const string RangedStudyField = "ranged_study";
+        private const string RangedStudyGuid = "c1870dbc704644a69ecc2e3bfed180cc";
+        // Every ranged Weapon Focus group of the provider lists these; no other Weapon Focus group does.
+        private static readonly WeaponCategory[] RangedGroup =
+        {
+            WeaponCategory.Longbow, WeaponCategory.Shortbow, WeaponCategory.LightCrossbow, WeaponCategory.HeavyCrossbow
+        };
         private static ModContext _context;
 
         internal static string Status { get; private set; }
@@ -50,12 +58,11 @@ namespace KingmakerGunslinger.Compatibility
         {
             try
             {
-                Assembly[] matches = AppDomain.CurrentDomain.GetAssemblies()
-                    .Where(value => value.GetName().Name == "CallOfTheWild").ToArray();
-                if (matches.Length == 0) return "absent";
-                if (matches.Length != 1) throw new InvalidOperationException("Ambiguous CotW assembly.");
-                BlueprintFeature study = Feature(matches[0], InvestigatorType, RangedStudyField);
-                AddAlternative(study);
+                string state;
+                Assembly provider = OptionalProvider.Find("CallOfTheWild", out state);
+                if (provider == null) return state;
+                BlueprintFeature study = Feature(provider, InvestigatorType, RangedStudyField, RangedStudyGuid);
+                AddAlternative(study, new[] { Feature(provider, InvestigatorType, "studied_combat", null) }, new StatType[0], true);
                 context.Logger.Info("cotw-firearm-focus", "ranged-study.included", "feat=" + study.name);
                 return "ready";
             }
@@ -67,25 +74,43 @@ namespace KingmakerGunslinger.Compatibility
             }
         }
 
-        internal static BlueprintFeature Feature(Assembly provider, string typeName, string fieldName)
+        /// <summary>The provider's own live feature: the one its field holds, registered under its own identity.</summary>
+        internal static BlueprintFeature Feature(Assembly provider, string typeName, string fieldName, string guid)
         {
             Type type = provider.GetType(typeName, false);
             FieldInfo field = type == null ? null : type.GetField(fieldName, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
             var feature = field == null ? null : field.GetValue(null) as BlueprintFeature;
             if (feature == null) throw new MissingFieldException(typeName, fieldName);
+            if (guid != null && feature.AssetGuid != guid ||
+                !ReferenceEquals(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(feature.AssetGuid), feature))
+                throw new InvalidOperationException(feature.name + " is not the registered feature this support was made for.");
             return feature;
         }
 
-        /// <summary>Adds the firearm alternative beside the feat's own "any of these Weapon Focuses" entries.</summary>
-        internal static void AddAlternative(BlueprintFeature feature)
+        /// <summary>
+        /// Adds the firearm alternative beside the feat's own "any of these ranged Weapon Focuses" entries, once. The feat is
+        /// refused unless that group is exactly the provider's and every other requirement is still there: the
+        /// <paramref name="features"/> and <paramref name="stats"/> it needs and, where expected, an excluded archetype.
+        /// </summary>
+        internal static void AddAlternative(BlueprintFeature feature, BlueprintFeature[] features, StatType[] stats, bool excludesArchetype)
         {
             BlueprintParametrizedFeature focus = FirearmFeatOwnership.WeaponFocus;
             if (focus == null) throw new InvalidOperationException("Firearm Weapon Focus is not available.");
             BlueprintComponent[] source = feature.ComponentsArray ?? Array.Empty<BlueprintComponent>();
-            if (source.OfType<PrerequisiteFirearmWeaponFocus>().Any()) return;
-            if (!source.OfType<PrerequisiteParametrizedFeature>().Any(value => ReferenceEquals(value.Feature, focus) &&
-                    value.ParameterType == FeatureParameterType.WeaponCategory && value.Group == Prerequisite.GroupType.Any))
-                throw new InvalidOperationException(feature.name + " no longer asks for any one of several Weapon Focuses.");
+            Prerequisite[] needed = source.OfType<Prerequisite>().Where(value => value.Group == Prerequisite.GroupType.All).ToArray();
+            if (!features.All(value => needed.OfType<PrerequisiteFeature>().Any(other => ReferenceEquals(other.Feature, value))) ||
+                !stats.All(value => needed.OfType<PrerequisiteStatValue>().Any(other => other.Stat == value)) ||
+                excludesArchetype && !needed.OfType<PrerequisiteNoArchetype>().Any())
+                throw new InvalidOperationException(feature.name + " no longer has its other requirements.");
+            Prerequisite[] any = source.OfType<Prerequisite>().Where(value => value.Group == Prerequisite.GroupType.Any).ToArray();
+            int included = any.OfType<PrerequisiteFirearmWeaponFocus>().Count(value => ReferenceEquals(value.Feature, focus));
+            PrerequisiteParametrizedFeature[] ranged = any.OfType<PrerequisiteParametrizedFeature>().Where(value =>
+                ReferenceEquals(value.Feature, focus) && value.ParameterType == FeatureParameterType.WeaponCategory).ToArray();
+            if (ranged.Length + included != any.Length || included > 1)
+                throw new InvalidOperationException(feature.name + " has alternatives from elsewhere; another firearm choice could be a duplicate.");
+            if (!RangedGroup.All(category => ranged.Any(value => value.WeaponCategory == category)))
+                throw new InvalidOperationException(feature.name + " no longer asks for any one of the ranged Weapon Focuses.");
+            if (included == 1) return;
             var alternative = ScriptableObject.CreateInstance<PrerequisiteFirearmWeaponFocus>();
             alternative.name = "$KMG_FirearmWeaponFocus_" + feature.name;
             alternative.Feature = focus;
