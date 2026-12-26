@@ -240,7 +240,8 @@ namespace KmgLoaderCompatHarness
             for (int slot = 0; slot < 3; slot++) need(Math.Abs(gain("rider", slot)) < 0.001f, "the rider's budget changed");
             need(Math.Abs(gain("mount", 0)) < 0.001f && Math.Abs(gain("mount", 2)) < 0.001f, "the horse's standard or swift action changed");
             need(time("TimeForced") == 0f, "forced movement");
-            need((float)row["requested"] <= (float)row["input"]["horseMetres"] + 0.05f, "farther than the horse's allowance");
+            // A real click first adjusts the horse's allowance to the kind of movement; that one counts when it was read.
+            need((float)row["requested"] <= (float)(row["atClick"] ?? row["input"])["horseMetres"] + 0.05f, "farther than the horse's allowance");
             if ((bool)row["asStep"])
             {
                 // A step counts its time as moved and as stepped alike; only more time moved than stepped is ordinary movement.
@@ -274,8 +275,10 @@ namespace KmgLoaderCompatHarness
                 ["unpaid"] = r => r["after"]["mount"][1] = r["before"]["mount"][1],
                 ["overcharged"] = r => r["after"]["mount"][1] = (float)r["after"]["mount"][1] + 1f,
                 ["standardChanged"] = r => r["after"]["mount"][0] = (float)r["after"]["mount"][0] + ((float)r["after"]["mount"][0] > 0 ? -6f : 6f),
-                ["fartherThanAllowed"] = r => r["input"]["horseMetres"] = 0.5f
+                ["fartherThanAllowed"] = r => (r["atClick"] ?? r["input"])["horseMetres"] = 0.5f
             };
+            // More than a step, though well inside the ordinary allowance read before the click.
+            if ((bool)row["asStep"] && row["atClick"] != null) spoil["longerThanAStep"] = r => r["requested"] = r["travelled"] = (float)r["atClick"]["horseMetres"] + 1f;
             if (row["paidEscape"] != null) spoil["otherActivation"] = r => r["paidEscape"]["sequence"] = (long)r["paidEscape"]["sequence"] - 1;
             if ((bool)row["asStep"])
             {
