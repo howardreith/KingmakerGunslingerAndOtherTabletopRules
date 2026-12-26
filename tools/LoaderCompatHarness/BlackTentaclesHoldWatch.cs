@@ -240,6 +240,7 @@ namespace KmgLoaderCompatHarness
             for (int slot = 0; slot < 3; slot++) need(Math.Abs(gain("rider", slot)) < 0.001f, "the rider's budget changed");
             need(Math.Abs(gain("mount", 0)) < 0.001f && Math.Abs(gain("mount", 2)) < 0.001f, "the horse's standard or swift action changed");
             need(time("TimeForced") == 0f, "forced movement");
+            need((float)row["requested"] <= (float)row["input"]["horseMetres"] + 0.05f, "farther than the horse's allowance");
             if ((bool)row["asStep"])
             {
                 // A step counts its time as moved and as stepped alike; only more time moved than stepped is ordinary movement.
@@ -250,7 +251,6 @@ namespace KmgLoaderCompatHarness
             float way = (float)row["wayTime"], moved = time("TimeMoved");
             need(moved > 0f && Math.Abs(gain("mount", 1) - moved) < 0.01f && Math.Abs(time("MoveUsed") - moved) < 0.01f, "the price is not the time moved");
             need(Math.Abs(moved - way) < 0.12f, "the time moved, " + moved + " s, is not that of the way, " + way + " s");
-            need((float)row["requested"] <= (float)row["input"]["horseMetres"] + 0.05f, "farther than the horse's allowance");
             need(time("TimeStepped") == 0f, "part of it was a free step");
             return faults;
         }
