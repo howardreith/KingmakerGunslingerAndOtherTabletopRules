@@ -316,11 +316,13 @@ namespace KmgLoaderCompatHarness
                 ["UnitCommands.Run"] = typeof(UnitCommands).GetMethod("Run", Any, null, new[] { typeof(UnitCommand), typeof(bool), typeof(bool) }, null)
             };
             var reader = HarmonyInstance.Create("kmg.loadercompat.mountedbinding");
+            var patched = new HashSet<MethodBase>(reader.GetPatchedMethods());
             var hooks = new JObject();
             row["hooks"] = hooks;
             foreach (var target in targets)
             {
-                var info = target.Value == null ? null : reader.GetPatchInfo(target.Value);
+                // The patcher throws when it is asked about a method that nobody has patched, such as these on the older build.
+                var info = patched.Contains(target.Value) ? reader.GetPatchInfo(target.Value) : null;
                 hooks[target.Key] = info == null ? new JArray() : new JArray(info.Prefixes.Concat(info.Postfixes).Concat(info.Transpilers)
                     .Where(patch => patch.patch.DeclaringType.Assembly == product || patch.patch.DeclaringType.Assembly == kmc)
                     .Select(patch => patch.owner + ": " + patch.patch.DeclaringType.Name + "." + patch.patch.Name));
