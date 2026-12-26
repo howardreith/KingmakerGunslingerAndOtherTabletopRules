@@ -60,6 +60,9 @@ namespace KingmakerGunslinger.GunChemist
         internal const string AlchemistGuid = "0937bec61c0dabc468428f496580c721";
         internal const string NameSeparator = " / ";
 
+        /// <summary>The Alchemist's own Discovery selection.</summary>
+        internal const string DiscoveryGuid = "cd86c437488386f438dcc9ae727ea2a6";
+
         /// <summary>More than the coordinator's own first update and retries.</summary>
         internal const int MaximumPendingUpdates = 8;
 
@@ -130,9 +133,16 @@ namespace KingmakerGunslinger.GunChemist
             if (shared.Length != 0) return "shared-removal=" + string.Join(",", shared);
             if (!SameRows(toxicant.Removals, ToxicantTrade())) return toxicant.Name + "-trade";
             if (!SameRows(gunChemist.Removals, GunChemistTrade())) return gunChemist.Name + "-trade";
-            if (Missing(toxicant.Additions, ToxicantGrants()).Length != 0) return toxicant.Name + "-grants";
+            // Another mod may add something unrelated. It may not repeat a reviewed grant or hand a traded feature back.
+            string[] grants = ToxicantGrants(), reviewed = grants.Concat(ToxicantTrade()).Concat(GunChemistTrade()).Select(Feature).ToArray();
+            if (!SameRows(toxicant.Additions.Where(row => reviewed.Contains(Feature(row))), grants)) return toxicant.Name + "-grants";
             string[] gone = Missing(classRows, toxicant.Removals.Concat(gunChemist.Removals));
             return gone.Length == 0 ? null : "class-progression-lacks=" + string.Join(",", gone);
+        }
+
+        private static string Feature(string row)
+        {
+            return row.Substring(row.IndexOf(':') + 1);
         }
 
         /// <summary>Expected rows that are absent, or present fewer times than expected.</summary>
@@ -145,7 +155,8 @@ namespace KingmakerGunslinger.GunChemist
         /// <summary>
         /// The host adds its combinations one by one and swallows a failure, so one combination does not prove that it
         /// finished. Every two standalone rows it saw and accepts must have theirs. <paramref name="singles"/> are the rows
-        /// before the first combination, without the Gun Chemist, which comes later.
+        /// before the first combination, without the Gun Chemist, which comes later. This covers the Alchemist. The host
+        /// leaves no sign that a later class also finished, and the Alchemist's rows do not depend on one.
         /// </summary>
         internal static bool HostFinished<T>(IList<T> singles, Func<T, T, bool> accepts, Func<T, T, bool> combined)
         {

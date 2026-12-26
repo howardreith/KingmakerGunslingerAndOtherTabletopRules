@@ -93,6 +93,10 @@ namespace KingmakerGunslinger.DomainTests
                 toxicant.Additions = ToxicantGains.Where(row => row != "9:" + Improvement).ToArray()), "one improvement missing");
             Assertions.Equal(null, Offer((toxicant, chemist) =>
                 toxicant.Additions = ToxicantGains.Concat(new[] { "4:extra" }).ToArray()), "an extra grant is not a conflict");
+            Assertions.Equal("ToxicantArchetype-grants", Offer((toxicant, chemist) =>
+                toxicant.Additions = ToxicantGains.Concat(new[] { "3:" + Improvement }).ToArray()), "a repeated grant");
+            Assertions.Equal("ToxicantArchetype-grants", Offer((toxicant, chemist) =>
+                toxicant.Additions = ToxicantGains.Concat(new[] { "2:cee8f65448ce71c4b8b8ca13751dd8ea" }).ToArray()), "mutagen handed back");
             Assertions.Equal("class-progression-lacks=" + ToxicantLoses[0], Offer((toxicant, chemist) => { },
                 ToxicantLoses.Skip(1).Concat(ChemistLoses).Concat(new[] { "2:cee8f65448ce71c4b8b8ca13751dd8ea" }).ToArray()),
                 "mutagen moved to another level, where the removal finds nothing");

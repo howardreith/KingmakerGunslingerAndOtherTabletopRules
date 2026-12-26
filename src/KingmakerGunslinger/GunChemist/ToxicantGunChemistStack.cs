@@ -6,6 +6,8 @@ using System.Runtime.CompilerServices;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Prerequisites;
+using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.Blueprints.Root;
 using Kingmaker.EntitySystem.Stats;
 using Kingmaker.UnitLogic;
 using KingmakerGunslinger.Blueprints;
@@ -99,8 +101,8 @@ namespace KingmakerGunslinger.GunChemist
                 string status = Apply(context, library, set, handles, moduleEnabled);
                 string message = status + ";pair=" + Pair.AssetGuid + ";members=" +
                     ToxicantStackRules.ToxicantGuid + "," + set.Archetype.AssetGuid + ";toxicantRemoves=" +
-                    string.Join(",", Removals(Archetype(library, ToxicantStackRules.ToxicantGuid))) + ";gunChemistRemoves=" +
-                    string.Join(",", Removals(set.Archetype)) + ";order=" +
+                    string.Join(",", Entries(library, Archetype(library, ToxicantStackRules.ToxicantGuid).RemoveFeatures)) + ";gunChemistRemoves=" +
+                    string.Join(",", Entries(library, set.Archetype.RemoveFeatures)) + ";order=" +
                     string.Join(",", set.AlchemistClass.Archetypes.Select(value => value.name).ToArray());
                 if (Offered || !moduleEnabled) context.Logger.Info("gun-chemist", "stacking.ready", message);
                 else context.Logger.Warning("gun-chemist", "stacking.withheld", message);
@@ -139,7 +141,7 @@ namespace KingmakerGunslinger.GunChemist
                 throw new Refusal(ToxicantStackRules.GunChemistName + "-replaced");
             if (alchemist.Archetypes == null || alchemist.Archetypes.Any(row => row == null))
                 throw new Refusal("alchemist-selector-null-row");
-            StackMember first = Describe(toxicant, alchemist, host), second = Describe(gunChemist, alchemist, host);
+            StackMember first = Describe(library, toxicant, alchemist, host), second = Describe(library, gunChemist, alchemist, host);
             string problem = ToxicantStackRules.IdentityProblem(first, ToxicantStackRules.ToxicantGuid,
                 ToxicantStackRules.ToxicantName) ?? ToxicantStackRules.IdentityProblem(second,
                 ToxicantStackRules.GunChemistGuid, ToxicantStackRules.GunChemistName);
@@ -151,13 +153,24 @@ namespace KingmakerGunslinger.GunChemist
             if (combinations < 0) throw new Refusal("no-verified-alchemist-combination");
             BlueprintArchetype[] seen = alchemist.Archetypes.Take(combinations).Where(row => !ReferenceEquals(row, gunChemist)).ToArray();
 
-            string hidden = !moduleEnabled ? "gunslinger-module-disabled" : ToxicantStackRules.OfferProblem(first, second,
-                Entries(alchemist.Progression.LevelEntries)) ??
-                (string.IsNullOrWhiteSpace(toxicant.Name) || string.IsNullOrWhiteSpace(gunChemist.Name) ? "member-name-missing" :
-                !HostAccepts(host, toxicant, gunChemist) ? "host-refused" :
-                ToxicantStackRules.HostFinished(seen, (left, right) => HostAllows(host, left, right), (left, right) =>
-                    alchemist.Archetypes.Any(row => IsHostCombination(library, alchemist, host, row) &&
-                        Members(host, row).SequenceEqual(new[] { left, right }))) ? null : "host-combinations-incomplete");
+            string hidden;
+            try
+            {
+                hidden = !moduleEnabled ? "gunslinger-module-disabled" : ToxicantStackRules.OfferProblem(first, second,
+                    Entries(library, alchemist.Progression.LevelEntries)) ??
+                    (string.IsNullOrWhiteSpace(toxicant.Name) || string.IsNullOrWhiteSpace(gunChemist.Name) ? "member-name-missing" :
+                    !DiscoveriesKnow(library, toxicant) ? ToxicantStackRules.ToxicantName + "-replaced" :
+                    !HostAccepts(host, toxicant, gunChemist) ? "host-refused" :
+                    !ToxicantStackRules.HostFinished(seen,
+                        (left, right) => HostAllows(host, left, right), (left, right) =>
+                        alchemist.Archetypes.Any(row => IsHostCombination(library, alchemist, host, row) &&
+                            Members(host, row).SequenceEqual(new[] { left, right }))) ? "host-combinations-incomplete" : null);
+            }
+            catch (Exception exception)
+            {
+                // These checks also read unrelated archetypes. Trouble there withholds the choice, not a save's identity.
+                hidden = "offer-check-" + (exception.InnerException ?? exception).GetType().Name;
+            }
             bool offer = hidden == null;
             string conflict;
             StackPlan plan = ToxicantStackRules.Plan(Claims(library, alchemist, host, toxicant, gunChemist), offer, out conflict);
@@ -293,17 +306,36 @@ namespace KingmakerGunslinger.GunChemist
 
         private static bool HostAllows(Host host, BlueprintArchetype first, BlueprintArchetype second)
         {
-            return (bool)host.Accepts.Invoke(null, new object[] { first, second });
+            // The predicate can fill the first row's empty parent through the game's getter. Put it back.
+            object parent = ParentField.GetValue(first);
+            try { return (bool)host.Accepts.Invoke(null, new object[] { first, second }); }
+            finally { ParentField.SetValue(first, parent); }
+        }
+
+        /// <summary>
+        /// The Toxicant's own discoveries ask for its archetype by object. A copy under the same ID could not take them.
+        /// </summary>
+        private static bool DiscoveriesKnow(LibraryScriptableObject library, BlueprintArchetype toxicant)
+        {
+            BlueprintScriptableObject selection;
+            library.BlueprintsByAssetId.TryGetValue(ToxicantStackRules.DiscoveryGuid, out selection);
+            var discoveries = selection as BlueprintFeatureSelection;
+            if (discoveries == null) return false;
+            BlueprintArchetype[] asked = discoveries.AllFeatures.Where(value => value != null)
+                .SelectMany(value => value.ComponentsArray.OfType<PrerequisiteArchetypeLevel>()).Select(value => value.Archetype)
+                .Where(value => value != null && value.AssetGuid == ToxicantStackRules.ToxicantGuid).ToArray();
+            return asked.Length != 0 && asked.All(value => ReferenceEquals(value, toxicant));
         }
 
         /// <summary>
         /// The parent as stored. The game's own getter fills an empty field, and a check must not change anything. An
-        /// archetype without one belongs to the class that lists it.
+        /// archetype without one belongs to the only class that lists it, as in that getter.
         /// </summary>
         private static bool BelongsTo(BlueprintCharacterClass alchemist, BlueprintArchetype row)
         {
             var parent = (BlueprintCharacterClass)ParentField.GetValue(row);
-            return parent == null ? alchemist.Archetypes.Contains(row) : parent == alchemist;
+            return parent != null ? parent == alchemist : BlueprintRoot.Instance.Progression.CharacterClasses.Where(value =>
+                value != null && value.Archetypes != null && value.Archetypes.Contains(row)).SequenceEqual(new[] { alchemist });
         }
 
         private static BlueprintArchetype Archetype(LibraryScriptableObject library, string guid)
@@ -325,6 +357,17 @@ namespace KingmakerGunslinger.GunChemist
         {
             return (row.ComponentsArray ?? Array.Empty<BlueprintComponent>())
                 .Where(component => component != null && component.GetType() == host.Marker).ToArray();
+        }
+
+        /// <summary>The row and everything its markers lead to, each once.</summary>
+        private static List<BlueprintArchetype> InstalledBy(Host host, BlueprintArchetype row, List<BlueprintArchetype> found)
+        {
+            if (row == null || found.Contains(row)) return found;
+            found.Add(row);
+            foreach (BlueprintComponent marker in Markers(host, row))
+                foreach (BlueprintArchetype member in host.Members.GetValue(marker) as BlueprintArchetype[] ?? new BlueprintArchetype[0])
+                    InstalledBy(host, member, found);
+            return found;
         }
 
         private static int[] Positions(BlueprintArchetype[] rows, BlueprintArchetype[] members)
@@ -355,22 +398,23 @@ namespace KingmakerGunslinger.GunChemist
             var pair = identity as BlueprintArchetype;
             var claims = new StackClaims {
                 IdentityOccupied = !ReferenceEquals(identity, null),
-                IdentityEquivalent = pair != null && Equivalent(host, pair, alchemist, toxicant, gunChemist),
+                IdentityEquivalent = pair != null && Equivalent(host, pair, alchemist, toxicant, gunChemist) &&
+                    library.GetAllBlueprints().Count(value => ReferenceEquals(value, pair)) == 1,
                 LookupOccupied = host.Lookup.TryGetValue(ToxicantStackRules.PairName, out lookup)
             };
-            claims.LookupSame = claims.LookupOccupied && pair != null && ReferenceEquals(lookup, pair);
+            int mapped = pair == null ? 0 : host.Lookup.Values.Count(value => ReferenceEquals(value, pair));
+            claims.LookupOccupied |= mapped != 0;
+            claims.LookupSame = pair != null && ReferenceEquals(lookup, pair) && mapped == 1;
             claims.OwnRows = pair == null ? 0 : alchemist.Archetypes.Count(row => ReferenceEquals(row, pair));
-            // The host installs whatever a marker names, so a malformed row with both members is a claim too.
+            // The host installs whatever a marker names, also through another combination, so a malformed or nested row
+            // that ends up with both members is a claim too.
             Func<BlueprintScriptableObject, bool> rival = value =>
             {
                 if (value == null || ReferenceEquals(value, identity)) return false;
                 if (value.AssetGuid == ToxicantStackRules.PairGuid) return true;
                 var row = value as BlueprintArchetype;
-                return row != null && (row.name == ToxicantStackRules.PairName || Markers(host, row).Any(marker =>
-                {
-                    var named = host.Members.GetValue(marker) as BlueprintArchetype[];
-                    return named != null && named.Contains(toxicant) && named.Contains(gunChemist);
-                }));
+                return row != null && (row.name == ToxicantStackRules.PairName ||
+                    InstalledBy(host, row, new List<BlueprintArchetype>()).Intersect(new[] { toxicant, gunChemist }).Count() == 2);
             };
             claims.RivalRows = alchemist.Archetypes.Count(rival);
             claims.RivalClaims = host.Lookup.Values.Count(rival) + library.BlueprintsByAssetId.Values.Count(rival) +
@@ -389,9 +433,10 @@ namespace KingmakerGunslinger.GunChemist
                     .SequenceEqual(Prerequisites(members)) && Unsupported(pair, host, true).Length == 0 &&
                 pair.RemoveFeatures != null && pair.RemoveFeatures.Length == 0 &&
                 pair.AddFeatures != null && pair.AddFeatures.Length == 1 && pair.AddFeatures[0].Level == 1 &&
-                Entries(pair.AddFeatures).Length == 0 &&
+                pair.AddFeatures[0].Features.Count == 0 &&
                 pair.Name == toxicant.Name + ToxicantStackRules.NameSeparator + gunChemist.Name &&
-                !string.IsNullOrWhiteSpace(pair.Description);
+                pair.LocalizedDescription != null && !string.IsNullOrWhiteSpace(pair.Description) &&
+                pair.Description != toxicant.Description && pair.Description != gunChemist.Description;
         }
 
         private static IEnumerable<BlueprintComponent> Prerequisites(IEnumerable<BlueprintArchetype> members)
@@ -400,7 +445,7 @@ namespace KingmakerGunslinger.GunChemist
                 .Distinct().Cast<BlueprintComponent>();
         }
 
-        private static StackMember Describe(BlueprintArchetype archetype, BlueprintCharacterClass alchemist, Host host)
+        private static StackMember Describe(LibraryScriptableObject library, BlueprintArchetype archetype, BlueprintCharacterClass alchemist, Host host)
         {
             if (archetype == null) return null;
             return new StackMember {
@@ -409,8 +454,8 @@ namespace KingmakerGunslinger.GunChemist
                 Standalone = Markers(host, archetype).Length == 0,
                 Listed = alchemist.Archetypes.Count(row => ReferenceEquals(row, archetype)),
                 Index = Array.IndexOf(alchemist.Archetypes, archetype),
-                Unsupported = Unsupported(archetype, host, false), Removals = Removals(archetype),
-                Additions = Entries(archetype.AddFeatures)
+                Unsupported = Unsupported(archetype, host, false), Removals = Entries(library, archetype.RemoveFeatures),
+                Additions = Entries(library, archetype.AddFeatures)
             };
         }
 
@@ -430,15 +475,19 @@ namespace KingmakerGunslinger.GunChemist
             return found.ToArray();
         }
 
-        private static string[] Removals(BlueprintArchetype archetype)
-        {
-            return Entries(archetype.RemoveFeatures);
-        }
-
-        private static string[] Entries(LevelEntry[] entries)
+        /// <summary>
+        /// Every feature as "level:GUID". The engine compares features by object, so one that is not the library's own is
+        /// marked and matches nothing.
+        /// </summary>
+        private static string[] Entries(LibraryScriptableObject library, LevelEntry[] entries)
         {
             return (entries ?? Array.Empty<LevelEntry>()).SelectMany(entry => entry.Features.Select(feature =>
-                ToxicantStackRules.Removal(entry.Level, feature == null ? "null" : feature.AssetGuid))).ToArray();
+            {
+                BlueprintScriptableObject live;
+                return ToxicantStackRules.Removal(entry.Level, feature == null ? "null" :
+                    library.BlueprintsByAssetId.TryGetValue(feature.AssetGuid, out live) && ReferenceEquals(live, feature) ?
+                    feature.AssetGuid : feature.AssetGuid + "-replaced");
+            })).ToArray();
         }
     }
 }
