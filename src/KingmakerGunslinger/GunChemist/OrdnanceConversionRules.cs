@@ -276,6 +276,13 @@ namespace KingmakerGunslinger.GunChemist
             return OrdnanceRiderFlags.Has(riderFlags, OrdnanceRiderFlags.DispellingBomb);
         }
 
+        /// <summary>Whether this conversion deals half its amount to a target of this alignment.</summary>
+        internal static bool Halves(OrdnanceConversion conversion, OrdnanceAlignment alignment)
+        {
+            if (conversion == null) throw new ArgumentNullException("conversion");
+            return conversion.Damage == OrdnanceDamageKind.Holy && alignment == OrdnanceAlignment.Other;
+        }
+
         internal static int Direct(OrdnanceConversion conversion, int rolledDice, int damageBonus,
             OrdnanceAlignment alignment, int riderFlags = OrdnanceRiderFlags.None)
         {

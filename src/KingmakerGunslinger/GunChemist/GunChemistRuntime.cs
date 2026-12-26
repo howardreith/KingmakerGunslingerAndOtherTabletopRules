@@ -514,7 +514,8 @@ namespace KingmakerGunslinger.GunChemist
             for (int index = 0; index < live.Dice; index++) rolled += RulebookEvent.Dice.D6;
             int total = rolled + live.DamageBonus;
             if (total <= 0) return;
-            bundle.Add(new EnergyDamage(new DiceFormula(live.Dice, DiceType.D6), DamageEnergyType.Fire) { PreRolledValue = total });
+            bundle.Add(OrdnanceConversionRuntime.Explain(new EnergyDamage(new DiceFormula(live.Dice, DiceType.D6), DamageEnergyType.Fire),
+                live.DamageBonus, false, total));
             System.Threading.Interlocked.Increment(ref _transferredContributions);
             Log("explosion.transferred-ordnance", "wielder=" + Name(wielder) + ";dice=" + live.Dice + "d6+" + live.DamageBonus +
                 ";total=" + total);
@@ -662,8 +663,8 @@ namespace KingmakerGunslinger.GunChemist
                 return;
             }
             OrdnanceInfusionRecord record = shot.Record;
-            // One packet carries dice + Intelligence (the engine has no public flat-bonus setter): the dice are rolled
-            // with the engine's dice and the total is pre-rolled, so resistance and immunity apply once to the whole
+            // One packet carries dice + Intelligence: the dice are rolled with the engine's dice and the total is
+            // pre-rolled, so resistance and immunity apply once to the whole
             // packet. It carries no attack roll, so it is never multiplied by a critical or Vital Strike. A converted
             // discovery changes its damage and adds its direct rider.
             int rolled, total;
@@ -712,7 +713,8 @@ namespace KingmakerGunslinger.GunChemist
                 int applied = 0;
                 if (amount > 0)
                 {
-                    var packet = new EnergyDamage(new DiceFormula(0, DiceType.D6), DamageEnergyType.Fire) { PreRolledValue = amount };
+                    EnergyDamage packet = OrdnanceConversionRuntime.Explain(new EnergyDamage(new DiceFormula(0, DiceType.D6),
+                        DamageEnergyType.Fire), record.MinimumDamage, save.IsPassed, amount);
                     applied = Rulebook.Trigger(new RuleDealDamage(shot.Wielder, other, new DamageBundle(packet)) { Modifier = 1f }).Damage;
                 }
                 lines.Add(other.CharacterName + ":saved=" + save.IsPassed + ":amount=" + amount + ":applied=" + applied);

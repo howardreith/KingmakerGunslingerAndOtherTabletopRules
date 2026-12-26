@@ -81,8 +81,12 @@ namespace KingmakerGunslinger.GunChemist
             return OrdnanceAlignment.Other;
         }
 
-        /// <summary>The damage packet of one conversion with a pre-rolled amount (resistance and immunity apply once).</summary>
-        internal static BaseDamage Packet(OrdnanceConversion conversion, int dice, int amount)
+        /// <summary>
+        /// The damage packet of one conversion with a pre-rolled amount (resistance and immunity apply once). The engine
+        /// deals the pre-rolled amount and never adds <paramref name="bonus"/> to it; its combat log prints that bonus
+        /// beside the dice, and " / 2" for <paramref name="halved"/>, so the printed formula explains the amount.
+        /// </summary>
+        internal static BaseDamage Packet(OrdnanceConversion conversion, int dice, int bonus, bool halved, int amount)
         {
             var description = new DamageTypeDescription();
             switch (conversion.Damage)
@@ -105,7 +109,16 @@ namespace KingmakerGunslinger.GunChemist
                     break;
             }
             BaseDamage packet = description.CreateDamage(new DiceFormula(Math.Max(0, dice), DieType(conversion)), 0);
+            return Explain(packet, bonus, halved, amount);
+        }
+
+        /// <summary>Fixes a packet's amount and describes how it came about, without changing what is dealt.</summary>
+        internal static T Explain<T>(T packet, int bonus, bool halved, int amount) where T : BaseDamage
+        {
             packet.PreRolledValue = Math.Max(0, amount);
+            if (bonus != 0) packet.AddBonus(bonus);
+            packet.Half = halved;
+            packet.AlreadyHalved = halved;
             return packet;
         }
 
@@ -136,7 +149,8 @@ namespace KingmakerGunslinger.GunChemist
             int applied = 0;
             if (total > 0)
                 applied = Rulebook.Trigger(new RuleDealDamage(wielder, target,
-                    new DamageBundle(Packet(conversion, record.Dice, total))) { Modifier = 1f }).Damage;
+                    new DamageBundle(Packet(conversion, record.Dice, record.DamageBonus,
+                        OrdnanceConversionDamage.Halves(conversion, alignment), total))) { Modifier = 1f }).Damage;
             rider = conversion.Direct == OrdnanceDirectRider.None ? "none" :
                 DirectRider(conversion, wielder, target, record, alignment);
             bool dispelling = OrdnanceRiderFlags.Has(record.RiderFlags, OrdnanceRiderFlags.DispellingBomb);
@@ -169,10 +183,12 @@ namespace KingmakerGunslinger.GunChemist
             if (!PreciseOrdnancePolicy.ReceivesSplash(record.RiderFlags, IsEnemy(wielder, target)))
                 return target.CharacterName + "=precise-excluded";
             OrdnanceConversion conversion = OrdnanceConversionCatalog.For(record.ModifierCode);
-            amount = OrdnanceConversionDamage.Splash(conversion, record.MinimumDamage, AlignmentOf(target), record.RiderFlags);
+            OrdnanceAlignment alignment = AlignmentOf(target);
+            amount = OrdnanceConversionDamage.Splash(conversion, record.MinimumDamage, alignment, record.RiderFlags);
             if (amount > 0)
                 applied = Rulebook.Trigger(new RuleDealDamage(wielder, target,
-                    new DamageBundle(Packet(conversion, 0, amount))) { Modifier = 1f }).Damage;
+                    new DamageBundle(Packet(conversion, 0, record.MinimumDamage,
+                        OrdnanceConversionDamage.Halves(conversion, alignment), amount))) { Modifier = 1f }).Damage;
             string rider = conversion.Splash == OrdnanceSplashRider.None ? string.Empty :
                 ":" + SplashRider(conversion, wielder, target, record);
             return target.CharacterName + "=" + applied + rider;
