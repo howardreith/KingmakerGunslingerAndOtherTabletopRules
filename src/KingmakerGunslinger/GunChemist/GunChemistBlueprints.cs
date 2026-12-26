@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Prerequisites;
 using Kingmaker.Blueprints.Classes.Selection;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Blueprints.Items;
@@ -18,6 +19,7 @@ using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.Visual.Animation.Kingmaker.Actions;
 using KingmakerGunslinger.Blueprints;
+using KingmakerGunslinger.Bootstrap;
 using UnityEngine;
 
 namespace KingmakerGunslinger.GunChemist
@@ -49,6 +51,8 @@ namespace KingmakerGunslinger.GunChemist
         internal readonly Dictionary<BlueprintActivatableAbility, int> ModifierCodes =
             new Dictionary<BlueprintActivatableAbility, int>();
         internal readonly HashSet<BlueprintFeature> ReplacedBombChoices = new HashSet<BlueprintFeature>();
+        /// <summary>The native Discovery selection and the verified feat that offers one more pick from it.</summary>
+        internal readonly HashSet<BlueprintFeatureSelection> DiscoverySelections = new HashSet<BlueprintFeatureSelection>();
         internal readonly Dictionary<string, BlueprintFeature> ConversionFeatures =
             new Dictionary<string, BlueprintFeature>(StringComparer.Ordinal);
         internal readonly Dictionary<int, BlueprintActivatableAbility> ConversionToggles =
@@ -87,6 +91,8 @@ namespace KingmakerGunslinger.GunChemist
         internal const string ExplodingBulletToggleSymbol = "KMG.GunChemist.ExplodingBullet.Ability";
         internal const string ExplodingBulletToggleBuffSymbol = "KMG.GunChemist.ExplodingBullet.Buff";
         internal const string DiscoverySelectionGuid = "cd86c437488386f438dcc9ae727ea2a6";
+        /// <summary>Tweak or Treat: ExtraDiscoverySelection.</summary>
+        internal const string ExtraDiscoverySelectionGuid = "5d506b45f1ed4d739c7703d3ed5e2fdd";
         internal const string FighterCombatFeatSelectionGuid = "41c8486641f7d6d4283ca9dae4147a9f";
 
         internal const string StarredModifierBuffSymbol = "KMG.GunChemist.StarredModifier.Buff";
@@ -482,15 +488,45 @@ namespace KingmakerGunslinger.GunChemist
         /// <summary>Stable identities hydrate in both modes. Offer new choices only when the module is active.</summary>
         internal static void OfferDiscoveries(LibraryScriptableObject library, GunChemistBlueprintSet set, bool publish)
         {
-            PublishDiscoveries(library, set.Registration, publish, new[] { set.ChemicalStability, set.ExplodingBullet, set.FastOrdnance }
-                .Concat(set.ConversionFeatures.Values).ToArray());
+            BlueprintFeature[] discoveries = new[] { set.ChemicalStability, set.ExplodingBullet, set.FastOrdnance }
+                .Concat(set.ConversionFeatures.Values).ToArray();
+            BlueprintFeatureSelection native = BlueprintLibraryLookup.RequireExact<BlueprintFeatureSelection>(library,
+                DiscoverySelectionGuid, "native Alchemist Discovery selection");
+            // Tweak or Treat copies the native list into its Extra Discovery feat while the library loads, before the
+            // Gun Chemist's discoveries exist, so the feat needs them too.
+            BlueprintFeatureSelection extra = ExtraDiscovery(library, native);
+            set.DiscoverySelections.Add(native);
+            if (extra != null) set.DiscoverySelections.Add(extra);
+            foreach (BlueprintFeatureSelection selection in set.DiscoverySelections)
+                PublishDiscoveries(selection, set.Registration, publish, discoveries);
         }
 
-        private static void PublishDiscoveries(LibraryScriptableObject library, RegistrationJournal changes,
+        /// <summary>
+        /// Tweak or Treat's Extra Discovery for the ordinary Discovery class feature, or null. It must be that exact feat
+        /// and still require that exact selection; its Vivisectionist and Mindchemist feats require other selections.
+        /// </summary>
+        internal static BlueprintFeatureSelection ExtraDiscovery(LibraryScriptableObject library,
+            BlueprintFeatureSelection native)
+        {
+            BlueprintScriptableObject found;
+            if (!library.BlueprintsByAssetId.TryGetValue(ExtraDiscoverySelectionGuid, out found) || found == null) return null;
+            var extra = found as BlueprintFeatureSelection;
+            bool valid = extra != null && extra.AllFeatures != null && extra.Features != null &&
+                (extra.ComponentsArray ?? Array.Empty<BlueprintComponent>()).OfType<PrerequisiteFeature>()
+                    .Any(value => ReferenceEquals(value.Feature, native));
+            ModContext context;
+            if (ModContext.TryGet(out context))
+            {
+                if (valid) context.Logger.Info("gun-chemist", "extra-discovery.included", "feat=" + extra.name);
+                else context.Logger.Warning("gun-chemist", "extra-discovery.refused", "The installed Extra Discovery feat (" +
+                    found.name + ") does not have the expected structure. It was left unchanged and does not offer Gun Chemist discoveries.");
+            }
+            return valid ? extra : null;
+        }
+
+        private static void PublishDiscoveries(BlueprintFeatureSelection selection, RegistrationJournal changes,
             bool publish, params BlueprintFeature[] discoveries)
         {
-            BlueprintFeatureSelection selection = BlueprintLibraryLookup.RequireExact<BlueprintFeatureSelection>(library,
-                DiscoverySelectionGuid, "native Alchemist Discovery selection");
             changes.Assign(selection.AllFeatures, value => selection.AllFeatures = value,
                 RegistrationJournal.Choices(selection.AllFeatures, publish, discoveries));
             changes.Assign(selection.Features, value => selection.Features = value,

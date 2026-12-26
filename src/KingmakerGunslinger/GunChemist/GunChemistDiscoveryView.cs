@@ -14,9 +14,10 @@ namespace KingmakerGunslinger.GunChemist
         private static void Postfix(BlueprintFeatureSelection __instance, UnitDescriptor beforeLevelUpUnit,
             UnitDescriptor previewUnit, ref IEnumerable<IFeatureSelectionItem> __result)
         {
-            if (__result == null || __instance.AssetGuid != GunChemistBlueprints.DiscoverySelectionGuid ||
+            GunChemistBlueprintSet set = GunChemistRuntime.Blueprints;
+            if (__result == null || set == null || !set.DiscoverySelections.Contains(__instance) ||
                 !GunChemistRuntime.IsGunChemist(previewUnit ?? beforeLevelUpUnit)) return;
-            var replaced = GunChemistRuntime.Blueprints.ReplacedBombChoices;
+            var replaced = set.ReplacedBombChoices;
             __result = __result.Where(entry => entry == null || !replaced.Contains(entry.Feature)).ToArray();
         }
     }
