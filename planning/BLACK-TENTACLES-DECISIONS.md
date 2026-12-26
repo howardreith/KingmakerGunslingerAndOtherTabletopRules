@@ -339,8 +339,8 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   turn-based movement result in [E58b and E59b](BLACK-TENTACLES-ACCEPTANCE.md#action-and-order-ownership).
   Dismounting and attack selection remain Mounted Combat responsibilities.
 - **Held rider (source).** The published rule is that neither may be held when the pair rides away. Mounted Combat sends the
-  rider's travel through the mount and asks only whether the mount can move. Up to 0.3.0 it refused every move in turns, which
-  hid the gap. Since 0.3.1 a free mount walked off with its held rider. The engine's movement tick, KMC's turn admission,
+  rider's travel through the mount and asks only whether the mount can move. The versions we ran before 0.3.1 (0.2.22, 0.2.23
+  and 0.2.30) refused every move in turns, which hid the gap. 0.3.0 has the same source there and was never run. With 0.3.1 a free mount walked off with its held rider. The engine's movement tick, KMC's turn admission,
   attack approach, first step and charge all read `UnitState.CanMove` of the mount. A held mount answers no there, so the
   exact mount of a rider that a live field holds now gives the same answer. Nothing is written: no condition, second hold,
   cooldown, order or preparation. Dismounted, unridden and foreign pairs, an expired or left field, and scripted scenes keep the
@@ -349,8 +349,14 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 - **Refused clicks (source).** In turns KMC cancels the pair's commands before it asks whether the pair can move. For the exact
   pair with a hold on either body, and only if KMC is about to refuse, that cancellation is skipped. A fallen mount may still
   stand up. In real time the order waits on the mount, as it already did for a held mount.
-  An attack does end with the click, accepted or not: KMC's `OnMoveRequested` treats every ground click as a newer order. That is
-  its rule for all riders and stays with it.
+  After the click KMC's `OnMoveRequested` reports it once more and ends an ordered attack through `CancelSelectedInput`. For the same
+  pair, and again only if KMC's own `CanMovePairedMount` refuses, that is skipped too, so the very same attack commands go on and
+  nothing is ordered again. `CancelSelectedInput` also serves Stop, Hold and items; its reason text tells them apart, and
+  `Test-MountedContract.ps1` finds that text in exactly one place of each pinned release. A click that a free pair obeys, and any
+  click in real time, where the order waits, still replace the attack.
+- **Which pair (source).** Nothing about a pair is stored for these answers. Each time the living owner is looked up from both
+  bodies, must be in the state `Mounted`, and must be what KMC's `IsCurrentPairOwner` calls the active owner of the present
+  generation. The same check now guards the escape, which also keeps its grant's own generation and activation.
 
 ### Overlapping fields
 

@@ -50,14 +50,14 @@ in place. Dismounting leaves a caught horse in the tentacles.
 An unmounted companion takes its ordinary turn.
 
 You and your mount must both be free before you can ride away. While the tentacles hold either of you, the pair stays
-where it is: no walk, no free step, no charge, and no approach to a distant enemy. A refused move costs nothing and does
-not interrupt an escape. Mounted Combat still takes the click as a new order, so order an attack again after it. The ground
-remains difficult terrain.
+where it is: no walk, no free step, no charge, and no approach to a distant enemy. In turns a refused move costs
+nothing, and an attack or an escape you have already ordered goes on. The ground remains difficult terrain.
 In real time a move ordered while one of you is held waits, and the mount sets off once both are free.
 In turns, escaping costs the horse's standard action and gives the pair no extra movement.
 
-Mounted Combat up to 0.3.0 can refuse every move a mounted pair is given in turn-based combat, with or without
+Mounted Combat 0.2.22, 0.2.23 and 0.2.30 can refuse every move a mounted pair is given in turn-based combat, with or without
 this spell. That is a fault in Mounted Combat, not in the tentacles. Version 0.3.1 repairs it.
+By its source 0.3.0 still has the fault. We have not run that version.
 With 0.3.1 a mount that has escaped can still ride on with its own move action in the same turn.
 
 Mounted Combat is optional. If you have it installed, look for `mounted.ready` in the startup log
