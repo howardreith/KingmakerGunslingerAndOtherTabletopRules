@@ -143,78 +143,110 @@ watching once both bodies have moved 0.6 m, so the shorter distances below are w
 | rider cast, horse escaped and paid | `20261226T154322Z` | `delay` | 0.676 / 0.897, under way |
 | only the rider caught | `20261226T154850Z` | `rider` | 2.000 / 2.186, **the check fails** |
 
-The last row failed as intended: the check expects a pair whose rider is caught to stay where it is. On every version before
-0.3.1 it did, but only because Mounted Combat refused every move in turns. The owner's follow-up
+The last row failed as intended: the check expects a pair whose rider is caught to stay where it is. The versions run before
+it (0.2.22, 0.2.23 and 0.2.30) did keep it there, but only because they refused every move in turns. 0.3.0 was never run. The owner's follow-up
 mission keeps the published rule: the pair cannot ride while either of the two is held. The next section has the repair.
 
 ### The pair stays while the rider is held (26 December 2026)
 
 DATA, separate game copy, Kingmaker 2.1.7b, UMM 0.31.1, the public Mounted Combat 0.3.1 (module `7b8bf518-9cc0-43b3-b0a3-401e90d6895d`,
-DLL `a5d97f37...`) and the observer, no other mod. "Before" is the source of `0ae830a8d407` built again, "after" is `bt-fix-322`.
+DLL `a5d97f37...`) and the observer, no other mod. "Before" is the source of `0ae830a8d407` built again.
 
 | Build | Producer | ZIP SHA-256 | DLL SHA-256 |
 |---|---|---|---|
 | before | `0ae830a8d407` | `022225ecf46f8b1efc3db3dc980a97dcec30e2241b8c9c9750b7943d40bd9d07` | `96e80d868f783b78c4901fb248a28733e23f2282c478a4e42eb4effd37fcc046` |
-| after | `d50c0629a36c` | `49a27ad5acc8424d6e18f1b05ccda6db4d197817defab7cd9d607268cee60833` | `b1be16859b7082874648750e604b47787ac942517b7c937810422e8115b5cf15` |
+| first repair, superseded | `d50c0629a36c` | `49a27ad5acc8424d6e18f1b05ccda6db4d197817defab7cd9d607268cee60833` | `b1be16859b7082874648750e604b47787ac942517b7c937810422e8115b5cf15` |
+| **after** | `12c37dea8642` | `ddf735706796a7467db0f8da9a022b98e26a3a9b232a361662109f960720f89f` | `932f6c473e6dcc705397162ff6b1bf202ab91ea25388615949d2616424ce45e3` |
 
-Same session file, same observer (`6fd1ed31...`), same rolls: before `20261226T193724Z`, after `20261226T194530Z`. Only the rider is
-held, the horse is free, nothing is spent. Every order is judged on its own. The figures are the farthest the horse got, in metres.
+The final build adds two things to the first repair: an ordered attack survives a refused click, and the pair's present generation is
+checked for every answer. Commits after `12c37dea8` change only the observer, records and notes.
+
+**Before and after.** Same session file and almost the same observer (`62cc26b6...` of `bf2604270`, and `284cb5b1...` of `41d8ebc5a`, which only holds a free step to its own distance as well): before `20261226T225243Z`, after `20261226T232312Z`.
+Only the rider is held and the horse is free. Each order has a hold of its own, on a turn of its own, with nothing spent and no other
+order. The figures are the farthest the horse got between the grip and its end, in metres.
 
 | Order in the rider's hold | Before | After |
 |---|---|---|
 | walk 2 m, the harness's direct call | 2.000 | 0.000 |
-| walk 2 m, a click through the game's own pointer | 2.000 | 0.000 |
-| walk 7.2 m, out of the field | 3.385, and the hold is lost without an escape | 0.000 |
-| the same walk with the mount selected | 3.385 | 0.000 |
-| free step, 1.2 m | 1.149 | 0.000 |
-| attack on an enemy 6.5 m away | 4.564 | 0.000 |
-| mounted charge at an enemy 6.5 m away | 4.560, and it strikes | 0.000, the charge is not offered |
-| walk on the next turn | 2.000 | 0.000 |
-| real time, already walking when the rider is caught | 1.849 further | 0.000 |
+| walk 2 m, a click through the game's own pointer | 1.937 | 0.000 |
+| walk 7.2 m, towards the edge of the field, 45 frames watched | 2.963 | 0.000 |
+| the 2 m click with the mount selected | 0.000, the game gives no order | 0.000, no order either |
+| free step, 1.2 m | 1.201 | 0.000 |
+| walk on the next turn of the same hold | 2.000 | 0.000 |
+| direct walk over an ordered attack | 2.000, the attack is lost | 0.000, the same attack strikes |
+| click over an ordered attack | 1.513 before it strikes | 0.000, the same attack strikes |
+| attack on an enemy 6.5 m away | 4.527 | 0.000 |
+| mounted charge at an enemy 6.5 m away | 4.511, and it strikes | 0.000, not offered |
+| real time, already walking when the rider is caught | 2.036 further | 0.000 |
+| real time, a fresh order | 1.967 | 0.000 |
+| real time, an order waiting for the spell to end | 1.971 | 0.000 |
 
-After the repair no refused order cost anything, no grip changed and nobody tried to escape because of it. The two input paths did
-not differ. The controls ran in the same launches, with both free: 2 m before any spell and 2 m through a field that had missed both
-arrived in the same turn (the second at twice the cost), the approach went 4.561 m and struck, the charge went 4.462 m and struck.
-For the charge and the approach the pair was immune to difficult ground in both cases, so that only the hold differs.
+The controls with both free, in the same launches: 2 m before any spell and 2 m through a field that had missed both arrived in the same
+turn, the second at twice the price (0.405 and 0.800 s of movement); a 1.2 m free step arrived and cost nothing; an obeyed click did replace an ordered attack; and
+after the rider's own paid escape the same horse rode 7.2 m out of the field. The approach and the charge of a free pair reached the enemy and struck; for
+these two orders the pair was immune to difficult ground, held or free, so that only the hold differs.
+
+How the observer judges:
+
+- **The whole hold.** A watch runs in every frame from the grip event itself to the release. It keeps the farthest travel of both bodies,
+  the rider's place on the horse, the pair, and every movement account of both. A rider that turns with its horse on the spot moves up to
+  0.86 m around it and stays on its place in the saddle; that is no travel. When a walking horse is caught the rider settles
+  by about 0.12 m in the saddle. The move action that a full attack costs and the one
+  that the engine writes at End Turn are counted apart from a price for movement.
+- **A walk counts only if** the horse's own first `UnitMoveTo` ends in success at the unchanged goal, in the same turn, activation and
+  pair generation, still attached, and the horse alone paid exactly the time moved. For a free step the time must count as a step and cost nothing.
+  In each run the same verdict is asked about copies of the walk, each spoilt in one way: refused, replaced, interrupted, another goal,
+  short of it, part of the way, apart, another pair, the next turn, another mode, the rider paid, unpaid, overcharged and a refunded
+  standard action. It has to reject every one: 15 or 16 copies for each walk.
+- **What was loaded.** Each launch records version, module ID and hash of both loaded mods and the active hooks on every method of the binding.
 
 Also seen after the repair:
 
-- The free horse strikes in place while its rider is held. In the turns above it struck once, the rider once, and neither moved.
-- A refused click leaves the rider's own escape under way. It does end an ordered attack, because Mounted Combat takes every
-  ground click as a newer order. The attack then has to be ordered again.
-- After the rider's paid escape the same horse rode 7.2 m out of the field in the same turn.
-- Both held (`20261226T195327Z`, launch `both`): first the horse got free and the rider stayed held, then, in a new field, the rider
+- In turns a refused order costs nothing, changes no grip and starts no escape. An ordered attack and the rider's own escape go on as the very same commands.
+- The free horse strikes in place while its rider is held: one strike by the horse, one by the rider, no travel.
+- Real time: the order that was under way, a fresh one, and one that waited until the spell ended were each the same command object from the click to its
+  success. The free horse never tried to escape.
+- The real-time launch takes the pair apart and joins it again before the fight. Everything there happened in pair generation 3, not in the generation 2 first seen.
+- Both held (`20261226T220927Z`, launch `both`): first the horse got free and the rider stayed held, then, in a new field, the rider
   got free and the horse stayed held. The pair moved 0.000 m after either first release. Each paid for its own attempts.
-- Real time: the order that was under way, a fresh order, and an order that waited until the spell ended were each the same command
-  object from the click to its native success, 0.02 to 0.04 m from the goal. The free horse never tried to escape.
 - Once the held rider is off its back the free horse walks alone and the rider stays held. In this room the game puts a dismounted
   rider on the roof, 17.6 m up, which is outside the field. The fixture set the rider back on the floor before this check.
 
-**Riding on after a paid escape, to the end of the walk.** In `20261226T194530Z`, launch `arrival`, the fight starts in turns. The horse
-fails once and pays, and succeeds on its next turn and pays. Then one click by the rider, free step off: the horse's own `UnitMoveTo`
-ended in success after 4.000 m, 0.027 m from the goal, inside the field, in the same shared turn, still attached. Only the horse
-paid a move (1.587 s of game time), its standard action stayed spent, and the rider paid nothing. This is farther than the free step
-of 2.29 m. The older delayed case now runs to its end too: 2 m, success, `20261226T195835Z`, launch `delay`. Neither depends on the
-repair: `arrival` also passes on the old build.
+**Riding on after a paid escape, to the end of the walk.** Launch `arrival` of the same two sessions. Turn-based mode is on before any enemy exists and stays on; there is no
+delay, no injected condition and no change of mode. The horse fails once and pays, and succeeds on its next turn and pays. Then one
+click by the rider: the horse's own `UnitMoveTo` ended in success after 4.000 m, 0.027 m from the goal, inside the field, in the same
+activation, still attached. Only the horse paid a move (1.567 s of game time), its standard action stayed spent, and the rider paid
+nothing. On the next turn both had all their actions again. This is farther than the free step of 2.29 m. It does not depend on the repair: `arrival` passes on the old build too.
 
-| Session with the repair | Launches | Result |
-|---|---|---|
-| `20261226T194530Z` | held, arrival, real time, approach and charge | pass |
-| `20261226T195327Z` | both held, only the rider held, unmounted companion | pass |
-| `20261226T195835Z` | delayed, spent action, mode switch | pass |
-| `20261226T200402Z` | escape in turns, with an enemy in reach | pass |
-| `20261226T200621Z` | riding in turns before the spell and through the field | pass |
-| `20261226T200823Z` | real time: the queued walk through a failed and a successful escape | pass |
-| `20261226T201031Z` | delayed, alone | pass |
+| Session with the final build | Launches | Observer | Result |
+|---|---|---|---|
+| `20261226T232312Z` | held, attack in place, arrival, real time, approach and charge | `41d8ebc5a` | pass |
+| `20261226T231550Z` | delayed to arrival, spent action, mode switch with a second pair | `41d8ebc5a` | pass |
+| `20261226T232109Z` | riding in turns before the spell and through the field | `41d8ebc5a` | pass |
+| `20261226T220927Z` | both held, only the rider held, unmounted companion | `740ff12ae` | pass |
+| `20261226T222644Z` | escape in turns with an enemy in reach, then in real time the queued walk through a failed and a successful escape | `8b5029a97` | pass |
+| `20261226T223109Z` | real time: attacks in place and the rider's Auto choice | `8b5029a97` | pass |
 
-Two earlier runs of the held session, `20261226T181323Z` (`d43d58efa515`) and `20261226T185145Z`, passed the walks and the arrival but
-failed three checks of the observer itself: it clicked over its own attack order, found no free lane for the charge, and lost the
-dismounted rider to the roof. The mod's code is the same in both builds; only a comment and the guide changed.
+"Observer" is the commit whose harness made the run. The later harness commits changed only how a price is told from the end of a turn,
+how a free step is recognized, and one list of hooks.
 
-Every session used a disposable profile and fixture save. Each reported the game settings restored and the owner's files verified.
-Records without local paths, one for each mounted session of the day and the failed ones included, are in
-`evidence/black-tentacles-mounted/runs/`: package and mod hashes, verdicts, failure texts, what was restored, and from `20261226T181323Z` on the
-measured values behind the tables above.
+**Runs that do not count, and what they still show.** All are kept in `evidence/black-tentacles-mounted/runs/`.
+
+- `20261226T181323Z`, `20261226T185145Z`, `20261226T193724Z` and `20261226T194530Z` ran the old scene, in which several orders shared one turn. On the old build each walk
+  used up movement and changed the ground for the next. Only the first order there, the 2 m walk, was independent. The 3.385 m reported for
+  the edge and the selected mount and the 1.149 m "free step" were not: the mount-selected attempt began without any hold, and the step was an ordinary paid
+  walk. The isolated attempts above replace them. The `arrival` launch of those runs joined the fight in real time and then switched to turns.
+- `20261226T195327Z` to `20261226T201031Z` passed on the first repair with the old observer. The queued walk through a failed and a successful escape is in
+  `20261226T200402Z`; `20261226T200823Z` shows attacks in place and the rider's Auto choice.
+- With the new observer `20261226T212459Z`, `20261226T215803Z`, `20261226T230412Z`, `20261226T222122Z` and `20261226T222905Z` failed on the observer alone: it took
+  a rider turning with its horse for travel, End Turn and a change of mode for a price, and a legal free step for a charged walk, it tried to join the pair again during a fight, which Mounted Combat refuses, and it accepted one spoilt copy. `20261226T221440Z` on the
+  old build stopped before its first scene. None of them showed a held pair moving on the repaired build.
+
+Every session used a disposable profile and fixture save on DATA. Each reported the game settings restored and the owner's files verified.
+
+**Offline.** `evidence/black-tentacles-mounted/` holds the receipts of the loader safety suite and of `Test-MountedContract.ps1`. The latter resolves every member that the
+product asks of Mounted Combat against the pinned DLLs of all five releases, each in its own process.
+
 **Not tested:** Mounted Combat 0.3.0 was never run, its pair is recognized offline only. The versions 0.2.22, 0.2.23 and 0.2.30 were not
 run with this repair. A stock mount such as the Bear, a save made while only the rider is held, and other mods beside these two
 were not tested either.
