@@ -337,8 +337,18 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   The rider's original order can then finish after release, as observed in
   [E51b](BLACK-TENTACLES-ACCEPTANCE.md#escape-with-a-ground-order-pending) and independently of the
   turn-based movement result in [E58b and E59b](BLACK-TENTACLES-ACCEPTANCE.md#action-and-order-ownership).
-  Travel, dismounting and
-  attack selection remain Mounted Combat responsibilities.
+  Dismounting and attack selection remain Mounted Combat responsibilities.
+- **Held rider (source).** The published rule is that neither may be held when the pair rides away. Mounted Combat sends the
+  rider's travel through the mount and asks only whether the mount can move. Up to 0.3.0 it refused every move in turns, which
+  hid the gap. Since 0.3.1 a free mount walked off with its held rider. The engine's movement tick, KMC's turn admission,
+  attack approach, first step and charge all read `UnitState.CanMove` of the mount. A held mount answers no there, so the
+  exact mount of a rider that a live field holds now gives the same answer. Nothing is written: no condition, second hold,
+  cooldown, order or preparation. Dismounted, unridden and foreign pairs, an expired or left field, and scripted scenes keep the
+  engine's own answer. Teleports and forced displacement never ask. The free mount still attacks in place, because KMC treats a
+  mount that cannot move as able to strike from where it stands.
+- **Refused clicks (source).** In turns KMC cancels the pair's commands before it asks whether the pair can move. For the exact
+  pair with a hold on either body, and only if KMC is about to refuse, that cancellation is skipped. A fallen mount may still
+  stand up. In real time the order waits on the mount, as it already did for a held mount.
 
 ### Overlapping fields
 
