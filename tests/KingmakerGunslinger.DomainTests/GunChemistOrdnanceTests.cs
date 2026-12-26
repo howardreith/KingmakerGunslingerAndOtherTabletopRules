@@ -725,6 +725,31 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(OrdnanceBombBonuses.MaximumDc, OrdnanceBombBonuses.FromTotals(999, 0, 0).Dc, "held in range");
         }
 
+        internal static void AllAbilitiesDcCountsOnce()
+        {
+            // Ring of Circumstances: one unrestricted +1.
+            int ring = OrdnanceBombBonuses.AllAbilitiesDc(new[] { 1 }, false);
+            Assertions.Equal(1, ring, "the ring's option raises the DC by its own amount");
+            Assertions.Equal(0, OrdnanceBombBonuses.AllAbilitiesDc(new[] { 1 }, true),
+                "a buff that also names bombs is already counted as a bomb effect");
+            Assertions.Equal(0, OrdnanceBombBonuses.AllAbilitiesDc(new int[0], false), "a bonus for one school only adds nothing");
+            Assertions.Equal(0, OrdnanceBombBonuses.AllAbilitiesDc(null, false), "a missing buff adds nothing");
+            Assertions.Equal(0, OrdnanceBombBonuses.AllAbilitiesDc(new[] { 1, 1 }, false), "a changed buff adds nothing");
+            Assertions.Equal(0, OrdnanceBombBonuses.AllAbilitiesDc(new[] { -2 }, false), "a penalty is not a bomb bonus");
+            foreach (int gear in new[] { 0, 4 })
+            {
+                var without = OrdnanceInfusionRecord.Create("c", 8, 4, 0, 0, 100, OrdnanceBombBonuses.FromTotals(gear, 0, 0));
+                var with = OrdnanceInfusionRecord.Create("c", 8, 4, 0, 0, 100, OrdnanceBombBonuses.FromTotals(gear + ring, 0, 0));
+                Assertions.Equal(18 + gear, without.SaveDc, "level 8 and Intelligence 18 with bomb gear " + gear);
+                Assertions.Equal(19 + gear, with.SaveDc, "the option adds exactly one to bomb gear " + gear);
+                Assertions.True(with.Dice == without.Dice && with.MinimumDamage == without.MinimumDamage &&
+                    with.ExpirySeconds == without.ExpirySeconds, "the option changes nothing but the DC");
+                string reason;
+                var loaded = OrdnanceInfusionRecordCodec.TryDecode("c", OrdnanceInfusionRecordCodec.Encode(with), out reason);
+                Assertions.True(with.Equals(loaded) && loaded.SaveDc == 19 + gear, "saved and loaded: " + reason);
+            }
+        }
+
         internal static void BombBonusRecordsKeepOlderSchemas()
         {
             string reason;
@@ -772,6 +797,9 @@ namespace KingmakerGunslinger.DomainTests
                 bonus.Contains("ordnance.Group = Prerequisite.GroupType.Any;"), "exact bomb descriptor and alternative prerequisite");
             Assertions.True(bonus.Contains("{ creator.Progression.Features, creator.Buffs, creator.Logic }"),
                 "learned features, buffs and what items grant are three separate native collections");
+            Assertions.True(bonus.Contains("\"f7de309109e6ef24bbab17dce8fd547d\"") && bonus.Contains("value.School == SpellSchool.None") &&
+                bonus.Contains("value.Active &&\n                !value.IsSuppressed && ReferenceEquals(value.Blueprint, buff)"),
+                "the Ring of Circumstances counts through its switched-on option, not by being worn");
             Assertions.True(!bonus.Contains("BombsResource") && !bonus.Contains("WeaponCategory"),
                 "daily uses and bomb attack bonuses are never read");
         }

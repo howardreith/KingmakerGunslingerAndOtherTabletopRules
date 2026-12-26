@@ -45,6 +45,17 @@ namespace KingmakerGunslinger.GunChemist
             return value.IsNone ? None : value;
         }
 
+        /// <summary>
+        /// What a buff that raises the save DC of all of its owner's abilities adds to ordnance: the amount of its one
+        /// unrestricted bonus. Zero when it has none, or several, when the amount is no bonus, and when the same buff already
+        /// names bombs, because that bonus is counted with the other bomb effects.
+        /// </summary>
+        internal static int AllAbilitiesDc(int[] unrestrictedBonuses, bool namesBombs)
+        {
+            return namesBombs || unrestrictedBonuses == null || unrestrictedBonuses.Length != 1 ? 0
+                : Math.Max(0, unrestrictedBonuses[0]);
+        }
+
         private static int Clamp(int value, int maximum) { return Math.Max(0, Math.Min(maximum, value)); }
 
         /// <summary>Shares the record's rider slot: the low byte keeps the rider flags.</summary>

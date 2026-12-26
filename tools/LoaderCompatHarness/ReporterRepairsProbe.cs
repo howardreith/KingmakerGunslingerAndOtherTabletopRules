@@ -1088,7 +1088,7 @@ namespace KmgLoaderCompatHarness
                 int direct = ((JArray)shot["packets"]).Count(p => ((JArray)p["packets"]).Any(x => ((string)x).StartsWith("ForceDamage:0d6") || ((string)x).StartsWith("ForceDamage") && ((string)x).EndsWith("=" + test.Direct)));
                 Judge((int)shot["deliveriesDelta"] == 1 && (int)shot["usesSpent"] == 1, test.Name + ": not exactly one delivery for one use");
                 Judge(record.Contains("dc=" + test.Dc) || record.Contains("saveDc=" + test.Dc) || record.Contains("DC " + test.Dc), test.Name + ": record " + record);
-                if (test.Force) Judge(((JArray)shot["saves"]).Any(s => (int)s["dc"] == test.Dc), test.Name + ": no actual save at DC " + test.Dc);
+                if (test.Force) Judge(ReflexSaves(target).Count == 1 && (int)ReflexSaves(target)[0] == test.Dc, test.Name + ": the target's own save is not one at DC " + test.Dc);
                 Judge(delivery.Contains(test.Dice + "d" + (test.Force ? 4 : 6)) || delivery.Contains("dice=" + test.Dice), test.Name + ": delivery " + delivery);
                 if (Candidate) Judge(delivery.Contains(";gear=" + test.Direct + ";") || test.Direct > 0 && delivery.Contains(";gear=") && !delivery.Contains(";gear=0;"), test.Name + ": direct gear damage in " + delivery);
                 if (item != null && slot.HasItem) TakeOff(slot);
@@ -1120,6 +1120,7 @@ namespace KmgLoaderCompatHarness
             ItemEntity gloves = Kingmaker.Items.ItemsEntityFactory.CreateEntity(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipment>("7cd1af0658cea0348b9ee109b8a36f24"));
             gloves.Identify();
             chemist.Body.Gloves.InsertItem(gloves);
+            foreach (UnitEntityData unit in new[] { chemist, wielder }) unit.Body.Ring1.InsertItem(Gear(RingItem));
             Level(wielder, Blueprint<BlueprintCharacterClass>("class"), null, 1);
             chemist.Descriptor.CustomName = SavedChemist;
             wielder.Descriptor.CustomName = SavedWielder;
@@ -1133,6 +1134,10 @@ namespace KmgLoaderCompatHarness
             Record["infused"] = rows;
             var made = new List<ItemEntityWeapon>();
             Game.Instance.IsPaused = false;
+            foreach (UnitEntityData unit in new[] { chemist, wielder }) RingOption(unit, RingDcOption).IsOn = true;
+            yield return GameSeconds(0.4);
+            Record["ringOptions"] = new JObject { ["creator"] = RingDcOn(chemist), ["wielder"] = RingDcOn(wielder) };
+            Judge(RingDcOn(chemist) && RingDcOn(wielder), "the ring's option is not on");
             foreach (string kind in new[] { "force", "exploding", "transferred" })
             {
                 // One infused reload a round.
@@ -1145,12 +1150,12 @@ namespace KmgLoaderCompatHarness
                 var pistol = new ItemEntityWeapon(Firearm("Pistol"));
                 hands.PrimaryHand.InsertItem(pistol);
                 SetState(pistol, EmptyNormal());
-                force.IsOn = kind == "force";
+                force.IsOn = kind != "exploding";
                 exploding.IsOn = kind == "exploding";
                 intent.IsOn = true;
                 ProductReload(chemist, ammo.Powder, ammo.Ball);
                 rows[kind] = ItemProof(pistol);
-                Judge(((string)rows[kind]["record"] ?? "").Contains("dc=28;") && ((string)rows[kind]["record"]).Contains("bombBonuses=dc+4"),
+                Judge(((string)rows[kind]["record"] ?? "").Contains("dc=29;") && ((string)rows[kind]["record"]).Contains("bombBonuses=dc+5"),
                     kind + ": record at save " + rows[kind]["record"]);
                 made.Add(pistol);
             }
@@ -1287,8 +1292,11 @@ namespace KmgLoaderCompatHarness
             rows["exploding"] = ItemProof(chemist.Body.HandsEquipmentSets[1].PrimaryHand.MaybeItem as ItemEntityWeapon); // an inactive set reports the empty hand as its weapon
             rows["transferred"] = ItemProof(wielder.Body.HandsEquipmentSets[0].PrimaryHand.MaybeWeapon);
             foreach (var row in rows.Properties())
-                Judge(((string)row.Value["record"] ?? "").Contains("dc=28;") && ((string)row.Value["record"]).Contains("bombBonuses=dc+4"), row.Name + ": record after load " + row.Value["record"]);
-            // The bonuses belong to the round: the creator gives both up before firing.
+                Judge(((string)row.Value["record"] ?? "").Contains("dc=29;") && ((string)row.Value["record"]).Contains("bombBonuses=dc+5"), row.Name + ": record after load " + row.Value["record"]);
+            // The bonuses belong to the round: the creator gives all of them up before firing. The other wielder's own ring stays on.
+            Record["ringOptions"] = new JObject { ["creator"] = RingDcOn(chemist), ["wielder"] = RingDcOn(wielder) };
+            Judge(RingDcOn(chemist) && RingDcOn(wielder), "the ring's option was not on after loading");
+            TakeOff(chemist.Body.Ring1);
             TakeOff(chemist.Body.Gloves);
             chemist.Descriptor.RemoveFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("f864101ab0cdb4b418c7d62d2b24eee5"));
             chemist.Stats.AdditionalAttackBonus.BaseValue = wielder.Stats.AdditionalAttackBonus.BaseValue = 100;
@@ -1315,8 +1323,9 @@ namespace KmgLoaderCompatHarness
                 shots[kind]["saves"] = repairWatch.Saves;
                 string who = kind == "exploding" ? beside.UniqueId : target.UniqueId;
                 Judge((int)shots[kind]["deliveriesDelta"] == 1, kind + ": not delivered exactly once after loading");
-                if (kind != "transferred") Judge(repairWatch.Saves.Any(s => (string)s["who"] == who && (int)s["dc"] == 28), kind + ": no save at DC 28 after loading");
-                else Judge(((string)shots[kind]["lastDelivery"] ?? "").Contains("creator=" + chemist.UniqueId), "the transferred round lost its creator");
+                int[] saves = repairWatch.Saves.Where(s => (string)s["who"] == who && (string)s["type"] == "Reflex").Select(s => (int)s["dc"]).ToArray();
+                Judge(saves.Length == 1 && saves[0] == 29, kind + ": not one save at DC 29 after loading: " + string.Join(",", saves));
+                if (kind == "transferred") Judge(((string)shots[kind]["lastDelivery"] ?? "").Contains("creator=" + chemist.UniqueId), "the transferred round lost its creator");
             }
 
             var stances = new JObject();

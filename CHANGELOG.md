@@ -6,6 +6,7 @@
 - Weapon Focus with a crossbow no longer makes a firearm threaten through Snap Shot.
 - With Tweak or Treat, Extra Discovery now offers a Gun Chemist's own discoveries at their usual levels, and leaves out the bombs that Alchemical Ordnance replaces.
 - The combat log now shows the whole formula for infused rounds, such as "7d4+10 = 29". Damage has not changed.
+- The Spell DC option of the Ring of Circumstances now raises the save DC of infused rounds by 1, as it already did for bombs. The option must be on when the round is infused.
 - With Weapon Focus Plus, firearms are no longer labelled as crossbows, and katana, wakizashi, nodachi and elven branched spear show their group.
 - A pistol stored in another weapon set no longer floats beside the character in the inventory.
 - Pointing an empty firearm at an enemy with automatic reloading no longer leaves an upright dashed line on the character.

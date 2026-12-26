@@ -2396,6 +2396,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.record-codec-round-trip", GunChemistOrdnanceTests.RecordRoundTripsThroughTheSlotCodec),
             Case("gun-chemist.record-codec-rejects", GunChemistOrdnanceTests.CodecRejectsCorruptOrUnknownSlots),
             Case("gun-chemist.bomb-bonuses-captured", GunChemistOrdnanceTests.BombBonusesAreCapturedOnce),
+            Case("gun-chemist.bomb-bonuses-all-abilities", GunChemistOrdnanceTests.AllAbilitiesDcCountsOnce),
             Case("gun-chemist.bomb-bonuses-records", GunChemistOrdnanceTests.BombBonusRecordsKeepOlderSchemas),
             Case("gun-chemist.bomb-bonuses-wiring", GunChemistOrdnanceTests.BombBonusesNeverUseNativeBombContexts),
             Case("gun-chemist.fractional-deadline", GunChemistOrdnanceTests.FractionalDeadlineSurvivesRoundTrip),
