@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Harmony12;
 using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.Enums;
 using Kingmaker.Items;
@@ -75,6 +76,7 @@ namespace KingmakerGunslinger.Compatibility
                         "This version of Weapon Focus Plus has no readable weapon group map; it was left unchanged.");
                     return;
                 }
+                InstallFirearmLabels(context, type);
                 // First, so that no weapon can join a group while its feats could count twice.
                 InstallSingleApplication(context);
                 var skipped = new List<string>();
@@ -95,6 +97,57 @@ namespace KingmakerGunslinger.Compatibility
                 context.Logger.Failure("weapon-focus-plus", "groups.failed",
                     "Weapon Focus Plus was left without this mod's weapons.", exception);
             }
+        }
+
+        // The two places where Weapon Focus Plus writes the weapon's group on an item. It reads the group from the weapon
+        // category, which on a firearm is only its crossbow engine adapter (ADR-0004), so a firearm keeps its own text.
+        private static readonly KeyValuePair<string, Type>[] LabelPatches =
+        {
+            new KeyValuePair<string, Type>("BlueprintItemWeapon_SubtypeName_Getter_Patch", typeof(BlueprintItemWeapon)),
+            new KeyValuePair<string, Type>("UIUtilityItem_GetHandUse_Patch", typeof(ItemEntity))
+        };
+
+        internal static string LabelStatus { get; private set; }
+
+        private static void InstallFirearmLabels(ModContext context, Type type)
+        {
+            if (LabelStatus == "ready") return;
+            var prefix = typeof(WeaponFocusPlusCompatibility).GetMethod("LabelsWeapon", BindingFlags.Static | BindingFlags.NonPublic);
+            var installed = new List<MethodInfo>();
+            try
+            {
+                MethodInfo[] targets = LabelPatches.Select(patch =>
+                {
+                    Type owner = type.GetNestedType(patch.Key, BindingFlags.Public | BindingFlags.NonPublic);
+                    MethodInfo method = owner == null ? null : owner.GetMethod("Postfix",
+                        BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null,
+                        new[] { patch.Value, typeof(string).MakeByRefType() }, null);
+                    if (method == null || method.ReturnType != typeof(void))
+                        throw new MissingMethodException(type.FullName + "+" + patch.Key, "Postfix");
+                    return method;
+                }).ToArray();
+                foreach (MethodInfo target in targets)
+                {
+                    context.Harmony.Patch(target, new HarmonyMethod(prefix), null, null);
+                    installed.Add(target);
+                }
+                LabelStatus = "ready";
+                context.Logger.Info("weapon-focus-plus", "firearm-labels.ready", "labels=" + installed.Count);
+            }
+            catch (Exception exception)
+            {
+                foreach (MethodInfo target in installed) context.Harmony.Unpatch(target, prefix);
+                LabelStatus = "incompatible";
+                context.Logger.Failure("weapon-focus-plus", "firearm-labels.refused",
+                    "This version of Weapon Focus Plus labels items differently; firearms may still show a crossbow group.", exception);
+            }
+        }
+
+        private static bool LabelsWeapon(object __0)
+        {
+            var blueprint = __0 as BlueprintItemWeapon;
+            var item = __0 as ItemEntityWeapon;
+            return !Feats.FirearmCrossbowFeatIsolation.IsFirearm(blueprint ?? (item == null ? null : item.Blueprint));
         }
 
         internal static void Withdraw()

@@ -39,10 +39,12 @@ namespace KingmakerGunslinger.ElvenBranchedSpear
         new[] { typeof(WeaponCategory) })]
     internal static class ElvenBranchedSpearCategoryDisplayNamePatch
     {
-        private static void Postfix(WeaponCategory stat, ref string __result)
+        // Supplies the name before any postfix runs, so another mod's addition to it (Weapon Focus Plus's group) stays.
+        private static bool Prefix(WeaponCategory stat, ref string __result)
         {
-            if (ElvenBranchedSpearCategoryRuntime.Owns(stat))
-                __result = ElvenBranchedSpearCategoryRuntime.DisplayName;
+            if (!ElvenBranchedSpearCategoryRuntime.Owns(stat)) return true;
+            __result = ElvenBranchedSpearCategoryRuntime.DisplayName;
+            return false;
         }
     }
 
