@@ -33,8 +33,13 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private const string Integration = "KingmakerMountedCombat.Integration.";
         private static MethodInfo s_owner, s_combat, s_exact, s_address, s_run;
         private static PropertyInfo s_state, s_mount, s_rider, s_generation, s_participant, s_sequence, s_partner;
-        private static MethodInfo s_mayMove, s_paired;
+        private static MethodInfo s_mayMove, s_paired, s_current;
+        private static PropertyInfo s_pairOwner;
         private static FieldInfo s_controller, s_relationship;
+        private static ConstructorInfo s_facts;
+        // What Mounted Combat calls its own cancellation of an ordered attack after a ground click. The same method also serves
+        // Stop, Hold and the use of an item, which stay as they are. Every pinned release has these words.
+        private const string MoveRequest = "native move request replaced stock attack intent";
         internal static bool Installed { get; private set; }
 
         private static HarmonyMethod Hook(string name)
@@ -55,54 +60,14 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     digest = BitConverter.ToString(hash.ComputeHash(file)).Replace("-", "").ToLowerInvariant();
                 var release = TentacleMountedBuild.Identify(module, digest);
                 if (release == null) throw new NotSupportedException("Unknown Mounted Combat build " + module);
-                Type bridge = assembly.GetType(Integration + "MountedPatchController+PatchBridge", true);
-                Type pair = assembly.GetType(Integration + "MountedPairTurnParticipant", true);
-                Type[] unit = { typeof(UnitEntityData) };
-                s_owner = bridge.GetMethod("Owner", Static, null, unit, null);
-                s_combat = bridge.GetMethod("CombatFor", Static, null, unit, null);
-                Type service = s_owner.ReturnType;
-                Type combat = s_combat.ReturnType;
-                s_exact = service.GetMethod("IsExactActivePairUnit", Instance);
-                s_address = pair.GetMethod("CanAddressActor", Instance);
-                s_state = service.GetProperty("State", Instance);
-                s_mount = service.GetProperty("Mount", Instance);
-                s_rider = service.GetProperty("Rider", Instance);
-                s_generation = service.GetProperty("MountedPairGeneration", Instance);
-                s_participant = combat.GetProperty("TurnParticipant", Instance);
-                s_sequence = pair.GetProperty("ActivationSequence", Instance);
-                s_partner = pair.GetProperty("PartnerContext", Instance);
-                if (s_exact == null || s_address == null || s_state == null || s_mount == null || s_rider == null ||
-                    s_generation == null || s_participant == null || s_sequence == null || s_partner == null)
-                    throw new MissingMemberException("Mounted Combat pair contract");
-                var eligible = pair.GetMethod("NativeActorEligibleForCommand", Instance, null,
-                    new[] { typeof(UnitEntityData), typeof(UnitCommand) }, null);
-                var admit = pair.GetMethod("AdmitExactMountCommand", Instance, null,
-                    new[] { typeof(UnitCommand), typeof(bool).MakeByRefType() }, null);
-                var dispatch = combat.GetMethod("PlanStockDispatch", Instance);
-                var args = dispatch?.GetParameters();
-                s_run = typeof(UnitCommands).GetMethod("Run", Instance, null,
-                    new[] { typeof(UnitCommand), typeof(bool), typeof(bool) }, null);
-                if (eligible?.ReturnType != typeof(bool) || admit?.ReturnType != typeof(void) || s_run == null ||
-                    args == null || args.Length != 10 || args[1].ParameterType != typeof(UnitEntityData) || args[1].Name != "mount")
-                    throw new MissingMethodException("Mounted Combat command contract");
-                // The five releases share this ground order contract: the order cancels the pair's commands,
-                // and only then asks whether the pair can move.
-                Type facts = combat.GetNestedType("GroundOrderFacts", BindingFlags.NonPublic);
-                var cancel = facts?.GetMethod("CancelPairCommands", Instance, null, Type.EmptyTypes, null);
-                s_mayMove = facts?.GetMethod("CanMovePairedMount", Instance, null, Type.EmptyTypes, null);
-                s_paired = facts?.GetProperty("PairedActivationEnabled", Instance)?.GetGetMethod(true);
-                s_controller = facts?.GetField("controller", Instance);
-                s_relationship = combat.GetField("relationship", Instance);
-                var canMove = typeof(UnitState).GetProperty("CanMove", Instance)?.GetGetMethod();
-                if (cancel?.ReturnType != typeof(void) || s_mayMove?.ReturnType != typeof(bool) || s_paired?.ReturnType != typeof(bool) ||
-                    s_controller?.FieldType != combat || s_relationship?.FieldType != service || canMove == null)
-                    throw new MissingMethodException("Mounted Combat ground order contract");
-                context.Harmony.Patch(cancel, Hook("KeepRefusedOrder"));
-                context.Harmony.Patch(canMove, null, Hook("RiderHoldsMount"));
-                context.Harmony.Patch(eligible, null, Hook("ActorPostfix"));
-                context.Harmony.Patch(admit, null, Hook("PreparingPostfix"));
-                context.Harmony.Patch(dispatch, null, null, Hook("BeforeDispatch"));
-                context.Harmony.Patch(s_run, null, null, Hook("KeepGroundOrder"));
+                var target = Bind(assembly);
+                context.Harmony.Patch(target[0], Hook("KeepRefusedOrder"));
+                context.Harmony.Patch(target[1], Hook("KeepRefusedAttack"));
+                context.Harmony.Patch(target[2], null, Hook("RiderHoldsMount"));
+                context.Harmony.Patch(target[3], null, Hook("ActorPostfix"));
+                context.Harmony.Patch(target[4], null, Hook("PreparingPostfix"));
+                context.Harmony.Patch(target[5], null, null, Hook("BeforeDispatch"));
+                context.Harmony.Patch(target[6], null, null, Hook("KeepGroundOrder"));
                 Installed = true;
                 context.Logger.Info("black-tentacles", "mounted.ready", "Kingmaker Mounted Combat " + release + " (" + module + ")");
             }
@@ -110,6 +75,61 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             {
                 context.Logger.Failure("black-tentacles", "mounted.unavailable", "Automatic mount escape is unavailable.", ex);
             }
+        }
+
+        /// <summary>Everything this file asks of a release, resolved together before the first patch. Nothing is patched here.</summary>
+        /// <returns>The methods to patch, in the order used by Install.</returns>
+        private static MethodInfo[] Bind(Assembly assembly)
+        {
+            Type bridge = assembly.GetType(Integration + "MountedPatchController+PatchBridge", true);
+            Type pair = assembly.GetType(Integration + "MountedPairTurnParticipant", true);
+            Type[] unit = { typeof(UnitEntityData) };
+            s_owner = bridge.GetMethod("Owner", Static, null, unit, null);
+            s_combat = bridge.GetMethod("CombatFor", Static, null, unit, null);
+            Type service = s_owner.ReturnType;
+            Type combat = s_combat.ReturnType;
+            s_exact = service.GetMethod("IsExactActivePairUnit", Instance);
+            s_address = pair.GetMethod("CanAddressActor", Instance);
+            s_state = service.GetProperty("State", Instance);
+            s_mount = service.GetProperty("Mount", Instance);
+            s_rider = service.GetProperty("Rider", Instance);
+            s_generation = service.GetProperty("MountedPairGeneration", Instance);
+            s_participant = combat.GetProperty("TurnParticipant", Instance);
+            s_sequence = pair.GetProperty("ActivationSequence", Instance);
+            s_partner = pair.GetProperty("PartnerContext", Instance);
+            s_pairOwner = service.GetProperty("PairOwner", Instance);
+            s_current = s_pairOwner == null ? null : service.GetMethod("IsCurrentPairOwner", Instance, null, new[] { s_pairOwner.PropertyType }, null);
+            if (s_exact == null || s_address == null || s_state == null || s_mount == null || s_rider == null ||
+                s_generation == null || s_participant == null || s_sequence == null || s_partner == null ||
+                s_current?.ReturnType != typeof(bool))
+                throw new MissingMemberException("Mounted Combat pair contract");
+            var eligible = pair.GetMethod("NativeActorEligibleForCommand", Instance, null,
+                new[] { typeof(UnitEntityData), typeof(UnitCommand) }, null);
+            var admit = pair.GetMethod("AdmitExactMountCommand", Instance, null,
+                new[] { typeof(UnitCommand), typeof(bool).MakeByRefType() }, null);
+            var dispatch = combat.GetMethod("PlanStockDispatch", Instance);
+            var args = dispatch?.GetParameters();
+            s_run = typeof(UnitCommands).GetMethod("Run", Instance, null,
+                new[] { typeof(UnitCommand), typeof(bool), typeof(bool) }, null);
+            if (eligible?.ReturnType != typeof(bool) || admit?.ReturnType != typeof(void) || s_run == null ||
+                args == null || args.Length != 10 || args[1].ParameterType != typeof(UnitEntityData) || args[1].Name != "mount")
+                throw new MissingMethodException("Mounted Combat command contract");
+            // The five releases share this ground order contract: the order cancels the pair's commands, and only then asks
+            // whether the pair can move. The click is then reported once more, and that report ends an ordered attack.
+            Type facts = combat.GetNestedType("GroundOrderFacts", BindingFlags.NonPublic);
+            var cancel = facts?.GetMethod("CancelPairCommands", Instance, null, Type.EmptyTypes, null);
+            s_mayMove = facts?.GetMethod("CanMovePairedMount", Instance, null, Type.EmptyTypes, null);
+            s_paired = facts?.GetProperty("PairedActivationEnabled", Instance)?.GetGetMethod(true);
+            s_controller = facts?.GetField("controller", Instance);
+            s_facts = facts?.GetConstructor(Instance, null, new[] { combat }, null);
+            var retire = combat.GetMethod("CancelSelectedInput", Instance, null, new[] { typeof(string) }, null);
+            s_relationship = combat.GetField("relationship", Instance);
+            var canMove = typeof(UnitState).GetProperty("CanMove", Instance)?.GetGetMethod();
+            if (cancel?.ReturnType != typeof(void) || s_mayMove?.ReturnType != typeof(bool) || s_paired?.ReturnType != typeof(bool) ||
+                s_controller?.FieldType != combat || s_relationship?.FieldType != service || canMove == null ||
+                s_facts == null || retire?.ReturnType != typeof(void))
+                throw new MissingMethodException("Mounted Combat ground order contract");
+            return new[] { cancel, retire, canMove, eligible, admit, dispatch, s_run };
         }
 
         // Remove only the horse from the stock strike choice before KMC picks an actor. Its rider's
@@ -164,22 +184,32 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return owner != null && BlackTentaclesRuntime.HoldOn(s_rider.GetValue(owner) as UnitEntityData, out field) != null;
         }
 
-        // In turns Mounted Combat refuses a ground order for a pair that cannot move, but cancels what the pair is doing first.
-        // Skip that cancellation when either hold is the reason, so that a refused click costs no escape in progress. An attack
-        // still ends: Mounted Combat takes every ground click as a newer order than the attack.
+        // In turns Mounted Combat refuses a ground order for a pair that cannot move, but first cancels what the pair is doing,
+        // and after the click it ends an ordered attack as well. Skip both when either hold is the reason for the refusal: an
+        // escape in progress and an ordered attack then go on, the very same commands. An order the pair can obey, any order in
+        // real time, where it waits for the release, and every other refusal still replace them.
         private static bool KeepRefusedOrder(object __instance)
         {
             if (!Installed || !CombatController.IsInTurnBasedCombat() || !BlackTentaclesRuntime.AnyField()) return true;
-            try
-            {
-                var service = s_relationship.GetValue(s_controller.GetValue(__instance));
-                var mount = service == null ? null : s_mount.GetValue(service) as UnitEntityData;
-                object owner = Owner(mount);
-                AreaEffectEntityData field;
-                return !TentaclePairTravel.RefusedBeforeCancel((bool)s_paired.Invoke(__instance, null), owner != null && ReferenceEquals(owner, service),
-                    BlackTentaclesRuntime.HoldOn(mount, out field) != null, RiderIsHeld(owner), () => (bool)s_mayMove.Invoke(__instance, null));
-            }
+            try { return !RefusedByHold(s_relationship.GetValue(s_controller.GetValue(__instance)), __instance); }
             catch (Exception ex) { ReportOnce(ex); return true; }
+        }
+
+        private static bool KeepRefusedAttack(object __instance, string reason)
+        {
+            if (!Installed || reason != MoveRequest || !CombatController.IsInTurnBasedCombat() || !BlackTentaclesRuntime.AnyField()) return true;
+            // The report follows the refusal within the same click, so Mounted Combat's own facts still give the same answer.
+            try { return !RefusedByHold(s_relationship.GetValue(__instance), s_facts.Invoke(new[] { __instance })); }
+            catch (Exception ex) { ReportOnce(ex); return true; }
+        }
+
+        private static bool RefusedByHold(object service, object facts)
+        {
+            var mount = service == null ? null : s_mount.GetValue(service) as UnitEntityData;
+            object owner = Owner(mount);
+            AreaEffectEntityData field;
+            return TentaclePairTravel.RefusedBeforeCancel((bool)s_paired.Invoke(facts, null), owner != null && ReferenceEquals(owner, service),
+                BlackTentaclesRuntime.HoldOn(mount, out field) != null, RiderIsHeld(owner), () => (bool)s_mayMove.Invoke(facts, null));
         }
 
         private static bool s_reported;
@@ -227,6 +257,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 !ReferenceEquals(attempt.Walk, slots.Move);
         }
 
+        // Asked anew for every decision, nothing is kept: the live pair of this mount, both ways round, and Mounted Combat's own
+        // word that its owner record is the active one of the present generation. A pair remounted on the same horse is a new one.
         private static object Owner(UnitEntityData unit)
         {
             if (!Installed || unit == null) return null;
@@ -235,7 +267,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 !(bool)s_exact.Invoke(owner, new object[] { unit })) return null;
             var rider = s_rider.GetValue(owner) as UnitEntityData;
             return rider != null && ReferenceEquals(owner, s_owner.Invoke(null, new object[] { rider })) &&
-                (bool)s_exact.Invoke(owner, new object[] { rider }) ? owner : null;
+                (bool)s_exact.Invoke(owner, new object[] { rider }) &&
+                (bool)s_current.Invoke(owner, new[] { s_pairOwner.GetValue(owner, null) }) ? owner : null;
         }
 
         internal static bool IsRidden(UnitEntityData unit) { return Owner(unit) != null; }
