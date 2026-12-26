@@ -34,6 +34,21 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(Source("Main.cs").Contains("Feats.FirearmPointBlankMaster.Install(context);"), "It must be installed.");
         }
 
+        internal static void PointBlankMasterOpensForAFirearmSpecialist()
+        {
+            string source = Source("Feats", "FirearmPointBlankMaster.cs");
+            Assertions.True(source.Contains("source.Select(value => AcceptFirearms(value, specialization))") &&
+                source.Contains("!ReferenceEquals(ranged.Feature, specialization) || ranged.SubCategory != WeaponSubCategory.Ranged) return component;") &&
+                source.Contains("widened.Group = ranged.Group;"),
+                "Only the feat's own ranged Weapon Specialization requirement may be widened, in place.");
+            int at = source.IndexOf("internal sealed class PrerequisiteRangedOrFirearmSpecialization", StringComparison.Ordinal);
+            string check = source.Substring(at, source.IndexOf("internal sealed class FirearmFiringDoesNotProvoke", at, StringComparison.Ordinal) - at);
+            Assertions.True(check.Contains("if (base.Check(selectionState, unit, state)) return true;") &&
+                check.Contains("FirearmFeatOwnership.OwnsAny(unit, Feature as BlueprintParametrizedFeature)") &&
+                check.IndexOf("IsSelectedInChildren", StringComparison.Ordinal) < check.IndexOf("OwnsAny", StringComparison.Ordinal),
+                "The game's own answer comes first, and a nested pick must not count.");
+        }
+
         internal static void PointBlankMasterOffersTheWeaponFocusFirearms()
         {
             string source = Source("Feats", "FirearmPointBlankMaster.cs");

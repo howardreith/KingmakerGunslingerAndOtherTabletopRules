@@ -4,11 +4,14 @@ using System.Linq;
 using Harmony12;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Prerequisites;
 using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.Enums;
 using Kingmaker.PubSubSystem;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Class.LevelUp;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.Firearms;
@@ -18,7 +21,8 @@ namespace KingmakerGunslinger.Feats
     /// <summary>
     /// The game's own Point-Blank Master, offered for firearms. A firearm pick is that feat with the firearm's parameter, so
     /// it needs no blueprint of its own. The feat's native Prerequisite is Weapon Specialization, which the game compares with
-    /// the same parameter: only a firearm the character is specialized in can be taken.
+    /// the same parameter: only a firearm the character is specialized in can be taken. Before that the game asks whether the
+    /// feat may be opened at all, which needs Weapon Specialization with some ranged weapon; a specialized firearm counts there.
     /// </summary>
     internal static class FirearmPointBlankMaster
     {
@@ -50,6 +54,7 @@ namespace KingmakerGunslinger.Feats
                 BlueprintComponent[] source = native.ComponentsArray ?? Array.Empty<BlueprintComponent>();
                 if (!source.OfType<FirearmFiringDoesNotProvoke>().Any())
                 {
+                    source = source.Select(value => AcceptFirearms(value, specialization)).ToArray();
                     var effect = UnityEngine.ScriptableObject.CreateInstance<FirearmFiringDoesNotProvoke>();
                     effect.name = "$KMG_FirearmPointBlankMaster";
                     native.ComponentsArray = source.Concat(new BlueprintComponent[] { effect }).ToArray();
@@ -61,6 +66,21 @@ namespace KingmakerGunslinger.Feats
                 _context.Logger.Failure("firearm-feats", "point-blank-master.refused",
                     "Point-Blank Master was left unchanged; it is not offered for firearms.", exception);
             }
+        }
+
+        // Only the feat's own "Weapon Specialization with a ranged weapon" is widened. Every other requirement stays as it is.
+        private static BlueprintComponent AcceptFirearms(BlueprintComponent component, BlueprintParametrizedFeature specialization)
+        {
+            var ranged = component as PrerequisiteParametrizedWeaponSubcategory;
+            if (ranged == null || ranged.GetType() != typeof(PrerequisiteParametrizedWeaponSubcategory) ||
+                !ReferenceEquals(ranged.Feature, specialization) || ranged.SubCategory != WeaponSubCategory.Ranged) return component;
+            var widened = UnityEngine.ScriptableObject.CreateInstance<PrerequisiteRangedOrFirearmSpecialization>();
+            widened.name = ranged.name;
+            widened.Group = ranged.Group;
+            widened.HideInUI = ranged.HideInUI;
+            widened.Feature = ranged.Feature;
+            widened.SubCategory = ranged.SubCategory;
+            return widened;
         }
 
         internal static bool Is(BlueprintParametrizedFeature feature)
@@ -91,6 +111,21 @@ namespace KingmakerGunslinger.Feats
         {
             return "Firing " + FirearmFeatBlueprints.Plural(kind) +
                 " does not provoke attacks of opportunity. Reloading and holstering still provoke as usual.";
+        }
+    }
+
+    /// <summary>
+    /// The game's "this feat with a ranged weapon" requirement, which also accepts it with a firearm. The game sorts weapons
+    /// into subcategories by its own weapon categories, and a firearm choice has none.
+    /// </summary>
+    internal sealed class PrerequisiteRangedOrFirearmSpecialization : PrerequisiteParametrizedWeaponSubcategory
+    {
+        public override bool Check(FeatureSelectionState selectionState, UnitDescriptor unit, LevelUpState state)
+        {
+            if (base.Check(selectionState, unit, state)) return true;
+            // Like the game's own rule: a pick nested under this very selection does not count for it.
+            if (selectionState != null && selectionState.IsSelectedInChildren(Feature)) return false;
+            return FirearmFeatOwnership.OwnsAny(unit, Feature as BlueprintParametrizedFeature);
         }
     }
 

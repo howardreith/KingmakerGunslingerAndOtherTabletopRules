@@ -2623,6 +2623,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("firearm-crossbow.any-ranged-weapon", FirearmCrossbowIsolationTests.ZephyrsGiftStillCoversFirearms),
             Case("firearm-followup.point-blank-master", FirearmFollowUpTests.PointBlankMasterCoversTheChosenFirearmOnly),
             Case("firearm-followup.point-blank-master-menu", FirearmFollowUpTests.PointBlankMasterOffersTheWeaponFocusFirearms),
+            Case("firearm-followup.point-blank-master-opens", FirearmFollowUpTests.PointBlankMasterOpensForAFirearmSpecialist),
             Case("firearm-followup.ranged-study", FirearmFollowUpTests.RangedStudyGainsOneAlternative),
             Case("firearm-followup.snap-shot-gates", FirearmFollowUpTests.SnapShotRefusesBeforeTheOpportunityIsCounted),
             Case("firearm-followup.extra-discovery", FirearmFollowUpTests.ExtraDiscoveryIsTheExactFeat),
