@@ -194,7 +194,8 @@ namespace KingmakerGunslinger.DomainTests
                     SummoningCurrentSurface.DualPistolsLedgerIdentityCount +
                     SummoningCurrentSurface.GunChemistLedgerIdentityCount +
                     SummoningCurrentSurface.BlackTentaclesLedgerIdentityCount +
-                    SummoningCurrentSurface.HeirloomWeaponLedgerIdentityCount),
+                    SummoningCurrentSurface.HeirloomWeaponLedgerIdentityCount +
+                    SummoningCurrentSurface.GunChemistStackingLedgerIdentityCount),
                 all.Count(value => string.Equals(
                 (string)value["status"], "active", StringComparison.Ordinal)),
                 "Manifest active count must include all elemental identities.");

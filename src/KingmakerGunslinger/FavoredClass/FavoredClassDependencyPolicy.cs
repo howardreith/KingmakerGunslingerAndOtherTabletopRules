@@ -121,14 +121,16 @@ namespace KingmakerGunslinger.FavoredClass
         }
 
         /// <summary>
-        /// The host's identities KMG can prove: its favored class choice and,
-        /// for every class KMG knows, the per-class favored progression and
+        /// The host's identities KMG can prove: its favored class choice, the
+        /// Toxicant / Gun Chemist combination and, for every class KMG knows, the per-class favored progression and
         /// bonus selection (the host's MergeIds rule, checked by the readiness
         /// gate whenever the host is loaded).
         /// </summary>
         private static HashSet<string> HostIdentities(IEnumerable<string> classGuids)
         {
-            var result = new HashSet<string>(StringComparer.Ordinal) { FavoredClassChoiceGuid };
+            // The pair is registered only with the host, which has to install its two members.
+            var result = new HashSet<string>(StringComparer.Ordinal) { FavoredClassChoiceGuid,
+                GunChemist.ToxicantStackRules.PairGuid };
             foreach (string classGuid in classGuids ?? new string[0])
             {
                 try

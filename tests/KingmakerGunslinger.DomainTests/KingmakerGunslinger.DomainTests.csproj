@@ -704,6 +704,8 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\ShieldOther\ShieldOtherSpellListMergePolicy.cs"><Link>ShieldOther\ShieldOtherSpellListMergePolicy.cs</Link></Compile>
     <Compile Include="PaperCartridgeFoundationTests.cs" />
     <Compile Include="GunChemistOrdnanceTests.cs" />
+    <Compile Include="GunChemistStackingTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\ToxicantStackRules.cs"><Link>GunChemist\ToxicantStackRules.cs</Link></Compile>
     <Compile Include="GunChemistCartridgeTests.cs" />
     <Compile Include="GunChemistResolutionTests.cs" />
     <Compile Include="GunChemistClassFeatureTests.cs" />
