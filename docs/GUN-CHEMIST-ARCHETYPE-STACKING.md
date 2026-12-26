@@ -50,9 +50,9 @@ real members to the class, which grant and remove their own features. No feature
 - **Existing claims.** A complete row with the same members, order and name is used as it is. Anything partial, reversed,
   nested or foreign on that identity, name or member set is left alone, and the pair is withheld. The class's list,
   Favored Class's map and both library lists are checked.
-- **Saves.** If the pair may not be offered (the Gunslinger module is off, or a check on the trades or the combinations
-  fails) but both mods
-  are present, only its identity is registered, so an existing character still loads. If Favored Class or Call of the
+- **Saves.** If both mods work but the pair may not be offered (the Gunslinger module is off, or a check on the trades or
+  the combinations fails), only its identity is registered, so an existing character still loads. That needs a working
+  Favored Class: without its hook, or without a single verified Alchemist combination, nothing is registered. If Favored Class or Call of the
   Wild is missing, the game cannot load such a save, as with any of their own combinations. The dependency warning names
   Favored Class.
 
