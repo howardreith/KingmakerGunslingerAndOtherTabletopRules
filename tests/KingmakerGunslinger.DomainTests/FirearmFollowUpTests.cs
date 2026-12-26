@@ -19,28 +19,28 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void PointBlankMasterCoversTheChosenFirearmOnly()
         {
-            string feats = Source("Blueprints", "FirearmFeatBlueprints.cs");
-            Assertions.True(feats.Contains("NativePointBlankMasterGuid = \"05a3b543b0a0a0346a5061e90f293f0b\"") &&
-                feats.Contains("!ReferenceEquals(pointBlankMaster.Prerequisite, nativeDependents[1])") &&
-                feats.Contains("\"31470b17e8446ae4ea0dacd6c5817d86\""),
+            string source = Source("Feats", "FirearmPointBlankMaster.cs");
+            Assertions.True(source.Contains("NativeGuid = \"05a3b543b0a0a0346a5061e90f293f0b\"") &&
+                source.Contains("!ReferenceEquals(native.Prerequisite, specialization)") &&
+                source.Contains("\"31470b17e8446ae4ea0dacd6c5817d86\""),
                 "The native feat must keep requiring Weapon Specialization with the same weapon.");
-            string integration = Source("Feats", "NativeFirearmFeatIntegration.cs");
-            string effect = integration.Substring(integration.IndexOf("Effect != FirearmWeaponFeatEffect.FiringDoesNotProvoke",
-                StringComparison.Ordinal), 520);
+            int at = source.IndexOf("internal sealed class FirearmFiringDoesNotProvoke", StringComparison.Ordinal);
+            string effect = source.Substring(at, source.IndexOf("[HarmonyPatch", at, StringComparison.Ordinal) - at);
             Assertions.True(effect.Contains("AttackType.Ranged &&") && effect.Contains("AttackType.RangedTouch") &&
                 effect.Contains("selected != actual") && effect.Contains("evt.DoNotProvokeAttacksOfOpportunity = true"),
                 "Only a ranged attack roll with the chosen firearm may stop provoking.");
             Assertions.False(Source("Reloading", "FirearmHandlingProvocation.cs").Contains("PointBlank"),
                 "Reloading and holstering keep their own provocation.");
+            Assertions.True(Source("Main.cs").Contains("Feats.FirearmPointBlankMaster.Install(context);"), "It must be installed.");
         }
 
-        internal static void FirearmPointBlankMasterAddsNoNumbers()
+        internal static void PointBlankMasterOffersTheWeaponFocusFirearms()
         {
-            var value = Feats.FirearmWeaponFeatPolicy.Evaluate(Firearms.FirearmKind.Pistol, Firearms.FirearmKind.Pistol,
-                Feats.FirearmWeaponFeatEffect.FiringDoesNotProvoke, 0);
-            Assertions.Equal(0, value.AttackBonus, "attack");
-            Assertions.Equal(0, value.DamageBonus, "damage");
-            Assertions.False(value.DoubleCriticalEdge, "critical range");
+            string source = Source("Feats", "FirearmPointBlankMaster.cs");
+            Assertions.True(source.Contains("NativeFirearmFeatIntegration.Append(focus, null, unit)"),
+                "Names, proficiency and the module switch must come from the published Weapon Focus choices.");
+            foreach (string file in new[] { "FirearmNativeFactSlotMonogram.cs", "FirearmNativeMonogramPresentation.cs" })
+                Assertions.True(Source("Feats", file).Contains("FirearmPointBlankMaster.Is("), "A pick must show the firearm's letter: " + file);
         }
 
         internal static void RangedStudyGainsOneAlternative()

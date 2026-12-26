@@ -1442,6 +1442,8 @@
     <Compile Include="Feats\NativeFirearmFeatIntegration.cs" />
     <Compile Include="Feats\FirearmCategoryIsolationPolicy.cs" />
     <Compile Include="Feats\FirearmCrossbowFeatIsolation.cs" />
+    <Compile Include="Feats\FirearmFeatOwnership.cs" />
+    <Compile Include="Feats\FirearmPointBlankMaster.cs" />
     <Compile Include="Feats\FirearmNativeMonogramPolicy.cs" />
     <Compile Include="Feats\FirearmNativeMonogramPresentation.cs" />
     <Compile Include="Feats\FirearmNativeFactSlotMonogram.cs" />

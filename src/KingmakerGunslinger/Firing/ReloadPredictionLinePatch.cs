@@ -3,7 +3,7 @@ using Kingmaker.TurnBasedMode;
 using Kingmaker.UI.Selection;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
-using KingmakerGunslinger.Blueprints;
+using KingmakerGunslinger.Bootstrap;
 
 namespace KingmakerGunslinger.Firing
 {

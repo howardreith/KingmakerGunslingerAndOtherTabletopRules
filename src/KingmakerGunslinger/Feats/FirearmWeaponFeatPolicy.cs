@@ -7,8 +7,7 @@ namespace KingmakerGunslinger.Feats
     {
         Attack = 0,
         Damage = 1,
-        DoubleCriticalEdge = 2,
-        FiringDoesNotProvoke = 3
+        DoubleCriticalEdge = 2
     }
 
     internal sealed class FirearmWeaponFeatDecision

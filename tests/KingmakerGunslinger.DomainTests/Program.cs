@@ -2622,7 +2622,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("firearm-crossbow.call-of-the-wild-rules", FirearmCrossbowIsolationTests.CallOfTheWildCategoryRulesSkipFirearms),
             Case("firearm-crossbow.any-ranged-weapon", FirearmCrossbowIsolationTests.ZephyrsGiftStillCoversFirearms),
             Case("firearm-followup.point-blank-master", FirearmFollowUpTests.PointBlankMasterCoversTheChosenFirearmOnly),
-            Case("firearm-followup.point-blank-master-numbers", FirearmFollowUpTests.FirearmPointBlankMasterAddsNoNumbers),
+            Case("firearm-followup.point-blank-master-menu", FirearmFollowUpTests.PointBlankMasterOffersTheWeaponFocusFirearms),
             Case("firearm-followup.ranged-study", FirearmFollowUpTests.RangedStudyGainsOneAlternative),
             Case("firearm-followup.extra-discovery", FirearmFollowUpTests.ExtraDiscoveryIsTheExactFeat),
             Case("firearm-followup.holy-halving", FirearmFollowUpTests.HolyHalvingIsShown),

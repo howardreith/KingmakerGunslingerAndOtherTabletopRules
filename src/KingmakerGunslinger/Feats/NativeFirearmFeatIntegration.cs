@@ -5,10 +5,8 @@ using Harmony12;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Selection;
-using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.Items;
 using Kingmaker.PubSubSystem;
-using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UnitLogic;
 using KingmakerGunslinger.Blueprints;
@@ -41,7 +39,7 @@ namespace KingmakerGunslinger.Feats
             BlueprintFeature twoHandedProficiency,
             bool publicationEnabled)
         {
-            if (weaponFocus == null || dependent == null || dependent.Length != FirearmFeatBlueprints.NativeRootCount - 1 ||
+            if (weaponFocus == null || dependent == null || dependent.Length != 4 ||
                 dependent.Any(value => value == null) ||
                 publishedParameters == null || publishedKinds == null ||
                 publishedParameters.Length != publishedKinds.Length ||
@@ -76,8 +74,7 @@ namespace KingmakerGunslinger.Feats
                     FirearmWeaponFeatEffect.Attack,
                     FirearmWeaponFeatEffect.Damage,
                     FirearmWeaponFeatEffect.Damage,
-                    FirearmWeaponFeatEffect.DoubleCriticalEdge,
-                    FirearmWeaponFeatEffect.FiringDoesNotProvoke };
+                    FirearmWeaponFeatEffect.DoubleCriticalEdge };
                 for (int index = 0; index < _native.Length; index++)
                     AddAdapter(_native[index], effects[index]);
             }
@@ -120,12 +117,6 @@ namespace KingmakerGunslinger.Feats
             adapter.Effect = effect;
             feature.ComponentsArray = source.Concat(new BlueprintComponent[]
                 { adapter }).ToArray();
-        }
-
-        /// <summary>The native Weapon Focus that carries the firearm choices, or null before it is configured.</summary>
-        internal static BlueprintParametrizedFeature WeaponFocus
-        {
-            get { lock (Sync) return _native == null ? null : _native[0]; }
         }
 
         internal static bool IsIntegrated(BlueprintParametrizedFeature feature)
@@ -207,39 +198,12 @@ namespace KingmakerGunslinger.Feats
             }
         }
 
-        /// <summary>Whether this character owns this native weapon feat for exactly this firearm.</summary>
-        internal static bool Owns(UnitDescriptor unit, BlueprintParametrizedFeature feature, FirearmKind kind)
-        {
-            return OwnsAny(unit, feature, owned => owned == kind);
-        }
-
-        /// <summary>Whether this character owns this native weapon feat for any firearm.</summary>
-        internal static bool OwnsAny(UnitDescriptor unit, BlueprintParametrizedFeature feature)
-        {
-            return OwnsAny(unit, feature, owned => true);
-        }
-
-        private static bool OwnsAny(UnitDescriptor unit, BlueprintParametrizedFeature feature, Func<FirearmKind, bool> matches)
-        {
-            if (unit == null || feature == null || unit.Progression == null) return false;
-            return unit.Progression.Features.Enumerable.Any(fact =>
-            {
-                FirearmKind owned;
-                return ReferenceEquals(fact.Blueprint, feature) && !ReferenceEquals(fact.Param, null) &&
-                    TryKind(fact.Param, out owned) && matches(owned);
-            });
-        }
-
         internal static bool TryWeaponKind(ItemEntityWeapon weapon, out FirearmKind kind)
         {
-            return TryWeaponKind(weapon == null ? null : weapon.Blueprint, out kind);
-        }
-
-        internal static bool TryWeaponKind(BlueprintItemWeapon weapon, out FirearmKind kind)
-        {
             kind = default(FirearmKind);
-            if (weapon == null || weapon.Type == null) return false;
-            FirearmDefinitionComponent[] markers = weapon.Type.ComponentsArray
+            if (weapon == null || weapon.Blueprint == null ||
+                weapon.Blueprint.Type == null) return false;
+            FirearmDefinitionComponent[] markers = weapon.Blueprint.Type.ComponentsArray
                 .OfType<FirearmDefinitionComponent>().ToArray();
             if (markers.Length != 1) return false;
             try { kind = markers[0].Definition.Kind; return true; }
@@ -250,8 +214,7 @@ namespace KingmakerGunslinger.Feats
     internal sealed class NativeFirearmParametrizedBonus :
         ParametrizedFeatureComponent,
         IInitiatorRulebookHandler<RuleCalculateAttackBonusWithoutTarget>,
-        IInitiatorRulebookHandler<RuleCalculateWeaponStats>,
-        IInitiatorRulebookHandler<RuleAttackRoll>
+        IInitiatorRulebookHandler<RuleCalculateWeaponStats>
     {
         public FirearmWeaponFeatEffect Effect;
 
@@ -280,23 +243,6 @@ namespace KingmakerGunslinger.Feats
         }
 
         public void OnEventDidTrigger(RuleCalculateWeaponStats evt) { }
-
-        /// <summary>
-        /// Point-Blank Master: firing the selected firearm does not provoke. Only the shot's own attack roll is marked;
-        /// reloading and holstering provoke through FirearmHandlingProvocation and keep their own rules.
-        /// </summary>
-        public void OnEventAboutToTrigger(RuleAttackRoll evt)
-        {
-            FirearmKind selected, actual;
-            if (Effect != FirearmWeaponFeatEffect.FiringDoesNotProvoke || evt == null ||
-                (evt.AttackType != AttackType.Ranged && evt.AttackType != AttackType.RangedTouch) ||
-                !NativeFirearmFeatIntegration.TryKind(Param, out selected) ||
-                !NativeFirearmFeatIntegration.TryWeaponKind(evt.Weapon, out actual) ||
-                selected != actual) return;
-            evt.DoNotProvokeAttacksOfOpportunity = true;
-        }
-
-        public void OnEventDidTrigger(RuleAttackRoll evt) { }
     }
 
     [HarmonyPatch(typeof(BlueprintParametrizedFeature), "GetFullSelectionItems")]

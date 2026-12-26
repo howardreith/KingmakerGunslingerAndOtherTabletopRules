@@ -79,7 +79,7 @@ namespace KingmakerGunslinger.Compatibility
         /// <summary>Adds the firearm alternative beside the feat's own "any of these Weapon Focuses" entries.</summary>
         internal static void AddAlternative(BlueprintFeature feature)
         {
-            BlueprintParametrizedFeature focus = NativeFirearmFeatIntegration.WeaponFocus;
+            BlueprintParametrizedFeature focus = FirearmFeatOwnership.WeaponFocus;
             if (focus == null) throw new InvalidOperationException("Firearm Weapon Focus is not available.");
             BlueprintComponent[] source = feature.ComponentsArray ?? Array.Empty<BlueprintComponent>();
             if (source.OfType<PrerequisiteFirearmWeaponFocus>().Any()) return;
@@ -103,7 +103,7 @@ namespace KingmakerGunslinger.Compatibility
         {
             // Like the game's own weapon prerequisite: a pick nested under this very selection does not count for it.
             if (selectionState != null && selectionState.IsSelectedInChildren(Feature)) return false;
-            return NativeFirearmFeatIntegration.OwnsAny(unit, Feature);
+            return FirearmFeatOwnership.OwnsAny(unit, Feature);
         }
 
         public override string GetUIText()
