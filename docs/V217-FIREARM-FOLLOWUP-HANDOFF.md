@@ -26,7 +26,9 @@ product change is one commit and can be taken out on its own.
 | Package SHA-256 | `c6a3275ca52fe3fbd24bf983ea0f63c995f6df41eb645601199b32d7161e963b` | `8e808da7932c38c55db8ffd5c67c7e35511591fbc294f3c21345e4b367d775c5` |
 | DLL SHA-256 | `ec9fd0e9beb798f30bf7ee28661dd54f7ccce9badd7461ea8f27db31afe09d02` | `69d0159e7849598ad9ea8b6c330712e154a9e152439549172578656fbbeada90` |
 
-- Focused tests in the candidate build: 172 of 3529 run, 0 failures. The complete suite was not run.
+- Focused tests in the candidate build: 172 of 3529 run, 0 failures.
+- All 3529 registered tests run in the review gate, about 95 s, 0 failures. An earlier run of them found one older test that
+  checked the wording of a file changed by repair 6; it now checks the rule itself. The repository checks were not run.
 - Later commits change only the test harness, its session files and documents, not the mod.
 - "Earlier" is package `followup-2` (commit `85bc6d0e1`, SHA-256
   `8bbf5269bf9a5fdabddfa743be8076cfc9de3ab4fbbe74458b800ca9ac9efbb2`). The only product change after it is the last part of

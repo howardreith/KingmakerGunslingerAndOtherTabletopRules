@@ -4297,14 +4297,17 @@ namespace KingmakerGunslinger.DomainTests
                 lifecycle.Contains("method.GetParameters()[0].ParameterType == typeof(bool)") &&
                 lifecycle.Contains("ref bool isVisible") &&
                 lifecycle.Contains("KingmakerFirearmRuntimeItemResolver") &&
-                lifecycle.Contains("profile.Holster == FirearmHolsterPolicy.Hidden") &&
-                lifecycle.Contains("!__instance.IsInHand") &&
+                lifecycle.Contains(".Holster == FirearmHolsterPolicy.Hidden") &&
+                lifecycle.Contains("slot.IsInHand) return false") &&
+                lifecycle.Contains("__instance.IsActiveSet ||") &&
                 lifecycle.Contains("isVisible = false") &&
                 !lifecycle.Contains("ReattachSheath") &&
                 !lifecycle.Contains("DestroySheathModel") &&
                 presentation.Contains("Native crossbow") &&
                 !presentation.Contains("GetComponentsInChildren<Renderer>") &&
-                !lifecycle.Contains("Renderer"),
+                // Only the slot's own renderer list may be touched; nothing on the character is searched.
+                lifecycle.Contains("\"m_VisualModelRenderers\"") &&
+                !lifecycle.Contains("GetComponent") && !lifecycle.Contains("FindObject"),
                 "Canonical long-gun back models and exact hidden handgun storage must remain isolated without renderer scanning or native donor mutation.");
         }
 
