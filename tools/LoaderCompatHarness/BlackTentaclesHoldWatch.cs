@@ -41,7 +41,7 @@ namespace KmgLoaderCompatHarness
             private double[] last, gained;
             private float mountMove, riderMove;
             private double attackCost, horseAttackCost, endOfTurn;
-            private int lastAttackFrame;
+            private int lastAttackFrame, lastTurnsFrame;
             private readonly HashSet<string> said = new HashSet<string>();
             private readonly HashSet<int> walks = new HashSet<int>();
 
@@ -95,7 +95,7 @@ namespace KmgLoaderCompatHarness
                 seat = Seat();
                 horse = rider = unseated = 0f;
                 attackCost = horseAttackCost = endOfTurn = 0;
-                lastAttackFrame = -1000;
+                lastAttackFrame = lastTurnsFrame = -1000;
                 walks.Clear();
                 said.Clear();
                 last = Account();
@@ -153,10 +153,13 @@ namespace KmgLoaderCompatHarness
                 double horsePaid = Math.Max(0f, mount - mountMove), paid = horsePaid + Math.Max(0f, own - riderMove);
                 mountMove = mount;
                 riderMove = own;
-                // The engine's End Turn writes a spent move action by itself (TurnController.ForceToEnd). That is the end of the turn, not a price.
-                var turn = CombatController.IsInTurnBasedCombat() ? pair.Stage.Combat.CurrentTurn : null;
-                bool over = CombatController.IsInTurnBasedCombat() && (turn == null || turn.Unit != pair.Rider ||
-                    turn.Status != TurnController.TurnStatus.Preparing && turn.Status != TurnController.TurnStatus.Acting);
+                // The engine's End Turn writes a spent move action by itself (TurnController.ForceToEnd), and Mounted Combat ends the
+                // pair's turn the same way when the player leaves turn-based mode. That is the end of the turn, not a price.
+                bool inTurns = CombatController.IsInTurnBasedCombat();
+                var turn = inTurns ? pair.Stage.Combat.CurrentTurn : null;
+                bool over = inTurns ? turn == null || turn.Unit != pair.Rider ||
+                    turn.Status != TurnController.TurnStatus.Preparing && turn.Status != TurnController.TurnStatus.Acting : Time.frameCount - lastTurnsFrame <= 2;
+                if (inTurns) lastTurnsFrame = Time.frameCount;
                 if (paid > 0.001 && over) { endOfTurn += paid; paid = 0; }
                 // A full attack costs the move action as well. Only a price without a running attack or ability is one for movement.
                 else if (paid > 0.001 && Time.frameCount - lastAttackFrame <= 2) { attackCost += paid; horseAttackCost += horsePaid; paid = 0; }
