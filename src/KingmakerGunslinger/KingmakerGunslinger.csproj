@@ -232,6 +232,7 @@
     <Compile Include="Compatibility\CotwSpontaneousSlotCompatibility.cs" />
     <Compile Include="Compatibility\CotwWeaponFocusCasterCheckCompatibility.cs" />
     <Compile Include="Compatibility\CotwFirearmFocusCompatibility.cs" />
+    <Compile Include="Compatibility\CotwFirearmSnapShot.cs" />
     <Compile Include="Compatibility\CotwAirBlessingFirearms.cs" />
     <Compile Include="Compatibility\WeaponFocusPlusGroupPolicy.cs" />
     <Compile Include="Compatibility\WeaponFocusPlusCompatibility.cs" />

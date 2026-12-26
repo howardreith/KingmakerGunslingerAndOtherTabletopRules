@@ -56,6 +56,21 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(Source("Main.cs").Contains("CotwFirearmFocusCompatibility.Install(context);"), "It must be installed.");
         }
 
+        internal static void SnapShotRefusesBeforeTheOpportunityIsCounted()
+        {
+            string source = Source("Compatibility", "CotwFirearmSnapShot.cs");
+            Assertions.True(source.Contains("if (matches.Length == 0) return \"absent\";") && source.Contains("? \"module-off\" : Apply()"),
+                "Nothing may be installed without Call of the Wild or with the Gunslinger module off.");
+            int threat = source.IndexOf("private static bool BeforeThreat(", StringComparison.Ordinal);
+            string query = source.Substring(threat, source.IndexOf("private static bool BeforeOpportunity(", threat, StringComparison.Ordinal) - threat);
+            foreach (string change in new[] { "Commit(", "Execute(", "Provoke", "Interrupt(" })
+                Assertions.False(query.Contains(change), "Asking about threat may not act: " + change);
+            Assertions.True(source.Contains("FirearmFeatOwnership.Owns(unit.Descriptor, FirearmFeatOwnership.WeaponFocus, kind)") &&
+                source.Contains("reload.Plan.Action != EffectiveReloadAction.Free") && source.Contains("weapon == null || unit.GetThreatHand() != null) return true;"),
+                "The firearm's own Weapon Focus, a free reload and the melee hand first are all required.");
+            Assertions.True(Source("Main.cs").Contains("CotwFirearmSnapShot.Install(context);"), "It must be installed.");
+        }
+
         internal static void ExtraDiscoveryIsTheExactFeat()
         {
             string source = Source("GunChemist", "GunChemistBlueprints.cs");

@@ -2624,6 +2624,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("firearm-followup.point-blank-master", FirearmFollowUpTests.PointBlankMasterCoversTheChosenFirearmOnly),
             Case("firearm-followup.point-blank-master-menu", FirearmFollowUpTests.PointBlankMasterOffersTheWeaponFocusFirearms),
             Case("firearm-followup.ranged-study", FirearmFollowUpTests.RangedStudyGainsOneAlternative),
+            Case("firearm-followup.snap-shot-gates", FirearmFollowUpTests.SnapShotRefusesBeforeTheOpportunityIsCounted),
             Case("firearm-followup.extra-discovery", FirearmFollowUpTests.ExtraDiscoveryIsTheExactFeat),
             Case("firearm-followup.holy-halving", FirearmFollowUpTests.HolyHalvingIsShown),
             Case("firearm-followup.damage-explanation", FirearmFollowUpTests.TheBonusOnlyExplainsTheAmount),
