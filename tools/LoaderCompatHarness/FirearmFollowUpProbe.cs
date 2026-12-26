@@ -496,14 +496,19 @@ namespace KmgLoaderCompatHarness
                 row["marksBefore"] = new JArray(marks());
                 var stance = student.Descriptor.AddBuff(strike, student, null);
                 repairWatch.Clear();
-                if (!bow) QueueNatural(15);
-                student.CombatState.Cooldown.StandardAction = student.CombatState.Cooldown.MoveAction = 0f;
-                var attack = new UnitAttack(foe) { IsSingleAttack = true };
-                attack.IgnoreCooldown(null);
-                student.Commands.Run(attack);
-                double started = Now();
-                yield return Until(test.Name, () => attack.IsFinished || Now() > started + 6, 30);
-                yield return GameSeconds(1.5);
+                // Damage and spent marks are compared, so a natural 1 is shot again.
+                for (int shot = 0; shot < 4 && repairWatch.Damage.Count == 0; shot++)
+                {
+                    repairWatch.Clear();
+                    if (!bow) { SetRounds(weapon, true); QueueNatural(15); }
+                    student.CombatState.Cooldown.StandardAction = student.CombatState.Cooldown.MoveAction = 0f;
+                    var attack = new UnitAttack(foe) { IsSingleAttack = true };
+                    attack.IgnoreCooldown(null);
+                    student.Commands.Run(attack);
+                    double started = Now();
+                    yield return Until(test.Name, () => attack.IsFinished || Now() > started + 6, 30);
+                    yield return GameSeconds(1.5);
+                }
                 CancelNatural();
                 row["feet"] = Math.Round(student.DistanceTo(foe) * FeetPerMeter, 1);
                 row["rolls"] = repairWatch.Rolls;

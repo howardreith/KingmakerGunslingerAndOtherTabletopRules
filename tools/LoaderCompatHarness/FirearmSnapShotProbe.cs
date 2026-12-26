@@ -143,6 +143,8 @@ namespace KmgLoaderCompatHarness
                 shooter.Memory.Add(foe).Visible = true;
                 foe.Memory.Add(shooter).Visible = true;
                 // The game allows no reaction before a combatant's own initiative.
+                yield return GameSeconds(1);
+                shooter.CombatState.Cooldown.Initiative = foe.CombatState.Cooldown.Initiative = 0f;
                 yield return Until("both to act in combat", () => shooter.CombatState.CanActInCombat && foe.CombatState.CanActInCombat, 20);
                 foreach (SnapCase test in SnapCases)
                 {
@@ -160,9 +162,11 @@ namespace KmgLoaderCompatHarness
                     }
                     foreach (object wait in RunSnapCase(test, shooter, foe, from, along, ammunition, answers, rows)) yield return wait;
                 }
-                Judge(Math.Abs(SnapBonus(rows, "greater") - SnapBonus(rows, "loaded") - 2) < 0.1 &&
+                // A natural 1 deals no damage; the ordinary shots are alike, so any of them that hit can be compared.
+                double plain = new[] { "loaded", "foe-shoots", "foe-leaves", "empty-free-reload" }.Select(name => SnapBonus(rows, name)).FirstOrDefault(value => !double.IsNaN(value));
+                Judge(Math.Abs(SnapBonus(rows, "greater") - plain - 2) < 0.1 &&
                     Math.Abs(SnapBonus(rows, "greater-crossbow") - SnapBonus(rows, "crossbow-control") - 2) < 0.1,
-                    "Greater Snap Shot adds " + (SnapBonus(rows, "greater") - SnapBonus(rows, "loaded")) + " with a pistol and " +
+                    "Greater Snap Shot adds " + (SnapBonus(rows, "greater") - plain) + " with a pistol and " +
                     (SnapBonus(rows, "greater-crossbow") - SnapBonus(rows, "crossbow-control")) + " with a crossbow");
             }
             finally
@@ -257,6 +261,11 @@ namespace KmgLoaderCompatHarness
             row["threatens"] = shooter.IsEngage(foe);
             Expect(JToken.DeepEquals(counts, ammunition.Counts()) && JToken.DeepEquals(before, Rounds(weapon)) && repairWatch.Attacks.Count == 0,
                 test.Name + ": asking about threat changed something");
+            if (!test.TurnBased)
+            {
+                shooter.CombatState.Cooldown.Initiative = foe.CombatState.Cooldown.Initiative = 0f;
+                yield return Until(test.Name + " initiative", () => shooter.CombatState.CanActInCombat, 10);
+            }
             if (test.TurnBased)
             {
                 // A fresh turn of the foe, so that its shot is an order given in its own turn.
@@ -284,6 +293,22 @@ namespace KmgLoaderCompatHarness
                     attack.IgnoreCooldown(null);
                     foe.Commands.Run(attack);
                     yield return Until(test.Name + " foe's shot", () => attack.IsActed || attack.IsFinished, 15);
+                    // An idle foe's turn can end before its order starts. Nothing has happened then; it is given again next turn.
+                    for (int again = 0; test.TurnBased && again < 4 && !attack.IsStarted && attack.IsFinished && answers.Count == 0 &&
+                        repairWatch.Attacks.Count == 0; again++)
+                    {
+                        CombatController controller = Game.Instance.TurnBasedCombatController;
+                        TurnController ended = controller.CurrentTurn;
+                        foreach (object wait in WaitWitnessTurn(foe, controller, row, "turnOfFoeAgain" + again,
+                            ended != null && ended.Unit == foe && !WitnessTurnReady(foe, controller) ? ended : null)) yield return wait;
+                        attack = new UnitAttack(shooter) { IsSingleAttack = true };
+                        attack.IgnoreCooldown(null);
+                        foe.Commands.Run(attack);
+                        UnitAttack order = attack;
+                        yield return Until(test.Name + " foe's next shot", () => order.IsActed || order.IsFinished, 15);
+                    }
+                    if (test.TurnBased) budget = Math.Max(budget, 1);
+                    row["foeStarted"] = attack.IsStarted;
                     row["foeShot"] = attack.Result.ToString();
                 }
                 else if (test.By == "leave") foe.Commands.Run(new UnitMoveTo(from + along * 7f, 0.3f));
@@ -298,8 +323,8 @@ namespace KmgLoaderCompatHarness
             spent = budget - shooter.CombatState.AttackOfOpportunityCount;
             CancelNatural();
             JObject after = ammunition.Counts();
-            row["attacks"] = repairWatch.Attacks;
-            row["damage"] = repairWatch.Damage;
+            row["attacks"] = repairWatch.Attacks.DeepClone();
+            row["damage"] = repairWatch.Damage.DeepClone();
             row["spent"] = spent;
             row["answers"] = answers.Count;
             row["cartridges"] = new JObject { ["before"] = counts, ["after"] = after };
