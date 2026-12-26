@@ -153,6 +153,10 @@ namespace KingmakerGunslinger.GunChemist
             if (combinations < 0) throw new Refusal("no-verified-alchemist-combination");
             BlueprintArchetype[] seen = alchemist.Archetypes.Take(combinations).Where(row => !ReferenceEquals(row, gunChemist)).ToArray();
 
+            first.Grants = ToxicantStackRules.ToxicantGrants();
+            second.Grants = new[] { ToxicantStackRules.Removal(1, set.Ordnance.AssetGuid), ToxicantStackRules.Removal(1, set.Gunsmith.AssetGuid),
+                ToxicantStackRules.Removal(GunChemistBlueprints.RepeatFireLevel, set.RepeatFire.AssetGuid) }
+                .Concat(GunChemistBlueprints.SavantLevels.Select(level => ToxicantStackRules.Removal(level, set.CartridgeSavant.AssetGuid))).ToArray();
             string hidden;
             try
             {
@@ -481,10 +485,11 @@ namespace KingmakerGunslinger.GunChemist
         /// </summary>
         private static string[] Entries(LibraryScriptableObject library, LevelEntry[] entries)
         {
-            return (entries ?? Array.Empty<LevelEntry>()).SelectMany(entry => entry.Features.Select(feature =>
+            return (entries ?? Array.Empty<LevelEntry>()).Where(entry => entry != null && entry.Features != null)
+                .SelectMany(entry => entry.Features.Select(feature =>
             {
                 BlueprintScriptableObject live;
-                return ToxicantStackRules.Removal(entry.Level, feature == null ? "null" :
+                return ToxicantStackRules.Removal(entry.Level, feature == null || string.IsNullOrEmpty(feature.AssetGuid) ? "none" :
                     library.BlueprintsByAssetId.TryGetValue(feature.AssetGuid, out live) && ReferenceEquals(live, feature) ?
                     feature.AssetGuid : feature.AssetGuid + "-replaced");
             })).ToArray();

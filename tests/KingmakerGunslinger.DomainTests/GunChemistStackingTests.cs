@@ -52,14 +52,16 @@ namespace KingmakerGunslinger.DomainTests
         {
             return new StackMember { Id = ToxicantStackRules.ToxicantGuid, Name = ToxicantStackRules.ToxicantName,
                 ParentId = ToxicantStackRules.AlchemistGuid, Standalone = true, Listed = 1, Index = 3,
-                Removals = ToxicantLoses, Additions = ToxicantGains };
+                Removals = ToxicantLoses, Additions = ToxicantGains,
+                Grants = ToxicantStackRules.ToxicantGrants() };
         }
 
         private static StackMember Chemist()
         {
             return new StackMember { Id = ToxicantStackRules.GunChemistGuid, Name = ToxicantStackRules.GunChemistName,
                 ParentId = ToxicantStackRules.AlchemistGuid, Standalone = true, Listed = 1, Index = 7,
-                Removals = ChemistLoses.Reverse().ToArray() };
+                Removals = ChemistLoses.Reverse().ToArray(),
+                Additions = new[] { "1:proficiency", "1:ordnance", "6:repeat" }, Grants = new[] { "1:ordnance", "6:repeat" } };
         }
 
         private static string Offer(Action<StackMember, StackMember> change, string[] classRows = null)
@@ -97,7 +99,12 @@ namespace KingmakerGunslinger.DomainTests
                 toxicant.Additions = ToxicantGains.Concat(new[] { "3:" + Improvement }).ToArray()), "a repeated grant");
             Assertions.Equal("ToxicantArchetype-grants", Offer((toxicant, chemist) =>
                 toxicant.Additions = ToxicantGains.Concat(new[] { "2:cee8f65448ce71c4b8b8ca13751dd8ea" }).ToArray()), "mutagen handed back");
-            Assertions.Equal("class-progression-lacks=" + ToxicantLoses[0], Offer((toxicant, chemist) => { },
+            Assertions.Equal("KMG_GunChemist_Archetype-grants", Offer((toxicant, chemist) => chemist.Additions = new string[0]), "no ordnance");
+            Assertions.Equal("KMG_GunChemist_Archetype-grants", Offer((toxicant, chemist) =>
+                chemist.Additions = chemist.Additions.Concat(new[] { "4:" + Bomb }).ToArray()), "a bomb handed back");
+            Assertions.Equal("class-progression-differs=" + ToxicantLoses[0], Offer((toxicant, chemist) => { },
+                ToxicantLoses.Concat(ToxicantLoses.Take(1)).Concat(ChemistLoses).ToArray()), "a second mutagen would stay");
+            Assertions.Equal("class-progression-differs=" + ToxicantLoses[0], Offer((toxicant, chemist) => { },
                 ToxicantLoses.Skip(1).Concat(ChemistLoses).Concat(new[] { "2:cee8f65448ce71c4b8b8ca13751dd8ea" }).ToArray()),
                 "mutagen moved to another level, where the removal finds nothing");
             Assertions.Equal("ToxicantArchetype-unsupported=spellbook", Offer((toxicant, chemist) =>

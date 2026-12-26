@@ -24,6 +24,9 @@ namespace KingmakerGunslinger.GunChemist
 
         /// <summary>Every addition, in the same form.</summary>
         internal string[] Additions = new string[0];
+
+        /// <summary>The additions the pair relies on.</summary>
+        internal string[] Grants = new string[0];
     }
 
     /// <summary>What already claims the pair's permanent identity.</summary>
@@ -134,22 +137,21 @@ namespace KingmakerGunslinger.GunChemist
             if (!SameRows(toxicant.Removals, ToxicantTrade())) return toxicant.Name + "-trade";
             if (!SameRows(gunChemist.Removals, GunChemistTrade())) return gunChemist.Name + "-trade";
             // Another mod may add something unrelated. It may not repeat a reviewed grant or hand a traded feature back.
-            string[] grants = ToxicantGrants(), reviewed = grants.Concat(ToxicantTrade()).Concat(GunChemistTrade()).Select(Feature).ToArray();
-            if (!SameRows(toxicant.Additions.Where(row => reviewed.Contains(Feature(row))), grants)) return toxicant.Name + "-grants";
-            string[] gone = Missing(classRows, toxicant.Removals.Concat(gunChemist.Removals));
-            return gone.Length == 0 ? null : "class-progression-lacks=" + string.Join(",", gone);
+            string[] traded = toxicant.Removals.Concat(gunChemist.Removals).ToArray();
+            foreach (StackMember member in new[] { toxicant, gunChemist })
+            {
+                string[] reviewed = member.Grants.Concat(traded).Select(Feature).ToArray();
+                if (member.Grants.Length == 0 || !SameRows(member.Additions.Where(row => reviewed.Contains(Feature(row))), member.Grants))
+                    return member.Name + "-grants";
+            }
+            // A removal takes one copy, so a second one would stay.
+            string[] off = traded.Where(row => classRows.Count(value => value == row) != 1).ToArray();
+            return off.Length == 0 ? null : "class-progression-differs=" + string.Join(",", off);
         }
 
         private static string Feature(string row)
         {
             return row.Substring(row.IndexOf(':') + 1);
-        }
-
-        /// <summary>Expected rows that are absent, or present fewer times than expected.</summary>
-        private static string[] Missing(IEnumerable<string> actual, IEnumerable<string> expected)
-        {
-            var left = actual.ToList();
-            return expected.Where(row => !left.Remove(row)).ToArray();
         }
 
         /// <summary>
