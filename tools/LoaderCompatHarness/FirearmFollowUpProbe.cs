@@ -1346,6 +1346,8 @@ namespace KmgLoaderCompatHarness
             HandSlot hand = unit.Body.CurrentHandsEquipmentSet.PrimaryHand;
             var drawn = new JObject();
             rows["drawnCards"] = drawn;
+            // The inventory shows the selected character.
+            Game.Instance.UI.SelectionManager.SelectUnit(unit.View, true, false, false);
             EventBus.RaiseEvent<IServiceWindowUIHandler>(h => h.HandleOpenInventory());
             float opened = Time.realtimeSinceStartup;
             yield return Until("the inventory", () => UnityEngine.Object.FindObjectOfType<Kingmaker.UI.ServiceWindow.Inventory>()?.IsShow == true && Time.realtimeSinceStartup - opened > 3f, 30);

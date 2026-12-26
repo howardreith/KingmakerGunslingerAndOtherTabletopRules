@@ -319,6 +319,8 @@ namespace KmgLoaderCompatHarness
                 repairReleases.Add(() => armour.Remove());
                 missing = armour;
             }
+            // The wall is there before the foe comes: a foe that walks behind one leaves a threatened square, which provokes.
+            if (test.By == "wall") { SightWall.From = origin; SightWall.To = spot; SightWall.Look(shooter); }
             foe.Translocate(spot, null);
             var ledger = new ReactionLedger { Reactor = shooter, Foe = foe };
             IDisposable listening = EventBus.Subscribe(ledger);
@@ -331,15 +333,6 @@ namespace KmgLoaderCompatHarness
             int uses = test.Group == "infused" ? Uses(shooter) : 0;
             long discharges = test.Group == "infused" ? LiveDischarges() : 0;
             yield return SnapWait(test, 0.5);
-            if (test.By == "wall")
-            {
-                row["threatensWithoutWall"] = shooter.IsEngage(foe);
-                Judge((bool)row["threatensWithoutWall"], test.Name + ": it does not threaten without the wall");
-                SightWall.From = shooter.Position;
-                SightWall.To = foe.Position;
-                SightWall.Look(shooter);
-                yield return SnapWait(test, 0.5);
-            }
             row["threatens"] = shooter.IsEngage(foe);
             Judge(!test.NoThreat || !(bool)row["threatens"], test.Name + ": it threatens");
             Expect(JToken.DeepEquals(counts, ammunition.Counts()) && JToken.DeepEquals(before, Rounds(weapon)) && repairWatch.Attacks.Count == 0,
@@ -498,7 +491,14 @@ namespace KmgLoaderCompatHarness
             if (test.Off != null) Judge(RoundsIn(shooter.Body.SecondaryHand.MaybeWeapon) == 1, test.Name + ": the other hand's pistol was used");
             if (test.Group == "infused") JudgeInfusion(test, shooter, weapon, uses, discharges, row);
             SightWall.From = SightWall.To = null;
-            if (test.By == "wall") SightWall.Look(shooter);
+            if (test.By == "wall")
+            {
+                // The control: the same two at the same places, without the wall.
+                SightWall.Look(shooter);
+                yield return SnapWait(test, 0.5);
+                row["threatensWithoutWall"] = shooter.IsEngage(foe);
+                Judge((bool)row["threatensWithoutWall"], test.Name + ": it does not threaten without the wall either");
+            }
             Unmeddle(test, shooter, foe);
             string expected = test.Sword ? NativeShortswordName() : weapon.Blueprint.name;
             Judge(repairWatch.Attacks.All(value => (string)value["weapon"] == expected && (string)value["target"] == foe.UniqueId), test.Name + ": another weapon or target was used");
