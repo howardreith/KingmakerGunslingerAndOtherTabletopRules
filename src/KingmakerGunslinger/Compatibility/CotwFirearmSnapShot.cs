@@ -423,7 +423,7 @@ namespace KingmakerGunslinger.Compatibility
             {
                 UnitEntityData unit = reaction.Unit;
                 ExactEquippedFirearmContext firearm;
-                if (!unit.Descriptor.State.CanAct || !Valid(command, reaction, out firearm)) return Stop(command, "no-longer-legal");
+                if (!Valid(command, reaction, out firearm)) return Stop(command, "no-longer-legal");
                 if (reaction.Ticket != null)
                 {
                     if (!reaction.Ticket.Resolved && Now() < reaction.Guard) return false;
@@ -496,13 +496,14 @@ namespace KingmakerGunslinger.Compatibility
 
         /// <summary>
         /// Whether this is still the provoked shot: the same hand, firearm and foe, a foe that can be attacked and did not
-        /// fall meanwhile, the feat still active, no misfire since, and a wielder who may fire this firearm.
+        /// fall meanwhile, the feat still active, no misfire since, and a wielder who can act and may fire this firearm.
         /// </summary>
         private static bool Valid(UnitAttackOfOpportunity command, Reaction reaction, out ExactEquippedFirearmContext firearm)
         {
             firearm = null;
             UnitEntityData target = command.Target;
-            return ReferenceEquals(command.Executor, reaction.Unit) && ReferenceEquals(command.Hand, reaction.Hand) &&
+            return ReferenceEquals(command.Executor, reaction.Unit) && reaction.Unit.Descriptor.State.CanAct &&
+                ReferenceEquals(command.Hand, reaction.Hand) &&
                 ReferenceEquals(target, reaction.Target) && target != null && !target.Destroyed && target.IsInGame &&
                 !target.Descriptor.State.IsDead &&
                 !GunChemist.FastOrdnanceRules.LostConsciousness(reaction.Unconscious, target.Descriptor.State.IsUnconscious) &&
