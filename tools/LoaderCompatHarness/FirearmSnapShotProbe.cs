@@ -161,6 +161,12 @@ namespace KmgLoaderCompatHarness
                         foreach (object wait in WaitWitnessTurn(shooter, controller, rows, "turn")) yield return wait;
                     }
                     foreach (object wait in RunSnapCase(test, shooter, foe, from, along, ammunition, answers, rows)) yield return wait;
+                    if (!test.TurnBased) continue;
+                    // Every turn-based case starts its own turn-based fight.
+                    SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
+                    controller.Activate();
+                    yield return GameSeconds(1);
+                    Fight(shooter, foe);
                 }
                 // A natural 1 deals no damage; the ordinary shots are alike, so any of them that hit can be compared.
                 double plain = new[] { "loaded", "foe-shoots", "foe-leaves", "empty-free-reload" }.Select(name => SnapBonus(rows, name)).FirstOrDefault(value => !double.IsNaN(value));

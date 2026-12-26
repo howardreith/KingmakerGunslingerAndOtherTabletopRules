@@ -258,6 +258,8 @@ namespace KmgLoaderCompatHarness
             foe.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
             foe.View.HandsEquipment.UpdateAll();
             actor.Descriptor.Proficiencies.Add(WeaponCategory.LightCrossbow);
+            // The foe's own answers must not bring a first-level shooter down before the last case.
+            actor.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
             var counter = new RollCounter { Attacker = foe, Target = actor };
             repairReleases.Add(EventBus.Subscribe(counter).Dispose);
             WatchRepairs(actor);
@@ -311,6 +313,7 @@ namespace KmgLoaderCompatHarness
                     foe.CombatState.AttackOfOpportunityCount = 1;
                     counter.Count = 0;
                 }
+                row["ableToAct"] = actor.Descriptor.State.CanAct && actor.CombatState.CanActInCombat;
                 if (!crossbow) QueueNatural(15);
                 var attack = new UnitAttack(foe) { IsSingleAttack = !offHand };
                 attack.IgnoreCooldown(null);

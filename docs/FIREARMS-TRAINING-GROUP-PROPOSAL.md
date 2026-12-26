@@ -29,7 +29,6 @@ depends on it in the save, so it could not be removed later.
 With Weapon Focus Plus, Weapon Focus covers a whole group. A firearms group would make Weapon Focus (Pistol) also cover the
 musket and blunderbuss. The tabletop rules do not do this: weapon feats stay with one weapon.
 
-Weapon Focus also decides which firearm can use Point-Blank Master, Snap Shot, Ranged Study and Rapid Reload's companions, so
-sharing would widen those as well.
+Weapon Focus also decides which firearm can use Snap Shot, so sharing could widen that as well.
 
 **Recommendation:** leave firearms ungrouped there. If they are to be shared, make it a separate setting, off by default.
