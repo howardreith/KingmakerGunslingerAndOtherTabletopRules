@@ -37,10 +37,10 @@ namespace KmgLoaderCompatHarness
             private Action<string> fault;
             private JObject hold;
             private Vector3 horseFrom, riderFrom, seat;
-            private float horse, rider, sway;
+            private float horse, rider, unseated;
             private double[] last, gained;
             private float mountMove, riderMove;
-            private double attackCost;
+            private double attackCost, horseAttackCost, endOfTurn;
             private int lastAttackFrame;
             private readonly HashSet<string> said = new HashSet<string>();
             private readonly HashSet<int> walks = new HashSet<int>();
@@ -92,9 +92,9 @@ namespace KmgLoaderCompatHarness
             {
                 horseFrom = pair.Horse.Position;
                 riderFrom = pair.Rider.Position;
-                seat = riderFrom - horseFrom;
-                horse = rider = sway = 0f;
-                attackCost = 0;
+                seat = Seat();
+                horse = rider = unseated = 0f;
+                attackCost = horseAttackCost = endOfTurn = 0;
                 lastAttackFrame = -1000;
                 walks.Clear();
                 said.Clear();
@@ -104,12 +104,19 @@ namespace KmgLoaderCompatHarness
                 riderMove = pair.Rider.CombatState.Cooldown.MoveAction;
                 hold = new JObject
                 {
-                    ["scene"] = Label, ["grips"] = new JArray(riderGrip + " / " + horseGrip), ["turns"] = CombatController.IsInTurnBasedCombat(),
+                    ["scene"] = new JArray(Label), ["grips"] = new JArray(riderGrip + " / " + horseGrip), ["turns"] = CombatController.IsInTurnBasedCombat(),
                     ["firstFrame"] = Time.frameCount, ["from"] = Game.Instance.TimeController.GameTime.TotalSeconds,
                     ["generation"] = (long)Member(pair.Service, "MountedPairGeneration"), ["walkWhenCaught"] = Walk()
                 };
                 Holds.Add(hold);
                 Write();
+            }
+
+            // The rider sits beside the middle of the horse, so a horse that turns on the spot carries its rider round with it.
+            // That is no travel. What counts is the horse's own place, and the rider's place on the horse.
+            private Vector3 Seat()
+            {
+                return Quaternion.Inverse(pair.Horse.View.transform.rotation) * (pair.Rider.Position - pair.Horse.Position);
             }
 
             private int Walk()
@@ -133,7 +140,9 @@ namespace KmgLoaderCompatHarness
             {
                 horse = Math.Max(horse, Vector3.Distance(pair.Horse.Position, horseFrom));
                 rider = Math.Max(rider, Vector3.Distance(pair.Rider.Position, riderFrom));
-                sway = Math.Max(sway, Vector3.Distance(pair.Rider.Position - pair.Horse.Position, seat));
+                unseated = Math.Max(unseated, Vector3.Distance(Seat(), seat));
+                var labels = (JArray)hold["scene"];
+                if ((string)labels.Last != Label) labels.Add(Label);
                 Walk();
                 double[] now = Account();
                 // A new turn starts these at zero, so only what grows is counted.
@@ -141,16 +150,21 @@ namespace KmgLoaderCompatHarness
                 foreach (var unit in new[] { pair.Horse, pair.Rider })
                     if (unit.Commands.Raw.Any(command => command != null && (command is UnitAttack || command is UnitUseAbility) && command.IsStarted)) lastAttackFrame = Time.frameCount;
                 float mount = pair.Horse.CombatState.Cooldown.MoveAction, own = pair.Rider.CombatState.Cooldown.MoveAction;
-                double paid = Math.Max(0f, mount - mountMove) + Math.Max(0f, own - riderMove);
+                double horsePaid = Math.Max(0f, mount - mountMove), paid = horsePaid + Math.Max(0f, own - riderMove);
                 mountMove = mount;
                 riderMove = own;
+                // The engine's End Turn writes a spent move action by itself (TurnController.ForceToEnd). That is the end of the turn, not a price.
+                var turn = CombatController.IsInTurnBasedCombat() ? pair.Stage.Combat.CurrentTurn : null;
+                bool over = CombatController.IsInTurnBasedCombat() && (turn == null || turn.Unit != pair.Rider ||
+                    turn.Status != TurnController.TurnStatus.Preparing && turn.Status != TurnController.TurnStatus.Acting);
+                if (paid > 0.001 && over) { endOfTurn += paid; paid = 0; }
                 // A full attack costs the move action as well. Only a price without a running attack or ability is one for movement.
-                if (paid > 0.001 && Time.frameCount - lastAttackFrame <= 2) { attackCost += paid; paid = 0; }
+                else if (paid > 0.001 && Time.frameCount - lastAttackFrame <= 2) { attackCost += paid; horseAttackCost += horsePaid; paid = 0; }
                 hold["movePaid"] = ((double?)hold["movePaid"] ?? 0) + paid;
                 Write();
                 string where = Label + ", hold " + Holds.Count + ": ";
-                if (horse >= StillMetres || rider >= SeatMetres) Say(where + "the held pair travelled", "travel");
-                if (gained.Any(value => value > 0.001) || (double)hold["movePaid"] > 0.001) Say(where + "somebody paid for movement in the hold", "paid");
+                if (horse >= StillMetres || unseated >= SeatMetres) Say(where + "the held pair travelled", "travel");
+                if (gained[0] - horseAttackCost > 0.01 || gained.Skip(1).Any(value => value > 0.001) || (double)hold["movePaid"] > 0.001) Say(where + "somebody paid for movement in the hold", "paid");
                 if (!pair.Attached) Say(where + "the pair came apart in the hold", "apart");
             }
 
@@ -160,10 +174,12 @@ namespace KmgLoaderCompatHarness
                 hold["to"] = Game.Instance.TimeController.GameTime.TotalSeconds;
                 hold["horseFarthest"] = horse;
                 hold["riderFarthest"] = rider;
-                hold["riderSway"] = sway;
+                hold["riderOffItsSeat"] = unseated;
                 hold["attached"] = pair.Attached;
                 for (int i = 0; i < Accounts.Length; i++) hold[Accounts[i]] = gained[i];
                 hold["moveCostOfAttacks"] = attackCost;
+                hold["moveCostOfHorseAttacks"] = horseAttackCost;
+                hold["moveWrittenByEndTurn"] = endOfTurn;
                 hold["walks"] = new JArray(walks.ToArray());
             }
 
@@ -202,7 +218,7 @@ namespace KmgLoaderCompatHarness
             need((string)row["orderKind"] == "UnitMoveTo" && (bool)row["orderOfPlayer"] && (bool)row["orderOfHorse"], "not the player's walk of the horse");
             need(!(bool)row["replaced"], "another order took its place");
             need((string)row["result"] == "Success", "ended " + row["result"]);
-            need((float)row["goalMoved"] < 0.01f, "the goal changed");
+            need((float)row["goalMoved"] < 0.01f && (float)row["goalAside"] < 0.05f, "the goal changed");
             need((float)row["left"] < ArrivalMetres, "short of the goal by " + row["left"] + " m");
             need((float)row["travelled"] > (float)row["requested"] - ArrivalMetres, "hardly moved");
             need((bool)row["attached"], "the pair came apart");

@@ -21,6 +21,7 @@ using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
+using Kingmaker.View;
 using Newtonsoft.Json.Linq;
 using TurnBased.Controllers;
 using UnityEngine;
@@ -246,6 +247,26 @@ namespace KmgLoaderCompatHarness
                 facts["errors"] = new JArray((IEnumerable<string>)Member(result, "Errors"));
                 if (!saving) tentacles.Own("dismount", pair.Dismount);
                 if (!(bool)facts["admitted"] || !pair.Attached) throw new InvalidOperationException("KMC did not admit the exact pair: " + facts["errors"]);
+                if (live)
+                {
+                    // The same two, taken apart and joined again before the fight: a new pair, one generation later. Everything
+                    // below then happens to that one, and the rule has to find it and not the first.
+                    var again = new JObject();
+                    facts["remounted"] = again;
+                    long first = (long)Member(pair.Service, "MountedPairGeneration");
+                    yield return GameFrames(10);
+                    pair.Dismount();
+                    yield return GameFrames(10);
+                    main.Translocate(ObstacleAnalyzer.GetNearestNode(mount.Position - stage.Away * 1.8f).clampedPosition, main.Orientation);
+                    yield return GameFrames(20);
+                    result = pair.Service.GetType().GetMethod("MountRiderOn", Any, null, new[] { typeof(UnitEntityData), typeof(UnitEntityData) }, null)
+                        .Invoke(pair.Service, new object[] { main, mount });
+                    again["admitted"] = (bool)Member(result, "Succeeded");
+                    again["errors"] = new JArray((IEnumerable<string>)Member(result, "Errors"));
+                    again["firstGeneration"] = first;
+                    again["generation"] = (long)Member(pair.Service, "MountedPairGeneration");
+                    if (!(bool)again["admitted"] || !pair.Attached || (long)again["generation"] <= first) throw new InvalidOperationException("The same two did not become a new pair: " + again);
+                }
                 pair.Participant = Member(pair.Lookup("CombatFor", mount), "TurnParticipant");
                 yield return GameFrames(5);
                 if (!pair.Attached) throw new InvalidOperationException("KMC released the pair before the encounter.");

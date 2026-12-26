@@ -220,7 +220,10 @@ namespace KmgLoaderCompatHarness
             row["orderKind"] = walk.GetType().Name;
             row["orderOfPlayer"] = walk.CreatedByPlayer;
             row["orderOfHorse"] = ReferenceEquals(walk.Executor, horse);
-            Vector3 from = horse.Position, at = from;
+            // In turns a real click takes the end of the drawn path, a little above the ground asked for. From here on it may not change.
+            Vector3 given = walk.Target, from = horse.Position, at = from;
+            row["goalAside"] = Vector2.Distance(new Vector2(given.x, given.z), new Vector2(goal.x, goal.z));
+            row["goalAbove"] = given.y - goal.y;
             float travelled = 0f, shown = 0f, goalMoved = 0f, wayTime = 0f;
             var path = new JArray();
             row["path"] = path;
@@ -236,7 +239,7 @@ namespace KmgLoaderCompatHarness
                     shown = now;
                 }
                 travelled = Math.Max(travelled, now);
-                goalMoved = Math.Max(goalMoved, Vector3.Distance(walk.Target, goal));
+                goalMoved = Math.Max(goalMoved, Vector3.Distance(walk.Target, given));
                 replaced |= horse.Commands.Move != null && !ReferenceEquals(horse.Commands.Move, walk);
                 attached &= pair.Attached;
                 bool mode = CombatController.IsInTurnBasedCombat();
@@ -268,8 +271,8 @@ namespace KmgLoaderCompatHarness
 
         private static void ChooseStep(RiddenPair pair, bool on)
         {
-            typeof(TurnController).GetMethod("SetMovementLimit", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(pair.Stage.Combat.CurrentTurn,
-                new object[] { on ? TurnController.MovementLimit.FiveFootStep : TurnController.MovementLimit.TwoActions });
+            // The player's step key. Mounted Combat hands this very input on to the horse.
+            pair.Stage.Combat.CurrentTurn.ModifyMovementLimit(on);
         }
 
         private IEnumerable<object> NextActivation(RiddenPair pair)
@@ -620,7 +623,6 @@ namespace KmgLoaderCompatHarness
             var apart = new JObject();
             pair.Facts["dismounted"] = apart;
             apart["movedWhileRidden"] = horse.Descriptor.State.CanMove;
-            long generation = (long)Member(pair.Service, "MountedPairGeneration");
             holdWatch.Apart();
             pair.Dismount();
             yield return GameFrames(5);
@@ -649,40 +651,6 @@ namespace KmgLoaderCompatHarness
             apart["rider"] = Vector3.Distance(pair.Rider.Position, seat);
             Expect(!pair.Attached && (bool)apart["held"] && !(bool)apart["horseHeld"] && !(bool)apart["movedWhileRidden"] && (bool)apart["movesAlone"] && (float)apart["horse"] > 1.4f && (float)apart["rider"] < SeatMetres,
                 "after the dismount the free horse did not walk alone, or the held rider went along");
-
-            // The same two again are a new pair, a generation later. The rule asks for the living pair every time and finds this one.
-            foreach (var old in stage.Fields) old.ForceEnd();
-            yield return FieldsEnd(stage);
-            horse.Commands.InterruptAll(true);
-            pair.Rider.Translocate(ObstacleAnalyzer.GetNearestNode(horse.Position - stage.Away * 1.8f).clampedPosition, pair.Rider.Orientation);
-            yield return GameFrames(20);
-            var again = new JObject();
-            pair.Facts["remounted"] = again;
-            object result = pair.Service.GetType().GetMethod("MountRiderOn", Any, null, new[] { typeof(UnitEntityData), typeof(UnitEntityData) }, null)
-                .Invoke(pair.Service, new object[] { pair.Rider, horse });
-            again["admitted"] = (bool)Member(result, "Succeeded");
-            again["errors"] = new JArray((IEnumerable<string>)Member(result, "Errors"));
-            yield return GameFrames(10);
-            Expect((bool)again["admitted"] && pair.Attached, "the pair could not mount again: " + again["errors"]);
-            if (!pair.Attached) yield break;
-            again["generationBefore"] = generation;
-            again["generation"] = (long)Member(pair.Service, "MountedPairGeneration");
-            again["participant"] = ReferenceEquals(pair.Participant, Member(pair.Lookup("CombatFor", horse), "TurnParticipant"));
-            foreach (var wait in Arrives(pair, "remountedFree", 2f, false)) yield return wait;
-            holdWatch.Label = "remounted";
-            stage.Centre = horse.Position;
-            PlaceHazard(stage);
-            yield return FieldStarts(stage, 1);
-            yield return Running("the grip on the remounted rider", () => OnUnit(pair.Rider, stage.Held) != null, 5);
-            again["heldCanMove"] = horse.Descriptor.State.CanMove;
-            Select(pair.Rider, again);
-            ClickGroundHandler.MoveSelectedUnitsToPoint(Ground(pair, 2f, again), false);
-            Vector3 stood = horse.Position;
-            yield return Running("the remounted pair in the grip", WaitSeconds(1), 10);
-            again["travelled"] = Vector3.Distance(horse.Position, stood);
-            pair.Mark("remounted and held");
-            Expect((long)again["generation"] > generation && OnUnit(pair.Rider, stage.Held) != null && OnUnit(horse, stage.Held) == null && !(bool)again["heldCanMove"] &&
-                (float)again["travelled"] < StillMetres && pair.Attached, "the rule did not follow the pair's new generation");
         }
     }
 }
