@@ -231,6 +231,7 @@
     <Compile Include="Blueprints\ExpandedSummoningNaturalBuilder.Griffon.cs" />
     <Compile Include="Compatibility\CotwSpontaneousSlotCompatibility.cs" />
     <Compile Include="Compatibility\CotwWeaponFocusCasterCheckCompatibility.cs" />
+    <Compile Include="Compatibility\CotwFirearmFocusCompatibility.cs" />
     <Compile Include="Compatibility\CotwAirBlessingFirearms.cs" />
     <Compile Include="Compatibility\WeaponFocusPlusGroupPolicy.cs" />
     <Compile Include="Compatibility\WeaponFocusPlusCompatibility.cs" />
@@ -1183,6 +1184,7 @@
     <Compile Include="Firing\NativeFirearmAttackOrderPatch.cs" />
     <Compile Include="Recovery\RepairAvailabilityReasonPatch.cs" />
     <Compile Include="Firing\EmptyFirearmAttackCommandPatch.cs" />
+    <Compile Include="Firing\ReloadPredictionLinePatch.cs" />
     <Compile Include="Firing\RangedSpellstrikePolicy.cs" />
     <Compile Include="Firing\RangedSpellstrikeReload.cs" />
     <Compile Include="Firing\FreeActionFullAttackReloadPatch.cs" />

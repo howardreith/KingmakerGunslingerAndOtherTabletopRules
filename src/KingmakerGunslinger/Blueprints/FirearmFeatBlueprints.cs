@@ -64,6 +64,11 @@ namespace KingmakerGunslinger.Blueprints
             "31470b17e8446ae4ea0dacd6c5817d86",
             "7cf5edc65e785a24f9cf93af987d66b3",
             "f4201c85a991369408740c6888362e20" };
+        // Point-Blank Master has only its native root: a firearm pick is that feat with the firearm's own parameter, so it
+        // needs no choice blueprint. Its native Prerequisite is Weapon Specialization, compared with the same parameter.
+        internal const string NativePointBlankMasterGuid = "05a3b543b0a0a0346a5061e90f293f0b";
+        /// <summary>Native feats that offer firearms: Weapon Focus, its four dependents and Point-Blank Master.</summary>
+        internal const int NativeRootCount = 6;
         private static readonly string[] DependentNames = { "Greater Weapon Focus",
             "Weapon Specialization", "Greater Weapon Specialization", "Improved Critical" };
         private static readonly string[] DependentSymbolStems = { "GreaterWeaponFocus",
@@ -180,10 +185,17 @@ namespace KingmakerGunslinger.Blueprints
                         "Choose a native weapon category or a firearm type.", choices));
                 dependentSelections[family].HideInUI = true;
             }
+            BlueprintParametrizedFeature[] nativeDependents = NativeDependentGuids.Select((guid, index) =>
+                BlueprintLibraryLookup.RequireExact<BlueprintParametrizedFeature>(
+                    library, guid, "native " + DependentNames[index])).ToArray();
+            BlueprintParametrizedFeature pointBlankMaster = BlueprintLibraryLookup.RequireExact<
+                BlueprintParametrizedFeature>(library, NativePointBlankMasterGuid, "native Point-Blank Master");
+            // The ordinary pick must stay behind the same firearm's Weapon Specialization.
+            if (!ReferenceEquals(pointBlankMaster.Prerequisite, nativeDependents[1]))
+                throw new InvalidOperationException(
+                    "Native Point-Blank Master no longer requires Weapon Specialization with the same weapon.");
             NativeFirearmFeatIntegration.Configure(nativeWeaponFocus,
-                NativeDependentGuids.Select((guid, index) =>
-                    BlueprintLibraryLookup.RequireExact<BlueprintParametrizedFeature>(
-                        library, guid, "native " + DependentNames[index])).ToArray(),
+                nativeDependents.Concat(new[] { pointBlankMaster }).ToArray(),
                 focus, Kinds, registeredFocus, RegisteredKinds,
                 firearmProficiency,
                 scopedProficiencies.OneHanded, scopedProficiencies.TwoHanded,
@@ -431,7 +443,7 @@ namespace KingmakerGunslinger.Blueprints
             return kind == FirearmKind.Blunderbuss ? "blunderbusses" : kind.ToString().ToLowerInvariant() + "s";
         }
 
-        // The native selector publishes Weapon Focus followed by DependentNames in order.
+        // The native selector publishes Weapon Focus, DependentNames in order, then Point-Blank Master.
         internal static string WeaponDescription(int index, FirearmKind kind)
         {
             string weapons = Plural(kind);
@@ -442,6 +454,7 @@ namespace KingmakerGunslinger.Blueprints
                 case 2: return "You gain a +2 bonus on damage rolls with " + weapons + ".";
                 case 3: return "You gain an additional +2 bonus on damage rolls with " + weapons + ". This stacks with Weapon Specialization.";
                 case 4: return "Double the critical threat range of " + weapons + ".";
+                case 5: return "Firing " + weapons + " does not provoke attacks of opportunity. Reloading and holstering still provoke as usual.";
                 default: throw new ArgumentOutOfRangeException("index");
             }
         }

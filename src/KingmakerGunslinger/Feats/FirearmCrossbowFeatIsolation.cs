@@ -92,11 +92,16 @@ namespace KingmakerGunslinger.Feats
 
         internal static bool IsFirearm(ItemEntityWeapon weapon)
         {
+            return weapon != null && IsFirearm(weapon.Blueprint);
+        }
+
+        internal static bool IsFirearm(BlueprintItemWeapon weapon)
+        {
             Firearms.FirearmKind kind;
             object surrogate;
             return FirearmCategoryIsolationPolicy.IsFirearm(NativeFirearmFeatIntegration.TryWeaponKind(weapon, out kind),
-                weapon != null && weapon.Blueprint != null && weapon.Blueprint.Type != null &&
-                Surrogates.TryGetValue(weapon.Blueprint.Type, out surrogate));
+                weapon != null && weapon.Type != null &&
+                Surrogates.TryGetValue(weapon.Type, out surrogate));
         }
     }
 }
