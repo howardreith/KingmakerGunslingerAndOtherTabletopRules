@@ -340,6 +340,11 @@ namespace KmgLoaderCompatHarness
                 if (Game.Instance.Player.MainCharacter.Value == null) return "no main character; this probe needs a loaded save";
                 Record["script"] = script;
                 Record["gameMode"] = Game.Instance.CurrentMode.ToString();
+                var turnBased = Kingmaker.UI.SettingsUI.SettingsRoot.Instance.EnableTurnBasedMode;
+                Record["turnBasedSetting"] = turnBased.CurrentValue;
+                // These scripts wait for real time. The machine's own setting decides otherwise. A script about turns sets it
+                // again itself, and the session puts the player's settings back.
+                if (script.StartsWith("gunChemist", StringComparison.Ordinal) && turnBased.CurrentValue) turnBased.CurrentValue = false;
                 EventBus.Subscribe(observer);
                 subscribed = true;
                 switch (script)
@@ -587,6 +592,7 @@ namespace KmgLoaderCompatHarness
             if (observer.Shots.Count != 0) Record["attackRollsByShooters"] = new JArray(observer.Shots.Select(shot => (object)shot.Value).ToArray());
             Record["damageOnWatchedUnits"] = observer.Damage;
             Record["pausesLifted"] = pausesLifted;
+            Record["gameModeAtEnd"] = Game.Instance.CurrentMode.ToString();
             Record["findings"] = new JArray(findings.Cast<object>().ToArray());
             Record["endedBecause"] = testFailure;
             try { Record["turnBasedCombat"] = CombatController.IsInTurnBasedCombat(); }
