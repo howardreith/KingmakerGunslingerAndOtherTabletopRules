@@ -103,6 +103,9 @@ namespace KmgLoaderCompatHarness
             ActivatableAbility intent = Toggle(chemist), force = Owned(chemist, (BlueprintActivatableAbility)((IDictionary)Member(set, "ConversionToggles"))[3]),
                 exploding = Owned(chemist, (BlueprintActivatableAbility)Member(set, "ExplodingBulletToggle"));
             Vector3 forward = chemist.OrientationDirection;
+            // Without this the companions in the room and the main character join the fight, and stand in the bombs' splash.
+            var silenced = SilenceOthers();
+            repairReleases.Add(() => Restore(silenced));
             Game.Instance.IsPaused = false;
             yield return GameSeconds(0.5);
             WatchRepairs(chemist);
@@ -115,7 +118,7 @@ namespace KmgLoaderCompatHarness
 
             // One infused reload a round, through the product's own reload.
             Func<bool, IEnumerable<object>> infuse = asForce => InfuseRound(chemist, pistol, resource, ammo, intent, force, exploding, asForce, () => lastInfusion, value => lastInfusion = value, value => layer = value);
-            Func<string, int> number = key => layer == null || layer["record"] == null ? 0 : int.Parse(((string)layer["record"]).Split(';').First(value => value.StartsWith(key + "=")).Substring(key.Length + 1).Split('d')[0]);
+            Func<string, int> number = key => layer == null || (string)layer["record"] == null ? 0 : int.Parse(((string)layer["record"]).Split(';').First(value => value.StartsWith(key + "=")).Substring(key.Length + 1).Split('d')[0]);
 
             // Name, ring worn, Spell DC on, other option on, Ability Focus and gloves, buff suppressed, and the DC of the reporter's table (0: by actual Intelligence).
             var cases = new[]
@@ -160,6 +163,7 @@ namespace KmgLoaderCompatHarness
                         ["options"] = new JArray(unit.Descriptor.ActivatableAbilities.Enumerable.Where(value => value.IsOn && value.Blueprint.name.StartsWith("RingOf")).Select(value => value.Blueprint.name)) };
                 int expected = 14 + chemist.Descriptor.Stats.Intelligence.Bonus + (test.Bomb ? 4 : 0) + (test.Dc && !test.Suppressed ? 1 : 0);
                 row["expected"] = expected;
+                row["mode"] = Game.Instance.CurrentMode.ToString();
                 Expect(test.Expected == 0 || test.Expected == expected, test.Name + ": the table's DC does not fit this character: " + expected);
                 Expect(RingDcOn(chemist) == (test.Dc && !test.Suppressed) && RingDcOn(bomber) == (test.Dc && !test.Suppressed), test.Name + ": the ring's option is not in the intended state");
                 Expect(chemist.Descriptor.Stats.Intelligence.Bonus == bomber.Descriptor.Stats.Intelligence.Bonus, test.Name + ": the two characters differ in Intelligence");
