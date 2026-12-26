@@ -235,6 +235,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Assets\WeaponVisualVariantCatalog.cs"><Link>Assets\WeaponVisualVariantCatalog.cs</Link></Compile>
     <Compile Include="EasternWeaponFoundationTests.cs" />
     <Compile Include="WeaponFocusPlusCompatibilityTests.cs" />
+    <Compile Include="FirearmFollowUpTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Compatibility\WeaponFocusPlusGroupPolicy.cs"><Link>Compatibility\WeaponFocusPlusGroupPolicy.cs</Link></Compile>
     <Compile Include="EasternFavoredCompatibilityTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\CustomWeapons\CustomWeaponCategoryDefinition.cs"><Link>CustomWeapons\CustomWeaponCategoryDefinition.cs</Link></Compile>
