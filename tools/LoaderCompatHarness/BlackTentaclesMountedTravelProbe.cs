@@ -395,9 +395,9 @@ namespace KmgLoaderCompatHarness
             foreach (var wait in Arrives(pair, "realFree", 3f, false)) yield return wait;
             ChooseManualEscape(stage.Keep);
             tentacles.Own("manual escape", () => TentacleTrace.OnNewHold = null);
-            foreach (bool fresh in new[] { false, true })
+            foreach (string label in new[] { "realUnderWay", "realFresh", "realSpellEnds" })
             {
-                string label = fresh ? "realFresh" : "realUnderWay";
+                bool fresh = label != "realUnderWay", ends = label == "realSpellEnds";
                 var row = new JObject();
                 pair.Facts[label] = row;
                 foreach (var old in stage.Fields) old.ForceEnd();
@@ -425,7 +425,7 @@ namespace KmgLoaderCompatHarness
                 if (fresh)
                 {
                     Select(pair.Rider, row);
-                    goal = Ground(pair, 2f, row);
+                    goal = Ground(pair, ends ? -2f : 2f, row);
                     ClickGroundHandler.MoveSelectedUnitsToPoint(goal, false);
                     walk = horse.Commands.Move as UnitMoveTo;
                 }
@@ -442,9 +442,14 @@ namespace KmgLoaderCompatHarness
                 TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
                 // Later rounds of this field must not catch the freed rider again before it arrives.
                 TentacleTrace.SteadyFieldSeed = Seed(1);
-                yield return Running("the rider's next standard action", () => pair.Rider.HasStandardAction(), 10);
-                var own = ClickBreakFree(stage, pair.Rider);
-                yield return Running("the rider's escape", () => own != null && own.IsFinished && OnUnit(pair.Rider, stage.Held) == null, 12);
+                if (ends) foreach (var field in stage.Fields) field.ForceEnd();
+                else
+                {
+                    yield return Running("the rider's next standard action", () => pair.Rider.HasStandardAction(), 10);
+                    var own = ClickBreakFree(stage, pair.Rider);
+                    yield return Running("the rider's escape", () => own != null && own.IsFinished, 12);
+                }
+                yield return Running("the rider's release", () => OnUnit(pair.Rider, stage.Held) == null, 5);
                 row["released"] = OnUnit(pair.Rider, stage.Held) == null;
                 row["orderAfterRelease"] = walk != null && ReferenceEquals(walk, horse.Commands.Move) ? "the same" : walk != null && walk.IsFinished ? "ended " + walk.Result : "gone";
                 yield return Running("arrival after release", () => walk == null || walk.IsFinished, 12);
@@ -455,6 +460,29 @@ namespace KmgLoaderCompatHarness
                 Expect((bool)row["released"], label + ": the rider did not get free");
                 Expect(walk != null && walk.Result == UnitCommand.ResultType.Success && (float)row["left"] < ArrivalMetres, label + ": the original order did not arrive once the rider was free");
             }
+            // The rule is the pair's. Once the held rider is off its back, the free horse goes where it is sent.
+            foreach (var old in stage.Fields) old.ForceEnd();
+            yield return FieldsEnd(stage);
+            stage.Centre = horse.Position;
+            PlaceHazard(stage);
+            yield return FieldStarts(stage, 1);
+            yield return Running("the last grip on the rider", () => OnUnit(pair.Rider, stage.Held) != null, 5);
+            var apart = new JObject();
+            pair.Facts["dismounted"] = apart;
+            apart["movedWhileRidden"] = horse.Descriptor.State.CanMove;
+            pair.Dismount();
+            yield return GameFrames(5);
+            apart["held"] = OnUnit(pair.Rider, stage.Held) != null;
+            apart["movesAlone"] = horse.Descriptor.State.CanMove;
+            Vector3 left = horse.Position, seat = pair.Rider.Position;
+            Select(horse, apart);
+            var away = Ground(pair, 2f, apart);
+            ClickGroundHandler.MoveSelectedUnitsToPoint(away, false);
+            yield return Running("the free horse's own walk", () => Vector3.Distance(horse.Position, away) < ArrivalMetres, 12);
+            apart["horse"] = Vector3.Distance(horse.Position, left);
+            apart["rider"] = Vector3.Distance(pair.Rider.Position, seat);
+            Expect(!pair.Attached && (bool)apart["held"] && !(bool)apart["movedWhileRidden"] && (bool)apart["movesAlone"] && (float)apart["horse"] > 1.4f && (float)apart["rider"] < SeatMetres,
+                "after the dismount the free horse did not walk alone, or the held rider went along");
         }
 
         private Func<bool> WaitSecondsThen(double seconds, Action each)
