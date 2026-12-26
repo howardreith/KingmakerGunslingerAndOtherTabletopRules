@@ -57,14 +57,14 @@ namespace KingmakerGunslinger.Compatibility
             try
             {
                 Withdraw();
-                Assembly[] matches = AppDomain.CurrentDomain.GetAssemblies()
-                    .Where(value => value.GetName().Name == AssemblyName).ToArray();
-                if (matches.Length == 0)
+                string state;
+                Assembly provider = OptionalProvider.Find(AssemblyName, out state);
+                if (provider == null)
                 {
-                    Status = "absent";
+                    Status = state;
                     return;
                 }
-                Type type = matches.Length == 1 ? matches[0].GetType(TypeName, false) : null;
+                Type type = provider.GetType(TypeName, false);
                 PropertyInfo property = type == null ? null : type.GetProperty(MapName,
                     BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
                 var groups = property == null || property.GetIndexParameters().Length != 0 ? null

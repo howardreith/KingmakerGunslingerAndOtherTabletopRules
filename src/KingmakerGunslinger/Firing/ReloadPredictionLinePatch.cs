@@ -19,7 +19,8 @@ namespace KingmakerGunslinger.Firing
     {
         private static bool Prefix(CharacterUIDecal __instance, UnitCommand command)
         {
-            if (!IsOwnReload(command)) return true;
+            // Every character's marker hears every prediction; only the reloading character's own line is concerned.
+            if (!IsOwnReload(command) || !ReferenceEquals(__instance.Unit, command.Executor)) return true;
             __instance.AttackLine.Hide();
             return false;
         }

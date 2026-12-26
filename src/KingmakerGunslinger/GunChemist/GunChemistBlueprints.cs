@@ -511,9 +511,11 @@ namespace KingmakerGunslinger.GunChemist
             BlueprintScriptableObject found;
             if (!library.BlueprintsByAssetId.TryGetValue(ExtraDiscoverySelectionGuid, out found) || found == null) return null;
             var extra = found as BlueprintFeatureSelection;
+            // Its choices must still ask for their own requirements, and the ordinary selection must be required, not optional.
             bool valid = extra != null && extra.AllFeatures != null && extra.Features != null &&
+                !extra.IgnorePrerequisites && !native.IgnorePrerequisites &&
                 (extra.ComponentsArray ?? Array.Empty<BlueprintComponent>()).OfType<PrerequisiteFeature>()
-                    .Any(value => ReferenceEquals(value.Feature, native));
+                    .Any(value => ReferenceEquals(value.Feature, native) && value.Group == Prerequisite.GroupType.All);
             ModContext context;
             if (ModContext.TryGet(out context))
             {
