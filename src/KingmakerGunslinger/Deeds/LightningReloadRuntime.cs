@@ -104,7 +104,8 @@ namespace KingmakerGunslinger.Deeds
         /// <param name="provokeHolster">False when the caller already provoked (and waited for) the holster.</param>
         internal static FirearmReloadResult Execute(UnitDescriptor caster, ItemEntityWeapon item,
             AbilityExecutionContext abilityContext, BlueprintItem blackPowder,
-            BlueprintItem leadBall, BlueprintBuff usedMarker, bool provokeHolster, Firing.AttackReload demand = null)
+            BlueprintItem leadBall, BlueprintBuff usedMarker, bool provokeHolster, Firing.AttackReload demand = null,
+            GunChemist.ReloadOccasion? purpose = null)
         {
             if (caster == null || abilityContext == null || usedMarker == null)
                 throw new ArgumentNullException("caster");
@@ -122,7 +123,7 @@ namespace KingmakerGunslinger.Deeds
                 FirearmHandlingProvocation.Provoke(caster.Unit, FirearmHandlingAction.Holster);
             if (demand != null && !demand.Valid(caster.Unit, availability.Firearm.Weapon))
                 throw new InvalidOperationException("The initiating attack changed before Lightning Reload.");
-            var occasion = demand == null ? GunChemist.GunChemistRuntime.Occasion(caster,
+            var occasion = purpose.HasValue ? purpose.Value : demand == null ? GunChemist.GunChemistRuntime.Occasion(caster,
                 availability.Firearm.Weapon, abilityContext.Ability, abilityContext) : demand.Step.Occasion;
             if (occasion == GunChemist.ReloadOccasion.Cancelled)
                 throw new InvalidOperationException("The Lightning Reload cast is no longer current.");
@@ -160,7 +161,7 @@ namespace KingmakerGunslinger.Deeds
                         "Lightning Reload became unavailable during delivery: " +
                         result.Status);
                 }
-                if (demand == null)
+                if (demand == null && !purpose.HasValue)
                     Firing.EmptyFirearmAttackCommandPatch.DeliveryEnded(abilityContext, availability.Firearm.Weapon, true);
                 return result;
             }
@@ -188,7 +189,8 @@ namespace KingmakerGunslinger.Deeds
 
         internal static FirearmReloadResult ExecuteInline(UnitEntityData caster, ItemEntityWeapon item,
             BlueprintItem blackPowder, BlueprintItem leadBall,
-            BlueprintBuff usedMarker, bool provokeHolster, Firing.AttackReload demand = null)
+            BlueprintBuff usedMarker, bool provokeHolster, Firing.AttackReload demand = null,
+            GunChemist.ReloadOccasion? purpose = null)
         {
             if (caster == null || caster.Descriptor == null)
                 throw new ArgumentNullException("caster");
@@ -209,7 +211,7 @@ namespace KingmakerGunslinger.Deeds
                 throw new InvalidOperationException(
                     "Inline Lightning Reload is not currently legal and Free.");
             return Execute(caster.Descriptor, item, context, blackPowder, leadBall,
-                usedMarker, provokeHolster, demand);
+                usedMarker, provokeHolster, demand, purpose);
         }
 
         private static int ReadGrit(UnitDescriptor caster)

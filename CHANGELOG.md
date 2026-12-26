@@ -1,3 +1,15 @@
+## Unreleased
+
+- Point-Blank Master can now be taken for a pistol, musket or blunderbuss once you have Weapon Specialization with that firearm. Firing it then provokes no attacks of opportunity; reloading and holstering still provoke as usual. It could not be chosen for firearms in 0.0.217 or in the version before it.
+- With Call of the Wild, Weapon Focus with a firearm now qualifies for the Investigator's Ranged Study.
+- With Call of the Wild, Weapon Focus with a firearm now qualifies for Snap Shot and Improved Snap Shot. You threaten nearby enemies with the main-hand firearm while it is loaded, or while it is empty and Reload Firearm is on automatic use and costs a free action. Otherwise it does not threaten, and no attack of opportunity is used up. A reload that provokes attacks lets them happen first.
+- Weapon Focus with a crossbow no longer makes a firearm threaten through Snap Shot.
+- With Tweak or Treat, Extra Discovery now offers a Gun Chemist's own discoveries at their usual levels, and leaves out the bombs that Alchemical Ordnance replaces.
+- The combat log now shows the whole formula for infused rounds, such as "7d4+10 = 29". Damage has not changed.
+- With Weapon Focus Plus, firearms are no longer labelled as crossbows, and katana, wakizashi, nodachi and elven branched spear show their group.
+- A pistol stored in another weapon set no longer floats beside the character in the inventory.
+- Pointing an empty firearm at an enemy with automatic reloading no longer leaves an upright dashed line on the character.
+
 ## 0.0.218 - Summon portraits
 
 - A summoned Movanic Deva now shows its own portrait in the turn order instead of a helmet, and a summoned Axiomite no longer shows a Mite. Only this mod's summons change.

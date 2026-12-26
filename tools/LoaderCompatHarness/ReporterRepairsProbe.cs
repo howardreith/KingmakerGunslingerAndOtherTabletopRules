@@ -698,10 +698,10 @@ namespace KmgLoaderCompatHarness
             unit.Descriptor.AddFact((BlueprintFeature)ProductStatic(Bootstrap, "FirearmProficiency"));
             foreach (WeaponCategory category in new[] { (WeaponCategory)4934983, (WeaponCategory)4934984, (WeaponCategory)4934985, (WeaponCategory)4934986 })
                 unit.Descriptor.Proficiencies.Add(category);
-            BlueprintItemWeapon pistol = Firearm("Pistol"), musket = Firearm("Musket");
+            BlueprintItemWeapon pistol = Firearm("Pistol"), musket = Firearm("Musket"), blunderbuss = Firearm("Blunderbuss");
             BlueprintItemWeapon light = PlainWeapon(WeaponCategory.LightCrossbow), heavy = PlainWeapon(WeaponCategory.HeavyCrossbow);
-            var guns = new[] { pistol, musket };
-            var ranged = new[] { pistol, musket, light, heavy };
+            var guns = new[] { pistol, musket, blunderbuss };
+            var ranged = new[] { pistol, musket, blunderbuss, light, heavy };
             var training = new JObject();
             Record["crossbowTraining"] = training;
             Record["donors"] = new JObject { ["pistol"] = pistol.Category + "/" + pistol.Type.FighterGroup, ["musket"] = musket.Category + "/" + musket.Type.FighterGroup,

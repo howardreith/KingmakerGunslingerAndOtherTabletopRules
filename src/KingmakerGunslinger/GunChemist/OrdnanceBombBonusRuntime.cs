@@ -129,7 +129,7 @@ namespace KingmakerGunslinger.GunChemist
             BaseDamage packet = sources != null && sources.ExplosionType != null
                 ? sources.ExplosionType.CreateDamage(new DiceFormula(0, DiceType.D6), 0)
                 : new ForceDamage(new DiceFormula(0, DiceType.D6));
-            packet.PreRolledValue = record.Bonuses.DirectDamage;
+            OrdnanceConversionRuntime.Explain(packet, record.Bonuses.DirectDamage, false, record.Bonuses.DirectDamage);
             return Rulebook.Trigger(new RuleDealDamage(wielder, target, new DamageBundle(packet)) { Modifier = 1f }).Damage;
         }
     }

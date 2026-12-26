@@ -2621,6 +2621,18 @@ namespace KingmakerGunslinger.DomainTests
             Case("firearm-crossbow.only-firearms-excluded", FirearmCrossbowIsolationTests.OnlyFirearmsAreExcluded),
             Case("firearm-crossbow.call-of-the-wild-rules", FirearmCrossbowIsolationTests.CallOfTheWildCategoryRulesSkipFirearms),
             Case("firearm-crossbow.any-ranged-weapon", FirearmCrossbowIsolationTests.ZephyrsGiftStillCoversFirearms),
+            Case("firearm-followup.point-blank-master", FirearmFollowUpTests.PointBlankMasterCoversTheChosenFirearmOnly),
+            Case("firearm-followup.point-blank-master-menu", FirearmFollowUpTests.PointBlankMasterOffersTheWeaponFocusFirearms),
+            Case("firearm-followup.point-blank-master-opens", FirearmFollowUpTests.PointBlankMasterOpensForAFirearmSpecialist),
+            Case("firearm-followup.ranged-study", FirearmFollowUpTests.RangedStudyGainsOneAlternative),
+            Case("firearm-followup.snap-shot-gates", FirearmFollowUpTests.SnapShotRefusesBeforeTheOpportunityIsCounted),
+            Case("firearm-followup.snap-shot-reload-order", FirearmFollowUpTests.AReactionReloadsInOrder),
+            Case("firearm-followup.extra-discovery", FirearmFollowUpTests.ExtraDiscoveryIsTheExactFeat),
+            Case("firearm-followup.holy-halving", FirearmFollowUpTests.HolyHalvingIsShown),
+            Case("firearm-followup.damage-explanation", FirearmFollowUpTests.TheBonusOnlyExplainsTheAmount),
+            Case("firearm-followup.group-labels", FirearmFollowUpTests.WeaponFocusPlusLabelsSkipFirearmsOnly),
+            Case("firearm-followup.inventory-handgun", FirearmFollowUpTests.StoredHandgunsStayHiddenInTheInventory),
+            Case("firearm-followup.reload-line", FirearmFollowUpTests.AReloadDrawsNoTargetLine),
             Case("gun-training.exact-levels", GunTrainingExactLevels),
             Case("gun-training.damage-kind", GunTrainingDamageKind),
             Case("gun-training.damage-modifiers", GunTrainingDamageModifiers),
@@ -4286,14 +4298,17 @@ namespace KingmakerGunslinger.DomainTests
                 lifecycle.Contains("method.GetParameters()[0].ParameterType == typeof(bool)") &&
                 lifecycle.Contains("ref bool isVisible") &&
                 lifecycle.Contains("KingmakerFirearmRuntimeItemResolver") &&
-                lifecycle.Contains("profile.Holster == FirearmHolsterPolicy.Hidden") &&
-                lifecycle.Contains("!__instance.IsInHand") &&
+                lifecycle.Contains(".Holster == FirearmHolsterPolicy.Hidden") &&
+                lifecycle.Contains("slot.IsInHand) return false") &&
+                lifecycle.Contains("__instance.IsActiveSet ||") &&
                 lifecycle.Contains("isVisible = false") &&
                 !lifecycle.Contains("ReattachSheath") &&
                 !lifecycle.Contains("DestroySheathModel") &&
                 presentation.Contains("Native crossbow") &&
                 !presentation.Contains("GetComponentsInChildren<Renderer>") &&
-                !lifecycle.Contains("Renderer"),
+                // Only the slot's own renderer list may be touched; nothing on the character is searched.
+                lifecycle.Contains("\"m_VisualModelRenderers\"") &&
+                !lifecycle.Contains("GetComponent") && !lifecycle.Contains("FindObject"),
                 "Canonical long-gun back models and exact hidden handgun storage must remain isolated without renderer scanning or native donor mutation.");
         }
 

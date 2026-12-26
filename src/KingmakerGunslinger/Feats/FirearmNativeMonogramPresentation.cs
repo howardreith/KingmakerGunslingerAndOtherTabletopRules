@@ -32,7 +32,7 @@ namespace KingmakerGunslinger.Feats
             if (data == null || data.Feature == null) return false;
             var native = data.Feature as BlueprintParametrizedFeature;
             FirearmKind kind;
-            if (native != null && NativeFirearmFeatIntegration.IsIntegrated(native) && data.Param != null &&
+            if (native != null && (NativeFirearmFeatIntegration.IsIntegrated(native) || FirearmPointBlankMaster.Is(native)) && data.Param != null &&
                 NativeFirearmFeatIntegration.TryKind(data.Param, out kind))
                 return FirearmNativeMonogramPolicy.TryLetter(kind, true, false, out letter);
 
