@@ -226,8 +226,11 @@ namespace KmgLoaderCompatHarness
             return true;
         }
 
+        private static bool finishCallOfTheWildCreation;
+
         private IEnumerator<object> GunChemistAcceptanceLifecycle()
         {
+            finishCallOfTheWildCreation = AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "CallOfTheWild");
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
             var archetype = ChemistArchetype();
