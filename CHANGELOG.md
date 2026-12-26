@@ -1,3 +1,8 @@
+## 0.0.219 - Toxicant / Gun Chemist
+
+- With Call of the Wild and Favored Class installed, Alchemists can take Toxicant / Gun Chemist, for new characters and when retraining. You infuse ammunition and make a toxin, each with its own daily uses, and have neither bombs nor Mutagen. It is the only combination for the Gun Chemist.
+- A character who takes it needs both mods from then on. Without them nothing changes.
+
 ## 0.0.218 - Summon portraits
 
 - A summoned Movanic Deva now shows its own portrait in the turn order instead of a helmet, and a summoned Axiomite no longer shows a Mite. Only this mod's summons change.

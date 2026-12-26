@@ -1,6 +1,7 @@
 # Toxicant / Gun Chemist: verification · 25–26 December 2026
 
-Product 0.0.218 plus branch `codex/gun-chemist-toxicant-stack`, from master `57ab042b6`. What the pair does and why it is
+Product 0.0.218 plus branch `codex/gun-chemist-toxicant-stack`, from master `57ab042b6`. Merged as `f688fa45b` (#322) and
+released in 0.0.219 with only the version changed. What the pair does and why it is
 the only one: [archetype stacking](../../GUN-CHEMIST-ARCHETYPE-STACKING.md).
 
 ## Inputs
