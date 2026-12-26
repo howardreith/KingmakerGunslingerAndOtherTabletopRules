@@ -13,6 +13,19 @@ namespace KingmakerGunslinger.DomainTests
     {
         private const string Grenadier = "6af888a7800b3e949a40f558ff204aae", Vivisectionist = "68cbcd9fbf1fb1d489562f829bb97e38";
 
+        // Written out from the installed archetypes, independently of the production lists.
+        private const string Bomb = "c59b2f256f5a70a4d896568658315b7d", Resistance = "c9022272c87bd66429176ce5c597989c",
+            Improvement = "a18ef0e245904e1a8bd52c6a990a3abb";
+        private static readonly string[] ToxicantLoses = {
+            "1:cee8f65448ce71c4b8b8ca13751dd8ea", "14:75ba281feb2b96547a3bfb12ecaff052" };
+        private static readonly string[] ToxicantGains = {
+            "1:ad791400d83d45529b4f572f5ea5c185", "3:" + Improvement, "3:60e0030d30a64d9f8e624d09767594d3", "6:" + Improvement,
+            "6:998474cb9c20449ba4230c799201b386", "9:" + Improvement, "12:" + Improvement, "15:" + Improvement, "18:" + Improvement };
+        private static readonly string[] ChemistLoses = {
+            "1:65c538dcfd91930489ad3ab18ad9204b", "1:" + Bomb, "3:" + Bomb, "5:" + Bomb, "7:" + Bomb, "9:" + Bomb, "11:" + Bomb,
+            "13:" + Bomb, "15:" + Bomb, "17:" + Bomb, "19:" + Bomb, "2:" + Resistance, "5:" + Resistance, "8:" + Resistance,
+            "10:202af59b918143a4ab7c33d72c8eb6d5" };
+
         internal static void IdentityIsTheHostsOwn()
         {
             // The same arithmetic gives the ids Favored Class 1.3.1 lists for its existing Toxicant pairs.
@@ -39,28 +52,29 @@ namespace KingmakerGunslinger.DomainTests
         {
             return new StackMember { Id = ToxicantStackRules.ToxicantGuid, Name = ToxicantStackRules.ToxicantName,
                 ParentId = ToxicantStackRules.AlchemistGuid, Standalone = true, Listed = 1, Index = 3,
-                Removals = ToxicantStackRules.ToxicantTrade() };
+                Removals = ToxicantLoses, Additions = ToxicantGains };
         }
 
         private static StackMember Chemist()
         {
             return new StackMember { Id = ToxicantStackRules.GunChemistGuid, Name = ToxicantStackRules.GunChemistName,
                 ParentId = ToxicantStackRules.AlchemistGuid, Standalone = true, Listed = 1, Index = 7,
-                Removals = ToxicantStackRules.GunChemistTrade().Reverse().ToArray() };
+                Removals = ChemistLoses.Reverse().ToArray() };
         }
 
-        private static string Offer(Action<StackMember, StackMember> change)
+        private static string Offer(Action<StackMember, StackMember> change, string[] classRows = null)
         {
             StackMember first = Toxicant(), second = Chemist();
             change(first, second);
-            return ToxicantStackRules.OfferProblem(first, second);
+            return ToxicantStackRules.OfferProblem(first, second, classRows ??
+                ToxicantLoses.Concat(ChemistLoses).Concat(new[] { "2:unrelated" }).ToArray());
         }
 
         internal static void OnlyTheReviewedTradeIsOffered()
         {
             Assertions.Equal(15, ToxicantStackRules.GunChemistTrade().Length, "Throw Anything, ten Bombs, three resistance, immunity");
             Assertions.Equal(null, Offer((toxicant, chemist) => { }), "the real pair, in any entry order");
-            string bomb = ChemistRow("1:", 1), resistance = ChemistRow("5:", 1);
+            string bomb = "1:" + Bomb, resistance = "5:" + Resistance;
             Assertions.Equal("shared-removal=" + resistance, Offer((toxicant, chemist) =>
                 toxicant.Removals = toxicant.Removals.Concat(new[] { resistance }).ToArray()), "shared poison resistance");
             Assertions.Equal("shared-removal=" + bomb, Offer((toxicant, chemist) =>
@@ -74,6 +88,14 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal("ToxicantArchetype-rows=0", Offer((toxicant, chemist) => toxicant.Listed = 0), "row missing");
             Assertions.Equal("KMG_GunChemist_Archetype-rows=2", Offer((toxicant, chemist) => chemist.Listed = 2), "row repeated");
             Assertions.Equal("member-order", Offer((toxicant, chemist) => toxicant.Index = 8), "reversed neighbours");
+            Assertions.Equal("ToxicantArchetype-grants", Offer((toxicant, chemist) => toxicant.Additions = new string[0]), "no grants");
+            Assertions.Equal("ToxicantArchetype-grants", Offer((toxicant, chemist) =>
+                toxicant.Additions = ToxicantGains.Where(row => row != "9:" + Improvement).ToArray()), "one improvement missing");
+            Assertions.Equal(null, Offer((toxicant, chemist) =>
+                toxicant.Additions = ToxicantGains.Concat(new[] { "4:extra" }).ToArray()), "an extra grant is not a conflict");
+            Assertions.Equal("class-progression-lacks=" + ToxicantLoses[0], Offer((toxicant, chemist) => { },
+                ToxicantLoses.Skip(1).Concat(ChemistLoses).Concat(new[] { "2:cee8f65448ce71c4b8b8ca13751dd8ea" }).ToArray()),
+                "mutagen moved to another level, where the removal finds nothing");
             Assertions.Equal("ToxicantArchetype-unsupported=spellbook", Offer((toxicant, chemist) =>
                 toxicant.Unsupported = new[] { "spellbook" }), "metadata");
 
@@ -88,10 +110,19 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal("ToxicantArchetype-not-standalone", ToxicantStackRules.IdentityProblem(nested, id, name), "a combination");
         }
 
-        private static string ChemistRow(string prefix, int skip)
+        /// <summary>A host that stopped halfway, and one that is still pending.</summary>
+        internal static void AnUnfinishedHostIsNotTrusted()
         {
-            string[] rows = ToxicantStackRules.GunChemistTrade().Where(row => row.StartsWith(prefix, StringComparison.Ordinal)).ToArray();
-            return rows[Math.Min(skip, rows.Length - 1)];
+            string[] singles = { "a", "b", "c" };
+            var made = new List<string> { "ab" };
+            Func<string, string, bool> accepts = (left, right) => left + right != "bc", combined = (left, right) => made.Contains(left + right);
+            Assertions.False(ToxicantStackRules.HostFinished(singles, accepts, combined), "stopped after its first combination");
+            made.Add("ac");
+            Assertions.True(ToxicantStackRules.HostFinished(singles, accepts, combined), "a refused pair is not missing");
+            Assertions.False(ToxicantStackRules.HostFinished(singles, (left, right) => true, combined), "the last pair is missing");
+            Assertions.True(ToxicantStackRules.KeepWaiting(false, 0) && ToxicantStackRules.KeepWaiting(false, 7), "pending");
+            Assertions.False(ToxicantStackRules.KeepWaiting(true, 0), "ready at once");
+            Assertions.False(ToxicantStackRules.KeepWaiting(false, 8), "a coordinator that never finishes");
         }
 
         internal static void ExistingClaimsAreNeverOverwritten()
@@ -110,7 +141,7 @@ namespace KingmakerGunslinger.DomainTests
             expect(new StackClaims { IdentityOccupied = true, IdentityEquivalent = true }, false, StackPlan.Reuse, null);
             expect(new StackClaims { IdentityOccupied = true }, true, StackPlan.Conflict, "identity-occupied");
             expect(new StackClaims { LookupOccupied = true }, true, StackPlan.Conflict, "host-lookup-occupied");
-            expect(new StackClaims { RivalNames = 1 }, false, StackPlan.Conflict, "name-occupied");
+            expect(new StackClaims { RivalClaims = 1 }, false, StackPlan.Conflict, "rival-claim");
             expect(new StackClaims { RivalRows = 1 }, true, StackPlan.Conflict, "selector-conflict");
             foreach (int rows in new[] { 0, 2 })
             {
@@ -139,7 +170,10 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(2, ToxicantStackRules.InsertAt(new int[][] { null, null }, key), "no combination");
         }
 
-        /// <summary>The journal and undo order the adapter relies on, with a failure before and after every write.</summary>
+        /// <summary>
+        /// The journal's own undo order on stand-in lists. The production adapter's faults run natively, in
+        /// gun-chemist-stack-publication.
+        /// </summary>
         internal static void EveryWriteRollsBack()
         {
             for (int fault = 0; fault <= 8; fault++)

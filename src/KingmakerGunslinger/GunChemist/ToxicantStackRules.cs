@@ -21,6 +21,9 @@ namespace KingmakerGunslinger.GunChemist
 
         /// <summary>Every removal, repeated rows included, as "level:feature GUID".</summary>
         internal string[] Removals = new string[0];
+
+        /// <summary>Every addition, in the same form.</summary>
+        internal string[] Additions = new string[0];
     }
 
     /// <summary>What already claims the pair's permanent identity.</summary>
@@ -34,8 +37,8 @@ namespace KingmakerGunslinger.GunChemist
         /// <summary>Other rows with the pair's GUID, internal name or exact member set.</summary>
         internal int RivalRows;
 
-        /// <summary>Other registered archetypes with the pair's internal name.</summary>
-        internal int RivalNames;
+        /// <summary>Anything else that claims the pair outside the selector: in the host's map or either library list.</summary>
+        internal int RivalClaims;
     }
 
     internal enum StackPlan { Create, Reuse, Conflict }
@@ -56,6 +59,10 @@ namespace KingmakerGunslinger.GunChemist
         internal const string PairName = ToxicantName + GunChemistName;
         internal const string AlchemistGuid = "0937bec61c0dabc468428f496580c721";
         internal const string NameSeparator = " / ";
+
+        /// <summary>More than the coordinator's own first update and retries.</summary>
+        internal const int MaximumPendingUpdates = 8;
+
         internal const string Description =
             "A toxicant gun chemist infuses ammunition with alchemical ordnance and produces a toxin that can be applied to a weapon or delivered by touch. You still prepare extracts. Toxic Secretion replaces mutagen, and alchemical ordnance replaces bombs. Poison and ordnance have separate daily uses.";
 
@@ -65,6 +72,10 @@ namespace KingmakerGunslinger.GunChemist
         private const string Bombs = "c59b2f256f5a70a4d896568658315b7d";
         private const string PoisonResistance = "c9022272c87bd66429176ce5c597989c";
         private const string PoisonImmunity = "202af59b918143a4ab7c33d72c8eb6d5";
+        private const string ToxicSecretion = "ad791400d83d45529b4f572f5ea5c185";
+        private const string PoisonImprovement = "a18ef0e245904e1a8bd52c6a990a3abb";
+        private const string PoisonMoveAction = "60e0030d30a64d9f8e624d09767594d3";
+        private const string PoisonSwiftAction = "998474cb9c20449ba4230c799201b386";
 
         internal static string Removal(int level, string feature)
         {
@@ -74,6 +85,13 @@ namespace KingmakerGunslinger.GunChemist
         internal static string[] ToxicantTrade()
         {
             return new[] { Removal(1, Mutagen), Removal(14, PersistentMutagen) };
+        }
+
+        /// <summary>What Call of the Wild's Toxicant gives in return.</summary>
+        internal static string[] ToxicantGrants()
+        {
+            return new[] { Removal(1, ToxicSecretion), Removal(3, PoisonMoveAction), Removal(6, PoisonSwiftAction) }
+                .Concat(Enumerable.Range(1, 6).Select(step => Removal(3 * step, PoisonImprovement))).ToArray();
         }
 
         internal static string[] GunChemistTrade()
@@ -93,8 +111,12 @@ namespace KingmakerGunslinger.GunChemist
             return member.Standalone ? null : name + "-not-standalone";
         }
 
-        /// <summary>Why the pair may not be offered, or null. Never overrides the host's own refusal.</summary>
-        internal static string OfferProblem(StackMember toxicant, StackMember gunChemist)
+        /// <summary>
+        /// Why the pair may not be offered, or null. <paramref name="classRows"/> is the live class progression: the engine
+        /// skips a removal that finds nothing to remove, so each trade must still be there to give up. Never overrides the
+        /// host's own refusal.
+        /// </summary>
+        internal static string OfferProblem(StackMember toxicant, StackMember gunChemist, string[] classRows)
         {
             foreach (StackMember member in new[] { toxicant, gunChemist })
             {
@@ -107,7 +129,36 @@ namespace KingmakerGunslinger.GunChemist
             string[] shared = toxicant.Removals.Intersect(gunChemist.Removals, StringComparer.Ordinal).ToArray();
             if (shared.Length != 0) return "shared-removal=" + string.Join(",", shared);
             if (!SameRows(toxicant.Removals, ToxicantTrade())) return toxicant.Name + "-trade";
-            return SameRows(gunChemist.Removals, GunChemistTrade()) ? null : gunChemist.Name + "-trade";
+            if (!SameRows(gunChemist.Removals, GunChemistTrade())) return gunChemist.Name + "-trade";
+            if (Missing(toxicant.Additions, ToxicantGrants()).Length != 0) return toxicant.Name + "-grants";
+            string[] gone = Missing(classRows, toxicant.Removals.Concat(gunChemist.Removals));
+            return gone.Length == 0 ? null : "class-progression-lacks=" + string.Join(",", gone);
+        }
+
+        /// <summary>Expected rows that are absent, or present fewer times than expected.</summary>
+        private static string[] Missing(IEnumerable<string> actual, IEnumerable<string> expected)
+        {
+            var left = actual.ToList();
+            return expected.Where(row => !left.Remove(row)).ToArray();
+        }
+
+        /// <summary>
+        /// The host adds its combinations one by one and swallows a failure, so one combination does not prove that it
+        /// finished. Every two standalone rows it saw and accepts must have theirs. <paramref name="singles"/> are the rows
+        /// before the first combination, without the Gun Chemist, which comes later.
+        /// </summary>
+        internal static bool HostFinished<T>(IList<T> singles, Func<T, T, bool> accepts, Func<T, T, bool> combined)
+        {
+            for (int first = 0; first < singles.Count; first++)
+                for (int second = first + 1; second < singles.Count; second++)
+                    if (accepts(singles[first], singles[second]) && !combined(singles[first], singles[second])) return false;
+            return true;
+        }
+
+        /// <summary>Waits for the Favored Class coordinator, but not forever.</summary>
+        internal static bool KeepWaiting(bool coordinatorFinished, int waited)
+        {
+            return !coordinatorFinished && waited < MaximumPendingUpdates;
         }
 
         /// <summary>Order does not matter, but a repeated row counts.</summary>
@@ -123,9 +174,10 @@ namespace KingmakerGunslinger.GunChemist
         /// </summary>
         internal static StackPlan Plan(StackClaims claims, bool offer, out string reason)
         {
-            reason = claims.RivalRows != 0 ? "selector-conflict" : claims.RivalNames != 0 ? "name-occupied" :
+            reason = claims.RivalRows != 0 ? "selector-conflict" :
                 claims.IdentityOccupied && !claims.IdentityEquivalent ? "identity-occupied" :
-                claims.LookupOccupied && !claims.LookupSame ? "host-lookup-occupied" : null;
+                claims.LookupOccupied && !claims.LookupSame ? "host-lookup-occupied" :
+                claims.RivalClaims != 0 ? "rival-claim" : null;
             if (reason != null) return StackPlan.Conflict;
             if (!claims.IdentityOccupied) return StackPlan.Create;
             if (claims.OwnRows == (offer ? 1 : 0) && claims.LookupSame == offer) return StackPlan.Reuse;

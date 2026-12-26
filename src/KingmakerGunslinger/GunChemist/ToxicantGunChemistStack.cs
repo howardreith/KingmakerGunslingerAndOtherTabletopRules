@@ -31,8 +31,7 @@ namespace KingmakerGunslinger.GunChemist
         private const string MarkerTypeName = HostTypeName + "+CombineArchetypes";
         private const string HookTypeName = HostTypeName + "+ProgressionData__AddArchetype__Patch";
 
-        /// <summary>More than the coordinator's own first update and retries.</summary>
-        private const int MaximumPendingUpdates = 8;
+        private static readonly FieldInfo ParentField = typeof(BlueprintArchetype).GetField("m_ParentClass", AnyInstance);
 
         private static ModContext _context;
         private static LibraryScriptableObject _library;
@@ -72,7 +71,11 @@ namespace KingmakerGunslinger.GunChemist
         private static void OnUpdate(UnityModManager.ModEntry entry, float delta)
         {
             // The coordinator reads the host on the same updates. Without one, resolve the host here after the wait.
-            if (!FavoredClassIntegrationCoordinator.FirstUpdateCompleted && _waited++ < MaximumPendingUpdates) return;
+            if (ToxicantStackRules.KeepWaiting(FavoredClassIntegrationCoordinator.FirstUpdateCompleted, _waited))
+            {
+                _waited++;
+                return;
+            }
             _context.ModEntry.OnUpdate -= OnUpdate;
             Status = Register(_context, _library, _set, _context.FeatureModules.Active.Gunslinger);
         }
@@ -127,6 +130,13 @@ namespace KingmakerGunslinger.GunChemist
             BlueprintArchetype gunChemist = set.Archetype;
             BlueprintArchetype toxicant = Archetype(library, ToxicantStackRules.ToxicantGuid);
             Host host = ReadHost(context, handles);
+            if (ParentField == null) throw new Refusal("parent-field-missing");
+            // The earlier registration's objects must still be the ones a save would resolve.
+            BlueprintScriptableObject liveClass;
+            if (!library.BlueprintsByAssetId.TryGetValue(ToxicantStackRules.AlchemistGuid, out liveClass) ||
+                !ReferenceEquals(liveClass, alchemist)) throw new Refusal("alchemist-replaced");
+            if (!ReferenceEquals(Archetype(library, ToxicantStackRules.GunChemistGuid), gunChemist))
+                throw new Refusal(ToxicantStackRules.GunChemistName + "-replaced");
             if (alchemist.Archetypes == null || alchemist.Archetypes.Any(row => row == null))
                 throw new Refusal("alchemist-selector-null-row");
             StackMember first = Describe(toxicant, alchemist, host), second = Describe(gunChemist, alchemist, host);
@@ -136,12 +146,18 @@ namespace KingmakerGunslinger.GunChemist
             if (problem != null) throw new Refusal(problem);
             if (FavoredClassHostContract.MergeIds(toxicant.AssetGuid, gunChemist.AssetGuid) != ToxicantStackRules.PairGuid)
                 throw new Refusal("pair-identity");
-            if (!alchemist.Archetypes.Any(row => IsHostCombination(library, alchemist, host, row)))
-                throw new Refusal("no-verified-alchemist-combination");
+            int combinations = Array.FindIndex(alchemist.Archetypes, row => row.AssetGuid != ToxicantStackRules.PairGuid &&
+                IsHostCombination(library, alchemist, host, row));
+            if (combinations < 0) throw new Refusal("no-verified-alchemist-combination");
+            BlueprintArchetype[] seen = alchemist.Archetypes.Take(combinations).Where(row => !ReferenceEquals(row, gunChemist)).ToArray();
 
-            string hidden = !moduleEnabled ? "gunslinger-module-disabled" : ToxicantStackRules.OfferProblem(first, second) ??
+            string hidden = !moduleEnabled ? "gunslinger-module-disabled" : ToxicantStackRules.OfferProblem(first, second,
+                Entries(alchemist.Progression.LevelEntries)) ??
                 (string.IsNullOrWhiteSpace(toxicant.Name) || string.IsNullOrWhiteSpace(gunChemist.Name) ? "member-name-missing" :
-                HostAccepts(host, toxicant, gunChemist) ? null : "host-refused");
+                !HostAccepts(host, toxicant, gunChemist) ? "host-refused" :
+                ToxicantStackRules.HostFinished(seen, (left, right) => HostAllows(host, left, right), (left, right) =>
+                    alchemist.Archetypes.Any(row => IsHostCombination(library, alchemist, host, row) &&
+                        Members(host, row).SequenceEqual(new[] { left, right }))) ? null : "host-combinations-incomplete");
             bool offer = hidden == null;
             string conflict;
             StackPlan plan = ToxicantStackRules.Plan(Claims(library, alchemist, host, toxicant, gunChemist), offer, out conflict);
@@ -165,7 +181,7 @@ namespace KingmakerGunslinger.GunChemist
                 if (offer)
                 {
                     AddLookup(host, pair, changes);
-                    AddRow(alchemist, host, pair, first.Index, second.Index, changes);
+                    AddRow(library, alchemist, host, pair, first.Index, second.Index, changes);
                 }
                 Verify(library, alchemist, host, toxicant, gunChemist, rows, offer);
             });
@@ -193,9 +209,6 @@ namespace KingmakerGunslinger.GunChemist
                 pair.RemoveFeatures = Array.Empty<LevelEntry>();
                 // The engine reads the lowest level of these entries, so the host keeps one empty entry too.
                 pair.AddFeatures = new[] { new LevelEntry { Level = 1, Features = new List<BlueprintFeatureBase>() } };
-                pair.IsArcaneCaster = members.Any(member => member.IsArcaneCaster);
-                pair.IsDivineCaster = members.Any(member => member.IsDivineCaster);
-                pair.ChangeCasterType = members.Any(member => member.ChangeCasterType);
                 var marker = (BlueprintComponent)ScriptableObject.CreateInstance(host.Marker);
                 marker.name = "$" + pair.name + "_CombineArchetypes";
                 host.Members.SetValue(marker, members);
@@ -217,11 +230,13 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static void AddRow(BlueprintCharacterClass alchemist, Host host, BlueprintArchetype pair, int first, int second,
+        private static void AddRow(LibraryScriptableObject library, BlueprintCharacterClass alchemist, Host host, BlueprintArchetype pair, int first, int second,
             RegistrationJournal changes)
         {
             BlueprintArchetype[] before = alchemist.Archetypes;
-            int[][] order = before.Select(row => Positions(before, Members(host, row))).ToArray();
+            // Only the host's own rows decide the place. Anything else keeps its position and has no say.
+            int[][] order = before.Select(row => IsHostCombination(library, alchemist, host, row) ?
+                Positions(before, Members(host, row)) : null).ToArray();
             var after = before.ToList();
             after.Insert(ToxicantStackRules.InsertAt(order, new[] { first, second }), pair);
             changes.Assign(before, value => alchemist.Archetypes = value, after.ToArray());
@@ -273,8 +288,22 @@ namespace KingmakerGunslinger.GunChemist
         /// <summary>The host's own predicate only reads the two archetypes. Both orders must pass.</summary>
         private static bool HostAccepts(Host host, BlueprintArchetype first, BlueprintArchetype second)
         {
-            return (bool)host.Accepts.Invoke(null, new object[] { first, second }) &&
-                (bool)host.Accepts.Invoke(null, new object[] { second, first });
+            return HostAllows(host, first, second) && HostAllows(host, second, first);
+        }
+
+        private static bool HostAllows(Host host, BlueprintArchetype first, BlueprintArchetype second)
+        {
+            return (bool)host.Accepts.Invoke(null, new object[] { first, second });
+        }
+
+        /// <summary>
+        /// The parent as stored. The game's own getter fills an empty field, and a check must not change anything. An
+        /// archetype without one belongs to the class that lists it.
+        /// </summary>
+        private static bool BelongsTo(BlueprintCharacterClass alchemist, BlueprintArchetype row)
+        {
+            var parent = (BlueprintCharacterClass)ParentField.GetValue(row);
+            return parent == null ? alchemist.Archetypes.Contains(row) : parent == alchemist;
         }
 
         private static BlueprintArchetype Archetype(LibraryScriptableObject library, string guid)
@@ -310,7 +339,7 @@ namespace KingmakerGunslinger.GunChemist
         {
             BlueprintArchetype[] members = Members(host, row);
             BlueprintArchetype listed;
-            return Positions(alchemist.Archetypes, members) != null && row.GetParentClass() == alchemist &&
+            return Positions(alchemist.Archetypes, members) != null && BelongsTo(alchemist, row) &&
                 row.name == string.Concat(members.Select(member => member.name).ToArray()) &&
                 row.AssetGuid == members.Select(member => member.AssetGuid).Aggregate(FavoredClassHostContract.MergeIds) &&
                 ReferenceEquals(Archetype(library, row.AssetGuid), row) &&
@@ -330,16 +359,22 @@ namespace KingmakerGunslinger.GunChemist
                 LookupOccupied = host.Lookup.TryGetValue(ToxicantStackRules.PairName, out lookup)
             };
             claims.LookupSame = claims.LookupOccupied && pair != null && ReferenceEquals(lookup, pair);
-            foreach (BlueprintArchetype row in alchemist.Archetypes)
+            claims.OwnRows = pair == null ? 0 : alchemist.Archetypes.Count(row => ReferenceEquals(row, pair));
+            // The host installs whatever a marker names, so a malformed row with both members is a claim too.
+            Func<BlueprintScriptableObject, bool> rival = value =>
             {
-                BlueprintArchetype[] members = Members(host, row);
-                if (pair != null && ReferenceEquals(row, pair)) claims.OwnRows++;
-                else if (row.AssetGuid == ToxicantStackRules.PairGuid || row.name == ToxicantStackRules.PairName ||
-                    members != null && members.Length == 2 && members.Contains(toxicant) && members.Contains(gunChemist))
-                    claims.RivalRows++;
-            }
-            claims.RivalNames = library.BlueprintsByAssetId.Values.OfType<BlueprintArchetype>().Count(value =>
-                !ReferenceEquals(value, pair) && value.name == ToxicantStackRules.PairName);
+                if (value == null || ReferenceEquals(value, identity)) return false;
+                if (value.AssetGuid == ToxicantStackRules.PairGuid) return true;
+                var row = value as BlueprintArchetype;
+                return row != null && (row.name == ToxicantStackRules.PairName || Markers(host, row).Any(marker =>
+                {
+                    var named = host.Members.GetValue(marker) as BlueprintArchetype[];
+                    return named != null && named.Contains(toxicant) && named.Contains(gunChemist);
+                }));
+            };
+            claims.RivalRows = alchemist.Archetypes.Count(rival);
+            claims.RivalClaims = host.Lookup.Values.Count(rival) + library.BlueprintsByAssetId.Values.Count(rival) +
+                library.GetAllBlueprints().Count(rival);
             return claims;
         }
 
@@ -348,12 +383,15 @@ namespace KingmakerGunslinger.GunChemist
         {
             BlueprintArchetype[] members = Members(host, pair);
             return pair.name == ToxicantStackRules.PairName && pair.AssetGuid == ToxicantStackRules.PairGuid &&
-                pair.GetParentClass() == alchemist && members != null && members.Length == 2 &&
+                BelongsTo(alchemist, pair) && members != null && members.Length == 2 &&
                 ReferenceEquals(members[0], toxicant) && ReferenceEquals(members[1], gunChemist) &&
                 pair.ComponentsArray.Where(component => component == null || component.GetType() != host.Marker)
                     .SequenceEqual(Prerequisites(members)) && Unsupported(pair, host, true).Length == 0 &&
-                Entries(pair.RemoveFeatures).Length == 0 && Entries(pair.AddFeatures).Length == 0 &&
-                pair.AddFeatures.Length != 0 && !string.IsNullOrWhiteSpace(pair.Name);
+                pair.RemoveFeatures != null && pair.RemoveFeatures.Length == 0 &&
+                pair.AddFeatures != null && pair.AddFeatures.Length == 1 && pair.AddFeatures[0].Level == 1 &&
+                Entries(pair.AddFeatures).Length == 0 &&
+                pair.Name == toxicant.Name + ToxicantStackRules.NameSeparator + gunChemist.Name &&
+                !string.IsNullOrWhiteSpace(pair.Description);
         }
 
         private static IEnumerable<BlueprintComponent> Prerequisites(IEnumerable<BlueprintArchetype> members)
@@ -365,14 +403,14 @@ namespace KingmakerGunslinger.GunChemist
         private static StackMember Describe(BlueprintArchetype archetype, BlueprintCharacterClass alchemist, Host host)
         {
             if (archetype == null) return null;
-            BlueprintCharacterClass parent = archetype.GetParentClass();
             return new StackMember {
                 Id = archetype.AssetGuid, Name = archetype.name,
-                ParentId = ReferenceEquals(parent, alchemist) ? alchemist.AssetGuid : null,
+                ParentId = BelongsTo(alchemist, archetype) ? alchemist.AssetGuid : null,
                 Standalone = Markers(host, archetype).Length == 0,
                 Listed = alchemist.Archetypes.Count(row => ReferenceEquals(row, archetype)),
                 Index = Array.IndexOf(alchemist.Archetypes, archetype),
-                Unsupported = Unsupported(archetype, host, false), Removals = Removals(archetype)
+                Unsupported = Unsupported(archetype, host, false), Removals = Removals(archetype),
+                Additions = Entries(archetype.AddFeatures)
             };
         }
 

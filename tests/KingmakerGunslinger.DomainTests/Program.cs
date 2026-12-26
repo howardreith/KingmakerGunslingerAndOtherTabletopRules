@@ -2406,6 +2406,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.archetype-order", GunChemistOrdnanceTests.SingleArchetypeOrder),
             Case("gun-chemist.stacking-identity", GunChemistStackingTests.IdentityIsTheHostsOwn),
             Case("gun-chemist.stacking-eligibility", GunChemistStackingTests.OnlyTheReviewedTradeIsOffered),
+            Case("gun-chemist.stacking-host-finished", GunChemistStackingTests.AnUnfinishedHostIsNotTrusted),
             Case("gun-chemist.stacking-claims", GunChemistStackingTests.ExistingClaimsAreNeverOverwritten),
             Case("gun-chemist.stacking-position", GunChemistStackingTests.PositionFollowsTheHostsWalk),
             Case("gun-chemist.stacking-rollback", GunChemistStackingTests.EveryWriteRollsBack),
