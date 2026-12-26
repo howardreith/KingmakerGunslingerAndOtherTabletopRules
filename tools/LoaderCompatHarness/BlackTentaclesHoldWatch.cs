@@ -239,8 +239,9 @@ namespace KmgLoaderCompatHarness
             need(time("TimeForced") == 0f, "forced movement");
             if ((bool)row["asStep"])
             {
-                need(gain("mount", 1) == 0f && time("MoveUsed") == 0f && time("TimeMoved") == 0f, "a free step was charged");
-                need(time("TimeStepped") > 0f, "not a free step");
+                // A step counts its time as moved and as stepped alike; only more time moved than stepped is ordinary movement.
+                need(gain("mount", 1) == 0f && time("MoveUsed") == 0f, "a free step was charged");
+                need(time("TimeStepped") > 0f && Math.Abs(time("TimeMoved") - time("TimeStepped")) < 0.001f, "not a free step");
                 return faults;
             }
             float way = (float)row["wayTime"], moved = time("TimeMoved");
@@ -273,6 +274,12 @@ namespace KmgLoaderCompatHarness
                 ["fartherThanAllowed"] = r => r["input"]["horseMetres"] = 0.5f
             };
             if (row["paidEscape"] != null) spoil["otherActivation"] = r => r["paidEscape"]["sequence"] = (long)r["paidEscape"]["sequence"] - 1;
+            if ((bool)row["asStep"])
+            {
+                spoil.Remove("unpaid");
+                spoil["charged"] = r => r["after"]["MoveUsed"] = (float)r["after"]["MoveUsed"] + 0.4f;
+                spoil["ordinaryMovement"] = r => r["after"]["TimeStepped"] = r["before"]["TimeStepped"];
+            }
             var tried = new JObject();
             row["spoiltCopies"] = tried;
             foreach (var one in spoil)

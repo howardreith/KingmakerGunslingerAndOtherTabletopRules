@@ -266,7 +266,7 @@ namespace KmgLoaderCompatHarness
             row["faults"] = new JArray(faults);
             Expect(faults.Count == 0, label + ": " + string.Join("; ", faults.ToArray()));
             if (step) ChooseStep(pair, false);
-            if (faults.Count == 0 && turns && !step && refute) RefuteTravel(label, row);
+            if (faults.Count == 0 && turns && refute) RefuteTravel(label, row);
         }
 
         private static void ChooseStep(RiddenPair pair, bool on)
