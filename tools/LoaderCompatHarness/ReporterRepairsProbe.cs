@@ -1120,7 +1120,7 @@ namespace KmgLoaderCompatHarness
             ItemEntity gloves = Kingmaker.Items.ItemsEntityFactory.CreateEntity(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipment>("7cd1af0658cea0348b9ee109b8a36f24"));
             gloves.Identify();
             chemist.Body.Gloves.InsertItem(gloves);
-            foreach (UnitEntityData unit in new[] { chemist, wielder }) unit.Body.Ring1.InsertItem(Gear(RingItem));
+            foreach (UnitEntityData unit in new[] { chemist, wielder }) WearRing(unit);
             Level(wielder, Blueprint<BlueprintCharacterClass>("class"), null, 1);
             chemist.Descriptor.CustomName = SavedChemist;
             wielder.Descriptor.CustomName = SavedWielder;

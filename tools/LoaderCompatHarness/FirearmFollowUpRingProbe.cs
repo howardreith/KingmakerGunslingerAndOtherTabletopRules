@@ -29,7 +29,7 @@ namespace KmgLoaderCompatHarness
     internal sealed partial class DeedLifecycleProbe
     {
         private const string RingItem = "dde6fa4881bed584aa5647cb0d16dd45", RingDcOption = "0810beaa61d766148bad72f83af0cec3", RingDcBuff = "f7de309109e6ef24bbab17dce8fd547d",
-            RingIntelligenceOption = "7d60d5624d6bf144da0c0696fa35b47d", RingArmorOption = "83e814f050ac97744b9e16e12bbf07df", BombGloves = "7cd1af0658cea0348b9ee109b8a36f24",
+            RingIntelligenceOption = "7d60d5624d6bf144da0c0696fa35b47d", RingArmorOption = "83e814f050ac97744b9e16e12bbf07df", RingResource = "f1aeea35af82bf24b9e8b0de04c924b6", BombGloves = "7cd1af0658cea0348b9ee109b8a36f24",
             BombFocus = "f864101ab0cdb4b418c7d62d2b24eee5", ForceBombFeature = "bfbaa0dd74b9909459e462cd8b091177", ForceBombAbility = "557898e059f5ff644848b0a4df087391";
 
         private static ItemEntity Gear(string guid)
@@ -37,6 +37,13 @@ namespace KmgLoaderCompatHarness
             ItemEntity made = ItemsEntityFactory.CreateEntity(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipment>(guid));
             made.Identify();
             return made;
+        }
+
+        /// <summary>The ring's options need its daily resource, which a new ring receives at the next rest and no option spends.</summary>
+        private static void WearRing(UnitEntityData unit)
+        {
+            unit.Body.Ring1.InsertItem(Gear(RingItem));
+            unit.Descriptor.Resources.Restore(ResourcesLibrary.TryGetBlueprint<BlueprintAbilityResource>(RingResource));
         }
 
         private static ActivatableAbility RingOption(UnitEntityData unit, string guid)
@@ -132,7 +139,7 @@ namespace KmgLoaderCompatHarness
                 var feats = new List<KeyValuePair<UnitEntityData, Kingmaker.UnitLogic.Feature>>();
                 foreach (UnitEntityData unit in new[] { chemist, bomber })
                 {
-                    if (test.Worn) { unit.Body.Ring1.InsertItem(Gear(RingItem)); worn.Add(unit.Body.Ring1); }
+                    if (test.Worn) { WearRing(unit); worn.Add(unit.Body.Ring1); }
                     if (test.Bomb)
                     {
                         unit.Body.Gloves.InsertItem(Gear(BombGloves));
@@ -210,8 +217,8 @@ namespace KmgLoaderCompatHarness
 
             // From here on the released build has nothing more to show.
             if (!Candidate) { Game.Instance.IsPaused = true; yield break; }
-            chemist.Body.Ring1.InsertItem(Gear(RingItem));
-            wielder.Body.Ring1.InsertItem(Gear(RingItem));
+            WearRing(chemist);
+            WearRing(wielder);
             yield return null;
             ActivatableAbility option = RingOption(chemist, RingDcOption);
             RingOption(wielder, RingDcOption).IsOn = true;
@@ -301,7 +308,8 @@ namespace KmgLoaderCompatHarness
         {
             double wait = last() + 6.5d - Now();
             if (wait > 0d) yield return GameSeconds(wait);
-            if ((int)FullState(pistol)["loadedRounds"] > 0) SetState(pistol, EmptyNormal());
+            // A new pistol has no state yet.
+            if (((int?)FullState(pistol)["loadedRounds"] ?? 0) > 0) SetState(pistol, EmptyNormal());
             chemist.Descriptor.Resources.Restore(resource);
             force.IsOn = asForce;
             exploding.IsOn = !asForce;
