@@ -1339,49 +1339,63 @@ namespace KmgLoaderCompatHarness
             yield return null;
         }
 
-        /// <summary>Puts each weapon in the open inventory's drawn hand and reads the card the game draws for that slot.</summary>
+        /// <summary>Puts each weapon in the open inventory's stash and reads the card the game draws for its slot. Only the card's own texts count.</summary>
         private IEnumerable<object> RenderedCards(Dictionary<string, BlueprintItemWeapon> weapons, string crossbows, Dictionary<string, string> eastern, JArray photos, JObject rows)
         {
             UnitEntityData unit = Game.Instance.Player.MainCharacter.Value;
-            HandSlot hand = unit.Body.CurrentHandsEquipmentSet.PrimaryHand;
             var drawn = new JObject();
             rows["drawnCards"] = drawn;
-            // The inventory shows the selected character.
-            Game.Instance.UI.SelectionManager.SelectUnit(unit.View, true, false, false);
-            EventBus.RaiseEvent<IServiceWindowUIHandler>(h => h.HandleOpenInventory());
-            float opened = Time.realtimeSinceStartup;
-            yield return Until("the inventory", () => UnityEngine.Object.FindObjectOfType<Kingmaker.UI.ServiceWindow.Inventory>()?.IsShow == true && Time.realtimeSinceStartup - opened > 3f, 30);
-            foreach (string name in new[] { "Pistol", "Musket", "Blunderbuss", "LightCrossbow", "4934984" })
+            var opened = new JObject();
+            rows["drawnCardsInventory"] = opened;
+            var stock = new Dictionary<string, ItemEntityWeapon>();
+            try
             {
-                if (hand.HasItem) hand.RemoveItem(false);
-                var weapon = new ItemEntityWeapon(weapons[name]);
-                weapon.Identify();
-                hand.InsertItem(weapon);
-                opened = Time.realtimeSinceStartup;
-                yield return Until("the slot", () => Time.realtimeSinceStartup - opened > 0.8f, 10);
-                var trigger = UnityEngine.Object.FindObjectsOfType<Kingmaker.UI.ServiceWindow.ItemSlot>().Where(slot => slot.isActiveAndEnabled && ReferenceEquals(slot.Item, weapon))
-                    .Select(slot => slot.GetComponentInChildren<Kingmaker.UI.Tooltip.TooltipTrigger>()).FirstOrDefault(value => value != null);
-                if (trigger == null) { Judge(false, name + ": the inventory has no slot with a card for it"); continue; }
-                string[] texts;
-                try
+                foreach (string name in new[] { "Pistol", "Musket", "Blunderbuss", "LightCrossbow", "4934984" })
                 {
-                    trigger.ShowTooltipManual(true);
-                    opened = Time.realtimeSinceStartup;
-                    yield return Until("the card", () => Time.realtimeSinceStartup - opened > 1f, 10);
-                    texts = VisibleTexts().ToArray();
-                    foreach (object wait in CaptureGc(photos, Id("product") + "-card-" + name)) yield return wait;
+                    var weapon = new ItemEntityWeapon(weapons[name]);
+                    weapon.Identify();
+                    stock[name] = (ItemEntityWeapon)Game.Instance.Player.Inventory.Add(weapon);
                 }
-                finally { trigger.ShowTooltipManual(false); }
-                string group = eastern.TryGetValue(name, out string own) ? own : name == "LightCrossbow" ? crossbows : null;
-                string typeName = weapons[name].Type.TypeName;
-                string[] about = texts.Where(text => text.Contains(crossbows) || group != null && text.Contains(group) || text.Contains(typeName)).Distinct().ToArray();
-                drawn[name] = new JArray(about);
-                Judge(about.Length > 0 && (group == null ? !about.Any(text => text.Contains(crossbows)) : about.Any(text => text.Contains(group))), name + ": the drawn card says " + string.Join(" | ", about));
+                foreach (object wait in OpenInventoryFor(unit, opened)) yield return wait;
+                foreach (string name in stock.Keys.ToArray())
+                {
+                    var slot = StashSlot(stock[name]);
+                    var trigger = slot == null ? null : slot.GetComponentInChildren<Kingmaker.UI.Tooltip.TooltipTrigger>(true) ?? slot.GetComponentInParent<Kingmaker.UI.Tooltip.TooltipTrigger>();
+                    if (trigger == null) { Judge(false, name + ": the inventory has no slot with a card for it"); continue; }
+                    RevealIconRow(slot.transform);
+                    string[] texts;
+                    try
+                    {
+                        trigger.ShowTooltipManual(true);
+                        float shown = Time.realtimeSinceStartup;
+                        yield return Until("the card", () => Time.realtimeSinceStartup - shown > 1f, 10);
+                        texts = CardTexts();
+                        foreach (object wait in CaptureGc(photos, Id("product") + "-card-" + name)) yield return wait;
+                    }
+                    finally { trigger.ShowTooltipManual(false); }
+                    drawn[name] = new JArray(texts);
+                    string group = eastern.TryGetValue(name, out string own) ? own : name == "LightCrossbow" ? crossbows : null;
+                    Judge(texts.Any(text => text.Contains(stock[name].Name)) && (group == null ? !texts.Any(text => text.Contains(crossbows)) : texts.Any(text => text.Contains(group))),
+                        name + ": the drawn card says " + string.Join(" | ", texts));
+                    float left = Time.realtimeSinceStartup;
+                    yield return Until("the card to go", () => Time.realtimeSinceStartup - left > 0.5f, 10);
+                }
             }
-            if (hand.HasItem) hand.RemoveItem(false);
-            EventBus.RaiseEvent<IServiceWindowUIHandler>(h => h.HandleOpenInventory());
-            opened = Time.realtimeSinceStartup;
-            yield return Until("the inventory to close", () => Time.realtimeSinceStartup - opened > 1.5f, 10);
+            finally
+            {
+                CloseServiceWindow();
+                foreach (ItemEntityWeapon weapon in stock.Values) Game.Instance.Player.Inventory.Remove(weapon);
+            }
+            float closed = Time.realtimeSinceStartup;
+            yield return Until("the inventory to close", () => Time.realtimeSinceStartup - closed > 1.5f, 10);
+        }
+
+        private static string[] CardTexts()
+        {
+            var card = Game.Instance.UI.TooltipsController?.TooltipConstructor;
+            if (card == null) return new string[0];
+            return card.GetComponentsInChildren<Component>(false).Where(part => part != null && (part.GetType().Name == "TextMeshProUGUI" || part.GetType().Name == "Text"))
+                .Select(part => part.GetType().GetProperty("text")?.GetValue(part, null) as string).Where(text => !string.IsNullOrEmpty(text)).Distinct().ToArray();
         }
 
         // ---- 6: the stored pistol in the inventory ----
