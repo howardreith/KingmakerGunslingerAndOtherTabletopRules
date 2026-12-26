@@ -692,6 +692,35 @@ namespace KmgLoaderCompatHarness
             Judge(separate.Length == (ring ? 1 : 0), name + ": " + separate.Length + " separate ring lines");
         }
 
+        // ---- the bomb belt: more bombs for an Alchemist, a separate pool for a Gun Chemist ----
+
+        private IEnumerator<object> FollowUpBelt()
+        {
+            Game.Instance.IsPaused = true;
+            var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
+            var belt = ResourcesLibrary.TryGetBlueprint<Kingmaker.Blueprints.Items.Equipment.BlueprintItemEquipment>("f8ce35e547965db47b1b3ffce9fac8f1");
+            Record["belt"] = belt?.name;
+            var ordnance = (BlueprintAbilityResource)Member(ProductStatic(GunChemistRuntimeType, "Blueprints"), "Resource");
+            var rows = new JObject();
+            Record["daily"] = rows;
+            foreach (bool gunChemist in new[] { false, true })
+            {
+                UnitEntityData unit = SpawnFriendly(gunChemist ? "BeltGunChemist" : "BeltAlchemist", Near(gunChemist ? 3f : -3f, 0f));
+                unit.IsBrainActive = false;
+                Level(unit, alchemist, gunChemist ? ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid) : null, 8);
+                Func<JObject> daily = () => new JObject(unit.Descriptor.Resources.PersistantResources
+                    .Where(value => value.Blueprint is BlueprintAbilityResource && (ReferenceEquals(value.Blueprint, ordnance) || value.Blueprint.name.IndexOf("Bomb", StringComparison.Ordinal) >= 0))
+                    .Select(value => new JProperty(value.Blueprint.name, value.GetMaxAmount(unit.Descriptor))));
+                var row = new JObject { ["before"] = daily() };
+                rows[gunChemist ? "gunChemist" : "alchemist"] = row;
+                unit.Body.Belt.InsertItem(ItemsEntityFactory.CreateEntity(belt));
+                yield return null;
+                row["worn"] = daily();
+                bool changed = !JToken.DeepEquals(row["before"], row["worn"]);
+                Judge(((JObject)row["before"]).HasValues && changed != gunChemist, (gunChemist ? "Gun Chemist" : "Alchemist") + " with the bomb belt: " + row.ToString(Newtonsoft.Json.Formatting.None));
+            }
+        }
+
         // ---- 5: Weapon Focus Plus labels ----
 
         private IEnumerator<object> FollowUpLabels()

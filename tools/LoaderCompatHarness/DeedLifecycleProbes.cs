@@ -537,6 +537,7 @@ namespace KmgLoaderCompatHarness
                     case "followUpInventoryPistol": routine = FollowUpInventoryPistol(); break;
                     case "followUpDashedLine": routine = FollowUpDashedLine(); break;
                     case "followUpSnapShot": routine = FollowUpSnapShot(); break;
+                    case "followUpBelt": routine = FollowUpBelt(); break;
                     case "deadeyeRearming": routine = DeadeyeRearming(); break;
                     case "deadeyeArmedRange": routine = DeadeyeArmedRange(); break;
                     case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
