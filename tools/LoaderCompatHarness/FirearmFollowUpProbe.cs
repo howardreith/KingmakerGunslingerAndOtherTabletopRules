@@ -815,7 +815,9 @@ namespace KmgLoaderCompatHarness
             string wanted = die + (bonus > 0 ? "+" + bonus : bonus < 0 ? "–" + bonus : "") + (name.StartsWith("holy", StringComparison.Ordinal) ? " / 2" : "") +
                 " = <b>" + packetOf["amount"] + "</b>";
             Judge(((string)bomb["detail"] ?? "").Contains(wanted), name + ": the log says \"" + bomb["detail"] + "\", expected \"" + wanted + "\"");
-            Judge((int)packetOf["final"] == (defence == "immune" ? 0 : defence == "resist" ? Math.Max(0, (int)packetOf["amount"] - 5) : (int)packetOf["amount"]), name + ": dealt " + packetOf["final"]);
+            // The game applies immunity to the line's total and leaves the single packet's number as it was.
+            int expected = defence == "immune" ? 0 : defence == "resist" ? Math.Max(0, (int)packetOf["amount"] - 5) : (int)packetOf["amount"];
+            Judge((int)bomb["dealt"] == expected && (int)bomb["hitPointsLost"] == expected, name + ": dealt " + bomb["dealt"] + ", lost " + bomb["hitPointsLost"] + ", expected " + expected);
             JToken[] separate = direct.Where(line => line != bomb && ((string)line["detail"] ?? "").Contains("12 = <b>12</b>")).ToArray();
             Judge(separate.Length == (ring ? 1 : 0), name + ": " + separate.Length + " separate ring lines");
         }
