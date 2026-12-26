@@ -1,0 +1,71 @@
+{
+ "run": "20261226T104947Z",
+ "session": "black-tentacles-mounted-ordinary",
+ "machine": "DATA, disposable game copy",
+ "package": {
+  "version": "0.0.218",
+  "producerCommit": "a675a7c8feae44d9fdcf946bc6e0a28d50ed4e8f",
+  "packageSha256": "242bd0459af40e6ff00fdf6ffa8d133dd9295a0a2acf649c88322a2c7be311a2",
+  "dllSha256": "e76b7cc2febe4da1f7b303dd3322faae697b28c6d205d824be77088f8a52055d"
+ },
+ "loader": "umm-0.31.1",
+ "mods": {
+  "KingmakerMountedCombat": {
+   "version": "0.2.30",
+   "dllSha256": "0476006a9c70ab555278b880af0057006f323c151d94b13a71d53fe16d966483"
+  },
+  "KingmakerGunslinger": {
+   "version": null,
+   "dllSha256": "e76b7cc2febe4da1f7b303dd3322faae697b28c6d205d824be77088f8a52055d"
+  },
+  "KmgLoaderCompatHarness": {
+   "version": null,
+   "dllSha256": "b1f97c76262e3619f4e85e6e57529ba1370a311f7a35ec299557bb6e106f1e91"
+  }
+ },
+ "result": "pass",
+ "restoration": {
+  "transactionSucceeded": true,
+  "gameSettingsRestored": true,
+  "gameSettings": "verified",
+  "ownerSaveFiles": 95,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-black-tentacles-mounted-ordinary",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 92,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1",
+     "[black-tentacles][initialize.complete] x1",
+     "[black-tentacles][mounted.ready] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0",
+     "[encounter.failed] x0",
+     "[view.failed] x0",
+     "[view.edge-failed] x0",
+     "[dismissal.unsteered] x0",
+     "[mounted.unavailable] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "black-tentacles-mounted-ordinary",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true
+  }
+ ]
+}

@@ -212,6 +212,9 @@ failed three checks of the observer itself: it clicked over its own attack order
 dismounted rider to the roof. The mod's code is the same in both builds; only a comment and the guide changed.
 
 Every session used a disposable profile and fixture save. Each reported the game settings restored and the owner's files verified.
+Records without local paths, one for each mounted session of the day and the failed ones included, are in
+`evidence/black-tentacles-mounted/runs/`: package and mod hashes, verdicts, failure texts, what was restored, and from `20261226T181323Z` on the
+measured values behind the tables above.
 **Not tested:** Mounted Combat 0.3.0 was never run, its pair is recognized offline only. The versions 0.2.22, 0.2.23 and 0.2.30 were not
 run with this repair. A stock mount such as the Bear, a save made while only the rider is held, and other mods beside these two
 were not tested either.
