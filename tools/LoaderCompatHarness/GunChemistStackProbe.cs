@@ -409,17 +409,23 @@ namespace KmgLoaderCompatHarness
                 LevelEntry[] grants = toxicant.AddFeatures;
                 check("Toxicant without its grants", "hidden: ToxicantArchetype-grants", () => toxicant.AddFeatures = new LevelEntry[0],
                     () => toxicant.AddFeatures = grants, true);
+                LevelEntry[] own = chemist.AddFeatures;
+                check("Gun Chemist without its grants", "hidden: KMG_GunChemist_Archetype-grants", () => chemist.AddFeatures = new LevelEntry[0],
+                    () => chemist.AddFeatures = own, true);
+                var nameless = ScriptableObject.CreateInstance<BlueprintFeature>();
+                check("an extra grant without an ID, module off", "hidden: gunslinger-module-disabled", () => toxicant.AddFeatures = grants.Concat(new[] {
+                    new LevelEntry { Level = 4, Features = new List<BlueprintFeatureBase> { nameless } } }).ToArray(), () => toxicant.AddFeatures = grants, false);
                 check("Toxicant with a caster change", "hidden: ToxicantArchetype-unsupported=caster", () => toxicant.ChangeCasterType = true,
                     () => toxicant.ChangeCasterType = false, true);
                 check("the same with the module off", "hidden: gunslinger-module-disabled", () => toxicant.ChangeCasterType = true,
                     () => toxicant.ChangeCasterType = false, false);
                 LevelEntry[] progression = alchemist.Progression.LevelEntries;
-                check("mutagen moved to level 2", "hidden: class-progression-lacks=1:" + MutagenGuid, () => alchemist.Progression.LevelEntries =
+                check("mutagen moved to level 2", "hidden: class-progression-differs=1:" + MutagenGuid, () => alchemist.Progression.LevelEntries =
                     progression.Select(entry => new LevelEntry { Level = entry.Level, Features = entry.Features.Where(value => value.AssetGuid != MutagenGuid)
                         .Concat(entry.Level == 2 ? new BlueprintFeatureBase[] { Asset<BlueprintFeature>(MutagenGuid) } : new BlueprintFeatureBase[0]).ToList() }).ToArray(),
                     () => alchemist.Progression.LevelEntries = progression, true);
                 var copy = UnityEngine.Object.Instantiate(Asset<BlueprintFeature>(MutagenGuid));
-                check("mutagen replaced by an equal object", "hidden: class-progression-lacks=1:" + MutagenGuid, () => alchemist.Progression.LevelEntries =
+                check("mutagen replaced by an equal object", "hidden: class-progression-differs=1:" + MutagenGuid, () => alchemist.Progression.LevelEntries =
                     progression.Select(entry => new LevelEntry { Level = entry.Level, Features = entry.Features.Select(value =>
                         value.AssetGuid == MutagenGuid ? copy : value).ToList() }).ToArray(), () => alchemist.Progression.LevelEntries = progression, true);
                 LevelEntry[] trade = toxicant.RemoveFeatures;
@@ -464,7 +470,7 @@ namespace KmgLoaderCompatHarness
             var library = (LibraryScriptableObject)ProductStatic(Bootstrap, "Library");
             var alchemist = Asset<BlueprintCharacterClass>(AlchemistClassGuid);
             var cases = StackEvidence["cases"] as JArray ?? new JArray();
-            Expect(StackEvidence["error"] == null && (string)StackEvidence["statusAtInstall"] == "pending" && cases.Count == 45 &&
+            Expect(StackEvidence["error"] == null && (string)StackEvidence["statusAtInstall"] == "pending" && cases.Count == 47 &&
                 cases.All(row => (bool?)row["passed"] == true && (bool?)row["faultReached"] != false), "a stacking fault or conflict case failed: " +
                 string.Join(", ", cases.Where(row => (bool?)row["passed"] != true).Select(row => (string)row["case"])));
             Expect((bool?)StackEvidence["cleanBeforeRealAttempt"] == true && (int?)StackEvidence["hookRestored"] == 1, "the battery did not restore its fixture");

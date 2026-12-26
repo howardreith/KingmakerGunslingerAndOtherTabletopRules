@@ -39,14 +39,19 @@ real members to the class, which grant and remove their own features. No feature
 - **Order.** The standalone Gun Chemist registers and commits first. The pair is a separate transaction with its own
   rollback. A refusal or failure leaves every archetype and combination as it was.
 - **Checks before anything is written.** The supported Favored Class build (the existing host contract), its marker type,
-  its combination list, its installed `AddArchetype` hook and one of its own Alchemist combinations; both real members;
-  the exact trades above; and Favored Class's own compatibility rule, in both directions. The host's load and build
-  methods are never called again.
+  its combination list and its installed `AddArchetype` hook; every Alchemist combination it should have made, so one that
+  stopped halfway is not trusted; both real members, the same objects the library holds; the exact trades above, still
+  present in the class at those levels; the Toxicant's own grants, once each; and Favored Class's own compatibility rule,
+  in both directions. The host's load and build methods are never called again.
+- **A limit.** Favored Class leaves no sign that its pass also finished for the classes after the Alchemist. If it failed
+  there, the pair is still offered. Its Alchemist rows and its hook do not depend on a later class.
 - **Identity.** `31dd614828d00b851922618cbfb7c02d`, the XOR of the two member GUIDs, which is how Favored Class names
   its combinations. It is reserved in `blueprints/blueprints.json` and must not change.
-- **Existing claims.** A complete, identical row is used as it is. Anything partial, reversed or foreign on that
-  identity, name or member set is left alone, and the pair is withheld.
-- **Saves.** If the pair may not be offered (the Gunslinger module is off, or a check on the trades fails) but both mods
+- **Existing claims.** A complete row with the same members, order and name is used as it is. Anything partial, reversed,
+  nested or foreign on that identity, name or member set is left alone, and the pair is withheld. The class's list,
+  Favored Class's map and both library lists are checked.
+- **Saves.** If the pair may not be offered (the Gunslinger module is off, or a check on the trades or the combinations
+  fails) but both mods
   are present, only its identity is registered, so an existing character still loads. If Favored Class or Call of the
   Wild is missing, the game cannot load such a save, as with any of their own combinations. The dependency warning names
   Favored Class.
