@@ -68,10 +68,10 @@ namespace KmgLoaderCompatHarness
             new SnapCase { Name = "foe-shoots-empty", By = "shot", Loaded = false, Auto = true, Answers = 1 },
             new SnapCase { Name = "foe-leaves", By = "leave", Shots = 1, Spent = 1 },
             new SnapCase { Name = "foe-leaves-crossbow", By = "leave", Held = "Crossbow", Focus = "LightCrossbow", Shots = 1, Spent = 1 },
-            new SnapCase { Name = "turn-based-foe-shoots", TurnBased = true, By = "shot", Shots = 1, Spent = 1, Answers = 1 },
-            new SnapCase { Name = "turn-based-foe-shoots-empty", TurnBased = true, By = "shot", Loaded = false, Auto = true, Answers = 1 },
             // The foe holds a crossbow here, so the shooter's reload draws no answer from it.
             new SnapCase { Name = "turn-based-free-reload", TurnBased = true, By = "shot", Loaded = false, Auto = true, Paper = true, Rapid = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1 },
+            new SnapCase { Name = "turn-based-foe-shoots", TurnBased = true, By = "shot", Shots = 1, Spent = 1, Answers = 1 },
+            new SnapCase { Name = "turn-based-foe-shoots-empty", TurnBased = true, By = "shot", Loaded = false, Auto = true, Answers = 1 },
             new SnapCase { Name = "turn-based-sword-control", TurnBased = true, By = "shot", Loaded = false, Sword = true, Shots = 1, Spent = 1, Answers = 1 }
         };
 
@@ -146,7 +146,8 @@ namespace KmgLoaderCompatHarness
                 yield return GameSeconds(1);
                 shooter.CombatState.Cooldown.Initiative = foe.CombatState.Cooldown.Initiative = 0f;
                 yield return Until("both to act in combat", () => shooter.CombatState.CanActInCombat && foe.CombatState.CanActInCombat, 20);
-                foreach (SnapCase test in SnapCases)
+                bool turnBasedOnly = ids.TryGetValue("cases", out string only) && only == "turn-based";
+                foreach (SnapCase test in SnapCases.Where(value => value.TurnBased || !turnBasedOnly))
                 {
                     if (test.TurnBased && !SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue)
                     {
@@ -170,7 +171,7 @@ namespace KmgLoaderCompatHarness
                 }
                 // A natural 1 deals no damage; the ordinary shots are alike, so any of them that hit can be compared.
                 double plain = new[] { "loaded", "foe-shoots", "foe-leaves", "empty-free-reload" }.Select(name => SnapBonus(rows, name)).FirstOrDefault(value => !double.IsNaN(value));
-                Judge(Math.Abs(SnapBonus(rows, "greater") - plain - 2) < 0.1 &&
+                if (!turnBasedOnly) Judge(Math.Abs(SnapBonus(rows, "greater") - plain - 2) < 0.1 &&
                     Math.Abs(SnapBonus(rows, "greater-crossbow") - SnapBonus(rows, "crossbow-control") - 2) < 0.1,
                     "Greater Snap Shot adds " + (SnapBonus(rows, "greater") - plain) + " with a pistol and " +
                     (SnapBonus(rows, "greater-crossbow") - SnapBonus(rows, "crossbow-control")) + " with a crossbow");
@@ -221,7 +222,7 @@ namespace KmgLoaderCompatHarness
                 if (shooter.Body.SecondaryHand.HasItem) shooter.Body.SecondaryHand.RemoveItem(false);
                 weapon = Equip(shooter, test.Held == "Crossbow" ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid) : Firearm(test.Held));
                 string held = test.By == "shot" ? NativeLightCrossbowGuid : NativeShortswordItem;
-                if (foe.Body.PrimaryHand.MaybeWeapon?.Blueprint.AssetGuid != held)
+                if (test.TurnBased || foe.Body.PrimaryHand.MaybeWeapon?.Blueprint.AssetGuid != held)
                 {
                     Equip(foe, ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(held));
                     foe.View.HandsEquipment.UpdateAll();
@@ -298,7 +299,18 @@ namespace KmgLoaderCompatHarness
                     var attack = new UnitAttack(shooter) { IsSingleAttack = true };
                     attack.IgnoreCooldown(null);
                     foe.Commands.Run(attack);
-                    yield return Until(test.Name + " foe's shot", () => attack.IsActed || attack.IsFinished, 15);
+                    UnitAttack first = attack;
+                    var held = new JArray();
+                    row["foeOrder"] = held;
+                    string last = null;
+                    yield return Until(test.Name + " foe's shot", () =>
+                    {
+                        string now = "started=" + first.IsStarted + " close=" + first.IsUnitEnoughClose + " handsBusy=" + foe.AreHandsBusyWithAnimation +
+                            " handsPending=" + Game.Instance.HandsEquipmentController.IsUpdateScheduledFor(foe) + " canAct=" + foe.Descriptor.State.CanAct +
+                            " canStart=" + first.CanStart + " stop=" + first.ShouldBeInterrupted + " turn=" + TurnLabel(foe, null, Game.Instance.TurnBasedCombatController);
+                        if (now != last && held.Count < 12) { held.Add(now); last = now; }
+                        return first.IsActed || first.IsFinished;
+                    }, 15);
                     // An idle foe's turn can end before its order starts. Nothing has happened then; it is given again next turn.
                     for (int again = 0; test.TurnBased && again < 4 && !attack.IsStarted && attack.IsFinished && answers.Count == 0 &&
                         repairWatch.Attacks.Count == 0; again++)
