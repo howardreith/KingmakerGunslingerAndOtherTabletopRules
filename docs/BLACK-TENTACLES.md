@@ -51,7 +51,8 @@ An unmounted companion takes its ordinary turn.
 
 You and your mount must both be free before you can ride away. While the tentacles hold either of you, the pair stays
 where it is: no walk, no free step, no charge, and no approach to a distant enemy. A refused move costs nothing and does
-not interrupt an attack or an escape. The ground remains difficult terrain.
+not interrupt an escape. Mounted Combat still takes the click as a new order, so order an attack again after it. The ground
+remains difficult terrain.
 In real time a move ordered while one of you is held waits, and the mount sets off once both are free.
 In turns, escaping costs the horse's standard action and gives the pair no extra movement.
 

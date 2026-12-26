@@ -349,6 +349,8 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 - **Refused clicks (source).** In turns KMC cancels the pair's commands before it asks whether the pair can move. For the exact
   pair with a hold on either body, and only if KMC is about to refuse, that cancellation is skipped. A fallen mount may still
   stand up. In real time the order waits on the mount, as it already did for a held mount.
+  An attack does end with the click, accepted or not: KMC's `OnMoveRequested` treats every ground click as a newer order. That is
+  its rule for all riders and stays with it.
 
 ### Overlapping fields
 

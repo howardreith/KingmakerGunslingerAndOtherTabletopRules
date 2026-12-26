@@ -253,7 +253,8 @@ namespace KmgLoaderCompatHarness
             })) yield return wait;
             limit.Invoke(stage.Combat.CurrentTurn, new object[] { TurnController.MovementLimit.TwoActions });
 
-            // The free horse still fights where it stands, and a ground click that cannot be obeyed does not call the attack off.
+            // The free horse still fights where it stands. Mounted Combat takes every ground click as a newer order than an attack,
+            // whether or not the pair can obey it. That is recorded, and the attack is then ordered again.
             var strike = new JObject();
             pair.Facts["heldStrike"] = strike;
             Vector3 spot = pair.Horse.Position;
@@ -265,13 +266,16 @@ namespace KmgLoaderCompatHarness
             Select(pair.Rider, strike);
             ClickGroundHandler.MoveSelectedUnitsToPoint(Ground(pair, 2f, strike), false);
             strike["survivedTheClick"] = ordered.Length > 0 && ordered.All(command => !command.IsFinished);
+            yield return GameFrames(10);
+            strike["afterTheClick"] = TravelState(pair);
+            if (!(bool)strike["survivedTheClick"]) pair.Attack();
             yield return Running("the held pair's attacks in place", () => pair.Strikes(pair.Horse) > horseStrikes, 15);
             yield return GameFrames(20);
             strike["horse"] = pair.Strikes(pair.Horse) - horseStrikes;
             strike["rider"] = pair.Strikes(pair.Rider) - riderStrikes;
             strike["travelled"] = Vector3.Distance(pair.Horse.Position, spot);
             pair.Mark("held pair attacked");
-            Expect((bool)strike["survivedTheClick"], "a refused ground click called the attack off");
+            Expect(ordered.Length > 0, "the held pair got no attack order");
             Expect((int)strike["horse"] > 0 && (float)strike["travelled"] < StillMetres && Grip(pair, pair.Rider) == grip, "the free horse did not strike in place");
 
             // A new turn: the rider pays for its own release, and the same horse then crosses the very edge refused above.
@@ -295,19 +299,30 @@ namespace KmgLoaderCompatHarness
         {
             Vector3 from = pair.Horse.Position;
             var others = Game.Instance.State.Units.Where(unit => unit?.View != null && unit.IsInGame && unit != pair.Horse && unit != pair.Rider).ToArray();
+            var lanes = new List<KeyValuePair<Vector3, UnitEntityData[]>>();
+            int open = 0;
             for (int ray = 0; ray < 32; ray++)
             {
                 Vector3 way = Quaternion.Euler(0, ray * 11.25f, 0) * Vector3.forward, point = ObstacleAnalyzer.GetNearestNode(from + way * 6.5f).clampedPosition;
                 if (Math.Abs(Vector3.Distance(point, from) - 6.5f) > 0.1f || Vector3.Distance(ObstacleAnalyzer.TraceAlongNavmesh(from, point), point) > 0.02f) continue;
-                if (Enumerable.Range(0, 14).Any(step => others.Any(unit => Vector3.Distance(unit.Position, Vector3.Lerp(from, point, step / 13f)) < 1.7f))) continue;
-                row["ray"] = ray;
-                var enemy = SpawnHostile(pair.Rider, point);
-                enemy.IsBrainActive = false;
-                enemy.Stats.HitPoints.BaseValue = 300;
-                enemy.Stats.AdditionalCMD.BaseValue += 50;
-                return enemy;
+                open++;
+                var inTheWay = others.Where(unit => Enumerable.Range(0, 14).Any(step => Vector3.Distance(unit.Position, Vector3.Lerp(from, point, step / 13f)) < 1.7f)).ToArray();
+                if (!inTheWay.Any(unit => unit == pair.Stage.Main || unit == pair.Stage.Foe || unit.IsPlayerFaction || spawned.Contains(unit)))
+                    lanes.Add(new KeyValuePair<Vector3, UnitEntityData[]>(point, inTheWay));
             }
-            throw new InvalidOperationException("no straight clear lane for a charge");
+            row["openRays"] = open;
+            row["lanes"] = lanes.Count;
+            if (lanes.Count == 0) throw new InvalidOperationException("no straight clear lane for a charge");
+            var lane = lanes.OrderBy(entry => entry.Value.Length).First();
+            row["bystandersMoved"] = lane.Value.Length;
+            // The crowd of the disposable room stands behind the pair for this comparison.
+            Vector3 behind = ObstacleAnalyzer.GetNearestNode(from - (lane.Key - from).normalized * 9f).clampedPosition;
+            foreach (var unit in lane.Value) unit.Translocate(behind, unit.Orientation);
+            var enemy = SpawnHostile(pair.Rider, lane.Key);
+            enemy.IsBrainActive = false;
+            enemy.Stats.HitPoints.BaseValue = 300;
+            enemy.Stats.AdditionalCMD.BaseValue += 50;
+            return enemy;
         }
 
         private bool OrderCharge(RiddenPair pair, UnitEntityData enemy, JObject row)
@@ -472,6 +487,20 @@ namespace KmgLoaderCompatHarness
             apart["movedWhileRidden"] = horse.Descriptor.State.CanMove;
             pair.Dismount();
             yield return GameFrames(5);
+            // The game looks for ground from above and finds the roof of this room, so the rider lands on it and leaves the field.
+            // Put the rider on the floor beside the horse and catch the rider again, now with the horse riderless.
+            apart["landedAbove"] = pair.Rider.Position.y - horse.Position.y;
+            apart["heldAfterDismount"] = OnUnit(pair.Rider, stage.Held) != null;
+            foreach (var old in stage.Fields) old.ForceEnd();
+            yield return FieldsEnd(stage);
+            pair.Rider.Translocate(ObstacleAnalyzer.GetNearestNode(horse.Position - stage.Away * 1.8f).clampedPosition, pair.Rider.Orientation);
+            yield return GameFrames(20);
+            stage.Centre = horse.Position;
+            PlaceHazard(stage);
+            yield return FieldStarts(stage, 1);
+            yield return Running("the grip on the dismounted rider", () => OnUnit(pair.Rider, stage.Held) != null, 5);
+            yield return GameFrames(5);
+            apart["horseHeld"] = OnUnit(horse, stage.Held) != null;
             apart["held"] = OnUnit(pair.Rider, stage.Held) != null;
             apart["movesAlone"] = horse.Descriptor.State.CanMove;
             Vector3 left = horse.Position, seat = pair.Rider.Position;
@@ -481,7 +510,7 @@ namespace KmgLoaderCompatHarness
             yield return Running("the free horse's own walk", () => Vector3.Distance(horse.Position, away) < ArrivalMetres, 12);
             apart["horse"] = Vector3.Distance(horse.Position, left);
             apart["rider"] = Vector3.Distance(pair.Rider.Position, seat);
-            Expect(!pair.Attached && (bool)apart["held"] && !(bool)apart["movedWhileRidden"] && (bool)apart["movesAlone"] && (float)apart["horse"] > 1.4f && (float)apart["rider"] < SeatMetres,
+            Expect(!pair.Attached && (bool)apart["held"] && !(bool)apart["horseHeld"] && !(bool)apart["movedWhileRidden"] && (bool)apart["movesAlone"] && (float)apart["horse"] > 1.4f && (float)apart["rider"] < SeatMetres,
                 "after the dismount the free horse did not walk alone, or the held rider went along");
         }
 

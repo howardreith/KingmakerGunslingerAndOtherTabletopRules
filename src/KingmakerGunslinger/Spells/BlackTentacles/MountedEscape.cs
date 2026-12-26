@@ -165,7 +165,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
 
         // In turns Mounted Combat refuses a ground order for a pair that cannot move, but cancels what the pair is doing first.
-        // Skip that cancellation when either hold is the reason, so that a refused click costs no escape or attack in progress.
+        // Skip that cancellation when either hold is the reason, so that a refused click costs no escape in progress. An attack
+        // still ends: Mounted Combat takes every ground click as a newer order than the attack.
         private static bool KeepRefusedOrder(object __instance)
         {
             if (!Installed || !CombatController.IsInTurnBasedCombat() || !BlackTentaclesRuntime.AnyField()) return true;
