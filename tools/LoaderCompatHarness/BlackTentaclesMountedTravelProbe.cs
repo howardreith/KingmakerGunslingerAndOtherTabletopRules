@@ -306,7 +306,8 @@ namespace KmgLoaderCompatHarness
                 Vector3 way = Quaternion.Euler(0, ray * 11.25f, 0) * Vector3.forward, point = ObstacleAnalyzer.GetNearestNode(from + way * 6.5f).clampedPosition;
                 if (Math.Abs(Vector3.Distance(point, from) - 6.5f) > 0.1f || Vector3.Distance(ObstacleAnalyzer.TraceAlongNavmesh(from, point), point) > 0.02f) continue;
                 open++;
-                var inTheWay = others.Where(unit => Enumerable.Range(0, 14).Any(step => Vector3.Distance(unit.Position, Vector3.Lerp(from, point, step / 13f)) < 1.7f)).ToArray();
+                // From two metres on: whoever stands right beside the pair is no obstacle to a lane that leads away.
+                var inTheWay = others.Where(unit => Enumerable.Range(4, 10).Any(step => Vector3.Distance(unit.Position, Vector3.Lerp(from, point, step / 13f)) < 1.7f)).ToArray();
                 if (!inTheWay.Any(unit => unit == pair.Stage.Main || unit == pair.Stage.Foe || unit.IsPlayerFaction || spawned.Contains(unit)))
                     lanes.Add(new KeyValuePair<Vector3, UnitEntityData[]>(point, inTheWay));
             }
