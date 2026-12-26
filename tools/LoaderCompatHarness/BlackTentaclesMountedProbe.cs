@@ -42,6 +42,7 @@ namespace KmgLoaderCompatHarness
             internal readonly JArray Orders = new JArray(), States = new JArray();
             internal UnitEntityData OtherRider;
             internal RiddenPair Neighbour;
+            internal UnitMoveTo LastWalk;
             internal UnitEntityData Rider => OtherRider ?? Stage.Main;
             internal object Lookup(string name, UnitEntityData actor)
             {
@@ -203,7 +204,8 @@ namespace KmgLoaderCompatHarness
         {
             string scene = Id("scene");
             bool saving = scene == "mounted-save";
-            bool turns = scene != "mounted-real", unmounted = scene == "mounted-unmounted";
+            bool walks = scene == "mounted-held", approaches = scene == "mounted-held-approach", live = scene == "mounted-held-real", riderOnly = walks || approaches || live || scene == "mounted-rider";
+            bool turns = scene != "mounted-real" && !live, unmounted = scene == "mounted-unmounted";
             var game = Game.Instance;
             var main = stage.Main;
             var combat = stage.Combat;
@@ -249,8 +251,8 @@ namespace KmgLoaderCompatHarness
             ListenToPair(pair);
             int cmd = main.Stats.AdditionalCMD.BaseValue;
             if (!saving) tentacles.Own("rider defence", () => main.Stats.AdditionalCMD.BaseValue = cmd);
-            main.Stats.AdditionalCMD.BaseValue += scene == "mounted-both" || scene == "mounted-rider" ? -40 : 40;
-            mount.Stats.AdditionalCMD.BaseValue += scene == "mounted-rider" ? 40 : -40;
+            main.Stats.AdditionalCMD.BaseValue += scene == "mounted-both" || riderOnly ? -40 : 40;
+            mount.Stats.AdditionalCMD.BaseValue += riderOnly ? 40 : -40;
             if (saving)
             {
                 // Leave the real pair in the disposable profile until the runner's
@@ -370,7 +372,7 @@ namespace KmgLoaderCompatHarness
                 yield return Until("delayed turn to yield", () => combat.CurrentTurn?.Unit != main, 15);
             }
             bool ordinary = scene == "mounted-ordinary";
-            if (turns) foreach (var wait in PairedTurn(pair, spent || ordinary ? main : stage.Caster)) yield return wait;
+            if (turns) foreach (var wait in PairedTurn(pair, spent || ordinary || walks || approaches ? main : stage.Caster)) yield return wait;
             pair.Mark("before field");
             if (pair.Attached == unmounted) throw new InvalidOperationException("Unexpected relationship entering combat.");
             pair.Witness.Clear();
@@ -407,6 +409,11 @@ namespace KmgLoaderCompatHarness
                     !main.HasStandardAction() || !mount.HasStandardAction() || !main.HasMoveAction() || !mount.HasMoveAction())
                     throw new InvalidOperationException("The refused control displaced an actor or spent a budget.");
                 foreach (var wait in MountedGroundComparison(pair, null)) yield return wait;
+                yield break;
+            }
+            if (walks || approaches || live)
+            {
+                foreach (var wait in walks ? MountedHeldWalks(pair) : approaches ? MountedHeldApproach(pair) : MountedHeldRealTime(pair)) yield return wait;
                 yield break;
             }
             if (!turns)
@@ -547,6 +554,8 @@ namespace KmgLoaderCompatHarness
             if (both)
             {
                 Expect(OnUnit(main, stage.Held) != null && OnUnit(mount, stage.Held) == null, "mount escape transferred");
+                // The first of two releases carries nobody away.
+                foreach (var wait in StaysPut(pair, "horseReleasedFirst", row => RequestTravel(pair, row))) yield return wait;
                 var own = ClickBreakFree(stage, main);
                 yield return Running("rider's independent attempt", () => own != null && own.IsFinished, 15);
                 pair.Mark("rider's independent attempt");
@@ -586,6 +595,18 @@ namespace KmgLoaderCompatHarness
             CheckHorsePayment(pair, 1, true, true);
             Expect(pair.Paid(mount) == 2 && main.HasStandardAction() && !mount.HasStandardAction() && OnUnit(mount, stage.Held) == null &&
                 pair.Strikes(mount) == 0 && mount.Descriptor.State.CanMove, "no independent recovery after the second paid attempt");
+            if (scene == "mounted-arrival")
+            {
+                // E1: both free, the rider unspent, no delay, no injected condition and no change of mode. One fresh player
+                // click, beyond a free step and inside the field, has to end at its goal in this very turn.
+                foreach (var wait in Arrives(pair, "arrivalAfterEscape", 4f, true)) yield return wait;
+                Expect(pair.Paid(mount) == 2 && !mount.HasStandardAction() && main.HasStandardAction() && stage.Fields.Length == 1 &&
+                    stage.Fields.Single().View.Shape.Contains(mount.Position, mount.View.Corpulence), "the walk refunded the escape, spent the rider or left the field");
+                TentacleTrace.SteadyFieldSeed = Seed(1);
+                foreach (var wait in NextActivation(pair)) yield return wait;
+                Expect(main.HasStandardAction() && mount.HasStandardAction() && main.HasMoveAction() && mount.HasMoveAction(), "the next turn did not renew both budgets");
+                yield break;
+            }
             // Start the queued-order regression directly from this spent horse and
             // idle rider. It must run even when KMC accepts paired travel in turns.
             foreach (var wait in RealTimeTravel(pair, false, true)) yield return wait;
@@ -822,6 +843,16 @@ namespace KmgLoaderCompatHarness
                 Vector3.Distance(pair.Rider.Position, seat) > 0.6f, 10);
             walk["settled"] = TravelState(pair);
             pair.Mark(ordinary ? "ordinary movement" : "movement after escape");
+            if (!refused)
+            {
+                // The distances recorded here are those of the finished walk.
+                var walkOrder = horse.Commands.Move as UnitMoveTo ?? pair.LastWalk;
+                yield return Running("the walk to end", () => walkOrder == null || walkOrder.IsFinished, 10);
+                walk["result"] = walkOrder?.Result.ToString();
+                walk["left"] = walkOrder == null ? -1f : Vector3.Distance(horse.Position, walkOrder.Target);
+                walk["finished"] = TravelState(pair);
+                Expect(walkOrder != null && walkOrder.Result == UnitCommand.ResultType.Success && (float)walk["left"] < ArrivalMetres, "the walk did not finish at its goal");
+            }
             pair.Facts["horseTravel"] = Vector3.Distance(horse.Position, from);
             pair.Facts["riderTravel"] = Vector3.Distance(pair.Rider.Position, seat);
             Expect(pair.Attached && pair.Paid(horse) == (ordinary ? 0 : 2) && horse.HasStandardAction() == ordinary && !pair.Rider.HasStandardAction(),
@@ -1048,11 +1079,12 @@ namespace KmgLoaderCompatHarness
                 !((float)row["input"]["metres"] >= (float)row["distance"] && (float)row["input"]["horseMetres"] >= (float)row["distance"]))
                 throw new InvalidOperationException("The ground destination exceeds the observed movement allowance.");
             ClickGroundHandler.MoveSelectedUnitsToPoint(target, false);
+            pair.LastWalk = pair.Horse.Commands.Move as UnitMoveTo;
             row["issued"] = TravelState(pair);
         }
 
         // Use the game's rider selection and stock movement plus KMC's actual charge command.
-        // This is an observation of existing travel policy, not a new movement implementation.
+        // The walk and the charge are judged separately.
         private IEnumerable<object> HeldTravel(RiddenPair pair, string label)
         {
             var main = pair.Rider;
@@ -1071,6 +1103,9 @@ namespace KmgLoaderCompatHarness
             row["afterMove"] = pair.Observe("after move");
             row["moveHorse"] = Vector3.Distance(horse.Position, start);
             row["moveRider"] = Vector3.Distance(main.Position, seat);
+            // The walk has its own verdict. A final position after two orders could hide it.
+            Expect((double)row["moveHorse"] < StillMetres && (double)row["moveRider"] < SeatMetres && pair.Attached, label + ": a ground order moved the held pair");
+            Vector3 beforeCharge = horse.Position, seatBeforeCharge = main.Position;
             var enemy = SpawnHostile(main, point);
             enemy.IsBrainActive = false;
             yield return Until("charge target", () => enemy.IsInState && enemy.View != null, 12);
@@ -1095,8 +1130,10 @@ namespace KmgLoaderCompatHarness
             row["afterCharge"] = pair.Observe("after charge");
             row["horseDisplacement"] = Vector3.Distance(horse.Position, start);
             row["riderDisplacement"] = Vector3.Distance(main.Position, seat);
-            Expect(fact != null && pair.Attached && (double)row["horseDisplacement"] < 0.2 && (double)row["riderDisplacement"] < 0.2,
-                label + ": check KMC movement or charge availability");
+            row["chargeHorse"] = Vector3.Distance(horse.Position, beforeCharge);
+            row["chargeRider"] = Vector3.Distance(main.Position, seatBeforeCharge);
+            // Difficult ground alone already refuses this charge. "mounted-held-approach" isolates the hold.
+            Expect(fact != null && pair.Attached && (double)row["chargeHorse"] < 0.2 && (double)row["chargeRider"] < 0.2, label + ": the charge moved the held pair, or was not granted");
         }
 
         private void CheckHorsePayment(RiddenPair pair, int index, bool success, bool turns, bool riderSpent = false)

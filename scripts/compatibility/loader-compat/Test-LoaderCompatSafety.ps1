@@ -30,11 +30,11 @@ try {
     $script:LcCopiesRoot = $copies
 
     foreach ($leaf in @('mounted','mounted-real','mounted-controls','mounted-edges','custom-spells',
-            'mounted-delay','mounted-ordinary','mounted-persistence')) {
+            'mounted-delay','mounted-ordinary','mounted-persistence','mounted-held')) {
         $bt = Read-LcJSONDocument (Join-Path $PSScriptRoot "sessions\black-tentacles-$leaf.json")
         $mode = Select-LcTentacleRoute $bt 'umm-0.31.1' 'bt-fix-14' $false
         $refusal = Get-Refusal { Assert-LcTentacleProducer 'producer' $mode $bt.value.name }
-        $focused = $leaf -cin @('mounted-delay','mounted-ordinary','mounted-persistence')
+        $focused = $leaf -cin @('mounted-delay','mounted-ordinary','mounted-persistence','mounted-held')
         Assert-That (($focused -and -not $refusal) -or (-not $focused -and $refusal -like '*pinned mounted*')) "tentacle-$leaf-producer"
         Assert-That ((Get-Refusal { Assert-LcTentacleProducer 'producer' '' $bt.value.name }) -like '*pinned mounted*') "tentacle-$leaf-profile-required"
         $pins = @(Get-LcTentaclePins $mode)
@@ -828,7 +828,7 @@ $requiredCoverage = @(
     'staging-name-collision-with-product-refused', 'staging-name-collision-with-harness-refused',
     'staging-name-collision-between-owners-refused', 'staging-name-alternate-product-and-owner-folders-staged',
     'suggestion-pristine-only-settings-refused', 'suggestion-placed-settings-mismatch-refuses',
-    'tentacle-mounted-exact-route', 'tentacle-custom-spells-exact-route', 'tentacle-mounted-edit-refused',
+    'tentacle-mounted-exact-route', 'tentacle-mounted-held-exact-route', 'tentacle-mounted-held-edit-refused', 'tentacle-custom-spells-exact-route', 'tentacle-mounted-edit-refused',
     'tentacle-unknown-release', 'tentacle-wrong-stack',
     'tentacle-selected-0.2.22', 'tentacle-wrong-version-0.2.22', 'tentacle-exact-loaded-0.2.22',
     'tentacle-mvid-refused-0.2.22', 'tentacle-dll-refused-0.2.22', 'tentacle-extra-refused-0.2.22',

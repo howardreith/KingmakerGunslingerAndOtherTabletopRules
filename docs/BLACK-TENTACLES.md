@@ -49,9 +49,10 @@ If both of you are caught, each has to escape separately. If only the rider is c
 in place. Dismounting leaves a caught horse in the tentacles.
 An unmounted companion takes its ordinary turn.
 
-A caught mount must be free before you can ride away. The ground remains difficult terrain.
-If only you are caught, Mounted Combat 0.3.1 still lets the free mount carry you while the tentacles hold you.
-In real time, a move ordered while the horse was held finished after it escaped on every tested version.
+You and your mount must both be free before you can ride away. While the tentacles hold either of you, the pair stays
+where it is: no walk, no free step, no charge, and no approach to a distant enemy. A refused move costs nothing and does
+not interrupt an attack or an escape. The ground remains difficult terrain.
+In real time a move ordered while one of you is held waits, and the mount sets off once both are free.
 In turns, escaping costs the horse's standard action and gives the pair no extra movement.
 
 Mounted Combat up to 0.3.0 can refuse every move a mounted pair is given in turn-based combat, with or without

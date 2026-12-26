@@ -62,6 +62,10 @@ namespace KmgLoaderCompatHarness
                 case "mounted-delay":
                 case "mounted-ordinary":
                 case "mounted-spent":
+                case "mounted-held":
+                case "mounted-held-approach":
+                case "mounted-held-real":
+                case "mounted-arrival":
                 case "mounted-switch": return TentacleScene(TentacleMounted);
                 case "dismissal": return TentacleScene(TentacleDismissal);
                 case "defences": return TentacleScene(TentacleDefences);

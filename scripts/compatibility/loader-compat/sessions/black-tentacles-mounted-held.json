@@ -1,0 +1,165 @@
+{
+  "name": "black-tentacles-mounted-held",
+  "description": "A held rider keeps the free mount in place: walks, field edge, free step, attack, charge, real time and release; arrival after a paid escape.",
+  "ownerMods": [
+    "KingmakerMountedCombat"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "black-tentacles-mounted-held",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]",
+          "[black-tentacles][mounted.ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]",
+          "[dismissal.unsteered]",
+          "[mounted.unavailable]",
+          "[mounted.travel-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-mounted-held",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 240,
+            "continueOnFailure": false,
+            "invariants": {
+              "scene": "mounted-held"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-mounted-arrival",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]",
+          "[black-tentacles][mounted.ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]",
+          "[dismissal.unsteered]",
+          "[mounted.unavailable]",
+          "[mounted.travel-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-mounted-arrival",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 180,
+            "continueOnFailure": false,
+            "invariants": {
+              "scene": "mounted-arrival"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-mounted-held-real",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]",
+          "[black-tentacles][mounted.ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]",
+          "[dismissal.unsteered]",
+          "[mounted.unavailable]",
+          "[mounted.travel-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-mounted-held-real",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 240,
+            "continueOnFailure": false,
+            "invariants": {
+              "scene": "mounted-held-real"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "black-tentacles-mounted-held-approach",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[black-tentacles][initialize.complete]",
+          "[black-tentacles][mounted.ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[encounter.failed]",
+          "[view.failed]",
+          "[view.edge-failed]",
+          "[dismissal.unsteered]",
+          "[mounted.unavailable]",
+          "[mounted.travel-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "black-tentacles-mounted-held-approach",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 300,
+            "continueOnFailure": false,
+            "invariants": {
+              "scene": "mounted-held-approach"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tentacleProfile": "paired"
+}
