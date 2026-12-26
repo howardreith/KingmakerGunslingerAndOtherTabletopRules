@@ -51,7 +51,7 @@ try {
     $expanded = Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\black-tentacles-custom-spells.json')
     Assert-That ((Get-Refusal { Select-LcTentacleRoute $paired 'umm-0.31.1' 'bt-fix-17' $false '0.2.24' }) -like '*validated Mounted*') 'tentacle-unknown-release'
     Assert-That ((Get-Refusal { Select-LcTentacleRoute $expanded 'umm-0.31.1' 'bt-fix-17' $false '0.2.23' }) -like '*validated Mounted*') 'tentacle-wrong-stack'
-    foreach ($version in @('0.2.22','0.2.23')) {
+    foreach ($version in @('0.2.22','0.2.23','0.2.30')) {
         $route = Select-LcTentacleRoute $paired 'umm-0.31.1' 'bt-fix-17' $false $version
         $pin = Get-LcTentaclePins $route
         Assert-That ($pin.version -ceq $version) "tentacle-selected-$version"
@@ -834,6 +834,8 @@ $requiredCoverage = @(
     'tentacle-mvid-refused-0.2.22', 'tentacle-dll-refused-0.2.22', 'tentacle-extra-refused-0.2.22',
     'tentacle-selected-0.2.23', 'tentacle-wrong-version-0.2.23', 'tentacle-exact-loaded-0.2.23',
     'tentacle-mvid-refused-0.2.23', 'tentacle-dll-refused-0.2.23', 'tentacle-extra-refused-0.2.23',
+    'tentacle-selected-0.2.30', 'tentacle-wrong-version-0.2.30', 'tentacle-exact-loaded-0.2.30',
+    'tentacle-mvid-refused-0.2.30', 'tentacle-dll-refused-0.2.30', 'tentacle-extra-refused-0.2.30',
     'suggestion-placed-settings-mismatch-restores-and-cleans',
     'suggestion-old-native-observer-refused', 'suggestion-attributed-native-observer-accepted',
     'all-fixture-transactions-released')

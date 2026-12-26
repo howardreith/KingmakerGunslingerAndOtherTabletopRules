@@ -50,7 +50,7 @@ param(
     [string]$SuggestionReferenceRoot,
     [string]$SuggestionCandidateProducerRoot,
     [string]$TentacleCandidateProducerRoot,
-    [ValidateSet('0.2.22','0.2.23')][string]$TentacleMountedVersion,
+    [ValidateSet('0.2.22','0.2.23','0.2.30')][string]$TentacleMountedVersion,
     [switch]$HistoricalReleaseControl,
     [string]$HarnessDir,
     [string]$GameCopy = 'C:\Dev\KingmakerGunslingerLab\game-copies\loader-compat',

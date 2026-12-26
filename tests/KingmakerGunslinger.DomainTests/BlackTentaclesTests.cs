@@ -183,6 +183,14 @@ namespace KingmakerGunslinger.DomainTests
                 TentacleMountedBuild.Identify(current, oldDll) == null, "mixed module and release");
             Assertions.True(TentacleMountedBuild.Identify(Guid.Empty, newDll) == null &&
                 TentacleMountedBuild.Identify(current, null) == null, "unknown or missing identity");
+            var stable = new Guid("c1f75a6e-4e34-4aa9-a70d-d6dd57594118");
+            const string stableDll = "0476006a9c70ab555278b880af0057006f323c151d94b13a71d53fe16d966483";
+            Assertions.Equal("0.2.30", TentacleMountedBuild.Identify(stable, stableDll), "0.2.30 release diagnostic");
+            foreach (var other in new[] { oldDll, newDll, stableDll.ToUpperInvariant(), "", null })
+                Assertions.True(TentacleMountedBuild.Identify(stable, other) == null, "0.2.30 module with other bytes");
+            // The released bytes under another module, a private build's own: the shared assembly version proves nothing.
+            foreach (var other in new[] { previous, current, Guid.Empty, new Guid("c1f75a6e-4e34-4aa9-a70d-d6dd57594119") })
+                Assertions.True(TentacleMountedBuild.Identify(other, stableDll) == null, "0.2.30 bytes with another module");
         }
 
         // The field knows two bodies, even on one tile. Only a native paired turn can prove action ownership.
