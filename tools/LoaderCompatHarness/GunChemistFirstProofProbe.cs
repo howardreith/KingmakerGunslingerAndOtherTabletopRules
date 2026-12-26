@@ -148,7 +148,7 @@ namespace KmgLoaderCompatHarness
             Expect((long)shots["infusedSecond"]["liveDischargesDelta"] == 1, "the infused pistol did not discharge live exactly once");
         }
 
-        private IEnumerable<object> FireHeld(UnitEntityData shooter, UnitEntityData target, JObject shots, string label)
+        private IEnumerable<object> FireHeld(UnitEntityData shooter, UnitEntityData target, JObject shots, string label, int natural = 19)
         {
             var row = new JObject();
             shots[label] = row;
@@ -171,7 +171,7 @@ namespace KmgLoaderCompatHarness
                 int cueStart = observe ? Convert.ToInt32(ProductStatic(CueType, "Impacts")) : 0;
                 int ringStart = observe ? Convert.ToInt32(ProductStatic(CueType, "Rings")) : 0;
                 long deliveryStart = Counter(GunChemistRuntimeType, "Deliveries");
-                QueueNatural(19);
+                QueueNatural(natural);
                 shooter.CombatState.Cooldown.StandardAction = 0f;
                 shooter.CombatState.Cooldown.MoveAction = 0f;
                 shooter.Commands.InterruptAll(true);

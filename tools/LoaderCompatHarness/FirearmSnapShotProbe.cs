@@ -9,6 +9,7 @@ using Kingmaker.Blueprints.Facts;
 using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.Controllers.Combat;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
 using Kingmaker.Enums;
 using Kingmaker.Items;
 using Kingmaker.Items.Slots;
@@ -36,6 +37,11 @@ namespace KmgLoaderCompatHarness
             internal double Meters = 1.3;
             // What the repaired build must do: shots, reloads, opportunities spent and the foe's answers to a reload.
             internal int Shots, Reloads, Spent, Answers;
+            // The cases below bind one shot to its trigger: what is held, what changes and when, and what must be left.
+            internal string Group, Off, State, Meddle, Stage, After;
+            internal bool Twirl, Lightning, Miss, NoThreat;
+            internal int Natural = 15, Loose, Uses, Discharges, Pool = -1;
+            internal bool Infuse, InfuseFullAttack, Live, UsedRound, Bought;
         }
 
         private static readonly SnapCase[] SnapCases =
@@ -56,6 +62,9 @@ namespace KmgLoaderCompatHarness
             new SnapCase { Name = "wrecked", Wrecked = true, Loaded = false, Auto = true, Paper = true, Rapid = true },
             new SnapCase { Name = "reflexes-loaded-twice", Reflexes = true, Twice = true, Shots = 1, Spent = 1 },
             new SnapCase { Name = "reflexes-reload-twice", Reflexes = true, Twice = true, Auto = true, Paper = true, Rapid = true, Shots = 2, Reloads = 1, Spent = 2, Answers = 1 },
+            new SnapCase { Name = "bow", Held = "Longbow", Focus = "Longbow", Shots = 1, Spent = 1 },
+            new SnapCase { Name = "reach-improved-bow", Held = "Longbow", Focus = "Longbow", Meters = 2.8, Improved = true, Shots = 1, Spent = 1 },
+            new SnapCase { Name = "greater-bow", Held = "Longbow", Focus = "Longbow", Improved = true, Greater = true, Shots = 1, Spent = 1 },
             new SnapCase { Name = "sword-beside-empty-pistol", Loaded = false, Sword = true, Shots = 1, Spent = 1 },
             new SnapCase { Name = "reach-basic", Meters = 2.8 },
             new SnapCase { Name = "reach-improved", Meters = 2.8, Improved = true, Shots = 1, Spent = 1 },
@@ -100,9 +109,13 @@ namespace KmgLoaderCompatHarness
             var silenced = SilenceOthers();
             FindProjectileLane(out Vector3 from, out Vector3 to);
             Vector3 along = (to - from).normalized;
-            UnitEntityData shooter = Gunslinger("SnapShooter", from, 1, 20), foe = SpawnHostile(shooter, from + along * 1.3f), main = game.Player.MainCharacter.Value;
+            string group = ids.TryGetValue("cases", out string chosen) ? chosen : null;
+            UnitEntityData shooter = group == "infused" ? BoundaryChemist(out _, out _, out _, false) : Gunslinger("SnapShooter", from, 1, 20);
+            shooter.Translocate(from, null);
+            UnitEntityData foe = SpawnHostile(shooter, from + along * 1.3f), main = game.Player.MainCharacter.Value;
             shooter.IsBrainActive = foe.IsBrainActive = false;
             shooter.Descriptor.Proficiencies.Add(WeaponCategory.LightCrossbow);
+            shooter.Descriptor.Proficiencies.Add(WeaponCategory.Longbow);
             shooter.Stats.AdditionalAttackBonus.BaseValue = 40;
             shooter.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
             foe.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
@@ -114,6 +127,7 @@ namespace KmgLoaderCompatHarness
             // The feat's own requirement, with each Weapon Focus on its own.
             var gates = new JObject();
             Record["prerequisites"] = gates;
+            SnapPrerequisites(shooter, gates);
             foreach (string weapon in FirearmKindNames.Concat(new[] { "Longbow", "Longsword" }))
             {
                 Feature focus = Give(shooter, WeaponFocusParametrized, weapon);
@@ -146,8 +160,8 @@ namespace KmgLoaderCompatHarness
                 yield return GameSeconds(1);
                 shooter.CombatState.Cooldown.Initiative = foe.CombatState.Cooldown.Initiative = 0f;
                 yield return Until("both to act in combat", () => shooter.CombatState.CanActInCombat && foe.CombatState.CanActInCombat, 20);
-                bool turnBasedOnly = ids.TryGetValue("cases", out string only) && only == "turn-based";
-                foreach (SnapCase test in SnapCases.Where(value => value.TurnBased || !turnBasedOnly))
+                bool all = group == null;
+                foreach (SnapCase test in SnapCases.Concat(BoundSnapCases).Where(value => all ? value.Group == null : value.Group == group || value.TurnBased && group == "turn-based"))
                 {
                     if (test.TurnBased && !SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue)
                     {
@@ -171,10 +185,15 @@ namespace KmgLoaderCompatHarness
                 }
                 // A natural 1 deals no damage; the ordinary shots are alike, so any of them that hit can be compared.
                 double plain = new[] { "loaded", "foe-shoots", "foe-leaves", "empty-free-reload" }.Select(name => SnapBonus(rows, name)).FirstOrDefault(value => !double.IsNaN(value));
-                if (!turnBasedOnly) Judge(Math.Abs(SnapBonus(rows, "greater") - plain - 2) < 0.1 &&
-                    Math.Abs(SnapBonus(rows, "greater-crossbow") - SnapBonus(rows, "crossbow-control") - 2) < 0.1,
-                    "Greater Snap Shot adds " + (SnapBonus(rows, "greater") - plain) + " with a pistol and " +
-                    (SnapBonus(rows, "greater-crossbow") - SnapBonus(rows, "crossbow-control")) + " with a crossbow");
+                if (all)
+                {
+                    var greater = new JObject { ["pistol"] = SnapBonus(rows, "greater") - plain,
+                        ["crossbow"] = SnapBonus(rows, "greater-crossbow") - SnapBonus(rows, "crossbow-control"), ["bow"] = SnapBonus(rows, "greater-bow") - SnapBonus(rows, "bow"),
+                        ["pistolAttack"] = SnapAttack(rows, "greater") - SnapAttack(rows, "loaded"), ["bowAttack"] = SnapAttack(rows, "greater-bow") - SnapAttack(rows, "bow") };
+                    Record["greaterSnapShotAdds"] = greater;
+                    Judge(new[] { "pistol", "crossbow", "bow" }.All(name => Math.Abs((double)greater[name] - 2) < 0.1) && (int)greater["pistolAttack"] == (int)greater["bowAttack"],
+                        "Greater Snap Shot treats a pistol differently: " + greater.ToString(Newtonsoft.Json.Formatting.None));
+                }
             }
             finally
             {
@@ -187,12 +206,14 @@ namespace KmgLoaderCompatHarness
             }
 
             yield return GameSeconds(0.5);
-            foreach (object wait in OpposedSnapShots(shooter, foe, from, along, ammunition, rows)) yield return wait;
+            if (group == null) foreach (object wait in OpposedSnapShots(shooter, foe, from, along, ammunition, rows)) yield return wait;
             game.IsPaused = true;
             SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = wasEnabled;
             controller.Activate();
             Restore(silenced);
         }
+
+        private static int SnapAttack(JObject rows, string name) => (int?)rows[name]?["rolls"]?.FirstOrDefault()?["bonus"] ?? int.MinValue;
 
         private static double SnapBonus(JObject rows, string name)
         {
@@ -209,18 +230,29 @@ namespace KmgLoaderCompatHarness
             var row = new JObject();
             rows[test.Name] = row;
             var added = new List<Fact>();
+            ModifiableValue.Modifier missing = null;
             row["began"] = Math.Round(Now(), 1);
             shooter.Commands.InterruptAll(true);
             foe.Commands.InterruptAll(true);
             // Out of reach while the case is prepared, so that nothing is provoked early.
             foe.Translocate(from + along * 12f, null);
+            Vector3 origin = from, spot = from + along * (float)test.Meters;
+            if (test.By == "wall")
+            {
+                bool found = BlockedSight(from, out origin, out spot);
+                row["wall"] = found ? new JArray(origin.x, origin.z, spot.x, spot.z) : null;
+                Judge(found, test.Name + ": the area has no wall between two near points");
+                if (!found) yield break;
+            }
+            shooter.Translocate(origin, null);
             ammunition.Exactly(test.Powder, test.Powder, test.PaperCount);
             ItemSlot.IgnoreLock.Retain();
             ItemEntityWeapon weapon;
             try
             {
                 if (shooter.Body.SecondaryHand.HasItem) shooter.Body.SecondaryHand.RemoveItem(false);
-                weapon = Equip(shooter, test.Held == "Crossbow" ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid) : Firearm(test.Held));
+                weapon = Equip(shooter, test.Held == "Crossbow" ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid) :
+                    test.Held == "Longbow" ? PlainWeapon(WeaponCategory.Longbow) : Firearm(test.Held));
                 string held = test.By == "shot" ? NativeLightCrossbowGuid : NativeShortswordItem;
                 if (test.TurnBased || foe.Body.PrimaryHand.MaybeWeapon?.Blueprint.AssetGuid != held)
                 {
@@ -228,16 +260,35 @@ namespace KmgLoaderCompatHarness
                     foe.View.HandsEquipment.UpdateAll();
                     foe.View.HandsEquipment.ForceSwitch(true);
                 }
+                if (test.Off != null)
+                {
+                    var other = new ItemEntityWeapon(Firearm(test.Off));
+                    shooter.Body.SecondaryHand.InsertItem(other);
+                    SetRounds(other, true);
+                }
                 if (test.Sword) shooter.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem)));
             }
             finally { ItemSlot.IgnoreLock.Release(); }
-            bool firearm = test.Held != "Crossbow";
+            bool firearm = test.Held != "Crossbow" && test.Held != "Longbow";
             if (firearm) SetRounds(weapon, test.Loaded);
+            if (test.State == "broken") SetLoadedState(weapon, "Broken", 1);
+            if (test.State == "dragon") LoadDragonsBreath(weapon);
+
             if (test.Wrecked) SetState(weapon, WreckedState());
             added.Add(Give(shooter, WeaponFocusParametrized, test.Focus));
             if (test.Improved) added.Add(shooter.Descriptor.AddFact(WildFeat("improved_snap_shot")));
             if (test.Greater) added.Add(shooter.Descriptor.AddFact(WildFeat("greater_snap_shot")));
             if (test.Rapid) added.Add(AddFeat(shooter, RapidReloadPistolChoice));
+            if (test.Twirl)
+            {
+                added.Add(AddFeat(shooter, GunTwirlingFeat));
+                added.Add(AddFeat(shooter, ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(FallbackQuickDraw) != null ? FallbackQuickDraw : ProviderQuickDraw));
+            }
+            if (test.Lightning)
+            {
+                shooter.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
+                added.Add(shooter.Descriptor.Progression.Features.AddFeature((BlueprintFeature)Member(Member(ProductStatic(Bootstrap, "GunslingerClass"), "LightningReload"), "Feature")));
+            }
             if (test.Reflexes) added.Add(shooter.Descriptor.AddFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(CombatReflexesFeat)));
             PaperMode(shooter, test.Paper);
             if (test.Auto) AutoUseReload(shooter); else shooter.AutoUseAbility = null;
@@ -257,15 +308,27 @@ namespace KmgLoaderCompatHarness
             shooter.CombatState.AttackOfOpportunityCount = test.Reflexes ? 3 : 1;
             shooter.CombatState.Cooldown.AttackOfOpportunity = 0f;
             foe.CombatState.AttackOfOpportunityCount = 5;
-            foe.Translocate(from + along * (float)test.Meters, null);
+            if (test.Group == "infused") foreach (object wait in PrepareInfusion(test, shooter, weapon, ammunition, row)) yield return wait;
+            if (test.Miss)
+            {
+                ModifiableValue.Modifier armour = foe.Stats.AC.AddModifier(300, (GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
+                repairReleases.Add(() => armour.Remove());
+                missing = armour;
+            }
+            foe.Translocate(spot, null);
+            var ledger = new ReactionLedger { Reactor = shooter, Foe = foe };
+            IDisposable listening = EventBus.Subscribe(ledger);
             repairWatch.Clear();
             answers.Count = 0;
-            if (firearm) { QueueNatural(15); if (test.Twice) QueueNatural(15); }
+            if (firearm) { QueueNatural(test.Natural); if (test.Twice) QueueNatural(test.Natural); }
             // Threat alone, asked for a while, must change nothing.
             JObject counts = ammunition.Counts();
             JToken before = Rounds(weapon);
+            int uses = test.Group == "infused" ? Uses(shooter) : 0;
+            long discharges = test.Group == "infused" ? LiveDischarges() : 0;
             yield return SnapWait(test, 0.5);
             row["threatens"] = shooter.IsEngage(foe);
+            Judge(!test.NoThreat || !(bool)row["threatens"], test.Name + ": it threatens");
             Expect(JToken.DeepEquals(counts, ammunition.Counts()) && JToken.DeepEquals(before, Rounds(weapon)) && repairWatch.Attacks.Count == 0,
                 test.Name + ": asking about threat changed something");
             if (!test.TurnBased)
@@ -292,9 +355,33 @@ namespace KmgLoaderCompatHarness
             float standard = shooter.CombatState.Cooldown.StandardAction, move = shooter.CombatState.Cooldown.MoveAction;
             Vector3 stood = shooter.Position;
             int spent = 0;
+            ItemEntityWeapon replacement = null;
             for (int provocation = 0; provocation < (test.Twice ? 2 : 1); provocation++)
             {
-                if (test.By == "shot")
+                if (test.By == "direct" || test.By == "forced-moved" || test.By == "wall")
+                {
+                    if (test.Stage == "before") Meddle(test, shooter, foe, out replacement);
+                    if (test.By == "forced-moved")
+                    {
+                        // The game checks its threat when the attack is asked for; the foe is gone when it is made.
+                        Game.Instance.CombatEngagementController.ForceAttackOfOpportunity(shooter, foe);
+                        foe.Translocate(from + along * 12f, null);
+                    }
+                    else row["accepted"] = shooter.CombatState.AttackOfOpportunity(foe, false);
+                    UnitAttackOfOpportunity order = shooter.Commands.Raw.OfType<UnitAttackOfOpportunity>().LastOrDefault(value => !value.IsFinished);
+                    row["ordered"] = order != null;
+                    if (order != null && test.Meddle != null)
+                    {
+                        MethodInfo waiting = Product("KingmakerGunslinger.Compatibility.CotwFirearmSnapShot").GetMethod("Waiting", Any);
+                        Func<bool> reached = () => test.Stage == "ordered" || test.Stage == "answer" && (bool)waiting.Invoke(null, new object[] { shooter }) ||
+                            test.Stage == "loaded" && (int)Loaded(weapon) > 0 && !order.IsActed;
+                        if (!reached()) yield return Until(test.Name + " " + test.Stage, () => reached() || order.IsFinished, 15);
+                        row["reachedStage"] = !order.IsFinished && !order.IsActed && reached();
+                        Judge((bool)row["reachedStage"], test.Name + ": the change came too late");
+                        Meddle(test, shooter, foe, out replacement);
+                    }
+                }
+                else if (test.By == "shot")
                 {
                     var attack = new UnitAttack(shooter) { IsSingleAttack = true };
                     attack.IgnoreCooldown(null);
@@ -340,7 +427,11 @@ namespace KmgLoaderCompatHarness
             }
             spent = budget - shooter.CombatState.AttackOfOpportunityCount;
             CancelNatural();
+            EventBus.Unsubscribe(ledger);
+            if (missing != null) missing.Remove();
             JObject after = ammunition.Counts();
+            row["shots"] = ledger.Rows;
+            row["rolls"] = repairWatch.Rolls.DeepClone();
             row["attacks"] = repairWatch.Attacks.DeepClone();
             row["damage"] = repairWatch.Damage.DeepClone();
             row["spent"] = spent;
@@ -353,11 +444,29 @@ namespace KmgLoaderCompatHarness
             row["unfinished"] = shooter.Commands.Raw.Count(value => value != null && !value.IsFinished);
             int reloads = (int)counts["paperCartridges"] - (int)after["paperCartridges"];
             row["reloads"] = reloads;
-            Judge(repairWatch.Attacks.Count == test.Shots && reloads == test.Reloads && (int)after["blackPowder"] == (int)counts["blackPowder"] &&
+            Judge(repairWatch.Attacks.Count == test.Shots && reloads == test.Reloads && (int)counts["blackPowder"] - (int)after["blackPowder"] == test.Loose && (int)counts["leadBalls"] - (int)after["leadBalls"] == test.Loose &&
                 spent == test.Spent && answers.Count == test.Answers, test.Name + ": shots " + repairWatch.Attacks.Count + "/" + test.Shots + ", reloads " +
                 reloads + "/" + test.Reloads + ", opportunities " + spent + "/" + test.Spent + ", answers " + answers.Count + "/" + test.Answers);
-            Judge((int)row["unfinished"] == 0 && (double)row["moved"] < 0.1 && (float)row["standardAction"] <= 0f && (float)row["moveAction"] <= 0f,
+            // Handling a weapon in the middle of a case costs its own action; that is the case's doing, not the reaction's.
+            Judge((int)row["unfinished"] == 0 && (double)row["moved"] < 0.1 && (test.Meddle != null || (float)row["standardAction"] <= 0f && (float)row["moveAction"] <= 0f),
                 test.Name + ": an order, movement or action was left behind");
+            // Every shot is a completed attack roll with the exact item held at the provocation, at the exact foe that provoked.
+            ItemEntityWeapon exact = test.Sword ? shooter.Body.SecondaryHand.MaybeWeapon : weapon;
+            Judge(ledger.Shots.Count == test.Shots && ledger.Shots.All(value => ReferenceEquals(value.Weapon, exact) && ReferenceEquals(value.Target, foe) && value.AttackRoll != null) &&
+                repairWatch.Rolls.Count == test.Shots, test.Name + ": the completed rolls are not exactly the reaction shots: " + ledger.Rows.ToString(Newtonsoft.Json.Formatting.None));
+            if (test.Miss || test.Natural == 1) Judge(ledger.Shots.All(value => !value.AttackRoll.IsHit) && repairWatch.Damage.Count == 0, test.Name + ": the shot did not miss");
+            if (firearm)
+            {
+                JObject state = FullState(weapon);
+                row["state"] = state;
+                // Rounds are conserved: what was loaded, plus what went in, less what was fired.
+                int left = (int)before + test.Reloads + test.Loose - (test.Sword ? 0 : test.Shots);
+                Judge((int)state["loadedRounds"] == left && (test.After == null || (string)state["condition"] == test.After), test.Name + ": the firearm was left " + state.ToString(Newtonsoft.Json.Formatting.None));
+            }
+            if (replacement != null) Judge((int)Loaded(replacement) == 1, test.Name + ": the other pistol was fired");
+            if (test.Off != null) Judge((int)Loaded(shooter.Body.SecondaryHand.MaybeWeapon) == 1, test.Name + ": the other hand's pistol was used");
+            if (test.Group == "infused") JudgeInfusion(test, shooter, weapon, uses, discharges, row);
+            Unmeddle(test, shooter, foe);
             string expected = test.Sword ? NativeShortswordName() : weapon.Blueprint.name;
             Judge(repairWatch.Attacks.All(value => (string)value["weapon"] == expected && (string)value["target"] == foe.UniqueId), test.Name + ": another weapon or target was used");
             if (test.Deadeye) foreach (var live in LiveDeadeye(shooter, Blueprint<Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff>("buff"))) live.Remove();
@@ -413,31 +522,63 @@ namespace KmgLoaderCompatHarness
             shooter.Memory.Add(foe).Visible = true;
             foe.Memory.Add(shooter).Visible = true;
             yield return GameSeconds(1.2);
-            foreach (UnitEntityData unit in new[] { shooter, foe })
-            {
-                unit.CombatState.AttackOfOpportunityCount = 3;
-                unit.CombatState.Cooldown.AttackOfOpportunity = 0f;
-            }
-            var mine = new RollCounter { Attacker = shooter, Target = foe };
-            var theirs = new RollCounter { Attacker = foe, Target = shooter };
-            repairReleases.Add(EventBus.Subscribe(mine).Dispose);
-            repairReleases.Add(EventBus.Subscribe(theirs).Dispose);
-            for (int index = 0; index < 8; index++) QueueNatural(15);
-            row["threat"] = new JArray(shooter.IsEngage(foe), foe.IsEngage(shooter));
-            Game.Instance.CombatEngagementController.ProvokeAttackOfOpportunity(foe);
-            double started = Now();
+            var ledger = new ReactionLedger { Reactor = shooter, Foe = foe, Both = true };
+            repairReleases.Add(EventBus.Subscribe(ledger).Dispose);
+            ItemEntityWeapon mine = shooter.Body.PrimaryHand.MaybeWeapon, theirs = foe.Body.PrimaryHand.MaybeWeapon;
             Func<bool> quiet = () => new[] { shooter, foe }.All(unit => !unit.Commands.Raw.Any(value => value is UnitAttackOfOpportunity && !value.IsFinished));
-            yield return GameSeconds(1.0);
-            yield return Until("opposed reactions", () => quiet() || Now() > started + 35, 60);
-            yield return GameSeconds(2.0);
-            CancelNatural();
-            row["seconds"] = Math.Round(Now() - started, 1);
-            row["shots"] = new JArray(mine.Count, theirs.Count);
-            row["left"] = new JArray(shooter.CombatState.AttackOfOpportunityCount, foe.CombatState.AttackOfOpportunityCount);
-            row["quiet"] = quiet();
-            row["cartridges"] = ammunition.Counts();
-            Judge(quiet() && mine.Count >= 1 && mine.Count <= 3 && theirs.Count <= 3 && (double)row["seconds"] < 30,
-                "two Snap Shot users: " + row.ToString(Newtonsoft.Json.Formatting.None));
+            // name, who provokes, paper cartridges, completed shots in order, cartridges spent
+            var stages = new[]
+            {
+                new { Name = "reload-answered", Provokes = foe, Loaded = true, Paper = 20, Expected = "foe,shooter", Spent = 1 },
+                new { Name = "empty-foe-party-cartridges", Provokes = shooter, Loaded = false, Paper = 20, Expected = "", Spent = 0 },
+                new { Name = "empty-foe-no-cartridges", Provokes = shooter, Loaded = false, Paper = 0, Expected = "", Spent = 0 },
+                new { Name = "loaded-foe", Provokes = shooter, Loaded = true, Paper = 20, Expected = "foe", Spent = 0 }
+            };
+            foreach (var stage in stages)
+            {
+                var part = new JObject();
+                row[stage.Name] = part;
+                SetRounds(mine, false);
+                SetRounds(theirs, stage.Loaded);
+                ammunition.Exactly(20, 20, stage.Paper);
+                foreach (UnitEntityData unit in new[] { shooter, foe })
+                {
+                    unit.CombatState.AttackOfOpportunityCount = 3;
+                    unit.CombatState.Cooldown.AttackOfOpportunity = 0f;
+                    unit.CombatState.Cooldown.StandardAction = unit.CombatState.Cooldown.MoveAction = 0f;
+                }
+                yield return GameSeconds(0.6);
+                ledger.Rows = new JArray();
+                ledger.Shots.Clear();
+                QueueNatural(15);
+                QueueNatural(15);
+                part["threat"] = new JArray(shooter.IsEngage(foe), foe.IsEngage(shooter));
+                Game.Instance.CombatEngagementController.ProvokeAttackOfOpportunity(stage.Provokes);
+                double started = Now();
+                yield return GameSeconds(1.0);
+                yield return Until("opposed reactions", () => quiet() || Now() > started + 35, 60);
+                yield return GameSeconds(2.0);
+                CancelNatural();
+                JObject after = ammunition.Counts();
+                part["seconds"] = Math.Round(Now() - started, 1);
+                part["shots"] = ledger.Rows;
+                part["left"] = new JArray(shooter.CombatState.AttackOfOpportunityCount, foe.CombatState.AttackOfOpportunityCount);
+                part["quiet"] = quiet();
+                part["cartridges"] = after;
+                part["rounds"] = new JArray(Loaded(mine), Loaded(theirs));
+                string[] expected = stage.Expected.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                string[] made = ledger.Shots.Select(value => ReferenceEquals(value.Initiator, foe) ? "foe" : "shooter").ToArray();
+                bool each = ledger.Shots.All(value => value.AttackRoll != null && ReferenceEquals(value.Weapon, ReferenceEquals(value.Initiator, foe) ? theirs : mine) &&
+                    ReferenceEquals(value.Target, ReferenceEquals(value.Initiator, foe) ? shooter : foe));
+                // One provocation gives exactly these shots, each from its own user's budget and chamber: one more or one less fails.
+                Judge(quiet() && each && made.SequenceEqual(expected) &&
+                    shooter.CombatState.AttackOfOpportunityCount == 3 - expected.Count(value => value == "shooter") &&
+                    foe.CombatState.AttackOfOpportunityCount == 3 - expected.Count(value => value == "foe") &&
+                    (int)after["paperCartridges"] == stage.Paper - stage.Spent && (int)after["blackPowder"] == 20 && (int)after["leadBalls"] == 20 &&
+                    (int)Loaded(mine) == 0 && (int)Loaded(theirs) == (stage.Loaded && !expected.Contains("foe") ? 1 : 0) &&
+                    new[] { shooter, foe }.All(unit => unit.CombatState.Cooldown.StandardAction <= 0f && unit.CombatState.Cooldown.MoveAction <= 0f),
+                    "two Snap Shot users, " + stage.Name + ": " + part.ToString(Newtonsoft.Json.Formatting.None));
+            }
             ReleaseWitness(shooter, foe);
         }
     }

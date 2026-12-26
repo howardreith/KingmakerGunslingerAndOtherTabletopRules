@@ -15,6 +15,7 @@ using Kingmaker.Enums;
 using Kingmaker.Items;
 using Kingmaker.Items.Slots;
 using Kingmaker.PubSubSystem;
+using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.RuleSystem.Rules.Damage;
 using Kingmaker.UI.Selection;
@@ -185,6 +186,40 @@ namespace KmgLoaderCompatHarness
                 yield return null;
             }
 
+            // Weapon Focus alone never opens it, and a character who may use only one-handed firearms is offered no other.
+            foreach (string owned in weapons)
+            {
+                Feature focus = Give(student, WeaponFocusParametrized, owned);
+                LevelUpController controller = OpenLevel(student, fighter);
+                JObject row;
+                try { row = OfferedChoices(controller, PointBlankMasterGuid, weapons); }
+                finally { controller.Cancel(); }
+                prerequisites["focus-only-" + owned] = row;
+                student.Descriptor.RemoveFact(focus);
+                Judge(row.Properties().All(selection => (bool?)selection.Value["feat"] != true && weapons.All(weapon => (string)selection.Value[weapon] != "selectable")),
+                    "Weapon Focus (" + owned + ") alone opens Point-Blank Master");
+                yield return null;
+            }
+            UnitEntityData limited = SpawnFriendly("OneHandedOnly", Near(-5f, 0f));
+            limited.IsBrainActive = false;
+            Level(limited, fighter, null, 5);
+            limited.Descriptor.AddFact((BlueprintFeature)Member(ProductStatic(Bootstrap, "ScopedFirearmProficiencies"), "OneHanded"));
+            foreach (string owned in new[] { "Pistol", "Musket" })
+            {
+                Feature focus = Give(limited, WeaponFocusParametrized, owned), specialization = Give(limited, WeaponSpecializationGuid, owned);
+                LevelUpController controller = OpenLevel(limited, fighter);
+                JObject row;
+                try { row = OfferedChoices(controller, PointBlankMasterGuid, weapons); }
+                finally { controller.Cancel(); }
+                prerequisites["one-handed-proficiency-" + owned] = row;
+                limited.Descriptor.RemoveFact(specialization);
+                limited.Descriptor.RemoveFact(focus);
+                Judge(row.HasValues && row.Properties().All(selection => ((string)selection.Value["Pistol"] == "selectable") == (owned == "Pistol") &&
+                    (string)selection.Value["Musket"] != "selectable" && (string)selection.Value["Blunderbuss"] != "selectable"),
+                    "one-handed proficiency and " + owned + " Specialization: " + row.ToString(Newtonsoft.Json.Formatting.None));
+                yield return null;
+            }
+
             // Gunslinger 1, Fighter 4. Both feats in one level-up: a firearm must be treated as the game treats a crossbow.
             // Then the reported build, already specialized: the pick is first looked at, then taken.
             UnitEntityData builder = Gunslinger("Builder", Near(-3f, 2f), 1, 14);
@@ -205,7 +240,22 @@ namespace KmgLoaderCompatHarness
                 controller.Cancel();
                 yield return null;
             }
-            Judge((bool)build["sameLevel-Pistol"]["taken"] == (bool)build["sameLevel-LightCrossbow"]["taken"], "a pistol's same-level pick differs from a crossbow's: " + build.ToString(Newtonsoft.Json.Formatting.None));
+            Judge((bool)build["sameLevel-Pistol"]["taken"] && (bool)build["sameLevel-Pistol"]["preview"] && (bool)build["sameLevel-LightCrossbow"]["taken"], "a pistol's same-level pick differs from a crossbow's: " + build.ToString(Newtonsoft.Json.Formatting.None));
+            foreach (string weapon in new[] { "Musket", "Blunderbuss", "LightCrossbow" })
+            {
+                Feature focus = weapon == "LightCrossbow" ? null : Give(builder, WeaponFocusParametrized, weapon), specialization = Give(builder, WeaponSpecializationGuid, weapon);
+                LevelUpController controller = OpenLevel(builder, fighter);
+                var route = new JArray();
+                bool taken = PickFeat(controller, Root(PointBlankMasterGuid), weapon, route) != null;
+                var row = new JObject { ["route"] = route, ["taken"] = taken, ["preview"] = Has(controller.Preview, PointBlankMasterGuid, weapon) };
+                build["cancelled-" + weapon] = row;
+                controller.Cancel();
+                row["ownedAfterCancel"] = Has(builder.Descriptor, PointBlankMasterGuid, weapon);
+                builder.Descriptor.RemoveFact(specialization);
+                if (focus != null) builder.Descriptor.RemoveFact(focus);
+                Judge(taken && (bool)row["preview"] && !(bool)row["ownedAfterCancel"], weapon + ", previewed and cancelled: " + row.ToString(Newtonsoft.Json.Formatting.None));
+                yield return null;
+            }
             Give(builder, WeaponSpecializationGuid, "Pistol");
             foreach (string pass in new[] { "cancelled", "taken" })
             {
@@ -249,6 +299,11 @@ namespace KmgLoaderCompatHarness
                 new { Name = "crossbow-untrained", Held = "Crossbow", Master = (string)null, Provokes = 1 },
                 new { Name = "crossbow-mastered", Held = "Crossbow", Master = "LightCrossbow", Provokes = 0 },
                 new { Name = "crossbow-pistol-mastered", Held = "Crossbow", Master = "Pistol", Provokes = 1 },
+                new { Name = "scatter-untrained", Held = "Scatter", Master = (string)null, Provokes = 1 },
+                new { Name = "scatter-mastered", Held = "Scatter", Master = "Blunderbuss", Provokes = 0 },
+                // One full attack with an empty pistol: its own free reload provokes, whatever is mastered; the shot only without it.
+                new { Name = "free-reload-untrained", Held = "FreeReload", Master = (string)null, Provokes = 2 },
+                new { Name = "free-reload-mastered", Held = "FreeReload", Master = "Pistol", Provokes = 1 },
                 new { Name = "pistol-mastered-reload", Held = "Reload", Master = "Pistol", Provokes = 1 }
             };
             UnitEntityData actor = Gunslinger("PointBlank", from, 1, 20);
@@ -277,25 +332,30 @@ namespace KmgLoaderCompatHarness
             {
                 // The unfixed build has no such choice to give.
                 if (Id("product") == "baseline" && test.Master != null && test.Master != "LightCrossbow") continue;
-                bool reload = test.Held == "Reload", offHand = test.Held == "OffHand", crossbow = test.Held == "Crossbow";
+                bool scatter = test.Held == "Scatter", free = test.Held == "FreeReload", reload = test.Held == "Reload", offHand = test.Held == "OffHand", crossbow = test.Held == "Crossbow";
                 ItemSlot.IgnoreLock.Retain();
                 ItemEntityWeapon weapon;
                 try
                 {
                     weapon = Equip(actor, crossbow ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid)
-                        : offHand ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem) : Firearm(reload ? "Pistol" : test.Held));
+                        : offHand ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem) : Firearm(reload || free ? "Pistol" : scatter ? "Blunderbuss" : test.Held));
                     if (actor.Body.SecondaryHand.HasItem) actor.Body.SecondaryHand.RemoveItem(false);
                     if (offHand) actor.Body.SecondaryHand.InsertItem(weapon = new ItemEntityWeapon(Firearm("Pistol")));
                 }
                 finally { ItemSlot.IgnoreLock.Release(); }
-                if (!crossbow) SetRounds(weapon, !reload);
+                if (!crossbow) SetRounds(weapon, !reload && !free);
+                Feature rapid = free ? AddFeat(actor, RapidReloadPistolChoice) : null;
+                PaperMode(actor, free);
+                if (free) { ammunition.Exactly(20, 20, 5); AutoUseReload(actor); } else actor.AutoUseAbility = null;
                 Feature feature = test.Master == null ? null : Give(actor, PointBlankMasterGuid, test.Master);
                 actor.View.HandsEquipment.UpdateAll();
                 actor.View.HandsEquipment.ForceSwitch(true);
                 yield return GameSeconds(1.2);
                 var row = new JObject { ["held"] = weapon.Blueprint.name };
                 shots[test.Name] = row;
-                foe.CombatState.AttackOfOpportunityCount = 1;
+                // More than any case may use, so that a second provocation is seen and not merely unpaid.
+                const int budget = 4;
+                foe.CombatState.AttackOfOpportunityCount = budget;
                 counter.Count = 0;
                 repairWatch.Clear();
                 actor.Commands.InterruptAll(true);
@@ -310,26 +370,43 @@ namespace KmgLoaderCompatHarness
                     row["reloadOpportunities"] = counter.Count;
                     row["loadedAfter"] = Loaded(weapon);
                     // The shot that follows the same reload stays quiet.
-                    foe.CombatState.AttackOfOpportunityCount = 1;
+                    row["reloadBudget"] = budget - foe.CombatState.AttackOfOpportunityCount;
+                    foe.CombatState.AttackOfOpportunityCount = budget;
                     counter.Count = 0;
                 }
                 row["ableToAct"] = actor.Descriptor.State.CanAct && actor.CombatState.CanActInCombat;
                 if (!crossbow) QueueNatural(15);
-                var attack = new UnitAttack(foe) { IsSingleAttack = !offHand };
-                attack.IgnoreCooldown(null);
-                actor.Commands.Run(attack);
                 started = Now();
-                yield return Until(test.Name, () => attack.IsFinished || Now() > started + 6, 30);
+                if (scatter)
+                {
+                    var cone = (BlueprintAbility)ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("3bf6d00c24d94d32a69c1f700a6eeb36");
+                    if (actor.Descriptor.Abilities.GetAbility(cone) == null) actor.Descriptor.AddFact(cone);
+                    UnitUseAbility fire = Use(actor, cone, foe, row);
+                    yield return Until(test.Name, () => fire.IsFinished || Now() > started + 6, 30);
+                    row["result"] = fire.Result.ToString();
+                }
+                else
+                {
+                    var attack = new UnitAttack(foe) { IsSingleAttack = !offHand && !free, ForceFullAttack = free };
+                    attack.IgnoreCooldown(null);
+                    actor.Commands.Run(attack);
+                    yield return Until(test.Name, () => attack.IsFinished || Now() > started + (free ? 12 : 6), 30);
+                    row["result"] = attack.Result.ToString();
+                }
                 yield return GameSeconds(1.0);
                 CancelNatural();
-                row["result"] = attack.Result.ToString();
+                row["budgetSpent"] = budget - foe.CombatState.AttackOfOpportunityCount;
+                if (rapid != null) actor.Descriptor.RemoveFact(rapid);
+                PaperMode(actor, false);
                 row["attacks"] = repairWatch.Attacks;
                 row["opportunities"] = counter.Count;
                 if (feature != null) actor.Descriptor.RemoveFact(feature);
                 int fired = repairWatch.Attacks.Count(entry => (string)entry["weapon"] == weapon.Blueprint.name);
                 row["shotsFired"] = fired;
-                Judge(fired == 1, test.Name + ": " + fired + " shots");
-                if (reload) Judge((int)row["reloadOpportunities"] == 1 && counter.Count == 0, test.Name + ": the reload provoked " + row["reloadOpportunities"] + " and the shot " + counter.Count);
+                row["roundsAfter"] = crossbow ? null : Loaded(weapon);
+                Judge(scatter ? (int)row["roundsAfter"] == 0 : fired == 1, test.Name + ": " + fired + " shots, " + row["roundsAfter"] + " rounds left");
+                Judge((int)row["budgetSpent"] == counter.Count, test.Name + ": the foe paid " + row["budgetSpent"] + " for " + counter.Count + " attacks");
+                if (reload) Judge((int)row["reloadOpportunities"] == 1 && (int)row["reloadBudget"] == 1 && counter.Count == 0, test.Name + ": the reload provoked " + row["reloadOpportunities"] + " and the shot " + counter.Count);
                 else Judge(counter.Count == test.Provokes, test.Name + ": provoked " + counter.Count + ", expected " + test.Provokes);
             }
             Game.Instance.IsPaused = true;
@@ -345,12 +422,33 @@ namespace KmgLoaderCompatHarness
             UnitEntityData master = PersistentWitness(Near(-3f, 0f));
             master.IsBrainActive = false;
             master.Descriptor.CustomName = SavedMaster;
+            // Every feat is picked in the level-up screen's own controller; nothing is given.
             Level(master, Blueprint<BlueprintCharacterClass>("class"), null, 1);
-            foreach (string root in new[] { WeaponFocusParametrized, WeaponSpecializationGuid, PointBlankMasterGuid }) Give(master, root, "Pistol");
+            var fighter = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(FighterClassGuid);
+            var levels = new JArray();
+            Record["levels"] = levels;
+            for (int level = 1; level <= 4; level++)
+            {
+                LevelUpController controller = OpenLevel(master, fighter);
+                var route = new JArray();
+                if (level == 1) PickFeat(controller, Root(WeaponFocusParametrized), "Pistol", route);
+                if (level == 4)
+                {
+                    PickFeat(controller, Root(WeaponSpecializationGuid), "Pistol", route);
+                    PickFeat(controller, Root(PointBlankMasterGuid), "Pistol", route);
+                }
+                levels.Add(route);
+                CommitLevel(controller, master);
+            }
             Record["owned"] = Has(master.Descriptor, PointBlankMasterGuid, "Pistol");
-            Judge((bool)Record["owned"], "the feat was not given");
+            Record["parameter"] = MasterParameter(master);
+            Judge((bool)Record["owned"] && Has(master.Descriptor, WeaponFocusParametrized, "Pistol") && Has(master.Descriptor, WeaponSpecializationGuid, "Pistol"),
+                "the level-up controller did not give the three feats: " + levels.ToString(Newtonsoft.Json.Formatting.None));
             yield return null;
         }
+
+        private static JArray MasterParameter(UnitEntityData unit) => new JArray(unit.Descriptor.Progression.Features.Enumerable
+            .Where(value => value.Blueprint.AssetGuid == PointBlankMasterGuid).Select(value => value.Param?.Blueprint == null ? "none" : value.Param.Blueprint.AssetGuid + "|" + value.Param.Blueprint.name));
 
         private IEnumerator<object> FollowUpMasterLoaded()
         {
@@ -358,6 +456,7 @@ namespace KmgLoaderCompatHarness
             UnitEntityData master = NamedUnit(SavedMaster);
             if (master == null) { findings.Add("the saved character was not found"); yield break; }
             Record["owned"] = Has(master.Descriptor, PointBlankMasterGuid, "Pistol");
+            Record["parameter"] = MasterParameter(master);
             Record["ownsMusket"] = Has(master.Descriptor, PointBlankMasterGuid, "Musket");
             Judge((bool)Record["owned"] && !(bool)Record["ownsMusket"], "the pick changed in the save");
             var silenced = SilenceOthers();
@@ -439,6 +538,16 @@ namespace KmgLoaderCompatHarness
             }
             Judge((bool)gates["studiedCombat"] && !(bool)gates["no-focus"] && !(bool)gates["pistol-focus-without-studied-combat"], "Ranged Study lost one of its other requirements");
 
+            // The Cryptid Scholar stays excluded, whatever it holds.
+            BlueprintArchetype cryptid = study.ComponentsArray.OfType<Kingmaker.Blueprints.Classes.Prerequisites.PrerequisiteNoArchetype>().Single().Archetype;
+            UnitEntityData scholar = SpawnFriendly("CryptidScholar", Near(-5f, 0f));
+            scholar.IsBrainActive = false;
+            Level(scholar, investigator, cryptid, 5);
+            if (!scholar.Descriptor.HasFact(combat)) scholar.Descriptor.AddFact(combat);
+            Give(scholar, WeaponFocusParametrized, "Pistol");
+            gates["cryptid-scholar"] = meets(scholar);
+            Judge(!(bool)gates["cryptid-scholar"], "a Cryptid Scholar may take Ranged Study");
+
             Give(student, WeaponFocusParametrized, "Pistol");
             var build = new JObject();
             Record["levelUp"] = build;
@@ -465,13 +574,16 @@ namespace KmgLoaderCompatHarness
             Record["shots"] = shots;
             var cases = new[]
             {
-                new { Name = "pistol-plain", Weapon = "Pistol", Feet = 15d, Studied = false },
-                new { Name = "pistol-studied-near", Weapon = "Pistol", Feet = 15d, Studied = true },
-                new { Name = "musket-studied-near", Weapon = "Musket", Feet = 20d, Studied = true },
-                new { Name = "musket-studied-far", Weapon = "Musket", Feet = 48d, Studied = true },
-                new { Name = "bow-plain", Weapon = "Longbow", Feet = 20d, Studied = false },
-                new { Name = "bow-studied-near", Weapon = "Longbow", Feet = 20d, Studied = true },
-                new { Name = "bow-studied-far", Weapon = "Longbow", Feet = 48d, Studied = true }
+                new { Name = "pistol-near-plain", Weapon = "Pistol", Feet = 20d, Studied = false },
+                new { Name = "pistol-near-studied", Weapon = "Pistol", Feet = 20d, Studied = true },
+                new { Name = "musket-near-plain", Weapon = "Musket", Feet = 20d, Studied = false },
+                new { Name = "musket-near-studied", Weapon = "Musket", Feet = 20d, Studied = true },
+                new { Name = "bow-near-plain", Weapon = "Longbow", Feet = 20d, Studied = false },
+                new { Name = "bow-near-studied", Weapon = "Longbow", Feet = 20d, Studied = true },
+                new { Name = "musket-far-plain", Weapon = "Musket", Feet = 48d, Studied = false },
+                new { Name = "musket-far-studied", Weapon = "Musket", Feet = 48d, Studied = true },
+                new { Name = "bow-far-plain", Weapon = "Longbow", Feet = 48d, Studied = false },
+                new { Name = "bow-far-studied", Weapon = "Longbow", Feet = 48d, Studied = true }
             };
             Game.Instance.IsPaused = false;
             WatchRepairs(student);
@@ -498,40 +610,60 @@ namespace KmgLoaderCompatHarness
                     .Select(buff => buff.Blueprint.name).ToArray();
                 row["marksBefore"] = new JArray(marks());
                 var stance = student.Descriptor.AddBuff(strike, student, null);
-                repairWatch.Clear();
-                // Damage and spent marks are compared, so a natural 1 is shot again.
-                for (int shot = 0; shot < 4 && repairWatch.Damage.Count == 0; shot++)
+                // The studied shot, then one more with the strike still switched on: the spent mark must not pay twice.
+                foreach (string shotName in test.Studied ? new[] { "first", "second" } : new[] { "first" })
                 {
                     repairWatch.Clear();
-                    if (!bow) { SetRounds(weapon, true); QueueNatural(15); }
-                    student.CombatState.Cooldown.StandardAction = student.CombatState.Cooldown.MoveAction = 0f;
-                    var attack = new UnitAttack(foe) { IsSingleAttack = true };
-                    attack.IgnoreCooldown(null);
-                    student.Commands.Run(attack);
-                    double started = Now();
-                    yield return Until(test.Name, () => attack.IsFinished || Now() > started + 6, 30);
-                    yield return GameSeconds(1.5);
+                    // Damage and spent marks are compared, so a natural 1 is shot again.
+                    for (int shot = 0; shot < 4 && repairWatch.Damage.Count == 0; shot++)
+                    {
+                        repairWatch.Clear();
+                        if (!bow) { SetRounds(weapon, true); QueueNatural(15); }
+                        student.CombatState.Cooldown.StandardAction = student.CombatState.Cooldown.MoveAction = 0f;
+                        var attack = new UnitAttack(foe) { IsSingleAttack = true };
+                        attack.IgnoreCooldown(null);
+                        student.Commands.Run(attack);
+                        double started = Now();
+                        yield return Until(test.Name, () => attack.IsFinished || Now() > started + 6, 30);
+                        yield return GameSeconds(1.5);
+                    }
+                    CancelNatural();
+                    row[shotName] = new JObject { ["rolls"] = repairWatch.Rolls, ["damage"] = repairWatch.Damage, ["marksAfter"] = new JArray(marks()) };
                 }
-                CancelNatural();
                 row["feet"] = Math.Round(student.DistanceTo(foe) * FeetPerMeter, 1);
-                row["rolls"] = repairWatch.Rolls;
-                row["damage"] = repairWatch.Damage;
-                row["marksAfter"] = new JArray(marks());
                 if (stance != null) stance.Remove();
                 student.Commands.InterruptAll(true);
                 RemoveWitness(foe);
                 yield return GameSeconds(3.0);
             }
-            Func<string, int> bonus = name => (int?)((JArray)shots[name]["rolls"]).FirstOrDefault()?["bonus"] ?? int.MinValue;
-            Func<string, int> packets = name => ((JArray)shots[name]["damage"]).Sum(value => ((JArray)value["packets"]).Count);
-            Func<string, bool> spent = name => shots[name]["marksBefore"].Any() && shots[name]["marksAfter"].Count() < shots[name]["marksBefore"].Count();
-            Judge(bonus("pistol-studied-near") > bonus("pistol-plain"), "a pistol gains no studied attack bonus");
-            Judge(bonus("pistol-studied-near") - bonus("pistol-plain") == bonus("bow-studied-near") - bonus("bow-plain"), "a pistol's studied bonus differs from a bow's");
-            Judge(packets("pistol-studied-near") > packets("pistol-plain") && packets("musket-studied-near") == packets("bow-studied-near") &&
-                packets("musket-studied-far") == packets("bow-studied-far"), "studied strike treats a firearm differently from a bow");
-            Judge(spent("pistol-studied-near") == spent("bow-studied-near") && spent("musket-studied-far") == spent("bow-studied-far"), "a firearm uses up studied combat differently from a bow");
-            Record["studiedStrikeSpent"] = new JObject { ["pistolNear"] = spent("pistol-studied-near"), ["bowNear"] = spent("bow-studied-near"),
-                ["musketFar"] = spent("musket-studied-far"), ["bowFar"] = spent("bow-studied-far") };
+            Func<string, string, int> bonus = (name, shot) => (int?)((JArray)shots[name][shot]["rolls"]).LastOrDefault()?["bonus"] ?? int.MinValue;
+            // The packets of one hit without what the dice showed: "PhysicalDamage:2d6+0".
+            Func<string, string, string[]> packets = (name, shot) => ((JArray)shots[name][shot]["damage"]).SelectMany(value => value["packets"].Select(packet => ((string)packet).Split('=')[0])).ToArray();
+            int half = student.Descriptor.Progression.GetClassLevel(investigator) / 2;
+            Record["halfInvestigatorLevel"] = half;
+            const string mark = "InvestigatorStudiedTargetBuff";
+            var measured = new JObject();
+            Record["measured"] = measured;
+            foreach (string pair in new[] { "pistol-near", "musket-near", "bow-near", "musket-far", "bow-far" })
+            {
+                string plain = pair + "-plain", studied = pair + "-studied";
+                string[] own = packets(plain, "first"), first = packets(studied, "first"), second = packets(studied, "second");
+                var row = new JObject
+                {
+                    ["feet"] = shots[studied]["feet"], ["plainAttack"] = bonus(plain, "first"), ["studiedAttack"] = bonus(studied, "first") - bonus(plain, "first"),
+                    ["secondAttack"] = bonus(studied, "second") - bonus(plain, "first"), ["plainDamage"] = new JArray(own), ["studiedDamage"] = new JArray(first), ["secondDamage"] = new JArray(second),
+                    ["markBefore"] = shots[studied]["marksBefore"].Count(value => (string)value == mark),
+                    ["markAfterFirst"] = shots[studied]["first"]["marksAfter"].Count(value => (string)value == mark), ["markAfterSecond"] = shots[studied]["second"]["marksAfter"].Count(value => (string)value == mark)
+                };
+                measured[pair] = row;
+                string text = pair + ": " + row.ToString(Newtonsoft.Json.Formatting.None);
+                // Exactly: + half the class level to hit, the weapon's own dice, that bonus once and one 2d6 strike, for one mark.
+                Judge((int)row["studiedAttack"] == half && own.Length == 1 && first.Length == 3 && first.Count(value => value == own[0]) == 1 &&
+                    first.Count(value => value == "PhysicalDamage:0+" + half) == 1 && first.Count(value => value == "PhysicalDamage:2d6+0") == 1 && (int)row["markBefore"] == 1 && (int)row["markAfterFirst"] == 0, "the studied shot is wrong, " + text);
+                Judge((int)row["secondAttack"] == 0 && second.SequenceEqual(own) && (int)row["markAfterSecond"] == 0, "the spent mark still counts, " + text);
+            }
+            // Beyond 30 feet Call of the Wild gives a bow the same bonuses. That is its own rule for every ranged weapon; it is only reported.
+            Record["sharedBeyondThirtyFeet"] = JToken.DeepEquals(measured["musket-far"]["studiedAttack"], measured["bow-far"]["studiedAttack"]) && (int)measured["bow-far"]["studiedAttack"] > 0;
             Game.Instance.IsPaused = true;
             Restore(silenced);
             RemoveSpawned();
@@ -584,14 +716,17 @@ namespace KmgLoaderCompatHarness
             var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
             object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
             var own = new Dictionary<string, BlueprintFeature> { ["ExplodingBullet"] = (BlueprintFeature)Member(set, "ExplodingBullet"),
-                ["FastOrdnance"] = (BlueprintFeature)Member(set, "FastOrdnance") };
+                ["FastOrdnance"] = (BlueprintFeature)Member(set, "FastOrdnance"), ["ChemicalStability"] = (BlueprintFeature)Member(set, "ChemicalStability") };
             foreach (DictionaryEntry entry in (IDictionary)Member(set, "ConversionFeatures")) own[(string)entry.Key] = (BlueprintFeature)entry.Value;
             var extra = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>(ExtraDiscoveryGuid);
             var ordinary = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>(NativeDiscoveryGuid);
             Record["installed"] = extra != null;
             Record["ordinaryOffers"] = new JObject(own.Select(pair => new JProperty(pair.Key, ordinary.AllFeatures.Count(value => ReferenceEquals(value, pair.Value)))));
-            if (extra == null) { Judge(Id("provider") == "absent", "Extra Discovery is not installed"); yield break; }
+            if (extra == null) { yield return null; Judge(Id("provider") == "absent", "Extra Discovery is not installed"); yield break; }
             Record["extraOffers"] = new JObject(own.Select(pair => new JProperty(pair.Key, extra.AllFeatures.Count(value => ReferenceEquals(value, pair.Value)))));
+            Record["extraFeatures"] = new JObject(own.Select(pair => new JProperty(pair.Key, extra.Features.Count(value => ReferenceEquals(value, pair.Value)))));
+            Judge(own.Count == 12 && ((JObject)Record["extraOffers"]).Properties().Concat(((JObject)Record["extraFeatures"]).Properties()).All(value => (int)value.Value == 1),
+                "Extra Discovery does not list each of the twelve discoveries once in both of its lists");
             Record["others"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintFeatureSelection>().Where(value => value != extra && value != ordinary &&
                 value.AllFeatures != null && own.Values.Any(value.AllFeatures.Contains)).Select(value => value.name));
             var gates = new JObject();
@@ -620,6 +755,19 @@ namespace KmgLoaderCompatHarness
                 Judge(!((JArray)row["nativeBombs"]).Any() && (int)row["repeated"] == 0, "level " + level + ": a replaced bomb or a repeated entry is listed");
                 yield return null;
             }
+            foreach (object wait in SameLevelDiscoveries(alchemist, archetype, own, ordinary, extra)) yield return wait;
+            foreach (BlueprintArchetype other in alchemist.Archetypes.Where(value => !ReferenceEquals(value, archetype)))
+            {
+                UnitEntityData plainArchetype = SpawnFriendly("Archetype", Near(-4f, -2f));
+                plainArchetype.IsBrainActive = false;
+                JObject row;
+                try { Level(plainArchetype, alchemist, other, 8); row = ExtraDiscoveryOffers(plainArchetype, alchemist, own, null); }
+                catch (Exception exception) { row = new JObject { ["fault"] = exception.Message }; }
+                if (Record["archetypes"] == null) Record["archetypes"] = new JObject();
+                Record["archetypes"][other.name] = row;
+                Judge(row["fault"] == null && (row["own"] == null || row["own"].Children<JProperty>().All(value => (string)value.Value != "selectable")), other.name + " is offered a Gun Chemist discovery: " + row.ToString(Newtonsoft.Json.Formatting.None));
+                yield return null;
+            }
             UnitEntityData bomber = SpawnFriendly("Bomber", Near(-4f, 2f));
             bomber.IsBrainActive = false;
             Level(bomber, alchemist, null, 8);
@@ -631,6 +779,79 @@ namespace KmgLoaderCompatHarness
             yield return GameSeconds(0.3);
             Game.Instance.IsPaused = true;
             RemoveSpawned();
+        }
+
+        /// <summary>
+        /// Fighter 1, then Gun Chemist: the general feat and the class's own Discovery come at the same levels, so both lists
+        /// are asked in one level-up. A discovery taken in one is refused in the other, then a different one is taken there.
+        /// </summary>
+        private IEnumerable<object> SameLevelDiscoveries(BlueprintCharacterClass alchemist, BlueprintArchetype archetype, Dictionary<string, BlueprintFeature> own,
+            BlueprintFeatureSelection ordinary, BlueprintFeatureSelection extra)
+        {
+            var rows = new JObject();
+            Record["sameLevel"] = rows;
+            UnitEntityData unit = SpawnFriendly("SameLevel", Near(5f, 2f));
+            unit.IsBrainActive = false;
+            unit.Descriptor.Stats.Intelligence.BaseValue = 18;
+            Level(unit, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(FighterClassGuid), null, 1);
+            LevelUpController first = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false, null, null, LevelUpState.CharBuildMode.LevelUp);
+            if (!first.SelectClass(alchemist, false) || !first.AddArchetype(archetype)) throw new InvalidOperationException("Gun Chemist was refused after Fighter 1");
+            first.ApplyClassMechanics();
+            CommitLevel(first, unit);
+            // level reached, discovery taken with the feat, discovery taken with the class feature
+            var takes = new Dictionary<int, string[]> { [4] = new[] { "explosive-bomb", null }, [8] = new[] { "force-bomb", "FastOrdnance" } };
+            foreach (int level in new[] { 2, 4, 6, 8, 10, 12 })
+            {
+                while (unit.Descriptor.Progression.GetClassLevel(alchemist) < level - 1) CommitLevel(OpenLevel(unit, alchemist), unit);
+                int pool = Uses(unit);
+                LevelUpController controller = OpenLevel(unit, alchemist);
+                var row = new JObject();
+                rows["level-" + level] = row;
+                bool committed = false;
+                try
+                {
+                    var route = new JArray();
+                    row["route"] = route;
+                    FeatureSelectionState feat = PickFeat(controller, extra, null, route)?.Next;
+                    FeatureSelectionState classSlot = controller.State.Selections.FirstOrDefault(value => ReferenceEquals(value.Selection, ordinary) && !value.Selected);
+                    row["both"] = feat != null && classSlot != null;
+                    if (!(bool)row["both"]) { Judge(false, "level " + level + ": the feat and the class discovery are not both open"); continue; }
+                    Func<FeatureSelectionState, JObject> offers = slot => new JObject(own.Select(pair =>
+                    {
+                        IFeatureSelectionItem[] listed = slot.Selection.ExtractSelectionItems(controller.Unit, controller.Preview).Where(item => ReferenceEquals(item.Feature, pair.Value)).ToArray();
+                        return new JProperty(pair.Key, listed.Length != 1 ? listed.Length + " entries" : slot.Selection.CanSelect(controller.Preview, controller.State, slot, listed[0]) ? "selectable" : "refused");
+                    }));
+                    JObject byFeat = offers(feat), byClass = offers(classSlot);
+                    row["feat"] = byFeat;
+                    row["class"] = byClass;
+                    Judge(JToken.DeepEquals(byFeat, byClass), "level " + level + ": the feat and the class feature offer different discoveries");
+                    Judge(((string)byFeat["FastOrdnance"] == "selectable") == (level >= 8) && (level > 8 || ((string)byFeat["force-bomb"] == "selectable") == (level == 8)),
+                        "level " + level + ": a discovery opens at the wrong level");
+                    if (level < 12) Judge((string)byFeat["cursed-bomb"] == "refused", "Cursed is offered at level " + level);
+                    if (level == 12) Judge((string)byFeat["cursed-bomb"] == "selectable", "Cursed is refused at level 12");
+                    if (level < 6) Judge((string)byFeat["dispelling-bomb"] == "refused", "Dispelling is offered at level " + level);
+                    if (level == 6) Judge((string)byFeat["dispelling-bomb"] == "selectable", "Dispelling is refused at level 6");
+                    if (!takes.TryGetValue(level, out string[] take)) continue;
+                    Func<FeatureSelectionState, string, bool> pick = (slot, name) => controller.SelectFeature(slot, slot.Selection.ExtractSelectionItems(controller.Unit, controller.Preview)
+                        .First(item => ReferenceEquals(item.Feature, own[name])));
+                    row["takenByFeat"] = take[0] + "=" + pick(feat, take[0]);
+                    classSlot = controller.State.Selections.First(value => ReferenceEquals(value.Selection, ordinary) && !value.Selected);
+                    row["sameAgain"] = offers(classSlot)[take[0]];
+                    if (take[1] != null) row["takenByClass"] = take[1] + "=" + pick(classSlot, take[1]);
+                    CommitLevel(controller, unit);
+                    committed = true;
+                    row["owned"] = unit.Descriptor.HasFact(own[take[0]]) && (take[1] == null || unit.Descriptor.HasFact(own[take[1]]));
+                    row["usesGained"] = Uses(unit) - pool;
+                    row["ranks"] = unit.Descriptor.Progression.Features.Enumerable.Count(value => ReferenceEquals(value.Blueprint, own[take[0]]));
+                    row["replacedGrants"] = new JArray(unit.Descriptor.Progression.Features.Enumerable.Where(value => ReplacedDiscoveryIds.Contains(value.Blueprint.AssetGuid)).Select(value => value.Blueprint.name));
+                    row["bombPools"] = new JArray(unit.Descriptor.Resources.PersistantResources.Where(value => value.Blueprint.name.IndexOf("Bomb", StringComparison.Ordinal) >= 0).Select(value => value.Blueprint.name));
+                    // The level itself is worth at most one use; a discovery adds none and brings no bomb pool.
+                    Judge((bool)row["owned"] && (string)row["sameAgain"] == "refused" && (int)row["ranks"] == 1 && !((JArray)row["replacedGrants"]).Any() && !((JArray)row["bombPools"]).Any() &&
+                        (int)row["usesGained"] >= 0 && (int)row["usesGained"] <= 1, "level " + level + ": " + row.ToString(Newtonsoft.Json.Formatting.None));
+                }
+                finally { if (!committed) controller.Cancel(); }
+                yield return null;
+            }
         }
 
         /// <summary>A save cannot be loaded with a character whose temporary blueprint is gone, so none is left in the area.</summary>
@@ -666,7 +887,9 @@ namespace KmgLoaderCompatHarness
             chemist.Descriptor.Resources.Restore((BlueprintAbilityResource)Member(set, "Resource"));
             Owned(chemist, (BlueprintActivatableAbility)((IDictionary)Member(set, "ConversionToggles"))[3]).IsOn = true;
             Toggle(chemist).IsOn = true;
+            int usesBefore = Uses(chemist);
             Record["reload"] = ProductReload(chemist, ammo.Powder, ammo.Ball);
+            int usesLoaded = Uses(chemist);
             UnitEntityData foe = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 5f);
             Game.Instance.IsPaused = false;
             yield return GameSeconds(0.4);
@@ -675,11 +898,46 @@ namespace KmgLoaderCompatHarness
             WatchRepairs(chemist);
             foreach (object wait in FireHeld(chemist, foe, shots, "loaded-force")) yield return wait;
             Record["packets"] = repairWatch.Damage;
-            Judge(repairWatch.Damage.ToString().Contains("ForceDamage"), "the round did not deal force damage after loading");
+            var cold = new JObject { ["usesBefore"] = usesBefore, ["usesAfterReload"] = usesLoaded, ["usesAfterShot"] = Uses(chemist), ["deliveries"] = shots["loaded-force"]["deliveriesDelta"],
+                ["forcePackets"] = repairWatch.Damage.SelectMany(value => value["packets"]).Count(value => ((string)value).StartsWith("ForceDamage:", StringComparison.Ordinal)) };
+            Record["afterLoad"] = cold;
+            Judge(usesBefore - usesLoaded == 1 && Uses(chemist) == usesLoaded && (long)cold["deliveries"] == 1 && (int)cold["forcePackets"] == 1,
+                "after loading, the conversion was not delivered and paid for exactly once: " + cold.ToString(Newtonsoft.Json.Formatting.None));
             Game.Instance.IsPaused = true;
         }
 
         // ---- 4: the ordnance damage lines ----
+
+        /// <summary>
+        /// Fixes what the ordnance dice show, through the game's own generator: a seed is searched whose next dice of that size
+        /// add up to the wanted number, and it is set as the mod starts to roll. The number is therefore known without the mod.
+        /// </summary>
+        private static class OrdnanceDice
+        {
+            private const string HarmonyId = "KmgLoaderCompatHarness.follow-up-ordnance-dice";
+            internal static int Sum, Rolled;
+
+            private static MethodInfo Target() => Product("KingmakerGunslinger.GunChemist.OrdnanceConversionRuntime").GetMethod("RollDice", Any);
+            internal static void Install() => Harmony12.HarmonyInstance.Create(HarmonyId).Patch(Target(),
+                new Harmony12.HarmonyMethod(typeof(OrdnanceDice).GetMethod("Before", Any)), null, null);
+            internal static void Remove() => Harmony12.HarmonyInstance.Create(HarmonyId).Unpatch(Target(), Harmony12.HarmonyPatchType.Prefix, HarmonyId);
+
+            private static void Before(object conversion, int dice)
+            {
+                if (Sum <= 0) return;
+                int sides = Convert.ToInt32(Member(conversion, "DieSides"));
+                for (int seed = 1; seed < 100000; seed++)
+                {
+                    UnityEngine.Random.InitState(seed);
+                    int sum = 0;
+                    for (int die = 0; die < dice; die++) sum += sides == 4 ? RulebookEvent.Dice.D4 : RulebookEvent.Dice.D6;
+                    if (sum != Sum) continue;
+                    UnityEngine.Random.InitState(seed);
+                    Rolled = sum;
+                    return;
+                }
+            }
+        }
 
         private sealed class DamageLines : IGlobalRulebookHandler<RuleDealDamage>
         {
@@ -691,7 +949,7 @@ namespace KmgLoaderCompatHarness
             {
                 if (!ReferenceEquals(evt.Initiator, Actor)) return;
                 var data = LocalizedTexts.Instance.GameLog.Damage.GetData(evt);
-                Rows.Add(new JObject { ["target"] = evt.Target.UniqueId, ["message"] = data?.Msg, ["detail"] = (data?.Tooltip as string)?.Replace("\r", ""),
+                Rows.Add(new JObject { ["target"] = evt.Target.UniqueId, ["weapon"] = evt.AttackRoll != null, ["message"] = data?.Msg, ["detail"] = (data?.Tooltip as string)?.Replace("\r", ""),
                     ["dealt"] = evt.Damage, ["hitPointsLost"] = hitPoints - evt.Target.HPLeft,
                     ["packets"] = new JArray(evt.ResultDamage.Select(value => new JObject { ["type"] = value.Source.GetType().Name, ["dice"] = value.Source.Dice.ToString(),
                         ["bonus"] = value.Source.Bonus, ["half"] = value.Source.Half, ["amount"] = value.ValueWithoutReduction, ["final"] = value.FinalValue })) });
@@ -751,17 +1009,26 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = false;
             var shots = new JObject();
             Record["shots"] = shots;
-            // name, conversion, Intelligence, ring, the target's fire defence
+            OrdnanceDice.Install();
+            repairReleases.Add(OrdnanceDice.Remove);
+            UnitEntityData borrower = Gunslinger("Borrower", from + Vector3.Cross((to - from).normalized, Vector3.up) * 1.5f, 1, 14);
+            borrower.IsBrainActive = false;
+            borrower.Stats.AdditionalAttackBonus.BaseValue = 100;
+            observer.Shooters.Add(borrower);
+            // name, conversion, Intelligence, ring, the target's fire defence, what the seven dice show, the shot's own roll
             var cases = new[]
             {
-                new { Name = "force-ring", Key = "force-bomb", Mind = 30, Ring = true, Defence = "none" },
-                new { Name = "fire-positive", Key = (string)null, Mind = 30, Ring = false, Defence = "none" },
-                new { Name = "fire-zero", Key = (string)null, Mind = 10, Ring = false, Defence = "none" },
-                new { Name = "fire-negative", Key = (string)null, Mind = 6, Ring = false, Defence = "none" },
-                new { Name = "fire-resisted", Key = (string)null, Mind = 30, Ring = false, Defence = "resist" },
-                new { Name = "fire-immune", Key = (string)null, Mind = 30, Ring = false, Defence = "immune" },
-                new { Name = "holy-neutral", Key = "holy-bomb", Mind = 30, Ring = false, Defence = "none" },
-                new { Name = "exploding-splash", Key = (string)null, Mind = 30, Ring = false, Defence = "none" }
+                new { Name = "force-no-ring", Key = "force-bomb", Mind = 30, Ring = false, Defence = "none", Dice = 19, Natural = 19 },
+                new { Name = "force-ring", Key = "force-bomb", Mind = 30, Ring = true, Defence = "none", Dice = 19, Natural = 19 },
+                new { Name = "force-critical", Key = "force-bomb", Mind = 30, Ring = false, Defence = "none", Dice = 19, Natural = 20 },
+                new { Name = "force-lent-pistol", Key = "force-bomb", Mind = 30, Ring = false, Defence = "none", Dice = 19, Natural = 19 },
+                new { Name = "fire-positive", Key = (string)null, Mind = 30, Ring = false, Defence = "none", Dice = 24, Natural = 19 },
+                new { Name = "fire-zero", Key = (string)null, Mind = 10, Ring = false, Defence = "none", Dice = 24, Natural = 19 },
+                new { Name = "fire-negative", Key = (string)null, Mind = 6, Ring = false, Defence = "none", Dice = 24, Natural = 19 },
+                new { Name = "fire-resisted", Key = (string)null, Mind = 30, Ring = false, Defence = "resist", Dice = 24, Natural = 19 },
+                new { Name = "fire-immune", Key = (string)null, Mind = 30, Ring = false, Defence = "immune", Dice = 24, Natural = 19 },
+                new { Name = "holy-neutral", Key = "holy-bomb", Mind = 30, Ring = false, Defence = "none", Dice = 25, Natural = 19 },
+                new { Name = "exploding-splash", Key = (string)null, Mind = 30, Ring = false, Defence = "none", Dice = 24, Natural = 19 }
             };
             foreach (var test in cases)
             {
@@ -782,22 +1049,60 @@ namespace KmgLoaderCompatHarness
                 SetState(pistol, EmptyNormal());
                 Toggle(chemist).IsOn = true;
                 Owned(chemist, (BlueprintActivatableAbility)Member(set, "ExplodingBulletToggle")).IsOn = test.Name == "exploding-splash";
+                int usesBefore = Uses(chemist);
                 JObject reload = ProductReload(chemist, ammo.Powder, ammo.Ball);
+                int usesPaid = usesBefore - Uses(chemist);
                 Type runtime = Product(GunChemistRuntimeType);
                 object record = runtime.GetMethod("PreviewLayer", Any).Invoke(null, new object[] { pistol });
                 lines.Rows = new JArray();
-                foreach (object wait in FireHeld(chemist, foe, shots, test.Name)) yield return wait;
+                bool lent = test.Name == "force-lent-pistol";
+                UnitEntityData shooter = lent ? borrower : chemist;
+                if (lent)
+                {
+                    ItemSlot.IgnoreLock.Retain();
+                    try
+                    {
+                        chemist.Body.PrimaryHand.RemoveItem(false);
+                        if (borrower.Body.PrimaryHand.HasItem) borrower.Body.PrimaryHand.RemoveItem(false);
+                        borrower.Body.PrimaryHand.InsertItem(pistol);
+                    }
+                    finally { ItemSlot.IgnoreLock.Release(); }
+                    yield return GameSeconds(1.0);
+                }
+                lines.Actor = shooter;
+                OrdnanceDice.Sum = test.Dice;
+                OrdnanceDice.Rolled = 0;
+                foreach (object wait in FireHeld(shooter, foe, shots, test.Name, test.Natural)) yield return wait;
+                OrdnanceDice.Sum = 0;
+                if (lent)
+                {
+                    ItemSlot.IgnoreLock.Retain();
+                    try { borrower.Body.PrimaryHand.RemoveItem(false); chemist.Body.PrimaryHand.InsertItem(pistol); }
+                    finally { ItemSlot.IgnoreLock.Release(); }
+                }
                 var row = (JObject)shots[test.Name];
+                row["usesPaid"] = usesPaid;
+                row["usesAfterShot"] = usesBefore - Uses(chemist);
+                row["diceShown"] = OrdnanceDice.Rolled;
+                row["delivery"] = (string)ProductStatic(GunChemistRuntimeType, "LastDelivery");
+                row["critical"] = observer.Shots.Count == 0 ? null : observer.Shots.Last().Value["criticalConfirmed"];
+                row["expected"] = ExpectedOrdnance(test.Name, test.Mind, test.Dice);
+                Judge(usesPaid == 1 && (int)row["usesAfterShot"] == 1, test.Name + ": " + usesPaid + " uses for the reload, " + row["usesAfterShot"] + " after the shot");
+                if (test.Natural == 20) Judge((bool?)row["critical"] == true, test.Name + ": the shot was not a confirmed critical");
                 row["reload"] = reload["status"];
                 row["lines"] = lines.Rows;
                 row["foe"] = foe.UniqueId;
                 // Splash: a neighbour of an Exploding Bullet's target, and the scatter route's holy share for a neutral creature.
                 if (test.Name == "holy-neutral") runtime.GetMethod("DeliverAreaMinimum", Any).Invoke(null, new object[] { chemist, record, new[] { beside }, "followUpDamageLines" });
-                JudgeLines(test.Name, row, foe, test.Mind, test.Ring, test.Defence);
+                JudgeLines(test.Name, row, foe, test.Mind, test.Ring, test.Defence, test.Dice);
                 if (test.Name == "holy-neutral" || test.Name == "exploding-splash")
                 {
                     string[] near = lines.Rows.Where(line => (string)line["target"] == beside.UniqueId).Select(line => (string)line["detail"] ?? "").ToArray();
                     row["splash"] = new JArray(near);
+                    // Seven dice at 1 and the +10: 17. Half of it for a neutral creature or a made save.
+                    JToken[] beaten = lines.Rows.Where(line => (string)line["target"] == beside.UniqueId).ToArray();
+                    Judge(beaten.Length == 1 && (int)beaten[0]["dealt"] == (near[0].Contains(" / 2") ? 8 : 17) && (int)beaten[0]["hitPointsLost"] == (int)beaten[0]["dealt"],
+                        test.Name + ": the splash took " + string.Join(",", beaten.Select(line => line["dealt"] + "/" + line["hitPointsLost"]).ToArray()));
                     Judge(near.Length == 1 && (near[0].Contains("17 / 2 = <b>8</b>") || test.Name == "exploding-splash" && near[0].Contains("17 = <b>17</b>")),
                         test.Name + ": the splash line does not explain its amount: " + string.Join(" | ", near));
                 }
@@ -810,24 +1115,34 @@ namespace KmgLoaderCompatHarness
             RemoveSpawned();
         }
 
-        private void JudgeLines(string name, JObject row, UnitEntityData foe, int mind, bool ring, string defence)
+        /// <summary>The direct amount before the target's defences, from the dice shown and the shooter's Intelligence alone.</summary>
+        private static int ExpectedOrdnance(string name, int mind, int dice)
         {
-            int bonus = (mind - 10) / 2;
+            int total = Math.Max(0, dice + (mind - 10) / 2);
+            return name.StartsWith("holy", StringComparison.Ordinal) ? total / 2 : total;
+        }
+
+        private void JudgeLines(string name, JObject row, UnitEntityData foe, int mind, bool ring, string defence, int dice)
+        {
+            int bonus = (mind - 10) / 2, before = ExpectedOrdnance(name, mind, dice);
+            int after = defence == "immune" ? 0 : defence == "resist" ? Math.Max(0, before - 5) : before;
             var direct = ((JArray)row["lines"]).Where(line => (string)line["target"] == foe.UniqueId).ToArray();
-            JToken bomb = direct.FirstOrDefault(line => line["packets"].Any(packet => ((string)packet["dice"]).StartsWith("7d", StringComparison.Ordinal)));
-            Judge(bomb != null, name + ": no ordnance damage was dealt");
-            if (bomb == null) return;
-            JToken packetOf = bomb["packets"].First(packet => ((string)packet["dice"]).StartsWith("7d", StringComparison.Ordinal));
+            JToken[] bombs = direct.Where(line => line["packets"].Any(packet => ((string)packet["dice"]).StartsWith("7d", StringComparison.Ordinal))).ToArray();
+            Judge(bombs.Length == 1 && (int)row["diceShown"] == dice, name + ": " + bombs.Length + " ordnance hits, dice " + row["diceShown"]);
+            if (bombs.Length != 1) return;
+            JToken bomb = bombs[0], packetOf = bomb["packets"].First(packet => ((string)packet["dice"]).StartsWith("7d", StringComparison.Ordinal));
             string die = name.StartsWith("force", StringComparison.Ordinal) ? "7d4" : "7d6";
             // The game itself writes a negative bonus as "–" followed by the signed number.
             string wanted = die + (bonus > 0 ? "+" + bonus : bonus < 0 ? "–" + bonus : "") + (name.StartsWith("holy", StringComparison.Ordinal) ? " / 2" : "") +
-                " = <b>" + packetOf["amount"] + "</b>";
+                " = <b>" + before + "</b>";
             Judge(((string)bomb["detail"] ?? "").Contains(wanted), name + ": the log says \"" + bomb["detail"] + "\", expected \"" + wanted + "\"");
-            // The game applies immunity to the line's total and leaves the single packet's number as it was.
-            int expected = defence == "immune" ? 0 : defence == "resist" ? Math.Max(0, (int)packetOf["amount"] - 5) : (int)packetOf["amount"];
-            Judge((int)bomb["dealt"] == expected && (int)bomb["hitPointsLost"] == expected, name + ": dealt " + bomb["dealt"] + ", lost " + bomb["hitPointsLost"] + ", expected " + expected);
-            JToken[] separate = direct.Where(line => line != bomb && ((string)line["detail"] ?? "").Contains("12 = <b>12</b>")).ToArray();
-            Judge(separate.Length == (ring ? 1 : 0), name + ": " + separate.Length + " separate ring lines");
+            Judge((int)packetOf["amount"] == before && (int)bomb["dealt"] == after && (int)bomb["hitPointsLost"] == after,
+                name + ": packet " + packetOf["amount"] + ", dealt " + bomb["dealt"] + ", lost " + bomb["hitPointsLost"] + ", expected " + before + " and " + after);
+            Judge(System.Text.RegularExpressions.Regex.IsMatch((string)bomb["message"] ?? "", "(?<![0-9])" + after + "(?![0-9])"), name + ": the summary does not say " + after + ": " + bomb["message"]);
+            Judge(((string)row["delivery"] ?? "").Contains(";rolled=" + dice + ";total=" + before + ";applied=" + after + ";gear=" + (ring ? 12 : 0) + ";"), name + ": delivery " + row["delivery"]);
+            JToken[] separate = direct.Where(line => line != bomb && !(bool)line["weapon"]).ToArray();
+            Judge(separate.Length == (ring ? 1 : 0) && separate.All(line => ((string)line["detail"] ?? "").Contains("12 = <b>12</b>") && (int)line["dealt"] == 12 && (int)line["hitPointsLost"] == 12),
+                name + ": " + separate.Length + " separate ring lines");
         }
 
         // ---- the bomb belt: more bombs for an Alchemist, a separate pool for a Gun Chemist ----
@@ -881,33 +1196,89 @@ namespace KmgLoaderCompatHarness
                 ["feat"] = LocalizedTexts.Instance.Stats.GetText(pair.Value.Category) })));
             var rows = new JObject();
             Record["labels"] = rows;
-            if (settings == null) { rows["absent"] = read(); yield break; }
+            // The feat's own name as the character sheet and the level-up list write it.
+            UnitEntityData owner = SpawnFriendly("LabelOwner", Near(5f, -2f));
+            owner.IsBrainActive = false;
+            foreach (int category in new[] { 4934983, 4934984, 4934985, 4934986 }) owner.Descriptor.Proficiencies.Add((WeaponCategory)category);
+            var focusRoot = Root(WeaponFocusParametrized);
+            Func<JObject> featNames = () => new JObject(weapons.Select(pair =>
+            {
+                FeatureParam param = FirearmKindNames.Contains(pair.Key) ? Choice(focusRoot, pair.Key) : new FeatureParam(pair.Value.Category);
+                Feature feature = owner.Descriptor.Progression.Features.AddFeature(focusRoot, null);
+                feature.Param = param;
+                string sheet = feature.Name;
+                owner.Descriptor.RemoveFact(feature);
+                return new JProperty(pair.Key, new JObject { ["sheet"] = sheet, ["list"] = new JArray(focusRoot.Items.Where(value => value.Param == param ||
+                    value.Param?.Blueprint != null && ReferenceEquals(value.Param.Blueprint, param.Blueprint)).Select(value => value.Name)) });
+            }));
+            // What the item card is filled with.
+            Func<JObject> cards = () => new JObject(weapons.Select(pair =>
+            {
+                var weapon = new ItemEntityWeapon(pair.Value);
+                weapon.Identify();
+                var data = Kingmaker.UI.Common.UIUtilityItem.FillTooltipData(weapon, new Kingmaker.UI.Tooltip.TooltipData());
+                return new JProperty(pair.Key, new JObject { ["subname"] = data.Texts.TryGetValue(Kingmaker.UI.Tooltip.TooltipElement.Subname, out string sub) ? sub : null,
+                    ["hands"] = data.Texts.TryGetValue(Kingmaker.UI.Tooltip.TooltipElement.Twohanded, out string held) ? held : null });
+            }));
+            Func<string, string, int> times = (text, part) => string.IsNullOrEmpty(part) ? 0 : ((text ?? "").Length - (text ?? "").Replace(part, "").Length) / part.Length;
+            if (settings == null)
+            {
+                rows["absent"] = read();
+                rows["absentFeats"] = featNames();
+                rows["absentCards"] = cards();
+                Judge(Id("product") == "baseline" || (string)Record["labelStatus"] == "none" || string.IsNullOrEmpty((string)Record["labelStatus"]), "labels were installed without Weapon Focus Plus");
+                // Without the other mod every weapon shows its own type and hands, with no group.
+                foreach (string kind in FirearmKindNames)
+                    Judge((string)rows["absent"][kind]["type"] == weapons[kind].Type.TypeName && ((string)rows["absentCards"][kind]["subname"] ?? "").Contains(weapons[kind].Type.TypeName),
+                        kind + " without Weapon Focus Plus: " + rows["absent"][kind].ToString(Newtonsoft.Json.Formatting.None));
+                RemoveSpawned();
+                yield return null;
+                yield break;
+            }
             int featBefore = (int)feat.GetValue(settings), itemBefore = (int)item.GetValue(settings);
             string crossbows = map != null && map.TryGetValue("LightCrossbow", out string named) ? named : null;
             Record["crossbowGroup"] = crossbows;
+            var eastern = new[] { "4934983", "4934984", "4934985", "4934986" };
+            Judge(eastern.All(category => map.ContainsKey(category)), "a group for one of the four Eastern weapons is missing");
+            Record["easternGroups"] = new JObject(eastern.Where(map.ContainsKey).Select(category => new JProperty(category, map[category])));
             try
             {
-                foreach (int format in new[] { 0, 1, 2 })
+                foreach (int featFormat in new[] { 0, 1, 2 }) foreach (int format in new[] { 0, 1, 2 })
                 {
-                    feat.SetValue(settings, format);
+                    feat.SetValue(settings, featFormat);
                     item.SetValue(settings, format);
-                    JObject row = read();
-                    rows["format-" + format] = row;
-                    string shown = format == 0 ? "hands" : "type";
+                    JObject row = read(), names = featNames(), card = cards();
+                    string at = "feat format " + featFormat + ", item format " + format + ": ";
+                    rows["feat-" + featFormat + "-item-" + format] = new JObject { ["items"] = row, ["feats"] = names, ["cards"] = card };
+                    string shown = format == 0 ? "hands" : "type", cardShown = format == 0 ? "hands" : "subname";
                     foreach (string kind in FirearmKindNames)
-                        Judge(!((string)row[kind]["type"] ?? "").Contains(crossbows) && !((string)row[kind]["hands"] ?? "").Contains(crossbows), kind + " is labelled " + row[kind].ToString(Newtonsoft.Json.Formatting.None));
+                        Judge(times(row[kind].ToString(), crossbows) == 0 && times(card[kind].ToString(), crossbows) == 0 && times(names[kind].ToString(), crossbows) == 0,
+                            at + kind + " is labelled " + row[kind].ToString(Newtonsoft.Json.Formatting.None) + names[kind].ToString(Newtonsoft.Json.Formatting.None));
                     foreach (string bow in new[] { "LightCrossbow", "HeavyCrossbow" })
-                        Judge(((string)row[bow][shown] ?? "").Contains(crossbows), bow + " lost its group: " + row[bow].ToString(Newtonsoft.Json.Formatting.None));
-                    foreach (int category in new[] { 4934983, 4934984, 4934985, 4934986 })
-                        if (map.TryGetValue(category.ToString(), out string group))
-                            Judge(((string)row[category.ToString()][shown] ?? "").Contains(group) && (format == 0 || ((string)row[category.ToString()]["feat"] ?? "").Contains(group)),
-                                category + " lost its group: " + row[category.ToString()].ToString(Newtonsoft.Json.Formatting.None));
+                        Judge(times((string)row[bow][shown], crossbows) == 1 && times((string)card[bow][cardShown], crossbows) == 1, at + bow + ": " + row[bow].ToString(Newtonsoft.Json.Formatting.None));
+                    foreach (string category in eastern.Where(map.ContainsKey))
+                    {
+                        string group = map[category];
+                        Judge(times((string)row[category][shown], group) == 1 && times((string)card[category][cardShown], group) == 1, at + category + " shows its group " +
+                            times((string)row[category][shown], group) + " times: " + row[category].ToString(Newtonsoft.Json.Formatting.None));
+                        Judge(times((string)names[category]["sheet"], group) == (featFormat == 0 ? times((string)names["LightCrossbow"]["sheet"], crossbows) : 1),
+                            at + category + "'s feat: " + names[category].ToString(Newtonsoft.Json.Formatting.None));
+                    }
                 }
+                feat.SetValue(settings, 1);
+                item.SetValue(settings, 1);
                 // A player's own groups.json: another name for the crossbow group.
                 foreach (string key in map.Where(pair => pair.Value == crossbows).Select(pair => pair.Key).ToArray()) map[key] = "Custom Bolts";
                 rows["custom-map"] = read();
                 foreach (string kind in FirearmKindNames) Judge(!((string)rows["custom-map"][kind]["type"] + rows["custom-map"][kind]["hands"]).Contains("Custom Bolts"), kind + " reads the custom crossbow group");
                 Judge(rows["custom-map"]["LightCrossbow"].ToString().Contains("Custom Bolts"), "a real crossbow lost the custom group");
+                foreach (string key in map.Where(pair => pair.Value == "Custom Bolts").Select(pair => pair.Key).ToArray()) map[key] = crossbows;
+                // The card itself, as the inventory draws it.
+                var photos = new JArray();
+                Record["photos"] = photos;
+                Game.Instance.IsPaused = false;
+                foreach (object wait in RenderedCards(weapons, crossbows, eastern.Where(map.ContainsKey).ToDictionary(value => value, value => map[value]), photos, rows)) yield return wait;
+                Game.Instance.IsPaused = true;
             }
             finally
             {
@@ -915,6 +1286,49 @@ namespace KmgLoaderCompatHarness
                 item.SetValue(settings, itemBefore);
                 foreach (string key in map.Where(pair => pair.Value == "Custom Bolts").Select(pair => pair.Key).ToArray()) map[key] = crossbows;
             }
+        }
+
+        /// <summary>Puts each weapon in the open inventory's drawn hand and reads the card the game draws for that slot.</summary>
+        private IEnumerable<object> RenderedCards(Dictionary<string, BlueprintItemWeapon> weapons, string crossbows, Dictionary<string, string> eastern, JArray photos, JObject rows)
+        {
+            UnitEntityData unit = Game.Instance.Player.MainCharacter.Value;
+            HandSlot hand = unit.Body.CurrentHandsEquipmentSet.PrimaryHand;
+            var drawn = new JObject();
+            rows["drawnCards"] = drawn;
+            EventBus.RaiseEvent<IServiceWindowUIHandler>(h => h.HandleOpenInventory());
+            float opened = Time.realtimeSinceStartup;
+            yield return Until("the inventory", () => UnityEngine.Object.FindObjectOfType<Kingmaker.UI.ServiceWindow.Inventory>()?.IsShow == true && Time.realtimeSinceStartup - opened > 3f, 30);
+            foreach (string name in new[] { "Pistol", "Musket", "Blunderbuss", "LightCrossbow", "4934984" })
+            {
+                if (hand.HasItem) hand.RemoveItem(false);
+                var weapon = new ItemEntityWeapon(weapons[name]);
+                weapon.Identify();
+                hand.InsertItem(weapon);
+                opened = Time.realtimeSinceStartup;
+                yield return Until("the slot", () => Time.realtimeSinceStartup - opened > 0.8f, 10);
+                var trigger = UnityEngine.Object.FindObjectsOfType<Kingmaker.UI.ServiceWindow.ItemSlot>().Where(slot => slot.isActiveAndEnabled && ReferenceEquals(slot.Item, weapon))
+                    .Select(slot => slot.GetComponentInChildren<Kingmaker.UI.Tooltip.TooltipTrigger>()).FirstOrDefault(value => value != null);
+                if (trigger == null) { Judge(false, name + ": the inventory has no slot with a card for it"); continue; }
+                string[] texts;
+                try
+                {
+                    trigger.ShowTooltipManual(true);
+                    opened = Time.realtimeSinceStartup;
+                    yield return Until("the card", () => Time.realtimeSinceStartup - opened > 1f, 10);
+                    texts = VisibleTexts().ToArray();
+                    foreach (object wait in CaptureGc(photos, Id("product") + "-card-" + name)) yield return wait;
+                }
+                finally { trigger.ShowTooltipManual(false); }
+                string group = eastern.TryGetValue(name, out string own) ? own : name == "LightCrossbow" ? crossbows : null;
+                string typeName = weapons[name].Type.TypeName;
+                string[] about = texts.Where(text => text.Contains(crossbows) || group != null && text.Contains(group) || text.Contains(typeName)).Distinct().ToArray();
+                drawn[name] = new JArray(about);
+                Judge(about.Length > 0 && (group == null ? !about.Any(text => text.Contains(crossbows)) : about.Any(text => text.Contains(group))), name + ": the drawn card says " + string.Join(" | ", about));
+            }
+            if (hand.HasItem) hand.RemoveItem(false);
+            EventBus.RaiseEvent<IServiceWindowUIHandler>(h => h.HandleOpenInventory());
+            opened = Time.realtimeSinceStartup;
+            yield return Until("the inventory to close", () => Time.realtimeSinceStartup - opened > 1.5f, 10);
         }
 
         // ---- 6: the stored pistol in the inventory ----
@@ -1199,6 +1613,11 @@ namespace KmgLoaderCompatHarness
                     yield return Until("real time", () => !CombatController.IsInTurnBasedCombat() || Time.realtimeSinceStartup > began + 8f, 20);
                     play["fightOver"] = LineOf(actor);
                     play["predictionsAfterTheOrder"] = predictions.Rows.Count;
+                    // The play itself must have happened: a usable turn, a click on the enemy that became an order, and the end of the fight.
+                    Judge((bool)play["usableTurn"] && (bool)play["clicked"] && ((JArray)play["orders"]).Count > 0 && ((JArray)play["predicted"]).Any(line => line is JObject) && (bool)play["foeDead"] &&
+                        !CombatController.IsInTurnBasedCombat(), "the reported play did not take place: " + play.ToString(Newtonsoft.Json.Formatting.None));
+                    Judge((bool)play["hover"]["shown"] == loaded && (string)play["hover"]["to"] != "the shooter" && (string)play["ordered"]["to"] != "the shooter" && (bool)play["fightOver"]["shown"] == false,
+                        "the line of the reported play is wrong: " + play.ToString(Newtonsoft.Json.Formatting.None));
                 }
             }
             finally
