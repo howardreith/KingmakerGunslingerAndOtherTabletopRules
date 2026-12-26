@@ -30,7 +30,7 @@ namespace KmgLoaderCompatHarness
     {
         private sealed class SnapCase
         {
-            internal string Name, Held = "Pistol", Focus = "Pistol";
+            internal string Name, Held = "Pistol", Focus = "Pistol", By = "engine";
             internal bool Improved, Greater, Loaded = true, Auto, Paper, Rapid, Wrecked, Reflexes, Twice, Deadeye, Sword, TurnBased;
             internal int Powder = 20, PaperCount = 20;
             internal double Meters = 1.3;
@@ -62,6 +62,13 @@ namespace KmgLoaderCompatHarness
             new SnapCase { Name = "greater", Improved = true, Greater = true, Shots = 1, Spent = 1 },
             new SnapCase { Name = "greater-crossbow", Held = "Crossbow", Focus = "LightCrossbow", Improved = true, Greater = true, Shots = 1, Spent = 1 },
             new SnapCase { Name = "deadeye-adds-no-reach", Meters = 6, Improved = true, Deadeye = true },
+            // The foe's own acts: a shot of its own beside the shooter (that attack is the one "answer"), and walking away.
+            new SnapCase { Name = "foe-shoots", By = "shot", Shots = 1, Spent = 1, Answers = 1 },
+            new SnapCase { Name = "foe-shoots-empty", By = "shot", Loaded = false, Auto = true, Answers = 1 },
+            new SnapCase { Name = "foe-leaves", By = "leave", Shots = 1, Spent = 1 },
+            new SnapCase { Name = "foe-leaves-crossbow", By = "leave", Held = "Crossbow", Focus = "LightCrossbow", Shots = 1, Spent = 1 },
+            new SnapCase { Name = "turn-based-foe-shoots", TurnBased = true, By = "shot", Shots = 1, Spent = 1, Answers = 1 },
+            new SnapCase { Name = "turn-based-foe-shoots-empty", TurnBased = true, By = "shot", Loaded = false, Auto = true, Answers = 1 },
             new SnapCase { Name = "turn-based-loaded", TurnBased = true, Shots = 1, Spent = 1 },
             new SnapCase { Name = "turn-based-free-reload", TurnBased = true, Loaded = false, Auto = true, Paper = true, Rapid = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1 },
             new SnapCase { Name = "turn-based-paid-reload", TurnBased = true, Loaded = false, Auto = true }
@@ -146,6 +153,8 @@ namespace KmgLoaderCompatHarness
                         yield return Until("turn-based combat", () => CombatController.IsInTurnBasedCombat() && controller.CurrentTurn != null, 15);
                         foreach (object wait in WaitWitnessTurn(shooter, controller, rows, "turn")) yield return wait;
                     }
+                    if (test.TurnBased && test.By == "shot")
+                        foreach (object wait in WaitWitnessTurn(foe, controller, rows, "turn-of-foe-" + test.Name)) yield return wait;
                     foreach (object wait in RunSnapCase(test, shooter, foe, from, along, ammunition, answers, rows)) yield return wait;
                 }
                 Judge(Math.Abs(SnapBonus(rows, "greater") - SnapBonus(rows, "loaded") - 2) < 0.1 &&
@@ -197,6 +206,13 @@ namespace KmgLoaderCompatHarness
             {
                 if (shooter.Body.SecondaryHand.HasItem) shooter.Body.SecondaryHand.RemoveItem(false);
                 weapon = Equip(shooter, test.Held == "Crossbow" ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid) : Firearm(test.Held));
+                string held = test.By == "shot" ? NativeLightCrossbowGuid : NativeShortswordItem;
+                if (foe.Body.PrimaryHand.MaybeWeapon?.Blueprint.AssetGuid != held)
+                {
+                    Equip(foe, ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(held));
+                    foe.View.HandsEquipment.UpdateAll();
+                    foe.View.HandsEquipment.ForceSwitch(true);
+                }
                 if (test.Sword) shooter.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem)));
             }
             finally { ItemSlot.IgnoreLock.Release(); }
@@ -243,7 +259,16 @@ namespace KmgLoaderCompatHarness
             int spent = 0;
             for (int provocation = 0; provocation < (test.Twice ? 2 : 1); provocation++)
             {
-                Game.Instance.CombatEngagementController.ProvokeAttackOfOpportunity(foe);
+                if (test.By == "shot")
+                {
+                    var attack = new UnitAttack(shooter) { IsSingleAttack = true };
+                    attack.IgnoreCooldown(null);
+                    foe.Commands.Run(attack);
+                    yield return Until(test.Name + " foe's shot", () => attack.IsActed || attack.IsFinished, 15);
+                    row["foeShot"] = attack.Result.ToString();
+                }
+                else if (test.By == "leave") foe.Commands.Run(new UnitMoveTo(from + along * 7f, 0.3f));
+                else Game.Instance.CombatEngagementController.ProvokeAttackOfOpportunity(foe);
                 double started = Now();
                 yield return GameSeconds(0.4);
                 yield return Until(test.Name, () => !shooter.Commands.Raw.Any(value => value is UnitAttackOfOpportunity && !value.IsFinished) || Now() > started + 12, 40);
