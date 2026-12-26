@@ -88,6 +88,14 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return Game.Instance.State.AreaEffects.All.Where(IsField).ToArray();
         }
 
+        /// <summary>Whether the area has any field at all. Asked often, so it stops at the first and builds no list.</summary>
+        internal static bool AnyField()
+        {
+            if (Blueprints == null || Game.Instance == null || Game.Instance.State == null) return false;
+            foreach (AreaEffectEntityData area in Game.Instance.State.AreaEffects.All) if (IsField(area)) return true;
+            return false;
+        }
+
         /// <summary>The restraint on this creature and the field that owns it, or null.</summary>
         internal static Buff HoldOn(UnitEntityData unit, out AreaEffectEntityData area)
         {

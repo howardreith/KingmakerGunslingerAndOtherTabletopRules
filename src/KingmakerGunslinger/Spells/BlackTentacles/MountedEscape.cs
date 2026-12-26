@@ -10,6 +10,7 @@ using Harmony12;
 using Kingmaker;
 using Kingmaker.EntitySystem;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.GameModes;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Commands;
@@ -23,6 +24,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     /// Kingmaker Mounted Combat owns the shared turn. Its partner is prepared but never
     /// CurrentTurn. Extend just its command checks for a single native paid self-cast. In particular,
     /// don't change its general command ownership test, which also controls movement cancellation.
+    /// While a field holds the rider, the mount under that rider cannot travel either.
     /// </summary>
     internal static class MountedEscape
     {
@@ -31,6 +33,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private const string Integration = "KingmakerMountedCombat.Integration.";
         private static MethodInfo s_owner, s_combat, s_exact, s_address, s_run;
         private static PropertyInfo s_state, s_mount, s_rider, s_generation, s_participant, s_sequence, s_partner;
+        private static MethodInfo s_mayMove, s_paired;
+        private static FieldInfo s_controller, s_relationship;
         internal static bool Installed { get; private set; }
 
         private static HarmonyMethod Hook(string name)
@@ -81,6 +85,20 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 if (eligible?.ReturnType != typeof(bool) || admit?.ReturnType != typeof(void) || s_run == null ||
                     args == null || args.Length != 10 || args[1].ParameterType != typeof(UnitEntityData) || args[1].Name != "mount")
                     throw new MissingMethodException("Mounted Combat command contract");
+                // The five releases share this ground order contract: the order cancels the pair's commands,
+                // and only then asks whether the pair can move.
+                Type facts = combat.GetNestedType("GroundOrderFacts", BindingFlags.NonPublic);
+                var cancel = facts?.GetMethod("CancelPairCommands", Instance, null, Type.EmptyTypes, null);
+                s_mayMove = facts?.GetMethod("CanMovePairedMount", Instance, null, Type.EmptyTypes, null);
+                s_paired = facts?.GetProperty("PairedActivationEnabled", Instance)?.GetGetMethod(true);
+                s_controller = facts?.GetField("controller", Instance);
+                s_relationship = combat.GetField("relationship", Instance);
+                var canMove = typeof(UnitState).GetProperty("CanMove", Instance)?.GetGetMethod();
+                if (cancel?.ReturnType != typeof(void) || s_mayMove?.ReturnType != typeof(bool) || s_paired?.ReturnType != typeof(bool) ||
+                    s_controller?.FieldType != combat || s_relationship?.FieldType != service || canMove == null)
+                    throw new MissingMethodException("Mounted Combat ground order contract");
+                context.Harmony.Patch(cancel, Hook("KeepRefusedOrder"));
+                context.Harmony.Patch(canMove, null, Hook("RiderHoldsMount"));
                 context.Harmony.Patch(eligible, null, Hook("ActorPostfix"));
                 context.Harmony.Patch(admit, null, Hook("PreparingPostfix"));
                 context.Harmony.Patch(dispatch, null, null, Hook("BeforeDispatch"));
@@ -118,6 +136,58 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         {
             AreaEffectEntityData area;
             return eligible && (!Installed || BlackTentaclesRuntime.HoldOn(mount, out area) == null || !IsRidden(mount));
+        }
+
+        [ThreadStatic] private static bool s_asking;
+
+        // The attached pair travels on the mount. The engine's movement tick and Mounted Combat's walk, approach, first step
+        // and charge all ask whether the mount can move. A held mount already answers no. Give the same answer for the exact
+        // mount of a rider that a live field holds. Nothing is written: no condition, hold, cost or order, and the answer
+        // changes back with the rider's own hold. Scripted scenes move the pair as before.
+        private static void RiderHoldsMount(UnitState __instance, ref bool __result)
+        {
+            if (!__result || !Installed || s_asking) return;
+            s_asking = true;
+            try
+            {
+                var unit = __instance.Owner?.Unit;
+                if (unit != null && BlackTentaclesRuntime.AnyField() && Game.Instance.CurrentMode != GameModeType.Cutscene && RiderIsHeld(Owner(unit)))
+                    __result = false;
+            }
+            catch (Exception ex) { ReportOnce(ex); }
+            finally { s_asking = false; }
+        }
+
+        private static bool RiderIsHeld(object owner)
+        {
+            AreaEffectEntityData field;
+            return owner != null && BlackTentaclesRuntime.HoldOn(s_rider.GetValue(owner) as UnitEntityData, out field) != null;
+        }
+
+        // In turns Mounted Combat refuses a ground order for a pair that cannot move, but cancels what the pair is doing first.
+        // Skip that cancellation when either hold is the reason, so that a refused click costs no escape or attack in progress.
+        private static bool KeepRefusedOrder(object __instance)
+        {
+            if (!Installed || !CombatController.IsInTurnBasedCombat() || !BlackTentaclesRuntime.AnyField()) return true;
+            try
+            {
+                var service = s_relationship.GetValue(s_controller.GetValue(__instance));
+                var mount = service == null ? null : s_mount.GetValue(service) as UnitEntityData;
+                object owner = Owner(mount);
+                AreaEffectEntityData field;
+                return !TentaclePairTravel.RefusedBeforeCancel((bool)s_paired.Invoke(__instance, null), owner != null && ReferenceEquals(owner, service),
+                    BlackTentaclesRuntime.HoldOn(mount, out field) != null, RiderIsHeld(owner), () => (bool)s_mayMove.Invoke(__instance, null));
+            }
+            catch (Exception ex) { ReportOnce(ex); return true; }
+        }
+
+        private static bool s_reported;
+
+        private static void ReportOnce(Exception ex)
+        {
+            if (s_reported) return;
+            s_reported = true;
+            BlackTentaclesRuntime.Report("mounted.travel-failed", "A ridden mount's movement could not be checked against its rider's hold.", ex);
         }
 
         // 2.1.7b Run normally clears both Standard and Move on admission. The first call

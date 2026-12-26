@@ -54,6 +54,19 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
     }
 
+    /// <summary>A pair in the saddle travels as one: it stays while a field holds either of the two.</summary>
+    internal static class TentaclePairTravel
+    {
+        /// <summary>
+        /// Whether a turn-based ground order can be refused with nothing cancelled. Only for this pair, only when a hold is the
+        /// reason, and only if Mounted Combat itself is about to refuse. A fallen mount may still stand up.
+        /// </summary>
+        internal static bool RefusedBeforeCancel(bool pairedTurns, bool exactPair, bool mountHeld, bool riderHeld, System.Func<bool> mayMove)
+        {
+            return pairedTurns && exactPair && (mountHeld || riderHeld) && !mayMove();
+        }
+    }
+
     /// <summary>One attack of a planned command, as far as a held creature's hands are concerned.</summary>
     internal struct HeldAttack
     {

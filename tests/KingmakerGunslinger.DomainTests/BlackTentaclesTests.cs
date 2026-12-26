@@ -221,6 +221,18 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(grant.Matches(owner, 4, true, turn, pair, 8), "reused turn, fresh activation");
             Assertions.False(grant.Matches(owner, 4, true, new object(), pair, 7), "enemy turn");
             Assertions.False(grant.Matches(owner, 4, false, null, null, 0), "changed to real time");
+            // A click on the ground costs the pair nothing while tentacles hold either of the two.
+            int asked = 0;
+            Func<bool> held = () => { asked++; return false; }, standsUp = () => true;
+            Assertions.True(TentaclePairTravel.RefusedBeforeCancel(true, true, false, true, held), "only the rider held");
+            Assertions.True(TentaclePairTravel.RefusedBeforeCancel(true, true, true, false, held), "only the mount held");
+            Assertions.True(TentaclePairTravel.RefusedBeforeCancel(true, true, true, true, held), "both held");
+            Assertions.Equal(3, asked, "Mounted Combat itself was asked each time");
+            Assertions.False(TentaclePairTravel.RefusedBeforeCancel(true, true, false, false, held), "a free pair's refusal is not ours");
+            Assertions.False(TentaclePairTravel.RefusedBeforeCancel(true, false, true, true, held), "another or dismounted pair");
+            Assertions.False(TentaclePairTravel.RefusedBeforeCancel(false, true, true, true, held), "no shared turn");
+            Assertions.Equal(3, asked, "nobody else's movement was asked about");
+            Assertions.False(TentaclePairTravel.RefusedBeforeCancel(true, true, true, true, standsUp), "a fallen mount may stand up");
             var live = new TentacleMountGrant(owner, 4, null, null, 0);
             Assertions.True(live.Matches(owner, 4, false, null, null, 0), "same real-time pair");
             Assertions.False(live.Matches(owner, 4, true, null, null, 0), "between turns");
