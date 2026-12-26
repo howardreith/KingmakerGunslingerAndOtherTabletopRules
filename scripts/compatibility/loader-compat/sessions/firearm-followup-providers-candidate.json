@@ -86,7 +86,7 @@
     {
       "label": "discovery-loaded",
       "gameArguments": [
-        "locale=enGB"
+        "locale=zhCN"
       ],
       "expectLog": {
         "present": [
@@ -112,6 +112,20 @@
             "op": "kmgDeedLifecycle",
             "label": "followUpExtraDiscoveryLoaded",
             "match": "followUpExtraDiscoveryLoaded",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "followUpLabels",
+            "match": "followUpLabels",
             "invariants": {
               "class": "abca4797366d4df0831a418eee39069a",
               "grit": "9876b3e744dd422b9c259d19861ad222",

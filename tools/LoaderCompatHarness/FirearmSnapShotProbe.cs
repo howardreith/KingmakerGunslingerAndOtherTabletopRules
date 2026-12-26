@@ -40,6 +40,7 @@ namespace KmgLoaderCompatHarness
 
         private static readonly SnapCase[] SnapCases =
         {
+            new SnapCase { Name = "crossbow-first", Held = "Crossbow", Focus = "LightCrossbow", Shots = 1, Spent = 1 },
             new SnapCase { Name = "loaded", Shots = 1, Spent = 1 },
             new SnapCase { Name = "loaded-musket", Held = "Musket", Focus = "Musket", Shots = 1, Spent = 1 },
             new SnapCase { Name = "loaded-blunderbuss", Held = "Blunderbuss", Focus = "Blunderbuss", Shots = 1, Spent = 1 },
@@ -141,6 +142,8 @@ namespace KmgLoaderCompatHarness
                 Fight(shooter, foe);
                 shooter.Memory.Add(foe).Visible = true;
                 foe.Memory.Add(shooter).Visible = true;
+                // The game allows no reaction before a combatant's own initiative.
+                yield return Until("both to act in combat", () => shooter.CombatState.CanActInCombat && foe.CombatState.CanActInCombat, 20);
                 foreach (SnapCase test in SnapCases)
                 {
                     if (test.TurnBased && !SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue)
@@ -155,8 +158,6 @@ namespace KmgLoaderCompatHarness
                         yield return Until("turn-based combat", () => CombatController.IsInTurnBasedCombat() && controller.CurrentTurn != null, 15);
                         foreach (object wait in WaitWitnessTurn(shooter, controller, rows, "turn")) yield return wait;
                     }
-                    if (test.TurnBased && test.By == "shot")
-                        foreach (object wait in WaitWitnessTurn(foe, controller, rows, "turn-of-foe-" + test.Name)) yield return wait;
                     foreach (object wait in RunSnapCase(test, shooter, foe, from, along, ammunition, answers, rows)) yield return wait;
                 }
                 Judge(Math.Abs(SnapBonus(rows, "greater") - SnapBonus(rows, "loaded") - 2) < 0.1 &&
@@ -229,13 +230,13 @@ namespace KmgLoaderCompatHarness
             if (test.Reflexes) added.Add(shooter.Descriptor.AddFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(CombatReflexesFeat)));
             PaperMode(shooter, test.Paper);
             if (test.Auto) AutoUseReload(shooter); else shooter.AutoUseAbility = null;
-            Kingmaker.UnitLogic.ActivatableAbilities.ActivatableAbility deadeye = null;
             if (test.Deadeye)
             {
-                deadeye = shooter.Descriptor.ActivatableAbilities.RawFacts.OfType<Kingmaker.UnitLogic.ActivatableAbilities.ActivatableAbility>()
-                    .FirstOrDefault(value => value.Blueprint.AssetGuid == Id("ability"));
-                if (deadeye != null) deadeye.IsOn = true;
-                row["deadeyeArmed"] = deadeye != null && deadeye.IsOn;
+                shooter.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
+                var arming = Use(shooter, Blueprint<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility>("ability"), shooter, row);
+                yield return Finished(arming);
+                row["deadeyeArmed"] = LiveDeadeye(shooter, Blueprint<Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff>("buff")).Length;
+                Expect((int)row["deadeyeArmed"] > 0, test.Name + ": Deadeye was not armed");
             }
             shooter.View.HandsEquipment.UpdateAll();
             shooter.View.HandsEquipment.ForceSwitch(true);
@@ -256,6 +257,21 @@ namespace KmgLoaderCompatHarness
             row["threatens"] = shooter.IsEngage(foe);
             Expect(JToken.DeepEquals(counts, ammunition.Counts()) && JToken.DeepEquals(before, Rounds(weapon)) && repairWatch.Attacks.Count == 0,
                 test.Name + ": asking about threat changed something");
+            if (test.TurnBased)
+            {
+                // A fresh turn of the foe, so that its shot is an order given in its own turn.
+                CombatController controller = Game.Instance.TurnBasedCombatController;
+                TurnController current = controller.CurrentTurn;
+                foreach (object wait in WaitWitnessTurn(foe, controller, row, "turnOfFoe", current != null && current.Unit == foe ? current : null)) yield return wait;
+                row["foeTurn"] = WitnessTurnReady(foe, controller);
+                shooter.CombatState.AttackOfOpportunityCount = 1;
+                shooter.CombatState.Cooldown.AttackOfOpportunity = 0f;
+                repairWatch.Clear();
+                answers.Count = 0;
+            }
+            row["canAct"] = shooter.CombatState.CanActInCombat;
+            row["remembered"] = foe.Memory.Contains(shooter);
+            row["couldReact"] = shooter.CombatState.AttackOfOpportunity(foe, true);
             int budget = shooter.CombatState.AttackOfOpportunityCount;
             float standard = shooter.CombatState.Cooldown.StandardAction, move = shooter.CombatState.Cooldown.MoveAction;
             Vector3 stood = shooter.Position;
@@ -301,7 +317,7 @@ namespace KmgLoaderCompatHarness
                 test.Name + ": an order, movement or action was left behind");
             string expected = test.Sword ? NativeShortswordName() : weapon.Blueprint.name;
             Judge(repairWatch.Attacks.All(value => (string)value["weapon"] == expected && (string)value["target"] == foe.UniqueId), test.Name + ": another weapon or target was used");
-            if (deadeye != null) deadeye.IsOn = false;
+            if (test.Deadeye) foreach (var live in LiveDeadeye(shooter, Blueprint<Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff>("buff"))) live.Remove();
             PaperMode(shooter, false);
             foreach (Fact fact in added) if (fact != null) shooter.Descriptor.RemoveFact(fact);
         }

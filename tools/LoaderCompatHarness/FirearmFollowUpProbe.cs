@@ -731,6 +731,15 @@ namespace KmgLoaderCompatHarness
             Record["defences"] = new JObject { ["resistance"] = resist?.name, ["immunity"] = immune?.name };
             var lines = new DamageLines { Actor = chemist };
             repairReleases.Add(EventBus.Subscribe(lines).Dispose);
+            // The splash of an Exploding Bullet must not end the fixture's game: a clear lane, and nobody else can die.
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            chemist.Translocate(from, Quaternion.LookRotation(to - from).eulerAngles.y);
+            foreach (UnitEntityData unit in Game.Instance.State.Units.Where(value => value.IsInGame && value != chemist).ToArray())
+            {
+                UnitEntityData kept = unit;
+                kept.Descriptor.State.Immortality.Retain();
+                repairReleases.Add(() => kept.Descriptor.State.Immortality.Release());
+            }
             Game.Instance.IsPaused = false;
             var shots = new JObject();
             Record["shots"] = shots;
@@ -748,7 +757,7 @@ namespace KmgLoaderCompatHarness
             };
             foreach (var test in cases)
             {
-                Vector3 spot = chemist.Position + chemist.OrientationDirection * 5f;
+                Vector3 spot = from + (to - from).normalized * 5f;
                 UnitEntityData foe = Dummy(chemist, spot), beside = Dummy(chemist, spot + new Vector3(1f, 0f, 0f));
                 foreach (UnitEntityData unit in new[] { foe, beside })
                 {
@@ -887,7 +896,7 @@ namespace KmgLoaderCompatHarness
                 // A player's own groups.json: another name for the crossbow group.
                 foreach (string key in map.Where(pair => pair.Value == crossbows).Select(pair => pair.Key).ToArray()) map[key] = "Custom Bolts";
                 rows["custom-map"] = read();
-                foreach (string kind in FirearmKindNames) Judge(!rows["custom-map"][kind].ToString().Contains("Custom Bolts"), kind + " reads the custom crossbow group");
+                foreach (string kind in FirearmKindNames) Judge(!((string)rows["custom-map"][kind]["type"] + rows["custom-map"][kind]["hands"]).Contains("Custom Bolts"), kind + " reads the custom crossbow group");
                 Judge(rows["custom-map"]["LightCrossbow"].ToString().Contains("Custom Bolts"), "a real crossbow lost the custom group");
             }
             finally
