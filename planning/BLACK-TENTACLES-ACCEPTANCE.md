@@ -133,6 +133,21 @@ Distance travelled in the last column is horse / rider.
 | 0.2.22 rider cast, neither caught | E59a | 3.048 / 7.620 | false / true | 0.000 / 0.000 |
 | 0.2.22 rider cast, horse escaped | E59d | 3.048 / 7.620 | false / false | 0.000 / 0.000 |
 
+**With Mounted Combat 0.3.1 the pair moves (26 December 2026, DATA, build `0ae830a8d407`).** The probe stops
+watching once both bodies have moved 0.6 m, so the shorter distances below are walks still under way.
+
+| Situation | Session | Launch | Travel in m |
+|---|---|---|---|
+| fresh turn | `20261226T154029Z` | `ordinary` | 2.000 / 2.186 |
+| rider cast, neither caught | `20261226T154029Z` | `ordinary` | 0.678 / 0.694, under way |
+| rider cast, horse escaped and paid | `20261226T154322Z` | `delay` | 0.676 / 0.897, under way |
+| only the rider caught | `20261226T154850Z` | `rider` | 2.000 / 2.186, **the check fails** |
+
+The last row is open. The check expects a pair whose rider is caught to stay where it is. On every version before
+0.3.1 it did, but only because Mounted Combat refused every move in turns. Now the free horse walks with its own
+move action and the rider goes with it, still held. The check is unchanged and fails until the owner has decided
+whether tentacles that hold the rider also hold the mount. What happens to the hold outside the field was not tested.
+
 Every click above returned `WrongActionState` with the horse allocation's `Prepared` false and
 no movement time spent. Both actors still had a move action. They did move in real time on the
 same ground. The horse's CanMove differed between the two terrain trials, so the post-escape

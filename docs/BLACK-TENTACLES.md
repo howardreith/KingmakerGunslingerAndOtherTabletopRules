@@ -49,13 +49,14 @@ If both of you are caught, each has to escape separately. If only the rider is c
 in place. Dismounting leaves a caught horse in the tentacles.
 An unmounted companion takes its ordinary turn.
 
-You and your mount must both be free before you can ride away. The ground remains difficult terrain.
+A caught mount must be free before you can ride away. The ground remains difficult terrain.
+If only you are caught, Mounted Combat 0.3.1 still lets the free mount carry you while the tentacles hold you.
 In real time, a move ordered while the horse was held finished after it escaped on every tested version.
 In turns, escaping costs the horse's standard action and gives the pair no extra movement.
 
 Mounted Combat up to 0.3.0 can refuse every move a mounted pair is given in turn-based combat, with or without
 this spell. That is a fault in Mounted Combat, not in the tentacles. Version 0.3.1 repairs it.
-Riding away during the turn of the escape has not been verified.
+With 0.3.1 a mount that has escaped can still ride on with its own move action in the same turn.
 
 Mounted Combat is optional. If you have it installed, look for `mounted.ready` in the startup log
 to check the detected release. An unrecognized build leaves automatic mounted escape off and logs
