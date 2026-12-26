@@ -76,7 +76,11 @@ namespace KmgLoaderCompatHarness
                 unit.Stats.AdditionalAttackBonus.BaseValue = 100;
                 observer.Shooters.Add(unit);
             }
-            Level(chemist, alchemist, ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid), 8);
+            // The Gun Chemist, or the combination named by the step's "chemist" invariant.
+            BlueprintArchetype archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(ids.TryGetValue("chemist", out string named) ? named : GunChemistArchetypeGuid);
+            Record["chemistArchetype"] = archetype?.name;
+            if (archetype == null) throw new InvalidOperationException("no Alchemist archetype " + named);
+            Level(chemist, alchemist, archetype, 8);
             Level(bomber, alchemist, null, 8);
             Level(wielder, Blueprint<BlueprintCharacterClass>("class"), null, 1);
             chemist.Descriptor.AddFact((BlueprintFeature)((IDictionary)Member(set, "ConversionFeatures"))["force-bomb"]);
