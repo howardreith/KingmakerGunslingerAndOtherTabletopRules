@@ -845,7 +845,7 @@ namespace KmgLoaderCompatHarness
         {
             // Mounted Combat before 0.3.1 refused this click in turns. That is still named in the record, and it is a failure:
             // a positive control needs the original order to arrive.
-            foreach (var wait in Arrives(pair, "freeMove", 2f, false, afterEscape: !ordinary)) yield return wait;
+            foreach (var wait in Arrives(pair, "freeMove", 2f, false, afterEscape: !ordinary, gameChooses: true)) yield return wait;
             var walk = (JObject)pair.Facts["freeMove"];
             walk["allocationRefused"] = UnpreparedRefusal(walk);
             pair.Mark(ordinary ? "ordinary movement" : "movement after escape");

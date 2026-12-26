@@ -183,7 +183,7 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>One order to a free pair, judged by TravelFaults. The walk is the one the click made, the goal the one it was given.</summary>
-        private IEnumerable<object> Arrives(RiddenPair pair, string label, float metres, bool click, bool step = false, bool afterEscape = false, bool refute = true)
+        private IEnumerable<object> Arrives(RiddenPair pair, string label, float metres, bool click, bool step = false, bool afterEscape = false, bool refute = true, bool gameChooses = false)
         {
             var row = new JObject();
             pair.Facts[label] = row;
@@ -211,6 +211,9 @@ namespace KmgLoaderCompatHarness
             if (click) PlayerClick(pair, goal, null, row); else ClickGroundHandler.MoveSelectedUnitsToPoint(goal, false);
             var walk = horse.Commands.Move as UnitMoveTo;
             row["issued"] = TravelState(pair);
+            // After a cast the game may switch the free step on by itself. The horse's own allocation says which kind this order got,
+            // and the verdict then asks for that kind's price.
+            if (gameChooses) row["asStep"] = (bool)row["issued"]["partnerStep"];
             row["order"] = walk == null ? 0 : RuntimeHelpers.GetHashCode(walk);
             if (walk == null)
             {
