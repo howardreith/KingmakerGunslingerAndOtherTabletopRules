@@ -157,6 +157,8 @@ are removed. Each session put back the game copy, the settings and the owner's f
 - **In the game, Gun Chemist:** the reaction's reload pays for an infusion as every automatic reload does, and an infused shot is
   still one a round.
 - **In the game, two opponents with the feat:** one provocation gives each at most one shot, and both fall quiet.
+  `evidence/v217-firearm-followup/check_opposed_shots.py` applies the same rule to the record and to copies with an extra, missing or
+  unpaid shot; it rejects every copy (`check-opposed-shots.txt`).
 - **In the game, turn-based:** a loaded pistol, an empty one with a free reload, an empty one that must not react, and a sword as
   the control. Each reacted, or did not, as in real time.
 - **Limits:**
