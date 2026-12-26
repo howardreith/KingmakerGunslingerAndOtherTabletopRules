@@ -1,6 +1,6 @@
 # Gun Chemist archetype stacking
 
-One combination is offered: **Toxicant / Gun Chemist**. It needs both Call of the Wild (which adds the Toxicant) and
+One combination is offered, from v0.0.219: **Toxicant / Gun Chemist**. It needs both Call of the Wild (which adds the Toxicant) and
 Favored Class (which lets one Alchemist hold two archetypes). Without either mod nothing changes: the Gun Chemist stays
 a single archetype.
 
