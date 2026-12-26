@@ -106,7 +106,7 @@ namespace KmgLoaderCompatHarness
                 all = library.GetAllBlueprints().ToArray();
                 rows = alchemist.Archetypes;
                 rowContents = rows.ToArray();
-                mapped = lookup.ToArray();
+                mapped = lookup == null ? new KeyValuePair<string, BlueprintArchetype>[0] : lookup.ToArray();
                 strings = Strings();
             }
 
@@ -136,7 +136,7 @@ namespace KmgLoaderCompatHarness
             private bool ProvidersMatch()
             {
                 return ReferenceEquals(alchemist.Archetypes, rows) && rows.SequenceEqual(rowContents) &&
-                    ReferenceEquals(Lookup(), lookup) && lookup.Count == mapped.Length &&
+                    ReferenceEquals(Lookup(), lookup) && (lookup == null || lookup.Count == mapped.Length) &&
                     mapped.All(entry => lookup.TryGetValue(entry.Key, out var value) && ReferenceEquals(value, entry.Value));
             }
 
@@ -162,7 +162,7 @@ namespace KmgLoaderCompatHarness
                 foreach (var entry in assets) library.BlueprintsByAssetId[entry.Key] = entry.Value;
                 foreach (var extra in library.GetAllBlueprints().Except(all).ToArray()) library.GetAllBlueprints().Remove(extra);
                 LookupField().SetValue(null, lookup);
-                lookup.Clear();
+                if (lookup != null) lookup.Clear();
                 foreach (var entry in mapped) lookup.Add(entry.Key, entry.Value);
                 alchemist.Archetypes = rows;
                 foreach (string key in LocalizationManager.CurrentPack.Strings.Keys
@@ -498,10 +498,12 @@ namespace KmgLoaderCompatHarness
             // Cancelled creation leaves nothing behind.
             UnitEntityData unit = StarterCompanion(Near(2f, 0f));
             long grants = Counter(StarterTransactionType, "Grants");
+            int inventory = Game.Instance.Player.Inventory.Items.Sum(item => item.Count);
             var cancelled = new JObject();
             rows["cancelledCreation"] = cancelled;
             LevelWith(unit, alchemist, 1, new Pick[0], cancelled, false, pair, true, true);
-            Expect((bool)cancelled["cancelled"] && unit.Descriptor.Progression.CharacterLevel == 0 && StarterCount(unit) == 0 &&
+            Expect((bool)cancelled["cancelled"] && unit.Descriptor.Progression.CharacterLevel == 0 &&
+                Game.Instance.Player.Inventory.Items.Sum(item => item.Count) == inventory &&
                 Counter(StarterTransactionType, "Grants") == grants, "a cancelled creation changed the character or granted a starter");
 
             using (var ammo = new AmmunitionScope())
@@ -682,12 +684,15 @@ namespace KmgLoaderCompatHarness
                 unit.Descriptor.Stats.Intelligence.BaseValue = 18;
                 unit.Descriptor.Stats.Dexterity.BaseValue = 18;
                 Level(unit, alchemist, Asset<BlueprintArchetype>(combined ? ToxicantPairGuid : ToxicantMemberGuid), 8);
+                // Leveling in one step leaves the poison pool as Call of the Wild's own grant fills it, so rest first.
+                view["beforeRest"] = new JObject { ["poison"] = Poison(unit), ["ordnance"] = combined ? Uses(unit) : 0 };
+                RestController.ApplyRest(unit.Descriptor);
                 view["pools"] = new JObject { ["poison"] = Poison(unit), ["poisonMax"] = Asset<BlueprintAbilityResource>(PoisonResource).GetMaxAmount(unit.Descriptor),
                     ["ordnance"] = combined ? Uses(unit) : 0, ["ordnanceMax"] = combined ? pool.GetMaxAmount(unit.Descriptor) : 0 };
                 Expect((int)view["pools"]["poisonMax"] == 12 && (int)view["pools"]["ordnanceMax"] == (combined ? 12 : 0) &&
                     (int)view["pools"]["poison"] == 12 && (int)view["pools"]["ordnance"] == (combined ? 12 : 0), "level 8 with Intelligence 18 pools");
-                // The plain Toxicant control needs permission to fire. The pair must already have it.
-                if (!combined) unit.Descriptor.AddFact((BlueprintUnitFact)ProductStatic(Bootstrap, "FirearmProficiency"));
+                // The plain Toxicant control takes a Gunslinger level for permission to fire. The pair must already have it.
+                if (!combined) LevelFrom(unit, Asset<BlueprintCharacterClass>(ids["class"]), null, 1, false);
                 unit.IsBrainActive = false;
                 observer.Shooters.Add(unit);
                 UnitEntityData target = Dummy(unit, unit.Position + unit.OrientationDirection * 5f);
@@ -730,11 +735,13 @@ namespace KmgLoaderCompatHarness
                     foreach (object wait in PoisonShot(unit, target, pistol, true, true, true, false, view, "coatedInfused")) yield return wait;
                     foreach (object wait in PoisonShot(unit, target, pistol, true, true, true, true, view, "coatedInfusedMiss")) yield return wait;
                     foreach (var buff in PoisonOn(adjacent)) buff.Remove();
-                    int splashed = adjacent.Descriptor.Damage;
+                    int splashed = observer.Damage.Count;
                     if (explode != null) explode.IsOn = true;
                     foreach (object wait in PoisonShot(unit, target, pistol, true, true, true, false, view, "coatedExploding")) yield return wait;
                     if (explode != null) explode.IsOn = false;
-                    view["coatedExploding"]["adjacentDamage"] = adjacent.Descriptor.Damage - splashed;
+                    view["coatedExploding"]["adjacentDamage"] = observer.Damage.Skip(splashed).OfType<JObject>().Where(evt =>
+                        (string)evt["sourceId"] == unit.UniqueId && (string)evt["targetId"] == adjacent.UniqueId && (string)evt["kind"] == "hitPoints")
+                        .Sum(evt => (int)evt["applied"]);
                     view["coatedExploding"]["adjacentPoison"] = PoisonOn(adjacent).Length;
                     foreach (string name in new[] { "plainInfused", "coatedInfused", "coatedExploding" })
                     {
@@ -875,9 +882,22 @@ namespace KmgLoaderCompatHarness
             rows["reload"] = ProductReload(unit, Ammo("BlackPowder"), Ammo("LeadBall"));
             rows["pistol"] = ItemProof(pistol);
             rows["state"] = DescribeStack(unit);
+            rows["companionStarters"] = StartersOf(unit);
             CheckStackLevel(unit, 7, rows);
+            Expect((int)rows["companionStarters"] == 1, "the new companion does not own one starter");
             Expect((int)rows["state"]["usesLeft"] == 10 && (int)rows["state"]["poisonLeft"] == 10 && LivePreparation(rows["pistol"]),
                 "expected 10 of 11 uses in each pool and a live infused round before the save");
+        }
+
+        /// <summary>Battered firearms bound to this character. The retrained main character may own one too.</summary>
+        private static int StartersOf(UnitEntityData owner)
+        {
+            MethodInfo owned = Product("KingmakerGunslinger.Gunsmithing.BatteredFirearmOriginRuntime").GetMethod("TryGetOwner", Any);
+            return Game.Instance.Player.Inventory.Items.Count(value =>
+            {
+                var args = new object[] { value, null };
+                return value is ItemEntityWeapon && (bool)owned.Invoke(null, args) && ReferenceEquals(args[1], owner);
+            });
         }
 
         private IEnumerator<object> GunChemistStackPersistCheck()
@@ -893,7 +913,7 @@ namespace KmgLoaderCompatHarness
             rows["pistol"] = ItemProof(unit.Body.HandsEquipmentSets[0].PrimaryHand.MaybeItem as ItemEntityWeapon);
             rows["coated"] = Coated(unit);
             CheckStackLevel(unit, 7, rows);
-            rows["starters"] = StarterCount(unit);
+            rows["starters"] = StartersOf(unit);
             Expect((int)rows["state"]["usesLeft"] == 10 && (int)rows["state"]["poisonLeft"] == 10, "a pool was refreshed or lost by the load");
             Expect(LivePreparation(rows["pistol"]) && HasGuid(unit, ConcentrateGuid) && HasGuid(unit, StickyGuid) && (int)rows["starters"] == 1,
                 "the live round, a chosen discovery or the starter receipt");

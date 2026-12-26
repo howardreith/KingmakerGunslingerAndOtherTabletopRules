@@ -79,9 +79,10 @@ namespace KmgLoaderCompatHarness
             {
                 shooter.Descriptor.Resources.Restore(resource);
                 SetState(pistol, EmptyNormal());
-                next.IsOn = infused;
+                // A control without the archetype has no ordnance toggle.
+                if (next != null) next.IsOn = infused;
                 row["load"] = ProductReload(shooter, Ammo("BlackPowder"), Ammo("LeadBall"));
-                next.IsOn = false;
+                if (next != null) next.IsOn = false;
             }
             row["actorBefore"] = DeliveryActor(shooter, target, resource);
             row["itemBefore"] = ItemProof(pistol);
