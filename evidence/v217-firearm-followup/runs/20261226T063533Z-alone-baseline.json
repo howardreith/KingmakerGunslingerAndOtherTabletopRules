@@ -1,0 +1,158 @@
+{
+ "run": "20261226T063533Z",
+ "session": "firearm-followup-alone-baseline",
+ "machine": "DATA, disposable game copy",
+ "package": {
+  "version": "0.0.218",
+  "producerCommit": "57ab042b63819c31710f8c183d2f06658909d005",
+  "packageSha256": "c6a3275ca52fe3fbd24bf983ea0f63c995f6df41eb645601199b32d7161e963b",
+  "dllSha256": "ec9fd0e9beb798f30bf7ee28661dd54f7ccce9badd7461ea8f27db31afe09d02"
+ },
+ "loader": "umm-0.32.4",
+ "mods": {
+  "KingmakerGunslinger": {
+   "version": null,
+   "dllSha256": "ec9fd0e9beb798f30bf7ee28661dd54f7ccce9badd7461ea8f27db31afe09d02"
+  },
+  "KmgLoaderCompatHarness": {
+   "version": null,
+   "dllSha256": "b08eb73828530e6be11962391b40888f92f5358af390b8fb1471f3389a059fd9"
+  }
+ },
+ "result": "fail",
+ "restoration": {
+  "transactionSucceeded": true,
+  "gameSettingsRestored": true,
+  "gameSettings": "verified",
+  "ownerSaveFiles": 95,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-line-feats",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 111,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[followUpDashedLine](followUpDashedLine): System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object"
+   ],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpDashedLine",
+     "status": "Failed",
+     "failure": "System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object"
+    },
+    {
+     "step": "followUpPointBlankMaster",
+     "status": "Failed",
+     "failure": "timed out waiting for engagement; System.InvalidOperationException: PointBlankMaster has no choice for Pistol"
+    }
+   ],
+   "savesIsolationRestored": true
+  },
+  {
+   "label": "02-damage-labels-doll",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 105,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[followUpDamageLines](followUpDamageLines): System.MissingMemberException: Member 'KingmakerGunslinger.GunChemist.OrdnanceConversion.ModifierCode' not found."
+   ],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpDamageLines",
+     "status": "Failed",
+     "failure": "System.MissingMemberException: Member 'KingmakerGunslinger.GunChemist.OrdnanceConversion.ModifierCode' not found."
+    },
+    {
+     "step": "followUpLabels",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpInventoryPistol",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "saveGame[v217doll]",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true
+  },
+  {
+   "label": "03-doll-loaded",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 83,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "expectLoadedFrom",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpInventoryPistol",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "run": "20261226T091216Z",
+ "session": "firearm-followup-deadeye-candidate",
+ "machine": "DATA, disposable game copy",
+ "package": {
+  "version": "0.0.218",
+  "producerCommit": "66981740b1d9241f4cb1b465ab4aff0cfdd58f32",
+  "packageSha256": "8e808da7932c38c55db8ffd5c67c7e35511591fbc294f3c21345e4b367d775c5",
+  "dllSha256": "69d0159e7849598ad9ea8b6c330712e154a9e152439549172578656fbbeada90"
+ },
+ "loader": "umm-0.32.4",
+ "mods": {
+  "KingmakerGunslinger": {
+   "version": null,
+   "dllSha256": "69d0159e7849598ad9ea8b6c330712e154a9e152439549172578656fbbeada90"
+  },
+  "KmgLoaderCompatHarness": {
+   "version": null,
+   "dllSha256": "ac7c01d5d06470b7b69fa3b1631e03a3c857c49cb75c4f411268d46e7898f436"
+  }
+ },
+ "result": "pass",
+ "restoration": {
+  "transactionSucceeded": true,
+  "gameSettingsRestored": true,
+  "gameSettings": "verified",
+  "ownerSaveFiles": 95,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-deadeye",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 463,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "deadeye-armed-range-repaired",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true
+  }
+ ]
+}

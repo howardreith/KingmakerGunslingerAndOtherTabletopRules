@@ -1,0 +1,154 @@
+{
+ "run": "20261226T071406Z",
+ "session": "firearm-followup-alone-baseline",
+ "machine": "DATA, disposable game copy",
+ "package": {
+  "version": "0.0.218",
+  "producerCommit": "57ab042b63819c31710f8c183d2f06658909d005",
+  "packageSha256": "c6a3275ca52fe3fbd24bf983ea0f63c995f6df41eb645601199b32d7161e963b",
+  "dllSha256": "ec9fd0e9beb798f30bf7ee28661dd54f7ccce9badd7461ea8f27db31afe09d02"
+ },
+ "loader": "umm-0.32.4",
+ "mods": {
+  "KingmakerGunslinger": {
+   "version": null,
+   "dllSha256": "ec9fd0e9beb798f30bf7ee28661dd54f7ccce9badd7461ea8f27db31afe09d02"
+  },
+  "KmgLoaderCompatHarness": {
+   "version": null,
+   "dllSha256": "28fdc56d80ca1ff4df114acaf8fdcfdb2289fcc860c6fc938cbeeeb005f8f7dd"
+  }
+ },
+ "result": "pass",
+ "restoration": {
+  "transactionSucceeded": true,
+  "gameSettingsRestored": true,
+  "gameSettings": "verified",
+  "ownerSaveFiles": 95,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-line-feats",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 136,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpPointBlankMaster",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpDashedLine",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true
+  },
+  {
+   "label": "02-damage-labels-doll",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 181,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpDamageLines",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpLabels",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpInventoryPistol",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "saveGame[v217doll]",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true
+  },
+  {
+   "label": "03-doll-loaded",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 83,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "expectLoadedFrom",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpInventoryPistol",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true
+  }
+ ]
+}

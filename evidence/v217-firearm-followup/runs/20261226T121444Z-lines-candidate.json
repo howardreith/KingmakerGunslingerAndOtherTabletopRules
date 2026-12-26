@@ -1,0 +1,131 @@
+{
+ "run": "20261226T121444Z",
+ "session": "firearm-followup-lines-candidate",
+ "machine": "DATA, disposable game copy",
+ "package": {
+  "version": "0.0.218",
+  "producerCommit": "5ddf5e2813c51517c1e18af8ee4f5a23359f84e1",
+  "packageSha256": "39a73c1af3eaaa88f787327a7c7b328c6de80353cbdda5aa89cd6f035eab8b3e",
+  "dllSha256": "e2ecba863af6e6dfb0188a30c8e7fcd8a61778710f84bc746e57f0c482200570"
+ },
+ "loader": "umm-0.32.4",
+ "mods": {
+  "KingmakerGunslinger": {
+   "version": null,
+   "dllSha256": "e2ecba863af6e6dfb0188a30c8e7fcd8a61778710f84bc746e57f0c482200570"
+  },
+  "KmgLoaderCompatHarness": {
+   "version": null,
+   "dllSha256": "a60dfd18eea0c64b6c9d5405b7314658aed6a4d2f0e49fdb6bd299bb98fd9392"
+  }
+ },
+ "result": "fail",
+ "restoration": {
+  "transactionSucceeded": true,
+  "gameSettingsRestored": true,
+  "gameSettings": "verified",
+  "ownerSaveFiles": 95,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-line-states",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 98,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[followUpLineStates](followUpLineStates): the line does not follow the predicted order: {\r\n  \"attack\": {\r\n    \"shown\": true,\r\n    \"to\": \"the enemy\",\r\n    \"widthMeters\": 5.22,\r\n    \"heightMeters\": 1.02,\r\n    \"alpha\": 0.0\r\n  },\r\n  \"reload\": {\r\n    \"shown\": true,\r\n    \"to\": \"the enemy\",\r\n    \"widthMeters\": 5.22,\r\n    \"heightMeters\": 1.02,\r\n    \"alpha\": 0.0\r\n  },\r\n  \"attackAgain\": {\r\n    \"shown\": true,\r\n    \"to\": \"the enemy\",\r\n    \"widthMeters\": 5.22,\r\n    \"heightMeters\": 1.02,\r\n    \"alpha\": 0.0\r\n  }\r\n}; a line stays after the fight: {\r\n  \"hover\": {\r\n    \"shown\": false,\r\n    \"to\": null\r\n  },\r\n  \"turnBased\": true,\r\n  \"standing\": {\r\n    \"shown\": false,\r\n    \"to\": null\r\n  },\r\n  \"otherStanding\": {\r\n    \"shown\": false,\r\n    \"to\": null\r\n  },\r\n  \"walking\": {\r\n    \"shown\": false,\r\n    \"to\": null\r\n  }\r\n}"
+   ],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpLineStates",
+     "status": "Failed",
+     "failure": "the line does not follow the predicted order: {\r\n  \"attack\": {\r\n    \"shown\": true,\r\n    \"to\": \"the enemy\",\r\n    \"widthMeters\": 5.22,\r\n    \"heightMeters\": 1.02,\r\n    \"alpha\": 0.0\r\n  },\r\n  \"reload\": {\r\n    \"shown\": true,\r\n    \"to\": \"the enemy\",\r\n    \"widthMeters\": 5.22,\r\n    \"heightMeters\": 1.02,\r\n    \"alpha\": 0.0\r\n  },\r\n  \"attackAgain\": {\r\n    \"shown\": true,\r\n    \"to\": \"the enemy\",\r\n    \"widthMeters\": 5.22,\r\n    \"heightMeters\": 1.02,\r\n    \"alpha\": 0.0\r\n  }\r\n}; a line stays after the fight: {\r\n  \"hover\": {\r\n    \"shown\": false,\r\n    \"to\": null\r\n  },\r\n  \"turnBased\": true,\r\n  \"standing\": {\r\n    \"shown\": false,\r\n    \"to\": null\r\n  },\r\n  \"otherStanding\": {\r\n    \"shown\": false,\r\n    \"to\": null\r\n  },\r\n  \"walking\": {\r\n    \"shown\": false,\r\n    \"to\": null\r\n  }\r\n}"
+    }
+   ],
+   "savesIsolationRestored": true
+  },
+  {
+   "label": "02-point-blank",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 153,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpPointBlankMaster",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true
+  },
+  {
+   "label": "03-damage-chinese",
+   "locale": [
+    "locale=zhCN"
+   ],
+   "seconds": 215,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpDamageLines",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true
+  }
+ ]
+}

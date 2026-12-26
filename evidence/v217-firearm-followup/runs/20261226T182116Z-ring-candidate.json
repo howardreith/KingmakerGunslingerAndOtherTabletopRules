@@ -1,0 +1,314 @@
+{
+ "run": "20261226T182116Z",
+ "session": "firearm-followup-ring-candidate",
+ "machine": "DATA, disposable game copy",
+ "package": {
+  "version": "0.0.218",
+  "producerCommit": "dd2dd32eb3df9cfae7433427347070ae06ca49ba",
+  "packageSha256": "62603f33bdeb9f0eb4c6f3c66a14fbbb4a507768515025bcc414cf10f77d9e70",
+  "dllSha256": "25d32aa3185b9d3f1f5cd71273f29d91c2f3265ab47ed46eed9909c8e7fec600"
+ },
+ "loader": "umm-0.32.4",
+ "mods": {
+  "KingmakerGunslinger": {
+   "version": null,
+   "dllSha256": "25d32aa3185b9d3f1f5cd71273f29d91c2f3265ab47ed46eed9909c8e7fec600"
+  },
+  "KmgLoaderCompatHarness": {
+   "version": null,
+   "dllSha256": "a65b3a32edbf780800da3800c38336c2d7cc62f131e2a20a81f68186272ab6c6"
+  }
+ },
+ "result": "fail",
+ "restoration": {
+  "transactionSucceeded": true,
+  "gameSettingsRestored": true,
+  "gameSettings": "verified",
+  "ownerSaveFiles": 95,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-ring",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 78,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0",
+     "TypeInitializationException x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[followUpRing](followUpRing): System.ArgumentNullException: Value cannot be null.\r\nParameter name: value"
+   ],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpRing",
+     "status": "Failed",
+     "failure": "System.ArgumentNullException: Value cannot be null.\r\nParameter name: value"
+    }
+   ],
+   "savesIsolationRestored": true,
+   "measured": {
+    "followUpRing": {
+     "script": "followUpRing",
+     "mechanism": {
+      "item": "RingOfCircumstancesItem",
+      "option": "RingOfCircumstancesSpellDCAbility",
+      "buff": "RingOfCircumstancesSpellDCBuff",
+      "optionBuff": "RingOfCircumstancesSpellDCBuff",
+      "components": [
+       "IncreaseSpellSchoolDC:None+1"
+      ]
+     },
+     "chemistArchetype": "KMG_GunChemist_Archetype",
+     "cases": {
+      "no-ring": {
+       "gunChemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": []
+       },
+       "alchemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": []
+       },
+       "expected": 18,
+       "bombParameters": 18,
+       "bombSaves": [
+        18
+       ]
+      }
+     },
+     "shots": {},
+     "attackRollsByShooters": [
+      {
+       "initiator": "KmgLoaderCompat_RingBomber_2",
+       "target": "KmgLoaderCompat_Hostile_4",
+       "weapon": "BombItem",
+       "weaponRangeFeet": 50,
+       "fromWeaponAttackRule": false,
+       "distanceMeters": 4.0,
+       "distanceFeet": 13.12,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.39699459,
+         -0.40199995
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.40426743,
+         3.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 13.1234,
+        "edgeFeet": 9.8425
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 107,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": -4,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 4.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": true,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": null,
+       "completedWithoutMisfire": false,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43233.88,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 1,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      }
+     ],
+     "findings": [],
+     "endedBecause": "System.ArgumentNullException: Value cannot be null.\r\nParameter name: value",
+     "turnBasedCombat": false
+    }
+   }
+  },
+  {
+   "label": "02-save",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 88,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0",
+     "TypeInitializationException x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[reporterSaveSetup](reporterSaveSetup): the ring's option is not on; force: record at save creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=3;riders=0;applied=43231.305;minimumEnd=43243.305;expiry=43291.305;bombBonuses=dc+4,dice+0,direct+0; exploding: record at save creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=1;riders=0;applied=43237.825;minimumEnd=43249.825;expiry=43297.825;bombBonuses=dc+4,dice+0,direct+0; transferred: record at save creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=3;riders=0;applied=43244.328;minimumEnd=43256.328;expiry=43304.328;bombBonuses=dc+4,dice+0,direct+0"
+   ],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "reporterSaveSetup",
+     "status": "Failed",
+     "failure": "the ring's option is not on; force: record at save creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=3;riders=0;applied=43231.305;minimumEnd=43243.305;expiry=43291.305;bombBonuses=dc+4,dice+0,direct+0; exploding: record at save creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=1;riders=0;applied=43237.825;minimumEnd=43249.825;expiry=43297.825;bombBonuses=dc+4,dice+0,direct+0; transferred: record at save creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=3;riders=0;applied=43244.328;minimumEnd=43256.328;expiry=43304.328;bombBonuses=dc+4,dice+0,direct+0"
+    }
+   ],
+   "savesIsolationRestored": true,
+   "measured": {
+    "reporterSaveSetup": {
+     "script": "reporterSaveSetup",
+     "infused": {
+      "force": {
+       "blueprint": "KMG_EarlyPistol_Item",
+       "loadedRounds": 1,
+       "loadedAmmunition": "kmg.debug.lead-ball",
+       "condition": "Normal",
+       "layerStatus": "Present",
+       "layerReason": "",
+       "record": "creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=3;riders=0;applied=43231.305;minimumEnd=43243.305;expiry=43291.305;bombBonuses=dc+4,dice+0,direct+0",
+       "remainingSeconds": 60,
+       "observedTicks": 432313050000,
+       "applied": 43231.305,
+       "expires": 43291.305,
+       "schema": 3,
+       "deadlineTicks": 432913050000,
+       "nativeDeadlines": [
+        432913050000
+       ],
+       "enchantments": [
+        "KMG_StateToken_LoadedNormal_LeadBall",
+        "KMG_GunChemist_Infusion@43291.3"
+       ],
+       "instanceHash": 130455808
+      },
+      "exploding": {
+       "blueprint": "KMG_EarlyPistol_Item",
+       "loadedRounds": 1,
+       "loadedAmmunition": "kmg.debug.lead-ball",
+       "condition": "Normal",
+       "layerStatus": "Present",
+       "layerReason": "",
+       "record": "creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=1;riders=0;applied=43237.825;minimumEnd=43249.825;expiry=43297.825;bombBonuses=dc+4,dice+0,direct+0",
+       "remainingSeconds": 60,
+       "observedTicks": 432378250000,
+       "applied": 43237.825,
+       "expires": 43297.825,
+       "schema": 3,
+       "deadlineTicks": 432978250000,
+       "nativeDeadlines": [
+        432978250000
+       ],
+       "enchantments": [
+        "KMG_StateToken_LoadedNormal_LeadBall",
+        "KMG_GunChemist_Infusion@43297.8"
+       ],
+       "instanceHash": 275662592
+      },
+      "transferred": {
+       "blueprint": "KMG_EarlyPistol_Item",
+       "loadedRounds": 1,
+       "loadedAmmunition": "kmg.debug.lead-ball",
+       "condition": "Normal",
+       "layerStatus": "Present",
+       "layerReason": "",
+       "record": "creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=3;riders=0;applied=43244.328;minimumEnd=43256.328;expiry=43304.328;bombBonuses=dc+4,dice+0,direct+0",
+       "remainingSeconds": 60,
+       "observedTicks": 432443280000,
+       "applied": 43244.328,
+       "expires": 43304.328,
+       "schema": 3,
+       "deadlineTicks": 433043280000,
+       "nativeDeadlines": [
+        433043280000
+       ],
+       "enchantments": [
+        "KMG_StateToken_LoadedNormal_LeadBall",
+        "KMG_GunChemist_Infusion@43304.3"
+       ],
+       "instanceHash": -305164544
+      }
+     },
+     "ringOptions": {
+      "creator": false,
+      "wielder": false
+     },
+     "savedPair": {
+      "set": 0,
+      "main": "KMG_EasternWeapons_Katana_ColdIron_Item",
+      "off": "KMG_EasternWeapons_Wakizashi_ColdIron_Item",
+      "world": "SlashingOneHanded",
+      "preview": "SlashingOneHanded",
+      "viewMain": "SlashingOneHanded",
+      "viewOff": "SlashingOneHanded"
+     },
+     "findings": [
+      "the ring's option is not on",
+      "force: record at save creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=3;riders=0;applied=43231.305;minimumEnd=43243.305;expiry=43291.305;bombBonuses=dc+4,dice+0,direct+0",
+      "exploding: record at save creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=1;riders=0;applied=43237.825;minimumEnd=43249.825;expiry=43297.825;bombBonuses=dc+4,dice+0,direct+0",
+      "transferred: record at save creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=3;riders=0;applied=43244.328;minimumEnd=43256.328;expiry=43304.328;bombBonuses=dc+4,dice+0,direct+0"
+     ],
+     "endedBecause": "the ring's option is not on; force: record at save creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=3;riders=0;applied=43231.305;minimumEnd=43243.305;expiry=43291.305;bombBonuses=dc+4,dice+0,direct+0; exploding: record at save creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=1;riders=0;applied=43237.825;minimumEnd=43249.825;expiry=43297.825;bombBonuses=dc+4,dice+0,direct+0; transferred: record at save creator=bbe75ac8-387d-4eba-91d5-e91a5588d4b8;level=8;int=10;dice=4d6;dc=28;modifier=3;riders=0;applied=43244.328;minimumEnd=43256.328;expiry=43304.328;bombBonuses=dc+4,dice+0,direct+0",
+     "turnBasedCombat": false
+    }
+   }
+  },
+  {
+   "label": "03-load",
+   "locale": [],
+   "seconds": null,
+   "verdict": "blocked",
+   "log": null,
+   "problems": [
+    "no written save $written:rrsave"
+   ]
+  }
+ ],
+ "harness": {
+  "commit": "dd2dd32eb3df9cfae7433427347070ae06ca49ba",
+  "dllSha256": "a65b3a32edbf780800da3800c38336c2d7cc62f131e2a20a81f68186272ab6c6"
+ }
+}
