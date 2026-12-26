@@ -386,6 +386,8 @@ namespace KmgLoaderCompatHarness
                     rows["fight-ends"] = row;
                     R6NativeHoverPrediction(actor, foe, turn);
                     row["hover"] = LineOf(actor);
+                    // The foe is gone; if it stayed, it would start the fight again at once.
+                    foe.IsInGame = false;
                     foreach (UnitEntityData unit in game.State.Units.Where(value => value.IsInCombat).ToArray()) unit.CombatState.LeaveCombat();
                     game.Player.UpdateIsInCombat();
                     float began = Time.realtimeSinceStartup;
