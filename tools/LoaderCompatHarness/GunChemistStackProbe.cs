@@ -95,7 +95,8 @@ namespace KmgLoaderCompatHarness
             private readonly BlueprintScriptableObject[] all;
             private readonly BlueprintArchetype[] rows, rowContents;
             private readonly KeyValuePair<string, BlueprintArchetype>[] mapped;
-            private readonly int strings;
+            private readonly Dictionary<string, string> strings;
+            private readonly BlueprintCharacterClass[] parents;
 
             internal StackState(LibraryScriptableObject library, BlueprintCharacterClass alchemist)
             {
@@ -107,8 +108,25 @@ namespace KmgLoaderCompatHarness
                 rows = alchemist.Archetypes;
                 rowContents = rows.ToArray();
                 mapped = lookup == null ? new KeyValuePair<string, BlueprintArchetype>[0] : lookup.ToArray();
-                strings = Strings();
+                strings = new Dictionary<string, string>(LocalizationManager.CurrentPack.Strings);
+                parents = rows.Select(Parent).ToArray();
             }
+
+            /// <summary>The stored field. The game's getter would fill it.</summary>
+            private static BlueprintCharacterClass Parent(BlueprintArchetype row)
+            {
+                return (BlueprintCharacterClass)typeof(BlueprintArchetype).GetField("m_ParentClass", Any).GetValue(row);
+            }
+
+            /// <summary>The text pack, entry by entry, apart from the pair's own new entries.</summary>
+            private bool TextMatches(int added)
+            {
+                var now = LocalizationManager.CurrentPack.Strings;
+                return now.Count == strings.Count + added && strings.All(entry => now.TryGetValue(entry.Key, out string value) && value == entry.Value) &&
+                    now.Keys.Where(key => !strings.ContainsKey(key)).All(key => key.StartsWith("KMG.GunChemist.Toxicant.", StringComparison.Ordinal));
+            }
+
+            internal BlueprintArchetype[] Rows { get { return rows; } }
 
             internal static FieldInfo LookupField()
             {
@@ -130,12 +148,12 @@ namespace KmgLoaderCompatHarness
             {
                 var now = library.BlueprintsByAssetId;
                 return now.Count == assets.Length + added && assets.All(entry => now.TryGetValue(entry.Key, out var value) && ReferenceEquals(value, entry.Value)) &&
-                    library.GetAllBlueprints().Count() == all.Length + added;
+                    library.GetAllBlueprints().Count() == all.Length + added && library.GetAllBlueprints().Take(all.Length).SequenceEqual(all);
             }
 
             private bool ProvidersMatch()
             {
-                return ReferenceEquals(alchemist.Archetypes, rows) && rows.SequenceEqual(rowContents) &&
+                return ReferenceEquals(alchemist.Archetypes, rows) && rows.SequenceEqual(rowContents) && rows.Select(Parent).SequenceEqual(parents) &&
                     ReferenceEquals(Lookup(), lookup) && (lookup == null || lookup.Count == mapped.Length) &&
                     mapped.All(entry => lookup.TryGetValue(entry.Key, out var value) && ReferenceEquals(value, entry.Value));
             }
@@ -143,14 +161,14 @@ namespace KmgLoaderCompatHarness
             /// <summary>Nothing at all changed.</summary>
             internal bool Unchanged()
             {
-                return AssetsMatch(0) && ProvidersMatch() && Strings() == strings && ProductStatic(StackType, "Pair") == null &&
+                return AssetsMatch(0) && ProvidersMatch() && TextMatches(0) && ProductStatic(StackType, "Pair") == null &&
                     !(bool)ProductStatic(StackType, "Offered");
             }
 
             /// <summary>Only the hidden identity exists, for existing saves. The host and the selector are untouched.</summary>
             internal bool OnlyIdentityAdded()
             {
-                return AssetsMatch(1) && ProvidersMatch() && Strings() == strings + 2 && !(bool)ProductStatic(StackType, "Offered") &&
+                return AssetsMatch(1) && ProvidersMatch() && TextMatches(2) && !(bool)ProductStatic(StackType, "Offered") &&
                     ReferenceEquals(library.BlueprintsByAssetId[ToxicantPairGuid], ProductStatic(StackType, "Pair"));
             }
 
@@ -217,8 +235,23 @@ namespace KmgLoaderCompatHarness
                 Type marker = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "ZFavoredClass")
                     .GetType(StackHost + "+CombineArchetypes", true);
                 MethodInfo register = Product(StackType).GetMethod("Register", Any);
+                // Text for rows another registration would have made, in place before the first snapshot.
+                MethodInfo text = Product("KingmakerGunslinger.Blueprints.LocalizationService").GetMethod("Create", Any);
+                var pairName = (LocalizedString)text.Invoke(null, new object[] { "KmgHarness.Stack.Name", "Toxicant / Gun Chemist", null });
+                var pairText = (LocalizedString)text.Invoke(null, new object[] { "KmgHarness.Stack.Description", "Another registration's text.", null });
                 var state = new StackState(library, alchemist);
                 StackEvidence["rowsBefore"] = alchemist.Archetypes.Length;
+                Action<BlueprintArchetype> combinedText = value =>
+                {
+                    value.LocalizedName = pairName;
+                    value.LocalizedDescription = pairText;
+                };
+                Func<BlueprintArchetype> complete = () =>
+                {
+                    BlueprintArchetype row = ForeignRow(toxicant, ToxicantPairName, ToxicantPairGuid, marker, toxicant, chemist);
+                    combinedText(row);
+                    return row;
+                };
                 StackEvidence["waitedUpdates"] = (int)ProductStatic(StackType, "_waited");
                 Func<bool, string> attempt = enabled => (string)register.Invoke(null, new[] { context, library, set, enabled });
                 Action<string, string, Action, Action, bool> check = (name, expected, arrange, restore, enabled) =>
@@ -275,13 +308,38 @@ namespace KmgLoaderCompatHarness
                     ForeignRow(toxicant, ToxicantPairName, ToxicantPairGuid, marker, toxicant, toxicant));
                 occupied("third member", "withheld: identity-occupied",
                     ForeignRow(toxicant, ToxicantPairName, ToxicantPairGuid, marker, toxicant, chemist, grenadier));
-                occupied("partial earlier row", "withheld: stale-entry",
-                    ForeignRow(toxicant, ToxicantPairName, ToxicantPairGuid, marker, toxicant, chemist));
+                occupied("partial earlier row", "withheld: stale-entry", complete());
+                BlueprintArchetype noRemovals = complete(), lateLevel = complete(), wrongName = complete();
+                noRemovals.RemoveFeatures = null;
+                lateLevel.AddFeatures = lateLevel.AddFeatures.Concat(new[] { new LevelEntry { Level = 10, Features = new List<BlueprintFeatureBase>() } }).ToArray();
+                wrongName.LocalizedName = toxicant.LocalizedName;
+                foreach (var malformed in new[] { new KeyValuePair<string, BlueprintArchetype>("null removals", noRemovals),
+                    new KeyValuePair<string, BlueprintArchetype>("an extra empty level", lateLevel),
+                    new KeyValuePair<string, BlueprintArchetype>("a member's name", wrongName) })
+                    check("otherwise complete row with " + malformed.Key, "withheld: identity-occupied", () =>
+                    {
+                        library.BlueprintsByAssetId.Add(ToxicantPairGuid, malformed.Value);
+                        StackState.Lookup().Add(ToxicantPairName, malformed.Value);
+                        alchemist.Archetypes = state.Rows.Concat(new[] { malformed.Value }).ToArray();
+                    }, () =>
+                    {
+                        library.BlueprintsByAssetId.Remove(ToxicantPairGuid);
+                        StackState.Lookup().Remove(ToxicantPairName);
+                        alchemist.Archetypes = state.Rows;
+                    }, true);
                 BlueprintArchetype rival = ForeignRow(toxicant, "ForeignPair", "00000000000000000000000000000f01", marker, chemist, toxicant);
                 BlueprintArchetype[] listed = alchemist.Archetypes;
                 check("reversed row in the selector", "withheld: selector-conflict",
                     () => alchemist.Archetypes = listed.Concat(new[] { rival }).ToArray(), () => alchemist.Archetypes = listed, true);
                 var lookup = StackState.Lookup();
+                BlueprintArchetype repeated = ForeignRow(toxicant, "ForeignRepeat", "00000000000000000000000000000f02", marker, toxicant, chemist, chemist);
+                typeof(BlueprintArchetype).GetField("m_ParentClass", Any).SetValue(repeated, null);
+                check("both members and a repeat in the selector, without a stored parent", "withheld: selector-conflict",
+                    () => alchemist.Archetypes = listed.Concat(new[] { repeated }).ToArray(), () => alchemist.Archetypes = listed, true);
+                check("reversed row in the host map only", "withheld: rival-claim", () => lookup.Add("ForeignPair", rival),
+                    () => lookup.Remove("ForeignPair"), true);
+                check("stale row in the blueprint list only", "withheld: rival-claim", () => library.GetAllBlueprints().Add(rival),
+                    () => library.GetAllBlueprints().Remove(rival), true);
                 check("host map name taken", "withheld: host-lookup-occupied", () => lookup.Add(ToxicantPairName, rival),
                     () => lookup.Remove(ToxicantPairName), true);
 
@@ -293,6 +351,21 @@ namespace KmgLoaderCompatHarness
                     () => StackState.LookupField().SetValue(null, lookup), true);
                 check("Toxicant missing", "withheld: ToxicantArchetype-missing", () => library.BlueprintsByAssetId.Remove(ToxicantMemberGuid),
                     () => library.BlueprintsByAssetId.Add(ToxicantMemberGuid, toxicant), true);
+                BlueprintArchetype replacement = UnityEngine.Object.Instantiate(chemist);
+                check("Gun Chemist replaced in the library", "withheld: KMG_GunChemist_Archetype-replaced",
+                    () => library.BlueprintsByAssetId[GunChemistArchetypeGuid] = replacement,
+                    () => library.BlueprintsByAssetId[GunChemistArchetypeGuid] = chemist, true);
+                BlueprintArchetype unfinished = listed.Last(value => value.name == "ChirurgeonArchetypeToxicantArchetype");
+                check("host stopped before its last Toxicant combination", "hidden: host-combinations-incomplete", () =>
+                {
+                    lookup.Remove(unfinished.name);
+                    alchemist.Archetypes = listed.Where(value => value != unfinished).ToArray();
+                }, () =>
+                {
+                    lookup.Remove(unfinished.name);
+                    lookup.Add(unfinished.name, unfinished);
+                    alchemist.Archetypes = listed;
+                }, true);
                 HarmonyInstance harmony = HarmonyInstance.Create("KmgLoaderCompatHarness.Stack");
                 MethodInfo target = typeof(UnitProgressionData).GetMethod("AddArchetype", Any);
                 MethodInfo hook = harmony.GetPatchInfo(target).Postfixes.Select(value => value.patch)
@@ -306,6 +379,18 @@ namespace KmgLoaderCompatHarness
                 harmony.Patch(accepts, new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("StackPredicate", Any)), null);
                 check("host refuses the pair", "hidden: host-refused", () => stackRejects = true, () => stackRejects = false, true);
                 check("Gunslinger module off", "hidden: gunslinger-module-disabled", none, none, false);
+                LevelEntry[] grants = toxicant.AddFeatures;
+                check("Toxicant without its grants", "hidden: ToxicantArchetype-grants", () => toxicant.AddFeatures = new LevelEntry[0],
+                    () => toxicant.AddFeatures = grants, true);
+                check("Toxicant with a caster change", "hidden: ToxicantArchetype-unsupported=caster", () => toxicant.ChangeCasterType = true,
+                    () => toxicant.ChangeCasterType = false, true);
+                check("the same with the module off", "hidden: gunslinger-module-disabled", () => toxicant.ChangeCasterType = true,
+                    () => toxicant.ChangeCasterType = false, false);
+                LevelEntry[] progression = alchemist.Progression.LevelEntries;
+                check("mutagen moved to level 2", "hidden: class-progression-lacks=1:" + MutagenGuid, () => alchemist.Progression.LevelEntries =
+                    progression.Select(entry => new LevelEntry { Level = entry.Level, Features = entry.Features.Where(value => value.AssetGuid != MutagenGuid)
+                        .Concat(entry.Level == 2 ? new BlueprintFeatureBase[] { Asset<BlueprintFeature>(MutagenGuid) } : new BlueprintFeatureBase[0]).ToList() }).ToArray(),
+                    () => alchemist.Progression.LevelEntries = progression, true);
                 LevelEntry[] trade = toxicant.RemoveFeatures;
                 check("duplicated level row", "hidden: ToxicantArchetype-trade", () => toxicant.RemoveFeatures = trade.Concat(trade.Take(1)).ToArray(),
                     () => toxicant.RemoveFeatures = trade, true);
@@ -314,7 +399,7 @@ namespace KmgLoaderCompatHarness
                     () => toxicant.RemoveFeatures = trade, true);
 
                 // A complete row that another registration already added is used as it is.
-                BlueprintArchetype existing = ForeignRow(toxicant, ToxicantPairName, ToxicantPairGuid, marker, toxicant, chemist);
+                BlueprintArchetype existing = complete();
                 var reuse = new JObject { ["case"] = "existing valid pair" };
                 rows.Add(reuse);
                 library.BlueprintsByAssetId.Add(ToxicantPairGuid, existing);
@@ -324,6 +409,17 @@ namespace KmgLoaderCompatHarness
                 reuse["status"] = attempt(true);
                 reuse["passed"] = (string)reuse["status"] == "offered;reused" && ReferenceEquals(alchemist.Archetypes, kept) &&
                     ReferenceEquals(ProductStatic(StackType, "Pair"), existing) && StackState.Strings() == 0;
+                state.Restore();
+
+                // A trailing row that only looks like a combination keeps the end. The pair goes after the host's last one.
+                BlueprintArchetype trailing = ForeignRow(toxicant, "ForeignTrailing", "00000000000000000000000000000f03", marker, chemist, grenadier);
+                var placed = new JObject { ["case"] = "unverified trailing row" };
+                rows.Add(placed);
+                alchemist.Archetypes = listed.Concat(new[] { trailing }).ToArray();
+                placed["status"] = attempt(true);
+                placed["tail"] = new JArray(alchemist.Archetypes.Skip(listed.Length - 1).Select(value => value.name));
+                placed["passed"] = (string)placed["status"] == "offered" && ((JArray)placed["tail"]).Values<string>().SequenceEqual(
+                    new[] { listed.Last().name, ToxicantPairName, "ForeignTrailing" });
                 state.Restore();
                 StackEvidence["cleanBeforeRealAttempt"] = state.Unchanged();
             }
@@ -337,7 +433,7 @@ namespace KmgLoaderCompatHarness
             var library = (LibraryScriptableObject)ProductStatic(Bootstrap, "Library");
             var alchemist = Asset<BlueprintCharacterClass>(AlchemistClassGuid);
             var cases = StackEvidence["cases"] as JArray ?? new JArray();
-            Expect(StackEvidence["error"] == null && (string)StackEvidence["statusAtInstall"] == "pending" && cases.Count == 27 &&
+            Expect(StackEvidence["error"] == null && (string)StackEvidence["statusAtInstall"] == "pending" && cases.Count == 40 &&
                 cases.All(row => (bool?)row["passed"] == true && (bool?)row["faultReached"] != false), "a stacking fault or conflict case failed: " +
                 string.Join(", ", cases.Where(row => (bool?)row["passed"] != true).Select(row => (string)row["case"])));
             Expect((bool?)StackEvidence["cleanBeforeRealAttempt"] == true && (int?)StackEvidence["hookRestored"] == 1, "the battery did not restore its fixture");
@@ -754,7 +850,7 @@ namespace KmgLoaderCompatHarness
                         JToken row = view[name];
                         Expect((int)row["ordnanceSpent"] == 1 && (long)row["liveDischarges"] == 1 && (long)row["deliveries"] == 1,
                             name + ": expected one ordnance use, one live discharge and one packet");
-                        Expect(((string)row["itemBefore"]["record"]).Contains(";dice=4d6;dc=18;modifier=4;"), name + ": the 4d6 + 4 record at DC 18");
+                        Expect(((string)row["itemBefore"]["record"]).Contains(";int=4;dice=4d6;dc=18;"), name + ": the 4d6 + 4 record at DC 18");
                     }
                     Expect(DeliveryTotal((JObject)view["plainInfused"]) >= 8 && DeliveryTotal((JObject)view["plainInfused"]) <= 28, "ordnance outside 4d6 + 4");
                     Expect((int)view["plainInfused"]["poisonBuffs"] == 0, "ordnance applied a toxin");
@@ -791,6 +887,7 @@ namespace KmgLoaderCompatHarness
                         view["fullAttack"]["poisonBuffs"] = PoisonOn(target).Length;
                         view["fullAttack"]["coatedAfter"] = Coated(unit);
                         FullAttackArm(unit).IsOn = false;
+                        PaperMode(unit, false);
                     }
                     Expect((long)view["fullAttack"]["liveDischarges"] == 2 && (long)view["fullAttack"]["deliveries"] == 2 &&
                         (int)view["fullAttack"]["usesSpent"] == 1 && (int)view["fullAttack"]["poisonSpent"] == 0 &&
@@ -860,6 +957,7 @@ namespace KmgLoaderCompatHarness
             rows["starters"] = StarterCount(Game.Instance.Player.MainCharacter.Value);
             Expect((int)rows["starters"] <= 1, "retraining duplicated the starter");
 
+            SavedNeighbors(rows, true);
             UnitEntityData unit = StarterCompanion(Near(2f, 2f));
             var levels = new JArray();
             rows["levels"] = levels;
@@ -895,6 +993,34 @@ namespace KmgLoaderCompatHarness
                 "expected 10 of 11 uses in each pool and a live infused round before the save");
         }
 
+        /// <summary>
+        /// A standalone Gun Chemist and one of the host's own combinations, saved beside the pair. Each load must return the
+        /// same class data and features.
+        /// </summary>
+        private void SavedNeighbors(JObject rows, bool create)
+        {
+            var alchemist = Asset<BlueprintCharacterClass>(AlchemistClassGuid);
+            var states = new JObject();
+            rows["neighbors"] = states;
+            foreach (string name in new[] { "KMG_GunChemist_Archetype", "GrenadierArchetypeToxicantArchetype" })
+            {
+                UnitEntityData unit = create ? StarterCompanion(Near(-2f, states.Count * 2f)) : NamedCharacter("Saved " + name);
+                if (unit == null) { findings.Add("the saved " + name + " did not load"); continue; }
+                if (create)
+                {
+                    Level(unit, alchemist, ResourcesLibrary.GetBlueprints<BlueprintArchetype>().Single(value => value.name == name), 7);
+                    unit.Descriptor.CustomName = "Saved " + name;
+                    unit.IsBrainActive = false;
+                }
+                JObject state = DescribeStack(unit);
+                states[name] = state;
+                var members = unit.Descriptor.Progression.GetClassData(alchemist).Archetypes.ToArray();
+                Expect(members.Any(value => value.name == name) && members.Length == (name == "KMG_GunChemist_Archetype" ? 1 : 3) &&
+                    (int)state["alchemistLevel"] == 7, name + ": the saved class data");
+                CheckGrants(unit, members, 7, state);
+            }
+        }
+
         /// <summary>Battered firearms bound to this character. The retrained main character may own one too.</summary>
         private static int StartersOf(UnitEntityData owner)
         {
@@ -914,6 +1040,7 @@ namespace KmgLoaderCompatHarness
             JObject main = DescribeStack(Game.Instance.Player.MainCharacter.Value);
             rows["main"] = main;
             Expect(OwnsPair(main), "the retrained main character lost the combination");
+            SavedNeighbors(rows, false);
             UnitEntityData unit = NamedCharacter(StackSavedName);
             if (unit == null) { findings.Add("the saved Toxicant / Gun Chemist did not load"); yield break; }
             rows["pistol"] = ItemProof(unit.Body.HandsEquipmentSets[0].PrimaryHand.MaybeItem as ItemEntityWeapon);
@@ -949,6 +1076,7 @@ namespace KmgLoaderCompatHarness
             Expect((string)rows["status"] == "hidden: gunslinger-module-disabled" && !rows["offered"].Any(), "a Gun Chemist choice is offered with the module off");
             UnitEntityData unit = NamedCharacter(StackSavedName);
             if (unit == null) { findings.Add("module off: the saved Toxicant / Gun Chemist did not load"); yield break; }
+            SavedNeighbors(rows, false);
             rows["state"] = DescribeStack(unit);
             Expect(OwnsPair(rows["state"]) && (int)rows["state"]["alchemistLevel"] == 7 && (bool)rows["state"]["secretion"], "module off: the saved class data");
             yield break;

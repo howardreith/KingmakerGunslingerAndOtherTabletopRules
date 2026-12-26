@@ -1122,6 +1122,31 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>The first class page of the real creator and the disposable campaign actor’s native retraining.</summary>
+        /// <summary>Scrolls a native list to a row, whatever the content's pivot, and records how far it moved.</summary>
+        private static IEnumerable<object> RevealListRow(RectTransform row,JObject record)
+        {
+            Canvas.ForceUpdateCanvases();
+            var scroll=row.GetComponentInParent<ScrollRect>();
+            if (scroll==null || scroll.content==null) { record["listScroll"]="no scroll list"; yield break; }
+            var view=scroll.viewport!=null?scroll.viewport:(RectTransform)scroll.transform;
+            Func<float> offset=()=>view.InverseTransformPoint(row.TransformPoint(row.rect.center)).y-view.rect.center.y;
+            float before=offset(), height=scroll.content.rect.height, overflow=height-view.rect.height;
+            float distance=scroll.content.rect.yMax-scroll.content.InverseTransformPoint(row.TransformPoint(row.rect.center)).y-view.rect.height*0.5f;
+            if (overflow>0f) scroll.verticalNormalizedPosition=1f-Mathf.Clamp01(distance/overflow);
+            foreach(object w in Frames(20)) yield return w;
+            float after=offset();
+            bool shifted=Mathf.Abs(after)>view.rect.height*0.5f-row.rect.height;
+            if (shifted)
+            {
+                // Move the content by the whole rows it still lacks. The list's own clamp keeps it inside its bounds.
+                scroll.StopMovement();
+                scroll.content.anchoredPosition-=new Vector2(0f,after);
+                foreach(object w in Frames(20)) yield return w;
+            }
+            record["listScroll"]=new JObject { ["contentHeight"]=height,["viewHeight"]=view.rect.height,["pivot"]=scroll.content.pivot.y,
+                ["before"]=before,["afterNormalized"]=after,["shifted"]=shifted,["final"]=offset() };
+        }
+
         private IEnumerable<object> PresentationArchetype(JObject rows, JArray photos, string kind)
         {
             var game = Game.Instance;
@@ -1263,8 +1288,7 @@ namespace KmgLoaderCompatHarness
                 var pairItem=ordered.SingleOrDefault(item=>item.Archetype==pair);
                 record["pairRow"]=pairItem!=null;
                 if (pair==null || pairItem==null) yield break;
-                RevealIconRow(pairItem.transform);
-                foreach(object w in Frames(20)) yield return w;
+                foreach(object w in RevealListRow((RectTransform)pairItem.transform,record)) yield return w;
                 index=ordered.IndexOf(pairItem);
                 var pairRows=show(ordered.Skip(Math.Max(0,index-1)).Take(3));
                 record["pairNeighborRows"]=pairRows;
