@@ -32,12 +32,14 @@ namespace KmgLoaderCompatHarness
             new SnapCase { Group = "bound", Name = "direct-in-reach", By = "direct", Shots = 1, Spent = 1 },
             new SnapCase { Group = "bound", Name = "direct-out-of-reach", By = "direct", Meters = 6 },
             new SnapCase { Group = "bound", Name = "forced-then-gone", By = "forced-moved" },
-            new SnapCase { Group = "bound", Name = "behind-a-wall", By = "wall", Improved = true, NoThreat = true },
+            new SnapCase { Group = "bound", Name = "behind-a-wall", By = "wall", Meters = 2.6, Improved = true, NoThreat = true },
             new SnapCase { Group = "bound", Name = "feat-lost-before", By = "direct", Stage = "before", Meddle = "feat" },
             // Changed after the reaction was given and before its first moment.
             new SnapCase { Group = "bound", Name = "ordered-swap", By = "direct", Stage = "ordered", Meddle = "swap", Spent = 1 },
             new SnapCase { Group = "bound", Name = "ordered-foe-gone", By = "direct", Stage = "ordered", Meddle = "foe", Spent = 1 },
-            new SnapCase { Group = "bound", Name = "ordered-stunned", By = "direct", Stage = "ordered", Meddle = "stun", Spent = 1 },
+            // The game holds a stunned character's unstarted reaction until it can act again, whatever weapon it holds. The bow shows it.
+            new SnapCase { Group = "bound", Name = "ordered-stunned", By = "direct", Stage = "ordered", Meddle = "stun", Shots = 1, Spent = 1 },
+            new SnapCase { Group = "bound", Name = "ordered-stunned-bow", Held = "Longbow", Focus = "Longbow", By = "direct", Stage = "ordered", Meddle = "stun", Shots = 1, Spent = 1 },
             new SnapCase { Group = "bound", Name = "ordered-feat-lost", By = "direct", Stage = "ordered", Meddle = "feat", Spent = 1 },
             // Changed while the foe answers the reload.
             new SnapCase { Group = "bound", Name = "answer-swap", By = "direct", Stage = "answer", Meddle = "swap", Loaded = false, Auto = true, Paper = true, Rapid = true, Spent = 1, Answers = 1 },
@@ -66,7 +68,7 @@ namespace KmgLoaderCompatHarness
             // A Gun Chemist's reload buys what the player selected, once, and an infused shot is still one a round.
             new SnapCase { Group = "infused", Name = "infuse-reloads", Infuse = true, Loaded = false, Auto = true, Paper = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1, Uses = 1, Discharges = 1 },
             new SnapCase { Group = "infused", Name = "not-selected", Loaded = false, Auto = true, Paper = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1 },
-            new SnapCase { Group = "infused", Name = "infuse-full-attack-only", InfuseFullAttack = true, Loaded = false, Auto = true, Paper = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1 },
+            new SnapCase { Group = "infused", Name = "infuse-every-reload", InfuseFullAttack = true, Loaded = false, Auto = true, Paper = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1, Uses = 1, Discharges = 1 },
             new SnapCase { Group = "infused", Name = "already-bought", Infuse = true, Bought = true, Loaded = false, Auto = true, Paper = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1 },
             new SnapCase { Group = "infused", Name = "infused-shot-already-fired", Infuse = true, UsedRound = true, Loaded = false, Auto = true, Paper = true, NoThreat = true },
             new SnapCase { Group = "infused", Name = "fired-and-not-selected", UsedRound = true, Loaded = false, Auto = true, Paper = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1 },
@@ -122,6 +124,8 @@ namespace KmgLoaderCompatHarness
                     case "death":
                         foe.Descriptor.State.Immortality.Release();
                         foe.Descriptor.State.MarkedForDeath = true;
+                        // The game carries the mark out a moment later; the foe is to be dead now.
+                        foe.Descriptor.State.LifeState = UnitLifeState.Dead;
                         break;
                     case "feat":
                         foreach (Feature feature in shooter.Descriptor.Progression.Features.Enumerable
@@ -135,30 +139,57 @@ namespace KmgLoaderCompatHarness
 
         private void Unmeddle(SnapCase test, UnitEntityData shooter, UnitEntityData foe)
         {
-            if (test.Meddle == "stun") shooter.Descriptor.State.RemoveCondition(UnitCondition.CantAct);
+            if (test.Meddle == "stun" && test.Stage != "ordered") shooter.Descriptor.State.RemoveCondition(UnitCondition.CantAct);
             if (test.Meddle == "foe") foe.IsInGame = true;
             if (test.Meddle == "feat") shooter.Descriptor.AddFact(WildFeat("snap_shot"));
         }
 
         /// <summary>Two walkable points a few feet apart that cannot see each other.</summary>
-        private static bool BlockedSight(Vector3 around, out Vector3 here, out Vector3 there)
+        /// <summary>A wall between two units, put into the game's own sight test; the fixture has none between two near points.</summary>
+        private static class SightWall
         {
-            LineOfSightGeometry sight = LineOfSightGeometry.Instance;
-            for (int ring = 0; ring < 40; ring++)
-                for (int spoke = 0; spoke < 36; spoke++)
-                {
-                    Vector3 wanted = around + Quaternion.Euler(0, spoke * 10f, 0) * Vector3.forward * ring;
-                    here = ObstacleAnalyzer.GetNearestNode(wanted).clampedPosition;
-                    if (!ObstacleAnalyzer.IsPointInsideNavMesh(here) || new Vector2(here.x - wanted.x, here.z - wanted.z).magnitude > 0.6f) continue;
-                    for (int ray = 0; ray < 12; ray++)
-                    {
-                        Vector3 other = here + Quaternion.Euler(0, ray * 30f, 0) * Vector3.forward * 2.6f;
-                        there = ObstacleAnalyzer.GetNearestNode(other).clampedPosition;
-                        if (new Vector2(there.x - other.x, there.z - other.z).magnitude < 0.4f && Math.Abs(there.y - here.y) < 0.6f && sight.HasObstacle(here, there)) return true;
-                    }
-                }
-            here = there = around;
-            return false;
+            private const string HarmonyId = "KmgLoaderCompatHarness.follow-up-sight-wall";
+            internal static Vector3? From, To;
+
+            private static MethodInfo Target() => typeof(LineOfSightGeometry).GetMethod("HasObstacle", new[] { typeof(Vector3), typeof(Vector3), typeof(int) });
+            internal static void Install() => Harmony12.HarmonyInstance.Create(HarmonyId).Patch(Target(), null, new Harmony12.HarmonyMethod(typeof(SightWall).GetMethod("After", Any)), null);
+            internal static void Remove()
+            {
+                From = To = null;
+                Harmony12.HarmonyInstance.Create(HarmonyId).Unpatch(Target(), Harmony12.HarmonyPatchType.Postfix, HarmonyId);
+            }
+
+            /// <summary>The game keeps what a standing unit saw until something moves; a new wall makes it look again.</summary>
+            internal static void Look(UnitEntityData unit) => typeof(Kingmaker.UnitLogic.UnitSightCache).GetMethod("Clear", Any).Invoke(Member(unit, "SightCache"), null);
+
+            private static void After(Vector3 from, Vector3 to, ref bool __result)
+            {
+                if (From == null || To == null) return;
+                Func<Vector3, Vector3, bool> near = (a, b) => new Vector2(a.x - b.x, a.z - b.z).magnitude < 0.8f;
+                if (near(from, From.Value) && near(to, To.Value) || near(from, To.Value) && near(to, From.Value)) __result = true;
+            }
+        }
+
+        /// <summary>Something that happens at once after the reaction's reload, before the same moment goes on to the shot.</summary>
+        private static class AfterReactionReload
+        {
+            private const string HarmonyId = "KmgLoaderCompatHarness.follow-up-reaction-reload";
+            internal static Action Then;
+
+            private static MethodInfo Target() => Product("KingmakerGunslinger.Compatibility.CotwFirearmSnapShot").GetMethod("Load", Any);
+            internal static void Install() => Harmony12.HarmonyInstance.Create(HarmonyId).Patch(Target(), null, new Harmony12.HarmonyMethod(typeof(AfterReactionReload).GetMethod("After", Any)), null);
+            internal static void Remove()
+            {
+                Then = null;
+                Harmony12.HarmonyInstance.Create(HarmonyId).Unpatch(Target(), Harmony12.HarmonyPatchType.Postfix, HarmonyId);
+            }
+
+            private static void After()
+            {
+                Action then = Then;
+                Then = null;
+                if (then != null) then();
+            }
         }
 
         /// <summary>Each feat's complete requirements for a pistol user: met together, and refused without any one of them.</summary>
@@ -183,7 +214,8 @@ namespace KmgLoaderCompatHarness
                     shooter.Stats.BaseAttackBonus.BaseValue = missing == "attackBonus" ? improved ? 8 : 5 : 9;
                     shooter.Stats.Dexterity.BaseValue = missing == "dexterity" ? improved ? 14 : 12 : 18;
                     Fact snap = null;
-                    if (missing == "snapShot")
+                    // A feat that is already owned is never offered again, so Snap Shot itself is asked for without it.
+                    if (missing == "snapShot" || !improved)
                     {
                         snap = shooter.Descriptor.Progression.Features.Enumerable.First(value => ReferenceEquals(value.Blueprint, WildFeat("snap_shot")));
                         shooter.Descriptor.RemoveFact(snap);

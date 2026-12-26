@@ -47,7 +47,8 @@ namespace KmgLoaderCompatHarness
                     if (!hand.HasItem) continue;
                     UnitViewHandSlotData slot = view == null ? null : ReferenceEquals(hand, hands.PrimaryHand) ? view.MainHand : view.OffHand;
                     var list = slot == null || renderers.GetValue(slot) == null ? new Renderer[0] : ((System.Collections.IEnumerable)renderers.GetValue(slot)).Cast<Renderer>().Where(value => value).ToArray();
-                    rows.Add(new JObject { ["set"] = index, ["item"] = hand.Item.Blueprint.name, ["same"] = slot != null && ReferenceEquals(slot.VisibleItem, hand.Item), ["selected"] = slot?.IsActiveSet,
+                    // During a change the character still shows the weapon that was there before; that one is judged.
+                    rows.Add(new JObject { ["set"] = index, ["item"] = (slot?.VisibleItem ?? hand.Item).Blueprint.name, ["place"] = slot?.VisualSlot.ToString(), ["same"] = slot != null && ReferenceEquals(slot.VisibleItem, hand.Item), ["selected"] = slot?.IsActiveSet,
                         ["inHand"] = slot?.IsInHand, ["model"] = slot != null && slot.VisualModel, ["visible"] = list.Count(value => value.enabled) });
                 }
                 index++;
@@ -56,6 +57,8 @@ namespace KmgLoaderCompatHarness
         }
 
         private static bool Handgun(JToken slot) => ((string)slot["item"]).IndexOf("Pistol", StringComparison.Ordinal) >= 0;
+
+        private static bool LongGun(JToken slot) => new[] { "Musket", "Blunderbuss" }.Any(kind => ((string)slot["item"]).IndexOf(kind, StringComparison.Ordinal) >= 0);
 
         // A stored handgun that can be seen, in any frame.
         private static string[] SeenHandguns(JArray rows) => rows.Where(slot => Handgun(slot) && (bool?)slot["selected"] == false && (bool?)slot["inHand"] == false && (int)slot["visible"] > 0)
@@ -106,7 +109,7 @@ namespace KmgLoaderCompatHarness
                     game.IsPaused = false;
                     yield return GameSeconds(0.5);
                 }
-                else Judge(weapons.Select((weapon, index) => unit.Body.HandsEquipmentSets[index].PrimaryHand.MaybeWeapon?.Blueprint.name.IndexOf(weapon, StringComparison.OrdinalIgnoreCase) >= 0).All(value => value),
+                else Judge(weapons.Select((weapon, index) => unit.Body.HandsEquipmentSets[index].PrimaryHand.MaybeItem?.Blueprint.name.IndexOf(weapon, StringComparison.OrdinalIgnoreCase) >= 0).All(value => value),
                     "the four weapon sets were not loaded");
                 foreach (object wait in toggle()) yield return wait;
                 foreach (object wait in settle(layout + (loaded ? "-loaded" : "-opened"))) yield return wait;
@@ -131,6 +134,12 @@ namespace KmgLoaderCompatHarness
                         }
                     }
                 }
+                // To the pistol and away again before it is drawn.
+                unit.Body.CurrentHandEquipmentSetIndex = 1;
+                float turned = Time.realtimeSinceStartup;
+                yield return Until("a moment", () => Time.realtimeSinceStartup - turned > 0.3f, 5);
+                unit.Body.CurrentHandEquipmentSetIndex = 0;
+                foreach (object wait in settle(layout + (loaded ? "-loaded" : "") + "-quick-return")) yield return wait;
                 foreach (object wait in toggle()) yield return wait;
                 foreach (object wait in toggle()) yield return wait;
                 foreach (object wait in settle(layout + (loaded ? "-loaded" : "") + "-reopened")) yield return wait;
@@ -155,8 +164,13 @@ namespace KmgLoaderCompatHarness
             var seen = new List<string>();
             int frames = 0;
             float began = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - began < 1.2f)
+            // The inventory character draws and stows with an animation; the end of it is the settled state.
+            FieldInfo changing = typeof(UnitViewHandsEquipment).GetField("m_IsAnimatingWeaponsChange", Any);
+            Func<bool> busy = () => new[] { doll(), unit.View.HandsEquipment }.Any(value => value != null && (value.AreHandsBusyWithAnimation || (bool)changing.GetValue(value)));
+            float quiet = began;
+            while (Time.realtimeSinceStartup - quiet < 0.6f && Time.realtimeSinceStartup - began < 10f)
             {
+                if (busy()) quiet = Time.realtimeSinceStartup;
                 yield return null;
                 frames++;
                 UnitViewHandsEquipment now = doll();
@@ -165,14 +179,23 @@ namespace KmgLoaderCompatHarness
             }
             UnitViewHandsEquipment room = doll();
             JArray world = StoredSlots(unit, unit.View.HandsEquipment), inventory = room == null ? null : StoredSlots(unit, room);
-            stages[stage] = new JObject { ["frames"] = frames, ["seen"] = new JArray(seen.Take(6)), ["world"] = world, ["inventory"] = inventory };
-            Judge(seen.Count == 0, stage + ": " + seen.Count + " sightings of a stored handgun, first " + seen.FirstOrDefault());
-            Judge(world.All(slot => (bool)slot["same"] && (bool)slot["model"]), stage + ": a weapon has no model in the world");
+            stages[stage] = new JObject { ["frames"] = frames, ["settled"] = !busy(), ["seconds"] = Math.Round(Time.realtimeSinceStartup - began, 1), ["seen"] = new JArray(seen.Take(6)), ["world"] = world, ["inventory"] = inventory };
+            Judge(!busy(), stage + ": the weapon change never ended");
+            // Two changes in quick succession: the game finishes drawing the pistol before it stows it. Only the end is judged there.
+            if (stage.IndexOf("-quick-", StringComparison.Ordinal) < 0) Judge(seen.Count == 0, stage + ": " + seen.Count + " sightings of a stored handgun, first " + seen.FirstOrDefault());
+            Judge(SeenHandguns(world).Length == 0 && (inventory == null || SeenHandguns(inventory).Length == 0), stage + ": a stored handgun is shown at the end");
+            // The game has one place on the back for a long gun: of a stored musket and blunderbuss only one can have a model.
+            Func<JArray, bool> complete = rows =>
+            {
+                JToken[] bare = rows.Where(slot => !(bool)slot["model"]).ToArray();
+                return rows.All(slot => (bool)slot["same"]) && bare.Length <= 1 && bare.All(slot => (bool?)slot["selected"] == false && LongGun(slot) && rows.Any(other => other != slot && LongGun(other) && (bool)other["model"]));
+            };
+            Judge(complete(world), stage + ": a weapon has no model in the world");
             if (inventory != null)
             {
-                Judge(inventory.All(slot => (bool)slot["same"] && (bool)slot["model"]), stage + ": a weapon has no model in the inventory");
+                Judge(complete(inventory), stage + ": a weapon has no model in the inventory");
                 // Everything but a stored handgun stays on show: the drawn weapon and every other stored one.
-                foreach (JToken slot in inventory.Where(value => (bool?)value["selected"] == true || !Handgun(value)))
+                foreach (JToken slot in inventory.Where(value => (bool?)value["selected"] == true || !Handgun(value) && (bool)value["model"]))
                     Judge((int)slot["visible"] > 0, stage + ": " + slot["item"] + " of set " + slot["set"] + " is not shown");
                 foreach (object wait in CaptureGc(photos, Id("product") + "-stored-" + stage)) yield return wait;
             }
@@ -300,7 +323,7 @@ namespace KmgLoaderCompatHarness
                     }, 20);
                     row["during"] = during;
                     row["result"] = use.Result.ToString();
-                    row["rounds"] = Loaded(pistol);
+                    row["rounds"] = RoundsIn(pistol);
                     row["after"] = LineOf(actor);
                     actor.CombatState.Cooldown.StandardAction = actor.CombatState.Cooldown.MoveAction = 0f;
                     R6NativeHoverPrediction(actor, foe, turn);
@@ -344,7 +367,7 @@ namespace KmgLoaderCompatHarness
                     float began = Time.realtimeSinceStartup;
                     yield return Until("the shot", () => observer.Shots.Count > shots && actor.Commands.Empty || Time.realtimeSinceStartup > began + 12f, 25);
                     row["shots"] = observer.Shots.Count - shots;
-                    row["rounds"] = Loaded(pistol);
+                    row["rounds"] = RoundsIn(pistol);
                     HoverNothing(turn, foe);
                     yield return ReachRealSeconds(0.5f);
                     row["after"] = LineOf(actor);
@@ -504,7 +527,7 @@ namespace KmgLoaderCompatHarness
                 BlueprintFeature other = bare(snap);
                 int index = Array.FindIndex(other.ComponentsArray, value => value.GetType() == threat);
                 var changed = UnityEngine.Object.Instantiate(other.ComponentsArray[index]);
-                threat.GetField(field, Any).SetValue(changed, field == "weapon_categories" ? (object)new[] { WeaponCategory.Longbow } : shots[0]);
+                threat.GetField(field, Any).SetValue(changed, field == "weapon_categories" ? (object)new[] { WeaponCategory.Longbow } : Root(WeaponSpecializationGuid));
                 other.ComponentsArray[index] = changed;
                 rows["threat-other-" + field] = Refusal("a threat with another " + field, other, () => Ask(snapRules, "RequireThreat", other, threat), true);
             }
