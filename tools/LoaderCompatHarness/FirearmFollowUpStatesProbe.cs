@@ -309,6 +309,28 @@ namespace KmgLoaderCompatHarness
                     noSelfLine("attack-becomes-reload");
                 }
 
+                // A whole shot: line, order, shot, no line. It comes before any other order, while the turn still has all its actions.
+                {
+                    yield return ReachRealSeconds(0.5f);
+                    ready(true);
+                    var row = new JObject { ["usableTurn"] = WitnessTurnReady(actor, controller) };
+                    rows["completed-shot"] = row;
+                    int shots = observer.Shots.Count;
+                    R6NativeHoverPrediction(actor, foe, turn);
+                    row["hover"] = LineOf(actor);
+                    row["clicked"] = new ClickUnitHandler().OnClick(foe.View.gameObject, foe.Position, 0);
+                    row["orders"] = orders();
+                    float began = Time.realtimeSinceStartup;
+                    yield return Until("the shot", () => observer.Shots.Count > shots && actor.Commands.Empty || Time.realtimeSinceStartup > began + 12f, 25);
+                    row["shots"] = observer.Shots.Count - shots;
+                    row["rounds"] = RoundsIn(pistol);
+                    HoverNothing(turn, foe);
+                    yield return ReachRealSeconds(0.5f);
+                    row["after"] = LineOf(actor);
+                    Judge(Shown((JObject)row["hover"]) && (bool)row["clicked"] && (int)row["shots"] == 1 && !Shown((JObject)row["after"]), "the line of a completed shot is wrong: " + row);
+                    noSelfLine("completed-shot");
+                }
+
                 // A reload ordered by hand, to its end, and then the ordinary line of the loaded pistol.
                 {
                     ready(false);
@@ -330,9 +352,15 @@ namespace KmgLoaderCompatHarness
                     row["rounds"] = RoundsIn(pistol);
                     row["after"] = LineOf(actor);
                     actor.CombatState.Cooldown.StandardAction = actor.CombatState.Cooldown.MoveAction = 0f;
+                    HoverNothing(turn, foe);
+                    predictions.Rows = new JArray();
                     R6NativeHoverPrediction(actor, foe, turn);
                     row["hover"] = LineOf(actor);
-                    Judge((int)row["rounds"] == 1 && !Shown((JObject)row["after"]) && Shown((JObject)row["hover"]), "the reload by hand or the line after it is wrong: " + row["result"] + ", " + row["after"] + row["hover"]);
+                    row["predicted"] = predictions.Rows;
+                    // The game draws the line only when its own prediction still has the action for the attack.
+                    JObject order = predictions.Rows.OfType<JObject>().LastOrDefault();
+                    bool drawn = order != null && (string)order["target"] == "the enemy" && !(bool)order["overused"] && !(bool)order["outOfRange"] && (string)order["standard"] != "Move";
+                    Judge((int)row["rounds"] == 1 && !Shown((JObject)row["after"]) && order != null && (string)order["order"] == "UnitAttack" && Shown((JObject)row["hover"]) == drawn, "the reload by hand or the line after it is wrong: " + row["result"] + ", " + row["after"] + row["hover"] + row["predicted"]);
                     noSelfLine("manual-reload");
                 }
 
@@ -355,28 +383,6 @@ namespace KmgLoaderCompatHarness
                     row["walked"] = LineOf(actor);
                     Judge((bool)row["clicked"] && ((JArray)row["orders"]).Count > 0 && !Shown((JObject)row["stopped"]) && !Shown((JObject)row["walked"]), "a line stays after a stopped order: " + row);
                     noSelfLine("clicked-then-stopped");
-                }
-
-                // A whole shot: line, order, shot, no line.
-                {
-                    yield return ReachRealSeconds(0.5f);
-                    ready(true);
-                    var row = new JObject { ["usableTurn"] = WitnessTurnReady(actor, controller) };
-                    rows["completed-shot"] = row;
-                    int shots = observer.Shots.Count;
-                    R6NativeHoverPrediction(actor, foe, turn);
-                    row["hover"] = LineOf(actor);
-                    row["clicked"] = new ClickUnitHandler().OnClick(foe.View.gameObject, foe.Position, 0);
-                    row["orders"] = orders();
-                    float began = Time.realtimeSinceStartup;
-                    yield return Until("the shot", () => observer.Shots.Count > shots && actor.Commands.Empty || Time.realtimeSinceStartup > began + 12f, 25);
-                    row["shots"] = observer.Shots.Count - shots;
-                    row["rounds"] = RoundsIn(pistol);
-                    HoverNothing(turn, foe);
-                    yield return ReachRealSeconds(0.5f);
-                    row["after"] = LineOf(actor);
-                    Judge(Shown((JObject)row["hover"]) && (bool)row["clicked"] && (int)row["shots"] == 1 && !Shown((JObject)row["after"]), "the line of a completed shot is wrong: " + row);
-                    noSelfLine("completed-shot");
                 }
 
                 // The fight ends while the reload is predicted.
