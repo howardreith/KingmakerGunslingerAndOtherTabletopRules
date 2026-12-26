@@ -4,7 +4,7 @@ function Select-LcTentacleRoute($Document, [string]$Loader, [string]$Purpose, [b
     $session = $Document.value
     $mode = [string](Get-LcReportValue $session 'tentacleProfile')
     $name = [string](Get-LcReportValue $session 'name')
-    if ($MountedVersion -and ($mode -cne 'paired' -or $MountedVersion -cnotin @('0.2.22','0.2.23','0.2.30'))) {
+    if ($MountedVersion -and ($mode -cne 'paired' -or $MountedVersion -cnotin @('0.2.22','0.2.23','0.2.30','0.3.0','0.3.1'))) {
         throw 'A validated Mounted Combat version requires a pinned paired session.'
     }
     $special = @(Get-LcReportValue $session 'ownerMods') -match '^(KingmakerMountedCombat|CowWithHatsCustomSpellsMod)(@|$)'
@@ -27,6 +27,8 @@ function Select-LcTentacleRoute($Document, [string]$Loader, [string]$Purpose, [b
     # Unversioned historical commands retain their original provider.
     if ($MountedVersion -ceq '0.2.23') { return 'paired-023' }
     if ($MountedVersion -ceq '0.2.30') { return 'paired-030' }
+    if ($MountedVersion -ceq '0.3.0') { return 'paired-0300' }
+    if ($MountedVersion -ceq '0.3.1') { return 'paired-0301' }
     return $mode
 }
 
@@ -34,7 +36,7 @@ function Select-LcTentacleRoute($Document, [string]$Loader, [string]$Purpose, [b
 # admission process still verifies the common repository, exact package path,
 # receipt, clean producer, stamped DLL and current material inputs there.
 function Assert-LcTentacleProducer([string]$Root, [string]$Mode, [string]$Name) {
-    if ($Root -and ($Mode -cnotin @('paired','paired-023','paired-030') -or $Name -cnotin @(
+    if ($Root -and ($Mode -cnotin @('paired','paired-023','paired-030','paired-0300','paired-0301') -or $Name -cnotin @(
         'black-tentacles-mounted-delay', 'black-tentacles-mounted-ordinary', 'black-tentacles-mounted-persistence'))) {
         throw 'A separate tentacle producer requires a pinned mounted follow-up.'
     }
@@ -78,6 +80,28 @@ function Get-LcTentaclePins([string]$Mode) {
             mvid = 'c1f75a6e-4e34-4aa9-a70d-d6dd57594118'
         }
         [ordered]@{
+            id = 'KingmakerMountedCombat'
+            version = '0.3.0'
+            destinationName = 'KingmakerMountedCombat'
+            assemblyFile = 'KingmakerMountedCombat.dll'
+            entryMethod = 'KingmakerMountedCombat.Main.Load'
+            referenceManifestSha256 = '0b00ec1acef8b445174251ed8e5f1d45784f080670911d7f8dae3858fe30677a'
+            expectedSha256 = '8b6c505bce3328aa8aef927f3d3330b34a5a0f528727d2447811784c19d401eb'
+            expectedContentSha256 = 'a86140a865b0e2fe4c2af92c5dc13375af30c601d4c0703bb73f42537fc96fb6'
+            mvid = 'ae5b981a-883e-459e-ab72-0dedb5e0dc8f'
+        }
+        [ordered]@{
+            id = 'KingmakerMountedCombat'
+            version = '0.3.1'
+            destinationName = 'KingmakerMountedCombat'
+            assemblyFile = 'KingmakerMountedCombat.dll'
+            entryMethod = 'KingmakerMountedCombat.Main.Load'
+            referenceManifestSha256 = '0ef888104c471b506b85429dcfaeaa505b0b91300f5272e57ed87f7052279c01'
+            expectedSha256 = 'a5d97f37ae1a6a54e6be0ddfc9d65a162e6ab7ea9ff28bd1ee8fc90f45e1bc62'
+            expectedContentSha256 = '278fa74c91c82985e088db1ca9bd5c0f2e0854e8bda75d080abb49d81d5da0dd'
+            mvid = '7b8bf518-9cc0-43b3-b0a3-401e90d6895d'
+        }
+        [ordered]@{
             id = 'CallOfTheWild'
             version = '1.14.4c-2.1'
             destinationName = 'CallOfTheWild'
@@ -103,7 +127,9 @@ function Get-LcTentaclePins([string]$Mode) {
     if ($Mode -ceq 'paired') { return $pins[0] }
     if ($Mode -ceq 'paired-023') { return $pins[1] }
     if ($Mode -ceq 'paired-030') { return $pins[2] }
-    if ($Mode -ceq 'expanded') { return $pins[3..4] }
+    if ($Mode -ceq 'paired-0300') { return $pins[3] }
+    if ($Mode -ceq 'paired-0301') { return $pins[4] }
+    if ($Mode -ceq 'expanded') { return $pins[5..6] }
     throw 'Unknown tentacle profile.'
 }
 
@@ -122,7 +148,7 @@ function Resolve-LcTentacleIntake([string]$Mode, $Admitted, [string]$Harness, [s
     if ($Admitted.admissionMode -cne 'development' -or (Get-LcSha256 $Admitted.privateCopy) -cne $Admitted.packageSha256) {
         throw 'Black Tentacles development candidate admission differs.'
     }
-    $root = if ($Mode -cmatch '^paired-(023|030)$') {
+    $root = if ($Mode -cmatch '^paired-(023|030|0300|0301)$') {
         Join-Path $script:LcLabRoot "private\black-tentacles\mounted-$($Matches[1])\reference\paired"
     } else { Join-Path $script:LcLabRoot "private\black-tentacles\playtest-r2\reference\$Mode" }
     $mods = Join-Path $root 'Mods'

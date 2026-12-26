@@ -20,6 +20,12 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             if (module == new System.Guid("c1f75a6e-4e34-4aa9-a70d-d6dd57594118") &&
                 sha256 == "0476006a9c70ab555278b880af0057006f323c151d94b13a71d53fe16d966483")
                 return "0.2.30";
+            if (module == new System.Guid("ae5b981a-883e-459e-ab72-0dedb5e0dc8f") &&
+                sha256 == "8b6c505bce3328aa8aef927f3d3330b34a5a0f528727d2447811784c19d401eb")
+                return "0.3.0";
+            if (module == new System.Guid("7b8bf518-9cc0-43b3-b0a3-401e90d6895d") &&
+                sha256 == "a5d97f37ae1a6a54e6be0ddfc9d65a162e6ab7ea9ff28bd1ee8fc90f45e1bc62")
+                return "0.3.1";
             return null;
         }
     }

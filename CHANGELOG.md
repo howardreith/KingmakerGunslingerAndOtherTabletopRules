@@ -1,6 +1,6 @@
 ## Unreleased
 
-- Escape Grapple: with Kingmaker Mounted Combat 0.2.30, a ridden mount held by Black Tentacles tries to escape with its own standard action again. Only 0.2.23 and 0.2.22 were recognized before.
+- Escape Grapple: with Kingmaker Mounted Combat 0.2.30, 0.3.0 and 0.3.1, a ridden mount held by Black Tentacles tries to escape with its own standard action again. Only 0.2.23 and 0.2.22 were recognized before.
 
 ## 0.0.219 - Toxicant / Gun Chemist
 

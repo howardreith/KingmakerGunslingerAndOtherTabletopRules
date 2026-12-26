@@ -191,6 +191,20 @@ namespace KingmakerGunslinger.DomainTests
             // The released bytes under another module, a private build's own: the shared assembly version proves nothing.
             foreach (var other in new[] { previous, current, Guid.Empty, new Guid("c1f75a6e-4e34-4aa9-a70d-d6dd57594119") })
                 Assertions.True(TentacleMountedBuild.Identify(other, stableDll) == null, "0.2.30 bytes with another module");
+            // Two later stable releases: each only as its own module with its own bytes.
+            var pairs = new[] {
+                new { Version = "0.3.0", Module = new Guid("ae5b981a-883e-459e-ab72-0dedb5e0dc8f"), Dll = "8b6c505bce3328aa8aef927f3d3330b34a5a0f528727d2447811784c19d401eb" },
+                new { Version = "0.3.1", Module = new Guid("7b8bf518-9cc0-43b3-b0a3-401e90d6895d"), Dll = "a5d97f37ae1a6a54e6be0ddfc9d65a162e6ab7ea9ff28bd1ee8fc90f45e1bc62" } };
+            foreach (var pair in pairs)
+            {
+                Assertions.Equal(pair.Version, TentacleMountedBuild.Identify(pair.Module, pair.Dll), pair.Version + " release diagnostic");
+                foreach (var other in new[] { oldDll, newDll, stableDll, pair.Dll.ToUpperInvariant(), "", null })
+                    Assertions.True(TentacleMountedBuild.Identify(pair.Module, other) == null, pair.Version + " module with other bytes");
+                foreach (var other in new[] { previous, current, stable, Guid.Empty })
+                    Assertions.True(TentacleMountedBuild.Identify(other, pair.Dll) == null, pair.Version + " bytes with another module");
+            }
+            Assertions.True(TentacleMountedBuild.Identify(pairs[0].Module, pairs[1].Dll) == null &&
+                TentacleMountedBuild.Identify(pairs[1].Module, pairs[0].Dll) == null, "0.3.0 and 0.3.1 mixed");
         }
 
         // The field knows two bodies, even on one tile. Only a native paired turn can prove action ownership.
