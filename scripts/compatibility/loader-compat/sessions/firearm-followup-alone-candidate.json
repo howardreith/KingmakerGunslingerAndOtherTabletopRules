@@ -29,8 +29,8 @@
           },
           {
             "op": "kmgDeedLifecycle",
-            "label": "followUpDashedLine",
-            "match": "followUpDashedLine",
+            "label": "followUpPointBlankMaster",
+            "match": "followUpPointBlankMaster",
             "invariants": {
               "class": "abca4797366d4df0831a418eee39069a",
               "grit": "9876b3e744dd422b9c259d19861ad222",
@@ -43,14 +43,30 @@
           },
           {
             "op": "kmgDeedLifecycle",
-            "label": "followUpPointBlankMaster",
-            "match": "followUpPointBlankMaster",
+            "label": "followUpDashedLine",
+            "match": "followUpDashedLine",
             "invariants": {
               "class": "abca4797366d4df0831a418eee39069a",
               "grit": "9876b3e744dd422b9c259d19861ad222",
               "ability": "984386dce5bf4788b508e9f61c7568e5",
               "buff": "88ca4220e3944b65b2b9fb3afea35b08",
-              "product": "candidate"
+              "product": "candidate",
+              "play": "empty"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "followUpDashedLineLoaded",
+            "match": "followUpDashedLine",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate",
+              "play": "loaded"
             },
             "timeoutSeconds": 600,
             "continueOnFailure": true
@@ -97,6 +113,20 @@
             "op": "kmgDeedLifecycle",
             "label": "followUpLabels",
             "match": "followUpLabels",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "followUpMasterSaved",
+            "match": "followUpMasterSaved",
             "invariants": {
               "class": "abca4797366d4df0831a418eee39069a",
               "grit": "9876b3e744dd422b9c259d19861ad222",
@@ -166,6 +196,20 @@
               "buff": "88ca4220e3944b65b2b9fb3afea35b08",
               "product": "candidate",
               "doll": "loaded"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "followUpMasterLoaded",
+            "match": "followUpMasterLoaded",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
             },
             "timeoutSeconds": 600,
             "continueOnFailure": true

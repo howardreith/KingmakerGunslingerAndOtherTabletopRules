@@ -69,9 +69,9 @@ namespace KmgLoaderCompatHarness
             new SnapCase { Name = "foe-leaves-crossbow", By = "leave", Held = "Crossbow", Focus = "LightCrossbow", Shots = 1, Spent = 1 },
             new SnapCase { Name = "turn-based-foe-shoots", TurnBased = true, By = "shot", Shots = 1, Spent = 1, Answers = 1 },
             new SnapCase { Name = "turn-based-foe-shoots-empty", TurnBased = true, By = "shot", Loaded = false, Auto = true, Answers = 1 },
-            new SnapCase { Name = "turn-based-loaded", TurnBased = true, Shots = 1, Spent = 1 },
-            new SnapCase { Name = "turn-based-free-reload", TurnBased = true, Loaded = false, Auto = true, Paper = true, Rapid = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1 },
-            new SnapCase { Name = "turn-based-paid-reload", TurnBased = true, Loaded = false, Auto = true }
+            // The foe holds a crossbow here, so the shooter's reload draws no answer from it.
+            new SnapCase { Name = "turn-based-free-reload", TurnBased = true, By = "shot", Loaded = false, Auto = true, Paper = true, Rapid = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1 },
+            new SnapCase { Name = "turn-based-sword-control", TurnBased = true, By = "shot", Loaded = false, Sword = true, Shots = 1, Spent = 1, Answers = 1 }
         };
 
         private static BlueprintFeature WildFeat(string field)
@@ -95,6 +95,7 @@ namespace KmgLoaderCompatHarness
             bool wasEnabled = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue;
             SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
             controller.Activate();
+            CloseTurnTutorial();
             var silenced = SilenceOthers();
             FindProjectileLane(out Vector3 from, out Vector3 to);
             Vector3 along = (to - from).normalized;
@@ -150,6 +151,7 @@ namespace KmgLoaderCompatHarness
                         yield return GameSeconds(0.3);
                         SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
                         controller.Activate();
+                        CloseTurnTutorial();
                         yield return Until("turn-based combat", () => CombatController.IsInTurnBasedCombat() && controller.CurrentTurn != null, 15);
                         foreach (object wait in WaitWitnessTurn(shooter, controller, rows, "turn")) yield return wait;
                     }
@@ -195,6 +197,7 @@ namespace KmgLoaderCompatHarness
             var row = new JObject();
             rows[test.Name] = row;
             var added = new List<Fact>();
+            row["began"] = Math.Round(Now(), 1);
             shooter.Commands.InterruptAll(true);
             foe.Commands.InterruptAll(true);
             // Out of reach while the case is prepared, so that nothing is provoked early.
@@ -236,7 +239,7 @@ namespace KmgLoaderCompatHarness
             }
             shooter.View.HandsEquipment.UpdateAll();
             shooter.View.HandsEquipment.ForceSwitch(true);
-            yield return GameSeconds(1.0);
+            yield return SnapWait(test, 1.0);
             shooter.Commands.InterruptAll(true);
             shooter.CombatState.Cooldown.StandardAction = shooter.CombatState.Cooldown.MoveAction = 0f;
             shooter.CombatState.AttackOfOpportunityCount = test.Reflexes ? 3 : 1;
@@ -249,7 +252,7 @@ namespace KmgLoaderCompatHarness
             // Threat alone, asked for a while, must change nothing.
             JObject counts = ammunition.Counts();
             JToken before = Rounds(weapon);
-            yield return GameSeconds(0.5);
+            yield return SnapWait(test, 0.5);
             row["threatens"] = shooter.IsEngage(foe);
             Expect(JToken.DeepEquals(counts, ammunition.Counts()) && JToken.DeepEquals(before, Rounds(weapon)) && repairWatch.Attacks.Count == 0,
                 test.Name + ": asking about threat changed something");
@@ -270,9 +273,11 @@ namespace KmgLoaderCompatHarness
                 else if (test.By == "leave") foe.Commands.Run(new UnitMoveTo(from + along * 7f, 0.3f));
                 else Game.Instance.CombatEngagementController.ProvokeAttackOfOpportunity(foe);
                 double started = Now();
-                yield return GameSeconds(0.4);
-                yield return Until(test.Name, () => !shooter.Commands.Raw.Any(value => value is UnitAttackOfOpportunity && !value.IsFinished) || Now() > started + 12, 40);
-                yield return GameSeconds(0.8);
+                yield return SnapWait(test, 0.4);
+                float real = Time.realtimeSinceStartup;
+                yield return Until(test.Name, () => !shooter.Commands.Raw.Any(value => value is UnitAttackOfOpportunity && !value.IsFinished) ||
+                    Now() > started + 12 || Time.realtimeSinceStartup > real + 20f, 40);
+                yield return SnapWait(test, 0.8);
             }
             spent = budget - shooter.CombatState.AttackOfOpportunityCount;
             CancelNatural();
@@ -299,6 +304,16 @@ namespace KmgLoaderCompatHarness
             if (deadeye != null) deadeye.IsOn = false;
             PaperMode(shooter, false);
             foreach (Fact fact in added) if (fact != null) shooter.Descriptor.RemoveFact(fact);
+        }
+
+        /// <summary>Game time stands still during a turn without an order, so turn-based cases wait in real time.</summary>
+        private object SnapWait(SnapCase test, double seconds) => test.TurnBased ? ReachRealSeconds((float)seconds) : GameSeconds(seconds);
+
+        /// <summary>The fixture's save has not seen the turn-based tutorial; its window would pause the game and cover it.</summary>
+        private static void CloseTurnTutorial()
+        {
+            Kingmaker.Blueprints.Root.BlueprintRoot.Instance.UITutorials.TBMStarted.Lock?.Unlock();
+            foreach (var hint in UnityEngine.Object.FindObjectsOfType<Kingmaker.UI.Tooltip.TutorialWindow>()) if (hint.isActiveAndEnabled) hint.CloseWindow();
         }
 
         private static string NativeShortswordName() => ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem).name;

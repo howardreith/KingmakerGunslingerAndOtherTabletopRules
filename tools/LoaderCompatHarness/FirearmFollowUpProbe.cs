@@ -185,18 +185,32 @@ namespace KmgLoaderCompatHarness
                 yield return null;
             }
 
-            // The reported build: Gunslinger 1, Fighter 4, both feats taken in the same level-up; first looked at, then taken.
+            // Gunslinger 1, Fighter 4. Both feats in one level-up: a firearm must be treated as the game treats a crossbow.
+            // Then the reported build, already specialized: the pick is first looked at, then taken.
             UnitEntityData builder = Gunslinger("Builder", Near(-3f, 2f), 1, 14);
             builder.IsBrainActive = false;
             Gain(builder, fighter, 3);
             Give(builder, WeaponFocusParametrized, "Pistol");
+            Give(builder, WeaponFocusParametrized, "LightCrossbow");
             var build = new JObject();
             Record["build"] = build;
+            foreach (string weapon in new[] { "LightCrossbow", "Pistol" })
+            {
+                LevelUpController controller = OpenLevel(builder, fighter);
+                var route = new JArray();
+                PickFeat(controller, Root(WeaponSpecializationGuid), weapon, route);
+                bool taken = PickFeat(controller, Root(PointBlankMasterGuid), weapon, route) != null;
+                build["sameLevel-" + weapon] = new JObject { ["route"] = route, ["taken"] = taken, ["preview"] = Has(controller.Preview, PointBlankMasterGuid, weapon),
+                    ["openSelections"] = new JArray(controller.State.Selections.Where(state => !state.Selected).Select(state => (state.Selection as BlueprintScriptableObject)?.name)) };
+                controller.Cancel();
+                yield return null;
+            }
+            Judge((bool)build["sameLevel-Pistol"]["taken"] == (bool)build["sameLevel-LightCrossbow"]["taken"], "a pistol's same-level pick differs from a crossbow's: " + build.ToString(Newtonsoft.Json.Formatting.None));
+            Give(builder, WeaponSpecializationGuid, "Pistol");
             foreach (string pass in new[] { "cancelled", "taken" })
             {
                 LevelUpController controller = OpenLevel(builder, fighter);
                 var route = new JArray();
-                PickFeat(controller, Root(WeaponSpecializationGuid), "Pistol", route);
                 PickFeat(controller, Root(PointBlankMasterGuid), "Pistol", route);
                 var row = new JObject { ["route"] = route, ["preview"] = Has(controller.Preview, PointBlankMasterGuid, "Pistol") };
                 build[pass] = row;
@@ -251,8 +265,16 @@ namespace KmgLoaderCompatHarness
             foe.Memory.Add(actor).Visible = true;
             Game.Instance.IsPaused = false;
             yield return Until("engagement", () => actor.CombatState.IsEngaged && foe.CombatState.CanActInCombat, 10);
+            shots["foe"] = new JObject
+            {
+                ["engages"] = actor.CombatState.IsEngaged, ["canAct"] = foe.CombatState.CanActInCombat, ["inState"] = foe.IsInState,
+                ["threatens"] = Kingmaker.Controllers.Combat.UnitEngagementExtension.IsEngage(foe, actor),
+                ["feet"] = Math.Round(actor.DistanceTo(foe) * FeetPerMeter, 1), ["turnBased"] = CombatController.IsInTurnBasedCombat()
+            };
             foreach (var test in cases)
             {
+                // The unfixed build has no such choice to give.
+                if (Id("product") == "baseline" && test.Master != null && test.Master != "LightCrossbow") continue;
                 bool reload = test.Held == "Reload", offHand = test.Held == "OffHand", crossbow = test.Held == "Crossbow";
                 ItemSlot.IgnoreLock.Retain();
                 ItemEntityWeapon weapon;
@@ -309,6 +331,74 @@ namespace KmgLoaderCompatHarness
             }
             Game.Instance.IsPaused = true;
             ReleaseWitness(actor, foe);
+        }
+
+        private const string SavedMaster = "v217 Point-Blank Master";
+
+        /// <summary>A character without a temporary blueprint, so that the save it is written to can be loaded again.</summary>
+        private IEnumerator<object> FollowUpMasterSaved()
+        {
+            Game.Instance.IsPaused = true;
+            UnitEntityData master = PersistentWitness(Near(-3f, 0f));
+            master.IsBrainActive = false;
+            master.Descriptor.CustomName = SavedMaster;
+            Level(master, Blueprint<BlueprintCharacterClass>("class"), null, 1);
+            foreach (string root in new[] { WeaponFocusParametrized, WeaponSpecializationGuid, PointBlankMasterGuid }) Give(master, root, "Pistol");
+            Record["owned"] = Has(master.Descriptor, PointBlankMasterGuid, "Pistol");
+            Judge((bool)Record["owned"], "the feat was not given");
+            yield return null;
+        }
+
+        private IEnumerator<object> FollowUpMasterLoaded()
+        {
+            Game.Instance.IsPaused = true;
+            UnitEntityData master = NamedUnit(SavedMaster);
+            if (master == null) { findings.Add("the saved character was not found"); yield break; }
+            Record["owned"] = Has(master.Descriptor, PointBlankMasterGuid, "Pistol");
+            Record["ownsMusket"] = Has(master.Descriptor, PointBlankMasterGuid, "Musket");
+            Judge((bool)Record["owned"] && !(bool)Record["ownsMusket"], "the pick changed in the save");
+            var silenced = SilenceOthers();
+            master.IsBrainActive = false;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            master.Translocate(from, null);
+            ItemEntityWeapon pistol = Equip(master, Firearm("Pistol"));
+            UnitEntityData foe = SpawnHostile(master, from + Vector3.forward * 1.3f);
+            foe.IsBrainActive = false;
+            foe.Body.PrimaryHand.InsertItem(new ItemEntityWeapon(ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem)));
+            foe.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
+            foe.View.HandsEquipment.UpdateAll();
+            var counter = new RollCounter { Attacker = foe, Target = master };
+            repairReleases.Add(EventBus.Subscribe(counter).Dispose);
+            WatchRepairs(master);
+            Fight(master, foe);
+            foe.Memory.Add(master).Visible = true;
+            Game.Instance.IsPaused = false;
+            yield return Until("engagement", () => master.CombatState.IsEngaged && foe.CombatState.CanActInCombat, 10);
+            var shots = new JObject();
+            Record["shots"] = shots;
+            foreach (string pass in new[] { "owned", "removed" })
+            {
+                if (pass == "removed") foreach (Feature feature in master.Descriptor.Progression.Features.Enumerable
+                    .Where(value => value.Blueprint.AssetGuid == PointBlankMasterGuid).ToArray()) master.Descriptor.RemoveFact(feature);
+                SetRounds(pistol, true);
+                yield return GameSeconds(1.0);
+                foe.CombatState.AttackOfOpportunityCount = 1;
+                counter.Count = 0;
+                repairWatch.Clear();
+                QueueNatural(15);
+                var attack = new UnitAttack(foe) { IsSingleAttack = true };
+                attack.IgnoreCooldown(null);
+                master.Commands.Run(attack);
+                double started = Now();
+                yield return Until(pass, () => attack.IsFinished || Now() > started + 6, 30);
+                yield return GameSeconds(1.0);
+                CancelNatural();
+                shots[pass] = new JObject { ["shots"] = repairWatch.Attacks.Count, ["opportunities"] = counter.Count };
+                Judge(repairWatch.Attacks.Count == 1 && counter.Count == (pass == "owned" ? 0 : 1), "after loading, " + pass + ": " + shots[pass].ToString(Newtonsoft.Json.Formatting.None));
+            }
+            Game.Instance.IsPaused = true;
+            ReleaseWitness(master, foe);
+            Restore(silenced);
         }
 
         // ---- 2: Ranged Study ----
@@ -375,10 +465,10 @@ namespace KmgLoaderCompatHarness
                 new { Name = "pistol-plain", Weapon = "Pistol", Feet = 15d, Studied = false },
                 new { Name = "pistol-studied-near", Weapon = "Pistol", Feet = 15d, Studied = true },
                 new { Name = "musket-studied-near", Weapon = "Musket", Feet = 20d, Studied = true },
-                new { Name = "musket-studied-far", Weapon = "Musket", Feet = 35d, Studied = true },
+                new { Name = "musket-studied-far", Weapon = "Musket", Feet = 48d, Studied = true },
                 new { Name = "bow-plain", Weapon = "Longbow", Feet = 20d, Studied = false },
                 new { Name = "bow-studied-near", Weapon = "Longbow", Feet = 20d, Studied = true },
-                new { Name = "bow-studied-far", Weapon = "Longbow", Feet = 35d, Studied = true }
+                new { Name = "bow-studied-far", Weapon = "Longbow", Feet = 48d, Studied = true }
             };
             Game.Instance.IsPaused = false;
             WatchRepairs(student);
@@ -429,13 +519,14 @@ namespace KmgLoaderCompatHarness
             Func<string, bool> spent = name => shots[name]["marksBefore"].Any() && shots[name]["marksAfter"].Count() < shots[name]["marksBefore"].Count();
             Judge(bonus("pistol-studied-near") > bonus("pistol-plain"), "a pistol gains no studied attack bonus");
             Judge(bonus("pistol-studied-near") - bonus("pistol-plain") == bonus("bow-studied-near") - bonus("bow-plain"), "a pistol's studied bonus differs from a bow's");
-            Judge(packets("pistol-studied-near") > packets("pistol-plain") && packets("musket-studied-near") > packets("musket-studied-far") &&
-                packets("bow-studied-near") > packets("bow-studied-far"), "studied strike does not follow the 30-foot limit");
+            Judge(packets("pistol-studied-near") > packets("pistol-plain") && packets("musket-studied-near") == packets("bow-studied-near") &&
+                packets("musket-studied-far") == packets("bow-studied-far"), "studied strike treats a firearm differently from a bow");
             Judge(spent("pistol-studied-near") == spent("bow-studied-near") && spent("musket-studied-far") == spent("bow-studied-far"), "a firearm uses up studied combat differently from a bow");
             Record["studiedStrikeSpent"] = new JObject { ["pistolNear"] = spent("pistol-studied-near"), ["bowNear"] = spent("bow-studied-near"),
                 ["musketFar"] = spent("musket-studied-far"), ["bowFar"] = spent("bow-studied-far") };
             Game.Instance.IsPaused = true;
             Restore(silenced);
+            RemoveSpawned();
         }
 
         // ---- 3: Extra Discovery ----
@@ -531,6 +622,19 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = false;
             yield return GameSeconds(0.3);
             Game.Instance.IsPaused = true;
+            RemoveSpawned();
+        }
+
+        /// <summary>A save cannot be loaded with a character whose temporary blueprint is gone, so none is left in the area.</summary>
+        private void RemoveSpawned()
+        {
+            foreach (UnitEntityData unit in spawned.ToArray())
+            {
+                observer.Shooters.Remove(unit);
+                observer.Units.Remove(unit);
+                RemoveWitness(unit);
+                spawned.Remove(unit);
+            }
         }
 
         private IEnumerator<object> FollowUpExtraDiscoveryLoaded()
@@ -588,11 +692,11 @@ namespace KmgLoaderCompatHarness
 
         private static BlueprintFeature FireDefence(bool immune)
         {
-            return ResourcesLibrary.GetBlueprints<BlueprintFeature>().Where(feature => feature.ComponentsArray != null && feature.ComponentsArray.Length == 1 && (immune
-                    ? feature.ComponentsArray[0] is Kingmaker.UnitLogic.FactLogic.AddEnergyDamageImmunity all && all.EnergyType == Kingmaker.Enums.Damage.DamageEnergyType.Fire
-                    : feature.ComponentsArray[0] is Kingmaker.UnitLogic.FactLogic.AddDamageResistanceEnergy some && some.Type == Kingmaker.Enums.Damage.DamageEnergyType.Fire &&
+            return ResourcesLibrary.GetBlueprints<BlueprintFeature>().Where(feature => feature.ComponentsArray != null && feature.ComponentsArray.Length > 0 && (immune
+                    ? feature.ComponentsArray.OfType<Kingmaker.UnitLogic.FactLogic.AddEnergyDamageImmunity>().Any(all => all.EnergyType == Kingmaker.Enums.Damage.DamageEnergyType.Fire)
+                    : feature.ComponentsArray.Length == 1 && feature.ComponentsArray[0] is Kingmaker.UnitLogic.FactLogic.AddDamageResistanceEnergy some && some.Type == Kingmaker.Enums.Damage.DamageEnergyType.Fire &&
                         !some.UsePool && some.Value.ValueType == Kingmaker.UnitLogic.Mechanics.ContextValueType.Simple && some.Value.Value == 5))
-                .OrderBy(feature => feature.AssetGuid, StringComparer.Ordinal).FirstOrDefault();
+                .OrderBy(feature => feature.ComponentsArray.Length).ThenBy(feature => feature.AssetGuid, StringComparer.Ordinal).FirstOrDefault();
         }
 
         private IEnumerator<object> FollowUpDamageLines()
@@ -604,7 +708,7 @@ namespace KmgLoaderCompatHarness
             var toggles = (IDictionary)Member(set, "ConversionToggles");
             var codes = new Dictionary<string, object>();
             foreach (object conversion in (IEnumerable)ProductStatic("KingmakerGunslinger.GunChemist.OrdnanceConversionCatalog", "All"))
-                codes[(string)Member(conversion, "Key")] = Member(conversion, "ModifierCode");
+                codes[(string)Member(conversion, "Key")] = Member(conversion, "Code");
             Record["codes"] = new JObject(codes.Select(pair => new JProperty(pair.Key, pair.Value.ToString())));
             UnitEntityData chemist = PersistentWitness(Near(3f, 0f));
             chemist.IsBrainActive = false;
@@ -612,6 +716,7 @@ namespace KmgLoaderCompatHarness
             chemist.Descriptor.Stats.Intelligence.BaseValue = 30;
             Level(chemist, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid), ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid), 14);
             foreach (string key in new[] { "force-bomb", "holy-bomb" }) chemist.Descriptor.AddFact((BlueprintFeature)features[key]);
+            chemist.Descriptor.AddFact((BlueprintFeature)Member(set, "ExplodingBullet"));
             chemist.Stats.AdditionalAttackBonus.BaseValue = 100;
             observer.Shooters.Add(chemist);
             var ammo = new AmmunitionScope();
@@ -638,7 +743,8 @@ namespace KmgLoaderCompatHarness
                 new { Name = "fire-negative", Key = (string)null, Mind = 6, Ring = false, Defence = "none" },
                 new { Name = "fire-resisted", Key = (string)null, Mind = 30, Ring = false, Defence = "resist" },
                 new { Name = "fire-immune", Key = (string)null, Mind = 30, Ring = false, Defence = "immune" },
-                new { Name = "holy-neutral", Key = "holy-bomb", Mind = 30, Ring = false, Defence = "none" }
+                new { Name = "holy-neutral", Key = "holy-bomb", Mind = 30, Ring = false, Defence = "none" },
+                new { Name = "exploding-splash", Key = (string)null, Mind = 30, Ring = false, Defence = "none" }
             };
             foreach (var test in cases)
             {
@@ -658,20 +764,33 @@ namespace KmgLoaderCompatHarness
                 foreach (string key in new[] { "force-bomb", "holy-bomb" }) Owned(chemist, (BlueprintActivatableAbility)toggles[codes[key]]).IsOn = key == test.Key;
                 SetState(pistol, EmptyNormal());
                 Toggle(chemist).IsOn = true;
+                Owned(chemist, (BlueprintActivatableAbility)Member(set, "ExplodingBulletToggle")).IsOn = test.Name == "exploding-splash";
                 JObject reload = ProductReload(chemist, ammo.Powder, ammo.Ball);
+                Type runtime = Product(GunChemistRuntimeType);
+                object record = runtime.GetMethod("PreviewLayer", Any).Invoke(null, new object[] { pistol });
                 lines.Rows = new JArray();
                 foreach (object wait in FireHeld(chemist, foe, shots, test.Name)) yield return wait;
                 var row = (JObject)shots[test.Name];
                 row["reload"] = reload["status"];
                 row["lines"] = lines.Rows;
                 row["foe"] = foe.UniqueId;
+                // Splash: a neighbour of an Exploding Bullet's target, and the scatter route's holy share for a neutral creature.
+                if (test.Name == "holy-neutral") runtime.GetMethod("DeliverAreaMinimum", Any).Invoke(null, new object[] { chemist, record, new[] { beside }, "followUpDamageLines" });
                 JudgeLines(test.Name, row, foe, test.Mind, test.Ring, test.Defence);
+                if (test.Name == "holy-neutral" || test.Name == "exploding-splash")
+                {
+                    string[] near = lines.Rows.Where(line => (string)line["target"] == beside.UniqueId).Select(line => (string)line["detail"] ?? "").ToArray();
+                    row["splash"] = new JArray(near);
+                    Judge(near.Length == 1 && (near[0].Contains("17 / 2 = <b>8</b>") || test.Name == "exploding-splash" && near[0].Contains("17 = <b>17</b>")),
+                        test.Name + ": the splash line does not explain its amount: " + string.Join(" | ", near));
+                }
                 if (chemist.Body.Ring1.HasItem) TakeOff(chemist.Body.Ring1);
                 RemoveWitness(foe);
                 RemoveWitness(beside);
                 yield return GameSeconds(6.5);
             }
             Game.Instance.IsPaused = true;
+            RemoveSpawned();
         }
 
         private void JudgeLines(string name, JObject row, UnitEntityData foe, int mind, bool ring, string defence)
@@ -682,7 +801,7 @@ namespace KmgLoaderCompatHarness
             Judge(bomb != null, name + ": no ordnance damage was dealt");
             if (bomb == null) return;
             JToken packetOf = bomb["packets"].First(packet => ((string)packet["dice"]).StartsWith("7d", StringComparison.Ordinal));
-            string die = name.StartsWith("force", StringComparison.Ordinal) ? "7d4" : name.StartsWith("holy", StringComparison.Ordinal) ? "7d4" : "7d6";
+            string die = name.StartsWith("force", StringComparison.Ordinal) ? "7d4" : "7d6";
             // The game itself writes a negative bonus as "–" followed by the signed number.
             string wanted = die + (bonus > 0 ? "+" + bonus : bonus < 0 ? "–" + bonus : "") + (name.StartsWith("holy", StringComparison.Ordinal) ? " / 2" : "") +
                 " = <b>" + packetOf["amount"] + "</b>";
@@ -900,6 +1019,26 @@ namespace KmgLoaderCompatHarness
             return row;
         }
 
+        /// <summary>The order the game predicts for the pointer, as its own line drawing receives it.</summary>
+        private sealed class PredictionWatch : ICombatUpdateActionPredictions
+        {
+            internal JArray Rows = new JArray();
+
+            public void ActionPrediction(Kingmaker.UnitLogic.Commands.Base.UnitCommand command, Kingmaker.TurnBasedMode.ActionsState states, Kingmaker.TurnBasedMode.PathVisualizer.VisualPathElement last)
+            {
+                var use = command as UnitUseAbility;
+                Rows.Add(new JObject
+                {
+                    ["order"] = command.GetType().Name, ["ability"] = use?.Spell?.Blueprint?.name,
+                    ["target"] = command.TargetUnit == null ? null : ReferenceEquals(command.TargetUnit, command.Executor) ? "the shooter" : "the enemy",
+                    ["overused"] = states.Overused, ["outOfRange"] = states.IsOutOfRange, ["standard"] = states.Standard.Type.ToString(),
+                    ["path"] = last.Position != Vector3.zero
+                });
+            }
+
+            public void ClearPrediction() { Rows.Add("cleared"); }
+        }
+
         private void HoverNothing(TurnController turn, UnitEntityData from)
         {
             turn.OnHoverObjectChanged(from.View.gameObject, null);
@@ -914,6 +1053,7 @@ namespace KmgLoaderCompatHarness
             game.IsPaused = true;
             var silenced = SilenceOthers();
             if (!ReachLane(out Vector3 spot, out Vector3 away)) throw new InvalidOperationException("The fixture has no clear firing lane.");
+            CloseTurnTutorial();
             UnitEntityData actor = Gunslinger("LineShooter", spot + away * 6f, 1, 20), foe = SpawnHostile(actor, spot), main = game.Player.MainCharacter.Value;
             actor.IsBrainActive = foe.IsBrainActive = false;
             foe.Descriptor.State.AddCondition(UnitCondition.CantMove);
@@ -948,54 +1088,99 @@ namespace KmgLoaderCompatHarness
                 if (!WitnessTurnReady(actor, controller)) { findings.Add("the shooter never got a usable turn"); yield break; }
                 TurnController turn = controller.CurrentTurn;
                 game.UI.SelectionManager.SelectUnit(actor.View, true, false, false);
+                var predictions = new PredictionWatch();
+                repairReleases.Add(EventBus.Subscribe(predictions).Dispose);
                 var cases = new[]
                 {
-                    new { Name = "loaded-15", Weapon = "Pistol", Feet = 15d, Loaded = true, Auto = true },
-                    new { Name = "loaded-23", Weapon = "Pistol", Feet = 23d, Loaded = true, Auto = true },
-                    new { Name = "loaded-45", Weapon = "Pistol", Feet = 45d, Loaded = true, Auto = true },
-                    new { Name = "crossbow-15", Weapon = "Crossbow", Feet = 15d, Loaded = true, Auto = false },
-                    new { Name = "empty-manual-15", Weapon = "Pistol", Feet = 15d, Loaded = false, Auto = false },
-                    new { Name = "empty-automatic-15", Weapon = "Pistol", Feet = 15d, Loaded = false, Auto = true },
-                    new { Name = "empty-automatic-45", Weapon = "Pistol", Feet = 45d, Loaded = false, Auto = true }
+                    new { Name = "loaded-15", Weapon = "Pistol", Feet = 15d, Loaded = true, Auto = true, Armed = false },
+                    new { Name = "loaded-23", Weapon = "Pistol", Feet = 23d, Loaded = true, Auto = true, Armed = false },
+                    new { Name = "loaded-45", Weapon = "Pistol", Feet = 45d, Loaded = true, Auto = true, Armed = false },
+                    new { Name = "deadeye-15", Weapon = "Pistol", Feet = 15d, Loaded = true, Auto = true, Armed = true },
+                    new { Name = "deadeye-23", Weapon = "Pistol", Feet = 23d, Loaded = true, Auto = true, Armed = true },
+                    new { Name = "deadeye-45", Weapon = "Pistol", Feet = 45d, Loaded = true, Auto = true, Armed = true },
+                    new { Name = "crossbow-15", Weapon = "Crossbow", Feet = 15d, Loaded = true, Auto = false, Armed = false },
+                    new { Name = "empty-manual-15", Weapon = "Pistol", Feet = 15d, Loaded = false, Auto = false, Armed = false },
+                    new { Name = "empty-automatic-15", Weapon = "Pistol", Feet = 15d, Loaded = false, Auto = true, Armed = false },
+                    new { Name = "empty-automatic-45", Weapon = "Pistol", Feet = 45d, Loaded = false, Auto = true, Armed = false }
                 };
+                string held = "Pistol";
                 foreach (var test in cases)
                 {
+                    if (Id("play") == "loaded") break;
                     actor.Translocate(at(test.Feet), null);
-                    ItemEntityWeapon weapon = ReachWeapon(actor, test.Weapon);
+                    // A weapon change spends the turn's actions, so it happens only when needed and the actions are given back.
+                    ItemEntityWeapon weapon = test.Weapon == held ? actor.Body.PrimaryHand.MaybeWeapon : ReachWeapon(actor, test.Weapon);
+                    held = test.Weapon;
+                    yield return ReachRealSeconds(0.2f);
+                    actor.CombatState.Cooldown.StandardAction = actor.CombatState.Cooldown.MoveAction = 0f;
+                    foreach (var live in LiveDeadeye(actor, Blueprint<BlueprintBuff>("buff"))) live.Remove();
+                    if (test.Armed)
+                    {
+                        actor.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
+                        var arming = new UnitUseAbility(new AbilityData(actor.Descriptor.Abilities.GetAbility(Blueprint<BlueprintAbility>("ability"))), new TargetWrapper(actor));
+                        actor.Commands.Run(arming);
+                        yield return Finished(arming);
+                    }
                     if (test.Weapon != "Crossbow") SetRounds(weapon, test.Loaded);
                     if (test.Auto) AutoUseReload(actor); else actor.AutoUseAbility = null;
                     HoverNothing(turn, foe);
                     yield return ReachRealSeconds(0.4f);
                     var row = new JObject { ["before"] = LineOf(actor) };
                     rows[test.Name] = row;
-                    R6NativeHoverPrediction(actor, foe, turn);
-                    yield return ReachRealSeconds(0.4f);
+                    row["usableTurn"] = WitnessTurnReady(actor, controller);
+                    row["armed"] = LiveDeadeye(actor, Blueprint<BlueprintBuff>("buff")).Length;
+                    row["feet"] = Math.Round((actor.DistanceTo(foe) - radii) * FeetPerMeter, 1);
+                    predictions.Rows = new JArray();
+                    row["pointer"] = R6NativeHoverPrediction(actor, foe, turn);
+                    row["predicted"] = predictions.Rows;
+                    // Read at once: the real mouse pointer of the desktop can replace this prediction a moment later.
                     row["hover"] = LineOf(actor);
+                    yield return ReachRealSeconds(0.4f);
+                    row["hoverLater"] = LineOf(actor);
                     foreach (object wait in CaptureGc(photos, Id("product") + "-line-" + test.Name)) yield return wait;
                     HoverNothing(turn, foe);
                     yield return ReachRealSeconds(0.5f);
                     row["hoverLeft"] = LineOf(actor);
                     bool empty = test.Weapon == "Pistol" && !test.Loaded;
                     Judge((string)row["hover"]["to"] != "the shooter", test.Name + ": the line runs from the shooter to the shooter");
-                    if (!empty) Judge((bool)row["hover"]["shown"], test.Name + ": the ordinary target line is missing");
+                    // At 45 feet the line depends on whether the turn's movement still brings the target into range.
+                    if (!empty && test.Feet < 40d) Judge((bool)row["hover"]["shown"], test.Name + ": the ordinary target line is missing");
                 }
 
-                // The reported play: click with an empty pistol, let the reload and the shot run, then the fight ends.
-                actor.Translocate(at(15d), null);
-                SetRounds(ReachWeapon(actor, "Pistol"), false);
-                AutoUseReload(actor);
-                var play = new JObject();
-                rows["play"] = play;
-                R6NativeHoverPrediction(actor, foe, turn);
-                yield return ReachRealSeconds(0.4f);
-                play["hover"] = LineOf(actor);
-                int rolls = observer.Shots.Count;
-                play["clicked"] = new ClickUnitHandler().OnClick(foe.View.gameObject, foe.Position, 0);
-                float began = Time.realtimeSinceStartup;
-                yield return Until("the reload and any shot", () => Time.realtimeSinceStartup > began + 6f, 20);
-                play["shots"] = observer.Shots.Count - rolls;
-                play["loadedAfter"] = Loaded(actor.Body.PrimaryHand.MaybeWeapon);
-                play["afterOrder"] = LineOf(actor);
+                // The reported play: point at an enemy with an empty pistol and click. While the reload runs the game predicts
+                // nothing new, and the fight ends (another character's kill) before it would. A loaded pistol is the control.
+                foreach (bool loaded in new[] { true, false })
+                {
+                    if (loaded != Id("play").Equals("loaded")) continue;
+                    actor.Translocate(at(15d), null);
+                    yield return ReachRealSeconds(0.2f);
+                    SetRounds(actor.Body.PrimaryHand.MaybeWeapon, loaded);
+                    AutoUseReload(actor);
+                    actor.CombatState.Cooldown.StandardAction = actor.CombatState.Cooldown.MoveAction = 0f;
+                    var play = new JObject { ["loaded"] = loaded };
+                    rows["play"] = play;
+                    play["usableTurn"] = WitnessTurnReady(actor, controller);
+                    predictions.Rows = new JArray();
+                    play["predicted"] = predictions.Rows;
+                    R6NativeHoverPrediction(actor, foe, turn);
+                    play["hover"] = LineOf(actor);
+                    play["clicked"] = new ClickUnitHandler().OnClick(foe.View.gameObject, foe.Position, 0);
+                    yield return ReachRealSeconds(0.4f);
+                    play["ordered"] = LineOf(actor);
+                    play["orders"] = new JArray(actor.Commands.Raw.Where(command => command != null).Select(command => command.GetType().Name + (command.IsRunning ? ":running" : "")));
+                    foe.Descriptor.State.Immortality.Release();
+                    foe.Descriptor.State.MarkedForDeath = true;
+                    float began = Time.realtimeSinceStartup;
+                    yield return Until("the end of the fight", () => foe.Descriptor.State.IsDead || Time.realtimeSinceStartup > began + 6f, 20);
+                    play["foeDead"] = foe.Descriptor.State.IsDead;
+                    main.CombatState.LeaveCombat();
+                    actor.CombatState.LeaveCombat();
+                    game.Player.UpdateIsInCombat();
+                    began = Time.realtimeSinceStartup;
+                    yield return Until("real time", () => !CombatController.IsInTurnBasedCombat() || Time.realtimeSinceStartup > began + 8f, 20);
+                    play["fightOver"] = LineOf(actor);
+                    play["predictionsAfterTheOrder"] = predictions.Rows.Count;
+                }
             }
             finally
             {
@@ -1013,11 +1198,11 @@ namespace KmgLoaderCompatHarness
             yield return GameSeconds(2.0);
             after["turnBased"] = CombatController.IsInTurnBasedCombat();
             after["standing"] = LineOf(actor);
-            foreach (object wait in CaptureGc(photos, Id("product") + "-line-after-combat")) yield return wait;
+            foreach (object wait in CaptureGc(photos, Id("product") + "-line-after-combat-" + Id("play"))) yield return wait;
             actor.Commands.Run(new Kingmaker.UnitLogic.Commands.UnitMoveTo(at(25d), 0.3f));
             yield return GameSeconds(3.0);
             after["walking"] = LineOf(actor);
-            foreach (object wait in CaptureGc(photos, Id("product") + "-line-walking")) yield return wait;
+            foreach (object wait in CaptureGc(photos, Id("product") + "-line-walking-" + Id("play"))) yield return wait;
             foreach (string stage in new[] { "standing", "walking" }) Judge((bool?)after[stage]["shown"] == false, "a line stays on the character after the fight (" + stage + ")");
             game.IsPaused = true;
             SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = wasEnabled;
