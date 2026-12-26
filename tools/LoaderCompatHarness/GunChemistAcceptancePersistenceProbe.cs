@@ -265,7 +265,7 @@ namespace KmgLoaderCompatHarness
                     actor.Descriptor.CustomName=name;
                     actor.Descriptor.Stats.Intelligence.BaseValue=18;
                     Level(actor,ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
-                        ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid),8);
+                        ChemistArchetype(),8);
                     actor.Descriptor.AddFact((BlueprintFeature)Member(set,"FastOrdnance"));
                     actor.IsBrainActive=false;
                     actor.Descriptor.Resources.Restore(pool);
@@ -354,7 +354,7 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
             var resource = (BlueprintAbilityResource)Member(set, "Resource");
             object cartridges = Cartridges();
@@ -703,7 +703,7 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
             var resource = (BlueprintAbilityResource)Member(set, "Resource");
             object cartridges = Cartridges();

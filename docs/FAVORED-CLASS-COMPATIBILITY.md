@@ -55,6 +55,12 @@ host README calls incompatible; it is never adapted through this contract.
   `Core.load()`. `Core.prestigious_spellcaster` is assigned only after the
   custom pass, making it a completion marker for `Core.load()`.
 
+- `StackingArchetypes.load()` combines each class's archetypes once, before the
+  Gun Chemist registers. The one compatible combination, Toxicant / Gun Chemist,
+  is added afterwards by a separate transaction that uses the host's marker,
+  list and compatibility rule and never calls `load()` again
+  ([details](GUN-CHEMIST-ARCHETYPE-STACKING.md)).
+
 The installed host dump of 2026-09-23 lists
 `FavoredClassKMG_Gunslinger_ClassProgression`
 (`cbe4e1941a5f0fa8229919016a6b283b`) and

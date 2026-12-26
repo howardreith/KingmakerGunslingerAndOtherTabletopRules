@@ -1,0 +1,209 @@
+{
+  "name": "gun-chemist-stack-repeat-fire",
+  "description": "The Repeat Fire scenario on a Toxicant / Gun Chemist: the alternate choice with Rapid Reload already owned, a fresh process, and the module off and on.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "repeat-setup",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "repeat-setup",
+            "match": "gunChemistRepeatSetup",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "chemist": "31dd614828d00b851922618cbfb7c02d"
+            },
+            "timeoutSeconds": 600
+          },
+          {
+            "op": "saveGame",
+            "label": "gcr6",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "repeat-on",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][ready]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[gun-chemist][initialize-failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:gcr6",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gcr6"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "repeat-on",
+            "match": "gunChemistRepeatOn",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "chemist": "31dd614828d00b851922618cbfb7c02d"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    },
+    {
+      "label": "disable-gunslinger",
+      "harness": {
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "initial",
+            "match": ""
+          },
+          {
+            "op": "ummPanel",
+            "label": "click-gunslinger",
+            "match": "KingmakerGunslinger",
+            "type": "Gunslinger",
+            "save": true,
+            "seconds": 3
+          },
+          {
+            "op": "kmgModules",
+            "label": "after-save",
+            "match": "",
+            "expect": "gunslinger=false"
+          }
+        ]
+      }
+    },
+    {
+      "label": "repeat-off",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "$written:gcr6",
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "restarted",
+            "match": "Gunslinger=false",
+            "expect": "gunslinger=false"
+          },
+          {
+            "op": "expectLoadedFrom",
+            "match": "gcr6"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "repeat-off",
+            "match": "gunChemistRepeatOff",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "chemist": "31dd614828d00b851922618cbfb7c02d"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    },
+    {
+      "label": "enable-gunslinger",
+      "harness": {
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "initial",
+            "match": "Gunslinger=false",
+            "expect": "gunslinger=false"
+          },
+          {
+            "op": "ummPanel",
+            "label": "click-gunslinger",
+            "match": "KingmakerGunslinger",
+            "type": "Gunslinger",
+            "save": true,
+            "seconds": 3
+          },
+          {
+            "op": "kmgModules",
+            "label": "after-save",
+            "match": "Gunslinger=false",
+            "expect": "gunslinger=true"
+          }
+        ]
+      }
+    },
+    {
+      "label": "repeat-restored",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "$written:gcr6",
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "restarted",
+            "match": "Gunslinger=true",
+            "expect": "gunslinger=true"
+          },
+          {
+            "op": "expectLoadedFrom",
+            "match": "gcr6"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "repeat-restored",
+            "match": "gunChemistRepeatRestored",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "chemist": "31dd614828d00b851922618cbfb7c02d"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    }
+  ]
+}

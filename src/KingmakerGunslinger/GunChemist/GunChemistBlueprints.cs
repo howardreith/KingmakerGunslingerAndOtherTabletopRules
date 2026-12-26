@@ -873,7 +873,7 @@ namespace KingmakerGunslinger.GunChemist
             return new LevelEntry { Level = level, Features = features.ToList() };
         }
 
-        private static void SetPrivate(object target, string fieldName, object value)
+        internal static void SetPrivate(object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
             if (field == null)

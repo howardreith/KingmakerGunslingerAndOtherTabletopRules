@@ -30,6 +30,20 @@ namespace KmgLoaderCompatHarness
     internal sealed partial class DeedLifecycleProbe
     {
         private const string GunChemistArchetypeGuid = "9c4057e8cd07421181e4add54b8cfad3";
+
+        /// <summary>
+        /// The archetype a gameplay scenario levels into: the Gun Chemist, or the row named by the "chemist" invariant, so
+        /// the same assertions run for a combination.
+        /// </summary>
+        private BlueprintArchetype ChemistArchetype()
+        {
+            string guid = ids.TryGetValue("chemist", out string other) ? other : GunChemistArchetypeGuid;
+            BlueprintArchetype chosen = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(guid) ??
+                throw new InvalidOperationException("no Alchemist archetype " + guid);
+            // Which archetype this run really exercised.
+            Record["chemistArchetype"] = chosen.name;
+            return chosen;
+        }
         private const string AlchemistClassGuid = "0937bec61c0dabc468428f496580c721";
         private const string ThrowAnythingGuid = "65c538dcfd91930489ad3ab18ad9204b";
         private const string AlchemistBombsGuid = "c59b2f256f5a70a4d896568658315b7d";
@@ -39,7 +53,7 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             Expect(alchemist != null && archetype != null, "the Alchemist class or the Gun Chemist archetype is not registered");
             Record["published"] = alchemist != null && alchemist.Archetypes.Contains(archetype);
             Expect((bool)Record["published"], "the Gun Chemist is not offered on the Alchemist");

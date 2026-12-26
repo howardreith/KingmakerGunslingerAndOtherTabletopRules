@@ -25,7 +25,7 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
             if (set == null) throw new InvalidOperationException("the Gun Chemist did not start");
             var fastOrdnance = (BlueprintFeature)Member(set, "FastOrdnance");
@@ -634,7 +634,7 @@ namespace KmgLoaderCompatHarness
                 unit.Descriptor.Stats.Intelligence.BaseValue = 16;
                 Level(unit, gunChemist ? ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid) :
                     Blueprint<BlueprintCharacterClass>("class"),
-                    gunChemist ? ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid) : null, 5);
+                    gunChemist ? ChemistArchetype() : null, 5);
                 if (!unit.Descriptor.HasFact(rapid)) unit.Descriptor.Progression.Features.AddFeature(rapid);
                 unit.IsBrainActive = false;
                 observer.Shooters.Add(unit);

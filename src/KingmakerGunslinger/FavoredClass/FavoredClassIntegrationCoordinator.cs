@@ -41,6 +41,12 @@ namespace KingmakerGunslinger.FavoredClass
             get { lock (Gate) return _host; }
         }
 
+        /// <summary>The first-update attempt and its bounded retries are over, whatever they decided.</summary>
+        internal static bool FirstUpdateCompleted
+        {
+            get { lock (Gate) return _context != null && !_attached; }
+        }
+
         /// <summary>O06's native aura read point, when committed.</summary>
         internal static FavoredClassAuraPublication Aura
         {

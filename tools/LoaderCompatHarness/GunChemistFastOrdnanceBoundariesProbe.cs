@@ -43,7 +43,7 @@ namespace KmgLoaderCompatHarness
             out ActivatableAbility nextReload, bool companion, int level = 8)
         {
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
             if (set == null) throw new InvalidOperationException("the Gun Chemist did not start");
             resource = (BlueprintAbilityResource)Member(set, "Resource");

@@ -89,24 +89,69 @@ for index in (-1, 0, 1, 2, 3, 4):
 
 
 own = "9c4057e8cd07421181e4add54b8cfad3"
-profile = dict(provider=None, classOrder=[dict(id="a", name="Toxicant", parts=[]),
-               dict(id="ff0241438902440ba5726c9a8545d1e7", name="MindchemistArchetype", parts=[]), dict(id=own, name="GunChemist", parts=[])])
+toxicant = "ad9d36a0e5d7499498c6cc59f43b3afe"
+mindchemist = "ff0241438902440ba5726c9a8545d1e7"
+pair_id, pair_name = "31dd614828d00b851922618cbfb7c02d", "ToxicantArchetypeKMG_GunChemist_Archetype"
+marker = "ZFavoredClass.StackingArchetypes+CombineArchetypes"
+
+
+def single(guid, name):
+    return dict(id=guid, name=name, parts=[])
+
+
+def combined(guid, name, *parts):
+    return dict(id=guid, name=name, parts=list(parts), wrapper=marker)
+
+
+def with_rows(base, rows):
+    return dict(base, classOrder=deepcopy(rows))
+
+
+profile = dict(provider=None, companion=None, classOrder=[single("a", "Grenadier"), single(toxicant, "ToxicantArchetype"),
+               single(mindchemist, "MindchemistArchetype"), single(own, "KMG_GunChemist_Archetype")])
+pair = combined(pair_id, pair_name, toxicant, own)
 check("ValidClassOrder", "no-provider", profile, [False])
 check("ValidClassOrder", "no-provider-as-stacking", profile, [True], False)
-profile.update(provider="ZFavoredClass@1.3.1", activeSettings={"enable_traits": True, "deity_for_everyone": True})
+check("ValidClassOrder", "pair without a provider", with_rows(profile, profile["classOrder"] + [pair]), [False], False)
+profile.update(provider="ZFavoredClass@1.3.1", companion="TweakOrTreat@1.1.0",
+               activeSettings={"enable_traits": True, "deity_for_everyone": True})
 check("ValidClassOrder", "no-wrapper", profile, [True], False)
-profile["classOrder"].append(dict(id="pair", name="combo", parts=["a", "ff0241438902440ba5726c9a8545d1e7"],
-                                 wrapper="ZFavoredClass.StackingArchetypes+CombineArchetypes"))
-for name, rows in [
- ("duplicate pair", profile["classOrder"]+[profile["classOrder"][3]]),
- ("one-part", [dict(id="half", name="bad", parts=["a"], wrapper=profile["classOrder"][3]["wrapper"])] + profile["classOrder"]),
- ("false predecessor", [profile["classOrder"][0],dict(profile["classOrder"][1],name="NotMindchemist")]+profile["classOrder"][2:])]:
-    check("ValidClassOrder", name, dict(profile,classOrder=rows), [True], False)
-
-check("ValidClassOrder", "stacking", profile, [True])
+singles = profile["classOrder"]
+native = combined("combo", "GrenadierToxicant", "a", toxicant)
+profile["classOrder"] = singles + [native, pair]
+rows = profile["classOrder"]
+check("ValidClassOrder", "stacking with Mindchemist", profile, [True])
+check("ValidClassOrder", "repeated reading", profile, [True])
+check("ValidClassOrder", "stacking as no-provider", profile, [False], False)
+later = combined("later", "MindchemistOther", mindchemist, "a")
+check("ValidClassOrder", "a later unrelated row", with_rows(profile, rows + [later]), [True])
+plain = dict(profile, companion=None, classOrder=[rows[0], rows[1]] + rows[3:])
+check("ValidClassOrder", "stacking without Mindchemist", plain, [True])
+check("ValidClassOrder", "Mindchemist missing from its fixture", dict(plain, companion="TweakOrTreat@1.1.0"), [True], False)
+check("ValidClassOrder", "Mindchemist outside its fixture", dict(profile, companion=None), [True], False)
+check("ValidClassOrder", "another companion version", dict(profile, companion="TweakOrTreat@9"), [True], False)
+for name, changed in [
+    ("missing pair (host refused it)", singles + [native]),
+    ("duplicate pair", rows + [pair]),
+    ("duplicate pair, new ID", rows + [dict(pair, id="other")]),
+    ("pair before an earlier row", singles + [pair, native]),
+    ("pair after a later row", singles + [native, later, pair]),
+    ("reversed members", singles + [native, combined(pair_id, pair_name, own, toxicant)]),
+    ("wrong partner", singles + [native, combined(pair_id, pair_name, "a", own)]),
+    ("wrong pair ID", singles + [native, dict(pair, id="other")]),
+    ("wrong pair name", singles + [native, dict(pair, name="other")]),
+    ("three members", singles + [native, combined(pair_id, pair_name, toxicant, own, "a")]),
+    ("extra third combination", rows + [combined("triple", "x", "a", toxicant, own)]),
+    ("nested member", singles + [native, combined(pair_id, pair_name, "combo", own)]),
+    ("one member", singles + [native, combined(pair_id, pair_name, own)]),
+    ("lookalike marker", singles + [native, dict(pair, wrapper="Other.StackingArchetypes+CombineArchetypes")]),
+    ("no independent combination", singles + [pair]),
+    ("Gun Chemist not last", [singles[3]] + singles[:3] + [native, pair]),
+    ("false predecessor", singles[:2] + [dict(singles[2], name="NotMindchemist")] + rows[3:])]:
+    check("ValidClassOrder", name, with_rows(profile, changed), [True], False)
 reject("ValidClassOrder", "stacking", profile, [True], {"provider": "ZFavoredClass@0",
-       "classOrder.1.name": "other", "classOrder.3.parts": ["a", "a"], "classOrder.3.wrapper": "unknown",
-       "classOrder.0.id": own})
+       "classOrder.2.name": "other", "classOrder.4.parts": ["a", "a"], "classOrder.4.wrapper": "unknown",
+       "classOrder.0.id": own, "classOrder.5.parts": [toxicant, toxicant]})
 check("ValidProviderSettings", "both observed", profile, [])
 reject("ValidProviderSettings", "flags", profile, [], {
     "activeSettings.enable_traits": False, "activeSettings.deity_for_everyone": False,

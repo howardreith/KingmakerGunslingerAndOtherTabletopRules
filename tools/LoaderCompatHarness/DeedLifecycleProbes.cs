@@ -340,6 +340,13 @@ namespace KmgLoaderCompatHarness
                 if (Game.Instance.Player.MainCharacter.Value == null) return "no main character; this probe needs a loaded save";
                 Record["script"] = script;
                 Record["gameMode"] = Game.Instance.CurrentMode.ToString();
+                var turnBased = Kingmaker.UI.SettingsUI.SettingsRoot.Instance.EnableTurnBasedMode;
+                Record["turnBasedSetting"] = turnBased.CurrentValue;
+                // These scripts wait for real time. The machine's own setting decides otherwise. A script about turns sets it
+                // again itself, and the session puts the player's settings back.
+                if (script.StartsWith("gunChemist", StringComparison.Ordinal) && turnBased.CurrentValue) turnBased.CurrentValue = false;
+                finishCallOfTheWildCreation = script.StartsWith("gunChemist", StringComparison.Ordinal) &&
+                    AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "CallOfTheWild");
                 EventBus.Subscribe(observer);
                 subscribed = true;
                 switch (script)
@@ -394,6 +401,13 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistCombinedAttacks": routine = GunChemistCombinedAttacks(); break;
                     case "gunChemistShotBoundaries": routine = GunChemistShotBoundaries(); break;
                     case "gunChemistPublication": routine = GunChemistPublication(); break;
+                    case "gunChemistStackPublication": routine = GunChemistStackPublication(); break;
+                    case "gunChemistStackRoster": routine = GunChemistStackRoster(); break;
+                    case "gunChemistStackLevels": routine = GunChemistStackLevels(); break;
+                    case "gunChemistStackPoison": routine = GunChemistStackPoison(); break;
+                    case "gunChemistStackPersistSetup": routine = GunChemistStackPersistSetup(); break;
+                    case "gunChemistStackPersistCheck": routine = GunChemistStackPersistCheck(); break;
+                    case "gunChemistStackPersistModuleOff": routine = GunChemistStackPersistModuleOff(); break;
                     case "gunChemistClockSwarm": routine = GunChemistAcceptanceDelivery(true); break;
                     case "gunChemistBrainHands": routine = GunChemistItemRestriction("brain"); break;
                     case "gunChemistStability": routine = GunChemistStability(); break;
@@ -580,6 +594,7 @@ namespace KmgLoaderCompatHarness
             if (observer.Shots.Count != 0) Record["attackRollsByShooters"] = new JArray(observer.Shots.Select(shot => (object)shot.Value).ToArray());
             Record["damageOnWatchedUnits"] = observer.Damage;
             Record["pausesLifted"] = pausesLifted;
+            Record["gameModeAtEnd"] = Game.Instance.CurrentMode.ToString();
             Record["findings"] = new JArray(findings.Cast<object>().ToArray());
             Record["endedBecause"] = testFailure;
             try { Record["turnBasedCombat"] = CombatController.IsInTurnBasedCombat(); }
