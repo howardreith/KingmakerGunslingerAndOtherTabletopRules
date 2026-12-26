@@ -528,6 +528,14 @@ namespace KmgLoaderCompatHarness
                     case "reporterSaveSetup": routine = ReporterSaveSetup(); break;
                     case "reporterSaveCheck": routine = ReporterSaveCheck(); break;
                     case "reporterProficiency": routine = ReporterProficiency(); break;
+                    case "followUpPointBlankMaster": routine = FollowUpPointBlankMaster(); break;
+                    case "followUpRangedStudy": routine = FollowUpRangedStudy(); break;
+                    case "followUpExtraDiscovery": routine = FollowUpExtraDiscovery(); break;
+                    case "followUpExtraDiscoveryLoaded": routine = FollowUpExtraDiscoveryLoaded(); break;
+                    case "followUpDamageLines": routine = FollowUpDamageLines(); break;
+                    case "followUpLabels": routine = FollowUpLabels(); break;
+                    case "followUpInventoryPistol": routine = FollowUpInventoryPistol(); break;
+                    case "followUpDashedLine": routine = FollowUpDashedLine(); break;
                     case "deadeyeRearming": routine = DeadeyeRearming(); break;
                     case "deadeyeArmedRange": routine = DeadeyeArmedRange(); break;
                     case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
