@@ -40,8 +40,8 @@ namespace KmgLoaderCompatHarness
             var discoveries = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>("cd86c437488386f438dcc9ae727ea2a6");
             Record["progression"] = new JObject
             {
-                ["gunsmithAtLevel1"] = archetype.AddFeatures.Any(entry => entry.Level == 1 && entry.Features.Contains(gunsmith)),
-                ["repeatFireAtLevel6"] = archetype.AddFeatures.Any(entry => entry.Level == 6 && entry.Features.Contains(repeatFire)),
+                ["gunsmithAtLevel1"] = Asset<BlueprintArchetype>(GunChemistArchetypeGuid).AddFeatures.Any(entry => entry.Level == 1 && entry.Features.Contains(gunsmith)),
+                ["repeatFireAtLevel6"] = Asset<BlueprintArchetype>(GunChemistArchetypeGuid).AddFeatures.Any(entry => entry.Level == 6 && entry.Features.Contains(repeatFire)),
                 ["repeatFireOptions"] = new JArray(repeatFire.AllFeatures.Select(value => value.name)),
                 ["discoveriesPublished"] = discoveries.AllFeatures.Contains(exploding) && discoveries.AllFeatures.Contains(stability)
             };

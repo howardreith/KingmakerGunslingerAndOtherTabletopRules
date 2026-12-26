@@ -38,8 +38,11 @@ namespace KmgLoaderCompatHarness
         private BlueprintArchetype ChemistArchetype()
         {
             string guid = ids.TryGetValue("chemist", out string other) ? other : GunChemistArchetypeGuid;
-            return ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(guid) ??
+            BlueprintArchetype chosen = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(guid) ??
                 throw new InvalidOperationException("no Alchemist archetype " + guid);
+            // Which archetype this run really exercised.
+            Record["chemistArchetype"] = chosen.name;
+            return chosen;
         }
         private const string AlchemistClassGuid = "0937bec61c0dabc468428f496580c721";
         private const string ThrowAnythingGuid = "65c538dcfd91930489ad3ab18ad9204b";

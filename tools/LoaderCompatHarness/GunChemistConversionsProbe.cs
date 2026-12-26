@@ -219,7 +219,7 @@ namespace KmgLoaderCompatHarness
             Record["exclusive"]["dispellingSwitchesAcidOff"] = dispellingToggle.IsOn && !acidToggle.IsOn;
             Record["areaAdviceAlone"]=dispellingBlueprint.Description;
             foreach(string key in new[]{"areaAdviceWithForce","areaAdviceAlone"})
-                Expect(((string)Record[key]??"").Contains("Scatter and Dragon’s Breath cannot dispel.") &&
+                Expect(((string)Record[key]??"").Contains("Scatter Shot and Dragon’s Breath lose the extra damage without dispelling.") &&
                     ((string)Record[key]).Contains("direct hit"), "missing area warning "+key);
             Expect(withForce && (bool)Record["exclusive"]["acidSwitchesDispellingOff"] &&
                 (bool)Record["exclusive"]["dispellingSwitchesAcidOff"], "Dispelling's compatibility was not enforced");

@@ -619,6 +619,8 @@ namespace KmgLoaderCompatHarness
             yield return GameSeconds(6.5);
             foreach (var buff in PoisonOn(target)) buff.Remove();
             shooter.Descriptor.Resources.Restore(Asset<BlueprintAbilityResource>(PoisonResource));
+            if (firearm && Game.Instance.Player.Inventory.Count(Ammo("BlackPowder")) < 5) Game.Instance.Player.Inventory.Add(Ammo("BlackPowder"), 20);
+            if (firearm && Game.Instance.Player.Inventory.Count(Ammo("LeadBall")) < 5) Game.Instance.Player.Inventory.Add(Ammo("LeadBall"), 20);
             if (coat)
             {
                 var coating = new JObject();
@@ -722,6 +724,10 @@ namespace KmgLoaderCompatHarness
                 yield return GameSeconds(6.5);
                 QueueNatural(19);
                 foreach (object wait in UsePoison(unit, PoisonTouchAbility, target, touch)) yield return wait;
+                // The cast holds the charge. The engine then delivers it with a second command.
+                float touched = Time.realtimeSinceStartup;
+                yield return Until("the held poison touch", () => PoisonOn(target).Length != 0 || Time.realtimeSinceStartup > touched + 8f, 60);
+                Game.Instance.IsPaused = false;
                 CancelNatural();
                 touch["poisonBuffs"] = PoisonOn(target).Length;
                 Expect((int)touch["poisonBuffs"] == 1 && (int)touch["poisonSpent"] == 1 && (!combined || (int)touch["ordnanceSpent"] == 0), "poison by touch");
