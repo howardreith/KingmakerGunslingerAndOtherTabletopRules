@@ -63,6 +63,7 @@ namespace KmgLoaderCompatHarness
                 case "mounted-ordinary":
                 case "mounted-spent":
                 case "mounted-held":
+                case "mounted-held-attack":
                 case "mounted-held-approach":
                 case "mounted-held-real":
                 case "mounted-arrival":

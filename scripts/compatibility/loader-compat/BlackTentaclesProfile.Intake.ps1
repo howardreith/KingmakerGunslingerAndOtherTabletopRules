@@ -17,7 +17,7 @@ function Select-LcTentacleRoute($Document, [string]$Loader, [string]$Purpose, [b
         'black-tentacles-mounted-edges' = '77254eecee840747e458024e0dcbbdf3fa750f2319509b7e8b56f11721b37c18'
         'black-tentacles-mounted-delay' = '21bc8fd3b2d04e3ac64046fefdf455de5762dfe73ab7d482c2fed72953ce7b83'
         'black-tentacles-mounted-ordinary' = 'd6f8675aa492237232a08d262669c6223b79438e410116fff618b1c3f2f293ce'
-        'black-tentacles-mounted-held' = '96c29993778bfc01db1c587ce8cd4235d90dabd456bf898a4874461e21aeffcc'
+        'black-tentacles-mounted-held' = 'bbd3da3897b3dbd7cee1e95f9120e69aed46ccb1155aba173a3f20e835b91ad6'
         'black-tentacles-mounted-persistence' = '3528f0154332c2b5e26bf28765747c8dd3b5c494c05278c187dd6df147f5ccf6'
     }
     if ($Suggestion -or $Loader -cne 'umm-0.31.1' -or $Purpose -cnotmatch '^bt-fix-[0-9]+$' -or

@@ -60,6 +60,12 @@ namespace KmgLoaderCompatHarness
                         if (target != null) turn.OnHoverObjectChanged(null, target.View.gameObject); else turn.UpdatePredictionsOnCursorMoved();
                         predict.Invoke(turn, null);
                     }
+                if (turn != null)
+                {
+                    // What the path preview does on every movement of the mouse: the mount takes over the rider's choice of a step.
+                    pair.Participant.GetType().GetMethod("PairedMovementContext", Any).Invoke(pair.Participant, new object[] { turn });
+                    row["atClick"] = TravelState(pair);
+                }
                 begin.Invoke(null, new object[] { target, turn });
                 try
                 {
@@ -73,14 +79,22 @@ namespace KmgLoaderCompatHarness
             return (bool)row["clicked"];
         }
 
+        /// <summary>A clear point so far away along the stage's own lane, or the other way round. Each order says which way it took.</summary>
         private static Vector3 Ground(RiddenPair pair, float metres, JObject row)
         {
             var origin = pair.Horse.Position;
-            var target = ObstacleAnalyzer.GetNearestNode(origin + pair.Stage.Away * metres).clampedPosition;
-            row["requested"] = Vector3.Distance(origin, target);
-            if (Math.Abs(Vector3.Distance(origin, target) - Math.Abs(metres)) > 0.15f || Math.Abs(target.y - origin.y) > 0.4f)
-                throw new InvalidOperationException("no clear ground at " + metres + " m");
-            return target;
+            Vector3 along = pair.Stage.Away, across = Vector3.Cross(Vector3.up, along);
+            foreach (var way in new[] { along, -along, across, -across })
+            {
+                var target = ObstacleAnalyzer.GetNearestNode(origin + way * metres).clampedPosition;
+                if (Math.Abs(Vector3.Distance(origin, target) - Math.Abs(metres)) > 0.15f || Math.Abs(target.y - origin.y) > 0.4f ||
+                    Vector3.Distance(ObstacleAnalyzer.TraceAlongNavmesh(origin, target), target) > 0.05f) continue;
+                if (Game.Instance.State.Units.Any(unit => unit?.View != null && unit.IsInGame && unit != pair.Horse && unit != pair.Rider && Vector3.Distance(unit.Position, target) < 1.4f)) continue;
+                row["requested"] = Vector3.Distance(origin, target);
+                row["way"] = new JArray(Math.Round(way.x * Math.Sign(metres), 2), Math.Round(way.z * Math.Sign(metres), 2));
+                return target;
+            }
+            throw new InvalidOperationException("no clear ground at " + metres + " m");
         }
 
         private static void Select(UnitEntityData unit, JObject row)
@@ -110,11 +124,36 @@ namespace KmgLoaderCompatHarness
             return field == null ? "none" : field.UniqueId + "#" + Generation(pair.Stage, field, unit);
         }
 
+        /// <summary>What an order must find so that it is judged alone: only the rider held, nobody busy, and everything still to spend.</summary>
+        private void Untouched(RiddenPair pair, string label, JObject row)
+        {
+            var purse = Purse(pair);
+            var state = TravelState(pair);
+            bool idle = pair.Horse.Commands.Empty && pair.Rider.Commands.Empty && pair.Horse.Commands.Queue.Count == 0 && pair.Rider.Commands.Queue.Count == 0;
+            bool fresh = purse["mount"].Concat(purse["rider"]).All(value => (float)value == 0f) && new[] { "MoveUsed", "TimeMoved", "TimeStepped" }.All(key => (float)purse[key] == 0f);
+            row["found"] = new JObject { ["riderGrip"] = Grip(pair, pair.Rider), ["mountGrip"] = Grip(pair, pair.Horse), ["noOrders"] = idle, ["nothingSpent"] = fresh,
+                ["prepared"] = state["Prepared"], ["riderActionMetres"] = state["metres"], ["horseMetres"] = state["horseMetres"], ["generation"] = (long)Member(pair.Service, "MountedPairGeneration") };
+            Expect(Grip(pair, pair.Rider) != "none" && Grip(pair, pair.Horse) == "none" && idle && fresh && (bool?)state["Prepared"] == true && (float)state["horseMetres"] > 6f && pair.Attached,
+                label + ": the order did not start from a fresh turn with only the rider held");
+        }
+
+        /// <summary>A new shared turn, then a new field around the pair in it. Nothing of an earlier order is left.</summary>
+        private IEnumerable<object> Afresh(RiddenPair pair, string label, bool held)
+        {
+            holdWatch.Label = "before " + label;
+            foreach (var old in pair.Stage.Fields) old.ForceEnd();
+            yield return FieldsEnd(pair.Stage);
+            foreach (var wait in NextActivation(pair)) yield return wait;
+            foreach (var wait in Catch(pair, held ? 10 : 1)) yield return wait;
+        }
+
         /// <summary>One order to a pair that is held: nobody may travel, pay, lose a grip or try to escape because of it.</summary>
-        private IEnumerable<object> StaysPut(RiddenPair pair, string label, Action<JObject> order, bool free = true)
+        private IEnumerable<object> StaysPut(RiddenPair pair, string label, Action<JObject> order, bool isolated = true)
         {
             var row = new JObject();
             pair.Facts[label] = row;
+            holdWatch.Label = label;
+            if (isolated) Untouched(pair, label, row);
             Vector3 from = pair.Horse.Position, seat = pair.Rider.Position;
             string rider = Grip(pair, pair.Rider), mount = Grip(pair, pair.Horse);
             int escapes = pair.Checks(pair.Horse).Length + pair.Checks(pair.Rider).Length;
@@ -137,64 +176,100 @@ namespace KmgLoaderCompatHarness
             row["horseFarthest"] = farthest;
             row["riderFarthest"] = seatFarthest;
             Expect(farthest < StillMetres && seatFarthest < SeatMetres, label + ": the pair travelled " + farthest + " m while held");
-            if (free) Expect(JToken.DeepEquals(purse, after), label + ": the refused order was charged");
+            Expect(JToken.DeepEquals(purse, after), label + ": the refused order was charged");
             Expect(Grip(pair, pair.Rider) == rider && Grip(pair, pair.Horse) == mount, label + ": a grip changed");
             Expect(pair.Checks(pair.Horse).Length + pair.Checks(pair.Rider).Length == escapes, label + ": somebody tried to escape");
             Expect(pair.Attached, label + ": the pair came apart");
         }
 
-        /// <summary>One order to a free pair: the horse's own original command must end in native success at the goal, inside the same shared turn.</summary>
-        private IEnumerable<object> Arrives(RiddenPair pair, string label, float metres, bool click, bool pays = true)
+        /// <summary>One order to a free pair, judged by TravelFaults. The walk is the one the click made, the goal the one it was given.</summary>
+        private IEnumerable<object> Arrives(RiddenPair pair, string label, float metres, bool click, bool step = false, bool afterEscape = false, bool refute = true)
         {
             var row = new JObject();
             pair.Facts[label] = row;
+            holdWatch.Label = label;
             var horse = pair.Horse;
             var turn = pair.Stage.Combat.CurrentTurn;
             bool turns = CombatController.IsInTurnBasedCombat();
-            long sequence = (long)Member(pair.Participant, "ActivationSequence");
+            Func<long> sequence = () => (long)Member(pair.Participant, "ActivationSequence"), generation = () => (long)Member(pair.Service, "MountedPairGeneration");
+            if (afterEscape)
+            {
+                var paid = pair.Orders.LastOrDefault(order => (bool)order["escape"] && (string)order["moment"] == "paid" && (string)order["actor"] == horse.UniqueId);
+                row["paidEscape"] = paid == null ? null : new JObject { ["order"] = paid["id"], ["sequence"] = paid["sequence"], ["pair"] = paid["pair"], ["activation"] = paid["activation"], ["frame"] = paid["frame"] };
+                Expect(paid != null, label + ": no paid escape came before it");
+            }
             Select(pair.Rider, row);
             var goal = Ground(pair, metres, row);
+            if (step) ChooseStep(pair, true);
+            row["asStep"] = step;
+            row["turnsAtOrder"] = turns;
+            row["sequence"] = sequence();
+            row["generation"] = generation();
             JObject before = Purse(pair);
             row["before"] = before;
             row["input"] = TravelState(pair);
-            if (turns) Expect(!(bool)row["input"]["step"] && !(bool)row["input"]["partnerStep"], label + ": the free step was on");
             if (click) PlayerClick(pair, goal, null, row); else ClickGroundHandler.MoveSelectedUnitsToPoint(goal, false);
             var walk = horse.Commands.Move as UnitMoveTo;
             row["issued"] = TravelState(pair);
-            Expect(walk != null && walk.CreatedByPlayer && ReferenceEquals(walk.Executor, horse), label + ": the free pair got no order");
-            if (walk == null) yield break;
-            Vector3 from = horse.Position;
-            float travelled = 0f, last = 0f;
+            row["order"] = walk == null ? 0 : RuntimeHelpers.GetHashCode(walk);
+            if (walk == null)
+            {
+                Expect(false, label + ": " + string.Join("; ", TravelFaults(row).ToArray()));
+                yield break;
+            }
+            row["orderKind"] = walk.GetType().Name;
+            row["orderOfPlayer"] = walk.CreatedByPlayer;
+            row["orderOfHorse"] = ReferenceEquals(walk.Executor, horse);
+            Vector3 from = horse.Position, at = from;
+            float travelled = 0f, shown = 0f, goalMoved = 0f, wayTime = 0f;
             var path = new JArray();
             row["path"] = path;
-            bool same = true, attached = true;
+            bool same = true, attached = true, replaced = false, throughout = true, seen = false;
             yield return Running(label + " to end", () =>
             {
-                float now = Vector3.Distance(horse.Position, from);
-                if (now - last > 0.25f && path.Count < 60)
+                float now = Vector3.Distance(horse.Position, from), speed = horse.CurrentSpeedMps;
+                if (speed > 0f) wayTime += Vector3.Distance(horse.Position, at) / speed;
+                at = horse.Position;
+                if (now - shown > 0.25f && path.Count < 60)
                 {
                     path.Add(new JArray(Time.frameCount, Math.Round(now, 3), Math.Round(horse.CombatState.Cooldown.MoveAction, 3), Math.Round(pair.Rider.CombatState.Cooldown.MoveAction, 3)));
-                    last = now;
+                    shown = now;
                 }
                 travelled = Math.Max(travelled, now);
+                goalMoved = Math.Max(goalMoved, Vector3.Distance(walk.Target, goal));
+                replaced |= horse.Commands.Move != null && !ReferenceEquals(horse.Commands.Move, walk);
                 attached &= pair.Attached;
-                if (turns) same &= ReferenceEquals(pair.Stage.Combat.CurrentTurn, turn) && (long)Member(pair.Participant, "ActivationSequence") == sequence;
+                bool mode = CombatController.IsInTurnBasedCombat();
+                throughout &= mode;
+                seen |= mode;
+                if (turns) same &= ReferenceEquals(pair.Stage.Combat.CurrentTurn, turn) && sequence() == (long)row["sequence"];
                 return walk.IsFinished;
             }, 20);
-            JObject after = Purse(pair);
-            row["after"] = after;
+            row["after"] = Purse(pair);
             row["settled"] = TravelState(pair);
-            row["result"] = walk.Result.ToString();
+            row["sequenceAfter"] = sequence();
+            row["generationAfter"] = generation();
+            row["result"] = walk.IsFinished ? walk.Result.ToString() : "unfinished";
             row["travelled"] = travelled;
+            row["wayTime"] = wayTime;
+            row["goalMoved"] = goalMoved;
             row["left"] = Vector3.Distance(horse.Position, goal);
+            row["replaced"] = replaced;
+            row["attached"] = attached;
             row["sameTurn"] = same;
-            Expect(walk.IsFinished && walk.Result == UnitCommand.ResultType.Success && (float)row["left"] < ArrivalMetres,
-                label + ": the original order ended " + row["result"] + ", " + row["left"] + " m short");
-            Expect(same && attached, label + ": the walk outlived its shared turn or its pair");
-            if (!turns || !pays) yield break;
-            Expect((float)after["mount"][1] > (float)before["mount"][1] && (float)after["mount"][0] >= (float)before["mount"][0], label + ": the horse did not pay a move, or got its standard back");
-            Expect(JToken.DeepEquals(before["rider"], after["rider"]), label + ": the rider paid for the horse's move");
-            Expect((float)after["TimeStepped"] == 0f && (float)after["TimeMoved"] > 0f, label + ": the walk was a free step");
+            row["turnsThroughout"] = throughout;
+            row["turnsSeen"] = seen;
+            var faults = TravelFaults(row);
+            row["faults"] = new JArray(faults);
+            Expect(faults.Count == 0, label + ": " + string.Join("; ", faults.ToArray()));
+            if (step) ChooseStep(pair, false);
+            if (faults.Count == 0 && turns && !step && refute) RefuteTravel(label, row);
+        }
+
+        private static void ChooseStep(RiddenPair pair, bool on)
+        {
+            typeof(TurnController).GetMethod("SetMovementLimit", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(pair.Stage.Combat.CurrentTurn,
+                new object[] { on ? TurnController.MovementLimit.FiveFootStep : TurnController.MovementLimit.TwoActions });
         }
 
         private IEnumerable<object> NextActivation(RiddenPair pair)
@@ -217,22 +292,23 @@ namespace KmgLoaderCompatHarness
             Expect(OnUnit(pair.Rider, pair.Stage.Held) != null == held && OnUnit(pair.Horse, pair.Stage.Held) == null, "the field did not " + (held ? "catch only the rider" : "miss both"));
         }
 
-        /// <summary>N1, N2, S1: turns, only the rider held. Starts on a fresh shared turn before any spell.</summary>
+        /// <summary>N1, N2, S1: turns, only the rider held. Each order has a turn and a field of its own; the free ones come first.</summary>
         private IEnumerable<object> MountedHeldWalks(RiddenPair pair)
         {
             var stage = pair.Stage;
             foreach (var wait in Arrives(pair, "freeBeforeSpell", 2f, true)) yield return wait;
-            foreach (var wait in NextActivation(pair)) yield return wait;
-            // The same 2 m back, on the difficult terrain of a field that caught nobody.
-            foreach (var wait in Catch(pair, 1)) yield return wait;
+            foreach (var wait in Afresh(pair, "freeInField", false)) yield return wait;
             foreach (var wait in Arrives(pair, "freeInField", -2f, true)) yield return wait;
-            foreach (var wait in NextActivation(pair)) yield return wait;
+            foreach (var wait in Afresh(pair, "freeStep", false)) yield return wait;
+            foreach (var wait in Arrives(pair, "freeStep", 1.2f, true, step: true)) yield return wait;
+            Expect((bool?)pair.Facts["freeStep"]["atClick"]?["step"] == true && (bool?)pair.Facts["freeStep"]["atClick"]?["partnerStep"] == true, "freeStep: the step was not on for both riders of the turn");
 
-            foreach (var wait in Catch(pair, 10)) yield return wait;
+            foreach (var wait in Afresh(pair, "heldHelper", true)) yield return wait;
             pair.Mark("only the rider held");
-            Expect(pair.Rider.HasStandardAction() && pair.Horse.HasStandardAction() && pair.Horse.HasMoveAction() && !stage.Combat.CurrentTurn.Unit.IsSurprising(), "the pair had spent something");
             foreach (var wait in StaysPut(pair, "heldHelper", row => { Select(pair.Rider, row); ClickGroundHandler.MoveSelectedUnitsToPoint(Ground(pair, 2f, row), false); })) yield return wait;
+            foreach (var wait in Afresh(pair, "heldClick", true)) yield return wait;
             foreach (var wait in StaysPut(pair, "heldClick", row => { Select(pair.Rider, row); PlayerClick(pair, Ground(pair, 2f, row), null, row); })) yield return wait;
+            foreach (var wait in Afresh(pair, "heldEdge", true)) yield return wait;
             foreach (var wait in StaysPut(pair, "heldEdge", row =>
             {
                 Select(pair.Rider, row);
@@ -241,56 +317,110 @@ namespace KmgLoaderCompatHarness
                 Expect((bool)row["outsideTheField"], "the edge route ends inside the field");
                 ClickGroundHandler.MoveSelectedUnitsToPoint(outside, false);
             })) yield return wait;
-            foreach (var wait in StaysPut(pair, "heldMountSelected", row => { Select(pair.Horse, row); ClickGroundHandler.MoveSelectedUnitsToPoint(Ground(pair, 2f, row), false); })) yield return wait;
-            var limit = typeof(TurnController).GetMethod("SetMovementLimit", BindingFlags.Instance | BindingFlags.NonPublic);
+            foreach (var wait in Afresh(pair, "heldMountSelected", true)) yield return wait;
+            foreach (var wait in StaysPut(pair, "heldMountSelected", row => { Select(pair.Horse, row); PlayerClick(pair, Ground(pair, 2f, row), null, row); })) yield return wait;
+            Select(pair.Rider, new JObject());
+            foreach (var wait in Afresh(pair, "heldStep", true)) yield return wait;
             foreach (var wait in StaysPut(pair, "heldStep", row =>
             {
                 Select(pair.Rider, row);
-                limit.Invoke(stage.Combat.CurrentTurn, new object[] { TurnController.MovementLimit.FiveFootStep });
-                row["stepOn"] = stage.Combat.CurrentTurn.EnabledFiveFootStep;
-                Expect((bool)row["stepOn"], "the free step could not be chosen");
-                ClickGroundHandler.MoveSelectedUnitsToPoint(Ground(pair, 1.2f, row), false);
+                ChooseStep(pair, true);
+                PlayerClick(pair, Ground(pair, 1.2f, row), null, row);
+                Expect((bool?)row["atClick"]["step"] == true && (bool?)row["atClick"]["partnerStep"] == true, "heldStep: the step was not on for both riders of the turn");
             })) yield return wait;
-            limit.Invoke(stage.Combat.CurrentTurn, new object[] { TurnController.MovementLimit.TwoActions });
+            ChooseStep(pair, false);
+        }
 
-            // The free horse still fights where it stands. Mounted Combat takes every ground click as a newer order than an attack,
-            // whether or not the pair can obey it. That is recorded, and the attack is then ordered again.
+        private static UnitCommand[] Orders(RiddenPair pair)
+        {
+            return pair.Horse.Commands.Raw.Concat(pair.Rider.Commands.Raw).Concat(pair.Horse.Commands.Queue).Concat(pair.Rider.Commands.Queue)
+                .Where(command => command is UnitAttack && !command.IsFinished).Distinct().ToArray();
+        }
+
+        /// <summary>
+        /// One attack order on the enemy beside the held pair, with or without a ground click before it acts. With the click, the very
+        /// same commands have to go on and strike. There is no second attack order anywhere in here.
+        /// </summary>
+        private IEnumerable<object> StrikesInPlace(RiddenPair pair, string label, Action<JObject> meanwhile)
+        {
             var strike = new JObject();
-            pair.Facts["heldStrike"] = strike;
+            pair.Facts[label] = strike;
+            holdWatch.Label = label;
+            Untouched(pair, label, strike);
             Vector3 spot = pair.Horse.Position;
             string grip = Grip(pair, pair.Rider);
-            int horseStrikes = pair.Strikes(pair.Horse), riderStrikes = pair.Strikes(pair.Rider);
+            int horseStrikes = pair.Strikes(pair.Horse), riderStrikes = pair.Strikes(pair.Rider), since = pair.Orders.Count;
             pair.Attack();
-            var ordered = pair.Horse.Commands.Raw.Concat(pair.Rider.Commands.Raw).Where(command => command is UnitAttack && !command.IsFinished).ToArray();
-            strike["ordered"] = ordered.Length;
-            Select(pair.Rider, strike);
-            ClickGroundHandler.MoveSelectedUnitsToPoint(Ground(pair, 2f, strike), false);
-            strike["survivedTheClick"] = ordered.Length > 0 && ordered.All(command => !command.IsFinished);
-            yield return GameFrames(10);
-            strike["afterTheClick"] = TravelState(pair);
-            if (!(bool)strike["survivedTheClick"]) pair.Attack();
-            yield return Running("the held pair's attacks in place", () => pair.Strikes(pair.Horse) > horseStrikes, 15);
+            var ordered = Orders(pair);
+            object control = pair.Lookup("CombatFor", pair.Horse);
+            strike["ordered"] = new JArray(ordered.Select(command => RuntimeHelpers.GetHashCode(command)));
+            strike["intent"] = (bool)Member(control, "HasStockAttackIntent");
+            strike["begun"] = ordered.Any(command => command.IsActed);
+            Expect(ordered.Length > 0 && (bool)strike["intent"] && !(bool)strike["begun"], label + ": the held pair got no pending attack order");
+            if (meanwhile != null)
+            {
+                JObject purse = Purse(pair);
+                meanwhile(strike);
+                strike["intentAfterTheClick"] = (bool)Member(control, "HasStockAttackIntent");
+                strike["survivedTheClick"] = ordered.Length > 0 && ordered.All(command => !command.IsFinished) && Orders(pair).SequenceEqual(ordered);
+                strike["afterTheClick"] = TravelState(pair);
+                Expect((bool)strike["survivedTheClick"] && (bool)strike["intentAfterTheClick"], label + ": the refused click ended the ordered attack");
+                Expect(JToken.DeepEquals(purse, Purse(pair)), label + ": the refused click was charged");
+            }
+            yield return Running(label + ": the attacks in place", () => pair.Strikes(pair.Horse) > horseStrikes && pair.Strikes(pair.Rider) > riderStrikes, 15);
             yield return GameFrames(20);
             strike["horse"] = pair.Strikes(pair.Horse) - horseStrikes;
             strike["rider"] = pair.Strikes(pair.Rider) - riderStrikes;
+            strike["struck"] = new JArray(pair.Orders.Skip(since).Where(order => (bool)order["attack"] && (string)order["moment"] == "paid").Select(order => order["id"]));
             strike["travelled"] = Vector3.Distance(pair.Horse.Position, spot);
-            pair.Mark("held pair attacked");
-            Expect(ordered.Length > 0, "the held pair got no attack order");
-            Expect((int)strike["horse"] > 0 && (float)strike["travelled"] < StillMetres && Grip(pair, pair.Rider) == grip, "the free horse did not strike in place");
+            strike["after"] = Purse(pair);
+            pair.Mark(label + " done");
+            Expect((int)strike["horse"] > 0 && (int)strike["rider"] > 0 && (float)strike["travelled"] < StillMetres && Grip(pair, pair.Rider) == grip, label + ": the pair did not strike in place");
+            Expect(((JArray)strike["struck"]).Any(id => ordered.Any(command => RuntimeHelpers.GetHashCode(command) == (int)id)), label + ": the ordered command is not one that struck");
+        }
 
-            // A new turn: the rider pays for its own release, and the same horse then crosses the very edge refused above.
+        /// <summary>S1, E1: what the pair is already doing. A refused click ends neither an attack nor the rider's escape; one that is obeyed still replaces the attack.</summary>
+        private IEnumerable<object> MountedHeldAttacks(RiddenPair pair)
+        {
+            var stage = pair.Stage;
+            foreach (var wait in Afresh(pair, "heldStrike", true)) yield return wait;
+            foreach (var wait in StrikesInPlace(pair, "heldStrike", null)) yield return wait;
+            foreach (var wait in Afresh(pair, "attackThenHelper", true)) yield return wait;
+            foreach (var wait in StrikesInPlace(pair, "attackThenHelper", row => { Select(pair.Rider, row); ClickGroundHandler.MoveSelectedUnitsToPoint(Ground(pair, 2f, row), false); })) yield return wait;
+            foreach (var wait in Afresh(pair, "attackThenClick", true)) yield return wait;
+            foreach (var wait in StrikesInPlace(pair, "attackThenClick", row => { Select(pair.Rider, row); PlayerClick(pair, Ground(pair, 2f, row), null, row); })) yield return wait;
+
+            // The ordinary rule for a free pair on the same ground: the click is the newer order.
+            foreach (var wait in Afresh(pair, "freeAttackThenWalk", false)) yield return wait;
+            pair.Attack();
+            var dropped = Orders(pair);
+            foreach (var wait in Arrives(pair, "freeAttackThenWalk", 2f, false, refute: false)) yield return wait;
+            var free = (JObject)pair.Facts["freeAttackThenWalk"];
+            free["attackOrdered"] = dropped.Length;
+            free["attackEnded"] = dropped.All(command => command.IsFinished && !command.IsActed);
+            Expect(dropped.Length > 0 && (bool)free["attackEnded"], "freeAttackThenWalk: an obeyed click did not replace the attack");
+
+            foreach (var wait in Afresh(pair, "clickOverEscape", true)) yield return wait;
+            // A new turn in the same hold.
             foreach (var wait in NextActivation(pair)) yield return wait;
             Expect(OnUnit(pair.Rider, stage.Held) != null && pair.Checks(pair.Horse).Length == 0, "the rider's hold did not last to the next turn");
             foreach (var wait in StaysPut(pair, "heldNextTurn", row => { Select(pair.Rider, row); ClickGroundHandler.MoveSelectedUnitsToPoint(Ground(pair, 2f, row), false); })) yield return wait;
+            if (OnUnit(pair.Rider, stage.Held) == null) { Expect(false, "clickOverEscape: the rider was no longer held"); yield break; }
             TentacleTrace.EscapeSeeds.Clear();
             TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
             var own = ClickBreakFree(stage, pair.Rider);
-            // A click that cannot be obeyed must not call off the rider's own escape either.
-            if (own != null) { var row = new JObject(); pair.Facts["clickOverEscape"] = row; Select(pair.Rider, row); ClickGroundHandler.MoveSelectedUnitsToPoint(Ground(pair, 2f, row), false); row["escapeAlive"] = !own.IsFinished || own.Result == UnitCommand.ResultType.Success; }
+            var over = new JObject();
+            pair.Facts["clickOverEscape"] = over;
+            over["escape"] = own == null ? 0 : RuntimeHelpers.GetHashCode(own);
+            over["acted"] = own != null && own.IsActed;
+            Select(pair.Rider, over);
+            ClickGroundHandler.MoveSelectedUnitsToPoint(Ground(pair, 2f, over), false);
+            over["escapeAlive"] = own != null && !own.IsFinished && ReferenceEquals(pair.Rider.Commands.Standard, own);
             yield return Running("the rider's own escape", () => own != null && own.IsFinished, 15);
+            over["result"] = own?.Result.ToString();
             pair.Mark("rider released");
-            Expect(own != null && own.Result == UnitCommand.ResultType.Success && pair.Paid(pair.Rider) == 1 && pair.Paid(pair.Horse) == 0 && OnUnit(pair.Rider, stage.Held) == null &&
-                !pair.Rider.HasStandardAction() && pair.Horse.HasStandardAction(), "the rider's escape failed, or the horse paid for it");
+            Expect((bool)over["escapeAlive"] && own.Result == UnitCommand.ResultType.Success && pair.Paid(pair.Rider) == 1 && pair.Paid(pair.Horse) == 0 && OnUnit(pair.Rider, stage.Held) == null &&
+                !pair.Rider.HasStandardAction() && pair.Horse.HasStandardAction(), "the rider's escape was called off or failed, or the horse paid for it");
             foreach (var wait in Arrives(pair, "releasedEdge", 7.2f, false)) yield return wait;
             Expect(stage.Fields.Length == 1 && !stage.Fields.Single().View.Shape.Contains(pair.Rider.Position, pair.Rider.View.Corpulence), "the released pair did not leave the field");
         }
@@ -358,8 +488,7 @@ namespace KmgLoaderCompatHarness
                 foreach (bool held in new[] { true, false })
                 {
                     string label = (held ? "held" : "free") + (charge ? "Charge" : "Approach");
-                    foreach (var wait in NextActivation(pair)) yield return wait;
-                    foreach (var wait in Catch(pair, held ? 10 : 1)) yield return wait;
+                    foreach (var wait in Afresh(pair, label, held)) yield return wait;
                     var place = new JObject();
                     pair.Facts[label + "Lane"] = place;
                     var enemy = FarTarget(pair, place);
@@ -416,15 +545,17 @@ namespace KmgLoaderCompatHarness
                 bool fresh = label != "realUnderWay", ends = label == "realSpellEnds";
                 var row = new JObject();
                 pair.Facts[label] = row;
+                holdWatch.Label = label;
                 foreach (var old in stage.Fields) old.ForceEnd();
                 yield return FieldsEnd(stage);
+                int holds = holdWatch.Holds.Count;
                 UnitMoveTo walk = null;
                 Vector3 goal = Vector3.zero;
                 if (!fresh)
                 {
                     Select(pair.Rider, row);
                     // Back the way it came, so that the lane stays the same proven ground.
-                    goal = ObstacleAnalyzer.GetNearestNode(horse.Position - stage.Away * 3f).clampedPosition;
+                    goal = Ground(pair, -3f, row);
                     ClickGroundHandler.MoveSelectedUnitsToPoint(goal, false);
                     walk = horse.Commands.Move as UnitMoveTo;
                     Vector3 start = horse.Position;
@@ -436,8 +567,6 @@ namespace KmgLoaderCompatHarness
                 yield return FieldStarts(stage, 1);
                 yield return Running("the grip on the rider", () => OnUnit(pair.Rider, stage.Held) != null, 5);
                 Expect(OnUnit(horse, stage.Held) == null, label + ": the horse was caught too");
-                yield return GameFrames(2);
-                Vector3 caught = horse.Position;
                 if (fresh)
                 {
                     Select(pair.Rider, row);
@@ -446,13 +575,12 @@ namespace KmgLoaderCompatHarness
                     walk = horse.Commands.Move as UnitMoveTo;
                 }
                 row["ordered"] = walk != null;
-                float farthest = 0f;
-                yield return Running("two seconds in the grip", WaitSecondsThen(2, () => farthest = Math.Max(farthest, Vector3.Distance(horse.Position, caught))), 15);
-                row["farthestWhileHeld"] = farthest;
+                row["order"] = walk == null ? 0 : RuntimeHelpers.GetHashCode(walk);
+                yield return Running("two seconds in the grip", WaitSeconds(2), 15);
                 row["sameOrder"] = walk != null && ReferenceEquals(walk, horse.Commands.Move) && !walk.IsFinished;
                 row["horseEscapes"] = pair.Checks(horse).Length;
                 pair.Mark(label + " held");
-                Expect(farthest < StillMetres && OnUnit(pair.Rider, stage.Held) != null && pair.Attached, label + ": the pair travelled " + farthest + " m while the rider was held");
+                Expect(OnUnit(pair.Rider, stage.Held) != null && pair.Attached, label + ": the hold did not last");
                 Expect(walk != null && (bool)row["sameOrder"] && pair.Checks(horse).Length == 0, label + ": the order was lost, or the free horse tried to escape");
                 TentacleTrace.EscapeSeeds.Clear();
                 TentacleTrace.EscapeSeeds.Enqueue(Seed(20));
@@ -462,11 +590,17 @@ namespace KmgLoaderCompatHarness
                 else
                 {
                     yield return Running("the rider's next standard action", () => pair.Rider.HasStandardAction(), 10);
-                    var own = ClickBreakFree(stage, pair.Rider);
+                    var own = OnUnit(pair.Rider, stage.Held) == null ? null : ClickBreakFree(stage, pair.Rider);
+                    if (own == null) { Expect(false, label + ": the rider was not held any more, so nobody escaped"); continue; }
                     yield return Running("the rider's escape", () => own != null && own.IsFinished, 12);
                 }
                 yield return Running("the rider's release", () => OnUnit(pair.Rider, stage.Held) == null, 5);
                 row["released"] = OnUnit(pair.Rider, stage.Held) == null;
+                // From the grip itself to the release itself, frame by frame. The watch has judged it already.
+                var watched = holdWatch.Holds.Skip(holds).ToArray();
+                row["farthestWhileHeld"] = watched.Length == 0 ? -1f : watched.Max(one => (float)one["horseFarthest"]);
+                Expect(watched.Length == 1 && (string)watched[0]["closed"] == "released" && ((JArray)watched[0]["walks"]).Count == 1 && (int)watched[0]["walks"][0] == (int)row["order"] &&
+                    (fresh || (int)watched[0]["walkWhenCaught"] == (int)row["order"]), label + ": the watch did not see one hold with this one order from grip to release");
                 row["orderAfterRelease"] = walk != null && ReferenceEquals(walk, horse.Commands.Move) ? "the same" : walk != null && walk.IsFinished ? "ended " + walk.Result : "gone";
                 yield return Running("arrival after release", () => walk == null || walk.IsFinished, 12);
                 row["result"] = walk?.Result.ToString();
@@ -486,6 +620,8 @@ namespace KmgLoaderCompatHarness
             var apart = new JObject();
             pair.Facts["dismounted"] = apart;
             apart["movedWhileRidden"] = horse.Descriptor.State.CanMove;
+            long generation = (long)Member(pair.Service, "MountedPairGeneration");
+            holdWatch.Apart();
             pair.Dismount();
             yield return GameFrames(5);
             // The game looks for ground from above and finds the roof of this room, so the rider lands on it and leaves the field.
@@ -513,12 +649,40 @@ namespace KmgLoaderCompatHarness
             apart["rider"] = Vector3.Distance(pair.Rider.Position, seat);
             Expect(!pair.Attached && (bool)apart["held"] && !(bool)apart["horseHeld"] && !(bool)apart["movedWhileRidden"] && (bool)apart["movesAlone"] && (float)apart["horse"] > 1.4f && (float)apart["rider"] < SeatMetres,
                 "after the dismount the free horse did not walk alone, or the held rider went along");
-        }
 
-        private Func<bool> WaitSecondsThen(double seconds, Action each)
-        {
-            Func<bool> done = WaitSeconds(seconds);
-            return () => { each(); return done(); };
+            // The same two again are a new pair, a generation later. The rule asks for the living pair every time and finds this one.
+            foreach (var old in stage.Fields) old.ForceEnd();
+            yield return FieldsEnd(stage);
+            horse.Commands.InterruptAll(true);
+            pair.Rider.Translocate(ObstacleAnalyzer.GetNearestNode(horse.Position - stage.Away * 1.8f).clampedPosition, pair.Rider.Orientation);
+            yield return GameFrames(20);
+            var again = new JObject();
+            pair.Facts["remounted"] = again;
+            object result = pair.Service.GetType().GetMethod("MountRiderOn", Any, null, new[] { typeof(UnitEntityData), typeof(UnitEntityData) }, null)
+                .Invoke(pair.Service, new object[] { pair.Rider, horse });
+            again["admitted"] = (bool)Member(result, "Succeeded");
+            again["errors"] = new JArray((IEnumerable<string>)Member(result, "Errors"));
+            yield return GameFrames(10);
+            Expect((bool)again["admitted"] && pair.Attached, "the pair could not mount again: " + again["errors"]);
+            if (!pair.Attached) yield break;
+            again["generationBefore"] = generation;
+            again["generation"] = (long)Member(pair.Service, "MountedPairGeneration");
+            again["participant"] = ReferenceEquals(pair.Participant, Member(pair.Lookup("CombatFor", horse), "TurnParticipant"));
+            foreach (var wait in Arrives(pair, "remountedFree", 2f, false)) yield return wait;
+            holdWatch.Label = "remounted";
+            stage.Centre = horse.Position;
+            PlaceHazard(stage);
+            yield return FieldStarts(stage, 1);
+            yield return Running("the grip on the remounted rider", () => OnUnit(pair.Rider, stage.Held) != null, 5);
+            again["heldCanMove"] = horse.Descriptor.State.CanMove;
+            Select(pair.Rider, again);
+            ClickGroundHandler.MoveSelectedUnitsToPoint(Ground(pair, 2f, again), false);
+            Vector3 stood = horse.Position;
+            yield return Running("the remounted pair in the grip", WaitSeconds(1), 10);
+            again["travelled"] = Vector3.Distance(horse.Position, stood);
+            pair.Mark("remounted and held");
+            Expect((long)again["generation"] > generation && OnUnit(pair.Rider, stage.Held) != null && OnUnit(horse, stage.Held) == null && !(bool)again["heldCanMove"] &&
+                (float)again["travelled"] < StillMetres && pair.Attached, "the rule did not follow the pair's new generation");
         }
     }
 }
