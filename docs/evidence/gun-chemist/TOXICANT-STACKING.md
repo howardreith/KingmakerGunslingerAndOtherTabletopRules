@@ -55,6 +55,14 @@ Each session is under `runtime-evidence/loader-compat` on that machine. Its ID e
 | `20261226T073244Z` existing Gun Chemist combat tests, run on the pair | `45fd865ac` | PASS, 4 game starts |
 | `20261226T090306Z` creation, Intelligence, multiclassing, retraining | `cc30ffb37` | PASS |
 | `20261226T092608Z` Repeat Fire, saved, module off and on | `cc30ffb37` | PASS, 6 game starts |
+| `20261226T100206Z` publication rollback | `cc30ffb37` | PASS |
+| `20261226T101933Z` list without either mod | `cc30ffb37` | PASS, 4 rows, pair withheld |
+| `20261226T103041Z` list without Favored Class | `cc30ffb37` | PASS, 7 rows, pair withheld |
+| `20261226T103425Z` presentation with every mod | `cc30ffb37` | PASS, creation and retraining |
+| `20261226T104809Z` discoveries without Tweak or Treat and Races Unleashed | `cc30ffb37` | PASS |
+| `20261226T110656Z` discoveries with every mod | `cc30ffb37` | PASS |
+
+The discovery checks include the Ifrit and Bonus Bombs options.
 
 Package hashes, ZIP and DLL:
 
@@ -75,8 +83,8 @@ The package built from `86c1927c5`, with the older loader.
 | `20261226T093323Z` list with the two mods | PASS, 16 rows |
 | `20261226T093543Z` saves, module off and on | PASS, 6 game starts |
 
-Four lists were compared on the final product: the first two in the table above on the laptop, the first again on
-DATA, and the Gunslinger module off on both. The other two profiles were compared on the first product build only.
+All five lists in the table above were compared on the final product on the laptop. The first and the last were also
+compared on DATA.
 
 ## Publication
 
@@ -136,7 +144,7 @@ These are Call of the Wild's own poison rules. The Gunslinger module changes non
 | `20261226T055111Z` poison, laptop | The laptop had turn-based mode on, so the script never finished. The scripts now turn it off. |
 | `20261226T065245Z` lifecycle and `20261226T072422Z` repeat fire, laptop | The older scripts could not finish Call of the Wild's level 1 choices. They stopped before testing the pair. |
 | `005136Z`, `005412Z`, `005622Z`, `020132Z`, `022544Z`, `030524Z`, DATA | Script faults found while writing the tests. |
-| `034037Z`, `034347Z` presentation, DATA | The new row was not scrolled into view. |
+| `034037Z`, `034347Z` presentation, with the two mods and with every mod, DATA | The new row was not scrolled into view. |
 | `032153Z` comparison, DATA | Two older scripts have outdated expectations. The pair and the plain Gun Chemist gave identical findings. |
 
 ## First product build, DATA
@@ -154,12 +162,6 @@ tighten the checks before publication and do not change what the pair is or gran
   were corrected. The fourth found no blocking or important issue.
 
 Every session left the installed game, mods, saves and settings as they were, and confirmed it.
-
-## Pending
-
-These passed on the first product build and are queued on OLD LAPTOP for the final one: publication rollback, the list
-without Favored Class, the list without either mod, the Mindchemist selection screen, and two discovery checks (with
-Tweak or Treat, and with the two mods). The discovery checks include the Ifrit and Bonus Bombs options.
 
 ## Not tested
 
