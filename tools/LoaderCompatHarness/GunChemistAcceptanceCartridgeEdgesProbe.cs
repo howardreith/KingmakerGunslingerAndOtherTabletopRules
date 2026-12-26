@@ -31,7 +31,7 @@ namespace KmgLoaderCompatHarness
         private UnitEntityData CartridgeChemist(int intelligence, out ItemEntityWeapon pistol, out ItemEntityWeapon blunderbuss)
         {
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             UnitEntityData chemist = PersistentWitness(Near(3f, intelligence == 18 ? 0f : intelligence * 0.1f));
             chemist.Descriptor.Stats.Intelligence.BaseValue = intelligence;
             chemist.Descriptor.Stats.Dexterity.BaseValue = 18;

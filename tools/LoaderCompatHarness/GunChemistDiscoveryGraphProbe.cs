@@ -29,6 +29,9 @@ namespace KmgLoaderCompatHarness
     {
         private const string BasicFeatSelectionGuid = "247a4068296e8be42890143f451b4b45";
 
+        // The one native bomb feat a Gun Chemist may take: Alchemical Ordnance satisfies it and uses its bonus.
+        private const string AbilityFocusBombsGuid = "f864101ab0cdb4b418c7d62d2b24eee5";
+
         private static bool RequiresBombs(BlueprintFeature feature)
         {
             return feature != null && feature.ComponentsArray.OfType<PrerequisiteFeature>().Any(component =>
@@ -107,7 +110,8 @@ namespace KmgLoaderCompatHarness
                         ["selectable"] = new JArray(selectable.Select(item => item.Feature.name).Distinct().OrderBy(name => name, StringComparer.Ordinal))
                     };
                     foreach (var item in selectable)
-                        if (NativeBombRoute(item.Feature) || (RequiresBombs(item.Feature) && !converted.Contains(item.Feature)))
+                        if (item.Feature.AssetGuid != AbilityFocusBombsGuid &&
+                            (NativeBombRoute(item.Feature) || (RequiresBombs(item.Feature) && !converted.Contains(item.Feature))))
                             violations.Add(selection.name + ":" + item.Feature.name);
                 }
             }
@@ -195,17 +199,45 @@ namespace KmgLoaderCompatHarness
                 list.Select(x => (string)x["id"]).Distinct(StringComparer.OrdinalIgnoreCase).Count() != list.Count ||
                 list.Count(x => (string)x["id"] == GunChemistArchetypeGuid) != 1) return false;
             int own = list.IndexOf(list.First(x => (string)x["id"] == GunChemistArchetypeGuid));
+            // Every row that names, or claims to be, a Gun Chemist combination.
+            var pairs = list.Where(x => (string)x["id"] == ToxicantPairGuid || (string)x["name"] == ToxicantPairName ||
+                x["parts"].Values<string>().Contains(GunChemistArchetypeGuid)).ToArray();
             int first = list.TakeWhile(x => (x["wrapper"] == null || x["wrapper"].Type == JTokenType.Null) &&
                 x["parts"].Count() == 0).Count();
-            if (!stacked) return profile["provider"]?.Type == JTokenType.Null && first == list.Count && own == first - 1;
+            if (!stacked) return profile["provider"]?.Type == JTokenType.Null && first == list.Count && own == first - 1 &&
+                pairs.Length == 0;
             if ((string)profile["provider"] != "ZFavoredClass@1.3.1" || first == list.Count || own == 0 || own != first - 1 ||
                 list.Skip(first).Any(x => (string)x["wrapper"] != "ZFavoredClass.StackingArchetypes+CombineArchetypes" ||
                     x["parts"].Count() < 2 || x["parts"].Values<string>().Distinct().Count() != x["parts"].Count() ||
-                    x["parts"].Values<string>().Any(id => id == GunChemistArchetypeGuid ||
-                        !list.Take(first).Any(y => (string)y["id"] == id)))) return false;
-            // TweakOrTreat 1.1.0's registered single, independent of localized display text.
-            return (string)list[own - 1]["id"] == "ff0241438902440ba5726c9a8545d1e7" &&
-                (string)list[own - 1]["name"] == "MindchemistArchetype";
+                    x["parts"].Values<string>().Any(id => !list.Take(first).Any(y => (string)y["id"] == id)))) return false;
+            // Exactly one combination contains the Gun Chemist, with exactly these ordered members.
+            if (pairs.Length != 1 || (string)pairs[0]["id"] != ToxicantPairGuid || (string)pairs[0]["name"] != ToxicantPairName ||
+                !pairs[0]["parts"].Values<string>().SequenceEqual(new[] { ToxicantMemberGuid, GunChemistArchetypeGuid }) ||
+                list.Count == first + 1) return false;
+            // The host lists combinations in the depth-first order of their members' positions.
+            string[] singles = list.Take(first).Select(x => (string)x["id"]).ToArray();
+            Func<JToken, int[]> key = x => x["parts"].Values<string>().Select(id => Array.IndexOf(singles, id)).ToArray();
+            int[] pairKey = key(pairs[0]);
+            int at = list.IndexOf(pairs[0]);
+            for (int index = first; index < list.Count; index++)
+                if (index != at && ComesFirst(key(list[index]), pairKey) != index < at) return false;
+            // TweakOrTreat 1.1.0's registered single, independent of localized display text. It is the Gun Chemist's
+            // neighbor in that fixture and absent from the others.
+            bool mindchemist = (string)list[own - 1]["id"] == MindchemistGuid && (string)list[own - 1]["name"] == "MindchemistArchetype";
+            return (string)profile["companion"] == "TweakOrTreat@1.1.0" ? mindchemist :
+                profile["companion"]?.Type == JTokenType.Null && singles.All(id => id != MindchemistGuid);
+        }
+
+        private const string ToxicantMemberGuid = "ad9d36a0e5d7499498c6cc59f43b3afe";
+        private const string ToxicantPairGuid = "31dd614828d00b851922618cbfb7c02d";
+        private const string ToxicantPairName = "ToxicantArchetypeKMG_GunChemist_Archetype";
+        private const string MindchemistGuid = "ff0241438902440ba5726c9a8545d1e7";
+
+        private static bool ComesFirst(int[] left, int[] right)
+        {
+            for (int index = 0; index < Math.Min(left.Length, right.Length); index++)
+                if (left[index] != right[index]) return left[index] < right[index];
+            return left.Length < right.Length;
         }
 
         private static bool ValidBonusPair(JArray rows, bool chemist)
@@ -245,6 +277,9 @@ namespace KmgLoaderCompatHarness
                 entry.Active && entry.Info.Id == "ZFavoredClass");
             rows["requestedProfile"] = stacked ? "stacking" : "no ZFavoredClass";
             rows["provider"] = provider == null ? JValue.CreateNull() : new JValue(provider.Info.Id + "@" + provider.Info.Version);
+            rows["companion"] = UnityModManagerNet.UnityModManager.modEntries.Where(entry => entry.Active &&
+                entry.Info.Id == "TweakOrTreat").Select(entry => (JToken)(entry.Info.Id + "@" + entry.Info.Version))
+                .SingleOrDefault() ?? JValue.CreateNull();
             rows["activeSettings"] = ProviderSwitches(provider?.Assembly);
             rows["archetypes"] = new JArray(alchemist.Archetypes.Select(value => value.name));
             var entriesInOrder = new JArray();
@@ -400,7 +435,9 @@ namespace KmgLoaderCompatHarness
                     unit.Descriptor.Stats.Intelligence.BaseValue = 18;
                     var ifrit = ResourcesLibrary.TryGetBlueprint<BlueprintRace>("556a2d9ae0c6401eaed87614a2caf539");
                     if (ifrit != null) unit.Descriptor.Progression.SetRace(ifrit);
-                    bool chemistView = configuration.Value?.AssetGuid == GunChemistArchetypeGuid;
+                    // By exact identity. Below, the unit's own class data must confirm the membership.
+                    bool pairView = configuration.Value?.AssetGuid == ToxicantPairGuid;
+                    bool chemistView = pairView || configuration.Value?.AssetGuid == GunChemistArchetypeGuid;
                     bool fullRoster = chemistView || configuration.Value == null;
                     if (fullRoster)
                     {
@@ -415,6 +452,18 @@ namespace KmgLoaderCompatHarness
                         AdvanceGraphUnit(unit, alchemist, 8);
                     }
                     else Level(unit, alchemist, configuration.Value, 8);
+                    var memberships = unit.Descriptor.Progression.GetClassData(alchemist).Archetypes.Select(a => a.AssetGuid).ToArray();
+                    row["ownedArchetypes"] = new JArray(memberships);
+                    Expect(memberships.Contains(GunChemistArchetypeGuid) == chemistView && memberships.Distinct().Count() == memberships.Length &&
+                        (!pairView || memberships.Length == 3 && memberships.Contains(ToxicantMemberGuid) && memberships.Contains(ToxicantPairGuid)),
+                        "wrong archetype membership for " + configuration.Key);
+                    if (pairView)
+                        foreach (var gate in new[] { new { id = "cb88a35b3d1d4cfba87a55fd5c748640", level = 1 },
+                            new { id = "7f7d4a4e6ad94b5a817ca6275ac19c04", level = 6 }, new { id = "b3d00f38d8034eda83673be2bc3eda02", level = 8 } })
+                            foreach (int level in new[] { 2, 4, 6, 8 })
+                                Expect(((JObject)row["at" + level]["selections"]).Properties().Any(x =>
+                                    x.Value["selectableIds"].Values<string>().Contains(gate.id)) == level >= gate.level,
+                                    "poison discovery " + gate.id + " boundary at " + level);
                     row["at9"] = OfferedAtNextLevel(unit, alchemist, converted);
                     AdvanceGraphUnit(unit, alchemist, 9);
                     row["race"] = unit.Descriptor.Progression.Race?.AssetGuid;
@@ -429,7 +478,7 @@ namespace KmgLoaderCompatHarness
                         guards.Add(new JObject { ["leaf"] = id, ["guard"] = guard != null,
                             ["allows"] = guard == null || guard.Check(null, unit.Descriptor, null) });
                     }
-                    if (configuration.Value?.AssetGuid == GunChemistArchetypeGuid || configuration.Value == null)
+                    if (chemistView || configuration.Value == null)
                         Expect(ifrit != null && guards.Count == 2 && guards.All(g => (bool)g["guard"] &&
                             (bool)g["allows"] == (configuration.Value == null)), "Ifrit bomb-damage leaves: an absent or incorrect archetype guard");
                     var bonus = new JArray();
@@ -462,7 +511,7 @@ namespace KmgLoaderCompatHarness
                             .SingleOrDefault(g => g.Archetype != null && g.Archetype.AssetGuid == GunChemistArchetypeGuid);
                         routes.Add(new JObject { ["id"] = id, ["name"] = native.name, ["requiresBombs"] = RequiresBombs(native),
                             ["gunChemistGuard"] = guard != null, ["guardAllowsUnit"] = guard == null || guard.Check(null, unit.Descriptor, null) });
-                        Expect(guard != null && guard.Check(null, unit.Descriptor, null) == (configuration.Value?.AssetGuid != GunChemistArchetypeGuid),
+                        Expect(guard != null && guard.Check(null, unit.Descriptor, null) == !chemistView,
                             "native exclusion missing or wrong on " + native.name);
                     }
                     row["ownedBombAbilities"] = new JArray(unit.Descriptor.Abilities.Enumerable.Where(a =>
@@ -473,7 +522,7 @@ namespace KmgLoaderCompatHarness
                     row["ownedBombResources"] = bombResources;
                     row["ownedBombModes"] = new JArray(unit.Descriptor.ActivatableAbilities.Enumerable.Where(a =>
                         a.Blueprint.name.IndexOf("FastBomb", StringComparison.OrdinalIgnoreCase) >= 0).Select(a => a.Blueprint.name));
-                    if (configuration.Value?.AssetGuid == GunChemistArchetypeGuid)
+                    if (chemistView)
                         Expect(!((JArray)row["ownedBombAbilities"]).Any() && !((JArray)row["ownedBombModes"]).Any() && !((JArray)row["ownedBombResources"]).Any(),
                             "Gun Chemist owns a native bomb ability or Fast Bombs mode");
                     row["at10"] = OfferedAtNextLevel(unit, alchemist, converted);
@@ -513,6 +562,11 @@ namespace KmgLoaderCompatHarness
                         }
                     }
                     row["bombsFact"] = HasGuid(unit, BombsFeatureGuid);
+                    if (pairView)
+                        // Read before Retained25 injects facts. Call of the Wild requires Mutagen for these three.
+                        foreach (string id in new[] { "76c61966afdd82048911f3d63c6fe0bc", "e3f460ea61fcc504183c7d6818bbbf7a", "fd5f7b37ab4301c48a88cc196ee5f0ce" })
+                            Expect(!new[] { 2, 4, 6, 8, 10, 12, 16, 20 }.Any(level => ((JObject)row["at" + level]["selections"]).Properties()
+                                .Any(x => x.Value["selectableIds"].Values<string>().Contains(id))), "a mutagen discovery without Mutagen: " + id);
                     if(fullRoster) Retained25(unit,row,chemistView);
                     RemoveWitness(unit);
                 }
@@ -523,11 +577,17 @@ namespace KmgLoaderCompatHarness
                 }
                 yield return null;
             }
-            JObject chemist = (JObject)rows["GunChemistArchetype"] ?? (JObject)rows[rows.Properties().Select(p => p.Name)
-                .FirstOrDefault(name => name.IndexOf("GunChemist", StringComparison.OrdinalIgnoreCase) >= 0) ?? "missing"];
-            Expect(chemist != null && chemist["error"] == null, "the Gun Chemist graph could not be read");
-            if (chemist != null && chemist["error"] == null)
+            var gunChemists = alchemist.Archetypes.Where(value => value.AssetGuid == GunChemistArchetypeGuid ||
+                value.AssetGuid == ToxicantPairGuid).Select(value => (JObject)rows[value.name]).ToArray();
+            JObject chemist = gunChemists.FirstOrDefault();
+            Expect(gunChemists.Length == (stacked ? 2 : 1), "the Gun Chemist graph could not be read");
+            foreach (JObject view in gunChemists)
             {
+                Expect(view != null && view["error"] == null, "a Gun Chemist graph could not be read");
+                if (view == null || view["error"] != null) continue;
+                chemist = view;
+                Expect(((JObject)view["at9"]["selections"]).Properties().Any(x => (string)x.Value["selectionGuid"] == BasicFeatSelectionGuid &&
+                    x.Value["selectableIds"].Values<string>().Contains(AbilityFocusBombsGuid)), "Ability Focus (Bombs) is not offered to a Gun Chemist");
                 Expect(((JArray)chemist["at9"]["bombRouteSelectable"]).Count == 0 &&
                     ((JArray)chemist["at10"]["bombRouteSelectable"]).Count == 0 && ((JArray)chemist["at20"]["bombRouteSelectable"]).Count == 0 &&
                     !(bool)chemist["bombsFact"], "the Gun Chemist is offered a native bomb route: " + chemist["at10"]["bombRouteSelectable"] + chemist["at20"]["bombRouteSelectable"]);
@@ -555,9 +615,12 @@ namespace KmgLoaderCompatHarness
             }
             JObject baseline = (JObject)rows["base"];
             var ordinaryGrants=baseline?["retained"] as JObject;
-            var chemistGrants=chemist?["retained"] as JObject;
-            rows["retainedPair"]=ordinaryGrants!=null && chemistGrants!=null && ordinaryGrants.Count==14 && chemistGrants.Count==14 &&
-                ordinaryGrants.Properties().All(p=>JToken.DeepEquals(p.Value,chemistGrants[p.Name]));
+            rows["retainedPair"]=gunChemists.All(view =>
+            {
+                var chemistGrants=view?["retained"] as JObject;
+                return ordinaryGrants!=null && chemistGrants!=null && ordinaryGrants.Count==14 && chemistGrants.Count==14 &&
+                    ordinaryGrants.Properties().All(p=>JToken.DeepEquals(p.Value,chemistGrants[p.Name]));
+            });
             Expect((bool)rows["retainedPair"],"retained components or action grants differed from Alchemist");
             Expect(baseline != null && baseline["error"] == null && ((JArray)baseline["at10"]["bombRouteSelectable"]).Count > 0,
                 "the base Alchemist control lost its native bomb offers (the exclusion must be the archetype's)");

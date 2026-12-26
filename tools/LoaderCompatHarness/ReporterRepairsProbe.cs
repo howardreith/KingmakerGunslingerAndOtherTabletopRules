@@ -989,7 +989,7 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
             var resource = (BlueprintAbilityResource)Member(set, "Resource");
             var toggles = (IDictionary)Member(set, "ConversionToggles");
@@ -1113,7 +1113,7 @@ namespace KmgLoaderCompatHarness
             chemist.Descriptor.Stats.Intelligence.BaseValue = 30; // DC 24 and a ten-round infusion, long enough for the check
             chemist.Descriptor.Stats.Dexterity.BaseValue = 18;
             Level(chemist, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
-                ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid), 8);
+                ChemistArchetype(), 8);
             chemist.Descriptor.AddFact((BlueprintFeature)((IDictionary)Member(set, "ConversionFeatures"))["force-bomb"]);
             chemist.Descriptor.AddFact((BlueprintFeature)Member(set, "ExplodingBullet"));
             AddFeat(chemist, "f864101ab0cdb4b418c7d62d2b24eee5");

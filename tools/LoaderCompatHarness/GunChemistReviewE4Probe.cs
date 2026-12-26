@@ -43,7 +43,7 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             var gunslinger = Blueprint<BlueprintCharacterClass>("class");
             Type tx = Product(StarterTransactionType);
             var rows = new JObject();
@@ -534,7 +534,7 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
             UnitEntityData chemist = PersistentWitness(Near(3f, 0f));
             chemist.Descriptor.Stats.Intelligence.BaseValue = 18;

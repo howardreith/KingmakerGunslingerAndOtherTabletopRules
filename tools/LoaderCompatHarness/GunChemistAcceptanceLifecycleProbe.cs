@@ -52,7 +52,7 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             var main = Game.Instance.Player.MainCharacter.Value;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             var gunslinger = Blueprint<BlueprintCharacterClass>("class");
             var rows = new JObject();
             Record["legacyStarter"] = rows;
@@ -230,7 +230,7 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             var gunslinger = Blueprint<BlueprintCharacterClass>("class");
             object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
             var resource = (BlueprintAbilityResource)Member(set, "Resource");

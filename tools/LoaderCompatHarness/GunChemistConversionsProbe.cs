@@ -169,7 +169,7 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
             if (set == null) throw new InvalidOperationException("the Gun Chemist did not start (see [gun-chemist][initialize-failed])");
             var features = (IDictionary)Member(set, "ConversionFeatures");

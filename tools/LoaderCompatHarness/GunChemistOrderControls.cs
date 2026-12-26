@@ -35,7 +35,7 @@ namespace KmgLoaderCompatHarness
                 actor.Descriptor.Stats.Dexterity.BaseValue = 18;
                 Level(actor, chemist ? ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid) :
                     Blueprint<BlueprintCharacterClass>("class"), chemist ?
-                    ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid) : null, mixed ? 5 : chemist ? 8 : 7);
+                    ChemistArchetype() : null, mixed ? 5 : chemist ? 8 : 7);
                 actor.IsBrainActive = false;
                 observer.Shooters.Add(actor);
                 observer.Units.Add(actor);
@@ -463,7 +463,7 @@ namespace KmgLoaderCompatHarness
             var actor = StarterCompanion(Near(2f, armFirst ? 3f : -3f));
             actor.Descriptor.Stats.Intelligence.BaseValue = 18;
             Level(actor, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
-                ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid), 5);
+                ChemistArchetype(), 5);
             actor.IsBrainActive = false;
             actor.Stats.AdditionalAttackBonus.BaseValue = 100;
             observer.Shooters.Add(actor);
@@ -1129,7 +1129,7 @@ namespace KmgLoaderCompatHarness
             actor.Descriptor.Stats.Intelligence.BaseValue=18;
             actor.Descriptor.Stats.Dexterity.BaseValue=18;
             Level(actor,ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
-                ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid),5);
+                ChemistArchetype(),5);
             actor.IsBrainActive=false;
             actor.Stats.AdditionalAttackBonus.BaseValue=100;
             observer.Shooters.Add(actor);
@@ -1692,7 +1692,7 @@ namespace KmgLoaderCompatHarness
                     var actor = StarterCompanion(Near(-2f,dual?3f:-3f));
                     actor.Descriptor.Stats.Intelligence.BaseValue = 18;
                     Level(actor,ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
-                        ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid),5);
+                        ChemistArchetype(),5);
                     actor.IsBrainActive = false;
                     observer.Shooters.Add(actor);
                     observer.Units.Add(actor);
