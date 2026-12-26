@@ -159,6 +159,8 @@ namespace KmgLoaderCompatHarness
             bool finishAlchemist = false)
         {
             bool chargen = unit.Descriptor.Progression.CharacterLevel == 0;
+            // With Call of the Wild the automatic picks include a deity that can rule out the alignment.
+            finishAlchemist |= finishCallOfTheWildCreation;
             LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false, null, null,
                 chargen ? LevelUpState.CharBuildMode.CharGen : LevelUpState.CharBuildMode.LevelUp);
             var taken = new JArray();

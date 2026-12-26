@@ -1382,6 +1382,8 @@
     <Compile Include="GunChemist\GunChemistRuntime.cs" />
     <Compile Include="GunChemist\GunChemistCreatorRespecPatch.cs" />
     <Compile Include="GunChemist\GunChemistModule.cs" />
+    <Compile Include="GunChemist\ToxicantStackRules.cs" />
+    <Compile Include="GunChemist\ToxicantGunChemistStack.cs" />
     <Compile Include="GunChemist\AlchemicalCartridgeRules.cs" />
     <Compile Include="GunChemist\AlchemicalCartridgeRuntime.cs" />
     <Compile Include="GunChemist\CraftAlchemicalCartridgesAbilityLogic.cs" />

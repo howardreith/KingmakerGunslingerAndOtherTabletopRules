@@ -52,7 +52,7 @@ namespace KmgLoaderCompatHarness
             game.IsPaused = true;
             var silenced = SilenceOthers();
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             UnitEntityData chemist = PersistentWitness(Near(3f, 0f));
             chemist.Descriptor.Stats.Intelligence.BaseValue = 14;
             chemist.Descriptor.Stats.Dexterity.BaseValue = 18;

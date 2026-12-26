@@ -27,7 +27,7 @@ namespace KmgLoaderCompatHarness
             SetMoney(100);
             var actor = StarterCompanion(Near(2f, 0f));
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             var row = new JObject { ["initial"] = Balances(craft, actor) };
             Record["playthrough"] = row;
             LevelWith(actor, alchemist, 1, new Pick[0], row, false, archetype);

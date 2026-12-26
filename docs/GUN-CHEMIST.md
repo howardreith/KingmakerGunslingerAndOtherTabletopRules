@@ -59,6 +59,10 @@ instruction, 2026-12-13). Howie subsequently requested integration and a playtes
 
 The [GC01–GC12 acceptance ledger](evidence/gun-chemist/ACCEPTANCE.md) records the integrated runs, exact binaries, known failures and owner playtest route.
 
+**Toxicant / Gun Chemist (2026-12-25).** With Call of the Wild and Favored Class, the one compatible combination is
+offered. It is a separate, optional registration after the archetype itself. See
+[archetype stacking](GUN-CHEMIST-ARCHETYPE-STACKING.md) and its [evidence](evidence/gun-chemist/TOXICANT-STACKING.md).
+
 ## Status by effort
 
 | Effort | Scope | State |

@@ -97,6 +97,8 @@ namespace KingmakerGunslinger.GunChemist
                     string.Join(",", set.AlchemistClass.Archetypes.Select(value => value.name).ToArray()) +
                     ";ifritBombDamageExcluded=" + ifrit + ";favoredBonusBombsExcluded=" + bonusBombs);
             });
+            // Optional, and separate: whatever happens there leaves this registration as it is.
+            ToxicantGunChemistStack.Begin(context, library, GunChemistRuntime.Blueprints);
             return "ready";
         }
 

@@ -1,43 +1,72 @@
-# Gun Chemist archetype stacking: feasibility
+# Gun Chemist archetype stacking
 
-Assessment only. Nothing here is implemented, and no pairing is offered in the game.
+One combination is offered: **Toxicant / Gun Chemist**. It needs both Call of the Wild (which adds the Toxicant) and
+Favored Class (which lets one Alchemist hold two archetypes). Without either mod nothing changes: the Gun Chemist stays
+a single archetype.
 
-## How stacking works today
+## Why this pair
 
-Favored Class builds its combined archetypes once, in `StackingArchetypes.load()`. That runs before Gun Chemist
-registers, so Gun Chemist is never considered. It also rejects any pair that removes the same feature at the same
-level.
+Favored Class refuses two archetypes that trade away the same feature at the same level.
 
-Gun Chemist removes:
+| | Trades away |
+|---|---|
+| Gun Chemist | Throw Anything at 1; Bombs at every odd level from 1 to 19; Poison Resistance at 2, 5 and 8; Poison Immunity at 10 |
+| Toxicant | Mutagen at 1; Persistent Mutagen at 14 |
 
-- Throw Anything at level 1
-- Bombs at every odd level from 1 to 19
-- Poison Resistance at levels 2, 5 and 8
-- Poison Immunity at level 10
+Nothing overlaps. Every other Alchemist archetype in the reviewed mods does overlap:
 
-## Pairings
+| Archetype | Shared trade in the installed game |
+|---|---|
+| Vivisectionist | Bombs at every level |
+| Grenadier | Poison Resistance at 2, Poison Immunity at 10 |
+| Chirurgeon | Poison Resistance at 2, 5 and 8, Poison Immunity at 10 |
+| Beastmorph (Call of the Wild) | Poison Resistance at 5 and 8, Poison Immunity at 10 |
+| Preservationist (Call of the Wild) | Poison Resistance at 5 and 8, Poison Immunity at 10 |
+| Mindchemist (Tweak or Treat) | Poison Resistance at 2. It also replaces the discovery list with a copy that lacks the Gun Chemist conversions. |
 
-| Alchemist archetype | Result | Shared removals |
-|---|---|---|
-| Mindchemist | Conflict | Poison Resistance at 2 |
-| Grenadier | Conflict | Poison Resistance at 2, Poison Immunity at 10 |
-| Chirurgeon | Conflict | Poison Resistance at 2, 5 and 8, Poison Immunity at 10 |
-| Vivisectionist | Conflict | Bombs at every level |
+The online [Archetype Crawler](https://cbrayton.github.io/Archetype-Crawler/) lists more partners for the Gun Chemist:
+Chirurgeon, Vivisectionist, Preservationist and Mindchemist as well as Toxicant. It compares feature names, so it treats
+"Bomb" and "Bombs", or "Poison Resistance" and "Poison Resistance +4", as different trades. It also cannot know that some
+of these mods trade a different feature because the game lacks the original. The installed archetypes decide here.
 
-Mindchemist also replaces Mutagen and every Discovery selection. Its copied discovery list would not contain the Gun
-Chemist conversions, so removing the poison conflict alone would still leave a broken character.
+## How it works
 
-## Recommendation
+Favored Class builds its combinations while the game's library loads. The Gun Chemist registers later, on the first
+update, so Favored Class never sees it. `ToxicantGunChemistStack` adds the one missing row afterwards, in the host's own
+form: an empty archetype whose Favored Class marker names both members. Selecting it makes Favored Class add the two
+real members to the class, which grant and remove their own features. No feature is copied into the row.
 
-There is no valid pairing that a change of registration order alone would unlock. Offering any of them needs:
+- **Order.** The standalone Gun Chemist registers and commits first. The pair is a separate transaction with its own
+  rollback. A refusal or failure leaves every archetype and combination as it was.
+- **Checks before anything is written.** The supported Favored Class build (the existing host contract), its marker type,
+  its combination list and its installed `AddArchetype` hook; every Alchemist combination it should have made, so one that
+  stopped halfway is not trusted; both real members, the same objects the library holds; the exact trades above, still
+  present in the class at those levels; the Toxicant's own grants, once each; and Favored Class's own compatibility rule,
+  in both directions. The host's load and build methods are never called again.
+- **A limit.** Favored Class leaves no sign that its pass also finished for the classes after the Alchemist. If it failed
+  there, the pair is still offered. Its Alchemist rows and its hook do not depend on a later class.
+- **Identity.** `31dd614828d00b851922618cbfb7c02d`, the XOR of the two member GUIDs, which is how Favored Class names
+  its combinations. It is reserved in `blueprints/blueprints.json` and must not change.
+- **Existing claims.** A complete row with the same members, order and name is used as it is. Anything partial, reversed,
+  nested or foreign on that identity, name or member set is left alone, and the pair is withheld. The class's list,
+  Favored Class's map and both library lists are checked.
+- **Saves.** If both mods work but the pair may not be offered (the Gunslinger module is off, or a check on the trades or
+  the combinations fails), only its identity is registered, so an existing character still loads. That needs a working
+  Favored Class: without its hook, or without a single verified Alchemist combination, nothing is registered. If Favored Class or Call of the
+  Wild is missing, the game cannot load such a save, as with any of their own combinations. The dependency warning names
+  Favored Class.
 
-1. An owner decision on the rules, because each pairing trades away the same class feature twice.
-2. An explicit combined archetype with its own permanent identifiers, so existing saves are not affected and the
-   combination does not depend on load order or on Favored Class being installed.
-3. For Mindchemist, a discovery list that includes the Gun Chemist conversions.
+The log has one line for the decision: `[gun-chemist][stacking.ready]`, `[stacking.withheld]` with the reason, or
+`[stacking.failed]`.
 
-Mindchemist is the best first candidate: it overlaps at a single level.
+## What a Toxicant / Gun Chemist has
 
-## Heirloom weapons
+- Alchemical Ordnance and Toxic Secretion, with separate daily pools. At level 8 with Intelligence 18 each has 12 uses.
+- No bombs, Mutagen, Throw Anything, Poison Resistance, Poison Immunity or Persistent Mutagen.
+- Level 6 has three choices: Repeat Fire, the ordinary discovery and a poison improvement.
+- The poison follows Call of the Wild's own rules, including on firearms. See the evidence for what those are.
 
-The Katana and Elven Branched Spear additions were delivered separately in pull request #306.
+## Evidence
+
+[Verification](evidence/gun-chemist/TOXICANT-STACKING.md). It replaces the earlier assessment on this page, which looked
+at four archetypes, left out the three from Call of the Wild and concluded that no pairing existed.

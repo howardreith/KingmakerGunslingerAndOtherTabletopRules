@@ -8,6 +8,10 @@ when an infusion runs out.
 
 - **Choosing the archetype.** Pick Gun Chemist when you take your first Alchemist level (the Gunslinger content must be
   enabled). You gain firearm proficiency, Gunsmithing, the Gunsmith class feature and Alchemical Ordnance.
+- **Combining with Toxicant.** With both Call of the Wild and Favored Class installed, the Alchemist list also offers
+  **Toxicant / Gun Chemist**. You infuse ammunition and make a toxin, each with its own daily uses. You have neither
+  bombs nor mutagen. It is the only combination for the Gun Chemist, and a character who takes it needs both mods from
+  then on.
 - **Your starter.** Like a Gunslinger, a new Gun Chemist receives one battered pistol with powder, balls and a
   Gunsmith's Kit. It is one starter per character, shared with Gunslinger levels.
 - **Firing.** The Alchemical Ordnance feature lets you fire even when your daily pool is empty. A companion with

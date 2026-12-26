@@ -69,7 +69,7 @@ namespace KmgLoaderCompatHarness
             var levelOne=StarterCompanion(Near(2f,2f));
             levelOne.Descriptor.Stats.Intelligence.BaseValue=16;
             Level(levelOne,ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
-                ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid),1);
+                ChemistArchetype(),1);
             levelOne.IsBrainActive=false;
             row["levelOne"]=new JObject { ["intelligence"]=levelOne.Descriptor.Stats.Intelligence.ModifiedValue,
                 ["maximum"]=pool.GetMaxAmount(levelOne.Descriptor),["uses"]=Uses(levelOne),
@@ -607,7 +607,7 @@ namespace KmgLoaderCompatHarness
                     var actor=StarterCompanion(Near(3f,level==8 ? -2f : (float)level));
                     actor.Descriptor.Stats.Intelligence.BaseValue=18;
                     Level(actor,ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
-                        ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid),level);
+                        ChemistArchetype(),level);
                     var set=ProductStatic(GunChemistRuntimeType,"Blueprints");
                     if(level==8) actor.Descriptor.AddFact((BlueprintFeature)Member(set,"FastOrdnance"));
                     var pool=(BlueprintAbilityResource)Member(set,"Resource");
@@ -852,7 +852,7 @@ namespace KmgLoaderCompatHarness
             var chemist = StarterCompanion(Near(2f, 3f));
             chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
             Level(chemist, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid),
-                ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid), 8);
+                ChemistArchetype(), 8);
             var set = ProductStatic(GunChemistRuntimeType, "Blueprints");
             var resource = (BlueprintAbilityResource)Member(set, "Resource");
             var stability = (BlueprintFeature)Member(set, "ChemicalStability");
@@ -1113,12 +1113,40 @@ namespace KmgLoaderCompatHarness
                 var view=rows[kind];
                 Expect(view!=null && (bool?)view["selectedArchetype"]==true && (bool?)view["matched"]==true &&
                     (bool?)view["visibleOrder"]==true && rows[kind+"Fault"]==null,kind+" rendered archetype ordering");
+                if (UnityModManagerNet.UnityModManager.modEntries.Any(e=>e.Active && e.Info.Id=="ZFavoredClass"))
+                    Expect(view!=null && (bool?)view["pairVisible"]==true && (bool?)view["pairPictureMatches"]==true &&
+                        (bool?)view["pairSelected"]==true && view["pairDescription"].Any(),kind+" rendered the combined row");
             }
             foreach (object w in Round2Step("discoveries", rows, () => PresentationDiscoveries(rows, photos))) yield return w;
             foreach (object w in Round2Step("actionBar", rows, () => PresentationActionBar(rows, photos))) yield return w;
         }
 
         /// <summary>The first class page of the real creator and the disposable campaign actor’s native retraining.</summary>
+        /// <summary>Scrolls a native list to a row, whatever the content's pivot, and records how far it moved.</summary>
+        private static IEnumerable<object> RevealListRow(RectTransform row,JObject record)
+        {
+            Canvas.ForceUpdateCanvases();
+            var scroll=row.GetComponentInParent<ScrollRect>();
+            if (scroll==null || scroll.content==null) { record["listScroll"]="no scroll list"; yield break; }
+            var view=scroll.viewport!=null?scroll.viewport:(RectTransform)scroll.transform;
+            Func<float> offset=()=>view.InverseTransformPoint(row.TransformPoint(row.rect.center)).y-view.rect.center.y;
+            float before=offset(), height=scroll.content.rect.height, overflow=height-view.rect.height;
+            float distance=scroll.content.rect.yMax-scroll.content.InverseTransformPoint(row.TransformPoint(row.rect.center)).y-view.rect.height*0.5f;
+            if (overflow>0f) scroll.verticalNormalizedPosition=1f-Mathf.Clamp01(distance/overflow);
+            foreach(object w in Frames(20)) yield return w;
+            float after=offset();
+            bool shifted=Mathf.Abs(after)>view.rect.height*0.5f-row.rect.height;
+            if (shifted)
+            {
+                // Move the content by the whole rows it still lacks. The list's own clamp keeps it inside its bounds.
+                scroll.StopMovement();
+                scroll.content.anchoredPosition-=new Vector2(0f,after);
+                foreach(object w in Frames(20)) yield return w;
+            }
+            record["listScroll"]=new JObject { ["contentHeight"]=height,["viewHeight"]=view.rect.height,["pivot"]=scroll.content.pivot.y,
+                ["before"]=before,["afterNormalized"]=after,["shifted"]=shifted,["final"]=offset() };
+        }
+
         private IEnumerable<object> PresentationArchetype(JObject rows, JArray photos, string kind)
         {
             var game = Game.Instance;
@@ -1130,7 +1158,7 @@ namespace KmgLoaderCompatHarness
             if (screen == null || screen.IsShow || screen.LevelUpController != null) { record["refused"] = "the build screen is unavailable"; yield break; }
             game.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             var original=game.Player.MainCharacter.Value;
             UnitEntityData unit=creation ? new ChargenUnit(game.BlueprintRoot.DefaultPlayerCharacter).Unit : original;
             if (creation && ReferenceEquals(unit,original)) throw new InvalidOperationException("creator requires a disposable unit");
@@ -1200,12 +1228,10 @@ namespace KmgLoaderCompatHarness
                 if (row == null) yield break;
                 ObserveProfile(record,alchemist,stacked);
                 record["matched"]=(bool)record["profileMatched"] && JToken.DeepEquals(record["drawnIds"],record["catalogIds"]);
-                RevealIconRow(row.transform);
-                foreach(object w in Frames(20)) yield return w;
-                int index=ordered.IndexOf(row);
-                var neighbors=ordered.Skip(Math.Max(0,index-1)).Take(stacked?3:2).ToArray();
+                Func<IEnumerable<CharBuildSelectorItem>,JArray> show=shown=>
+                {
                 var visible=new JArray();
-                foreach(var entry in neighbors)
+                foreach(var entry in shown)
                 {
                     var rect=(RectTransform)entry.transform;
                     var scroll=rect.GetComponentInParent<ScrollRect>();
@@ -1224,10 +1250,17 @@ namespace KmgLoaderCompatHarness
                     visible.Add(new JObject { ["id"]=entry.Archetype.AssetGuid,["name"]=entry.Archetype.name,
                         ["y"]=new JArray(lo.y,hi.y),["visible"]=ok,["text"]=new JArray(texts.Select(t=>t.text)) });
                 }
-                record["neighborRows"]=visible;
-                record["visibleOrder"]=index>0 && visible.Count==(stacked?3:2) &&
-                    (string)visible[1]["id"]==GunChemistArchetypeGuid &&
-                    visible.All(v=>(bool)v["visible"] && v["text"].Values<string>().Any(t=>!string.IsNullOrWhiteSpace(t)));
+                return visible;
+                };
+                Func<JArray,bool> readable=shown=>shown.All(v=>(bool)v["visible"] &&
+                    v["text"].Values<string>().Any(t=>!string.IsNullOrWhiteSpace(t)));
+                RevealIconRow(row.transform);
+                foreach(object w in Frames(20)) yield return w;
+                int index=ordered.IndexOf(row);
+                var around=show(ordered.Skip(Math.Max(0,index-1)).Take(stacked?3:2));
+                record["neighborRows"]=around;
+                record["visibleOrder"]=index>0 && around.Count==(stacked?3:2) &&
+                    (string)around[1]["id"]==GunChemistArchetypeGuid && readable(around);
                 foreach (object w in CaptureGc(photos,kind+"-neighbors")) yield return w;
                 var image = (Image)Member(row, "m_ItemIcon");
                 record["rowDrawsPicture"] = image != null && image.isActiveAndEnabled && image.sprite != null;
@@ -1247,6 +1280,33 @@ namespace KmgLoaderCompatHarness
                     tooltip.ShowTooltipManual(false);
                     tooltip = null;
                 }
+                if (!stacked) yield break;
+                // The combined row, further down the same list: shown, read, selected and described like its neighbors.
+                var pair=ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(ToxicantPairGuid);
+                ordered=UnityEngine.Object.FindObjectsOfType<CharBuildSelectorItem>().Where(item=>item!=null &&
+                    item.gameObject.activeInHierarchy && item.Archetype!=null).OrderByDescending(item=>item.transform.position.y).ToList();
+                var pairItem=ordered.SingleOrDefault(item=>item.Archetype==pair);
+                record["pairRow"]=pairItem!=null;
+                if (pair==null || pairItem==null) yield break;
+                foreach(object w in RevealListRow((RectTransform)pairItem.transform,record)) yield return w;
+                index=ordered.IndexOf(pairItem);
+                var pairRows=show(ordered.Skip(Math.Max(0,index-1)).Take(3));
+                record["pairNeighborRows"]=pairRows;
+                record["pairVisible"]=readable(pairRows) && pairRows.Any(v=>(string)v["id"]==ToxicantPairGuid &&
+                    v["text"].Values<string>().Contains("Toxicant / Gun Chemist"));
+                foreach (object w in CaptureGc(photos,kind+"-pair-neighbors")) yield return w;
+                // Neither combination row shows a picture.
+                Func<CharBuildSelectorItem,bool> pictured=item=>{ var drawn=(Image)Member(item,"m_ItemIcon"); return drawn!=null &&
+                    drawn.isActiveAndEnabled && drawn.sprite!=null; };
+                record["pairPictureMatches"]=pictured(pairItem)==pictured(ordered[index-1]);
+                if (!pairItem.Toggle.isOn) pairItem.Toggle.isOn=true;
+                foreach (object w in Frames(30)) yield return w;
+                record["pairMembers"]=new JArray(controller.Preview.Progression.GetClassData(alchemist).Archetypes.Select(a=>a.AssetGuid)
+                    .OrderBy(id=>id,StringComparer.Ordinal));
+                record["pairDescription"]=new JArray(VisibleTexts().Where(text=>text.Contains(pair.Description.Substring(0,40))).Distinct().Take(3));
+                foreach (object w in CaptureGc(photos,kind+"-pair-description")) yield return w;
+                record["pairSelected"]=((JArray)record["pairMembers"]).Values<string>().SequenceEqual(new[]{ToxicantPairGuid,
+                    GunChemistArchetypeGuid,ToxicantMemberGuid}.OrderBy(id=>id,StringComparer.Ordinal));
             }
             finally
             {
@@ -1269,7 +1329,7 @@ namespace KmgLoaderCompatHarness
             if (screen == null || screen.IsShow || screen.LevelUpController != null) { record["refused"] = "the build screen is unavailable"; yield break; }
             game.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             UnitEntityData unit = SpawnFriendly("DiscoveryView", Near(2f, 1.5f));
             unit.Descriptor.Stats.Intelligence.BaseValue = 18;
             Level(unit, alchemist, archetype, 1);
@@ -1361,7 +1421,7 @@ namespace KmgLoaderCompatHarness
             var record = new JObject();
             rows["actionBar"] = record;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
             object cartridges = Cartridges();
             var resource = (BlueprintAbilityResource)Member(set, "Resource");
