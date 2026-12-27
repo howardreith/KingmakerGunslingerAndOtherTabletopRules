@@ -103,19 +103,23 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void AReactionReloadsInOrder()
         {
-            // loaded, ordinary, lightning, needs holster, holstered, loading provoked, hands changed
-            Func<bool, bool, bool, bool, bool, bool, bool, ReactionReloadStep> next = ReactionReloadPolicy.Next;
-            Assertions.Equal(ReactionReloadStep.Fire, next(true, false, false, false, false, false, false), "a loaded firearm fires");
-            Assertions.Equal(ReactionReloadStep.Stop, next(false, false, false, false, false, false, false), "no free reload");
-            Assertions.Equal(ReactionReloadStep.Provoke, next(false, true, false, false, false, false, false), "ordinary loading is answered first");
-            Assertions.Equal(ReactionReloadStep.Load, next(false, true, false, false, false, true, false), "then it loads");
-            Assertions.Equal(ReactionReloadStep.Load, next(false, false, true, false, false, false, false), "Lightning Reload is not answered");
-            Assertions.Equal(ReactionReloadStep.Holster, next(false, true, false, true, false, false, false), "the other pistol goes away first");
-            Assertions.Equal(ReactionReloadStep.Provoke, next(false, true, false, true, true, false, false), "loading is answered separately");
-            Assertions.Equal(ReactionReloadStep.Load, next(false, false, true, true, true, false, false), "Lightning Reload after the holster");
-            Assertions.Equal(ReactionReloadStep.Stop, next(false, true, false, true, true, true, true), "another weapon came into the hand");
-            Assertions.Equal(ReactionReloadStep.Stop, next(false, true, false, true, false, true, false), "a new holster after loading began");
-            Assertions.Equal(ReactionReloadStep.Stop, next(false, false, true, false, false, true, false), "an answered ordinary reload is not swapped");
+            // loaded, same cartridges, ordinary, lightning, needs holster, holstered, loading provoked, hands changed
+            Func<bool, bool, bool, bool, bool, bool, bool, bool, ReactionReloadStep> next = ReactionReloadPolicy.Next;
+            Assertions.Equal(ReactionReloadStep.Fire, next(true, true, false, false, false, false, false, false), "a loaded firearm fires");
+            Assertions.Equal(ReactionReloadStep.Stop, next(false, true, false, false, false, false, false, false), "no free reload");
+            Assertions.Equal(ReactionReloadStep.Provoke, next(false, true, true, false, false, false, false, false), "ordinary loading is answered first");
+            Assertions.Equal(ReactionReloadStep.Load, next(false, true, true, false, false, false, true, false), "then it loads");
+            Assertions.Equal(ReactionReloadStep.Load, next(false, true, false, true, false, false, false, false), "Lightning Reload is not answered");
+            Assertions.Equal(ReactionReloadStep.Holster, next(false, true, true, false, true, false, false, false), "the other pistol goes away first");
+            Assertions.Equal(ReactionReloadStep.Provoke, next(false, true, true, false, true, true, false, false), "loading is answered separately");
+            Assertions.Equal(ReactionReloadStep.Load, next(false, true, false, true, true, true, false, false), "Lightning Reload after the holster");
+            Assertions.Equal(ReactionReloadStep.Stop, next(false, true, true, false, true, true, true, true), "another weapon came into the hand");
+            Assertions.Equal(ReactionReloadStep.Stop, next(false, true, true, false, true, false, true, false), "a new holster after loading began");
+            Assertions.Equal(ReactionReloadStep.Stop, next(false, true, false, true, false, false, true, false), "an answered ordinary reload is not swapped");
+            Assertions.Equal(ReactionReloadStep.Fire, next(true, false, false, false, false, false, false, false), "a round already loaded is fired");
+            foreach (bool lightning in new[] { false, true }) foreach (bool holster in new[] { false, true })
+                foreach (bool holstered in new[] { false, true }) foreach (bool provoked in new[] { false, true })
+                    Assertions.Equal(ReactionReloadStep.Stop, next(false, false, !lightning, lightning, holster, holstered, provoked, false), "other cartridges stop an empty firearm at every step");
         }
 
         internal static void ExtraDiscoveryIsTheExactFeat()

@@ -448,7 +448,7 @@ namespace KingmakerGunslinger.Compatibility
                     FreeReload reload = loaded ? null : FindReload(unit, reaction.Weapon);
                     ItemEntity other;
                     ReloadHandDecision hands = ReloadTestMusketRuntime.HandsNow(unit.Descriptor, reaction.Weapon, out other);
-                    switch (ReactionReloadPolicy.Next(loaded, reload != null && !reload.Lightning, reload != null && reload.Lightning,
+                    switch (ReactionReloadPolicy.Next(loaded, SameSupply(reaction), reload != null && !reload.Lightning, reload != null && reload.Lightning,
                         reload != null && reload.NeedsHolster, reaction.Holstered != null, reaction.Provoked,
                         reaction.Holstered != null && ReloadHandling.Changed(reaction.Holstered, hands, other)))
                     {
@@ -464,15 +464,13 @@ namespace KingmakerGunslinger.Compatibility
                             if (Awaits(reaction, "reload", ReloadTestMusketRuntime.ProvokeReload(unit.Descriptor, reload.Load, true))) return false;
                             break;
                         case ReactionReloadStep.Load:
-                            // The reload is worth making only with the cartridges chosen when the foe provoked.
-                            if (!Equals(reaction.Supply, GunChemist.AlchemicalCartridgeRuntime.SelectedSupply(unit.Descriptor)))
-                                return Stop(command, "supply-changed");
+                            if (!SameSupply(reaction)) return Stop(command, "supply-changed");
                             if (!Load(reaction, reload)) return Stop(command, "reload-refused");
                             if (!Valid(command, reaction, out firearm) || firearm.Firearm.Repository.State.IsEmpty)
                                 return Stop(command, "loaded-round-withheld");
                             break;
                         default:
-                            return Stop(command, "reload-no-longer-free");
+                            return Stop(command, SameSupply(reaction) ? "reload-no-longer-free" : "supply-changed");
                     }
                 }
             }
@@ -481,6 +479,12 @@ namespace KingmakerGunslinger.Compatibility
                 Fail("reload", exception);
                 return Stop(command, "failed");
             }
+        }
+
+        /// <summary>The reload is worth making only with the cartridges chosen when the foe provoked.</summary>
+        private static bool SameSupply(Reaction reaction)
+        {
+            return Equals(reaction.Supply, GunChemist.AlchemicalCartridgeRuntime.SelectedSupply(reaction.Unit.Descriptor));
         }
 
         private static bool Awaits(Reaction reaction, string step, FirearmHandlingTicket ticket)

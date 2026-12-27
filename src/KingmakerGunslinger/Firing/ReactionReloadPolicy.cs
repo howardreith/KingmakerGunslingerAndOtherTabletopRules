@@ -4,7 +4,7 @@ namespace KingmakerGunslinger.Firing
     {
         /// <summary>The firearm is loaded: make the shot.</summary>
         Fire = 1,
-        /// <summary>No legal free reload is left, or the hands or the reload changed after a foe could answer.</summary>
+        /// <summary>Other cartridges were chosen, no legal free reload is left, or the hands or the reload changed after a foe could answer.</summary>
         Stop = 2,
         /// <summary>Put the other pistol away; foes may answer that before anything else happens.</summary>
         Holster = 3,
@@ -17,15 +17,16 @@ namespace KingmakerGunslinger.Firing
     /// <summary>
     /// The next step of a reaction shot. An ordinary free reload comes before the free Lightning Reload, as in a full attack.
     /// Putting the other pistol away and ordinary loading are each answered once and separately; Lightning Reload's loading
-    /// is never answered. Every step is decided again from the live state, so what a foe's answer changed is seen.
+    /// is never answered. An empty firearm is only handled with the cartridges chosen when the foe provoked, so a foe never
+    /// answers a reload that would be given up. Every step is decided again from the live state, so what a foe's answer changed is seen.
     /// </summary>
     internal static class ReactionReloadPolicy
     {
-        internal static ReactionReloadStep Next(bool loaded, bool ordinary, bool lightning, bool needsHolster,
+        internal static ReactionReloadStep Next(bool loaded, bool sameSupply, bool ordinary, bool lightning, bool needsHolster,
             bool holstered, bool provoked, bool handsChanged)
         {
             if (loaded) return ReactionReloadStep.Fire;
-            if (!ordinary && !lightning) return ReactionReloadStep.Stop;
+            if (!sameSupply || !ordinary && !lightning) return ReactionReloadStep.Stop;
             // Loading was already answered as an ordinary reload with these hands: nothing else may replace it now.
             if (provoked && (!ordinary || needsHolster && !holstered)) return ReactionReloadStep.Stop;
             if (holstered && handsChanged) return ReactionReloadStep.Stop;
