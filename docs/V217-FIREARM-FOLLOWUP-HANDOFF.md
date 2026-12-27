@@ -1,7 +1,8 @@
 # v0.0.217 firearm follow-up: handoff
 
-Nine reported problems, all repaired on `codex/v217-firearm-followup` (draft PR #320, based on v0.0.218). Not merged, not
-released.
+Nine reported problems: the eight of the first report and, added later by Howie, the Ring of Circumstances. Each has a repair on
+`codex/v217-firearm-followup` (draft PR #320, based on v0.0.218). What was measured and what was not is in each section. Not
+merged, not released.
 
 | Repair | Commits | State |
 | --- | --- | --- |
@@ -133,12 +134,17 @@ are removed. Each session put back the game copy, the settings and the owner's f
 
 ## 6. Stored pistol beside the inventory character
 
-- **Baseline:** reproduced in every weapon set, after reopening and after a load.
+- **Baseline:** reproduced with the reported layout, a pistol in set I and two blades in set II, with and without a third set. With
+  the blades selected, the inventory character still shows the stored pistol. In the world the same stored pistol is not drawn.
 - **Change:** a pistol in a set that is not selected is hidden on the inventory character.
-- **In the game:** stored pistols stay hidden in each of the four sets, the selected one shows, and long guns and blades stay as before, also after a load.
+- **In the game,** on both builds with the same steps, watched from the first frame in which the opening inventory has its character: I to II and
+  back, a third set changed to a sword, a pistol and a greatsword, quick returns and reopening; on the new build also after a save and a fresh load. Stored pistols stay
+  hidden and the selected one shows. Two pistols, muskets, blunderbusses and blades are as before.
+- **In the game, in the world:** with weapons drawn, a selected pistol, a pair of pistols and the blades are in the hands and visible.
   The game hides a stored weapon only after its animation, so a pistol can still be seen for a moment when sets are switched quickly.
 - A stored musket and a stored blunderbuss share one place on the back, so the game shows only one of them. That is its own rule.
-- **Evidence:** `evidence/v217-firearm-followup/inventory-stored-pistol.png`, before and after.
+- **Evidence:** `evidence/v217-firearm-followup/stored-pistol-reported-layout.png` shows the reported layout: the inventory character with the blades
+  selected before and after, then the drawn pistol in the world before and after. `inventory-stored-pistol.png` is an older pair with another layout.
 
 ## 7. Snap Shot with firearms (Call of the Wild)
 
@@ -172,8 +178,9 @@ are removed. Each session put back the game copy, the settings and the owner's f
 
 ## 8. Dashed line that stays
 
-- **Baseline:** reproduced. Pointing an empty pistol with automatic reloading at an enemy drew a line from the shooter to
-  itself. If the enemy died and the fight ended during that order, the line stayed, standing and walking.
+- **Baseline:** reproduced and followed from start to end. Pointing an empty pistol with automatic reloading at an enemy drew an upright line from the shooter to
+  itself. The enemy died while the reload was ordered, and the fight ended by itself. The line stayed after the character had no order left, while it stood, and
+  while it walked 3 m.
 - **Change:** no line is drawn to the shooter itself while the click would reload. Only that character's own line is concerned.
 - **In the game:** the line is gone in that sequence. The ordinary line to the enemy still appears for a loaded pistol, armed Deadeye and a
   crossbow, and ends with the shot or the fight. No line stays after a reload by hand, or after an order that is stopped at once.
