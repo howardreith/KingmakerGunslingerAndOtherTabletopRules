@@ -15,6 +15,12 @@ namespace KingmakerGunslinger.GunChemist
             setter(next);
         }
 
+        /// <summary>For a write that is not a plain assignment. Register the undo before making the change.</summary>
+        internal void OnRollback(Action undo)
+        {
+            _undo.Push(undo);
+        }
+
         // Work on the two catalogs independently. Preserve the order and multiplicity of unrelated entries.
         internal static T[] Choices<T>(T[] current, bool publish, params T[] owned) where T : class
         {

@@ -64,6 +64,12 @@ namespace KmgLoaderCompatHarness
                             result["publicationObserver"] = "installed during harness Load";
                             break;
                         }
+                        else if (step.Match == "gunChemistStackPublication")
+                        {
+                            DeedLifecycleProbe.InstallStackFaults(harmony);
+                            result["publicationObserver"] = "installed during harness Load";
+                            break;
+                        }
                 TurnChannelFixture.Install(harmony, request);
             }
             catch (Exception exception)

@@ -64,7 +64,7 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = true;
             var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
-            var archetype = ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(GunChemistArchetypeGuid);
+            var archetype = ChemistArchetype();
             object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
             var repeat = (BlueprintFeatureSelection)Member(set, "RepeatFire");
             var alternative = (BlueprintFeatureSelection)Member(set, "RepeatFireCombatFeat");
