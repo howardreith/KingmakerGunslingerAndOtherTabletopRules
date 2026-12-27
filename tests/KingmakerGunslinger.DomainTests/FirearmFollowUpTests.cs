@@ -85,10 +85,17 @@ namespace KingmakerGunslinger.DomainTests
             string query = source.Substring(threat, source.IndexOf("private static void BeforeDisengage(", threat, StringComparison.Ordinal) - threat);
             foreach (string change in new[] { "Commit(", "Execute(", "Provoke", "Interrupt(" })
                 Assertions.False(query.Contains(change), "Asking about threat may not act: " + change);
+            int opportunity = source.IndexOf("private static bool BeforeOpportunity(", StringComparison.Ordinal);
+            string asked = source.Substring(opportunity, source.IndexOf("private static bool HoldsFirearm(", opportunity, StringComparison.Ordinal) - opportunity);
             Assertions.True(source.Contains("FirearmFeatOwnership.Owns(unit.Descriptor, FirearmFeatOwnership.WeaponFocus, kind)") &&
-                source.Contains("unit.IsEngage(target) ? LastThreat(unit, target, weapon) : null") &&
+                asked.Contains("bool engaged = simulate || leaving ? __instance.IsEngage(target) : unit.IsEngage(target);") &&
+                asked.Contains("Threat threat = !engaged ? null :") &&
                 source.Contains("return !HoldsFirearm(command) || Stop(command, \"not-provoked\")"),
                 "The firearm's own Weapon Focus, a threatened foe and an allowed opportunity are all required.");
+            Assertions.True(asked.Contains("leaving && !simulate ? LeftThreat(unit, target, weapon) : LastThreat(unit, target, weapon)") &&
+                source.Contains("threat.At = enemy.Position;") &&
+                source.Contains("return threat != null && (enemy.Position - threat.At).sqrMagnitude > 0.000001f ? threat : null;"),
+                "A foe that stands still and is only out of sight is not leaving.");
             Assertions.True(source.Contains("if (!unit.IsPlayerFaction ||") && source.Contains("ReloadOccasion.AutoUse"),
                 "Only the party reloads from the party's stock, and its automatic reload buys infusions.");
             Assertions.True(Source("Main.cs").Contains("CotwFirearmSnapShot.Install(context);"), "It must be installed.");

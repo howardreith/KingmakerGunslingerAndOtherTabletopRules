@@ -40,7 +40,9 @@ and unchanged in identity. Earlier candidates appear in the run records.
 
 - Offline tests: 3531 are registered. The complete run on commit `6e4f8cd2f` selected 3527: 3526 passed and one does not apply to this
   machine; the other 4 are selected only by name. It took 80 s. After that commit the mod code changed only in `ba85644d2`, whose
-  84 related tests passed. The complete run is repeated on the reviewed commit; its result is in the review record. The repository checks
+  84 Gun Chemist tests passed. The next complete run, on `483b8743c`, failed one test outside that filter: it still looked for the
+  Snap Shot code in its form before `ba85644d2`. The test was brought up to date; the mod code was not changed. The complete run
+  is repeated on the reviewed commit; its result is in the review record. The repository checks
   were not run.
 - Every session in the table ran on DATA, in the disposable game copy: Kingmaker 2.1.7b, Unity Mod Manager 0.32.4.
 - Optional mods: Call of the Wild 1.14.4c-2.1, Favored Class 1.3.1, Tweak or Treat 1.1.0, Races Unleashed 1.0.11, and Arms and
