@@ -105,6 +105,11 @@ Runs for the follow-up to the review, on DATA like the others:
 | `043314Z` snap bounds | `followup-8` | 7: 38 cases; Gun Chemist, now with a switch before an infused reload; provider checks | pass | 252 + 166 |
 | `044043Z` turn-based | `followup-8` | 7 turn-based: a free reload, a loaded pistol, an empty one that must not react, a sword | pass | 154 |
 | `044338Z` reactions | `followup-8` | 1 and 7 in real time and turn-based, two opponents with the feat | pass | 326 |
+| `045155Z` ring | `followup-8` | 9 without other mods, with a save and a fresh load | the table passes; the fresh load failed on a companion's save, see below | 203 + 90 + 95 |
+| `045937Z` ring | `followup-8` | the same, with the companions quiet while shots are judged | pass | 201 + 88 + 114 |
+
+In `045155Z` the three saved rounds were rolled against 29 as they should be, but the last target also rolled a save at DC 13. That save is in the record of
+`213630Z` too, just after a shot. Every save now names its source: it comes from Kanerah's Burning Infusion. The companions of that room had joined the fight.
 
 **A failure that is not explained.** With the reported line and the line states in one launch, the character of the second scene does not walk after
 the test has ended that fight by force. Its order, its path and its wish to move are there, and the game is neither paused nor waiting. The build
