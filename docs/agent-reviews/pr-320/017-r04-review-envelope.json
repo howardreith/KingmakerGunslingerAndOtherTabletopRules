@@ -1,0 +1,142 @@
+{
+  "B": "8b2d8e8bcb3e38464b0f453113057171f49ef1bc",
+  "H": "e62c9c7f216eed4537a50f0153dd358311d9366b",
+  "M": "8b2d8e8bcb3e38464b0f453113057171f49ef1bc",
+  "amendment_revision": 2,
+  "amendment_sha256": "18333d2c15d01da6cee87066c0465c27f4676074fdc6587f15942847fc065c44",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 500.5,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.179.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.3-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.3-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 7198336,
+        "input_tokens": 7467503,
+        "output_tokens": 13355,
+        "reasoning_output_tokens": 2440,
+        "total_tokens": 7480858
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.3-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a2b5e6-f1e9-7973-ba10-b44bc62c41dc",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "v217-firearm-followup-mission",
+    "sha256": "3463cabba70f0fd91ca61e47f8a48abd44d015c5a3dab9156c09fca2b6f2b2e3"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-v217-firearm-followup-20261226012448-27bf\\rounds\\r04\\envelope-1.json",
+  "pr": 320,
+  "project_sha256": "0ffbd11cde7e42f57e7c1058d223f97a526734cb9f40c76aeef916f9cbdae5ba",
+  "protocol": "agent-review.v1",
+  "publication": "r04-review",
+  "published": [
+    {
+      "comment_id": 8112680361,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/320#issuecomment-8112680361"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-v217-firearm-followup-20261226012448-27bf-r04-22ff7a",
+  "response_sha256": "a3949b4d886d9546d8113831c0acff9d5f4a3aa99a5fa9b3d8d7fe6c286d5b23",
+  "result": {
+    "candidate_commit": "e62c9c7f216eed4537a50f0153dd358311d9366b",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "The candidate satisfies the original mission and both owner amendments. The integrated 0.0.219 build demonstrates the corrected Snap Shot interruption behavior, positive Toxicant / Gun Chemist discovery access, and infusion-time Ring of Circumstances bonuses. The remaining prior finding is verified fixed. The focused gate passed on the exact candidate, and the archived DATA sessions confirm restoration. The documented limitations do not leave a required acceptance condition open.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "Verified the candidate, merge base, master integration, feature file list and clean git diff --check through read-only repository commands.",
+        "Verified the controller's focused gate receipt and log hash for e62c9c7f216eed4537a50f0153dd358311d9366b. Production compilation passed in the 71.1-second gate. Of 3,538 registered tests, 3,534 completed, with 3,533 passes, zero failures and one machine-specific exclusion.",
+        "Confirmed the integrated DATA package followup-8 from a532bade1, SHA-256 0233648bc0152fd0050401471773c6126c943c2e21c76b1034ee12f1c9774e29, with mod DLL SHA-256 865d772a28407433c35c08834b2f83aec1f590102b201505cb16df15003e31ac. Production code is unchanged through the reviewed commit.",
+        "DATA runs 040710Z and 041758Z demonstrate the cartridge-switch defect and repair. Early cancellation drew zero enemy attacks, switching during the holster response drew one, and unchanged paper drew two with one paid reload and one shot. Cancellation retained ammunition and consumed the opportunity.",
+        "DATA runs 043314Z, 044043Z and 044338Z passed the affected reaction boundaries, infused interruption, turn-based reload and loaded controls, opposed shooters and Point-Blank Master cases.",
+        "DATA run 042458Z confirmed the combined archetype with Call of the Wild, Favored Class and Tweak or Treat active. Ordinary and Extra Discovery options matched at six levels, negative controls remained excluded, and Force survived a fresh load with one delivery per shot, target DCs of 20 and 21 and separate toxin accounting.",
+        "DATA run 045937Z confirmed ordinary bomb and ordnance DC comparisons, including 18 to 19 and stacked 22 to 23, splash, toggle timing, transfer and three independently retained DC 29 saves after a fresh load.",
+        "Reviewed the earlier DATA comparisons for firearm feat selection and persistence, Ranged Study, localized damage details, Weapon Focus Plus groups, inventory and world rendering, dashed-line lifecycle, Deadeye, equipment and Ranged Spellstrike.",
+        "Checked all 67 archived DATA session records, including failed attempts. Each reports successful transaction restoration, verified settings restoration, unchanged owner installation and 95 unchanged owner saves."
+      ],
+      "inspected": [
+        "Controller mission, both owner amendments, developer report, tool transcript, prior findings ledger, focused gate artifacts and applicable repository instructions.",
+        "The 133-file feature change against master, repair history, integrated changelog, handoff, unsent reporter reply, firearm training proposal and bomb equipment documentation.",
+        "Production implementations, affected callers, offline tests, native harness observers, session recipes, structured native records and available presentation images."
+      ],
+      "limitations": [
+        "This was a read-only review. I inspected recorded execution and did not independently build, launch Kingmaker or access either installation.",
+        "Native evidence comes from DATA running Kingmaker 2.1.7b with UMM 0.32.4. The unsuccessful OLD LAPTOP attempt contributes no passing evidence.",
+        "Ranged Study, damage display, Weapon Focus Plus labels, inactive pistol rendering and dashed-line behavior were last exercised on 0.0.218. Their production implementations remained unchanged. OWNER AMENDMENT 2 explicitly allowed retaining those historical comparisons.",
+        "The reporter's translated builds and exact dashed-line trigger remain unavailable. The separate forced-combat-end walking failure occurred on both baseline and candidate and remains documented.",
+        "Older save records lack source attribution for their additional DC 13 rolls. The corrected observation identifies the later companion save in the new run."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "Verified the captured cartridge selection is checked before each new handling action and again at commit, with loaded shots and pending responses preserved.",
+        "Inspected firearm identity, optional-provider guards and rollback, exact discovery membership, reload authority, Lightning Reload, infusion persistence and shared saving-throw consumers.",
+        "Confirmed the remaining converted ordnance riders consume the stored DC. Individual rider variants were not all independently exercised in the supplied native comparisons.",
+        "Verified the reviewed head preserves the 0.0.219 release entry, one Unreleased heading, existing version metadata and separable reaction changes."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R3-F1",
+        "rationale": "ReporterRepairsProbe.cs lines 1334\u20131336 deep-copy the save array at judgment and retain the checked creature's identity, including the splash recipient. DATA run 20261227T045937Z-ring-candidate.json lines 3882\u20134184 retains exactly one Reflex save at DC 29 for each judged Force, exploding and transferred shot after the fresh load. The subsequent DC 13 save is recorded separately with Kanerah's Burning Infusion identified as its source. The earlier failed rerun remains visible."
+      }
+    ],
+    "request_id": "kmg-codex-v217-firearm-followup-20261226012448-27bf-r04-22ff7a",
+    "round": 4,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "The draft integrates master 0.0.219 and delivers all nine repairs. Snap Shot now stops cancelled empty-firearm handling before unnecessary attacks. The combined archetype receives legal Extra Discovery choices, and the active ring option contributes exactly once at infusion. The retained save observations accurately reproduce the judged attack windows.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Review player-visible presentation and the unsent reporter reply.",
+        "Decide whether to pursue the separate Firearms training proposal, Weapon Focus Plus sharing, duplicate display names or additional DC effects. The existing belt policy remains intact.",
+        "Decide PR sequencing, merge and release separately."
+      ],
+      "scope_reviewed": "All eight original repairs, the Ring of Circumstances amendment, the integrated-master follow-up and R3-F1. Adjacent paths included native firearm feat prerequisites and crossbow isolation, attack and handling provocation, automatic and Lightning Reload, dual pistols, opposed and turn-based reactions, Gun Chemist infusion and toxin resources, discovery registration and persistence, optional provider compatibility, damage presentation, equipment rendering, target-line disposal, Deadeye and Ranged Spellstrike.",
+      "unresolved_questions": [
+        "The reporter's exact dashed-line trigger remains unknown. One reproducible empty-firearm automatic-reload cause is repaired.",
+        "The separate zero-movement result after forced combat termination remains unexplained on both builds."
+      ]
+    }
+  },
+  "round": 4,
+  "validated_at": "2026-12-27T05:17:22Z",
+  "workflow_fingerprint": "85362faeb520f5135e8b6f164b88ed8ea42aa095f3262576fb94515527ea44b1"
+}
