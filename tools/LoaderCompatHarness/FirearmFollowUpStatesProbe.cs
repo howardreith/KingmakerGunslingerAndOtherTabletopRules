@@ -452,10 +452,13 @@ namespace KmgLoaderCompatHarness
                     float ordered = Time.realtimeSinceStartup;
                     row["standing"] = LineMoment(actor, foe, ordered, left);
                     row["otherStanding"] = LineOf(second);
-                    // The end of a fight can pause the game, and a paused character does not walk.
-                    row["pausedByTheEnd"] = game.IsPaused;
-                    game.IsPaused = false;
-                    actor.Commands.Run(new UnitMoveTo(actor.Position + away * 2f, 0.3f));
+                    // Towards the place of the foe, which is gone. The way back is taken: the second shooter stands there, and whoever
+                    // an earlier scene of this launch left behind.
+                    Func<Vector3, double> nearest = goal => Math.Round(game.State.Units.Where(unit => unit.IsInGame && unit != actor).Select(unit => Vector3.Distance(unit.Position, goal)).DefaultIfEmpty(99f).Min(), 2);
+                    row["paused"] = game.IsPaused;
+                    row["nearestBodyToTheGoal"] = nearest(left - away * 2f);
+                    row["nearestBodyToTheWayBack"] = nearest(left + away * 2f);
+                    actor.Commands.Run(new UnitMoveTo(left - away * 2f, 0.3f));
                     yield return Until("the walk", () => Vector3.Distance(actor.Position, left) > 0.8f || Time.realtimeSinceStartup > ordered + 6f, 12);
                     row["walking"] = LineMoment(actor, foe, ordered, left);
                     Judge((double)row["walking"]["metresFromOrder"] > 0.7d, "the character did not walk after the fight");
