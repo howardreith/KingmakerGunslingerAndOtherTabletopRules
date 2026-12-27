@@ -146,14 +146,16 @@ are removed. Each session put back the game copy, the settings and the owner's f
 - **Change:** the matching Weapon Focus counts. The main-hand firearm threatens when it could really fire: loaded, or empty
   with automatic reloading on, cartridges at hand and a reload that is free. A free holster and Lightning Reload count. One
   reaction fires one shot, bound to the firearm, enemy and cartridges it started with. If the reload provokes, those attacks come first. A firearm
-  that cannot fire does not use up the opportunity.
+  that cannot fire when the enemy provokes does not react and does not use up the opportunity. A reaction that has started and is
+  then interrupted does use it up, without a shot.
 - **In the game, real time:** each firearm with matching and other focus; empty with automatic reloading off, with a reload that
   costs an action, without cartridges, with a free reload, with a free holster and with Lightning Reload (once a round); a full other hand; Broken, wrecked, a misfire and a
   miss; Combat Reflexes; a sword in the other hand; the reach of Improved and the damage of Greater Snap Shot; an enemy that shoots
   or walks away.
 - **In the game, interrupted:** the firearm swapped for an identical one, the other hand filled, the cartridge choice or automatic
   reloading changed, the shooter stunned, the feat lost, the enemy gone or dead: before the reaction starts, while the
-  reload's own attacks are pending, and right after the reload. No shot, no second reload.
+  reload's own attacks are pending, and right after the reload. No shot, no second reload. When the interruption came after
+  the reaction had started, its opportunity was spent.
 - **In the game, Gun Chemist:** the reaction's reload pays for an infusion as every automatic reload does, and an infused shot is
   still one a round.
 - **In the game, two opponents with the feat:** one provocation gives each at most one shot, and both fall quiet.
@@ -175,6 +177,8 @@ are removed. Each session put back the game copy, the settings and the owner's f
 - **Change:** no line is drawn to the shooter itself while the click would reload. Only that character's own line is concerned.
 - **In the game:** the line is gone in that sequence. The ordinary line to the enemy still appears for a loaded pistol, armed Deadeye and a
   crossbow, and ends with the shot or the fight. No line stays after a reload by hand, or after an order that is stopped at once.
+- When one character reloads, the game also clears a second character's line. It does the same when the first character attacks, so
+  this is the game's own behaviour and not part of the repair.
 - The reporter saw it "occasionally", with an unknown trigger. This is the one cause found; another cannot be ruled out.
 
 ## 9. Ring of Circumstances with Alchemical Ordnance
