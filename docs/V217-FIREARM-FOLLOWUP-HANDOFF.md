@@ -1,8 +1,8 @@
 # v0.0.217 firearm follow-up: handoff
 
 Nine reported problems: the eight of the first report and, added later by Howie, the Ring of Circumstances. Each has a repair on
-`codex/v217-firearm-followup` (draft PR #320, now with v0.0.219 merged in). What was measured and what was not is in each section. Not
-merged, not released.
+`codex/v217-firearm-followup` (PR #320). Released in 0.0.220, together with Mounted Combat and Black Tentacles (PR #321). What was measured and
+what was not is in each section.
 
 | Repair | Commits | State |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ is in `CotwFirearmSnapShot.cs` and `ReactionReloadPolicy.cs`, with small additio
 `GunChemistRuntime.cs`, so it can be taken out on its own.
 
 v0.0.219 was released during this work and is merged into the branch. Only `CHANGELOG.md` conflicted: its 0.0.219 entry is unchanged, and
-everything pending is under one Unreleased heading. On that base, as `followup-8`, repairs 3, 7 and 9 and the turn-based and two-opponent
+everything pending was under one Unreleased heading. On that base, as `followup-8`, repairs 3, 7 and 9 and the turn-based and two-opponent
 cases were run. Repairs 2, 4, 5, 6 and 8 were last run on v0.0.218; their own code did not change.
 
 **Follow-up to the review of 26 December.** Howie's review found two things:
@@ -325,7 +325,7 @@ are removed. Each session put back the game copy, the settings and the owner's f
 
 ## Reply to the reporter (draft, not sent)
 
-> Thanks for the careful notes. We could reproduce each of the nine issues, and we have a repair for each. None of it is released yet. For the
+> Thanks for the careful notes. We could reproduce each of the nine issues, and we have a repair for each. They are in version 0.0.220. For the
 > dashed line, see the question below.
 >
 > **Feats:** Point-Blank Master can be taken with Weapon Specialization in a pistol, musket or blunderbuss. The shot stops provoking; reloading

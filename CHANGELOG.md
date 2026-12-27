@@ -1,4 +1,4 @@
-## Unreleased
+## 0.0.220 - Firearm follow-up and mounted Black Tentacles
 
 - Point-Blank Master can now be taken for a pistol, musket or blunderbuss once you have Weapon Specialization with that firearm. Firing it then provokes no attacks of opportunity; reloading and holstering still provoke as usual. It could not be chosen for firearms in 0.0.217 or in the version before it.
 - With Call of the Wild, Weapon Focus with a firearm now qualifies for the Investigator's Ranged Study.

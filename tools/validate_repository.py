@@ -195,6 +195,7 @@ VALIDATORS = {
     "0.0.217": "validate_heirloom_weapons_release217.py",
     "0.0.218": "validate_summon_portraits_release218.py",
     "0.0.219": "validate_toxicant_gun_chemist_release219.py",
+    "0.0.220": "validate_firearm_followup_release220.py",
     "0.0.212": "validate_gun_chemist_release212.py",
     "0.0.211": "validate_gun_chemist_release211.py",
 }
