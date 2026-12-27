@@ -111,7 +111,9 @@ are removed. Each session put back the game copy, the settings and the owner's f
   Alchemical Ordnance replaces. An ordinary Alchemist's list is unchanged.
 - **In the game:** both lists were asked in the same level-up at levels 2 to 12 and always agreed. One taken in the first is refused in the
   second. No other alchemist archetype is offered them. Force ordnance taken this way worked once per use after a save and a
-  load. Without Tweak or Treat nothing is added.
+  load.
+- **Only with Tweak or Treat switched on.** If that mod is missing or switched off, or its feat has another identity, both lists stay as they are.
+  The three states were run on copies of the lists in the running game, and the offer itself with the mod switched on.
 - **Remaining:** none known.
 
 ## 4. Ordnance damage in the combat log
@@ -127,8 +129,14 @@ are removed. Each session put back the game copy, the settings and the owner's f
 
 - **Baseline:** reproduced. All three firearms were labelled "Crossbows".
 - **Change:** firearms show no group. Katana, wakizashi, nodachi and elven branched spear show theirs.
-- **In the game:** all nine combinations of the two label settings and a renamed group, on the item card that the game draws, in the feat list and on
-  the character sheet, in English and Chinese. Pistol, musket and blunderbuss keep their exact bonuses, and crossbows keep
+- **In the game,** in English and Chinese: the texts of items, item cards, the feat list and the character sheet in all nine combinations of the two label
+  settings, read from the values that the game fills in.
+- **In the game, on the cards as drawn:** pistol, musket, blunderbuss, light crossbow and wakizashi, with the group on the hands line, on the type line,
+  and on the type line with a group renamed by the player. Each text is recorded with its place. The firearms show no group anywhere; the
+  crossbow and the wakizashi show theirs once, in the expected place. A renamed group was not checked in the feat list.
+- **In the game, Weapon Focus Plus loaded but switched off:** the test switched the mod off and ran our setup again, as at the start of the game. None of our weapons
+  is then in its groups, and firearms keep their own text. Switched on and set up again, everything is back.
+- Pistol, musket and blunderbuss keep their exact bonuses, and crossbows keep
   their shared group. Without the mod nothing changes.
 - Firearms sharing no group is intended. [A separate proposal](FIREARMS-TRAINING-GROUP-PROPOSAL.md) covers a training group.
 
@@ -164,6 +172,11 @@ are removed. Each session put back the game copy, the settings and the owner's f
   the reaction had started, its opportunity was spent.
 - **In the game, Gun Chemist:** the reaction's reload pays for an infusion as every automatic reload does, and an infused shot is
   still one a round.
+- **In the game, an enemy that only drops out of sight:** the game treats this as leaving. A firearm holds its shot, because the enemy has not moved, and keeps its
+  opportunity. The same bow with Call of the Wild's feat does shoot. An enemy that really walks out of reach is shot by both. This
+  difference is ours and on purpose.
+- **In the game, without the right to fire:** if the Gunslinger's grit feature is lost, the firearm does not react, although Snap Shot and Weapon Focus remain. An empty
+  grit pool is no obstacle.
 - **In the game, two opponents with the feat:** one provocation gives each at most one shot, and both fall quiet.
   `evidence/v217-firearm-followup/check_opposed_shots.py` applies the same rule to the record and to copies with an extra, missing or
   unpaid shot; it rejects every copy (`check-opposed-shots.txt`).
@@ -240,7 +253,8 @@ are removed. Each session put back the game copy, the settings and the owner's f
 
 ## Reply to the reporter (draft, not sent)
 
-> Thanks for the careful notes. We reproduced all nine issues, and the next version repairs them. It isn't released yet.
+> Thanks for the careful notes. We could reproduce each of the nine issues, and we have a repair for each. None of it is released yet. For the
+> dashed line, see the question below.
 >
 > **Feats:** Point-Blank Master can be taken with Weapon Specialization in a pistol, musket or blunderbuss. The shot stops provoking; reloading
 > still does. Weapon Focus with a firearm now counts for Ranged Study and Snap Shot. On your question about loaded and unloaded
