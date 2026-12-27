@@ -1,0 +1,777 @@
+{
+ "run": "20261227T044043Z",
+ "session": "firearm-followup-turn-based-candidate",
+ "machine": "DATA, disposable game copy",
+ "package": {
+  "version": "0.0.219",
+  "producerCommit": "a532bade1a87fb194c6f7d3c3c3f01e0c4782b76",
+  "packageSha256": "0233648bc0152fd0050401471773c6126c943c2e21c76b1034ee12f1c9774e29",
+  "dllSha256": "865d772a28407433c35c08834b2f83aec1f590102b201505cb16df15003e31ac"
+ },
+ "loader": "umm-0.32.4",
+ "mods": {
+  "CallOfTheWild": {
+   "version": "1.14.4c-2.1",
+   "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+  },
+  "RacesUnleashed": {
+   "version": "1.0.11",
+   "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"
+  },
+  "TweakOrTreat": {
+   "version": "1.1.0",
+   "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"
+  },
+  "ZFavoredClass": {
+   "version": "1.3.1",
+   "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+  },
+  "WeaponFocusPlus": {
+   "version": "1.1.0",
+   "dllSha256": "a56ad45b243bfd534dd525aa60ee3248318fb28ff30db4298aa3da3d9b5a6f99"
+  },
+  "KingmakerGunslinger": {
+   "version": null,
+   "dllSha256": "865d772a28407433c35c08834b2f83aec1f590102b201505cb16df15003e31ac"
+  },
+  "KmgLoaderCompatHarness": {
+   "version": null,
+   "dllSha256": "cb2984fa0ff67aba117b58576e438d3f9c7d9ce06eec86841891ffffe29f4c1e"
+  }
+ },
+ "result": "pass",
+ "restoration": {
+  "transactionSucceeded": true,
+  "gameSettingsRestored": true,
+  "gameSettings": "verified",
+  "ownerSaveFiles": 95,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-turn-based-snap-shot",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 154,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpSnapShot",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true,
+   "measured": {
+    "followUpSnapShot": {
+     "script": "followUpSnapShot",
+     "turnBasedSetting": false,
+     "component": [
+      "AooWithRangedWeapon",
+      "DoNotProvokeAooOnAoo",
+      "PrerequisiteStatValue",
+      "PrerequisiteFeature",
+      "PrerequisiteParametrizedFeature",
+      "PrerequisiteFirearmWeaponFocus"
+     ],
+     "status": "ready",
+     "prerequisites": {
+      "snap_shot-complete": {
+       "without-nothing": true,
+       "without-pointBlankShot": false,
+       "without-rapidShot": false,
+       "without-weaponFocus": false,
+       "without-attackBonus": false,
+       "without-dexterity": false
+      },
+      "improved_snap_shot-complete": {
+       "without-nothing": true,
+       "without-pointBlankShot": false,
+       "without-rapidShot": false,
+       "without-weaponFocus": false,
+       "without-attackBonus": false,
+       "without-dexterity": false,
+       "without-snapShot": false
+      },
+      "snap_shot-Pistol": true,
+      "improved_snap_shot-Pistol": true,
+      "snap_shot-Musket": true,
+      "improved_snap_shot-Musket": true,
+      "snap_shot-Blunderbuss": true,
+      "improved_snap_shot-Blunderbuss": true,
+      "snap_shot-Longbow": true,
+      "improved_snap_shot-Longbow": true,
+      "snap_shot-Longsword": false,
+      "improved_snap_shot-Longsword": false
+     },
+     "cases": {
+      "turn": [
+       "Hedwirg:Scrolling:waitingForUi",
+       "Hedwirg:Scrolling",
+       "Hedwirg:Preparing",
+       "Hedwirg:Ending",
+       "none",
+       "actor:Scrolling:waitingForUi",
+       "actor:Scrolling",
+       "actor:Preparing"
+      ],
+      "turn-based-free-reload": {
+       "began": 43232.2,
+       "gritFound": 5,
+       "threatens": true,
+       "turnOfFoe": [
+        "-unit name not set-:Preparing",
+        "-unit name not set-:Ending",
+        "none",
+        "actor:Scrolling",
+        "actor:Acting:waitingForUi",
+        "actor:Acting"
+       ],
+       "foeTurn": true,
+       "canAct": true,
+       "remembered": true,
+       "couldReact": true,
+       "trigger": "shot",
+       "budget": 1,
+       "engagedBefore": true,
+       "foeOrder": [
+        "started=False close=True handsBusy=False handsPending=False canAct=True canStart=True stop=False turn=actor:Acting",
+        "started=True close=True handsBusy=False handsPending=False canAct=True canStart=True stop=False turn=actor:Acting"
+       ],
+       "foeStarted": true,
+       "foeShot": "Success",
+       "engagedAfter": true,
+       "foeMoved": 0.0,
+       "shots": [
+        {
+         "by": "foe",
+         "weapon": "StandardLightCrossbow",
+         "item": 2129871360,
+         "roll": 15,
+         "result": "Hit",
+         "opportunity": false,
+         "seconds": 43232.17
+        },
+        {
+         "by": "reactor",
+         "weapon": "KMG_EarlyPistol_Item",
+         "item": 200197888,
+         "roll": 15,
+         "result": "Hit",
+         "opportunity": true,
+         "seconds": 43232.17
+        }
+       ],
+       "rolls": [
+        {
+         "weapon": "KMG_EarlyPistol_Item",
+         "type": "Ranged",
+         "ofWeaponAttack": true,
+         "die": 15,
+         "bonus": 46,
+         "penalty": 0,
+         "ac": 10,
+         "result": "Hit",
+         "autoMiss": false,
+         "autoHit": false,
+         "missChance": 0,
+         "seconds": 43232.17
+        }
+       ],
+       "attacks": [
+        {
+         "weapon": "KMG_EarlyPistol_Item",
+         "target": "b661925d-3956-4a99-8d74-701ac5745ed5",
+         "result": "Hit",
+         "hit": true,
+         "seconds": 43232.17
+        }
+       ],
+       "damage": [
+        {
+         "target": "b661925d-3956-4a99-8d74-701ac5745ed5",
+         "damage": 5,
+         "kind": "weapon",
+         "packets": [
+          "PhysicalDamage:1d8+0=5"
+         ],
+         "roll": 2008758272,
+         "seconds": 43232.17
+        }
+       ],
+       "spent": 1,
+       "answers": 1,
+       "cartridges": {
+        "before": {
+         "blackPowder": 20,
+         "leadBalls": 20,
+         "paperCartridges": 20
+        },
+        "after": {
+         "blackPowder": 20,
+         "leadBalls": 20,
+         "paperCartridges": 19
+        }
+       },
+       "rounds": {
+        "before": {
+         "loadedRounds": 0,
+         "condition": "Normal"
+        },
+        "after": {
+         "loadedRounds": 0,
+         "condition": "Normal"
+        }
+       },
+       "standardAction": -2.23361635,
+       "moveAction": -2.23361468,
+       "swiftAction": -2.23361635,
+       "moved": 0.0,
+       "unfinished": 0,
+       "reloads": 1,
+       "state": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal"
+       }
+      },
+      "turn-based-foe-shoots": {
+       "began": 43239.2,
+       "gritFound": 5,
+       "threatens": true,
+       "turnOfFoe": [
+        "-unit name not set-:Acting",
+        "-unit name not set-:Ending",
+        "none",
+        "actor:Scrolling",
+        "actor:Acting:waitingForUi",
+        "actor:Acting"
+       ],
+       "foeTurn": true,
+       "canAct": true,
+       "remembered": true,
+       "couldReact": true,
+       "trigger": "shot",
+       "budget": 1,
+       "engagedBefore": true,
+       "foeOrder": [
+        "started=False close=True handsBusy=False handsPending=False canAct=True canStart=True stop=False turn=actor:Acting",
+        "started=True close=True handsBusy=False handsPending=False canAct=True canStart=True stop=False turn=actor:Acting"
+       ],
+       "foeStarted": true,
+       "foeShot": "Success",
+       "engagedAfter": false,
+       "foeMoved": 0.0,
+       "shots": [
+        {
+         "by": "foe",
+         "weapon": "StandardLightCrossbow",
+         "item": -1539444736,
+         "roll": 14,
+         "result": "Hit",
+         "opportunity": false,
+         "seconds": 43239.2
+        },
+        {
+         "by": "reactor",
+         "weapon": "KMG_EarlyPistol_Item",
+         "item": -961456384,
+         "roll": 15,
+         "result": "Hit",
+         "opportunity": true,
+         "seconds": 43239.2
+        }
+       ],
+       "rolls": [
+        {
+         "weapon": "KMG_EarlyPistol_Item",
+         "type": "Ranged",
+         "ofWeaponAttack": true,
+         "die": 15,
+         "bonus": 46,
+         "penalty": 0,
+         "ac": 10,
+         "result": "Hit",
+         "autoMiss": false,
+         "autoHit": false,
+         "missChance": 0,
+         "seconds": 43239.2
+        }
+       ],
+       "attacks": [
+        {
+         "weapon": "KMG_EarlyPistol_Item",
+         "target": "b661925d-3956-4a99-8d74-701ac5745ed5",
+         "result": "Hit",
+         "hit": true,
+         "seconds": 43239.2
+        }
+       ],
+       "damage": [
+        {
+         "target": "b661925d-3956-4a99-8d74-701ac5745ed5",
+         "damage": 8,
+         "kind": "weapon",
+         "packets": [
+          "PhysicalDamage:1d8+0=8"
+         ],
+         "roll": 938760192,
+         "seconds": 43239.2
+        }
+       ],
+       "spent": 1,
+       "answers": 1,
+       "cartridges": {
+        "before": {
+         "blackPowder": 20,
+         "leadBalls": 20,
+         "paperCartridges": 20
+        },
+        "after": {
+         "blackPowder": 20,
+         "leadBalls": 20,
+         "paperCartridges": 20
+        }
+       },
+       "rounds": {
+        "before": {
+         "loadedRounds": 1,
+         "condition": "Normal"
+        },
+        "after": {
+         "loadedRounds": 0,
+         "condition": "Normal"
+        }
+       },
+       "standardAction": -2.13075757,
+       "moveAction": -2.13075852,
+       "swiftAction": -2.13075757,
+       "moved": 0.0,
+       "unfinished": 0,
+       "reloads": 0,
+       "state": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal"
+       }
+      },
+      "turn-based-foe-shoots-empty": {
+       "began": 43245.2,
+       "gritFound": 5,
+       "threatens": false,
+       "turnOfFoe": [
+        "-unit name not set-:Acting",
+        "-unit name not set-:Ending",
+        "none",
+        "actor:Scrolling",
+        "actor:Acting:waitingForUi",
+        "actor:Acting"
+       ],
+       "foeTurn": true,
+       "canAct": true,
+       "remembered": true,
+       "couldReact": false,
+       "trigger": "shot",
+       "budget": 1,
+       "engagedBefore": false,
+       "foeOrder": [
+        "started=False close=True handsBusy=False handsPending=False canAct=True canStart=True stop=False turn=actor:Acting",
+        "started=True close=True handsBusy=False handsPending=False canAct=True canStart=True stop=False turn=actor:Acting"
+       ],
+       "foeStarted": true,
+       "foeShot": "Success",
+       "engagedAfter": false,
+       "foeMoved": 0.0,
+       "shots": [
+        {
+         "by": "foe",
+         "weapon": "StandardLightCrossbow",
+         "item": -1123576832,
+         "roll": 15,
+         "result": "Hit",
+         "opportunity": false,
+         "seconds": 43246.23
+        }
+       ],
+       "rolls": [],
+       "attacks": [],
+       "damage": [],
+       "spent": 0,
+       "answers": 1,
+       "cartridges": {
+        "before": {
+         "blackPowder": 20,
+         "leadBalls": 20,
+         "paperCartridges": 20
+        },
+        "after": {
+         "blackPowder": 20,
+         "leadBalls": 20,
+         "paperCartridges": 20
+        }
+       },
+       "rounds": {
+        "before": {
+         "loadedRounds": 0,
+         "condition": "Normal"
+        },
+        "after": {
+         "loadedRounds": 0,
+         "condition": "Normal"
+        }
+       },
+       "standardAction": -0.167892456,
+       "moveAction": -0.167892814,
+       "swiftAction": -0.167892456,
+       "moved": 0.0,
+       "unfinished": 0,
+       "reloads": 0,
+       "state": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal"
+       }
+      },
+      "turn-based-sword-control": {
+       "began": 43252.2,
+       "gritFound": 5,
+       "threatens": true,
+       "turnOfFoe": [
+        "-unit name not set-:Acting",
+        "-unit name not set-:Ending",
+        "none",
+        "Kaessi:Scrolling",
+        "Kaessi:Acting:waitingForUi",
+        "Kaessi:Ending:waitingForUi",
+        "Kaessi:Ending",
+        "none",
+        "actor:Scrolling",
+        "actor:Acting:waitingForUi",
+        "actor:Acting"
+       ],
+       "foeTurn": true,
+       "canAct": true,
+       "remembered": true,
+       "couldReact": true,
+       "trigger": "shot",
+       "budget": 1,
+       "engagedBefore": true,
+       "foeOrder": [
+        "started=False close=True handsBusy=False handsPending=False canAct=True canStart=True stop=False turn=actor:Acting",
+        "started=True close=True handsBusy=False handsPending=False canAct=True canStart=True stop=False turn=actor:Acting"
+       ],
+       "foeStarted": true,
+       "foeShot": "Success",
+       "engagedAfter": true,
+       "foeMoved": 0.0,
+       "shots": [
+        {
+         "by": "foe",
+         "weapon": "StandardLightCrossbow",
+         "item": -525836032,
+         "roll": 7,
+         "result": "DodgeAC",
+         "opportunity": false,
+         "seconds": 43253.24
+        },
+        {
+         "by": "reactor",
+         "weapon": "LargeStandardShortsword",
+         "item": 1549044224,
+         "roll": 15,
+         "result": "Hit",
+         "opportunity": true,
+         "seconds": 43253.24
+        }
+       ],
+       "rolls": [
+        {
+         "weapon": "LargeStandardShortsword",
+         "type": "Melee",
+         "ofWeaponAttack": true,
+         "die": 15,
+         "bonus": 41,
+         "penalty": 0,
+         "ac": 10,
+         "result": "Hit",
+         "autoMiss": false,
+         "autoHit": false,
+         "missChance": 0,
+         "seconds": 43253.24
+        }
+       ],
+       "attacks": [
+        {
+         "weapon": "LargeStandardShortsword",
+         "target": "b661925d-3956-4a99-8d74-701ac5745ed5",
+         "result": "Hit",
+         "hit": true,
+         "seconds": 43253.24
+        }
+       ],
+       "damage": [
+        {
+         "target": "b661925d-3956-4a99-8d74-701ac5745ed5",
+         "damage": 5,
+         "kind": "weapon",
+         "packets": [
+          "PhysicalDamage:1d6+0=5"
+         ],
+         "roll": 136275968,
+         "seconds": 43253.24
+        }
+       ],
+       "spent": 1,
+       "answers": 1,
+       "cartridges": {
+        "before": {
+         "blackPowder": 20,
+         "leadBalls": 20,
+         "paperCartridges": 20
+        },
+        "after": {
+         "blackPowder": 20,
+         "leadBalls": 20,
+         "paperCartridges": 20
+        }
+       },
+       "rounds": {
+        "before": {
+         "loadedRounds": 0,
+         "condition": "Normal"
+        },
+        "after": {
+         "loadedRounds": 0,
+         "condition": "Normal"
+        }
+       },
+       "standardAction": -2.03630543,
+       "moveAction": -1.96747875,
+       "swiftAction": -2.03630543,
+       "moved": 0.0,
+       "unfinished": 0,
+       "reloads": 0,
+       "state": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal"
+       }
+      }
+     },
+     "attackRollsByShooters": [
+      {
+       "initiator": "KmgLoaderCompat_SnapShooter_1",
+       "target": "KmgLoaderCompat_Hostile_2",
+       "weapon": "KMG_EarlyPistol_Item",
+       "weaponRangeFeet": 20,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 1.3,
+       "distanceFeet": 4.27,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         37.008,
+         2.06563473,
+         -2.402
+        ],
+        "targetPositionMeters": [
+         37.008,
+         2.03896618,
+         -3.702
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 4.2651,
+        "edgeFeet": 0.9843
+       },
+       "rangeBonusFeet": 0,
+       "natural": 15,
+       "attackBonus": 46,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 1.2999999523162842,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": false,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": "Firearm: Touch AC (4.3 ft.).",
+       "completedWithoutMisfire": true,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43232.17,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 1,
+       "initiatorCharacterLevel": 1,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_SnapShooter_1",
+       "target": "KmgLoaderCompat_Hostile_2",
+       "weapon": "KMG_EarlyPistol_Item",
+       "weaponRangeFeet": 20,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 1.3,
+       "distanceFeet": 4.27,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         37.008,
+         2.06563473,
+         -2.402
+        ],
+        "targetPositionMeters": [
+         37.008,
+         2.03896618,
+         -3.702
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 4.2651,
+        "edgeFeet": 0.9843
+       },
+       "rangeBonusFeet": 0,
+       "natural": 15,
+       "attackBonus": 46,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 4995,
+       "centerDistanceMetersUnrounded": 1.2999999523162842,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": false,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": "Firearm: Touch AC (4.3 ft.).",
+       "completedWithoutMisfire": true,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43239.2,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 4,
+       "initiatorCharacterLevel": 1,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_SnapShooter_1",
+       "target": "KmgLoaderCompat_Hostile_2",
+       "weapon": "LargeStandardShortsword",
+       "weaponRangeFeet": 2,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 1.3,
+       "distanceFeet": 4.27,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         37.008,
+         2.06563473,
+         -2.402
+        ],
+        "targetPositionMeters": [
+         37.008,
+         2.03896618,
+         -3.702
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 4.2651,
+        "edgeFeet": 0.9843
+       },
+       "rangeBonusFeet": 0,
+       "natural": 15,
+       "attackBonus": 41,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 4987,
+       "centerDistanceMetersUnrounded": 1.2999999523162842,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": false,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": null,
+       "completedWithoutMisfire": false,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43253.24,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 8,
+       "initiatorCharacterLevel": 1,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      }
+     ],
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "endedBecause": "",
+     "turnBasedCombat": false
+    }
+   }
+  }
+ ],
+ "harness": {
+  "commit": "2dba9cfcb665bdfcf3b1dadcfa6f73e826730678",
+  "dllSha256": "cb2984fa0ff67aba117b58576e438d3f9c7d9ce06eec86841891ffffe29f4c1e"
+ }
+}

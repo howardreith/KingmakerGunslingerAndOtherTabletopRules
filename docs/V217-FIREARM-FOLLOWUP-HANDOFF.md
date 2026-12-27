@@ -1,7 +1,7 @@
 # v0.0.217 firearm follow-up: handoff
 
 Nine reported problems: the eight of the first report and, added later by Howie, the Ring of Circumstances. Each has a repair on
-`codex/v217-firearm-followup` (draft PR #320, based on v0.0.218). What was measured and what was not is in each section. Not
+`codex/v217-firearm-followup` (draft PR #320, now with v0.0.219 merged in). What was measured and what was not is in each section. Not
 merged, not released.
 
 | Repair | Commits | State |
@@ -12,7 +12,7 @@ merged, not released.
 | 4. Ordnance damage in the combat log | `a635e7818` | Confirmed in the game |
 | 5. Weapon Focus Plus labels | `d5fdd07ce`, `136ccf3ba` | Confirmed in the game |
 | 6. Stored pistol beside the inventory character | `5c1660315` | Confirmed in the game |
-| 7. Snap Shot with firearms | `2bcb442b1`, `d87f1cdd6`, `e55a45e59`, `ba85644d2` | Confirmed in the game, with the limits below |
+| 7. Snap Shot with firearms | `2bcb442b1`, `d87f1cdd6`, `e55a45e59`, `ba85644d2`, `a532bade1` | Confirmed in the game, with the limits below |
 | 8. Dashed line that stays | `d8eb8b3cf`, `be9aab705`, `136ccf3ba` | Confirmed in the game |
 | 9. Ring of Circumstances with ordnance | `30943a008` | Confirmed in the game |
 
@@ -20,15 +20,23 @@ The message of `d8eb8b3cf` names only Point-Blank Master. It also holds repairs 
 is in `CotwFirearmSnapShot.cs` and `ReactionReloadPolicy.cs`, with small additions in `LightningReloadRuntime.cs` and
 `GunChemistRuntime.cs`, so it can be taken out on its own.
 
-v0.0.219 was released during this work. The branch still starts from v0.0.218 and was tested on it. A trial merge with v0.0.219
-conflicts only in `CHANGELOG.md`. That merge was built as a local trial and ran the ring's cases (section 9). The other eight
-repairs were not run on it.
+v0.0.219 was released during this work and is merged into the branch. Only `CHANGELOG.md` conflicted: its 0.0.219 entry is unchanged, and
+everything pending is under one Unreleased heading. On that base, as `followup-8`, repairs 3, 7 and 9 and the turn-based and two-opponent
+cases were run. Repairs 2, 4, 5, 6 and 8 were last run on v0.0.218; their own code did not change.
+
+**Follow-up to the review of 26 December.** Howie's review found two things:
+
+1. *Snap Shot could provoke for a reload that it then gave up.* The mod compared the cartridge choice only when it loaded. Reproduced on
+   `followup-7` (`040710Z`), repaired in `a532bade1`, and run again on `followup-8` (`041758Z`). Section 7 has the numbers.
+2. *The Extra Discovery test refused the new Toxicant / Gun Chemist.* A fault of the test, not of the mod. The combination is now a positive case
+   (section 3).
 
 ## What was tested
 
 | Package | Commit | Contents | Package SHA-256 | Mod DLL SHA-256 |
 | --- | --- | --- | --- | --- |
-| **`followup-7`** | `ba3e3a259` | all nine repairs, the current mod code | `a62f4a3657b1dc7c12dee4e4b2f50fc451f00fb12602af4c26104d84262b1f2c` | `37c455e2e8d0cb7465e95013507580234b2dc7bbe1c7e148541732e2d76d9991` |
+| **`followup-8`** | `a532bade1` | all nine repairs with v0.0.219, the current mod code | `0233648bc0152fd0050401471773c6126c943c2e21c76b1034ee12f1c9774e29` | `865d772a28407433c35c08834b2f83aec1f590102b201505cb16df15003e31ac` |
+| `followup-7` | `ba3e3a259` | all nine repairs on v0.0.218, before `a532bade1` | `a62f4a3657b1dc7c12dee4e4b2f50fc451f00fb12602af4c26104d84262b1f2c` | `37c455e2e8d0cb7465e95013507580234b2dc7bbe1c7e148541732e2d76d9991` |
 | `followup-6` | `dd2dd32eb` | all nine repairs, before `ba85644d2` | `62603f33bdeb9f0eb4c6f3c66a14fbbb4a507768515025bcc414cf10f77d9e70` | `25d32aa3185b9d3f1f5cd71273f29d91c2f3265ab47ed46eed9909c8e7fec600` |
 | `followup-5` | `3439df831` | the first eight repairs | `ef34053e5565dfe5b3871f0b60a0eecbe306b0a521454823674ed5cec651218a` | `73d0eedf987aa726c0114b08f13af18868149cc8bbb5793da5eddc103e8c6501` |
 | `followup-baseline` | `57ab042b6` | v0.0.218, before any repair | `c6a3275ca52fe3fbd24bf983ea0f63c995f6df41eb645601199b32d7161e963b` | `ec9fd0e9beb798f30bf7ee28661dd54f7ccce9badd7461ea8f27db31afe09d02` |
@@ -36,13 +44,13 @@ repairs were not run on it.
 
 The ring repair is the only mod change between `followup-5` and `followup-6`. Between `followup-6` and `followup-7` there are two, both in
 `ba85644d2`: an enemy that only drops out of sight no longer draws a firearm's Snap Shot, and Extra Discovery needs Tweak or Treat switched on
-and unchanged in identity. Earlier candidates appear in the run records.
+and unchanged in identity. `followup-8` adds v0.0.219 and `a532bade1`. Earlier candidates appear in the run records.
 
-- Offline tests: 3531 are registered. The complete run on commit `6e4f8cd2f` selected 3527: 3526 passed and one does not apply to this
+- Offline tests before v0.0.219 was merged: 3531 were registered. The complete run on commit `6e4f8cd2f` selected 3527: 3526 passed and one does not apply to this
   machine; the other 4 are selected only by name. It took 80 s. After that commit the mod code changed only in `ba85644d2`, whose
   84 Gun Chemist tests passed. The next complete run, on `483b8743c`, failed one test outside that filter: it still looked for the
-  Snap Shot code in its form before `ba85644d2`. The test was brought up to date; the mod code was not changed. The complete run
-  is repeated on the reviewed commit; its result is in the review record. The repository checks
+  Snap Shot code in its form before `ba85644d2`. The test was brought up to date; the mod code was not changed. With v0.0.219
+  and the cartridge repair the complete run passed; 3538 are registered. It is repeated on the reviewed commit; its result is in the review record. The repository checks
   were not run.
 - Every session in the table ran on DATA, in the disposable game copy: Kingmaker 2.1.7b, Unity Mod Manager 0.32.4.
 - Optional mods: Call of the Wild 1.14.4c-2.1, Favored Class 1.3.1, Tweak or Treat 1.1.0, Races Unleashed 1.0.11, and Arms and
@@ -85,6 +93,18 @@ The next runs were made after 8 p.m. local time, so their names begin with `2026
 | `013511Z` lines | `followup-7` | 8: the line states; 1 and 4 again | pass | 87 + 146 + 210 |
 | `014257Z` snap bounds | `followup-7` | 7: 38 cases, among them an enemy out of sight and a lost right to fire; Gun Chemist; provider checks | pass | 251 + 159 |
 | `022014Z` layouts | `followup-7` | 6 and 8, the same steps as `010137Z`; 6 again after a fresh load | pass | 108 + 268 + 110 |
+
+Runs for the follow-up to the review, on DATA like the others:
+
+| Run | Package | Covers | Result | Seconds |
+| --- | --- | --- | --- | --- |
+| `040710Z` cartridge switch | `followup-7` | 7: other cartridges chosen, before that repair | failed as expected in four cases, and on one mistake in the test | 149 |
+| `041758Z` cartridge switch | `followup-8` | the same nine cases | pass | 145 |
+| `042045Z` Toxicant / Gun Chemist | `followup-8` | nothing: Tweak or Treat did not load, because the recipe left out Races Unleashed | failed | 107 + 109 |
+| `042458Z` Toxicant / Gun Chemist | `followup-8` | 3 and 9 with Call of the Wild, Favored Class and Tweak or Treat; save and fresh load | pass | 119 + 125 + 231 |
+| `043314Z` snap bounds | `followup-8` | 7: 38 cases; Gun Chemist, now with a switch before an infused reload; provider checks | pass | 252 + 166 |
+| `044043Z` turn-based | `followup-8` | 7 turn-based: a free reload, a loaded pistol, an empty one that must not react, a sword | pass | 154 |
+| `044338Z` reactions | `followup-8` | 1 and 7 in real time and turn-based, two opponents with the feat | pass | 326 |
 
 **A failure that is not explained.** With the reported line and the line states in one launch, the character of the second scene does not walk after
 the test has ended that fight by force. Its order, its path and its wish to move are there, and the game is neither paused nor waiting. The build
@@ -143,11 +163,15 @@ are removed. Each session put back the game copy, the settings and the owner's f
   load.
 - **Only with Tweak or Treat switched on.** If that mod is missing or switched off, or its feat has another identity, both lists stay as they are.
   The three states were run on copies of the lists in the running game, and the offer itself with the mod switched on.
+- **Toxicant / Gun Chemist (v0.0.219):** the combined row exists once and holds both members. At levels 2 to 12 its two lists agree in the same way, a
+  discovery is not offered twice, and the native bombs are left out. Force was taken through Extra Discovery in a general feat slot at level 9. After
+  a save and a fresh start it was delivered once. Toxicant alone, an ordinary Alchemist and every other archetype are offered none.
 - **Remaining:** none known.
 
 ## 4. Ordnance damage in the combat log
 
-- **Baseline:** reproduced: `7d4 = 27`. The damage was right and the formula left out the bonus.
+- **Baseline:** reproduced: `7d4 = 29` for 19 on the dice and +10 (`164736Z`). The first run showed `7d4 = 27` (`073143Z`, its second launch;
+  the record here holds only its verdict). The damage was right and the formula left out the bonus.
 - **Change:** the log shows the whole formula, for example `7d4+10 = 29 Force`. Damage is unchanged.
 - **In the game,** with dice fixed in advance: 19 on the dice and +10 gave one line of 29, and the Explosion Ring its own 12. Also
   a zero and a negative bonus, resistance, immunity, a critical hit, holy damage against a neutral target, splash, a lent
@@ -199,6 +223,18 @@ are removed. Each session put back the game copy, the settings and the owner's f
   reloading changed, the shooter stunned, the feat lost, the enemy gone or dead: before the reaction starts, while the
   reload's own attacks are pending, and right after the reload. No shot, no second reload. When the interruption came after
   the reaction had started, its opportunity was spent.
+- **In the game, other cartridges chosen:** paper changed for flares, both in stock and each a free reload by itself, with an enemy that answers every step.
+  An empty gun is now only handled while the first choice stands; a round already loaded is still fired. Nothing was paid: no cartridge,
+  flare, infusion or Lightning Reload, no action, no shot and no command left over.
+
+  | Changed | Enemy attacks before | Enemy attacks now |
+  | --- | --- | --- |
+  | after the reaction is ordered, one pistol | 1 | 0 |
+  | the same, two pistols and a free holster | 2 | 0 |
+  | two pistols, while the holster is being answered | 2 | 1 |
+  | after it is ordered, loose powder with Lightning Reload | 1 | 0 |
+  | not changed, two pistols: one reload, one shot | 2 | 2 |
+
 - **In the game, Gun Chemist:** the reaction's reload pays for an infusion as every automatic reload does, and an infused shot is
   still one a round.
 - **In the game, an enemy that only drops out of sight:** the game treats this as leaving. A firearm holds its shot, because the enemy has not moved, and keeps its
@@ -253,10 +289,12 @@ are removed. Each session put back the game copy, the settings and the owner's f
   18. Lent to someone whose own ring is on, it still has its creator's DC, 19 or 18.
 - **In the game:** infused at 29 with the ring and the bomb gear on, by a creator with Intelligence 30. After a save and a fresh start, force,
   exploding and lent rounds were still 29.
-- **With v0.0.219:** every row of the table, the splash and the later switches gave the same numbers for a Toxicant who is also a Gun Chemist. The repair does
+- **With v0.0.219** (`214607Z`, and `042458Z` with all three mods): every row of the table, the splash and the later switches gave the same numbers for a Toxicant who is also a Gun Chemist. The repair does
   not touch the Toxicant's toxin. The toxin's own DC was not measured.
 - **Using the ring:** an option can only be switched on while the ring has its daily use, and a ring that was just added has none until
   the next rest. That is the ring's own rule.
+- **Toxicant / Gun Chemist, saved and loaded:** at level 12 with Intelligence 18 the target rolled against 20 with the option off and 21 with it on. The toxin
+  pool stayed at 5. Using the toxin then took one of its own uses and none of the ordnance.
 - **Remaining:** the saves that deliver poison or other riders were not each measured. They read the same stored DC.
 - **Not included:** two other effects of the game are built the same way: the buffs `TrueMagusDCEffectBuff` (+2) and `RodOfFiredVengenceBuff`
   (+3). By the game's code they raise bombs too. Ordnance does not read them.
@@ -288,14 +326,14 @@ are removed. Each session put back the game copy, the settings and the owner's f
 > **Feats:** Point-Blank Master can be taken with Weapon Specialization in a pistol, musket or blunderbuss. The shot stops provoking; reloading
 > still does. Weapon Focus with a firearm now counts for Ranged Study and Snap Shot. On your question about loaded and unloaded
 > guns: a loaded gun threatens. An empty one threatens only if automatic reloading is on and that reload is free for you. If the
-> reload provokes, the enemy goes first.
+> reload provokes, the enemy goes first. If you switch cartridges before the gun is loaded, the shot is called off.
 >
-> **Gun Chemist:** Extra Discovery lists the ordnance discoveries at their usual levels, and the combat log shows the whole
+> **Gun Chemist:** The Extra Discovery feat from Tweak or Treat lists the ordnance discoveries at their usual levels, and the combat log shows the whole
 > formula, such as 7d4+10 = 29.
 >
-> **Display:** firearms no longer say "Crossbows" with Weapon Focus Plus, and the eastern weapons show their group. Stored pistols no longer float beside
-> the inventory character. For the dashed line we found one cause: pointing an empty gun at an enemy with automatic reloading
-> on. If you still see the line after the update, please tell us what you were targeting and whether the gun was empty.
+> **Display:** firearms no longer say "Crossbows" with Weapon Focus Plus, and the eastern weapons show their group. A pistol in a weapon set that is not selected no longer floats beside
+> the character in the inventory. For the dashed line we reproduced one cause: aiming an empty gun at an enemy with automatic reloading
+> on. We don't know whether that is what you ran into. If you still see the line after the update, please tell us what you were targeting and whether the gun was empty.
 >
 > **Ring of Circumstances:** its Spell DC option now raises the save DC of infused rounds by 1, as it does for bombs. The option has
 > to be on when you infuse the round; switching it later changes the next round, not the loaded one.
