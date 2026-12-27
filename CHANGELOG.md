@@ -10,6 +10,8 @@
 - With Weapon Focus Plus, firearms are no longer labelled as crossbows, and katana, wakizashi, nodachi and elven branched spear show their group.
 - A pistol stored in another weapon set no longer floats beside the character in the inventory.
 - Pointing an empty firearm at an enemy with automatic reloading no longer leaves an upright dashed line on the character.
+- Escape Grapple: with Kingmaker Mounted Combat 0.2.30, 0.3.0 and 0.3.1, a ridden mount held by Black Tentacles tries to escape with its own standard action again. Only 0.2.23 and 0.2.22 were recognized before.
+- Black Tentacles: a rider held by the tentacles is no longer carried off by a free mount. The pair stays in place until both are free, as the Escape Grapple tooltip says. The mount can still attack where it stands, and a move that is refused in turns costs nothing and does not cancel an attack or escape you have ordered.
 
 ## 0.0.219 - Toxicant / Gun Chemist
 

@@ -5,7 +5,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 {
     internal enum TentacleEscapeMethod { CombatManeuver, Mobility }
 
-    // Both release diagnostics report assembly version 0.1.0.0. Private hooks require
+    // Every release diagnostic reports assembly version 0.1.0.0. Private hooks require
     // the loaded module identity and the matching bytes at the loader's assembly path.
     internal static class TentacleMountedBuild
     {
@@ -17,6 +17,15 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             if (module == new System.Guid("7448bb59-0547-44f0-97bd-6337f4724192") &&
                 sha256 == "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4")
                 return "0.2.23";
+            if (module == new System.Guid("c1f75a6e-4e34-4aa9-a70d-d6dd57594118") &&
+                sha256 == "0476006a9c70ab555278b880af0057006f323c151d94b13a71d53fe16d966483")
+                return "0.2.30";
+            if (module == new System.Guid("ae5b981a-883e-459e-ab72-0dedb5e0dc8f") &&
+                sha256 == "8b6c505bce3328aa8aef927f3d3330b34a5a0f528727d2447811784c19d401eb")
+                return "0.3.0";
+            if (module == new System.Guid("7b8bf518-9cc0-43b3-b0a3-401e90d6895d") &&
+                sha256 == "a5d97f37ae1a6a54e6be0ddfc9d65a162e6ab7ea9ff28bd1ee8fc90f45e1bc62")
+                return "0.3.1";
             return null;
         }
     }
@@ -42,6 +51,19 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             if (!turns) return Turn == null && Participant == null;
             return turn != null && participant != null && ReferenceEquals(turn, Turn) &&
                 ReferenceEquals(participant, Participant) && sequence == _sequence;
+        }
+    }
+
+    /// <summary>A pair in the saddle travels as one: it stays while a field holds either of the two.</summary>
+    internal static class TentaclePairTravel
+    {
+        /// <summary>
+        /// Whether a turn-based ground order can be refused with nothing cancelled. Only for this pair, only when a hold is the
+        /// reason, and only if Mounted Combat itself is about to refuse. A fallen mount may still stand up.
+        /// </summary>
+        internal static bool RefusedBeforeCancel(bool pairedTurns, bool exactPair, bool mountHeld, bool riderHeld, System.Func<bool> mayMove)
+        {
+            return pairedTurns && exactPair && (mountHeld || riderHeld) && !mayMove();
         }
     }
 

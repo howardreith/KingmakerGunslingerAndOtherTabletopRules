@@ -1,0 +1,346 @@
+{
+ "run": "20261226T221440Z",
+ "session": "black-tentacles-mounted-held",
+ "machine": "DATA, disposable game copy",
+ "package": {
+  "version": "0.0.219",
+  "producerCommit": "0ae830a8d4072777dca8643ebdd1ba7f57fe5edb",
+  "packageSha256": "022225ecf46f8b1efc3db3dc980a97dcec30e2241b8c9c9750b7943d40bd9d07",
+  "dllSha256": "96e80d868f783b78c4901fb248a28733e23f2282c478a4e42eb4effd37fcc046"
+ },
+ "loader": "umm-0.31.1",
+ "mods": {
+  "KingmakerMountedCombat": {
+   "version": "0.3.1",
+   "dllSha256": "a5d97f37ae1a6a54e6be0ddfc9d65a162e6ab7ea9ff28bd1ee8fc90f45e1bc62"
+  },
+  "KingmakerGunslinger": {
+   "version": null,
+   "dllSha256": "96e80d868f783b78c4901fb248a28733e23f2282c478a4e42eb4effd37fcc046"
+  },
+  "KmgLoaderCompatHarness": {
+   "version": null,
+   "dllSha256": "b5cc94c2c6395d2894d5e202fcef4c3f81a41b75cd601463f24d35377a8fc693"
+  }
+ },
+ "result": "fail",
+ "restoration": {
+  "transactionSucceeded": true,
+  "gameSettingsRestored": true,
+  "gameSettings": "verified",
+  "ownerSaveFiles": 95,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-black-tentacles-mounted-held",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 76,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1",
+     "[black-tentacles][initialize.complete] x1",
+     "[black-tentacles][mounted.ready] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0",
+     "[encounter.failed] x0",
+     "[view.failed] x0",
+     "[view.edge-failed] x0",
+     "[dismissal.unsteered] x0",
+     "[mounted.unavailable] x0",
+     "[mounted.travel-failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[black-tentacles-mounted-held](blackTentaclesCombat): System.NullReferenceException: Object reference not set to an instance of an object"
+   ],
+   "steps": [
+    {
+     "step": "black-tentacles-mounted-held",
+     "status": "Failed",
+     "failure": "System.NullReferenceException: Object reference not set to an instance of an object"
+    }
+   ],
+   "savesIsolationRestored": true,
+   "measured": {
+    "black-tentacles-mounted-held": {
+     "trace": [],
+     "ground": {
+      "openRays": 16,
+      "bystandersInReach": 3,
+      "distanceFromAnchor": 12.5
+     },
+     "ids": {
+      "caster": "e2d13889-7f24-49c2-b460-ea4047eb6518",
+      "ally": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "hostile": null
+     },
+     "mounted": {
+      "states": [],
+      "orders": [],
+      "mvid": "7b8bf518-9cc0-43b3-b0a3-401e90d6895d",
+      "adapter": true
+     },
+     "findings": [],
+     "endedBecause": "System.NullReferenceException: Object reference not set to an instance of an object",
+     "turnBasedCombat": false
+    }
+   }
+  },
+  {
+   "label": "02-black-tentacles-mounted-held-attack",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 75,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1",
+     "[black-tentacles][initialize.complete] x1",
+     "[black-tentacles][mounted.ready] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0",
+     "[encounter.failed] x0",
+     "[view.failed] x0",
+     "[view.edge-failed] x0",
+     "[dismissal.unsteered] x0",
+     "[mounted.unavailable] x0",
+     "[mounted.travel-failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[black-tentacles-mounted-held-attack](blackTentaclesCombat): System.NullReferenceException: Object reference not set to an instance of an object"
+   ],
+   "steps": [
+    {
+     "step": "black-tentacles-mounted-held-attack",
+     "status": "Failed",
+     "failure": "System.NullReferenceException: Object reference not set to an instance of an object"
+    }
+   ],
+   "savesIsolationRestored": true,
+   "measured": {
+    "black-tentacles-mounted-held-attack": {
+     "trace": [],
+     "ground": {
+      "openRays": 16,
+      "bystandersInReach": 3,
+      "distanceFromAnchor": 12.5
+     },
+     "ids": {
+      "caster": "0e1c8b69-5b8f-44fd-a2ce-d1fcb3529716",
+      "ally": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "hostile": null
+     },
+     "mounted": {
+      "states": [],
+      "orders": [],
+      "mvid": "7b8bf518-9cc0-43b3-b0a3-401e90d6895d",
+      "adapter": true
+     },
+     "findings": [],
+     "endedBecause": "System.NullReferenceException: Object reference not set to an instance of an object",
+     "turnBasedCombat": false
+    }
+   }
+  },
+  {
+   "label": "03-black-tentacles-mounted-arrival",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 75,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1",
+     "[black-tentacles][initialize.complete] x1",
+     "[black-tentacles][mounted.ready] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0",
+     "[encounter.failed] x0",
+     "[view.failed] x0",
+     "[view.edge-failed] x0",
+     "[dismissal.unsteered] x0",
+     "[mounted.unavailable] x0",
+     "[mounted.travel-failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[black-tentacles-mounted-arrival](blackTentaclesCombat): System.NullReferenceException: Object reference not set to an instance of an object"
+   ],
+   "steps": [
+    {
+     "step": "black-tentacles-mounted-arrival",
+     "status": "Failed",
+     "failure": "System.NullReferenceException: Object reference not set to an instance of an object"
+    }
+   ],
+   "savesIsolationRestored": true,
+   "measured": {
+    "black-tentacles-mounted-arrival": {
+     "trace": [],
+     "ground": {
+      "openRays": 16,
+      "bystandersInReach": 3,
+      "distanceFromAnchor": 12.5
+     },
+     "ids": {
+      "caster": "46f88236-95c9-4b7a-ab80-2eac8405a26f",
+      "ally": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "hostile": null
+     },
+     "mounted": {
+      "states": [],
+      "orders": [],
+      "mvid": "7b8bf518-9cc0-43b3-b0a3-401e90d6895d",
+      "adapter": true
+     },
+     "findings": [],
+     "endedBecause": "System.NullReferenceException: Object reference not set to an instance of an object",
+     "turnBasedCombat": false
+    }
+   }
+  },
+  {
+   "label": "04-black-tentacles-mounted-held-real",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 76,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1",
+     "[black-tentacles][initialize.complete] x1",
+     "[black-tentacles][mounted.ready] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0",
+     "[encounter.failed] x0",
+     "[view.failed] x0",
+     "[view.edge-failed] x0",
+     "[dismissal.unsteered] x0",
+     "[mounted.unavailable] x0",
+     "[mounted.travel-failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[black-tentacles-mounted-held-real](blackTentaclesCombat): System.NullReferenceException: Object reference not set to an instance of an object"
+   ],
+   "steps": [
+    {
+     "step": "black-tentacles-mounted-held-real",
+     "status": "Failed",
+     "failure": "System.NullReferenceException: Object reference not set to an instance of an object"
+    }
+   ],
+   "savesIsolationRestored": true,
+   "measured": {
+    "black-tentacles-mounted-held-real": {
+     "trace": [],
+     "ground": {
+      "openRays": 16,
+      "bystandersInReach": 3,
+      "distanceFromAnchor": 12.5
+     },
+     "ids": {
+      "caster": "968b1aa7-5539-4f79-85a9-0bab321b2021",
+      "ally": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "hostile": null
+     },
+     "mounted": {
+      "states": [],
+      "orders": [],
+      "mvid": "7b8bf518-9cc0-43b3-b0a3-401e90d6895d",
+      "adapter": true
+     },
+     "findings": [],
+     "endedBecause": "System.NullReferenceException: Object reference not set to an instance of an object",
+     "turnBasedCombat": false
+    }
+   }
+  },
+  {
+   "label": "05-black-tentacles-mounted-held-approach",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 75,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1",
+     "[black-tentacles][initialize.complete] x1",
+     "[black-tentacles][mounted.ready] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0",
+     "[encounter.failed] x0",
+     "[view.failed] x0",
+     "[view.edge-failed] x0",
+     "[dismissal.unsteered] x0",
+     "[mounted.unavailable] x0",
+     "[mounted.travel-failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[black-tentacles-mounted-held-approach](blackTentaclesCombat): System.NullReferenceException: Object reference not set to an instance of an object"
+   ],
+   "steps": [
+    {
+     "step": "black-tentacles-mounted-held-approach",
+     "status": "Failed",
+     "failure": "System.NullReferenceException: Object reference not set to an instance of an object"
+    }
+   ],
+   "savesIsolationRestored": true,
+   "measured": {
+    "black-tentacles-mounted-held-approach": {
+     "trace": [],
+     "ground": {
+      "openRays": 16,
+      "bystandersInReach": 3,
+      "distanceFromAnchor": 12.5
+     },
+     "ids": {
+      "caster": "d2241b92-2598-4bd9-89ff-64f4bd8671e5",
+      "ally": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "hostile": null
+     },
+     "mounted": {
+      "states": [],
+      "orders": [],
+      "mvid": "7b8bf518-9cc0-43b3-b0a3-401e90d6895d",
+      "adapter": true
+     },
+     "findings": [],
+     "endedBecause": "System.NullReferenceException: Object reference not set to an instance of an object",
+     "turnBasedCombat": false
+    }
+   }
+  }
+ ],
+ "harness": {
+  "commit": "5b9723a84bbd05ccef84777f3940a7d7fc0acef2",
+  "dllSha256": "b5cc94c2c6395d2894d5e202fcef4c3f81a41b75cd601463f24d35377a8fc693"
+ }
+}

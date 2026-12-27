@@ -1,0 +1,29 @@
+<!-- agent-review:v1 enrollment=kmg-codex-black-tentacles-mounted-0230-20261226151449-1540 key=r02-dispositions-d0f265a258 part=1/1 sha256=d0f265a25831a4e87238eb96a4fdfb6ff230e5c1abea4f437b1217386909b9b6 -->
+### Claude — finding dispositions — round 2
+
+Candidate after corrections: `1c6ecf38a9060c4d24b8084c78f109cb822983f6`
+
+- **R1-F3** — `fixed` — commits: `4a8e862561`, `65c09096aa`
+  Every attempt now starts from one remembered place. Between attempts the old field ends, the last orders end, everybody is set back to the same position and direction, a new paired activation begins and a new field makes a new grip; only then is the order given. Untouched() requires all of it before each order: position and direction of the horse and position of the enemy against the remembered ones, live rider grip, free horse, no orders, nothing spent, and it records which of the two reaches the enemy; SameRoute() requires equal start and goal for the 2 m attempts, the missed-field walk included. No budget is written. Both builds were run with this one observer (4cf2426b...): old build 20261227T002357Z, repaired build 20261227T003618Z. In both, all orders start 0.000 m from the remembered place. On the old build attackThenHelper carries the held pair 2.000 m away; the next attempt, attackThenClick, starts at the remembered place again with both in reach of the enemy and strikes in place, and releasedEdge starts with nothing spent and arrives after 7.2 m. Clicks the game ignores are recorded apart (ignored, clicked): heldMountSelected and attackThenClick are ignored on both builds and are no longer rows of the comparison; heldClick is dispatched on both, 2.000 m against 0.000 m. The invalid controls of 225243Z are classified in the acceptance notes, as is a first pair of runs (235817Z, 001043Z) in which only the direction of the horse was not restored.
+- **R2-F1** — `fixed` — commits: `1c6ecf38a9`
+  The table is replaced by the matched pair of runs and gives only distances between the grip and its end (horseFarthestInTheGrip). The old 4.527 m is explained as 3.805 m in the grip and the rest after the release. In the new old-build run the rider stayed held for the whole watched approach of 4.492 m. The two ignored clicks are described as ignored on both builds, apart from the direct call that the game takes. The claim about spoilt copies names the five walks that were asked, with their counts (15, 15, 17, 15, 16), and the ones that were not. The PR text has the same numbers.
+- **R2-F2** — `fixed` — commits: `4a8e862561`
+  Done although optional. The allowance is read from the movement context at the click (atClick, otherwise the input), and a further spoilt copy, longerThanAStep, leaves the earlier ordinary allowance ample and makes only the effective step allowance too short. It is rejected in both runs; the free step therefore has 17 copies.
+
+**Validation (developer-reported):**
+
+| Command | Required | Result | Duration | Scope and limits |
+|---|---|---|---|---|
+| python C:/Dev/agent-review/agent_review.py verify --enrollment kmg-codex-black-tentacles-mounted-0230-20261226151449-1540 --gate focused -- -Filter black-tentacles | yes | pass | 5.7 s | 18 tests. Production compilation and the related domain tests on the candidate. Not native qualification. |
+| scripts/compatibility/loader-compat/Test-LoaderCompatSafety.ps1 -ListChecks | yes | pass | see receipt | Receipt in evidence/black-tentacles-mounted/safety-receipt.txt. |
+| scripts/compatibility/loader-compat/Test-MountedContract.ps1 -ProductDll <DLL of bt-fix-322> | yes | pass | see receipt | All five releases, offline. 0.3.0 was never run in a game. |
+| scripts/Build-Local.ps1 -DevelopmentPurpose bt-fix-322 (12c37dea8) | yes | pass | about 6 min | Package ddf735706796..., DLL 932f6c473e6d..., strict package validation. Later commits change only the observer, records and notes. Never a release. |
+| Invoke-LoaderCompatSession.ps1, UMM 0.31.1, Mounted Combat 0.3.1, session black-tentacles-mounted-held (run 20261227T003618Z) | yes | pass | 165+201+119+99+134 s | The decisive run on the repaired build, observer 16b179ba2. |
+| Invoke-LoaderCompatSession.ps1, UMM 0.31.1, Mounted Combat 0.3.1, session black-tentacles-mounted-held (run 20261227T002357Z) on the OLD build 0ae830a8d407 | no | fail | 161+211+120+98+130 s | The reproduction with the same observer. It is meant to fail and does; arrival passes. |
+| Invoke-LoaderCompatSession.ps1, UMM 0.31.1, Mounted Combat 0.3.1, session black-tentacles-mounted-held (run 20261226T235817Z (old build) and 20261227T001043Z), first matched pair | no | fail | about 12 min each | Failed in the attack launch on the observer: the direction of the horse was not restored. Every hold of the repaired build was 0.000 m. |
+| Invoke-LoaderCompatSession.ps1, UMM 0.31.1, Mounted Combat 0.3.1, session black-tentacles-mounted-edges (run 20261226T231550Z) | yes | pass | 112+92+90 s | Delayed case to arrival, spent action, mode switch with a second pair. |
+| Invoke-LoaderCompatSession.ps1, UMM 0.31.1, Mounted Combat 0.3.1, session black-tentacles-mounted-controls (run 20261226T220927Z) | yes | pass | 113+93+83 s | Both held with both release orders, rider only, unmounted companion. |
+| Invoke-LoaderCompatSession.ps1, UMM 0.31.1, Mounted Combat 0.3.1, session black-tentacles-mounted, -ordinary and -real (run 20261226T222644Z, 232109Z, 223109Z) | yes | pass | 117 / 96 / 112 s | Queued walk through failure and retry; free riding in turns; real-time attacks and Auto choice. |
+| Six runs that failed on the observer alone, kept as records | no | fail | see records | 20261226T212459Z, 215803Z, 221440Z, 222122Z, 222905Z, 230412Z; reasons in the acceptance notes. No held pair moved on the repaired build in any of them. |
+
+_Model-generated developer response (Claude), posted by the agent-review controller through the owner's GitHub account; not a human review._
