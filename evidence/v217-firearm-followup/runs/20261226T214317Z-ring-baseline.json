@@ -1,0 +1,2330 @@
+{
+ "run": "20261226T214317Z",
+ "session": "firearm-followup-ring-baseline",
+ "machine": "DATA, disposable game copy",
+ "package": {
+  "version": "0.0.218",
+  "producerCommit": "57ab042b63819c31710f8c183d2f06658909d005",
+  "packageSha256": "c6a3275ca52fe3fbd24bf983ea0f63c995f6df41eb645601199b32d7161e963b",
+  "dllSha256": "ec9fd0e9beb798f30bf7ee28661dd54f7ccce9badd7461ea8f27db31afe09d02"
+ },
+ "loader": "umm-0.32.4",
+ "mods": {
+  "KingmakerGunslinger": {
+   "version": null,
+   "dllSha256": "ec9fd0e9beb798f30bf7ee28661dd54f7ccce9badd7461ea8f27db31afe09d02"
+  },
+  "KmgLoaderCompatHarness": {
+   "version": null,
+   "dllSha256": "e77f08d82795fd1e33218b34d8d569b4eaea1b238f65f4f691b6af8d3f5f5d69"
+  }
+ },
+ "result": "pass",
+ "restoration": {
+  "transactionSucceeded": true,
+  "gameSettingsRestored": true,
+  "gameSettings": "verified",
+  "ownerSaveFiles": 95,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-ring",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 147,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0",
+     "TypeInitializationException x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpRing",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true,
+   "measured": {
+    "followUpRing": {
+     "script": "followUpRing",
+     "mechanism": {
+      "item": "RingOfCircumstancesItem",
+      "option": "RingOfCircumstancesSpellDCAbility",
+      "buff": "RingOfCircumstancesSpellDCBuff",
+      "optionBuff": "RingOfCircumstancesSpellDCBuff",
+      "components": [
+       "IncreaseSpellSchoolDC:None+1"
+      ]
+     },
+     "chemistArchetype": "KMG_GunChemist_Archetype",
+     "cases": {
+      "no-ring": {
+       "gunChemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": []
+       },
+       "alchemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": []
+       },
+       "expected": 18,
+       "mode": "Default",
+       "bombParameters": 18,
+       "bombSaves": [
+        18
+       ],
+       "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43234.583;minimumEnd=43246.583;expiry=43258.583",
+       "recordDc": 18,
+       "ordnanceSaves": [
+        18
+       ]
+      },
+      "ring-option-off": {
+       "gunChemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": []
+       },
+       "alchemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": []
+       },
+       "expected": 18,
+       "mode": "Default",
+       "bombParameters": 18,
+       "bombSaves": [
+        18
+       ],
+       "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43241.823;minimumEnd=43253.823;expiry=43265.823",
+       "recordDc": 18,
+       "ordnanceSaves": [
+        18
+       ]
+      },
+      "ring-armor-option": {
+       "gunChemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": [
+         "RingOfCircumstancesArmorClassAbility"
+        ]
+       },
+       "alchemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": [
+         "RingOfCircumstancesArmorClassAbility"
+        ]
+       },
+       "expected": 18,
+       "mode": "Default",
+       "bombParameters": 18,
+       "bombSaves": [
+        18
+       ],
+       "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43248.969;minimumEnd=43260.969;expiry=43272.969",
+       "recordDc": 18,
+       "ordnanceSaves": [
+        18
+       ]
+      },
+      "ring-dc": {
+       "gunChemist": {
+        "intelligence": 18,
+        "dcBuff": true,
+        "options": [
+         "RingOfCircumstancesSpellDCAbility"
+        ]
+       },
+       "alchemist": {
+        "intelligence": 18,
+        "dcBuff": true,
+        "options": [
+         "RingOfCircumstancesSpellDCAbility"
+        ]
+       },
+       "expected": 19,
+       "mode": "Default",
+       "bombParameters": 19,
+       "bombSaves": [
+        19
+       ],
+       "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43256.227;minimumEnd=43268.227;expiry=43280.227",
+       "recordDc": 18,
+       "ordnanceSaves": [
+        18
+       ]
+      },
+      "ring-dc-suppressed": {
+       "gunChemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": [
+         "RingOfCircumstancesSpellDCAbility"
+        ]
+       },
+       "alchemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": [
+         "RingOfCircumstancesSpellDCAbility"
+        ]
+       },
+       "expected": 18,
+       "mode": "Default",
+       "bombParameters": 18,
+       "bombSaves": [
+        18
+       ],
+       "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43263.462;minimumEnd=43275.462;expiry=43287.462",
+       "recordDc": 18,
+       "ordnanceSaves": [
+        18
+       ]
+      },
+      "bomb-gear": {
+       "gunChemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": []
+       },
+       "alchemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": []
+       },
+       "expected": 22,
+       "mode": "Default",
+       "bombParameters": 22,
+       "bombSaves": [
+        22
+       ],
+       "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=22;modifier=3;riders=0;applied=43270.763;minimumEnd=43282.763;expiry=43294.763;bombBonuses=dc+4,dice+0,direct+0",
+       "recordDc": 22,
+       "ordnanceSaves": [
+        22
+       ]
+      },
+      "bomb-gear+ring-dc": {
+       "gunChemist": {
+        "intelligence": 18,
+        "dcBuff": true,
+        "options": [
+         "RingOfCircumstancesSpellDCAbility"
+        ]
+       },
+       "alchemist": {
+        "intelligence": 18,
+        "dcBuff": true,
+        "options": [
+         "RingOfCircumstancesSpellDCAbility"
+        ]
+       },
+       "expected": 23,
+       "mode": "Default",
+       "bombParameters": 23,
+       "bombSaves": [
+        23
+       ],
+       "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=22;modifier=3;riders=0;applied=43277.943;minimumEnd=43289.943;expiry=43301.943;bombBonuses=dc+4,dice+0,direct+0",
+       "recordDc": 22,
+       "ordnanceSaves": [
+        22
+       ]
+      },
+      "ring-intelligence": {
+       "gunChemist": {
+        "intelligence": 20,
+        "dcBuff": false,
+        "options": [
+         "RingOfCircumstancesIntelligenceAbility"
+        ]
+       },
+       "alchemist": {
+        "intelligence": 20,
+        "dcBuff": false,
+        "options": [
+         "RingOfCircumstancesIntelligenceAbility"
+        ]
+       },
+       "expected": 19,
+       "mode": "Default",
+       "bombParameters": 19,
+       "bombSaves": [
+        19
+       ],
+       "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=5;dice=4d6;dc=19;modifier=3;riders=0;applied=43285.174;minimumEnd=43297.174;expiry=43315.174",
+       "recordDc": 19,
+       "ordnanceSaves": [
+        19
+       ]
+      },
+      "ring-intelligence+dc": {
+       "gunChemist": {
+        "intelligence": 20,
+        "dcBuff": true,
+        "options": [
+         "RingOfCircumstancesIntelligenceAbility",
+         "RingOfCircumstancesSpellDCAbility"
+        ]
+       },
+       "alchemist": {
+        "intelligence": 20,
+        "dcBuff": true,
+        "options": [
+         "RingOfCircumstancesIntelligenceAbility",
+         "RingOfCircumstancesSpellDCAbility"
+        ]
+       },
+       "expected": 20,
+       "mode": "Default",
+       "bombParameters": 20,
+       "bombSaves": [
+        20
+       ],
+       "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=5;dice=4d6;dc=19;modifier=3;riders=0;applied=43292.342;minimumEnd=43304.342;expiry=43322.342",
+       "recordDc": 19,
+       "ordnanceSaves": [
+        19
+       ]
+      },
+      "ring-taken-off": {
+       "gunChemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": []
+       },
+       "alchemist": {
+        "intelligence": 18,
+        "dcBuff": false,
+        "options": []
+       },
+       "expected": 18,
+       "mode": "Default",
+       "bombParameters": 18,
+       "bombSaves": [
+        18
+       ],
+       "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43299.575;minimumEnd=43311.575;expiry=43323.575",
+       "recordDc": 18,
+       "ordnanceSaves": [
+        18
+       ]
+      }
+     },
+     "shots": {
+      "no-ring": {
+       "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+       "targetId": "ef9592b2-715e-4f8e-bea0-78ecbdff1409",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43234.583;minimumEnd=43246.583;expiry=43258.583",
+        "remainingSeconds": 24,
+        "observedTicks": 432348990000,
+        "applied": 43234.583,
+        "expires": 43258.583,
+        "schema": 2,
+        "deadlineTicks": 432585830000,
+        "nativeDeadlines": [
+         432585830000
+        ],
+        "enchantments": [
+         "KMG_StateToken_LoadedNormal_LeadBall",
+         "KMG_GunChemist_Infusion@43258.6"
+        ],
+        "instanceHash": 90638848
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": 780243968,
+         "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+         "targetId": "ef9592b2-715e-4f8e-bea0-78ecbdff1409",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43234.583;minimumEnd=43246.583;expiry=43258.583",
+          "remainingSeconds": 24,
+          "observedTicks": 432348990000,
+          "applied": 43234.583,
+          "expires": 43258.583,
+          "schema": 2,
+          "deadlineTicks": 432585830000,
+          "nativeDeadlines": [
+           432585830000
+          ],
+          "enchantments": [
+           "KMG_StateToken_LoadedNormal_LeadBall",
+           "KMG_GunChemist_Infusion@43258.6"
+          ],
+          "instanceHash": 90638848
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 19,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;target=ef9592b2-715e-4f8e-bea0-78ecbdff1409;dice=4;bonus=4;rolled=11;total=15;applied=15;gear=0;conversion=force-bomb;damage=Force;alignment=Other;rider=prone;dispel=none",
+       "combatLog": "-unit name not set-'s alchemical ordnance from Pistol (Force Bomb) hits -unit name not set- for 15 force damage (4d4+4).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432383240000,
+        "enchantments": [],
+        "instanceHash": 90638848
+       }
+      },
+      "ring-option-off": {
+       "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+       "targetId": "f2be55dc-fd67-4873-8fdf-7e4c6d24d620",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43241.823;minimumEnd=43253.823;expiry=43265.823",
+        "remainingSeconds": 24,
+        "observedTicks": 432421260000,
+        "applied": 43241.823,
+        "expires": 43265.823,
+        "schema": 2,
+        "deadlineTicks": 432658230000,
+        "nativeDeadlines": [
+         432658230000
+        ],
+        "enchantments": [
+         "KMG_StateToken_LoadedNormal_LeadBall",
+         "KMG_GunChemist_Infusion@43265.8"
+        ],
+        "instanceHash": 90638848
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": -710559744,
+         "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+         "targetId": "f2be55dc-fd67-4873-8fdf-7e4c6d24d620",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43241.823;minimumEnd=43253.823;expiry=43265.823",
+          "remainingSeconds": 24,
+          "observedTicks": 432421260000,
+          "applied": 43241.823,
+          "expires": 43265.823,
+          "schema": 2,
+          "deadlineTicks": 432658230000,
+          "nativeDeadlines": [
+           432658230000
+          ],
+          "enchantments": [
+           "KMG_StateToken_LoadedNormal_LeadBall",
+           "KMG_GunChemist_Infusion@43265.8"
+          ],
+          "instanceHash": 90638848
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 19,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;target=f2be55dc-fd67-4873-8fdf-7e4c6d24d620;dice=4;bonus=4;rolled=12;total=16;applied=16;gear=0;conversion=force-bomb;damage=Force;alignment=Other;rider=prone;dispel=none",
+       "combatLog": "-unit name not set-'s alchemical ordnance from Pistol (Force Bomb) hits -unit name not set- for 16 force damage (4d4+4).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432455270000,
+        "enchantments": [],
+        "instanceHash": 90638848
+       }
+      },
+      "ring-armor-option": {
+       "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+       "targetId": "a3fbdcf2-109f-407f-9673-87c9b259cf4f",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43248.969;minimumEnd=43260.969;expiry=43272.969",
+        "remainingSeconds": 24,
+        "observedTicks": 432492970000,
+        "applied": 43248.969,
+        "expires": 43272.969,
+        "schema": 2,
+        "deadlineTicks": 432729690000,
+        "nativeDeadlines": [
+         432729690000
+        ],
+        "enchantments": [
+         "KMG_StateToken_LoadedNormal_LeadBall",
+         "KMG_GunChemist_Infusion@43273"
+        ],
+        "instanceHash": 90638848
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": -199791872,
+         "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+         "targetId": "a3fbdcf2-109f-407f-9673-87c9b259cf4f",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43248.969;minimumEnd=43260.969;expiry=43272.969",
+          "remainingSeconds": 24,
+          "observedTicks": 432492970000,
+          "applied": 43248.969,
+          "expires": 43272.969,
+          "schema": 2,
+          "deadlineTicks": 432729690000,
+          "nativeDeadlines": [
+           432729690000
+          ],
+          "enchantments": [
+           "KMG_StateToken_LoadedNormal_LeadBall",
+           "KMG_GunChemist_Infusion@43273"
+          ],
+          "instanceHash": 90638848
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 18,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;target=a3fbdcf2-109f-407f-9673-87c9b259cf4f;dice=4;bonus=4;rolled=9;total=13;applied=13;gear=0;conversion=force-bomb;damage=Force;alignment=Other;rider=saved;dispel=none",
+       "combatLog": "-unit name not set-'s alchemical ordnance from Pistol (Force Bomb) hits -unit name not set- for 13 force damage (4d4+4).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432527260000,
+        "enchantments": [],
+        "instanceHash": 90638848
+       }
+      },
+      "ring-dc": {
+       "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+       "targetId": "23b63c9e-72f5-4d21-b04e-a5ef5ea65fd5",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43256.227;minimumEnd=43268.227;expiry=43280.227",
+        "remainingSeconds": 24,
+        "observedTicks": 432565610000,
+        "applied": 43256.227,
+        "expires": 43280.227,
+        "schema": 2,
+        "deadlineTicks": 432802270000,
+        "nativeDeadlines": [
+         432802270000
+        ],
+        "enchantments": [
+         "KMG_StateToken_LoadedNormal_LeadBall",
+         "KMG_GunChemist_Infusion@43280.2"
+        ],
+        "instanceHash": 90638848
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": -307593216,
+         "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+         "targetId": "23b63c9e-72f5-4d21-b04e-a5ef5ea65fd5",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43256.227;minimumEnd=43268.227;expiry=43280.227",
+          "remainingSeconds": 24,
+          "observedTicks": 432565610000,
+          "applied": 43256.227,
+          "expires": 43280.227,
+          "schema": 2,
+          "deadlineTicks": 432802270000,
+          "nativeDeadlines": [
+           432802270000
+          ],
+          "enchantments": [
+           "KMG_StateToken_LoadedNormal_LeadBall",
+           "KMG_GunChemist_Infusion@43280.2"
+          ],
+          "instanceHash": 90638848
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 20,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;target=23b63c9e-72f5-4d21-b04e-a5ef5ea65fd5;dice=4;bonus=4;rolled=10;total=14;applied=14;gear=0;conversion=force-bomb;damage=Force;alignment=Other;rider=prone;dispel=none",
+       "combatLog": "-unit name not set-'s alchemical ordnance from Pistol (Force Bomb) hits -unit name not set- for 14 force damage (4d4+4).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432599590000,
+        "enchantments": [],
+        "instanceHash": 90638848
+       }
+      },
+      "ring-dc-suppressed": {
+       "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+       "targetId": "e6b145df-97f0-4d84-a854-1eeb06eb823b",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43263.462;minimumEnd=43275.462;expiry=43287.462",
+        "remainingSeconds": 24,
+        "observedTicks": 432637960000,
+        "applied": 43263.462,
+        "expires": 43287.462,
+        "schema": 2,
+        "deadlineTicks": 432874620000,
+        "nativeDeadlines": [
+         432874620000
+        ],
+        "enchantments": [
+         "KMG_StateToken_LoadedNormal_LeadBall",
+         "KMG_GunChemist_Infusion@43287.5"
+        ],
+        "instanceHash": 90638848
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": -1338100992,
+         "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+         "targetId": "e6b145df-97f0-4d84-a854-1eeb06eb823b",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43263.462;minimumEnd=43275.462;expiry=43287.462",
+          "remainingSeconds": 24,
+          "observedTicks": 432637960000,
+          "applied": 43263.462,
+          "expires": 43287.462,
+          "schema": 2,
+          "deadlineTicks": 432874620000,
+          "nativeDeadlines": [
+           432874620000
+          ],
+          "enchantments": [
+           "KMG_StateToken_LoadedNormal_LeadBall",
+           "KMG_GunChemist_Infusion@43287.5"
+          ],
+          "instanceHash": 90638848
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 13,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;target=e6b145df-97f0-4d84-a854-1eeb06eb823b;dice=4;bonus=4;rolled=7;total=11;applied=11;gear=0;conversion=force-bomb;damage=Force;alignment=Other;rider=prone;dispel=none",
+       "combatLog": "-unit name not set-'s alchemical ordnance from Pistol (Force Bomb) hits -unit name not set- for 11 force damage (4d4+4).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432671980000,
+        "enchantments": [],
+        "instanceHash": 90638848
+       }
+      },
+      "bomb-gear": {
+       "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+       "targetId": "69763cc2-5a44-42b3-85d9-4388d7f9317e",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=22;modifier=3;riders=0;applied=43270.763;minimumEnd=43282.763;expiry=43294.763;bombBonuses=dc+4,dice+0,direct+0",
+        "remainingSeconds": 24,
+        "observedTicks": 432710950000,
+        "applied": 43270.763,
+        "expires": 43294.763,
+        "schema": 3,
+        "deadlineTicks": 432947630000,
+        "nativeDeadlines": [
+         432947630000
+        ],
+        "enchantments": [
+         "KMG_StateToken_LoadedNormal_LeadBall",
+         "KMG_GunChemist_Infusion@43294.8"
+        ],
+        "instanceHash": 90638848
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": 248079872,
+         "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+         "targetId": "69763cc2-5a44-42b3-85d9-4388d7f9317e",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=22;modifier=3;riders=0;applied=43270.763;minimumEnd=43282.763;expiry=43294.763;bombBonuses=dc+4,dice+0,direct+0",
+          "remainingSeconds": 24,
+          "observedTicks": 432710950000,
+          "applied": 43270.763,
+          "expires": 43294.763,
+          "schema": 3,
+          "deadlineTicks": 432947630000,
+          "nativeDeadlines": [
+           432947630000
+          ],
+          "enchantments": [
+           "KMG_StateToken_LoadedNormal_LeadBall",
+           "KMG_GunChemist_Infusion@43294.8"
+          ],
+          "instanceHash": 90638848
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 22,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;target=69763cc2-5a44-42b3-85d9-4388d7f9317e;dice=4;bonus=4;rolled=10;total=14;applied=14;gear=0;conversion=force-bomb;damage=Force;alignment=Other;rider=prone;dispel=none",
+       "combatLog": "-unit name not set-'s alchemical ordnance from Pistol (Force Bomb) hits -unit name not set- for 14 force damage (4d4+4).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432745100000,
+        "enchantments": [],
+        "instanceHash": 90638848
+       }
+      },
+      "bomb-gear+ring-dc": {
+       "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+       "targetId": "dd384f9f-31d8-4181-88eb-2506b8ee9af9",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=22;modifier=3;riders=0;applied=43277.943;minimumEnd=43289.943;expiry=43301.943;bombBonuses=dc+4,dice+0,direct+0",
+        "remainingSeconds": 24,
+        "observedTicks": 432782740000,
+        "applied": 43277.943,
+        "expires": 43301.943,
+        "schema": 3,
+        "deadlineTicks": 433019430000,
+        "nativeDeadlines": [
+         433019430000
+        ],
+        "enchantments": [
+         "KMG_StateToken_LoadedNormal_LeadBall",
+         "KMG_GunChemist_Infusion@43301.9"
+        ],
+        "instanceHash": 90638848
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": -1376429056,
+         "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+         "targetId": "dd384f9f-31d8-4181-88eb-2506b8ee9af9",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=22;modifier=3;riders=0;applied=43277.943;minimumEnd=43289.943;expiry=43301.943;bombBonuses=dc+4,dice+0,direct+0",
+          "remainingSeconds": 24,
+          "observedTicks": 432782740000,
+          "applied": 43277.943,
+          "expires": 43301.943,
+          "schema": 3,
+          "deadlineTicks": 433019430000,
+          "nativeDeadlines": [
+           433019430000
+          ],
+          "enchantments": [
+           "KMG_StateToken_LoadedNormal_LeadBall",
+           "KMG_GunChemist_Infusion@43301.9"
+          ],
+          "instanceHash": 90638848
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 11,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;target=dd384f9f-31d8-4181-88eb-2506b8ee9af9;dice=4;bonus=4;rolled=6;total=10;applied=10;gear=0;conversion=force-bomb;damage=Force;alignment=Other;rider=prone;dispel=none",
+       "combatLog": "-unit name not set-'s alchemical ordnance from Pistol (Force Bomb) hits -unit name not set- for 10 force damage (4d4+4).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432816760000,
+        "enchantments": [],
+        "instanceHash": 90638848
+       }
+      },
+      "ring-intelligence": {
+       "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+       "targetId": "2c706f1f-d2a0-49fb-aa5d-b6228dd36565",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=5;dice=4d6;dc=19;modifier=3;riders=0;applied=43285.174;minimumEnd=43297.174;expiry=43315.174",
+        "remainingSeconds": 30,
+        "observedTicks": 432855070000,
+        "applied": 43285.174,
+        "expires": 43315.174,
+        "schema": 2,
+        "deadlineTicks": 433151740000,
+        "nativeDeadlines": [
+         433151740000
+        ],
+        "enchantments": [
+         "KMG_StateToken_LoadedNormal_LeadBall",
+         "KMG_GunChemist_Infusion@43315.2"
+        ],
+        "instanceHash": 90638848
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": 1540820736,
+         "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+         "targetId": "2c706f1f-d2a0-49fb-aa5d-b6228dd36565",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=5;dice=4d6;dc=19;modifier=3;riders=0;applied=43285.174;minimumEnd=43297.174;expiry=43315.174",
+          "remainingSeconds": 30,
+          "observedTicks": 432855070000,
+          "applied": 43285.174,
+          "expires": 43315.174,
+          "schema": 2,
+          "deadlineTicks": 433151740000,
+          "nativeDeadlines": [
+           433151740000
+          ],
+          "enchantments": [
+           "KMG_StateToken_LoadedNormal_LeadBall",
+           "KMG_GunChemist_Infusion@43315.2"
+          ],
+          "instanceHash": 90638848
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 20,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;target=2c706f1f-d2a0-49fb-aa5d-b6228dd36565;dice=4;bonus=5;rolled=10;total=15;applied=15;gear=0;conversion=force-bomb;damage=Force;alignment=Other;rider=saved;dispel=none",
+       "combatLog": "-unit name not set-'s alchemical ordnance from Pistol (Force Bomb) hits -unit name not set- for 15 force damage (4d4+5).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432889090000,
+        "enchantments": [],
+        "instanceHash": 90638848
+       }
+      },
+      "ring-intelligence+dc": {
+       "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+       "targetId": "5d27daa6-3529-4416-aa7e-75215b0ca5c3",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=5;dice=4d6;dc=19;modifier=3;riders=0;applied=43292.342;minimumEnd=43304.342;expiry=43322.342",
+        "remainingSeconds": 30,
+        "observedTicks": 432926420000,
+        "applied": 43292.342,
+        "expires": 43322.342,
+        "schema": 2,
+        "deadlineTicks": 433223420000,
+        "nativeDeadlines": [
+         433223420000
+        ],
+        "enchantments": [
+         "KMG_StateToken_LoadedNormal_LeadBall",
+         "KMG_GunChemist_Infusion@43322.3"
+        ],
+        "instanceHash": 90638848
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": -402144768,
+         "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+         "targetId": "5d27daa6-3529-4416-aa7e-75215b0ca5c3",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=5;dice=4d6;dc=19;modifier=3;riders=0;applied=43292.342;minimumEnd=43304.342;expiry=43322.342",
+          "remainingSeconds": 30,
+          "observedTicks": 432926420000,
+          "applied": 43292.342,
+          "expires": 43322.342,
+          "schema": 2,
+          "deadlineTicks": 433223420000,
+          "nativeDeadlines": [
+           433223420000
+          ],
+          "enchantments": [
+           "KMG_StateToken_LoadedNormal_LeadBall",
+           "KMG_GunChemist_Infusion@43322.3"
+          ],
+          "instanceHash": 90638848
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 24,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;target=5d27daa6-3529-4416-aa7e-75215b0ca5c3;dice=4;bonus=5;rolled=12;total=17;applied=17;gear=0;conversion=force-bomb;damage=Force;alignment=Other;rider=prone;dispel=none",
+       "combatLog": "-unit name not set-'s alchemical ordnance from Pistol (Force Bomb) hits -unit name not set- for 17 force damage (4d4+5).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432960750000,
+        "enchantments": [],
+        "instanceHash": 90638848
+       }
+      },
+      "ring-taken-off": {
+       "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+       "targetId": "8a9b0562-d4d0-43f6-8daf-f75ec5b5b35d",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43299.575;minimumEnd=43311.575;expiry=43323.575",
+        "remainingSeconds": 24,
+        "observedTicks": 432998760000,
+        "applied": 43299.575,
+        "expires": 43323.575,
+        "schema": 2,
+        "deadlineTicks": 433235750000,
+        "nativeDeadlines": [
+         433235750000
+        ],
+        "enchantments": [
+         "KMG_StateToken_LoadedNormal_LeadBall",
+         "KMG_GunChemist_Infusion@43323.6"
+        ],
+        "instanceHash": 90638848
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": -768485632,
+         "actorId": "b447d442-e1d1-442e-ab64-bea8c6cb554f",
+         "targetId": "8a9b0562-d4d0-43f6-8daf-f75ec5b5b35d",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;level=8;int=4;dice=4d6;dc=18;modifier=3;riders=0;applied=43299.575;minimumEnd=43311.575;expiry=43323.575",
+          "remainingSeconds": 24,
+          "observedTicks": 432998760000,
+          "applied": 43299.575,
+          "expires": 43323.575,
+          "schema": 2,
+          "deadlineTicks": 433235750000,
+          "nativeDeadlines": [
+           433235750000
+          ],
+          "enchantments": [
+           "KMG_StateToken_LoadedNormal_LeadBall",
+           "KMG_GunChemist_Infusion@43323.6"
+          ],
+          "instanceHash": 90638848
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 20,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=b447d442-e1d1-442e-ab64-bea8c6cb554f;target=8a9b0562-d4d0-43f6-8daf-f75ec5b5b35d;dice=4;bonus=4;rolled=10;total=14;applied=14;gear=0;conversion=force-bomb;damage=Force;alignment=Other;rider=saved;dispel=none",
+       "combatLog": "-unit name not set-'s alchemical ordnance from Pistol (Force Bomb) hits -unit name not set- for 14 force damage (4d4+4).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 433032790000,
+        "enchantments": [],
+        "instanceHash": 90638848
+       }
+      }
+     },
+     "attackRollsByShooters": [
+      {
+       "initiator": "KmgLoaderCompat_RingBomber_2",
+       "target": "KmgLoaderCompat_Hostile_4",
+       "weapon": "BombItem",
+       "weaponRangeFeet": 50,
+       "fromWeaponAttackRule": false,
+       "distanceMeters": 4.0,
+       "distanceFeet": 13.12,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.39699459,
+         -0.40199995
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.40426743,
+         3.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 13.1234,
+        "edgeFeet": 9.8425
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 111,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 4.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": true,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": null,
+       "completedWithoutMisfire": false,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43233.87,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 1,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingChemist_1",
+       "target": "KmgLoaderCompat_Hostile_5",
+       "weapon": "KMG_EarlyPistol_Item",
+       "weaponRangeFeet": 20,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 5.0,
+       "distanceFeet": 16.4,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.38278246,
+         -2.402
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.38251972,
+         2.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 16.4042,
+        "edgeFeet": 13.1234
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 110,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 5.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": true,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": "Firearm: Touch AC (16.4 ft.).",
+       "completedWithoutMisfire": true,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43235.53,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 3,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingBomber_2",
+       "target": "KmgLoaderCompat_Hostile_6",
+       "weapon": "BombItem",
+       "weaponRangeFeet": 50,
+       "fromWeaponAttackRule": false,
+       "distanceMeters": 4.0,
+       "distanceFeet": 13.12,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.39699459,
+         -0.40199995
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.40426743,
+         3.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 13.1234,
+        "edgeFeet": 9.8425
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 111,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 4.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": false,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": null,
+       "completedWithoutMisfire": false,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43241.12,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 6,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingChemist_1",
+       "target": "KmgLoaderCompat_Hostile_7",
+       "weapon": "KMG_EarlyPistol_Item",
+       "weaponRangeFeet": 20,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 5.0,
+       "distanceFeet": 16.4,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.38278246,
+         -2.402
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.38251972,
+         2.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 16.4042,
+        "edgeFeet": 13.1234
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 110,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 5.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": true,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": "Firearm: Touch AC (16.4 ft.).",
+       "completedWithoutMisfire": true,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43242.76,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 8,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingBomber_2",
+       "target": "KmgLoaderCompat_Hostile_8",
+       "weapon": "BombItem",
+       "weaponRangeFeet": 50,
+       "fromWeaponAttackRule": false,
+       "distanceMeters": 4.0,
+       "distanceFeet": 13.12,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.39699459,
+         -0.40199995
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.40426743,
+         3.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 13.1234,
+        "edgeFeet": 9.8425
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 111,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 4.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": false,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": null,
+       "completedWithoutMisfire": false,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43248.27,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 11,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingChemist_1",
+       "target": "KmgLoaderCompat_Hostile_9",
+       "weapon": "KMG_EarlyPistol_Item",
+       "weaponRangeFeet": 20,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 5.0,
+       "distanceFeet": 16.4,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.38278246,
+         -2.402
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.38251972,
+         2.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 16.4042,
+        "edgeFeet": 13.1234
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 110,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 5.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": true,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": "Firearm: Touch AC (16.4 ft.).",
+       "completedWithoutMisfire": true,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43249.93,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 13,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingBomber_2",
+       "target": "KmgLoaderCompat_Hostile_10",
+       "weapon": "BombItem",
+       "weaponRangeFeet": 50,
+       "fromWeaponAttackRule": false,
+       "distanceMeters": 4.0,
+       "distanceFeet": 13.12,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.39699459,
+         -0.40199995
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.40426743,
+         3.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 13.1234,
+        "edgeFeet": 9.8425
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 111,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 4.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": false,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": null,
+       "completedWithoutMisfire": false,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43255.5,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 16,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingChemist_1",
+       "target": "KmgLoaderCompat_Hostile_11",
+       "weapon": "KMG_EarlyPistol_Item",
+       "weaponRangeFeet": 20,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 5.0,
+       "distanceFeet": 16.4,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.38278246,
+         -2.402
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.38251972,
+         2.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 16.4042,
+        "edgeFeet": 13.1234
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 110,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 5.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": true,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": "Firearm: Touch AC (16.4 ft.).",
+       "completedWithoutMisfire": true,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43257.2,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 18,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingBomber_2",
+       "target": "KmgLoaderCompat_Hostile_12",
+       "weapon": "BombItem",
+       "weaponRangeFeet": 50,
+       "fromWeaponAttackRule": false,
+       "distanceMeters": 4.0,
+       "distanceFeet": 13.12,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.39699459,
+         -0.40199995
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.40426743,
+         3.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 13.1234,
+        "edgeFeet": 9.8425
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 111,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 4.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": false,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": null,
+       "completedWithoutMisfire": false,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43262.73,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 21,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingChemist_1",
+       "target": "KmgLoaderCompat_Hostile_13",
+       "weapon": "KMG_EarlyPistol_Item",
+       "weaponRangeFeet": 20,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 5.0,
+       "distanceFeet": 16.4,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.38278246,
+         -2.402
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.38251972,
+         2.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 16.4042,
+        "edgeFeet": 13.1234
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 110,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 5.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": true,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": "Firearm: Touch AC (16.4 ft.).",
+       "completedWithoutMisfire": true,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43264.43,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 23,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingBomber_2",
+       "target": "KmgLoaderCompat_Hostile_14",
+       "weapon": "BombItem",
+       "weaponRangeFeet": 50,
+       "fromWeaponAttackRule": false,
+       "distanceMeters": 4.0,
+       "distanceFeet": 13.12,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.39699459,
+         -0.40199995
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.40426743,
+         3.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 13.1234,
+        "edgeFeet": 9.8425
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 113,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 4.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": false,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": null,
+       "completedWithoutMisfire": false,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43270.03,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 26,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingChemist_1",
+       "target": "KmgLoaderCompat_Hostile_15",
+       "weapon": "KMG_EarlyPistol_Item",
+       "weaponRangeFeet": 20,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 5.0,
+       "distanceFeet": 16.4,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.38278246,
+         -2.402
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.38251972,
+         2.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 16.4042,
+        "edgeFeet": 13.1234
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 110,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 5.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": true,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": "Firearm: Touch AC (16.4 ft.).",
+       "completedWithoutMisfire": true,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43271.73,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 28,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingBomber_2",
+       "target": "KmgLoaderCompat_Hostile_16",
+       "weapon": "BombItem",
+       "weaponRangeFeet": 50,
+       "fromWeaponAttackRule": false,
+       "distanceMeters": 4.0,
+       "distanceFeet": 13.12,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.39699459,
+         -0.40199995
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.40426743,
+         3.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 13.1234,
+        "edgeFeet": 9.8425
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 113,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 4.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": false,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": null,
+       "completedWithoutMisfire": false,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43277.24,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 31,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingChemist_1",
+       "target": "KmgLoaderCompat_Hostile_17",
+       "weapon": "KMG_EarlyPistol_Item",
+       "weaponRangeFeet": 20,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 5.0,
+       "distanceFeet": 16.4,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.38278246,
+         -2.402
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.38251972,
+         2.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 16.4042,
+        "edgeFeet": 13.1234
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 110,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 5.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": true,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": "Firearm: Touch AC (16.4 ft.).",
+       "completedWithoutMisfire": true,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43278.9,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 33,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingBomber_2",
+       "target": "KmgLoaderCompat_Hostile_18",
+       "weapon": "BombItem",
+       "weaponRangeFeet": 50,
+       "fromWeaponAttackRule": false,
+       "distanceMeters": 4.0,
+       "distanceFeet": 13.12,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.39699459,
+         -0.40199995
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.40426743,
+         3.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 13.1234,
+        "edgeFeet": 9.8425
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 111,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 4.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": false,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": null,
+       "completedWithoutMisfire": false,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43284.44,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 36,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingChemist_1",
+       "target": "KmgLoaderCompat_Hostile_19",
+       "weapon": "KMG_EarlyPistol_Item",
+       "weaponRangeFeet": 20,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 5.0,
+       "distanceFeet": 16.4,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.38278246,
+         -2.402
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.38251972,
+         2.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 16.4042,
+        "edgeFeet": 13.1234
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 110,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 5.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": true,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": "Firearm: Touch AC (16.4 ft.).",
+       "completedWithoutMisfire": true,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43286.14,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 38,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingBomber_2",
+       "target": "KmgLoaderCompat_Hostile_20",
+       "weapon": "BombItem",
+       "weaponRangeFeet": 50,
+       "fromWeaponAttackRule": false,
+       "distanceMeters": 4.0,
+       "distanceFeet": 13.12,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.39699459,
+         -0.40199995
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.40426743,
+         3.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 13.1234,
+        "edgeFeet": 9.8425
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 107,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": -4,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 4.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": false,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": null,
+       "completedWithoutMisfire": false,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43291.64,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 41,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingChemist_1",
+       "target": "KmgLoaderCompat_Hostile_21",
+       "weapon": "KMG_EarlyPistol_Item",
+       "weaponRangeFeet": 20,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 5.0,
+       "distanceFeet": 16.4,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.38278246,
+         -2.402
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.38251972,
+         2.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 16.4042,
+        "edgeFeet": 13.1234
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 110,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 5.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": true,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": "Firearm: Touch AC (16.4 ft.).",
+       "completedWithoutMisfire": true,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43293.28,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 43,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingBomber_2",
+       "target": "KmgLoaderCompat_Hostile_22",
+       "weapon": "BombItem",
+       "weaponRangeFeet": 50,
+       "fromWeaponAttackRule": false,
+       "distanceMeters": 4.0,
+       "distanceFeet": 13.12,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.39699459,
+         -0.40199995
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.40426743,
+         3.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 13.1234,
+        "edgeFeet": 9.8425
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 111,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 4.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": false,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": null,
+       "completedWithoutMisfire": false,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43298.87,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 46,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      },
+      {
+       "initiator": "KmgLoaderCompat_RingChemist_1",
+       "target": "KmgLoaderCompat_Hostile_23",
+       "weapon": "KMG_EarlyPistol_Item",
+       "weaponRangeFeet": 20,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 5.0,
+       "distanceFeet": 16.4,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         23.008,
+         1.38278246,
+         -2.402
+        ],
+        "targetPositionMeters": [
+         23.008,
+         1.38251972,
+         2.598
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 16.4042,
+        "edgeFeet": 13.1234
+       },
+       "rangeBonusFeet": 0,
+       "natural": 19,
+       "attackBonus": 110,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 5.0,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": true,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": "Firearm: Touch AC (16.4 ft.).",
+       "completedWithoutMisfire": true,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43300.51,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 48,
+       "initiatorCharacterLevel": 8,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      }
+     ],
+     "findings": [],
+     "endedBecause": "",
+     "turnBasedCombat": false
+    }
+   }
+  }
+ ],
+ "harness": {
+  "commit": "617eada399ce3c0b5aede0e3311b16ae6ebae7d1",
+  "dllSha256": "e77f08d82795fd1e33218b34d8d569b4eaea1b238f65f4f691b6af8d3f5f5d69"
+ }
+}

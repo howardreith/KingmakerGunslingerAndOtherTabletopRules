@@ -97,12 +97,14 @@ namespace KingmakerGunslinger.EasternWeapons
         new[] { typeof(WeaponCategory) })]
     internal static class EasternWeaponCategoryDisplayNamePatch
     {
-        private static void Postfix(WeaponCategory stat, ref string __result)
+        // Supplies the name before any postfix runs, so another mod's addition to it (Weapon Focus Plus's group) stays.
+        private static bool Prefix(WeaponCategory stat, ref string __result)
         {
             CustomWeaponCategoryDefinition definition;
-            if (EasternWeaponCategoryRuntime.PresentationEnabled &&
-                EasternWeaponCategoryRuntime.TryGet(stat, out definition))
-                __result = definition.Presentation.DisplayName;
+            if (!EasternWeaponCategoryRuntime.PresentationEnabled ||
+                !EasternWeaponCategoryRuntime.TryGet(stat, out definition)) return true;
+            __result = definition.Presentation.DisplayName;
+            return false;
         }
     }
 

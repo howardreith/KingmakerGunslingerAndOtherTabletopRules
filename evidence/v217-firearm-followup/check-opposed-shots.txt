@@ -1,0 +1,35 @@
+record 20261226T140229Z, package 3439df831779
+reload-answered              as recorded: accepted
+    extra shot                         rejected: shots ['foe', 'reactor', 'reactor'], expected ['foe', 'reactor']
+    missing shot                       rejected: shots ['foe'], expected ['foe', 'reactor']
+    roll not completed                 rejected: a shot without a completed opportunity roll
+    wrong order                        rejected: shots ['reactor', 'foe'], expected ['foe', 'reactor']
+    shooter charged once more          rejected: opportunities left [3, 0] of [5, 1]
+    foe charged once more              rejected: opportunities left [4, -1] of [5, 1]
+    one more party cartridge used      rejected: party stock changed
+    a round left in the foe's pistol   rejected: chambers [0, 1]
+    still running                      rejected: something still runs
+empty-foe-party-cartridges   as recorded: accepted
+    extra shot                         rejected: shots ['foe'], expected []
+    shooter charged once more          rejected: opportunities left [4, 1] of [5, 1]
+    foe charged once more              rejected: opportunities left [5, 0] of [5, 1]
+    one more party cartridge used      rejected: party stock changed
+    a round left in the foe's pistol   rejected: chambers [0, 1]
+    still running                      rejected: something still runs
+empty-foe-no-cartridges      as recorded: accepted
+    extra shot                         rejected: shots ['foe'], expected []
+    shooter charged once more          rejected: opportunities left [4, 1] of [5, 1]
+    foe charged once more              rejected: opportunities left [5, 0] of [5, 1]
+    one more party cartridge used      rejected: party stock changed
+    a round left in the foe's pistol   rejected: chambers [0, 1]
+    still running                      rejected: something still runs
+loaded-foe                   as recorded: accepted
+    extra shot                         rejected: shots ['foe', 'foe'], expected ['foe']
+    missing shot                       rejected: shots [], expected ['foe']
+    roll not completed                 rejected: a shot without a completed opportunity roll
+    shooter charged once more          rejected: opportunities left [4, 0] of [5, 1]
+    foe charged once more              rejected: opportunities left [5, -1] of [5, 1]
+    one more party cartridge used      rejected: party stock changed
+    a round left in the foe's pistol   rejected: chambers [0, 1]
+    still running                      rejected: something still runs
+wrong verdicts: 0

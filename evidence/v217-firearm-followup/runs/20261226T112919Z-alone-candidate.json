@@ -1,0 +1,225 @@
+{
+ "run": "20261226T112919Z",
+ "session": "firearm-followup-alone-candidate",
+ "machine": "DATA, disposable game copy",
+ "package": {
+  "version": "0.0.218",
+  "producerCommit": "5ddf5e2813c51517c1e18af8ee4f5a23359f84e1",
+  "packageSha256": "39a73c1af3eaaa88f787327a7c7b328c6de80353cbdda5aa89cd6f035eab8b3e",
+  "dllSha256": "e2ecba863af6e6dfb0188a30c8e7fcd8a61778710f84bc746e57f0c482200570"
+ },
+ "loader": "umm-0.32.4",
+ "mods": {
+  "KingmakerGunslinger": {
+   "version": null,
+   "dllSha256": "e2ecba863af6e6dfb0188a30c8e7fcd8a61778710f84bc746e57f0c482200570"
+  },
+  "KmgLoaderCompatHarness": {
+   "version": null,
+   "dllSha256": "b4eb9dc62162f48b2c4adedb4dce809c9617ce8ca22c6156003d22012ab70918"
+  }
+ },
+ "result": "fail",
+ "restoration": {
+  "transactionSucceeded": true,
+  "gameSettingsRestored": true,
+  "gameSettings": "verified",
+  "ownerSaveFiles": 95,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-line-feats",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 228,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[followUpPointBlankMaster](followUpPointBlankMaster): free-reload-untrained: provoked 1, expected 2; free-reload-mastered: provoked 0, expected 1 || kmgDeedLifecycle[followUpLineStates](followUpLineStates): timed out waiting for the witness's turn; the shooter never got a usable turn"
+   ],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpPointBlankMaster",
+     "status": "Failed",
+     "failure": "free-reload-untrained: provoked 1, expected 2; free-reload-mastered: provoked 0, expected 1"
+    },
+    {
+     "step": "followUpDashedLine",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpLineStates",
+     "status": "Failed",
+     "failure": "timed out waiting for the witness's turn; the shooter never got a usable turn"
+    }
+   ],
+   "savesIsolationRestored": true
+  },
+  {
+   "label": "02-damage-labels-doll",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 382,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpExtraDiscovery",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpDamageLines",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpLabels",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpMasterSaved",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpInventoryPistol",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpStoredSets",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "saveGame[v217doll]",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true
+  },
+  {
+   "label": "03-doll-loaded",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 135,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "expectLoadedFrom",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpInventoryPistol",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpStoredSetsLoaded",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpMasterLoaded",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpDashedLineLoaded",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true
+  },
+  {
+   "label": "04-damage-chinese",
+   "locale": [
+    "locale=zhCN"
+   ],
+   "seconds": 210,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[followUpDamageLines](followUpDamageLines): explosion: 3 ordnance lines, or one does not explain its amount: [{\"target\":\"e4b22b9a-d33a-498f-bca4-0c6206e54656\",\"weapon\":true,\"message\":\"<b><b><color=#800501>-unit name not set-</color></b></b>å¯¹<b><b><color=#800501>-unit name not set-</color></b></b>é€ æˆäº†<b>39</b>ç‚¹ä¼¤å®³ã€‚\",\"detail\":\"ä¼¤å®³ç»“æžœï¼š<b>39</b>ã€‚\\nä¼¤å®³æ¥æºï¼š<b>Pistol</b>ã€‚\\n\\n1d8 = <b>5</b> ç©¿åˆº \\n7d6+10 = <b>34</b> ç«ç„°\",\"dealt\":39,\"hitPointsLost\":39,\"packets\":[{\"type\":\"PhysicalDamage\",\"dice\":\"1d8\",\"bonus\":0,\"half\":false,\"amount\":5,\"final\":5},{\"type\":\"EnergyDamage\",\"dice\":\"7d6\",\"bonus\":10,\"half\":false,\"amount\":34,\"final\":34}]},{\"target\":\"f5e73074-b0c4-41a0-9c05-48c61867d13b\",\"weapon\":true,\"message\":\"<b><b><color=#800501>-unit name not set-</color></b></b>å¯¹<b><b><color=#800501>-unit name not set-</color></b></b>é€ æˆäº†<b>18</b>ç‚¹ä¼¤å®³ã€‚\",\"detail\":\"ä¼¤å®³ç»“æžœï¼š<b>18</b>ã€‚\\nä¼¤å®³æ¥æºï¼š<b>Pistol</b>ã€‚\\n\\n1d8 = <b>3</b> ç©¿åˆº \\n7d6+10 = <b>15</b> ç«ç„° \\n\\nè±å…æ£€å®šæˆåŠŸä½¿ä¼¤å®³å‡åŠã€‚\",\"dealt\":18,\"hitPointsLost\":18,\"packets\":[{\"type\":\"PhysicalDamage\",\"dice\":\"1d8\",\"bonus\":0,\"half\":false,\"amount\":3,\"final\":3},{\"type\":\"EnergyDamage\",\"dice\":\"7d6\",\"bonus\":10,\"half\":false,\"amount\":15,\"final\":15}]},{\"target\":\"f6cab27f-1f75-4e88-8c3a-49c4573ff4f8\",\"weapon\":true,\"message\":\"<b><b><color=#800501>-unit name not set-</color></b></b>å—åˆ°<b>20</b>ç‚¹ä¼¤å®³\",\"detail\":\"ä¼¤å®³ç»“æžœï¼š<b>20</b>ã€‚\\nä¼¤å®³æ¥æºï¼š<b>Pistol</b>ã€‚\\n\\n1d8 = <b>2</b> ç©¿åˆº \\n7d6+10 = <b>18</b> ç«ç„° \\n\\nè±å…æ£€å®šæˆåŠŸä½¿ä¼¤å®³å‡åŠã€‚\",\"dealt\":20,\"hitPointsLost\":20,\"packets\":[{\"type\":\"PhysicalDamage\",\"dice\":\"1d8\",\"bonus\":0,\"half\":false,\"amount\":2,\"final\":2},{\"type\":\"EnergyDamage\",\"dice\":\"7d6\",\"bonus\":10,\"half\":false,\"amount\":18,\"final\":18}]}]"
+   ],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpDamageLines",
+     "status": "Failed",
+     "failure": "explosion: 3 ordnance lines, or one does not explain its amount: [{\"target\":\"e4b22b9a-d33a-498f-bca4-0c6206e54656\",\"weapon\":true,\"message\":\"<b><b><color=#800501>-unit name not set-</color></b></b>对<b><b><color=#800501>-unit name not set-</color></b></b>造成了<b>39</b>点伤害。\",\"detail\":\"伤害结果：<b>39</b>。\\n伤害来源：<b>Pistol</b>。\\n\\n1d8 = <b>5</b> 穿刺 \\n7d6+10 = <b>34</b> 火焰\",\"dealt\":39,\"hitPointsLost\":39,\"packets\":[{\"type\":\"PhysicalDamage\",\"dice\":\"1d8\",\"bonus\":0,\"half\":false,\"amount\":5,\"final\":5},{\"type\":\"EnergyDamage\",\"dice\":\"7d6\",\"bonus\":10,\"half\":false,\"amount\":34,\"final\":34}]},{\"target\":\"f5e73074-b0c4-41a0-9c05-48c61867d13b\",\"weapon\":true,\"message\":\"<b><b><color=#800501>-unit name not set-</color></b></b>对<b><b><color=#800501>-unit name not set-</color></b></b>造成了<b>18</b>点伤害。\",\"detail\":\"伤害结果：<b>18</b>。\\n伤害来源：<b>Pistol</b>。\\n\\n1d8 = <b>3</b> 穿刺 \\n7d6+10 = <b>15</b> 火焰 \\n\\n豁免检定成功使伤害减半。\",\"dealt\":18,\"hitPointsLost\":18,\"packets\":[{\"type\":\"PhysicalDamage\",\"dice\":\"1d8\",\"bonus\":0,\"half\":false,\"amount\":3,\"final\":3},{\"type\":\"EnergyDamage\",\"dice\":\"7d6\",\"bonus\":10,\"half\":false,\"amount\":15,\"final\":15}]},{\"target\":\"f6cab27f-1f75-4e88-8c3a-49c4573ff4f8\",\"weapon\":true,\"message\":\"<b><b><color=#800501>-unit name not set-</color></b></b>受到<b>20</b>点伤害\",\"detail\":\"伤害结果：<b>20</b>。\\n伤害来源：<b>Pistol</b>。\\n\\n1d8 = <b>2</b> 穿刺 \\n7d6+10 = <b>18</b> 火焰 \\n\\n豁免检定成功使伤害减半。\",\"dealt\":20,\"hitPointsLost\":20,\"packets\":[{\"type\":\"PhysicalDamage\",\"dice\":\"1d8\",\"bonus\":0,\"half\":false,\"amount\":2,\"final\":2},{\"type\":\"EnergyDamage\",\"dice\":\"7d6\",\"bonus\":10,\"half\":false,\"amount\":18,\"final\":18}]}]"
+    }
+   ],
+   "savesIsolationRestored": true
+  }
+ ]
+}

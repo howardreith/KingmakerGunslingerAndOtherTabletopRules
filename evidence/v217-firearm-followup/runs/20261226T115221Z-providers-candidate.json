@@ -1,0 +1,159 @@
+{
+ "run": "20261226T115221Z",
+ "session": "firearm-followup-providers-candidate",
+ "machine": "DATA, disposable game copy",
+ "package": {
+  "version": "0.0.218",
+  "producerCommit": "5ddf5e2813c51517c1e18af8ee4f5a23359f84e1",
+  "packageSha256": "39a73c1af3eaaa88f787327a7c7b328c6de80353cbdda5aa89cd6f035eab8b3e",
+  "dllSha256": "e2ecba863af6e6dfb0188a30c8e7fcd8a61778710f84bc746e57f0c482200570"
+ },
+ "loader": "umm-0.32.4",
+ "mods": {
+  "CallOfTheWild": {
+   "version": "1.14.4c-2.1",
+   "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+  },
+  "RacesUnleashed": {
+   "version": "1.0.11",
+   "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"
+  },
+  "TweakOrTreat": {
+   "version": "1.1.0",
+   "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"
+  },
+  "ZFavoredClass": {
+   "version": "1.3.1",
+   "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+  },
+  "WeaponFocusPlus": {
+   "version": "1.1.0",
+   "dllSha256": "a56ad45b243bfd534dd525aa60ee3248318fb28ff30db4298aa3da3d9b5a6f99"
+  },
+  "KingmakerGunslinger": {
+   "version": null,
+   "dllSha256": "e2ecba863af6e6dfb0188a30c8e7fcd8a61778710f84bc746e57f0c482200570"
+  },
+  "KmgLoaderCompatHarness": {
+   "version": null,
+   "dllSha256": "7a0259bffc5db01e83c1e215f0ef40dcd0732c33c1094e599ebe62b4f3b431b5"
+  }
+ },
+ "result": "fail",
+ "restoration": {
+  "transactionSucceeded": true,
+  "gameSettingsRestored": true,
+  "gameSettings": "verified",
+  "ownerSaveFiles": 95,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-study-discovery-labels",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 220,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[followUpLabels](followUpLabels): feat format 1, item format 0: Pistol is labelled {\"type\":\"Pistol\",\"hands\":\"One-Handed\",\"feat\":\"Light Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Pistol))\",\"list\":[\"Pistol\"]}; feat format 1, item format 0: Musket is labelled {\"type\":\"Musket\",\"hands\":\"Two-handed\",\"feat\":\"Heavy Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Musket))\",\"list\":[\"Musket\"]}; feat format 1, item format 0: Blunderbuss is labelled {\"type\":\"Blunderbuss\",\"hands\":\"Two-handed\",\"feat\":\"Heavy Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Blunderbuss))\",\"list\":[\"Blunderbuss\"]}; feat format 1, item format 1: Pistol is labelled {\"type\":\"Pistol\",\"hands\":\"One-Handed\",\"feat\":\"Light Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Pistol))\",\"list\":[\"Pistol\"]}; feat format 1, item format 1: Musket is labelled {\"type\":\"Musket\",\"hands\":\"Two-handed\",\"feat\":\"Heavy Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Musket))\",\"list\":[\"Musket\"]}; feat format 1, item format 1: Blunderbuss is labelled {\"type\":\"Blunderbuss\",\"hands\":\"Two-handed\",\"feat\":\"Heavy Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Blunderbuss))\",\"list\":[\"Blunderbuss\"]}; feat format 1, item format 2: Pistol is labelled {\"type\":\"Pistol\",\"hands\":\"One-Handed\",\"feat\":\"Light Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Pistol))\",\"list\":[\"Pistol\"]}; feat format 1, item format 2: Musket is labelled {\"type\":\"Musket\",\"hands\":\"Two-handed\",\"feat\":\"Heavy Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Musket))\",\"list\":[\"Musket\"]}; feat format 1, item format 2: Blunderbuss is labelled {\"type\":\"Blunderbuss\",\"hands\":\"Two-handed\",\"feat\":\"Heavy Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Blunderbuss))\",\"list\":[\"Blunderbuss\"]}; feat format 2, item format 0: Pistol is labelled {\"type\":\"Pistol\",\"hands\":\"One-Handed\",\"feat\":\"Crossbows - Light Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Pistol))\",\"list\":[\"Pistol\"]}; feat format 2, item format 0: Musket is labelled {\"type\":\"Musket\",\"hands\":\"Two-handed\",\"feat\":\"Crossbows - Heavy Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Musket))\",\"list\":[\"Musket\"]}; feat format 2, item format 0: Blunderbuss is labelled {\"type\":\"Blunderbuss\",\"hands\":\"Two-handed\",\"feat\":\"Crossbows - Heavy Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Blunderbuss))\",\"list\":[\"Blunderbuss\"]}; feat format 2, item format 1: Pistol is labelled {\"type\":\"Pistol\",\"hands\":\"One-Handed\",\"feat\":\"Crossbows - Light Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Pistol))\",\"list\":[\"Pistol\"]}; feat format 2, item format 1: Musket is labelled {\"type\":\"Musket\",\"hands\":\"Two-handed\",\"feat\":\"Crossbows - Heavy Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Musket))\",\"list\":[\"Musket\"]}; feat format 2, item format 1: Blunderbuss is labelled {\"type\":\"Blunderbuss\",\"hands\":\"Two-handed\",\"feat\":\"Crossbows - Heavy Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Blunderbuss))\",\"list\":[\"Blunderbuss\"]}; feat format 2, item format 2: Pistol is labelled {\"type\":\"Pistol\",\"hands\":\"One-Handed\",\"feat\":\"Crossbows - Light Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Pistol))\",\"list\":[\"Pistol\"]}; feat format 2, item format 2: Musket is labelled {\"type\":\"Musket\",\"hands\":\"Two-handed\",\"feat\":\"Crossbows - Heavy Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Musket))\",\"list\":[\"Musket\"]}; feat format 2, item format 2: Blunderbuss is labelled {\"type\":\"Blunderbuss\",\"hands\":\"Two-handed\",\"feat\":\"Crossbows - Heavy Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Blunderbuss))\",\"list\":[\"Blunderbuss\"]} || kmgDeedLifecycle[followUpExtraDiscovery](followUpExtraDiscovery): level 10: a discovery opens at the wrong level; level 12: a discovery opens at the wrong level"
+   ],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpRangedStudy",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpLabels",
+     "status": "Failed",
+     "failure": "feat format 1, item format 0: Pistol is labelled {\"type\":\"Pistol\",\"hands\":\"One-Handed\",\"feat\":\"Light Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Pistol))\",\"list\":[\"Pistol\"]}; feat format 1, item format 0: Musket is labelled {\"type\":\"Musket\",\"hands\":\"Two-handed\",\"feat\":\"Heavy Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Musket))\",\"list\":[\"Musket\"]}; feat format 1, item format 0: Blunderbuss is labelled {\"type\":\"Blunderbuss\",\"hands\":\"Two-handed\",\"feat\":\"Heavy Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Blunderbuss))\",\"list\":[\"Blunderbuss\"]}; feat format 1, item format 1: Pistol is labelled {\"type\":\"Pistol\",\"hands\":\"One-Handed\",\"feat\":\"Light Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Pistol))\",\"list\":[\"Pistol\"]}; feat format 1, item format 1: Musket is labelled {\"type\":\"Musket\",\"hands\":\"Two-handed\",\"feat\":\"Heavy Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Musket))\",\"list\":[\"Musket\"]}; feat format 1, item format 1: Blunderbuss is labelled {\"type\":\"Blunderbuss\",\"hands\":\"Two-handed\",\"feat\":\"Heavy Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Blunderbuss))\",\"list\":[\"Blunderbuss\"]}; feat format 1, item format 2: Pistol is labelled {\"type\":\"Pistol\",\"hands\":\"One-Handed\",\"feat\":\"Light Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Pistol))\",\"list\":[\"Pistol\"]}; feat format 1, item format 2: Musket is labelled {\"type\":\"Musket\",\"hands\":\"Two-handed\",\"feat\":\"Heavy Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Musket))\",\"list\":[\"Musket\"]}; feat format 1, item format 2: Blunderbuss is labelled {\"type\":\"Blunderbuss\",\"hands\":\"Two-handed\",\"feat\":\"Heavy Crossbow - Crossbows\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Blunderbuss))\",\"list\":[\"Blunderbuss\"]}; feat format 2, item format 0: Pistol is labelled {\"type\":\"Pistol\",\"hands\":\"One-Handed\",\"feat\":\"Crossbows - Light Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Pistol))\",\"list\":[\"Pistol\"]}; feat format 2, item format 0: Musket is labelled {\"type\":\"Musket\",\"hands\":\"Two-handed\",\"feat\":\"Crossbows - Heavy Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Musket))\",\"list\":[\"Musket\"]}; feat format 2, item format 0: Blunderbuss is labelled {\"type\":\"Blunderbuss\",\"hands\":\"Two-handed\",\"feat\":\"Crossbows - Heavy Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Blunderbuss))\",\"list\":[\"Blunderbuss\"]}; feat format 2, item format 1: Pistol is labelled {\"type\":\"Pistol\",\"hands\":\"One-Handed\",\"feat\":\"Crossbows - Light Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Pistol))\",\"list\":[\"Pistol\"]}; feat format 2, item format 1: Musket is labelled {\"type\":\"Musket\",\"hands\":\"Two-handed\",\"feat\":\"Crossbows - Heavy Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Musket))\",\"list\":[\"Musket\"]}; feat format 2, item format 1: Blunderbuss is labelled {\"type\":\"Blunderbuss\",\"hands\":\"Two-handed\",\"feat\":\"Crossbows - Heavy Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Blunderbuss))\",\"list\":[\"Blunderbuss\"]}; feat format 2, item format 2: Pistol is labelled {\"type\":\"Pistol\",\"hands\":\"One-Handed\",\"feat\":\"Crossbows - Light Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Pistol))\",\"list\":[\"Pistol\"]}; feat format 2, item format 2: Musket is labelled {\"type\":\"Musket\",\"hands\":\"Two-handed\",\"feat\":\"Crossbows - Heavy Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Musket))\",\"list\":[\"Musket\"]}; feat format 2, item format 2: Blunderbuss is labelled {\"type\":\"Blunderbuss\",\"hands\":\"Two-handed\",\"feat\":\"Crossbows - Heavy Crossbow\"}{\"sheet\":\"Weapon Focus (Weapon Focus (Blunderbuss))\",\"list\":[\"Blunderbuss\"]}"
+    },
+    {
+     "step": "followUpExtraDiscovery",
+     "status": "Failed",
+     "failure": "level 10: a discovery opens at the wrong level; level 12: a discovery opens at the wrong level"
+    },
+    {
+     "step": "saveGame[v217disc]",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true
+  },
+  {
+   "label": "02-discovery-loaded",
+   "locale": [
+    "locale=zhCN"
+   ],
+   "seconds": 850,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: run timeout after 840s at stage LoadingSave step 0"
+   ],
+   "steps": [],
+   "savesIsolationRestored": true
+  },
+  {
+   "label": "03-snap-shot",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 250,
+   "verdict": "FAIL",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [
+    "harness: kmgDeedLifecycle[followUpSnapShot](followUpSnapShot): two Snap Shot users, reload-answered: {\"threat\":[true,true],\"seconds\":3.1,\"shots\":[{\"by\":\"foe\",\"weapon\":\"KMG_EarlyPistol_Item\",\"item\":-1368518912,\"roll\":20,\"result\":\"CriticalHit\",\"opportunity\":true,\"seconds\":43349.99},{\"by\":\"reactor\",\"weapon\":\"KMG_EarlyPistol_Item\",\"item\":-787691776,\"roll\":15,\"result\":\"Hit\",\"opportunity\":true,\"seconds\":43350.02}],\"left\":[4,2],\"quiet\":true,\"cartridges\":{\"blackPowder\":20,\"leadBalls\":20,\"paperCartridges\":19},\"rounds\":[0,0]}; two Snap Shot users, empty-foe-party-cartridges: {\"threat\":[true,false],\"seconds\":3.1,\"shots\":[],\"left\":[5,3],\"quiet\":true,\"cartridges\":{\"blackPowder\":20,\"leadBalls\":20,\"paperCartridges\":20},\"rounds\":[0,0]}; two Snap Shot users, empty-foe-no-cartridges: {\"threat\":[false,false],\"seconds\":3.1,\"shots\":[],\"left\":[5,3],\"quiet\":true,\"cartridges\":{\"blackPowder\":20,\"leadBalls\":20,\"paperCartridges\":0},\"rounds\":[0,0]}; two Snap Shot users, loaded-foe: {\"threat\":[true,true],\"seconds\":3.1,\"shots\":[{\"by\":\"foe\",\"weapon\":\"KMG_EarlyPistol_Item\",\"item\":-1368518912,\"roll\":3,\"result\":\"Hit\",\"opportunity\":true,\"seconds\":43361.02}],\"left\":[5,2],\"quiet\":true,\"cartridges\":{\"blackPowder\":20,\"leadBalls\":20,\"paperCartridges\":20},\"rounds\":[0,0]}"
+   ],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpSnapShot",
+     "status": "Failed",
+     "failure": "two Snap Shot users, reload-answered: {\"threat\":[true,true],\"seconds\":3.1,\"shots\":[{\"by\":\"foe\",\"weapon\":\"KMG_EarlyPistol_Item\",\"item\":-1368518912,\"roll\":20,\"result\":\"CriticalHit\",\"opportunity\":true,\"seconds\":43349.99},{\"by\":\"reactor\",\"weapon\":\"KMG_EarlyPistol_Item\",\"item\":-787691776,\"roll\":15,\"result\":\"Hit\",\"opportunity\":true,\"seconds\":43350.02}],\"left\":[4,2],\"quiet\":true,\"cartridges\":{\"blackPowder\":20,\"leadBalls\":20,\"paperCartridges\":19},\"rounds\":[0,0]}; two Snap Shot users, empty-foe-party-cartridges: {\"threat\":[true,false],\"seconds\":3.1,\"shots\":[],\"left\":[5,3],\"quiet\":true,\"cartridges\":{\"blackPowder\":20,\"leadBalls\":20,\"paperCartridges\":20},\"rounds\":[0,0]}; two Snap Shot users, empty-foe-no-cartridges: {\"threat\":[false,false],\"seconds\":3.1,\"shots\":[],\"left\":[5,3],\"quiet\":true,\"cartridges\":{\"blackPowder\":20,\"leadBalls\":20,\"paperCartridges\":0},\"rounds\":[0,0]}; two Snap Shot users, loaded-foe: {\"threat\":[true,true],\"seconds\":3.1,\"shots\":[{\"by\":\"foe\",\"weapon\":\"KMG_EarlyPistol_Item\",\"item\":-1368518912,\"roll\":3,\"result\":\"Hit\",\"opportunity\":true,\"seconds\":43361.02}],\"left\":[5,2],\"quiet\":true,\"cartridges\":{\"blackPowder\":20,\"leadBalls\":20,\"paperCartridges\":20},\"rounds\":[0,0]}"
+    }
+   ],
+   "savesIsolationRestored": true
+  }
+ ]
+}

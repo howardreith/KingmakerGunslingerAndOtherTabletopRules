@@ -37,7 +37,7 @@ namespace KingmakerGunslinger.Feats
             if (feature == null || slot == null || glyph == null) return;
             string letter;
             var root = feature.Blueprint as BlueprintParametrizedFeature;
-            if (!(root != null && NativeFirearmFeatIntegration.IsIntegrated(root)) &&
+            if (!(root != null && (NativeFirearmFeatIntegration.IsIntegrated(root) || FirearmPointBlankMaster.Is(root))) &&
                 !FirearmNativeMonogramPresentation.TryGetRapidLetter(feature.Blueprint, out letter)) return;
             if (!FirearmNativeMonogramPresentation.TryGetLetter(new FeatureUIData(feature), out letter)) return;
             slot.SetIcon(null);

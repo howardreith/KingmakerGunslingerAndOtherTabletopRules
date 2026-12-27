@@ -98,5 +98,13 @@ namespace KingmakerGunslinger.Feats
                 weapon != null && weapon.Blueprint != null && weapon.Blueprint.Type != null &&
                 Surrogates.TryGetValue(weapon.Blueprint.Type, out surrogate));
         }
+
+        internal static bool IsFirearm(BlueprintItemWeapon weapon)
+        {
+            object surrogate;
+            return FirearmCategoryIsolationPolicy.IsFirearm(FirearmFeatOwnership.IsMarkedFirearm(weapon),
+                weapon != null && weapon.Type != null &&
+                Surrogates.TryGetValue(weapon.Type, out surrogate));
+        }
     }
 }

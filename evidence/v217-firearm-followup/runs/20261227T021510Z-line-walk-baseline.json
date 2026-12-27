@@ -1,0 +1,1996 @@
+{
+ "run": "20261227T021510Z",
+ "session": "firearm-followup-line-walk-baseline",
+ "machine": "DATA, disposable game copy",
+ "package": {
+  "version": "0.0.218",
+  "producerCommit": "57ab042b63819c31710f8c183d2f06658909d005",
+  "packageSha256": "c6a3275ca52fe3fbd24bf983ea0f63c995f6df41eb645601199b32d7161e963b",
+  "dllSha256": "ec9fd0e9beb798f30bf7ee28661dd54f7ccce9badd7461ea8f27db31afe09d02"
+ },
+ "loader": "umm-0.32.4",
+ "mods": {
+  "KingmakerGunslinger": {
+   "version": null,
+   "dllSha256": "ec9fd0e9beb798f30bf7ee28661dd54f7ccce9badd7461ea8f27db31afe09d02"
+  },
+  "KmgLoaderCompatHarness": {
+   "version": null,
+   "dllSha256": "09bf04a1b16747788ecb15ec0c1ca54ad2c1e071553cef7f06d4cbc8328d9756"
+  }
+ },
+ "result": "pass",
+ "restoration": {
+  "transactionSucceeded": true,
+  "gameSettingsRestored": true,
+  "gameSettings": "verified",
+  "ownerSaveFiles": 95,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-line",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 123,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "expectMods",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpDashedLine",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "followUpLineStates",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true,
+   "measured": {
+    "followUpDashedLine": {
+     "script": "followUpDashedLine",
+     "cases": {
+      "turn": [
+       "Hedwirg:Scrolling:waitingForUi",
+       "Hedwirg:Scrolling",
+       "Hedwirg:Preparing",
+       "Hedwirg:Ending",
+       "none",
+       "Valerie:Scrolling",
+       "Valerie:Acting:waitingForUi",
+       "Valerie:Ending:waitingForUi",
+       "Valerie:Ending",
+       "none",
+       "-unit name not set-:Scrolling",
+       "-unit name not set-:Acting:waitingForUi",
+       "-unit name not set-:Ending:waitingForUi",
+       "-unit name not set-:Ending",
+       "none",
+       "Harrim:Scrolling",
+       "Harrim:Acting:waitingForUi",
+       "Harrim:Ending:waitingForUi",
+       "Harrim:Ending",
+       "none",
+       "actor:Scrolling:waitingForUi",
+       "actor:Scrolling",
+       "actor:Preparing"
+      ],
+      "loaded-15": {
+       "before": {
+        "shown": false,
+        "to": null
+       },
+       "usableTurn": true,
+       "armed": 0,
+       "feet": 15.0,
+       "pointer": {
+        "pointerFieldsFound": true,
+        "selectedClickHandler": "ClickUnitHandler",
+        "unitClickHandlerSelected": true,
+        "smartCursor": {
+         "highlightedIsTarget": true,
+         "index": "4",
+         "changedManually": "False",
+         "needNewPredictions": "False",
+         "pointerInGui": false,
+         "actorCommandsRunning": false,
+         "actorMoving": false,
+         "enabledFullAttack": false,
+         "variants": [
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "True"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          }
+         ]
+        },
+        "enabledFullAttack": false
+       },
+       "predicted": [
+        {
+         "order": "UnitAttack",
+         "ability": null,
+         "target": "the enemy",
+         "overused": false,
+         "outOfRange": false,
+         "standard": "SingleAttack",
+         "path": false
+        },
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared"
+       ],
+       "hover": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 5.22,
+        "heightMeters": 1.02,
+        "alpha": 0.0
+       },
+       "hoverLater": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 5.22,
+        "heightMeters": 1.02,
+        "alpha": 1.0
+       },
+       "hoverLeft": {
+        "shown": false,
+        "to": null
+       }
+      },
+      "loaded-23": {
+       "before": {
+        "shown": false,
+        "to": null
+       },
+       "usableTurn": true,
+       "armed": 0,
+       "feet": 23.0,
+       "pointer": {
+        "pointerFieldsFound": true,
+        "selectedClickHandler": "ClickUnitHandler",
+        "unitClickHandlerSelected": true,
+        "smartCursor": {
+         "highlightedIsTarget": true,
+         "index": "4",
+         "changedManually": "False",
+         "needNewPredictions": "False",
+         "pointerInGui": false,
+         "actorCommandsRunning": false,
+         "actorMoving": false,
+         "enabledFullAttack": false,
+         "variants": [
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "True"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "True"
+          }
+         ]
+        },
+        "enabledFullAttack": false
+       },
+       "predicted": [
+        {
+         "order": "UnitAttack",
+         "ability": null,
+         "target": "the enemy",
+         "overused": false,
+         "outOfRange": false,
+         "standard": "SingleAttack",
+         "path": true
+        },
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared"
+       ],
+       "hover": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 6.76,
+        "heightMeters": 1.25,
+        "alpha": 0.0
+       },
+       "hoverLater": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 6.76,
+        "heightMeters": 1.25,
+        "alpha": 1.0
+       },
+       "hoverLeft": {
+        "shown": false,
+        "to": null
+       }
+      },
+      "loaded-45": {
+       "before": {
+        "shown": false,
+        "to": null
+       },
+       "usableTurn": true,
+       "armed": 0,
+       "feet": 45.0,
+       "pointer": {
+        "pointerFieldsFound": true,
+        "selectedClickHandler": "ClickUnitHandler",
+        "unitClickHandlerSelected": true,
+        "smartCursor": {
+         "highlightedIsTarget": true,
+         "index": "7",
+         "changedManually": "False",
+         "needNewPredictions": "False",
+         "pointerInGui": false,
+         "actorCommandsRunning": false,
+         "actorMoving": false,
+         "enabledFullAttack": false,
+         "variants": [
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "True"
+          }
+         ]
+        },
+        "enabledFullAttack": false
+       },
+       "predicted": [
+        {
+         "order": "UnitAttack",
+         "ability": null,
+         "target": "the enemy",
+         "overused": false,
+         "outOfRange": false,
+         "standard": "SingleAttack",
+         "path": true
+        },
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared"
+       ],
+       "hover": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 6.65,
+        "heightMeters": 1.25,
+        "alpha": 0.0
+       },
+       "hoverLater": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 6.65,
+        "heightMeters": 1.25,
+        "alpha": 1.0
+       },
+       "hoverLeft": {
+        "shown": false,
+        "to": null
+       }
+      },
+      "deadeye-15": {
+       "before": {
+        "shown": false,
+        "to": null
+       },
+       "usableTurn": true,
+       "armed": 1,
+       "feet": 15.0,
+       "pointer": {
+        "pointerFieldsFound": true,
+        "selectedClickHandler": "ClickUnitHandler",
+        "unitClickHandlerSelected": true,
+        "smartCursor": {
+         "highlightedIsTarget": true,
+         "index": "4",
+         "changedManually": "False",
+         "needNewPredictions": "False",
+         "pointerInGui": false,
+         "actorCommandsRunning": false,
+         "actorMoving": false,
+         "enabledFullAttack": false,
+         "variants": [
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "True"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          }
+         ]
+        },
+        "enabledFullAttack": false
+       },
+       "predicted": [
+        {
+         "order": "UnitAttack",
+         "ability": null,
+         "target": "the enemy",
+         "overused": false,
+         "outOfRange": false,
+         "standard": "SingleAttack",
+         "path": false
+        },
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared"
+       ],
+       "hover": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 5.22,
+        "heightMeters": 1.02,
+        "alpha": 0.0
+       },
+       "hoverLater": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 5.22,
+        "heightMeters": 1.02,
+        "alpha": 1.0
+       },
+       "hoverLeft": {
+        "shown": false,
+        "to": null
+       }
+      },
+      "deadeye-23": {
+       "before": {
+        "shown": false,
+        "to": null
+       },
+       "usableTurn": true,
+       "armed": 1,
+       "feet": 23.0,
+       "pointer": {
+        "pointerFieldsFound": true,
+        "selectedClickHandler": "ClickUnitHandler",
+        "unitClickHandlerSelected": true,
+        "smartCursor": {
+         "highlightedIsTarget": true,
+         "index": "4",
+         "changedManually": "False",
+         "needNewPredictions": "False",
+         "pointerInGui": false,
+         "actorCommandsRunning": false,
+         "actorMoving": false,
+         "enabledFullAttack": false,
+         "variants": [
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "True"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          }
+         ]
+        },
+        "enabledFullAttack": false
+       },
+       "predicted": [
+        {
+         "order": "UnitAttack",
+         "ability": null,
+         "target": "the enemy",
+         "overused": false,
+         "outOfRange": false,
+         "standard": "SingleAttack",
+         "path": false
+        },
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared"
+       ],
+       "hover": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 7.68,
+        "heightMeters": 1.02,
+        "alpha": 0.0
+       },
+       "hoverLater": {
+        "shown": false,
+        "to": null
+       },
+       "hoverLeft": {
+        "shown": false,
+        "to": null
+       }
+      },
+      "deadeye-45": {
+       "before": {
+        "shown": false,
+        "to": null
+       },
+       "usableTurn": true,
+       "armed": 1,
+       "feet": 45.0,
+       "pointer": {
+        "pointerFieldsFound": true,
+        "selectedClickHandler": "ClickUnitHandler",
+        "unitClickHandlerSelected": true,
+        "smartCursor": {
+         "highlightedIsTarget": true,
+         "index": "4",
+         "changedManually": "False",
+         "needNewPredictions": "False",
+         "pointerInGui": false,
+         "actorCommandsRunning": false,
+         "actorMoving": false,
+         "enabledFullAttack": false,
+         "variants": [
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "True"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "True"
+          }
+         ]
+        },
+        "enabledFullAttack": false
+       },
+       "predicted": [
+        {
+         "order": "UnitAttack",
+         "ability": null,
+         "target": "the enemy",
+         "overused": false,
+         "outOfRange": false,
+         "standard": "SingleAttack",
+         "path": true
+        },
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared"
+       ],
+       "hover": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 12.85,
+        "heightMeters": 1.25,
+        "alpha": 0.0
+       },
+       "hoverLater": {
+        "shown": false,
+        "to": null
+       },
+       "hoverLeft": {
+        "shown": false,
+        "to": null
+       }
+      },
+      "crossbow-15": {
+       "before": {
+        "shown": false,
+        "to": null
+       },
+       "usableTurn": true,
+       "armed": 0,
+       "feet": 15.0,
+       "pointer": {
+        "pointerFieldsFound": true,
+        "selectedClickHandler": "ClickUnitHandler",
+        "unitClickHandlerSelected": true,
+        "smartCursor": {
+         "highlightedIsTarget": true,
+         "index": "4",
+         "changedManually": "False",
+         "needNewPredictions": "False",
+         "pointerInGui": false,
+         "actorCommandsRunning": false,
+         "actorMoving": false,
+         "enabledFullAttack": false,
+         "variants": [
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "True"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          }
+         ]
+        },
+        "enabledFullAttack": false
+       },
+       "predicted": [
+        {
+         "order": "UnitAttack",
+         "ability": null,
+         "target": "the enemy",
+         "overused": false,
+         "outOfRange": false,
+         "standard": "SingleAttack",
+         "path": false
+        },
+        "cleared",
+        "cleared"
+       ],
+       "hover": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 5.22,
+        "heightMeters": 1.02,
+        "alpha": 0.0
+       },
+       "hoverLater": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 5.22,
+        "heightMeters": 1.02,
+        "alpha": 1.0
+       },
+       "hoverLeft": {
+        "shown": false,
+        "to": null
+       }
+      },
+      "empty-manual-15": {
+       "before": {
+        "shown": false,
+        "to": null
+       },
+       "usableTurn": true,
+       "armed": 0,
+       "feet": 15.0,
+       "pointer": {
+        "pointerFieldsFound": true,
+        "selectedClickHandler": "ClickUnitHandler",
+        "unitClickHandlerSelected": true,
+        "smartCursor": {
+         "highlightedIsTarget": true,
+         "index": "-1",
+         "changedManually": "False",
+         "needNewPredictions": "False",
+         "pointerInGui": false,
+         "actorCommandsRunning": false,
+         "actorMoving": false,
+         "enabledFullAttack": false,
+         "variants": [
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "True"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          }
+         ]
+        },
+        "enabledFullAttack": false
+       },
+       "predicted": [
+        "cleared",
+        "cleared"
+       ],
+       "hover": {
+        "shown": false,
+        "to": null
+       },
+       "hoverLater": {
+        "shown": false,
+        "to": null
+       },
+       "hoverLeft": {
+        "shown": false,
+        "to": null
+       }
+      },
+      "empty-automatic-15": {
+       "before": {
+        "shown": false,
+        "to": null
+       },
+       "usableTurn": true,
+       "armed": 0,
+       "feet": 15.0,
+       "pointer": {
+        "pointerFieldsFound": true,
+        "selectedClickHandler": "ClickUnitHandler",
+        "unitClickHandlerSelected": true,
+        "smartCursor": {
+         "highlightedIsTarget": true,
+         "index": "4",
+         "changedManually": "False",
+         "needNewPredictions": "False",
+         "pointerInGui": false,
+         "actorCommandsRunning": false,
+         "actorMoving": false,
+         "enabledFullAttack": false,
+         "variants": [
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "True"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          }
+         ]
+        },
+        "enabledFullAttack": false
+       },
+       "predicted": [
+        {
+         "order": "UnitUseAbility",
+         "ability": "KMG_ReloadTestMusket_Ability",
+         "target": "the shooter",
+         "overused": false,
+         "outOfRange": false,
+         "standard": "None",
+         "path": false
+        },
+        "cleared",
+        "cleared",
+        "cleared",
+        "cleared"
+       ],
+       "hover": {
+        "shown": true,
+        "to": "the shooter",
+        "widthMeters": 0.02,
+        "heightMeters": 1.0,
+        "alpha": 0.0
+       },
+       "hoverLater": {
+        "shown": true,
+        "to": "the shooter",
+        "widthMeters": 0.0,
+        "heightMeters": 1.0,
+        "alpha": 1.0
+       },
+       "hoverLeft": {
+        "shown": false,
+        "to": null
+       }
+      },
+      "empty-automatic-45": {
+       "before": {
+        "shown": false,
+        "to": null
+       },
+       "usableTurn": true,
+       "armed": 0,
+       "feet": 45.0,
+       "pointer": {
+        "pointerFieldsFound": true,
+        "selectedClickHandler": "ClickUnitHandler",
+        "unitClickHandlerSelected": true,
+        "smartCursor": {
+         "highlightedIsTarget": true,
+         "index": "4",
+         "changedManually": "False",
+         "needNewPredictions": "False",
+         "pointerInGui": false,
+         "actorCommandsRunning": false,
+         "actorMoving": false,
+         "enabledFullAttack": false,
+         "variants": [
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "True"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          }
+         ]
+        },
+        "enabledFullAttack": false
+       },
+       "predicted": [
+        {
+         "order": "UnitUseAbility",
+         "ability": "KMG_ReloadTestMusket_Ability",
+         "target": "the shooter",
+         "overused": false,
+         "outOfRange": false,
+         "standard": "None",
+         "path": false
+        },
+        "cleared",
+        "cleared",
+        "cleared"
+       ],
+       "hover": {
+        "shown": true,
+        "to": "the shooter",
+        "widthMeters": 0.02,
+        "heightMeters": 1.0,
+        "alpha": 0.0
+       },
+       "hoverLater": {
+        "shown": true,
+        "to": "the shooter",
+        "widthMeters": 0.0,
+        "heightMeters": 1.0,
+        "alpha": 1.0
+       },
+       "hoverLeft": {
+        "shown": false,
+        "to": null
+       }
+      },
+      "play": {
+       "loaded": false,
+       "usableTurn": true,
+       "predicted": [
+        {
+         "order": "UnitUseAbility",
+         "ability": "KMG_ReloadTestMusket_Ability",
+         "target": "the shooter",
+         "overused": false,
+         "outOfRange": false,
+         "standard": "None",
+         "path": false
+        }
+       ],
+       "hover": {
+        "shown": true,
+        "to": "the shooter",
+        "widthMeters": 0.02,
+        "heightMeters": 1.0,
+        "alpha": 0.0
+       },
+       "life": [
+        {
+         "shown": true,
+         "to": "the shooter",
+         "widthMeters": 0.02,
+         "heightMeters": 1.0,
+         "alpha": 0.0,
+         "seconds": 0.0,
+         "orders": [],
+         "queue": [],
+         "metresFromOrder": 0.0,
+         "speed": 3.05,
+         "foeDead": false,
+         "inCombat": true,
+         "turnBased": true
+        },
+        {
+         "shown": true,
+         "to": "the shooter",
+         "widthMeters": 0.02,
+         "heightMeters": 1.0,
+         "alpha": 1.0,
+         "seconds": 0.43,
+         "orders": [
+          "UnitUseAbility:waiting>the shooter"
+         ],
+         "queue": [],
+         "metresFromOrder": 0.0,
+         "speed": 3.05,
+         "foeDead": false,
+         "inCombat": true,
+         "turnBased": true
+        },
+        {
+         "shown": true,
+         "to": "the shooter",
+         "widthMeters": 0.02,
+         "heightMeters": 1.0,
+         "alpha": 1.0,
+         "seconds": 0.46,
+         "orders": [
+          "UnitUseAbility:waiting>the shooter"
+         ],
+         "queue": [],
+         "metresFromOrder": 0.0,
+         "speed": 3.05,
+         "foeDead": true,
+         "inCombat": true,
+         "turnBased": true
+        },
+        {
+         "shown": true,
+         "to": "the shooter",
+         "widthMeters": 0.02,
+         "heightMeters": 1.0,
+         "alpha": 1.0,
+         "seconds": 0.53,
+         "orders": [
+          "UnitUseAbility:waiting>the shooter"
+         ],
+         "queue": [],
+         "metresFromOrder": 0.0,
+         "speed": 3.05,
+         "foeDead": true,
+         "inCombat": false,
+         "turnBased": false
+        },
+        {
+         "shown": true,
+         "to": "the shooter",
+         "widthMeters": 0.0,
+         "heightMeters": 1.0,
+         "alpha": 1.0,
+         "seconds": 1.6,
+         "orders": [],
+         "queue": [],
+         "metresFromOrder": 0.0,
+         "speed": 3.05,
+         "foeDead": true,
+         "inCombat": false,
+         "turnBased": false
+        }
+       ],
+       "clicked": true,
+       "ordered": {
+        "shown": true,
+        "to": "the shooter",
+        "widthMeters": 0.02,
+        "heightMeters": 1.0,
+        "alpha": 1.0
+       },
+       "orders": [
+        "UnitUseAbility"
+       ],
+       "foeDead": true,
+       "endedByItself": true,
+       "fightOver": {
+        "shown": true,
+        "to": "the shooter",
+        "widthMeters": 0.02,
+        "heightMeters": 1.0,
+        "alpha": 1.0
+       },
+       "predictionsAfterTheOrder": 1
+      },
+      "afterCombat": {
+       "turnBased": false,
+       "standing": {
+        "shown": true,
+        "to": "the shooter",
+        "widthMeters": 0.0,
+        "heightMeters": 1.0,
+        "alpha": 1.0
+       },
+       "idle": {
+        "shown": true,
+        "to": "the shooter",
+        "widthMeters": 0.0,
+        "heightMeters": 1.0,
+        "alpha": 1.0,
+        "seconds": 0.0,
+        "orders": [],
+        "queue": [],
+        "metresFromOrder": 0.0,
+        "speed": 3.05,
+        "foeDead": true,
+        "inCombat": false,
+        "turnBased": false
+       },
+       "onTheWay": {
+        "shown": true,
+        "to": "the shooter",
+        "widthMeters": 0.0,
+        "heightMeters": 1.0,
+        "alpha": 1.0,
+        "seconds": 0.47,
+        "orders": [
+         "UnitMoveTo:waiting>none"
+        ],
+        "queue": [],
+        "metresFromOrder": 1.04,
+        "speed": 3.05,
+        "foeDead": true,
+        "inCombat": false,
+        "turnBased": false
+       },
+       "walking": {
+        "shown": true,
+        "to": "the shooter",
+        "widthMeters": 0.0,
+        "heightMeters": 1.0,
+        "alpha": 1.0
+       },
+       "arrived": {
+        "shown": true,
+        "to": "the shooter",
+        "widthMeters": 0.0,
+        "heightMeters": 1.0,
+        "alpha": 1.0,
+        "seconds": 3.5,
+        "orders": [],
+        "queue": [],
+        "metresFromOrder": 3.02,
+        "speed": 3.05,
+        "foeDead": true,
+        "inCombat": false,
+        "turnBased": false
+       }
+      }
+     },
+     "findings": [],
+     "endedBecause": "",
+     "turnBasedCombat": false
+    },
+    "followUpLineStates": {
+     "script": "followUpLineStates",
+     "states": {
+      "turn": [
+       "Hedwirg:Scrolling:waitingForUi",
+       "Hedwirg:Scrolling",
+       "Hedwirg:Preparing",
+       "Hedwirg:Ending",
+       "none",
+       "actor:Scrolling:waitingForUi",
+       "actor:Scrolling",
+       "actor:Preparing"
+      ],
+      "other-line-attack": {
+       "before": {
+        "shooter": {
+         "shown": false,
+         "to": null
+        },
+        "other": {
+         "shown": true,
+         "to": "the enemy",
+         "widthMeters": 7.16,
+         "heightMeters": 1.02,
+         "alpha": 0.0
+        }
+       },
+       "pointer": {
+        "pointerFieldsFound": true,
+        "selectedClickHandler": "ClickUnitHandler",
+        "unitClickHandlerSelected": true,
+        "smartCursor": {
+         "highlightedIsTarget": true,
+         "index": "4",
+         "changedManually": "False",
+         "needNewPredictions": "False",
+         "pointerInGui": false,
+         "actorCommandsRunning": false,
+         "actorMoving": false,
+         "enabledFullAttack": false,
+         "variants": [
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "True"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          }
+         ]
+        },
+        "enabledFullAttack": false
+       },
+       "predicted": [
+        {
+         "order": "UnitAttack",
+         "ability": null,
+         "target": "the enemy",
+         "overused": false,
+         "outOfRange": false,
+         "standard": "SingleAttack",
+         "path": false
+        },
+        "cleared"
+       ],
+       "after": {
+        "shooter": {
+         "shown": true,
+         "to": "the enemy",
+         "widthMeters": 5.22,
+         "heightMeters": 1.02,
+         "alpha": 0.0
+        },
+        "other": {
+         "shown": false,
+         "to": null
+        }
+       }
+      },
+      "other-line-reload": {
+       "before": {
+        "shooter": {
+         "shown": false,
+         "to": null
+        },
+        "other": {
+         "shown": true,
+         "to": "the enemy",
+         "widthMeters": 7.16,
+         "heightMeters": 1.02,
+         "alpha": 0.0
+        }
+       },
+       "pointer": {
+        "pointerFieldsFound": true,
+        "selectedClickHandler": "ClickUnitHandler",
+        "unitClickHandlerSelected": true,
+        "smartCursor": {
+         "highlightedIsTarget": true,
+         "index": "4",
+         "changedManually": "False",
+         "needNewPredictions": "False",
+         "pointerInGui": false,
+         "actorCommandsRunning": false,
+         "actorMoving": false,
+         "enabledFullAttack": false,
+         "variants": [
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "FullAttack",
+           "movement": "FiveFootStep",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "FiveFootStep",
+           "enabled": "True"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "DeliverTouch",
+           "movement": "TwoActions",
+           "enabled": "False"
+          },
+          {
+           "attack": "SingleAttack",
+           "movement": "TwoActions",
+           "enabled": "False"
+          }
+         ]
+        },
+        "enabledFullAttack": false
+       },
+       "predicted": [
+        {
+         "order": "UnitUseAbility",
+         "ability": "KMG_ReloadTestMusket_Ability",
+         "target": "the shooter",
+         "overused": false,
+         "outOfRange": false,
+         "standard": "None",
+         "path": false
+        },
+        "cleared"
+       ],
+       "after": {
+        "shooter": {
+         "shown": true,
+         "to": "the shooter",
+         "widthMeters": 0.02,
+         "heightMeters": 1.0,
+         "alpha": 1.0
+        },
+        "other": {
+         "shown": false,
+         "to": null
+        }
+       }
+      },
+      "attack-becomes-reload": {
+       "attack": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 5.22,
+        "heightMeters": 1.02,
+        "alpha": 1.0
+       },
+       "reload": {
+        "shown": true,
+        "to": "the shooter",
+        "widthMeters": 0.02,
+        "heightMeters": 1.0,
+        "alpha": 1.0
+       },
+       "attackAgain": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 5.22,
+        "heightMeters": 1.02,
+        "alpha": 1.0
+       }
+      },
+      "completed-shot": {
+       "usableTurn": true,
+       "hover": {
+        "shown": true,
+        "to": "the enemy",
+        "widthMeters": 5.22,
+        "heightMeters": 1.02,
+        "alpha": 1.0
+       },
+       "clicked": true,
+       "orders": [
+        "UnitAttack|the enemy"
+       ],
+       "shots": 1,
+       "rounds": 0,
+       "after": {
+        "shown": false,
+        "to": null
+       }
+      },
+      "manual-reload": {
+       "during": [
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        },
+        {
+         "shown": false,
+         "to": null
+        }
+       ],
+       "result": "Success",
+       "rounds": 1,
+       "after": {
+        "shown": false,
+        "to": null
+       },
+       "hover": {
+        "shown": false,
+        "to": null
+       },
+       "predicted": [
+        {
+         "order": "UnitAttack",
+         "ability": null,
+         "target": "the enemy",
+         "overused": true,
+         "outOfRange": false,
+         "standard": "SingleAttack",
+         "path": false
+        },
+        "cleared"
+       ]
+      },
+      "clicked-then-stopped": {
+       "clicked": true,
+       "orders": [
+        "UnitUseAbility|the shooter"
+       ],
+       "ordered": {
+        "shown": false,
+        "to": null
+       },
+       "stopped": {
+        "shown": false,
+        "to": null
+       },
+       "walked": {
+        "shown": false,
+        "to": null,
+        "seconds": 1.03,
+        "orders": [],
+        "queue": [],
+        "metresFromOrder": 0.2,
+        "speed": 3.05,
+        "foeDead": false,
+        "inCombat": true,
+        "turnBased": true
+       }
+      },
+      "fight-ends": {
+       "hover": {
+        "shown": false,
+        "to": null
+       },
+       "turnBased": false,
+       "forced": true,
+       "standing": {
+        "shown": false,
+        "to": null,
+        "seconds": 0.0,
+        "orders": [],
+        "queue": [],
+        "metresFromOrder": 0.0,
+        "speed": 3.05,
+        "foeDead": false,
+        "inCombat": false,
+        "turnBased": false
+       },
+       "otherStanding": {
+        "shown": false,
+        "to": null
+       },
+       "whileWalking": [
+        {
+         "seconds": 0.03,
+         "gameSeconds": 0.03,
+         "frame": 0.0334,
+         "mode": "Default",
+         "paused": false,
+         "waitingForInterface": false,
+         "awake": true,
+         "canMove": true,
+         "animationHolds": false,
+         "ordersHold": false,
+         "wantsToMove": true,
+         "moves": true,
+         "path": true,
+         "pathFailed": false,
+         "otherAgent": false,
+         "metres": 0.0
+        },
+        {
+         "seconds": 1.07,
+         "gameSeconds": 1.06,
+         "frame": 0.0323,
+         "mode": "Default",
+         "paused": false,
+         "waitingForInterface": false,
+         "awake": true,
+         "canMove": true,
+         "animationHolds": false,
+         "ordersHold": false,
+         "wantsToMove": true,
+         "moves": true,
+         "path": true,
+         "pathFailed": false,
+         "otherAgent": false,
+         "metres": 0.0
+        },
+        {
+         "seconds": 2.07,
+         "gameSeconds": 2.07,
+         "frame": 0.0345,
+         "mode": "Default",
+         "paused": false,
+         "waitingForInterface": false,
+         "awake": true,
+         "canMove": true,
+         "animationHolds": false,
+         "ordersHold": false,
+         "wantsToMove": true,
+         "moves": true,
+         "path": true,
+         "pathFailed": false,
+         "otherAgent": false,
+         "metres": 0.0
+        },
+        {
+         "seconds": 3.07,
+         "gameSeconds": 3.07,
+         "frame": 0.0336,
+         "mode": "Default",
+         "paused": false,
+         "waitingForInterface": false,
+         "awake": true,
+         "canMove": true,
+         "animationHolds": false,
+         "ordersHold": false,
+         "wantsToMove": true,
+         "moves": true,
+         "path": true,
+         "pathFailed": false,
+         "otherAgent": false,
+         "metres": 0.0
+        },
+        {
+         "seconds": 4.1,
+         "gameSeconds": 4.1,
+         "frame": 0.0323,
+         "mode": "Default",
+         "paused": false,
+         "waitingForInterface": false,
+         "awake": true,
+         "canMove": true,
+         "animationHolds": false,
+         "ordersHold": false,
+         "wantsToMove": true,
+         "moves": true,
+         "path": true,
+         "pathFailed": false,
+         "otherAgent": false,
+         "metres": 0.0
+        },
+        {
+         "seconds": 5.1,
+         "gameSeconds": 5.1,
+         "frame": 0.0336,
+         "mode": "Default",
+         "paused": false,
+         "waitingForInterface": false,
+         "awake": true,
+         "canMove": true,
+         "animationHolds": false,
+         "ordersHold": false,
+         "wantsToMove": true,
+         "moves": true,
+         "path": true,
+         "pathFailed": false,
+         "otherAgent": false,
+         "metres": 0.0
+        }
+       ],
+       "nearestBodyToTheGoal": 3.0,
+       "nearestBodyToTheWayBack": 0.23,
+       "walking": {
+        "shown": false,
+        "to": null,
+        "seconds": 6.03,
+        "orders": [
+         "UnitMoveTo:waiting>none"
+        ],
+        "queue": [],
+        "metresFromOrder": 0.0,
+        "speed": 3.05,
+        "foeDead": false,
+        "inCombat": false,
+        "turnBased": false
+       }
+      }
+     },
+     "attackRollsByShooters": [
+      {
+       "initiator": "KmgLoaderCompat_LineShooter_1",
+       "target": "KmgLoaderCompat_Hostile_3",
+       "weapon": "KMG_EarlyPistol_Item",
+       "weaponRangeFeet": 20,
+       "fromWeaponAttackRule": true,
+       "distanceMeters": 5.572,
+       "distanceFeet": 18.28,
+       "rangeGeometry": {
+        "shooterPositionMeters": [
+         26.222,
+         1.38153887,
+         2.42349339
+        ],
+        "targetPositionMeters": [
+         29.008,
+         1.43473268,
+         -2.402
+        ],
+        "shooterSize": "Medium",
+        "targetSize": "Medium",
+        "shooterCorpulenceMeters": 0.5,
+        "targetCorpulenceMeters": 0.5,
+        "centerFeet": 18.2808,
+        "edgeFeet": 15.0
+       },
+       "rangeBonusFeet": 0,
+       "natural": 16,
+       "attackBonus": 5,
+       "attackBonusPenalty": 0,
+       "shootingIntoMeleePenalty": 0,
+       "result": "Hit",
+       "hit": true,
+       "targetHitPointsLeft": 5000,
+       "centerDistanceMetersUnrounded": 5.571999549865723,
+       "selectedArmorClass": 10,
+       "targetFlatFooted": true,
+       "targetOrdinaryArmorClass": 10,
+       "targetTouchArmorClass": 10,
+       "selected": "undetermined",
+       "productArmorClassMessage": "Firearm: Touch AC (18.3 ft.).",
+       "completedWithoutMisfire": true,
+       "autoHit": false,
+       "criticalRoll": false,
+       "criticalConfirmed": false,
+       "precisionImmune": false,
+       "initiatorInCombat": true,
+       "targetInCombat": true,
+       "armedWhenRollStarted": false,
+       "armedWhenRollEnded": false,
+       "gameSeconds": 43242.93,
+       "secondaryArmedWhenRollStarted": false,
+       "secondaryArmedWhenRollEnded": false,
+       "sequence": 1,
+       "initiatorCharacterLevel": 1,
+       "targetCharacterLevel": 0,
+       "targetHelpless": false,
+       "exactWatchedInstanceAtRollStart": false,
+       "exactWatchedInstanceAtRollEnd": false
+      }
+     ],
+     "findings": [],
+     "endedBecause": "",
+     "turnBasedCombat": false
+    }
+   }
+  }
+ ],
+ "harness": {
+  "commit": "c2f9069e2e13b78a99a639f4bb7041829bb48284",
+  "dllSha256": "09bf04a1b16747788ecb15ec0c1ca54ad2c1e071553cef7f06d4cbc8328d9756"
+ }
+}
