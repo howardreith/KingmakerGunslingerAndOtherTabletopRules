@@ -183,6 +183,28 @@ namespace KingmakerGunslinger.DomainTests
                 TentacleMountedBuild.Identify(current, oldDll) == null, "mixed module and release");
             Assertions.True(TentacleMountedBuild.Identify(Guid.Empty, newDll) == null &&
                 TentacleMountedBuild.Identify(current, null) == null, "unknown or missing identity");
+            var stable = new Guid("c1f75a6e-4e34-4aa9-a70d-d6dd57594118");
+            const string stableDll = "0476006a9c70ab555278b880af0057006f323c151d94b13a71d53fe16d966483";
+            Assertions.Equal("0.2.30", TentacleMountedBuild.Identify(stable, stableDll), "0.2.30 release diagnostic");
+            foreach (var other in new[] { oldDll, newDll, stableDll.ToUpperInvariant(), "", null })
+                Assertions.True(TentacleMountedBuild.Identify(stable, other) == null, "0.2.30 module with other bytes");
+            // The released bytes under another module, a private build's own: the shared assembly version proves nothing.
+            foreach (var other in new[] { previous, current, Guid.Empty, new Guid("c1f75a6e-4e34-4aa9-a70d-d6dd57594119") })
+                Assertions.True(TentacleMountedBuild.Identify(other, stableDll) == null, "0.2.30 bytes with another module");
+            // Two later stable releases: each only as its own module with its own bytes.
+            var pairs = new[] {
+                new { Version = "0.3.0", Module = new Guid("ae5b981a-883e-459e-ab72-0dedb5e0dc8f"), Dll = "8b6c505bce3328aa8aef927f3d3330b34a5a0f528727d2447811784c19d401eb" },
+                new { Version = "0.3.1", Module = new Guid("7b8bf518-9cc0-43b3-b0a3-401e90d6895d"), Dll = "a5d97f37ae1a6a54e6be0ddfc9d65a162e6ab7ea9ff28bd1ee8fc90f45e1bc62" } };
+            foreach (var pair in pairs)
+            {
+                Assertions.Equal(pair.Version, TentacleMountedBuild.Identify(pair.Module, pair.Dll), pair.Version + " release diagnostic");
+                foreach (var other in new[] { oldDll, newDll, stableDll, pair.Dll.ToUpperInvariant(), "", null })
+                    Assertions.True(TentacleMountedBuild.Identify(pair.Module, other) == null, pair.Version + " module with other bytes");
+                foreach (var other in new[] { previous, current, stable, Guid.Empty })
+                    Assertions.True(TentacleMountedBuild.Identify(other, pair.Dll) == null, pair.Version + " bytes with another module");
+            }
+            Assertions.True(TentacleMountedBuild.Identify(pairs[0].Module, pairs[1].Dll) == null &&
+                TentacleMountedBuild.Identify(pairs[1].Module, pairs[0].Dll) == null, "0.3.0 and 0.3.1 mixed");
         }
 
         // The field knows two bodies, even on one tile. Only a native paired turn can prove action ownership.
@@ -199,6 +221,18 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(grant.Matches(owner, 4, true, turn, pair, 8), "reused turn, fresh activation");
             Assertions.False(grant.Matches(owner, 4, true, new object(), pair, 7), "enemy turn");
             Assertions.False(grant.Matches(owner, 4, false, null, null, 0), "changed to real time");
+            // A click on the ground costs the pair nothing while tentacles hold either of the two.
+            int asked = 0;
+            Func<bool> held = () => { asked++; return false; }, standsUp = () => true;
+            Assertions.True(TentaclePairTravel.RefusedBeforeCancel(true, true, false, true, held), "only the rider held");
+            Assertions.True(TentaclePairTravel.RefusedBeforeCancel(true, true, true, false, held), "only the mount held");
+            Assertions.True(TentaclePairTravel.RefusedBeforeCancel(true, true, true, true, held), "both held");
+            Assertions.Equal(3, asked, "Mounted Combat itself was asked each time");
+            Assertions.False(TentaclePairTravel.RefusedBeforeCancel(true, true, false, false, held), "a free pair's refusal is not ours");
+            Assertions.False(TentaclePairTravel.RefusedBeforeCancel(true, false, true, true, held), "another or dismounted pair");
+            Assertions.False(TentaclePairTravel.RefusedBeforeCancel(false, true, true, true, held), "no shared turn");
+            Assertions.Equal(3, asked, "nobody else's movement was asked about");
+            Assertions.False(TentaclePairTravel.RefusedBeforeCancel(true, true, true, true, standsUp), "a fallen mount may stand up");
             var live = new TentacleMountGrant(owner, 4, null, null, 0);
             Assertions.True(live.Matches(owner, 4, false, null, null, 0), "same real-time pair");
             Assertions.False(live.Matches(owner, 4, true, null, null, 0), "between turns");

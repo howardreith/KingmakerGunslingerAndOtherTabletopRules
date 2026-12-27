@@ -39,7 +39,7 @@ Enemies that are held and have nothing better to do try to break free too.
 
 ## While riding
 
-With the official **Kingmaker Mounted Combat 0.2.23 or 0.2.22** release diagnostic, a caught mount
+With the official **Kingmaker Mounted Combat 0.3.1, 0.3.0, 0.2.30, 0.2.23 or 0.2.22** release, a caught mount
 automatically spends its own standard action trying to escape each turn, even with an enemy in reach.
 In real time it tries as soon as that action is available.
 You can leave the rider idle. You can also attack, cast or try to escape with the rider's own action.
@@ -49,11 +49,16 @@ If both of you are caught, each has to escape separately. If only the rider is c
 in place. Dismounting leaves a caught horse in the tentacles.
 An unmounted companion takes its ordinary turn.
 
-You and your mount must both be free before you can ride away. The ground remains difficult terrain.
-In real time, a move ordered while the horse was held finished after it escaped on both tested versions.
-In turns, escaping costs the horse's standard action and gives the pair no extra movement. In our tests,
-Mounted Combat also refused a short move on a fresh turn before the spell was cast. We could not verify
-riding away during the same turn.
+You and your mount must both be free before you can ride away. While the tentacles hold either of you, the pair stays
+where it is: no walk, no free step, no charge, and no approach to a distant enemy. In turns a refused move costs
+nothing, and an attack or an escape you have already ordered goes on. The ground remains difficult terrain.
+In real time a move ordered while one of you is held waits, and the mount sets off once both are free.
+In turns, escaping costs the horse's standard action and gives the pair no extra movement.
+
+Mounted Combat 0.2.22, 0.2.23 and 0.2.30 can refuse every move a mounted pair is given in turn-based combat, with or without
+this spell. That is a fault in Mounted Combat, not in the tentacles. Version 0.3.1 repairs it.
+By its source 0.3.0 still has the fault. We have not run that version.
+With 0.3.1 a mount that has escaped can still ride on with its own move action in the same turn.
 
 Mounted Combat is optional. If you have it installed, look for `mounted.ready` in the startup log
 to check the detected release. An unrecognized build leaves automatic mounted escape off and logs

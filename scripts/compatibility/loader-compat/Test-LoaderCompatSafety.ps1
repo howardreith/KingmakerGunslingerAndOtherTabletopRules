@@ -30,11 +30,11 @@ try {
     $script:LcCopiesRoot = $copies
 
     foreach ($leaf in @('mounted','mounted-real','mounted-controls','mounted-edges','custom-spells',
-            'mounted-delay','mounted-ordinary','mounted-persistence')) {
+            'mounted-delay','mounted-ordinary','mounted-persistence','mounted-held')) {
         $bt = Read-LcJSONDocument (Join-Path $PSScriptRoot "sessions\black-tentacles-$leaf.json")
         $mode = Select-LcTentacleRoute $bt 'umm-0.31.1' 'bt-fix-14' $false
         $refusal = Get-Refusal { Assert-LcTentacleProducer 'producer' $mode $bt.value.name }
-        $focused = $leaf -cin @('mounted-delay','mounted-ordinary','mounted-persistence')
+        $focused = $leaf -cin @('mounted-delay','mounted-ordinary','mounted-persistence','mounted-held')
         Assert-That (($focused -and -not $refusal) -or (-not $focused -and $refusal -like '*pinned mounted*')) "tentacle-$leaf-producer"
         Assert-That ((Get-Refusal { Assert-LcTentacleProducer 'producer' '' $bt.value.name }) -like '*pinned mounted*') "tentacle-$leaf-profile-required"
         $pins = @(Get-LcTentaclePins $mode)
@@ -51,7 +51,7 @@ try {
     $expanded = Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\black-tentacles-custom-spells.json')
     Assert-That ((Get-Refusal { Select-LcTentacleRoute $paired 'umm-0.31.1' 'bt-fix-17' $false '0.2.24' }) -like '*validated Mounted*') 'tentacle-unknown-release'
     Assert-That ((Get-Refusal { Select-LcTentacleRoute $expanded 'umm-0.31.1' 'bt-fix-17' $false '0.2.23' }) -like '*validated Mounted*') 'tentacle-wrong-stack'
-    foreach ($version in @('0.2.22','0.2.23')) {
+    foreach ($version in @('0.2.22','0.2.23','0.2.30','0.3.0','0.3.1')) {
         $route = Select-LcTentacleRoute $paired 'umm-0.31.1' 'bt-fix-17' $false $version
         $pin = Get-LcTentaclePins $route
         Assert-That ($pin.version -ceq $version) "tentacle-selected-$version"
@@ -828,12 +828,18 @@ $requiredCoverage = @(
     'staging-name-collision-with-product-refused', 'staging-name-collision-with-harness-refused',
     'staging-name-collision-between-owners-refused', 'staging-name-alternate-product-and-owner-folders-staged',
     'suggestion-pristine-only-settings-refused', 'suggestion-placed-settings-mismatch-refuses',
-    'tentacle-mounted-exact-route', 'tentacle-custom-spells-exact-route', 'tentacle-mounted-edit-refused',
+    'tentacle-mounted-exact-route', 'tentacle-mounted-held-exact-route', 'tentacle-mounted-held-edit-refused', 'tentacle-custom-spells-exact-route', 'tentacle-mounted-edit-refused',
     'tentacle-unknown-release', 'tentacle-wrong-stack',
     'tentacle-selected-0.2.22', 'tentacle-wrong-version-0.2.22', 'tentacle-exact-loaded-0.2.22',
     'tentacle-mvid-refused-0.2.22', 'tentacle-dll-refused-0.2.22', 'tentacle-extra-refused-0.2.22',
     'tentacle-selected-0.2.23', 'tentacle-wrong-version-0.2.23', 'tentacle-exact-loaded-0.2.23',
     'tentacle-mvid-refused-0.2.23', 'tentacle-dll-refused-0.2.23', 'tentacle-extra-refused-0.2.23',
+    'tentacle-selected-0.2.30', 'tentacle-wrong-version-0.2.30', 'tentacle-exact-loaded-0.2.30',
+    'tentacle-mvid-refused-0.2.30', 'tentacle-dll-refused-0.2.30', 'tentacle-extra-refused-0.2.30',
+    'tentacle-selected-0.3.0', 'tentacle-wrong-version-0.3.0', 'tentacle-exact-loaded-0.3.0',
+    'tentacle-mvid-refused-0.3.0', 'tentacle-dll-refused-0.3.0', 'tentacle-extra-refused-0.3.0',
+    'tentacle-selected-0.3.1', 'tentacle-wrong-version-0.3.1', 'tentacle-exact-loaded-0.3.1',
+    'tentacle-mvid-refused-0.3.1', 'tentacle-dll-refused-0.3.1', 'tentacle-extra-refused-0.3.1',
     'suggestion-placed-settings-mismatch-restores-and-cleans',
     'suggestion-old-native-observer-refused', 'suggestion-attributed-native-observer-accepted',
     'all-fixture-transactions-released')

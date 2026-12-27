@@ -170,6 +170,7 @@ namespace KmgLoaderCompatHarness
         internal static void Remove()
         {
             OnNewHold = null;
+            GripChanged = null;
             WatchedTerrain = null;
             Attack = null;
             HasHold = null;
@@ -269,9 +270,10 @@ namespace KmgLoaderCompatHarness
             row["applied"] = __result;
             if (__result && OnNewHold != null) OnNewHold(__1, row);
             if (Attack != null && __1 == Attack.Executor.UniqueId) MarkStrike(row);
+            GripChanged?.Invoke();
         }
         private static void AfterTighten(object __0, string __1) { Add("tighten", __0, __1); }
-        private static void AfterRelease(object __0, string __1, object __2) { Add("release", __0, __1)["reason"] = __2.ToString(); }
+        private static void AfterRelease(object __0, string __1, object __2) { Add("release", __0, __1)["reason"] = __2.ToString(); GripChanged?.Invoke(); }
         private static void AfterDamage(object __0, string __1)
         {
             JObject row = Add("damage", __0, __1);

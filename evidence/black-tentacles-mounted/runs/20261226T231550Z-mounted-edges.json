@@ -1,0 +1,3764 @@
+{
+ "run": "20261226T231550Z",
+ "session": "black-tentacles-mounted-edges",
+ "machine": "DATA, disposable game copy",
+ "package": {
+  "version": "0.0.219",
+  "producerCommit": "12c37dea8642185ad60fd4f7524b4fd0f28145b7",
+  "packageSha256": "ddf735706796a7467db0f8da9a022b98e26a3a9b232a361662109f960720f89f",
+  "dllSha256": "932f6c473e6dcc705397162ff6b1bf202ab91ea25388615949d2616424ce45e3"
+ },
+ "loader": "umm-0.31.1",
+ "mods": {
+  "KingmakerMountedCombat": {
+   "version": "0.3.1",
+   "dllSha256": "a5d97f37ae1a6a54e6be0ddfc9d65a162e6ab7ea9ff28bd1ee8fc90f45e1bc62"
+  },
+  "KingmakerGunslinger": {
+   "version": null,
+   "dllSha256": "932f6c473e6dcc705397162ff6b1bf202ab91ea25388615949d2616424ce45e3"
+  },
+  "KmgLoaderCompatHarness": {
+   "version": null,
+   "dllSha256": "284cb5b11d15e060a9482f6f12fcefab4dc6d38af662dc2043dd623dc7ddaf69"
+  }
+ },
+ "result": "pass",
+ "restoration": {
+  "transactionSucceeded": true,
+  "gameSettingsRestored": true,
+  "gameSettings": "verified",
+  "ownerSaveFiles": 95,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-black-tentacles-mounted-delay",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 112,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1",
+     "[black-tentacles][initialize.complete] x1",
+     "[black-tentacles][mounted.ready] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0",
+     "[encounter.failed] x0",
+     "[view.failed] x0",
+     "[view.edge-failed] x0",
+     "[dismissal.unsteered] x0",
+     "[mounted.unavailable] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "black-tentacles-mounted-delay",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true,
+   "measured": {
+    "black-tentacles-mounted-delay": {
+     "trace": [
+      {
+       "event": "field-die",
+       "gameSeconds": 43233.816,
+       "frame": 4156,
+       "turn": "854ef100-7980-4109-838c-ae4c776a07d5",
+       "unit": null,
+       "natural": 10
+      },
+      {
+       "event": "grab",
+       "gameSeconds": 43233.816,
+       "frame": 4156,
+       "turn": "854ef100-7980-4109-838c-ae4c776a07d5",
+       "unit": "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+       "field": "386867ec-c7fd-4858-97b7-2bab99260c74",
+       "round": 0,
+       "die": 10,
+       "who": "StartAdventurer_8",
+       "edgeMeters": -2.716,
+       "rise": -0.02,
+       "inGame": true,
+       "canMove": false,
+       "blocked": false,
+       "generation": 1,
+       "applied": true
+      },
+      {
+       "event": "grab",
+       "gameSeconds": 43233.816,
+       "frame": 4156,
+       "turn": "854ef100-7980-4109-838c-ae4c776a07d5",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "field": "386867ec-c7fd-4858-97b7-2bab99260c74",
+       "round": 0,
+       "die": 10,
+       "who": "AnimalCompanionUnitHorse",
+       "edgeMeters": -6.996,
+       "rise": 0.0,
+       "inGame": true,
+       "canMove": false,
+       "blocked": false,
+       "generation": 2,
+       "applied": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43235.016,
+       "frame": 4279,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "moment": "acts",
+       "order": 587893248,
+       "ticks": 432350160000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 2,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43235.016,
+       "frame": 4279,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "moment": "has acted",
+       "order": 587893248,
+       "ticks": 432350160000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 2,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43235.016,
+       "frame": 4279,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "moment": "before the price",
+       "order": 587893248,
+       "ticks": 432350160000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 2,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43235.016,
+       "frame": 4279,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "moment": "paid",
+       "order": 587893248,
+       "ticks": 432350160000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 2,
+       "standardCooldown": 6.0,
+       "hasStandard": false
+      },
+      {
+       "event": "break-free",
+       "gameSeconds": 43235.016,
+       "frame": 4279,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "resolved": true,
+       "ManeuverBonus": 5,
+       "MobilityBonus": -1,
+       "Defense": 22,
+       "Natural": 1,
+       "Total": 6,
+       "Generation": 2,
+       "Method": "CombatManeuver",
+       "Success": false,
+       "Automatic": false
+      },
+      {
+       "event": "caster-turn",
+       "gameSeconds": 43239.816,
+       "frame": 4688,
+       "turn": "854ef100-7980-4109-838c-ae4c776a07d5",
+       "unit": null,
+       "ticksAfterLastPrediction": 0,
+       "ticksAfterFirstPrediction": 0
+      },
+      {
+       "event": "field-die",
+       "gameSeconds": 43239.816,
+       "frame": 4688,
+       "turn": "854ef100-7980-4109-838c-ae4c776a07d5",
+       "unit": null,
+       "natural": 10
+      },
+      {
+       "event": "tighten",
+       "gameSeconds": 43239.816,
+       "frame": 4688,
+       "turn": "854ef100-7980-4109-838c-ae4c776a07d5",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "field": "386867ec-c7fd-4858-97b7-2bab99260c74",
+       "round": 1,
+       "die": 10,
+       "who": "AnimalCompanionUnitHorse",
+       "edgeMeters": -6.996,
+       "rise": 0.0,
+       "inGame": true,
+       "canMove": false,
+       "blocked": false
+      },
+      {
+       "event": "release",
+       "gameSeconds": 43241.016,
+       "frame": 4829,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "field": "386867ec-c7fd-4858-97b7-2bab99260c74",
+       "round": 1,
+       "die": 10,
+       "who": "AnimalCompanionUnitHorse",
+       "edgeMeters": -6.996,
+       "rise": 0.0,
+       "inGame": true,
+       "canMove": true,
+       "blocked": false,
+       "reason": "FieldEnded"
+      },
+      {
+       "event": "field-die",
+       "gameSeconds": 43241.016,
+       "frame": 4904,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": null,
+       "natural": 10
+      },
+      {
+       "event": "grab",
+       "gameSeconds": 43241.016,
+       "frame": 4904,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "field": "76f0da14-e79f-4e21-a17e-5586d5e9202d",
+       "round": 0,
+       "die": 10,
+       "who": "AnimalCompanionUnitHorse",
+       "edgeMeters": -6.996,
+       "rise": 0.0,
+       "inGame": true,
+       "canMove": false,
+       "blocked": false,
+       "generation": 1,
+       "applied": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43241.016,
+       "frame": 4921,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "moment": "acts",
+       "order": -1246122496,
+       "ticks": 432410160000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43241.016,
+       "frame": 4921,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "moment": "has acted",
+       "order": -1246122496,
+       "ticks": 432410160000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43241.016,
+       "frame": 4921,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "moment": "before the price",
+       "order": -1246122496,
+       "ticks": 432410160000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43241.016,
+       "frame": 4921,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "moment": "paid",
+       "order": -1246122496,
+       "ticks": 432410160000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 1,
+       "standardCooldown": 6.0,
+       "hasStandard": false
+      },
+      {
+       "event": "release",
+       "gameSeconds": 43241.016,
+       "frame": 4921,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "field": "76f0da14-e79f-4e21-a17e-5586d5e9202d",
+       "round": 0,
+       "die": 10,
+       "who": "AnimalCompanionUnitHorse",
+       "edgeMeters": -6.996,
+       "rise": 0.0,
+       "inGame": true,
+       "canMove": true,
+       "blocked": false,
+       "reason": "Escaped"
+      },
+      {
+       "event": "break-free",
+       "gameSeconds": 43241.016,
+       "frame": 4921,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+       "resolved": true,
+       "ManeuverBonus": 5,
+       "MobilityBonus": -1,
+       "Defense": 22,
+       "Natural": 20,
+       "Total": 25,
+       "Generation": 1,
+       "Method": "CombatManeuver",
+       "Success": true,
+       "Automatic": false
+      }
+     ],
+     "ground": {
+      "openRays": 16,
+      "bystandersInReach": 3,
+      "distanceFromAnchor": 12.5
+     },
+     "ids": {
+      "caster": "854ef100-7980-4109-838c-ae4c776a07d5",
+      "ally": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "hostile": "cff86d4e-4f45-4f86-9384-da795ab2a53b"
+     },
+     "mounted": {
+      "states": [
+       {
+        "moment": "before combat",
+        "frame": 3885,
+        "turns": false,
+        "round": 0,
+        "sequence": 0,
+        "pair": 2,
+        "attached": true,
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "roster joined",
+        "frame": 3886,
+        "turns": false,
+        "round": 0,
+        "sequence": 0,
+        "pair": 2,
+        "attached": true,
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "turn wait ended",
+        "frame": 4036,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "before delay",
+        "frame": 4036,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "delay",
+        "frame": 4036,
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 3.6,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "turn wait ended",
+        "frame": 4099,
+        "turn": "854ef100-7980-4109-838c-ae4c776a07d5",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 1.2,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "before field",
+        "frame": 4099,
+        "turn": "854ef100-7980-4109-838c-ae4c776a07d5",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 1.2,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "cast",
+        "frame": 4179,
+        "turn": "854ef100-7980-4109-838c-ae4c776a07d5",
+        "status": "Acting",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 2,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 1.2,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "turn wait ended",
+        "frame": 4279,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 2,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "first opportunity",
+        "frame": 4279,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 2,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "resumed",
+        "frame": 4279,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 2,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "slot empty",
+        "frame": 4280,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 2,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "idle rider",
+        "frame": 4329,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 2,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "turn wait ended",
+        "frame": 4829,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 2,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "dispel on command start",
+        "frame": 4829,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 2,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "after interruption",
+        "frame": 4840,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "rider paid before second field",
+        "frame": 4903,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "held but unable to act",
+        "frame": 4920,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "new field in the same activation",
+        "frame": 4970,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 2,
+         "checks": 2,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "movement after escape",
+        "frame": 4996,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.8,
+         "grip": 0,
+         "canMove": true,
+         "payments": 2,
+         "checks": 2,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       }
+      ],
+      "orders": [
+       {
+        "moment": "start",
+        "actor": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+        "id": 587893248,
+        "kind": "UnitUseAbility",
+        "escape": true,
+        "frame": 4279,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "result": "None",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 2,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "paid",
+        "actor": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+        "id": 587893248,
+        "kind": "UnitUseAbility",
+        "escape": true,
+        "frame": 4279,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "result": "Success",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 2,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "start",
+        "actor": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+        "id": 1990412032,
+        "kind": "UnitUseAbility",
+        "escape": true,
+        "frame": 4829,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "result": "None",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 2,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "start",
+        "actor": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "id": -229675008,
+        "kind": "UnitUseAbility",
+        "escape": false,
+        "frame": 4840,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "result": "None",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "paid",
+        "actor": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "id": -229675008,
+        "kind": "UnitUseAbility",
+        "escape": false,
+        "frame": 4892,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "result": "Success",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "start",
+        "actor": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+        "id": -1246122496,
+        "kind": "UnitUseAbility",
+        "escape": true,
+        "frame": 4921,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "result": "None",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "paid",
+        "actor": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+        "id": -1246122496,
+        "kind": "UnitUseAbility",
+        "escape": true,
+        "frame": 4921,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "result": "Success",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "start",
+        "actor": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+        "id": 2064248320,
+        "kind": "UnitMoveTo",
+        "escape": false,
+        "frame": 4995,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "result": "None",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.8,
+         "grip": 0,
+         "canMove": true,
+         "payments": 2,
+         "checks": 2,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "paid",
+        "actor": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+        "id": 2064248320,
+        "kind": "UnitMoveTo",
+        "escape": false,
+        "frame": 4995,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "result": "Success",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.8,
+         "grip": 0,
+         "canMove": true,
+         "payments": 2,
+         "checks": 2,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       }
+      ],
+      "mvid": "7b8bf518-9cc0-43b3-b0a3-401e90d6895d",
+      "adapter": true,
+      "binding": {
+       "KingmakerGunslinger": {
+        "fullName": "KingmakerGunslinger, Version=0.0.219.0, Culture=neutral, PublicKeyToken=null",
+        "version": "0.0.219.0",
+        "mvid": "e441bead-20d5-474a-be85-d4ea4e75916e",
+        "sha256": "932f6c473e6dcc705397162ff6b1bf202ab91ea25388615949d2616424ce45e3",
+        "informationalVersion": "0.0.219-toxicant-gun-chemist",
+        "gitCommit": "12c37dea8642185ad60fd4f7524b4fd0f28145b7"
+       },
+       "KingmakerMountedCombat": {
+        "fullName": "KingmakerMountedCombat, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null",
+        "version": "0.1.0.0",
+        "mvid": "7b8bf518-9cc0-43b3-b0a3-401e90d6895d",
+        "sha256": "a5d97f37ae1a6a54e6be0ddfc9d65a162e6ab7ea9ff28bd1ee8fc90f45e1bc62",
+        "informationalVersion": "0.3.1"
+       },
+       "hooks": {
+        "CancelPairCommands": [
+         "KingmakerGunslinger: MountedEscape.KeepRefusedOrder"
+        ],
+        "CancelSelectedInput": [
+         "KingmakerGunslinger: MountedEscape.KeepRefusedAttack"
+        ],
+        "UnitState.CanMove": [
+         "KingmakerGunslinger: MountedEscape.RiderHoldsMount"
+        ],
+        "NativeActorEligibleForCommand": [
+         "KingmakerGunslinger: MountedEscape.ActorPostfix"
+        ],
+        "AdmitExactMountCommand": [
+         "KingmakerGunslinger: MountedEscape.PreparingPostfix"
+        ],
+        "PlanStockDispatch": [
+         "KingmakerGunslinger: MountedEscape.BeforeDispatch"
+        ],
+        "UnitCommands.Run": [
+         "KingmakerGunslinger: NativeFirearmAttackOrderPatch.Submitting",
+         "KingmakerMountedCombat.Feasibility: PatchMethods.InternalRunPrefix",
+         "KingmakerGunslinger: NativeFirearmAttackOrderPatch.Submitted",
+         "KingmakerMountedCombat.Feasibility: PatchMethods.InternalRunPostfix",
+         "KingmakerMountedCombat.Feasibility: PatchMethods.NativeRunHoldTranspiler",
+         "KingmakerGunslinger: MountedEscape.KeepGroundOrder"
+        ]
+       }
+      },
+      "rider": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "size": "Medium",
+      "riderBrain": true,
+      "EnableUnsafeMovementExperiment": true,
+      "EnablePairedActivation": true,
+      "EnablePairedCommandScheduler": false,
+      "EnableUnifiedMountedTurn": false,
+      "horse": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+      "horseBlueprint": "4016c7db400ab721ff125aef9e65e202",
+      "exploration": true,
+      "admitted": true,
+      "errors": [],
+      "holds": [
+       {
+        "scene": [
+         "",
+         "horseHeld"
+        ],
+        "grips": [
+         "none / 386867ec-c7fd-4858-97b7-2bab99260c74#2"
+        ],
+        "turns": true,
+        "firstFrame": 4156,
+        "from": 43233.816,
+        "generation": 2,
+        "walkWhenCaught": 0,
+        "lastHeldFrame": 4828,
+        "to": 43241.015999999996,
+        "horseFarthest": 0.0,
+        "riderFarthest": 0.0,
+        "riderOffItsSeat": 0.0,
+        "attached": true,
+        "MoveUsed": 0.0,
+        "TimeMoved": 0.0,
+        "TimeStepped": 0.0,
+        "TimeForced": 0.0,
+        "moveCostOfAttacks": 0.0,
+        "moveCostOfHorseAttacks": 0.0,
+        "moveWrittenByEndTurn": 6.0,
+        "walks": [],
+        "movePaid": 0.0,
+        "closed": "released"
+       },
+       {
+        "scene": [
+         "horseHeld"
+        ],
+        "grips": [
+         "none / 76f0da14-e79f-4e21-a17e-5586d5e9202d#1"
+        ],
+        "turns": true,
+        "firstFrame": 4904,
+        "from": 43241.015999999996,
+        "generation": 2,
+        "walkWhenCaught": 0,
+        "lastHeldFrame": 4920,
+        "to": 43241.015999999996,
+        "horseFarthest": 0.0,
+        "riderFarthest": 0.0,
+        "riderOffItsSeat": 0.0,
+        "attached": true,
+        "MoveUsed": 0.0,
+        "TimeMoved": 0.0,
+        "TimeStepped": 0.0,
+        "TimeForced": 0.0,
+        "moveCostOfAttacks": 0.0,
+        "moveCostOfHorseAttacks": 0.0,
+        "moveWrittenByEndTurn": 0.0,
+        "walks": [],
+        "movePaid": 0.0,
+        "closed": "released"
+       }
+      ],
+      "range": 1.49999976,
+      "opportunities": [
+       {
+        "round": 1,
+        "remaining": 6.0,
+        "canDelay": true,
+        "order": [
+         {
+          "id": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+          "bonus": 122,
+          "initiative": 129,
+          "wait": 0.0
+         },
+         {
+          "id": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+          "bonus": 111,
+          "initiative": 126,
+          "wait": 0.0
+         },
+         {
+          "id": "854ef100-7980-4109-838c-ae4c776a07d5",
+          "bonus": 75,
+          "initiative": 94,
+          "wait": 2.4
+         },
+         {
+          "id": "cff86d4e-4f45-4f86-9384-da795ab2a53b",
+          "bonus": 35,
+          "initiative": 42,
+          "wait": 3.60000014
+         },
+         {
+          "id": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+          "bonus": 3,
+          "initiative": 22,
+          "wait": 4.8
+         },
+         {
+          "id": "fea756da-bf42-46b5-b4a6-c1193fc14a85",
+          "bonus": -40,
+          "initiative": -23,
+          "wait": 6.0
+         }
+        ]
+       }
+      ],
+      "pairedInitiative": "encounter-owned;identity=af873965-220f-447a-8009-d3a6ac8213d5;principal=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;nativeCombatStart=True",
+      "canDelay": true,
+      "casterPosition": 2,
+      "foePosition": 3,
+      "riderPosition": 0,
+      "foeDelay": 3.60000014,
+      "roundLeft": 6.0,
+      "horseHeld": {
+       "before": {
+        "moment": "before move",
+        "frame": 4329,
+        "time": 43235.015999999996,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "paused": false,
+        "waitingForUI": false,
+        "turns": true,
+        "autoEnd": true,
+        "round": 1,
+        "partyInCombat": true,
+        "casterInCombat": true,
+        "foeInCombat": true,
+        "partner": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+        "partnerStatus": "Preparing",
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "sequence": 1,
+        "addressable": true,
+        "mount": {
+         "hasStandard": false,
+         "hasMove": true,
+         "hasFullRound": false,
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "field": "386867ec-c7fd-4858-97b7-2bab99260c74",
+         "grip": 2,
+         "canMove": false,
+         "canAct": true,
+         "hp": 297,
+         "strikes": 0,
+         "payments": 1,
+         "checks": 1,
+         "slot": null,
+         "queue": 0,
+         "inCombat": true,
+         "canActInCombat": true,
+         "granted": true,
+         "available": true,
+         "unfinished": false,
+         "brain": true,
+         "autoUse": null,
+         "autoEscape": true,
+         "x": 19.6253166,
+         "z": 11.0218792
+        },
+        "rider": {
+         "hasStandard": true,
+         "hasMove": true,
+         "hasFullRound": true,
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "field": null,
+         "grip": 0,
+         "canMove": true,
+         "canAct": true,
+         "hp": 305,
+         "strikes": 0,
+         "payments": 0,
+         "checks": 0,
+         "slot": null,
+         "queue": 0,
+         "inCombat": true,
+         "canActInCombat": true,
+         "granted": false,
+         "available": false,
+         "unfinished": false,
+         "brain": true,
+         "autoUse": null,
+         "autoEscape": null,
+         "x": 19.1854954,
+         "z": 11.18256
+        }
+       },
+       "purse": {
+        "mount": [
+         6.0,
+         0.0,
+         0.0
+        ],
+        "rider": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "MoveUsed": 0.0,
+        "TimeMoved": 0.0,
+        "TimeStepped": 0.0,
+        "TimeForced": 0.0,
+        "StandardUsed": true
+       },
+       "riderSelected": true,
+       "distance": 2.00000024,
+       "input": {
+        "frame": 4329,
+        "paused": false,
+        "horseSpeed": 2.54,
+        "nominal": 2.54,
+        "moveRestricted": false,
+        "partnerStep": false,
+        "partnerSingle": false,
+        "step": false,
+        "single": false,
+        "acted": false,
+        "horseMetres": 7.62,
+        "horseActed": true,
+        "horseCanMove": false,
+        "feedback": "Mounted combat cancelled: real-time/turn-based mode changed.",
+        "rejections": [],
+        "canMove": true,
+        "metres": 3.048,
+        "mountMoves": 0,
+        "riderMoves": 0,
+        "LastPlayerMoveOutcome": "None",
+        "LastGroundMoveResult": null,
+        "LastGroundMoveDriveCount": "0",
+        "HasActiveGroundMovement": "False",
+        "LastPairedMovementObservation": "not-observed",
+        "Prepared": true,
+        "MoveUsed": 0.0,
+        "StandardUsed": true,
+        "TimeMoved": 0.0,
+        "TimeForced": 0.0,
+        "TimeStepped": 0.0,
+        "AutoStopPending": false
+       },
+       "issued": {
+        "frame": 4329,
+        "paused": false,
+        "horseSpeed": 2.54,
+        "nominal": 2.54,
+        "moveRestricted": false,
+        "partnerStep": false,
+        "partnerSingle": false,
+        "step": false,
+        "single": false,
+        "acted": false,
+        "horseMetres": 7.62,
+        "horseActed": true,
+        "horseCanMove": false,
+        "feedback": "The mount has no movement available in this paired activation.",
+        "rejections": [
+         "WrongActionState"
+        ],
+        "canMove": true,
+        "metres": 3.048,
+        "mountMoves": 0,
+        "riderMoves": 0,
+        "LastPlayerMoveOutcome": "None",
+        "LastGroundMoveResult": null,
+        "LastGroundMoveDriveCount": "0",
+        "HasActiveGroundMovement": "False",
+        "LastPairedMovementObservation": "not-observed",
+        "Prepared": true,
+        "MoveUsed": 0.0,
+        "StandardUsed": true,
+        "TimeMoved": 0.0,
+        "TimeForced": 0.0,
+        "TimeStepped": 0.0,
+        "AutoStopPending": false
+       },
+       "settled": {
+        "frame": 4354,
+        "paused": false,
+        "horseSpeed": 2.54,
+        "nominal": 2.54,
+        "moveRestricted": false,
+        "partnerStep": false,
+        "partnerSingle": false,
+        "step": false,
+        "single": false,
+        "acted": false,
+        "horseMetres": 7.62,
+        "horseActed": true,
+        "horseCanMove": false,
+        "feedback": "The mount has no movement available in this paired activation.",
+        "rejections": [
+         "WrongActionState"
+        ],
+        "canMove": true,
+        "metres": 3.048,
+        "mountMoves": 0,
+        "riderMoves": 0,
+        "LastPlayerMoveOutcome": "None",
+        "LastGroundMoveResult": null,
+        "LastGroundMoveDriveCount": "0",
+        "HasActiveGroundMovement": "False",
+        "LastPairedMovementObservation": "not-observed",
+        "Prepared": true,
+        "MoveUsed": 0.0,
+        "StandardUsed": true,
+        "TimeMoved": 0.0,
+        "TimeForced": 0.0,
+        "TimeStepped": 0.0,
+        "AutoStopPending": false
+       },
+       "afterMove": {
+        "moment": "after move",
+        "frame": 4354,
+        "time": 43235.015999999996,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "paused": false,
+        "waitingForUI": false,
+        "turns": true,
+        "autoEnd": true,
+        "round": 1,
+        "partyInCombat": true,
+        "casterInCombat": true,
+        "foeInCombat": true,
+        "partner": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+        "partnerStatus": "Preparing",
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "sequence": 1,
+        "addressable": true,
+        "mount": {
+         "hasStandard": false,
+         "hasMove": true,
+         "hasFullRound": false,
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "field": "386867ec-c7fd-4858-97b7-2bab99260c74",
+         "grip": 2,
+         "canMove": false,
+         "canAct": true,
+         "hp": 297,
+         "strikes": 0,
+         "payments": 1,
+         "checks": 1,
+         "slot": null,
+         "queue": 0,
+         "inCombat": true,
+         "canActInCombat": true,
+         "granted": true,
+         "available": true,
+         "unfinished": false,
+         "brain": true,
+         "autoUse": null,
+         "autoEscape": true,
+         "x": 19.6253166,
+         "z": 11.0218792
+        },
+        "rider": {
+         "hasStandard": true,
+         "hasMove": true,
+         "hasFullRound": true,
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "field": null,
+         "grip": 0,
+         "canMove": true,
+         "canAct": true,
+         "hp": 305,
+         "strikes": 0,
+         "payments": 0,
+         "checks": 0,
+         "slot": null,
+         "queue": 0,
+         "inCombat": true,
+         "canActInCombat": true,
+         "granted": false,
+         "available": false,
+         "unfinished": false,
+         "brain": true,
+         "autoUse": null,
+         "autoEscape": null,
+         "x": 19.1854954,
+         "z": 11.18256
+        }
+       },
+       "moveHorse": 0.0,
+       "moveRider": 0.0,
+       "purseAfterMove": {
+        "mount": [
+         6.0,
+         0.0,
+         0.0
+        ],
+        "rider": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "MoveUsed": 0.0,
+        "TimeMoved": 0.0,
+        "TimeStepped": 0.0,
+        "TimeForced": 0.0,
+        "StandardUsed": true
+       },
+       "chargeGranted": true,
+       "chargeAvailable": false,
+       "canTarget": false,
+       "selected": true,
+       "click": false,
+       "afterCharge": {
+        "moment": "after charge",
+        "frame": 4380,
+        "time": 43235.015999999996,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "paused": false,
+        "waitingForUI": false,
+        "turns": true,
+        "autoEnd": true,
+        "round": 1,
+        "partyInCombat": true,
+        "casterInCombat": true,
+        "foeInCombat": true,
+        "partner": "c2bdaa14-8096-4b4c-ba56-734194afa507",
+        "partnerStatus": "Preparing",
+        "pair": 2,
+        "attached": true,
+        "activation": "af873965220f447a8009d3a6ac8213d5:1",
+        "sequence": 1,
+        "addressable": true,
+        "mount": {
+         "hasStandard": false,
+         "hasMove": true,
+         "hasFullRound": false,
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "field": "386867ec-c7fd-4858-97b7-2bab99260c74",
+         "grip": 2,
+         "canMove": false,
+         "canAct": true,
+         "hp": 297,
+         "strikes": 0,
+         "payments": 1,
+         "checks": 1,
+         "slot": null,
+         "queue": 0,
+         "inCombat": true,
+         "canActInCombat": true,
+         "granted": true,
+         "available": true,
+         "unfinished": false,
+         "brain": true,
+         "autoUse": null,
+         "autoEscape": true,
+         "x": 19.6253166,
+         "z": 11.0218792
+        },
+        "rider": {
+         "hasStandard": true,
+         "hasMove": true,
+         "hasFullRound": true,
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "field": null,
+         "grip": 0,
+         "canMove": true,
+         "canAct": true,
+         "hp": 305,
+         "strikes": 0,
+         "payments": 0,
+         "checks": 0,
+         "slot": null,
+         "queue": 0,
+         "inCombat": true,
+         "canActInCombat": true,
+         "granted": false,
+         "available": false,
+         "unfinished": false,
+         "brain": true,
+         "autoUse": null,
+         "autoEscape": null,
+         "x": 19.1854954,
+         "z": 11.18256
+        }
+       },
+       "purseAfterCharge": {
+        "mount": [
+         6.0,
+         0.0,
+         0.0
+        ],
+        "rider": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "MoveUsed": 0.0,
+        "TimeMoved": 0.0,
+        "TimeStepped": 0.0,
+        "TimeForced": 0.0,
+        "StandardUsed": true
+       },
+       "horseDisplacement": 0.0,
+       "riderDisplacement": 0.0,
+       "chargeHorse": 0.0,
+       "chargeRider": 0.0
+      },
+      "freeMove": {
+       "paidEscape": {
+        "order": -1246122496,
+        "sequence": 2,
+        "pair": 2,
+        "activation": "af873965220f447a8009d3a6ac8213d5:2",
+        "frame": 4921
+       },
+       "selected": true,
+       "requested": 2.00000024,
+       "way": [
+        -0.38,
+        0.92
+       ],
+       "asStep": false,
+       "turnsAtOrder": true,
+       "sequence": 2,
+       "generation": 2,
+       "before": {
+        "mount": [
+         6.0,
+         0.0,
+         0.0
+        ],
+        "rider": [
+         6.0,
+         0.0,
+         0.0
+        ],
+        "MoveUsed": 0.0,
+        "TimeMoved": 0.0,
+        "TimeStepped": 0.0,
+        "TimeForced": 0.0,
+        "StandardUsed": true
+       },
+       "input": {
+        "frame": 4970,
+        "paused": false,
+        "horseSpeed": 2.54,
+        "nominal": 2.54,
+        "moveRestricted": false,
+        "partnerStep": true,
+        "partnerSingle": false,
+        "step": true,
+        "single": false,
+        "acted": true,
+        "horseMetres": 2.286,
+        "horseActed": true,
+        "horseCanMove": false,
+        "feedback": "Mounted ability approach accepted: Horse approach, rider cast or delivery.",
+        "rejections": [
+         "WrongActionState"
+        ],
+        "canMove": false,
+        "metres": 2.286,
+        "mountMoves": 0,
+        "riderMoves": 0,
+        "LastPlayerMoveOutcome": "None",
+        "LastGroundMoveResult": null,
+        "LastGroundMoveDriveCount": "0",
+        "HasActiveGroundMovement": "False",
+        "LastPairedMovementObservation": "not-observed",
+        "Prepared": true,
+        "MoveUsed": 0.0,
+        "StandardUsed": true,
+        "TimeMoved": 0.0,
+        "TimeForced": 0.0,
+        "TimeStepped": 0.0,
+        "AutoStopPending": false
+       },
+       "issued": {
+        "frame": 4970,
+        "paused": false,
+        "horseSpeed": 2.54,
+        "nominal": 2.54,
+        "moveRestricted": false,
+        "partnerStep": false,
+        "partnerSingle": false,
+        "step": true,
+        "single": false,
+        "acted": true,
+        "horseMetres": 7.62,
+        "horseActed": true,
+        "horseCanMove": false,
+        "feedback": "Mounted ground movement active: Horse owns movement.",
+        "rejections": [],
+        "canMove": false,
+        "metres": 2.286,
+        "mountMoves": 1,
+        "riderMoves": 0,
+        "LastPlayerMoveOutcome": "Pending",
+        "LastGroundMoveResult": null,
+        "LastGroundMoveDriveCount": "0",
+        "HasActiveGroundMovement": "True",
+        "LastPairedMovementObservation": "not-observed",
+        "Prepared": true,
+        "MoveUsed": 0.0,
+        "StandardUsed": true,
+        "TimeMoved": 0.0,
+        "TimeForced": 0.0,
+        "TimeStepped": 0.0,
+        "AutoStopPending": false
+       },
+       "order": 2064248320,
+       "orderKind": "UnitMoveTo",
+       "orderOfPlayer": true,
+       "orderOfHorse": true,
+       "goalAside": 0.0,
+       "goalAbove": 0.0,
+       "path": [
+        [
+         4974,
+         0.256,
+         0.101,
+         0.0
+        ],
+        [
+         4977,
+         0.508,
+         0.2,
+         0.0
+        ],
+        [
+         4981,
+         0.766,
+         0.302,
+         0.0
+        ],
+        [
+         4984,
+         1.02,
+         0.401,
+         0.0
+        ],
+        [
+         4987,
+         1.273,
+         0.501,
+         0.0
+        ],
+        [
+         4990,
+         1.529,
+         0.602,
+         0.0
+        ],
+        [
+         4993,
+         1.783,
+         0.702,
+         0.0
+        ]
+       ],
+       "after": {
+        "mount": [
+         6.0,
+         0.8003468,
+         0.0
+        ],
+        "rider": [
+         6.0,
+         0.0,
+         0.0
+        ],
+        "MoveUsed": 0.8003468,
+        "TimeMoved": 0.8003468,
+        "TimeStepped": 0.0,
+        "TimeForced": 0.0,
+        "StandardUsed": true
+       },
+       "settled": {
+        "frame": 4996,
+        "paused": false,
+        "horseSpeed": 2.54,
+        "nominal": 2.54,
+        "moveRestricted": false,
+        "partnerStep": false,
+        "partnerSingle": false,
+        "step": true,
+        "single": false,
+        "acted": true,
+        "horseMetres": 0.0,
+        "horseActed": true,
+        "horseCanMove": false,
+        "feedback": "Mounted ground movement completed.",
+        "rejections": [],
+        "canMove": false,
+        "metres": 2.286,
+        "mountMoves": 0,
+        "riderMoves": 0,
+        "LastPlayerMoveOutcome": "CompletedNotHeld",
+        "LastGroundMoveResult": "Success",
+        "LastGroundMoveDriveCount": "0",
+        "HasActiveGroundMovement": "False",
+        "LastPairedMovementObservation": "mountMove=0.767014265->0.8003468;mountTime=0.8003468;mountStepMetres=0;mountStepTravelled=0;nativePrepared=True;round=2;physicalDelta=0.0333325->0.0333325",
+        "Prepared": true,
+        "MoveUsed": 0.8003468,
+        "StandardUsed": true,
+        "TimeMoved": 0.8003468,
+        "TimeForced": 0.0,
+        "TimeStepped": 0.0,
+        "AutoStopPending": false
+       },
+       "sequenceAfter": 2,
+       "generationAfter": 2,
+       "result": "Success",
+       "travelled": 2.00000215,
+       "wayTime": 0.7874026,
+       "goalMoved": 0.0,
+       "left": 1.91107029e-06,
+       "replaced": false,
+       "attached": true,
+       "sameTurn": true,
+       "turnsThroughout": true,
+       "turnsSeen": true,
+       "faults": [],
+       "spoiltCopies": {
+        "refused": "no order: refused",
+        "replaced": "another order took its place",
+        "interrupted": "ended Interrupt",
+        "otherGoal": "the goal changed",
+        "short": "short of the goal by 1 m",
+        "partOfTheWay": "hardly moved",
+        "apart": "the pair came apart",
+        "otherPair": "another pair arrived",
+        "nextTurn": "ended in another turn",
+        "modeChanged": "the mode changed",
+        "riderPaid": "the rider's budget changed",
+        "unpaid": "the price is not the time moved",
+        "overcharged": "the price is not the time moved",
+        "standardChanged": "the horse's standard or swift action changed",
+        "fartherThanAllowed": "farther than the horse's allowance",
+        "otherActivation": "not the turn that paid for the escape"
+       },
+       "allocationRefused": false
+      }
+     },
+     "findings": [],
+     "endedBecause": "",
+     "turnBasedCombat": true
+    }
+   }
+  },
+  {
+   "label": "02-black-tentacles-mounted-spent",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 92,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1",
+     "[black-tentacles][initialize.complete] x1",
+     "[black-tentacles][mounted.ready] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0",
+     "[encounter.failed] x0",
+     "[view.failed] x0",
+     "[view.edge-failed] x0",
+     "[dismissal.unsteered] x0",
+     "[mounted.unavailable] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "black-tentacles-mounted-spent",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true,
+   "measured": {
+    "black-tentacles-mounted-spent": {
+     "trace": [
+      {
+       "event": "field-die",
+       "gameSeconds": 43237.332,
+       "frame": 4171,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": null,
+       "natural": 10
+      },
+      {
+       "event": "grab",
+       "gameSeconds": 43237.332,
+       "frame": 4171,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "f5a06c11-46c0-4f29-b9ea-913fd487b689",
+       "field": "e6fbd8ca-82f7-4afe-a899-70274e0c0cb9",
+       "round": 0,
+       "die": 10,
+       "who": "AnimalCompanionUnitHorse",
+       "edgeMeters": -6.996,
+       "rise": 0.0,
+       "inGame": true,
+       "canMove": false,
+       "blocked": false,
+       "generation": 1,
+       "applied": true
+      },
+      {
+       "event": "field-die",
+       "gameSeconds": 43237.332,
+       "frame": 4186,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": null,
+       "natural": 10
+      },
+      {
+       "event": "release",
+       "gameSeconds": 43237.332,
+       "frame": 4186,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "f5a06c11-46c0-4f29-b9ea-913fd487b689",
+       "field": "e6fbd8ca-82f7-4afe-a899-70274e0c0cb9",
+       "round": 0,
+       "die": 10,
+       "who": "AnimalCompanionUnitHorse",
+       "edgeMeters": -6.996,
+       "rise": 0.0,
+       "inGame": true,
+       "canMove": true,
+       "blocked": false,
+       "reason": "Superseded"
+      },
+      {
+       "event": "grab",
+       "gameSeconds": 43237.332,
+       "frame": 4186,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "f5a06c11-46c0-4f29-b9ea-913fd487b689",
+       "field": "33bcd4d8-c4a0-468f-a739-429f905aa080",
+       "round": 0,
+       "die": 10,
+       "who": "AnimalCompanionUnitHorse",
+       "edgeMeters": -6.996,
+       "rise": 0.0,
+       "inGame": true,
+       "canMove": false,
+       "blocked": false,
+       "generation": 1,
+       "applied": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43243.332,
+       "frame": 4352,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "f5a06c11-46c0-4f29-b9ea-913fd487b689",
+       "moment": "acts",
+       "order": 1681426944,
+       "ticks": 432433320000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43243.332,
+       "frame": 4352,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "f5a06c11-46c0-4f29-b9ea-913fd487b689",
+       "moment": "has acted",
+       "order": 1681426944,
+       "ticks": 432433320000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43243.332,
+       "frame": 4352,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "f5a06c11-46c0-4f29-b9ea-913fd487b689",
+       "moment": "before the price",
+       "order": 1681426944,
+       "ticks": 432433320000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43243.332,
+       "frame": 4352,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "f5a06c11-46c0-4f29-b9ea-913fd487b689",
+       "moment": "paid",
+       "order": 1681426944,
+       "ticks": 432433320000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 1,
+       "standardCooldown": 6.0,
+       "hasStandard": false
+      },
+      {
+       "event": "break-free",
+       "gameSeconds": 43243.332,
+       "frame": 4352,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "f5a06c11-46c0-4f29-b9ea-913fd487b689",
+       "resolved": true,
+       "ManeuverBonus": 5,
+       "MobilityBonus": -1,
+       "Defense": 22,
+       "Natural": 1,
+       "Total": 6,
+       "Generation": 1,
+       "Method": "CombatManeuver",
+       "Success": false,
+       "Automatic": false
+      }
+     ],
+     "ground": {
+      "openRays": 16,
+      "bystandersInReach": 3,
+      "distanceFromAnchor": 12.5
+     },
+     "ids": {
+      "caster": "688d939d-808d-452c-92ae-1da29a9a1e4d",
+      "ally": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "hostile": "7b4c2e31-26a3-4049-8f3c-6d16b024215c"
+     },
+     "mounted": {
+      "states": [
+       {
+        "moment": "before combat",
+        "frame": 3888,
+        "turns": false,
+        "round": 0,
+        "sequence": 0,
+        "pair": 2,
+        "attached": true,
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "roster joined",
+        "frame": 3889,
+        "turns": true,
+        "round": 1,
+        "sequence": 0,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:0",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "turn wait ended",
+        "frame": 4116,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "before field",
+        "frame": 4116,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "rider clicks hostile",
+        "frame": 4116,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "native horse attack committed",
+        "frame": 4170,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        }
+       },
+       {
+        "moment": "gripped during swing",
+        "frame": 4172,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        }
+       },
+       {
+        "moment": "already paid",
+        "frame": 4185,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:1",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 3.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        }
+       },
+       {
+        "moment": "cast",
+        "frame": 4202,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:1",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 3.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        }
+       },
+       {
+        "moment": "turn wait ended",
+        "frame": 4352,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:2",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        }
+       },
+       {
+        "moment": "first opportunity",
+        "frame": 4352,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:2",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        }
+       },
+       {
+        "moment": "slot empty",
+        "frame": 4353,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:2",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 1
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        }
+       },
+       {
+        "moment": "idle rider",
+        "frame": 4402,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:2",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 1
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        }
+       }
+      ],
+      "orders": [
+       {
+        "moment": "start",
+        "actor": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "id": 1684149248,
+        "kind": "MountedPairAttackCommand",
+        "escape": false,
+        "frame": 4117,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:1",
+        "result": "None",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "paid",
+        "actor": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "id": 1684149248,
+        "kind": "MountedPairAttackCommand",
+        "escape": false,
+        "frame": 4142,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:1",
+        "result": "Success",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        }
+       },
+       {
+        "moment": "start",
+        "actor": "f5a06c11-46c0-4f29-b9ea-913fd487b689",
+        "id": -1047849984,
+        "kind": "MountedPairAttackCommand",
+        "escape": false,
+        "frame": 4169,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:1",
+        "result": "None",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        }
+       },
+       {
+        "moment": "paid",
+        "actor": "f5a06c11-46c0-4f29-b9ea-913fd487b689",
+        "id": -1047849984,
+        "kind": "MountedPairAttackCommand",
+        "escape": false,
+        "frame": 4184,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Acting",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:1",
+        "result": "None",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 3.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        },
+        "rider": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        }
+       },
+       {
+        "moment": "start",
+        "actor": "f5a06c11-46c0-4f29-b9ea-913fd487b689",
+        "id": 1681426944,
+        "kind": "UnitUseAbility",
+        "escape": true,
+        "frame": 4352,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:2",
+        "result": "None",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        }
+       },
+       {
+        "moment": "paid",
+        "actor": "f5a06c11-46c0-4f29-b9ea-913fd487b689",
+        "id": 1681426944,
+        "kind": "UnitUseAbility",
+        "escape": true,
+        "frame": 4352,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 2,
+        "sequence": 2,
+        "pair": 2,
+        "attached": true,
+        "activation": "fcdc2abff80d4a8a97d45f44eb876a57:2",
+        "result": "Success",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 1
+        }
+       }
+      ],
+      "mvid": "7b8bf518-9cc0-43b3-b0a3-401e90d6895d",
+      "adapter": true,
+      "binding": {
+       "KingmakerGunslinger": {
+        "fullName": "KingmakerGunslinger, Version=0.0.219.0, Culture=neutral, PublicKeyToken=null",
+        "version": "0.0.219.0",
+        "mvid": "e441bead-20d5-474a-be85-d4ea4e75916e",
+        "sha256": "932f6c473e6dcc705397162ff6b1bf202ab91ea25388615949d2616424ce45e3",
+        "informationalVersion": "0.0.219-toxicant-gun-chemist",
+        "gitCommit": "12c37dea8642185ad60fd4f7524b4fd0f28145b7"
+       },
+       "KingmakerMountedCombat": {
+        "fullName": "KingmakerMountedCombat, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null",
+        "version": "0.1.0.0",
+        "mvid": "7b8bf518-9cc0-43b3-b0a3-401e90d6895d",
+        "sha256": "a5d97f37ae1a6a54e6be0ddfc9d65a162e6ab7ea9ff28bd1ee8fc90f45e1bc62",
+        "informationalVersion": "0.3.1"
+       },
+       "hooks": {
+        "CancelPairCommands": [
+         "KingmakerGunslinger: MountedEscape.KeepRefusedOrder"
+        ],
+        "CancelSelectedInput": [
+         "KingmakerGunslinger: MountedEscape.KeepRefusedAttack"
+        ],
+        "UnitState.CanMove": [
+         "KingmakerGunslinger: MountedEscape.RiderHoldsMount"
+        ],
+        "NativeActorEligibleForCommand": [
+         "KingmakerGunslinger: MountedEscape.ActorPostfix"
+        ],
+        "AdmitExactMountCommand": [
+         "KingmakerGunslinger: MountedEscape.PreparingPostfix"
+        ],
+        "PlanStockDispatch": [
+         "KingmakerGunslinger: MountedEscape.BeforeDispatch"
+        ],
+        "UnitCommands.Run": [
+         "KingmakerGunslinger: NativeFirearmAttackOrderPatch.Submitting",
+         "KingmakerMountedCombat.Feasibility: PatchMethods.InternalRunPrefix",
+         "KingmakerGunslinger: NativeFirearmAttackOrderPatch.Submitted",
+         "KingmakerMountedCombat.Feasibility: PatchMethods.InternalRunPostfix",
+         "KingmakerMountedCombat.Feasibility: PatchMethods.NativeRunHoldTranspiler",
+         "KingmakerGunslinger: MountedEscape.KeepGroundOrder"
+        ]
+       }
+      },
+      "rider": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "size": "Medium",
+      "riderBrain": true,
+      "EnableUnsafeMovementExperiment": true,
+      "EnablePairedActivation": true,
+      "EnablePairedCommandScheduler": false,
+      "EnableUnifiedMountedTurn": false,
+      "horse": "f5a06c11-46c0-4f29-b9ea-913fd487b689",
+      "horseBlueprint": "4016c7db400ab721ff125aef9e65e202",
+      "exploration": true,
+      "admitted": true,
+      "errors": [],
+      "holds": [
+       {
+        "scene": [
+         ""
+        ],
+        "grips": [
+         "none / e6fbd8ca-82f7-4afe-a899-70274e0c0cb9#1"
+        ],
+        "turns": true,
+        "firstFrame": 4171,
+        "from": 43237.331999999995,
+        "generation": 2,
+        "walkWhenCaught": 0,
+        "lastHeldFrame": 4185,
+        "to": 43237.331999999995,
+        "horseFarthest": 0.0,
+        "riderFarthest": 0.0,
+        "riderOffItsSeat": 0.0,
+        "attached": true,
+        "MoveUsed": 3.0,
+        "TimeMoved": 0.0,
+        "TimeStepped": 0.0,
+        "TimeForced": 0.0,
+        "moveCostOfAttacks": 3.0,
+        "moveCostOfHorseAttacks": 3.0,
+        "moveWrittenByEndTurn": 0.0,
+        "walks": [],
+        "movePaid": 0.0,
+        "closed": "released"
+       },
+       {
+        "scene": [
+         ""
+        ],
+        "grips": [
+         "none / 33bcd4d8-c4a0-468f-a739-429f905aa080#1"
+        ],
+        "turns": true,
+        "firstFrame": 4186,
+        "from": 43237.331999999995,
+        "generation": 2,
+        "walkWhenCaught": 0,
+        "lastHeldFrame": 4401,
+        "to": 43243.331999999995,
+        "horseFarthest": 0.0,
+        "riderFarthest": 0.0,
+        "riderOffItsSeat": 0.0,
+        "attached": true,
+        "MoveUsed": 0.0,
+        "TimeMoved": 0.0,
+        "TimeStepped": 0.0,
+        "TimeForced": 0.0,
+        "moveCostOfAttacks": 0.0,
+        "moveCostOfHorseAttacks": 0.0,
+        "moveWrittenByEndTurn": 3.0,
+        "walks": [],
+        "movePaid": 0.0,
+        "closed": "the scene ended"
+       }
+      ],
+      "range": 1.49999976,
+      "committedAttack": -1047849984
+     },
+     "findings": [],
+     "endedBecause": "",
+     "turnBasedCombat": true
+    }
+   }
+  },
+  {
+   "label": "03-black-tentacles-mounted-switch",
+   "locale": [
+    "locale=enGB"
+   ],
+   "seconds": 90,
+   "verdict": "PASS",
+   "log": {
+    "present": [
+     "[blueprints][initialize.complete] x1",
+     "[black-tentacles][initialize.complete] x1",
+     "[black-tentacles][mounted.ready] x1"
+    ],
+    "absent": [
+     "[initialize.root-cause] x0",
+     "[initialize.failed] x0",
+     "[encounter.failed] x0",
+     "[view.failed] x0",
+     "[view.edge-failed] x0",
+     "[dismissal.unsteered] x0",
+     "[mounted.unavailable] x0"
+    ],
+    "once": []
+   },
+   "problems": [],
+   "steps": [
+    {
+     "step": "black-tentacles-mounted-switch",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "savesIsolationRestored": true,
+   "measured": {
+    "black-tentacles-mounted-switch": {
+     "trace": [
+      {
+       "event": "field-die",
+       "gameSeconds": 43236.524,
+       "frame": 4048,
+       "turn": "79a18cde-f7db-438c-b0b1-e44395690701",
+       "unit": null,
+       "natural": 10
+      },
+      {
+       "event": "grab",
+       "gameSeconds": 43236.524,
+       "frame": 4048,
+       "turn": "79a18cde-f7db-438c-b0b1-e44395690701",
+       "unit": "1e26a06a-4d23-4c1a-8b9f-2e778dc0b704",
+       "field": "89bb3489-0469-480c-91ab-e5e48f792579",
+       "round": 0,
+       "die": 10,
+       "who": "AnimalCompanionUnitHorse",
+       "edgeMeters": -6.996,
+       "rise": 0.0,
+       "inGame": true,
+       "canMove": false,
+       "blocked": false,
+       "generation": 1,
+       "applied": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43237.724,
+       "frame": 4262,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "1e26a06a-4d23-4c1a-8b9f-2e778dc0b704",
+       "moment": "acts",
+       "order": -1457986048,
+       "ticks": 432377240000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43237.724,
+       "frame": 4262,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "1e26a06a-4d23-4c1a-8b9f-2e778dc0b704",
+       "moment": "has acted",
+       "order": -1457986048,
+       "ticks": 432377240000,
+       "started": true,
+       "acted": false,
+       "finished": false,
+       "result": "None",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43237.724,
+       "frame": 4262,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "1e26a06a-4d23-4c1a-8b9f-2e778dc0b704",
+       "moment": "before the price",
+       "order": -1457986048,
+       "ticks": 432377240000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 1,
+       "standardCooldown": 0.0,
+       "hasStandard": true
+      },
+      {
+       "event": "command",
+       "gameSeconds": 43237.724,
+       "frame": 4262,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "1e26a06a-4d23-4c1a-8b9f-2e778dc0b704",
+       "moment": "paid",
+       "order": -1457986048,
+       "ticks": 432377240000,
+       "started": true,
+       "acted": true,
+       "finished": true,
+       "result": "Success",
+       "holdGeneration": 1,
+       "standardCooldown": 6.0,
+       "hasStandard": false
+      },
+      {
+       "event": "break-free",
+       "gameSeconds": 43237.724,
+       "frame": 4262,
+       "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "unit": "1e26a06a-4d23-4c1a-8b9f-2e778dc0b704",
+       "resolved": true,
+       "ManeuverBonus": 5,
+       "MobilityBonus": -1,
+       "Defense": 22,
+       "Natural": 1,
+       "Total": 6,
+       "Generation": 1,
+       "Method": "CombatManeuver",
+       "Success": false,
+       "Automatic": false
+      }
+     ],
+     "ground": {
+      "openRays": 16,
+      "bystandersInReach": 3,
+      "distanceFromAnchor": 12.5
+     },
+     "ids": {
+      "caster": "79a18cde-f7db-438c-b0b1-e44395690701",
+      "ally": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "hostile": "5467dd5f-0aa9-4679-936e-d5d644fd7829"
+     },
+     "mounted": {
+      "states": [
+       {
+        "moment": "before combat",
+        "frame": 3898,
+        "turns": false,
+        "round": 0,
+        "sequence": 0,
+        "pair": 2,
+        "attached": true,
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "roster joined",
+        "frame": 3899,
+        "turns": true,
+        "round": 1,
+        "sequence": 0,
+        "pair": 2,
+        "attached": true,
+        "activation": "42de388ef90d4060992c2c75b186b084:0",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "turn wait ended",
+        "frame": 3986,
+        "turn": "79a18cde-f7db-438c-b0b1-e44395690701",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 0,
+        "pair": 2,
+        "attached": true,
+        "activation": "42de388ef90d4060992c2c75b186b084:0",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "before field",
+        "frame": 3986,
+        "turn": "79a18cde-f7db-438c-b0b1-e44395690701",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 0,
+        "pair": 2,
+        "attached": true,
+        "activation": "42de388ef90d4060992c2c75b186b084:0",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "cast",
+        "frame": 4072,
+        "turn": "79a18cde-f7db-438c-b0b1-e44395690701",
+        "status": "Acting",
+        "turns": true,
+        "round": 1,
+        "sequence": 0,
+        "pair": 2,
+        "attached": true,
+        "activation": "42de388ef90d4060992c2c75b186b084:0",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "turn wait ended",
+        "frame": 4262,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "42de388ef90d4060992c2c75b186b084:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "first opportunity",
+        "frame": 4262,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "42de388ef90d4060992c2c75b186b084:1",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "slot empty",
+        "frame": 4263,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "42de388ef90d4060992c2c75b186b084:1",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "idle rider",
+        "frame": 4312,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "42de388ef90d4060992c2c75b186b084:1",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "pause",
+        "frame": 4312,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "42de388ef90d4060992c2c75b186b084:1",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "switched while paused",
+        "frame": 4327,
+        "turns": false,
+        "round": 0,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "42de388ef90d4060992c2c75b186b084:1",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 3.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 5.54,
+         "moveCooldown": 2.54,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "resumed in real time",
+        "frame": 4337,
+        "turns": false,
+        "round": 0,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "42de388ef90d4060992c2c75b186b084:1",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 3.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 5.21,
+         "moveCooldown": 2.21,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "dismounted",
+        "frame": 4337,
+        "turns": false,
+        "round": 0,
+        "sequence": 1,
+        "pair": 2,
+        "attached": false,
+        "activation": "42de388ef90d4060992c2c75b186b084:1",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 3.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 1,
+         "checks": 1,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 5.21,
+         "moveCooldown": 2.21,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       }
+      ],
+      "orders": [
+       {
+        "moment": "start",
+        "actor": "1e26a06a-4d23-4c1a-8b9f-2e778dc0b704",
+        "id": -1457986048,
+        "kind": "UnitUseAbility",
+        "escape": true,
+        "frame": 4262,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "42de388ef90d4060992c2c75b186b084:1",
+        "result": "None",
+        "mount": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       },
+       {
+        "moment": "paid",
+        "actor": "1e26a06a-4d23-4c1a-8b9f-2e778dc0b704",
+        "id": -1457986048,
+        "kind": "UnitUseAbility",
+        "escape": true,
+        "frame": 4262,
+        "turn": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+        "status": "Preparing",
+        "turns": true,
+        "round": 1,
+        "sequence": 1,
+        "pair": 2,
+        "attached": true,
+        "activation": "42de388ef90d4060992c2c75b186b084:1",
+        "result": "Success",
+        "mount": {
+         "standardCooldown": 6.0,
+         "moveCooldown": 0.0,
+         "grip": 1,
+         "canMove": false,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        },
+        "rider": {
+         "standardCooldown": 0.0,
+         "moveCooldown": 0.0,
+         "grip": 0,
+         "canMove": true,
+         "payments": 0,
+         "checks": 0,
+         "strikes": 0
+        }
+       }
+      ],
+      "mvid": "7b8bf518-9cc0-43b3-b0a3-401e90d6895d",
+      "adapter": true,
+      "binding": {
+       "KingmakerGunslinger": {
+        "fullName": "KingmakerGunslinger, Version=0.0.219.0, Culture=neutral, PublicKeyToken=null",
+        "version": "0.0.219.0",
+        "mvid": "e441bead-20d5-474a-be85-d4ea4e75916e",
+        "sha256": "932f6c473e6dcc705397162ff6b1bf202ab91ea25388615949d2616424ce45e3",
+        "informationalVersion": "0.0.219-toxicant-gun-chemist",
+        "gitCommit": "12c37dea8642185ad60fd4f7524b4fd0f28145b7"
+       },
+       "KingmakerMountedCombat": {
+        "fullName": "KingmakerMountedCombat, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null",
+        "version": "0.1.0.0",
+        "mvid": "7b8bf518-9cc0-43b3-b0a3-401e90d6895d",
+        "sha256": "a5d97f37ae1a6a54e6be0ddfc9d65a162e6ab7ea9ff28bd1ee8fc90f45e1bc62",
+        "informationalVersion": "0.3.1"
+       },
+       "hooks": {
+        "CancelPairCommands": [
+         "KingmakerGunslinger: MountedEscape.KeepRefusedOrder"
+        ],
+        "CancelSelectedInput": [
+         "KingmakerGunslinger: MountedEscape.KeepRefusedAttack"
+        ],
+        "UnitState.CanMove": [
+         "KingmakerGunslinger: MountedEscape.RiderHoldsMount"
+        ],
+        "NativeActorEligibleForCommand": [
+         "KingmakerGunslinger: MountedEscape.ActorPostfix"
+        ],
+        "AdmitExactMountCommand": [
+         "KingmakerGunslinger: MountedEscape.PreparingPostfix"
+        ],
+        "PlanStockDispatch": [
+         "KingmakerGunslinger: MountedEscape.BeforeDispatch"
+        ],
+        "UnitCommands.Run": [
+         "KingmakerGunslinger: NativeFirearmAttackOrderPatch.Submitting",
+         "KingmakerMountedCombat.Feasibility: PatchMethods.InternalRunPrefix",
+         "KingmakerGunslinger: NativeFirearmAttackOrderPatch.Submitted",
+         "KingmakerMountedCombat.Feasibility: PatchMethods.InternalRunPostfix",
+         "KingmakerMountedCombat.Feasibility: PatchMethods.NativeRunHoldTranspiler",
+         "KingmakerGunslinger: MountedEscape.KeepGroundOrder"
+        ]
+       }
+      },
+      "rider": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "size": "Medium",
+      "riderBrain": true,
+      "EnableUnsafeMovementExperiment": true,
+      "EnablePairedActivation": true,
+      "EnablePairedCommandScheduler": false,
+      "EnableUnifiedMountedTurn": false,
+      "horse": "1e26a06a-4d23-4c1a-8b9f-2e778dc0b704",
+      "horseBlueprint": "4016c7db400ab721ff125aef9e65e202",
+      "exploration": true,
+      "admitted": true,
+      "errors": [],
+      "holds": [
+       {
+        "scene": [
+         ""
+        ],
+        "grips": [
+         "none / 89bb3489-0469-480c-91ab-e5e48f792579#1"
+        ],
+        "turns": true,
+        "firstFrame": 4048,
+        "from": 43236.524,
+        "generation": 2,
+        "walkWhenCaught": 0,
+        "lastHeldFrame": 4337,
+        "to": 43238.513999999996,
+        "horseFarthest": 0.0,
+        "riderFarthest": 0.0,
+        "riderOffItsSeat": 0.0,
+        "attached": true,
+        "MoveUsed": 0.0,
+        "TimeMoved": 0.0,
+        "TimeStepped": 0.0,
+        "TimeForced": 0.0,
+        "moveCostOfAttacks": 0.0,
+        "moveCostOfHorseAttacks": 0.0,
+        "moveWrittenByEndTurn": 6.0,
+        "walks": [],
+        "movePaid": 0.0,
+        "closed": "dismounted by the scene"
+       }
+      ],
+      "secondRiderAtRoot": true,
+      "otherHorse": "b7d17dd9-21f5-44f7-b3f1-3e1be2674a6d",
+      "otherRider": "3e77f708-6ef8-46bb-9747-aa325f36e082",
+      "otherOrders": [],
+      "range": 1.49999976,
+      "secondRiderRestored": true
+     },
+     "findings": [],
+     "endedBecause": "",
+     "turnBasedCombat": false
+    }
+   }
+  }
+ ],
+ "harness": {
+  "commit": "41d8ebc5a2730aa89c8222260d994e19a61bb9bd",
+  "dllSha256": "284cb5b11d15e060a9482f6f12fcefab4dc6d38af662dc2043dd623dc7ddaf69"
+ }
+}
