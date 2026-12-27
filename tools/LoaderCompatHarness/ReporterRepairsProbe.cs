@@ -125,7 +125,8 @@ namespace KmgLoaderCompatHarness
             public void OnEventAboutToTrigger(RuleSavingThrow evt) { }
             public void OnEventDidTrigger(RuleSavingThrow evt)
             {
-                Saves.Add(new JObject { ["who"] = evt.Initiator.UniqueId, ["type"] = evt.Type.ToString(), ["dc"] = evt.DifficultyClass });
+                Saves.Add(new JObject { ["who"] = evt.Initiator.UniqueId, ["type"] = evt.Type.ToString(), ["dc"] = evt.DifficultyClass, ["from"] = evt.Reason?.Caster?.UniqueId, ["fromName"] = evt.Reason?.Caster?.Blueprint.name,
+                    ["by"] = (evt.Reason?.Ability?.Blueprint ?? evt.Reason?.Context?.SourceAbility)?.name ?? evt.Reason?.Name, ["seconds"] = Math.Round(Now(), 2) });
             }
             public void HandleUnitCommandDidEnd(UnitCommand command)
             {
@@ -1310,6 +1311,9 @@ namespace KmgLoaderCompatHarness
             observer.Shooters.Add(wielder);
             UnitEntityData target = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 6f);
             UnitEntityData beside = Dummy(chemist, target.Position + new Vector3(1f, 0f, 0f));
+            // Companions in the room attack the targets, and some of their attacks ask for a Reflex save of their own.
+            var silenced = SilenceOthers();
+            repairReleases.Add(() => Restore(silenced));
             WatchRepairs(chemist);
             Game.Instance.IsPaused = false;
             yield return GameSeconds(0.4);
@@ -1335,6 +1339,14 @@ namespace KmgLoaderCompatHarness
                 Judge(saves.Length == 1 && saves[0] == 29, kind + ": not one save at DC 29 after loading: " + string.Join(",", saves));
                 if (kind == "transferred") Judge(((string)shots[kind]["lastDelivery"] ?? "").Contains("creator=" + chemist.UniqueId), "the transferred round lost its creator");
             }
+            // The other saves of this room: nobody of the test shoots, the companions may act again.
+            repairWatch.Clear();
+            Restore(silenced);
+            double free = Now();
+            yield return Until("a save that a companion asks for", () => repairWatch.Saves.Count > 0 || Now() > free + 20d, 60);
+            Record["savesByCompanions"] = repairWatch.Saves.DeepClone();
+            Judge(repairWatch.Saves.All(value => (string)value["from"] != chemist.UniqueId && (string)value["from"] != wielder.UniqueId), "a save without a shot names one of the shooters");
+            SilenceOthers();
 
             var stances = new JObject();
             Record["stances"] = stances;
