@@ -756,7 +756,7 @@ namespace KmgLoaderCompatHarness
                     (int)row["offered"] == (accepted ? ours.Count : 0) && (int)row["offeredToo"] == (accepted ? ours.Count : 0), "Extra Discovery with a provider " + state + ": " + row.ToString(Newtonsoft.Json.Formatting.None));
             }
             foreach (JProperty answer in discovery.Properties())
-                Judge((string)answer.Value == (answer.Name == "owned" || answer.Name == "renamed" ? "accepted" : "refused"), "Extra Discovery, " + answer.Name + ": " + answer.Value);
+                Judge((string)answer.Value == (answer.Name == "live" || answer.Name == "renamed" ? "accepted" : "refused"), "Extra Discovery, " + answer.Name + ": " + answer.Value);
         }
     }
 }

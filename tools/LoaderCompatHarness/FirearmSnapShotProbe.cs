@@ -321,10 +321,13 @@ namespace KmgLoaderCompatHarness
             }
             // The wall is there before the foe comes: a foe that walks behind one leaves a threatened square, which provokes.
             if (test.By == "wall") { SightWall.From = origin; SightWall.To = spot; SightWall.Look(shooter); }
+            // A case may empty the pool or take the class's grit away; the next one starts with what this one found.
+            var pool = Blueprint<BlueprintAbilityResource>("grit");
+            int gritFound = shooter.Descriptor.Resources.GetResourceAmount(pool);
+            row["gritFound"] = gritFound;
             if (test.NoGrit)
             {
                 // Class grit is a feature that is owned, whatever is left in the pool.
-                var pool = Blueprint<BlueprintAbilityResource>("grit");
                 shooter.Descriptor.Resources.Spend(pool, shooter.Descriptor.Resources.GetResourceAmount(pool));
                 row["gritLeft"] = shooter.Descriptor.Resources.GetResourceAmount(pool);
                 Judge((int)row["gritLeft"] == 0, test.Name + ": grit is left");
@@ -526,6 +529,9 @@ namespace KmgLoaderCompatHarness
                 Judge((bool)row["threatensWithoutWall"], test.Name + ": it does not threaten without the wall either");
             }
             Unmeddle(test, shooter, foe);
+            int gritMissing = gritFound - shooter.Descriptor.Resources.GetResourceAmount(pool);
+            if (gritMissing > 0) shooter.Descriptor.Resources.Restore(pool, gritMissing);
+            Expect(shooter.Descriptor.Resources.GetResourceAmount(pool) == gritFound, test.Name + ": the shooter's grit was not put back");
             string expected = test.Sword ? NativeShortswordName() : weapon.Blueprint.name;
             Judge(repairWatch.Attacks.All(value => (string)value["weapon"] == expected && (string)value["target"] == foe.UniqueId), test.Name + ": another weapon or target was used");
             if (test.Deadeye) foreach (var live in LiveDeadeye(shooter, Blueprint<Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff>("buff"))) live.Remove();
