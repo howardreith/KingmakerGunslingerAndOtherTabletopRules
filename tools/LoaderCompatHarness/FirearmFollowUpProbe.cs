@@ -734,13 +734,75 @@ namespace KmgLoaderCompatHarness
                 "Extra Discovery does not list each of the twelve discoveries once in both of its lists");
             Record["others"] = new JArray(ResourcesLibrary.GetBlueprints<BlueprintFeatureSelection>().Where(value => value != extra && value != ordinary &&
                 value.AllFeatures != null && own.Values.Any(value.AllFeatures.Contains)).Select(value => value.name));
+            BlueprintArchetype[] combinedRows = alchemist.Archetypes.Where(value => value.AssetGuid == ToxicantPairGuid).ToArray();
+            BlueprintArchetype combined = combinedRows.FirstOrDefault();
+            Record["pairRows"] = combinedRows.Length;
+            Judge(combinedRows.Length == 1 && ReferenceEquals(combined, ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(ToxicantPairGuid)), "Toxicant / Gun Chemist is not offered exactly once");
+            foreach (object wait in OwnerDiscoveries("gunChemist", SavedChemist, Near(3f, 0f), alchemist, archetype, own)) yield return wait;
+            foreach (object wait in SameLevelDiscoveries("sameLevel", alchemist, archetype, own, ordinary, extra)) yield return wait;
+            if (combined != null)
+            {
+                foreach (object wait in OwnerDiscoveries("toxicantGunChemist", SavedPair, Near(3f, 2f), alchemist, combined, own)) yield return wait;
+                foreach (object wait in SameLevelDiscoveries("toxicantSameLevel", alchemist, combined, own, ordinary, extra)) yield return wait;
+            }
+            BlueprintArchetype[] others = alchemist.Archetypes.Where(value => !ReferenceEquals(value, archetype) && !ReferenceEquals(value, combined)).ToArray();
+            Judge(others.Any(value => value.AssetGuid == ToxicantMemberGuid), "Toxicant alone is not among the controls");
+            foreach (BlueprintArchetype other in others)
+            {
+                UnitEntityData plainArchetype = SpawnFriendly("Archetype", Near(-4f, -2f));
+                plainArchetype.IsBrainActive = false;
+                JObject row;
+                try
+                {
+                    Level(plainArchetype, alchemist, other, 8);
+                    row = ExtraDiscoveryOffers(plainArchetype, alchemist, own, null);
+                    row["members"] = new JArray(Memberships(plainArchetype, alchemist));
+                }
+                catch (Exception exception) { row = new JObject { ["fault"] = exception.Message }; }
+                if (Record["archetypes"] == null) Record["archetypes"] = new JObject();
+                Record["archetypes"][other.name] = row;
+                Judge(row["fault"] == null && !row["members"].Values<string>().Contains(GunChemistArchetypeGuid) &&
+                    (row["own"] == null || row["own"].Children<JProperty>().All(value => (string)value.Value != "selectable")), other.name + " is offered a Gun Chemist discovery: " + row.ToString(Newtonsoft.Json.Formatting.None));
+                yield return null;
+            }
+            UnitEntityData bomber = SpawnFriendly("Bomber", Near(-4f, 2f));
+            bomber.IsBrainActive = false;
+            Level(bomber, alchemist, null, 8);
+            JObject plain = ExtraDiscoveryOffers(bomber, alchemist, own, null);
+            Record["alchemist"] = plain;
+            Judge(plain["own"] != null && plain["own"].Children<JProperty>().All(value => (string)value.Value != "selectable") && ((JArray)plain["nativeBombs"]).Any(),
+                "an ordinary Alchemist's Extra Discovery changed");
+            Game.Instance.IsPaused = false;
+            yield return GameSeconds(0.3);
+            Game.Instance.IsPaused = true;
+            RemoveSpawned();
+        }
+
+        private const string SavedPair = "Reporter Toxicant";
+
+        private static string[] Memberships(UnitEntityData unit, BlueprintCharacterClass alchemist) =>
+            unit.Descriptor.Progression.GetClassData(alchemist).Archetypes.Select(value => value.AssetGuid).OrderBy(value => value, StringComparer.Ordinal).ToArray();
+
+        /// <summary>The unit's own class data must hold the Gun Chemist, or the combined row with both of its members, and nothing else.</summary>
+        private void JudgeMembers(string key, UnitEntityData unit, BlueprintCharacterClass alchemist, BlueprintArchetype archetype)
+        {
+            string[] members = Memberships(unit, alchemist);
+            Record[key + "Members"] = new JArray(members);
+            string[] wanted = archetype.AssetGuid == ToxicantPairGuid ? new[] { ToxicantPairGuid, GunChemistArchetypeGuid, ToxicantMemberGuid } : new[] { GunChemistArchetypeGuid };
+            Judge(members.SequenceEqual(wanted.OrderBy(value => value, StringComparer.Ordinal)), key + ": the class data holds " + string.Join(",", members));
+        }
+
+        /// <summary>One character who owns Alchemical Ordnance and stays for the save: what Extra Discovery offers at its feat levels, and two discoveries taken there.</summary>
+        private IEnumerable<object> OwnerDiscoveries(string key, string savedName, Vector3 place, BlueprintCharacterClass alchemist, BlueprintArchetype archetype, Dictionary<string, BlueprintFeature> own)
+        {
             var gates = new JObject();
-            Record["gunChemist"] = gates;
-            UnitEntityData chemist = PersistentWitness(Near(3f, 0f));
+            Record[key] = gates;
+            UnitEntityData chemist = PersistentWitness(place);
             chemist.IsBrainActive = false;
-            chemist.Descriptor.CustomName = SavedChemist;
+            chemist.Descriptor.CustomName = savedName;
             chemist.Descriptor.Stats.Intelligence.BaseValue = 18;
             Level(chemist, alchemist, archetype, 4);
+            JudgeMembers(key, chemist, alchemist, archetype);
             foreach (int level in new[] { 5, 7, 9, 11, 13 })
             {
                 int now = chemist.Descriptor.Progression.GetClassLevel(alchemist);
@@ -760,41 +822,17 @@ namespace KmgLoaderCompatHarness
                 Judge(!((JArray)row["nativeBombs"]).Any() && (int)row["repeated"] == 0, "level " + level + ": a replaced bomb or a repeated entry is listed");
                 yield return null;
             }
-            foreach (object wait in SameLevelDiscoveries(alchemist, archetype, own, ordinary, extra)) yield return wait;
-            foreach (BlueprintArchetype other in alchemist.Archetypes.Where(value => !ReferenceEquals(value, archetype)))
-            {
-                UnitEntityData plainArchetype = SpawnFriendly("Archetype", Near(-4f, -2f));
-                plainArchetype.IsBrainActive = false;
-                JObject row;
-                try { Level(plainArchetype, alchemist, other, 8); row = ExtraDiscoveryOffers(plainArchetype, alchemist, own, null); }
-                catch (Exception exception) { row = new JObject { ["fault"] = exception.Message }; }
-                if (Record["archetypes"] == null) Record["archetypes"] = new JObject();
-                Record["archetypes"][other.name] = row;
-                Judge(row["fault"] == null && (row["own"] == null || row["own"].Children<JProperty>().All(value => (string)value.Value != "selectable")), other.name + " is offered a Gun Chemist discovery: " + row.ToString(Newtonsoft.Json.Formatting.None));
-                yield return null;
-            }
-            UnitEntityData bomber = SpawnFriendly("Bomber", Near(-4f, 2f));
-            bomber.IsBrainActive = false;
-            Level(bomber, alchemist, null, 8);
-            JObject plain = ExtraDiscoveryOffers(bomber, alchemist, own, null);
-            Record["alchemist"] = plain;
-            Judge(plain["own"] != null && plain["own"].Children<JProperty>().All(value => (string)value.Value != "selectable") && ((JArray)plain["nativeBombs"]).Any(),
-                "an ordinary Alchemist's Extra Discovery changed");
-            Game.Instance.IsPaused = false;
-            yield return GameSeconds(0.3);
-            Game.Instance.IsPaused = true;
-            RemoveSpawned();
         }
 
         /// <summary>
         /// Fighter 1, then Gun Chemist: the general feat and the class's own Discovery come at the same levels, so both lists
         /// are asked in one level-up. A discovery taken in one is refused in the other, then a different one is taken there.
         /// </summary>
-        private IEnumerable<object> SameLevelDiscoveries(BlueprintCharacterClass alchemist, BlueprintArchetype archetype, Dictionary<string, BlueprintFeature> own,
+        private IEnumerable<object> SameLevelDiscoveries(string key, BlueprintCharacterClass alchemist, BlueprintArchetype archetype, Dictionary<string, BlueprintFeature> own,
             BlueprintFeatureSelection ordinary, BlueprintFeatureSelection extra)
         {
             var rows = new JObject();
-            Record["sameLevel"] = rows;
+            Record[key] = rows;
             UnitEntityData unit = SpawnFriendly("SameLevel", Near(5f, 2f));
             unit.IsBrainActive = false;
             unit.Descriptor.Stats.Intelligence.BaseValue = 18;
@@ -803,6 +841,7 @@ namespace KmgLoaderCompatHarness
             if (!first.SelectClass(alchemist, false) || !first.AddArchetype(archetype)) throw new InvalidOperationException("Gun Chemist was refused after Fighter 1");
             first.ApplyClassMechanics();
             CommitLevel(first, unit);
+            JudgeMembers(key, unit, alchemist, archetype);
             // level reached, discovery taken with the feat, discovery taken with the class feature
             var takes = new Dictionary<int, string[]> { [4] = new[] { "explosive-bomb", null }, [8] = new[] { "force-bomb", "FastOrdnance" } };
             foreach (int level in new[] { 2, 4, 6, 8, 10, 12 })
@@ -909,6 +948,90 @@ namespace KmgLoaderCompatHarness
             Record["afterLoad"] = cold;
             Judge(usesBefore - usesLoaded == 1 && Uses(chemist) == usesLoaded && (long)cold["deliveries"] == 1 && (int)cold["forcePackets"] == 1,
                 "after loading, the conversion was not delivered and paid for exactly once: " + cold.ToString(Newtonsoft.Json.Formatting.None));
+            Game.Instance.IsPaused = true;
+        }
+
+        /// <summary>
+        /// Toxicant / Gun Chemist after a save and a fresh start: Force, taken through Extra Discovery, is delivered once. The ring's
+        /// Spell DC option adds exactly one to the save that the target rolls. The toxin and the ordnance pay from their own pools.
+        /// </summary>
+        private IEnumerator<object> FollowUpExtraDiscoveryPairLoaded()
+        {
+            UnitEntityData chemist = NamedUnit(SavedPair);
+            if (chemist == null) { findings.Add("the saved Toxicant / Gun Chemist was not found"); yield break; }
+            Game.Instance.IsPaused = true;
+            var alchemist = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid);
+            object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
+            var resource = (BlueprintAbilityResource)Member(set, "Resource");
+            JudgeMembers("loaded", chemist, alchemist, ResourcesLibrary.TryGetBlueprint<BlueprintArchetype>(ToxicantPairGuid));
+            Record["ownsForce"] = chemist.Descriptor.HasFact((BlueprintFeature)((IDictionary)Member(set, "ConversionFeatures"))["force-bomb"]);
+            Record["ownsExploding"] = chemist.Descriptor.HasFact((BlueprintFeature)Member(set, "ExplodingBullet"));
+            Judge((bool)Record["ownsForce"] && (bool)Record["ownsExploding"], "a discovery taken through Extra Discovery was lost in the save");
+            if (!(bool)Record["ownsForce"]) yield break;
+            var ammo = new AmmunitionScope();
+            repairReleases.Add(ammo.Dispose);
+            ammo.Exactly(30, 30, 0);
+            chemist.IsBrainActive = false;
+            chemist.Stats.AdditionalAttackBonus.BaseValue = 100;
+            observer.Shooters.Add(chemist);
+            var pistol = new ItemEntityWeapon(Firearm("Pistol"));
+            chemist.Body.HandsEquipmentSets[0].PrimaryHand.InsertItem(pistol);
+            chemist.Body.CurrentHandEquipmentSetIndex = 0;
+            WearRing(chemist);
+            var silenced = SilenceOthers();
+            repairReleases.Add(() => Restore(silenced));
+            Game.Instance.IsPaused = false;
+            yield return GameSeconds(0.5);
+            WatchRepairs(chemist);
+            ActivatableAbility option = RingOption(chemist, RingDcOption), force = Owned(chemist, (BlueprintActivatableAbility)((IDictionary)Member(set, "ConversionToggles"))[3]),
+                exploding = Owned(chemist, (BlueprintActivatableAbility)Member(set, "ExplodingBulletToggle"));
+            int level = chemist.Descriptor.Progression.GetClassLevel(alchemist), plain = 10 + level / 2 + chemist.Descriptor.Stats.Intelligence.Bonus, toxin = Poison(chemist);
+            Record["level"] = level;
+            Record["intelligence"] = chemist.Descriptor.Stats.Intelligence.ModifiedValue;
+            Record["toxinBefore"] = toxin;
+            Judge(toxin > 0, "the toxin pool is empty");
+            var rows = new JObject();
+            Record["cases"] = rows;
+            var shots = new JObject();
+            Record["shots"] = shots;
+            double lastInfusion = -100;
+            JObject layer = null;
+            foreach (bool on in new[] { false, true })
+            {
+                string name = on ? "ring-dc" : "ring-off";
+                var row = new JObject();
+                rows[name] = row;
+                option.IsOn = on;
+                yield return GameSeconds(0.4);
+                for (int attempt = 1; attempt <= 3; attempt++)
+                {
+                    foreach (object wait in InfuseRound(chemist, pistol, resource, ammo, Toggle(chemist), force, exploding, true, () => lastInfusion, value => lastInfusion = value, value => layer = value)) yield return wait;
+                    row["attempts"] = attempt;
+                    row["optionActive"] = RingDcOn(chemist);
+                    row["record"] = layer["record"];
+                    int uses = Uses(chemist);
+                    UnitEntityData target = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 5f);
+                    yield return GameSeconds(0.3);
+                    repairWatch.Clear();
+                    foreach (object wait in FireHeld(chemist, target, shots, name)) yield return wait;
+                    row["target"] = target.UniqueId;
+                    row["saves"] = ReflexSaves(target);
+                    row["deliveries"] = shots[name]["deliveriesDelta"];
+                    row["forcePackets"] = repairWatch.Damage.SelectMany(value => value["packets"]).Count(value => ((string)value).StartsWith("ForceDamage:", StringComparison.Ordinal));
+                    row["usesAtTheShot"] = uses - Uses(chemist);
+                    RemoveWitness(target);
+                    if ((int)row["deliveries"] == 1) break;
+                }
+                row["toxinSpent"] = toxin - Poison(chemist);
+                int wanted = plain + (on ? 1 : 0);
+                row["expected"] = wanted;
+                Judge((bool)row["optionActive"] == on && (int)row["deliveries"] == 1 && (int)row["forcePackets"] == 1 && (int)row["usesAtTheShot"] == 0 && (int)row["toxinSpent"] == 0 &&
+                    ((JArray)row["saves"]).Count == 1 && (int)row["saves"][0] == wanted && ((string)row["record"] ?? "").Contains("dc=" + wanted + ";"), name + ": " + row.ToString(Newtonsoft.Json.Formatting.None));
+            }
+            var coating = new JObject();
+            Record["toxinUse"] = coating;
+            foreach (object wait in UsePoison(chemist, PoisonWeaponAbility, chemist, coating)) yield return wait;
+            Judge((int?)coating["poisonSpent"] == 1 && (int?)coating["ordnanceSpent"] == 0 && (bool?)coating["coated"] == true, "using the toxin: " + coating.ToString(Newtonsoft.Json.Formatting.None));
             Game.Instance.IsPaused = true;
         }
 

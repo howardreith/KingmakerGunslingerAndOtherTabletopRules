@@ -1326,8 +1326,10 @@ namespace KmgLoaderCompatHarness
                 }
                 repairWatch.Clear();
                 foreach (object wait in FireHeld(shooter, target, shots, kind)) yield return wait;
-                shots[kind]["saves"] = repairWatch.Saves;
                 string who = kind == "exploding" ? beside.UniqueId : target.UniqueId;
+                // As judged here: what is rolled after this moment belongs to no shot.
+                shots[kind]["saves"] = repairWatch.Saves.DeepClone();
+                shots[kind]["judged"] = who;
                 Judge((int)shots[kind]["deliveriesDelta"] == 1, kind + ": not delivered exactly once after loading");
                 int[] saves = repairWatch.Saves.Where(s => (string)s["who"] == who && (string)s["type"] == "Reflex").Select(s => (int)s["dc"]).ToArray();
                 Judge(saves.Length == 1 && saves[0] == 29, kind + ": not one save at DC 29 after loading: " + string.Join(",", saves));

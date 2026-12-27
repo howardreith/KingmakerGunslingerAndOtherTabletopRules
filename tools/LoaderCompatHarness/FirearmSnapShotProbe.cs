@@ -16,6 +16,7 @@ using Kingmaker.Items.Slots;
 using Kingmaker.PubSubSystem;
 using Kingmaker.UI.SettingsUI;
 using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
 using Newtonsoft.Json.Linq;
 using TurnBased.Controllers;
@@ -40,7 +41,7 @@ namespace KmgLoaderCompatHarness
             // The cases below bind one shot to its trigger: what is held, what changes and when, and what must be left.
             internal string Group, Off, State, Meddle, Stage, After;
             internal bool Twirl, Lightning, Miss, NoThreat, NoGrit;
-            internal int Natural = 15, Loose, Uses, Discharges, Pool = -1;
+            internal int Natural = 15, Loose, Uses, Discharges, Pool = -1, Flares;
             internal bool Infuse, InfuseFullAttack, Live, UsedRound, Bought;
         }
 
@@ -163,7 +164,7 @@ namespace KmgLoaderCompatHarness
                 shooter.CombatState.Cooldown.Initiative = foe.CombatState.Cooldown.Initiative = 0f;
                 yield return Until("both to act in combat", () => shooter.CombatState.CanActInCombat && foe.CombatState.CanActInCombat, 20);
                 bool all = group == null;
-                if (group == "bound")
+                if (group == "bound" || group == "supply")
                 {
                     SightWall.Install();
                     repairReleases.Add(SightWall.Remove);
@@ -318,6 +319,21 @@ namespace KmgLoaderCompatHarness
                 ModifiableValue.Modifier armour = foe.Stats.AC.AddModifier(300, (GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
                 repairReleases.Add(() => armour.Remove());
                 missing = armour;
+            }
+            int flaresFound = Game.Instance.Player.Inventory.Count(FlareItem);
+            if (test.Flares > 0)
+            {
+                Stock(FlareItem, test.Flares);
+                // Each choice alone, while the foe is away: an empty firearm must have a free reload with either.
+                var alone = new JObject { ["first"] = ReloadChoice(shooter, weapon) };
+                FlareMode(shooter, true);
+                alone["flare"] = ReloadChoice(shooter, weapon);
+                FlareMode(shooter, false);
+                PaperMode(shooter, test.Paper);
+                alone["again"] = ReloadChoice(shooter, weapon);
+                row["choices"] = alone;
+                Expect((string)alone["first"]["chosen"] == (test.Paper ? "Paper" : "Loose") && (string)alone["flare"]["chosen"] == "Flare" && JToken.DeepEquals(alone["first"], alone["again"]) &&
+                    (bool)alone["first"]["free"] && (bool)alone["flare"]["free"], test.Name + ": the two choices are not both free reloads: " + alone.ToString(Newtonsoft.Json.Formatting.None));
             }
             // The wall is there before the foe comes: a foe that walks behind one leaves a threatened square, which provokes.
             if (test.By == "wall") { SightWall.From = origin; SightWall.To = spot; SightWall.Look(shooter); }
@@ -496,6 +512,19 @@ namespace KmgLoaderCompatHarness
             row["moved"] = Math.Round((shooter.Position - stood).magnitude, 2);
             row["unfinished"] = shooter.Commands.Raw.Count(value => value != null && !value.IsFinished);
             int reloads = (int)counts["paperCartridges"] - (int)after["paperCartridges"];
+            if (test.Flares > 0)
+            {
+                row["flares"] = new JObject { ["before"] = test.Flares, ["after"] = Game.Instance.Player.Inventory.Count(FlareItem) };
+                row["chosenAfter"] = ReloadChoice(shooter, weapon)["chosen"];
+                var used = (BlueprintBuff)Member(Member(ProductStatic(Bootstrap, "GunslingerClass"), "LightningReload"), "UsedMarker");
+                row["lightningUsed"] = shooter.Descriptor.HasFact(used);
+                Judge((int)row["flares"]["after"] == test.Flares && !(bool)row["lightningUsed"] && (string)row["chosenAfter"] == (test.Meddle == "flare" ? "Flare" : "Paper"),
+                    test.Name + ": flares or the free Lightning Reload were used, or the choice was not kept");
+                Judge((float)(shooter.CombatState.Cooldown.StandardAction - standard) <= 0f && (float)(shooter.CombatState.Cooldown.MoveAction - move) <= 0f && (float)(shooter.CombatState.Cooldown.SwiftAction - swift) <= 0f,
+                    test.Name + ": an action was spent");
+                FlareMode(shooter, false);
+                Stock(FlareItem, flaresFound);
+            }
             row["reloads"] = reloads;
             Judge(repairWatch.Attacks.Count == test.Shots && reloads == test.Reloads && (int)counts["blackPowder"] - (int)after["blackPowder"] == test.Loose && (int)counts["leadBalls"] - (int)after["leadBalls"] == test.Loose &&
                 spent == test.Spent && answers.Count == test.Answers, test.Name + ": shots " + repairWatch.Attacks.Count + "/" + test.Shots + ", reloads " +

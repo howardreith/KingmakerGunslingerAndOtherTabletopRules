@@ -7,6 +7,7 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Selection;
 using Kingmaker.Blueprints.Facts;
+using Kingmaker.Blueprints.Items;
 using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Enums;
@@ -16,6 +17,7 @@ using Kingmaker.PubSubSystem;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.View;
 using Kingmaker.Visual.FogOfWar;
@@ -78,7 +80,19 @@ namespace KmgLoaderCompatHarness
             new SnapCase { Group = "bound", Name = "dragons-breath", Held = "Blunderbuss", Focus = "Blunderbuss", State = "dragon", NoThreat = true },
             // Last, because the foe dies.
             new SnapCase { Group = "bound", Name = "ordered-foe-dead", By = "direct", Stage = "ordered", Meddle = "death", Spent = 1 },
+            // Paper cartridges changed for flares, both in stock and each a free reload by itself: no step that a foe may answer is begun
+            // with other cartridges than those chosen when it provoked. What is already under way, or loaded, goes on.
+            new SnapCase { Group = "supply", Name = "flare-ordered", By = "direct", Stage = "ordered", Meddle = "flare", Flares = 20, Loaded = false, Auto = true, Paper = true, Rapid = true, Spent = 1 },
+            new SnapCase { Group = "supply", Name = "flare-pair-ordered", Off = "Pistol", Twirl = true, By = "direct", Stage = "ordered", Meddle = "flare", Flares = 20, Loaded = false, Auto = true, Paper = true, Rapid = true, Spent = 1 },
+            new SnapCase { Group = "supply", Name = "flare-pair-answer", Off = "Pistol", Twirl = true, By = "direct", Stage = "answer", Meddle = "flare", Flares = 20, Loaded = false, Auto = true, Paper = true, Rapid = true, Spent = 1, Answers = 1 },
+            new SnapCase { Group = "supply", Name = "paper-kept-pair", Off = "Pistol", Twirl = true, By = "direct", Flares = 20, Loaded = false, Auto = true, Paper = true, Rapid = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 2 },
+            new SnapCase { Group = "supply", Name = "paper-kept", By = "direct", Flares = 20, Loaded = false, Auto = true, Paper = true, Rapid = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1 },
+            new SnapCase { Group = "supply", Name = "flare-answer", By = "direct", Stage = "answer", Meddle = "flare", Flares = 20, Loaded = false, Auto = true, Paper = true, Rapid = true, Spent = 1, Answers = 1 },
+            new SnapCase { Group = "supply", Name = "flare-after-reload", By = "direct", Stage = "loaded", Meddle = "flare", Flares = 20, Loaded = false, Auto = true, Paper = true, Rapid = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1 },
+            new SnapCase { Group = "supply", Name = "flare-already-loaded", By = "direct", Stage = "ordered", Meddle = "flare", Flares = 20, Auto = true, Paper = true, Rapid = true, Shots = 1, Spent = 1 },
+            new SnapCase { Group = "supply", Name = "flare-lightning-ordered", Lightning = true, By = "direct", Stage = "ordered", Meddle = "flare", Flares = 20, Loaded = false, Auto = true, Rapid = true, Spent = 1 },
             // A Gun Chemist's reload buys what the player selected, once, and an infused shot is still one a round.
+            new SnapCase { Group = "infused", Name = "flare-ordered-infuse", By = "direct", Stage = "ordered", Meddle = "flare", Flares = 20, Infuse = true, Loaded = false, Auto = true, Paper = true, Spent = 1 },
             new SnapCase { Group = "infused", Name = "infuse-reloads", Infuse = true, Loaded = false, Auto = true, Paper = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1, Uses = 1, Discharges = 1 },
             new SnapCase { Group = "infused", Name = "not-selected", Loaded = false, Auto = true, Paper = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1 },
             new SnapCase { Group = "infused", Name = "infuse-every-reload", InfuseFullAttack = true, Loaded = false, Auto = true, Paper = true, Shots = 1, Reloads = 1, Spent = 1, Answers = 1, Uses = 1, Discharges = 1 },
@@ -131,6 +145,7 @@ namespace KmgLoaderCompatHarness
                         shooter.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeShortswordItem)));
                         break;
                     case "supply": PaperMode(shooter, false); break;
+                    case "flare": FlareMode(shooter, true); break;
                     case "automatic": shooter.AutoUseAbility = null; break;
                     case "stun": shooter.Descriptor.State.AddCondition(UnitCondition.CantAct); break;
                     case "foe": foe.IsInGame = false; break;
@@ -152,6 +167,34 @@ namespace KmgLoaderCompatHarness
                 }
             }
             finally { ItemSlot.IgnoreLock.Release(); }
+        }
+
+        private BlueprintItem FlareItem => (BlueprintItem)Member(Cartridges(), "Flare");
+
+        private void FlareMode(UnitEntityData actor, bool on)
+        {
+            var blueprint = (BlueprintActivatableAbility)Member(Cartridges(), "UseFlare");
+            var toggle = (ActivatableAbility)(actor.Descriptor.ActivatableAbilities.RawFacts.FirstOrDefault(value => value.Blueprint == blueprint) ?? actor.Descriptor.AddFact(blueprint));
+            toggle.IsOn = on;
+        }
+
+        private static void Stock(BlueprintItem item, int count)
+        {
+            var inventory = Game.Instance.Player.Inventory;
+            int now = inventory.Count(item);
+            if (now > count) inventory.Remove(item, now - count);
+            else if (now < count) inventory.Add(item, count - now);
+        }
+
+        /// <summary>The cartridge choice, and the free reload the mod finds with it at this moment.</summary>
+        private JObject ReloadChoice(UnitEntityData shooter, ItemEntityWeapon weapon)
+        {
+            object found = Product("KingmakerGunslinger.Compatibility.CotwFirearmSnapShot").GetMethod("FindReload", Any).Invoke(null, new object[] { shooter, weapon });
+            return new JObject
+            {
+                ["chosen"] = Product("KingmakerGunslinger.GunChemist.AlchemicalCartridgeRuntime").GetMethod("SelectedSupply", Any).Invoke(null, new object[] { shooter.Descriptor }).ToString(),
+                ["free"] = found != null, ["lightning"] = found == null ? null : (JToken)(bool)Member(found, "Lightning"), ["holsters"] = found == null ? null : (JToken)(bool)Member(found, "NeedsHolster")
+            };
         }
 
         private readonly List<BlueprintUnitFact> takenGrit = new List<BlueprintUnitFact>();

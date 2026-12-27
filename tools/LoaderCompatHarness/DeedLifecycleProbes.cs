@@ -546,6 +546,7 @@ namespace KmgLoaderCompatHarness
                     case "followUpRangedStudy": routine = FollowUpRangedStudy(); break;
                     case "followUpExtraDiscovery": routine = FollowUpExtraDiscovery(); break;
                     case "followUpExtraDiscoveryLoaded": routine = FollowUpExtraDiscoveryLoaded(); break;
+                    case "followUpExtraDiscoveryPairLoaded": routine = FollowUpExtraDiscoveryPairLoaded(); break;
                     case "followUpDamageLines": routine = FollowUpDamageLines(); break;
                     case "followUpLabels": routine = FollowUpLabels(); break;
                     case "followUpInventoryPistol": routine = FollowUpInventoryPistol(); break;
