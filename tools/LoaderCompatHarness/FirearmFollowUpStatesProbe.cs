@@ -452,14 +452,31 @@ namespace KmgLoaderCompatHarness
                     float ordered = Time.realtimeSinceStartup;
                     row["standing"] = LineMoment(actor, foe, ordered, left);
                     row["otherStanding"] = LineOf(second);
-                    // Towards the place of the foe, which is gone. The way back is taken: the second shooter stands there, and whoever
-                    // an earlier scene of this launch left behind.
+                    // Towards the place of the foe, which is gone.
                     Func<Vector3, double> nearest = goal => Math.Round(game.State.Units.Where(unit => unit.IsInGame && unit != actor).Select(unit => Vector3.Distance(unit.Position, goal)).DefaultIfEmpty(99f).Min(), 2);
-                    row["paused"] = game.IsPaused;
+                    // What the game asks before it moves anybody, once a second.
+                    var moments = new JArray();
+                    row["whileWalking"] = moments;
+                    TimeSpan clock = game.TimeController.GameTime;
+                    float sampled = 0f;
+                    Action sample = () =>
+                    {
+                        if (Time.realtimeSinceStartup < sampled + 1f) return;
+                        sampled = Time.realtimeSinceStartup;
+                        Kingmaker.View.UnitMovementAgent agent = actor.View.AgentASP;
+                        moments.Add(new JObject
+                        {
+                            ["seconds"] = Math.Round(sampled - ordered, 2), ["gameSeconds"] = Math.Round((game.TimeController.GameTime - clock).TotalSeconds, 2), ["frame"] = Math.Round(game.TimeController.DeltaTime, 4),
+                            ["mode"] = game.CurrentMode.ToString(), ["paused"] = game.IsPaused, ["waitingForInterface"] = (bool)controller.WaitingForUI, ["awake"] = game.State.AwakeUnits.Contains(actor),
+                            ["canMove"] = actor.Descriptor.State.CanMove, ["animationHolds"] = actor.View.AnimationManager != null && actor.View.AnimationManager.IsPreventingMovement, ["ordersHold"] = actor.View.IsCommandsPreventMovement,
+                            ["wantsToMove"] = agent.WantsToMove, ["moves"] = agent.IsReallyMoving, ["path"] = agent.Path != null, ["pathFailed"] = agent.PathFailed,
+                            ["otherAgent"] = actor.View.AgentOverride != null, ["metres"] = Math.Round(Vector3.Distance(actor.Position, left), 2)
+                        });
+                    };
                     row["nearestBodyToTheGoal"] = nearest(left - away * 2f);
                     row["nearestBodyToTheWayBack"] = nearest(left + away * 2f);
                     actor.Commands.Run(new UnitMoveTo(left - away * 2f, 0.3f));
-                    yield return Until("the walk", () => Vector3.Distance(actor.Position, left) > 0.8f || Time.realtimeSinceStartup > ordered + 6f, 12);
+                    yield return Until("the walk", () => { sample(); return Vector3.Distance(actor.Position, left) > 0.8f || Time.realtimeSinceStartup > ordered + 6f; }, 12);
                     row["walking"] = LineMoment(actor, foe, ordered, left);
                     Judge((double)row["walking"]["metresFromOrder"] > 0.7d, "the character did not walk after the fight");
                     Judge(!(bool)row["turnBased"] && !Shown((JObject)row["standing"]) && !Shown((JObject)row["walking"]) && !Shown((JObject)row["otherStanding"]), "a line stays after the fight: " + row);
