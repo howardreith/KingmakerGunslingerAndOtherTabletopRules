@@ -48,7 +48,8 @@ namespace KmgLoaderCompatHarness
                     UnitViewHandSlotData slot = view == null ? null : ReferenceEquals(hand, hands.PrimaryHand) ? view.MainHand : view.OffHand;
                     var list = slot == null || renderers.GetValue(slot) == null ? new Renderer[0] : ((System.Collections.IEnumerable)renderers.GetValue(slot)).Cast<Renderer>().Where(value => value).ToArray();
                     // During a change the character still shows the weapon that was there before; that one is judged.
-                    rows.Add(new JObject { ["set"] = index, ["item"] = (slot?.VisibleItem ?? hand.Item).Blueprint.name, ["place"] = slot?.VisualSlot.ToString(), ["same"] = slot != null && ReferenceEquals(slot.VisibleItem, hand.Item), ["selected"] = slot?.IsActiveSet,
+                    rows.Add(new JObject { ["set"] = index, ["item"] = (slot?.VisibleItem ?? hand.Item).Blueprint.name, ["place"] = slot?.VisualSlot.ToString(), ["same"] = slot != null && ReferenceEquals(slot.VisibleItem, hand.Item), ["selected"] = slot?.IsActiveSet, ["hand"] = ReferenceEquals(hand, hands.PrimaryHand) ? "main" : "off",
+                        ["id"] = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(slot?.VisibleItem ?? hand.Item), ["room"] = equipment.IsDollRoom, ["parent"] = slot != null && slot.VisualModel && slot.VisualModel.transform.parent ? slot.VisualModel.transform.parent.name : null,
                         ["inHand"] = slot?.IsInHand, ["model"] = slot != null && slot.VisualModel, ["visible"] = list.Count(value => value.enabled) });
                 }
                 index++;
@@ -66,7 +67,8 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerator<object> FollowUpStoredSets()
         {
-            bool loaded = Id("doll") == "loaded";
+            // "reported": the reported order, pistol in the first set and blades in the second, with and without a third.
+            bool reported = Id("doll").StartsWith("reported", StringComparison.Ordinal), loaded = Id("doll").EndsWith("loaded", StringComparison.Ordinal);
             Game game = Game.Instance;
             UnitEntityData unit = game.Player.MainCharacter.Value;
             Func<string, ItemEntityWeapon> make = name => new ItemEntityWeapon(FirearmKindNames.Contains(name) ? Firearm(name) : PlainWeapon((WeaponCategory)Enum.Parse(typeof(WeaponCategory), name)));
@@ -78,6 +80,13 @@ namespace KmgLoaderCompatHarness
                 // Saved in this state and read again after loading.
                 ["saved"] = new[] { "Longsword", "Pistol", "Greatsword", "Blunderbuss" }
             };
+            if (reported) layouts = new Dictionary<string, string[]>
+            {
+                ["reported-two"] = new[] { "Pistol", "Longsword+Shortsword" },
+                ["reported-three-sets"] = new[] { "Pistol", "Longsword+Shortsword", "Greatsword" },
+                ["pairs-and-long-guns"] = new[] { "Pistol+Pistol", "Musket", "Blunderbuss", "Longsword+Shortsword" },
+                ["saved"] = new[] { "Pistol", "Longsword+Shortsword", "Greatsword", "Blunderbuss" }
+            };
             Func<UnitViewHandsEquipment> doll = () => UnityEngine.Object.FindObjectOfType<Kingmaker.UI.ServiceWindow.DollRoom>()?.AvatarHands;
             Func<bool> open = () => UnityEngine.Object.FindObjectOfType<Kingmaker.UI.ServiceWindow.Inventory>()?.IsShow == true;
             var stages = new JObject();
@@ -87,7 +96,8 @@ namespace KmgLoaderCompatHarness
             string layout = null;
             // Every frame of a change, then the settled state of both characters.
             Func<string, IEnumerable<object>> settle = stage => Settle(stage, stages, unit, doll, photos);
-            Func<IEnumerable<object>> toggle = () => ToggleInventory(open);
+            // Opening is watched from the first frame in which the inventory's character exists, before any refresh of its weapons.
+            Func<IEnumerable<object>> toggle = () => ToggleInventory(open, unit, doll, stages, layout);
             foreach (string name in loaded ? new[] { "saved" } : layouts.Keys.ToArray())
             {
                 layout = name;
@@ -109,7 +119,7 @@ namespace KmgLoaderCompatHarness
                     game.IsPaused = false;
                     yield return GameSeconds(0.5);
                 }
-                else Judge(weapons.Select((weapon, index) => unit.Body.HandsEquipmentSets[index].PrimaryHand.MaybeItem?.Blueprint.name.IndexOf(weapon, StringComparison.OrdinalIgnoreCase) >= 0).All(value => value),
+                else Judge(weapons.Select((weapon, index) => unit.Body.HandsEquipmentSets[index].PrimaryHand.MaybeItem?.Blueprint.name.IndexOf(weapon.Split('+')[0], StringComparison.OrdinalIgnoreCase) >= 0).All(value => value),
                     "the four weapon sets were not loaded");
                 foreach (object wait in toggle()) yield return wait;
                 foreach (object wait in settle(layout + (loaded ? "-loaded" : "-opened"))) yield return wait;
@@ -118,7 +128,7 @@ namespace KmgLoaderCompatHarness
                     unit.Body.CurrentHandEquipmentSetIndex = index % weapons.Length;
                     foreach (object wait in settle(layout + (loaded ? "-loaded" : "") + "-to-" + (index % weapons.Length + 1))) yield return wait;
                 }
-                if (layout == "three-sets")
+                if (layout.EndsWith("three-sets", StringComparison.Ordinal))
                 {
                     // The reported play: the third slot is changed while the pistol lies in the second, then switched to and back.
                     HandSlot third = unit.Body.HandsEquipmentSets[2].PrimaryHand;
@@ -134,7 +144,7 @@ namespace KmgLoaderCompatHarness
                         }
                     }
                 }
-                // To the pistol and away again before it is drawn.
+                // To the other set and away again before it is drawn.
                 unit.Body.CurrentHandEquipmentSetIndex = 1;
                 float turned = Time.realtimeSinceStartup;
                 yield return Until("a moment", () => Time.realtimeSinceStartup - turned > 0.3f, 5);
@@ -145,18 +155,53 @@ namespace KmgLoaderCompatHarness
                 foreach (object wait in settle(layout + (loaded ? "-loaded" : "") + "-reopened")) yield return wait;
                 foreach (object wait in toggle()) yield return wait;
                 foreach (object wait in settle(layout + (loaded ? "-loaded" : "") + "-closed")) yield return wait;
+                if (!reported) continue;
+                // The world with weapons drawn, as in a fight: the selected pistol is in the hand and seen, a stored one is not.
+                unit.View.HandsEquipment.OnCombatStateChanged(true);
+                foreach (int index in new[] { 0, 1, 0 })
+                {
+                    unit.Body.CurrentHandEquipmentSetIndex = index;
+                    string stage = layout + (loaded ? "-loaded" : "") + "-drawn-" + (index + 1) + "-" + stages.Count;
+                    foreach (object wait in settle(stage)) yield return wait;
+                    JToken[] chosen = stages[stage]["world"].Where(slot => (bool?)slot["selected"] == true).ToArray();
+                    Expect(chosen.Length > 0 && chosen.All(slot => (bool)slot["inHand"] && (int)slot["visible"] > 0 && ((string)slot["parent"] ?? "").Length > 0),
+                        stage + ": the selected weapons are not drawn in the world: " + new JArray(chosen).ToString(Newtonsoft.Json.Formatting.None));
+                    foreach (object wait in CaptureGc(photos, Id("product") + "-world-" + stage)) yield return wait;
+                }
+                unit.View.HandsEquipment.OnCombatStateChanged(false);
+                foreach (object wait in settle(layout + (loaded ? "-loaded" : "") + "-sheathed")) yield return wait;
             }
+            // The build without the repair shows the stored pistol while the blades are selected.
+            if (reported && !loaded) JudgeBaseline(new[] { "reported-two-to-2", "reported-three-sets-to-2" }.All(stage => SeenHandguns((JArray)stages[stage]["inventory"]).Length > 0),
+                "no stored pistol was seen with the blades selected: " + string.Join(", ", stages.Properties().Where(stage => stage.Value["inventory"] is JArray && SeenHandguns((JArray)stage.Value["inventory"]).Length > 0).Select(stage => stage.Name).ToArray()));
             unit.Body.CurrentHandEquipmentSetIndex = 0;
             yield return GameSeconds(0.5);
             game.IsPaused = true;
         }
 
-        private IEnumerable<object> ToggleInventory(Func<bool> open)
+        private IEnumerable<object> ToggleInventory(Func<bool> open, UnitEntityData unit, Func<UnitViewHandsEquipment> doll, JObject stages, string layout)
         {
             bool closing = open();
+            var seen = new List<string>();
+            int frames = 0, first = 0;
+            JArray initial = null;
+            Action sample = () =>
+            {
+                frames++;
+                UnitViewHandsEquipment now = doll();
+                if (closing || now == null) return;
+                JArray slots = StoredSlots(unit, now);
+                if (first == 0) { first = frames; initial = slots; }
+                seen.AddRange(SeenHandguns(slots).Select(value => value + ", opening frame " + (frames - first)));
+            };
             EventBus.RaiseEvent<IServiceWindowUIHandler>(h => h.HandleOpenInventory());
             float began = Time.realtimeSinceStartup;
-            yield return Until(closing ? "the inventory to close" : "the inventory", () => open() != closing && Time.realtimeSinceStartup - began > (closing ? 1.5f : 2.5f), 30);
+            yield return Until(closing ? "the inventory to close" : "the inventory", () => { sample(); return open() != closing && Time.realtimeSinceStartup - began > (closing ? 1.5f : 2.5f); }, 30);
+            if (closing) yield break;
+            string stage = layout + "-opening-" + stages.Count;
+            stages[stage] = new JObject { ["firstFrameWithCharacter"] = first, ["framesWatched"] = first == 0 ? 0 : frames - first + 1, ["seen"] = new JArray(seen.Take(6)), ["inventoryAtFirst"] = initial };
+            Expect(first > 0 && initial != null && initial.Count > 0, stage + ": the inventory's character or its weapons never appeared");
+            Judge(seen.Count == 0, stage + ": " + seen.Count + " sightings of a stored handgun, first " + seen.FirstOrDefault());
         }
 
         private IEnumerable<object> Settle(string stage, JObject stages, UnitEntityData unit, Func<UnitViewHandsEquipment> doll, JArray photos)
@@ -378,9 +423,11 @@ namespace KmgLoaderCompatHarness
                     yield return ReachRealSeconds(0.4f);
                     row["stopped"] = LineOf(actor);
                     actor.CombatState.Cooldown.StandardAction = actor.CombatState.Cooldown.MoveAction = 0f;
+                    Vector3 left = actor.Position;
+                    float ordered = Time.realtimeSinceStartup;
                     actor.Commands.Run(new UnitMoveTo(actor.Position + away * 1.5f, 0.3f));
                     yield return ReachRealSeconds(1.0f);
-                    row["walked"] = LineOf(actor);
+                    row["walked"] = LineMoment(actor, foe, ordered, left);
                     Judge((bool)row["clicked"] && ((JArray)row["orders"]).Count > 0 && !Shown((JObject)row["stopped"]) && !Shown((JObject)row["walked"]), "a line stays after a stopped order: " + row);
                     noSelfLine("clicked-then-stopped");
                 }
@@ -399,11 +446,16 @@ namespace KmgLoaderCompatHarness
                     float began = Time.realtimeSinceStartup;
                     yield return Until("real time", () => !CombatController.IsInTurnBasedCombat() || Time.realtimeSinceStartup > began + 8f, 20);
                     row["turnBased"] = CombatController.IsInTurnBasedCombat();
-                    row["standing"] = LineOf(actor);
+                    // This end is forced: the scene removes the foe and takes everybody out of combat. The natural one is in the reported play.
+                    row["forced"] = true;
+                    Vector3 left = actor.Position;
+                    float ordered = Time.realtimeSinceStartup;
+                    row["standing"] = LineMoment(actor, foe, ordered, left);
                     row["otherStanding"] = LineOf(second);
                     actor.Commands.Run(new UnitMoveTo(actor.Position + away * 2f, 0.3f));
-                    yield return ReachRealSeconds(1.0f);
-                    row["walking"] = LineOf(actor);
+                    yield return Until("the walk", () => Vector3.Distance(actor.Position, left) > 0.8f || Time.realtimeSinceStartup > ordered + 6f, 12);
+                    row["walking"] = LineMoment(actor, foe, ordered, left);
+                    Judge((double)row["walking"]["metresFromOrder"] > 0.7d, "the character did not walk after the fight");
                     Judge(!(bool)row["turnBased"] && !Shown((JObject)row["standing"]) && !Shown((JObject)row["walking"]) && !Shown((JObject)row["otherStanding"]), "a line stays after the fight: " + row);
                     noSelfLine("fight-ends");
                 }
@@ -608,9 +660,11 @@ namespace KmgLoaderCompatHarness
                 object answer = Ask("KingmakerGunslinger.GunChemist.GunChemistBlueprints", "ExtraDiscovery", library, parent);
                 return answer == null ? "refused" : ReferenceEquals(answer, found) ? "accepted" : "another";
             };
+            FieldInfo identity = typeof(BlueprintScriptableObject).GetField("m_AssetGuid", Any);
             Func<Action<BlueprintFeatureSelection>, BlueprintFeatureSelection> copy = change =>
             {
                 var clone = UnityEngine.Object.Instantiate(extra);
+                identity.SetValue(clone, ExtraDiscoveryGuid);
                 clone.ComponentsArray = extra.ComponentsArray.ToArray();
                 change(clone);
                 return clone;
@@ -629,6 +683,7 @@ namespace KmgLoaderCompatHarness
                 ["live"] = resolve("live", extra, native),
                 ["renamed"] = resolve("renamed", copy(value => value.name = "Autre"), native),
                 ["absent"] = resolve("absent", null, native),
+                ["other-identity"] = resolve("identity", copy(value => identity.SetValue(value, "00000000000000000000000000b1ac05")), native),
                 ["other-type"] = resolve("other type", combat, native),
                 ["ignores-prerequisites"] = resolve("ignores", copy(value => value.IgnorePrerequisites = true), native),
                 ["parent-ignores-prerequisites"] = resolve("parent", forOpenParent, openParent),
@@ -642,8 +697,63 @@ namespace KmgLoaderCompatHarness
                 ["parent-missing"] = resolve("missing", copy(value => value.ComponentsArray = value.ComponentsArray.Where(component => !needs(component, native)).ToArray()), native)
             };
             rows["extra-discovery"] = discovery;
+
+            // The publication itself, on copies of both lists: who is offered the discoveries and who is filtered.
+            UnityModManagerNet.UnityModManager.ModEntry tweak = UnityModManagerNet.UnityModManager.modEntries.Single(value => value.Assembly != null && value.Assembly.GetName().Name == "TweakOrTreat");
+            const string blueprints = "KingmakerGunslinger.GunChemist.GunChemistBlueprints";
+            object owned = ProductStatic(GunChemistRuntimeType, "Blueprints");
+            var offered = new JObject();
+            rows["extra-discovery-publication"] = offered;
+            foreach (string state in new[] { "active", "switched-off", "other-identity" })
+            {
+                var parent = UnityEngine.Object.Instantiate(native);
+                identity.SetValue(parent, NativeDiscoveryGuid);
+                BlueprintFeatureSelection child = copy(value =>
+                {
+                    if (state == "other-identity") identity.SetValue(value, "00000000000000000000000000b1ac05");
+                    value.ComponentsArray = value.ComponentsArray.Select(component =>
+                    {
+                        if (!needs(component, native)) return component;
+                        var changed = (PrerequisiteFeature)UnityEngine.Object.Instantiate(component);
+                        changed.Feature = parent;
+                        return changed;
+                    }).ToArray();
+                });
+                // As the provider left it, before any Gun Chemist discovery.
+                var ours = new HashSet<BlueprintFeature>(((System.Collections.IDictionary)Member(owned, "ConversionFeatures")).Values.Cast<BlueprintFeature>()
+                    .Concat(new[] { "ChemicalStability", "ExplodingBullet", "FastOrdnance" }.Select(name => (BlueprintFeature)Member(owned, name))));
+                child.AllFeatures = child.AllFeatures.Where(value => !ours.Contains(value)).ToArray();
+                child.Features = child.Features.Where(value => !ours.Contains(value)).ToArray();
+                parent.AllFeatures = parent.AllFeatures.Where(value => !ours.Contains(value)).ToArray();
+                parent.Features = parent.Features.Where(value => !ours.Contains(value)).ToArray();
+                BlueprintFeature[] all = child.AllFeatures, some = child.Features;
+                var library = ScriptableObject.CreateInstance<LibraryScriptableObject>();
+                if (library.BlueprintsByAssetId == null) typeof(LibraryScriptableObject).GetProperty("BlueprintsByAssetId", Any).SetValue(library, new Dictionary<string, BlueprintScriptableObject>(), null);
+                library.BlueprintsByAssetId[NativeDiscoveryGuid] = parent;
+                library.BlueprintsByAssetId[ExtraDiscoveryGuid] = child;
+                object set = typeof(object).GetMethod("MemberwiseClone", Any).Invoke(owned, null);
+                var filtered = new HashSet<BlueprintFeatureSelection>();
+                set.GetType().GetField("DiscoverySelections", Any).SetValue(set, filtered);
+                FieldInfo journal = set.GetType().GetField("Registration", Any);
+                journal.SetValue(set, Activator.CreateInstance(journal.FieldType, true));
+                bool wasOn = (bool)active.GetValue(tweak);
+                if (state == "switched-off") active.SetValue(tweak, false);
+                try
+                {
+                    Ask(blueprints, "OfferDiscoveries", library, set, true);
+                    // Registered again, as after another rebuild of the library.
+                    Ask(blueprints, "OfferDiscoveries", library, set, true);
+                }
+                finally { active.SetValue(tweak, wasOn); }
+                bool accepted = state == "active";
+                var row = new JObject { ["wasOn"] = wasOn, ["listsUnchanged"] = ReferenceEquals(child.AllFeatures, all) && ReferenceEquals(child.Features, some), ["filtered"] = filtered.Contains(child),
+                    ["offered"] = child.AllFeatures.Count(ours.Contains), ["offeredToo"] = child.Features.Count(ours.Contains), ["ordinaryList"] = parent.AllFeatures.Count(ours.Contains), ["ordinaryFiltered"] = filtered.Contains(parent), ["ours"] = ours.Count };
+                offered[state] = row;
+                Judge((bool)row["wasOn"] && (int)row["ordinaryList"] == ours.Count && (bool)row["ordinaryFiltered"] && (bool)row["filtered"] == accepted && (bool)row["listsUnchanged"] == !accepted &&
+                    (int)row["offered"] == (accepted ? ours.Count : 0) && (int)row["offeredToo"] == (accepted ? ours.Count : 0), "Extra Discovery with a provider " + state + ": " + row.ToString(Newtonsoft.Json.Formatting.None));
+            }
             foreach (JProperty answer in discovery.Properties())
-                Judge((string)answer.Value == (answer.Name == "live" || answer.Name == "renamed" ? "accepted" : "refused"), "Extra Discovery, " + answer.Name + ": " + answer.Value);
+                Judge((string)answer.Value == (answer.Name == "owned" || answer.Name == "renamed" ? "accepted" : "refused"), "Extra Discovery, " + answer.Name + ": " + answer.Value);
         }
     }
 }

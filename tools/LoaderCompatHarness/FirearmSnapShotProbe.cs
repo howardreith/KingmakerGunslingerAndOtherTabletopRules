@@ -39,7 +39,7 @@ namespace KmgLoaderCompatHarness
             internal int Shots, Reloads, Spent, Answers;
             // The cases below bind one shot to its trigger: what is held, what changes and when, and what must be left.
             internal string Group, Off, State, Meddle, Stage, After;
-            internal bool Twirl, Lightning, Miss, NoThreat;
+            internal bool Twirl, Lightning, Miss, NoThreat, NoGrit;
             internal int Natural = 15, Loose, Uses, Discharges, Pool = -1;
             internal bool Infuse, InfuseFullAttack, Live, UsedRound, Bought;
         }
@@ -321,6 +321,14 @@ namespace KmgLoaderCompatHarness
             }
             // The wall is there before the foe comes: a foe that walks behind one leaves a threatened square, which provokes.
             if (test.By == "wall") { SightWall.From = origin; SightWall.To = spot; SightWall.Look(shooter); }
+            if (test.NoGrit)
+            {
+                // Class grit is a feature that is owned, whatever is left in the pool.
+                var pool = Blueprint<BlueprintAbilityResource>("grit");
+                shooter.Descriptor.Resources.Spend(pool, shooter.Descriptor.Resources.GetResourceAmount(pool));
+                row["gritLeft"] = shooter.Descriptor.Resources.GetResourceAmount(pool);
+                Judge((int)row["gritLeft"] == 0, test.Name + ": grit is left");
+            }
             foe.Translocate(spot, null);
             var ledger = new ReactionLedger { Reactor = shooter, Foe = foe };
             IDisposable listening = EventBus.Subscribe(ledger);
@@ -358,8 +366,11 @@ namespace KmgLoaderCompatHarness
             row["remembered"] = foe.Memory.Contains(shooter);
             row["couldReact"] = shooter.CombatState.AttackOfOpportunity(foe, true);
             int budget = shooter.CombatState.AttackOfOpportunityCount;
-            float standard = shooter.CombatState.Cooldown.StandardAction, move = shooter.CombatState.Cooldown.MoveAction;
-            Vector3 stood = shooter.Position;
+            float standard = shooter.CombatState.Cooldown.StandardAction, move = shooter.CombatState.Cooldown.MoveAction, swift = shooter.CombatState.Cooldown.SwiftAction;
+            Vector3 stood = shooter.Position, foeStood = foe.Position;
+            row["trigger"] = test.By;
+            row["budget"] = budget;
+            row["engagedBefore"] = shooter.CombatState.IsEngage(foe);
             int spent = 0;
             ItemEntityWeapon replacement = null;
             for (int provocation = 0; provocation < (test.Twice ? 2 : 1); provocation++)
@@ -440,6 +451,16 @@ namespace KmgLoaderCompatHarness
                     row["foeStarted"] = attack.IsStarted;
                     row["foeShot"] = attack.Result.ToString();
                 }
+                else if (test.By == "sight-lost")
+                {
+                    // Both stand still; only the view between them is closed. The game then ends the engagement by itself.
+                    SightWall.From = origin;
+                    SightWall.To = spot;
+                    SightWall.Look(shooter);
+                    yield return Until(test.Name + " engagement", () => !shooter.CombatState.IsEngage(foe), 10);
+                    row["threatensBehindIt"] = shooter.IsEngage(foe);
+                    Judge(!(bool)row["threatensBehindIt"] && (bool)row["engagedBefore"], test.Name + ": the view was not open before and closed after");
+                }
                 else if (test.By == "leave") foe.Commands.Run(new UnitMoveTo(from + along * 7f, 0.3f));
                 else Game.Instance.CombatEngagementController.ProvokeAttackOfOpportunity(foe);
                 double started = Now();
@@ -452,6 +473,10 @@ namespace KmgLoaderCompatHarness
             spent = budget - shooter.CombatState.AttackOfOpportunityCount;
             CancelNatural();
             EventBus.Unsubscribe(ledger);
+            row["engagedAfter"] = shooter.CombatState.IsEngage(foe);
+            row["foeMoved"] = Math.Round((foe.Position - foeStood).magnitude, 3);
+            if (test.By == "sight-lost") Judge((double)row["foeMoved"] == 0d, test.Name + ": the foe moved");
+            if (test.By == "leave") Judge((double)row["foeMoved"] > 1d && !(bool)row["engagedAfter"], test.Name + ": the foe did not leave");
             if (missing != null) missing.Remove();
             JObject after = ammunition.Counts();
             row["shots"] = ledger.Rows;
@@ -464,6 +489,7 @@ namespace KmgLoaderCompatHarness
             row["rounds"] = new JObject { ["before"] = before, ["after"] = Rounds(weapon) };
             row["standardAction"] = shooter.CombatState.Cooldown.StandardAction - standard;
             row["moveAction"] = shooter.CombatState.Cooldown.MoveAction - move;
+            row["swiftAction"] = shooter.CombatState.Cooldown.SwiftAction - swift;
             row["moved"] = Math.Round((shooter.Position - stood).magnitude, 2);
             row["unfinished"] = shooter.Commands.Raw.Count(value => value != null && !value.IsFinished);
             int reloads = (int)counts["paperCartridges"] - (int)after["paperCartridges"];
@@ -472,7 +498,7 @@ namespace KmgLoaderCompatHarness
                 spent == test.Spent && answers.Count == test.Answers, test.Name + ": shots " + repairWatch.Attacks.Count + "/" + test.Shots + ", reloads " +
                 reloads + "/" + test.Reloads + ", opportunities " + spent + "/" + test.Spent + ", answers " + answers.Count + "/" + test.Answers);
             // Handling a weapon in the middle of a case costs its own action; that is the case's doing, not the reaction's.
-            Judge((int)row["unfinished"] == 0 && (double)row["moved"] < 0.1 && (test.Meddle != null || (float)row["standardAction"] <= 0f && (float)row["moveAction"] <= 0f),
+            Judge((int)row["unfinished"] == 0 && (double)row["moved"] < 0.1 && (test.Meddle != null || (float)row["standardAction"] <= 0f && (float)row["moveAction"] <= 0f && (float)row["swiftAction"] <= 0f),
                 test.Name + ": an order, movement or action was left behind");
             // Every shot is a completed attack roll with the exact item held at the provocation, at the exact foe that provoked.
             ItemEntityWeapon exact = test.Sword ? shooter.Body.SecondaryHand.MaybeWeapon : weapon;
@@ -491,7 +517,7 @@ namespace KmgLoaderCompatHarness
             if (test.Off != null) Judge(RoundsIn(shooter.Body.SecondaryHand.MaybeWeapon) == 1, test.Name + ": the other hand's pistol was used");
             if (test.Group == "infused") JudgeInfusion(test, shooter, weapon, uses, discharges, row);
             SightWall.From = SightWall.To = null;
-            if (test.By == "wall")
+            if (test.By == "wall" || test.By == "sight-lost")
             {
                 // The control: the same two at the same places, without the wall.
                 SightWall.Look(shooter);

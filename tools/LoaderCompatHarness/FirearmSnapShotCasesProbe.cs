@@ -5,6 +5,7 @@ using System.Reflection;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Selection;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.EntitySystem.Entities;
@@ -33,6 +34,16 @@ namespace KmgLoaderCompatHarness
             new SnapCase { Group = "bound", Name = "direct-out-of-reach", By = "direct", Meters = 6 },
             new SnapCase { Group = "bound", Name = "forced-then-gone", By = "forced-moved" },
             new SnapCase { Group = "bound", Name = "behind-a-wall", By = "wall", Meters = 2.6, Improved = true, NoThreat = true },
+            // Engaged in the open, then only the view is lost: the game ends the engagement as if the foe had left. A foe that does
+            // leave is the control, and the bow shows what the game and the provider do with their own weapons.
+            new SnapCase { Group = "bound", Name = "sight-lost", By = "sight-lost", Meters = 1.3 },
+            new SnapCase { Group = "bound", Name = "sight-lost-bow", Held = "Longbow", Focus = "Longbow", By = "sight-lost", Meters = 1.3, Shots = 1, Spent = 1 },
+            new SnapCase { Group = "bound", Name = "walks-away", By = "leave", Shots = 1, Spent = 1 },
+            new SnapCase { Group = "bound", Name = "walks-away-bow", Held = "Longbow", Focus = "Longbow", By = "leave", Shots = 1, Spent = 1 },
+            // Without the class's grit nobody in the party may fire; Focus and Snap Shot stay. With grit an empty pool is no obstacle.
+            new SnapCase { Group = "bound", Name = "authority-lost-before", By = "direct", Stage = "before", Meddle = "authority" },
+            new SnapCase { Group = "bound", Name = "authority-lost-ordered", By = "direct", Stage = "ordered", Meddle = "authority", Spent = 1 },
+            new SnapCase { Group = "bound", Name = "no-grit-left", By = "direct", NoGrit = true, Shots = 1, Spent = 1 },
             new SnapCase { Group = "bound", Name = "feat-lost-before", By = "direct", Stage = "before", Meddle = "feat" },
             // Changed after the reaction was given and before its first moment.
             new SnapCase { Group = "bound", Name = "ordered-swap", By = "direct", Stage = "ordered", Meddle = "swap", Spent = 1 },
@@ -47,6 +58,8 @@ namespace KmgLoaderCompatHarness
             new SnapCase { Group = "bound", Name = "answer-other-cartridges", By = "direct", Stage = "answer", Meddle = "supply", Loaded = false, Auto = true, Paper = true, Rapid = true, Spent = 1, Answers = 1 },
             new SnapCase { Group = "bound", Name = "answer-automatic-off", By = "direct", Stage = "answer", Meddle = "automatic", Loaded = false, Auto = true, Paper = true, Rapid = true, Spent = 1, Answers = 1 },
             new SnapCase { Group = "bound", Name = "answer-stunned", By = "direct", Stage = "answer", Meddle = "stun", Loaded = false, Auto = true, Paper = true, Rapid = true, Spent = 1, Answers = 1 },
+            new SnapCase { Group = "bound", Name = "answer-foe-gone", By = "direct", Stage = "answer", Meddle = "foe", Loaded = false, Auto = true, Paper = true, Rapid = true, Spent = 1 },
+            new SnapCase { Group = "bound", Name = "loaded-foe-gone", By = "direct", Stage = "loaded", Meddle = "foe", Loaded = false, Auto = true, Paper = true, Rapid = true, Reloads = 1, Spent = 1, Answers = 1 },
             // Changed after the round went in: it stays in the firearm it was paid for.
             new SnapCase { Group = "bound", Name = "loaded-swap", By = "direct", Stage = "loaded", Meddle = "swap", Loaded = false, Auto = true, Paper = true, Rapid = true, Reloads = 1, Spent = 1, Answers = 1 },
             new SnapCase { Group = "bound", Name = "loaded-stunned", By = "direct", Stage = "loaded", Meddle = "stun", Loaded = false, Auto = true, Paper = true, Rapid = true, Reloads = 1, Spent = 1, Answers = 1 },
@@ -121,6 +134,10 @@ namespace KmgLoaderCompatHarness
                     case "automatic": shooter.AutoUseAbility = null; break;
                     case "stun": shooter.Descriptor.State.AddCondition(UnitCondition.CantAct); break;
                     case "foe": foe.IsInGame = false; break;
+                    case "authority":
+                        foreach (BlueprintUnitFact grit in ClassGrit()) if (shooter.Descriptor.HasFact(grit)) { shooter.Descriptor.RemoveFact(grit); takenGrit.Add(grit); }
+                        if (takenGrit.Count == 0) throw new InvalidOperationException("the shooter had no class grit");
+                        break;
                     case "death":
                         foe.Descriptor.State.Immortality.Release();
                         foe.Descriptor.State.MarkedForDeath = true;
@@ -137,10 +154,22 @@ namespace KmgLoaderCompatHarness
             finally { ItemSlot.IgnoreLock.Release(); }
         }
 
+        private readonly List<BlueprintUnitFact> takenGrit = new List<BlueprintUnitFact>();
+
+        private static BlueprintUnitFact[] ClassGrit() => (BlueprintUnitFact[])Product("KingmakerGunslinger.Grit.GritOwnership").GetMethod("ClassGritFacts", Any).Invoke(null, new[] { ProductStatic(Bootstrap, "GunslingerClass") });
+
         private void Unmeddle(SnapCase test, UnitEntityData shooter, UnitEntityData foe)
         {
             if (test.Meddle == "stun" && test.Stage != "ordered") shooter.Descriptor.State.RemoveCondition(UnitCondition.CantAct);
             if (test.Meddle == "foe") foe.IsInGame = true;
+            if (test.Meddle == "authority")
+            {
+                Judge(shooter.Descriptor.Progression.Features.Enumerable.Any(value => ReferenceEquals(value.Blueprint, WildFeat("snap_shot"))) &&
+                    shooter.Descriptor.Progression.Features.Enumerable.Any(value => ReferenceEquals(value.Blueprint, ResourcesLibrary.TryGetBlueprint<BlueprintParametrizedFeature>(WeaponFocusParametrized))),
+                    test.Name + ": Snap Shot or the Weapon Focus was lost as well");
+                foreach (BlueprintUnitFact grit in takenGrit) shooter.Descriptor.AddFact(grit);
+                takenGrit.Clear();
+            }
             if (test.Meddle == "feat") shooter.Descriptor.AddFact(WildFeat("snap_shot"));
         }
 

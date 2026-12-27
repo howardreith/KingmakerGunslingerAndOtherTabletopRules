@@ -27,6 +27,7 @@ using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Class.LevelUp;
 using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
 using Kingmaker.View;
 using Kingmaker.View.Equipment;
@@ -1325,8 +1326,49 @@ namespace KmgLoaderCompatHarness
                 var photos = new JArray();
                 Record["photos"] = photos;
                 Game.Instance.IsPaused = false;
-                foreach (object wait in RenderedCards(weapons, crossbows, eastern.Where(map.ContainsKey).ToDictionary(value => value, value => map[value]), photos, rows)) yield return wait;
+                var drawn = new JObject();
+                rows["drawnCards"] = drawn;
+                // The group on the hand-use line, on the type line, and on the type line with the player's own group name.
+                foreach (string place in new[] { "hands", "type", "custom" })
+                {
+                    item.SetValue(settings, place == "hands" ? 0 : 1);
+                    string bolts = place == "custom" ? "Custom Bolts" : crossbows;
+                    string[] renamed = map.Where(pair => pair.Value == crossbows).Select(pair => pair.Key).ToArray();
+                    if (place == "custom") foreach (string key in renamed) map[key] = bolts;
+                    foreach (object wait in RenderedCards(weapons, place, crossbows, bolts, eastern.Where(map.ContainsKey).ToDictionary(value => value, value => map[value]), cards(), photos, drawn)) yield return wait;
+                    if (place == "custom") foreach (string key in renamed) map[key] = crossbows;
+                }
                 Game.Instance.IsPaused = true;
+
+                // The player's own switch in the mod list. The mod stays loaded; nothing of this mod may stay in its groups.
+                UnityModManagerNet.UnityModManager.ModEntry entry = UnityModManagerNet.UnityModManager.modEntries.Single(value => ReferenceEquals(value.Assembly, plus));
+                MethodInfo apply = integration.GetMethod("Apply", Any, null, Type.EmptyTypes, null);
+                Func<string> state = () => (string)integration.GetProperty("Status", Any).GetValue(null, null);
+                var off = new JObject { ["statusOn"] = state(), ["oursOn"] = eastern.Count(map.ContainsKey) };
+                rows["switched-off"] = off;
+                entry.Active = false;
+                try
+                {
+                    apply.Invoke(null, null);
+                    off["active"] = entry.Active;
+                    off["loaded"] = entry.Assembly != null;
+                    off["status"] = state();
+                    off["ours"] = eastern.Count(map.ContainsKey);
+                    off["items"] = read();
+                    off["cards"] = cards();
+                    foreach (string kind in FirearmKindNames)
+                        Judge(times(off["items"][kind]["type"] + "" + off["items"][kind]["hands"], crossbows) == 0 && times(off["cards"][kind].ToString(), crossbows) == 0 && ((string)off["items"][kind]["type"]).StartsWith(weapons[kind].Type.TypeName, StringComparison.Ordinal),
+                            kind + " with Weapon Focus Plus switched off: " + off["items"][kind].ToString(Newtonsoft.Json.Formatting.None));
+                }
+                finally
+                {
+                    entry.Active = true;
+                    apply.Invoke(null, null);
+                }
+                off["statusAgain"] = state();
+                off["oursAgain"] = eastern.Count(map.ContainsKey);
+                Judge((string)off["statusOn"] == "ready" && !(bool)off["active"] && (bool)off["loaded"] && (string)off["status"] == "provider-off" && (int)off["ours"] == 0 && (string)off["statusAgain"] == "ready" && (int)off["oursAgain"] == eastern.Length,
+                    "Weapon Focus Plus switched off and on again: " + off["status"] + ", " + off["ours"] + ", " + off["statusAgain"] + ", " + off["oursAgain"]);
             }
             finally
             {
@@ -1339,17 +1381,22 @@ namespace KmgLoaderCompatHarness
             yield return null;
         }
 
-        /// <summary>Puts each weapon in the open inventory's stash and reads the card the game draws for its slot. Only the card's own texts count.</summary>
-        private IEnumerable<object> RenderedCards(Dictionary<string, BlueprintItemWeapon> weapons, string crossbows, Dictionary<string, string> eastern, JArray photos, JObject rows)
+        /// <summary>
+        /// Puts each weapon in the open inventory's stash and reads the card the game draws for its slot: every text with the place
+        /// it stands in, none left out. The character's hands are empty meanwhile, so no card of another item is drawn beside it.
+        /// </summary>
+        private IEnumerable<object> RenderedCards(Dictionary<string, BlueprintItemWeapon> weapons, string place, string crossbows, string bolts, Dictionary<string, string> eastern, JObject expected, JArray photos, JObject places)
         {
             UnitEntityData unit = Game.Instance.Player.MainCharacter.Value;
             var drawn = new JObject();
-            rows["drawnCards"] = drawn;
+            places[place] = drawn;
             var opened = new JObject();
-            rows["drawnCardsInventory"] = opened;
             var stock = new Dictionary<string, ItemEntityWeapon>();
+            var laidAside = unit.Body.HandsEquipmentSets.SelectMany(hands => new HandSlot[] { hands.PrimaryHand, hands.SecondaryHand }).Where(hand => hand.HasItem).ToDictionary(hand => hand, hand => hand.Item);
+            ItemSlot.IgnoreLock.Retain();
             try
             {
+                foreach (HandSlot hand in laidAside.Keys) hand.RemoveItem(false);
                 foreach (string name in new[] { "Pistol", "Musket", "Blunderbuss", "LightCrossbow", "4934984" })
                 {
                     var weapon = new ItemEntityWeapon(weapons[name]);
@@ -1363,20 +1410,23 @@ namespace KmgLoaderCompatHarness
                     var trigger = slot == null ? null : slot.GetComponentInChildren<Kingmaker.UI.Tooltip.TooltipTrigger>(true) ?? slot.GetComponentInParent<Kingmaker.UI.Tooltip.TooltipTrigger>();
                     if (trigger == null) { Judge(false, name + ": the inventory has no slot with a card for it"); continue; }
                     RevealIconRow(slot.transform);
-                    string[] texts;
+                    KeyValuePair<string, string>[] texts;
                     try
                     {
                         trigger.ShowTooltipManual(true);
                         float shown = Time.realtimeSinceStartup;
                         yield return Until("the card", () => Time.realtimeSinceStartup - shown > 1f, 10);
                         texts = CardTexts();
-                        foreach (object wait in CaptureGc(photos, Id("product") + "-card-" + name)) yield return wait;
+                        foreach (object wait in CaptureGc(photos, Id("product") + "-card-" + place + "-" + name)) yield return wait;
                     }
                     finally { trigger.ShowTooltipManual(false); }
-                    drawn[name] = new JArray(texts);
-                    string group = eastern.TryGetValue(name, out string own) ? own : name == "LightCrossbow" ? crossbows : null;
-                    Judge(texts.Any(text => text.Contains(stock[name].Name)) && (group == null ? !texts.Any(text => text.Contains(crossbows)) : texts.Any(text => text.Contains(group))),
-                        name + ": the drawn card says " + string.Join(" | ", texts));
+                    string group = eastern.TryGetValue(name, out string own) ? own : name == "LightCrossbow" ? bolts : null;
+                    string line = (string)expected[name][place == "hands" ? "hands" : "subname"], other = (string)expected[name][place == "hands" ? "subname" : "hands"];
+                    string[] with = texts.Where(text => text.Value.Contains(group ?? crossbows) || text.Value.Contains(bolts)).Select(text => text.Key).ToArray();
+                    drawn[name] = new JObject { ["title"] = stock[name].Name, ["group"] = group, ["placesWithGroup"] = new JArray(with), ["line"] = line,
+                        ["texts"] = new JArray(texts.Select(text => new JObject { ["place"] = text.Key, ["text"] = text.Value })) };
+                    Judge(texts.Any(text => text.Value.Contains(stock[name].Name)) && !string.IsNullOrEmpty(line) && texts.Any(text => text.Value.Contains(line)) && with.Length == (group == null ? 0 : 1) &&
+                        (group == null || line.Contains(group) && !(other ?? "").Contains(group)), place + ", " + name + ": the drawn card says " + string.Join(" | ", texts.Select(text => text.Key + "=" + text.Value).ToArray()));
                     float left = Time.realtimeSinceStartup;
                     yield return Until("the card to go", () => Time.realtimeSinceStartup - left > 0.5f, 10);
                 }
@@ -1385,17 +1435,20 @@ namespace KmgLoaderCompatHarness
             {
                 CloseServiceWindow();
                 foreach (ItemEntityWeapon weapon in stock.Values) Game.Instance.Player.Inventory.Remove(weapon);
+                foreach (var pair in laidAside) pair.Key.InsertItem(pair.Value);
+                ItemSlot.IgnoreLock.Release();
             }
             float closed = Time.realtimeSinceStartup;
             yield return Until("the inventory to close", () => Time.realtimeSinceStartup - closed > 1.5f, 10);
         }
 
-        private static string[] CardTexts()
+        private static KeyValuePair<string, string>[] CardTexts()
         {
             var card = Game.Instance.UI.TooltipsController?.TooltipConstructor;
-            if (card == null) return new string[0];
+            if (card == null) return new KeyValuePair<string, string>[0];
             return card.GetComponentsInChildren<Component>(false).Where(part => part != null && (part.GetType().Name == "TextMeshProUGUI" || part.GetType().Name == "Text"))
-                .Select(part => part.GetType().GetProperty("text")?.GetValue(part, null) as string).Where(text => !string.IsNullOrEmpty(text)).Distinct().ToArray();
+                .Select(part => new KeyValuePair<string, string>((part.transform.parent == null ? "" : part.transform.parent.name + "/") + part.name, part.GetType().GetProperty("text")?.GetValue(part, null) as string))
+                .Where(text => !string.IsNullOrEmpty(text.Value)).ToArray();
         }
 
         // ---- 6: the stored pistol in the inventory ----
@@ -1516,6 +1569,23 @@ namespace KmgLoaderCompatHarness
                 row["heightMeters"] = Math.Round(points.Max(point => point.y) - points.Min(point => point.y), 2);
                 row["alpha"] = Math.Round(renderer.startColor.a, 2);
             }
+            return row;
+        }
+
+        /// <summary>One moment of the line's life: its ends, the character's own orders and queue, the target and the mode.</summary>
+        private static JObject LineMoment(UnitEntityData unit, UnitEntityData foe, float began, Vector3 from)
+        {
+            JObject row = LineOf(unit);
+            Func<UnitCommand, string> name = command => command.GetType().Name + (command.IsRunning ? ":running" : command.IsFinished ? ":finished" : ":waiting") + ">" +
+                (ReferenceEquals(command.TargetUnit, foe) ? "the enemy" : ReferenceEquals(command.TargetUnit, unit) ? "the shooter" : "none");
+            row["seconds"] = Math.Round(Time.realtimeSinceStartup - began, 2);
+            row["orders"] = new JArray(unit.Commands.Raw.Where(command => command != null).Select(name));
+            row["queue"] = new JArray(unit.Commands.Queue.Select(name));
+            row["metresFromOrder"] = Math.Round(Vector3.Distance(unit.Position, from), 2);
+            row["speed"] = Math.Round(unit.CurrentSpeedMps, 2);
+            row["foeDead"] = foe.Descriptor.State.IsDead;
+            row["inCombat"] = unit.IsInCombat;
+            row["turnBased"] = CombatController.IsInTurnBasedCombat();
             return row;
         }
 
@@ -1664,21 +1734,37 @@ namespace KmgLoaderCompatHarness
                     play["predicted"] = predictions.Rows;
                     R6NativeHoverPrediction(actor, foe, turn);
                     play["hover"] = LineOf(actor);
+                    float clickedAt = Time.realtimeSinceStartup;
+                    Vector3 orderedAt = actor.Position;
+                    var life = new JArray();
+                    play["life"] = life;
+                    life.Add(LineMoment(actor, foe, clickedAt, orderedAt));
                     play["clicked"] = new ClickUnitHandler().OnClick(foe.View.gameObject, foe.Position, 0);
                     yield return ReachRealSeconds(0.4f);
                     play["ordered"] = LineOf(actor);
+                    life.Add(LineMoment(actor, foe, clickedAt, orderedAt));
                     play["orders"] = new JArray(actor.Commands.Raw.Where(command => command != null).Select(command => command.GetType().Name + (command.IsRunning ? ":running" : "")));
                     foe.Descriptor.State.Immortality.Release();
                     foe.Descriptor.State.MarkedForDeath = true;
                     float began = Time.realtimeSinceStartup;
                     yield return Until("the end of the fight", () => foe.Descriptor.State.IsDead || Time.realtimeSinceStartup > began + 6f, 20);
                     play["foeDead"] = foe.Descriptor.State.IsDead;
+                    life.Add(LineMoment(actor, foe, clickedAt, orderedAt));
+                    // The game ends the fight by itself once no enemy is left. Only if it does not is it ended here, and the record says so.
+                    began = Time.realtimeSinceStartup;
+                    yield return Until("the fight to end by itself", () => !CombatController.IsInTurnBasedCombat() && !actor.IsInCombat || Time.realtimeSinceStartup > began + 10f, 25);
+                    play["endedByItself"] = !CombatController.IsInTurnBasedCombat() && !actor.IsInCombat;
+                    life.Add(LineMoment(actor, foe, clickedAt, orderedAt));
                     main.CombatState.LeaveCombat();
                     actor.CombatState.LeaveCombat();
                     game.Player.UpdateIsInCombat();
                     began = Time.realtimeSinceStartup;
                     yield return Until("real time", () => !CombatController.IsInTurnBasedCombat() || Time.realtimeSinceStartup > began + 8f, 20);
                     play["fightOver"] = LineOf(actor);
+                    yield return ReachRealSeconds(1.0f);
+                    life.Add(LineMoment(actor, foe, clickedAt, orderedAt));
+                    if (!loaded) JudgeBaseline((string)play["hover"]["to"] == "the shooter" && life.Cast<JObject>().All(value => (bool)value["shown"] && (string)value["to"] == "the shooter") &&
+                        ((JArray)life.Last()["orders"]).All(value => ((string)value).IndexOf(":finished", StringComparison.Ordinal) >= 0), "the line to the shooter itself did not outlive its order: " + life.ToString(Newtonsoft.Json.Formatting.None));
                     play["predictionsAfterTheOrder"] = predictions.Rows.Count;
                     // The play itself must have happened: a usable turn, a click on the enemy that became an order, and the end of the fight.
                     Judge((bool)play["usableTurn"] && (bool)play["clicked"] && ((JArray)play["orders"]).Count > 0 && ((JArray)play["predicted"]).Any(line => line is JObject) && (bool)play["foeDead"] &&
@@ -1704,9 +1790,17 @@ namespace KmgLoaderCompatHarness
             after["turnBased"] = CombatController.IsInTurnBasedCombat();
             after["standing"] = LineOf(actor);
             foreach (object wait in CaptureGc(photos, Id("product") + "-line-after-combat-" + Id("play"))) yield return wait;
+            Vector3 left = actor.Position;
+            float walkedAt = Time.realtimeSinceStartup;
+            after["idle"] = LineMoment(actor, foe, walkedAt, left);
             actor.Commands.Run(new Kingmaker.UnitLogic.Commands.UnitMoveTo(at(25d), 0.3f));
+            yield return Until("the walk", () => Vector3.Distance(actor.Position, left) > 1f || Time.realtimeSinceStartup > walkedAt + 8f, 15);
+            after["onTheWay"] = LineMoment(actor, foe, walkedAt, left);
             yield return GameSeconds(3.0);
             after["walking"] = LineOf(actor);
+            after["arrived"] = LineMoment(actor, foe, walkedAt, left);
+            Expect((double)after["onTheWay"]["metresFromOrder"] > 0.9d && (double)after["onTheWay"]["speed"] > 0d && !(bool)after["turnBased"], "the character did not walk after the fight: " + after.ToString(Newtonsoft.Json.Formatting.None));
+            if (Id("play") != "loaded") JudgeBaseline(new[] { "idle", "onTheWay", "arrived" }.All(stage => (bool)after[stage]["shown"] && (string)after[stage]["to"] == "the shooter"), "the line did not stay with the standing and walking character: " + after.ToString(Newtonsoft.Json.Formatting.None));
             foreach (object wait in CaptureGc(photos, Id("product") + "-line-walking-" + Id("play"))) yield return wait;
             foreach (string stage in new[] { "standing", "walking" }) Judge((bool?)after[stage]["shown"] == false, "a line stays on the character after the fight (" + stage + ")");
             game.IsPaused = true;

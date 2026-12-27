@@ -55,6 +55,12 @@ namespace KmgLoaderCompatHarness
             if (Candidate) Expect(condition, finding);
         }
 
+        /// <summary>What the build without the repair has to show, so that the comparison proves something.</summary>
+        private void JudgeBaseline(bool condition, string finding)
+        {
+            if (!Candidate) Expect(condition, "baseline: " + finding);
+        }
+
         private void ReleaseReporterRepairs()
         {
             if (repairWatch != null) EventBus.Unsubscribe(repairWatch);

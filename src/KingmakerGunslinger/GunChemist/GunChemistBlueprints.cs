@@ -502,8 +502,9 @@ namespace KingmakerGunslinger.GunChemist
         }
 
         /// <summary>
-        /// Tweak or Treat's Extra Discovery for the ordinary Discovery class feature, or null. It must be that exact feat
-        /// and still require that exact selection; its Vivisectionist and Mindchemist feats require other selections.
+        /// Tweak or Treat's Extra Discovery for the ordinary Discovery class feature, or null. The mod must be switched on.
+        /// It must be that exact feat, under its own identity, and still require that exact selection; its Vivisectionist
+        /// and Mindchemist feats require other selections.
         /// </summary>
         internal static BlueprintFeatureSelection ExtraDiscovery(LibraryScriptableObject library,
             BlueprintFeatureSelection native)
@@ -511,8 +512,11 @@ namespace KingmakerGunslinger.GunChemist
             BlueprintScriptableObject found;
             if (!library.BlueprintsByAssetId.TryGetValue(ExtraDiscoverySelectionGuid, out found) || found == null) return null;
             var extra = found as BlueprintFeatureSelection;
+            string provider;
+            try { Compatibility.OptionalProvider.Find("TweakOrTreat", out provider); }
+            catch (InvalidOperationException exception) { provider = exception.Message; }
             // Its choices must still ask for their own requirements, and the ordinary selection must be required, not optional.
-            bool valid = extra != null && extra.AllFeatures != null && extra.Features != null &&
+            bool valid = provider == "ready" && extra != null && extra.AssetGuid == ExtraDiscoverySelectionGuid && extra.AllFeatures != null && extra.Features != null &&
                 !extra.IgnorePrerequisites && !native.IgnorePrerequisites &&
                 (extra.ComponentsArray ?? Array.Empty<BlueprintComponent>()).OfType<PrerequisiteFeature>()
                     .Any(value => ReferenceEquals(value.Feature, native) && value.Group == Prerequisite.GroupType.All);
@@ -521,7 +525,7 @@ namespace KingmakerGunslinger.GunChemist
             {
                 if (valid) context.Logger.Info("gun-chemist", "extra-discovery.included", "feat=" + extra.name);
                 else context.Logger.Warning("gun-chemist", "extra-discovery.refused", "The installed Extra Discovery feat (" +
-                    found.name + ") does not have the expected structure. It was left unchanged and does not offer Gun Chemist discoveries.");
+                    found.name + ", provider " + provider + ") is not the expected feat of an active Tweak or Treat. It was left unchanged and does not offer Gun Chemist discoveries.");
             }
             return valid ? extra : null;
         }

@@ -60,6 +60,7 @@ namespace KingmakerGunslinger.Compatibility
             internal OwnedGameLogicComponent<UnitDescriptor> Feat;
             internal ItemEntityWeapon Weapon;
             internal double Time;
+            internal UnityEngine.Vector3 At;
         }
 
         /// <summary>One allowed reaction shot, bound when it was provoked.</summary>
@@ -318,11 +319,22 @@ namespace KingmakerGunslinger.Compatibility
             threat.Feat = feat;
             threat.Weapon = weapon;
             threat.Time = now;
+            threat.At = enemy.Position;
         }
 
         private static bool Live(OwnedGameLogicComponent<UnitDescriptor> feat, UnitEntityData unit)
         {
             return feat != null && feat.Fact != null && feat.Fact.Active && feat.Owner != null && ReferenceEquals(feat.Owner.Unit, unit);
+        }
+
+        /// <summary>
+        /// The threat a foe is just leaving, or null. The game ends an engagement for any reason, also when a foe that stands
+        /// still is only out of sight. That is no departure: the foe must have moved from where it was last threatened.
+        /// </summary>
+        private static Threat LeftThreat(UnitEntityData unit, UnitEntityData enemy, ItemEntityWeapon weapon)
+        {
+            Threat threat = LastThreat(unit, enemy, weapon);
+            return threat != null && (enemy.Position - threat.At).sqrMagnitude > 0.000001f ? threat : null;
         }
 
         /// <summary>The threat this firearm posed to this foe at its last tick in reach and sight, or null.</summary>
@@ -365,8 +377,8 @@ namespace KingmakerGunslinger.Compatibility
                 bool leaving = ReferenceEquals(_leftReach, __instance) && ReferenceEquals(_leaving, target);
                 if (melee != null && !leaving && unit.IsReach(target, melee)) return true;
                 // A forecast is asked for a foe that is threatened where it stands and would leave.
-                Threat threat = simulate || leaving ? __instance.IsEngage(target) ? LastThreat(unit, target, weapon) : null :
-                    unit.IsEngage(target) ? LastThreat(unit, target, weapon) : null;
+                bool engaged = simulate || leaving ? __instance.IsEngage(target) : unit.IsEngage(target);
+                Threat threat = !engaged ? null : leaving && !simulate ? LeftThreat(unit, target, weapon) : LastThreat(unit, target, weapon);
                 // A second provocation would replace a reaction that has not fired yet.
                 if (threat != null && unit.CanAttack(target) && CanReact(unit, weapon) &&
                     !unit.Commands.Raw.OfType<UnitAttackOfOpportunity>().Any(command => !command.IsFinished && !command.IsActed))
