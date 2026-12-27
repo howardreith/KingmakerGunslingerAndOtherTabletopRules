@@ -137,10 +137,11 @@ namespace KmgLoaderCompatHarness
             row["found"] = new JObject { ["riderGrip"] = Grip(pair, pair.Rider), ["mountGrip"] = Grip(pair, pair.Horse), ["noOrders"] = idle, ["nothingSpent"] = fresh,
                 ["prepared"] = state["Prepared"], ["riderActionMetres"] = state["metres"], ["horseMetres"] = state["horseMetres"], ["fromPlace"] = Vector3.Distance(pair.Horse.Position, places[pair.Horse].Key),
                 ["foeFromPlace"] = Vector3.Distance(pair.Stage.Foe.Position, places[pair.Stage.Foe].Key), ["foeMetres"] = Vector3.Distance(pair.Stage.Foe.Position, pair.Horse.Position),
+                ["horseTurnedFromPlace"] = Mathf.Abs(Mathf.DeltaAngle(pair.Horse.Orientation, places[pair.Horse].Value)),
                 ["mountReaches"] = pair.Horse.IsEngage(pair.Stage.Foe), ["riderReaches"] = pair.Rider.IsEngage(pair.Stage.Foe), ["generation"] = (long)Member(pair.Service, "MountedPairGeneration") };
             Expect(Grip(pair, pair.Rider) != "none" && Grip(pair, pair.Horse) == "none" && idle && fresh && (bool?)state["Prepared"] == true && (float)state["horseMetres"] > 6f && pair.Attached,
                 label + ": the order did not start from a fresh turn with only the rider held");
-            Expect((float)row["found"]["fromPlace"] < 0.05f && (float)row["found"]["foeFromPlace"] < 0.05f, label + ": the order did not start where every other one does");
+            Expect((float)row["found"]["fromPlace"] < 0.05f && (float)row["found"]["foeFromPlace"] < 0.05f && (float)row["found"]["horseTurnedFromPlace"] < 5f, label + ": the order did not start where every other one does");
         }
 
         /// <summary>Where everybody stood when the scene began. Every comparison starts from there, wherever the order before it led.</summary>
@@ -157,7 +158,8 @@ namespace KmgLoaderCompatHarness
         {
             // Only between two attempts: no field, no order, and the turn that is current is the spent one.
             yield return Until(label + ": the last orders to end", () => pair.Horse.Commands.Empty && pair.Rider.Commands.Empty, 12);
-            foreach (var one in places.Where(one => one.Key.IsInGame && one.Key.View != null && one.Key != pair.Rider && Vector3.Distance(one.Key.Position, one.Value.Key) > 0.01f).ToArray())
+            foreach (var one in places.Where(one => one.Key.IsInGame && one.Key.View != null && one.Key != pair.Rider &&
+                (Vector3.Distance(one.Key.Position, one.Value.Key) > 0.01f || Mathf.Abs(Mathf.DeltaAngle(one.Key.Orientation, one.Value.Value)) > 1f)).ToArray())
                 one.Key.Translocate(one.Value.Key, one.Value.Value);
             yield return GameFrames(10);
             Expect(pair.Attached, label + ": the pair came apart on the way back to its place");
@@ -456,6 +458,10 @@ namespace KmgLoaderCompatHarness
         private IEnumerable<object> MountedHeldAttacks(RiddenPair pair)
         {
             var stage = pair.Stage;
+            // The rider sits beside the horse's centre, so its reach depends on where the horse looks. It looks at the enemy in every attempt.
+            Vector3 towards = stage.Foe.Position - pair.Horse.Position;
+            pair.Horse.Translocate(pair.Horse.Position, Mathf.Atan2(towards.x, towards.z) * Mathf.Rad2Deg);
+            yield return GameFrames(10);
             RememberPlaces(pair);
             foreach (var wait in Afresh(pair, "heldStrike", true)) yield return wait;
             foreach (var wait in StrikesInPlace(pair, "heldStrike", null)) yield return wait;
