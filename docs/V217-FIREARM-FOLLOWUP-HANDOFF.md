@@ -8,11 +8,11 @@ merged, not released.
 | --- | --- | --- |
 | 1. Point-Blank Master for firearms | `d8eb8b3cf`, `be9aab705`, `66981740b` | Confirmed in the game |
 | 2. Ranged Study | `d8eb8b3cf`, `d87f1cdd6` | Confirmed in the game |
-| 3. Extra Discovery | `d4a9b817a`, `136ccf3ba` | Confirmed in the game |
+| 3. Extra Discovery | `d4a9b817a`, `136ccf3ba`, `ba85644d2` | Confirmed in the game |
 | 4. Ordnance damage in the combat log | `a635e7818` | Confirmed in the game |
 | 5. Weapon Focus Plus labels | `d5fdd07ce`, `136ccf3ba` | Confirmed in the game |
 | 6. Stored pistol beside the inventory character | `5c1660315` | Confirmed in the game |
-| 7. Snap Shot with firearms | `2bcb442b1`, `d87f1cdd6`, `e55a45e59` | Confirmed in the game, with the limits below |
+| 7. Snap Shot with firearms | `2bcb442b1`, `d87f1cdd6`, `e55a45e59`, `ba85644d2` | Confirmed in the game, with the limits below |
 | 8. Dashed line that stays | `d8eb8b3cf`, `be9aab705`, `136ccf3ba` | Confirmed in the game |
 | 9. Ring of Circumstances with ordnance | `30943a008` | Confirmed in the game |
 
@@ -28,16 +28,20 @@ repairs were not run on it.
 
 | Package | Commit | Contents | Package SHA-256 | Mod DLL SHA-256 |
 | --- | --- | --- | --- | --- |
-| `followup-6` | `dd2dd32eb` | all nine repairs | `62603f33bdeb9f0eb4c6f3c66a14fbbb4a507768515025bcc414cf10f77d9e70` | `25d32aa3185b9d3f1f5cd71273f29d91c2f3265ab47ed46eed9909c8e7fec600` |
+| **`followup-7`** | `ba3e3a259` | all nine repairs, the current mod code | `a62f4a3657b1dc7c12dee4e4b2f50fc451f00fb12602af4c26104d84262b1f2c` | `37c455e2e8d0cb7465e95013507580234b2dc7bbe1c7e148541732e2d76d9991` |
+| `followup-6` | `dd2dd32eb` | all nine repairs, before `ba85644d2` | `62603f33bdeb9f0eb4c6f3c66a14fbbb4a507768515025bcc414cf10f77d9e70` | `25d32aa3185b9d3f1f5cd71273f29d91c2f3265ab47ed46eed9909c8e7fec600` |
 | `followup-5` | `3439df831` | the first eight repairs | `ef34053e5565dfe5b3871f0b60a0eecbe306b0a521454823674ed5cec651218a` | `73d0eedf987aa726c0114b08f13af18868149cc8bbb5793da5eddc103e8c6501` |
 | `followup-baseline` | `57ab042b6` | v0.0.218, before any repair | `c6a3275ca52fe3fbd24bf983ea0f63c995f6df41eb645601199b32d7161e963b` | `ec9fd0e9beb798f30bf7ee28661dd54f7ccce9badd7461ea8f27db31afe09d02` |
 | `followup-merged` | `12c6d3daf`, a local trial merge that was not pushed | `dd2dd32eb` with v0.0.219 | `b67c3d56f2a67b6c3094560cf71d78058d3b81d96da0990ff2a8184bafb1bbc0` | `6ad757e8f6385891d31fadcd85601755ac7cb34a6efcfcc7482a1deaa380b9a1` |
 
-The ring repair is the only mod change between `followup-5` and `followup-6`. Earlier candidates appear in the run records.
+The ring repair is the only mod change between `followup-5` and `followup-6`. Between `followup-6` and `followup-7` there are two, both in
+`ba85644d2`: an enemy that only drops out of sight no longer draws a firearm's Snap Shot, and Extra Discovery needs Tweak or Treat switched on
+and unchanged in identity. Earlier candidates appear in the run records.
 
-- Offline tests: 3531 are registered. The complete run on commit `d87f1cdd6` selected 3526, all passed; one does not apply to
-  this machine; the others are selected only by name. It took 76 s. The two later mod changes (`e55a45e59` and the ring repair `30943a008`) ran the related tests and the
-  174 tests of the package build. The repository checks were not run.
+- Offline tests: 3531 are registered. The complete run on commit `6e4f8cd2f` selected 3527: 3526 passed and one does not apply to this
+  machine; the other 4 are selected only by name. It took 80 s. After that commit the mod code changed only in `ba85644d2`, whose
+  84 related tests passed. The complete run is repeated on the reviewed commit; its result is in the review record. The repository checks
+  were not run.
 - Every session in the table ran on DATA, in the disposable game copy: Kingmaker 2.1.7b, Unity Mod Manager 0.32.4.
 - Optional mods: Call of the Wild 1.14.4c-2.1, Favored Class 1.3.1, Tweak or Treat 1.1.0, Races Unleashed 1.0.11, and Arms and
   Armor 1.0.10 and Weapon Focus Plus 1.1.0. The last two were compiled from their public source. The reporter's own translated
@@ -66,8 +70,31 @@ The decisive runs of 26 December 2026. Times are UTC and are the start of the re
 | `214607Z` ring | `followup-merged` | 9 with v0.0.219, a Toxicant who is also a Gun Chemist, and Call of the Wild | pass | 232 |
 | `215021Z` ring | `followup-6` | 9 with Call of the Wild; its second launch repeats 4 | pass | 232 + 200 |
 
+The next runs were made after 8 p.m. local time, so their names begin with `20261227`.
+
+| Run | Package | Covers | Result | Seconds |
+| --- | --- | --- | --- | --- |
+| `010137Z` layouts | `followup-baseline` | 6 and 8 before the repair, from start to end | pass, both faults show | 104 + 266 |
+| `010805Z`, `015012Z`, `020438Z` layouts | `followup-7` | 6 and 8, the same steps, with the line states in the first launch; 6 again after a fresh load | failed: one walk, see below; the rest passed | 499, 497, 496 |
+| `021510Z` line walk | `followup-baseline` | that walk before the repairs, recorded and not judged | the character does not walk either | 123 |
+| `021735Z` line walk | `followup-7` | the same launch | failed in the same way | 118 |
+| `011658Z` snap bounds | `followup-7` | 7 and the provider checks | failed on two mistakes in the test | 253 + 158 |
+| `012406Z` providers | `followup-7` | 2, 3, 5 and 7, with drawn cards in two languages | pass | 244 + 142 + 249 |
+| `013511Z` lines | `followup-7` | 8: the line states; 1 and 4 again | pass | 87 + 146 + 210 |
+| `014257Z` snap bounds | `followup-7` | 7: 38 cases, among them an enemy out of sight and a lost right to fire; Gun Chemist; provider checks | pass | 251 + 159 |
+| `022014Z` layouts | `followup-7` | 6 and 8, the same steps as `010137Z`; 6 again after a fresh load | pass | 108 + 268 + 110 |
+
+**A failure that is not explained.** With the reported line and the line states in one launch, the character of the second scene does not walk after
+the test has ended that fight by force. Its order, its path and its wish to move are there, and the game is neither paused nor waiting. The build
+before the repairs behaves the same (`021510Z`), so the repairs did not cause it. It was not seen when the line states run in their own launch
+(`013511Z`), or after a fight that ends by itself (`010137Z` and the layout runs). The two scenes now have separate launches. Two earlier
+explanations, a paused game and an occupied place, were tested and are wrong.
+
 An earlier pass of the item cards (5) is withdrawn: it had read text outside the card. `183435Z` replaces it. Six earlier ring
 sessions failed on mistakes in the test.
+
+`134457Z` failed in 7. The test's wall appeared after the enemy had come within reach, and the pistol shot at an enemy that had only
+disappeared from view. At the time the test was changed to raise the wall first. The shot itself was a real gap, and `ba85644d2` closes it.
 
 The laptop ran the lines session once, on `3439df831`: run `51955673258`, `test-failed`, 0 of 3 launches. In the line states the
 test's opponent stayed, so the fight never ended; no line was drawn in any state. The other two launches timed out after 600 s, for
