@@ -333,7 +333,7 @@ namespace KmgLoaderCompatHarness
                 alone["again"] = ReloadChoice(shooter, weapon);
                 row["choices"] = alone;
                 Expect((string)alone["first"]["chosen"] == (test.Paper ? "Paper" : "Loose") && (string)alone["flare"]["chosen"] == "Flare" && JToken.DeepEquals(alone["first"], alone["again"]) &&
-                    (bool)alone["first"]["free"] && (bool)alone["flare"]["free"], test.Name + ": the two choices are not both free reloads: " + alone.ToString(Newtonsoft.Json.Formatting.None));
+                    (bool)alone["first"]["free"] == !test.Loaded && (bool)alone["flare"]["free"] == !test.Loaded, test.Name + ": the two choices do not each give an empty firearm a free reload: " + alone.ToString(Newtonsoft.Json.Formatting.None));
             }
             // The wall is there before the foe comes: a foe that walks behind one leaves a threatened square, which provokes.
             if (test.By == "wall") { SightWall.From = origin; SightWall.To = spot; SightWall.Look(shooter); }
