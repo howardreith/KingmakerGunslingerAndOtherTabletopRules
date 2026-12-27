@@ -452,6 +452,9 @@ namespace KmgLoaderCompatHarness
                     float ordered = Time.realtimeSinceStartup;
                     row["standing"] = LineMoment(actor, foe, ordered, left);
                     row["otherStanding"] = LineOf(second);
+                    // The end of a fight can pause the game, and a paused character does not walk.
+                    row["pausedByTheEnd"] = game.IsPaused;
+                    game.IsPaused = false;
                     actor.Commands.Run(new UnitMoveTo(actor.Position + away * 2f, 0.3f));
                     yield return Until("the walk", () => Vector3.Distance(actor.Position, left) > 0.8f || Time.realtimeSinceStartup > ordered + 6f, 12);
                     row["walking"] = LineMoment(actor, foe, ordered, left);
