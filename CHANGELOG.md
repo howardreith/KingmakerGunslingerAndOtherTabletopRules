@@ -1,3 +1,7 @@
+## Unreleased
+
+- Black Tentacles: a ridden mount's automatic escape no longer depends on the version of Kingmaker Mounted Combat, so an update of that mod doesn't switch it off. It works with 0.3.2. If an update ever removes something it needs, only this part stays off and the log names what is missing.
+
 ## 0.0.220 - Firearm follow-up and mounted Black Tentacles
 
 - Point-Blank Master can now be taken for a pistol, musket or blunderbuss once you have Weapon Specialization with that firearm. Firing it then provokes no attacks of opportunity; reloading and holstering still provoke as usual. It could not be chosen for firearms in 0.0.217 or in the version before it.

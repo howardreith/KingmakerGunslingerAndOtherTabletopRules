@@ -1,32 +1,48 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 
 namespace KingmakerGunslinger.Spells.BlackTentacles
 {
     internal enum TentacleEscapeMethod { CombatManeuver, Mobility }
 
-    // Every release diagnostic reports assembly version 0.1.0.0. Private hooks require
-    // the loaded module identity and the matching bytes at the loader's assembly path.
-    internal static class TentacleMountedBuild
+    /// <summary>
+    /// Finds what another mod's assembly has to offer, by name and by shape. The version, the module and the bytes are never
+    /// asked: a release that still has these members works, and one that does not says which member is gone or different.
+    /// </summary>
+    internal static class ProviderMembers
     {
-        internal static string Identify(System.Guid module, string sha256)
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        /// <param name="value">The type every value must fit.</param>
+        internal static PropertyInfo Property(Type owner, string name, Type value)
         {
-            if (module == new System.Guid("9b0077eb-746e-4079-a63f-c25a2e83e425") &&
-                sha256 == "ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074")
-                return "0.2.22";
-            if (module == new System.Guid("7448bb59-0547-44f0-97bd-6337f4724192") &&
-                sha256 == "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4")
-                return "0.2.23";
-            if (module == new System.Guid("c1f75a6e-4e34-4aa9-a70d-d6dd57594118") &&
-                sha256 == "0476006a9c70ab555278b880af0057006f323c151d94b13a71d53fe16d966483")
-                return "0.2.30";
-            if (module == new System.Guid("ae5b981a-883e-459e-ab72-0dedb5e0dc8f") &&
-                sha256 == "8b6c505bce3328aa8aef927f3d3330b34a5a0f528727d2447811784c19d401eb")
-                return "0.3.0";
-            if (module == new System.Guid("7b8bf518-9cc0-43b3-b0a3-401e90d6895d") &&
-                sha256 == "a5d97f37ae1a6a54e6be0ddfc9d65a162e6ab7ea9ff28bd1ee8fc90f45e1bc62")
-                return "0.3.1";
-            return null;
+            var found = owner.GetProperty(name, Any);
+            if (found == null || !found.CanRead) throw new MissingMemberException(owner.FullName, name);
+            if (!value.IsAssignableFrom(found.PropertyType)) throw Different(owner, name, found.PropertyType);
+            return found;
+        }
+
+        internal static MethodInfo Method(Type owner, string name, Type result, params Type[] arguments)
+        {
+            var found = owner.GetMethod(name, Any, null, arguments, null);
+            if (found == null) throw new MissingMethodException(owner.FullName, name);
+            if (result != null && found.ReturnType != result) throw Different(owner, name, found.ReturnType);
+            return found;
+        }
+
+        internal static FieldInfo Field(Type owner, string name, Type value)
+        {
+            var found = owner.GetField(name, Any);
+            if (found == null) throw new MissingFieldException(owner.FullName, name);
+            if (found.FieldType != value) throw Different(owner, name, found.FieldType);
+            return found;
+        }
+
+        private static Exception Different(Type owner, string name, Type type)
+        {
+            return new NotSupportedException(owner.FullName + "." + name + " is now " + type.FullName + ".");
         }
     }
 

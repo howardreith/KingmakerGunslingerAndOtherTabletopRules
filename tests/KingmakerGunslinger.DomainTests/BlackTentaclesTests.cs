@@ -171,40 +171,39 @@ namespace KingmakerGunslinger.DomainTests
             RiderAndMountHaveSeparateHolds();
         }
 
-        internal static void MountedReleaseIdentities()
+        private class Provider
         {
-            var previous = new Guid("9b0077eb-746e-4079-a63f-c25a2e83e425");
-            var current = new Guid("7448bb59-0547-44f0-97bd-6337f4724192");
-            const string oldDll = "ed7b6b3f407c1b92736be8586dfd2726f2a33d6b91b25e49380bc0625357b074";
-            const string newDll = "acbca5698f029d8c1cf4f84e3867a62407f19d3ed642b177d158b7e8f52a7ae4";
-            Assertions.Equal("0.2.22", TentacleMountedBuild.Identify(previous, oldDll), "original release diagnostic");
-            Assertions.Equal("0.2.23", TentacleMountedBuild.Identify(current, newDll), "current release diagnostic");
-            Assertions.True(TentacleMountedBuild.Identify(previous, newDll) == null &&
-                TentacleMountedBuild.Identify(current, oldDll) == null, "mixed module and release");
-            Assertions.True(TentacleMountedBuild.Identify(Guid.Empty, newDll) == null &&
-                TentacleMountedBuild.Identify(current, null) == null, "unknown or missing identity");
-            var stable = new Guid("c1f75a6e-4e34-4aa9-a70d-d6dd57594118");
-            const string stableDll = "0476006a9c70ab555278b880af0057006f323c151d94b13a71d53fe16d966483";
-            Assertions.Equal("0.2.30", TentacleMountedBuild.Identify(stable, stableDll), "0.2.30 release diagnostic");
-            foreach (var other in new[] { oldDll, newDll, stableDll.ToUpperInvariant(), "", null })
-                Assertions.True(TentacleMountedBuild.Identify(stable, other) == null, "0.2.30 module with other bytes");
-            // The released bytes under another module, a private build's own: the shared assembly version proves nothing.
-            foreach (var other in new[] { previous, current, Guid.Empty, new Guid("c1f75a6e-4e34-4aa9-a70d-d6dd57594119") })
-                Assertions.True(TentacleMountedBuild.Identify(other, stableDll) == null, "0.2.30 bytes with another module");
-            // Two later stable releases: each only as its own module with its own bytes.
-            var pairs = new[] {
-                new { Version = "0.3.0", Module = new Guid("ae5b981a-883e-459e-ab72-0dedb5e0dc8f"), Dll = "8b6c505bce3328aa8aef927f3d3330b34a5a0f528727d2447811784c19d401eb" },
-                new { Version = "0.3.1", Module = new Guid("7b8bf518-9cc0-43b3-b0a3-401e90d6895d"), Dll = "a5d97f37ae1a6a54e6be0ddfc9d65a162e6ab7ea9ff28bd1ee8fc90f45e1bc62" } };
-            foreach (var pair in pairs)
-            {
-                Assertions.Equal(pair.Version, TentacleMountedBuild.Identify(pair.Module, pair.Dll), pair.Version + " release diagnostic");
-                foreach (var other in new[] { oldDll, newDll, stableDll, pair.Dll.ToUpperInvariant(), "", null })
-                    Assertions.True(TentacleMountedBuild.Identify(pair.Module, other) == null, pair.Version + " module with other bytes");
-                foreach (var other in new[] { previous, current, stable, Guid.Empty })
-                    Assertions.True(TentacleMountedBuild.Identify(other, pair.Dll) == null, pair.Version + " bytes with another module");
-            }
-            Assertions.True(TentacleMountedBuild.Identify(pairs[0].Module, pairs[1].Dll) == null &&
-                TentacleMountedBuild.Identify(pairs[1].Module, pairs[0].Dll) == null, "0.3.0 and 0.3.1 mixed");
+            private long Generation { get { return 4; } }
+            internal string Name { get { return "pair"; } }
+            private bool Moves(string who) { return who != null; }
+            private int Moves() { return 1; }
+            private readonly object _owner = new object();
+        }
+
+        // Another mod is judged by what it offers, never by its version: any release with these members binds.
+        internal static void MountedReleaseMembers()
+        {
+            var provider = new Provider();
+            Assertions.Equal(4L, (long)ProviderMembers.Property(typeof(Provider), "Generation", typeof(long)).GetValue(provider, null), "a private member");
+            Assertions.Equal("pair", (string)ProviderMembers.Property(typeof(Provider), "Name", typeof(object)).GetValue(provider, null), "a value that fits");
+            Assertions.Equal(1, ProviderMembers.Method(typeof(Provider), "Moves", typeof(bool), typeof(string)).GetParameters().Length, "the overload asked for");
+            Assertions.True(ProviderMembers.Field(typeof(Provider), "_owner", typeof(object)).GetValue(provider) != null, "a private field");
+            Refused("Gone", () => ProviderMembers.Property(typeof(Provider), "Gone", typeof(long)));
+            Refused("Generation", () => ProviderMembers.Property(typeof(Provider), "Generation", typeof(int)));
+            Refused("Gone", () => ProviderMembers.Method(typeof(Provider), "Gone", typeof(bool)));
+            Refused("Moves", () => ProviderMembers.Method(typeof(Provider), "Moves", typeof(bool), typeof(int)));
+            Refused("Moves", () => ProviderMembers.Method(typeof(Provider), "Moves", typeof(bool)));
+            Refused("_gone", () => ProviderMembers.Field(typeof(Provider), "_gone", typeof(object)));
+            Refused("_owner", () => ProviderMembers.Field(typeof(Provider), "_owner", typeof(string)));
+        }
+
+        // The refusal goes into the log, so it has to name the member.
+        private static void Refused(string member, Action lookup)
+        {
+            string message = null;
+            try { lookup(); }
+            catch (Exception ex) { message = ex.Message; }
+            Assertions.True(message != null && message.Contains(member), member + " is refused by name: " + message);
         }
 
         // The field knows two bodies, even on one tile. Only a native paired turn can prove action ownership.

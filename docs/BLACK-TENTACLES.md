@@ -39,7 +39,7 @@ Enemies that are held and have nothing better to do try to break free too.
 
 ## While riding
 
-With the official **Kingmaker Mounted Combat 0.3.1, 0.3.0, 0.2.30, 0.2.23 or 0.2.22** release, a caught mount
+With **Kingmaker Mounted Combat** (0.2.22 or later), a caught mount
 automatically spends its own standard action trying to escape each turn, even with an enemy in reach.
 In real time it tries as soon as that action is available.
 You can leave the rider idle. You can also attack, cast or try to escape with the rider's own action.
@@ -61,8 +61,8 @@ By its source 0.3.0 still has the fault. We have not run that version.
 With 0.3.1 a mount that has escaped can still ride on with its own move action in the same turn.
 
 Mounted Combat is optional. If you have it installed, look for `mounted.ready` in the startup log
-to check the detected release. An unrecognized build leaves automatic mounted escape off and logs
-`mounted.unavailable`.
+to check that it was found. No particular version is needed. If an update of Mounted Combat removes something this
+spell uses, automatic mounted escape stays off and `mounted.unavailable` in the log names what is missing.
 
 ## Who is safe
 
