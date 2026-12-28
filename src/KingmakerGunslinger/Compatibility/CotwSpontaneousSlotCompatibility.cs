@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
 using Harmony12;
 using Kingmaker;
 using Kingmaker.UI.UnitSettings;
@@ -16,73 +14,172 @@ namespace KingmakerGunslinger.Compatibility
 {
     // CotW's 1.14.4c spontaneous prefix accepts the unrelated memorized-slot
     // class. Correct only its three reads; retain its complete conversion helper,
-    // settings, variants, native patch ownership and ordering.
+    // settings, variants, native patch ownership and ordering. A rebuilt CotW is
+    // recognized by what the prefix and its helpers do, never by its file.
     internal static class CotwSpontaneousSlotCompatibility
     {
-        private const string CotwMvid = "8caab254-aacf-4811-8093-44b9184e6e53";
         private const string GameMvid = "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7";
         private const string PrefixType = "CallOfTheWild.SpellManipulationMechanics." +
             "MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch";
+
+        // Reviewed from the reference build: the whole prefix, and its instructions alone.
+        private const string DefectivePrefix = "12bb0b4b692984fc12d09f6c156374301c03bd3aff5eedfbc74c4b98f8da453a";
+        private const string DefectiveSteps = "9e7bd758c99aedfad4831aa467dcb0502215c4d77dcebb7b20023110cd28b478";
+
+        // The same prefix with the spontaneous slot as its parameter and that slot's own Spell field in all three places.
+        private const string CorrectPrefix = "2ddc88cd0b5f4eb60c28f560e8626f901aa73661f26fe3cbce10931c57c02e9a";
+
+        private const string LeftAlone = "Call of the Wild's spontaneous spell conversions are unchanged. ";
+
         private static ModContext _context;
         private static MethodInfo _patched;
+        private static IDictionary<string, Assembly> _providers;
+        private static string _drift;
+        private static bool _installing;
         private static int _observations;
         private static int _pendingObservations;
+
+        /// <summary>A build whose prefix may not be touched. Expected, so it is a warning and not an error.</summary>
+        private sealed class Unverified : Exception
+        {
+            internal Unverified(string reason) : base(reason) { }
+        }
 
         internal static void Install(ModContext context)
         {
             _context = context;
             if (_patched != null) return;
+            MethodInfo prefix = null;
+            string build = "not-read";
             try
             {
                 Assembly[] matches = AppDomain.CurrentDomain.GetAssemblies()
-                    .Where(value => value.GetName().Name == "CallOfTheWild").ToArray();
+                    .Where(value => value.GetName().Name == ProviderBuild.CallOfTheWild).ToArray();
                 if (matches.Length == 0) return;
-                if (matches.Length != 1) throw new InvalidOperationException("Ambiguous CotW assembly.");
-                MethodInfo prefix = VerifyContract(matches[0]);
+                if (matches.Length != 1) throw new Unverified("assembly-count=" + matches.Length);
+                build = ProviderBuild.Of(matches[0]).ToString();
+                bool alreadyCorrect;
+                MethodInfo verified = VerifyContract(matches[0], out alreadyCorrect);
+                if (alreadyCorrect)
+                {
+                    Log("contract.already-correct", "This build of Call of the Wild reads the right slot. No repair is needed. " + build);
+                    return;
+                }
                 MethodInfo native = typeof(MechanicActionBarSlotSpontaneusSpell)
                     .GetMethod("GetConvertedAbilityData");
                 // The installed Harmony12 facade throws when GetPatchInfo is
                 // called for an unpatched method. A diagnostic must never consume
                 // this adapter's only installation opportunity.
                 Diagnostic("patches.before", () => Describe(context.Harmony, native));
-                Diagnostic("prefix-patches.before", () => Describe(context.Harmony, prefix));
-                Diagnostic("assemblies", () => AssemblyIdentity(matches[0]) + ";game=" +
-                    AssemblyIdentity(native.Module.Assembly) + ";kmg=" + AssemblyIdentity(context.Assembly));
-                context.Harmony.Patch(prefix, null, null, new HarmonyMethod(
-                    typeof(CotwSpontaneousSlotCompatibility).GetMethod("Transpile",
-                        BindingFlags.Static | BindingFlags.NonPublic)));
+                Diagnostic("prefix-patches.before", () => Describe(context.Harmony, verified));
+                Diagnostic("assemblies", () => "cotw=" + build + ";game=" +
+                    ProviderBuild.Of(native.Module.Assembly) + ";kmg=" + ProviderBuild.Of(context.Assembly));
+                _providers = ProviderContract.Of(null, matches[0]).Providers;
+                _drift = null;
+                _installing = true;
+                prefix = verified;
+                context.Harmony.Patch(prefix, null, null, new HarmonyMethod(OwnTranspiler));
+                if (_drift != null) throw new Unverified(_drift);
                 _patched = prefix;
-                Log("installed", "cotw=" + matches[0].Location + ";mvid=" + CotwMvid +
-                    ";gameMvid=" + GameMvid + ";correctedReads=3;nativeOwnersUnchanged=true");
+                Log("installed", "cotw=" + build + ";gameMvid=" + GameMvid + ";correctedReads=3;nativeOwnersUnchanged=true");
+            }
+            catch (Unverified refusal)
+            {
+                if (prefix != null) Remove(context, prefix);
+                context.Logger.Warning("cotw-actionbar", "contract.refused", "The action bar repair for spontaneous spells was not installed. " +
+                    LeftAlone + "reason=" + refusal.Message + ";cotw=" + build);
             }
             catch (Exception exception)
             {
-                context.Logger.Failure("cotw-actionbar", "contract.refused",
-                    "Optional spontaneous-slot compatibility was not installed.", exception);
+                if (prefix != null) Remove(context, prefix);
+                context.Logger.Failure("cotw-actionbar", "install.failed",
+                    "The action bar repair for spontaneous spells could not be installed. cotw=" + build, exception);
+            }
+            finally { _installing = false; }
+        }
+
+        private static MethodInfo OwnTranspiler
+        {
+            get
+            {
+                return typeof(CotwSpontaneousSlotCompatibility).GetMethod("Transpile",
+                    BindingFlags.Static | BindingFlags.NonPublic);
             }
         }
 
-        internal static MethodInfo VerifyContract(Assembly cotw)
+        /// <summary>Takes back only this adapter's own transpiler, and says so if it is still there.</summary>
+        private static void Remove(ModContext context, MethodInfo prefix)
         {
-            if (cotw.ManifestModule.ModuleVersionId.ToString() != CotwMvid ||
-                typeof(MechanicActionBarSlotSpontaneusSpell).Module.ModuleVersionId.ToString() != GameMvid ||
-                typeof(MechanicActionBarSlotMemorizedSpell).IsAssignableFrom(
-                    typeof(MechanicActionBarSlotSpontaneusSpell)))
-                throw new InvalidOperationException("Unverified CotW/game slot contract.");
-            Type type = cotw.GetType(PrefixType, true);
-            MethodInfo prefix = type.GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic,
-                null, new[] { typeof(MechanicActionBarSlotMemorizedSpell),
-                    typeof(List<AbilityData>).MakeByRefType() }, null);
-            if (prefix == null || prefix.ReturnType != typeof(bool) ||
-                prefix.GetMethodBody().GetILAsByteArray().Length != 115)
-                throw new InvalidOperationException("CotW spontaneous prefix changed.");
-            return prefix;
+            _patched = null;
+            try
+            {
+                if (HasOwn(context.Harmony, prefix)) context.Harmony.Unpatch(prefix, OwnTranspiler);
+                if (HasOwn(context.Harmony, prefix)) throw new InvalidOperationException("The transpiler is still registered.");
+            }
+            catch (Exception exception)
+            {
+                context.Logger.Failure("cotw-actionbar", "cleanup.failed",
+                    "The partly installed action bar repair could not be removed.", exception);
+            }
+        }
+
+        private static bool HasOwn(HarmonyInstance harmony, MethodBase prefix)
+        {
+            if (!harmony.GetPatchedMethods().Contains(prefix)) return false;
+            Patches patches = harmony.GetPatchInfo(prefix);
+            return patches != null && patches.Transpilers.Any(value => value.patch == OwnTranspiler);
+        }
+
+        /// <summary>
+        /// The one prefix this repair understands, from this assembly. <paramref name="alreadyCorrect"/> means that the
+        /// build has the same prefix with the right slot. Anything else throws and is left alone.
+        /// </summary>
+        internal static MethodInfo VerifyContract(Assembly cotw, out bool alreadyCorrect)
+        {
+            string game = typeof(MechanicActionBarSlotSpontaneusSpell).Module.ModuleVersionId.ToString();
+            if (game != GameMvid) throw new Unverified("game-build=" + game);
+            if (typeof(MechanicActionBarSlotMemorizedSpell).IsAssignableFrom(typeof(MechanicActionBarSlotSpontaneusSpell)))
+                throw new Unverified("game-slot-types");
+            Type type = cotw.GetType(PrefixType, false, false);
+            MethodInfo[] named = type == null ? new MethodInfo[0] : type.GetMethods(BindingFlags.Static | BindingFlags.Instance |
+                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Where(value => value.Name == "Prefix").ToArray();
+            if (named.Length != 1) throw new Unverified("prefix-count=" + named.Length);
+            if (!Targets(type)) throw new Unverified("prefix-target");
+            ProviderContract contract = ProviderContract.Of(null, cotw);
+            ResolvedMethodText text = ResolvedMethodText.Read(named[0], contract.Providers);
+            alreadyCorrect = text.Digest == CorrectPrefix;
+            if (alreadyCorrect) return named[0];
+            if (text.Digest != DefectivePrefix) throw new Unverified("unverified-prefix:" + (text.Problem ?? text.Digest));
+            string problem = contract.Problem(ProviderContract.SlotConversion);
+            if (problem != null) throw new Unverified("unverified-conversion:" + problem);
+            return named[0];
+        }
+
+        /// <summary>The patch class names the native method this repair is about, and nothing else.</summary>
+        private static bool Targets(Type type)
+        {
+            object[] named = CustomAttributeData.GetCustomAttributes(type)
+                .Where(value => value.Constructor.DeclaringType.Name == "HarmonyPatch")
+                .SelectMany(value => value.ConstructorArguments).Select(value => value.Value)
+                .Where(value => value is Type || value is string).ToArray();
+            return named.Length == 2 && named.Contains(typeof(MechanicActionBarSlotSpontaneusSpell)) &&
+                named.Contains("GetConvertedAbilityData");
         }
 
         private static IEnumerable<CodeInstruction> Transpile(
             IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             List<CodeInstruction> body = instructions.ToList();
+            // Another mod's transpiler may run first, now or when it patches this prefix later.
+            string actual = ResolvedMethodText.DigestOf(Steps(body), _providers);
+            if (actual != DefectiveSteps || body.Any(value => value.blocks.Count != 0))
+            {
+                _drift = "changed-instructions:" + (actual ?? "unreadable");
+                if (!_installing && _context != null)
+                    _context.Logger.Warning("cotw-actionbar", "repair.inactive", "Another mod changed the prefix this repair corrects, so the repair is no longer applied. " +
+                        LeftAlone + "reason=" + _drift);
+                return body;
+            }
             MethodInfo wrongGetter = typeof(MechanicActionBarSlotMemorizedSpell)
                 .GetProperty("Spell").GetGetMethod();
             CodeInstruction[] reads = body.Where(value =>
@@ -92,12 +189,12 @@ namespace KingmakerGunslinger.Compatibility
                 throw new InvalidOperationException("Expected exactly three CotW memorized-slot reads.");
             MethodInfo correctGetter = typeof(CotwSpontaneousSlotCompatibility)
                 .GetMethod("ReadSpell", BindingFlags.Static | BindingFlags.NonPublic);
+            Label ready = generator.DefineLabel();
             foreach (CodeInstruction read in reads)
             {
                 read.opcode = OpCodes.Call;
                 read.operand = correctGetter;
             }
-            Label ready = generator.DefineLabel();
             body[0].labels.Add(ready);
             var result = new List<CodeInstruction> {
                 new CodeInstruction(OpCodes.Ldarg_0),
@@ -110,6 +207,24 @@ namespace KingmakerGunslinger.Compatibility
             };
             result.AddRange(body);
             return result;
+        }
+
+        /// <summary>Harmony's list in the form the reviewed instructions were read in.</summary>
+        private static IList<ResolvedStep> Steps(IList<CodeInstruction> body)
+        {
+            var targets = new Dictionary<Label, int>();
+            for (int index = 0; index < body.Count; index++)
+                foreach (Label label in body[index].labels) targets[label] = index;
+            // A label without an instruction points past the end, which no reviewed method does.
+            Func<Label, int> target = label => { int index; return targets.TryGetValue(label, out index) ? index : body.Count; };
+            return body.Select(value =>
+            {
+                object operand = value.operand;
+                if (operand is Label) operand = target((Label)operand);
+                else if (operand is Label[]) operand = ((Label[])operand).Select(target).ToArray();
+                else if (operand is LocalVariableInfo) operand = ((LocalVariableInfo)operand).LocalIndex;
+                return new ResolvedStep(value.opcode, operand);
+            }).ToArray();
         }
 
         private static AbilityData ReadSpell(object value)
@@ -162,14 +277,6 @@ namespace KingmakerGunslinger.Compatibility
         {
             return value == null ? "<null>" : value.GetType().FullName + "#" +
                 RuntimeHelpers.GetHashCode(value).ToString("X8");
-        }
-
-        private static string AssemblyIdentity(Assembly assembly)
-        {
-            using (var stream = File.OpenRead(assembly.Location))
-            using (var sha = SHA256.Create())
-                return assembly.Location + "/mvid=" + assembly.ManifestModule.ModuleVersionId +
-                    "/sha256=" + BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
         }
 
         private static string Describe(Patches patches)

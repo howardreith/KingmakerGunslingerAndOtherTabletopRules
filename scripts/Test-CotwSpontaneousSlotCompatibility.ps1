@@ -3,14 +3,20 @@ transpiler headlessly. Does NOT prove a saved campaign or native UI load. #>
 [CmdletBinding()]
 param(
     [string]$KingmakerInstallDir='C:/Program Files (x86)/Steam/steamapps/common/Pathfinder Kingmaker',
-    [string]$ModAssemblyPath
+    [string]$ModAssemblyPath,
+    # A controlled rebuild to load in place of the installed Call of the Wild.
+    [string]$CallOfTheWildPath,
+    # For a build the repair must leave alone: the answer the caller expects,
+    # for example already-correct or unverified-prefix. Empty runs the full
+    # behavior check of a repaired build.
+    [string]$ExpectUntouched
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 if(-not $ModAssemblyPath){$ModAssemblyPath=Join-Path $root 'artifacts/bin/Release/KingmakerGunslinger/KingmakerGunslinger.dll'}
 $managed=Join-Path $KingmakerInstallDir 'Kingmaker_Data/Managed'
-$cotwPath=Join-Path $KingmakerInstallDir 'Mods/CallOfTheWild/CallOfTheWild.dll'
+$cotwPath=if($CallOfTheWildPath){(Resolve-Path -LiteralPath $CallOfTheWildPath).Path}else{Join-Path $KingmakerInstallDir 'Mods/CallOfTheWild/CallOfTheWild.dll'}
 $resolver=[ResolveEventHandler]{param($sender,$eventArgs)
     $file=([Reflection.AssemblyName]$eventArgs.Name).Name+'.dll'
     foreach($directory in @($managed,(Join-Path $managed 'UnityModManager'),(Split-Path -Parent $cotwPath))) {
@@ -31,5 +37,5 @@ try {
         [Reflection.BindingFlags]'Static,NonPublic').SetValue($null,(Join-Path $KingmakerInstallDir 'Mods'))
     $mod=[Reflection.Assembly]::LoadFrom($ModAssemblyPath)
     Add-Type -Path (Join-Path $root 'tests/CotwSpontaneousSlotProbe.cs') -ReferencedAssemblies ($refs+@('System.Core'))
-    try {[CotwSpontaneousSlotProbe]::Run($mod)} catch {Write-Output $_.Exception.ToString(); throw}
+    try {if($ExpectUntouched){[CotwSpontaneousSlotProbe]::RunUntouched($mod,$ExpectUntouched)}else{[CotwSpontaneousSlotProbe]::Run($mod)}} catch {Write-Output $_.Exception.ToString(); throw}
 } finally {[AppDomain]::CurrentDomain.remove_AssemblyResolve($resolver)}

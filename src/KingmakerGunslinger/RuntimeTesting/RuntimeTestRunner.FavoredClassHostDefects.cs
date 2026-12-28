@@ -293,8 +293,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 CallOfTheWildAssemblyLoaded = live.CallOfTheWildAssemblyLoaded,
                 CallOfTheWildModuleVersionId = live.CallOfTheWildModuleVersionId,
                 CallOfTheWildFileSha256 = live.CallOfTheWildFileSha256,
-                MissingMember = live.MissingMember
+                MissingMember = live.MissingMember,
+                BindingProblem = live.BindingProblem
             };
+            foreach (KeyValuePair<string, string> value in live.Behavior)
+                clone.Behavior[value.Key] = value.Value;
             foreach (KeyValuePair<string, string> value in live.MethodIlSha256)
                 clone.MethodIlSha256[value.Key] = value.Value;
             return clone;
@@ -314,7 +317,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 GunslingerProgressionLevels = live.GunslingerProgressionLevels,
                 GunslingerLevelsGrantBonusSelection = live.GunslingerLevelsGrantBonusSelection,
                 GenericHitPointLeafPresent = live.GenericHitPointLeafPresent,
-                GenericSkillLeavesPresent = live.GenericSkillLeavesPresent
+                GenericSkillLeavesPresent = live.GenericSkillLeavesPresent,
+                GraphProblem = live.GraphProblem
             };
         }
 

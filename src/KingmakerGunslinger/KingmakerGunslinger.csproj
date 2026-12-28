@@ -230,6 +230,9 @@
     <Compile Include="Blueprints\ExpandedSummoningSpecialBuilder.Griffon.cs" />
     <Compile Include="Blueprints\ExpandedSummoningNaturalBuilder.Griffon.cs" />
     <Compile Include="Compatibility\CotwSpontaneousSlotCompatibility.cs" />
+    <Compile Include="Compatibility\ProviderBuild.cs" />
+    <Compile Include="Compatibility\ProviderContract.cs" />
+    <Compile Include="Compatibility\ResolvedMethodText.cs" />
     <Compile Include="Compatibility\CotwWeaponFocusCasterCheckCompatibility.cs" />
     <Compile Include="Compatibility\OptionalProvider.cs" />
     <Compile Include="Firing\ReactionReloadPolicy.cs" />

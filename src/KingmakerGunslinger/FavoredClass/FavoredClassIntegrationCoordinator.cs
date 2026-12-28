@@ -171,20 +171,27 @@ namespace KingmakerGunslinger.FavoredClass
                 if (!host.Decision.IsReady)
                 {
                     FavoredClassRuntime.DeactivateHost("host-" + host.Decision.State);
-                    bool pending = host.Decision.State == FavoredClassHostState.IncompleteInitialization &&
-                        host.Decision.Reason == "library-unassigned";
+                    // A build with a changed bonus can still have the race check the Mostly Human access needs.
+                    if (host.RaceDecision.IsReady)
+                    {
+                        PrepareAncestryBridge(context, host);
+                        bridgeResolved = true;
+                    }
+                    bool pending = host.Decision.Reason == "library-unassigned" ||
+                        host.RaceDecision.Reason == "library-unassigned";
                     Report(context, new FavoredClassIntegrationStatus(
                         profile.IntegrationEnabled
                             ? FavoredClassIntegrationStatus.FromHostState(host.Decision.State)
                             : FavoredClassIntegrationAvailability.IntegrationDisabled,
-                        profile.IntegrationEnabled ? host.Decision.ToString() :
+                        profile.IntegrationEnabled ? host.Decision + ";withheld=our-favored-class-bonuses;mostlyHumanAccess=" +
+                                (host.RaceDecision.IsReady ? "kept" : "withheld") :
                             "The favored-class integration is disabled; owned identities stay registered for saves.",
                         0, null), checkpoint);
                     return !pending;
                 }
                 // The Mostly Human racial trait's human access is part of the
                 // trait, not of the favored-class integration: its scope is
-                // prepared whenever the exact host is ready.
+                // prepared whenever the host is ready.
                 PrepareAncestryBridge(context, host);
                 bridgeResolved = true;
                 if (!profile.IntegrationEnabled)

@@ -34,6 +34,9 @@ namespace KingmakerGunslinger.GunChemist
     {
         internal bool IdentityOccupied, IdentityEquivalent, LookupOccupied, LookupSame;
 
+        /// <summary>Why the registered row could not be read on screen, or null. Never part of its identity.</summary>
+        internal string TextProblem;
+
         /// <summary>Selector rows that are the registered object.</summary>
         internal int OwnRows;
 
@@ -181,6 +184,13 @@ namespace KingmakerGunslinger.GunChemist
                 expected.OrderBy(value => value, StringComparer.Ordinal), StringComparer.Ordinal);
         }
 
+        /// <summary>Any language and any length will do, but a player must have something to read.</summary>
+        internal static string TextProblem(string name, string description)
+        {
+            return string.IsNullOrWhiteSpace(name) ? "pair-name-missing" :
+                string.IsNullOrWhiteSpace(description) ? "pair-description-missing" : null;
+        }
+
         /// <summary>
         /// Reuses only a complete row in the state this call wants. Anything partial, reversed or foreign is a conflict and
         /// is left exactly as it was found.
@@ -189,6 +199,7 @@ namespace KingmakerGunslinger.GunChemist
         {
             reason = claims.RivalRows != 0 ? "selector-conflict" :
                 claims.IdentityOccupied && !claims.IdentityEquivalent ? "identity-occupied" :
+                claims.IdentityOccupied && claims.TextProblem != null ? claims.TextProblem :
                 claims.LookupOccupied && !claims.LookupSame ? "host-lookup-occupied" :
                 claims.RivalClaims != 0 ? "rival-claim" : null;
             if (reason != null) return StackPlan.Conflict;

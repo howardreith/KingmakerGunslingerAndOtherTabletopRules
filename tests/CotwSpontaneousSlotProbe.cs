@@ -143,13 +143,96 @@ public static class CotwSpontaneousSlotProbe
             Set(context,"<ModEntry>k__BackingField",previousEntry);
         }
     }
+    /// <summary>Calls the product's check: the prefix, "already-correct", or the reason it refuses.</summary>
+    private static object Verify(Type adapter, Assembly provider)
+    {
+        var arguments = new object[] {provider, false};
+        try
+        {
+            object prefix = adapter.GetMethod("VerifyContract", Hidden).Invoke(null, arguments);
+            return (bool)arguments[1] ? "already-correct" : prefix;
+        }
+        catch (TargetInvocationException exception)
+        {
+            if (exception.InnerException.GetType().Name != "Unverified") throw;
+            return exception.InnerException.Message;
+        }
+    }
+    private static object Context(Assembly mod, HarmonyInstance harmony)
+    {
+        object context = FormatterServices.GetUninitializedObject(mod.GetType("KingmakerGunslinger.Bootstrap.ModContext", true));
+        Set(context, "_stateGate", new object());
+        Set(context, "_harmony", harmony);
+        Set(context, "<Assembly>k__BackingField", mod);
+        // Substitute only the UMM log sink. Its production wrapper tolerates
+        // the absent external logger; real installation/patching stays intact.
+        Set(context, "<Logger>k__BackingField", FormatterServices.GetUninitializedObject(
+            mod.GetType("KingmakerGunslinger.Bootstrap.ModLogger", true)));
+        return context;
+    }
+    private static bool _harmless, _changing, _throwing;
+    private static IEnumerable<CodeInstruction> ForeignTranspiler(IEnumerable<CodeInstruction> instructions)
+    {
+        if (_throwing) throw new InvalidOperationException("owned installer fixture");
+        List<CodeInstruction> body = instructions.ToList();
+        if (_harmless) body.Insert(1, new CodeInstruction(OpCodes.Nop));
+        // Answers "run the original too" where the reviewed prefix answers "do not".
+        if (_changing) body[body.Count - 2].opcode = OpCodes.Ldc_I4_1;
+        return body;
+    }
+    private static int Transpilers(HarmonyInstance harmony, MethodBase prefix, Type owner)
+    {
+        return !harmony.GetPatchedMethods().Contains(prefix) ? 0 :
+            harmony.GetPatchInfo(prefix).Transpilers.Count(value => value.patch.DeclaringType == owner);
+    }
+    /// <summary>
+    /// For a build this repair must not touch. The caller states the expected answer; the real installer then runs and
+    /// must leave the prefix and every owner as they were.
+    /// </summary>
+    public static void RunUntouched(Assembly mod, string expected)
+    {
+        HarmonyInstance harmony = HarmonyInstance.Create("KMG.Tests.CotwSpontaneousSlot");
+        Type adapter = mod.GetType("KingmakerGunslinger.Compatibility.CotwSpontaneousSlotCompatibility", true);
+        object answer = Verify(adapter, typeof(CallOfTheWild.Main).Assembly);
+        Console.WriteLine("ANSWER " + answer);
+        Check(answer is string && ((string)answer).StartsWith(expected, StringComparison.Ordinal), "the build is answered with " + expected);
+        int before = harmony.GetPatchedMethods().Count();
+        adapter.GetMethod("Install", Hidden).Invoke(null, new[] {Context(mod, harmony)});
+        Check(adapter.GetField("_patched", Hidden).GetValue(null) == null, "nothing is recorded as installed");
+        Check(harmony.GetPatchedMethods().Count() == before, "no method was patched");
+        Console.WriteLine("Untouched-build assertions: PASS=" + _passed + ";FAIL=0");
+    }
+    private static void CheckForeignTranspilers(Assembly mod, Type adapter, MethodInfo prefix, HarmonyInstance harmony, HarmonyInstance foreign)
+    {
+        MethodInfo other = typeof(CotwSpontaneousSlotProbe).GetMethod("ForeignTranspiler", Hidden);
+        FieldInfo patched = adapter.GetField("_patched", Hidden);
+        MethodInfo install = adapter.GetMethod("Install", Hidden);
+        var context = new[] {Context(mod, harmony)};
+        foreach (string state in new[] {"changed", "failing", "harmless"})
+        {
+            _harmless = _changing = _throwing = false;
+            foreign.Patch(prefix, null, null, new HarmonyMethod(other));
+            _changing = state == "changed"; _throwing = state == "failing"; _harmless = state == "harmless";
+            install.Invoke(null, context);
+            bool expected = state == "harmless";
+            Check((patched.GetValue(null) != null) == expected, state + " neighbor: installed=" + expected);
+            Check(Transpilers(harmony, prefix, adapter) == (expected ? 1 : 0), state + " neighbor: own transpilers are exact");
+            Check(Transpilers(harmony, prefix, typeof(CotwSpontaneousSlotProbe)) == 1, state + " neighbor stays registered");
+            _harmless = _changing = _throwing = false;
+            if (expected) harmony.Unpatch(prefix, adapter.GetMethod("Transpile", Hidden));
+            foreign.Unpatch(prefix, other);
+            patched.SetValue(null, null);
+            Check(Transpilers(harmony, prefix, adapter) == 0, state + " fixture is clean again");
+        }
+    }
     public static void Run(Assembly mod)
     {
         HarmonyInstance harmony = HarmonyInstance.Create("KMG.Tests.CotwSpontaneousSlot");
         HarmonyInstance foreign = HarmonyInstance.Create("KMG.Tests.ForeignCotwOwner");
         Type adapter = mod.GetType("KingmakerGunslinger.Compatibility.CotwSpontaneousSlotCompatibility", true);
         Assembly cotw = typeof(CallOfTheWild.Main).Assembly;
-        MethodInfo brokenPrefix = (MethodInfo)adapter.GetMethod("VerifyContract", Hidden).Invoke(null, new object[] {cotw});
+        var brokenPrefix = Verify(adapter, cotw) as MethodInfo;
+        Check(brokenPrefix != null, "this build's prefix is the reviewed defective one");
         MethodInfo target = typeof(MechanicActionBarSlotSpontaneusSpell).GetMethod("GetConvertedAbilityData");
         try
         {
@@ -185,15 +268,8 @@ public static class CotwSpontaneousSlotProbe
             catch (NullReferenceException) { nullMetadata = true;
                 Console.WriteLine("BASELINE installed Harmony12 GetPatchInfo(unpatched) throws NullReferenceException"); }
             Check(nullMetadata, "unpatched prefix has no metadata before real installer");
-            Type contextType = mod.GetType("KingmakerGunslinger.Bootstrap.ModContext", true);
-            object context = FormatterServices.GetUninitializedObject(contextType);
-            Set(context, "_stateGate", new object());
-            Set(context, "_harmony", harmony);
-            Set(context, "<Assembly>k__BackingField", mod);
-            // Substitute only the UMM log sink. Its production wrapper tolerates
-            // the absent external logger; real installation/patching stays intact.
-            Type loggerType = mod.GetType("KingmakerGunslinger.Bootstrap.ModLogger", true);
-            Set(context, "<Logger>k__BackingField", FormatterServices.GetUninitializedObject(loggerType));
+            CheckForeignTranspilers(mod, adapter, brokenPrefix, harmony, foreign);
+            object context = Context(mod, harmony);
             adapter.GetMethod("Install", Hidden).Invoke(null, new[] {context});
             Check(Equals(adapter.GetField("_patched", Hidden).GetValue(null), brokenPrefix), "real installer reaches patch completion on an unpatched CotW prefix");
             string owners = (string)adapter.GetMethod("Describe", Hidden, null,
@@ -255,10 +331,15 @@ public static class CotwSpontaneousSlotProbe
             slot.Spell = spell;
             for(int i=0;i<20;i++) Check(slot.GetConvertedAbilityData().Count == 1, "repeated binding " + i);
             Check(((int[])typeof(Spellbook).GetField("m_SpontaneousSlots", Hidden).GetValue(book))[1] == 3, "presentation does not spend slots");
-            bool rejected = false;
-            try { adapter.GetMethod("VerifyContract", Hidden).Invoke(null, new object[] {mod}); }
-            catch (TargetInvocationException) { rejected = true; }
-            Check(rejected, "unsupported provider identity refused");
+            Check(Equals(Verify(adapter, mod), "prefix-count=0"), "an assembly without the prefix is refused");
+            // A neighbor that changes the prefix later, and before our turn, makes the repair step aside.
+            _changing = true;
+            MethodInfo late = typeof(CotwSpontaneousSlotProbe).GetMethod("ForeignTranspiler", Hidden);
+            foreign.Patch(brokenPrefix, null, null, new HarmonyMethod(late) {prioritiy = Priority.First});
+            Check(((string)adapter.GetField("_drift", Hidden).GetValue(null) ?? "").StartsWith("changed-instructions:"), "a later change before our turn is noticed");
+            foreign.Unpatch(brokenPrefix, late);
+            _changing = false;
+            Check(slot.GetConvertedAbilityData().Count == 1, "the correction works again once the neighbor is gone");
             Check(_neighborCalls > 0, "foreign native postfix actually executes after correction");
             CheckPendingStartupCallbacks(mod,context);
             Console.WriteLine("Native-contract adapter assertions: PASS=" + _passed + ";FAIL=0;saveLoad=NOT_RUN");
@@ -269,6 +350,7 @@ public static class CotwSpontaneousSlotProbe
             foreign.UnpatchAll(foreign.Id);
             adapter.GetField("_context", Hidden).SetValue(null,null);
             adapter.GetField("_patched", Hidden).SetValue(null,null);
+            _harmless = _changing = _throwing = false;
             foreach(IntPtr block in Blocks) Marshal.FreeHGlobal(block);
         }
     }

@@ -350,6 +350,21 @@ namespace KingmakerGunslinger.RuntimeTesting
             };
             if (!host.Decision.IsReady)
                 failures.Add("host decision " + host.Decision);
+            // Another build is admitted only by the behavior of its own code, and says so.
+            bool reference = FavoredClassHostContract.IsReferencePair(observed);
+            row["build"] = reference ? "reference" : FavoredClassHostContract.EquivalentBuild;
+            row["raceDecision"] = host.RaceDecision.ToString();
+            row["behavior"] = new JObject(observed.Behavior.OrderBy(value => value.Key, StringComparer.Ordinal)
+                .Select(value => new JProperty(value.Key, value.Value ?? "met")));
+            if (!host.RaceDecision.IsReady) failures.Add("race route " + host.RaceDecision);
+            if (!reference)
+            {
+                if (observed.Behavior.Count == 0 || observed.Behavior.Any(value => value.Value != null) ||
+                    observed.BindingProblem != null || host.Decision.Detail == null ||
+                    !host.Decision.Detail.StartsWith(FavoredClassHostContract.EquivalentBuild, StringComparison.Ordinal))
+                    failures.Add("another build without verified behavior");
+                return row;
+            }
             if (observed.HostFileSha256 != FavoredClassHostContract.VerifiedHostFileSha256 ||
                 observed.HostModuleVersionId != FavoredClassHostContract.VerifiedHostModuleVersionId)
                 failures.Add("host identity differs");

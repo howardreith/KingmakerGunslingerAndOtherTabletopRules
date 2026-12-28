@@ -1,0 +1,119 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Designers.EventConditionActionSystem.Actions;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.UI.UnitSettings;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// The four Favored Class and Call of the Wild decisions as the finished game holds them. The session names the
+    /// expected answer of each; the probe reads the product's own state and changes nothing in it.
+    /// </summary>
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private const string SorcererClass = "b3a505fb61437dc4097f43c3f8f9a4cf", MagicMissile = "4ac47ddb9fa1eaf43a1b6809980cfbd2";
+
+        private IEnumerator<object> LocalizedCompatibility()
+        {
+            Assembly[] loaded = AppDomain.CurrentDomain.GetAssemblies();
+            Assembly host = loaded.Single(value => value.GetName().Name == "ZFavoredClass"), cotw = loaded.Single(value => value.GetName().Name == "CallOfTheWild");
+            // Every reviewed method, read by the game's own runtime.
+            Type contractType = Product("KingmakerGunslinger.Compatibility.ProviderContract");
+            object contract = contractType.GetMethod("Of", Any).Invoke(null, new object[] { host, cotw });
+            var problems = new JObject();
+            foreach (FieldInfo field in contractType.GetFields(Any).Where(value => value.IsLiteral && value.FieldType == typeof(string)))
+            {
+                var name = (string)field.GetRawConstantValue();
+                problems[name] = (string)contractType.GetMethod("Problem", Any).Invoke(contract, new object[] { name });
+            }
+            Record["requirements"] = problems;
+            string unmet = string.Join(",", problems.Properties().Where(value => value.Value.Type != JTokenType.Null).Select(value => value.Name)
+                .OrderBy(value => value, StringComparer.Ordinal));
+            Record["unmet"] = unmet;
+
+            object handles = ProductStatic("KingmakerGunslinger.FavoredClass.FavoredClassIntegrationCoordinator", "Host");
+            object rewards = Member(handles, "Decision"), race = Member(handles, "RaceDecision");
+            Record["rewards"] = rewards.ToString();
+            Record["race"] = race.ToString();
+            Record["favoredClassStatus"] = ProductStatic("KingmakerGunslinger.FavoredClass.FavoredClassIntegrationStatusRegistry", "Current").ToString();
+            object bridge = ProductStatic("KingmakerGunslinger.FavoredClass.Hooks.FavoredClassHostRaceBridge", "Scope");
+            Record["mostlyHumanPrerequisites"] = bridge == null ? 0 : (int)Member(bridge, "Total");
+            string stack = (string)ProductStatic(StackType, "Status");
+            Record["stack"] = stack;
+            int rows = Asset<BlueprintCharacterClass>(AlchemistClassGuid).Archetypes.Count(value => value.AssetGuid == ToxicantPairGuid);
+            Record["stackRows"] = rows;
+
+            object urban = ProductStatic("KingmakerGunslinger.UrbanBarbarian.UrbanCotwCompatibilityStatusRegistry", "Current");
+            Record["urban"] = Member(urban, "Surface").ToString();
+            Record["urbanDiagnostic"] = (string)Member(urban, "Diagnostic");
+            Record["urbanText"] = (string)Member(urban, "InteroperabilityStatus");
+            DescribeRage(cotw);
+
+            var prefix = ProductStatic("KingmakerGunslinger.Compatibility.CotwSpontaneousSlotCompatibility", "_patched") as MethodBase;
+            Record["slotInstalled"] = prefix != null;
+            if (Id("slot") != "refused") UseSpontaneousSlot();
+
+            bool reference = Id("build") == "reference";
+            string expectedUnmet = Id("unmet") == "none" ? string.Empty : Id("unmet");
+            Expect(unmet == expectedUnmet, "requirements not met: " + unmet);
+            string[] identity = { Id("rewards"), Id("race") };
+            object[] decisions = { rewards, race };
+            for (int index = 0; index < 2; index++)
+            {
+                string state = Member(decisions[index], "State").ToString(), detail = (string)Member(decisions[index], "Detail") ?? string.Empty;
+                Expect(state == identity[index], "favored class route " + index + ": " + decisions[index]);
+                if (state == "Ready") Expect(detail.StartsWith("equivalent-build", StringComparison.Ordinal) == !reference, "route " + index + " names its build: " + detail);
+            }
+            Expect((int)Record["mostlyHumanPrerequisites"] > 0 == (Id("race") == "Ready"), "Mostly Human access");
+            Expect((stack == "offered") == (Id("stack") == "offered") && rows == (Id("stack") == "offered" ? 1 : 0), "combined archetype: " + stack + ", rows " + rows);
+            Expect((string)Record["urban"] == Id("urban"), "Urban Barbarian: " + Record["urbanDiagnostic"]);
+            Expect((prefix != null) == (Id("slot") == "repaired"), "action bar repair installed: " + (prefix != null));
+            yield break;
+        }
+
+        /// <summary>The finished native Rage and ours, and the general check's answer, also where the reference check decided.</summary>
+        private void DescribeRage(Assembly cotw)
+        {
+            object library = ProductStatic(Bootstrap, "Library"), set = ProductStatic(Bootstrap, "UrbanBarbarian");
+            object graph = Product("KingmakerGunslinger.UrbanBarbarian.UrbanCotwCompatibilityRuntime").GetMethod("Read", Any)
+                .Invoke(null, new[] { library, cotw, Member(set, "NativeRageBuff"), Member(set, "RageBuff") });
+            var row = new JObject();
+            foreach (FieldInfo field in graph.GetType().GetFields(Any).Where(value => !value.IsStatic))
+            {
+                object value = field.GetValue(graph);
+                row[field.Name] = value == null ? null : JToken.FromObject(value);
+            }
+            var failed = (string)Product("KingmakerGunslinger.UrbanBarbarian.UrbanRageGraphPolicy").GetMethod("FailedCheck", Any).Invoke(null, new[] { graph });
+            row["failedCheck"] = failed;
+            Record["rage"] = row;
+            Expect((failed == null) == (Id("urban") == "Supported"), "the finished Rage graph: " + failed);
+        }
+
+        /// <summary>A real sorcerer's spell in the action-bar slot that Call of the Wild's prefix answers for.</summary>
+        private void UseSpontaneousSlot()
+        {
+            UnitEntityData unit = SpawnFriendly("Slot", Near(3f, 0f));
+            Spellbook book = unit.Descriptor.DemandSpellbook(Asset<BlueprintCharacterClass>(SorcererClass).Spellbook);
+            book.AddCasterLevel();
+            var spell = Asset<BlueprintAbility>(MagicMissile);
+            book.AddKnown(1, spell);
+            AbilityData known = book.GetKnownSpells(1).Single(value => value.Blueprint == spell);
+            var slot = new MechanicActionBarSlotSpontaneusSpell { Spell = known, Unit = unit };
+            var counts = new JArray();
+            for (int i = 0; i < 5; i++) counts.Add(slot.GetConvertedAbilityData().Count);
+            Record["slotConversions"] = counts;
+            Record["slotSpellKept"] = ReferenceEquals(slot.Spell, known);
+            Expect((bool)Record["slotSpellKept"] && counts.Values<int>().Distinct().Count() == 1, "a spontaneous spell in the action bar");
+        }
+    }
+}

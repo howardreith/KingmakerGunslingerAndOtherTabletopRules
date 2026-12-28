@@ -1,0 +1,59 @@
+{
+  "name": "localized-compat-slot-fixed",
+  "description": "A controlled Call of the Wild rebuild whose action-bar prefix is already right: nothing is patched.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "decisions",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[gun-chemist][stacking.ready]",
+          "[cotw-actionbar][contract.already-correct]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[cotw-actionbar][contract.installed]",
+          "[cotw-actionbar][contract.refused]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,CallOfTheWild,ZFavoredClass,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "localizedCompatibility",
+            "match": "localizedCompatibility",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "build": "equivalent",
+              "unmet": "none",
+              "rewards": "Ready",
+              "race": "Ready",
+              "stack": "offered",
+              "urban": "Supported",
+              "slot": "correct"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    }
+  ]
+}

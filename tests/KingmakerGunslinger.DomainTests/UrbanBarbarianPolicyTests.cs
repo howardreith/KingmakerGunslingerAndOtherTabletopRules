@@ -254,7 +254,7 @@ namespace KingmakerGunslinger.DomainTests
                 duplicate.Diagnostic.Contains("core remains available") &&
                 duplicate.Diagnostic.Contains("unspecified-structural-check") &&
                 duplicate.InteroperabilityStatus.Contains(
-                    "Call of the Wild integration is disabled"),
+                    "Compatibility with this build of Call of the Wild hasn’t been verified"),
                 "Unqualified optional surface did not name core availability.");
         }
 
@@ -393,9 +393,8 @@ namespace KingmakerGunslinger.DomainTests
                 crowd.Contains("Update()") || crowd.Contains("FixedUpdate()"),
                 "Crowd Control uses reach or frame polling.");
             foreach (string token in new[] {
-                "4EBF8E1ED3E66FFED72EA33EA325595629423DACD5BFFA23E3C9109144B26915",
-                "8caab254-aacf-4811-8093-44b9184e6e53",
-                "cotw-assembly-count=", "cotw-assembly-identity",
+                "ProviderBuild.CallOfTheWildModuleVersionId", "ProviderBuild.CallOfTheWildSha256",
+                "cotw-assembly-count=", "UrbanRageGraphPolicy.FailedCheck(",
                 "finalized-native-rage-tail", "UrbanCotwSurface.Supported",
                 "UrbanCotwSurface.Unknown" })
                 Assertions.True(cotw.Contains(token),
