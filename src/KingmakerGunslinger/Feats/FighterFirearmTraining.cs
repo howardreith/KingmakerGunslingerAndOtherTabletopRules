@@ -76,7 +76,9 @@ namespace KingmakerGunslinger.Feats
             var donor = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library, CrossbowsGuid, "native Weapon Training (Crossbows)");
             var registry = new BlueprintRegistry(library,
                 BlueprintManifest.Load(Path.GetDirectoryName(_context.Assembly.Location)), _context.Logger);
-            try { Feature = registry.Register(Symbol, () => Create(donor)); }
+            // The game's own groups have no icon; the choice between them has one.
+            var selection = BlueprintLibraryLookup.RequireExact<BlueprintFeatureSelection>(library, SelectionGuid, "native Weapon Training selection");
+            try { Feature = registry.Register(Symbol, () => Create(donor, selection.Icon)); }
             catch
             {
                 registry.RollbackAll();
@@ -95,7 +97,7 @@ namespace KingmakerGunslinger.Feats
             return "offered";
         }
 
-        private static BlueprintFeature Create(BlueprintFeature donor)
+        private static BlueprintFeature Create(BlueprintFeature donor, Sprite icon)
         {
             if (donor.Groups == null || !donor.Groups.Contains(FeatureGroup.WeaponTraining) || donor.Ranks < 2)
                 throw new InvalidOperationException("The native weapon training group does not have its known shape.");
@@ -115,7 +117,7 @@ namespace KingmakerGunslinger.Feats
                 LocalizationService.Create("KMG.Feat.FighterWeaponTrainingFirearms.Name", "Weapon Training (Firearms)"),
                 LocalizationService.Create("KMG.Feat.FighterWeaponTrainingFirearms.Description",
                     "You gain your weapon training bonus on attack and damage rolls with pistols, muskets and blunderbusses. " +
-                    "This training grants no proficiency. Firing still requires class grit or Alchemical Ordnance."), donor.Icon);
+                    "This training grants no proficiency. Firing still requires class grit or Alchemical Ordnance."), icon);
             return feature;
         }
 

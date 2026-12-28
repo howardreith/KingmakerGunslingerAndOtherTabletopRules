@@ -1,6 +1,7 @@
 {
   "name": "fighter-firearms-core",
   "description": "Weapon Training (Firearms) without other mods: native levels, bonuses beside Crossbows, gloves, completed attacks.",
+  "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
   ],

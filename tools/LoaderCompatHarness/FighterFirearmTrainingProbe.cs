@@ -170,7 +170,7 @@ namespace KmgLoaderCompatHarness
                     var weapons = new[] { Firearm("Pistol"), PlainWeapon(WeaponCategory.LightCrossbow) };
                     JObject with = ModifiersOf(actor, weapons);
                     int rank = RankOf(actor, own);
-                    actor.Descriptor.RemoveFact(firearms);
+                    Untrain(actor, FirearmTrainingGuid);
                     JObject without = ModifiersOf(actor, weapons);
                     legal[actor.Blueprint.name + rank] = new JObject { ["with"] = with, ["without"] = without };
                     Judge(Gain(without, with, weapons[0].name, rank) && Same(without, with, weapons[1].name), "rank " + rank + " does not give +" + rank + "/+" + rank);
@@ -191,7 +191,7 @@ namespace KmgLoaderCompatHarness
             UnitEntityData restricted = TrainedFighter("Restricted", Near(-3f, -2f), 4, null, variant, false, twoHanded);
             variant["offersAt5"] = OffersAt(restricted, FighterBlueprint);
             Judge((int)variant["offersAt5"]["newSelections"] == 0 && (int)variant["offersAt5"]["raiseSelections"] == 0, "a Two-Handed Fighter is offered a weapon group");
-            yield return null;
+            yield return SettleSpawned();
         }
 
         private static bool Gain(JObject before, JObject after, string weapon, int bonus)
@@ -199,6 +199,27 @@ namespace KmgLoaderCompatHarness
             JToken a = before[weapon], b = after[weapon];
             return (int)b["attack"] == (int)a["attack"] + bonus && (int)b["damage"] == (int)a["damage"] + bonus &&
                 (string)a["dice"] == (string)b["dice"] && (int)a["edge"] == (int)b["edge"] && (string)a["damageStat"] == (string)b["damageStat"];
+        }
+
+        /// <summary>Takes a group away entirely: the game's own RemoveFact lowers a ranked feature by one.</summary>
+        private static void Untrain(UnitEntityData unit, string guid)
+        {
+            var feature = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(guid);
+            for (int left = 20; unit.Descriptor.HasFact(feature); left--)
+            {
+                if (left == 0) throw new InvalidOperationException(feature.name + " cannot be taken away");
+                unit.Descriptor.RemoveFact(feature);
+            }
+        }
+
+        /// <summary>
+        /// Lets the engine take over the units spawned while paused. One that is disposed while still queued would enter the
+        /// next step's world without a blueprint.
+        /// </summary>
+        private object SettleSpawned()
+        {
+            Game.Instance.IsPaused = false;
+            return GameSeconds(0.5);
         }
 
         private static bool Covers(ItemEntityWeapon weapon) =>
@@ -260,7 +281,7 @@ namespace KmgLoaderCompatHarness
             {
                 foreach (var pair in new[] { new KeyValuePair<string, int>(FirearmTrainingGuid, gun), new KeyValuePair<string, int>(CrossbowTrainingGuid, bow) })
                 {
-                    unit.Descriptor.RemoveFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(pair.Key));
+                    Untrain(unit, pair.Key);
                     if (pair.Value == 0) continue;
                     Feature feature = AddFeat(unit, pair.Key);
                     while (feature.GetRank() < pair.Value) feature.AddRank();
@@ -359,7 +380,7 @@ namespace KmgLoaderCompatHarness
             Record["features"] = new JObject { ["donorDamageDescriptor"] = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(CrossbowTrainingGuid).ComponentsArray
                 .OfType<Kingmaker.Designers.Mechanics.Facts.WeaponGroupDamageBonus>().Single().Descriptor.ToString(), ["ranks"] = firearms.Ranks };
             Expect((string)Record["features"]["donorDamageDescriptor"] == ModifierDescriptor.None.ToString(), "the native damage bonus has another type");
-            yield return null;
+            yield return SettleSpawned();
         }
 
         /// <summary>Weapon damage lines of the watched shooter: kind, and each packet's dice and flat bonus.</summary>
@@ -409,7 +430,7 @@ namespace KmgLoaderCompatHarness
                     {
                         Game.Instance.IsPaused = true;
                         Feature fact = shooter.Descriptor.Progression.Features.GetFact(firearms) as Feature;
-                        if (!trained && fact != null) shooter.Descriptor.RemoveFact(fact);
+                        if (!trained) Untrain(shooter, FirearmTrainingGuid);
                         if (trained && fact == null) AddFeat(shooter, FirearmTrainingGuid);
                         ItemEntityWeapon weapon = Equip(shooter, blueprint);
                         WatchRepairs(shooter);
@@ -446,7 +467,7 @@ namespace KmgLoaderCompatHarness
             foreach (bool trained in new[] { false, true })
             {
                 Game.Instance.IsPaused = true;
-                shooter.Descriptor.RemoveFact(firearms);
+                Untrain(shooter, FirearmTrainingGuid);
                 if (trained) AddFeat(shooter, FirearmTrainingGuid);
                 LoadRound(Equip(shooter, Firearm("Blunderbuss")));
                 WatchRepairs(shooter);
@@ -527,7 +548,7 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             var full = new JObject();
             Record["dualPistols"] = full;
-            shooter.Descriptor.RemoveFact(firearms);
+            Untrain(shooter, FirearmTrainingGuid);
             AddFeat(shooter, FirearmTrainingGuid);
             shooter.Position = from;
             WatchRepairs(shooter);

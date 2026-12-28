@@ -1,6 +1,7 @@
 {
   "name": "fighter-firearms-baseline",
   "description": "The released build without the feature: the native selections, a Crossbows progression and a Two-Handed Fighter.",
+  "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
   ],

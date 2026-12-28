@@ -1,6 +1,7 @@
 {
   "name": "fighter-firearms-persistence",
   "description": "Saved ranks and gloves, retraining away and back, and the Gunslinger module off and on again.",
+  "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
   ],

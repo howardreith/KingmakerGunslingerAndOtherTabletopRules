@@ -43,4 +43,3 @@ advance it, and the gloves raise its rank, with no schedule or glove rule of our
   A two-handed firearm swung as a club keeps Call of the Wild's two-handed training.
 - **Publication:** once, on the first update, after every mod's library work. Both selections change or neither does. If it
   fails, the log names the failure and the rest of the mod goes on.
-
