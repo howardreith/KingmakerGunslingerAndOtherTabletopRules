@@ -158,6 +158,12 @@ namespace KmgLoaderCompatHarness
                     mapped.All(entry => lookup.TryGetValue(entry.Key, out var value) && ReferenceEquals(value, entry.Value));
             }
 
+            /// <summary>The finished row was taken as it is: nothing changed but the product's own reference to it.</summary>
+            internal bool OnlyTaken(BlueprintArchetype row)
+            {
+                return AssetsMatch(0) && ProvidersMatch() && TextMatches(0) && ReferenceEquals(ProductStatic(StackType, "Pair"), row);
+            }
+
             /// <summary>Nothing at all changed.</summary>
             internal bool Unchanged()
             {
@@ -265,7 +271,10 @@ namespace KmgLoaderCompatHarness
                         string status = attempt(enabled);
                         row["status"] = status;
                         bool hidden = expected.StartsWith("hidden", StringComparison.Ordinal);
-                        row["stateHeld"] = hidden ? during.OnlyIdentityAdded() : during.Unchanged();
+                        bool taken = !hidden && expected.EndsWith(";reused", StringComparison.Ordinal);
+                        row["stateHeld"] = hidden ? during.OnlyIdentityAdded() :
+                            taken ? during.OnlyTaken((BlueprintArchetype)library.BlueprintsByAssetId[ToxicantPairGuid]) : during.Unchanged();
+                        if (taken) during.Restore();
                         if (hidden)
                         {
                             row["reentry"] = attempt(enabled);
@@ -318,14 +327,18 @@ namespace KmgLoaderCompatHarness
                 occupied("third member", "withheld: identity-occupied",
                     ForeignRow(toxicant, ToxicantPairName, ToxicantPairGuid, marker, toxicant, chemist, grenadier));
                 occupied("partial earlier row", "withheld: stale-entry", complete());
-                BlueprintArchetype noRemovals = complete(), lateLevel = complete(), wrongName = complete();
+                BlueprintArchetype noRemovals = complete(), lateLevel = complete(), otherName = complete(), noName = complete();
                 noRemovals.RemoveFeatures = null;
                 lateLevel.AddFeatures = lateLevel.AddFeatures.Concat(new[] { new LevelEntry { Level = 10, Features = new List<BlueprintFeatureBase>() } }).ToArray();
-                wrongName.LocalizedName = toxicant.LocalizedName;
+                // The name depends on the language, so it never decides which row this is. It only has to be there.
+                otherName.LocalizedName = toxicant.LocalizedName;
+                noName.LocalizedName = null;
                 foreach (var malformed in new[] { new KeyValuePair<string, BlueprintArchetype>("null removals", noRemovals),
                     new KeyValuePair<string, BlueprintArchetype>("an extra empty level", lateLevel),
-                    new KeyValuePair<string, BlueprintArchetype>("a member's name", wrongName) })
-                    check("otherwise complete row with " + malformed.Key, "withheld: identity-occupied", () =>
+                    new KeyValuePair<string, BlueprintArchetype>("no name", noName),
+                    new KeyValuePair<string, BlueprintArchetype>("another name", otherName) })
+                    check("otherwise complete row with " + malformed.Key, malformed.Value == otherName ? "offered;reused" :
+                        malformed.Value == noName ? "withheld: pair-name-missing" : "withheld: identity-occupied", () =>
                     {
                         enter(malformed.Value);
                         StackState.Lookup().Add(ToxicantPairName, malformed.Value);
@@ -470,7 +483,7 @@ namespace KmgLoaderCompatHarness
             var library = (LibraryScriptableObject)ProductStatic(Bootstrap, "Library");
             var alchemist = Asset<BlueprintCharacterClass>(AlchemistClassGuid);
             var cases = StackEvidence["cases"] as JArray ?? new JArray();
-            Expect(StackEvidence["error"] == null && (string)StackEvidence["statusAtInstall"] == "pending" && cases.Count == 47 &&
+            Expect(StackEvidence["error"] == null && (string)StackEvidence["statusAtInstall"] == "pending" && cases.Count == 48 &&
                 cases.All(row => (bool?)row["passed"] == true && (bool?)row["faultReached"] != false), "a stacking fault or conflict case failed: " +
                 string.Join(", ", cases.Where(row => (bool?)row["passed"] != true).Select(row => (string)row["case"])));
             Expect((bool?)StackEvidence["cleanBeforeRealAttempt"] == true && (int?)StackEvidence["hookRestored"] == 1, "the battery did not restore its fixture");

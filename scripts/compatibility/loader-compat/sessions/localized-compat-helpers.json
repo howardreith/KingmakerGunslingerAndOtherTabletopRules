@@ -1,6 +1,6 @@
 {
   "name": "localized-compat-helpers",
-  "description": "A controlled Call of the Wild rebuild with changed helpers under unchanged callers: each route that uses one is withheld.",
+  "description": "A controlled Call of the Wild rebuild with a changed rank check and changed helpers under unchanged callers: only the routes that use them are withheld.",
   "ownerMods": [
     "CallOfTheWild",
     "ZFavoredClass"
@@ -42,7 +42,7 @@
               "grit": "9876b3e744dd422b9c259d19861ad222",
               "crossbow": "19a5092244dcf99478dcd73c974828b1",
               "build": "equivalent",
-              "unmet": "Core.addFavoredClassBonus,FactCollection.HasFact.Postfix,SpontaneousSlot.conversion",
+              "unmet": "FactCollection.HasFact.Postfix,PrerequisiteFeatureFullRank.Check,SpontaneousSlot.conversion",
               "rewards": "UnsupportedBinary",
               "race": "Ready",
               "stack": "offered",

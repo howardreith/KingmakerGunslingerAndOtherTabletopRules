@@ -1,0 +1,194 @@
+{
+ "product": {
+  "commit": "59c8d492c8e010e2808e30cb65a3e672248587e6",
+  "dllSha256": "b2615caf225dc464b2d255aaabe7a14b421a3dcccf2c9d1bc0e9118f5e0bbda9"
+ },
+ "runtime": "desktop .NET Framework, outside the game",
+ "probes": [
+  {
+   "probe": "contract",
+   "files": "original / original",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "all met, digests of record",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 0.8
+  },
+  {
+   "probe": "contract",
+   "files": "rebuilt / rebuilt",
+   "favoredClassSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9",
+   "callOfTheWildSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7",
+   "expected": "all met",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 0.8
+  },
+  {
+   "probe": "contract",
+   "files": "original / rebuilt",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7",
+   "expected": "all met",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 0.8
+  },
+  {
+   "probe": "contract",
+   "files": "rebuilt / original",
+   "favoredClassSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "all met",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 0.8
+  },
+  {
+   "probe": "contract",
+   "files": "race check reversed",
+   "favoredClassSha256": "80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "PrerequisiteRace.Check",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 0.7,
+   "unmet": [
+    "NOT MET PrerequisiteRace.Check ZFavoredClass.NewMechanics.PrerequisiteRace.Check"
+   ]
+  },
+  {
+   "probe": "contract",
+   "files": "combination rule changed",
+   "favoredClassSha256": "e7128b1fedf354fb01365005c777ef02a7c576441572573b6efee54a8f8f76c7",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "StackingArchetypes.canCombineArchetypes",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 0.7,
+   "unmet": [
+    "NOT MET StackingArchetypes.canCombineArchetypes ZFavoredClass.StackingArchetypes.canCombineArchetypes"
+   ]
+  },
+  {
+   "probe": "contract",
+   "files": "combination rule closure changed",
+   "favoredClassSha256": "ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "StackingArchetypes.canCombineArchetypes",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 0.7,
+   "unmet": [
+    "NOT MET StackingArchetypes.canCombineArchetypes ZFavoredClass.StackingArchetypes.canCombineArchetypes"
+   ]
+  },
+  {
+   "probe": "contract",
+   "files": "menu identity changed",
+   "favoredClassSha256": "f3f6333c71d166bb37498eb73d4b15cb455e2aec81821ffff89498a6841c2e4b",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "Core.load",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 0.7,
+   "unmet": [
+    "NOT MET Core.load ZFavoredClass.Core.load"
+   ]
+  },
+  {
+   "probe": "contract",
+   "files": "internal name changed",
+   "favoredClassSha256": "b142474466135d41cd4ecd76c18ad4706f2fd09aa62bf68e643e364b01e6d51d",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "Core.load",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 0.7,
+   "unmet": [
+    "NOT MET Core.load ZFavoredClass.Core.load"
+   ]
+  },
+  {
+   "probe": "contract",
+   "files": "reward builder, slot helper, Rage check changed",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "0881dd24225e34de2dfd705497f32e65957a7e93f2c8fe7ed702489b91e4ca62",
+   "expected": "Core.addFavoredClassBonus,SpontaneousSlot.conversion,FactCollection.HasFact.Postfix",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 0.7,
+   "unmet": [
+    "NOT MET Core.addFavoredClassBonus CallOfTheWild.Helpers.MergeIds",
+    "NOT MET SpontaneousSlot.conversion CallOfTheWild.SpellManipulationMechanics.AbilityConvertSpell.canBeUsedOn",
+    "NOT MET FactCollection.HasFact.Postfix CallOfTheWild.NewMechanics.FactCollection__HasFact__Patch.Postfix"
+   ]
+  },
+  {
+   "probe": "contract",
+   "files": "rank check, slot helper, Rage check changed",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "bad2aaeb7e165816cef688bb1d93d2ff8ee32aa3c9990b92c340720ce67494f4",
+   "expected": "FactCollection.HasFact.Postfix,PrerequisiteFeatureFullRank.Check,SpontaneousSlot.conversion",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 0.7,
+   "unmet": [
+    "NOT MET PrerequisiteFeatureFullRank.Check CallOfTheWild.NewMechanics.PrerequisiteFeatureFullRank.Check",
+    "NOT MET SpontaneousSlot.conversion CallOfTheWild.SpellManipulationMechanics.AbilityConvertSpell.canBeUsedOn",
+    "NOT MET FactCollection.HasFact.Postfix CallOfTheWild.NewMechanics.FactCollection__HasFact__Patch.Postfix"
+   ]
+  },
+  {
+   "probe": "action bar installer",
+   "files": "original",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "one repair, 79 assertions",
+   "exit": 0,
+   "last line": "Native-contract adapter assertions: PASS=79;FAIL=0;saveLoad=NOT_RUN",
+   "seconds": 1.6
+  },
+  {
+   "probe": "action bar installer",
+   "files": "rebuilt",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7",
+   "expected": "one repair",
+   "exit": 0,
+   "last line": "Native-contract adapter assertions: PASS=79;FAIL=0;saveLoad=NOT_RUN",
+   "seconds": 1.5
+  },
+  {
+   "probe": "action bar installer",
+   "files": "already corrected",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122",
+   "expected": "already-correct",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=3;FAIL=0",
+   "seconds": 0.9
+  },
+  {
+   "probe": "action bar installer",
+   "files": "faulty method altered",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "ede1ebfdf98438ba94bcb15ba242df4ad4f63c20a7d552fa281918ba8c5ea9f4",
+   "expected": "unverified-prefix",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=3;FAIL=0",
+   "seconds": 1.0
+  },
+  {
+   "probe": "action bar installer",
+   "files": "helper altered",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "0881dd24225e34de2dfd705497f32e65957a7e93f2c8fe7ed702489b91e4ca62",
+   "expected": "unverified",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=3;FAIL=0",
+   "seconds": 1.0
+  }
+ ]
+}

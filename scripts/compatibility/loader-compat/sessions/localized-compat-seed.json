@@ -1,6 +1,6 @@
 {
   "name": "localized-compat-seed",
-  "description": "A controlled Favored Class rebuild with another menu identity: only the rewards are withheld.",
+  "description": "A controlled Favored Class rebuild with another menu identity, which Call of the Wild rejects, so Favored Class stops halfway through its loading: rewards, Mostly Human access and the combined archetype are withheld.",
   "ownerMods": [
     "CallOfTheWild",
     "ZFavoredClass"
@@ -17,13 +17,13 @@
       "expectLog": {
         "present": [
           "[blueprints][initialize.complete]",
-          "[gun-chemist][stacking.ready]",
           "[cotw-actionbar][installed]"
         ],
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[cotw-actionbar][contract.refused]"
+          "[cotw-actionbar][contract.refused]",
+          "[gun-chemist][stacking.ready]"
         ]
       },
       "harness": {
@@ -44,8 +44,8 @@
               "build": "equivalent",
               "unmet": "Core.load",
               "rewards": "UnsupportedBinary",
-              "race": "Ready",
-              "stack": "offered",
+              "race": "IncompleteInitialization",
+              "stack": "withheld",
               "urban": "Supported",
               "slot": "repaired"
             },

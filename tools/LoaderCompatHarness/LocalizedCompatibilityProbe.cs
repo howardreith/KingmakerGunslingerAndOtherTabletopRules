@@ -7,10 +7,14 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Designers.EventConditionActionSystem.Actions;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
 using Kingmaker.UI.UnitSettings;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.ActivatableAbilities;
+using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -196,6 +200,102 @@ namespace KmgLoaderCompatHarness
             Record["gains"] = new JObject { ["grit"] = gritGain, ["initiative"] = initiativeGain, ["gritMaximum"] = gritWith };
             Expect(gritGain == (active ? 1 : 0) && initiativeGain == (active ? 1 : 0), "gains " + Record["gains"].ToString(Newtonsoft.Json.Formatting.None) + " although active=" + active);
             Expect(((string)Record["integration"]).Contains("Published") == active, "integration " + Record["integration"]);
+        }
+
+        private const string BarbarianRage = "df6a2cce8e3a9bd4592fb1968b83f730", BarbarianRageRounds = "24353fcf8096ea54684a72bf58dedbc9";
+
+        /// <summary>
+        /// The powers that the finished Rage gives to whoever knows them, on an ordinary barbarian and on an Urban Barbarian:
+        /// each must start with the real Rage toggle, change the same numbers by the same amount, and go when Rage ends.
+        /// </summary>
+        private IEnumerator<object> LocalizedRagePowers()
+        {
+            Game.Instance.IsPaused = true;
+            object set = ProductStatic(Bootstrap, "UrbanBarbarian");
+            var barbarian = (BlueprintCharacterClass)Member(set, "BarbarianClass");
+            var urban = (BlueprintArchetype)Member(set, "Archetype");
+            BlueprintBuff[] rages = { (BlueprintBuff)Member(set, "NativeRageBuff"), (BlueprintBuff)Member(set, "RageBuff") };
+            var units = new UnitEntityData[2];
+            for (int i = 0; i < 2; i++)
+            {
+                units[i] = StarterCompanion(Near(2f + 2f * i, 0f));
+                units[i].IsBrainActive = false;
+                Level(units[i], barbarian, i == 0 ? null : urban, 4);
+            }
+            yield return null;
+
+            var list = new JArray();
+            Record["powers"] = list;
+            int working = 0;
+            var steps = ((BlueprintComponent[])Member(rages[0], "ComponentsArray")).Single(value => value.GetType().Name == "AddFactContextActions");
+            foreach (object step in (Array)Member(Member(steps, "Activated"), "Actions"))
+            {
+                if (step.GetType().Name != "Conditional") continue;
+                object[] conditions = ((Array)Member(Member(step, "ConditionsChecker"), "Conditions")).Cast<object>().ToArray();
+                object[] known = conditions.Where(value => value.GetType().Name == "ContextConditionCasterHasFact").ToArray();
+                if (known.Length != 1 || (bool)Member(known[0], "Not")) continue;
+                var power = Member(known[0], "Fact") as BlueprintFeature;
+                BlueprintBuff[] given = ((Array)Member(Member(step, "IfTrue"), "Actions")).Cast<object>()
+                    .Where(value => value.GetType().Name == "ContextActionApplyBuff").Select(value => (BlueprintBuff)Member(value, "Buff")).ToArray();
+                if (power == null || given.Length != 1) continue;
+                var row = new JObject { ["power"] = power.name, ["buff"] = given[0].name };
+                list.Add(row);
+                var changes = new string[2];
+                bool good = true;
+                for (int i = 0; i < 2; i++)
+                {
+                    UnitEntityData unit = units[i];
+                    JObject without = Rage(unit, rages[i], given[0]);
+                    var fact = unit.Descriptor.AddFact(power);
+                    JObject with = Rage(unit, rages[i], given[0]);
+                    if (fact != null) unit.Descriptor.RemoveFact(fact);
+                    var before = (JObject)without["stats"]; var after = (JObject)with["stats"];
+                    changes[i] = string.Join(",", before.Properties().Where(value => (int)value.Value != (int)after[value.Name])
+                        .Select(value => value.Name + ((int)after[value.Name] - (int)value.Value).ToString("+0;-0")).ToArray());
+                    row[i == 0 ? "ordinaryRage" : "controlledRage"] = new JObject { ["learned"] = fact != null, ["changes"] = changes[i],
+                        ["rage"] = with["rage"], ["during"] = with["during"], ["after"] = with["after"], ["withoutPower"] = without["during"] };
+                    good &= fact != null && (bool)with["rage"] && (bool)with["during"] && !(bool)with["after"] && !(bool)without["during"];
+                }
+                bool same = changes[0] == changes[1];
+                row["same"] = good && same;
+                Expect(good && same, "a rage power under Controlled Rage: " + row.ToString(Newtonsoft.Json.Formatting.None));
+                if (good && same && changes[0].Length > 0) working++;
+                yield return null;
+            }
+            Record["powersThatChangeANumber"] = working;
+            Expect(list.Count > 0 && working > 0, "powers compared " + list.Count + ", with a changed number " + working);
+        }
+
+        /// <summary>One use of the real Rage toggle: what the unit has and measures during it, and whether the power's buff outlives it.</summary>
+        private static JObject Rage(UnitEntityData unit, BlueprintBuff rage, BlueprintBuff given)
+        {
+            var rounds = Asset<BlueprintAbilityResource>(BarbarianRageRounds);
+            unit.Descriptor.Resources.Restore(rounds);
+            Buff[] before = unit.Descriptor.Buffs.RawFacts.OfType<Buff>().ToArray();
+            ActivatableAbility toggle = unit.Descriptor.ActivatableAbilities.Enumerable.Single(value => value.Blueprint.AssetGuid == BarbarianRage);
+            // This toggle only starts in combat.
+            unit.CombatState.JoinCombat();
+            toggle.IsOn = true;
+            toggle.TryStart();
+            var row = new JObject { ["rage"] = unit.Descriptor.HasFact(rage), ["during"] = unit.Descriptor.HasFact(given), ["stats"] = Numbers(unit) };
+            toggle.IsOn = false;
+            toggle.Stop(true);
+            row["after"] = unit.Descriptor.HasFact(rage) || unit.Descriptor.HasFact(given);
+            unit.CombatState.LeaveCombat();
+            // Fatigue would keep the next Rage from starting.
+            foreach (Buff added in unit.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(value => !before.Contains(value)).ToArray()) added.Remove();
+            return row;
+        }
+
+        private static JObject Numbers(UnitEntityData unit)
+        {
+            var row = new JObject();
+            foreach (StatType type in Enum.GetValues(typeof(StatType)).Cast<StatType>().Distinct())
+            {
+                ModifiableValue value = unit.Descriptor.Stats.GetStat(type);
+                if (value != null) row[type.ToString()] = value.ModifiedValue;
+            }
+            return row;
         }
 
         /// <summary>A real sorcerer's spell in the action-bar slot that Call of the Wild's prefix answers for.</summary>
