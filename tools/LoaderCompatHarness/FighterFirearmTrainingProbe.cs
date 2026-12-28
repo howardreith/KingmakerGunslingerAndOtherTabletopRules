@@ -23,15 +23,15 @@ using UnityEngine;
 namespace KmgLoaderCompatHarness
 {
     /// <summary>
-    /// The Fighter's Weapon Training (Firearms). Levels go through the native controller, attacks through the game's own attack
-    /// rule or a player's order, and every number is compared with Weapon Training (Crossbows) put through the same steps.
+    /// The Fighter's Weapon Training (Firearms). Levels go through the native controller, and every number is compared with
+    /// Weapon Training (Crossbows) put through the same steps. Completed attacks are in FighterFirearmLegalProbe.cs.
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
         private const string FirearmTrainingGuid = "f47b94d0eb924f21a4c536e584739edf", CrossbowTrainingGuid = "9cdfc2a236ee6d349ad6d8a2170477d5",
             BowTrainingGuid = "e0401ecade57d4144978dbd714c4069f", NewGroupSelection = "b8cecf4e5e464ad41b79d5b42b76b399",
             RaiseGroupSelection = "5f3cc7b9a46b880448275763fe70c0b0", TwoHandedTrainingGuid = "88da2a5dfc505054f933bb81014e864f",
-            DuelingGloves = "c8f949c03b92f714b83edd610f3e9348", TrainingType = "KingmakerGunslinger.Feats.FighterFirearmTraining",
+            TestMusketGuid = "09641295ceea4c558400c43df2ddf1f9", DuelingGloves = "c8f949c03b92f714b83edd610f3e9348", TrainingType = "KingmakerGunslinger.Feats.FighterFirearmTraining",
             TrainedName = "KMG Firearms Fighter", ControlName = "KMG Crossbow Fighter";
 
         private static bool CotwLoaded => AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "CallOfTheWild");
@@ -41,10 +41,12 @@ namespace KmgLoaderCompatHarness
         private static int RankOf(UnitEntityData unit, string guid) =>
             unit.Descriptor.Progression.Features.GetRank(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(guid));
 
-        private static JObject TrainingRanks(UnitEntityData unit)
+        private static JObject TrainingRanks(UnitEntityData unit) => TrainingRanks(unit.Descriptor);
+
+        private static JObject TrainingRanks(UnitDescriptor unit)
         {
             // Every weapon training the character has, by the group the game itself uses.
-            return new JObject(unit.Descriptor.Progression.Features.Enumerable.Where(value => value.Blueprint.Groups.Contains(FeatureGroup.WeaponTraining))
+            return new JObject(unit.Progression.Features.Enumerable.Where(value => value.Blueprint.Groups.Contains(FeatureGroup.WeaponTraining))
                 .Select(value => new JProperty(value.Blueprint.name, value.GetRank())));
         }
 
@@ -135,9 +137,16 @@ namespace KmgLoaderCompatHarness
             Record["histories"] = histories;
             var control = new JObject();
             histories["crossbowsFirst"] = control;
-            TrainedFighter("CrossbowsFirst", Near(3f, 2f), 17, new Dictionary<int, string[]> { [5] = new[] { CrossbowTrainingGuid },
-                [9] = new[] { BowTrainingGuid, CrossbowTrainingGuid }, [13] = new[] { axes, CrossbowTrainingGuid },
+            UnitEntityData native = TrainedFighter("CrossbowsFirst", Near(3f, 2f), 8, new Dictionary<int, string[]> { [5] = new[] { CrossbowTrainingGuid } }, control);
+            control["offersAt9"] = OffersAt(native, FighterBlueprint);
+            if (CotwLoaded) control["advancedAt9"] = AdvancedTraining(native);
+            Advance(native, 9, 17, new Dictionary<int, string[]> { [9] = new[] { BowTrainingGuid, CrossbowTrainingGuid }, [13] = new[] { axes, CrossbowTrainingGuid },
                 [17] = new[] { firearms == null ? ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>(NewGroupSelection).AllFeatures.Single(value => value.name == "WeaponTrainingSpears").AssetGuid : own, CrossbowTrainingGuid } }, control);
+            if (CotwLoaded)
+            {
+                Expect(control["advancedAt9"]["choices"].Any(value => (bool)value.First["open"]) && control["advancedAt9"]["feats"].Any(value => (bool)value.First["open"]) &&
+                    control["advancedAt9"]["focusedWeapon"].Any(), "the control with Crossbows has no advanced weapon training to compare with");
+            }
             yield return null;
             var first = new JObject();
             if (firearms != null)
@@ -152,6 +161,13 @@ namespace KmgLoaderCompatHarness
                 Judge(TrainingRanks(unit).Count == 1 && RankOf(unit, own) == 1, "Firearms is not a working only group");
                 Advance(unit, 6, 8, null, first);
                 first["offersAt9"] = OffersAt(unit, FighterBlueprint);
+                if (CotwLoaded)
+                {
+                    // Every advanced choice asks for one of the game's own groups. Firearms alone opens none, through either door.
+                    first["advancedAt9"] = AdvancedTraining(unit);
+                    Judge(!first["advancedAt9"]["choices"].Any(value => (bool)value.First["open"]) && !first["advancedAt9"]["feats"].Any(value => (bool)value.First["open"]) &&
+                        !first["advancedAt9"]["focusedWeapon"].Any(), "Firearms alone opens an advanced weapon training or a Focused Weapon");
+                }
                 Judge(first["offersAt9"]["new"].All(value => (string)value != ownName) && first["offersAt9"]["raise"].Any(value => (string)value == ownName),
                     "level 9: Firearms is offered as new again, or cannot be raised");
                 Advance(unit, 9, 17, new Dictionary<int, string[]> { [9] = new[] { BowTrainingGuid, own }, [13] = new[] { CrossbowTrainingGuid, own }, [17] = new[] { axes, own } }, first);
@@ -164,6 +180,10 @@ namespace KmgLoaderCompatHarness
                 Judge(RankHistory(control, "WeaponTrainingCrossbows").SequenceEqual(RankHistory(first, ownName)) && RankOf(unit, own) == 4, "Firearms does not advance as Crossbows does");
                 Judge(string.Join("", RankHistory(late, ownName)) == "00000000111122223" && RankOf(second, CrossbowTrainingGuid) == 2, "a late Firearms group: ranks " + histories["ranks"]["late"]);
                 Judge(TrainingRanks(unit).Count == 4 && TrainingRanks(second).Count == 4, "a missing or an extra group at level 17");
+                // Training is no permission and no proficiency, for a pure Fighter who still has rank 4 of it.
+                bool mayFire = MayFireNow(unit), proficient = unit.Descriptor.HasFact((BlueprintFeature)ProductStatic(Bootstrap, "FirearmProficiency"));
+                Record["pureFighter"] = new JObject { ["rank"] = RankOf(unit, own), ["mayFire"] = mayFire, ["proficient"] = proficient };
+                Judge(RankOf(unit, own) == 4 && !mayFire && !proficient, "training gave a pure Fighter permission or proficiency");
                 // The bonus is the rank, on a legally built character.
                 var legal = new JObject();
                 Record["legalBonuses"] = legal;
@@ -177,11 +197,6 @@ namespace KmgLoaderCompatHarness
                     legal[actor.Blueprint.name + rank] = new JObject { ["with"] = with, ["without"] = without };
                     Judge(Gain(without, with, weapons[0].name, rank) && Same(without, with, weapons[1].name), "rank " + rank + " does not give +" + rank + "/+" + rank);
                 }
-                // Training is no permission and no proficiency.
-                bool mayFire = (bool)Product("KingmakerGunslinger.Firing.FirearmUseEligibility").GetMethod("HasFiringAuthority", Any).Invoke(null, new object[] { unit.Descriptor });
-                legal["pureFighterMayFire"] = mayFire;
-                legal["firearmProficiency"] = unit.Descriptor.HasFact((BlueprintFeature)ProductStatic(Bootstrap, "FirearmProficiency"));
-                Judge(!mayFire && !(bool)legal["firearmProficiency"], "training gave a pure Fighter permission or proficiency");
             }
 
             // An archetype that gives weapon training up is offered neither group.
@@ -229,7 +244,11 @@ namespace KmgLoaderCompatHarness
             var bows = new[] { light, heavy };
             var weapons = guns.Concat(bows).Concat(new[] { nodachi }).ToArray();
 
-            // One weapon of every type in the game: the group is exactly the marked ranged pistols, muskets and blunderbusses.
+            // Every weapon item in the game. The group is this written list, not what a rule like the product's own would give.
+            var roster = new HashSet<string>(FirearmKindNames.SelectMany(kind => new[] { "KMG_Early" + kind + "_Item" }
+                .Concat(Enumerable.Range(1, 5).SelectMany(plus => new[] { "KMG_" + kind + "Plus" + plus + "_Item", "KMG_Reliable" + kind + "Plus" + plus + "_Item" })))
+                .Concat(new[] { "KMG_DuelistsRebuttal_Item", "KMG_TheLastWord_Item", "KMG_DeadReckoning_Item", "KMG_RiverKingsMeasure_Item", "KMG_WatchAtWorldsEnd_Item",
+                    "KMG_Roadwarden_Item", "KMG_IrovettisOvation_Item" }), StringComparer.Ordinal);
             var coverage = new JObject();
             Record["coverage"] = coverage;
             var covered = new JArray();
@@ -239,17 +258,15 @@ namespace KmgLoaderCompatHarness
             BlueprintItemWeapon club = null;
             foreach (BlueprintItemWeapon blueprint in ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Where(value => value.Type != null))
             {
-                object[] markers = blueprint.Type.ComponentsArray.Where(value => value != null && value.GetType().Name == "FirearmDefinitionComponent").Cast<object>().ToArray();
                 bool swung = (bool)standIn.Invoke(null, new object[] { blueprint });
                 if (swung && blueprint.IsTwoHanded) club = blueprint;
-                string kind = markers.Length == 1 ? Member(Member(markers[0], "Definition"), "Kind").ToString() : "none";
-                bool expected = FirearmKindNames.Contains(kind) && blueprint.IsRanged && !swung, actual = Covers(new ItemEntityWeapon(blueprint));
+                bool expected = roster.Contains(blueprint.name), actual = Covers(new ItemEntityWeapon(blueprint));
                 checkedItems++;
-                if (actual) covered.Add(kind + ":" + blueprint.name);
-                Expect(actual == expected, blueprint.name + ": covered=" + actual + " although kind=" + kind + " ranged=" + blueprint.IsRanged + " club=" + swung);
+                if (actual) covered.Add(blueprint.name);
+                Expect(actual == expected, blueprint.name + ": covered=" + actual + ", ranged=" + blueprint.IsRanged + " club=" + swung);
             }
             coverage["checked"] = checkedItems;
-            Expect(guns.All(gun => covered.Any(value => ((string)value).EndsWith(":" + gun.name))) && covered.Count > 3 && checkedItems > 500, "the coverage sweep did not reach the expansion's weapons");
+            Expect(roster.Count == 40 && covered.Count == 40 && covered.Select(value => (string)value).Distinct().Count() == 40 && checkedItems > 500, "the coverage sweep found " + covered.Count + " weapons, not the 40 of the list");
             // A broken identity: the marker missing, and two markers.
             foreach (int count in new[] { 0, 2 })
             {
@@ -297,6 +314,28 @@ namespace KmgLoaderCompatHarness
                 matrix[name] = ModifiersOf(unit, weapons);
                 judge(name, (JObject)matrix[name], pair[0], pair[1]);
             }
+
+            // The development Test Musket is a firearm for every other rule, and has neither group's rank or bonus. A battered musket has it.
+            var development = new JObject();
+            Record["testMusket"] = development;
+            BlueprintItemWeapon testMusket = ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(TestMusketGuid);
+            set(0, 0);
+            var battered = new ItemEntityWeapon(musket);
+            ProductItems.BindBattered(battered, unit);
+            var trials = new Dictionary<string, ItemEntityWeapon> { ["test"] = new ItemEntityWeapon(testMusket), ["production"] = new ItemEntityWeapon(musket), ["battered"] = battered };
+            foreach (var pair in new[] { new[] { 0, 0 }, new[] { 3, 0 }, new[] { 0, 3 }, new[] { 3, 3 } })
+            {
+                set(pair[0], pair[1]);
+                var row = new JObject();
+                development[pair[0] + "/" + pair[1]] = row;
+                foreach (var trial in trials) row[trial.Key] = Modifiers(unit, trial.Value);
+                JObject none = (JObject)development["0/0"];
+                Expect(JToken.DeepEquals(none["test"], row["test"]) && (int)row["test"]["trainingRank"] == 0, "the Test Musket at ranks " + pair[0] + "/" + pair[1] + ": " + row["test"]);
+                foreach (string key in new[] { "production", "battered" })
+                    Expect(Gain(none, row, key, pair[0]) && (int)row[key]["trainingRank"] == pair[0], "the " + key + " musket at ranks " + pair[0] + "/" + pair[1] + ": " + row[key]);
+            }
+            Expect(testMusket.IsRanged && (bool)Product("KingmakerGunslinger.Feats.FirearmCrossbowFeatIsolation").GetMethod("IsFirearm", Any).Invoke(null, new object[] { trials["test"] }),
+                "the Test Musket is no firearm any more");
 
             // Gloves of Dueling: the same steps for both groups, which must agree at every one of them.
             var gloves = new JObject();
@@ -377,220 +416,6 @@ namespace KmgLoaderCompatHarness
             // The next step of this launch must not meet these units without their blueprints.
             RemoveSpawned();
             yield return null;
-        }
-
-        /// <summary>Weapon damage lines of the watched shooter: kind, and each packet's dice and flat bonus.</summary>
-        private JArray DamageShape() => new JArray(repairWatch.Damage.Select(value => value["kind"] + "|" +
-            string.Join(",", value["packets"].Select(packet => ((string)packet).Split('=')[0]).ToArray())));
-
-        private static int FirstBonus(JToken shape) => int.Parse(((string)shape).Split('|')[1].Split(',')[0].Split('+').Last());
-
-        private IEnumerator<object> FighterFirearmAttacks()
-        {
-            Game.Instance.IsPaused = true;
-            Record["clearanceMeters"] = FindProjectileLane(out Vector3 from, out Vector3 to);
-            var firearms = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(FirearmTrainingGuid);
-            var gunslinger = Blueprint<BlueprintCharacterClass>("class");
-            // A legal Fighter 5 who chose Firearms, then one Gunslinger level for the grit that permits firing.
-            var build = new JObject();
-            Record["build"] = build;
-            UnitEntityData shooter = TrainedFighter("LegalShooter", from, 5, new Dictionary<int, string[]> { [5] = new[] { FirearmTrainingGuid } }, build);
-            MethodInfo authority = Product("KingmakerGunslinger.Firing.FirearmUseEligibility").GetMethod("HasFiringAuthority", Any);
-            build["mayFireBefore"] = (bool)authority.Invoke(null, new object[] { shooter.Descriptor });
-            var multiclass = new JObject();
-            build["gunslinger1"] = multiclass;
-            LevelWith(shooter, gunslinger, 1, new Pick[0], multiclass, true, null, false, CotwLoaded);
-            build["mayFireAfter"] = (bool)authority.Invoke(null, new object[] { shooter.Descriptor });
-            Expect(!(bool)build["mayFireBefore"] && (bool)build["mayFireAfter"] && RankOf(shooter, FirearmTrainingGuid) == 1, "the legal shooter was not built as planned");
-            shooter.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
-            observer.Shooters.Add(shooter);
-
-            // First a player's full attack with a loaded pistol in each hand, by a second character built in the same way.
-            var full = new JObject();
-            Record["dualPistols"] = full;
-            UnitEntityData second = TrainedFighter("LegalDualShooter", from, 5, new Dictionary<int, string[]> { [5] = new[] { FirearmTrainingGuid } }, new JObject());
-            LevelWith(second, gunslinger, 1, new Pick[0], new JObject(), true, null, false, CotwLoaded);
-            second.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 100);
-            UnitEntityData enemy = SpawnHostile(second, to);
-            enemy.IsBrainActive = false;
-            enemy.Descriptor.State.AddCondition(UnitCondition.CantMove);
-            enemy.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
-            observer.Shooters.Add(second);
-            ItemEntityWeapon mainHand = Equip(second, Firearm("Pistol")), offHand = new ItemEntityWeapon(Firearm("Pistol"));
-            second.Body.SecondaryHand.InsertItem(offHand);
-            second.View.HandsEquipment.UpdateAll();
-            second.View.HandsEquipment.ForceSwitch(true);
-            SetRounds(mainHand, true);
-            SetRounds(offHand, true);
-            WatchRepairs(second);
-            Game.Instance.IsPaused = false;
-            yield return GameSeconds(0.5);
-            Fight(second, enemy);
-            yield return GameSeconds(0.5);
-            int shotsBefore = observer.Shots.Count;
-            Type orders = Product("KingmakerGunslinger.Firing.NativeFirearmAttackOrder");
-            var command = (UnitCommand)orders.GetMethod("CreateAttack", Any).Invoke(null, new object[] { second, enemy });
-            if (command == null) throw new InvalidOperationException("the player's attack order was refused");
-            object invocation = orders.GetMethod("BeginInput", Any).Invoke(null, null);
-            orders.GetMethod("Submit", Any).Invoke(null, new object[] { second.Commands, command, invocation });
-            orders.GetMethod("CompleteInput", Any).Invoke(null, new[] { invocation });
-            orders.GetMethod("EndInput", Any).Invoke(null, new[] { invocation });
-            var sources = Kingmaker.RuleSystem.Rulebook.Trigger(new Kingmaker.RuleSystem.Rules.RuleCalculateAttackBonusWithoutTarget(second, mainHand, 0));
-            full["mainHandAttackBonusSources"] = new JArray(sources.BonusSources.Select(b => (b.Source == null ? "?" : b.Source.Name) + ":" + b.Bonus));
-            double ordered = Now();
-            yield return Until("the player's full attack", () => command.IsFinished || Now() > ordered + 12d, 60);
-            yield return GameSeconds(1);
-            full["commandResult"] = command.Result.ToString();
-            full["attackRolls"] = new JArray(observer.Shots.Skip(shotsBefore).Select(shot => new JObject { ["hand"] = Hand(second, shot.Key.Weapon),
-                ["attackBonus"] = shot.Key.AttackBonus, ["natural"] = shot.Key.Roll.ToString(), ["result"] = shot.Key.Result.ToString() }));
-            ReleaseWitness(second, enemy);
-            full["damage"] = DamageShape();
-            Expect(full["mainHandAttackBonusSources"].Count(value => (string)value == "Weapon Training (Firearms):1") == 1, "the player's attack does not name the training once");
-            Expect(full["attackRolls"].Count() >= 2 && full["attackRolls"].Select(value => (string)value["hand"]).Distinct().Count() == 2, "both pistols did not fire");
-            Game.Instance.IsPaused = true;
-
-            // One completed attack each, ordinary and critical, with and without the training.
-            Record["isolated"] = IsolateAttackWitnesses(shooter);
-            UnitEntityData target = Dummy(shooter, Vector3.Lerp(from, to, 0.5f));
-            Game.Instance.IsPaused = false;
-            yield return GameSeconds(0.5);
-            Pin(target, false);
-            var attacks = new JObject();
-            Record["attacks"] = attacks;
-            BlueprintItemWeapon magical = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Where(value => value.Type != null && value.IsRanged && value.Enchantments != null &&
-                value.Enchantments.Count > Firearm("Pistol").Enchantments.Count && Covers(new ItemEntityWeapon(value))).OrderBy(value => value.AssetGuid, StringComparer.Ordinal).First();
-            foreach (BlueprintItemWeapon blueprint in new[] { Firearm("Pistol"), Firearm("Musket"), Firearm("Blunderbuss"), magical, PlainWeapon(WeaponCategory.LightCrossbow) })
-            {
-                bool gun = Covers(new ItemEntityWeapon(blueprint));
-                foreach (int natural in new[] { 15, 20 })
-                {
-                    var row = new JObject { ["natural"] = natural };
-                    attacks[blueprint.name + "@" + natural] = row;
-                    foreach (bool trained in new[] { false, true })
-                    {
-                        Game.Instance.IsPaused = true;
-                        Feature fact = shooter.Descriptor.Progression.Features.GetFact(firearms) as Feature;
-                        if (!trained) Untrain(shooter, FirearmTrainingGuid);
-                        if (trained && fact == null) AddFeat(shooter, FirearmTrainingGuid);
-                        ItemEntityWeapon weapon = Equip(shooter, blueprint);
-                        WatchRepairs(shooter);
-                        shooter.Stats.AdditionalAttackBonus.BaseValue = 60;
-                        RuleAttackWithWeapon attack = Attack(shooter, target, weapon, natural, gun, null);
-                        shooter.Stats.AdditionalAttackBonus.BaseValue = 0;
-                        Game.Instance.IsPaused = false;
-                        double asked = Now();
-                        yield return Until("the shot to land", () => repairWatch.Damage.Count != 0 || Now() > asked + 6, 30);
-                        yield return GameSeconds(0.3);
-                        row[trained ? "trained" : "untrained"] = new JObject { ["bonus"] = attack.AttackRoll.AttackBonus, ["hit"] = attack.AttackRoll.IsHit,
-                            ["critical"] = attack.AttackRoll.IsCriticalConfirmed, ["damage"] = DamageShape() };
-                    }
-                    JToken a = row["untrained"], b = row["trained"];
-                    int expected = gun ? 1 : 0;
-                    Expect((bool)a["hit"] && (bool)b["hit"] && (bool)a["critical"] == (natural == 20) && (bool)b["critical"] == (natural == 20) &&
-                        a["damage"].Count() == 1 && b["damage"].Count() == 1 && (int)b["bonus"] == (int)a["bonus"] + expected &&
-                        FirstBonus(b["damage"][0]) == FirstBonus(a["damage"][0]) + expected, blueprint.name + " at natural " + natural + ": " + row.ToString(Newtonsoft.Json.Formatting.None));
-                }
-            }
-            RemoveWitness(target);
-
-            // A scatter volley: each creature is one attack with the bonus once.
-            var volley = new JObject();
-            Record["scatter"] = volley;
-            Vector3 ahead = shooter.Position + shooter.OrientationDirection * 3f, side = Vector3.Cross(shooter.OrientationDirection, Vector3.up).normalized;
-            Game.Instance.IsPaused = true;
-            UnitEntityData left = Dummy(shooter, ahead + side * 0.8f), right = Dummy(shooter, ahead - side * 0.8f);
-            Game.Instance.IsPaused = false;
-            yield return GameSeconds(0.5);
-            Pin(left, false);
-            Pin(right, false);
-            Type scatter = Product("KingmakerGunslinger.Scatter.ScatterShotRuntime");
-            foreach (bool trained in new[] { false, true })
-            {
-                Game.Instance.IsPaused = true;
-                Untrain(shooter, FirearmTrainingGuid);
-                if (trained) AddFeat(shooter, FirearmTrainingGuid);
-                LoadRound(Equip(shooter, Firearm("Blunderbuss")));
-                WatchRepairs(shooter);
-                var each = new JArray();
-                string error = null;
-                shooter.Stats.AdditionalAttackBonus.BaseValue = 60;
-                Game.Instance.IsPaused = false;
-                try
-                {
-                    scatter.GetMethods(Any).Single(method => method.Name == "Execute" && method.GetParameters()[1].ParameterType == typeof(UnitEntityData))
-                        .Invoke(null, new object[] { shooter, left, (Action<RuleAttackWithWeapon>)(attack =>
-                        {
-                            UnityEngine.Random.InitState(SeedD20(15));
-                            Kingmaker.RuleSystem.Rulebook.Trigger(attack);
-                            each.Add(new JObject { ["target"] = attack.Target.UniqueId, ["bonus"] = attack.AttackRoll.AttackBonus, ["hit"] = attack.AttackRoll.IsHit });
-                        }), new[] { 15, 15 } });
-                }
-                catch (TargetInvocationException exception) { error = (exception.InnerException ?? exception).Message; }
-                shooter.Stats.AdditionalAttackBonus.BaseValue = 0;
-                yield return GameSeconds(1.5);
-                volley[trained ? "trained" : "untrained"] = new JObject { ["error"] = error, ["attacks"] = each, ["damage"] = DamageShape() };
-            }
-            {
-                JToken a = volley["untrained"], b = volley["trained"];
-                bool same = (string)a["error"] == null && (string)b["error"] == null && a["attacks"].Count() == 2 && b["attacks"].Count() == 2 && a["damage"].Count() == 2 && b["damage"].Count() == 2;
-                Expect(same && Enumerable.Range(0, 2).All(i => (int)b["attacks"][i]["bonus"] == (int)a["attacks"][i]["bonus"] + 1 &&
-                    FirstBonus(b["damage"][i]) == FirstBonus(a["damage"][i]) + 1), "scatter volley: " + volley.ToString(Newtonsoft.Json.Formatting.None));
-            }
-            RemoveWitness(left);
-            RemoveWitness(right);
-
-            // An infused shot: the ordnance packets keep their own numbers. The Gun Chemist may fire with no ordnance left.
-            Game.Instance.IsPaused = true;
-            var infused = new JObject();
-            Record["infused"] = infused;
-            UnitEntityData chemist = CartridgeChemist(18, out ItemEntityWeapon pistol, out ItemEntityWeapon _);
-            var resource = (BlueprintAbilityResource)Member(ProductStatic(GunChemistRuntimeType, "Blueprints"), "Resource");
-            using (var ammo = new AmmunitionScope())
-            {
-                ammo.Exactly(10, 10, 0);
-                // The first shooter is needed again below.
-                IsolateAttackWitnesses(chemist, shooter);
-                UnitEntityData foe = Dummy(chemist, chemist.Position + chemist.OrientationDirection * 5f);
-                Game.Instance.IsPaused = false;
-                yield return GameSeconds(0.5);
-                Pin(foe, true);
-                foreach (bool trained in new[] { false, true })
-                {
-                    Game.Instance.IsPaused = true;
-                    if (trained)
-                    {
-                        // One infused shot a round: the second needs the next one.
-                        Game.Instance.IsPaused = false;
-                        yield return GameSeconds(6.5);
-                        Game.Instance.IsPaused = true;
-                        AddFeat(chemist, FirearmTrainingGuid);
-                    }
-                    PrepareLoad(chemist, pistol, resource, Toggle(chemist), true);
-                    WatchRepairs(chemist);
-                    RuleAttackWithWeapon attack = CorrelationRoll(chemist, foe, pistol, 15);
-                    Game.Instance.IsPaused = false;
-                    yield return GameSeconds(2);
-                    infused[trained ? "trained" : "untrained"] = new JObject { ["bonus"] = attack.AttackRoll.AttackBonus, ["damage"] = DamageShape() };
-                }
-                chemist.Descriptor.Resources.Spend(resource, chemist.Descriptor.Resources.GetResourceAmount(resource));
-                infused["ordnanceLeft"] = chemist.Descriptor.Resources.GetResourceAmount(resource);
-                infused["mayFireWithoutOrdnance"] = (bool)authority.Invoke(null, new object[] { chemist.Descriptor });
-                RemoveWitness(foe);
-            }
-            {
-                JArray a = (JArray)infused["untrained"]["damage"], b = (JArray)infused["trained"]["damage"];
-                int changed = Enumerable.Range(0, Math.Min(a.Count, b.Count)).Count(i => (string)a[i] != (string)b[i]);
-                int packets = a.Sum(value => ((string)value).Split('|')[1].Split(',').Length);
-                Expect(a.Count == b.Count && packets > 1 && changed == 1 && (int)infused["trained"]["bonus"] == (int)infused["untrained"]["bonus"] + 1,
-                    "infused shot: " + infused.ToString(Newtonsoft.Json.Formatting.None));
-                for (int i = 0; i < Math.Min(a.Count, b.Count); i++)
-                {
-                    if ((string)a[i] == (string)b[i]) continue;
-                    string[] old = ((string)a[i]).Split('|')[1].Split(','), now = ((string)b[i]).Split('|')[1].Split(',');
-                    Expect(old.Length == now.Length && FirstBonus(b[i]) == FirstBonus(a[i]) + 1 && old.Skip(1).SequenceEqual(now.Skip(1)), "the training reached another packet: " + a[i] + " -> " + b[i]);
-                }
-                Expect((int)infused["ordnanceLeft"] == 0 && (bool)infused["mayFireWithoutOrdnance"], "a Gun Chemist without ordnance lost the permission to fire");
-            }
         }
 
         // ---- saved characters ----

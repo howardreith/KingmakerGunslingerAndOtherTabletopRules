@@ -7,6 +7,7 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Selection;
 using Kingmaker.Blueprints.Facts;
+using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.Enums;
 using Kingmaker.Items;
 using Kingmaker.PubSubSystem;
@@ -138,8 +139,15 @@ namespace KingmakerGunslinger.Feats
         {
             FirearmKind kind;
             bool marked = NativeFirearmFeatIntegration.TryWeaponKind(weapon, out kind);
-            return marked && FirearmWeaponGroupPolicy.Covers(true, kind, weapon.Blueprint.IsRanged,
+            return marked && FirearmWeaponGroupPolicy.Covers(true, IsDevelopmentItem(weapon.Blueprint), kind, weapon.Blueprint.IsRanged,
                 FirearmCrossbowFeatIsolation.IsMeleeStandIn(weapon.Blueprint));
+        }
+
+        /// <summary>The one registered firearm that is only a diagnostic, by its item and by its weapon type.</summary>
+        private static bool IsDevelopmentItem(BlueprintItemWeapon blueprint)
+        {
+            return ReferenceEquals(blueprint, BlueprintBootstrap.TestMusketItem) ||
+                blueprint.Type != null && ReferenceEquals(blueprint.Type, BlueprintBootstrap.TestMusketWeaponType);
         }
 
         /// <summary>The training rank for any firearm, for the game's own query and for Call of the Wild's additions to it.</summary>

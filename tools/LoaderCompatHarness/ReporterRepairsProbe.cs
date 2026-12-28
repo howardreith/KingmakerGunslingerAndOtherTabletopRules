@@ -761,7 +761,8 @@ namespace KmgLoaderCompatHarness
             JObject pistolFocus = with(PistolFocusParam(), ranged);
             focus["pistol"] = pistolFocus;
             Judge((int)pistolFocus[pistol.name]["attack"] == (int)plain[pistol.name]["attack"] + 1, "Weapon Focus (pistol) is not exactly +1");
-            Judge(Same(plain, pistolFocus, light.name) && Same(plain, pistolFocus, heavy.name), "Weapon Focus (pistol) reaches a crossbow");
+            foreach (BlueprintItemWeapon other in new[] { musket, blunderbuss, light, heavy })
+                Judge(Same(plain, pistolFocus, other.name), "Weapon Focus (pistol) reaches " + other.name);
 
             // Call of the Wild's own category rules, each from the same Weapon Focus (Light Crossbow) state.
             Assembly cotw = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "CallOfTheWild");

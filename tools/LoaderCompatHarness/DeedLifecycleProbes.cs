@@ -539,7 +539,9 @@ namespace KmgLoaderCompatHarness
                     case "reporterModifiers": routine = ReporterModifiers(); break;
                     case "fighterFirearmLevels": routine = FighterFirearmLevels(); break;
                     case "fighterFirearmBonuses": routine = FighterFirearmBonuses(); break;
-                    case "fighterFirearmAttacks": routine = FighterFirearmAttacks(); break;
+                    case "fighterFirearmShots": routine = FighterFirearmShots(); break;
+                    case "fighterFirearmOrdnance": routine = FighterFirearmOrdnance(); break;
+                    case "fighterFirearmGloves": routine = FighterFirearmGloves(); break;
                     case "fighterFirearmSaveSetup": routine = FighterFirearmSaveSetup(); break;
                     case "fighterFirearmSaveCheck": routine = FighterFirearmSaveCheck(); break;
                     case "reporterPresentation": routine = ReporterPresentation(); break;

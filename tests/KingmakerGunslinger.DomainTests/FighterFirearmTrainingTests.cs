@@ -16,10 +16,11 @@ namespace KingmakerGunslinger.DomainTests
             foreach (FirearmKind kind in Enum.GetValues(typeof(FirearmKind)))
             {
                 bool supported = kind == FirearmKind.Pistol || kind == FirearmKind.Musket || kind == FirearmKind.Blunderbuss;
-                Assertions.Equal(supported, FirearmWeaponGroupPolicy.Covers(true, kind, true, false), kind + " fired");
-                Assertions.False(FirearmWeaponGroupPolicy.Covers(false, kind, true, false), kind + " without its exact marker");
-                Assertions.False(FirearmWeaponGroupPolicy.Covers(true, kind, false, false), kind + " that is no ranged weapon");
-                Assertions.False(FirearmWeaponGroupPolicy.Covers(true, kind, true, true), kind + " swung as a club");
+                Assertions.Equal(supported, FirearmWeaponGroupPolicy.Covers(true, false, kind, true, false), kind + " fired");
+                Assertions.False(FirearmWeaponGroupPolicy.Covers(false, false, kind, true, false), kind + " without its exact marker");
+                Assertions.False(FirearmWeaponGroupPolicy.Covers(true, true, kind, true, false), kind + " of the development Test Musket");
+                Assertions.False(FirearmWeaponGroupPolicy.Covers(true, false, kind, false, false), kind + " that is no ranged weapon");
+                Assertions.False(FirearmWeaponGroupPolicy.Covers(true, false, kind, true, true), kind + " swung as a club");
             }
         }
 
@@ -33,7 +34,7 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(1, FirearmWeaponGroupPolicy.Rank(true, true, 5, 1, 0), "a crossbow rank found through the category");
             Assertions.Equal(0, FirearmWeaponGroupPolicy.Rank(true, true, 5, 0, 0), "crossbow training alone");
             Assertions.Equal(2, FirearmWeaponGroupPolicy.Rank(true, false, 5, 3, 2), "a club keeps two-handed training only");
-            Assertions.Equal(0, FirearmWeaponGroupPolicy.Rank(true, false, 5, 3, 0), "a club without it has none");
+            Assertions.Equal(0, FirearmWeaponGroupPolicy.Rank(true, false, 5, 3, 0), "a club without it, or the Test Musket, has none");
             Assertions.Equal(0, FirearmWeaponGroupPolicy.Rank(true, false, 0, 3, 2), "nothing is added to a club");
             // Asking twice, as two patches do, changes nothing.
             foreach (bool covered in new[] { true, false })
