@@ -23,7 +23,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[cotw-actionbar][contract.installed]",
+          "[cotw-actionbar][installed]",
           "[cotw-actionbar][contract.refused]"
         ]
       },

@@ -140,7 +140,7 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal("identity-occupied", reason, "is still another object");
         }
 
-        private const string Powers = "c52e4fdad5df5d047b7ab077a9907937>a8a733d2605c66548b652f312ea4dbf3";
+        private const string Powers = "c52e4fdad5df5d047b7ab077a9907937+caster-only+once>a8a733d2605c66548b652f312ea4dbf3";
 
         private static UrbanRageGraph Rage()
         {
@@ -160,7 +160,7 @@ namespace KingmakerGunslinger.DomainTests
                     "c6271b3183c48d54b8defd272bea0665", "3858dd3e9a94f0b41abdc58387d68ccf" },
                 Routes = new[] { "30e6b21b6baa49669b33adf46806fdfa", "0ffae7df4361457794a5b382ef7ce32c",
                     "11f9497d3a414ee1b4af910e1c285952", "fbc46d182c1e4e44befd24799c87b96e" },
-                SameActions = true, NativeDescriptor = 0x40, UrbanDescriptor = 0x40 };
+                SameActions = true, NativeDescriptor = 0x4000000000L, UrbanDescriptor = 0x4000000000L };
         }
 
         internal static void RageIsJudgedByItsFinishedGraph()
@@ -181,7 +181,10 @@ namespace KingmakerGunslinger.DomainTests
             refuse("cotw-rage-routes", graph => graph.Routes[1] = graph.Routes[0]);
             refuse("cotw-rage-routes", graph => graph.Routes[2] += "-replaced");
             refuse("cotw-rage-routing", graph => graph.RoutingProblem = "not-installed");
-            refuse("native-rage-action", graph => graph.NativePowers[0] = "4b3fb3c9473a00f4fa526f4bd3fc8b7a>a8a733d2605c66548b652f312ea4dbf3");
+            refuse("native-rage-action", graph => graph.NativePowers[0] = "4b3fb3c9473a00f4fa526f4bd3fc8b7a+caster-only+once>a8a733d2605c66548b652f312ea4dbf3");
+            // Without these two an ally who shares the rage would gain the power, or each round would give it again.
+            refuse("native-rage-action=" + Powers, graph => graph.NativePowers[0] = Powers.Replace("+caster-only", string.Empty));
+            refuse("native-rage-action=" + Powers, graph => graph.NativePowers[0] = Powers.Replace("+once", string.Empty));
             refuse("native-rage-action", graph => graph.NativePowers = graph.NativePowers.Concat(new[] { Powers }).ToArray());
             refuse("native-rage-action=order", graph => Array.Reverse(graph.NativePowers));
             refuse("native-rage-action", graph => graph.NativeEndings = graph.NativeEndings.Take(3).ToArray());

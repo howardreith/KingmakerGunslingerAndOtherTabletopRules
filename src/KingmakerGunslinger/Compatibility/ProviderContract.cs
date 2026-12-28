@@ -31,6 +31,7 @@ namespace KingmakerGunslinger.Compatibility
         internal const string StackHook = "StackingArchetypes.AddArchetype.Postfix";
         internal const string SlotConversion = "SpontaneousSlot.conversion";
         internal const string RageRouting = "FactCollection.HasFact.Postfix";
+        internal const string RageEnding = "ContextActionRemoveBuffFromCaster.RunAction";
 
         private const BindingFlags Declared = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public |
             BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
@@ -219,7 +220,9 @@ namespace KingmakerGunslinger.Compatibility
             new Entry(SlotConversion, "CallOfTheWild.SpellManipulationMechanics.ActionBarGroupSlot__SetToggleAdditionalSpells__Patch", "getMetamagicDataForSpecifiedCost",
                 "c3656e6e4bbee59028611f248e1b1d8c8144f06c77878caafb7f9cd4f1db3b7c"),
             new Entry(RageRouting, "CallOfTheWild.NewMechanics.FactCollection__HasFact__Patch", "Postfix",
-                "2ec2350a7dada46d80da4c5020f25239c4a0fce2e6fec998cea992fccd0efed8")
+                "2ec2350a7dada46d80da4c5020f25239c4a0fce2e6fec998cea992fccd0efed8"),
+            new Entry(RageEnding, "CallOfTheWild.NewMechanics.ContextActionRemoveBuffFromCaster", "RunAction",
+                "0fdda49cf11217a5f9a6486934c7300afe7dcc29638e4583b9f63f34a7273920")
         };
 
         private static readonly object Gate = new object();

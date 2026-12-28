@@ -17,7 +17,7 @@
       "expectLog": {
         "present": [
           "[blueprints][initialize.complete]",
-          "[cotw-actionbar][contract.installed]"
+          "[cotw-actionbar][installed]"
         ],
         "absent": [
           "[initialize.root-cause]",

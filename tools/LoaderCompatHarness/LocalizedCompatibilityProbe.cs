@@ -34,10 +34,11 @@ namespace KmgLoaderCompatHarness
             foreach (FieldInfo field in contractType.GetFields(Any).Where(value => value.IsLiteral && value.FieldType == typeof(string)))
             {
                 var name = (string)field.GetRawConstantValue();
-                problems[name] = (string)contractType.GetMethod("Problem", Any).Invoke(contract, new object[] { name });
+                // A null string would become a value of its own here, so a met requirement is written out.
+                problems[name] = (string)contractType.GetMethod("Problem", Any).Invoke(contract, new object[] { name }) ?? "met";
             }
             Record["requirements"] = problems;
-            string unmet = string.Join(",", problems.Properties().Where(value => value.Value.Type != JTokenType.Null).Select(value => value.Name)
+            string unmet = string.Join(",", problems.Properties().Where(value => (string)value.Value != "met").Select(value => value.Name)
                 .OrderBy(value => value, StringComparer.Ordinal));
             Record["unmet"] = unmet;
 
@@ -95,8 +96,37 @@ namespace KmgLoaderCompatHarness
             }
             var failed = (string)Product("KingmakerGunslinger.UrbanBarbarian.UrbanRageGraphPolicy").GetMethod("FailedCheck", Any).Invoke(null, new[] { graph });
             row["failedCheck"] = failed;
+            var buff = (BlueprintScriptableObject)Member(set, "NativeRageBuff");
+            object steps = ((BlueprintComponent[])Member(buff, "ComponentsArray")).Single(value => value.GetType().Name == "AddFactContextActions");
+            row["steps"] = new JObject { ["buff"] = buff.AssetGuid, ["Activated"] = Steps(Member(steps, "Activated")),
+                ["Deactivated"] = Steps(Member(steps, "Deactivated")), ["NewRound"] = Steps(Member(steps, "NewRound")) };
             Record["rage"] = row;
             Expect((failed == null) == (Id("urban") == "Supported"), "the finished Rage graph: " + failed);
+        }
+
+        /// <summary>A native action list as it stands: each step's type, what it names, and the lists inside it.</summary>
+        private static JArray Steps(object list)
+        {
+            var row = new JArray();
+            var actions = list == null ? null : Member(list, "Actions") as Array;
+            if (actions == null) return row;
+            foreach (object action in actions)
+            {
+                if (action == null) { row.Add("null"); continue; }
+                var step = new JObject { ["type"] = action.GetType().FullName };
+                foreach (FieldInfo field in action.GetType().GetFields(Any).Where(value => !value.IsStatic))
+                {
+                    object value = field.GetValue(action);
+                    if (value is BlueprintScriptableObject) step[field.Name] = ((BlueprintScriptableObject)value).AssetGuid;
+                    else if (value != null && value.GetType().Name == "ActionList") step[field.Name] = Steps(value);
+                    else if (value != null && value.GetType().Name == "ConditionsChecker")
+                        step[field.Name] = new JArray(((Array)Member(value, "Conditions")).Cast<object>().Select(condition => condition.GetType().Name + ":" +
+                            string.Join(",", condition.GetType().GetFields(Any).Where(inner => !inner.IsStatic).Select(inner => inner.GetValue(condition))
+                                .OfType<BlueprintScriptableObject>().Select(fact => fact.AssetGuid).ToArray())));
+                }
+                row.Add(step);
+            }
+            return row;
         }
 
         /// <summary>A real sorcerer's spell in the action-bar slot that Call of the Wild's prefix answers for.</summary>

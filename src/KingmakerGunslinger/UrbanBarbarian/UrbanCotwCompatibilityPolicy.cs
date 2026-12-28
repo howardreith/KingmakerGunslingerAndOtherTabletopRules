@@ -73,10 +73,13 @@ namespace KingmakerGunslinger.UrbanBarbarian
     {
         internal string[] NativeTypes = new string[0], UrbanTypes = new string[0];
 
-        /// <summary>Activated steps that apply a buff, as "condition facts>buff". A negated fact starts with "!".</summary>
+        /// <summary>
+        /// Activated steps that give a buff, as "what they ask>buff": facts of the raging character ("!" when it must lack
+        /// one), "caster-only" and "once" (not while the buff is already there).
+        /// </summary>
         internal string[] NativePowers = new string[0];
 
-        /// <summary>The buffs that ending Rage removes.</summary>
+        /// <summary>The buffs that ending Rage takes away again.</summary>
         internal string[] NativeEndings = new string[0];
 
         /// <summary>What each of Call of the Wild's entries lets count as Rage, or why it is not the library's own fact.</summary>
@@ -90,7 +93,10 @@ namespace KingmakerGunslinger.UrbanBarbarian
         internal long NativeDescriptor, UrbanDescriptor;
     }
 
-    /// <summary>The reviewed Rage layout. The values come from the game's own files and the reference Call of the Wild.</summary>
+    /// <summary>
+    /// The reviewed Rage layout, as the finished game has it with the reference Call of the Wild, which rewrites the game's
+    /// own steps so that a rage can be shared with allies.
+    /// </summary>
     internal static class UrbanRageGraphPolicy
     {
         internal const string RouteType = "CallOfTheWild.NewMechanics.FeatureReplacement";
@@ -98,8 +104,10 @@ namespace KingmakerGunslinger.UrbanBarbarian
         internal const string DescriptorType = "Kingmaker.Blueprints.Classes.Spells.SpellDescriptorComponent";
         internal const string ScoreType = "KingmakerGunslinger.UrbanBarbarian.ControlledRageAbilityScoreBonus";
 
-        /// <summary>SpellDescriptor.Compulsion, which the native Rage carries.</summary>
-        internal const long RageDescriptor = 0x40;
+        internal const string EndingType = "CallOfTheWild.NewMechanics.ContextActionRemoveBuffFromCaster";
+
+        /// <summary>SpellDescriptor.TemporaryHP, which the finished Rage carries.</summary>
+        internal const long RageDescriptor = 0x4000000000L;
 
         internal static readonly string[] NativeTypes =
         {
@@ -128,20 +136,20 @@ namespace KingmakerGunslinger.UrbanBarbarian
             ScoreType
         };
 
-        /// <summary>The game's own rage powers: the fact a character has, and the buff Rage then gives.</summary>
+        /// <summary>The game's own rage powers: what a step asks, and the buff Rage then gives.</summary>
         internal static readonly string[] NativePowers =
         {
-            "c52e4fdad5df5d047b7ab077a9907937>a8a733d2605c66548b652f312ea4dbf3", // Reckless Stance
-            "c52e4fdad5df5d047b7ab077a9907937+4b3fb3c9473a00f4fa526f4bd3fc8b7a>9a8a16f5734eec7439c5c77000316742", // Inspire Ferocity
-            "25954b1652bebc2409f9cb9d5728bceb>a67b51a8074ae47438280be0a87b01b6", // Animal Fury
-            "7df32d4e9bd2cdc48b0f69b03a57754a>7e4ff6b5cafd256469292b8568dc49cb", // Swift Foot
-            "c6ceaa9bb284fae4c908658a05aa5f4d>21ff8159995fe194b81d89b1c83f33a3", // Internal Fortitude
-            "16649b2e80602eb48bbeaad77f9f365f>c6271b3183c48d54b8defd272bea0665", // Lethal Stance
-            "d99dfc9238a8a6646b32be09057c1729+!602d2684add008b4ba748af95c3f8b2e>2a6c90325aab9a841ab3c86f046b54f5", // Lesser Beast Totem
-            "c085888db293f2741b881cc989a2ab14>ec7db4946877f73439c4ee661f645452", // Beast Totem
-            "602d2684add008b4ba748af95c3f8b2e>80ab616e15509f341bc4b42c2c480499", // Greater Beast Totem
-            "2f59c85adec695b418a66242f2ba08b8>7f043b6980cdcbe42b52f0837a0e7361", // Fearless Rage
-            "fd0fb6aef4000a443bdc45363410e377>3858dd3e9a94f0b41abdc58387d68ccf" // Guarded Stance
+            "c52e4fdad5df5d047b7ab077a9907937+caster-only+once>a8a733d2605c66548b652f312ea4dbf3", // Reckless Stance
+            "c52e4fdad5df5d047b7ab077a9907937+4b3fb3c9473a00f4fa526f4bd3fc8b7a+caster-only+once>9a8a16f5734eec7439c5c77000316742", // Inspire Ferocity
+            "25954b1652bebc2409f9cb9d5728bceb+once>a67b51a8074ae47438280be0a87b01b6", // Animal Fury
+            "7df32d4e9bd2cdc48b0f69b03a57754a+once>7e4ff6b5cafd256469292b8568dc49cb", // Swift Foot
+            "c6ceaa9bb284fae4c908658a05aa5f4d+once>21ff8159995fe194b81d89b1c83f33a3", // Internal Fortitude
+            "16649b2e80602eb48bbeaad77f9f365f+caster-only+once>c6271b3183c48d54b8defd272bea0665", // Lethal Stance
+            "d99dfc9238a8a6646b32be09057c1729+!602d2684add008b4ba748af95c3f8b2e+once>2a6c90325aab9a841ab3c86f046b54f5", // Lesser Beast Totem
+            "c085888db293f2741b881cc989a2ab14+once>ec7db4946877f73439c4ee661f645452", // Beast Totem
+            "602d2684add008b4ba748af95c3f8b2e+once>80ab616e15509f341bc4b42c2c480499", // Greater Beast Totem
+            "2f59c85adec695b418a66242f2ba08b8+once>7f043b6980cdcbe42b52f0837a0e7361", // Fearless Rage
+            "fd0fb6aef4000a443bdc45363410e377+caster-only+once>3858dd3e9a94f0b41abdc58387d68ccf" // Guarded Stance
         };
 
         internal static readonly string[] NativeEndings =

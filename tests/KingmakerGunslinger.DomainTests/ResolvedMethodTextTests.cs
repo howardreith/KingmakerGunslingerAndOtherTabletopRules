@@ -143,7 +143,7 @@ namespace Provider {
             foreach (string requirement in new[] { ProviderContract.RaceCheck, ProviderContract.CoreInitialization, ProviderContract.FullRankCheck,
                 ProviderContract.AddBonus, ProviderContract.CustomBonus, ProviderContract.CoreLoad, ProviderContract.LoadPostfix,
                 ProviderContract.StackLookup, ProviderContract.StackPredicate, ProviderContract.StackHook, ProviderContract.SlotConversion,
-                ProviderContract.RageRouting })
+                ProviderContract.RageRouting, ProviderContract.RageEnding })
             {
                 string problem = ProviderContract.Of(stranger, stranger).Problem(requirement);
                 Assertions.True(problem != null && problem != "no-such-requirement", requirement + " has entries and refuses a stranger");

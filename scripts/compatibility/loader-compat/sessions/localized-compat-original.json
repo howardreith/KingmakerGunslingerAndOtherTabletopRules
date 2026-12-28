@@ -18,7 +18,7 @@
         "present": [
           "[blueprints][initialize.complete]",
           "[gun-chemist][stacking.ready]",
-          "[cotw-actionbar][contract.installed]"
+          "[cotw-actionbar][installed]"
         ],
         "absent": [
           "[initialize.root-cause]",

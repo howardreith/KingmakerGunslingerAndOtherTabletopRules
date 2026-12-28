@@ -116,8 +116,8 @@ namespace KingmakerGunslinger.UrbanBarbarian
             {
                 NativeTypes = Types(nativeRage), UrbanTypes = Types(urbanRage),
                 NativePowers = native == null ? new string[0] : Actions(native.Activated).Select(value => Power(library, value)).Where(value => value != null).ToArray(),
-                NativeEndings = native == null ? new string[0] : Actions(native.Deactivated).OfType<ContextActionRemoveBuff>()
-                    .Select(value => Owned(library, value.Buff)).ToArray(),
+                NativeEndings = native == null ? new string[0] : Actions(native.Deactivated).Select(value => Ending(library, cotw, value))
+                    .Where(value => value != null).ToArray(),
                 Routes = (nativeRage == null ? new BlueprintComponent[0] : nativeRage.ComponentsArray ?? new BlueprintComponent[0])
                     .Where(value => value != null && value.GetType().FullName == UrbanRageGraphPolicy.RouteType)
                     .Select(value => Route(library, cotw, value)).ToArray(),
@@ -141,18 +141,42 @@ namespace KingmakerGunslinger.UrbanBarbarian
             return list == null || list.Actions == null ? new GameAction[0] : list.Actions;
         }
 
-        /// <summary>"has these facts" gives one buff, or null for a step of another kind.</summary>
+        /// <summary>What a step asks before it gives one buff, or null for a step of another kind.</summary>
         private static string Power(LibraryScriptableObject library, GameAction action)
         {
             var step = action as Conditional;
             if (step == null || step.ConditionsChecker == null || step.ConditionsChecker.Conditions == null ||
                 step.ConditionsChecker.Operation != Operation.And || Actions(step.IfFalse).Any()) return null;
-            ContextConditionHasFact[] facts = step.ConditionsChecker.Conditions.OfType<ContextConditionHasFact>().ToArray();
             GameAction[] given = Actions(step.IfTrue).ToArray();
             var buff = given.Length == 1 ? given[0] as ContextActionApplyBuff : null;
-            return buff == null || facts.Length == 0 || facts.Length != step.ConditionsChecker.Conditions.Length ? null :
-                string.Join("+", facts.Select(value => (value.Not ? "!" : string.Empty) + Owned(library, value.Fact)).ToArray()) + ">" +
+            if (buff == null) return null;
+            string[] asked = step.ConditionsChecker.Conditions.Select(value => Asked(library, value, buff.Buff)).ToArray();
+            // Call of the Wild adds "not already there" once for every rage that shares these steps; saying it again changes nothing.
+            return asked.Length == 0 || asked.Contains(null) ? null :
+                string.Join("+", asked.Where(value => value != Once).ToArray()) + (asked.Contains(Once) ? "+" + Once : string.Empty) + ">" +
                 Owned(library, buff.Buff);
+        }
+
+        private const string Once = "once";
+
+        private static string Asked(LibraryScriptableObject library, Condition condition, BlueprintBuff given)
+        {
+            var held = condition as ContextConditionCasterHasFact;
+            if (held != null) return (held.Not ? "!" : string.Empty) + Owned(library, held.Fact);
+            var present = condition as ContextConditionHasFact;
+            if (present != null) return present.Not && given != null && ReferenceEquals(present.Fact, given) ? Once : null;
+            return condition is ContextConditionIsCaster && !condition.Not ? "caster-only" : null;
+        }
+
+        /// <summary>The buff an ending step takes away at once, or null for a step of another kind.</summary>
+        private static string Ending(LibraryScriptableObject library, Assembly cotw, GameAction action)
+        {
+            if (action == null || action.GetType().FullName != UrbanRageGraphPolicy.EndingType || action.GetType().Assembly != cotw)
+                return null;
+            const BindingFlags own = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            FieldInfo buff = action.GetType().GetField("Buff", own), delay = action.GetType().GetField("remove_delay_seconds", own);
+            return buff == null || delay == null || !0.Equals(delay.GetValue(action)) ? null :
+                Owned(library, buff.GetValue(action) as BlueprintBuff);
         }
 
         private static string Route(LibraryScriptableObject library, Assembly cotw, BlueprintComponent entry)
@@ -175,7 +199,8 @@ namespace KingmakerGunslinger.UrbanBarbarian
         /// <summary>Call of the Wild's own check for those entries must be the reviewed one, and in use.</summary>
         private static string RoutingProblem(Assembly cotw)
         {
-            string problem = ProviderContract.Of(null, cotw).Problem(ProviderContract.RageRouting);
+            ProviderContract contract = ProviderContract.Of(null, cotw);
+            string problem = contract.Problem(ProviderContract.RageRouting) ?? contract.Problem(ProviderContract.RageEnding);
             if (problem != null) return problem;
             ModContext context;
             MethodInfo target = typeof(FactCollection).GetMethod("HasFact", new[] { typeof(BlueprintFact) });

@@ -52,7 +52,7 @@ public static class ProviderContractProbe
             Console.WriteLine((problem == null ? "MET " : "NOT MET ") + requirement + (problem == null ? "" : " " + problem));
             if (problem != null) failed.Add(requirement);
         }
-        if (requirements.Length != 12) throw new Exception("FAIL requirement count " + requirements.Length);
+        if (requirements.Length != 13) throw new Exception("FAIL requirement count " + requirements.Length);
         if (!failed.OrderBy(value => value).SequenceEqual(expectedFailures.OrderBy(value => value)))
             throw new Exception("FAIL expected [" + string.Join(", ", expectedFailures) + "] but got [" + string.Join(", ", failed.ToArray()) + "]");
         if (reference) CheckHelpers(mod, contractType, contract);
