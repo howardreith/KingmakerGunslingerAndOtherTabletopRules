@@ -751,6 +751,8 @@
     <Compile Include="..\..\tools\LoaderCompatHarness\FirearmDecisionObservation.cs"><Link>LoaderCompatHarness\FirearmDecisionObservation.cs</Link></Compile>
     <Compile Include="FirearmFeatIconTests.cs" />
     <Compile Include="ScrollItemIconTests.cs" />
+    <Compile Include="FighterFirearmTrainingTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmWeaponGroupPolicy.cs"><Link>Feats\FirearmWeaponGroupPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmCategoryIsolationPolicy.cs"><Link>Feats\FirearmCategoryIsolationPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmNativeMonogramPolicy.cs"><Link>Feats\FirearmNativeMonogramPolicy.cs</Link></Compile>
     <Compile Include="NativeRacialActionIconFixtureTests.cs" />
