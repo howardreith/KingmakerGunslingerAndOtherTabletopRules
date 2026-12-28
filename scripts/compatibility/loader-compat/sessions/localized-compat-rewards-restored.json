@@ -6,7 +6,7 @@
     "ZFavoredClass"
   ],
   "fixtureSaves": [
-    "Manual_1_lcr2.zks"
+    "Manual_2_lcr2.zks"
   ],
   "launches": [
     {
@@ -25,7 +25,7 @@
         ]
       },
       "harness": {
-        "save": "Manual_1_lcr2.zks",
+        "save": "Manual_2_lcr2.zks",
         "steps": [
           {
             "op": "expectLoadedFrom",
