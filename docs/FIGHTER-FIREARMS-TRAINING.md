@@ -43,3 +43,55 @@ advance it, and the gloves raise its rank, with no schedule or glove rule of our
   A two-handed firearm swung as a club keeps Call of the Wild's two-handed training.
 - **Publication:** once, on the first update, after every mod's library work. Both selections change or neither does. If it
   fails, the log names the failure and the rest of the mod goes on.
+
+## Before and after
+
+Real numbers from the game for one test Fighter: attack bonus / flat weapon damage.
+
+| Choice | Pistol, musket, blunderbuss | Light and heavy crossbow |
+| --- | --- | --- |
+| No training | 14 / 0 | 14 / 0 |
+| Crossbows 1 (0.0.221 and now) | 14 / 0 | 15 / 1 |
+| Firearms 1 (new) | 15 / 1 | 14 / 0 |
+| Firearms 3, Crossbows 1 | 17 / 3 | 15 / 1 |
+| Firearms 1, Crossbows 3 | 15 / 1 | 17 / 3 |
+| Both 1, Gloves of Dueling put on | 17 / 3 | 17 / 3 |
+| Both 1, gloves taken off | 15 / 1 | 15 / 1 |
+| Both 1, taken while the gloves are worn | 15 / 1 until they are put on again | the same |
+
+A nodachi and a two-handed firearm swung as a club keep their numbers in every row. Gun Training (Pistol) alone gives the pistol
++4 damage (Dexterity 18); with Firearms 1 it has +1 attack and +5 damage.
+
+## Evidence
+
+All game checks ran on DATA in the disposable copy of the game, none on the laptop.
+
+| Case | Result | What was seen |
+| --- | --- | --- |
+| B01 Choice | PASS | 0.0.221 offers no Firearms. The new build offers it at 5, 9, 13 and 17. Two-Handed Fighter, Tower Shield Specialist and Call of the Wild's Drill Sergeant have no such choice, as before |
+| B02 Order | PASS | Firearms first: rank 1, 2, 3, 4 at 5, 9, 13, 17. First taken at 9: 1, 2, 3. No missing or double choice |
+| B03 Bonuses | PASS | The table above, with equal and unequal ranks |
+| B04 Gloves | PASS | +2 once, gone when taken off. Training taken while the gloves are worn counts only after they are put on again; a trained crossbow behaves the same |
+| B05 Real shots | PASS | Pistol, musket, blunderbuss and a Reliable Pistol +1, on a normal hit and a critical: +1/+1 each time. A light crossbow gets nothing. A blunderbuss volley: +1/+1 on each of two targets. A full attack with a pistol in each hand: +1/+1 on each shot |
+| B06 Other classes | PASS | It adds to Gun Training once. A Gun Chemist with no ordnance can fire no more than before |
+| B07 Other damage | PASS | An infused shot: +1 on the weapon's damage only, the ordnance keeps its 4d6+4. Nodachi and club unchanged |
+| B08 Call of the Wild | PASS | The same numbers with and without it, and the club keeps its two-handed training |
+| B09 Weapon Focus Plus | PASS | Weapon Focus stays per kind with and without it. Point-Blank Master and Snap Shot still ask for the right kind |
+| B10 Saves | PASS | Load, Gunslinger module off and on again, retraining away and back. A Crossbow Fighter saved by the released 0.0.221 loads unchanged and can take Firearms at 13 |
+| B11 Publication | PASS, offline | Repeated publication, a conflicting identity and a failure halfway, in the domain suite |
+| B12 Belt | PASS | Bombs 8 to 12, ordnance 8 to 8 |
+
+- **Builds.** The new build is the candidate of commit `cf88c2b33`. The test code for the attack sessions and the released save
+  was finished after that candidate and is committed after it; no product file changed.
+- **One rerun.** The first Point-Blank Master and Snap Shot run failed because its single control shot with a bow rolled a
+  natural 1. The second run passed.
+- **Not shown:** the level-up screen was driven by the test code, not by hand, and nobody has judged the icon and text in the game.
+
+## Draft update for the reporter (not sent)
+
+> Fighters will be able to choose Weapon Training (Firearms) in a coming version, like any other weapon group. It covers
+> pistols, muskets and blunderbusses, and Gloves of Dueling improve it. It adds to Gun Training. You still need grit or
+> Alchemical Ordnance to fire.
+>
+> Characters who already have their weapon groups keep them. Take Firearms at the next choice, or retrain. Weapon Focus stays
+> separate for each kind of firearm, and the Bombardier's Utility Belt adds bombs but no Alchemical Ordnance. Both are intended.
