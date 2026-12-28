@@ -38,7 +38,8 @@ real members to the class, which grant and remove their own features. No feature
 
 - **Order.** The standalone Gun Chemist registers and commits first. The pair is a separate transaction with its own
   rollback. A refusal or failure leaves every archetype and combination as it was.
-- **Checks before anything is written.** The supported Favored Class build (the existing host contract), its marker type,
+- **Checks before anything is written.** The supported Favored Class build, or another build whose combination code is the same
+  ([details](LOCALIZED-COMPATIBILITY.md)); its marker type,
   its combination list and its installed `AddArchetype` hook; every Alchemist combination it should have made, so one that
   stopped halfway is not trusted; both real members, the same objects the library holds; the exact trades above, still
   present in the class at those levels; the Toxicant's own grants, once each; and Favored Class's own compatibility rule,

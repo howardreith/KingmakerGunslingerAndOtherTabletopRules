@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Designers.EventConditionActionSystem.Actions;
@@ -127,6 +128,74 @@ namespace KmgLoaderCompatHarness
                 row.Add(step);
             }
             return row;
+        }
+
+        private const string RewardName = "KMG Saved Rewards";
+        private static readonly string[] RewardEffects = { "gunslinger.grit", "gunslinger.initiative-deed" };
+
+        private static object RewardPair(string effect)
+        {
+            object leaves = ProductStatic(Bootstrap, "FavoredClassLeaves");
+            return leaves.GetType().GetMethod("Pair", Any).Invoke(leaves, new object[] { effect, null });
+        }
+
+        /// <summary>
+        /// A legal Gunslinger 4 with four investments in each of two rewards: one finished step and three parts of the next.
+        /// The product's own scenarios take such rewards through real level-ups; here only what a save keeps is in question.
+        /// </summary>
+        private IEnumerator<object> LocalizedRewardSetup()
+        {
+            Game.Instance.IsPaused = true;
+            UnitEntityData unit = StarterCompanion(Near(2f, 0f));
+            unit.IsBrainActive = false;
+            unit.Descriptor.CustomName = RewardName;
+            Level(unit, Blueprint<BlueprintCharacterClass>("class"), null, 4);
+            foreach (string effect in RewardEffects)
+            {
+                object pair = RewardPair(effect);
+                AddFeat(unit, ((BlueprintFeature)Member(pair, "Full")).AssetGuid);
+                Feature part = AddFeat(unit, ((BlueprintFeature)Member(pair, "Partial")).AssetGuid);
+                while (part.GetRank() < 3) part.AddRank();
+            }
+            JudgeRewards(unit, true);
+            yield return null;
+        }
+
+        private IEnumerator<object> LocalizedRewardCheck()
+        {
+            Game.Instance.IsPaused = true;
+            UnitEntityData unit = NamedCharacter(RewardName);
+            if (unit == null) { findings.Add(RewardName + " did not load"); yield break; }
+            JudgeRewards(unit, Id("rewards") == "active");
+        }
+
+        /// <summary>The ranks are always there. Each finished step counts once with a supported host, and not at all without one.</summary>
+        private void JudgeRewards(UnitEntityData unit, bool active)
+        {
+            object handles = ProductStatic("KingmakerGunslinger.FavoredClass.FavoredClassIntegrationCoordinator", "Host");
+            Record["decision"] = handles == null ? null : Member(handles, "Decision").ToString();
+            Record["integration"] = ProductStatic("KingmakerGunslinger.FavoredClass.FavoredClassIntegrationStatusRegistry", "Current").ToString();
+            var grit = Blueprint<BlueprintAbilityResource>("grit");
+            var rewards = new JObject();
+            Record["rewards"] = rewards;
+            Func<int> initiative = () => (int)Product("KingmakerGunslinger.FavoredClass.Mechanics.FavoredClassEarnedSteps").GetMethod("InitiativeBonus", Any)
+                .Invoke(null, new object[] { unit.Descriptor });
+            int gritWith = grit.GetMaxAmount(unit.Descriptor), initiativeWith = initiative();
+            foreach (string effect in RewardEffects)
+            {
+                object pair = RewardPair(effect);
+                var full = (BlueprintFeature)Member(pair, "Full");
+                int steps = unit.Descriptor.Progression.Features.GetRank(full), parts = unit.Descriptor.Progression.Features.GetRank((BlueprintFeature)Member(pair, "Partial"));
+                rewards[effect] = new JObject { ["full"] = steps, ["partial"] = parts };
+                Expect(steps == 1 && parts == 3, effect + ": ranks " + steps + "/" + parts);
+                // The bonus is what goes away with the finished step.
+                unit.Descriptor.RemoveFact(full);
+            }
+            int gritGain = gritWith - grit.GetMaxAmount(unit.Descriptor), initiativeGain = initiativeWith - initiative();
+            foreach (string effect in RewardEffects) AddFeat(unit, ((BlueprintFeature)Member(RewardPair(effect), "Full")).AssetGuid);
+            Record["gains"] = new JObject { ["grit"] = gritGain, ["initiative"] = initiativeGain, ["gritMaximum"] = gritWith };
+            Expect(gritGain == (active ? 1 : 0) && initiativeGain == (active ? 1 : 0), "gains " + Record["gains"].ToString(Newtonsoft.Json.Formatting.None) + " although active=" + active);
+            Expect(((string)Record["integration"]).Contains("Published") == active, "integration " + Record["integration"]);
         }
 
         /// <summary>A real sorcerer's spell in the action-bar slot that Call of the Wild's prefix answers for.</summary>

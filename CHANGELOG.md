@@ -1,3 +1,7 @@
+## Unreleased
+
+- Translated or rebuilt versions of Call of the Wild 1.14.4c and Favored Class 1.3.1 are no longer refused just because the file differs. The mod now checks the code that each feature depends on. Favored class rewards, the combined Toxicant / Gun Chemist archetype, the Urban Barbarian status and the action bar repair are decided separately, so a problem with one no longer turns off the others. If something is refused, the log names the reason.
+
 ## 0.0.221 - Black Tentacles with any Mounted Combat version
 
 - Black Tentacles: a ridden mount's automatic escape no longer depends on the version of Kingmaker Mounted Combat, so an update of that mod doesn't switch it off. It works with 0.3.2. If an update ever removes something it needs, only this part stays off and the log names what is missing.

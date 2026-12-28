@@ -1,0 +1,50 @@
+{
+  "name": "localized-compat-rewards-restored",
+  "description": "The save written while refused, with a supported host again: each bonus counts once.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "Manual_1_lcr2.zks"
+  ],
+  "launches": [
+    {
+      "label": "restored",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[favored-class][integration.published]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_lcr2.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "lcr2"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "localizedRewardCheck",
+            "match": "localizedRewardCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "rewards": "active"
+            },
+            "timeoutSeconds": 600
+          }
+        ]
+      }
+    }
+  ]
+}
