@@ -1925,7 +1925,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("protection-alignment.rule-apply-buff", ProtectionFromAlignmentControlImmunityTests.KingmakerEventAdapterUsesTheNativeTargetSideVeto),
             Case("protection-alignment.inventory-lifecycle", ProtectionFromAlignmentControlImmunityTests.ProtectionAndWrapperInventoryIsCompleteAndLifecycleScoped),
             Case("protection-alignment.optional-isolation", ProtectionFromAlignmentControlImmunityTests.OptionalCotwAndModuleIsolationContractsAreSafe),
-            Case("black-tentacles.mounted-releases", BlackTentaclesTests.MountedReleaseIdentities),
+            Case("black-tentacles.mounted-members", BlackTentaclesTests.MountedReleaseMembers),
             Case("black-tentacles.motion", BlackTentaclesTests.LimbsStayPlantedMoveAndCloseAroundTheBody),
             Case("black-tentacles.arithmetic", BlackTentaclesTests.ArithmeticMatchesThePrintedSpell),
             Case("black-tentacles.escape-choice", BlackTentaclesTests.EscapeUsesTheMethodWithMoreWinningFaces),

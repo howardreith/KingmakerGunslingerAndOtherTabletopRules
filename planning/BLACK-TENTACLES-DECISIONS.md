@@ -309,12 +309,12 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
 - **Integration.** [Mounted Combat 0.2.22](https://github.com/howardreith/KingmakerMountedCombat/blob/v0.2.22/docs/CURRENT-SUPPORT.md#L98-L112)
   uses a shared activation. The mount has its own budget and no separate initiative turn. E35 verifies that its escape can
   be the pair's first action with no rider input, even with a melee target 1.5 m away and automatic end of turn enabled.
-- **Binding (source).** [0.2.23](https://github.com/howardreith/KingmakerMountedCombat/releases/tag/v0.2.23)
-  and [0.2.22](https://github.com/howardreith/KingmakerMountedCombat/releases/tag/v0.2.22) both report assembly
-  version 0.1.0.0. Match each release diagnostic’s module ID to its own DLL SHA-256 before installing the hooks.
-  The adapter stays inactive for an absent, ambiguous or unfamiliar assembly. The startup log identifies the
-  accepted release and module. Ownership comes from the controller for each actor and the exact live relationship.
-  A pet link by itself confers nothing.
+- **Binding (source).** The adapter asks Mounted Combat for the members it uses, by name and type, all of them before the first
+  patch. It never asks for a version, a module ID or a file hash. Howie decided this on 27 December 2026: the earlier list of
+  accepted builds switched the escape off at every harmless update, 0.3.2 being the first. If a member is missing or has another
+  type, nothing is patched and the log names it. A release that keeps every member but changes what one of them does is not
+  noticed; that is the accepted price. The six tested releases (0.2.22 to 0.3.2) are pinned in the test tools only.
+  Ownership comes from the controller for each actor and the exact live relationship. A pet link by itself confers nothing.
 - **Admission (source).** The field can offer one native self-targeted standard command. In turns, the rider has to own the
   current activation and its prepared partner has to be addressable. Both KMC command gates recognize that exact
   pending object, including during Preparing. The general command ownership predicate stays unchanged because
@@ -352,7 +352,7 @@ game) or **owner choice**. What the game showed is in [BLACK-TENTACLES-ACCEPTANC
   After the click KMC's `OnMoveRequested` reports it once more and ends an ordered attack through `CancelSelectedInput`. For the same
   pair, and again only if KMC's own `CanMovePairedMount` refuses, that is skipped too, so the very same attack commands go on and
   nothing is ordered again. `CancelSelectedInput` also serves Stop, Hold and items; its reason text tells them apart, and
-  `Test-MountedContract.ps1` finds that text in exactly one place of each pinned release. A click that a free pair obeys, and any
+  `Test-MountedContract.ps1` finds that text in exactly one place of each tested release. With other words a refused click would end the attack again. A click that a free pair obeys, and any
   click in real time, where the order waits, still replace the attack.
 - **Which pair (source).** Nothing about a pair is stored for these answers. Each time the living owner is looked up from both
   bodies, must be in the state `Mounted`, and must be what KMC's `IsCurrentPairOwner` calls the active owner of the present
