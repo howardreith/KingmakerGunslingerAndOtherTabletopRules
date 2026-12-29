@@ -34,7 +34,7 @@ namespace KmgLoaderCompatHarness
             RageDefects(rows);
             Record["count"] = rows.Count;
             string[] wrong = rows.Where(row => (bool?)row["passed"] != true).Select(row => (string)row["case"]).ToArray();
-            Expect(rows.Count == 32 && wrong.Length == 0, rows.Count + " live defects, wrong: " + string.Join(", ", wrong));
+            Expect(rows.Count == 31 && wrong.Length == 0, rows.Count + " live defects, wrong: " + string.Join(", ", wrong));
             yield break;
         }
 
@@ -99,7 +99,7 @@ namespace KmgLoaderCompatHarness
             check("our class not offered", new[] { null, missing + "gunslinger-progression-not-offered", null, null },
                 () => choice.AllFeatures = offered.Where(value => value != progression).ToArray(), () => choice.AllFeatures = offered);
             BlueprintFeature[] leaves = selection.AllFeatures;
-            object hitPoint = ((IDictionary)get(core, "favored_hp"))["full"];
+            object hitPoint = Member(get(core, "favored_hp"), "full");
             check("our menu without the hit point", new[] { null, incomplete + "generic-rewards-missing", null, null },
                 () => selection.AllFeatures = leaves.Where(value => !ReferenceEquals(value, hitPoint)).ToArray(), () => selection.AllFeatures = leaves);
 
@@ -112,6 +112,11 @@ namespace KmgLoaderCompatHarness
             check("another class without a menu", new[] { graph, graph, null, null }, () => selections.Remove(other), () => selections[other] = otherMenu);
             int ranks = ((BlueprintFeature)hitPoint).Ranks;
             check("the hit point with one rank", new[] { graph, graph, null, null }, () => ((BlueprintFeature)hitPoint).Ranks = 1, () => ((BlueprintFeature)hitPoint).Ranks = ranks);
+
+            object skills = get(core, "favored_skill");
+            FieldInfo whole = skills.GetType().GetField("full", Any);
+            object wholeSkill = whole.GetValue(skills);
+            check("the part of a skill rank in place of the whole one", new[] { graph, graph, null, null }, () => whole.SetValue(skills, Member(skills, "partial")), () => whole.SetValue(skills, wholeSkill));
 
             // Whether the host has finished, and on which library.
             check("no favored class choice", new[] { incomplete + "favored-class-selection-missing", incomplete + "favored-class-selection-missing", null, null },

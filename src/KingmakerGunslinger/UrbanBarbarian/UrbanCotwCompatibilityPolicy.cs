@@ -154,8 +154,8 @@ namespace KingmakerGunslinger.UrbanBarbarian
             "602d2684add008b4ba748af95c3f8b2e+once>80ab616e15509f341bc4b42c2c480499", // Greater Beast Totem
             "2f59c85adec695b418a66242f2ba08b8+once>7f043b6980cdcbe42b52f0837a0e7361", // Fearless Rage
             "fd0fb6aef4000a443bdc45363410e377+caster-only+once>3858dd3e9a94f0b41abdc58387d68ccf", // Guarded Stance
-            // Call of the Wild's Lesser Atavism Totem keeps Animal Fury's bite.
-            "25954b1652bebc2409f9cb9d5728bceb+ecbb5b8b2c354ee89949f8f163982ef7+once>a67b51a8074ae47438280be0a87b01b6"
+            // Call of the Wild's Lesser Atavism Totem gives Animal Fury's bite to someone without that power.
+            "!25954b1652bebc2409f9cb9d5728bceb+ecbb5b8b2c354ee89949f8f163982ef7+once>a67b51a8074ae47438280be0a87b01b6(not-dispelable)"
         };
 
         internal static readonly string[] NativeEndings =

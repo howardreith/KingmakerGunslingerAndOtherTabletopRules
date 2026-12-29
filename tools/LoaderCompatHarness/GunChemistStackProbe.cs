@@ -981,7 +981,7 @@ namespace KmgLoaderCompatHarness
                         Expect(((string)row["itemBefore"]["record"]).Contains(";int=4;dice=4d6;dc=18;"), name + ": the 4d6 + 4 record at DC 18");
                     }
                     Expect(DeliveryTotal((JObject)view["plainInfused"]) >= 8 && DeliveryTotal((JObject)view["plainInfused"]) <= 28, "ordnance outside 4d6 + 4");
-                    Expect((int)view["plainInfused"]["poisonBuffs"] == 0, "ordnance applied a toxin");
+                    Expect((int)view["plainInfused"]["poisonBuffs"] == 0 && (int)view["plainInfused"]["poisonSpentByShot"] == 0, "ordnance used or applied a toxin");
                     Expect((int)view["coatedInfusedMiss"]["poisonBuffs"] == 0, "a missed shot applied poison");
                     Expect((int)view["coatedExploding"]["adjacentDamage"] > 0 && (int)view["coatedExploding"]["adjacentPoison"] == 0,
                         "the splash missed the neighbor or carried the poison");
