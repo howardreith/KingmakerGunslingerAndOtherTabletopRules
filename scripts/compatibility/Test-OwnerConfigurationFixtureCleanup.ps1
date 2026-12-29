@@ -15,7 +15,7 @@ function Assert-True([bool]$Condition, [string]$Label) {
     $script:passes++
 }
 function Test-Fixture([bool]$Fail) {
-    $message = try { & $fixture -InjectFailure:$Fail *> $null; $null } catch { $_.Exception.Message }
+    $message = try { if ($Fail) { & $fixture -InjectFailure *> $null } else { & $fixture *> $null }; $null } catch { $_.Exception.Message }
     return $message -ceq $(if ($Fail) { 'Injected fixture failure.' } else { $null })
 }
 # A caller whose own scope says that no game runs.
@@ -35,8 +35,28 @@ function Set-ControlledGame {
     }
 }
 if (-not (Test-Original)) { throw 'Run this in a host without its own Get-Process function.' }
-$refused = try { & $fixture -FixtureOf $PID; $false } catch { $_.Exception.Message -like '*a process of its own*' }
-Assert-True ($refused -and (Test-Original)) 'the fixture refuses to run inside its caller'
+# Dot-sourcing and stray arguments: refused, in the host's scope and in a local one.
+$unusual = [ordered]@{
+    'dot-sourced' = { . $fixture -InjectFailure }
+    'dot-sourced without a failure' = { . $fixture }
+    'a separate Boolean after the switch' = { & $fixture -InjectFailure $true }
+    'a separate Boolean alone' = { & $fixture $true }
+    'a number' = { & $fixture 1 }
+}
+function Test-Refused([scriptblock]$Call) {
+    try { . $Call *> $null; return $false } catch { return $_.Exception.Message -like '*do not dot-source it*' -or $_.FullyQualifiedErrorId -like 'PositionalParameterNotFound*' }
+}
+function Test-RefusedFromLocalScope([scriptblock]$Call) {
+    function Get-Process { [CmdletBinding()]param([string]$Name, [int]$Id) }
+    return Test-Refused $Call
+}
+function Test-AllRefused([scriptblock]$Afterwards, [string]$Label) {
+    foreach ($name in $unusual.Keys) {
+        Assert-True ((Test-Refused $unusual[$name]) -and (& $Afterwards)) "$name is refused, $Label"
+        Assert-True ((Test-RefusedFromLocalScope $unusual[$name]) -and (& $Afterwards)) "$name is refused for a caller with its own substitute, $Label"
+    }
+}
+Test-AllRefused { Test-Original } 'the original command stays'
 try {
     foreach ($fail in @($true, $false)) {
         $end = if ($fail) { 'after a failure' } else { 'after an ordinary end' }
@@ -44,6 +64,7 @@ try {
         Assert-True ((Test-FixtureFromLocalScope $fail) -and (Test-Original)) "a caller's own substitute ends with its scope $end"
         Set-ControlledGame
         Assert-True (Test-GameSeen) 'the guard sees the controlled game'
+        if ($fail) { Test-AllRefused { Test-GameSeen } 'the next guard still sees the game' }
         Assert-True ((Test-Fixture $fail) -and (Test-GameSeen)) "the next guard still sees it $end"
         Assert-True ((Test-FixtureFromLocalScope $fail) -and (Test-GameSeen)) "also when the caller had a substitute of its own $end"
         Remove-Item -LiteralPath function:\Get-Process

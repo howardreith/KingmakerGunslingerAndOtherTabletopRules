@@ -206,7 +206,7 @@ Its fourth look (candidate `debc65f1e`) found four faults in that correction, al
 | Point | Correction |
 | --- | --- |
 | A run named in another letter case was accepted and started without the protection | names are exact, also in letter case; anything else is refused before the script does anything. That holds for every run of this script |
-| The new test left its stand-in for `Get-Process` behind, so later checks in the same window would not have seen a running game | the test now runs in a process of its own and replaces nothing in the caller's window. A first correction, which put the caller's command back, was not enough: a fifth look showed that it could make a caller's temporary stand-in permanent. `Test-OwnerConfigurationFixtureCleanup.ps1` checks a normal end and a failure for three kinds of caller |
+| The new test left its stand-in for `Get-Process` behind, so later checks in the same window would not have seen a running game | the stand-in now belongs to the test's own scope and ends with it; nothing global is replaced. Two earlier corrections were not enough: putting the caller's command back could make a caller's temporary stand-in permanent (fifth look), and a process of its own could be bypassed with a stray argument (sixth look). `Test-OwnerConfigurationFixtureCleanup.ps1` checks a normal end, a failure, dot-sourcing and stray arguments, with the original command and with other stand-ins of the caller |
 | With another `-StateRoot` the copies were made before the shared lock was looked at | the script refuses another root at its start |
 | This document recommended `bt-fix-327` at `d11cb3c0e` for the open runs; the script there has no protection | see "Resume here": these runs wait |
 
@@ -265,7 +265,7 @@ same mod as the present head.
   on the same source, ran 3,604 tests without a failure. No package was built and no game was started in it.
 - After the third review only the harness tests ran: 15 at `508f3c37e`, 16 at `796a56d7e` (3,611 registered). All pass, and each new test fails when its correction is taken
   out. The complete suite has not run on these two commits; the mod is the same as in the complete run above.
-- After the third Codex review, scripts only: `Test-OwnerConfigurationProtection.ps1` passes 49 checks and its clean-up test 12. It runs the real script in a temporary folder with a registry key of its own; the
+- After the third Codex review, scripts only: `Test-OwnerConfigurationProtection.ps1` passes 49 checks and its clean-up test 31. It runs the real script in a temporary folder with a registry key of its own; the
   build checks, the deployment and the game are stand-ins. Covered: a normal end for all five runs, a failed run, `Params.xml`, settings or mods that cannot be put back, and refusals before
   staging. Each deliberate break of a rule is noticed. The module settings test passes again (8,260 checks), as do 142 domain tests of files that read this script, and
   `Test-UmmParamsProtection.ps1` (85). No run in the installed game has used the protection yet.
@@ -383,7 +383,7 @@ Focus Plus 1.1.0 in the cartridge run.
 off, so that it could restore everything. Of the 36 s, about 7 were that restoration and 29 still the check. Ifrit, advanced Ifrit, Sylph and Nereid were not started.
 
 Checks after the block, for the harness corrections and the required gates: 28 + 3.6 + 3.3 + 25 + 8.7 s. **In all about 1,905 s, some 105 s over the limit**; each further gate for a Codex
-review adds 3 to 9 s. The gate at `f0c9967c1` took 5 s and the script tests of the last correction about 100 s (estimated), the gates after it 19 and 8 s, the tests after the fourth and fifth Codex look about 150 s (estimated) with 5 s for the gate between them, so the round stands at about 2,200 s, some 400 s over. No game was
+review adds 3 to 9 s. The gate at `f0c9967c1` took 5 s and the script tests of the last correction about 100 s (estimated), the gates after it 19 and 8 s, the tests after the later Codex looks about 150 s (estimated), then 171 and 221 s while another session used the whole processor, and the gates between them 11 s, so the round stands at about 2,600 s, some 800 s over. All of that beyond the 1,836 s of the block are checks without the game. No game was
 started and no package built in that time.
 
 ## Timing
