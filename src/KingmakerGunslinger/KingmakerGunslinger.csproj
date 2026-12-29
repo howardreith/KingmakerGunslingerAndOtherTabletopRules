@@ -534,6 +534,7 @@
     <Compile Include="Acadamae\AcadamaeCastingPolicy.cs" />
     <Compile Include="Acadamae\AcadamaeInvocationTracker.cs" />
     <Compile Include="Acadamae\AcadamaeConversionChain.cs" />
+    <Compile Include="Acadamae\AcadamaeInvocationResolver.cs" />
     <Compile Include="Acadamae\AcadamaeTraceGate.cs" />
     <Compile Include="Acadamae\AcadamaeCastingPatches.cs" />
     <Compile Include="Acadamae\AcadamaePrerequisiteRequest.cs" />

@@ -2125,6 +2125,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("acadamae.mode-identity-contracts", AcadamaeCordPolicyTests.AcadamaeModeIdentityContracts),
             Case("acadamae.conversion-chain-order", AcadamaeConversionChainTests.ChainsAreCollectedInOrderOnce),
             Case("acadamae.conversion-chain-cycle-and-length", AcadamaeConversionChainTests.CyclesAndLongChainsEnd),
+            Case("acadamae.incomplete-chain-asks-nothing", AcadamaeInvocationResolverTests.AnIncompleteChainAsksNothingAndBindsNothing),
+            Case("acadamae.complete-chain-binds-its-slot", AcadamaeInvocationResolverTests.ACompleteChainBindsTheSlotThatPays),
             Case("acadamae.trace-claimed-before-text", AcadamaeConversionChainTests.ExplanationsAreClaimedBeforeTheyAreWritten),
             Case("mission.acadamae-effective-mode-matrix", MissionRegressionTests.AcadamaeEffectiveModeMatrix),
             Case("mission.acadamae-tracker-clears-stale-command", MissionRegressionTests.AcadamaeTrackerClearsStaleActiveCommand),

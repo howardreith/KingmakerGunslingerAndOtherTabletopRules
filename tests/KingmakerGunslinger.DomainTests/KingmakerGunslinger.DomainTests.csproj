@@ -550,6 +550,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\TextureRetirementQueue.cs"><Link>Summoning\TextureRetirementQueue.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\RimAnimationShares.cs"><Link>Summoning\RimAnimationShares.cs</Link></Compile>
     <Compile Include="AcadamaeConversionChainTests.cs" />
+    <Compile Include="AcadamaeInvocationResolverTests.cs" />
     <Compile Include="OncePerFrameTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Development\OncePerFrame.cs"><Link>Development\OncePerFrame.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Development\SetSelection.cs"><Link>Development\SetSelection.cs</Link></Compile>
@@ -692,6 +693,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaeCastingPolicy.cs"><Link>Acadamae\AcadamaeCastingPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaeInvocationTracker.cs"><Link>Acadamae\AcadamaeInvocationTracker.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaeConversionChain.cs"><Link>Acadamae\AcadamaeConversionChain.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaeInvocationResolver.cs"><Link>Acadamae\AcadamaeInvocationResolver.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaeTraceGate.cs"><Link>Acadamae\AcadamaeTraceGate.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaePrerequisiteRequest.cs"><Link>Acadamae\AcadamaePrerequisiteRequest.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaePrerequisiteDecision.cs"><Link>Acadamae\AcadamaePrerequisiteDecision.cs</Link></Compile>
