@@ -1,0 +1,49 @@
+using System;
+using System.Collections.Generic;
+using KmgLoaderCompatHarness;
+
+namespace KingmakerGunslinger.DomainTests
+{
+    internal static class FrameRecordTests
+    {
+        internal static void NamesTheFrameThatWasSlow()
+        {
+            var record = new FrameRecord(10);
+            // Frame 501 takes 191 ms and collects before its own sample. The engine reports its length in frame 502.
+            record.Sample(500, 9, 3, 1000);
+            record.Sample(501, 10, 4, 600);
+            record.Sample(501, 10, 4, 600);
+            record.Sample(502, 191, 4, 700);
+            record.Sample(503, 11, 4, 650);
+            string[] lines = record.Csv().Trim().Split('\n');
+            Assertions.Equal("500,10,0,1,-400", lines[1], "the length of frame 500; the collection of 501 falls between its samples");
+            Assertions.Equal("501,191,0,0,100", lines[2], "the slow frame under its own number");
+            Dictionary<string, object> summary = record.Summary();
+            Assertions.Equal("501=191", (string)summary["slowFrames"], "slow frames by number");
+            Assertions.Equal(0, (int)summary["slowWithCollectionInSameSample"], "nothing in the same row");
+            Assertions.Equal(1, (int)summary["slowWithCollectionInSameOrPreviousSample"], "the row before it");
+            Assertions.Equal(100L, (long)summary["positiveHeapChangeBytes"], "growth only, and not across a collection");
+            Assertions.Equal(2, (int)summary["heapIntervals"], "intervals without a collection");
+            Assertions.True((bool)summary["complete"], "nothing missing");
+        }
+
+        internal static void FlagsWhatItMissed()
+        {
+            var record = new FrameRecord(3);
+            record.Sample(10, 5, 0, 0);
+            record.Sample(14, 400, 0, 5000);
+            record.Sample(15, 6, 0, 5001);
+            Dictionary<string, object> summary = record.Summary();
+            Assertions.False((bool)summary["complete"], "frames were not sampled");
+            Assertions.Equal(1, (int)summary["intervalsLeftOut"], "one interval of several frames");
+            Assertions.Equal(3, (int)summary["framesNotSampled"], "frames 11, 12 and 13");
+            Assertions.Equal(1, (int)summary["frames"], "is left out of the figures");
+            Assertions.Equal(0, (int)summary["above50"], "and of the slow frames");
+            Assertions.Equal(1L, (long)summary["positiveHeapChangeBytes"], "and of the growth");
+            record.Sample(16, 6, 0, 5001);
+            record.Sample(17, 6, 0, 5001);
+            Assertions.Equal(1, (int)record.Summary()["samplesWithoutRoom"], "a full buffer says so");
+            Assertions.Equal(3, record.Count, "and keeps what it has");
+        }
+    }
+}

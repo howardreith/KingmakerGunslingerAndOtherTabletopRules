@@ -261,6 +261,95 @@ namespace KingmakerGunslinger.RuntimeTesting
                 baseMargin, ref stage);
             QualifyZeroDamageAndShieldOther(fixture, evidence, assertions,
                 baseMargin, ref stage);
+            QualifyProductionPath(fixture, evidence, assertions, baseMargin,
+                ref stage);
+        }
+
+        /// <summary>
+        /// Every other case records why a creature could not protect, which takes
+        /// the full path through every creature. Play leaves early. Here each
+        /// situation runs both ways from the same state and must end the same.
+        /// </summary>
+        private static void QualifyProductionPath(
+            BodyguardCombatFixture fixture, ScenarioEvidence evidence,
+            ICollection<RuntimeTestAssertion> assertions, int baseMargin,
+            ref string stage)
+        {
+            UnitEntityData one = fixture.ProtectorOne, two = fixture.ProtectorTwo;
+            Vector3 place = one.Position;
+            string[] situations = { "nobody", "one", "competitors",
+                "protector-out-of-range", "attacker-out-of-range", "exhausted",
+                "one-exhausted-one-ready" };
+            int[] protectors = { 0, 1, 2, 0, 0, 0, 1 };
+            for (int index = 0; index < situations.Length; index++)
+            {
+                stage = "production-path-" + situations[index];
+                bool both = situations[index] == "competitors" ||
+                    situations[index] == "one-exhausted-one-ready";
+                var pair = new BodyguardCombatCaseEvidence[2];
+                try
+                {
+                    fixture.ClearModes();
+                    if (situations[index] != "nobody")
+                        fixture.SetModes(one, true, false);
+                    if (both) fixture.SetModes(two, true, false);
+                    if (situations[index] == "protector-out-of-range")
+                        fixture.SetProtectorPosition(one,
+                            place + new Vector3(0f, 0f, 30f));
+                    if (situations[index] == "attacker-out-of-range")
+                        fixture.SetAttackerPosition(new Vector3(8f, 0f, 0f));
+                    for (int run = 0; run < 2; run++)
+                    {
+                        fixture.ResetEconomy(situations[index] == "exhausted" ||
+                            situations[index] == "one-exhausted-one-ready" ?
+                            0 : 3, 0f, 3, 0f);
+                        fixture.ProductionPath = run == 1;
+                        pair[run] = fixture.Attack(stage + (run == 1 ?
+                                "-as-played" : "-recorded"), 10, baseMargin - 7,
+                            false, false, Enumerable.Repeat(20,
+                                protectors[index]).ToArray());
+                        evidence.Cases.Add(pair[run]);
+                    }
+                }
+                finally
+                {
+                    fixture.ProductionPath = false;
+                    fixture.SetProtectorPosition(one, place);
+                    fixture.SetAttackerPosition(
+                        BodyguardCombatFixture.DefaultAttackerPosition);
+                }
+                BodyguardCombatCaseEvidence full = pair[0], played = pair[1];
+                int spent = played.AooBefore.Sum() - played.AooAfter.Sum();
+                bool same = full.AooBefore.SequenceEqual(played.AooBefore) &&
+                    full.AooAfter.SequenceEqual(played.AooAfter) &&
+                    Same(full.SwiftAfter, played.SwiftAfter) &&
+                    full.HpLoss.SequenceEqual(played.HpLoss) &&
+                    full.Roll == played.Roll && full.Hit == played.Hit &&
+                    full.AttackBonus == played.AttackBonus &&
+                    full.TargetAc == played.TargetAc &&
+                    full.CombatLogCount == played.CombatLogCount &&
+                    full.CombatLogLastMessage == played.CombatLogLastMessage &&
+                    full.BodyguardSources.Select(value =>
+                        value.SourceFactIdentity).SequenceEqual(
+                        played.BodyguardSources.Select(value =>
+                            value.SourceFactIdentity));
+                Add(assertions, "bodyguard-" + stage,
+                    protectors[index] + " protector(s), each paying one attack of opportunity, chosen and resolved as with every rejection recorded",
+                    "recorded={" + Describe(full) + "};played={" +
+                        Describe(played) + "}",
+                    same && spent == protectors[index] &&
+                        Counter(played, "attempts") == protectors[index] &&
+                        Counter(full, "attempts") == protectors[index] &&
+                        Contribution(played) == 2 * protectors[index] &&
+                        Counter(played, "faults") == 0 &&
+                        !HasObservation(played, "stage=candidate-skipped") &&
+                        (situations[index] == "nobody" ||
+                            protectors[index] > 0 && !both ||
+                            situations[index] == "competitors" ||
+                            HasObservation(full, "stage=candidate-skipped")),
+                    "the same native attack with and without rejection capture; combat trace off in the second");
+            }
+            fixture.ClearModes();
         }
 
         private static void RunHelpful(BodyguardCombatFixture fixture,

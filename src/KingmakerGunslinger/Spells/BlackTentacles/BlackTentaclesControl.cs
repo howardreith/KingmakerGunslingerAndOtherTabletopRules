@@ -30,6 +30,7 @@ using Kingmaker.UnitLogic.Mechanics;
 using Kingmaker.UnitLogic.Mechanics.Actions;
 using Kingmaker.Utility;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Development;
 using KingmakerGunslinger.Diagnostics;
 using UnityEngine;
 
@@ -223,30 +224,27 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
         internal static bool LeavesOneHand(UnitEntityData unit) { return BlackTentaclesRuntime.Blueprints != null && Held(unit); }
 
-        // What an ability does with the hands follows from its components. Kept until another mod gives the blueprint a new component
-        // array, or this spell is published anew. Who is held, and what is in the hands, is never kept.
-        private sealed class HandUse
-        {
-            internal BlueprintComponent[] Components;
-            internal bool Loads, Strikes;
-        }
+        // What an ability does with the hands follows from its components and the actions inside them. Nothing guarantees that these
+        // stay as they are: another mod can replace one within the same array. So an answer is kept for a second at most, and the
+        // order itself is always checked anew. Who is held, and what is in the hands, is never kept.
+        private sealed class HandUse { internal bool Loads, Strikes; }
 
-        private static readonly Dictionary<BlueprintAbility, HandUse> HandUses = new Dictionary<BlueprintAbility, HandUse>();
+        private static readonly TimedAnswers<BlueprintAbility, HandUse> HandUses =
+            new TimedAnswers<BlueprintAbility, HandUse>(ability => ability.ComponentsArray, FindUse, 60);
 
-        internal static void ForgetAbilities() { HandUses.Clear(); }
+        internal static void ForgetAbilities() { HandUses.Forget(); }
 
-        private static HandUse UseOf(BlueprintAbility ability)
+        private static HandUse UseOf(BlueprintAbility ability) { return HandUses.Kept(ability, UnityEngine.Time.frameCount); }
+
+        private static HandUse FindUse(BlueprintAbility ability)
         {
             BlueprintComponent[] components = ability.ComponentsArray;
-            HandUse use;
-            if (HandUses.TryGetValue(ability, out use) && ReferenceEquals(use.Components, components)) return use;
-            use = new HandUse { Components = components };
+            var use = new HandUse();
             if (components != null)
             {
                 use.Loads = components.Any(component => Loading.Any(type => type.IsInstanceOfType(component)));
                 use.Strikes = !use.Loads && components.Any(component => Strikes(component, 0));
             }
-            HandUses[ability] = use;
             return use;
         }
 
@@ -271,11 +269,12 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
 
         /// <summary>An ability for which a held creature has no second hand: a strike with a two-handed weapon, or loading a gun.</summary>
-        internal static bool NeedsFreeHands(AbilityData ability)
+        /// <param name="ordered">The ability is about to act, so what it does is read anew.</param>
+        internal static bool NeedsFreeHands(AbilityData ability, bool ordered = false)
         {
             // Both answers need a creature that is held now, and so a field.
             if (ability == null || ability.Caster == null || !BlackTentaclesRuntime.AnyField()) return false;
-            HandUse use = UseOf(ability.Blueprint);
+            HandUse use = ordered ? HandUses.Fresh(ability.Blueprint, UnityEngine.Time.frameCount) : UseOf(ability.Blueprint);
             if (use.Loads) return LeavesOneHand(ability.Caster.Unit);
             if (!use.Strikes) return false;
             UnitEntityData unit = ability.Caster.Unit;
@@ -694,7 +693,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private static bool Prefix(UnitUseAbility __instance, ref UnitCommand.ResultType __result)
         {
             if (BlackTentaclesRuntime.Blueprints == null ||
-                !BlackTentaclesControl.NeedsFreeHands(__instance.Spell) && BlackTentaclesControl.Commit(__instance)) return true;
+                !BlackTentaclesControl.NeedsFreeHands(__instance.Spell, true) && BlackTentaclesControl.Commit(__instance)) return true;
             __result = UnitCommand.ResultType.Fail;
             return false;
         }

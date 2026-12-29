@@ -1959,6 +1959,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("black-tentacles.field-index.retention", SetSelectionTests.AnUnloadedWorldIsNotKeptAlive),
             Case("black-tentacles.movement-guard.failure-and-recursion", GuardedQuestionTests.AFailedOrRepeatedLookupStaysInside),
             Case("black-tentacles.movement-guard.empty", GuardedQuestionTests.AProvenEmptyAreaCostsNothingFurther),
+            Case("black-tentacles.hand-use.in-place-edit", TimedAnswersTests.AnEditInPlaceIsSeen),
             Case("snap-shot.memory.area-released", RecentNotesTests.AnAreaIsReleasedWithoutAnotherQuestion),
             Case("snap-shot.memory.departure", RecentNotesTests.ADepartureFindsTheLastMoment),
             Case("strike-pose.course.time-ends-it", StrikeCourseTests.TimeAloneEndsAStrike),
@@ -2843,6 +2844,10 @@ namespace KingmakerGunslinger.DomainTests
             Case("third-playtest.reload-dynamic-action", ThirdPlaytestReloadDynamicAction),
             Case("third-playtest.dodge-no-prone", ThirdPlaytestDodgeNoProne),
             Case("third-playtest.dodge-one-round-two-ac", ThirdPlaytestDodgeOneRoundTwoAc),
+            Case("gunslingers-dodge.one-round-two-ac", GunslingerDodgeExpiryTests.TwoArmorClassForExactlyOneRound),
+            Case("gunslingers-dodge.expiry-clocks", GunslingerDodgeExpiryTests.EitherNativeClockEndsIt),
+            Case("loader-compat.frame-record.alignment", FrameRecordTests.NamesTheFrameThatWasSlow),
+            Case("loader-compat.frame-record.missed", FrameRecordTests.FlagsWhatItMissed),
             Case("third-playtest.grit-shared-ui", ThirdPlaytestGritSharedUi),
             Case("third-playtest.empty-command-preconstruction", ThirdPlaytestEmptyPreconstruction),
             Case("fourth-playtest.overhaul-maintenance", FourthPlaytestOverhaulMaintenance),
@@ -3951,8 +3956,6 @@ namespace KingmakerGunslinger.DomainTests
                 "src/KingmakerGunslinger/Blueprints/GunslingerDodgeBlueprints.cs");
             string modifier = ThirdPlaytestSource(
                 "src/KingmakerGunslinger/Deeds/GunslingerDodgeArmorClassBonus.cs");
-            string expiration = ThirdPlaytestSource(
-                "src/KingmakerGunslinger/Deeds/GunslingerDodgeExpirationPatch.cs");
             Assertions.True(blueprints.Contains("GunslingerDodgeArmorClassBonus") &&
                 blueprints.Contains("AbilityCasterHasNoFacts") &&
                 blueprints.Contains("AbilityEffectRunAction") &&
@@ -3972,13 +3975,7 @@ namespace KingmakerGunslinger.DomainTests
                 modifier.Contains("internal const int Bonus = 2") &&
                 modifier.Contains("ModifierDescriptor.Dodge") &&
                 modifier.Contains("Owner.Stats.AC.AddModifier") &&
-                modifier.Contains("Owner.Stats.AC.RemoveModifier") &&
-                expiration.Contains("HarmonyPatch(typeof(BuffCollection), \"Tick\")") &&
-                expiration.Contains("Buff buff = BuffScan.First(__instance, dodge.ArmorClassBuff);") &&
-                expiration.Contains("expiredByTimeLeft") &&
-                expiration.Contains("expiredByEndTime") &&
-                expiration.Contains("__instance.RemoveFact(buff)") &&
-                expiration.Contains("expiration.guard.removed"),
+                modifier.Contains("Owner.Stats.AC.RemoveModifier"),
                 "The adapted Dodge bonus is not +2 dodge AC with bounded expiration.");
         }
 

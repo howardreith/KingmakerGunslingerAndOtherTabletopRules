@@ -1015,6 +1015,7 @@
     <Compile Include="Deeds\GunslingerDodgeStatus.cs" />
     <Compile Include="Deeds\GunslingerDodgeArmorClassBonus.cs" />
     <Compile Include="Deeds\GunslingerDodgeExpirationPatch.cs" />
+    <Compile Include="Deeds\GunslingerDodgeExpiry.cs" />
     <Compile Include="Deeds\DodgeGritCostCalculator.cs" />
     <Compile Include="Deeds\QuickClearDecision.cs" />
     <Compile Include="Deeds\QuickClearMode.cs" />
@@ -1070,6 +1071,7 @@
     <Compile Include="Development\SetSelection.cs" />
     <Compile Include="Development\GuardedQuestion.cs" />
     <Compile Include="Development\RecentNotes.cs" />
+    <Compile Include="Development\TimedAnswers.cs" />
     <Compile Include="Development\LiveFacts.cs" />
     <Compile Include="Development\OncePerFrame.cs" />
     <Compile Include="Development\LiveUnits.cs" />
