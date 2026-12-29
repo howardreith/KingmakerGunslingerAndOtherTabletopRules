@@ -1,6 +1,6 @@
 # Weapon Training (Firearms)
 
-**Status:** in review, not released. Mission: [missions/FIGHTER-FIREARMS-TRAINING-MISSION.md](missions/FIGHTER-FIREARMS-TRAINING-MISSION.md).
+**Status:** released in v0.0.222. Mission: [missions/FIGHTER-FIREARMS-TRAINING-MISSION.md](missions/FIGHTER-FIREARMS-TRAINING-MISSION.md).
 
 ## For players
 
