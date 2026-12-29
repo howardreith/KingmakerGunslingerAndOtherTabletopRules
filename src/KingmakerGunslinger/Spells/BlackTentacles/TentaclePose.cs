@@ -21,6 +21,32 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     }
 
     /// <summary>
+    /// How much longer a frame took because every searching limb was drawn instead of every other one, over all fields. A slow frame
+    /// draws them all, so that the motion stays even. Without this the extra work could itself keep the frames slow.
+    /// </summary>
+    internal sealed class TentacleFrameLoad
+    {
+        internal const float TurnsBelow = 0.025f;
+        private int _frame = -1;
+        private float _spent, _before;
+
+        internal static bool TakeTurns(float delta, float ownWork) { return delta - ownWork < TurnsBelow; }
+
+        internal void Add(int frame, float seconds) { MoveTo(frame); _spent += seconds; }
+
+        /// <summary>The extra work of the frame just before this one, whose length is this frame's delta. Zero if nothing was drawn then.</summary>
+        internal float Before(int frame) { MoveTo(frame); return _before; }
+
+        private void MoveTo(int frame)
+        {
+            if (frame == _frame) return;
+            _before = frame == _frame + 1 ? _spent : 0;
+            _spent = 0;
+            _frame = frame;
+        }
+    }
+
+    /// <summary>
     /// The original tentacle motion as centre lines: a planted root, a middle that flexes and a tip that follows late and
     /// curls in. Plain arithmetic on cosmetic time. It never reads or draws from the game's dice.
     /// </summary>

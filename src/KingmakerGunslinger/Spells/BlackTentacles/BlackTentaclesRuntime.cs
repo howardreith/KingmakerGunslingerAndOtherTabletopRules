@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using Harmony12;
 using Kingmaker;
 using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Facts;
 using Kingmaker.Controllers;
 using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.EntitySystem;
@@ -110,13 +111,29 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             area = null;
             // Only a field that is still loaded can hold anyone, so without one there is no buff to look for.
             if (unit == null || Blueprints == null || unit.Descriptor == null || !AnyField()) return null;
-            foreach (Buff buff in unit.Buffs.Enumerable)
+            List<Fact> facts = unit.Buffs.RawFacts;
+            for (int i = 0; i < facts.Count; i++)
             {
-                if (!ReferenceEquals(buff.Blueprint, Blueprints.Held) || string.IsNullOrEmpty(buff.SourceAreaEffectId)) continue;
+                if (!ReferenceEquals(facts[i].Blueprint, Blueprints.Held)) continue;
+                var buff = (Buff)facts[i];
+                if (string.IsNullOrEmpty(buff.SourceAreaEffectId)) continue;
                 AreaEffectEntityData source = Game.Instance.State.AreaEffects[buff.SourceAreaEffectId];
                 if (!IsField(source) || source.IsEnded || !FieldOf(source).Holds(unit.UniqueId)) continue;
                 area = source;
                 return buff;
+            }
+            return null;
+        }
+
+        /// <summary>The first such buff, in the engine's order, of the given area or of any. The engine's own list builds two objects for each walk.</summary>
+        private static Buff Find(UnitEntityData unit, BlueprintBuff blueprint, string area)
+        {
+            List<Fact> facts = unit.Buffs.RawFacts;
+            for (int i = 0; i < facts.Count; i++)
+            {
+                if (!ReferenceEquals(facts[i].Blueprint, blueprint)) continue;
+                var buff = (Buff)facts[i];
+                if (area == null || buff.SourceAreaEffectId == area) return buff;
             }
             return null;
         }
@@ -129,7 +146,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             AreaEffectEntityData[] areas = ActiveAreas();
             foreach (AreaEffectEntityData area in areas)
             {
-                if (!FieldOf(area).Withheld) continue;
+                if (!area.FreeformData.HasValue(TentacleField.WithheldKey)) continue;
                 Run(areas, false);
                 return;
             }
@@ -138,9 +155,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private static void Run(AreaEffectEntityData[] areas, bool ordinary)
         {
             if (areas.Length == 0) return;
+            World world = null;
             try
             {
-                var world = new World(areas);
+                world = World.Open(areas);
                 if (ordinary) { world.OpenViews(); TentacleEncounter.Step(world); }
                 else if (!TentacleEncounter.BeforeTimeAdvances(world)) return;
                 world.ReconcileTerrain();
@@ -155,6 +173,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 Report("encounter.failed",
                     "Black Tentacles could not resolve a moment of its field; the field stays until its time runs out.", exception);
             }
+            finally { if (world != null) world.Close(); }
         }
 
         internal static void Report(string code, string message, Exception exception)
@@ -300,7 +319,11 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     (result.Total - result.Natural) + " = " + result.Total + " against " + defense + ").");
             }
             if (result.Success)
-                TentacleEncounter.Release(new World(new[] { area }), field, victim.UniqueId, TentacleRelease.Escaped);
+            {
+                World world = World.Open(new[] { area });
+                try { TentacleEncounter.Release(world, field, victim.UniqueId, TentacleRelease.Escaped); }
+                finally { world.Close(); }
+            }
             return result;
         }
 
@@ -348,10 +371,34 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             private readonly Dictionary<string, AreaEffectEntityData> _areas =
                 new Dictionary<string, AreaEffectEntityData>(StringComparer.Ordinal);
             private readonly Dictionary<string, UnitEntityData> _units = new Dictionary<string, UnitEntityData>(StringComparer.Ordinal);
+            // Side by side: a field and its area, a creature's name and the creature.
             private readonly List<TentacleField> _fields = new List<TentacleField>();
+            private readonly List<AreaEffectEntityData> _fieldAreas = new List<AreaEffectEntityData>();
             private readonly List<string> _creatures = new List<string>();
+            private readonly List<UnitEntityData> _bodies = new List<UnitEntityData>();
+            private readonly List<UnitEntityData> _chosen = new List<UnitEntityData>(), _owners = new List<UnitEntityData>();
 
-            internal World(IEnumerable<AreaEffectEntityData> areas)
+            // Every tick with a field reads the whole area anew, into the lists of an earlier tick. A rule can start another pass or a
+            // release inside this one; that one opens its own world. Closing drops every creature and area, also after a failure.
+            private static readonly Stack<World> Idle = new Stack<World>();
+
+            private World() { }
+
+            internal static World Open(AreaEffectEntityData[] areas)
+            {
+                World world = Idle.Count == 0 ? new World() : Idle.Pop();
+                try { world.Read(areas); }
+                catch { world.Close(); throw; }
+                return world;
+            }
+
+            internal void Close()
+            {
+                _areas.Clear(); _units.Clear(); _fields.Clear(); _fieldAreas.Clear(); _creatures.Clear(); _bodies.Clear(); _chosen.Clear(); _owners.Clear();
+                Idle.Push(this);
+            }
+
+            private void Read(AreaEffectEntityData[] areas)
             {
                 foreach (AreaEffectEntityData area in areas)
                 {
@@ -365,21 +412,24 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                     }
                     _areas[area.UniqueId] = area;
                     _fields.Add(field);
+                    _fieldAreas.Add(area);
                 }
                 // A party member who is taken out of play leaves the engine's list, and must still be let go.
-                foreach (UnitEntityData unit in Game.Instance.State.Units.Concat(Game.Instance.Player.AllCrossSceneUnits))
-                {
-                    if (unit == null || unit.Descriptor == null || string.IsNullOrEmpty(unit.UniqueId) ||
-                        _units.ContainsKey(unit.UniqueId)) continue;
-                    _units.Add(unit.UniqueId, unit);
-                    _creatures.Add(unit.UniqueId);
-                }
+                foreach (UnitEntityData unit in Game.Instance.State.Units) Add(unit);
+                foreach (UnitEntityData unit in Game.Instance.Player.AllCrossSceneUnits) Add(unit);
+            }
+
+            private void Add(UnitEntityData unit)
+            {
+                if (unit == null || unit.Descriptor == null || string.IsNullOrEmpty(unit.UniqueId) || _units.ContainsKey(unit.UniqueId)) return;
+                _units.Add(unit.UniqueId, unit);
+                _creatures.Add(unit.UniqueId);
+                _bodies.Add(unit);
             }
 
             public long Now { get { return Game.Instance.TimeController.GameTime.Ticks; } }
             public IReadOnlyList<TentacleField> Fields { get { return _fields; } }
             public IReadOnlyList<string> Creatures { get { return _creatures; } }
-            internal IEnumerable<UnitEntityData> Units { get { return _units.Values; } }
 
             public bool Ended(TentacleField field)
             {
@@ -440,7 +490,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 return success;
             }
 
-            public bool Restrained(TentacleField field, string id) { return Holds(field, _units[id]).Any(); }
+            public bool Restrained(TentacleField field, string id) { return Find(_units[id], Blueprints.Held, field.Id) != null; }
 
             private static IEnumerable<Buff> Holds(TentacleField field, UnitEntityData unit)
             {
@@ -510,14 +560,15 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
             internal void OpenViews()
             {
-                foreach (TentacleField field in _fields)
+                for (int f = 0; f < _fields.Count; f++)
                 {
-                    AreaEffectEntityData area = _areas[field.Id];
+                    TentacleField field = _fields[f];
+                    AreaEffectEntityData area = _fieldAreas[f];
                     object failed;
                     if (Ended(field) || BlackTentaclesView.For(area) != null || Undrawn.TryGetValue(area, out failed)) continue;
                     try
                     {
-                        BlackTentaclesView.Ensure(area, field.Round < 0, _units.Values.Where(unit => field.Holds(unit.UniqueId)));
+                        BlackTentaclesView.Ensure(area, field.Round < 0, HeldBy(field, false));
                     }
                     catch (Exception exception)
                     {
@@ -533,23 +584,34 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             /// </summary>
             internal void ReconcileViews()
             {
-                foreach (TentacleField field in _fields)
+                for (int f = 0; f < _fields.Count; f++)
                 {
-                    BlackTentaclesView view = BlackTentaclesView.For(_areas[field.Id]);
-                    if (view != null) view.Show(_units.Values.Where(unit => field.Holds(unit.UniqueId) && Holds(field, unit).Any()));
+                    BlackTentaclesView view = BlackTentaclesView.For(_fieldAreas[f]);
+                    if (view != null) view.Show(HeldBy(_fields[f], true));
                 }
+            }
+
+            /// <summary>Whom the field holds, optionally only where the restraint is still there. Valid until the next question.</summary>
+            private List<UnitEntityData> HeldBy(TentacleField field, bool restrained)
+            {
+                _chosen.Clear();
+                foreach (UnitEntityData unit in _bodies)
+                    if (field.Holds(unit.UniqueId) && (!restrained || Find(unit, Blueprints.Held, field.Id) != null)) _chosen.Add(unit);
+                return _chosen;
             }
 
             /// <summary>Whoever still owns a field can see how long it lasts and dismiss it. One status serves all of a caster's fields.</summary>
             internal void ReconcileControl()
             {
-                foreach (UnitEntityData unit in _units.Values)
+                _owners.Clear();
+                foreach (AreaEffectEntityData area in _fieldAreas) _owners.Add(area.Context.MaybeCaster);
+                foreach (UnitEntityData unit in _bodies)
                 {
                     long end = 0;
-                    if (unit.IsInState && !unit.Descriptor.State.IsDead)
-                        foreach (TentacleField field in _fields)
-                            if (!Ended(field) && field.Deadline > Now && BlackTentaclesControl.Owns(unit, _areas[field.Id])) end = Math.Max(end, field.Deadline);
-                    Buff shown = unit.Buffs.Enumerable.FirstOrDefault(buff => ReferenceEquals(buff.Blueprint, Blueprints.Control));
+                    for (int f = 0; f < _fields.Count; f++)
+                        if (ReferenceEquals(_owners[f], unit) && unit.IsInState && !unit.Descriptor.State.IsDead && !Ended(_fields[f]) &&
+                            _fields[f].Deadline > Now && BlackTentaclesControl.Owns(unit, _fieldAreas[f])) end = Math.Max(end, _fields[f].Deadline);
+                    Buff shown = Find(unit, Blueprints.Control, null);
                     // A save can come from a game with or without Call of the Wild. Its "Dismiss Spell" replaces this spell's own command.
                     var shared = BlackTentaclesControl.SharedDismissal;
                     bool own = unit.Descriptor.Abilities.GetAbility(Blueprints.Dismiss) != null;
@@ -575,7 +637,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
             internal void ForgetOldAttempts()
             {
-                foreach (UnitEntityData unit in _units.Values) TentacleAttempts.Forget(new EntityStore(unit.FreeformData), Now);
+                foreach (UnitEntityData unit in _bodies)
+                    if (unit.FreeformData.HasValue(TentacleAttempts.Known)) TentacleAttempts.Forget(new EntityStore(unit.FreeformData), Now);
             }
 
             internal void StruggleAutomatically()
@@ -583,7 +646,12 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 if (Game.Instance.IsPaused) return;
                 bool turns = CombatController.IsInTurnBasedCombat();
                 if (turns && !MountedEscape.Installed) return;
-                foreach (UnitEntityData unit in _units.Values.Where(unit => _fields.Any(field => !Ended(field) && field.Holds(unit.UniqueId))).ToArray())
+                // Everyone is chosen before the first order is given.
+                _chosen.Clear();
+                foreach (UnitEntityData unit in _bodies)
+                    foreach (TentacleField field in _fields)
+                        if (!Ended(field) && field.Holds(unit.UniqueId)) { _chosen.Add(unit); break; }
+                foreach (UnitEntityData unit in _chosen)
                     if (!MountedEscape.Handle(unit, turns) && !turns) BlackTentaclesControl.StruggleAutomatically(unit);
             }
 
@@ -598,18 +666,20 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             /// <summary>One difficult-terrain contribution per field and resident, separate from every hold.</summary>
             internal void ReconcileTerrain()
             {
-                foreach (string id in _creatures)
+                for (int i = 0; i < _creatures.Count; i++)
                 {
-                    UnitEntityData unit = _units[id];
-                    Buff[] current = unit.Buffs.Enumerable.Where(buff => ReferenceEquals(buff.Blueprint, Blueprints.Terrain)).ToArray();
-                    foreach (TentacleField field in _fields)
+                    string id = _creatures[i];
+                    UnitEntityData unit = _bodies[i];
+                    bool any = Find(unit, Blueprints.Terrain, null) != null;
+                    for (int f = 0; f < _fields.Count; f++)
                     {
-                        Buff own = current.FirstOrDefault(buff => buff.SourceAreaEffectId == field.Id);
+                        TentacleField field = _fields[f];
+                        Buff own = any ? Find(unit, Blueprints.Terrain, field.Id) : null;
                         // Active Wings of Air and Feather Step can begin or end without moving. Check even
                         // while this field owns a slow. Never drop membership or the hold for a terrain change.
                         bool needed = !Ended(field) && field.IsResident(id) &&
                             !unit.Descriptor.State.HasConditionImmunity(UnitCondition.DifficultTerrain);
-                        AreaEffectEntityData area = _areas[field.Id];
+                        AreaEffectEntityData area = _fieldAreas[f];
                         TentacleTerrainRefusals refused;
                         TerrainRefusals.TryGetValue(area, out refused);
                         if (!needed || own != null)
