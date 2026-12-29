@@ -27,6 +27,11 @@ namespace KingmakerGunslinger.BodyguardFeats
         internal static long DuplicateCallbacks
         { get { return Interlocked.Read(ref _duplicateCallbacks); } }
         internal static long Completed { get { return Interlocked.Read(ref _completed); } }
+        /// <summary>
+        /// Set by the first reset, which only guarded runtime scenarios ask for. In play nobody reads why a creature could not
+        /// protect, so the work behind that answer is left out.
+        /// </summary>
+        internal static bool RecordsRejections { get; private set; }
         internal static string LastObservation { get { return _lastObservation; } }
         internal static string[] SnapshotObservations()
         { lock (ObservationGate) return Observations.ToArray(); }
@@ -52,6 +57,7 @@ namespace KingmakerGunslinger.BodyguardFeats
 
         internal static void Reset()
         {
+            RecordsRejections = true;
             Interlocked.Exchange(ref _frames, 0);
             Interlocked.Exchange(ref _attempts, 0);
             Interlocked.Exchange(ref _successfulAttempts, 0);

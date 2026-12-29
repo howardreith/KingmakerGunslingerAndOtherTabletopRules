@@ -116,6 +116,14 @@ namespace KingmakerGunslinger.DomainTests
                 "distance = ThirtyFeetMeters" })
                 Assertions.True(runtime.Contains(token),
                     "Pre-command Share targeting lacks token: " + token);
+            string pending = runtime.Substring(runtime.IndexOf("internal static bool TryResolvePendingShareTargeting",
+                StringComparison.Ordinal));
+            int intentRead = pending.IndexOf("BrownFurPlayerIntentRuntime.Observe", StringComparison.Ordinal);
+            foreach (string cheap in new[] { "AbilityType.Spell", "ability.SourceItem != null",
+                "SpellSchool.Transmutation", "AbilityRange.Personal", "HasFact(blueprints.ShareTransmutation)" })
+                Assertions.True(pending.IndexOf(cheap, StringComparison.Ordinal) >= 0 &&
+                    pending.IndexOf(cheap, StringComparison.Ordinal) < intentRead,
+                    "The intent of the owner is read before this refusal: " + cheap);
             Assertions.True(patches.Contains("get_TargetAnchor") &&
                 patches.Contains("CanTarget") &&
                 patches.Contains("HarmonyAfter(\"CallOfTheWild\")"),

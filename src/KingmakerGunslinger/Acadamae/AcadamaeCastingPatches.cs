@@ -18,6 +18,7 @@ using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Development;
 using KingmakerGunslinger.Diagnostics;
 using KingmakerGunslinger.Fatigue;
 
@@ -42,13 +43,15 @@ namespace KingmakerGunslinger.Acadamae
         private static string _lastEligibilityTrace;
         private static long _resolutionPublicationAttemptCount;
         private static long _publishedResolutionCount;
-        private static readonly object PresentationTraceGate = new object();
-        private static readonly HashSet<string> PresentationTraceKeys =
-            new HashSet<string>(StringComparer.Ordinal);
+        private static readonly AcadamaeTraceGate PresentationTraces = new AcadamaeTraceGate();
+        private static readonly AcadamaeTraceGate CommandTraces = new AcadamaeTraceGate();
+        private static readonly AcadamaeTraceGate DivergenceTraces = new AcadamaeTraceGate();
+        private static readonly Func<AbilityData, AbilityData> ConversionSource = value => value.ConvertedFrom;
 
         private sealed class CanonicalInvocation
         {
-            internal AbilityData Outer;
+            internal readonly List<AbilityData> Chain = new List<AbilityData>(2);
+            internal AcadamaeChainState ChainState;
             internal AbilityData Canonical;
             internal Kingmaker.UnitLogic.Spellbook Spellbook;
             internal Kingmaker.UnitLogic.SpellSlot Slot;
@@ -101,13 +104,14 @@ namespace KingmakerGunslinger.Acadamae
             bool longerThanStandard)
         {
             return Evaluate(ability, longerThanStandard,
-                ResolveEffectiveModeState(ability));
+                ResolveEffectiveModeState(ability),
+                ResolveCanonicalInvocation(ability));
         }
 
         private static AcadamaeCastDecision Evaluate(AbilityData ability,
-            bool longerThanStandard, AcadamaeEffectiveModeState mode)
+            bool longerThanStandard, AcadamaeEffectiveModeState mode,
+            CanonicalInvocation invocation)
         {
-            CanonicalInvocation invocation = ResolveCanonicalInvocation(ability);
             if (ability == null || ability.Caster == null ||
                 ability.Caster.Progression == null ||
                 invocation.Canonical == null ||
@@ -122,9 +126,7 @@ namespace KingmakerGunslinger.Acadamae
             var blueprint = invocation.Canonical.Blueprint;
             return AcadamaeCastingPolicy.Decide(
                 new AcadamaeCastRequest {
-                    HasFeat = BlueprintBootstrap.AcadamaeGraduate != null &&
-                        ability.Caster.Progression.Features.GetRank(
-                            BlueprintBootstrap.AcadamaeGraduate) > 0,
+                    HasFeat = mode.HasFeat,
                     AccelerationModeActive = mode.Active,
                     IsRealSpell = blueprint.IsSpell,
                     HasSpellbook = spellbook != null,
@@ -150,22 +152,23 @@ namespace KingmakerGunslinger.Acadamae
         private static CanonicalInvocation ResolveCanonicalInvocation(
             AbilityData ability)
         {
-            var result = new CanonicalInvocation { Outer = ability };
+            var result = new CanonicalInvocation();
             if (ability == null) return result;
-            var chain = new List<AbilityData>();
-            var visited = new HashSet<AbilityData>();
-            for (AbilityData current = ability; current != null &&
-                visited.Add(current) && chain.Count < 32;
-                current = current.ConvertedFrom)
-                chain.Add(current);
-            result.Canonical = chain.LastOrDefault(value =>
-                value != null && value.Blueprint != null) ?? ability;
-            result.Spellbook = chain.Select(value => value.Spellbook)
-                .FirstOrDefault(value => value != null);
-            result.SpellLevel = result.Canonical == null ? -1 :
-                result.Canonical.SpellLevel;
-            result.IsSummoning = chain.Any(value => value.Blueprint != null &&
-                (value.Blueprint.SpellDescriptor & SpellDescriptor.Summoning) != 0);
+            List<AbilityData> chain = result.Chain;
+            result.ChainState = AcadamaeConversionChain.Collect(ability, ConversionSource, chain);
+            foreach (AbilityData link in chain)
+            {
+                if (result.Spellbook == null) result.Spellbook = link.Spellbook;
+                if (link.Blueprint == null) continue;
+                result.Canonical = link;
+                result.IsSummoning = result.IsSummoning ||
+                    (link.Blueprint.SpellDescriptor & SpellDescriptor.Summoning) != 0;
+            }
+            if (result.Canonical == null) result.Canonical = ability;
+            // The engine finds a level by following the same chain. On a cycle it would not return, so the level
+            // stays unset and the ability is refused as invalid.
+            if (result.ChainState == AcadamaeChainState.Cyclic) return result;
+            result.SpellLevel = result.Canonical.SpellLevel;
             if (result.Spellbook == null ||
                 result.Spellbook.Blueprint.Spontaneous) return result;
 
@@ -181,17 +184,21 @@ namespace KingmakerGunslinger.Acadamae
             }
             if (result.Slot == null)
             {
-                int[] levels = chain.Select(value => value.SpellLevel)
-                    .Where(value => value >= 0 && value <= 10).Distinct().ToArray();
-                foreach (int level in levels)
+                int askedLevels = 0;
+                foreach (AbilityData link in chain)
                 {
-                    Kingmaker.UnitLogic.SpellSlot candidate = result.Spellbook
-                        .GetMemorizedSpellSlots(level).FirstOrDefault(value =>
-                            MatchesPreparedSlot(value, result.Spellbook, chain));
-                    if (candidate == null) continue;
-                    result.Slot = candidate;
-                    result.SlotResolution = "memorized-blueprint-identity";
-                    break;
+                    int level = link.SpellLevel;
+                    if (level < 0 || level > 10 || (askedLevels & (1 << level)) != 0) continue;
+                    askedLevels |= 1 << level;
+                    foreach (Kingmaker.UnitLogic.SpellSlot candidate in
+                        result.Spellbook.GetMemorizedSpellSlots(level))
+                    {
+                        if (!MatchesPreparedSlot(candidate, result.Spellbook, chain)) continue;
+                        result.Slot = candidate;
+                        result.SlotResolution = "memorized-blueprint-identity";
+                        break;
+                    }
+                    if (result.Slot != null) break;
                 }
             }
             if (result.Slot != null)
@@ -204,16 +211,18 @@ namespace KingmakerGunslinger.Acadamae
         }
 
         private static bool MatchesPreparedSlot(Kingmaker.UnitLogic.SpellSlot slot,
-            Kingmaker.UnitLogic.Spellbook spellbook, IEnumerable<AbilityData> chain)
+            Kingmaker.UnitLogic.Spellbook spellbook, List<AbilityData> chain)
         {
-            return slot != null && slot.Available && slot.Spell != null &&
+            if (!(slot != null && slot.Available && slot.Spell != null &&
                 ReferenceEquals(slot.Spell.Spellbook, spellbook) &&
-                chain.Any(value => value != null && value.Blueprint != null &&
-                    slot.Spell.Blueprint != null &&
+                slot.Spell.Blueprint != null)) return false;
+            foreach (AbilityData value in chain)
+                if (value.Blueprint != null &&
                     (ReferenceEquals(value.Blueprint, slot.Spell.Blueprint) ||
                     string.Equals(value.Blueprint.AssetGuid.ToString(),
                         slot.Spell.Blueprint.AssetGuid.ToString(),
-                        StringComparison.OrdinalIgnoreCase)));
+                        StringComparison.OrdinalIgnoreCase))) return true;
+            return false;
         }
 
         internal static bool InspectPreAcadamae(AbilityData ability)
@@ -226,20 +235,28 @@ namespace KingmakerGunslinger.Acadamae
         internal static void Arm(UnitUseAbility command, AbilityData ability,
             UnitCommand.CommandType commandType)
         {
+            // Without the feat nothing can be armed, bound to a slot or explained.
+            if (!HasAcadamaeFeatOwner(ability)) return;
+            AcadamaeEffectiveModeState mode = ResolveEffectiveModeState(ability);
+            if (!mode.Active && CommandTraces.IsSpent(Owner(ability), ability.Blueprint, ModeDisabled)) return;
             CanonicalInvocation invocation = ResolveCanonicalInvocation(ability);
-            AcadamaeEffectiveModeState mode =
-                ResolveEffectiveModeState(ability);
+            // The slot is bound for every prepared spell in this mode, not only for a summon.
             if (mode.Active &&
                 ability.ParamSpellSlot == null &&
                 invocation.IsPrepared)
+            {
                 ability.ParamSpellSlot = invocation.Slot;
+                invocation = ResolveCanonicalInvocation(ability);
+            }
             bool preRequireFullRound = InspectPreAcadamae(ability);
             AcadamaeCastDecision decision = Evaluate(ability,
-                preRequireFullRound, mode);
-            if (mode.HasFeat)
+                preRequireFullRound, mode, invocation);
+            // Every accelerated cast is recorded. A refusal is recorded once for each caster, spell and reason.
+            if (decision.Eligible ||
+                CommandTraces.TryClaim(Owner(ability), ability.Blueprint, decision.Status))
             {
                 _lastEligibilityTrace = DescribeEligibility(ability, command,
-                    commandType, preRequireFullRound, decision, mode);
+                    commandType, preRequireFullRound, decision, mode, invocation);
                 ModContext context;
                 if (ModContext.TryGet(out context))
                     context.Logger.Info("acadamae", "eligibility.decision",
@@ -253,91 +270,87 @@ namespace KingmakerGunslinger.Acadamae
             bool preRequireFullRound = InspectPreAcadamae(ability);
             AcadamaeEffectiveModeState mode =
                 ResolveEffectiveModeState(ability);
+            CanonicalInvocation invocation = ResolveCanonicalInvocation(ability);
             return DescribeEligibility(ability, null,
                 ability == null ? UnitCommand.CommandType.Standard :
                     ability.RuntimeActionType,
                 preRequireFullRound, Evaluate(ability, preRequireFullRound,
-                    mode), mode);
+                    mode, invocation), mode, invocation);
         }
 
         internal static void ApplyPresentation(AbilityData ability,
             ref bool requireFullRound)
         {
-            if (IsInspecting) return;
-            bool before = requireFullRound;
+            // The action bar asks this for every ability. Only a full-round action can change, only with a spellbook somewhere
+            // in the ability's chain, and only for an owner of the feat.
+            if (!requireFullRound || IsInspecting ||
+                ReferenceEquals(ability.ConvertedFrom, null) && ability.Spellbook == null ||
+                !HasAcadamaeFeatOwner(ability)) return;
+            AcadamaeEffectiveModeState mode = ResolveEffectiveModeState(ability);
+            if (!mode.Active && PresentationTraces.IsSpent(Owner(ability), ability.Blueprint, ModeDisabled)) return;
             CanonicalInvocation invocation = ResolveCanonicalInvocation(ability);
-            AcadamaeEffectiveModeState mode =
-                ResolveEffectiveModeState(ability);
-            AcadamaeCastDecision decision = Evaluate(ability, before, mode);
-            if (before && decision.Eligible) requireFullRound = false;
-            if (!HasAcadamaeFeatOwner(ability) || !invocation.IsPrepared ||
-                !invocation.IsSummoning) return;
-            string trace = DescribeEligibility(ability, null,
-                ability.RuntimeActionType, before, decision, mode) +
-                ";boundary=get_RequireFullRoundAction;resultBefore=" + before +
-                ";resultAfter=" + requireFullRound;
-            string key = RuntimeHelpers.GetHashCode(ability.Caster) + ":" +
-                (ability.Blueprint == null ? "<null>" :
-                    ability.Blueprint.AssetGuid.ToString()) + ":" + trace;
-            lock (PresentationTraceGate)
-            {
-                if (PresentationTraceKeys.Count >= 64 ||
-                    !PresentationTraceKeys.Add(key)) return;
-            }
+            AcadamaeCastDecision decision = Evaluate(ability, true, mode, invocation);
+            if (decision.Eligible) requireFullRound = false;
+            if (!invocation.IsPrepared || !invocation.IsSummoning ||
+                !PresentationTraces.TryClaim(Owner(ability), ability.Blueprint, decision.Status)) return;
             ModContext context;
             if (ModContext.TryGet(out context))
-                context.Logger.Info("acadamae", "presentation.decision", trace);
+                context.Logger.Info("acadamae", "presentation.decision",
+                    DescribeEligibility(ability, null,
+                        ability.RuntimeActionType, true, decision, mode, invocation) +
+                    ";boundary=get_RequireFullRoundAction;resultBefore=True" +
+                    ";resultAfter=" + requireFullRound);
         }
+
+        private const string ModeDisabled = "mode-disabled"; // as decided by AcadamaeCastingPolicy
+
+        private static int Owner(AbilityData ability)
+        { return RuntimeHelpers.GetHashCode(ability.Caster); }
 
         private static bool HasAcadamaeFeatOwner(AbilityData ability)
         {
             return ability != null && ability.Caster != null &&
                 ability.Caster.Progression != null &&
-                BlueprintBootstrap.AcadamaeGraduate != null &&
-                ability.Caster.Progression.Features.GetRank(
-                    BlueprintBootstrap.AcadamaeGraduate) > 0;
+                LiveFacts.Has(ability.Caster.Progression.Features,
+                    BlueprintBootstrap.AcadamaeGraduate);
         }
 
         private static AcadamaeEffectiveModeState ResolveEffectiveModeState(
             AbilityData ability)
         {
             bool hasFeat = HasAcadamaeFeatOwner(ability);
+            var blueprints = BlueprintBootstrap.AcadamaeGraduateMode;
             bool markerPresent = ability != null && ability.Caster != null &&
-                BlueprintBootstrap.AcadamaeGraduateMode != null &&
-                ability.Caster.Buffs.GetBuff(
-                    BlueprintBootstrap.AcadamaeGraduateMode.Marker) != null;
-            ActivatableAbility[] matches = ability == null ||
-                ability.Caster == null ||
-                ability.Caster.ActivatableAbilities == null ||
-                BlueprintBootstrap.AcadamaeGraduateMode == null ?
-                    new ActivatableAbility[0] :
-                    ability.Caster.ActivatableAbilities.Enumerable.Where(value =>
-                        value != null && ReferenceEquals(value.Blueprint,
-                            BlueprintBootstrap.AcadamaeGraduateMode.Ability))
-                    .ToArray();
-            bool hasActivatable = matches.Length == 1;
-            bool isOn = hasActivatable && matches[0].IsOn;
+                blueprints != null && LiveFacts.Has(ability.Caster.Buffs,
+                    BlueprintBootstrap.AcadamaeGraduateMode.Marker);
+            ActivatableAbility toggle = null;
+            int toggles = 0;
+            if (ability != null && ability.Caster != null &&
+                ability.Caster.ActivatableAbilities != null && blueprints != null)
+            {
+                var facts = ability.Caster.ActivatableAbilities.RawFacts;
+                for (int index = 0; index < facts.Count; index++)
+                {
+                    if (facts[index] == null || !ReferenceEquals(facts[index].Blueprint, blueprints.Ability)) continue;
+                    toggle = facts[index] as ActivatableAbility;
+                    toggles++;
+                }
+            }
+            bool hasActivatable = toggles == 1 && toggle != null;
+            bool isOn = hasActivatable && toggle.IsOn;
             AcadamaeEffectiveModeState state = AcadamaeModeStatePolicy.Decide(
                 hasFeat, hasActivatable, isOn, markerPresent);
-            if (matches.Length > 1 ||
+            if (toggles > 1 ||
                 (hasFeat && hasActivatable && isOn != markerPresent))
             {
-                string trace = string.Format(CultureInfo.InvariantCulture,
-                    "status={0};activatableCount={1};isOn={2};marker={3}",
-                    state.Status, matches.Length, isOn, markerPresent);
-                string key = ability == null || ability.Caster == null ? trace :
-                    RuntimeHelpers.GetHashCode(ability.Caster) + ":" + trace;
-                lock (PresentationTraceGate)
-                {
-                    if (PresentationTraceKeys.Count < 64 &&
-                        PresentationTraceKeys.Add(key))
-                    {
-                        ModContext context;
-                        if (ModContext.TryGet(out context))
-                            context.Logger.Warning("acadamae",
-                                "mode.state-divergence", trace);
-                    }
-                }
+                ModContext context;
+                if (DivergenceTraces.TryClaim(ability == null || ability.Caster == null ? 0 : Owner(ability),
+                        toggles > 1 ? "duplicate" : "single", state.Status) &&
+                    ModContext.TryGet(out context))
+                    context.Logger.Warning("acadamae", "mode.state-divergence",
+                        string.Format(CultureInfo.InvariantCulture,
+                            "status={0};activatableCount={1};isOn={2};marker={3}",
+                            state.Status, toggles, isOn, markerPresent));
             }
             return state;
         }
@@ -345,18 +358,21 @@ namespace KingmakerGunslinger.Acadamae
         private static string DescribeEligibility(AbilityData ability,
             UnitUseAbility command, UnitCommand.CommandType commandType,
             bool preRequireFullRound, AcadamaeCastDecision decision,
-            AcadamaeEffectiveModeState modeState)
+            AcadamaeEffectiveModeState modeState, CanonicalInvocation invocation)
         {
             if (ability == null) return "constructor=three-argument-authoritative;status=invalid-ability";
-            CanonicalInvocation invocation = ResolveCanonicalInvocation(ability);
-            var spellbook = invocation.Spellbook;
-            var slot = invocation.Slot;
             var chain = new List<string>();
-            for (AbilityData current = ability; current != null;
-                current = current.ConvertedFrom)
+            foreach (AbilityData current in invocation.Chain)
                 chain.Add((current.Blueprint == null ? "<null>" :
                     current.Blueprint.name + ":" + current.Blueprint.AssetGuid) +
                     "@" + RuntimeHelpers.GetHashCode(current));
+            if (invocation.ChainState != AcadamaeChainState.Complete)
+                chain.Add("<" + invocation.ChainState + ">");
+            if (invocation.ChainState == AcadamaeChainState.Cyclic)
+                return "constructor=three-argument-authoritative;status=" + decision.Status +
+                    ";convertedFrom=" + string.Join("->", chain.ToArray());
+            var spellbook = invocation.Spellbook;
+            var slot = invocation.Slot;
             int featRank = BlueprintBootstrap.AcadamaeGraduate == null ||
                 ability.Caster == null || ability.Caster.Progression == null ? 0 :
                 ability.Caster.Progression.Features.GetRank(
@@ -379,7 +395,7 @@ namespace KingmakerGunslinger.Acadamae
                 spellbook == null ? "<null>" : spellbook.Blueprint.AssetGuid.ToString(),
                 spellbook != null && spellbook.Blueprint.IsArcane,
                 spellbook != null && spellbook.Blueprint.Spontaneous,
-                IsPreparedInvocation(ability, spellbook), canSpend,
+                invocation.IsPrepared, canSpend,
                 slot == null ? 0 : RuntimeHelpers.GetHashCode(slot),
                 slot != null && slot.Available,
                 slot == null || slot.Spell == null || slot.Spell.Blueprint == null ?
