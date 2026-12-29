@@ -69,8 +69,9 @@ namespace KingmakerGunslinger.DomainTests
             int gunChemist = SummoningCurrentSurface.GunChemistLedgerIdentityCount;
             int blackTentacles = SummoningCurrentSurface.BlackTentaclesLedgerIdentityCount;
             int heirloom = SummoningCurrentSurface.HeirloomWeaponLedgerIdentityCount;
-            int laterAppends = dualPistols + gunChemist + blackTentacles + heirloom +
-                SummoningCurrentSurface.GunChemistStackingLedgerIdentityCount;
+            int stacking = SummoningCurrentSurface.GunChemistStackingLedgerIdentityCount;
+            int laterAppends = dualPistols + gunChemist + blackTentacles + heirloom + stacking +
+                SummoningCurrentSurface.FighterFirearmsLedgerIdentityCount;
             Assertions.True(manifest.Skip(manifest.Length - laterAppends - symbols.Length).Take(symbols.Length)
                     .Select(value => (string)value["symbol"]).SequenceEqual(symbols) &&
                 manifest.Skip(manifest.Length - laterAppends).Take(dualPistols)
@@ -81,9 +82,11 @@ namespace KingmakerGunslinger.DomainTests
                     .All(value => (string)value["milestone"] == "Black Tentacles") &&
                 manifest.Skip(manifest.Length - laterAppends + dualPistols + gunChemist + blackTentacles).Take(heirloom)
                     .All(value => (string)value["milestone"] == "Heirloom weapon additions") &&
-                manifest.Skip(manifest.Length - laterAppends + dualPistols + gunChemist + blackTentacles + heirloom)
-                    .All(value => (string)value["milestone"] == "Gun Chemist stacking"),
-                "Turn Undead identities are the exact append-only block before the later dual-pistols, Gun Chemist, Black Tentacles, Heirloom Weapon and Gun Chemist stacking appends.");
+                manifest.Skip(manifest.Length - laterAppends + dualPistols + gunChemist + blackTentacles + heirloom).Take(stacking)
+                    .All(value => (string)value["milestone"] == "Gun Chemist stacking") &&
+                manifest.Skip(manifest.Length - laterAppends + dualPistols + gunChemist + blackTentacles + heirloom + stacking)
+                    .All(value => (string)value["milestone"] == "Fighter firearms training"),
+                "Turn Undead identities are the exact append-only block before the later dual-pistols, Gun Chemist, Black Tentacles, Heirloom Weapon, Gun Chemist stacking and Fighter firearms training appends.");
             Assertions.Equal(11, symbols.Distinct(StringComparer.Ordinal).Count(),
                 "Source-specific child identities never share a symbol.");
         }

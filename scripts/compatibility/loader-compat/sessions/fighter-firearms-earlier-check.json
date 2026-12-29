@@ -1,0 +1,49 @@
+{
+  "name": "fighter-firearms-earlier-check",
+  "description": "The save of fighter-firearms-earlier-setup in a build with the training. Give the folder of that save as -FixtureDir.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "Manual_1_kff0.zks"
+  ],
+  "launches": [
+    {
+      "label": "earlier",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[fighter-firearms][initialize.complete] offered"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_kff0.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kff0"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fighterFirearmSaveCheck",
+            "match": "fighterFirearmSaveCheck",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "product": "earlier",
+              "offered": "yes"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

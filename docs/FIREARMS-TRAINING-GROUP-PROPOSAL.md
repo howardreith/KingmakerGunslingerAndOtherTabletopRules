@@ -1,9 +1,12 @@
 # Proposal: a Firearms training group
 
-A proposal only. Nothing here is implemented. It answers the question in the v0.0.217 follow-up report: is it intended that
+**Status, 2026-12-28:** decision 1 is implemented and in review, unreleased. See
+[Weapon Training (Firearms)](FIGHTER-FIREARMS-TRAINING.md). Decision 2 stands as recommended: firearms share no Weapon Focus.
+
+The proposal answers the question in the v0.0.217 follow-up report: is it intended that
 firearms belong to no Fighter Weapon Training group and to no Weapon Focus Plus group?
 
-**Today:** yes, it is intended. The firearms borrow a crossbow's category inside the game, so this mod sets their fighter
+**When this was written (v0.0.220):** yes, it was intended. The firearms borrow a crossbow's category inside the game, so this mod sets their fighter
 group to none. That is what keeps Crossbow Training and its gear off them.
 
 ## Decision 1: Firearms as a Weapon Training choice
@@ -17,6 +20,7 @@ Pathfinder's firearm rules put all firearms in one fighter weapon group. The pro
 - Nobody gets a free rank. Existing Crossbow Training stays Crossbow Training.
 - Gunslinger Gun Training stays separate: it adds Dexterity to damage and has its own levels. Whether the attack and
   damage bonuses of both should add up needs deciding; by the tabletop rules they do, because they are different features.
+  (Decided in the mission of 2026-12-28: they add up.)
 
 **Cost:** the game's list of weapon groups is fixed, so the group must be recognised by the firearm itself, as the feats are.
 Call of the Wild's advanced weapon training reads the same list and would need checking. A character who takes the group

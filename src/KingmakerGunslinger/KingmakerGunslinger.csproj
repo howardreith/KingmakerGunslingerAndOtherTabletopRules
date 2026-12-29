@@ -1451,6 +1451,8 @@
     <Compile Include="Feats\FirearmWeaponFeatBonus.cs" />
     <Compile Include="Feats\NativeFirearmFeatIntegration.cs" />
     <Compile Include="Feats\FirearmCategoryIsolationPolicy.cs" />
+    <Compile Include="Feats\FirearmWeaponGroupPolicy.cs" />
+    <Compile Include="Feats\FighterFirearmTraining.cs" />
     <Compile Include="Feats\FirearmCrossbowFeatIsolation.cs" />
     <Compile Include="Feats\FirearmFeatOwnership.cs" />
     <Compile Include="Feats\FirearmPointBlankMaster.cs" />
