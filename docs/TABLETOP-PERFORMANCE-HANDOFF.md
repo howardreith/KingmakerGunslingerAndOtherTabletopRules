@@ -119,8 +119,8 @@ An independent review of these corrections found no rule defect. Its two small v
 | Finding | Case | Offline, this branch | In the game, `bt-fix-325` | In the game, `bt-fix-326` | Still open |
 | --- | --- | --- | --- | --- | --- |
 | X1 | No-field movement | black-tentacles 33 pass, with a lookup that fails and one that asks again | direct call only, 0.099 to 0.030 us; says nothing about mounted movement | not run | a mounted party without a field |
-| X1 | Shared turn | same 33; Mounted Combat members 7 of 7 releases | mounted-held passes with Mounted Combat 0.3.2 | not run | mounted-guard with Mounted Combat 0.3.6 |
-| X2 | Tick and cast checks | field index 6 pass; an edit inside an ability is seen | boundaries and play pass | not run | run on the corrected build |
+| X1 | Shared turn | same 33; Mounted Combat members 7 of 7 releases | mounted-held passes with Mounted Combat 0.3.2 | partly: with Mounted Combat 0.3.6 a held mount stays put, the pair delays, and moves after a paid escape | a held rider with a free mount (mounted-guard) |
+| X2 | Tick and cast checks | field index 6 pass; an edit inside an ability is seen | boundaries and play pass | one paired scene passes with fields cast, broken off and renewed | play and boundaries on the corrected build |
 | T1 | Bodyguard | bodyguard 31 pass | not run | pass, 29 checks, seven situations also as in play; with the feats off, 6 checks pass | none known |
 | T7 | Acadamae | acadamae 18 pass, with chains that never end | timing only | pass with Call of the Wild, 20 checks | none known |
 | T8 | Brown-Fur | brown-fur 102 pass | combinations with Call of the Wild pass | pass with Call of the Wild: intent 9, sharing 7 checks | none known |
@@ -192,15 +192,19 @@ game part of that run is `unknown`: no game was started. The laptop was not used
 | `20261229T114957Z` disposable-bodyguard-feats-disabled | control with the feats off, 6 checks | pass | 138 s |
 | `20261229T115223Z` disposable-acadamae-graduate, Call of the Wild | 20 checks | pass | 194 s |
 | `20261229T115536Z` and `20261229T115704Z` disposable-brown-fur-player-intent and -share-targeting, Call of the Wild | 9 and 7 checks | pass | 279 s |
+| `20261229T120952Z` black-tentacles-mounted-delay with Mounted Combat 0.3.6, disposable game copy | a held mount, delaying the turn, a second field, a paid escape and moving on | pass | 158 s |
 
-The first row ran in the disposable copy. The others ran in the installed game through `Invoke-KingmakerCompatibilityProfile.ps1`, which puts the installation back. Receipts:
+The first and the last row ran in the disposable copy. The others ran in the installed game through `Invoke-KingmakerCompatibilityProfile.ps1`, which puts the installation back. Receipts:
 `compat-20261229T114643Z-8fbf27623173`, `compat-20261229T114905Z-37b8cb869817`, `compat-20261229T115123Z-d1f67a6d6696`, `compat-20261229T115437Z-e009c6c3ac0c`, each
-"Restored" and verified. All files of the installed mod had the same hashes after the block as before it.
+"Restored" and verified. All files of the installed mod had the same hashes after the last run as before the first.
+
+The pair of the last row: Tabletop DLL `175d8a72ab4d06de…`, Mounted Combat 0.3.6 DLL `bbf72e7097b6da15…` (MVID `43003765-1454-41ad-b25b-5bcdef6d2ec3`). In that scene
+the mount was held, not the rider, so it does not show that a held rider keeps a free mount in place.
 
 One look over 3,834 loaded materials took 1.3 ms (median of 20, highest 4.0 ms). It happens only for a moment after a giant has gone.
 
-**Time.** The validation ceiling is 30 minutes in all. Building took 598 s and the runs 911 s, 25 minutes together; a first start of the runner failed before the build and
-cost about 20 s. What is still open in the table did not fit, and no new budget was opened.
+**Time.** The validation ceiling is 30 minutes in all. Building took 598 s and the runs 1,069 s, 28 minutes together; a first start of the runner failed during the build
+and cost about 20 s. What is still open in the table did not fit, and no new budget was opened.
 <!-- /live -->
 
 ## Timing
@@ -296,7 +300,7 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 ## Resume here
 
 <!-- resume -->
-1. Owner: allow more time on DATA, or accept the open cells. In order of value: `black-tentacles-mounted-guard` with Mounted Combat 0.3.6 (2 launches, about 5 minutes);
+1. Owner: allow more time on DATA, or accept the open cells. In order of value: `black-tentacles-mounted-guard` with Mounted Combat 0.3.6 (a held rider, 2 launches, about 5 minutes);
    `firearm-followup-cartridge-switch-candidate` and `reporter-repairs-spellstrike-candidate`; Ifrit, Sylph and Nereid; map casting, interaction and gamepad; the
    projected summon menu and the visual lifecycle; wasp activation in turns and in real time; Favored Class settings. The last group needs `KMG_AUTOMATION_WORKING`.
 2. Owner review of the draft PR, and a look at the visual changes (wasp, crab and brachiosaurus gestures, rim light, giants, menus).
