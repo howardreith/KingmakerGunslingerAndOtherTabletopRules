@@ -72,6 +72,9 @@ namespace KmgLoaderCompatHarness
                         ability.name = "KMG_Probe_" + name;
                         BlueprintComponent[] components = { effect };
                         ability.ComponentsArray = components;
+                        // The game keeps the components that have a say in this once it has asked. Asked now, it keeps none, so that afterwards only the
+                        // rule about free hands can refuse the ability, and never the reload's own check, which would outlast its removal.
+                        row["gameChecks"] = ability.AvailabilityProviders.Length + ability.CasterCheckers.Length + ability.TargetCheckers.Length;
                         GameAction[] actions = condition.IfTrue.Actions;
                         Action forbid = () => { if (nested) actions[0] = strike; else components[0] = loading; };
                         Action allow = () => { if (nested) actions[0] = empty; else components[0] = effect; };
@@ -128,6 +131,7 @@ namespace KmgLoaderCompatHarness
                         gunner.Descriptor.Abilities.RemoveFact(ability);
                         yield return FieldsEnd(stage);
 
+                        Expect((int)row["gameChecks"] == 0, name + ": another check than the one about hands can refuse this ability");
                         Expect((bool)row["held"] && (bool)row["heldToTheEnd"], name + ": the hold was lost, so nothing was tested");
                         Expect((bool)row["sameFrame"] && (bool)row["sameArray"], name + ": the edit was not made in place and in one frame");
                         Expect((int)row["roundsSpent"] == 0 && (int)row["powderSpent"] == 0, name + ": it cost ammunition");
