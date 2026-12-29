@@ -26,7 +26,15 @@ them. Results are kept with the build they were measured on. Owner acceptance is
 | DLL size | 23,209,984 bytes | 23,228,416 bytes |
 
 <!-- candidate -->
-The corrected build will be `bt-fix-326`. It has not been built yet, so every in-game cell for it reads "not run".
+`bt-fix-326` is the corrected build, made from `961d30a9689549d5e887915f4c65b96882c9b3f1`. Commits after it change only documents.
+
+| | `bt-fix-326` |
+| --- | --- |
+| Package SHA-256 | `c22441f62752a9017c35391c1c1b5b9cb030cf8c4cf65ae94e6774a00a7cdce3` |
+| DLL SHA-256 | `175d8a72ab4d06de7121d716a92b01045e162924432d2971bf1077d6fd87b304` |
+| DLL MVID | `f259d7f3-0071-4947-afb5-825260a425eb` |
+| DLL size | 23,240,192 bytes |
+| Test harness SHA-256 | `fbe62cd36443c69fccb6a252e58a29037ee61d3a387676c35dfabc497fb3e706` |
 <!-- /candidate -->
 
 ## What changed
@@ -111,31 +119,31 @@ An independent review of these corrections found no rule defect. Its two small v
 | Finding | Case | Offline, this branch | In the game, `bt-fix-325` | In the game, `bt-fix-326` | Still open |
 | --- | --- | --- | --- | --- | --- |
 | X1 | No-field movement | black-tentacles 33 pass, with a lookup that fails and one that asks again | direct call only, 0.099 to 0.030 us; says nothing about mounted movement | not run | a mounted party without a field |
-| X1 | Shared turn | same 33; Mounted Combat members 7 of 7 releases | mounted-held passes with Mounted Combat 0.3.2 | not run | none known |
-| X2 | Tick and cast checks | field index 6 pass; an edit inside an ability is seen | boundaries and play pass | not run | none known |
-| T1 | Bodyguard | bodyguard 31 pass | not run | not run | none known |
-| T7 | Acadamae | acadamae 18 pass, with chains that never end | timing only | not run | none known |
-| T8 | Brown-Fur | brown-fur 102 pass | combinations with Call of the Wild pass | not run | none known |
+| X1 | Shared turn | same 33; Mounted Combat members 7 of 7 releases | mounted-held passes with Mounted Combat 0.3.2 | not run | mounted-guard with Mounted Combat 0.3.6 |
+| X2 | Tick and cast checks | field index 6 pass; an edit inside an ability is seen | boundaries and play pass | not run | run on the corrected build |
+| T1 | Bodyguard | bodyguard 31 pass | not run | pass, 29 checks, seven situations also as in play; with the feats off, 6 checks pass | none known |
+| T7 | Acadamae | acadamae 18 pass, with chains that never end | timing only | pass with Call of the Wild, 20 checks | none known |
+| T8 | Brown-Fur | brown-fur 102 pass | combinations with Call of the Wild pass | pass with Call of the Wild: intent 9, sharing 7 checks | none known |
 | T19 | Concealment | elemental 219 pass | not run | not run | Ifrit and Sylph scenarios |
 | T20 | Auras | elemental 219 pass | not run | not run | Ifrit advanced scenario |
 | T21 | Fascination and AI | elemental 219, expanded-summoning 743 pass | not run | not run | Nereid scenario |
-| T2 | Weapon classification | firearm and marker tests pass | both reads agree on real shots, but the check used the same patch path | not run | none known |
-| T3 | Reach | summon-reach4 10 pass | timing only | not run | none known |
+| T2 | Weapon classification | firearm and marker tests pass | both reads agree on real shots, but the check used the same patch path | pass: 17 events and 6 shots with two pistols of one kind, also with a sword strike inside a shot | planning, immediate reload and a late change of supply |
+| T3 | Reach | summon-reach4 10 pass | timing only | not run | run on the corrected build |
 | T4 | Buff-sensitive hooks | dodge 26 pass, now by behaviour | timing only | not run | Dodge scenario in play |
-| T5 | Full attacks | pistolero 14, dual-pistols 27 pass | reload matrix and dual pistols pass | not run | none known |
+| T5 | Full attacks | pistolero 14, dual-pistols 27 pass | reload matrix and dual pistols pass | not run | cartridge and Spellstrike rechecks |
 | T6 | Inventory and reactions | full-attack-reload 6, lightning 8, snap-shot 4 pass | reload matrix passes; leaving an area not run | not run | leaving an area without another threat |
-| T18 | Projectile and audio | muzzle 11, audio 12 pass | dual pistols pass; no sound change | not run | none known |
+| T18 | Projectile and audio | muzzle 11, audio 12 pass | dual pistols pass; no sound change | not run | run on the corrected build |
 | T23 | Idle services | mephit 3 pass | not run | not run | no scenario of its own |
-| T9 | Active field | pass tests 4, nested order asserted | play and boundaries pass | not run | none known |
+| T9 | Active field | pass tests 4, nested order asserted | play and boundaries pass | pass: a pass inside the damage checks each creature once | play and boundaries on the corrected build |
 | T10 | Visible tentacles | black-tentacles 33 pass | play passes | not run | graphics card time |
-| T11 | Registration | blueprints 11 pass, 1 not applicable here | starts and registers | not run | none known |
+| T11 | Registration | blueprints 11 pass, 1 not applicable here | starts and registers | starts and registers in every run | none known |
 | T22 | Favored Class options | trait 90, save 42, aid 12 pass | not run | not run | settings window, withdrawal, re-enable, foreign edit, rollback |
 | T16 | Menu | menu 33, cleric 20, cleanup 55 pass; a second or replaced popup is seen | publication passes | not run | mouse, keyboard, gamepad and scaled menus |
 | T17 | Map spells | teleportation 144 pass | not run | not run | casting, interaction and gamepad scenarios |
-| T12 | Asset import | summon-assets 8, icon 33 pass | loads in every session | not run | none known |
-| T13 | Wasp | wasp 8, strike-pose 3 pass, every sting counted | not run | not run | real-time and turn-based sting, two in one frame |
-| T14 | Gesture and rim | cleanup 55, rim 3 pass | not run | not run | a look at the crab, brachiosaurus and rim light |
-| T15 | Texture lifetime | giant 8, summon-assets 8 pass | not run | not run | a look at dismissed giants |
+| T12 | Asset import | summon-assets 8, icon 33 pass | loads in every session | loads in every run | none known |
+| T13 | Wasp | wasp 8, strike-pose 3 pass, every sting counted | not run | target part passes: let go at the end, new bones seen after 10 frames; no sting played | real-time and turn-based sting, two in one frame |
+| T14 | Gesture and rim | cleanup 55, rim 3 pass | not run | rim part passes: no colour passes on, also with one pooled effect | a look at the crab, brachiosaurus and rim light |
+| T15 | Texture lifetime | giant 8, summon-assets 8 pass | not run | pass: 40 at once, paused, past the deadline, across an area change | a look at dismissed giants |
 | T15 | Other graphics | summon-assets 8 pass | not run | not run | a look at the coats |
 <!-- /cases -->
 
@@ -175,9 +183,24 @@ OLD LAPTOP: complete suite 3,577 passed, 1 failed, 2 not applicable (run 5246408
 game part of that run is `unknown`: no game was started. The laptop was not used again.
 
 <!-- live -->
-### In the game, `bt-fix-326`
+### In the game, `bt-fix-326`, all on DATA on 2026-12-29
 
-Not run yet.
+| Run | What it checked | Result | Length |
+| --- | --- | --- | --- |
+| `20261229T114405Z` ownership-checks, disposable game copy | weapon of each attack event, a tentacle pass inside another, textures, strike targets, rim light | pass | 158 s |
+| `20261229T114737Z` disposable-bodyguard-feats | 29 checks, seven of them on the path of ordinary play | pass | 142 s |
+| `20261229T114957Z` disposable-bodyguard-feats-disabled | control with the feats off, 6 checks | pass | 138 s |
+| `20261229T115223Z` disposable-acadamae-graduate, Call of the Wild | 20 checks | pass | 194 s |
+| `20261229T115536Z` and `20261229T115704Z` disposable-brown-fur-player-intent and -share-targeting, Call of the Wild | 9 and 7 checks | pass | 279 s |
+
+The first row ran in the disposable copy. The others ran in the installed game through `Invoke-KingmakerCompatibilityProfile.ps1`, which puts the installation back. Receipts:
+`compat-20261229T114643Z-8fbf27623173`, `compat-20261229T114905Z-37b8cb869817`, `compat-20261229T115123Z-d1f67a6d6696`, `compat-20261229T115437Z-e009c6c3ac0c`, each
+"Restored" and verified. All files of the installed mod had the same hashes after the block as before it.
+
+One look over 3,834 loaded materials took 1.3 ms (median of 20, highest 4.0 ms). It happens only for a moment after a giant has gone.
+
+**Time.** The validation ceiling is 30 minutes in all. Building took 598 s and the runs 911 s, 25 minutes together; a first start of the runner failed before the build and
+cost about 20 s. What is still open in the table did not fit, and no new budget was opened.
 <!-- /live -->
 
 ## Timing
@@ -273,8 +296,10 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 ## Resume here
 
 <!-- resume -->
-1. Build `bt-fix-326` from the head of this branch and run the open cells of the table on DATA, when no other session uses it.
+1. Owner: allow more time on DATA, or accept the open cells. In order of value: `black-tentacles-mounted-guard` with Mounted Combat 0.3.6 (2 launches, about 5 minutes);
+   `firearm-followup-cartridge-switch-candidate` and `reporter-repairs-spellstrike-candidate`; Ifrit, Sylph and Nereid; map casting, interaction and gamepad; the
+   projected summon menu and the visual lifecycle; wasp activation in turns and in real time; Favored Class settings. The last group needs `KMG_AUTOMATION_WORKING`.
 2. Owner review of the draft PR, and a look at the visual changes (wasp, crab and brachiosaurus gestures, rim light, giants, menus).
-3. If the pauses matter: `sessions/long-walk.json` walks for 120 s after 30 s of warm-up. Run it in turns for both packages, three times each.
+3. If the pauses matter: `sessions/long-walk.json` walks for 120 s after 30 s of warm-up. Three launches for each package take about 25 minutes.
 4. If the spell's cost matters: work on `BlackTentaclesView.LateUpdate`, 2.3 ms a frame with three fields.
 <!-- /resume -->
