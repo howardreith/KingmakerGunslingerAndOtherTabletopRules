@@ -1,7 +1,7 @@
 {
  "product": {
-  "commit": "59c8d492c8e010e2808e30cb65a3e672248587e6",
-  "dllSha256": "b2615caf225dc464b2d255aaabe7a14b421a3dcccf2c9d1bc0e9118f5e0bbda9"
+  "commit": "539a3763db185c4a3f8ca64926215d3951db31d7",
+  "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"
  },
  "runtime": "desktop .NET Framework, outside the game",
  "probes": [
@@ -13,7 +13,7 @@
    "expected": "all met, digests of record",
    "exit": 0,
    "last line": "Provider contract assertions: PASS",
-   "seconds": 0.8
+   "seconds": 1.8
   },
   {
    "probe": "contract",
@@ -23,7 +23,7 @@
    "expected": "all met",
    "exit": 0,
    "last line": "Provider contract assertions: PASS",
-   "seconds": 0.8
+   "seconds": 1.8
   },
   {
    "probe": "contract",
@@ -33,7 +33,7 @@
    "expected": "all met",
    "exit": 0,
    "last line": "Provider contract assertions: PASS",
-   "seconds": 0.8
+   "seconds": 1.8
   },
   {
    "probe": "contract",
@@ -43,7 +43,7 @@
    "expected": "all met",
    "exit": 0,
    "last line": "Provider contract assertions: PASS",
-   "seconds": 0.8
+   "seconds": 1.8
   },
   {
    "probe": "contract",
@@ -53,7 +53,7 @@
    "expected": "PrerequisiteRace.Check",
    "exit": 0,
    "last line": "Provider contract assertions: PASS",
-   "seconds": 0.7,
+   "seconds": 0.8,
    "unmet": [
     "NOT MET PrerequisiteRace.Check ZFavoredClass.NewMechanics.PrerequisiteRace.Check"
    ]
@@ -66,7 +66,7 @@
    "expected": "StackingArchetypes.canCombineArchetypes",
    "exit": 0,
    "last line": "Provider contract assertions: PASS",
-   "seconds": 0.7,
+   "seconds": 0.8,
    "unmet": [
     "NOT MET StackingArchetypes.canCombineArchetypes ZFavoredClass.StackingArchetypes.canCombineArchetypes"
    ]
@@ -79,7 +79,7 @@
    "expected": "StackingArchetypes.canCombineArchetypes",
    "exit": 0,
    "last line": "Provider contract assertions: PASS",
-   "seconds": 0.7,
+   "seconds": 0.8,
    "unmet": [
     "NOT MET StackingArchetypes.canCombineArchetypes ZFavoredClass.StackingArchetypes.canCombineArchetypes"
    ]
@@ -92,7 +92,7 @@
    "expected": "Core.load",
    "exit": 0,
    "last line": "Provider contract assertions: PASS",
-   "seconds": 0.7,
+   "seconds": 0.8,
    "unmet": [
     "NOT MET Core.load ZFavoredClass.Core.load"
    ]
@@ -105,7 +105,7 @@
    "expected": "Core.load",
    "exit": 0,
    "last line": "Provider contract assertions: PASS",
-   "seconds": 0.7,
+   "seconds": 0.8,
    "unmet": [
     "NOT MET Core.load ZFavoredClass.Core.load"
    ]
@@ -118,7 +118,7 @@
    "expected": "Core.addFavoredClassBonus,SpontaneousSlot.conversion,FactCollection.HasFact.Postfix",
    "exit": 0,
    "last line": "Provider contract assertions: PASS",
-   "seconds": 0.7,
+   "seconds": 1.0,
    "unmet": [
     "NOT MET Core.addFavoredClassBonus CallOfTheWild.Helpers.MergeIds",
     "NOT MET SpontaneousSlot.conversion CallOfTheWild.SpellManipulationMechanics.AbilityConvertSpell.canBeUsedOn",
@@ -133,7 +133,7 @@
    "expected": "FactCollection.HasFact.Postfix,PrerequisiteFeatureFullRank.Check,SpontaneousSlot.conversion",
    "exit": 0,
    "last line": "Provider contract assertions: PASS",
-   "seconds": 0.7,
+   "seconds": 1.0,
    "unmet": [
     "NOT MET PrerequisiteFeatureFullRank.Check CallOfTheWild.NewMechanics.PrerequisiteFeatureFullRank.Check",
     "NOT MET SpontaneousSlot.conversion CallOfTheWild.SpellManipulationMechanics.AbilityConvertSpell.canBeUsedOn",
@@ -145,20 +145,70 @@
    "files": "original",
    "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
    "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
-   "expected": "one repair, 79 assertions",
+   "expected": "one repair and every changed hook",
    "exit": 0,
-   "last line": "Native-contract adapter assertions: PASS=79;FAIL=0;saveLoad=NOT_RUN",
-   "seconds": 1.6
+   "last line": "Native-contract adapter assertions: PASS=144;FAIL=0;saveLoad=NOT_RUN",
+   "seconds": 2.4,
+   "another mod changes the prefix after the repair": [
+    "conflict 1: installed and in effect, three corrected reads",
+    "conflict 1: before the conflict: an eligible conversion with the right spell, source, book and caster",
+    "conflict 1: before the conflict: no spell slot spent",
+    "conflict round 1: reported as inactive:changed-instructions:c87a94d0...",
+    "conflict round 1: still registered, which proves nothing",
+    "conflict round 1: the log says once that the repair is not applied",
+    "conflict round 1: no corrected read is left in the running prefix",
+    "conflict round 1: in effect again, and the old reason is gone",
+    "conflict round 1: the log says once that it is applied again",
+    "conflict round 1: three corrected reads, and exactly one transpiler, ours",
+    "conflict round 1: after the conflict: an eligible conversion with the right spell, source, book and caster",
+    "conflict round 1: after the conflict: no spell slot spent",
+    "conflict round 2: reported as inactive:changed-instructions:c87a94d0...",
+    "conflict round 2: still registered, which proves nothing",
+    "conflict round 2: the log says once that the repair is not applied",
+    "conflict round 2: no corrected read is left in the running prefix",
+    "conflict round 2: in effect again, and the old reason is gone",
+    "conflict round 2: the log says once that it is applied again",
+    "conflict round 2: three corrected reads, and exactly one transpiler, ours",
+    "conflict round 2: after the conflict: an eligible conversion with the right spell, source, book and caster",
+    "conflict round 2: after the conflict: no spell slot spent",
+    "taken off by somebody else: reported as removed",
+    "and in effect once it is back"
+   ]
   },
   {
    "probe": "action bar installer",
    "files": "rebuilt",
    "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
    "callOfTheWildSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7",
-   "expected": "one repair",
+   "expected": "one repair and every changed hook",
    "exit": 0,
-   "last line": "Native-contract adapter assertions: PASS=79;FAIL=0;saveLoad=NOT_RUN",
-   "seconds": 1.5
+   "last line": "Native-contract adapter assertions: PASS=144;FAIL=0;saveLoad=NOT_RUN",
+   "seconds": 1.6,
+   "another mod changes the prefix after the repair": [
+    "conflict 1: installed and in effect, three corrected reads",
+    "conflict 1: before the conflict: an eligible conversion with the right spell, source, book and caster",
+    "conflict 1: before the conflict: no spell slot spent",
+    "conflict round 1: reported as inactive:changed-instructions:c87a94d0...",
+    "conflict round 1: still registered, which proves nothing",
+    "conflict round 1: the log says once that the repair is not applied",
+    "conflict round 1: no corrected read is left in the running prefix",
+    "conflict round 1: in effect again, and the old reason is gone",
+    "conflict round 1: the log says once that it is applied again",
+    "conflict round 1: three corrected reads, and exactly one transpiler, ours",
+    "conflict round 1: after the conflict: an eligible conversion with the right spell, source, book and caster",
+    "conflict round 1: after the conflict: no spell slot spent",
+    "conflict round 2: reported as inactive:changed-instructions:c87a94d0...",
+    "conflict round 2: still registered, which proves nothing",
+    "conflict round 2: the log says once that the repair is not applied",
+    "conflict round 2: no corrected read is left in the running prefix",
+    "conflict round 2: in effect again, and the old reason is gone",
+    "conflict round 2: the log says once that it is applied again",
+    "conflict round 2: three corrected reads, and exactly one transpiler, ours",
+    "conflict round 2: after the conflict: an eligible conversion with the right spell, source, book and caster",
+    "conflict round 2: after the conflict: no spell slot spent",
+    "taken off by somebody else: reported as removed",
+    "and in effect once it is back"
+   ]
   },
   {
    "probe": "action bar installer",
@@ -167,8 +217,8 @@
    "callOfTheWildSha256": "3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122",
    "expected": "already-correct",
    "exit": 0,
-   "last line": "Untouched-build assertions: PASS=3;FAIL=0",
-   "seconds": 0.9
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 1.8
   },
   {
    "probe": "action bar installer",
@@ -177,18 +227,98 @@
    "callOfTheWildSha256": "ede1ebfdf98438ba94bcb15ba242df4ad4f63c20a7d552fa281918ba8c5ea9f4",
    "expected": "unverified-prefix",
    "exit": 0,
-   "last line": "Untouched-build assertions: PASS=3;FAIL=0",
-   "seconds": 1.0
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 1.8
+  },
+  {
+   "probe": "action bar installer",
+   "files": "branch altered",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "145431acb9be1889c7bb740c8320f119f936ceb0f95f5eda1821736ed75decf0",
+   "expected": "unverified-prefix",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 1.7
+  },
+  {
+   "probe": "action bar installer",
+   "files": "two faulty reads",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "eaec6a58d9d679f06ebf7a228a02c7865bec7cfab044e50045952c4b2188aff2",
+   "expected": "unverified-prefix",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 1.7
+  },
+  {
+   "probe": "action bar installer",
+   "files": "four faulty reads",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "432b75771a8be6c6587ba616d7ed16b538e044a67abe431c869d2a755ee89f31",
+   "expected": "unverified-prefix",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 1.7
+  },
+  {
+   "probe": "action bar installer",
+   "files": "wrong receiver",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "2aeb9c07d5ed7c48b6c46dea53189cd8717299bf516b6df6eefbd9a59fb758eb",
+   "expected": "unverified-prefix",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 1.7
   },
   {
    "probe": "action bar installer",
    "files": "helper altered",
    "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
    "callOfTheWildSha256": "0881dd24225e34de2dfd705497f32e65957a7e93f2c8fe7ed702489b91e4ca62",
-   "expected": "unverified",
+   "expected": "unverified-conversion",
    "exit": 0,
-   "last line": "Untouched-build assertions: PASS=3;FAIL=0",
-   "seconds": 1.0
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 1.2
+  },
+  {
+   "probe": "action bar installer",
+   "files": "already corrected, helper altered",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "683c2a92315c720a0558cf8971ed8a34b2f439ab8fbe3483ccf8dfd1f6a1695a",
+   "expected": "unverified-conversion",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 1.8
+  },
+  {
+   "probe": "action bar installer",
+   "files": "original, another game build",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "game-build",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 3.5
+  },
+  {
+   "probe": "action bar installer",
+   "files": "original, loaded twice",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "twice",
+   "exit": 0,
+   "last line": "Provider assertions: PASS=2;FAIL=0",
+   "seconds": 2.3
+  },
+  {
+   "probe": "action bar installer",
+   "files": "original, file not readable",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "unreadable",
+   "exit": 0,
+   "last line": "Provider assertions: PASS=2;FAIL=0",
+   "seconds": 2.1
   }
  ]
 }

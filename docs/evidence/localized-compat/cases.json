@@ -1,4 +1,38 @@
 {
+ "game and settings": {
+  "game": {
+   "version": "UNKNOWN",
+   "assembly": {
+    "fullName": "Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "version": "0.0.0.0",
+    "mvid": "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7",
+    "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb"
+   }
+  },
+  "mod settings": {
+   "ZFavoredClass/settings.json": {"deity_for_everyone": true, "enable_traits": true},
+   "CallOfTheWild/settings.json": {
+    "update_companions": true,
+    "reduce_skill_points": true,
+    "sacred_huntsmaster_animal_focus": true,
+    "swap_weapon_sets_as_move_action": true,
+    "allow_spellcasting_in_elemental_form": true,
+    "fix_teamwork_feats": true,
+    "fix_ecclesitheurge_class": true,
+    "advanced_fighter_options": true,
+    "wizard_discoveries": true,
+    "secondary_rake_attacks": true,
+    "one_sneak_attack_per_target_per_spell": true,
+    "metamagic_for_spontaneous_spell_conversion": true,
+    "remove_solo_tactics_from_sacred_huntsmaster": true,
+    "update_kineticist_archetypes": true,
+    "balance_fixes_monk_ac": true,
+    "balance_fixes": true,
+    "insightful_contemplation_forbids_attack": true
+   }
+  },
+  "the same in every pair": true
+ },
  "A07 decisions": {
   "original / original": {
    "unmet": "",
@@ -7,8 +41,19 @@
    "stackRows": 1,
    "urban": "Supported",
    "urbanText": "Urban Barbarian works with Call of the Wild’s rage abilities.",
-   "slotInstalled": true,
-   "slotConversions": [0, 0, 0, 0, 0],
+   "slotRegistered": true,
+   "slotRepair": "effective",
+   "slotRefreshWithoutConversion": [0, 0, 0, 0, 0],
+   "slotEligibleConversion": {
+    "options": [
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}]
+    ],
+    "afterTheRightIsGone": 0,
+    "slotsBefore": 4,
+    "slotsAfter": 4
+   },
    "slotSpellKept": true,
    "findings": [],
    "rewards": "Ready (host-ready)",
@@ -21,12 +66,23 @@
    "stackRows": 1,
    "urban": "Supported",
    "urbanText": "Urban Barbarian works with Call of the Wild’s rage abilities.",
-   "slotInstalled": true,
-   "slotConversions": [0, 0, 0, 0, 0],
+   "slotRegistered": true,
+   "slotRepair": "effective",
+   "slotRefreshWithoutConversion": [0, 0, 0, 0, 0],
+   "slotEligibleConversion": {
+    "options": [
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}]
+    ],
+    "afterTheRightIsGone": 0,
+    "slotsBefore": 4,
+    "slotsAfter": 4
+   },
    "slotSpellKept": true,
    "findings": [],
-   "rewards": "Ready (host-ready: equivalent-build;favoredClass=id A/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=id B/cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7)",
-   "race": "Ready (host-ready: equivalent-build;favoredClass=id A/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=id B/cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7)"
+   "rewards": "Ready (host-ready: equivalent-build;favoredClass=8279928d-c8c8-406c-9d23-5d49181e491f/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=ede9b063-cdc5-4102-8848-f4f7a656048c/cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7)",
+   "race": "Ready (host-ready: equivalent-build;favoredClass=8279928d-c8c8-406c-9d23-5d49181e491f/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=ede9b063-cdc5-4102-8848-f4f7a656048c/cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7)"
   },
   "original / rebuilt": {
    "unmet": "",
@@ -35,12 +91,23 @@
    "stackRows": 1,
    "urban": "Supported",
    "urbanText": "Urban Barbarian works with Call of the Wild’s rage abilities.",
-   "slotInstalled": true,
-   "slotConversions": [0, 0, 0, 0, 0],
+   "slotRegistered": true,
+   "slotRepair": "effective",
+   "slotRefreshWithoutConversion": [0, 0, 0, 0, 0],
+   "slotEligibleConversion": {
+    "options": [
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}]
+    ],
+    "afterTheRightIsGone": 0,
+    "slotsBefore": 4,
+    "slotsAfter": 4
+   },
    "slotSpellKept": true,
    "findings": [],
-   "rewards": "Ready (host-ready: equivalent-build;favoredClass=id C/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=id B/cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7)",
-   "race": "Ready (host-ready: equivalent-build;favoredClass=id C/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=id B/cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7)"
+   "rewards": "Ready (host-ready: equivalent-build;favoredClass=3efd38e7-8682-4b4d-8d53-e368a3664919/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=ede9b063-cdc5-4102-8848-f4f7a656048c/cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7)",
+   "race": "Ready (host-ready: equivalent-build;favoredClass=3efd38e7-8682-4b4d-8d53-e368a3664919/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=ede9b063-cdc5-4102-8848-f4f7a656048c/cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7)"
   },
   "rebuilt / original": {
    "unmet": "",
@@ -49,12 +116,23 @@
    "stackRows": 1,
    "urban": "Supported",
    "urbanText": "Urban Barbarian works with Call of the Wild’s rage abilities.",
-   "slotInstalled": true,
-   "slotConversions": [0, 0, 0, 0, 0],
+   "slotRegistered": true,
+   "slotRepair": "effective",
+   "slotRefreshWithoutConversion": [0, 0, 0, 0, 0],
+   "slotEligibleConversion": {
+    "options": [
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}]
+    ],
+    "afterTheRightIsGone": 0,
+    "slotsBefore": 4,
+    "slotsAfter": 4
+   },
    "slotSpellKept": true,
    "findings": [],
-   "rewards": "Ready (host-ready: equivalent-build;favoredClass=id A/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=id D/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)",
-   "race": "Ready (host-ready: equivalent-build;favoredClass=id A/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=id D/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)"
+   "rewards": "Ready (host-ready: equivalent-build;favoredClass=8279928d-c8c8-406c-9d23-5d49181e491f/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=8caab254-aacf-4811-8093-44b9184e6e53/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)",
+   "race": "Ready (host-ready: equivalent-build;favoredClass=8279928d-c8c8-406c-9d23-5d49181e491f/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=8caab254-aacf-4811-8093-44b9184e6e53/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)"
   },
   "race check reversed": {
    "unmet": "PrerequisiteRace.Check",
@@ -63,26 +141,48 @@
    "stackRows": 1,
    "urban": "Supported",
    "urbanText": "Urban Barbarian works with Call of the Wild’s rage abilities.",
-   "slotInstalled": true,
-   "slotConversions": [0, 0, 0, 0, 0],
+   "slotRegistered": true,
+   "slotRepair": "effective",
+   "slotRefreshWithoutConversion": [0, 0, 0, 0, 0],
+   "slotEligibleConversion": {
+    "options": [
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}]
+    ],
+    "afterTheRightIsGone": 0,
+    "slotsBefore": 4,
+    "slotsAfter": 4
+   },
    "slotSpellKept": true,
    "findings": [],
-   "rewards": "UnsupportedBinary (unverified-behavior:PrerequisiteRace.Check: ZFavoredClass.NewMechanics.PrerequisiteRace.Check;favoredClass=id E/80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691;callOfTheWild=id D/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)",
-   "race": "UnsupportedBinary (unverified-behavior:PrerequisiteRace.Check: ZFavoredClass.NewMechanics.PrerequisiteRace.Check;favoredClass=id E/80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691;callOfTheWild=id D/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)"
+   "rewards": "UnsupportedBinary (unverified-behavior:PrerequisiteRace.Check: ZFavoredClass.NewMechanics.PrerequisiteRace.Check;favoredClass=175dde53-a740-4dee-8f43-7cf6346f58bc/80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691;callOfTheWild=8caab254-aacf-4811-8093-44b9184e6e53/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)",
+   "race": "UnsupportedBinary (unverified-behavior:PrerequisiteRace.Check: ZFavoredClass.NewMechanics.PrerequisiteRace.Check;favoredClass=175dde53-a740-4dee-8f43-7cf6346f58bc/80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691;callOfTheWild=8caab254-aacf-4811-8093-44b9184e6e53/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)"
   },
   "combination rule changed": {
    "unmet": "StackingArchetypes.canCombineArchetypes",
    "mostlyHumanPrerequisites": 64,
-   "stack": "withheld: host-UnsupportedBinary (unverified-behavior:StackingArchetypes.canCombineArchetypes: ZFavoredClass.StackingArchetypes.canCombineArchetypes;favoredClass=id F/ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d;callOfTheWild=id D/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)",
+   "stack": "withheld: host-UnsupportedBinary (unverified-behavior:StackingArchetypes.canCombineArchetypes: ZFavoredClass.StackingArchetypes.canCombineArchetypes;favoredClass=261069a2-8b93-4194-84da-6f1d8790fbad/ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d;callOfTheWild=8caab254-aacf-4811-8093-44b9184e6e53/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)",
    "stackRows": 0,
    "urban": "Supported",
    "urbanText": "Urban Barbarian works with Call of the Wild’s rage abilities.",
-   "slotInstalled": true,
-   "slotConversions": [0, 0, 0, 0, 0],
+   "slotRegistered": true,
+   "slotRepair": "effective",
+   "slotRefreshWithoutConversion": [0, 0, 0, 0, 0],
+   "slotEligibleConversion": {
+    "options": [
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}]
+    ],
+    "afterTheRightIsGone": 0,
+    "slotsBefore": 4,
+    "slotsAfter": 4
+   },
    "slotSpellKept": true,
    "findings": [],
-   "rewards": "Ready (host-ready: equivalent-build;favoredClass=id F/ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d;callOfTheWild=id D/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)",
-   "race": "Ready (host-ready: equivalent-build;favoredClass=id F/ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d;callOfTheWild=id D/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)"
+   "rewards": "Ready (host-ready: equivalent-build;favoredClass=261069a2-8b93-4194-84da-6f1d8790fbad/ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d;callOfTheWild=8caab254-aacf-4811-8093-44b9184e6e53/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)",
+   "race": "Ready (host-ready: equivalent-build;favoredClass=261069a2-8b93-4194-84da-6f1d8790fbad/ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d;callOfTheWild=8caab254-aacf-4811-8093-44b9184e6e53/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)"
   },
   "menu identity changed": {
    "unmet": "Core.load",
@@ -91,11 +191,22 @@
    "stackRows": 0,
    "urban": "Supported",
    "urbanText": "Urban Barbarian works with Call of the Wild’s rage abilities.",
-   "slotInstalled": true,
-   "slotConversions": [0, 0, 0, 0, 0],
+   "slotRegistered": true,
+   "slotRepair": "effective",
+   "slotRefreshWithoutConversion": [0, 0, 0, 0, 0],
+   "slotEligibleConversion": {
+    "options": [
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}]
+    ],
+    "afterTheRightIsGone": 0,
+    "slotsBefore": 4,
+    "slotsAfter": 4
+   },
    "slotSpellKept": true,
    "findings": [],
-   "rewards": "UnsupportedBinary (unverified-behavior:Core.load: ZFavoredClass.Core.load;favoredClass=id G/f3f6333c71d166bb37498eb73d4b15cb455e2aec81821ffff89498a6841c2e4b;callOfTheWild=id D/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)",
+   "rewards": "UnsupportedBinary (unverified-behavior:Core.load: ZFavoredClass.Core.load;favoredClass=69e6f2e1-c532-4484-9cb5-692b4ffa76f4/f3f6333c71d166bb37498eb73d4b15cb455e2aec81821ffff89498a6841c2e4b;callOfTheWild=8caab254-aacf-4811-8093-44b9184e6e53/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)",
    "race": "IncompleteInitialization (core-load-incomplete)"
   },
   "rank check, slot helper, Rage check changed": {
@@ -105,10 +216,11 @@
    "stackRows": 1,
    "urban": "Unknown",
    "urbanText": "Urban Barbarian is available. Compatibility with this build of Call of the Wild hasn’t been verified.",
-   "slotInstalled": false,
+   "slotRegistered": false,
+   "slotRepair": "not-installed",
    "findings": [],
-   "rewards": "UnsupportedBinary (unverified-behavior:PrerequisiteFeatureFullRank.Check: CallOfTheWild.NewMechanics.PrerequisiteFeatureFullRank.Check;favoredClass=id C/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=id H/bad2aaeb7e165816cef688bb1d93d2ff8ee32aa3c9990b92c340720ce67494f4)",
-   "race": "Ready (host-ready: equivalent-build;favoredClass=id C/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=id H/bad2aaeb7e165816cef688bb1d93d2ff8ee32aa3c9990b92c340720ce67494f4)"
+   "rewards": "UnsupportedBinary (unverified-behavior:PrerequisiteFeatureFullRank.Check: CallOfTheWild.NewMechanics.PrerequisiteFeatureFullRank.Check;favoredClass=3efd38e7-8682-4b4d-8d53-e368a3664919/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=7dca05d5-ffdc-4829-a91d-720eec197c28/bad2aaeb7e165816cef688bb1d93d2ff8ee32aa3c9990b92c340720ce67494f4)",
+   "race": "Ready (host-ready: equivalent-build;favoredClass=3efd38e7-8682-4b4d-8d53-e368a3664919/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=7dca05d5-ffdc-4829-a91d-720eec197c28/bad2aaeb7e165816cef688bb1d93d2ff8ee32aa3c9990b92c340720ce67494f4)"
   },
   "action bar already corrected": {
    "unmet": "",
@@ -117,15 +229,39 @@
    "stackRows": 1,
    "urban": "Supported",
    "urbanText": "Urban Barbarian works with Call of the Wild’s rage abilities.",
-   "slotInstalled": false,
-   "slotConversions": [0, 0, 0, 0, 0],
+   "slotRegistered": false,
+   "slotRepair": "not-installed",
+   "slotRefreshWithoutConversion": [0, 0, 0, 0, 0],
+   "slotEligibleConversion": {
+    "options": [
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}],
+     [{"spell": "CureLightWoundsCast", "is": true, "source": true, "caster": true, "spellbook": true}]
+    ],
+    "afterTheRightIsGone": 0,
+    "slotsBefore": 4,
+    "slotsAfter": 4
+   },
    "slotSpellKept": true,
    "findings": [],
-   "rewards": "Ready (host-ready: equivalent-build;favoredClass=id C/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=id I/3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122)",
-   "race": "Ready (host-ready: equivalent-build;favoredClass=id C/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=id I/3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122)"
+   "rewards": "Ready (host-ready: equivalent-build;favoredClass=3efd38e7-8682-4b4d-8d53-e368a3664919/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=0a12575d-8922-43d7-8e6a-364f19a5ef18/3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122)",
+   "race": "Ready (host-ready: equivalent-build;favoredClass=3efd38e7-8682-4b4d-8d53-e368a3664919/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=0a12575d-8922-43d7-8e6a-364f19a5ef18/3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122)"
+  },
+  "action bar already corrected, slot helper changed": {
+   "unmet": "SpontaneousSlot.conversion",
+   "mostlyHumanPrerequisites": 64,
+   "stack": "offered",
+   "stackRows": 1,
+   "urban": "Supported",
+   "urbanText": "Urban Barbarian works with Call of the Wild’s rage abilities.",
+   "slotRegistered": false,
+   "slotRepair": "not-installed",
+   "findings": [],
+   "rewards": "Ready (host-ready: equivalent-build;favoredClass=3efd38e7-8682-4b4d-8d53-e368a3664919/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=5d5d216f-c5e5-4acb-87e7-69ee6042ecb0/683c2a92315c720a0558cf8971ed8a34b2f439ab8fbe3483ccf8dfd1f6a1695a)",
+   "race": "Ready (host-ready: equivalent-build;favoredClass=3efd38e7-8682-4b4d-8d53-e368a3664919/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=5d5d216f-c5e5-4acb-87e7-69ee6042ecb0/683c2a92315c720a0558cf8971ed8a34b2f439ab8fbe3483ccf8dfd1f6a1695a)"
   }
  },
- "A04 rewards and scope": {
+ "A02, A03 observers with the declared pair": {
   "original / original": [
    {
     "scenario": "observe-favored-class-contract",
@@ -135,7 +271,7 @@
       "name": "fcb-host-binary-identity",
       "status": "PASS",
       "expected": "the loaded Favored Class and Call of the Wild assemblies are exactly the qualified files (SHA-256, MVID, member shapes and method fingerprints)",
-      "observed": "{\"decision\":\"Ready (host-ready)\",\"hostVersion\":\"1.3.1\",\"hostSha256\":\"dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c\",\"hostMvid\":\"id C\",\"cotwSha256\":\"4ebf8e1ed3e66ffed72ea ... (960 characters)"
+      "observed": "{\"decision\":\"Ready (host-ready)\",\"hostVersion\":\"1.3.1\",\"hostSha256\":\"dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c\",\"hostMvid\":\"3efd38e7-8682-4b4d-8d53-e368a3664919\",\"cotwSha256\":\"4ebf8e1ed3e66ffed72ea ... (988 characters)"
      },
      {
       "name": "fcb-settings-profile",
@@ -159,7 +295,7 @@
       "name": "fcb-host-readiness-and-gunslinger-scan",
       "status": "PASS",
       "expected": "Core.load completed (completion marker), the favored class selection exists, and the host scanned the KMG Gunslinger class into exactly one favored progression and bonus selection with the MergeIds identities, twenty lev ... (247 characters)",
-      "observed": "{\"libraryAssigned\":true,\"coreLoadCompleted\":true,\"favoredClassSelectionPresent\":true,\"gunslingerClass\":\"abca4797366d4df0831a418eee39069a\",\"gunslingerProgression\":\"cbe4e1941a5f0fa8229919016a6b283b\",\"gunslingerBonusSelecti ... (462 characters)"
+      "observed": "{\"libraryAssigned\":true,\"libraryIsLive\":true,\"rowsOwned\":true,\"coreLoadCompleted\":true,\"favoredClassSelectionPresent\":true,\"gunslingerClass\":\"abca4797366d4df0831a418eee39069a\",\"gunslingerProgression\":\"cbe4e1941a5f0fa8229 ... (500 characters)"
      },
      {
       "name": "fcb-publication-graph",
@@ -194,6 +330,899 @@
      {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
     ]
    },
+   {
+    "scenario": "observe-favored-class-host-defects",
+    "status": "PASS",
+    "assertions": [
+     {
+      "name": "fcb-host-defects-ready",
+      "status": "PASS",
+      "expected": "the declared pair is staged and published with both gates ready, so each simulated defect starts from the qualified observations",
+      "observed": "availability=Published;publishedLeaves=192;skipped=gunslinger.nimble-drow:profile-disabled,gunslinger.cmb-dirty-trick-trip:profile-disabled,oracle.selected-revelation:excluded-target:SpiritOfTheWarrior,bard.selected-perf ... (22337 characters)"
+     },
+     {
+      "name": "fcb-host-defects-binary",
+      "status": "PASS",
+      "expected": "H05 and H02 (unsupported): a changed Core.load body or required member, a missing start hook, a second host, no inspected behavior, or an unloaded or disabled dependency is UnsupportedBinary with its specific reason and  ... (387 characters)",
+      "observed": "<not-run>"
+     },
+     {
+      "name": "fcb-host-defects-partial",
+      "status": "PASS",
+      "expected": "H02 (partially initialized): an unassigned library, an incomplete Core.load or a missing favored class choice is HostIncomplete with its specific reason and nothing can be planned",
+      "observed": "<not-run>"
+     },
+     {
+      "name": "fcb-host-defects-gunslinger-missing",
+      "status": "PASS",
+      "expected": "H04: a host without a Gunslinger entry (not scanned, not offered, wrong shape) blocks exactly the Gunslinger rows with their reason, touches no Gunslinger selection, plans every other family exactly as live, and never re ... (235 characters)",
+      "observed": "<not-run>"
+     },
+     {
+      "name": "fcb-host-defects-untouched",
+      "status": "PASS",
+      "expected": "the host's global state (maps, favored class choice, Core.load's last assignment), the live status and the published graph are unchanged by every simulation",
+      "observed": "<not-run>"
+     },
+     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+    ]
+   }
+  ],
+  "rebuilt / rebuilt": [
+   {
+    "scenario": "observe-favored-class-contract",
+    "status": "PASS",
+    "assertions": [
+     {
+      "name": "fcb-host-binary-identity",
+      "status": "PASS",
+      "expected": "the loaded Favored Class and Call of the Wild assemblies are exactly the qualified files (SHA-256, MVID, member shapes and method fingerprints)",
+      "observed": "{\"decision\":\"Ready (host-ready: equivalent-build;favoredClass=8279928d-c8c8-406c-9d23-5d49181e491f/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=ede9b063-cdc5-4102-8848-f4f7a656048c/cf172 ... (1850 characters)"
+     },
+     {
+      "name": "fcb-settings-profile",
+      "status": "PASS",
+      "expected": "the effective profile is the one resolved once from the optional FavoredClassIntegration.json at attach (charter defaults when absent; a present file is read, never written)",
+      "observed": "source=Defaults;profile=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on;filePresent=False;effective=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on"
+     },
+     {
+      "name": "fcb-mostly-human-publication",
+      "status": "PASS",
+      "expected": "each parent race lists its Mostly Human selection exactly once when the control is on and never when it is off; the identities stay registered",
+      "observed": "registered=True;profileMostlyHuman=True;listed=Ifrit=1,Oread=1,Sylph=1,Undine=1"
+     },
+     {
+      "name": "fcb-bootstrap-aggregate",
+      "status": "PASS",
+      "expected": "the complete registered aggregate (core, teleportation, Magic Circle, favored-class and Mostly Human registries) equals its expectation, whose favored-class and Mostly Human terms are their catalogs' 171 and 13 identitie ... (279 characters)",
+      "observed": "{\"registered\":3756,\"expected\":3756,\"favoredClass\":{\"catalog\":203,\"manifest\":203,\"live\":203},\"mostlyHuman\":{\"catalog\":13,\"manifest\":13,\"live\":13},\"manifestActive\":8027,\"activeNotLive\":[\"KMG.ElementalRaces.Ifrit.Visual.Bod ... (3748 characters)"
+     },
+     {
+      "name": "fcb-host-readiness-and-gunslinger-scan",
+      "status": "PASS",
+      "expected": "Core.load completed (completion marker), the favored class selection exists, and the host scanned the KMG Gunslinger class into exactly one favored progression and bonus selection with the MergeIds identities, twenty lev ... (247 characters)",
+      "observed": "{\"libraryAssigned\":true,\"libraryIsLive\":true,\"rowsOwned\":true,\"coreLoadCompleted\":true,\"favoredClassSelectionPresent\":true,\"gunslingerClass\":\"abca4797366d4df0831a418eee39069a\",\"gunslingerProgression\":\"cbe4e1941a5f0fa8229 ... (500 characters)"
+     },
+     {
+      "name": "fcb-publication-graph",
+      "status": "PASS",
+      "expected": "in every host class selection, each owned leaf of an enabled profile appears exactly once, in registration order, as a suffix after the untouched foreign entries (for the Gunslinger, exactly the host's generic rewards);  ... (323 characters)",
+      "observed": "{\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion\":{\"selection\":\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion:5ffbec509d160a812695bef00c968c9b\",\"entries\":[\"FavoredClassBonusHitPointFeature:c16eded5cc1948faab43177135fc ... (22232 characters)"
+     },
+     {
+      "name": "fcb-publication-idempotent",
+      "status": "PASS",
+      "expected": "repeating readiness and publication leaves every selection's array reference, identities, order and counts unchanged",
+      "observed": "surface=fcb:5ffbec509d160a812695bef00c968c9b:718289fb8ab945e48880961722a344fd;action=unchanged;count=21|surface=fcb:5ffbec509d160a812695bef00c968c9b:cd8674400bea40adbd8489a08b14eeff;action=unchanged;count=21|surface=fcb: ... (20134 characters)"
+     },
+     {
+      "name": "fcb-publication-fault-rollback",
+      "status": "PASS",
+      "expected": "on the live host graph, rollback restores every exact foreign array, a transaction failing midway leaves no owned entry and no changed foreign entry, and a fresh transaction re-publishes the identical graph in every sele ... (261 characters)",
+      "observed": "{\"afterRollback\":88,\"injected\":\"Injected publication fault.\",\"afterFault\":88,\"afterRepublish\":280}"
+     },
+     {
+      "name": "fcb-host-generic-rewards-unchanged",
+      "status": "PASS",
+      "expected": "the host's hit-point (20 ranks, AddHitPointOnce) and half-rate skill rewards are unchanged and still offered to the Gunslinger and Fighter",
+      "observed": "{\"hitPoint\":\"FavoredClassBonusHitPointFeature ranks=20\",\"skillFull\":\"FavoredClassBonusSkillRankFeature ranks=10\",\"skillPartial\":\"PartialFavoredClassBonusSkillRankFeature ranks=10\",\"kmgPatchedHitPointMethods\":[\"Kingmaker. ... (289 characters)"
+     },
+     {
+      "name": "fcb-host-human-and-race-inventory",
+      "status": "PASS",
+      "expected": "the live human-route leaves of the host's twenty reviewed class families and every source-addressable race identity are recorded; native and KMG races resolve",
+      "observed": "{\"humanLeaves\":[\"AlchemistClass:PartialFavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:ff492b0179ab0cab076c3580e87d91f9:races=7\",\"AlchemistClass:FavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:d ... (7406 characters)"
+     },
+     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+    ]
+   },
+   {
+    "scenario": "observe-favored-class-host-defects",
+    "status": "PASS",
+    "assertions": [
+     {
+      "name": "fcb-host-defects-ready",
+      "status": "PASS",
+      "expected": "the declared pair is staged and published with both gates ready, so each simulated defect starts from the qualified observations",
+      "observed": "availability=Published;publishedLeaves=192;skipped=gunslinger.nimble-drow:profile-disabled,gunslinger.cmb-dirty-trick-trip:profile-disabled,oracle.selected-revelation:excluded-target:SpiritOfTheWarrior,bard.selected-perf ... (22587 characters)"
+     },
+     {
+      "name": "fcb-host-defects-binary",
+      "status": "PASS",
+      "expected": "H05 and H02 (unsupported): a changed Core.load body or required member, a missing start hook, a second host, no inspected behavior, or an unloaded or disabled dependency is UnsupportedBinary with its specific reason and  ... (387 characters)",
+      "observed": "<not-run>"
+     },
+     {
+      "name": "fcb-host-defects-partial",
+      "status": "PASS",
+      "expected": "H02 (partially initialized): an unassigned library, an incomplete Core.load or a missing favored class choice is HostIncomplete with its specific reason and nothing can be planned",
+      "observed": "<not-run>"
+     },
+     {
+      "name": "fcb-host-defects-gunslinger-missing",
+      "status": "PASS",
+      "expected": "H04: a host without a Gunslinger entry (not scanned, not offered, wrong shape) blocks exactly the Gunslinger rows with their reason, touches no Gunslinger selection, plans every other family exactly as live, and never re ... (235 characters)",
+      "observed": "<not-run>"
+     },
+     {
+      "name": "fcb-host-defects-untouched",
+      "status": "PASS",
+      "expected": "the host's global state (maps, favored class choice, Core.load's last assignment), the live status and the published graph are unchanged by every simulation",
+      "observed": "<not-run>"
+     },
+     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+    ]
+   }
+  ],
+  "original / rebuilt": [
+   {
+    "scenario": "observe-favored-class-contract",
+    "status": "PASS",
+    "assertions": [
+     {
+      "name": "fcb-host-binary-identity",
+      "status": "PASS",
+      "expected": "the loaded Favored Class and Call of the Wild assemblies are exactly the qualified files (SHA-256, MVID, member shapes and method fingerprints)",
+      "observed": "{\"decision\":\"Ready (host-ready: equivalent-build;favoredClass=3efd38e7-8682-4b4d-8d53-e368a3664919/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=ede9b063-cdc5-4102-8848-f4f7a656048c/cf172 ... (1850 characters)"
+     },
+     {
+      "name": "fcb-settings-profile",
+      "status": "PASS",
+      "expected": "the effective profile is the one resolved once from the optional FavoredClassIntegration.json at attach (charter defaults when absent; a present file is read, never written)",
+      "observed": "source=Defaults;profile=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on;filePresent=False;effective=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on"
+     },
+     {
+      "name": "fcb-mostly-human-publication",
+      "status": "PASS",
+      "expected": "each parent race lists its Mostly Human selection exactly once when the control is on and never when it is off; the identities stay registered",
+      "observed": "registered=True;profileMostlyHuman=True;listed=Ifrit=1,Oread=1,Sylph=1,Undine=1"
+     },
+     {
+      "name": "fcb-bootstrap-aggregate",
+      "status": "PASS",
+      "expected": "the complete registered aggregate (core, teleportation, Magic Circle, favored-class and Mostly Human registries) equals its expectation, whose favored-class and Mostly Human terms are their catalogs' 171 and 13 identitie ... (279 characters)",
+      "observed": "{\"registered\":3756,\"expected\":3756,\"favoredClass\":{\"catalog\":203,\"manifest\":203,\"live\":203},\"mostlyHuman\":{\"catalog\":13,\"manifest\":13,\"live\":13},\"manifestActive\":8027,\"activeNotLive\":[\"KMG.ElementalRaces.Ifrit.Visual.Bod ... (3748 characters)"
+     },
+     {
+      "name": "fcb-host-readiness-and-gunslinger-scan",
+      "status": "PASS",
+      "expected": "Core.load completed (completion marker), the favored class selection exists, and the host scanned the KMG Gunslinger class into exactly one favored progression and bonus selection with the MergeIds identities, twenty lev ... (247 characters)",
+      "observed": "{\"libraryAssigned\":true,\"libraryIsLive\":true,\"rowsOwned\":true,\"coreLoadCompleted\":true,\"favoredClassSelectionPresent\":true,\"gunslingerClass\":\"abca4797366d4df0831a418eee39069a\",\"gunslingerProgression\":\"cbe4e1941a5f0fa8229 ... (500 characters)"
+     },
+     {
+      "name": "fcb-publication-graph",
+      "status": "PASS",
+      "expected": "in every host class selection, each owned leaf of an enabled profile appears exactly once, in registration order, as a suffix after the untouched foreign entries (for the Gunslinger, exactly the host's generic rewards);  ... (323 characters)",
+      "observed": "{\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion\":{\"selection\":\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion:5ffbec509d160a812695bef00c968c9b\",\"entries\":[\"FavoredClassBonusHitPointFeature:c16eded5cc1948faab43177135fc ... (22232 characters)"
+     },
+     {
+      "name": "fcb-publication-idempotent",
+      "status": "PASS",
+      "expected": "repeating readiness and publication leaves every selection's array reference, identities, order and counts unchanged",
+      "observed": "surface=fcb:5ffbec509d160a812695bef00c968c9b:718289fb8ab945e48880961722a344fd;action=unchanged;count=21|surface=fcb:5ffbec509d160a812695bef00c968c9b:cd8674400bea40adbd8489a08b14eeff;action=unchanged;count=21|surface=fcb: ... (20134 characters)"
+     },
+     {
+      "name": "fcb-publication-fault-rollback",
+      "status": "PASS",
+      "expected": "on the live host graph, rollback restores every exact foreign array, a transaction failing midway leaves no owned entry and no changed foreign entry, and a fresh transaction re-publishes the identical graph in every sele ... (261 characters)",
+      "observed": "{\"afterRollback\":88,\"injected\":\"Injected publication fault.\",\"afterFault\":88,\"afterRepublish\":280}"
+     },
+     {
+      "name": "fcb-host-generic-rewards-unchanged",
+      "status": "PASS",
+      "expected": "the host's hit-point (20 ranks, AddHitPointOnce) and half-rate skill rewards are unchanged and still offered to the Gunslinger and Fighter",
+      "observed": "{\"hitPoint\":\"FavoredClassBonusHitPointFeature ranks=20\",\"skillFull\":\"FavoredClassBonusSkillRankFeature ranks=10\",\"skillPartial\":\"PartialFavoredClassBonusSkillRankFeature ranks=10\",\"kmgPatchedHitPointMethods\":[\"Kingmaker. ... (289 characters)"
+     },
+     {
+      "name": "fcb-host-human-and-race-inventory",
+      "status": "PASS",
+      "expected": "the live human-route leaves of the host's twenty reviewed class families and every source-addressable race identity are recorded; native and KMG races resolve",
+      "observed": "{\"humanLeaves\":[\"AlchemistClass:PartialFavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:ff492b0179ab0cab076c3580e87d91f9:races=7\",\"AlchemistClass:FavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:d ... (7406 characters)"
+     },
+     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+    ]
+   },
+   {
+    "scenario": "observe-favored-class-host-defects",
+    "status": "PASS",
+    "assertions": [
+     {
+      "name": "fcb-host-defects-ready",
+      "status": "PASS",
+      "expected": "the declared pair is staged and published with both gates ready, so each simulated defect starts from the qualified observations",
+      "observed": "availability=Published;publishedLeaves=192;skipped=gunslinger.nimble-drow:profile-disabled,gunslinger.cmb-dirty-trick-trip:profile-disabled,oracle.selected-revelation:excluded-target:SpiritOfTheWarrior,bard.selected-perf ... (22587 characters)"
+     },
+     {
+      "name": "fcb-host-defects-binary",
+      "status": "PASS",
+      "expected": "H05 and H02 (unsupported): a changed Core.load body or required member, a missing start hook, a second host, no inspected behavior, or an unloaded or disabled dependency is UnsupportedBinary with its specific reason and  ... (387 characters)",
+      "observed": "<not-run>"
+     },
+     {
+      "name": "fcb-host-defects-partial",
+      "status": "PASS",
+      "expected": "H02 (partially initialized): an unassigned library, an incomplete Core.load or a missing favored class choice is HostIncomplete with its specific reason and nothing can be planned",
+      "observed": "<not-run>"
+     },
+     {
+      "name": "fcb-host-defects-gunslinger-missing",
+      "status": "PASS",
+      "expected": "H04: a host without a Gunslinger entry (not scanned, not offered, wrong shape) blocks exactly the Gunslinger rows with their reason, touches no Gunslinger selection, plans every other family exactly as live, and never re ... (235 characters)",
+      "observed": "<not-run>"
+     },
+     {
+      "name": "fcb-host-defects-untouched",
+      "status": "PASS",
+      "expected": "the host's global state (maps, favored class choice, Core.load's last assignment), the live status and the published graph are unchanged by every simulation",
+      "observed": "<not-run>"
+     },
+     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+    ]
+   }
+  ],
+  "rebuilt / original": [
+   {
+    "scenario": "observe-favored-class-contract",
+    "status": "PASS",
+    "assertions": [
+     {
+      "name": "fcb-host-binary-identity",
+      "status": "PASS",
+      "expected": "the loaded Favored Class and Call of the Wild assemblies are exactly the qualified files (SHA-256, MVID, member shapes and method fingerprints)",
+      "observed": "{\"decision\":\"Ready (host-ready: equivalent-build;favoredClass=8279928d-c8c8-406c-9d23-5d49181e491f/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=8caab254-aacf-4811-8093-44b9184e6e53/4ebf8 ... (1850 characters)"
+     },
+     {
+      "name": "fcb-settings-profile",
+      "status": "PASS",
+      "expected": "the effective profile is the one resolved once from the optional FavoredClassIntegration.json at attach (charter defaults when absent; a present file is read, never written)",
+      "observed": "source=Defaults;profile=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on;filePresent=False;effective=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on"
+     },
+     {
+      "name": "fcb-mostly-human-publication",
+      "status": "PASS",
+      "expected": "each parent race lists its Mostly Human selection exactly once when the control is on and never when it is off; the identities stay registered",
+      "observed": "registered=True;profileMostlyHuman=True;listed=Ifrit=1,Oread=1,Sylph=1,Undine=1"
+     },
+     {
+      "name": "fcb-bootstrap-aggregate",
+      "status": "PASS",
+      "expected": "the complete registered aggregate (core, teleportation, Magic Circle, favored-class and Mostly Human registries) equals its expectation, whose favored-class and Mostly Human terms are their catalogs' 171 and 13 identitie ... (279 characters)",
+      "observed": "{\"registered\":3756,\"expected\":3756,\"favoredClass\":{\"catalog\":203,\"manifest\":203,\"live\":203},\"mostlyHuman\":{\"catalog\":13,\"manifest\":13,\"live\":13},\"manifestActive\":8027,\"activeNotLive\":[\"KMG.ElementalRaces.Ifrit.Visual.Bod ... (3748 characters)"
+     },
+     {
+      "name": "fcb-host-readiness-and-gunslinger-scan",
+      "status": "PASS",
+      "expected": "Core.load completed (completion marker), the favored class selection exists, and the host scanned the KMG Gunslinger class into exactly one favored progression and bonus selection with the MergeIds identities, twenty lev ... (247 characters)",
+      "observed": "{\"libraryAssigned\":true,\"libraryIsLive\":true,\"rowsOwned\":true,\"coreLoadCompleted\":true,\"favoredClassSelectionPresent\":true,\"gunslingerClass\":\"abca4797366d4df0831a418eee39069a\",\"gunslingerProgression\":\"cbe4e1941a5f0fa8229 ... (500 characters)"
+     },
+     {
+      "name": "fcb-publication-graph",
+      "status": "PASS",
+      "expected": "in every host class selection, each owned leaf of an enabled profile appears exactly once, in registration order, as a suffix after the untouched foreign entries (for the Gunslinger, exactly the host's generic rewards);  ... (323 characters)",
+      "observed": "{\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion\":{\"selection\":\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion:5ffbec509d160a812695bef00c968c9b\",\"entries\":[\"FavoredClassBonusHitPointFeature:c16eded5cc1948faab43177135fc ... (22232 characters)"
+     },
+     {
+      "name": "fcb-publication-idempotent",
+      "status": "PASS",
+      "expected": "repeating readiness and publication leaves every selection's array reference, identities, order and counts unchanged",
+      "observed": "surface=fcb:5ffbec509d160a812695bef00c968c9b:718289fb8ab945e48880961722a344fd;action=unchanged;count=21|surface=fcb:5ffbec509d160a812695bef00c968c9b:cd8674400bea40adbd8489a08b14eeff;action=unchanged;count=21|surface=fcb: ... (20134 characters)"
+     },
+     {
+      "name": "fcb-publication-fault-rollback",
+      "status": "PASS",
+      "expected": "on the live host graph, rollback restores every exact foreign array, a transaction failing midway leaves no owned entry and no changed foreign entry, and a fresh transaction re-publishes the identical graph in every sele ... (261 characters)",
+      "observed": "{\"afterRollback\":88,\"injected\":\"Injected publication fault.\",\"afterFault\":88,\"afterRepublish\":280}"
+     },
+     {
+      "name": "fcb-host-generic-rewards-unchanged",
+      "status": "PASS",
+      "expected": "the host's hit-point (20 ranks, AddHitPointOnce) and half-rate skill rewards are unchanged and still offered to the Gunslinger and Fighter",
+      "observed": "{\"hitPoint\":\"FavoredClassBonusHitPointFeature ranks=20\",\"skillFull\":\"FavoredClassBonusSkillRankFeature ranks=10\",\"skillPartial\":\"PartialFavoredClassBonusSkillRankFeature ranks=10\",\"kmgPatchedHitPointMethods\":[\"Kingmaker. ... (289 characters)"
+     },
+     {
+      "name": "fcb-host-human-and-race-inventory",
+      "status": "PASS",
+      "expected": "the live human-route leaves of the host's twenty reviewed class families and every source-addressable race identity are recorded; native and KMG races resolve",
+      "observed": "{\"humanLeaves\":[\"AlchemistClass:PartialFavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:ff492b0179ab0cab076c3580e87d91f9:races=7\",\"AlchemistClass:FavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:d ... (7406 characters)"
+     },
+     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+    ]
+   },
+   {
+    "scenario": "observe-favored-class-host-defects",
+    "status": "PASS",
+    "assertions": [
+     {
+      "name": "fcb-host-defects-ready",
+      "status": "PASS",
+      "expected": "the declared pair is staged and published with both gates ready, so each simulated defect starts from the qualified observations",
+      "observed": "availability=Published;publishedLeaves=192;skipped=gunslinger.nimble-drow:profile-disabled,gunslinger.cmb-dirty-trick-trip:profile-disabled,oracle.selected-revelation:excluded-target:SpiritOfTheWarrior,bard.selected-perf ... (22587 characters)"
+     },
+     {
+      "name": "fcb-host-defects-binary",
+      "status": "PASS",
+      "expected": "H05 and H02 (unsupported): a changed Core.load body or required member, a missing start hook, a second host, no inspected behavior, or an unloaded or disabled dependency is UnsupportedBinary with its specific reason and  ... (387 characters)",
+      "observed": "<not-run>"
+     },
+     {
+      "name": "fcb-host-defects-partial",
+      "status": "PASS",
+      "expected": "H02 (partially initialized): an unassigned library, an incomplete Core.load or a missing favored class choice is HostIncomplete with its specific reason and nothing can be planned",
+      "observed": "<not-run>"
+     },
+     {
+      "name": "fcb-host-defects-gunslinger-missing",
+      "status": "PASS",
+      "expected": "H04: a host without a Gunslinger entry (not scanned, not offered, wrong shape) blocks exactly the Gunslinger rows with their reason, touches no Gunslinger selection, plans every other family exactly as live, and never re ... (235 characters)",
+      "observed": "<not-run>"
+     },
+     {
+      "name": "fcb-host-defects-untouched",
+      "status": "PASS",
+      "expected": "the host's global state (maps, favored class choice, Core.load's last assignment), the live status and the published graph are unchanged by every simulation",
+      "observed": "<not-run>"
+     },
+     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+    ]
+   }
+  ]
+ },
+ "A02 wrongly declared pair": {
+  "scenario": "observe-favored-class-contract",
+  "status": "FAIL",
+  "assertions": [
+   {
+    "name": "fcb-host-binary-identity",
+    "status": "FAIL",
+    "expected": "the loaded Favored Class and Call of the Wild assemblies are exactly the qualified files (SHA-256, MVID, member shapes and method fingerprints)",
+    "observed": "{\"decision\":\"Ready (host-ready: equivalent-build;favoredClass=8279928d-c8c8-406c-9d23-5d49181e491f/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=ede9b063-cdc5-4102-8848-f4f7a656048c/cf172 ... (1895 characters)"
+   },
+   {
+    "name": "fcb-settings-profile",
+    "status": "PASS",
+    "expected": "the effective profile is the one resolved once from the optional FavoredClassIntegration.json at attach (charter defaults when absent; a present file is read, never written)",
+    "observed": "source=Defaults;profile=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on;filePresent=False;effective=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on"
+   },
+   {
+    "name": "fcb-mostly-human-publication",
+    "status": "PASS",
+    "expected": "each parent race lists its Mostly Human selection exactly once when the control is on and never when it is off; the identities stay registered",
+    "observed": "registered=True;profileMostlyHuman=True;listed=Ifrit=1,Oread=1,Sylph=1,Undine=1"
+   },
+   {
+    "name": "fcb-bootstrap-aggregate",
+    "status": "PASS",
+    "expected": "the complete registered aggregate (core, teleportation, Magic Circle, favored-class and Mostly Human registries) equals its expectation, whose favored-class and Mostly Human terms are their catalogs' 171 and 13 identitie ... (279 characters)",
+    "observed": "{\"registered\":3756,\"expected\":3756,\"favoredClass\":{\"catalog\":203,\"manifest\":203,\"live\":203},\"mostlyHuman\":{\"catalog\":13,\"manifest\":13,\"live\":13},\"manifestActive\":8027,\"activeNotLive\":[\"KMG.ElementalRaces.Ifrit.Visual.Bod ... (3748 characters)"
+   },
+   {
+    "name": "fcb-host-readiness-and-gunslinger-scan",
+    "status": "PASS",
+    "expected": "Core.load completed (completion marker), the favored class selection exists, and the host scanned the KMG Gunslinger class into exactly one favored progression and bonus selection with the MergeIds identities, twenty lev ... (247 characters)",
+    "observed": "{\"libraryAssigned\":true,\"libraryIsLive\":true,\"rowsOwned\":true,\"coreLoadCompleted\":true,\"favoredClassSelectionPresent\":true,\"gunslingerClass\":\"abca4797366d4df0831a418eee39069a\",\"gunslingerProgression\":\"cbe4e1941a5f0fa8229 ... (500 characters)"
+   },
+   {
+    "name": "fcb-publication-graph",
+    "status": "PASS",
+    "expected": "in every host class selection, each owned leaf of an enabled profile appears exactly once, in registration order, as a suffix after the untouched foreign entries (for the Gunslinger, exactly the host's generic rewards);  ... (323 characters)",
+    "observed": "{\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion\":{\"selection\":\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion:5ffbec509d160a812695bef00c968c9b\",\"entries\":[\"FavoredClassBonusHitPointFeature:c16eded5cc1948faab43177135fc ... (22232 characters)"
+   },
+   {
+    "name": "fcb-publication-idempotent",
+    "status": "PASS",
+    "expected": "repeating readiness and publication leaves every selection's array reference, identities, order and counts unchanged",
+    "observed": "surface=fcb:5ffbec509d160a812695bef00c968c9b:718289fb8ab945e48880961722a344fd;action=unchanged;count=21|surface=fcb:5ffbec509d160a812695bef00c968c9b:cd8674400bea40adbd8489a08b14eeff;action=unchanged;count=21|surface=fcb: ... (20134 characters)"
+   },
+   {
+    "name": "fcb-publication-fault-rollback",
+    "status": "PASS",
+    "expected": "on the live host graph, rollback restores every exact foreign array, a transaction failing midway leaves no owned entry and no changed foreign entry, and a fresh transaction re-publishes the identical graph in every sele ... (261 characters)",
+    "observed": "{\"afterRollback\":88,\"injected\":\"Injected publication fault.\",\"afterFault\":88,\"afterRepublish\":280}"
+   },
+   {
+    "name": "fcb-host-generic-rewards-unchanged",
+    "status": "PASS",
+    "expected": "the host's hit-point (20 ranks, AddHitPointOnce) and half-rate skill rewards are unchanged and still offered to the Gunslinger and Fighter",
+    "observed": "{\"hitPoint\":\"FavoredClassBonusHitPointFeature ranks=20\",\"skillFull\":\"FavoredClassBonusSkillRankFeature ranks=10\",\"skillPartial\":\"PartialFavoredClassBonusSkillRankFeature ranks=10\",\"kmgPatchedHitPointMethods\":[\"Kingmaker. ... (289 characters)"
+   },
+   {
+    "name": "fcb-host-human-and-race-inventory",
+    "status": "PASS",
+    "expected": "the live human-route leaves of the host's twenty reviewed class families and every source-addressable race identity are recorded; native and KMG races resolve",
+    "observed": "{\"humanLeaves\":[\"AlchemistClass:PartialFavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:ff492b0179ab0cab076c3580e87d91f9:races=7\",\"AlchemistClass:FavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:d ... (7406 characters)"
+   },
+   {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+  ]
+ },
+ "A07 only the combination rule changed, rewards observer": {
+  "scenario": "observe-favored-class-contract",
+  "status": "PASS",
+  "assertions": [
+   {
+    "name": "fcb-host-binary-identity",
+    "status": "PASS",
+    "expected": "the loaded Favored Class and Call of the Wild assemblies are exactly the qualified files (SHA-256, MVID, member shapes and method fingerprints)",
+    "observed": "{\"decision\":\"Ready (host-ready: equivalent-build;favoredClass=261069a2-8b93-4194-84da-6f1d8790fbad/ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d;callOfTheWild=8caab254-aacf-4811-8093-44b9184e6e53/4ebf8 ... (1900 characters)"
+   },
+   {
+    "name": "fcb-settings-profile",
+    "status": "PASS",
+    "expected": "the effective profile is the one resolved once from the optional FavoredClassIntegration.json at attach (charter defaults when absent; a present file is read, never written)",
+    "observed": "source=Defaults;profile=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on;filePresent=False;effective=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on"
+   },
+   {
+    "name": "fcb-mostly-human-publication",
+    "status": "PASS",
+    "expected": "each parent race lists its Mostly Human selection exactly once when the control is on and never when it is off; the identities stay registered",
+    "observed": "registered=True;profileMostlyHuman=True;listed=Ifrit=1,Oread=1,Sylph=1,Undine=1"
+   },
+   {
+    "name": "fcb-bootstrap-aggregate",
+    "status": "PASS",
+    "expected": "the complete registered aggregate (core, teleportation, Magic Circle, favored-class and Mostly Human registries) equals its expectation, whose favored-class and Mostly Human terms are their catalogs' 171 and 13 identitie ... (279 characters)",
+    "observed": "{\"registered\":3756,\"expected\":3756,\"favoredClass\":{\"catalog\":203,\"manifest\":203,\"live\":203},\"mostlyHuman\":{\"catalog\":13,\"manifest\":13,\"live\":13},\"manifestActive\":8027,\"activeNotLive\":[\"KMG.ElementalRaces.Ifrit.Visual.Bod ... (3748 characters)"
+   },
+   {
+    "name": "fcb-host-readiness-and-gunslinger-scan",
+    "status": "PASS",
+    "expected": "Core.load completed (completion marker), the favored class selection exists, and the host scanned the KMG Gunslinger class into exactly one favored progression and bonus selection with the MergeIds identities, twenty lev ... (247 characters)",
+    "observed": "{\"libraryAssigned\":true,\"libraryIsLive\":true,\"rowsOwned\":true,\"coreLoadCompleted\":true,\"favoredClassSelectionPresent\":true,\"gunslingerClass\":\"abca4797366d4df0831a418eee39069a\",\"gunslingerProgression\":\"cbe4e1941a5f0fa8229 ... (500 characters)"
+   },
+   {
+    "name": "fcb-publication-graph",
+    "status": "PASS",
+    "expected": "in every host class selection, each owned leaf of an enabled profile appears exactly once, in registration order, as a suffix after the untouched foreign entries (for the Gunslinger, exactly the host's generic rewards);  ... (323 characters)",
+    "observed": "{\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion\":{\"selection\":\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion:5ffbec509d160a812695bef00c968c9b\",\"entries\":[\"FavoredClassBonusHitPointFeature:c16eded5cc1948faab43177135fc ... (22232 characters)"
+   },
+   {
+    "name": "fcb-publication-idempotent",
+    "status": "PASS",
+    "expected": "repeating readiness and publication leaves every selection's array reference, identities, order and counts unchanged",
+    "observed": "surface=fcb:5ffbec509d160a812695bef00c968c9b:718289fb8ab945e48880961722a344fd;action=unchanged;count=21|surface=fcb:5ffbec509d160a812695bef00c968c9b:cd8674400bea40adbd8489a08b14eeff;action=unchanged;count=21|surface=fcb: ... (20134 characters)"
+   },
+   {
+    "name": "fcb-publication-fault-rollback",
+    "status": "PASS",
+    "expected": "on the live host graph, rollback restores every exact foreign array, a transaction failing midway leaves no owned entry and no changed foreign entry, and a fresh transaction re-publishes the identical graph in every sele ... (261 characters)",
+    "observed": "{\"afterRollback\":88,\"injected\":\"Injected publication fault.\",\"afterFault\":88,\"afterRepublish\":280}"
+   },
+   {
+    "name": "fcb-host-generic-rewards-unchanged",
+    "status": "PASS",
+    "expected": "the host's hit-point (20 ranks, AddHitPointOnce) and half-rate skill rewards are unchanged and still offered to the Gunslinger and Fighter",
+    "observed": "{\"hitPoint\":\"FavoredClassBonusHitPointFeature ranks=20\",\"skillFull\":\"FavoredClassBonusSkillRankFeature ranks=10\",\"skillPartial\":\"PartialFavoredClassBonusSkillRankFeature ranks=10\",\"kmgPatchedHitPointMethods\":[\"Kingmaker. ... (289 characters)"
+   },
+   {
+    "name": "fcb-host-human-and-race-inventory",
+    "status": "PASS",
+    "expected": "the live human-route leaves of the host's twenty reviewed class families and every source-addressable race identity are recorded; native and KMG races resolve",
+    "observed": "{\"humanLeaves\":[\"AlchemistClass:PartialFavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:ff492b0179ab0cab076c3580e87d91f9:races=7\",\"AlchemistClass:FavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:d ... (7406 characters)"
+   },
+   {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+  ]
+ },
+ "A03, A07 one live object changed at a time": {
+  "original / original": {
+   "restored hooks": true,
+   "cases": [
+    {
+     "case": "our class not scanned",
+     "expected": "Ready:host-ready|GunslingerMissing:gunslinger-not-scanned|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "Ready:host-ready|GunslingerMissing:gunslinger-not-scanned|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "our class progression replaced by an equal object",
+     "expected": "Ready:host-ready|GunslingerMissing:gunslinger-row-replaced|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "Ready:host-ready|GunslingerMissing:gunslinger-row-replaced|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "our bonus menu replaced by an equal object",
+     "expected": "Ready:host-ready|GunslingerMissing:gunslinger-row-replaced|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "Ready:host-ready|GunslingerMissing:gunslinger-row-replaced|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "one of our levels twice and one missing",
+     "expected": "Ready:host-ready|GunslingerMissing:gunslinger-progression-shape|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "Ready:host-ready|GunslingerMissing:gunslinger-progression-shape|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "two bonuses at one of our levels",
+     "expected": "Ready:host-ready|GunslingerMissing:gunslinger-progression-shape|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "Ready:host-ready|GunslingerMissing:gunslinger-progression-shape|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "our class not offered",
+     "expected": "Ready:host-ready|GunslingerMissing:gunslinger-progression-not-offered|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "Ready:host-ready|GunslingerMissing:gunslinger-progression-not-offered|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "our menu without the hit point",
+     "expected": "Ready:host-ready|IncompleteInitialization:generic-rewards-missing|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "Ready:host-ready|IncompleteInitialization:generic-rewards-missing|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "another class's menu replaced",
+     "expected": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "another class without a menu",
+     "expected": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "the hit point with one rank",
+     "expected": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "the part of a skill rank in place of the whole one",
+     "expected": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "no favored class choice",
+     "expected": "IncompleteInitialization:favored-class-selection-missing|IncompleteInitialization:favored-class-selection-missing|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "IncompleteInitialization:favored-class-selection-missing|IncompleteInitialization:favored-class-selection-missing|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "the host's load did not finish",
+     "expected": "IncompleteInitialization:core-load-incomplete|IncompleteInitialization:core-load-incomplete|IncompleteInitialization:core-load-incomplete|IncompleteInitialization:core-load-incomplete",
+     "passed": true,
+     "found": "IncompleteInitialization:core-load-incomplete|IncompleteInitialization:core-load-incomplete|IncompleteInitialization:core-load-incomplete|IncompleteInitialization:core-load-incomplete",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "the host on another library",
+     "expected": "IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live",
+     "passed": true,
+     "found": "IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "the host without a library",
+     "expected": "IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned",
+     "passed": true,
+     "found": "IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "the host's start not registered",
+     "expected": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "the host's start under another owner",
+     "expected": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "the host's start registered twice",
+     "expected": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "the host's start before Call of the Wild's",
+     "expected": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "CallOfTheWild switched off",
+     "expected": "UnsupportedBinary:dependency-disabled|UnsupportedBinary:dependency-disabled|UnsupportedBinary:dependency-disabled|UnsupportedBinary:dependency-disabled",
+     "passed": true,
+     "found": "UnsupportedBinary:dependency-disabled|UnsupportedBinary:dependency-disabled|UnsupportedBinary:dependency-disabled|UnsupportedBinary:dependency-disabled",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "CallOfTheWild installed twice",
+     "expected": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "passed": true,
+     "found": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "ZFavoredClass switched off",
+     "expected": "Disabled:disabled|Disabled:disabled|Disabled:disabled|Disabled:disabled",
+     "passed": true,
+     "found": "Disabled:disabled|Disabled:disabled|Disabled:disabled|Disabled:disabled",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "ZFavoredClass installed twice",
+     "expected": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "passed": true,
+     "found": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {"case": "the race check cannot be attached", "passed": true, "attached": "False", "tracked": "0", "again": "True"},
+    {
+     "case": "Rage: another step gives a guarded buff at once",
+     "expected": "native-rage-conflict=start:",
+     "passed": true,
+     "found": "native-rage-conflict=start:ContextActionApplyBuff>a8a733d2605c66548b652f312ea4dbf3",
+     "after": "met"
+    },
+    {
+     "case": "Rage: a nested step takes a guarded buff away",
+     "expected": "native-rage-conflict=round:",
+     "passed": true,
+     "found": "native-rage-conflict=round:ContextActionRemoveBuff>a8a733d2605c66548b652f312ea4dbf3",
+     "after": "met"
+    },
+    {"case": "Rage: the end of Rage gives a guarded buff", "expected": "native-rage-conflict=end:", "passed": true, "found": "native-rage-conflict=end:ContextActionApplyBuff>a8a733d2605c66548b652f312ea4dbf3", "after": "met"},
+    {"case": "Rage: the reviewed step twice", "expected": "native-rage-action=", "passed": true, "found": "native-rage-action=c52e4fdad5df5d047b7ab077a9907937+caster-only+once>a8a733d2605c66548b652f312ea4dbf3", "after": "met"},
+    {
+     "case": "Rage: the reviewed step only at the start",
+     "expected": "native-rage-action=",
+     "passed": true,
+     "found": "native-rage-action=c52e4fdad5df5d047b7ab077a9907937+caster-only+once>a8a733d2605c66548b652f312ea4dbf3",
+     "after": "met"
+    },
+    {
+     "case": "Rage: a guarded buff that outlives Rage",
+     "expected": "native-rage-action=",
+     "passed": true,
+     "found": "native-rage-action=c52e4fdad5df5d047b7ab077a9907937+caster-only+once>a8a733d2605c66548b652f312ea4dbf3(own-life)",
+     "after": "met"
+    },
+    {"case": "Rage: a new power that both rages give", "expected": "met", "passed": true, "found": "met", "after": "met"},
+    {"case": "Rage: a new power that Controlled Rage lacks", "expected": "urban-rage-actions", "passed": true, "found": "urban-rage-actions", "after": "met"}
+   ]
+  },
+  "rebuilt / rebuilt": {
+   "restored hooks": true,
+   "cases": [
+    {
+     "case": "our class not scanned",
+     "expected": "Ready:host-ready|GunslingerMissing:gunslinger-not-scanned|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "Ready:host-ready|GunslingerMissing:gunslinger-not-scanned|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "our class progression replaced by an equal object",
+     "expected": "Ready:host-ready|GunslingerMissing:gunslinger-row-replaced|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "Ready:host-ready|GunslingerMissing:gunslinger-row-replaced|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "our bonus menu replaced by an equal object",
+     "expected": "Ready:host-ready|GunslingerMissing:gunslinger-row-replaced|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "Ready:host-ready|GunslingerMissing:gunslinger-row-replaced|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "one of our levels twice and one missing",
+     "expected": "Ready:host-ready|GunslingerMissing:gunslinger-progression-shape|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "Ready:host-ready|GunslingerMissing:gunslinger-progression-shape|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "two bonuses at one of our levels",
+     "expected": "Ready:host-ready|GunslingerMissing:gunslinger-progression-shape|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "Ready:host-ready|GunslingerMissing:gunslinger-progression-shape|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "our class not offered",
+     "expected": "Ready:host-ready|GunslingerMissing:gunslinger-progression-not-offered|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "Ready:host-ready|GunslingerMissing:gunslinger-progression-not-offered|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "our menu without the hit point",
+     "expected": "Ready:host-ready|IncompleteInitialization:generic-rewards-missing|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "Ready:host-ready|IncompleteInitialization:generic-rewards-missing|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "another class's menu replaced",
+     "expected": "IncompleteInitialization:unverified-graph|IncompleteInitialization:unverified-graph|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "IncompleteInitialization:unverified-graph|IncompleteInitialization:unverified-graph|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "another class without a menu",
+     "expected": "IncompleteInitialization:unverified-graph|IncompleteInitialization:unverified-graph|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "IncompleteInitialization:unverified-graph|IncompleteInitialization:unverified-graph|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "the hit point with one rank",
+     "expected": "IncompleteInitialization:unverified-graph|IncompleteInitialization:unverified-graph|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "IncompleteInitialization:unverified-graph|IncompleteInitialization:unverified-graph|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "the part of a skill rank in place of the whole one",
+     "expected": "IncompleteInitialization:unverified-graph|IncompleteInitialization:unverified-graph|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "IncompleteInitialization:unverified-graph|IncompleteInitialization:unverified-graph|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "no favored class choice",
+     "expected": "IncompleteInitialization:favored-class-selection-missing|IncompleteInitialization:favored-class-selection-missing|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "IncompleteInitialization:favored-class-selection-missing|IncompleteInitialization:favored-class-selection-missing|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "the host's load did not finish",
+     "expected": "IncompleteInitialization:core-load-incomplete|IncompleteInitialization:core-load-incomplete|IncompleteInitialization:core-load-incomplete|IncompleteInitialization:core-load-incomplete",
+     "passed": true,
+     "found": "IncompleteInitialization:core-load-incomplete|IncompleteInitialization:core-load-incomplete|IncompleteInitialization:core-load-incomplete|IncompleteInitialization:core-load-incomplete",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "the host on another library",
+     "expected": "IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live",
+     "passed": true,
+     "found": "IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "the host without a library",
+     "expected": "IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned",
+     "passed": true,
+     "found": "IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "the host's start not registered",
+     "expected": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "the host's start under another owner",
+     "expected": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "the host's start registered twice",
+     "expected": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "the host's start before Call of the Wild's",
+     "expected": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|UnsupportedBinary:unverified-hook:Main.LoadDictionary.Postfix|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "CallOfTheWild switched off",
+     "expected": "UnsupportedBinary:dependency-disabled|UnsupportedBinary:dependency-disabled|UnsupportedBinary:dependency-disabled|UnsupportedBinary:dependency-disabled",
+     "passed": true,
+     "found": "UnsupportedBinary:dependency-disabled|UnsupportedBinary:dependency-disabled|UnsupportedBinary:dependency-disabled|UnsupportedBinary:dependency-disabled",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "CallOfTheWild installed twice",
+     "expected": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "passed": true,
+     "found": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "ZFavoredClass switched off",
+     "expected": "Disabled:disabled|Disabled:disabled|Disabled:disabled|Disabled:disabled",
+     "passed": true,
+     "found": "Disabled:disabled|Disabled:disabled|Disabled:disabled|Disabled:disabled",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "ZFavoredClass installed twice",
+     "expected": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "passed": true,
+     "found": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {"case": "the race check cannot be attached", "passed": true, "attached": "False", "tracked": "0", "again": "True"},
+    {
+     "case": "Rage: another step gives a guarded buff at once",
+     "expected": "native-rage-conflict=start:",
+     "passed": true,
+     "found": "native-rage-conflict=start:ContextActionApplyBuff>a8a733d2605c66548b652f312ea4dbf3",
+     "after": "met"
+    },
+    {
+     "case": "Rage: a nested step takes a guarded buff away",
+     "expected": "native-rage-conflict=round:",
+     "passed": true,
+     "found": "native-rage-conflict=round:ContextActionRemoveBuff>a8a733d2605c66548b652f312ea4dbf3",
+     "after": "met"
+    },
+    {"case": "Rage: the end of Rage gives a guarded buff", "expected": "native-rage-conflict=end:", "passed": true, "found": "native-rage-conflict=end:ContextActionApplyBuff>a8a733d2605c66548b652f312ea4dbf3", "after": "met"},
+    {"case": "Rage: the reviewed step twice", "expected": "native-rage-action=", "passed": true, "found": "native-rage-action=c52e4fdad5df5d047b7ab077a9907937+caster-only+once>a8a733d2605c66548b652f312ea4dbf3", "after": "met"},
+    {
+     "case": "Rage: the reviewed step only at the start",
+     "expected": "native-rage-action=",
+     "passed": true,
+     "found": "native-rage-action=c52e4fdad5df5d047b7ab077a9907937+caster-only+once>a8a733d2605c66548b652f312ea4dbf3",
+     "after": "met"
+    },
+    {
+     "case": "Rage: a guarded buff that outlives Rage",
+     "expected": "native-rage-action=",
+     "passed": true,
+     "found": "native-rage-action=c52e4fdad5df5d047b7ab077a9907937+caster-only+once>a8a733d2605c66548b652f312ea4dbf3(own-life)",
+     "after": "met"
+    },
+    {"case": "Rage: a new power that both rages give", "expected": "met", "passed": true, "found": "met", "after": "met"},
+    {"case": "Rage: a new power that Controlled Rage lacks", "expected": "urban-rage-actions", "passed": true, "found": "urban-rage-actions", "after": "met"}
+   ]
+  }
+ },
+ "A04 rewards and scope": {
+  "original / original": [
    {
     "scenario": "disposable-favored-class-grit",
     "status": "PASS",
@@ -298,73 +1327,6 @@
   ],
   "rebuilt / rebuilt": [
    {
-    "scenario": "observe-favored-class-contract",
-    "status": "PASS",
-    "assertions": [
-     {
-      "name": "fcb-host-binary-identity",
-      "status": "PASS",
-      "expected": "the loaded Favored Class and Call of the Wild assemblies are exactly the qualified files (SHA-256, MVID, member shapes and method fingerprints)",
-      "observed": "{\"decision\":\"Ready (host-ready: equivalent-build;favoredClass=id A/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=id B/cf172 ... (1827 characters)"
-     },
-     {
-      "name": "fcb-settings-profile",
-      "status": "PASS",
-      "expected": "the effective profile is the one resolved once from the optional FavoredClassIntegration.json at attach (charter defaults when absent; a present file is read, never written)",
-      "observed": "source=Defaults;profile=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on;filePresent=False;effective=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on"
-     },
-     {
-      "name": "fcb-mostly-human-publication",
-      "status": "PASS",
-      "expected": "each parent race lists its Mostly Human selection exactly once when the control is on and never when it is off; the identities stay registered",
-      "observed": "registered=True;profileMostlyHuman=True;listed=Ifrit=1,Oread=1,Sylph=1,Undine=1"
-     },
-     {
-      "name": "fcb-bootstrap-aggregate",
-      "status": "PASS",
-      "expected": "the complete registered aggregate (core, teleportation, Magic Circle, favored-class and Mostly Human registries) equals its expectation, whose favored-class and Mostly Human terms are their catalogs' 171 and 13 identitie ... (279 characters)",
-      "observed": "{\"registered\":3756,\"expected\":3756,\"favoredClass\":{\"catalog\":203,\"manifest\":203,\"live\":203},\"mostlyHuman\":{\"catalog\":13,\"manifest\":13,\"live\":13},\"manifestActive\":8027,\"activeNotLive\":[\"KMG.ElementalRaces.Ifrit.Visual.Bod ... (3748 characters)"
-     },
-     {
-      "name": "fcb-host-readiness-and-gunslinger-scan",
-      "status": "PASS",
-      "expected": "Core.load completed (completion marker), the favored class selection exists, and the host scanned the KMG Gunslinger class into exactly one favored progression and bonus selection with the MergeIds identities, twenty lev ... (247 characters)",
-      "observed": "{\"libraryAssigned\":true,\"coreLoadCompleted\":true,\"favoredClassSelectionPresent\":true,\"gunslingerClass\":\"abca4797366d4df0831a418eee39069a\",\"gunslingerProgression\":\"cbe4e1941a5f0fa8229919016a6b283b\",\"gunslingerBonusSelecti ... (462 characters)"
-     },
-     {
-      "name": "fcb-publication-graph",
-      "status": "PASS",
-      "expected": "in every host class selection, each owned leaf of an enabled profile appears exactly once, in registration order, as a suffix after the untouched foreign entries (for the Gunslinger, exactly the host's generic rewards);  ... (323 characters)",
-      "observed": "{\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion\":{\"selection\":\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion:5ffbec509d160a812695bef00c968c9b\",\"entries\":[\"FavoredClassBonusHitPointFeature:c16eded5cc1948faab43177135fc ... (22232 characters)"
-     },
-     {
-      "name": "fcb-publication-idempotent",
-      "status": "PASS",
-      "expected": "repeating readiness and publication leaves every selection's array reference, identities, order and counts unchanged",
-      "observed": "surface=fcb:5ffbec509d160a812695bef00c968c9b:718289fb8ab945e48880961722a344fd;action=unchanged;count=21|surface=fcb:5ffbec509d160a812695bef00c968c9b:cd8674400bea40adbd8489a08b14eeff;action=unchanged;count=21|surface=fcb: ... (20134 characters)"
-     },
-     {
-      "name": "fcb-publication-fault-rollback",
-      "status": "PASS",
-      "expected": "on the live host graph, rollback restores every exact foreign array, a transaction failing midway leaves no owned entry and no changed foreign entry, and a fresh transaction re-publishes the identical graph in every sele ... (261 characters)",
-      "observed": "{\"afterRollback\":88,\"injected\":\"Injected publication fault.\",\"afterFault\":88,\"afterRepublish\":280}"
-     },
-     {
-      "name": "fcb-host-generic-rewards-unchanged",
-      "status": "PASS",
-      "expected": "the host's hit-point (20 ranks, AddHitPointOnce) and half-rate skill rewards are unchanged and still offered to the Gunslinger and Fighter",
-      "observed": "{\"hitPoint\":\"FavoredClassBonusHitPointFeature ranks=20\",\"skillFull\":\"FavoredClassBonusSkillRankFeature ranks=10\",\"skillPartial\":\"PartialFavoredClassBonusSkillRankFeature ranks=10\",\"kmgPatchedHitPointMethods\":[\"Kingmaker. ... (289 characters)"
-     },
-     {
-      "name": "fcb-host-human-and-race-inventory",
-      "status": "PASS",
-      "expected": "the live human-route leaves of the host's twenty reviewed class families and every source-addressable race identity are recorded; native and KMG races resolve",
-      "observed": "{\"humanLeaves\":[\"AlchemistClass:PartialFavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:ff492b0179ab0cab076c3580e87d91f9:races=7\",\"AlchemistClass:FavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:d ... (7406 characters)"
-     },
-     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
-    ]
-   },
-   {
     "scenario": "disposable-favored-class-grit",
     "status": "PASS",
     "assertions": [
@@ -467,73 +1429,6 @@
    }
   ],
   "original / rebuilt": [
-   {
-    "scenario": "observe-favored-class-contract",
-    "status": "PASS",
-    "assertions": [
-     {
-      "name": "fcb-host-binary-identity",
-      "status": "PASS",
-      "expected": "the loaded Favored Class and Call of the Wild assemblies are exactly the qualified files (SHA-256, MVID, member shapes and method fingerprints)",
-      "observed": "{\"decision\":\"Ready (host-ready: equivalent-build;favoredClass=id C/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=id B/cf172 ... (1827 characters)"
-     },
-     {
-      "name": "fcb-settings-profile",
-      "status": "PASS",
-      "expected": "the effective profile is the one resolved once from the optional FavoredClassIntegration.json at attach (charter defaults when absent; a present file is read, never written)",
-      "observed": "source=Defaults;profile=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on;filePresent=False;effective=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on"
-     },
-     {
-      "name": "fcb-mostly-human-publication",
-      "status": "PASS",
-      "expected": "each parent race lists its Mostly Human selection exactly once when the control is on and never when it is off; the identities stay registered",
-      "observed": "registered=True;profileMostlyHuman=True;listed=Ifrit=1,Oread=1,Sylph=1,Undine=1"
-     },
-     {
-      "name": "fcb-bootstrap-aggregate",
-      "status": "PASS",
-      "expected": "the complete registered aggregate (core, teleportation, Magic Circle, favored-class and Mostly Human registries) equals its expectation, whose favored-class and Mostly Human terms are their catalogs' 171 and 13 identitie ... (279 characters)",
-      "observed": "{\"registered\":3756,\"expected\":3756,\"favoredClass\":{\"catalog\":203,\"manifest\":203,\"live\":203},\"mostlyHuman\":{\"catalog\":13,\"manifest\":13,\"live\":13},\"manifestActive\":8027,\"activeNotLive\":[\"KMG.ElementalRaces.Ifrit.Visual.Bod ... (3748 characters)"
-     },
-     {
-      "name": "fcb-host-readiness-and-gunslinger-scan",
-      "status": "PASS",
-      "expected": "Core.load completed (completion marker), the favored class selection exists, and the host scanned the KMG Gunslinger class into exactly one favored progression and bonus selection with the MergeIds identities, twenty lev ... (247 characters)",
-      "observed": "{\"libraryAssigned\":true,\"coreLoadCompleted\":true,\"favoredClassSelectionPresent\":true,\"gunslingerClass\":\"abca4797366d4df0831a418eee39069a\",\"gunslingerProgression\":\"cbe4e1941a5f0fa8229919016a6b283b\",\"gunslingerBonusSelecti ... (462 characters)"
-     },
-     {
-      "name": "fcb-publication-graph",
-      "status": "PASS",
-      "expected": "in every host class selection, each owned leaf of an enabled profile appears exactly once, in registration order, as a suffix after the untouched foreign entries (for the Gunslinger, exactly the host's generic rewards);  ... (323 characters)",
-      "observed": "{\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion\":{\"selection\":\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion:5ffbec509d160a812695bef00c968c9b\",\"entries\":[\"FavoredClassBonusHitPointFeature:c16eded5cc1948faab43177135fc ... (22232 characters)"
-     },
-     {
-      "name": "fcb-publication-idempotent",
-      "status": "PASS",
-      "expected": "repeating readiness and publication leaves every selection's array reference, identities, order and counts unchanged",
-      "observed": "surface=fcb:5ffbec509d160a812695bef00c968c9b:718289fb8ab945e48880961722a344fd;action=unchanged;count=21|surface=fcb:5ffbec509d160a812695bef00c968c9b:cd8674400bea40adbd8489a08b14eeff;action=unchanged;count=21|surface=fcb: ... (20134 characters)"
-     },
-     {
-      "name": "fcb-publication-fault-rollback",
-      "status": "PASS",
-      "expected": "on the live host graph, rollback restores every exact foreign array, a transaction failing midway leaves no owned entry and no changed foreign entry, and a fresh transaction re-publishes the identical graph in every sele ... (261 characters)",
-      "observed": "{\"afterRollback\":88,\"injected\":\"Injected publication fault.\",\"afterFault\":88,\"afterRepublish\":280}"
-     },
-     {
-      "name": "fcb-host-generic-rewards-unchanged",
-      "status": "PASS",
-      "expected": "the host's hit-point (20 ranks, AddHitPointOnce) and half-rate skill rewards are unchanged and still offered to the Gunslinger and Fighter",
-      "observed": "{\"hitPoint\":\"FavoredClassBonusHitPointFeature ranks=20\",\"skillFull\":\"FavoredClassBonusSkillRankFeature ranks=10\",\"skillPartial\":\"PartialFavoredClassBonusSkillRankFeature ranks=10\",\"kmgPatchedHitPointMethods\":[\"Kingmaker. ... (289 characters)"
-     },
-     {
-      "name": "fcb-host-human-and-race-inventory",
-      "status": "PASS",
-      "expected": "the live human-route leaves of the host's twenty reviewed class families and every source-addressable race identity are recorded; native and KMG races resolve",
-      "observed": "{\"humanLeaves\":[\"AlchemistClass:PartialFavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:ff492b0179ab0cab076c3580e87d91f9:races=7\",\"AlchemistClass:FavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:d ... (7406 characters)"
-     },
-     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
-    ]
-   },
    {
     "scenario": "disposable-favored-class-grit",
     "status": "PASS",
@@ -638,73 +1533,6 @@
   ],
   "rebuilt / original": [
    {
-    "scenario": "observe-favored-class-contract",
-    "status": "PASS",
-    "assertions": [
-     {
-      "name": "fcb-host-binary-identity",
-      "status": "PASS",
-      "expected": "the loaded Favored Class and Call of the Wild assemblies are exactly the qualified files (SHA-256, MVID, member shapes and method fingerprints)",
-      "observed": "{\"decision\":\"Ready (host-ready: equivalent-build;favoredClass=id A/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=id D/4ebf8 ... (1827 characters)"
-     },
-     {
-      "name": "fcb-settings-profile",
-      "status": "PASS",
-      "expected": "the effective profile is the one resolved once from the optional FavoredClassIntegration.json at attach (charter defaults when absent; a present file is read, never written)",
-      "observed": "source=Defaults;profile=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on;filePresent=False;effective=integration=on,firstParty=on,adaptations=on,thirdParty=off,mostlyHuman=on"
-     },
-     {
-      "name": "fcb-mostly-human-publication",
-      "status": "PASS",
-      "expected": "each parent race lists its Mostly Human selection exactly once when the control is on and never when it is off; the identities stay registered",
-      "observed": "registered=True;profileMostlyHuman=True;listed=Ifrit=1,Oread=1,Sylph=1,Undine=1"
-     },
-     {
-      "name": "fcb-bootstrap-aggregate",
-      "status": "PASS",
-      "expected": "the complete registered aggregate (core, teleportation, Magic Circle, favored-class and Mostly Human registries) equals its expectation, whose favored-class and Mostly Human terms are their catalogs' 171 and 13 identitie ... (279 characters)",
-      "observed": "{\"registered\":3756,\"expected\":3756,\"favoredClass\":{\"catalog\":203,\"manifest\":203,\"live\":203},\"mostlyHuman\":{\"catalog\":13,\"manifest\":13,\"live\":13},\"manifestActive\":8027,\"activeNotLive\":[\"KMG.ElementalRaces.Ifrit.Visual.Bod ... (3748 characters)"
-     },
-     {
-      "name": "fcb-host-readiness-and-gunslinger-scan",
-      "status": "PASS",
-      "expected": "Core.load completed (completion marker), the favored class selection exists, and the host scanned the KMG Gunslinger class into exactly one favored progression and bonus selection with the MergeIds identities, twenty lev ... (247 characters)",
-      "observed": "{\"libraryAssigned\":true,\"coreLoadCompleted\":true,\"favoredClassSelectionPresent\":true,\"gunslingerClass\":\"abca4797366d4df0831a418eee39069a\",\"gunslingerProgression\":\"cbe4e1941a5f0fa8229919016a6b283b\",\"gunslingerBonusSelecti ... (462 characters)"
-     },
-     {
-      "name": "fcb-publication-graph",
-      "status": "PASS",
-      "expected": "in every host class selection, each owned leaf of an enabled profile appears exactly once, in registration order, as a suffix after the untouched foreign entries (for the Gunslinger, exactly the host's generic rewards);  ... (323 characters)",
-      "observed": "{\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion\":{\"selection\":\"FavoredClassKMG_Gunslinger_ClassFeatureSelecion:5ffbec509d160a812695bef00c968c9b\",\"entries\":[\"FavoredClassBonusHitPointFeature:c16eded5cc1948faab43177135fc ... (22232 characters)"
-     },
-     {
-      "name": "fcb-publication-idempotent",
-      "status": "PASS",
-      "expected": "repeating readiness and publication leaves every selection's array reference, identities, order and counts unchanged",
-      "observed": "surface=fcb:5ffbec509d160a812695bef00c968c9b:718289fb8ab945e48880961722a344fd;action=unchanged;count=21|surface=fcb:5ffbec509d160a812695bef00c968c9b:cd8674400bea40adbd8489a08b14eeff;action=unchanged;count=21|surface=fcb: ... (20134 characters)"
-     },
-     {
-      "name": "fcb-publication-fault-rollback",
-      "status": "PASS",
-      "expected": "on the live host graph, rollback restores every exact foreign array, a transaction failing midway leaves no owned entry and no changed foreign entry, and a fresh transaction re-publishes the identical graph in every sele ... (261 characters)",
-      "observed": "{\"afterRollback\":88,\"injected\":\"Injected publication fault.\",\"afterFault\":88,\"afterRepublish\":280}"
-     },
-     {
-      "name": "fcb-host-generic-rewards-unchanged",
-      "status": "PASS",
-      "expected": "the host's hit-point (20 ranks, AddHitPointOnce) and half-rate skill rewards are unchanged and still offered to the Gunslinger and Fighter",
-      "observed": "{\"hitPoint\":\"FavoredClassBonusHitPointFeature ranks=20\",\"skillFull\":\"FavoredClassBonusSkillRankFeature ranks=10\",\"skillPartial\":\"PartialFavoredClassBonusSkillRankFeature ranks=10\",\"kmgPatchedHitPointMethods\":[\"Kingmaker. ... (289 characters)"
-     },
-     {
-      "name": "fcb-host-human-and-race-inventory",
-      "status": "PASS",
-      "expected": "the live human-route leaves of the host's twenty reviewed class families and every source-addressable race identity are recorded; native and KMG races resolve",
-      "observed": "{\"humanLeaves\":[\"AlchemistClass:PartialFavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:ff492b0179ab0cab076c3580e87d91f9:races=7\",\"AlchemistClass:FavoredAlchemistAlchemistSpellListBonusSpellFeatureSelection:d ... (7406 characters)"
-     },
-     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
-    ]
-   },
-   {
     "scenario": "disposable-favored-class-grit",
     "status": "PASS",
     "assertions": [
@@ -806,51 +1634,81 @@
     ]
    }
   ],
-  "original / original, elemental": [
-   {
-    "scenario": "disposable-favored-class-elemental-core",
-    "status": "PASS",
-    "assertions": [
-     {
-      "name": "fcb-integration-published",
-      "status": "PASS",
-      "expected": "the exact qualified host is ready, owned leaves are published and mechanics are enabled",
-      "observed": "availability=Published;publishedLeaves=192;skipped=gunslinger.nimble-drow:profile-disabled,gunslinger.cmb-dirty-trick-trip:profile-disabled,oracle.selected-revelation:excluded-target:SpiritOfTheWarrior,bard.selected-perf ... (22318 characters)"
-     },
-     {
-      "name": "fcb-elemental-class-menus",
-      "status": "PASS",
-      "expected": "each class's own host menu offers exactly its adopted geniekin counter to that ancestry (Ifrit Alchemist/Inquisitor/Rogue, Oread Fighter/Monk, Undine Monk/Cleric), never to other ancestries, and not to a Vivisectionist",
-      "observed": "[{\"ancestry\":\"ifrit\",\"class\":\"alchemist\",\"archetype\":null,\"favoredClassSelectionOpen\":true,\"favoredClassProgression\":\"FavoredClassAlchemistClassProgression\",\"offered\":[\"alchemist.bomb-damage\"]},{\"ancestry\":\"human\",\"class ... (1882 characters)"
-     },
-     {
-      "name": "fcb-elemental-native-progressions",
-      "status": "PASS",
-      "expected": "native level-ups bank the mixed-rate Undine Monk counter (every investment +1 grapple CMD, every third +1 Stunning Fist use) and the divisor-one Oread Fighter counter (+1 bull rush CMD each) over lockstep controls",
-      "observed": "{\"undineMonk\":{\"levels\":[{\"level\":1,\"test\":{\"favoredClassSelectionOpen\":true,\"favoredClassProgression\":\"FavoredClassMonkClassProgression\",\"isComplete\":true,\"confirmationRoute\":\"LevelUpState.IsComplete gate, then LevelUpC ... (3224 characters)"
-     },
-     {
-      "name": "fcb-elemental-native-mechanics",
-      "status": "PASS",
-      "expected": "bomb damage only on bomb damage (not buff follow-ups or other abilities), Intimidate only against fire creatures (I05) or when demoralizing (I07; a native action list closes the demoralize's frame in a finally block, so  ... (467 characters)",
-      "observed": "{\"bombControl\":5,\"bombRank3\":8,\"bombRank1OtherOwner\":6,\"acidBuffFollowUpRank3\":5,\"fireballRank3\":5,\"demoralizeElementFound\":true,\"controlDemoralizeFire\":0,\"inquisitorDemoralizeFire\":2,\"inquisitorDemoralizePlain\":0,\"rogue ... (841 characters)"
-     },
-     {"name": "external-isolation", "status": "PASS", "expected": "unchanged party and global-unit snapshots", "observed": "cleaned=True"},
-     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
-    ]
-   }
-  ]
+  "elemental, original / original": {
+   "scenario": "disposable-favored-class-elemental-core",
+   "status": "PASS",
+   "assertions": [
+    {
+     "name": "fcb-integration-published",
+     "status": "PASS",
+     "expected": "the exact qualified host is ready, owned leaves are published and mechanics are enabled",
+     "observed": "availability=Published;publishedLeaves=192;skipped=gunslinger.nimble-drow:profile-disabled,gunslinger.cmb-dirty-trick-trip:profile-disabled,oracle.selected-revelation:excluded-target:SpiritOfTheWarrior,bard.selected-perf ... (22318 characters)"
+    },
+    {
+     "name": "fcb-elemental-class-menus",
+     "status": "PASS",
+     "expected": "each class's own host menu offers exactly its adopted geniekin counter to that ancestry (Ifrit Alchemist/Inquisitor/Rogue, Oread Fighter/Monk, Undine Monk/Cleric), never to other ancestries, and not to a Vivisectionist",
+     "observed": "[{\"ancestry\":\"ifrit\",\"class\":\"alchemist\",\"archetype\":null,\"favoredClassSelectionOpen\":true,\"favoredClassProgression\":\"FavoredClassAlchemistClassProgression\",\"offered\":[\"alchemist.bomb-damage\"]},{\"ancestry\":\"human\",\"class ... (1882 characters)"
+    },
+    {
+     "name": "fcb-elemental-native-progressions",
+     "status": "PASS",
+     "expected": "native level-ups bank the mixed-rate Undine Monk counter (every investment +1 grapple CMD, every third +1 Stunning Fist use) and the divisor-one Oread Fighter counter (+1 bull rush CMD each) over lockstep controls",
+     "observed": "{\"undineMonk\":{\"levels\":[{\"level\":1,\"test\":{\"favoredClassSelectionOpen\":true,\"favoredClassProgression\":\"FavoredClassMonkClassProgression\",\"isComplete\":true,\"confirmationRoute\":\"LevelUpState.IsComplete gate, then LevelUpC ... (3224 characters)"
+    },
+    {
+     "name": "fcb-elemental-native-mechanics",
+     "status": "PASS",
+     "expected": "bomb damage only on bomb damage (not buff follow-ups or other abilities), Intimidate only against fire creatures (I05) or when demoralizing (I07; a native action list closes the demoralize's frame in a finally block, so  ... (467 characters)",
+     "observed": "{\"bombControl\":5,\"bombRank3\":8,\"bombRank1OtherOwner\":6,\"acidBuffFollowUpRank3\":5,\"fireballRank3\":5,\"demoralizeElementFound\":true,\"controlDemoralizeFire\":0,\"inquisitorDemoralizeFire\":2,\"inquisitorDemoralizePlain\":0,\"rogue ... (841 characters)"
+    },
+    {"name": "external-isolation", "status": "PASS", "expected": "unchanged party and global-unit snapshots", "observed": "cleaned=True"},
+    {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+   ]
+  },
+  "elemental, rebuilt / rebuilt": {
+   "scenario": "disposable-favored-class-elemental-core",
+   "status": "PASS",
+   "assertions": [
+    {
+     "name": "fcb-integration-published",
+     "status": "PASS",
+     "expected": "the exact qualified host is ready, owned leaves are published and mechanics are enabled",
+     "observed": "availability=Published;publishedLeaves=192;skipped=gunslinger.nimble-drow:profile-disabled,gunslinger.cmb-dirty-trick-trip:profile-disabled,oracle.selected-revelation:excluded-target:SpiritOfTheWarrior,bard.selected-perf ... (22567 characters)"
+    },
+    {
+     "name": "fcb-elemental-class-menus",
+     "status": "PASS",
+     "expected": "each class's own host menu offers exactly its adopted geniekin counter to that ancestry (Ifrit Alchemist/Inquisitor/Rogue, Oread Fighter/Monk, Undine Monk/Cleric), never to other ancestries, and not to a Vivisectionist",
+     "observed": "[{\"ancestry\":\"ifrit\",\"class\":\"alchemist\",\"archetype\":null,\"favoredClassSelectionOpen\":true,\"favoredClassProgression\":\"FavoredClassAlchemistClassProgression\",\"offered\":[\"alchemist.bomb-damage\"]},{\"ancestry\":\"human\",\"class ... (1882 characters)"
+    },
+    {
+     "name": "fcb-elemental-native-progressions",
+     "status": "PASS",
+     "expected": "native level-ups bank the mixed-rate Undine Monk counter (every investment +1 grapple CMD, every third +1 Stunning Fist use) and the divisor-one Oread Fighter counter (+1 bull rush CMD each) over lockstep controls",
+     "observed": "{\"undineMonk\":{\"levels\":[{\"level\":1,\"test\":{\"favoredClassSelectionOpen\":true,\"favoredClassProgression\":\"FavoredClassMonkClassProgression\",\"isComplete\":true,\"confirmationRoute\":\"LevelUpState.IsComplete gate, then LevelUpC ... (3224 characters)"
+    },
+    {
+     "name": "fcb-elemental-native-mechanics",
+     "status": "PASS",
+     "expected": "bomb damage only on bomb damage (not buff follow-ups or other abilities), Intimidate only against fire creatures (I05) or when demoralizing (I07; a native action list closes the demoralize's frame in a finally block, so  ... (467 characters)",
+     "observed": "{\"bombControl\":5,\"bombRank3\":8,\"bombRank1OtherOwner\":6,\"acidBuffFollowUpRank3\":5,\"fireballRank3\":5,\"demoralizeElementFound\":true,\"controlDemoralizeFire\":0,\"inquisitorDemoralizeFire\":2,\"inquisitorDemoralizePlain\":0,\"rogue ... (841 characters)"
+    },
+    {"name": "external-isolation", "status": "PASS", "expected": "unchanged party and global-unit snapshots", "observed": "cleaned=True"},
+    {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+   ]
+  }
  },
  "A05 saved rewards": {
   "loaded with the original pair": {"decision": "Ready (host-ready)", "rewards": {"gunslinger.grit": {"full": 1, "partial": 3}, "gunslinger.initiative-deed": {"full": 1, "partial": 3}}, "gains": {"grit": 1, "initiative": 1, "gritMaximum": 2}, "findings": []},
   "loaded with a refused file": {
-   "decision": "UnsupportedBinary (unverified-behavior:PrerequisiteRace.Check: ZFavoredClass.NewMechanics.PrerequisiteRace.Check;favoredClass=id E/80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691;callOfTheWild=id D/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)",
+   "decision": "UnsupportedBinary (unverified-behavior:PrerequisiteRace.Check: ZFavoredClass.NewMechanics.PrerequisiteRace.Check;favoredClass=175dde53-a740-4dee-8f43-7cf6346f58bc/80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691;callOfTheWild=8caab254-aacf-4811-8093-44b9184e6e53/4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915)",
    "rewards": {"gunslinger.grit": {"full": 1, "partial": 3}, "gunslinger.initiative-deed": {"full": 1, "partial": 3}},
    "gains": {"grit": 0, "initiative": 0, "gritMaximum": 1},
    "findings": []
   },
   "loaded with the rebuilt pair": {
-   "decision": "Ready (host-ready: equivalent-build;favoredClass=id A/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=id B/cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7)",
+   "decision": "Ready (host-ready: equivalent-build;favoredClass=8279928d-c8c8-406c-9d23-5d49181e491f/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=ede9b063-cdc5-4102-8848-f4f7a656048c/cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7)",
    "rewards": {"gunslinger.grit": {"full": 1, "partial": 3}, "gunslinger.initiative-deed": {"full": 1, "partial": 3}},
    "gains": {"grit": 1, "initiative": 1, "gritMaximum": 2},
    "findings": []
@@ -940,7 +1798,16 @@
    "GrenadierArchetypeToxicantArchetype": {"archetypes": ["GrenadierArchetypeToxicantArchetype", "GrenadierArchetype", "ToxicantArchetype"], "wrongRanks": []},
    "ToxicantArchetypeKMG_GunChemist_Archetype": {"archetypes": ["ToxicantArchetypeKMG_GunChemist_Archetype", "ToxicantArchetype", "KMG_GunChemist_Archetype"], "wrongRanks": []}
   },
-  "separate debits": {"action": "Swift", "result": "Success", "poisonSpent": 1, "ordnanceSpent": 0},
+  "level 8 pools": {
+   "at rest": {"poison": 12, "poisonMax": 12, "ordnance": 12, "ordnanceMax": 12},
+   "poison only, by touch": {"poisonSpent": 1, "ordnanceSpent": 0, "poisonBuffs": 1},
+   "ordnance only": {"ordnanceSpent": 1, "poisonSpentByShot": 0, "poisonBuffs": 0, "poisonDc": null, "coating": {}},
+   "coated and infused": {"ordnanceSpent": 1, "poisonSpentByShot": 0, "poisonBuffs": 1, "poisonDc": 18, "coating": {"poisonSpent": 1, "ordnanceSpent": 0}},
+   "coated bow": {"poisonSpentByShot": 0, "poisonBuffs": 1, "poisonDc": 18, "coating": {"poisonSpent": 1, "ordnanceSpent": 0}},
+   "coated with splash": {"ordnanceSpent": 1, "poisonSpentByShot": 0, "poisonBuffs": 1, "poisonDc": 18, "adjacentDamage": 8, "adjacentPoison": 0, "coating": {"poisonSpent": 1, "ordnanceSpent": 0}},
+   "rest": {"poisonBefore": 9, "ordnanceBefore": 8, "poisonAfter": 12, "ordnanceAfter": 12}
+  },
+  "coating at level 7": {"action": "Swift", "result": "Success", "poisonSpent": 1, "ordnanceSpent": 0},
   "retraining": {
    "cancelled": {"committed": false, "sameCharacter": true},
    "into": {
@@ -1149,9 +2016,14 @@
    }
   }
  },
- "A07, A08 publication": {
-  "rebuilt pair": {
+ "A07, A08 registration": {
+  "rebuilt / rebuilt, English": {
    "status at start": "pending",
+   "clean before the real attempt": true,
+   "hook restored": true,
+   "status at the end": "offered",
+   "second pass": "offered;reused",
+   "hooks": ["postfix|ZFavoredClass|ZFavoredClass.StackingArchetypes+ProgressionData__AddArchetype__Patch.Postfix|400||"],
    "cases": [
     {"case": "fault before AddIdentity", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
     {"case": "fault before SetPrivate", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
@@ -1169,10 +2041,20 @@
     {"case": "repeated member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
     {"case": "third member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
     {"case": "partial earlier row", "expected": "withheld: stale-entry", "status": "withheld: stale-entry", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "the same short text on other members", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
     {"case": "otherwise complete row with null removals", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
     {"case": "otherwise complete row with an extra empty level", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
     {"case": "otherwise complete row with no name", "expected": "withheld: pair-name-missing", "status": "withheld: pair-name-missing", "stateHeld": true, "restored": true, "passed": true},
-    {"case": "otherwise complete row with another name", "expected": "offered;reused", "status": "offered;reused", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with the name of one member", "expected": "withheld: pair-name-of-a-member", "status": "withheld: pair-name-of-a-member", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "otherwise complete row with the description of one member",
+     "expected": "withheld: pair-description-of-a-member",
+     "status": "withheld: pair-description-of-a-member",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "otherwise complete row with a short translated text", "expected": "offered;reused", "status": "offered;reused", "stateHeld": true, "restored": true, "passed": true},
     {"case": "reversed row in the selector", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
     {"case": "both members and a repeat in the selector, without a stored parent", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
     {"case": "complete row missing from the blueprint list", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
@@ -1187,7 +2069,17 @@
     {"case": "host stopped before its last Toxicant combination", "expected": "hidden: host-combinations-incomplete", "status": "hidden: host-combinations-incomplete", "stateHeld": true, "restored": true, "passed": true},
     {"case": "discoveries that ask for another Toxicant object", "expected": "hidden: ToxicantArchetype-replaced", "status": "hidden: ToxicantArchetype-replaced", "stateHeld": true, "restored": true, "passed": true},
     {"case": "an unrelated archetype the host cannot compare", "expected": "hidden: offer-check-NullReferenceException", "status": "hidden: offer-check-NullReferenceException", "stateHeld": true, "restored": true, "passed": true},
-    {"case": "host postfix missing", "expected": "withheld: host-hook-missing", "status": "withheld: host-hook-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host postfix missing", "expected": "withheld: host-hook-not-installed", "status": "withheld: host-hook-not-installed", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "host postfix under another owner",
+     "expected": "withheld: host-hook-owner=KmgLoaderCompatHarness.Stack",
+     "status": "withheld: host-hook-owner=KmgLoaderCompatHarness.Stack",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "host postfix twice", "expected": "withheld: host-hook-count=2", "status": "withheld: host-hook-count=2", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host postfix as a prefix", "expected": "withheld: host-hook-role", "status": "withheld: host-hook-role", "stateHeld": true, "restored": true, "passed": true},
     {"case": "host refuses the pair", "expected": "hidden: host-refused", "status": "hidden: host-refused", "stateHeld": true, "restored": true, "passed": true},
     {"case": "Gunslinger module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
     {"case": "Toxicant without its grants", "expected": "hidden: ToxicantArchetype-grants", "status": "hidden: ToxicantArchetype-grants", "stateHeld": true, "restored": true, "passed": true},
@@ -1217,8 +2109,13 @@
     {"case": "unverified trailing row", "status": "offered", "passed": true}
    ]
   },
-  "original pair": {
+  "rebuilt / rebuilt, Chinese": {
    "status at start": "pending",
+   "clean before the real attempt": true,
+   "hook restored": true,
+   "status at the end": "offered",
+   "second pass": "offered;reused",
+   "hooks": ["postfix|ZFavoredClass|ZFavoredClass.StackingArchetypes+ProgressionData__AddArchetype__Patch.Postfix|400||"],
    "cases": [
     {"case": "fault before AddIdentity", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
     {"case": "fault before SetPrivate", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
@@ -1236,10 +2133,20 @@
     {"case": "repeated member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
     {"case": "third member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
     {"case": "partial earlier row", "expected": "withheld: stale-entry", "status": "withheld: stale-entry", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "the same short text on other members", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
     {"case": "otherwise complete row with null removals", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
     {"case": "otherwise complete row with an extra empty level", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
     {"case": "otherwise complete row with no name", "expected": "withheld: pair-name-missing", "status": "withheld: pair-name-missing", "stateHeld": true, "restored": true, "passed": true},
-    {"case": "otherwise complete row with another name", "expected": "offered;reused", "status": "offered;reused", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with the name of one member", "expected": "withheld: pair-name-of-a-member", "status": "withheld: pair-name-of-a-member", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "otherwise complete row with the description of one member",
+     "expected": "withheld: pair-description-of-a-member",
+     "status": "withheld: pair-description-of-a-member",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "otherwise complete row with a short translated text", "expected": "offered;reused", "status": "offered;reused", "stateHeld": true, "restored": true, "passed": true},
     {"case": "reversed row in the selector", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
     {"case": "both members and a repeat in the selector, without a stored parent", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
     {"case": "complete row missing from the blueprint list", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
@@ -1254,7 +2161,201 @@
     {"case": "host stopped before its last Toxicant combination", "expected": "hidden: host-combinations-incomplete", "status": "hidden: host-combinations-incomplete", "stateHeld": true, "restored": true, "passed": true},
     {"case": "discoveries that ask for another Toxicant object", "expected": "hidden: ToxicantArchetype-replaced", "status": "hidden: ToxicantArchetype-replaced", "stateHeld": true, "restored": true, "passed": true},
     {"case": "an unrelated archetype the host cannot compare", "expected": "hidden: offer-check-NullReferenceException", "status": "hidden: offer-check-NullReferenceException", "stateHeld": true, "restored": true, "passed": true},
-    {"case": "host postfix missing", "expected": "withheld: host-hook-missing", "status": "withheld: host-hook-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host postfix missing", "expected": "withheld: host-hook-not-installed", "status": "withheld: host-hook-not-installed", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "host postfix under another owner",
+     "expected": "withheld: host-hook-owner=KmgLoaderCompatHarness.Stack",
+     "status": "withheld: host-hook-owner=KmgLoaderCompatHarness.Stack",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "host postfix twice", "expected": "withheld: host-hook-count=2", "status": "withheld: host-hook-count=2", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host postfix as a prefix", "expected": "withheld: host-hook-role", "status": "withheld: host-hook-role", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host refuses the pair", "expected": "hidden: host-refused", "status": "hidden: host-refused", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Gunslinger module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Toxicant without its grants", "expected": "hidden: ToxicantArchetype-grants", "status": "hidden: ToxicantArchetype-grants", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Gun Chemist without its grants", "expected": "hidden: KMG_GunChemist_Archetype-grants", "status": "hidden: KMG_GunChemist_Archetype-grants", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "an extra grant without an ID, module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Toxicant with a caster change", "expected": "hidden: ToxicantArchetype-unsupported=caster", "status": "hidden: ToxicantArchetype-unsupported=caster", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "the same with the module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "mutagen moved to level 2",
+     "expected": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "status": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {
+     "case": "mutagen replaced by an equal object",
+     "expected": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "status": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "duplicated level row", "expected": "hidden: ToxicantArchetype-trade", "status": "hidden: ToxicantArchetype-trade", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "shared removal", "expected": "hidden: shared-removal=2:c9022272c87bd66429176ce5c597989c", "status": "hidden: shared-removal=2:c9022272c87bd66429176ce5c597989c", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "existing valid pair", "status": "offered;reused", "passed": true},
+    {"case": "unverified trailing row", "status": "offered", "passed": true}
+   ]
+  },
+  "original / original, English": {
+   "status at start": "pending",
+   "clean before the real attempt": true,
+   "hook restored": true,
+   "status at the end": "offered",
+   "second pass": "offered;reused",
+   "hooks": ["postfix|ZFavoredClass|ZFavoredClass.StackingArchetypes+ProgressionData__AddArchetype__Patch.Postfix|400||"],
+   "cases": [
+    {"case": "fault before AddIdentity", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before SetPrivate", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after AddIdentity", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before AddLookup", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after AddLookup", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before AddRow", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after AddRow", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before Verify", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after Verify", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "foreign feature on the pair ID", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "lookalike marker", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "reversed members", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "null member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "repeated member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "third member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "partial earlier row", "expected": "withheld: stale-entry", "status": "withheld: stale-entry", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "the same short text on other members", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with null removals", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with an extra empty level", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with no name", "expected": "withheld: pair-name-missing", "status": "withheld: pair-name-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with the name of one member", "expected": "withheld: pair-name-of-a-member", "status": "withheld: pair-name-of-a-member", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "otherwise complete row with the description of one member",
+     "expected": "withheld: pair-description-of-a-member",
+     "status": "withheld: pair-description-of-a-member",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "otherwise complete row with a short translated text", "expected": "offered;reused", "status": "offered;reused", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "reversed row in the selector", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "both members and a repeat in the selector, without a stored parent", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "complete row missing from the blueprint list", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "both members through another combination", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "reversed row in the host map only", "expected": "withheld: rival-claim", "status": "withheld: rival-claim", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "stale row in the blueprint list only", "expected": "withheld: rival-claim", "status": "withheld: rival-claim", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host map name taken", "expected": "withheld: host-lookup-occupied", "status": "withheld: host-lookup-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host map missing", "expected": "withheld: host-lookup-missing", "status": "withheld: host-lookup-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host map empty", "expected": "withheld: no-verified-alchemist-combination", "status": "withheld: no-verified-alchemist-combination", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Toxicant missing", "expected": "withheld: ToxicantArchetype-missing", "status": "withheld: ToxicantArchetype-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Gun Chemist replaced in the library", "expected": "withheld: KMG_GunChemist_Archetype-replaced", "status": "withheld: KMG_GunChemist_Archetype-replaced", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host stopped before its last Toxicant combination", "expected": "hidden: host-combinations-incomplete", "status": "hidden: host-combinations-incomplete", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "discoveries that ask for another Toxicant object", "expected": "hidden: ToxicantArchetype-replaced", "status": "hidden: ToxicantArchetype-replaced", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "an unrelated archetype the host cannot compare", "expected": "hidden: offer-check-NullReferenceException", "status": "hidden: offer-check-NullReferenceException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host postfix missing", "expected": "withheld: host-hook-not-installed", "status": "withheld: host-hook-not-installed", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "host postfix under another owner",
+     "expected": "withheld: host-hook-owner=KmgLoaderCompatHarness.Stack",
+     "status": "withheld: host-hook-owner=KmgLoaderCompatHarness.Stack",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "host postfix twice", "expected": "withheld: host-hook-count=2", "status": "withheld: host-hook-count=2", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host postfix as a prefix", "expected": "withheld: host-hook-role", "status": "withheld: host-hook-role", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host refuses the pair", "expected": "hidden: host-refused", "status": "hidden: host-refused", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Gunslinger module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Toxicant without its grants", "expected": "hidden: ToxicantArchetype-grants", "status": "hidden: ToxicantArchetype-grants", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Gun Chemist without its grants", "expected": "hidden: KMG_GunChemist_Archetype-grants", "status": "hidden: KMG_GunChemist_Archetype-grants", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "an extra grant without an ID, module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Toxicant with a caster change", "expected": "hidden: ToxicantArchetype-unsupported=caster", "status": "hidden: ToxicantArchetype-unsupported=caster", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "the same with the module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "mutagen moved to level 2",
+     "expected": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "status": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {
+     "case": "mutagen replaced by an equal object",
+     "expected": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "status": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "duplicated level row", "expected": "hidden: ToxicantArchetype-trade", "status": "hidden: ToxicantArchetype-trade", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "shared removal", "expected": "hidden: shared-removal=2:c9022272c87bd66429176ce5c597989c", "status": "hidden: shared-removal=2:c9022272c87bd66429176ce5c597989c", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "existing valid pair", "status": "offered;reused", "passed": true},
+    {"case": "unverified trailing row", "status": "offered", "passed": true}
+   ]
+  },
+  "original / original, Chinese": {
+   "status at start": "pending",
+   "clean before the real attempt": true,
+   "hook restored": true,
+   "status at the end": "offered",
+   "second pass": "offered;reused",
+   "hooks": ["postfix|ZFavoredClass|ZFavoredClass.StackingArchetypes+ProgressionData__AddArchetype__Patch.Postfix|400||"],
+   "cases": [
+    {"case": "fault before AddIdentity", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before SetPrivate", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after AddIdentity", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before AddLookup", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after AddLookup", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before AddRow", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after AddRow", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before Verify", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after Verify", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "foreign feature on the pair ID", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "lookalike marker", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "reversed members", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "null member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "repeated member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "third member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "partial earlier row", "expected": "withheld: stale-entry", "status": "withheld: stale-entry", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "the same short text on other members", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with null removals", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with an extra empty level", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with no name", "expected": "withheld: pair-name-missing", "status": "withheld: pair-name-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with the name of one member", "expected": "withheld: pair-name-of-a-member", "status": "withheld: pair-name-of-a-member", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "otherwise complete row with the description of one member",
+     "expected": "withheld: pair-description-of-a-member",
+     "status": "withheld: pair-description-of-a-member",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "otherwise complete row with a short translated text", "expected": "offered;reused", "status": "offered;reused", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "reversed row in the selector", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "both members and a repeat in the selector, without a stored parent", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "complete row missing from the blueprint list", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "both members through another combination", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "reversed row in the host map only", "expected": "withheld: rival-claim", "status": "withheld: rival-claim", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "stale row in the blueprint list only", "expected": "withheld: rival-claim", "status": "withheld: rival-claim", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host map name taken", "expected": "withheld: host-lookup-occupied", "status": "withheld: host-lookup-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host map missing", "expected": "withheld: host-lookup-missing", "status": "withheld: host-lookup-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host map empty", "expected": "withheld: no-verified-alchemist-combination", "status": "withheld: no-verified-alchemist-combination", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Toxicant missing", "expected": "withheld: ToxicantArchetype-missing", "status": "withheld: ToxicantArchetype-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Gun Chemist replaced in the library", "expected": "withheld: KMG_GunChemist_Archetype-replaced", "status": "withheld: KMG_GunChemist_Archetype-replaced", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host stopped before its last Toxicant combination", "expected": "hidden: host-combinations-incomplete", "status": "hidden: host-combinations-incomplete", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "discoveries that ask for another Toxicant object", "expected": "hidden: ToxicantArchetype-replaced", "status": "hidden: ToxicantArchetype-replaced", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "an unrelated archetype the host cannot compare", "expected": "hidden: offer-check-NullReferenceException", "status": "hidden: offer-check-NullReferenceException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host postfix missing", "expected": "withheld: host-hook-not-installed", "status": "withheld: host-hook-not-installed", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "host postfix under another owner",
+     "expected": "withheld: host-hook-owner=KmgLoaderCompatHarness.Stack",
+     "status": "withheld: host-hook-owner=KmgLoaderCompatHarness.Stack",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "host postfix twice", "expected": "withheld: host-hook-count=2", "status": "withheld: host-hook-count=2", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host postfix as a prefix", "expected": "withheld: host-hook-role", "status": "withheld: host-hook-role", "stateHeld": true, "restored": true, "passed": true},
     {"case": "host refuses the pair", "expected": "hidden: host-refused", "status": "hidden: host-refused", "stateHeld": true, "restored": true, "passed": true},
     {"case": "Gunslinger module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
     {"case": "Toxicant without its grants", "expected": "hidden: ToxicantArchetype-grants", "status": "hidden: ToxicantArchetype-grants", "stateHeld": true, "restored": true, "passed": true},
@@ -1285,6 +2386,76 @@
    ]
   }
  },
+ "A08 creator in both languages": {
+  "English": {
+   "creation": {
+    "mode": "CharGen",
+    "classRow": true,
+    "pairRow": true,
+    "pairVisible": true,
+    "pairNeighborRows": [
+     {"id": "aba97675b5651cb0330d419bad363b96", "name": "ChirurgeonArchetypeToxicantArchetype", "y": [426.0003, 476.002167], "visible": true, "text": ["Chirurgeon / Toxicant"]},
+     {"id": "31dd614828d00b851922618cbfb7c02d", "name": "ToxicantArchetypeKMG_GunChemist_Archetype", "y": [373.998383, 424.000244], "visible": true, "text": ["Toxicant / Gun Chemist"]}
+    ],
+    "pairPictureMatches": true,
+    "pairSelected": true,
+    "pairDescription": [
+     "A toxicant gun chemist infuses ammunition with alchemical ordnance and produces a toxin that can be applied to a weapon or delivered by touch. You still prepare extracts. Toxic Secretion replaces mutagen, and alchemical ordnance replaces bombs. Poison and ordnance have separate daily uses."
+    ],
+    "orderMatched": true
+   },
+   "retraining": {
+    "mode": "Respec",
+    "classRow": true,
+    "pairRow": true,
+    "pairVisible": true,
+    "pairNeighborRows": [
+     {"id": "aba97675b5651cb0330d419bad363b96", "name": "ChirurgeonArchetypeToxicantArchetype", "y": [549.5002, 599.5021], "visible": true, "text": ["Chirurgeon / Toxicant"]},
+     {"id": "31dd614828d00b851922618cbfb7c02d", "name": "ToxicantArchetypeKMG_GunChemist_Archetype", "y": [497.49826, 547.5001], "visible": true, "text": ["Toxicant / Gun Chemist"]}
+    ],
+    "pairPictureMatches": true,
+    "pairSelected": true,
+    "pairDescription": [
+     "A toxicant gun chemist infuses ammunition with alchemical ordnance and produces a toxin that can be applied to a weapon or delivered by touch. You still prepare extracts. Toxic Secretion replaces mutagen, and alchemical ordnance replaces bombs. Poison and ordnance have separate daily uses."
+    ],
+    "orderMatched": true
+   }
+  },
+  "Chinese": {
+   "creation": {
+    "mode": "CharGen",
+    "classRow": true,
+    "pairRow": true,
+    "pairVisible": true,
+    "pairNeighborRows": [
+     {"id": "aba97675b5651cb0330d419bad363b96", "name": "ChirurgeonArchetypeToxicantArchetype", "y": [426.0003, 476.002167], "visible": true, "text": ["外科医生 / Toxicant"]},
+     {"id": "31dd614828d00b851922618cbfb7c02d", "name": "ToxicantArchetypeKMG_GunChemist_Archetype", "y": [373.998383, 424.000244], "visible": true, "text": ["Toxicant / Gun Chemist"]}
+    ],
+    "pairPictureMatches": true,
+    "pairSelected": true,
+    "pairDescription": [
+     "A toxicant gun chemist infuses ammunition with alchemical ordnance and produces a toxin that can be applied to a weapon or delivered by touch. You still prepare extracts. Toxic Secretion replaces mutagen, and alchemical ordnance replaces bombs. Poison and ordnance have separate daily uses."
+    ],
+    "orderMatched": true
+   },
+   "retraining": {
+    "mode": "Respec",
+    "classRow": true,
+    "pairRow": true,
+    "pairVisible": true,
+    "pairNeighborRows": [
+     {"id": "aba97675b5651cb0330d419bad363b96", "name": "ChirurgeonArchetypeToxicantArchetype", "y": [549.5003, 599.502258], "visible": true, "text": ["外科医生 / Toxicant"]},
+     {"id": "31dd614828d00b851922618cbfb7c02d", "name": "ToxicantArchetypeKMG_GunChemist_Archetype", "y": [497.498352, 547.500244], "visible": true, "text": ["Toxicant / Gun Chemist"]}
+    ],
+    "pairPictureMatches": true,
+    "pairSelected": true,
+    "pairDescription": [
+     "A toxicant gun chemist infuses ammunition with alchemical ordnance and produces a toxin that can be applied to a weapon or delivered by touch. You still prepare extracts. Toxic Secretion replaces mutagen, and alchemical ordnance replaces bombs. Poison and ordnance have separate daily uses."
+    ],
+    "orderMatched": true
+   }
+  }
+ },
  "A09 Rage": {
   "finished Rage": {
    "original / original": {
@@ -1308,7 +2479,7 @@
       "name": "profile-identity",
       "status": "PASS",
       "expected": "CotW assembly and fingerprint",
-      "observed": "cotw-present;CallOfTheWild, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null;mvid=id D;sha256=4EBF8E1ED3E66FFED72EA33EA325595629423DACD5BFFA23E3C9109144B26915;assembly=CallOfTheWild,  ... (1305 characters)"
+      "observed": "cotw-present;CallOfTheWild, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null;mvid=8caab254-aacf-4811-8093-44b9184e6e53;sha256=4EBF8E1ED3E66FFED72EA33EA325595629423DACD5BFFA23E3C9109144B26915;assembly=CallOfTheWild,  ... (1305 characters)"
      },
      {"name": "inventory-artifact", "status": "PASS", "expected": "atomic JSON evidence", "observed": "<path>"},
      {"name": "save-free-observer", "status": "PASS", "expected": "no save, load, input, or blueprint mutation", "observed": "read-only final BlueprintLibrary and assembly inspection"},
@@ -1366,7 +2537,7 @@
       "name": "profile-identity",
       "status": "PASS",
       "expected": "CotW assembly and fingerprint",
-      "observed": "cotw-present;CallOfTheWild, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null;mvid=id B;sha256=CF172410989CD130D11B2314FC4550BF2FCBC9BD844F64E402B2F934E9E710A7;assembly=CallOfTheWild,  ... (1311 characters)"
+      "observed": "cotw-present;CallOfTheWild, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null;mvid=ede9b063-cdc5-4102-8848-f4f7a656048c;sha256=CF172410989CD130D11B2314FC4550BF2FCBC9BD844F64E402B2F934E9E710A7;assembly=CallOfTheWild,  ... (1311 characters)"
      },
      {"name": "inventory-artifact", "status": "PASS", "expected": "atomic JSON evidence", "observed": "<path>"},
      {"name": "save-free-observer", "status": "PASS", "expected": "no save, load, input, or blueprint mutation", "observed": "read-only final BlueprintLibrary and assembly inspection"},
@@ -1424,7 +2595,7 @@
       "name": "profile-identity",
       "status": "PASS",
       "expected": "CotW assembly and fingerprint",
-      "observed": "cotw-present;CallOfTheWild, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null;mvid=id B;sha256=CF172410989CD130D11B2314FC4550BF2FCBC9BD844F64E402B2F934E9E710A7;assembly=CallOfTheWild,  ... (1311 characters)"
+      "observed": "cotw-present;CallOfTheWild, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null;mvid=ede9b063-cdc5-4102-8848-f4f7a656048c;sha256=CF172410989CD130D11B2314FC4550BF2FCBC9BD844F64E402B2F934E9E710A7;assembly=CallOfTheWild,  ... (1311 characters)"
      },
      {"name": "inventory-artifact", "status": "PASS", "expected": "atomic JSON evidence", "observed": "<path>"},
      {"name": "save-free-observer", "status": "PASS", "expected": "no save, load, input, or blueprint mutation", "observed": "read-only final BlueprintLibrary and assembly inspection"},
@@ -1482,7 +2653,7 @@
       "name": "profile-identity",
       "status": "PASS",
       "expected": "CotW assembly and fingerprint",
-      "observed": "cotw-present;CallOfTheWild, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null;mvid=id D;sha256=4EBF8E1ED3E66FFED72EA33EA325595629423DACD5BFFA23E3C9109144B26915;assembly=CallOfTheWild,  ... (1305 characters)"
+      "observed": "cotw-present;CallOfTheWild, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null;mvid=8caab254-aacf-4811-8093-44b9184e6e53;sha256=4EBF8E1ED3E66FFED72EA33EA325595629423DACD5BFFA23E3C9109144B26915;assembly=CallOfTheWild,  ... (1305 characters)"
      },
      {"name": "inventory-artifact", "status": "PASS", "expected": "atomic JSON evidence", "observed": "<path>"},
      {"name": "save-free-observer", "status": "PASS", "expected": "no save, load, input, or blueprint mutation", "observed": "read-only final BlueprintLibrary and assembly inspection"},
@@ -1521,90 +2692,178 @@
    }
   },
   "Urban Barbarian in play": {
-   "scenario": "disposable-urban-barbarian-focused",
-   "status": "PASS",
-   "assertions": [
-    {
-     "name": "urban-level-one-progression",
-     "status": "PASS",
-     "expected": "level 1 Urban owner has proficiency, Crowd Control, Controlled Rage, only the ordinary selector, and no Fast Movement",
-     "observed": "level=1;facts=KMG_UrbanBarbarian_Proficiency:True,KMG_UrbanBarbarian_CrowdControl:True,KMG_UrbanBarbarian_ControlledRage:True,KMG_UrbanBarbarian_ControlledRage_Selector_T4:True,KMG_UrbanBarbarian_ControlledRage_LegacySel ... (335 characters)"
-    },
-    {
-     "name": "urban-ordinary-rage",
-     "status": "PASS",
-     "expected": "owner-scoped substitution; default STR +4 only; no temporary HP; six options locked while raging",
-     "observed": "substituted=True;stats=10/12/14->14/12/14;maxHp=102->102;tempHp=0;variants=6;locked=True"
-    },
-    {
-     "name": "urban-ordinary-live-selector-presentation",
-     "status": "PASS",
-     "expected": "the actual player-facing grid has six distinguishable icons and the parent/selected child show the persisted selection without hover",
-     "observed": "variants=6;baseIcons=BullStrength,CatGrace,BearEndurance,KMG_ControlledRage_T4_S2_D2_C0,KMG_ControlledRage_T4_S2_D0_C2,KMG_ControlledRage_T4_S0_D2_C2;parentTitle=Controlled Rage Allocation (+4): STR +4;parentIcon=KMG_Con ... (337 characters)"
-    },
-    {
-     "name": "urban-constitution-hp-cycle",
-     "status": "PASS",
-     "expected": "DEX +2/CON +2 actual scores; Constitution HP and damage deficit restore exactly on exit",
-     "observed": "hp=85/86/85;max=102/103/102;damage=17;dex=14;con=16;selection=DEX +2 / CON +2;dexModifiers=-2:Fatigued:<null>"
-    },
-    {
-     "name": "urban-ordinary-allocation-and-leakage",
-     "status": "PASS",
-     "expected": "full DEX +4 and CON +4 work; CON allocation leaks no attack, damage, temporary HP, Will, or AC; spellcasting restriction remains",
-     "observed": "Ordinary:0/4/0->0/4/0;substituted=True;Ordinary:0/0/4->0/0/4;substituted=True;attack=1->1;damage=0->0;will=0->0;ac=6->6;temporaryHp=0->0;components=Kingmaker.Designers.Mechanics.Buffs.BuffParticleEffectPlay,Kingmaker.Uni ... (633 characters)"
-    },
-    {
-     "name": "urban-controlled-trickery-and-spell-restriction",
-     "status": "PASS",
-     "expected": "Controlled Rage permits a Dexterity-based Trickery rule while exact native spell availability is prohibited only for the Rage duration",
-     "observed": "trickeryD20=11;spellAvailable=True/False/True;spellLock=0/1/0"
-    },
-    {
-     "name": "urban-repeated-low-hp-constitution",
-     "status": "PASS",
-     "expected": "three low-HP CON +4 entry/exit cycles preserve exact damage deficit without healing or duplication",
-     "observed": "1:1/3/1;max=102/104/102;damage=101|2:1/3/1;max=102/104/102;damage=101|3:1/3/1;max=102/104/102;damage=101"
-    },
-    {
-     "name": "urban-native-rage-lifecycle",
-     "status": "PASS",
-     "expected": "native Rage toggle activates Urban buff, cancels, and applies ordinary fatigue",
-     "observed": "toggle=True;activated=True;canceled=True;fatigued=False->True;resource=4->4->3"
-    },
-    {
-     "name": "urban-level-two-live-selector-boundary",
-     "status": "PASS",
-     "expected": "a level-2 player's actual variant-grid enumeration can expose exactly six ordinary allocations and no future-tier parent",
-     "observed": "level=2;variants=6;ordinary=True;legacy=False;greater=False;mighty=False"
-    },
-    {
-     "name": "urban-greater-mighty-tiers",
-     "status": "PASS",
-     "expected": "level 11 exposes ten +6 options and level 20 fifteen +8 options; full and every allocation family execute exactly with independent STR defaults",
-     "observed": "level=20;greater=10/default:True/Greater:6/0/0->6/0/0;substituted=True/Greater:4/2/0->4/2/0;substituted=True/Greater:2/2/2->2/2/2;substituted=True;mighty=15/default:True/Mighty:8/0/0->8/0/0;substituted=True/Mighty:6/2/0- ... (317 characters)"
-    },
-    {
-     "name": "urban-tireless-rage-lifecycle",
-     "status": "PASS",
-     "expected": "level-20 native Rage activates/cancels Urban buff without fatigue",
-     "observed": "feature=True;toggle=True;activated=True;canceled=True;fatigue=False->False"
-    },
-    {
-     "name": "urban-crowd-control-player-attack-pipeline",
-     "status": "PASS",
-     "expected": "a native player-issued UnitAttack supplies Crowd Control +1 to the outgoing attack and +1 dodge AC to the incoming attack only at the two-enemy threshold, with exact combat-log-ready sources",
-     "observed": "outgoing=16->17;incomingAc=7->8;attackRules=Kingmaker.RuleSystem.Rules.RuleCalculateAttackBonus/Kingmaker.RuleSystem.Rules.RuleCalculateAttackBonusWithoutTarget;acRule=Kingmaker.RuleSystem.Rules.RuleCalculateAC;attackSou ... (2588 characters)"
-    },
-    {
-     "name": "urban-crowd-control-rule-events",
-     "status": "PASS",
-     "expected": "zero/one grant none; two/three grant exactly +1 attack and +1 dodge AC; hostility, unconsciousness, death, destruction, and movement update immediately",
-     "observed": "attack=20/20/21/21/20;ac=7/7/8/8;distance=1.5/1.5;reach=2.8/1.8/0/20;large=2.771576/2.771576/1.514/1;ranged=21/22;adjacent=2;friendly=1/20/7/enemy:False;hostile=2/enemy:True;unconscious=1/20/7/state:Unconscious/True;dead ... (428 characters)"
-    },
-    {"name": "urban-focused-cleanup", "status": "PASS", "expected": "global-unit snapshot restored after request-local fixture", "observed": "cleaned=True"},
-    {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
-   ]
+   "original / original": {
+    "scenario": "disposable-urban-barbarian-focused",
+    "status": "PASS",
+    "assertions": [
+     {
+      "name": "urban-level-one-progression",
+      "status": "PASS",
+      "expected": "level 1 Urban owner has proficiency, Crowd Control, Controlled Rage, only the ordinary selector, and no Fast Movement",
+      "observed": "level=1;facts=KMG_UrbanBarbarian_Proficiency:True,KMG_UrbanBarbarian_CrowdControl:True,KMG_UrbanBarbarian_ControlledRage:True,KMG_UrbanBarbarian_ControlledRage_Selector_T4:True,KMG_UrbanBarbarian_ControlledRage_LegacySel ... (335 characters)"
+     },
+     {
+      "name": "urban-ordinary-rage",
+      "status": "PASS",
+      "expected": "owner-scoped substitution; default STR +4 only; no temporary HP; six options locked while raging",
+      "observed": "substituted=True;stats=10/12/14->14/12/14;maxHp=102->102;tempHp=0;variants=6;locked=True"
+     },
+     {
+      "name": "urban-ordinary-live-selector-presentation",
+      "status": "PASS",
+      "expected": "the actual player-facing grid has six distinguishable icons and the parent/selected child show the persisted selection without hover",
+      "observed": "variants=6;baseIcons=BullStrength,CatGrace,BearEndurance,KMG_ControlledRage_T4_S2_D2_C0,KMG_ControlledRage_T4_S2_D0_C2,KMG_ControlledRage_T4_S0_D2_C2;parentTitle=Controlled Rage Allocation (+4): STR +4;parentIcon=KMG_Con ... (337 characters)"
+     },
+     {
+      "name": "urban-constitution-hp-cycle",
+      "status": "PASS",
+      "expected": "DEX +2/CON +2 actual scores; Constitution HP and damage deficit restore exactly on exit",
+      "observed": "hp=85/86/85;max=102/103/102;damage=17;dex=14;con=16;selection=DEX +2 / CON +2;dexModifiers=-2:Fatigued:<null>"
+     },
+     {
+      "name": "urban-ordinary-allocation-and-leakage",
+      "status": "PASS",
+      "expected": "full DEX +4 and CON +4 work; CON allocation leaks no attack, damage, temporary HP, Will, or AC; spellcasting restriction remains",
+      "observed": "Ordinary:0/4/0->0/4/0;substituted=True;Ordinary:0/0/4->0/0/4;substituted=True;attack=1->1;damage=0->0;will=0->0;ac=6->6;temporaryHp=0->0;components=Kingmaker.Designers.Mechanics.Buffs.BuffParticleEffectPlay,Kingmaker.Uni ... (633 characters)"
+     },
+     {
+      "name": "urban-controlled-trickery-and-spell-restriction",
+      "status": "PASS",
+      "expected": "Controlled Rage permits a Dexterity-based Trickery rule while exact native spell availability is prohibited only for the Rage duration",
+      "observed": "trickeryD20=20;spellAvailable=True/False/True;spellLock=0/1/0"
+     },
+     {
+      "name": "urban-repeated-low-hp-constitution",
+      "status": "PASS",
+      "expected": "three low-HP CON +4 entry/exit cycles preserve exact damage deficit without healing or duplication",
+      "observed": "1:1/3/1;max=102/104/102;damage=101|2:1/3/1;max=102/104/102;damage=101|3:1/3/1;max=102/104/102;damage=101"
+     },
+     {
+      "name": "urban-native-rage-lifecycle",
+      "status": "PASS",
+      "expected": "native Rage toggle activates Urban buff, cancels, and applies ordinary fatigue",
+      "observed": "toggle=True;activated=True;canceled=True;fatigued=False->True;resource=4->4->3"
+     },
+     {
+      "name": "urban-level-two-live-selector-boundary",
+      "status": "PASS",
+      "expected": "a level-2 player's actual variant-grid enumeration can expose exactly six ordinary allocations and no future-tier parent",
+      "observed": "level=2;variants=6;ordinary=True;legacy=False;greater=False;mighty=False"
+     },
+     {
+      "name": "urban-greater-mighty-tiers",
+      "status": "PASS",
+      "expected": "level 11 exposes ten +6 options and level 20 fifteen +8 options; full and every allocation family execute exactly with independent STR defaults",
+      "observed": "level=20;greater=10/default:True/Greater:6/0/0->6/0/0;substituted=True/Greater:4/2/0->4/2/0;substituted=True/Greater:2/2/2->2/2/2;substituted=True;mighty=15/default:True/Mighty:8/0/0->8/0/0;substituted=True/Mighty:6/2/0- ... (317 characters)"
+     },
+     {
+      "name": "urban-tireless-rage-lifecycle",
+      "status": "PASS",
+      "expected": "level-20 native Rage activates/cancels Urban buff without fatigue",
+      "observed": "feature=True;toggle=True;activated=True;canceled=True;fatigue=False->False"
+     },
+     {
+      "name": "urban-crowd-control-player-attack-pipeline",
+      "status": "PASS",
+      "expected": "a native player-issued UnitAttack supplies Crowd Control +1 to the outgoing attack and +1 dodge AC to the incoming attack only at the two-enemy threshold, with exact combat-log-ready sources",
+      "observed": "outgoing=16->17;incomingAc=7->8;attackRules=Kingmaker.RuleSystem.Rules.RuleCalculateAttackBonus/Kingmaker.RuleSystem.Rules.RuleCalculateAttackBonusWithoutTarget;acRule=Kingmaker.RuleSystem.Rules.RuleCalculateAC;attackSou ... (2588 characters)"
+     },
+     {
+      "name": "urban-crowd-control-rule-events",
+      "status": "PASS",
+      "expected": "zero/one grant none; two/three grant exactly +1 attack and +1 dodge AC; hostility, unconsciousness, death, destruction, and movement update immediately",
+      "observed": "attack=20/20/21/21/20;ac=7/7/8/8;distance=1.5/1.5;reach=2.8/1.8/0/20;large=2.771576/2.771576/1.514/1;ranged=21/22;adjacent=2;friendly=1/20/7/enemy:False;hostile=2/enemy:True;unconscious=1/20/7/state:Unconscious/True;dead ... (428 characters)"
+     },
+     {"name": "urban-focused-cleanup", "status": "PASS", "expected": "global-unit snapshot restored after request-local fixture", "observed": "cleaned=True"},
+     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+    ]
+   },
+   "rebuilt / rebuilt": {
+    "scenario": "disposable-urban-barbarian-focused",
+    "status": "PASS",
+    "assertions": [
+     {
+      "name": "urban-level-one-progression",
+      "status": "PASS",
+      "expected": "level 1 Urban owner has proficiency, Crowd Control, Controlled Rage, only the ordinary selector, and no Fast Movement",
+      "observed": "level=1;facts=KMG_UrbanBarbarian_Proficiency:True,KMG_UrbanBarbarian_CrowdControl:True,KMG_UrbanBarbarian_ControlledRage:True,KMG_UrbanBarbarian_ControlledRage_Selector_T4:True,KMG_UrbanBarbarian_ControlledRage_LegacySel ... (335 characters)"
+     },
+     {
+      "name": "urban-ordinary-rage",
+      "status": "PASS",
+      "expected": "owner-scoped substitution; default STR +4 only; no temporary HP; six options locked while raging",
+      "observed": "substituted=True;stats=10/12/14->14/12/14;maxHp=102->102;tempHp=0;variants=6;locked=True"
+     },
+     {
+      "name": "urban-ordinary-live-selector-presentation",
+      "status": "PASS",
+      "expected": "the actual player-facing grid has six distinguishable icons and the parent/selected child show the persisted selection without hover",
+      "observed": "variants=6;baseIcons=BullStrength,CatGrace,BearEndurance,KMG_ControlledRage_T4_S2_D2_C0,KMG_ControlledRage_T4_S2_D0_C2,KMG_ControlledRage_T4_S0_D2_C2;parentTitle=Controlled Rage Allocation (+4): STR +4;parentIcon=KMG_Con ... (337 characters)"
+     },
+     {
+      "name": "urban-constitution-hp-cycle",
+      "status": "PASS",
+      "expected": "DEX +2/CON +2 actual scores; Constitution HP and damage deficit restore exactly on exit",
+      "observed": "hp=85/86/85;max=102/103/102;damage=17;dex=14;con=16;selection=DEX +2 / CON +2;dexModifiers=-2:Fatigued:<null>"
+     },
+     {
+      "name": "urban-ordinary-allocation-and-leakage",
+      "status": "PASS",
+      "expected": "full DEX +4 and CON +4 work; CON allocation leaks no attack, damage, temporary HP, Will, or AC; spellcasting restriction remains",
+      "observed": "Ordinary:0/4/0->0/4/0;substituted=True;Ordinary:0/0/4->0/0/4;substituted=True;attack=1->1;damage=0->0;will=0->0;ac=6->6;temporaryHp=0->0;components=Kingmaker.Designers.Mechanics.Buffs.BuffParticleEffectPlay,Kingmaker.Uni ... (633 characters)"
+     },
+     {
+      "name": "urban-controlled-trickery-and-spell-restriction",
+      "status": "PASS",
+      "expected": "Controlled Rage permits a Dexterity-based Trickery rule while exact native spell availability is prohibited only for the Rage duration",
+      "observed": "trickeryD20=16;spellAvailable=True/False/True;spellLock=0/1/0"
+     },
+     {
+      "name": "urban-repeated-low-hp-constitution",
+      "status": "PASS",
+      "expected": "three low-HP CON +4 entry/exit cycles preserve exact damage deficit without healing or duplication",
+      "observed": "1:1/3/1;max=102/104/102;damage=101|2:1/3/1;max=102/104/102;damage=101|3:1/3/1;max=102/104/102;damage=101"
+     },
+     {
+      "name": "urban-native-rage-lifecycle",
+      "status": "PASS",
+      "expected": "native Rage toggle activates Urban buff, cancels, and applies ordinary fatigue",
+      "observed": "toggle=True;activated=True;canceled=True;fatigued=False->True;resource=4->4->3"
+     },
+     {
+      "name": "urban-level-two-live-selector-boundary",
+      "status": "PASS",
+      "expected": "a level-2 player's actual variant-grid enumeration can expose exactly six ordinary allocations and no future-tier parent",
+      "observed": "level=2;variants=6;ordinary=True;legacy=False;greater=False;mighty=False"
+     },
+     {
+      "name": "urban-greater-mighty-tiers",
+      "status": "PASS",
+      "expected": "level 11 exposes ten +6 options and level 20 fifteen +8 options; full and every allocation family execute exactly with independent STR defaults",
+      "observed": "level=20;greater=10/default:True/Greater:6/0/0->6/0/0;substituted=True/Greater:4/2/0->4/2/0;substituted=True/Greater:2/2/2->2/2/2;substituted=True;mighty=15/default:True/Mighty:8/0/0->8/0/0;substituted=True/Mighty:6/2/0- ... (317 characters)"
+     },
+     {
+      "name": "urban-tireless-rage-lifecycle",
+      "status": "PASS",
+      "expected": "level-20 native Rage activates/cancels Urban buff without fatigue",
+      "observed": "feature=True;toggle=True;activated=True;canceled=True;fatigue=False->False"
+     },
+     {
+      "name": "urban-crowd-control-player-attack-pipeline",
+      "status": "PASS",
+      "expected": "a native player-issued UnitAttack supplies Crowd Control +1 to the outgoing attack and +1 dodge AC to the incoming attack only at the two-enemy threshold, with exact combat-log-ready sources",
+      "observed": "outgoing=16->17;incomingAc=7->8;attackRules=Kingmaker.RuleSystem.Rules.RuleCalculateAttackBonus/Kingmaker.RuleSystem.Rules.RuleCalculateAttackBonusWithoutTarget;acRule=Kingmaker.RuleSystem.Rules.RuleCalculateAC;attackSou ... (2588 characters)"
+     },
+     {
+      "name": "urban-crowd-control-rule-events",
+      "status": "PASS",
+      "expected": "zero/one grant none; two/three grant exactly +1 attack and +1 dodge AC; hostility, unconsciousness, death, destruction, and movement update immediately",
+      "observed": "attack=20/20/21/21/20;ac=7/7/8/8;distance=1.5/1.5;reach=2.8/1.8/0/20;large=2.771576/2.771576/1.514/1;ranged=21/22;adjacent=2;friendly=1/20/7/enemy:False;hostile=2/enemy:True;unconscious=1/20/7/state:Unconscious/True;dead ... (428 characters)"
+     },
+     {"name": "urban-focused-cleanup", "status": "PASS", "expected": "global-unit snapshot restored after request-local fixture", "observed": "cleaned=True"},
+     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+    ]
+   }
   },
   "powers in ordinary and Controlled Rage": {
    "original pair": [

@@ -3,7 +3,8 @@
 usage: python extract.py <folder with the session records>
 sessions.json: every session of this work in order, failures included, with the exact files, times and restoration.
 cases.json: the rows that decide the acceptance cases, copied from the records without judging them again.
-Identifiers of units and of loaded files are replaced by id A, id B, ...; paths, accounts and run-time identifiers are left out.
+Identifiers of units are replaced by id A, id B, ...; the module ids of the game and of the mods stay. Paths, accounts and
+run-time identifiers are left out.
 """
 import glob
 import json
@@ -13,6 +14,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1]
+MODULES = set()
 
 
 def load(path):
@@ -42,6 +44,17 @@ def product(session, label):
         {'name': row['name'], 'status': row['status'], 'expected': short(row['expected']), 'observed': short(row['observed'])} for row in result['assertions']]}
 
 
+def modules(session):
+    """The module ids of the game's mods as the running game reported them."""
+    out = {}
+    for path in glob.glob(os.path.join(folder(session), '*', 'harness', 'loader-identity.json')):
+        for entry in load(path)['modEntries']:
+            if entry.get('assembly'):
+                MODULES.add(entry['assembly']['mvid'])
+                out[entry['id']] = entry['assembly']['mvid']
+    return out
+
+
 def short(text, limit=220):
     text = clean(text)
     return text if len(text) <= limit else text[:limit] + ' ... (%d characters)' % len(text)
@@ -67,6 +80,7 @@ def session(prefix, note):
         'harnessSha256': (staged.get('KmgLoaderCompatHarness') or {}).get('dllSha256'),
         'otherMods': {name: {'version': value.get('version'), 'dllSha256': value.get('dllSha256')} for name, value in staged.items()
                       if isinstance(value, dict) and name not in ('KingmakerGunslinger', 'KmgLoaderCompatHarness', 'trees')},
+        'loadedModuleIds': modules(prefix),
         'rebuiltFiles': [pick(row, 'file', 'sha256', 'originalSha256') for row in rebuilt], 'launches': launches,
         'restoration': pick(summary, 'ownership', 'transactionSucceeded', 'registryRestored', 'ownerInstallUnchanged', 'ownerSavesUnchanged')}
 
@@ -79,6 +93,8 @@ def anonymous(value):
     names = {}
 
     def name(match):
+        if match.group(0) in MODULES:
+            return match.group(0)
         return names.setdefault(match.group(0), 'id ' + chr(ord('A') + len(names) % 26) + ('' if len(names) < 26 else str(len(names) // 26)))
 
     text = json.dumps(value, ensure_ascii=False)
@@ -107,7 +123,7 @@ def render(value, indent=0, width=230):
     return '[\n' + ',\n'.join(pad + render(item, indent + 1, width) for item in value) + '\n' + ' ' * indent + ']'
 
 
-SESSIONS = [
+EARLIER = [
     ('20261228T181116Z', 'first candidate; three checks asked for more than the feature promises'),
     ('20261228T182518Z', 'diagnosis of the first check'),
     ('20261228T182748Z', 'control: the released 0.0.221 fails the same two product checks with the original files'),
@@ -138,18 +154,69 @@ SESSIONS = [
     ('20261228T231257Z', 'rage powers, rebuilt pair'),
     ('20261228T231609Z', 'publication, rebuilt pair'),
     ('20261228T231929Z', 'publication, original pair'),
+    ('20261229T012515Z', 'corrected code, original / original. A real fault: one row of the expected Rage was wrong in the product, so the unchanged original pair was refused'),
+    ('20261229T015027Z', 'diagnosis: live changes; a fault of the test'),
+    ('20261229T020209Z', 'diagnosis: the 23 changes outside Rage pass, the Rage changes fail from the same wrong row'),
+    ('20261229T021847Z', 'corrected Rage row, original / original; one test expected a harmless answer for a power that only one of the two rages gives'),
+    ('20261229T023335Z', 'the same with the corrected test'),
+    ('20261229T035930Z', 'the action bar change, original / original; the test sorcerer had no spell slots, so the conversion check could not tell and failed'),
+    ('20261229T041124Z', 'the same with a sorcerer that has slots'),
+    ('20261229T052742Z', 'rebuilt / rebuilt; a fault of the test code in the product: the guarded request refused the declared pair, so the two observers never started and ran into the time limit'),
 ]
-DECISIONS = {
-    'original / original': '20261228T185349Z', 'rebuilt / rebuilt': '20261228T190924Z', 'original / rebuilt': '20261228T230651Z', 'rebuilt / original': '20261228T223642Z',
-    'race check reversed': '20261228T211927Z', 'combination rule changed': '20261228T212347Z', 'menu identity changed': '20261228T220224Z',
-    'rank check, slot helper, Rage check changed': '20261228T220601Z', 'action bar already corrected': '20261228T212754Z',
+NEW = [
+    ('OO', '20261229T063443Z'),
+    ('RR', '20261229T065156Z'),
+    ('misdeclared', '20261229T070153Z'),
+    ('OR', '20261229T070344Z'),
+    ('RO', '20261229T071342Z'),
+    ('race', '20261229T074230Z'),
+    ('predicate', '20261229T074436Z'),
+    ('ranks', '20261229T074813Z'),
+    ('seed', '20261229T075017Z'),
+    ('slot-fixed', '20261229T075222Z'),
+    ('slot-helper', '20261229T075426Z'),
+    ('publication-RR', '20261229T075630Z'),
+    ('publication-OO', '20261229T080038Z'),
+    ('presentation', '20261229T080445Z'),
+    ('poison-RR', '20261229T080958Z'),
+    ('levels-RR', '20261229T082752Z'),
+    ('persistence-RR', '20261229T082959Z'),
+    ('powers-OO', '20261229T084021Z'),
+    ('powers-RR', '20261229T084225Z'),
+    ('gameplay-RR', '20261229T084431Z'),
+    ('gameplay-OO', '20261229T084758Z'),
+    ('rewards-saved', '20261229T085123Z'),
+    ('rewards-refused', '20261229T085509Z'),
+    ('rewards-restored', '20261229T085713Z'),
+]
+NOTES = {
+    'OO': 'original / original', 'RR': 'rebuilt / rebuilt', 'OR': 'original / rebuilt', 'RO': 'rebuilt / original',
+    'misdeclared': 'rebuilt / rebuilt, declared as the original pair on purpose: this FAIL is the wanted result',
+    'race': 'Favored Class race check reversed', 'predicate': 'Favored Class combination rule changed',
+    'ranks': 'Call of the Wild rank check, slot helper and Rage check changed', 'seed': 'Favored Class menu identity changed',
+    'slot-fixed': 'action bar fault already corrected', 'slot-helper': 'action bar fault already corrected, but the slot helper changed',
+    'publication-RR': 'rebuilt / rebuilt, registration cases in English and in Chinese', 'publication-OO': 'original / original, the same',
+    'presentation': 'original / original, creator with the combined archetype in English and in Chinese',
+    'poison-RR': 'rebuilt / rebuilt, both pools at level 8', 'levels-RR': 'rebuilt / rebuilt, Toxicant / Gun Chemist levels',
+    'persistence-RR': 'rebuilt / rebuilt, Toxicant / Gun Chemist saves, retraining, module off and on',
+    'powers-OO': 'original / original, rage powers', 'powers-RR': 'rebuilt / rebuilt, rage powers',
+    'gameplay-RR': 'rebuilt / rebuilt, an elemental reward and Urban Barbarian in play', 'gameplay-OO': 'original / original, the same',
+    'rewards-saved': 'rewards saved and loaded with the original pair', 'rewards-refused': 'the same save with a refused Favored Class',
+    'rewards-restored': 'the same save with the rebuilt pair',
 }
+FAULTS = {}
+LAST = {name: value for name, value in NEW}
+PAIRS = {'original / original': 'OO', 'rebuilt / rebuilt': 'RR', 'original / rebuilt': 'OR', 'rebuilt / original': 'RO'}
+DECISIONS = dict(PAIRS, **{
+    'race check reversed': 'race', 'combination rule changed': 'predicate', 'menu identity changed': 'seed',
+    'rank check, slot helper, Rage check changed': 'ranks', 'action bar already corrected': 'slot-fixed',
+    'action bar already corrected, slot helper changed': 'slot-helper'})
 STATE = ('characterLevel', 'alchemistLevel', 'isGunChemist', 'mayFire', 'intelligence', 'usesMax', 'usesLeft', 'poisonMax', 'poisonLeft', 'bombPool', 'bombs', 'improvements', 'savantRank', 'coatingAction', 'archetypes')
 
 
 def decision(session):
     row = harness(session, '01', 'localizedCompatibility')
-    one = pick(row, 'unmet', 'mostlyHumanPrerequisites', 'stack', 'stackRows', 'urban', 'urbanText', 'slotInstalled', 'slotConversions', 'slotSpellKept', 'findings')
+    one = pick(row, 'unmet', 'mostlyHumanPrerequisites', 'stack', 'stackRows', 'urban', 'urbanText', 'slotRegistered', 'slotRepair', 'slotRefreshWithoutConversion', 'slotEligibleConversion', 'slotSpellKept', 'findings')
     one.update({name: short(clean(row[name]), 420) for name in ('rewards', 'race')})
     return one
 
@@ -164,34 +231,58 @@ def persist(session, label):
     return one
 
 
+def defects(name):
+    row = harness(LAST[name], '01', 'localizedLiveDefects')
+    return {'restored hooks': row['loadHooksRestored'], 'cases': [dict(pick(one, 'case', 'expected', 'passed'), **{key: short(value, 200) for key, value in one.items() if key not in ('case', 'expected', 'passed')}) for one in row['cases']]}
+
+
+def registration(name, label):
+    row = harness(LAST[name], label, 'gunChemistStackPublication')['stackPublication']
+    return {'status at start': row['statusAtInstall'], 'clean before the real attempt': row['cleanBeforeRealAttempt'], 'hook restored': row['hookRestored'], 'status at the end': row['finalStatus'], 'second pass': row['secondPass'],
+            'hooks': row.get('hooks'), 'cases': [pick(one, 'case', 'expected', 'status', 'stateHeld', 'restored', 'passed') for one in row['cases']]}
+
+
+def pools(name):
+    row = harness(LAST[name], '01', 'gunChemistStackPoison')['stackPoison']
+    pair = row['pair']
+    shot = lambda name: dict(pick(pair[name], 'ordnanceSpent', 'poisonSpentByShot', 'poisonBuffs', 'poisonDc', 'adjacentDamage', 'adjacentPoison'), coating=pick(pair[name].get('coating') or {}, 'poisonSpent', 'ordnanceSpent'))
+    return {'at rest': pair['pools'], 'poison only, by touch': pick(pair['touch'], 'poisonSpent', 'ordnanceSpent', 'poisonBuffs'), 'ordnance only': shot('plainInfused'),
+            'coated and infused': shot('coatedInfused'), 'coated bow': shot('bow'), 'coated with splash': shot('coatedExploding'), 'rest': pair['rest']}
+
+
 def main():
-    write('sessions.json', [session(*entry) for entry in SESSIONS])
-    cases = {'A07 decisions': {name: decision(value) for name, value in DECISIONS.items()}}
-    cases['A04 rewards and scope'] = {
-        pair: [product(value, label) for label in labels] for pair, value, labels in (
-            ('original / original', '20261228T185349Z', ('02', '03', '04')), ('rebuilt / rebuilt', '20261228T190924Z', ('02', '03', '04')),
-            ('original / rebuilt', '20261228T220925Z', ('02', '03', '04')), ('rebuilt / original', '20261228T223642Z', ('02', '03', '04')),
-            ('original / original, elemental', '20261228T211528Z', ('01',)))}
+    write('sessions.json', [dict(session(*entry), candidate='earlier code, superseded') for entry in EARLIER] + [session(value, FAULTS.get(value) or NOTES[name]) for name, value in NEW])
+    first = harness(LAST['OO'], '01', 'localizedCompatibility')
+    MODULES.add(first['game']['assembly']['mvid'])
+    cases = {'game and settings': {'game': first['game'], 'mod settings': first['providerSettings'],
+                                   'the same in every pair': all(harness(LAST[name], '01', 'localizedCompatibility')[key] == first[key] for name in PAIRS.values() for key in ('game', 'providerSettings'))}}
+    cases['A07 decisions'] = {name: decision(LAST[value]) for name, value in DECISIONS.items()}
+    cases['A02, A03 observers with the declared pair'] = {name: [product(LAST[value], label) for label in ('02', '03')] for name, value in PAIRS.items()}
+    cases['A02 wrongly declared pair'] = product(LAST['misdeclared'], '01')
+    cases['A07 only the combination rule changed, rewards observer'] = product(LAST['predicate'], '02')
+    cases['A03, A07 one live object changed at a time'] = {name: defects(value) for name, value in (('original / original', 'OO'), ('rebuilt / rebuilt', 'RR'))}
+    cases['A04 rewards and scope'] = {name: [product(LAST[value], label) for label in ('04', '05')] for name, value in PAIRS.items()}
+    cases['A04 rewards and scope'].update({'elemental, original / original': product(LAST['gameplay-OO'], '01'), 'elemental, rebuilt / rebuilt': product(LAST['gameplay-RR'], '01')})
     cases['A05 saved rewards'] = {name: {key: short(clean(value), 420) if key == 'decision' else value for key, value in pick(harness(value, label, 'localizedRewardCheck'), 'decision', 'rewards', 'gains', 'findings').items()}
-                                  for name, value, label in (('loaded with the original pair', '20261228T204806Z', '02'), ('loaded with a refused file', '20261228T205324Z', '01'), ('loaded with the rebuilt pair', '20261228T205804Z', '01'))}
-    levels = harness('20261228T214555Z', '01', 'gunChemistStackLevels')['stackLevels']
-    setup = harness('20261228T214919Z', '01', 'gunChemistStackPersistSetup')['stackSetup']
-    off = harness('20261228T214919Z', '04', 'gunChemistStackPersistModuleOff')['stackModuleOff']
+                                  for name, value, label in (('loaded with the original pair', LAST['rewards-saved'], '02'), ('loaded with a refused file', LAST['rewards-refused'], '01'), ('loaded with the rebuilt pair', LAST['rewards-restored'], '01'))}
+    levels = harness(LAST['levels-RR'], '01', 'gunChemistStackLevels')['stackLevels']
+    setup = harness(LAST['persistence-RR'], '01', 'gunChemistStackPersistSetup')['stackSetup']
+    off = harness(LAST['persistence-RR'], '04', 'gunChemistStackPersistModuleOff')['stackModuleOff']
     cases['A06 Toxicant / Gun Chemist, rebuilt pair'] = {
         'cancelled creation': pick(levels['cancelledCreation'], 'archetypeAdded', 'cancelled', 'classLevelAfter'),
         'levels': [dict(pick(row['state'], *STATE), wrongRanks=row['wrongRanks']) for row in levels['levels'] if row['level'] in (1, 6, 8, 20)],
         'every level has the right ranks': all(not row['wrongRanks'] for row in levels['levels']) and len(levels['levels']) == 20,
         'other characters': {name: pick(row, 'archetypes', 'wrongRanks') for name, row in levels['controls'].items()},
-        'separate debits': pick(setup['coating'], 'action', 'result', 'poisonSpent', 'ordnanceSpent'),
+        'level 8 pools': pools('poison-RR'), 'coating at level 7': pick(setup['coating'], 'action', 'result', 'poisonSpent', 'ordnanceSpent'),
         'retraining': {name: dict(pick(setup[name], 'committed', 'sameCharacter'), **(pick(setup[name + 'State'], *STATE) if name + 'State' in setup else {})) for name in ('cancelled', 'into', 'away', 'back')},
-        'after the load': persist('20261228T214919Z', '02'), 'module off': pick(off, 'status', 'offered'), 'module on again': persist('20261228T214919Z', '06')}
-    cases['A07, A08 publication'] = {name: {'status at start': row['statusAtInstall'], 'cases': [pick(one, 'case', 'expected', 'status', 'stateHeld', 'restored', 'passed') for one in row['cases']]}
-                                     for name, row in ((pair, harness(value, '01', 'gunChemistStackPublication')['stackPublication']) for pair, value in (('rebuilt pair', '20261228T231609Z'), ('original pair', '20261228T231929Z')))}
+        'after the load': persist(LAST['persistence-RR'], '02'), 'module off': pick(off, 'status', 'offered'), 'module on again': persist(LAST['persistence-RR'], '06')}
+    cases['A07, A08 registration'] = {'%s, %s' % (pair, language): registration(name, label) for pair, name in (('rebuilt / rebuilt', 'publication-RR'), ('original / original', 'publication-OO')) for language, label in (('English', '01'), ('Chinese', '02'))}
+    cases['A08 creator in both languages'] = {name: {mode: pick(harness(LAST['presentation'], label, 'gun-chemist-presentation')['presentation'][mode], 'mode', 'classRow', 'pairRow', 'pairVisible', 'pairNeighborRows', 'pairPictureMatches', 'pairSelected', 'pairDescription', 'orderMatched') for mode in ('creation', 'retraining')} for name, label in (('English', '01'), ('Chinese', '02'))}
     cases['A09 Rage'] = {
-        'finished Rage': {pair: product(value, '05') for pair, value in (('original / original', '20261228T185349Z'), ('rebuilt / rebuilt', '20261228T190924Z'), ('original / rebuilt', '20261228T220925Z'), ('rebuilt / original', '20261228T223642Z'))},
-        'Urban Barbarian in play': product('20261228T211528Z', '02'),
+        'finished Rage': {name: product(LAST[value], '06') for name, value in PAIRS.items()},
+        'Urban Barbarian in play': {'original / original': product(LAST['gameplay-OO'], '02'), 'rebuilt / rebuilt': product(LAST['gameplay-RR'], '02')},
         'powers in ordinary and Controlled Rage': {pair: [pick(one, 'power', 'same', 'ordinaryRage', 'controlledRage') for one in harness(value, '01', 'localizedRagePowers')['powers']]
-                                                   for pair, value in (('original pair', '20261228T230952Z'), ('rebuilt pair', '20261228T231257Z'))}}
+                                                   for pair, value in (('original pair', LAST['powers-OO']), ('rebuilt pair', LAST['powers-RR']))}}
     write('cases.json', anonymous(cases))
 
 
