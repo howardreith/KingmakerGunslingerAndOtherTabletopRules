@@ -29,7 +29,7 @@ namespace KmgLoaderCompatHarness
     internal static class HookLedger
     {
         private const string Id = "kmg.loadercompat.hookledger";
-        private sealed class Row { internal long Calls, Ticks; }
+        private sealed class Row { internal long Calls, Ticks, Longest; }
         private static readonly Dictionary<MethodBase, Row> Rows = new Dictionary<MethodBase, Row>();
         private static HarmonyInstance harmony;
 
@@ -58,7 +58,7 @@ namespace KmgLoaderCompatHarness
             return new JObject { ["hooks"] = hooks.Count, ["watched"] = Rows.Count, ["refused"] = refused, ["unreadableTargets"] = unreadable };
         }
 
-        internal static void Reset() { foreach (Row row in Rows.Values) row.Calls = row.Ticks = 0; }
+        internal static void Reset() { foreach (Row row in Rows.Values) row.Calls = row.Ticks = row.Longest = 0; }
 
         internal static JObject Read(int frames)
         {
@@ -66,9 +66,11 @@ namespace KmgLoaderCompatHarness
             foreach (KeyValuePair<MethodBase, Row> pair in Rows.Where(pair => pair.Value.Calls != 0).OrderByDescending(pair => pair.Value.Ticks))
                 rows.Add(new JObject { ["hook"] = pair.Key.DeclaringType.Name + "." + pair.Key.Name, ["calls"] = pair.Value.Calls,
                     ["callsPerFrame"] = Math.Round((double)pair.Value.Calls / frames, 3), ["usPerCall"] = Math.Round(pair.Value.Ticks * 1e6 / Stopwatch.Frequency / pair.Value.Calls, 3),
-                    ["msPerFrame"] = Math.Round(pair.Value.Ticks * 1e3 / Stopwatch.Frequency / frames, 5) });
+                    ["usPerCallWithoutLongest"] = pair.Value.Calls < 2 ? (double?)null : Math.Round((pair.Value.Ticks - pair.Value.Longest) * 1e6 / Stopwatch.Frequency / (pair.Value.Calls - 1), 3),
+                    ["usLongest"] = Math.Round(pair.Value.Longest * 1e6 / Stopwatch.Frequency, 1), ["msPerFrame"] = Math.Round(pair.Value.Ticks * 1e3 / Stopwatch.Frequency / frames, 5) });
             return new JObject { ["frames"] = frames, ["callsPerFrame"] = Math.Round((double)Rows.Values.Sum(row => row.Calls) / frames, 2),
-                ["msPerFrame"] = Math.Round(Rows.Values.Sum(row => row.Ticks) * 1e3 / Stopwatch.Frequency / frames, 4), ["rows"] = rows };
+                ["msPerFrame"] = Math.Round(Rows.Values.Sum(row => row.Ticks) * 1e3 / Stopwatch.Frequency / frames, 4),
+                ["msPerFrameWithoutLongest"] = Math.Round(Rows.Values.Sum(row => row.Ticks - row.Longest) * 1e3 / Stopwatch.Frequency / frames, 4), ["rows"] = rows };
         }
 
         internal static void Remove() { if (harmony != null) harmony.UnpatchAll(Id); harmony = null; Rows.Clear(); }
@@ -77,7 +79,7 @@ namespace KmgLoaderCompatHarness
         {
             long spent = Stopwatch.GetTimestamp() - __state;
             Row row;
-            if (Rows.TryGetValue(__originalMethod, out row)) { row.Calls++; row.Ticks += spent; }
+            if (Rows.TryGetValue(__originalMethod, out row)) { row.Calls++; row.Ticks += spent; if (spent > row.Longest) row.Longest = spent; }
         }
     }
 
@@ -202,11 +204,12 @@ namespace KmgLoaderCompatHarness
             foe.Descriptor.Stats.HitPoints.AddModifier(50000, (GameLogicComponent)null, Kingmaker.Enums.ModifierDescriptor.None);
             foe.Descriptor.State.AddCondition(UnitCondition.CantMove);
             yield return Until("the target", () => foe.IsInState, 20);
-            // Every order starts with a loaded, sound weapon, so that both builds fire the same way for as long as the window lasts.
+            // Every order starts with a loaded, sound weapon, so that both builds fire the same way for as long as the window lasts. An order
+            // given during the pause between two attacks ends at once, and repeating it every frame would measure this loop.
             Action orders = () =>
             {
                 for (int i = 0; i < party.Count; i++)
-                    if (party[i].Commands.Empty) { LoadRound(weapons[i]); party[i].Commands.Run(new UnitAttack(foe)); }
+                    if (party[i].Commands.Empty && party[i].CombatState.Cooldown.StandardAction <= 0) { LoadRound(weapons[i]); party[i].Commands.Run(new UnitAttack(foe)); }
             };
             Func<int> shots = () => observer.Shots.Count;
             foreach (UnitEntityData unit in party) observer.Shooters.Add(unit);
