@@ -1957,6 +1957,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("black-tentacles.field-index.worlds", SetSelectionTests.AnotherWorldIsNeverMistakenForThisOne),
             Case("black-tentacles.field-index.failure", SetSelectionTests.AFailedWalkLeavesNothingBehind),
             Case("black-tentacles.field-index.retention", SetSelectionTests.AnUnloadedWorldIsNotKeptAlive),
+            Case("black-tentacles.movement-guard.failure-and-recursion", GuardedQuestionTests.AFailedOrRepeatedLookupStaysInside),
+            Case("black-tentacles.movement-guard.empty", GuardedQuestionTests.AProvenEmptyAreaCostsNothingFurther),
             Case("black-tentacles.mounted-members", BlackTentaclesTests.MountedReleaseMembers),
             Case("black-tentacles.motion", BlackTentaclesTests.LimbsStayPlantedMoveAndCloseAroundTheBody),
             Case("black-tentacles.arithmetic", BlackTentaclesTests.ArithmeticMatchesThePrintedSpell),
