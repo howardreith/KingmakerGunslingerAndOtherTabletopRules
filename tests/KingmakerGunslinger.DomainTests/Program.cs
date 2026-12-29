@@ -1978,6 +1978,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("black-tentacles.immunity-death", BlackTentaclesTests.ImmunityRemovalAndDeathLeaveNothingBehind),
             Case("black-tentacles.pass.same-decisions", BlackTentaclesTests.ReusedListsDecideTheSame),
             Case("black-tentacles.pass.nested", BlackTentaclesTests.PassWithinAPassKeepsItsOwnLists),
+            Case("black-tentacles.pass.nested-opportunities", BlackTentaclesTests.PassWithinAPassKeepsEveryOwnOpportunity),
+            Case("black-tentacles.pass.nested-failure", BlackTentaclesTests.AFailedPassLeavesNothingBehind),
             Case("black-tentacles.pass.allocation", BlackTentaclesTests.ASteadyFieldAllocatesNothingPerPass),
             Case("black-tentacles.pass.own-frame-load", BlackTentaclesTests.OwnWorkDoesNotKeepFramesSlow),
             Case("black-tentacles.restore", BlackTentaclesTests.RestoredFieldNeitherReplaysNorRerolls),

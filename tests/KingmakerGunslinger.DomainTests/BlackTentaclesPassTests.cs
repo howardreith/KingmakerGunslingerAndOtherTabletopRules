@@ -153,26 +153,122 @@ namespace KingmakerGunslinger.DomainTests
                 attacks + "/" + string.Join("/", seen));
         }
 
-        internal static void PassWithinAPassKeepsItsOwnLists()
+        // One field catches three creatures in the round it opens. The damage to the first runs a whole pass of its own.
+        private static World Nested(Action<ITentacleWorld> step, Action<World> meanwhile)
         {
             var world = new World();
-            world.Add("f", 9, 9, 20, 20, 20, 20);
+            world.Add("f", 9, 9, 15, 16, 17, 18);
             foreach (string unit in new[] { "a", "b", "c" }) world.Creature(unit, 15, "f");
             int depth = 0;
-            world.OnDamage = unit =>
-            {
-                if (unit != "a" || depth++ != 0) return;
-                // Death effects run a whole pass while the outer one still has b and c to resolve.
-                world.Step();
-            };
-            world.Step();
+            world.OnDamage = unit => { if (unit == "a" && depth++ == 0) meanwhile(world); };
+            step(world);
+            return world;
+        }
+
+        private static string Trace(string unit) { return "check:f/" + unit + ",grab:f/" + unit + ",damage:f/" + unit; }
+
+        internal static void PassWithinAPassKeepsItsOwnLists()
+        {
+            // Released in 0.0.221: the inner pass catches b and c as they enter, and the outer one, which had opened the round,
+            // checks and hurts them again. One pulse is one check of each creature, whoever makes it.
+            World released = Nested(ReferenceStep, ReferenceStep);
+            Assertions.Equal(Trace("a") + "," + Trace("b") + "," + Trace("c") + ",check:f/b,tighten:f/b,damage:f/b,check:f/c,tighten:f/c,damage:f/c",
+                string.Join(",", released.Log), "the released pass");
+
+            World world = Nested(TentacleEncounter.Step, TentacleEncounter.Step);
+            Assertions.Equal(Trace("a") + "," + Trace("b") + "," + Trace("c"), string.Join(",", world.Log), "each is checked, caught and hurt once, in order");
             foreach (string unit in new[] { "a", "b", "c" })
             {
                 Assertions.True(world.Cast[0].Holds(unit), unit + " is held");
-                Assertions.Equal(unit == "a" ? 1 : world.Checks(unit), world.Checks(unit), unit + " checks");
+                Assertions.Equal(1, world.Checks(unit), unit + " checks");
+                Assertions.Equal(1, world.Hits(unit), unit + " hits");
             }
-            Assertions.Equal(1, world.Hits("a"), "the first is hit once");
             Assertions.Equal(1, world.Rolls, "one die for the round");
+            Assertions.Equal(15, world.Cast[0].Die, "shared by all");
+
+            // The next pulse checks everyone again, once.
+            world.OnDamage = unit => { };
+            world.Log.Clear();
+            world.Step(6);
+            foreach (string unit in new[] { "a", "b", "c" }) Assertions.Equal(1, world.Checks(unit), unit + " in the next round");
+        }
+
+        internal static void PassWithinAPassKeepsEveryOwnOpportunity()
+        {
+            // Out and in again between two inner passes: an entry of its own, which the outer pass resolves.
+            World again = Nested(TentacleEncounter.Step, world =>
+            {
+                world.Step();
+                world.Place("b");
+                world.Step();
+                world.Place("b", "f");
+            });
+            Assertions.Equal(2, again.Checks("b"), "a true re-entry is checked");
+            Assertions.Equal(1, again.Checks("c"), "the others are not");
+            Assertions.Equal(1, again.Log.Count(value => value == "release.Departed:f/b"), "it had left");
+
+            // The inner pass opens the next round. Each creature gets that round's check once, and nobody two in it.
+            World later = Nested(TentacleEncounter.Step, world => world.Step(6));
+            Assertions.Equal(2, later.Rolls, "two rounds, two dice");
+            Assertions.Equal(1, later.Cast[0].Round, "the second round");
+            Assertions.Equal(2, later.Checks("a"), "a in both rounds");
+            Assertions.Equal(1, later.Checks("b"), "b in the round that is open now");
+            Assertions.Equal(1, later.Checks("c"), "c in the round that is open now");
+
+            // Another field is another opportunity: the first one ends after its inner check, and the second has its round open.
+            var two = new World();
+            two.Add("f", 9, 9, 15);
+            two.Add("g", 8, 9, 16);
+            two.Creature("a", 15, "f");
+            two.Creature("b", 15, "f", "g");
+            int depth = 0;
+            two.OnDamage = unit => { if (unit == "a" && depth++ == 0) { two.Step(); two.Finished.Add("f"); } };
+            two.Step();
+            Assertions.Equal("check:f/a,grab:f/a,damage:f/a,check:f/b,grab:f/b,damage:f/b,check:g/b,grab:g/b,damage:g/b",
+                string.Join(",", two.Log.Where(value => !value.StartsWith("release", StringComparison.Ordinal))), "one check by each field");
+
+            // A round held for the caster's turn, which is lost through the damage of an entry just before time moves on.
+            foreach (Action<ITentacleWorld> step in new Action<ITentacleWorld>[] { ReferenceStep, TentacleEncounter.Step })
+            {
+                var held = new World();
+                held.Add("f", 9, 9, 15, 16);
+                held.Creature("a", 15);
+                held.Creature("b", 15, "f");
+                step(held);
+                held.Turn = TentacleCasterTurn.Waiting;
+                held.Expected = held.Time + 8 * Second;
+                held.Time += 7 * Second;
+                step(held);
+                Assertions.True(held.Cast[0].Withheld, "the round waits for the turn");
+                held.Log.Clear();
+                held.Place("a", "f");
+                bool opened = false;
+                int entries = 0;
+                held.OnDamage = unit =>
+                {
+                    if (unit != "a" || entries++ != 0) return;
+                    held.Turn = TentacleCasterTurn.NoInitiative;
+                    opened = TentacleEncounter.BeforeTimeAdvances(held);
+                };
+                step(held);
+                Assertions.True(opened, "the lost turn's round is opened in time");
+                Assertions.Equal(2, held.Checks("a"), "the entry and the round");
+                Assertions.Equal(1, held.Checks("b"), "the round");
+                Assertions.Equal(2, held.Rolls, "one die for each round");
+            }
+        }
+
+        internal static void AFailedPassLeavesNothingBehind()
+        {
+            foreach (bool inner in new[] { false, true })
+            {
+                bool failed = false;
+                try { Nested(TentacleEncounter.Step, world => { if (inner) world.OnDamage = unit => { throw new InvalidOperationException("probe"); }; world.Step(); if (!inner) throw new InvalidOperationException("probe"); }); }
+                catch (InvalidOperationException) { failed = true; }
+                Assertions.True(failed, "the failure reaches the caller");
+                World after = Nested(TentacleEncounter.Step, TentacleEncounter.Step);
+                Assertions.Equal(Trace("a") + "," + Trace("b") + "," + Trace("c"), string.Join(",", after.Log), "the next encounter is not affected");
+            }
 
             // A failure in the middle leaves nothing for the next pass.
             var broken = new World();

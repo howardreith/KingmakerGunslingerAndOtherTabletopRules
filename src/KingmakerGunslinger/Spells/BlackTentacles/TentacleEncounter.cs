@@ -54,21 +54,28 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         {
             internal readonly List<TentacleField> Live = new List<TentacleField>(), Inside = new List<TentacleField>(), Opened = new List<TentacleField>();
             internal readonly List<Presence> Present = new List<Presence>();
-            internal void Clear() { Live.Clear(); Inside.Clear(); Opened.Clear(); Present.Clear(); }
+            internal readonly List<Settled> Settled = new List<Settled>();
+            internal void Clear() { Live.Clear(); Inside.Clear(); Opened.Clear(); Present.Clear(); Settled.Clear(); }
         }
 
         /// <summary>A creature inside at least one field: its part of the shared list, the governing field first.</summary>
         private struct Presence { internal string Unit; internal int From, Count; }
 
+        /// <summary>A check that a pass inside this one has already made. Each pass has its own field objects, so the name counts.</summary>
+        private struct Settled { internal string Field, Unit; internal int Round; }
+
         private static readonly Stack<Scratch> Idle = new Stack<Scratch>();
+        // The passes under way, the outermost first. Nearly always one.
+        private static readonly List<Scratch> Running = new List<Scratch>();
         private static readonly Comparison<TentacleField> ByPrecedence = TentacleField.Precedence;
 
         internal static void Step(ITentacleWorld world)
         {
             if (world == null) throw new ArgumentNullException("world");
             Scratch scratch = Idle.Count == 0 ? new Scratch() : Idle.Pop();
+            Running.Add(scratch);
             try { Step(world, scratch); }
-            finally { scratch.Clear(); Idle.Push(scratch); }
+            finally { Running.Remove(scratch); scratch.Clear(); Idle.Push(scratch); }
         }
 
         private static void Step(ITentacleWorld world, Scratch scratch)
@@ -121,17 +128,31 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 {
                     TentacleField field = inside[i];
                     if (world.Ended(field)) continue; // by the damage to a creature before this one
-                    if (governing == null) { governing = field; attack = opened.Contains(field); }
+                    if (governing == null) { governing = field; attack = opened.Contains(field) && !IsSettled(scratch, field, presence.Unit); }
                     if (field.IsResident(presence.Unit)) continue;
                     field.Enter(presence.Unit);
                     if (ReferenceEquals(field, governing)) attack = true;
                 }
-                if (attack && world.Alive(presence.Unit)) Resolve(world, live, governing, presence.Unit);
+                if (!attack || !world.Alive(presence.Unit)) continue;
+                for (int i = 0; i < Running.Count - 1; i++)
+                    Running[i].Settled.Add(new Settled { Field = governing.Id, Unit = presence.Unit, Round = governing.Round });
+                Resolve(world, live, governing, presence.Unit);
             }
 
             // Damage can end a field (a death, a triggered dispel). Nothing outlives its source.
             foreach (TentacleField field in live)
                 if (world.Ended(field)) ReleaseAll(world, field, creatures, TentacleRelease.FieldEnded);
+        }
+
+        /// <summary>
+        /// Whether a pass inside this one has already made this field's check of this creature for the round at hand. One round
+        /// is one opportunity against each creature. An entry, another field and a later round are opportunities of their own.
+        /// </summary>
+        private static bool IsSettled(Scratch scratch, TentacleField field, string unit)
+        {
+            foreach (Settled check in scratch.Settled)
+                if (check.Round == field.Round && check.Field == field.Id && check.Unit == unit) return true;
+            return false;
         }
 
         /// <summary>
