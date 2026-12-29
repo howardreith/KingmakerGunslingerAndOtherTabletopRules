@@ -55,7 +55,9 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             internal readonly List<TentacleField> Live = new List<TentacleField>(), Inside = new List<TentacleField>(), Opened = new List<TentacleField>();
             internal readonly List<Presence> Present = new List<Presence>();
             internal readonly List<Settled> Settled = new List<Settled>();
-            internal void Clear() { Live.Clear(); Inside.Clear(); Opened.Clear(); Present.Clear(); Settled.Clear(); }
+            /// <summary>Another pass has run inside this one, so its list of who is where may be out of date.</summary>
+            internal bool Overtaken;
+            internal void Clear() { Live.Clear(); Inside.Clear(); Opened.Clear(); Present.Clear(); Settled.Clear(); Overtaken = false; }
         }
 
         /// <summary>A creature inside at least one field: its part of the shared list, the governing field first.</summary>
@@ -73,6 +75,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         {
             if (world == null) throw new ArgumentNullException("world");
             Scratch scratch = Idle.Count == 0 ? new Scratch() : Idle.Pop();
+            foreach (Scratch outer in Running) outer.Overtaken = true;
             Running.Add(scratch);
             try { Step(world, scratch); }
             finally { Running.Remove(scratch); scratch.Clear(); Idle.Push(scratch); }
@@ -120,8 +123,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
             foreach (TentacleField field in live) if (OpenRoundIfDue(world, field)) opened.Add(field);
 
-            foreach (Presence presence in scratch.Present)
+            for (int next = 0; next < scratch.Present.Count; next++)
             {
+                Presence presence = scratch.Present[next];
+                if (scratch.Overtaken && !StillPresent(world, live, inside, ref presence)) continue;
                 TentacleField governing = null;
                 bool attack = false;
                 for (int i = presence.From; i < presence.From + presence.Count; i++)
@@ -142,6 +147,26 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             // Damage can end a field (a death, a triggered dispel). Nothing outlives its source.
             foreach (TentacleField field in live)
                 if (world.Ended(field)) ReleaseAll(world, field, creatures, TentacleRelease.FieldEnded);
+        }
+
+        /// <summary>
+        /// Asks anew where a creature is, after another pass has run inside this one: it may have left, and been released, since this
+        /// pass looked. One that is outside now is left alone here, and so is one that cannot be placed at the moment. What it still
+        /// has of a field, an entry or a hold, is for the next ordinary pass to end.
+        /// </summary>
+        private static bool StillPresent(ITentacleWorld world, List<TentacleField> live, List<TentacleField> inside, ref Presence presence)
+        {
+            int from = inside.Count;
+            foreach (TentacleField field in live)
+            {
+                if (world.Ended(field)) continue;
+                bool? contains = world.Inside(field, presence.Unit);
+                if (!contains.HasValue) { inside.RemoveRange(from, inside.Count - from); return false; }
+                if (contains.Value) inside.Add(field);
+            }
+            presence.From = from;
+            presence.Count = inside.Count - from;
+            return presence.Count != 0;
         }
 
         /// <summary>

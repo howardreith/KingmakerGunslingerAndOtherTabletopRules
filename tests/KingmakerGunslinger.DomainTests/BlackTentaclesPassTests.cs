@@ -258,6 +258,70 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        /// <summary>Who is where is asked again after a pass inside this one. What it found out is not acted on twice, nor on old positions.</summary>
+        internal static void PassWithinAPassSeesWhoHasLeft()
+        {
+            // Caught by one inner pass, gone at the next, and not back. The outer pass still has b in its list.
+            Action<World> leave = world => { world.Step(); world.Place("b"); world.Step(); };
+            World gone = Nested(TentacleEncounter.Step, leave);
+            Assertions.Equal(1, gone.Checks("b"), "one check: " + string.Join(",", gone.Log));
+            Assertions.Equal(1, gone.Hits("b"), "one hit");
+            Assertions.Equal(1, gone.Log.Count(value => value.StartsWith("release.", StringComparison.Ordinal)), "one release");
+            Assertions.Equal(1, gone.Log.Count(value => value == "release.Departed:f/b"), "because it left");
+            Assertions.False(gone.Cast[0].IsResident("b") || gone.Cast[0].Holds("b") || gone.Restraints.Contains("f/b"), "nothing of it stays");
+            Assertions.Equal(1, gone.Checks("c"), "the one after it is checked once");
+            Assertions.True(gone.Cast[0].Holds("c"), "and is held");
+
+            // The released pass has the same fault. It is not new with the reused lists.
+            World released = Nested(ReferenceStep, world => { ReferenceStep(world); world.Place("b"); ReferenceStep(world); });
+            Assertions.Equal(2, released.Checks("b"), "v0.0.221 checks it again");
+            Assertions.True(released.Cast[0].Holds("b"), "and holds it outside the field");
+
+            // It leaves after the last inner pass. Nobody has released it yet, so the next ordinary pass does.
+            World late = Nested(TentacleEncounter.Step, world => { world.Step(); world.Place("b"); });
+            Assertions.Equal(1, late.Checks("b"), "no second check");
+            Assertions.True(late.Cast[0].Holds("b"), "still held at the end of the outer pass");
+            late.OnDamage = unit => { };
+            late.Step(0.1);
+            Assertions.Equal(1, late.Log.Count(value => value == "release.Departed:f/b"), "released by the next pass");
+            Assertions.False(late.Cast[0].IsResident("b") || late.Cast[0].Holds("b"), "and gone");
+
+            // Its place cannot be told at the moment. That is neither inside nor outside, so nothing is done to it.
+            World unknown = Nested(TentacleEncounter.Step, world => { world.Step(); world.Unknown.Add("b"); });
+            Assertions.Equal(1, unknown.Checks("b"), "no second check");
+            Assertions.True(unknown.Cast[0].IsResident("b") && unknown.Cast[0].Holds("b"), "it keeps its place and its hold");
+            World unseen = Nested(TentacleEncounter.Step, world => { world.Unknown.Add("b"); world.Step(); });
+            Assertions.Equal(0, unseen.Checks("b"), "no check of a creature that nobody can place");
+            Assertions.False(unseen.Cast[0].IsResident("b"), "and no entry");
+            unseen.OnDamage = unit => { };
+            unseen.Unknown.Clear();
+            unseen.Step(0.1);
+            Assertions.Equal(1, unseen.Checks("b"), "its entry comes when it can be placed again");
+
+            // It has moved on into a stronger field, which has made its check of the entry. One governing field, one check.
+            var two = new World();
+            two.Add("strong", 9, 9, 15, 16);
+            two.Add("weak", 7, 9, 15, 16);
+            two.Creature("a", 15, "weak");
+            two.Creature("b", 15, "weak");
+            int depth = 0;
+            two.OnDamage = unit => { if (unit == "a" && depth++ == 0) { two.Place("b", "strong", "weak"); two.Step(); } };
+            two.Step();
+            Assertions.Equal(1, two.Checks("b"), "one check: " + string.Join(",", two.Log));
+            Assertions.True(two.Log.Contains("check:strong/b") && two.Cast.Single(field => field.Id == "strong").Holds("b"), "by the field that governs now");
+
+            // Moved to another field that the outer pass knows: the pulse of the field it left is not made up there.
+            var other = new World();
+            other.Add("f", 9, 9, 15);
+            other.Add("g", 8, 9, 16);
+            other.Creature("a", 15, "f");
+            other.Creature("b", 15, "f");
+            depth = 0;
+            other.OnDamage = unit => { if (unit == "a" && depth++ == 0) { other.Place("b", "g"); other.Step(); } };
+            other.Step();
+            Assertions.Equal("check:g/b", string.Join(",", other.Log.Where(value => value.StartsWith("check:", StringComparison.Ordinal) && value.EndsWith("/b", StringComparison.Ordinal))), "the entry there, once");
+        }
+
         internal static void AFailedPassLeavesNothingBehind()
         {
             foreach (bool inner in new[] { false, true })

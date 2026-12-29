@@ -1986,6 +1986,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("black-tentacles.pass.same-decisions", BlackTentaclesTests.ReusedListsDecideTheSame),
             Case("black-tentacles.pass.nested", BlackTentaclesTests.PassWithinAPassKeepsItsOwnLists),
             Case("black-tentacles.pass.nested-opportunities", BlackTentaclesTests.PassWithinAPassKeepsEveryOwnOpportunity),
+            Case("black-tentacles.pass.nested-departure", BlackTentaclesTests.PassWithinAPassSeesWhoHasLeft),
             Case("black-tentacles.pass.nested-failure", BlackTentaclesTests.AFailedPassLeavesNothingBehind),
             Case("black-tentacles.pass.allocation", BlackTentaclesTests.ASteadyFieldAllocatesNothingPerPass),
             Case("black-tentacles.pass.own-frame-load", BlackTentaclesTests.OwnWorkDoesNotKeepFramesSlow),
