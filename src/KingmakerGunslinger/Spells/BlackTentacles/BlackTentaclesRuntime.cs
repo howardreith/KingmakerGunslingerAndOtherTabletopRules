@@ -604,7 +604,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             internal void ReconcileControl()
             {
                 _owners.Clear();
-                foreach (AreaEffectEntityData area in _fieldAreas) _owners.Add(area.Context.MaybeCaster);
+                foreach (AreaEffectEntityData area in _fieldAreas) _owners.Add(area.IsEnded ? null : area.Context.MaybeCaster);
                 foreach (UnitEntityData unit in _bodies)
                 {
                     long end = 0;
