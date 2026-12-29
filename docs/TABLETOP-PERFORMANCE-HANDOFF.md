@@ -260,8 +260,9 @@ same mod as the present head.
   build checks, the deployment and the game are stand-ins. Covered: a normal end for all five runs, a failed run, `Params.xml`, settings or mods that cannot be put back, and refusals before
   staging. Each of six deliberate breaks is noticed. The module settings test passes again (8,260 checks), as do 142 domain tests of files that read this script, and
   `Test-UmmParamsProtection.ps1` (85). No run in the installed game has used the protection yet.
-- Five other script tests of this area fail, in the same way as on v0.0.221, and were left alone: `Test-CompatibilityCandidateReuse`, `Test-Sprint22InstalledStack`,
-  `Test-OptionalModCompatibilityObserver`, `Test-KingmakerCompatibilityProfileResolution` (needs a built package) and `Test-KingmakerCompatibilityProfile` (another session's game was running).
+- Four other script tests of this area fail, in the same way as on v0.0.221, and were left alone: `Test-CompatibilityCandidateReuse`, `Test-Sprint22InstalledStack`,
+  `Test-OptionalModCompatibilityObserver` and `Test-KingmakerCompatibilityProfileResolution` (needs a built package). `Test-KingmakerCompatibilityProfile` fails while any Kingmaker runs, as
+  another session's did; without one in sight it passes.
 <!-- /offline -->
 
 ### In the game, `bt-fix-325`, all on DATA
@@ -304,7 +305,7 @@ The first and the last row ran in the disposable copy. The others ran in the ins
 "Restored" and verified. All files of the installed mod had the same hashes after the last run as before the first.
 
 **These runs did not leave everything as it was.** Found only later, by comparing the lists and settings of the game-copy runs before and after them; the count of game starts rose by five,
-which are these five. This route did not cover the following then, and none of it has been put back:
+which are these five. This route did not cover the following then:
 
 - The resolution of the installed game changed from 1920 x 1080 to 1920 x 1200. Why was not examined.
 - `Params.xml` of Unity Mod Manager kept only the entries of the two mods that were staged (3,243 to 845 bytes). The lost entries of 15 mods say no more than "enabled, no hotkey", which
@@ -312,6 +313,10 @@ which are these five. This route did not cover the following then, and none of i
 - `Log.txt` of Unity Mod Manager and two counters of the engine, as at every start.
 
 The 95 saves, all mods and the other 62 settings are equal.
+
+On 2026-12-29 at 16:23 UTC both were found as before, without anything done by this work: the resolution reads 1920 x 1080, and `Params.xml` has all its entries again and differs from the
+earlier copy only in the time of the last update check. A Mounted Combat run of another session in the installed game came in between (reported by that session: the mod manager added the missing
+entries at its start). What set the resolution back was not examined.
 
 The pair of the last row: Tabletop DLL `175d8a72ab4d06de…`, Mounted Combat 0.3.6 DLL `bbf72e7097b6da15…` (MVID `43003765-1454-41ad-b25b-5bcdef6d2ec3`). In that scene
 the mount was held, not the rider, so it does not show that a held rider keeps a free mount in place.
@@ -369,7 +374,7 @@ Focus Plus 1.1.0 in the cartridge run.
 off, so that it could restore everything. Of the 36 s, about 7 were that restoration and 29 still the check. Ifrit, advanced Ifrit, Sylph and Nereid were not started.
 
 Checks after the block, for the harness corrections and the required gates: 28 + 3.6 + 3.3 + 25 + 8.7 s. **In all about 1,905 s, some 105 s over the limit**; each further gate for a Codex
-review adds 3 to 9 s. The gate at `f0c9967c1` took 5 s and the script tests of the last correction about 100 s (estimated), so the round stands at about 2,010 s, some 210 s over. No game was
+review adds 3 to 9 s. The gate at `f0c9967c1` took 5 s and the script tests of the last correction about 100 s (estimated), the gate after it 19 s, so the round stands at about 2,030 s, some 230 s over. No game was
 started and no package built in that time.
 
 ## Timing
@@ -472,8 +477,7 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 ## Resume here
 
 <!-- resume -->
-0. Owner: put back the resolution and `Params.xml` of the installed game (see the runs of `bt-fix-326`), or leave them? The runs this branch added now protect
-   both. For any other run through `Invoke-KingmakerCompatibilityProfile.ps1`, keep a copy first.
+0. Nothing to put back any more in the installed game (see the runs of `bt-fix-326`). The runs this branch added now protect the resolution and `Params.xml`. For any other run through `Invoke-KingmakerCompatibilityProfile.ps1`, keep a copy first.
 1. Not run for lack of time: Ifrit, advanced Ifrit, Sylph and Nereid. How long they take has not been measured; look for recorded lengths before
    planning them. They need another approved block; `bt-fix-327` can be used for them as it is, with the worktree at `d11cb3c0e`.
 2. Also open: map casting, interaction and gamepad; the projected summon menu, scaled menus and the visual lifecycle; wasp activation in turns and in real

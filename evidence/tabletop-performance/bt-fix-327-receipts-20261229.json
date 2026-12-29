@@ -279,7 +279,7 @@
     "note": "game starts five higher, another session number"
    }
   ],
-  "state": "not put back; for the owner to decide"
+  "state": "not put back by this work. Found as before on 2026-12-29 at 16:23 UTC, after a run of another session: resolution 1920 x 1080; Params.xml 3,243 bytes, all entries, only the time of the last update check differs (sha256 b3492feeed7de69255064fc539936971316ce0446267d4d11432373b8b342270)"
  },
  "identities": {
   "20261229T150655Z-umm-0.31.1-ownership-checks": {
