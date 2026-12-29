@@ -1984,6 +1984,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("bodyguard-publication.runtime-adapter", BodyguardBlueprintContractTests.RuntimeAdapterTargetsExactSelections),
             Case("bodyguard-policy.eligibility", BodyguardPolicyTests.EligibilityRequiresEveryGate),
             Case("bodyguard-policy.adjacency", BodyguardPolicyTests.AdjacencyBoundariesAreEdgeAware),
+            Case("bodyguard-policy.early-refusals", BodyguardPolicyTests.EarlyRefusalsAgreeWithTheRule),
             Case("bodyguard-policy.threat-and-aoo", BodyguardPolicyTests.ThreatAndNativeAooRemainAuthoritative),
             Case("bodyguard-policy.aid-roll", BodyguardPolicyTests.AidAnotherNaturalAndTotalRulesAreExact),
             Case("bodyguard-policy.resource-order", BodyguardPolicyTests.ResourceSpendPrecedesAndControlsAidRoll),
