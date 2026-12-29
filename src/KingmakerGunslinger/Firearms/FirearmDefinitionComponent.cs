@@ -48,25 +48,32 @@ namespace KingmakerGunslinger.Firearms
         [SerializeField]
         private bool m_IsScatter;
 
+        // Create is the only writer of the fields above and nothing reads the component before it returns, so this never needs
+        // clearing. A copy of the component starts without it.
+        [NonSerialized]
+        private FirearmDefinition _definition;
+
         internal FirearmDefinition Definition
         {
-            get
-            {
-                ReloadProfile reload = new ReloadProfile(
-                    m_BaseReloadAction,
-                    m_RequiresFreeHand,
-                    m_RoundsPerAction,
-                    new AmmunitionId(m_AmmunitionId));
-                return new FirearmDefinition(
-                    m_Era,
-                    m_Kind,
-                    m_Capacity,
-                    m_HasFixedRangeIncrement ? (int?)m_RangeIncrementFeet : null,
-                    m_MisfireValue,
-                    m_MisfireBurstRadiusFeet,
-                    reload,
-                    m_IsScatter);
-            }
+            get { return _definition ?? (_definition = BuildDefinition()); }
+        }
+
+        private FirearmDefinition BuildDefinition()
+        {
+            ReloadProfile reload = new ReloadProfile(
+                m_BaseReloadAction,
+                m_RequiresFreeHand,
+                m_RoundsPerAction,
+                new AmmunitionId(m_AmmunitionId));
+            return new FirearmDefinition(
+                m_Era,
+                m_Kind,
+                m_Capacity,
+                m_HasFixedRangeIncrement ? (int?)m_RangeIncrementFeet : null,
+                m_MisfireValue,
+                m_MisfireBurstRadiusFeet,
+                reload,
+                m_IsScatter);
         }
 
         internal static FirearmDefinitionComponent Create(FirearmDefinition definition)

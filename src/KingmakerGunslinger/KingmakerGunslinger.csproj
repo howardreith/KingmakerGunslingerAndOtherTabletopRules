@@ -1120,6 +1120,8 @@
     <Compile Include="Firearms\FirearmHandedness.cs" />
     <Compile Include="Firearms\FirearmHandednessPolicy.cs" />
     <Compile Include="Firearms\FirearmDefinitionComponent.cs" />
+    <Compile Include="Firearms\FirearmMarkers.cs" />
+    <Compile Include="Firearms\MarkerCount.cs" />
     <Compile Include="Firearms\FirearmDefinitions.cs" />
     <Compile Include="Firearms\ProductionFirearmCatalog.cs" />
     <Compile Include="Firearms\ProductionFirearmWeaponSpec.cs" />
@@ -1242,6 +1244,7 @@
     <Compile Include="Deeds\BleedingWoundAbilityLogic.cs" />
     <Compile Include="Deeds\BleedingWoundTick.cs" />
     <Compile Include="Deeds\BleedingWoundRuntime.cs" />
+    <Compile Include="Deeds\BuffScan.cs" />
     <Compile Include="Blueprints\BleedingWoundBlueprints.cs" />
     <Compile Include="Deeds\ExpertLoadingRequest.cs" />
     <Compile Include="Deeds\ExpertLoadingDecision.cs" />

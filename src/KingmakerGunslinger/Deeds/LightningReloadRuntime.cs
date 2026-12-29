@@ -73,8 +73,7 @@ namespace KingmakerGunslinger.Deeds
                 ammunition = normal.IsAvailable;
             }
             bool used = caster != null && usedMarker != null &&
-                caster.Buffs.RawFacts.OfType<Buff>().Any(value =>
-                    ReferenceEquals(value.Blueprint, usedMarker));
+                BuffScan.First(caster.Buffs, usedMarker) != null;
             LightningReloadDecision decision = Policy.Evaluate(
                 new LightningReloadRequest(exact,
                     exact ? firearm.EffectiveCondition : state.Condition,
