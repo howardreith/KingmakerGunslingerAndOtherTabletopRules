@@ -6,6 +6,7 @@ using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.Utility;
 using KingmakerGunslinger.Blueprints;
+using KingmakerGunslinger.Development;
 using UnityEngine;
 
 namespace KingmakerGunslinger.BrownFur
@@ -17,6 +18,8 @@ namespace KingmakerGunslinger.BrownFur
             UnitDescriptor, UnitEntityData> Scopes =
                 new BrownFurShareTargetingScopeTracker<AbilityData,
                     UnitDescriptor, UnitEntityData>();
+
+        private static readonly OncePerFrame<UnitDescriptor> Repairs = new OncePerFrame<UnitDescriptor>();
 
         internal static int ActiveScopeCount { get { return Scopes.ActiveScopeCount; } }
 
@@ -95,6 +98,21 @@ namespace KingmakerGunslinger.BrownFur
             return true;
         }
 
+        private static bool Available(CotwArcanistResolution resolution, BrownFurBlueprintSet blueprints)
+        {
+            return resolution != null && resolution.Decision.IsCompatible &&
+                resolution.Contract != null && blueprints != null;
+        }
+
+        private static void RepairToggles(UnitDescriptor owner)
+        {
+            BrownFurBlueprintSet blueprints =
+                BrownFurOptionalExtensionCoordinator.Blueprints;
+            if (Available(BrownFurOptionalExtensionCoordinator.Current, blueprints) &&
+                BrownFurPlayerIntentRuntime.Disagrees(owner, blueprints))
+                BrownFurPlayerIntentRuntime.Observe(owner, blueprints);
+        }
+
         internal static bool TryResolvePendingShareTargeting(
             AbilityData ability, out BrownFurShareDelivery delivery,
             out string failure)
@@ -104,9 +122,10 @@ namespace KingmakerGunslinger.BrownFur
             if (ReferenceEquals(ability, null) || ability.Caster == null ||
                 ReferenceEquals(ability.Blueprint, null))
                 return Fail("share-pending-ability-missing", out failure);
-            // These getters are asked for every ability on screen, whoever owns it. Two plain fields refuse nearly all of them
-            // before any search or lock; the owner's feature comes next. Reading the intent also repairs a toggle that disagrees with its marker; every new ability
-            // command does that too, whoever gives it, so a preview of another ability need not.
+            // These getters are asked for every ability on screen, whoever owns it. Showing any of them also puts out a toggle whose
+            // marker is gone, as after the owner was downed. One look for each owner and frame does that.
+            if (Repairs.Claim(ability.Caster, Time.frameCount)) RepairToggles(ability.Caster);
+            // Two plain fields refuse nearly all abilities before any further search; the owner's feature comes next.
             if (ability.Blueprint.Type != AbilityType.Spell)
                 return Fail("share-pending-not-genuine-spell", out failure);
             if (ability.Blueprint.Range != AbilityRange.Personal)
@@ -119,8 +138,7 @@ namespace KingmakerGunslinger.BrownFur
                 BrownFurOptionalExtensionCoordinator.Current;
             BrownFurBlueprintSet blueprints =
                 BrownFurOptionalExtensionCoordinator.Blueprints;
-            if (resolution == null || !resolution.Decision.IsCompatible ||
-                resolution.Contract == null || blueprints == null)
+            if (!Available(resolution, blueprints))
                 return Fail("share-pending-contract-unavailable", out failure);
             if (blueprints.ShareTransmutation == null ||
                 !ability.Caster.HasFact(blueprints.ShareTransmutation))

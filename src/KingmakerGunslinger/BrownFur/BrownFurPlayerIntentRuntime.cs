@@ -69,6 +69,30 @@ namespace KingmakerGunslinger.BrownFur
         }
 
         /// <summary>
+        /// Whether a toggle and its marker disagree, so that <see cref="Observe"/> would repair them. It allocates nothing.
+        /// </summary>
+        internal static bool Disagrees(UnitDescriptor owner, BrownFurBlueprintSet blueprints)
+        {
+            if (blueprints.ScoreBuffs == null || blueprints.ScoreBuffs.Length != Scores.Length ||
+                blueprints.ScoreActivatables == null || blueprints.ScoreActivatables.Length != Scores.Length) return true;
+            int on = 0;
+            if (owner.ActivatableAbilities != null)
+            {
+                var facts = owner.ActivatableAbilities.RawFacts;
+                for (int fact = 0; fact < facts.Count; fact++)
+                {
+                    var toggle = facts[fact] as ActivatableAbility;
+                    if (toggle == null || !toggle.IsOn) continue;
+                    for (int index = 0; index <= Scores.Length; index++)
+                        if (ReferenceEquals(toggle.Blueprint, index == Scores.Length ?
+                                blueprints.ShareTransmutationAbility : blueprints.ScoreActivatables[index]))
+                            on |= 1 << index;
+                }
+            }
+            return on != ReadMarkers(owner, blueprints);
+        }
+
+        /// <summary>
         /// The six score toggles and then the Share toggle, found in one pass. A toggle that is granted twice is refused, as by
         /// <see cref="Find"/>.
         /// </summary>

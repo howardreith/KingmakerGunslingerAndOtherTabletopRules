@@ -124,6 +124,10 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.True(pending.IndexOf(cheap, StringComparison.Ordinal) >= 0 &&
                     pending.IndexOf(cheap, StringComparison.Ordinal) < intentRead,
                     "The intent of the owner is read before this refusal: " + cheap);
+            // A lit toggle whose marker is gone would promise a bonus that the cast does not give.
+            int repair = pending.IndexOf("RepairToggles(ability.Caster)", StringComparison.Ordinal);
+            Assertions.True(repair >= 0 && repair < pending.IndexOf("AbilityType.Spell", StringComparison.Ordinal),
+                "Showing any ability of an owner must still put out a toggle without its marker.");
             Assertions.True(patches.Contains("get_TargetAnchor") &&
                 patches.Contains("CanTarget") &&
                 patches.Contains("HarmonyAfter(\"CallOfTheWild\")"),

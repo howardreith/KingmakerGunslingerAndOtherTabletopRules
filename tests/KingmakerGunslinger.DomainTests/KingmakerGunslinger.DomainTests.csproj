@@ -549,6 +549,8 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\TextureRetirementQueue.cs"><Link>Summoning\TextureRetirementQueue.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\RimAnimationShares.cs"><Link>Summoning\RimAnimationShares.cs</Link></Compile>
     <Compile Include="AcadamaeConversionChainTests.cs" />
+    <Compile Include="OncePerFrameTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Development\OncePerFrame.cs"><Link>Development\OncePerFrame.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Development\SetSelection.cs"><Link>Development\SetSelection.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\BlackTentaclesRules.cs"><Link>Spells\BlackTentacles\BlackTentaclesRules.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\TentacleField.cs"><Link>Spells\BlackTentacles\TentacleField.cs</Link></Compile>

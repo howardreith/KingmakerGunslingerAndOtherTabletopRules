@@ -873,6 +873,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("brown-fur.startup-reentrant-and-pending", BrownFurStartupTests.ReentrancyAndDeferredCommit),
             Case("brown-fur.startup-exact-missing-guid-and-status", BrownFurStartupTests.MissingGuidAndPendingStatus),
             Case("brown-fur.identities-manifest", BrownFurIdentityTests.ManifestActiveEntriesMatchLedger),
+            Case("brown-fur.repair-once-per-frame", OncePerFrameTests.EachSubjectGetsItsTurn),
             Case("brown-fur.intent-empty", BrownFurPlayerIntentTests.EmptyStateIsUnrequested),
             Case("brown-fur.intent-six-stats", BrownFurPlayerIntentTests.EachAbilityScoreIsExclusive),
             Case("brown-fur.intent-ambiguous", BrownFurPlayerIntentTests.AmbiguousScoresFailClosed),
