@@ -1,0 +1,1750 @@
+{
+ "B01, B02 choice and progression": {
+  "released 0.0.221": {
+   "status": "none",
+   "offered in": [],
+   "new group list": [
+    "ArmedBravery",
+    "CombatManeuverDefense",
+    "EffortlessDualWielding",
+    "FightersReflexes",
+    "FightersTactics",
+    "TrainedInitiative",
+    "WeaponTrainingAxes",
+    "WeaponTrainingBows",
+    "WeaponTrainingClose",
+    "WeaponTrainingCrossbows",
+    "WeaponTrainingDouble",
+    "WeaponTrainingHammers",
+    "WeaponTrainingHeavyBlades",
+    "WeaponTrainingLightBlades",
+    "WeaponTrainingNatural",
+    "WeaponTrainingPolearms",
+    "WeaponTrainingSpears"
+   ],
+   "raise list": [
+    "WeaponTrainingAxes",
+    "WeaponTrainingBows",
+    "WeaponTrainingClose",
+    "WeaponTrainingCrossbows",
+    "WeaponTrainingDouble",
+    "WeaponTrainingHammers",
+    "WeaponTrainingHeavyBlades",
+    "WeaponTrainingLightBlades",
+    "WeaponTrainingNatural",
+    "WeaponTrainingPolearms",
+    "WeaponTrainingSpears"
+   ],
+   "ranks by level": null,
+   "choices": {
+    "crossbowsFirst": [
+     {"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5"], "selected": true, "complete": true, "ranks": {"WeaponTrainingCrossbows": 1}},
+     {
+      "level": 9,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > e0401ecade57d4144978dbd714c4069f", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}
+     },
+     {
+      "level": 13,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 1b18d6a1297950f4bba9d121cfc735e9", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 3, "WeaponTrainingBows": 1, "WeaponTrainingAxes": 1}
+     },
+     {
+      "level": 17,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > d5c04077fc063e44784384a00377b7cf", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 4, "WeaponTrainingBows": 1, "WeaponTrainingAxes": 1, "WeaponTrainingSpears": 1}
+     }
+    ]
+   },
+   "offers": {"crossbowsFirst": {}},
+   "advanced training at 9": {},
+   "pure Fighter": null,
+   "Two-Handed Fighter at 5": {
+    "archetypesWithoutTheChoice": ["TowerShieldSpecialistArchetype", "TwoHandedFighterArchetype"],
+    "levels1-4": [
+     {
+      "level": 1,
+      "picks": [],
+      "chargen": {"race": true, "raceStat": true, "statsComplete": true, "alignment": true, "gender": true, "name": true, "portrait": true, "voice": true},
+      "archetypeAdded": true,
+      "unselectedSelectionsBeforeCompletion": ["BasicFeatSelection", "BasicFeatSelection", "FighterFeatSelection"],
+      "automaticPicks": [
+       {"selection": "BasicFeatSelection", "feature": "CombatCasting", "param": null},
+       {"selection": "BasicFeatSelection", "feature": "ShieldedCaster", "param": null},
+       {"selection": "FighterFeatSelection", "feature": "PointBlankShot", "param": null}
+      ],
+      "unselectedSelectionsWithChoices": [],
+      "exchangeSelectionPresent": false,
+      "exchangeSelectionCanSelectAnything": null,
+      "nativeLevelUpComplete": true,
+      "classLevelAfter": 1,
+      "ranks": {}
+     },
+     {
+      "level": 2,
+      "picks": [],
+      "unselectedSelectionsBeforeCompletion": ["FighterFeatSelection"],
+      "automaticPicks": [{"selection": "FighterFeatSelection", "feature": "CombatReflexes", "param": null}],
+      "unselectedSelectionsWithChoices": [],
+      "exchangeSelectionPresent": false,
+      "exchangeSelectionCanSelectAnything": null,
+      "nativeLevelUpComplete": true,
+      "classLevelAfter": 2,
+      "ranks": {}
+     },
+     {
+      "level": 3,
+      "picks": [],
+      "unselectedSelectionsBeforeCompletion": ["BasicFeatSelection"],
+      "automaticPicks": [{"selection": "BasicFeatSelection", "feature": "SiezeTheMoment", "param": null}],
+      "unselectedSelectionsWithChoices": [],
+      "exchangeSelectionPresent": false,
+      "exchangeSelectionCanSelectAnything": null,
+      "nativeLevelUpComplete": true,
+      "classLevelAfter": 3,
+      "ranks": {}
+     },
+     {
+      "level": 4,
+      "picks": [],
+      "unselectedSelectionsBeforeCompletion": ["FighterFeatSelection"],
+      "automaticPicks": [{"selection": "FighterFeatSelection", "feature": "ShieldBashFeature", "param": null}],
+      "unselectedSelectionsWithChoices": [],
+      "exchangeSelectionPresent": false,
+      "exchangeSelectionCanSelectAnything": null,
+      "nativeLevelUpComplete": true,
+      "classLevelAfter": 4,
+      "ranks": {}
+     }
+    ],
+    "offersAt5": {"classAccepted": true, "new": null, "newSelections": 0, "raise": null, "raiseSelections": 0}
+   },
+   "text": null
+  },
+  "this branch": {
+   "status": "offered",
+   "offered in": ["WeaponTrainingRankUpSelection", "WeaponTrainingSelection"],
+   "new group list": [
+    "ArmedBravery",
+    "CombatManeuverDefense",
+    "EffortlessDualWielding",
+    "FightersReflexes",
+    "FightersTactics",
+    "TrainedInitiative",
+    "WeaponTrainingAxes",
+    "WeaponTrainingBows",
+    "WeaponTrainingClose",
+    "WeaponTrainingCrossbows",
+    "WeaponTrainingDouble",
+    "KMG_WeaponTrainingFirearms",
+    "WeaponTrainingHammers",
+    "WeaponTrainingHeavyBlades",
+    "WeaponTrainingLightBlades",
+    "WeaponTrainingNatural",
+    "WeaponTrainingPolearms",
+    "WeaponTrainingSpears"
+   ],
+   "raise list": [
+    "WeaponTrainingAxes",
+    "WeaponTrainingBows",
+    "WeaponTrainingClose",
+    "WeaponTrainingCrossbows",
+    "WeaponTrainingDouble",
+    "KMG_WeaponTrainingFirearms",
+    "WeaponTrainingHammers",
+    "WeaponTrainingHeavyBlades",
+    "WeaponTrainingLightBlades",
+    "WeaponTrainingNatural",
+    "WeaponTrainingPolearms",
+    "WeaponTrainingSpears"
+   ],
+   "ranks by level": {"native": "00001111222233334", "first": "00001111222233334", "late": "00000000111122223"},
+   "choices": {
+    "crossbowsFirst": [
+     {"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5"], "selected": true, "complete": true, "ranks": {"WeaponTrainingCrossbows": 1}},
+     {
+      "level": 9,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > e0401ecade57d4144978dbd714c4069f", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}
+     },
+     {
+      "level": 13,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 1b18d6a1297950f4bba9d121cfc735e9", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 3, "WeaponTrainingBows": 1, "WeaponTrainingAxes": 1}
+     },
+     {
+      "level": 17,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 4, "WeaponTrainingBows": 1, "WeaponTrainingAxes": 1, "KMG_WeaponTrainingFirearms": 1}
+     }
+    ],
+    "firearmsFirst": [
+     {"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf"], "selected": true, "complete": true, "ranks": {"KMG_WeaponTrainingFirearms": 1}},
+     {
+      "level": 9,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > e0401ecade57d4144978dbd714c4069f", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingBows": 1}
+     },
+     {
+      "level": 13,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"KMG_WeaponTrainingFirearms": 3, "WeaponTrainingBows": 1, "WeaponTrainingCrossbows": 1}
+     },
+     {
+      "level": 17,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 1b18d6a1297950f4bba9d121cfc735e9", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"KMG_WeaponTrainingFirearms": 4, "WeaponTrainingBows": 1, "WeaponTrainingCrossbows": 1, "WeaponTrainingAxes": 1}
+     }
+    ],
+    "firearmsLate": [
+     {"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5"], "selected": true, "complete": true, "ranks": {"WeaponTrainingCrossbows": 1}},
+     {
+      "level": 9,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 2, "KMG_WeaponTrainingFirearms": 1}
+     },
+     {
+      "level": 13,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > e0401ecade57d4144978dbd714c4069f", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 2, "KMG_WeaponTrainingFirearms": 2, "WeaponTrainingBows": 1}
+     },
+     {
+      "level": 17,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 1b18d6a1297950f4bba9d121cfc735e9", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 2, "KMG_WeaponTrainingFirearms": 3, "WeaponTrainingBows": 1, "WeaponTrainingAxes": 1}
+     }
+    ]
+   },
+   "offers": {
+    "crossbowsFirst": {
+     "offersAt9": {
+      "classAccepted": true,
+      "new": [
+       "ArmedBravery",
+       "CombatManeuverDefense",
+       "EffortlessDualWielding",
+       "FightersReflexes",
+       "FightersTactics",
+       "TrainedInitiative",
+       "WeaponTrainingAxes",
+       "WeaponTrainingBows",
+       "WeaponTrainingClose",
+       "WeaponTrainingDouble",
+       "KMG_WeaponTrainingFirearms",
+       "WeaponTrainingHammers",
+       "WeaponTrainingHeavyBlades",
+       "WeaponTrainingLightBlades",
+       "WeaponTrainingNatural",
+       "WeaponTrainingPolearms",
+       "WeaponTrainingSpears"
+      ],
+      "newSelections": 1,
+      "raise": ["WeaponTrainingCrossbows"],
+      "raiseSelections": 1
+     }
+    },
+    "firearmsFirst": {
+     "offersAt5": {
+      "classAccepted": true,
+      "new": [
+       "WeaponTrainingAxes",
+       "WeaponTrainingBows",
+       "WeaponTrainingClose",
+       "WeaponTrainingCrossbows",
+       "WeaponTrainingDouble",
+       "KMG_WeaponTrainingFirearms",
+       "WeaponTrainingHammers",
+       "WeaponTrainingHeavyBlades",
+       "WeaponTrainingLightBlades",
+       "WeaponTrainingNatural",
+       "WeaponTrainingPolearms",
+       "WeaponTrainingSpears"
+      ],
+      "newSelections": 1,
+      "raise": null,
+      "raiseSelections": 0
+     },
+     "afterCancel": {},
+     "offersAt9": {
+      "classAccepted": true,
+      "new": [
+       "ArmedBravery",
+       "CombatManeuverDefense",
+       "EffortlessDualWielding",
+       "FightersReflexes",
+       "FightersTactics",
+       "TrainedInitiative",
+       "WeaponTrainingAxes",
+       "WeaponTrainingBows",
+       "WeaponTrainingClose",
+       "WeaponTrainingCrossbows",
+       "WeaponTrainingDouble",
+       "WeaponTrainingHammers",
+       "WeaponTrainingHeavyBlades",
+       "WeaponTrainingLightBlades",
+       "WeaponTrainingNatural",
+       "WeaponTrainingPolearms",
+       "WeaponTrainingSpears"
+      ],
+      "newSelections": 1,
+      "raise": ["KMG_WeaponTrainingFirearms"],
+      "raiseSelections": 1
+     }
+    },
+    "firearmsLate": {}
+   },
+   "advanced training at 9": {},
+   "pure Fighter": {"rank": 4, "mayFire": false, "proficient": false},
+   "Two-Handed Fighter at 5": {
+    "archetypesWithoutTheChoice": ["TowerShieldSpecialistArchetype", "TwoHandedFighterArchetype"],
+    "levels1-4": [
+     {
+      "level": 1,
+      "picks": [],
+      "chargen": {"race": true, "raceStat": true, "statsComplete": true, "alignment": true, "gender": true, "name": true, "portrait": true, "voice": true},
+      "archetypeAdded": true,
+      "unselectedSelectionsBeforeCompletion": ["BasicFeatSelection", "BasicFeatSelection", "FighterFeatSelection"],
+      "automaticPicks": [
+       {"selection": "BasicFeatSelection", "feature": "CombatCasting", "param": null},
+       {"selection": "BasicFeatSelection", "feature": "ShieldedCaster", "param": null},
+       {"selection": "FighterFeatSelection", "feature": "PointBlankShot", "param": null}
+      ],
+      "unselectedSelectionsWithChoices": [],
+      "exchangeSelectionPresent": false,
+      "exchangeSelectionCanSelectAnything": null,
+      "nativeLevelUpComplete": true,
+      "classLevelAfter": 1,
+      "ranks": {}
+     },
+     {
+      "level": 2,
+      "picks": [],
+      "unselectedSelectionsBeforeCompletion": ["FighterFeatSelection"],
+      "automaticPicks": [{"selection": "FighterFeatSelection", "feature": "CombatReflexes", "param": null}],
+      "unselectedSelectionsWithChoices": [],
+      "exchangeSelectionPresent": false,
+      "exchangeSelectionCanSelectAnything": null,
+      "nativeLevelUpComplete": true,
+      "classLevelAfter": 2,
+      "ranks": {}
+     },
+     {
+      "level": 3,
+      "picks": [],
+      "unselectedSelectionsBeforeCompletion": ["BasicFeatSelection"],
+      "automaticPicks": [{"selection": "BasicFeatSelection", "feature": "SiezeTheMoment", "param": null}],
+      "unselectedSelectionsWithChoices": [],
+      "exchangeSelectionPresent": false,
+      "exchangeSelectionCanSelectAnything": null,
+      "nativeLevelUpComplete": true,
+      "classLevelAfter": 3,
+      "ranks": {}
+     },
+     {
+      "level": 4,
+      "picks": [],
+      "unselectedSelectionsBeforeCompletion": ["FighterFeatSelection"],
+      "automaticPicks": [{"selection": "FighterFeatSelection", "feature": "ShieldBashFeature", "param": null}],
+      "unselectedSelectionsWithChoices": [],
+      "exchangeSelectionPresent": false,
+      "exchangeSelectionCanSelectAnything": null,
+      "nativeLevelUpComplete": true,
+      "classLevelAfter": 4,
+      "ranks": {}
+     }
+    ],
+    "offersAt5": {"classAccepted": true, "new": null, "newSelections": 0, "raise": null, "raiseSelections": 0}
+   },
+   "text": {
+    "name": "Weapon Training (Firearms)",
+    "description": "You gain your weapon training bonus on attack and damage rolls with pistols, muskets and blunderbusses. This training grants no proficiency. Firing still requires class grit or Alchemical Ordnance.",
+    "icon": true
+   },
+   "with and without the training": [
+    {"with": {"KMG_EarlyPistol_Item": "32/4 rank 4", "StandardLightCrossbow": "29/1 rank 1"}, "without": {"KMG_EarlyPistol_Item": "28/0 rank 0", "StandardLightCrossbow": "29/1 rank 1"}},
+    {"with": {"KMG_EarlyPistol_Item": "31/3 rank 3", "StandardLightCrossbow": "30/2 rank 2"}, "without": {"KMG_EarlyPistol_Item": "28/0 rank 0", "StandardLightCrossbow": "30/2 rank 2"}}
+   ]
+  }
+ },
+ "B03 bonuses": {
+  "covered weapons": [
+   "KMG_EarlyPistol_Item",
+   "KMG_EarlyMusket_Item",
+   "KMG_EarlyBlunderbuss_Item",
+   "KMG_PistolPlus1_Item",
+   "KMG_MusketPlus1_Item",
+   "KMG_BlunderbussPlus1_Item",
+   "KMG_DuelistsRebuttal_Item",
+   "KMG_RiverKingsMeasure_Item",
+   "KMG_IrovettisOvation_Item",
+   "KMG_TheLastWord_Item",
+   "KMG_WatchAtWorldsEnd_Item",
+   "KMG_Roadwarden_Item",
+   "KMG_DeadReckoning_Item",
+   "KMG_PistolPlus2_Item",
+   "KMG_PistolPlus3_Item",
+   "KMG_PistolPlus4_Item",
+   "KMG_PistolPlus5_Item",
+   "KMG_ReliablePistolPlus1_Item",
+   "KMG_ReliablePistolPlus2_Item",
+   "KMG_ReliablePistolPlus3_Item",
+   "KMG_ReliablePistolPlus4_Item",
+   "KMG_ReliablePistolPlus5_Item",
+   "KMG_MusketPlus2_Item",
+   "KMG_MusketPlus3_Item",
+   "KMG_MusketPlus4_Item",
+   "KMG_MusketPlus5_Item",
+   "KMG_ReliableMusketPlus1_Item",
+   "KMG_ReliableMusketPlus2_Item",
+   "KMG_ReliableMusketPlus3_Item",
+   "KMG_ReliableMusketPlus4_Item",
+   "KMG_ReliableMusketPlus5_Item",
+   "KMG_BlunderbussPlus2_Item",
+   "KMG_BlunderbussPlus3_Item",
+   "KMG_BlunderbussPlus4_Item",
+   "KMG_BlunderbussPlus5_Item",
+   "KMG_ReliableBlunderbussPlus1_Item",
+   "KMG_ReliableBlunderbussPlus2_Item",
+   "KMG_ReliableBlunderbussPlus3_Item",
+   "KMG_ReliableBlunderbussPlus4_Item",
+   "KMG_ReliableBlunderbussPlus5_Item"
+  ],
+  "weapons checked": 2172,
+  "firearms/crossbows ranks": {
+   "0/0": {
+    "KMG_EarlyPistol_Item": "14/0 rank 0",
+    "KMG_EarlyMusket_Item": "14/0 rank 0",
+    "KMG_EarlyBlunderbuss_Item": "14/0 rank 0",
+    "StandardLightCrossbow": "14/0 rank 0",
+    "StandardHeavyCrossbow": "14/0 rank 0",
+    "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+   },
+   "0/1": {
+    "KMG_EarlyPistol_Item": "14/0 rank 0",
+    "KMG_EarlyMusket_Item": "14/0 rank 0",
+    "KMG_EarlyBlunderbuss_Item": "14/0 rank 0",
+    "StandardLightCrossbow": "15/1 rank 1",
+    "StandardHeavyCrossbow": "15/1 rank 1",
+    "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+   },
+   "1/0": {
+    "KMG_EarlyPistol_Item": "15/1 rank 1",
+    "KMG_EarlyMusket_Item": "15/1 rank 1",
+    "KMG_EarlyBlunderbuss_Item": "15/1 rank 1",
+    "StandardLightCrossbow": "14/0 rank 0",
+    "StandardHeavyCrossbow": "14/0 rank 0",
+    "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+   },
+   "1/1": {
+    "KMG_EarlyPistol_Item": "15/1 rank 1",
+    "KMG_EarlyMusket_Item": "15/1 rank 1",
+    "KMG_EarlyBlunderbuss_Item": "15/1 rank 1",
+    "StandardLightCrossbow": "15/1 rank 1",
+    "StandardHeavyCrossbow": "15/1 rank 1",
+    "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+   },
+   "1/3": {
+    "KMG_EarlyPistol_Item": "15/1 rank 1",
+    "KMG_EarlyMusket_Item": "15/1 rank 1",
+    "KMG_EarlyBlunderbuss_Item": "15/1 rank 1",
+    "StandardLightCrossbow": "17/3 rank 3",
+    "StandardHeavyCrossbow": "17/3 rank 3",
+    "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+   },
+   "3/1": {
+    "KMG_EarlyPistol_Item": "17/3 rank 3",
+    "KMG_EarlyMusket_Item": "17/3 rank 3",
+    "KMG_EarlyBlunderbuss_Item": "17/3 rank 3",
+    "StandardLightCrossbow": "15/1 rank 1",
+    "StandardHeavyCrossbow": "15/1 rank 1",
+    "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+   },
+   "4/0": {
+    "KMG_EarlyPistol_Item": "18/4 rank 4",
+    "KMG_EarlyMusket_Item": "18/4 rank 4",
+    "KMG_EarlyBlunderbuss_Item": "18/4 rank 4",
+    "StandardLightCrossbow": "14/0 rank 0",
+    "StandardHeavyCrossbow": "14/0 rank 0",
+    "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+   }
+  },
+  "Test Musket": {
+   "0/0": {"test": "14/0 rank 0", "production": "14/0 rank 0", "battered": "14/0 rank 0"},
+   "3/0": {"test": "14/0 rank 0", "production": "17/3 rank 3", "battered": "17/3 rank 3"},
+   "0/3": {"test": "14/0 rank 0", "production": "14/0 rank 0", "battered": "14/0 rank 0"},
+   "3/3": {"test": "14/0 rank 0", "production": "17/3 rank 3", "battered": "17/3 rank 3"}
+  },
+  "Gun Training": {
+   "gunTraining": {
+    "KMG_EarlyPistol_Item": "14/4 rank 0",
+    "KMG_EarlyMusket_Item": "14/0 rank 0",
+    "KMG_EarlyBlunderbuss_Item": "14/0 rank 0",
+    "StandardLightCrossbow": "14/0 rank 0",
+    "StandardHeavyCrossbow": "14/0 rank 0",
+    "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+   },
+   "both": {
+    "KMG_EarlyPistol_Item": "15/5 rank 1",
+    "KMG_EarlyMusket_Item": "15/1 rank 1",
+    "KMG_EarlyBlunderbuss_Item": "15/1 rank 1",
+    "StandardLightCrossbow": "14/0 rank 0",
+    "StandardHeavyCrossbow": "14/0 rank 0",
+    "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+   }
+  },
+  "gun swung as a club": {"club": "KMG_PistolWhip_TwoHanded_Item", "plain": "12/3 rank 0", "trained": "12/3 rank 0", "trained+twoHanded": "13/4 rank 0", "twoHanded": "13/4 rank 0"}
+ },
+ "B04, B10 gloves and cancelling": {
+  "cancelled choice": {"firearms": {"previewTrainings": {"KMG_WeaponTrainingFirearms": 1}, "cancelled": true, "classLevelAfter": 4}, "crossbows": {"previewTrainings": {"WeaponTrainingCrossbows": 1}, "cancelled": true, "classLevelAfter": 4}},
+  "stages": {
+   "level 4, gloves worn": {
+    "gain over the Bows Fighter": {"firearms": "0/0", "crossbows": "0/0"},
+    "ranks": {"firearms": {}, "crossbows": {}},
+    "numbers": {"firearms": {"pistol": "13/0 rank 0", "crossbow": "13/0 rank 0"}, "crossbows": {"pistol": "13/0 rank 0", "crossbow": "13/0 rank 0"}, "bows": {"pistol": "13/0 rank 0", "crossbow": "13/0 rank 0"}}
+   },
+   "choice previewed and cancelled": {
+    "gain over the Bows Fighter": {"firearms": "0/0", "crossbows": "0/0"},
+    "ranks": {"firearms": {}, "crossbows": {}},
+    "numbers": {"firearms": {"pistol": "13/0 rank 0", "crossbow": "13/0 rank 0"}, "crossbows": {"pistol": "13/0 rank 0", "crossbow": "13/0 rank 0"}, "bows": {"pistol": "13/0 rank 0", "crossbow": "13/0 rank 0"}}
+   },
+   "level 5 taken with the gloves worn": {
+    "gain over the Bows Fighter": {"firearms": "1/1", "crossbows": "1/1"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 1}, "crossbows": {"WeaponTrainingCrossbows": 1}},
+    "numbers": {"firearms": {"pistol": "15/1 rank 1", "crossbow": "14/0 rank 0"}, "crossbows": {"pistol": "14/0 rank 0", "crossbow": "15/1 rank 1"}, "bows": {"pistol": "14/0 rank 0", "crossbow": "14/0 rank 0"}}
+   },
+   "gloves taken off": {
+    "gain over the Bows Fighter": {"firearms": "1/1", "crossbows": "1/1"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 1}, "crossbows": {"WeaponTrainingCrossbows": 1}},
+    "numbers": {"firearms": {"pistol": "15/1 rank 1", "crossbow": "14/0 rank 0"}, "crossbows": {"pistol": "14/0 rank 0", "crossbow": "15/1 rank 1"}, "bows": {"pistol": "14/0 rank 0", "crossbow": "14/0 rank 0"}}
+   },
+   "gloves put on again": {
+    "gain over the Bows Fighter": {"firearms": "3/3", "crossbows": "3/3"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 3}, "crossbows": {"WeaponTrainingCrossbows": 3}},
+    "numbers": {"firearms": {"pistol": "17/3 rank 3", "crossbow": "14/0 rank 0"}, "crossbows": {"pistol": "14/0 rank 0", "crossbow": "17/3 rank 3"}, "bows": {"pistol": "14/0 rank 0", "crossbow": "14/0 rank 0"}}
+   },
+   "gloves taken off again": {
+    "gain over the Bows Fighter": {"firearms": "1/1", "crossbows": "1/1"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 1}, "crossbows": {"WeaponTrainingCrossbows": 1}},
+    "numbers": {"firearms": {"pistol": "15/1 rank 1", "crossbow": "14/0 rank 0"}, "crossbows": {"pistol": "14/0 rank 0", "crossbow": "15/1 rank 1"}, "bows": {"pistol": "14/0 rank 0", "crossbow": "14/0 rank 0"}}
+   },
+   "level 9 raised with the gloves worn": {
+    "gain over the Bows Fighter": {"firearms": "4/4", "crossbows": "4/4"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 4, "WeaponTrainingAxes": 1}, "crossbows": {"WeaponTrainingCrossbows": 4, "WeaponTrainingAxes": 1}},
+    "numbers": {"firearms": {"pistol": "23/4 rank 4", "crossbow": "19/0 rank 0"}, "crossbows": {"pistol": "19/0 rank 0", "crossbow": "23/4 rank 4"}, "bows": {"pistol": "19/0 rank 0", "crossbow": "19/0 rank 0"}}
+   },
+   "level 9, gloves taken off": {
+    "gain over the Bows Fighter": {"firearms": "2/2", "crossbows": "2/2"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingAxes": 1}, "crossbows": {"WeaponTrainingCrossbows": 2, "WeaponTrainingAxes": 1}},
+    "numbers": {"firearms": {"pistol": "21/2 rank 2", "crossbow": "19/0 rank 0"}, "crossbows": {"pistol": "19/0 rank 0", "crossbow": "21/2 rank 2"}, "bows": {"pistol": "19/0 rank 0", "crossbow": "19/0 rank 0"}}
+   },
+   "level 9, gloves put on again": {
+    "gain over the Bows Fighter": {"firearms": "4/4", "crossbows": "4/4"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 4, "WeaponTrainingAxes": 3}, "crossbows": {"WeaponTrainingCrossbows": 4, "WeaponTrainingAxes": 3}},
+    "numbers": {"firearms": {"pistol": "23/4 rank 4", "crossbow": "19/0 rank 0"}, "crossbows": {"pistol": "19/0 rank 0", "crossbow": "23/4 rank 4"}, "bows": {"pistol": "19/0 rank 0", "crossbow": "19/0 rank 0"}}
+   }
+  }
+ },
+ "B05, B06, B07 attacks": {
+  "characters": {
+   "trained": {"pureFighterMayFire": false, "pureFighterProficient": false, "mayFire": true, "ranks": {"KMG_WeaponTrainingFirearms": 1}, "dexterity": 30, "dexterityBonus": 10},
+   "control": {"pureFighterMayFire": false, "pureFighterProficient": false, "mayFire": true, "ranks": {"WeaponTrainingBows": 1}, "dexterity": 30, "dexterityBonus": 10}
+  },
+  "sheet": {
+   "trained": {"KMG_EarlyPistol_Item": "21/11 rank 1", "KMG_EarlyMusket_Item": "21/1 rank 1", "KMG_EarlyBlunderbuss_Item": "21/1 rank 1", "StandardLightCrossbow": "20/0 rank 0"},
+   "control": {"KMG_EarlyPistol_Item": "20/10 rank 0", "KMG_EarlyMusket_Item": "20/0 rank 0", "KMG_EarlyBlunderbuss_Item": "20/0 rank 0", "StandardLightCrossbow": "20/0 rank 0"}
+  },
+  "shots": {
+   "pistol natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 11}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 10}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "pistol natural 20": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": true,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 11}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": true,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 10}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "musket natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyMusket_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d12", "flat": 1}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyMusket_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d12", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "musket natural 20": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyMusket_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": true,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d12", "flat": 1}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyMusket_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": true,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d12", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "blunderbuss natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "blunderbuss natural 20": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": true,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": true,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "named pistol natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_DuelistsRebuttal_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 84,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 13}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_DuelistsRebuttal_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 83,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 12}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "musket +1 natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_MusketPlus1_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 83,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d12", "flat": 2}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_MusketPlus1_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d12", "flat": 1}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "battered pistol natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 11}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 10}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "flaming pistol natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 11}, {"type": "EnergyDamage:Fire", "dice": "1d6", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 10}, {"type": "EnergyDamage:Fire", "dice": "1d6", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "light crossbow natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "StandardLightCrossbow",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "StandardLightCrossbow",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "light crossbow natural 20": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "StandardLightCrossbow",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": true,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "StandardLightCrossbow",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": true,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   }
+  },
+  "misfire on 1": {
+   "trained": {
+    "attacks": [
+     {
+      "weapon": "KMG_EarlyMusket_Item",
+      "hand": "primary",
+      "target": "id A",
+      "natural": 1,
+      "attack bonus": 82,
+      "hit": false,
+      "critical": false,
+      "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "weapon damage": []
+     }
+    ],
+    "command": {"acted": true, "finished": true, "result": "Success"},
+    "weapon": {"blueprint": "KMG_EarlyMusket_Item", "loadedRounds": 0, "loadedAmmunition": null, "condition": "Broken"}
+   },
+   "control": {
+    "attacks": [{"weapon": "KMG_EarlyMusket_Item", "hand": "primary", "target": "id A", "natural": 1, "attack bonus": 81, "hit": false, "critical": false, "training in attack": [], "training in damage": [], "weapon damage": []}],
+    "command": {"acted": true, "finished": true, "result": "Success"},
+    "weapon": {"blueprint": "KMG_EarlyMusket_Item", "loadedRounds": 0, "loadedAmmunition": null, "condition": "Broken"}
+   }
+  },
+  "two pistols": {
+   "verdict": "ok",
+   "trained": {
+    "attacks": [
+     {
+      "weapon": "KMG_EarlyPistol_Item",
+      "hand": "primary",
+      "target": "id A",
+      "natural": 20,
+      "attack bonus": 76,
+      "hit": true,
+      "critical": true,
+      "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 11}]]
+     },
+     {
+      "weapon": "KMG_EarlyPistol_Item",
+      "hand": "secondary",
+      "target": "id A",
+      "natural": 10,
+      "attack bonus": 72,
+      "hit": true,
+      "critical": false,
+      "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 11}]]
+     }
+    ],
+    "command": {"acted": true, "finished": true, "result": "Success"}
+   },
+   "control": {
+    "attacks": [
+     {
+      "weapon": "KMG_EarlyPistol_Item",
+      "hand": "primary",
+      "target": "id A",
+      "natural": 18,
+      "attack bonus": 75,
+      "hit": true,
+      "critical": false,
+      "training in attack": [],
+      "training in damage": [],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 10}]]
+     },
+     {
+      "weapon": "KMG_EarlyPistol_Item",
+      "hand": "secondary",
+      "target": "id A",
+      "natural": 9,
+      "attack bonus": 71,
+      "hit": true,
+      "critical": false,
+      "training in attack": [],
+      "training in damage": [],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 10}]]
+     }
+    ],
+    "command": {"acted": true, "finished": true, "result": "Success"}
+   },
+   "volleys": {"trained": 1, "control": 1}
+  },
+  "cone": {
+   "verdict": "ok",
+   "trained": {
+    "attacks": [
+     {
+      "weapon": "KMG_EarlyBlunderbuss_Item",
+      "hand": "primary",
+      "target": "id B",
+      "natural": 15,
+      "attack bonus": 80,
+      "hit": true,
+      "critical": false,
+      "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+     },
+     {
+      "weapon": "KMG_EarlyBlunderbuss_Item",
+      "hand": "primary",
+      "target": "id C",
+      "natural": 15,
+      "attack bonus": 80,
+      "hit": true,
+      "critical": false,
+      "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+     }
+    ],
+    "error": null
+   },
+   "control": {
+    "attacks": [
+     {
+      "weapon": "KMG_EarlyBlunderbuss_Item",
+      "hand": "primary",
+      "target": "id B",
+      "natural": 15,
+      "attack bonus": 79,
+      "hit": true,
+      "critical": false,
+      "training in attack": [],
+      "training in damage": [],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+     },
+     {
+      "weapon": "KMG_EarlyBlunderbuss_Item",
+      "hand": "primary",
+      "target": "id C",
+      "natural": 15,
+      "attack bonus": 79,
+      "hit": true,
+      "critical": false,
+      "training in attack": [],
+      "training in damage": [],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+     }
+    ],
+    "error": null
+   }
+  },
+  "Gun Chemists": {
+   "trained": {"pureFighterMayFire": false, "pureFighterProficient": false, "mayFire": true, "ranks": {"KMG_WeaponTrainingFirearms": 1}, "dexterity": 30, "dexterityBonus": 10},
+   "control": {"pureFighterMayFire": false, "pureFighterProficient": false, "mayFire": true, "ranks": {"WeaponTrainingBows": 1}, "dexterity": 30, "dexterityBonus": 10}
+  },
+  "ordnance": {
+   "infused": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id D",
+       "natural": 15,
+       "attack bonus": 80,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+      }
+     ],
+     "other damage": [{"target": "id D", "packets": [{"type": "EnergyDamage:Fire", "dice": "2d6", "flat": 4}]}],
+     "command": {"acted": true, "finished": true, "result": "Success"},
+     "ordnanceBefore": 7,
+     "ordnanceAfter": 7,
+     "maximum": 8,
+     "mayFire": true,
+     "roundsAfter": 0
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id D",
+       "natural": 15,
+       "attack bonus": 79,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "other damage": [{"target": "id D", "packets": [{"type": "EnergyDamage:Fire", "dice": "2d6", "flat": 4}]}],
+     "command": {"acted": true, "finished": true, "result": "Success"},
+     "ordnanceBefore": 7,
+     "ordnanceAfter": 7,
+     "maximum": 8,
+     "mayFire": true,
+     "roundsAfter": 0
+    }
+   },
+   "infused flaming": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id D",
+       "natural": 15,
+       "attack bonus": 80,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}, {"type": "EnergyDamage:Fire", "dice": "1d6", "flat": 0}]]
+      }
+     ],
+     "other damage": [{"target": "id D", "packets": [{"type": "EnergyDamage:Fire", "dice": "2d6", "flat": 4}]}],
+     "command": {"acted": true, "finished": true, "result": "Success"},
+     "ordnanceBefore": 7,
+     "ordnanceAfter": 7,
+     "maximum": 8,
+     "mayFire": true,
+     "roundsAfter": 0
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id D",
+       "natural": 15,
+       "attack bonus": 79,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}, {"type": "EnergyDamage:Fire", "dice": "1d6", "flat": 0}]]
+      }
+     ],
+     "other damage": [{"target": "id D", "packets": [{"type": "EnergyDamage:Fire", "dice": "2d6", "flat": 4}]}],
+     "command": {"acted": true, "finished": true, "result": "Success"},
+     "ordnanceBefore": 7,
+     "ordnanceAfter": 7,
+     "maximum": 8,
+     "mayFire": true,
+     "roundsAfter": 0
+    }
+   },
+   "ordinary at zero ordnance": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id D",
+       "natural": 15,
+       "attack bonus": 80,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"},
+     "ordnanceBefore": 0,
+     "ordnanceAfter": 0,
+     "maximum": 8,
+     "mayFire": true,
+     "roundsAfter": 0
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id D",
+       "natural": 15,
+       "attack bonus": 79,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"},
+     "ordnanceBefore": 0,
+     "ordnanceAfter": 0,
+     "maximum": 8,
+     "mayFire": true,
+     "roundsAfter": 0
+    }
+   },
+   "infused scatter": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id E",
+       "natural": 15,
+       "attack bonus": 78,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+      },
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id F",
+       "natural": 15,
+       "attack bonus": 78,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+      }
+     ],
+     "other damage": [{"target": "id E", "packets": [{"type": "EnergyDamage:Fire", "dice": "0d6", "flat": 6}]}, {"target": "id F", "packets": [{"type": "EnergyDamage:Fire", "dice": "0d6", "flat": 6}]}],
+     "error": null
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id E",
+       "natural": 15,
+       "attack bonus": 77,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      },
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id F",
+       "natural": 15,
+       "attack bonus": 77,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "other damage": [{"target": "id E", "packets": [{"type": "EnergyDamage:Fire", "dice": "0d6", "flat": 6}]}, {"target": "id F", "packets": [{"type": "EnergyDamage:Fire", "dice": "0d6", "flat": 6}]}],
+     "error": null
+    }
+   }
+  },
+  "comparison refuses a moved bonus": {"moved": "id D|primary|0: weapon packet 0 {\"type\":\"PhysicalDamage\",\"dice\":\"1d8\",\"flat\":0} -> {\"type\":\"PhysicalDamage\",\"dice\":\"1d8\",\"flat\":0}", "alsoOnOrdnance": "another damage event changed"}
+ },
+ "B08 Call of the Wild": {
+  "selection lists, released 0.0.221 and this branch": {
+   "new group list": {
+    "before": [
+     "ArmedBravery",
+     "CombatManeuverDefense",
+     "EffortlessDualWielding",
+     "FightersReflexes",
+     "FightersTactics",
+     "TrainedInitiative",
+     "WeaponTrainingAxes",
+     "WeaponTrainingBows",
+     "WeaponTrainingClose",
+     "WeaponTrainingCrossbows",
+     "WeaponTrainingDouble",
+     "WeaponTrainingHammers",
+     "WeaponTrainingHeavyBlades",
+     "WeaponTrainingLightBlades",
+     "WeaponTrainingNatural",
+     "WeaponTrainingPolearms",
+     "WeaponTrainingSpears",
+     "WeaponTrainingMonk",
+     "WeaponTrainingThrown",
+     "VersatileWeaponTraining",
+     "DazzlingIntimidationAdvancedWeaponTrainingFeature",
+     "DefensiveWeaponTrainingAdvancedWeaponTrainingFeature",
+     "FightersFinesseAdvancedWeaponTrainingFeature",
+     "FocusedWeaponAdvancedWeaponTrainingFeatureSelection",
+     "TrainedGraceeAdvancedWeaponTrainingFeature",
+     "TrainedThrowAdvancedWeaponTrainingFeature",
+     "WarriorSpiritEnchancementFeatureSelection"
+    ],
+    "after without Firearms equals before": true,
+    "Firearms once": true
+   },
+   "raise list": {
+    "before": [
+     "WeaponTrainingAxes",
+     "WeaponTrainingBows",
+     "WeaponTrainingClose",
+     "WeaponTrainingCrossbows",
+     "WeaponTrainingDouble",
+     "WeaponTrainingHammers",
+     "WeaponTrainingHeavyBlades",
+     "WeaponTrainingLightBlades",
+     "WeaponTrainingNatural",
+     "WeaponTrainingPolearms",
+     "WeaponTrainingSpears",
+     "WeaponTrainingMonk",
+     "WeaponTrainingThrown"
+    ],
+    "after without Firearms equals before": true,
+    "Firearms once": true
+   }
+  },
+  "advanced training at 9, released 0.0.221, Crossbows only": {
+   "crossbowsFirst": {
+    "choices": {
+     "VersatileWeaponTraining": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "DazzlingIntimidationAdvancedWeaponTrainingFeature": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "DefensiveWeaponTrainingAdvancedWeaponTrainingFeature": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "FightersFinesseAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeature": false, "1:PrerequisiteFeaturesFromList": true}},
+     "FocusedWeaponAdvancedWeaponTrainingFeatureSelection": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "TrainedGraceeAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeature": false, "1:PrerequisiteFeaturesFromList": true}},
+     "TrainedThrowAdvancedWeaponTrainingFeature": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "WarriorSpiritEnchancementFeatureSelection": {"open": true, "requirements": {"0:PrerequisiteNoFeature": true, "1:PrerequisiteFeaturesFromList": true}}
+    },
+    "feats": {
+     "AdvancedWeaponTrainingExtra1FeatureSelection": {"open": true, "requirements": {"0:PrerequisiteClassLevel": true, "1:PrerequisiteFeaturesFromList": true, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra2FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": true, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra3FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": true, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra4FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": true, "2:PrerequisiteNoFeature": true}}
+    },
+    "focusedWeaponCount": 77,
+    "focusedWeapon": ["HeavyCrossbowFocusedWeaponAdvancedWeaponTrainingFeatureSelection", "LightCrossbowFocusedWeaponAdvancedWeaponTrainingFeatureSelection"]
+   }
+  },
+  "advanced training at 9, this branch": {
+   "crossbowsFirst": {
+    "choices": {
+     "VersatileWeaponTraining": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "DazzlingIntimidationAdvancedWeaponTrainingFeature": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "DefensiveWeaponTrainingAdvancedWeaponTrainingFeature": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "FightersFinesseAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeature": false, "1:PrerequisiteFeaturesFromList": true}},
+     "FocusedWeaponAdvancedWeaponTrainingFeatureSelection": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "TrainedGraceeAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeature": false, "1:PrerequisiteFeaturesFromList": true}},
+     "TrainedThrowAdvancedWeaponTrainingFeature": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "WarriorSpiritEnchancementFeatureSelection": {"open": true, "requirements": {"0:PrerequisiteNoFeature": true, "1:PrerequisiteFeaturesFromList": true}}
+    },
+    "feats": {
+     "AdvancedWeaponTrainingExtra1FeatureSelection": {"open": true, "requirements": {"0:PrerequisiteClassLevel": true, "1:PrerequisiteFeaturesFromList": true, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra2FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": true, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra3FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": true, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra4FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": true, "2:PrerequisiteNoFeature": true}}
+    },
+    "focusedWeaponCount": 77,
+    "focusedWeapon": ["HeavyCrossbowFocusedWeaponAdvancedWeaponTrainingFeatureSelection", "LightCrossbowFocusedWeaponAdvancedWeaponTrainingFeatureSelection"]
+   },
+   "firearmsFirst": {
+    "choices": {
+     "VersatileWeaponTraining": {"open": false, "requirements": {"0:PrerequisiteFeaturesFromList": false}},
+     "DazzlingIntimidationAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeaturesFromList": false}},
+     "DefensiveWeaponTrainingAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeaturesFromList": false}},
+     "FightersFinesseAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeature": false, "1:PrerequisiteFeaturesFromList": false}},
+     "FocusedWeaponAdvancedWeaponTrainingFeatureSelection": {"open": false, "requirements": {"0:PrerequisiteFeaturesFromList": false}},
+     "TrainedGraceeAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeature": false, "1:PrerequisiteFeaturesFromList": false}},
+     "TrainedThrowAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeaturesFromList": false}},
+     "WarriorSpiritEnchancementFeatureSelection": {"open": false, "requirements": {"0:PrerequisiteNoFeature": true, "1:PrerequisiteFeaturesFromList": false}}
+    },
+    "feats": {
+     "AdvancedWeaponTrainingExtra1FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": true, "1:PrerequisiteFeaturesFromList": false, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra2FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": false, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra3FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": false, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra4FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": false, "2:PrerequisiteNoFeature": true}}
+    },
+    "focusedWeaponCount": 77,
+    "focusedWeapon": []
+   }
+  },
+  "ranks by level": {"native": "00001111222233334", "first": "00001111222233334", "late": "00000000111122223"},
+  "bonuses equal those without it": true,
+  "gloves equal": true,
+  "gun swung as a club": {"club": "KMG_PistolWhip_TwoHanded_Item", "plain": "12/3 rank 0", "trained": "12/3 rank 0", "trained+twoHanded": "13/4 rank 1", "twoHanded": "13/4 rank 1"},
+  "attack verdicts": {
+   "pistol natural 15": "ok",
+   "pistol natural 20": "ok",
+   "musket natural 15": "ok",
+   "musket natural 20": "ok",
+   "blunderbuss natural 15": "ok",
+   "blunderbuss natural 20": "ok",
+   "named pistol natural 15": "ok",
+   "musket +1 natural 15": "ok",
+   "battered pistol natural 15": "ok",
+   "flaming pistol natural 15": "ok",
+   "light crossbow natural 15": "ok",
+   "light crossbow natural 20": "ok",
+   "infused": "ok",
+   "infused flaming": "ok",
+   "ordinary at zero ordnance": "ok",
+   "infused scatter": "ok"
+  },
+  "two pistols and cone": ["ok", "ok"]
+ },
+ "B09 Weapon Focus per kind": {
+  "without Weapon Focus Plus": {
+   "Weapon Focus Plus": "absent",
+   "Weapon Focus in": {
+    "LightCrossbow": {"KMG_EarlyPistol_Item": "14/0 rank 0", "KMG_EarlyMusket_Item": "14/0 rank 0", "KMG_EarlyBlunderbuss_Item": "14/0 rank 0", "StandardLightCrossbow": "15/0 rank 0", "StandardHeavyCrossbow": "14/0 rank 0"},
+    "HeavyCrossbow": {"KMG_EarlyPistol_Item": "14/0 rank 0", "KMG_EarlyMusket_Item": "14/0 rank 0", "KMG_EarlyBlunderbuss_Item": "14/0 rank 0", "StandardLightCrossbow": "14/0 rank 0", "StandardHeavyCrossbow": "15/0 rank 0"},
+    "pistol": {"KMG_EarlyPistol_Item": "15/0 rank 0", "KMG_EarlyMusket_Item": "14/0 rank 0", "KMG_EarlyBlunderbuss_Item": "14/0 rank 0", "StandardLightCrossbow": "14/0 rank 0", "StandardHeavyCrossbow": "14/0 rank 0"}
+   }
+  },
+  "with Weapon Focus Plus": {
+   "Weapon Focus Plus": "ready",
+   "Weapon Focus in": {
+    "LightCrossbow": {"KMG_EarlyPistol_Item": "14/0 rank 0", "KMG_EarlyMusket_Item": "14/0 rank 0", "KMG_EarlyBlunderbuss_Item": "14/0 rank 0", "StandardLightCrossbow": "15/0 rank 0", "StandardHeavyCrossbow": "15/0 rank 0"},
+    "HeavyCrossbow": {"KMG_EarlyPistol_Item": "14/0 rank 0", "KMG_EarlyMusket_Item": "14/0 rank 0", "KMG_EarlyBlunderbuss_Item": "14/0 rank 0", "StandardLightCrossbow": "15/0 rank 0", "StandardHeavyCrossbow": "15/0 rank 0"},
+    "pistol": {"KMG_EarlyPistol_Item": "15/0 rank 0", "KMG_EarlyMusket_Item": "14/0 rank 0", "KMG_EarlyBlunderbuss_Item": "14/0 rank 0", "StandardLightCrossbow": "14/0 rank 0", "StandardHeavyCrossbow": "14/0 rank 0"}
+   }
+  },
+  "Snap Shot": {
+   "prerequisites": {
+    "snap_shot-complete": {"without-nothing": true, "without-pointBlankShot": false, "without-rapidShot": false, "without-weaponFocus": false, "without-attackBonus": false, "without-dexterity": false},
+    "improved_snap_shot-complete": {"without-nothing": true, "without-pointBlankShot": false, "without-rapidShot": false, "without-weaponFocus": false, "without-attackBonus": false, "without-dexterity": false, "without-snapShot": false},
+    "snap_shot-Pistol": true,
+    "improved_snap_shot-Pistol": true,
+    "snap_shot-Musket": true,
+    "improved_snap_shot-Musket": true,
+    "snap_shot-Blunderbuss": true,
+    "improved_snap_shot-Blunderbuss": true,
+    "snap_shot-Longbow": true,
+    "improved_snap_shot-Longbow": true,
+    "snap_shot-Longsword": false,
+    "improved_snap_shot-Longsword": false
+   },
+   "greaterSnapShotAdds": {"pistol": 2.0, "crossbow": 2.0, "bow": 2.0, "pistolAttack": 0, "bowAttack": 0}
+  }
+ },
+ "B10 saves": {
+  "saved": {
+   "KMG Firearms Fighter": {
+    "choices": [
+     {"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf"], "selected": true, "complete": true, "ranks": {"KMG_WeaponTrainingFirearms": 1}},
+     {
+      "level": 9,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > e0401ecade57d4144978dbd714c4069f", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingBows": 1}
+     }
+    ],
+    "state": {"ranks": {"KMG_WeaponTrainingFirearms": 4, "WeaponTrainingBows": 3}, "part": 2, "gloves": "GlovesOfDuelingNormalItem"},
+    "bonuses": {"KMG_EarlyPistol_Item": "23/4 rank 4", "StandardLightCrossbow": "19/0 rank 0"}
+   },
+   "KMG Crossbow Fighter": {
+    "choices": [
+     {"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5"], "selected": true, "complete": true, "ranks": {"WeaponTrainingCrossbows": 1}},
+     {
+      "level": 9,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > e0401ecade57d4144978dbd714c4069f", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}
+     }
+    ],
+    "state": {"ranks": {"WeaponTrainingCrossbows": 4, "WeaponTrainingBows": 3}, "part": 2, "gloves": "GlovesOfDuelingNormalItem"},
+    "bonuses": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "23/4 rank 4"}
+   },
+   "firearms": {
+    "committed": true,
+    "sameCharacter": true,
+    "choices": [{"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf"], "selected": true, "complete": true, "ranks": {"KMG_WeaponTrainingFirearms": 1}}]
+   },
+   "firearmsReset": {"ranks": {}, "part": 0, "gloves": null},
+   "firearmsState": {"ranks": {"KMG_WeaponTrainingFirearms": 1}, "part": 1, "gloves": null},
+   "crossbows": {
+    "committed": true,
+    "sameCharacter": true,
+    "choices": [{"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5"], "selected": true, "complete": true, "ranks": {"WeaponTrainingCrossbows": 1}}]
+   },
+   "crossbowsReset": {"ranks": {}, "part": 0, "gloves": null},
+   "crossbowsState": {"ranks": {"WeaponTrainingCrossbows": 1}, "part": 1, "gloves": null},
+   "firearmsAgain": {
+    "committed": true,
+    "sameCharacter": true,
+    "choices": [{"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf"], "selected": true, "complete": true, "ranks": {"KMG_WeaponTrainingFirearms": 1}}]
+   },
+   "firearmsAgainReset": {"ranks": {}, "part": 0, "gloves": null},
+   "firearmsAgainState": {"ranks": {"KMG_WeaponTrainingFirearms": 1}, "part": 1, "gloves": null}
+  },
+  "loaded": {
+   "status": "offered",
+   "selections": 2,
+   "main": {"ranks": {"KMG_WeaponTrainingFirearms": 1}, "part": 1, "gloves": null},
+   "KMG Firearms Fighter": {
+    "loaded": {"ranks": {"KMG_WeaponTrainingFirearms": 4, "WeaponTrainingBows": 3}, "part": 2, "gloves": "GlovesOfDuelingNormalItem"},
+    "bonuses": {"KMG_EarlyPistol_Item": "23/4 rank 4", "StandardLightCrossbow": "19/0 rank 0"},
+    "glovesOff": {"ranks": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingBows": 1}, "part": 2, "gloves": null},
+    "glovesOffBonuses": {"KMG_EarlyPistol_Item": "21/2 rank 2", "StandardLightCrossbow": "19/0 rank 0"},
+    "choices": [
+     {
+      "level": 13,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"KMG_WeaponTrainingFirearms": 3, "WeaponTrainingBows": 1, "WeaponTrainingCrossbows": 1}
+     }
+    ]
+   },
+   "KMG Crossbow Fighter": {
+    "loaded": {"ranks": {"WeaponTrainingCrossbows": 4, "WeaponTrainingBows": 3}, "part": 2, "gloves": "GlovesOfDuelingNormalItem"},
+    "bonuses": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "23/4 rank 4"},
+    "glovesOff": {"ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}, "part": 2, "gloves": null},
+    "glovesOffBonuses": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "21/2 rank 2"},
+    "choices": [
+     {
+      "level": 13,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 3, "WeaponTrainingBows": 1, "KMG_WeaponTrainingFirearms": 1}
+     }
+    ]
+   }
+  },
+  "Gunslinger module off": {
+   "status": "registered;module-off",
+   "selections": 0,
+   "main": {"ranks": {"KMG_WeaponTrainingFirearms": 1}, "part": 1, "gloves": null},
+   "KMG Firearms Fighter": {
+    "loaded": {"ranks": {"KMG_WeaponTrainingFirearms": 4, "WeaponTrainingBows": 3}, "part": 2, "gloves": "GlovesOfDuelingNormalItem"},
+    "bonuses": {"KMG_EarlyPistol_Item": "23/4 rank 4", "StandardLightCrossbow": "19/0 rank 0"},
+    "glovesOff": {"ranks": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingBows": 1}, "part": 2, "gloves": null},
+    "glovesOffBonuses": {"KMG_EarlyPistol_Item": "21/2 rank 2", "StandardLightCrossbow": "19/0 rank 0"},
+    "offersAt10": {"classAccepted": true, "new": null, "newSelections": 0, "raise": null, "raiseSelections": 0}
+   },
+   "KMG Crossbow Fighter": {
+    "loaded": {"ranks": {"WeaponTrainingCrossbows": 4, "WeaponTrainingBows": 3}, "part": 2, "gloves": "GlovesOfDuelingNormalItem"},
+    "bonuses": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "23/4 rank 4"},
+    "glovesOff": {"ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}, "part": 2, "gloves": null},
+    "glovesOffBonuses": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "21/2 rank 2"},
+    "offersAt10": {"classAccepted": true, "new": null, "newSelections": 0, "raise": null, "raiseSelections": 0}
+   }
+  },
+  "module on again": {
+   "status": "offered",
+   "selections": 2,
+   "main": {"ranks": {"KMG_WeaponTrainingFirearms": 1}, "part": 1, "gloves": null},
+   "KMG Firearms Fighter": {
+    "loaded": {"ranks": {"KMG_WeaponTrainingFirearms": 4, "WeaponTrainingBows": 3}, "part": 2, "gloves": "GlovesOfDuelingNormalItem"},
+    "bonuses": {"KMG_EarlyPistol_Item": "23/4 rank 4", "StandardLightCrossbow": "19/0 rank 0"},
+    "glovesOff": {"ranks": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingBows": 1}, "part": 2, "gloves": null},
+    "glovesOffBonuses": {"KMG_EarlyPistol_Item": "21/2 rank 2", "StandardLightCrossbow": "19/0 rank 0"},
+    "choices": [
+     {
+      "level": 13,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"KMG_WeaponTrainingFirearms": 3, "WeaponTrainingBows": 1, "WeaponTrainingCrossbows": 1}
+     }
+    ]
+   },
+   "KMG Crossbow Fighter": {
+    "loaded": {"ranks": {"WeaponTrainingCrossbows": 4, "WeaponTrainingBows": 3}, "part": 2, "gloves": "GlovesOfDuelingNormalItem"},
+    "bonuses": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "23/4 rank 4"},
+    "glovesOff": {"ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}, "part": 2, "gloves": null},
+    "glovesOffBonuses": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "21/2 rank 2"},
+    "choices": [
+     {
+      "level": 13,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 3, "WeaponTrainingBows": 1, "KMG_WeaponTrainingFirearms": 1}
+     }
+    ]
+   }
+  },
+  "saved by the released 0.0.221": {
+   "KMG Crossbow Fighter": {
+    "choices": [
+     {"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5"], "selected": true, "complete": true, "ranks": {"WeaponTrainingCrossbows": 1}},
+     {
+      "level": 9,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > e0401ecade57d4144978dbd714c4069f", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}
+     }
+    ],
+    "state": {"ranks": {"WeaponTrainingCrossbows": 4, "WeaponTrainingBows": 3}, "part": 2, "gloves": "GlovesOfDuelingNormalItem"},
+    "bonuses": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "23/4 rank 4"}
+   }
+  },
+  "loaded by this branch": {
+   "status": "offered",
+   "selections": 2,
+   "main": {"ranks": {}, "part": 0, "gloves": null},
+   "KMG Crossbow Fighter": {
+    "loaded": {"ranks": {"WeaponTrainingCrossbows": 4, "WeaponTrainingBows": 3}, "part": 2, "gloves": "GlovesOfDuelingNormalItem"},
+    "bonuses": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "23/4 rank 4"},
+    "glovesOff": {"ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}, "part": 2, "gloves": null},
+    "glovesOffBonuses": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "21/2 rank 2"},
+    "choices": [
+     {
+      "level": 13,
+      "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+      "selected": true,
+      "complete": true,
+      "ranks": {"WeaponTrainingCrossbows": 3, "WeaponTrainingBows": 1, "KMG_WeaponTrainingFirearms": 1}
+     }
+    ]
+   }
+  }
+ },
+ "B12 Bombardier's Utility Belt": {
+  "alchemist": {"before": {"AlchemistBombsResource": 8}, "worn": {"AlchemistBombsResource": 12}},
+  "gunChemist": {"before": {"KMG_GunChemist_AlchemicalOrdnance_Resource": 8}, "worn": {"KMG_GunChemist_AlchemicalOrdnance_Resource": 8}}
+ }
+}

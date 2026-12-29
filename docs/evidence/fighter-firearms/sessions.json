@@ -1,0 +1,699 @@
+[
+ {
+  "session": "20261228T184621Z-umm-0.32.4-fighter-firearms-baseline",
+  "result": "host-error",
+  "note": "the session file lacked its list of other mods; the game was not started",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "e722fdd9e8c43a8d6fe560df9c7c4dd579fe9fe4", "zipSha256": "804449a182f48b623ce90f54869a9a9f237c4b34081f391091e285ed9a2a3f85", "dllSha256": "9bdb33ce58c320e0246d282248b4d7d0ac6e174750d33ec95067dfca191a6df8"},
+  "harnessSha256": null,
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T184642Z-umm-0.32.4-fighter-firearms-core",
+  "result": "host-error",
+  "note": "the session file lacked its list of other mods; the game was not started",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "bfd158b877db05da5e065c28b6ac592033b6a867", "zipSha256": "b843cef8e4e46964c556c47d2ce8896641e5f9f47a69415ef9840e5e3a2ebdbc", "dllSha256": "9c1d0e4789f5acdb9d1824c2814c6f53cfb7d2626290df39a65891c7fd1d57c8"},
+  "harnessSha256": null,
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T184703Z-umm-0.32.4-fighter-firearms-cotw",
+  "result": "FAIL",
+  "note": "first candidate, Call of the Wild; a real fault: the choice had no icon, fixed in the product. The rank message was a test fault",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "bfd158b877db05da5e065c28b6ac592033b6a867", "zipSha256": "b843cef8e4e46964c556c47d2ce8896641e5f9f47a69415ef9840e5e3a2ebdbc", "dllSha256": "9c1d0e4789f5acdb9d1824c2814c6f53cfb7d2626290df39a65891c7fd1d57c8"},
+  "harnessSha256": "c76de69900e5777f6e1d75de5098b160d4b66249791ab171d13e3c4349a874b7",
+  "otherMods": {"CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-cotw",
+    "verdict": "FAIL",
+    "seconds": 174,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmLevels](fighterFirearmLevels): no name or icon; rank 4 does not give +4/+4; rank 3 does not give +3/+3 || kmgDeedLifecycle[fighterFirearmBonuses](fighterFirearmBonuses): 3/1: StandardLightCrossbow; 3/1: StandardHeavyCrossbow; 4/0: StandardLightCrossbow; 4/0: StandardHeavyCrossbow; gloves worn without training: KMG_EarlyPistol_Item; gloves worn without traini ... (3005 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T185026Z-umm-0.32.4-fighter-firearms-persistence",
+  "result": "host-error",
+  "note": "the session file lacked its list of other mods; the game was not started",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "bfd158b877db05da5e065c28b6ac592033b6a867", "zipSha256": "b843cef8e4e46964c556c47d2ce8896641e5f9f47a69415ef9840e5e3a2ebdbc", "dllSha256": "9c1d0e4789f5acdb9d1824c2814c6f53cfb7d2626290df39a65891c7fd1d57c8"},
+  "harnessSha256": null,
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T185051Z-umm-0.32.4-fighter-firearms-core",
+  "result": "FAIL",
+  "note": "first candidate; the same two faults",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "bfd158b877db05da5e065c28b6ac592033b6a867", "zipSha256": "b843cef8e4e46964c556c47d2ce8896641e5f9f47a69415ef9840e5e3a2ebdbc", "dllSha256": "9c1d0e4789f5acdb9d1824c2814c6f53cfb7d2626290df39a65891c7fd1d57c8"},
+  "harnessSha256": "c76de69900e5777f6e1d75de5098b160d4b66249791ab171d13e3c4349a874b7",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-core",
+    "verdict": "FAIL",
+    "seconds": 128,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmLevels](fighterFirearmLevels): no name or icon; rank 4 does not give +4/+4; rank 3 does not give +3/+3 || kmgDeedLifecycle[fighterFirearmBonuses](fighterFirearmBonuses): 3/1: StandardLightCrossbow; 3/1: StandardHeavyCrossbow; 4/0: StandardLightCrossbow; 4/0: StandardHeavyCrossbow; gloves worn without training: KMG_EarlyPistol_Item; gloves worn without traini ... (3005 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T193049Z-umm-0.32.4-fighter-firearms-core",
+  "result": "FAIL",
+  "note": "test fault: the attack test read a unit that was already gone",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "e3400fdde2379cd97721348787f15cdbb03bbccf85afba1451f5cd4a8e19cb7b",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-core",
+    "verdict": "FAIL",
+    "seconds": 98,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmAttacks](fighterFirearmAttacks): System.NullReferenceException\r\n  at (wrapper managed-to-native) UnityEngine.Object.GetName(UnityEngine.Object)\r\n  at UnityEngine.Object.get_name () [0x00001] in <bd5ffe06494e4588a068c8443cc48c47>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.IsolateAttackWitnesses (Kingmaker.EntitySystem.Entities.UnitEntityData[] keep) [ ... (697 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T193251Z-umm-0.32.4-fighter-firearms-cotw",
+  "result": "FAIL",
+  "note": "the same test fault",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "e3400fdde2379cd97721348787f15cdbb03bbccf85afba1451f5cd4a8e19cb7b",
+  "otherMods": {"CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-cotw",
+    "verdict": "FAIL",
+    "seconds": 119,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmAttacks](fighterFirearmAttacks): System.NullReferenceException\r\n  at (wrapper managed-to-native) UnityEngine.Object.GetName(UnityEngine.Object)\r\n  at UnityEngine.Object.get_name () [0x00001] in <bd5ffe06494e4588a068c8443cc48c47>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.IsolateAttackWitnesses (Kingmaker.EntitySystem.Entities.UnitEntityData[] keep) [ ... (697 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T195524Z-umm-0.32.4-fighter-firearms-core",
+  "result": "FAIL",
+  "note": "test fault: the infused shot was compared with the wrong expected value",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "f60503f817ad19c0ac5feac17a92b5e726f650f29d47f1f2cd442e0cd3f37fe8",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-core",
+    "verdict": "FAIL",
+    "seconds": 147,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmAttacks](fighterFirearmAttacks): infused shot: {\"untrained\":{\"bonus\":110,\"damage\":[\"weapon|PhysicalDamage:1d8+0\",\"other|EnergyDamage:4d6+4\"]},\"trained\":{\"bonus\":111,\"damage\":[\"weapon|PhysicalDamage:1d8+1\"]},\"ordnanceLeft\":0,\"mayFireWithoutOrdnance\":true}; System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompa ... (633 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T195818Z-umm-0.32.4-fighter-firearms-cotw",
+  "result": "FAIL",
+  "note": "the same test fault",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "f60503f817ad19c0ac5feac17a92b5e726f650f29d47f1f2cd442e0cd3f37fe8",
+  "otherMods": {"CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-cotw",
+    "verdict": "FAIL",
+    "seconds": 173,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmAttacks](fighterFirearmAttacks): infused shot: {\"untrained\":{\"bonus\":110,\"damage\":[\"weapon|PhysicalDamage:1d8+0\",\"other|EnergyDamage:4d6+4\"]},\"trained\":{\"bonus\":111,\"damage\":[\"weapon|PhysicalDamage:1d8+1\"]},\"ordnanceLeft\":0,\"mayFireWithoutOrdnance\":true}; System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompa ... (633 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T200137Z-umm-0.32.4-fighter-firearms-persistence",
+  "result": "FAIL",
+  "note": "test fault: the saved companions were looked up by a name that the game had changed",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "f60503f817ad19c0ac5feac17a92b5e726f650f29d47f1f2cd442e0cd3f37fe8",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {"label": "01-setup", "verdict": "PASS", "seconds": 80},
+   {"label": "02-check", "verdict": "FAIL", "seconds": 78, "problems": ["harness: kmgDeedLifecycle[fighterFirearmSaveCheck](fighterFirearmSaveCheck): KMG Firearms Fighter did not load"]},
+   {"label": "03-disable-gunslinger", "verdict": "PASS", "seconds": 70},
+   {"label": "04-module-off", "verdict": "FAIL", "seconds": 72, "problems": ["harness: kmgDeedLifecycle[module-off](fighterFirearmSaveCheck): KMG Firearms Fighter did not load"]},
+   {"label": "05-enable-gunslinger", "verdict": "PASS", "seconds": 66},
+   {"label": "06-module-on-again", "verdict": "FAIL", "seconds": 72, "problems": ["harness: kmgDeedLifecycle[module-on-again](fighterFirearmSaveCheck): KMG Firearms Fighter did not load"]}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T200912Z-umm-0.32.4-fighter-firearms-baseline",
+  "result": "PASS",
+  "note": "released 0.0.221 without other mods",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "e722fdd9e8c43a8d6fe560df9c7c4dd579fe9fe4", "zipSha256": "804449a182f48b623ce90f54869a9a9f237c4b34081f391091e285ed9a2a3f85", "dllSha256": "9bdb33ce58c320e0246d282248b4d7d0ac6e174750d33ec95067dfca191a6df8"},
+  "harnessSha256": "f60503f817ad19c0ac5feac17a92b5e726f650f29d47f1f2cd442e0cd3f37fe8",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-baseline", "verdict": "PASS", "seconds": 75}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T201052Z-umm-0.32.4-fighter-firearms-core",
+  "result": "FAIL",
+  "note": "test fault in the two-pistol part",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "9199c74c181e48865ff32c0996d0d8c322799a072bd5326ffd665fb7463668e7",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-core",
+    "verdict": "FAIL",
+    "seconds": 139,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmAttacks](fighterFirearmAttacks): System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<>c__DisplayClass492_1.<BuiltFullAttack>b__3 () [0x00000] in <80ff0a51e4ed489b982c4f1888c0d596>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x0002e] in <80ff0a51e4ed489b982c4f1888 ... (410 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T201328Z-umm-0.32.4-fighter-firearms-cotw",
+  "result": "FAIL",
+  "note": "the same test fault",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "9199c74c181e48865ff32c0996d0d8c322799a072bd5326ffd665fb7463668e7",
+  "otherMods": {"CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-cotw",
+    "verdict": "FAIL",
+    "seconds": 168,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmAttacks](fighterFirearmAttacks): System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<>c__DisplayClass492_1.<BuiltFullAttack>b__3 () [0x00000] in <80ff0a51e4ed489b982c4f1888c0d596>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x0002e] in <80ff0a51e4ed489b982c4f1888 ... (410 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T201633Z-umm-0.32.4-firearm-followup-regression-candidate",
+  "result": "PASS",
+  "note": "earlier repairs, second candidate",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "9199c74c181e48865ff32c0996d0d8c322799a072bd5326ffd665fb7463668e7",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "RacesUnleashed": {"version": "1.0.11", "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"},
+   "TweakOrTreat": {"version": "1.1.0", "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
+   "WeaponFocusPlus": {"version": "1.1.0", "dllSha256": "a56ad45b243bfd534dd525aa60ee3248318fb28ff30db4298aa3da3d9b5a6f99"},
+   "ArmsArmor": {"version": "1.0.10", "dllSha256": "52a213423541631c3e9e22c2677999d2d71dfe40d3daddf8be20d89748cf4637"}
+  },
+  "rebuiltFiles": [],
+  "launches": [
+   {"label": "01-ordnance-belt", "verdict": "PASS", "seconds": 204},
+   {"label": "02-spellstrike", "verdict": "PASS", "seconds": 623},
+   {"label": "03-modifiers", "verdict": "PASS", "seconds": 104},
+   {"label": "04-presentation", "verdict": "PASS", "seconds": 130}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T203432Z-umm-0.32.4-firearm-followup-reactions-candidate",
+  "result": "FAIL",
+  "note": "the single control shot with a bow rolled a natural 1",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "9199c74c181e48865ff32c0996d0d8c322799a072bd5326ffd665fb7463668e7",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "RacesUnleashed": {"version": "1.0.11", "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"},
+   "TweakOrTreat": {"version": "1.1.0", "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
+   "WeaponFocusPlus": {"version": "1.1.0", "dllSha256": "a56ad45b243bfd534dd525aa60ee3248318fb28ff30db4298aa3da3d9b5a6f99"}
+  },
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-master-snap-shot",
+    "verdict": "FAIL",
+    "seconds": 334,
+    "problems": ["harness: kmgDeedLifecycle[followUpSnapShot](followUpSnapShot): Greater Snap Shot treats a pistol differently: {\"pistol\":2.0,\"crossbow\":2.0,\"bow\":\"NaN\",\"pistolAttack\":0,\"bowAttack\":0}"]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T204031Z-umm-0.32.4-fighter-firearms-persistence",
+  "result": "PASS",
+  "note": "saves, second candidate",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "61d994680accfd8663959c63bd5d5b7c268c7fd0dbc369cd4ec6afcbe21a4989",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {"label": "01-setup", "verdict": "PASS", "seconds": 79},
+   {"label": "02-check", "verdict": "PASS", "seconds": 73},
+   {"label": "03-disable-gunslinger", "verdict": "PASS", "seconds": 67},
+   {"label": "04-module-off", "verdict": "PASS", "seconds": 73},
+   {"label": "05-enable-gunslinger", "verdict": "PASS", "seconds": 66},
+   {"label": "06-module-on-again", "verdict": "PASS", "seconds": 78}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T210205Z-umm-0.32.4-fighter-firearms-core",
+  "result": "FAIL",
+  "note": "test fault in the two-pistol part",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "fefd7b8bd7340bd1dd498440a1c353c267b8838ad1f1c4f1e6d8e5c049dae0f3",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-core",
+    "verdict": "FAIL",
+    "seconds": 217,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmAttacks](fighterFirearmAttacks): System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<>c__DisplayClass492_1.<BuiltFullAttack>b__3 () [0x00000] in <f0a9ceb30aa448adb59590cdf718ac5a>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x0002e] in <f0a9ceb30aa448adb59590cdf7 ... (410 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T210616Z-umm-0.32.4-fighter-firearms-cotw",
+  "result": "FAIL",
+  "note": "the same test fault",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "fefd7b8bd7340bd1dd498440a1c353c267b8838ad1f1c4f1e6d8e5c049dae0f3",
+  "otherMods": {"CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-cotw",
+    "verdict": "FAIL",
+    "seconds": 155,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmAttacks](fighterFirearmAttacks): System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<>c__DisplayClass492_1.<BuiltFullAttack>b__3 () [0x00000] in <f0a9ceb30aa448adb59590cdf718ac5a>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x0002e] in <f0a9ceb30aa448adb59590cdf7 ... (410 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T210910Z-umm-0.32.4-firearm-followup-reactions-candidate",
+  "result": "PASS",
+  "note": "Point-Blank Master and Snap Shot, second candidate",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "fefd7b8bd7340bd1dd498440a1c353c267b8838ad1f1c4f1e6d8e5c049dae0f3",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "RacesUnleashed": {"version": "1.0.11", "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"},
+   "TweakOrTreat": {"version": "1.1.0", "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
+   "WeaponFocusPlus": {"version": "1.1.0", "dllSha256": "a56ad45b243bfd534dd525aa60ee3248318fb28ff30db4298aa3da3d9b5a6f99"}
+  },
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-master-snap-shot", "verdict": "PASS", "seconds": 354}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T213022Z-umm-0.32.4-fighter-firearms-core",
+  "result": "FAIL",
+  "note": "test fault in the two-pistol part",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "4cabde896ecc52fbb3ed28e53c08479a44bb8d087f5c3d781c5d717d4ba2722b",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-core",
+    "verdict": "FAIL",
+    "seconds": 127,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmAttacks](fighterFirearmAttacks): System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<>c__DisplayClass492_1.<BuiltFullAttack>b__3 () [0x00000] in <926e7a2b7b4f4e46bd864e457a1f187d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x0002e] in <926e7a2b7b4f4e46bd864e457a ... (410 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T213339Z-umm-0.32.4-fighter-firearms-cotw",
+  "result": "FAIL",
+  "note": "the same test fault",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "4cabde896ecc52fbb3ed28e53c08479a44bb8d087f5c3d781c5d717d4ba2722b",
+  "otherMods": {"CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-cotw",
+    "verdict": "FAIL",
+    "seconds": 158,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmAttacks](fighterFirearmAttacks): System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<>c__DisplayClass492_1.<BuiltFullAttack>b__3 () [0x00000] in <926e7a2b7b4f4e46bd864e457a1f187d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x0002e] in <926e7a2b7b4f4e46bd864e457a ... (410 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T213743Z-umm-0.32.4-fighter-firearms-earlier-setup",
+  "result": "PASS",
+  "note": "the released 0.0.221 saves a Crossbow Fighter",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "e722fdd9e8c43a8d6fe560df9c7c4dd579fe9fe4", "zipSha256": "804449a182f48b623ce90f54869a9a9f237c4b34081f391091e285ed9a2a3f85", "dllSha256": "9bdb33ce58c320e0246d282248b4d7d0ac6e174750d33ec95067dfca191a6df8"},
+  "harnessSha256": "4cabde896ecc52fbb3ed28e53c08479a44bb8d087f5c3d781c5d717d4ba2722b",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-setup", "verdict": "PASS", "seconds": 84}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T213928Z-umm-0.32.4-fighter-firearms-earlier-check",
+  "result": "PASS",
+  "note": "the second candidate loads that save",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "4cabde896ecc52fbb3ed28e53c08479a44bb8d087f5c3d781c5d717d4ba2722b",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-earlier", "verdict": "PASS", "seconds": 127}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T224752Z-umm-0.32.4-fighter-firearms-core",
+  "result": "PASS",
+  "note": "choice, bonuses and attacks, second candidate",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "cfffa65a8df257462db88a8d8a6c2d5339415b652597fc000eb72023d5e104d6",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-core", "verdict": "PASS", "seconds": 133}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T225030Z-umm-0.32.4-fighter-firearms-cotw",
+  "result": "PASS",
+  "note": "the same with Call of the Wild",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cf88c2b3376f46503cd30d3b54a51c69845e3e01", "zipSha256": "4455c6dddbfadf575c8eba64ac32f242591e85a3ada0f92052aa63a72a21b5e2", "dllSha256": "c951cbd772afe2154d78147d5440c80ead5c0969aa18ded6e62281c0a4093147"},
+  "harnessSha256": "cfffa65a8df257462db88a8d8a6c2d5339415b652597fc000eb72023d5e104d6",
+  "otherMods": {"CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}},
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-cotw", "verdict": "PASS", "seconds": 189}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261228T233146Z-umm-0.32.4-fighter-firearms-core",
+  "result": "FAIL",
+  "note": "new attack comparison; three test faults",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "7d45a50846cc00d7665f807419786cd7e7846824", "zipSha256": "5cac75f52fe1ec55ec1d7405c6d2bbdd2de86aff5acf61734a1e3759c7a8b8e3", "dllSha256": "00ae8457764c285c029f148d9e50a7369ae27bc3b304f3b645d94de244eafad5"},
+  "harnessSha256": "29f150cc46d0b2c63a97a98edd329358ffc0c8c2cc82dc4c22486e49bc5c32e6",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-core",
+    "verdict": "FAIL",
+    "seconds": 644,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmBonuses](fighterFirearmBonuses): System.Reflection.AmbiguousMatchException: Ambiguous match found.\r\n  at System.RuntimeType.GetMethodImpl (System.String name, System.Reflection.BindingFlags bindingAttr, System.Reflection.Binder binder, System.Reflection.CallingConventions callConv, System.Type[] types, System.Reflection.ParameterModifier[] modifiers) [0x0005 ... (4934 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T000433Z-umm-0.32.4-fighter-firearms-core",
+  "result": "FAIL",
+  "note": "test fault: the flaming property was put on before the gun was equipped, and the game removes it then",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "7d45a50846cc00d7665f807419786cd7e7846824", "zipSha256": "5cac75f52fe1ec55ec1d7405c6d2bbdd2de86aff5acf61734a1e3759c7a8b8e3", "dllSha256": "00ae8457764c285c029f148d9e50a7369ae27bc3b304f3b645d94de244eafad5"},
+  "harnessSha256": "68113000d76b642cd818d8160f14f3b19c142772efaae136db1b5cce5374173b",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-core",
+    "verdict": "FAIL",
+    "seconds": 358,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmShots](fighterFirearmShots): the flaming pistol did not deal two packets in its one hit || kmgDeedLifecycle[fighterFirearmOrdnance](fighterFirearmOrdnance): infused flaming shot: 1 separate damage events, 1 weapon packets"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T001837Z-umm-0.32.4-fighter-firearms-core",
+  "result": "PASS",
+  "note": "choice, bonuses, gloves and attacks",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "7d45a50846cc00d7665f807419786cd7e7846824", "zipSha256": "5cac75f52fe1ec55ec1d7405c6d2bbdd2de86aff5acf61734a1e3759c7a8b8e3", "dllSha256": "00ae8457764c285c029f148d9e50a7369ae27bc3b304f3b645d94de244eafad5"},
+  "harnessSha256": "8297ea04b83d739b796b458698e82a73e85ae971f1d60e45ede16cc93eb08a87",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-core", "verdict": "PASS", "seconds": 300}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T002429Z-umm-0.32.4-fighter-firearms-cotw",
+  "result": "PASS",
+  "note": "the same with Call of the Wild",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "7d45a50846cc00d7665f807419786cd7e7846824", "zipSha256": "5cac75f52fe1ec55ec1d7405c6d2bbdd2de86aff5acf61734a1e3759c7a8b8e3", "dllSha256": "00ae8457764c285c029f148d9e50a7369ae27bc3b304f3b645d94de244eafad5"},
+  "harnessSha256": "8297ea04b83d739b796b458698e82a73e85ae971f1d60e45ede16cc93eb08a87",
+  "otherMods": {"CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}},
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-cotw", "verdict": "PASS", "seconds": 343}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T003047Z-umm-0.32.4-fighter-firearms-baseline-cotw",
+  "result": "PASS",
+  "note": "released 0.0.221 with Call of the Wild: choices only",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "e722fdd9e8c43a8d6fe560df9c7c4dd579fe9fe4", "zipSha256": "804449a182f48b623ce90f54869a9a9f237c4b34081f391091e285ed9a2a3f85", "dllSha256": "9bdb33ce58c320e0246d282248b4d7d0ac6e174750d33ec95067dfca191a6df8"},
+  "harnessSha256": "8297ea04b83d739b796b458698e82a73e85ae971f1d60e45ede16cc93eb08a87",
+  "otherMods": {"CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}},
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-baseline-cotw", "verdict": "PASS", "seconds": 165}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T003412Z-umm-0.32.4-fighter-firearms-persistence",
+  "result": "PASS",
+  "note": "saves, retraining, module off and on",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "7d45a50846cc00d7665f807419786cd7e7846824", "zipSha256": "5cac75f52fe1ec55ec1d7405c6d2bbdd2de86aff5acf61734a1e3759c7a8b8e3", "dllSha256": "00ae8457764c285c029f148d9e50a7369ae27bc3b304f3b645d94de244eafad5"},
+  "harnessSha256": "8297ea04b83d739b796b458698e82a73e85ae971f1d60e45ede16cc93eb08a87",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {"label": "01-setup", "verdict": "PASS", "seconds": 109},
+   {"label": "02-check", "verdict": "PASS", "seconds": 103},
+   {"label": "03-disable-gunslinger", "verdict": "PASS", "seconds": 81},
+   {"label": "04-module-off", "verdict": "PASS", "seconds": 96},
+   {"label": "05-enable-gunslinger", "verdict": "PASS", "seconds": 83},
+   {"label": "06-module-on-again", "verdict": "PASS", "seconds": 98}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T004420Z-umm-0.32.4-firearm-followup-regression-candidate",
+  "result": "FAIL",
+  "note": "earlier repairs; in one shot of the first launch a companion hit the same target with a fire blast, and the test counted that save too",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "7d45a50846cc00d7665f807419786cd7e7846824", "zipSha256": "5cac75f52fe1ec55ec1d7405c6d2bbdd2de86aff5acf61734a1e3759c7a8b8e3", "dllSha256": "00ae8457764c285c029f148d9e50a7369ae27bc3b304f3b645d94de244eafad5"},
+  "harnessSha256": "8297ea04b83d739b796b458698e82a73e85ae971f1d60e45ede16cc93eb08a87",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "RacesUnleashed": {"version": "1.0.11", "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"},
+   "TweakOrTreat": {"version": "1.1.0", "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
+   "WeaponFocusPlus": {"version": "1.1.0", "dllSha256": "a56ad45b243bfd534dd525aa60ee3248318fb28ff30db4298aa3da3d9b5a6f99"},
+   "ArmsArmor": {"version": "1.0.10", "dllSha256": "52a213423541631c3e9e22c2677999d2d71dfe40d3daddf8be20d89748cf4637"}
+  },
+  "rebuiltFiles": [],
+  "launches": [
+   {"label": "01-ordnance-belt", "verdict": "FAIL", "seconds": 254, "problems": ["harness: kmgDeedLifecycle[reporterOrdnance](reporterOrdnance): gloves: the target's own save is not one at DC 20"]},
+   {"label": "02-spellstrike", "verdict": "PASS", "seconds": 676},
+   {"label": "03-modifiers", "verdict": "PASS", "seconds": 144},
+   {"label": "04-presentation", "verdict": "PASS", "seconds": 168}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T011358Z-umm-0.32.4-firearm-followup-belt-candidate",
+  "result": "PASS",
+  "note": "that launch again, with the test counting only the shooter's own saves",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "7d45a50846cc00d7665f807419786cd7e7846824", "zipSha256": "5cac75f52fe1ec55ec1d7405c6d2bbdd2de86aff5acf61734a1e3759c7a8b8e3", "dllSha256": "00ae8457764c285c029f148d9e50a7369ae27bc3b304f3b645d94de244eafad5"},
+  "harnessSha256": "089f3202fec69868c57da4de30c82e7ddebf62dcb76cb453cd04e1aa10e4a112",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "RacesUnleashed": {"version": "1.0.11", "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"},
+   "TweakOrTreat": {"version": "1.1.0", "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
+   "WeaponFocusPlus": {"version": "1.1.0", "dllSha256": "a56ad45b243bfd534dd525aa60ee3248318fb28ff30db4298aa3da3d9b5a6f99"},
+   "ArmsArmor": {"version": "1.0.10", "dllSha256": "52a213423541631c3e9e22c2677999d2d71dfe40d3daddf8be20d89748cf4637"}
+  },
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-ordnance-belt", "verdict": "PASS", "seconds": 253}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T011838Z-umm-0.32.4-firearm-followup-reactions-candidate",
+  "result": "FAIL",
+  "note": "Point-Blank Master and Snap Shot; the single control shot with a crossbow rolled a natural 1",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "7d45a50846cc00d7665f807419786cd7e7846824", "zipSha256": "5cac75f52fe1ec55ec1d7405c6d2bbdd2de86aff5acf61734a1e3759c7a8b8e3", "dllSha256": "00ae8457764c285c029f148d9e50a7369ae27bc3b304f3b645d94de244eafad5"},
+  "harnessSha256": "089f3202fec69868c57da4de30c82e7ddebf62dcb76cb453cd04e1aa10e4a112",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "RacesUnleashed": {"version": "1.0.11", "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"},
+   "TweakOrTreat": {"version": "1.1.0", "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
+   "WeaponFocusPlus": {"version": "1.1.0", "dllSha256": "a56ad45b243bfd534dd525aa60ee3248318fb28ff30db4298aa3da3d9b5a6f99"}
+  },
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-master-snap-shot",
+    "verdict": "FAIL",
+    "seconds": 369,
+    "problems": ["harness: kmgDeedLifecycle[followUpSnapShot](followUpSnapShot): Greater Snap Shot treats a pistol differently: {\"pistol\":2.0,\"crossbow\":\"NaN\",\"bow\":2.0,\"pistolAttack\":0,\"bowAttack\":0}"]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T013919Z-umm-0.32.4-firearm-followup-reactions-candidate",
+  "result": "PASS",
+  "note": "the same, with a compared shot repeated after a natural 1",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "7d45a50846cc00d7665f807419786cd7e7846824", "zipSha256": "5cac75f52fe1ec55ec1d7405c6d2bbdd2de86aff5acf61734a1e3759c7a8b8e3", "dllSha256": "00ae8457764c285c029f148d9e50a7369ae27bc3b304f3b645d94de244eafad5"},
+  "harnessSha256": "f698755eafb24d9b5dd8b7e9b07882284ad1a2d745ee9a20180b6d628ae62b5e",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "RacesUnleashed": {"version": "1.0.11", "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"},
+   "TweakOrTreat": {"version": "1.1.0", "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
+   "WeaponFocusPlus": {"version": "1.1.0", "dllSha256": "a56ad45b243bfd534dd525aa60ee3248318fb28ff30db4298aa3da3d9b5a6f99"}
+  },
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-master-snap-shot", "verdict": "PASS", "seconds": 393}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T014621Z-umm-0.32.4-fighter-firearms-earlier-setup",
+  "result": "PASS",
+  "note": "the released 0.0.221 saves a Crossbow Fighter",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "e722fdd9e8c43a8d6fe560df9c7c4dd579fe9fe4", "zipSha256": "804449a182f48b623ce90f54869a9a9f237c4b34081f391091e285ed9a2a3f85", "dllSha256": "9bdb33ce58c320e0246d282248b4d7d0ac6e174750d33ec95067dfca191a6df8"},
+  "harnessSha256": "f698755eafb24d9b5dd8b7e9b07882284ad1a2d745ee9a20180b6d628ae62b5e",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-setup", "verdict": "PASS", "seconds": 95}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T014823Z-umm-0.32.4-fighter-firearms-earlier-check",
+  "result": "PASS",
+  "note": "this branch loads that save",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "7d45a50846cc00d7665f807419786cd7e7846824", "zipSha256": "5cac75f52fe1ec55ec1d7405c6d2bbdd2de86aff5acf61734a1e3759c7a8b8e3", "dllSha256": "00ae8457764c285c029f148d9e50a7369ae27bc3b304f3b645d94de244eafad5"},
+  "harnessSha256": "f698755eafb24d9b5dd8b7e9b07882284ad1a2d745ee9a20180b6d628ae62b5e",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-earlier", "verdict": "PASS", "seconds": 94}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ }
+]

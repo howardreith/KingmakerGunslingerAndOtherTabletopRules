@@ -8,8 +8,8 @@ A Fighter can choose Firearms wherever the game offers a new weapon group: at le
 game also lets the Fighter raise one group already known by 1, and that can be Firearms.
 
 - **Bonus:** +1 attack and +1 weapon damage per rank with pistols, muskets and blunderbusses, named and magical ones included.
-- **Gloves of Dueling:** +2 more, as with any other group. As with the other groups, take the gloves off and put them on again
-  if you choose a new group while wearing them.
+- **Gloves of Dueling:** +2 more, as with any other group. If you choose a *new* group while wearing them, take them off and put
+  them on again to get the +2 for it. The game does the same with Crossbows. Raising a group you already have needs no such step.
 - **Gun Training** is a separate Gunslinger feature: Dexterity to damage with one kind of firearm. A character with both gets
   both.
 - **Not included:** proficiency and permission to fire. Firing still needs class grit or Alchemical Ordnance. A Gun Chemist
@@ -35,7 +35,8 @@ feature group. The two native selections (`b8cecf4e5e464ad41b79d5b42b76b399` and
 advance it, and the gloves raise its rank, with no schedule or glove rule of our own.
 
 - **Which weapons:** the game's list of groups is fixed, and "none" is not a group for firearms. The weapon's own firearm marker
-  decides: exactly one marker, one of the three kinds, a ranged weapon, and not the club form.
+  decides: exactly one marker, one of the three kinds, a ranged weapon, and not the club form. The Test Musket, a tool of
+  development that players never get, is left out by its identity.
 - **Bonus:** one component adds the rank once to the attack bonus and once to weapon damage, in the way the native group
   components do.
 - **Rank query:** a late postfix on `UnitPartWeaponTraining.GetWeaponRank` answers for firearms, with or without Call of the
@@ -55,36 +56,53 @@ Real numbers from the game for one test Fighter: attack bonus / flat weapon dama
 | Firearms 1 (new) | 15 / 1 | 14 / 0 |
 | Firearms 3, Crossbows 1 | 17 / 3 | 15 / 1 |
 | Firearms 1, Crossbows 3 | 15 / 1 | 17 / 3 |
-| Both 1, Gloves of Dueling put on | 17 / 3 | 17 / 3 |
-| Both 1, gloves taken off | 15 / 1 | 15 / 1 |
-| Both 1, taken while the gloves are worn | 15 / 1 until they are put on again | the same |
 
-A nodachi and a two-handed firearm swung as a club keep their numbers in every row. Gun Training (Pistol) alone gives the pistol
-+4 damage (Dexterity 18); with Firearms 1 it has +1 attack and +5 damage.
+A nodachi keeps its numbers in every row, and so does the Test Musket. Gun Training (Pistol) alone gives the pistol +4 damage
+(Dexterity 18) and the musket nothing; with Firearms 1 the pistol has +1 attack and +5 damage, the musket +1 and +1.
+
+Gloves of Dueling on a Fighter who levels up normally. Each number is the gain on attack and damage over the same Fighter with
+Bows; a Fighter with Crossbows and a crossbow has the same numbers in every row.
+
+| Step | Firearms with a pistol |
+| --- | --- |
+| Level 4, gloves worn; then level 5 opened, Firearms picked, and cancelled | 0 / 0 |
+| Level 5 taken with the gloves worn | 1 / 1 |
+| Gloves off, on again, off | 1 / 1, 3 / 3, 1 / 1 |
+| Level 9, Firearms raised with the gloves worn | 4 / 4 |
+| Gloves off, on again | 2 / 2, 4 / 4 |
 
 ## Evidence
 
-All game checks ran on DATA in the disposable copy of the game, none on the laptop.
+All game checks ran on DATA in the disposable copy of the game, none on the laptop. [evidence/fighter-firearms](evidence/fighter-firearms)
+holds the extracts: `sessions.json` lists every session in order, failed ones too, with the exact files, times and whether the
+machine was restored; `cases.json` holds the rows behind this table. `extract.py` copied them from the sessions' own records.
+
+Shots were compared between two characters of the same build, one with Firearms and one with Bows, under the same dice. The
+comparison looks at each attack roll, hand, target and damage packet. It fails if the bonus is missing, doubled or on another packet;
+that was tried with altered records.
 
 | Case | Result | What was seen |
 | --- | --- | --- |
-| B01 Choice | PASS | 0.0.221 offers no Firearms. The new build offers it at 5, 9, 13 and 17. Two-Handed Fighter, Tower Shield Specialist and Call of the Wild's Drill Sergeant have no such choice, as before |
-| B02 Order | PASS | Firearms first: rank 1, 2, 3, 4 at 5, 9, 13, 17. First taken at 9: 1, 2, 3. No missing or double choice |
-| B03 Bonuses | PASS | The table above, with equal and unequal ranks |
-| B04 Gloves | PASS | +2 once, gone when taken off. Training taken while the gloves are worn counts only after they are put on again; a trained crossbow behaves the same |
-| B05 Real shots | PASS | Pistol, musket, blunderbuss and a Reliable Pistol +1, on a normal hit and a critical: +1/+1 each time. A light crossbow gets nothing. A blunderbuss volley: +1/+1 on each of two targets. A full attack with a pistol in each hand: +1/+1 on each shot |
-| B06 Other classes | PASS | It adds to Gun Training once. A Gun Chemist with no ordnance can fire no more than before |
-| B07 Other damage | PASS | An infused shot: +1 on the weapon's damage only, the ordnance keeps its 4d6+4. Nodachi and club unchanged |
-| B08 Call of the Wild | PASS | The same numbers with and without it, and the club keeps its two-handed training |
-| B09 Weapon Focus Plus | PASS | Weapon Focus stays per kind with and without it. Point-Blank Master and Snap Shot still ask for the right kind |
-| B10 Saves | PASS | Load, Gunslinger module off and on again, retraining away and back. A Crossbow Fighter saved by the released 0.0.221 loads unchanged and can take Firearms at 13 |
+| B01 Choice | PASS | 0.0.221 offers no Firearms. The new build offers it at 5, 9, 13 and 17, once in each of the two lists. Two-Handed Fighter and Tower Shield Specialist have no such choice, as before |
+| B02 Order | PASS | Firearms first: rank 1, 2, 3, 4 at 5, 9, 13, 17. First taken at 9: 1, 2, 3 |
+| B03 Bonuses | PASS | The first table. 40 of 2,172 weapons in the game count, all of them released firearms. A battered musket counts, the Test Musket does not |
+| B04 Gloves | PASS | The second table |
+| B05 Real shots | PASS | Pistol, musket, blunderbuss, a named pistol, a musket +1, a battered and a flaming pistol: +1/+1, also on a critical. A light crossbow: 0. A pistol in each hand: +1/+1 on both shots. A cone on two targets: +1/+1 on each |
+| B06 Other classes | PASS | Fighter 5 / Gunslinger 5 through normal level-ups: it adds to Gun Training once. The Fighter 5 before that has no proficiency and may not fire. A Fighter / Gun Chemist fires an ordinary round with 0 ordnance left and still has 0 |
+| B07 Other damage | PASS | Infused shots, also with a flaming pistol and as a cone: +1 on the bullet only; ordnance 2d6+4, splash 6 and flaming 1d6 stay the same. A natural 1 breaks a trained and an untrained character's gun alike |
+| B08 Call of the Wild | PASS | The same numbers in every table and shot. Both lists equal those of 0.0.221 plus Firearms. Its Advanced Weapon Training at 9 is open to a Crossbows Fighter, as in 0.0.221, and closed to a Fighter with Firearms only. A club keeps its two-handed training. Drill Sergeant has no such choice, as before |
+| B09 Weapon Focus | PASS | Five weapons (three firearms, two crossbows), with and without Weapon Focus Plus: Weapon Focus (Pistol) helps the pistol only. Point-Blank Master and Snap Shot still ask for the right kind |
+| B10 Saves | PASS | Load, Gunslinger module off and on again, retraining away and back; a cancelled choice leaves nothing. A Crossbow Fighter saved by the released 0.0.221 loads unchanged and can take Firearms at 13 |
 | B11 Publication | PASS, offline | Repeated publication, a conflicting identity and a failure halfway, in the domain suite |
-| B12 Belt | PASS | Bombs 8 to 12, ordnance 8 to 8 |
+| B12 Belt | PASS | Daily maximum with the belt on: bombs 8 to 12, ordnance 8 to 8 |
 
-- **Builds.** The new build is the candidate of commit `cf88c2b33`. The test code for the attack sessions and the released save
-  was finished after that candidate and is committed after it; no product file changed.
-- **One rerun.** The first Point-Blank Master and Snap Shot run failed because its single control shot with a bow rolled a
-  natural 1. The second run passed.
+- **Spellstrike, reaction shots, poison and special cartridges** were not measured one by one with the training. Their extra damage
+  is a separate packet or a separate damage event, and the bonus goes to the weapon's own damage only, as the infused shots show.
+  Reaction shots with the feats were run in the game without comparing the training.
+- **Builds.** The new build is the candidate of commit `7d45a5084`. The domain tests ran in the focused gate with the filter
+  that selects nearly all of them, not as the complete suite of a release.
+- **Failed sessions** are in the list with their reasons. One fault was in the product: the first candidate had no icon. The others were faults of the
+  tests, among them a natural 1 of a control shot and a companion who joined in with a fire blast.
 - **Not shown:** the level-up screen was driven by the test code, not by hand, and nobody has judged the icon and text in the game.
 
 ## Draft update for the reporter (not sent)
