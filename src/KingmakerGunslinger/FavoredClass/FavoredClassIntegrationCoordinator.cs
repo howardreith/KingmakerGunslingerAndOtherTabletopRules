@@ -24,7 +24,8 @@ namespace KingmakerGunslinger.FavoredClass
         private static readonly object Gate = new object();
         private static ModContext _context;
         private static bool _attached;
-        private static readonly FavoredClassHostWait Wait = new FavoredClassHostWait();
+        /// <summary>Shared with the combined archetype, which looks at the host after this coordinator has finished.</summary>
+        internal static readonly FavoredClassHostWait Wait = new FavoredClassHostWait();
         private static FavoredClassPublication _publication;
         private static FavoredClassHostHandles _host;
         private static FavoredClassSettingsResult _settings;

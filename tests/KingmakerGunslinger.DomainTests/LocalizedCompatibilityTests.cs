@@ -298,6 +298,107 @@ namespace KingmakerGunslinger.DomainTests
                 "the combined archetype does not give up before the coordinator does");
         }
 
+        /// <summary>
+        /// The coordinator and the combined archetype on the same updates, in both orders, with the decisions, the shared wait and
+        /// the archetype's own step as the game uses them. A provider starts at a given update, or never (0).
+        /// </summary>
+        private sealed class Start
+        {
+            internal int Host = 1, Dependency = 1, Library = 1, Looks, StackLooks, Published, Registered, Offered, DecidedAt, StackDecidedAt;
+            internal LiveProviderState HostElse = LiveProviderState.NotReady, DependencyElse = LiveProviderState.NotReady;
+            /// <summary>It stops at its first update for a reason of its own; or it never runs.</summary>
+            internal bool CoordinatorStops, CoordinatorMissing, StackFirst;
+            internal string Reason, StackReason;
+
+            internal string Run()
+            {
+                var wait = new FavoredClassHostWait();
+                bool attached = true, pending = true;
+                int waited = 0;
+                for (int update = 1; update <= 1000; update++)
+                {
+                    FavoredClassHostObservation observed = Reported(true, true);
+                    observed.HostState = Host > 0 && update >= Host ? LiveProviderState.Ready : HostElse;
+                    observed.CallOfTheWildState = Dependency > 0 && update >= Dependency ? LiveProviderState.Ready : DependencyElse;
+                    bool library = Library > 0 && update >= Library;
+                    var readiness = new FavoredClassHostReadinessObservation { LibraryAssigned = library, LibraryIsLive = library,
+                        CoreLoadCompleted = library, CompletionIsLive = library };
+                    Action coordinator = () =>
+                    {
+                        if (!attached || CoordinatorMissing) return;
+                        if (!CoordinatorStops)
+                        {
+                            Looks++;
+                            FavoredClassHostDecision race = FavoredClassHostContract.EvaluateRaceHost(FavoredClassHostContract.EvaluateRaceRoute(observed), readiness);
+                            if (wait.Again(race)) return;
+                            Reason = race.Reason;
+                            if (race.IsReady) Published++;
+                        }
+                        attached = false;
+                        DecidedAt = update;
+                    };
+                    Action stack = () =>
+                    {
+                        if (!pending) return;
+                        FavoredClassHostDecision last = null;
+                        if (ToxicantStackRules.StillPending(!attached, ref waited, wait, () =>
+                        {
+                            StackLooks++;
+                            return last = FavoredClassHostContract.EvaluateStackReadiness(FavoredClassHostContract.EvaluateStack(observed), readiness);
+                        })) return;
+                        pending = false;
+                        StackDecidedAt = update;
+                        Registered++;
+                        StackReason = last.Reason;
+                        if (last.IsReady) Offered++;
+                    };
+                    if (StackFirst) { stack(); coordinator(); } else { coordinator(); stack(); }
+                }
+                return "looks " + Looks + "+" + StackLooks + ", published " + Published + ", registered " + Registered + ", offered " + Offered +
+                    (attached && !CoordinatorMissing || pending ? ", STILL WAITING" : string.Empty);
+            }
+        }
+
+        internal static void TheRewardsAndTheCombinationShareOneDeadline()
+        {
+            const int last = LiveProvider.StartUpdates + 1;
+            foreach (bool stackFirst in new[] { false, true })
+            {
+                string order = stackFirst ? " (combination first)" : " (coordinator first)";
+                Func<Start, string, string, Start> expect = (start, outcome, text) =>
+                {
+                    start.StackFirst = stackFirst;
+                    Assertions.Equal(outcome, start.Run(), text + order);
+                    // A thousand updates ran. Whoever comes second decides with the other, or on the next update.
+                    if (!start.CoordinatorMissing && !start.CoordinatorStops)
+                        Assertions.Equal(start.DecidedAt + (stackFirst ? 1 : 0), start.StackDecidedAt, text + ": both decide together" + order);
+                    return start;
+                };
+                expect(new Start(), "looks 1+1, published 1, registered 1, offered 1", "both have started");
+                expect(new Start { Host = last }, "looks 61+1, published 1, registered 1, offered 1", "the host starts at the last look");
+                expect(new Start { Dependency = last }, "looks 61+1, published 1, registered 1, offered 1", "Call of the Wild starts at the last look");
+                expect(new Start { Host = 20, Dependency = 45 }, "looks 45+1, published 1, registered 1, offered 1", "the host first, Call of the Wild later");
+                expect(new Start { Host = last, Dependency = 7 }, "looks 61+1, published 1, registered 1, offered 1", "Call of the Wild first, the host at the last look");
+                expect(new Start { Host = last, Library = last + 2 }, "looks 63+1, published 1, registered 1, offered 1", "and then its library, as late as it may come");
+                Start never = expect(new Start { Host = 0 }, "looks 61+1, published 0, registered 1, offered 0", "a host that never starts");
+                Assertions.Equal("not-started/not-started", never.Reason + "/" + never.StackReason, "the same reason for both" + order);
+                never = expect(new Start { Host = 30, Dependency = 0 }, "looks 61+1, published 0, registered 1, offered 0", "Call of the Wild never starts");
+                Assertions.Equal("dependency-not-started/dependency-not-started", never.Reason + "/" + never.StackReason, "names the one that is missing" + order);
+                // With the combination first, its look is one update later. It draws on the same looks, and it is over there too.
+                Start late = expect(new Start { Host = last + 2 }, "looks 61+1, published 0, registered 1, offered 0", "after the window");
+                Assertions.Equal("not-started", late.StackReason, "nobody uses it" + order);
+                foreach (LiveProviderState state in new[] { LiveProviderState.Absent, LiveProviderState.Disabled, LiveProviderState.Failed, LiveProviderState.Ambiguous, LiveProviderState.Unreadable })
+                {
+                    expect(new Start { Host = 5, HostElse = state }, "looks 1+1, published 0, registered 1, offered 0", "a host that is " + state + " is not waited for");
+                    expect(new Start { Dependency = 5, DependencyElse = state }, "looks 1+1, published 0, registered 1, offered 0", "Call of the Wild that is " + state + " is not waited for");
+                }
+                expect(new Start { Host = 30, CoordinatorStops = true }, "looks 0+" + (stackFirst ? 29 : 30) + ", published 0, registered 1, offered 1", "the coordinator stops for a reason of its own, and the combination waits");
+                expect(new Start { Host = 0, CoordinatorStops = true }, "looks 0+61, published 0, registered 1, offered 0", "and not longer than the coordinator would");
+                expect(new Start { CoordinatorMissing = true }, "looks 0+1, published 0, registered 1, offered 1", "a coordinator that never finishes");
+                expect(new Start { Host = 0, CoordinatorMissing = true }, "looks 0+61, published 0, registered 1, offered 0", "a coordinator that never finishes and a host that never starts");
+            }
+        }
+
         internal static void OneRunningProviderIsNamed()
         {
             Assembly own = typeof(LocalizedCompatibilityTests).Assembly, other = typeof(Enumerable).Assembly;

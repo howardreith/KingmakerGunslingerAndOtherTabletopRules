@@ -350,11 +350,25 @@ public static class CotwSpontaneousSlotProbe
         install.Invoke(null, new[] {context});
         int updates = 0;
         while (ours.OnUpdate != null && updates < 1000) { ours.OnUpdate(ours, 0.016f); updates++; }
+        int window = updates;
         Check(updates > 0 && updates < 1000 && Events.Count == 1 && Events[0].Contains("reason=provider-not-loaded"), "a provider that never starts is given up after " + updates + " updates");
         Check(!(bool)waiting.GetValue(null) && patched.GetValue(null) == null, "and nothing is left pending");
         mods.Clear(); mods.Add(Entry(Cotw, cotw));
         install.Invoke(null, new[] {context});
         Check(ours.OnUpdate == null && Equals(patched.GetValue(null), prefix) && Transpilers(harmony, prefix, adapter) == 1, "a later request with a running provider still installs");
+        harmony.Unpatch(prefix, own); patched.SetValue(null, null);
+        // The last update that is still looked at.
+        late = Entry(Cotw, null); Set(late, "mStarted", false);
+        mods.Clear(); mods.Add(late); context = Context(mod, harmony);
+        ours = (UnityModManager.ModEntry)context.GetType().GetProperty("ModEntry", Hidden).GetValue(context, null);
+        Events.Clear();
+        install.Invoke(null, new[] {context});
+        for (int update = 1; update < window; update++) ours.OnUpdate(ours, 0.016f);
+        Check(ours.OnUpdate != null && Events.Count == 0, "still waited for at update " + (window - 1) + " of " + window);
+        Set(late, "mAssembly", cotw); Set(late, "mStarted", true); Set(late, "mActive", true);
+        ours.OnUpdate(ours, 0.016f);
+        Check(ours.OnUpdate == null && !(bool)waiting.GetValue(null) && Equals(patched.GetValue(null), prefix) && Transpilers(harmony, prefix, adapter) == 1 &&
+            Events.Count(value => value.StartsWith("installed|", StringComparison.Ordinal)) == 1, "a start at the last update is still used, and repaired once");
         harmony.Unpatch(prefix, own); patched.SetValue(null, null);
         refused("another mod that owns the same assembly", "reason=provider-assembly-owners:CallOfTheWild=2", () => mods.Add(Entry("SomethingElse", cotw)), () => mods.RemoveAt(1));
 

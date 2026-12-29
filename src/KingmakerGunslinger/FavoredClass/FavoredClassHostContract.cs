@@ -126,8 +126,8 @@ namespace KingmakerGunslinger.FavoredClass
     }
 
     /// <summary>
-    /// One consumer's patience with a host that can still become ready: a bounded number of further looks, and none at a
-    /// final answer.
+    /// The patience with a host that can still become ready: a bounded number of further looks, and none at a final answer.
+    /// Every consumer of the host draws on the same looks, so none gives up while another still waits, or goes on after it.
     /// </summary>
     internal sealed class FavoredClassHostWait
     {

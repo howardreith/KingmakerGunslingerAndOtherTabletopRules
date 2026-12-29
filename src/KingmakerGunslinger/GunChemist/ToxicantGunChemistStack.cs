@@ -39,7 +39,6 @@ namespace KingmakerGunslinger.GunChemist
         private static LibraryScriptableObject _library;
         private static GunChemistBlueprintSet _set;
         private static int _waited;
-        private static readonly FavoredClassHostWait Wait = new FavoredClassHostWait();
 
         internal static string Status { get; private set; } = "pending";
         internal static BlueprintArchetype Pair { get; private set; }
@@ -73,25 +72,17 @@ namespace KingmakerGunslinger.GunChemist
 
         private static void OnUpdate(UnityModManager.ModEntry entry, float delta)
         {
-            // The coordinator reads the host on the same updates, so by then a host that starts late has started.
-            if (ToxicantStackRules.KeepWaiting(FavoredClassIntegrationCoordinator.FirstUpdateCompleted, _waited))
-            {
-                _waited++;
-                return;
-            }
-            if (HostMayStillStart()) return;
+            if (ToxicantStackRules.StillPending(FavoredClassIntegrationCoordinator.FirstUpdateCompleted, ref _waited,
+                FavoredClassIntegrationCoordinator.Wait, Look)) return;
             _context.ModEntry.OnUpdate -= OnUpdate;
             Status = Register(_context, _library, _set, _context.FeatureModules.Active.Gunslinger);
         }
 
-        /// <summary>
-        /// Its own patience, as the coordinator may have stopped for a reason that does not concern the combination. What
-        /// cannot be read is left to the registration, which reports it.
-        /// </summary>
-        private static bool HostMayStillStart()
+        /// <summary>What cannot be read is left to the registration, which reports it.</summary>
+        private static FavoredClassHostDecision Look()
         {
-            try { return Wait.Again(FavoredClassHostAdapter.ResolveStack(_context).Decision); }
-            catch (Exception) { return false; }
+            try { return FavoredClassHostAdapter.ResolveStack(_context).Decision; }
+            catch (Exception) { return null; }
         }
 
         private static string Register(ModContext context, LibraryScriptableObject library, GunChemistBlueprintSet set,

@@ -627,6 +627,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("favored-class.host-readiness", FavoredClassHostContractTests.ReadinessRequiresCompleteInitializationAndGunslinger),
             Case("compatibility.live-provider", LocalizedCompatibilityTests.OneRunningProviderIsNamed),
             Case("compatibility.live-provider-wait", LocalizedCompatibilityTests.WaitingForAProviderEnds),
+            Case("compatibility.live-provider-deadlines", LocalizedCompatibilityTests.TheRewardsAndTheCombinationShareOneDeadline),
             Case("compatibility.declared-provider-request", LocalizedCompatibilityTests.OnlyTheTwoObserversMayDeclareAPair),
             Case("favored-class.host-other-hash", LocalizedCompatibilityTests.AnotherHashAloneStillRefuses),
             Case("favored-class.host-separate-routes", LocalizedCompatibilityTests.EachRouteNeedsOnlyItsOwnBehavior),

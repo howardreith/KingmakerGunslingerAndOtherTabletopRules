@@ -16,7 +16,7 @@ namespace KmgLoaderCompatHarness
     /// <summary>
     /// A provider that the mod manager reports as installed and not started when the product first looks, or that a second mod
     /// owns too. The product's own discovery, callbacks and registrations then run as they are; this only counts them.
-    /// The value is "mod:updates", "mod:never" or "mod:owners".
+    /// The value is "mod:looks", "mod:never" or "mod:owners"; "mod:looks+mod:looks" holds both, each for its own time.
     /// </summary>
     internal static class LocalizedStartFixture
     {
@@ -26,44 +26,54 @@ namespace KmgLoaderCompatHarness
 
         internal static readonly Dictionary<string, int> Calls = new Dictionary<string, int>();
         internal static readonly List<string> Looks = new List<string>();
-        internal static string Provider, Mode;
-        internal static int HeldUpdates;
-        internal static bool Holding;
+        internal static string Value;
+        internal static bool Owners, StartedBefore;
+        /// <summary>The looks at which each held mod has not started; the largest number means never.</summary>
+        internal static readonly Dictionary<string, int> Held = new Dictionary<string, int>();
+        private static readonly HashSet<string> Holding = new HashSet<string>();
+        private static bool _begun;
         internal static string TablesAtFirstLook;
         private static UnityModManager.ModEntry _second;
 
         internal static void Install(HarmonyInstance harmony, string value)
         {
-            string[] parts = value.Split(':');
-            int updates;
-            if (parts.Length != 2 || parts[0] != "ZFavoredClass" && parts[0] != "CallOfTheWild" ||
-                parts[1] != "never" && parts[1] != "owners" && (!int.TryParse(parts[1], out updates) || updates < 1))
-                throw new InvalidOperationException("unknown provider start " + value);
-            Provider = parts[0];
-            Mode = parts[1];
+            Value = value;
+            foreach (string one in value.Split('+'))
+            {
+                string[] parts = one.Split(':');
+                int looks = int.MaxValue;
+                if (parts.Length != 2 || parts[0] != "ZFavoredClass" && parts[0] != "CallOfTheWild" || Held.ContainsKey(parts[0]) ||
+                    parts[1] != "never" && parts[1] != "owners" && (!int.TryParse(parts[1], out looks) || looks < 1))
+                    throw new InvalidOperationException("unknown provider start " + value);
+                Owners |= parts[1] == "owners";
+                Held[parts[0]] = parts[1] == "owners" ? 0 : looks;
+            }
+            if (Owners && Held.Count != 1) throw new InvalidOperationException("unknown provider start " + value);
             Assembly product = ProductProbes.Entry().Assembly;
             Type coordinator = product.GetType(Space + "FavoredClass.FavoredClassIntegrationCoordinator", true),
                 stack = product.GetType(Space + "GunChemist.ToxicantGunChemistStack", true);
             Action<Type, string, string> before = (type, method, mine) => harmony.Patch(type.GetMethod(method, Any),
                 new HarmonyMethod(typeof(LocalizedStartFixture).GetMethod(mine, Any)));
             before(coordinator, "TryResolveAndPublish", nameof(Look));
-            foreach (var counted in new[] { Tuple.Create(product.GetType(Space + "FavoredClass.FavoredClassPublication", true), "Commit"),
+            foreach (var counted in new[] { Tuple.Create(product.GetType(Space + "FavoredClass.FavoredClassHostAdapter", true), "Inspect"), Tuple.Create(product.GetType(Space + "FavoredClass.FavoredClassPublication", true), "Commit"),
                 Tuple.Create(stack, "Register") })
             {
                 Calls[counted.Item1.Name + "." + counted.Item2] = 0;
                 before(counted.Item1, counted.Item2, nameof(Count));
             }
-            // Every mod before this one has started. The product looks for the first time once the game has its library.
-            if (Mode != "owners") Started(false);
-            // The mod manager walks through its list now, so the second owner comes with the game's own load.
-            else harmony.Patch(typeof(LibraryScriptableObject).GetMethod("LoadDictionary", Any, null, Type.EmptyTypes, null),
-                new HarmonyMethod(typeof(LocalizedStartFixture).GetMethod(nameof(AddOwner), Any)));
+            // The mod manager still walks through its list and starts the mods after this one, Favored Class among them. The
+            // game's own load of its library comes after that and before the product's first look.
+            harmony.Patch(typeof(LibraryScriptableObject).GetMethod("LoadDictionary", Any, null, Type.EmptyTypes, null),
+                new HarmonyMethod(typeof(LocalizedStartFixture).GetMethod(nameof(Begin), Any)));
         }
 
-        private static void AddOwner()
+        private static void Begin()
         {
-            if (_second != null) return;
-            _second = SecondOwner(Entry(Provider).Assembly);
+            if (_begun) return;
+            _begun = true;
+            StartedBefore = Held.Keys.All(value => Entry(value).Started);
+            if (!Owners) { foreach (string id in Held.Keys) Started(id, false); return; }
+            _second = SecondOwner(Entry(Held.Keys.Single()).Assembly);
             UnityModManager.modEntries.Add(_second);
         }
 
@@ -82,11 +92,11 @@ namespace KmgLoaderCompatHarness
 
         private static void Set(UnityModManager.ModEntry entry, string field, object value) { typeof(UnityModManager.ModEntry).GetField(field, Any).SetValue(entry, value); }
 
-        private static void Started(bool value)
+        private static void Started(string id, bool value)
         {
-            Set(Entry(Provider), "mStarted", value);
-            Set(Entry(Provider), "mActive", value);
-            Holding = !value;
+            Set(Entry(id), "mStarted", value);
+            Set(Entry(id), "mActive", value);
+            if (value) Holding.Remove(id); else Holding.Add(id);
         }
 
         /// <summary>Another installed mod, with a name of its own, that points at the same assembly.</summary>
@@ -106,11 +116,9 @@ namespace KmgLoaderCompatHarness
         /// <summary>Runs before each look of the coordinator, on the product's own update.</summary>
         private static void Look()
         {
-            int updates;
             if (TablesAtFirstLook == null) TablesAtFirstLook = HostTables();
-            if (Holding && int.TryParse(Mode, out updates) && HeldUpdates == updates) Started(true);
-            else if (Holding) HeldUpdates++;
-            Looks.Add(Holding ? "not-started" : "running");
+            foreach (string id in Holding.Where(value => Looks.Count >= Held[value]).ToArray()) Started(id, true);
+            Looks.Add(Holding.Count == 0 ? "running" : "not started: " + string.Join(" and ", Holding.OrderBy(value => value, StringComparer.Ordinal).ToArray()));
         }
 
         private static void Count(MethodBase __originalMethod) { Calls[__originalMethod.DeclaringType.Name + "." + __originalMethod.Name]++; }
@@ -118,7 +126,7 @@ namespace KmgLoaderCompatHarness
         /// <summary>After the last observation: the mod manager's list as the player has it.</summary>
         internal static void Restore()
         {
-            if (Holding) Started(true);
+            foreach (string id in Holding.ToArray()) Started(id, true);
             if (_second != null) UnityModManager.modEntries.Remove(_second);
         }
     }
@@ -127,22 +135,30 @@ namespace KmgLoaderCompatHarness
     {
         private IEnumerator<object> LocalizedProviderStart()
         {
+            // Whoever still looked at the host would do so on these updates, too.
+            Dictionary<string, int> settled = LocalizedStartFixture.Calls.ToDictionary(value => value.Key, value => value.Value);
+            int looksBefore = LocalizedStartFixture.Looks.Count, frame = UnityEngine.Time.frameCount;
+            while (UnityEngine.Time.frameCount < frame + 200) yield return null;
             string stack = (string)ProductStatic(StackType, "Status");
             object coordinator = ProductStatic(FavoredClassNamespace + "FavoredClassIntegrationCoordinator", "Host");
-            Record["provider"] = LocalizedStartFixture.Provider;
-            Record["start"] = LocalizedStartFixture.Mode;
-            Record["heldUpdates"] = LocalizedStartFixture.HeldUpdates;
-            Record["coordinatorLooks"] = LocalizedStartFixture.Looks.Count;
+            Record["start"] = LocalizedStartFixture.Value;
+            Record["startedBeforeTheFixture"] = LocalizedStartFixture.StartedBefore;
+            Record["looks"] = new JArray(LocalizedStartFixture.Looks.GroupBy(value => value).Select(value => value.Count() + " " + value.Key).Cast<object>().ToArray());
             Record["hostTablesAtFirstLook"] = LocalizedStartFixture.TablesAtFirstLook;
             Record["hostTables"] = LocalizedStartFixture.HostTables();
-            Record["calls"] = JObject.FromObject(LocalizedStartFixture.Calls);
+            // The game's JSON library writes a dictionary as an array.
+            var calls = new JObject();
+            foreach (KeyValuePair<string, int> call in LocalizedStartFixture.Calls) calls[call.Key] = call.Value;
+            Record["calls"] = calls;
+            bool quiet = LocalizedStartFixture.Looks.Count == looksBefore && LocalizedStartFixture.Calls.All(value => value.Value == settled[value.Key]);
+            Record["unchangedOver200MoreFrames"] = quiet;
             Record["rewards"] = Member(coordinator, "Decision").ToString();
             Record["race"] = Member(coordinator, "RaceDecision").ToString();
             Record["favoredClassStatus"] = Member(ProductStatic(FavoredClassNamespace + "FavoredClassIntegrationStatusRegistry", "Current"), "Availability").ToString();
             Record["published"] = ProductStatic(FavoredClassNamespace + "FavoredClassIntegrationCoordinator", "Publication") != null;
             Record["stack"] = stack;
             Record["stackRows"] = Asset<BlueprintCharacterClass>(AlchemistClassGuid).Archetypes.Count(value => value.AssetGuid == ToxicantPairGuid);
-            Record["stackLooks"] = (int)Member(ProductStatic(StackType, "Wait"), "Used");
+            Record["looksGranted"] = (int)Member(ProductStatic(FavoredClassNamespace + "FavoredClassIntegrationCoordinator", "Wait"), "Used");
             Record["urban"] = Member(ProductStatic("KingmakerGunslinger.UrbanBarbarian.UrbanCotwCompatibilityStatusRegistry", "Current"), "Surface").ToString();
             Delegate updates = (Delegate)typeof(UnityModManager.ModEntry).GetField("OnUpdate", Any).GetValue(ProductProbes.Entry());
             string[] left = updates == null ? new string[0] : updates.GetInvocationList().Select(value => value.Method.DeclaringType.Name + "." + value.Method.Name)
@@ -153,6 +169,12 @@ namespace KmgLoaderCompatHarness
 
             bool works = Id("outcome") == "works";
             int looks = int.Parse(Id("looks")), commits = LocalizedStartFixture.Calls["FavoredClassPublication.Commit"];
+            Expect(LocalizedStartFixture.StartedBefore, "the provider had not started by itself, so the fixture changed nothing");
+            Expect(LocalizedStartFixture.Looks.Count(value => value != "running") == (LocalizedStartFixture.Owners ? 0 : works ? looks - 1 : looks), "looks at a provider that has not started");
+            Expect((int)Record["looksGranted"] == looks - 1, "the combined archetype used further looks: " + Record["looksGranted"]);
+            // The coordinator's looks, then one by the combined archetype and one by its registration.
+            Expect(LocalizedStartFixture.Calls["FavoredClassHostAdapter.Inspect"] == looks + 2, "looks at the host by all: " + LocalizedStartFixture.Calls["FavoredClassHostAdapter.Inspect"]);
+            Expect(quiet, "somebody still looks at the host after the decisions");
             Expect(LocalizedStartFixture.Looks.Count == looks, "looks of the coordinator: " + LocalizedStartFixture.Looks.Count);
             Expect(commits == (works ? 1 : 0) && (bool)Record["published"] == works, "publications: " + commits);
             Expect(LocalizedStartFixture.Calls["ToxicantGunChemistStack.Register"] == 1, "registrations of the combined archetype");
