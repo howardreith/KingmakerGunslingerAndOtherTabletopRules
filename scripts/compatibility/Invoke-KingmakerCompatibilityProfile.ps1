@@ -295,6 +295,12 @@ $bodyguardDisabled = @($Scenario | Where-Object { $_ -ceq 'disposable-bodyguard-
 if ($bodyguardDisabled -and $Scenario.Count -ne 1) {
     throw 'The disabled Bodyguard control must run as one fresh-process profile scenario; no profile entered.'
 }
+# Those reviews keep a settings copy of their own, taken before staging, which
+# would be written over what the protection has put back.
+if ((Test-KmgOwnerConfigurationProtected $Scenario) -and
+    ($workingDispelUi -or @($Scenario | Where-Object { Test-KmgExactSummoningRuntimeBoundary $_ }).Count -gt 0)) {
+    throw 'A run with protected owner configuration cannot be combined with a summoning review that restores the game settings itself; no profile entered.'
+}
 if ($moduleScenario) {
     # turnUndead is an optional independent Boolean (the Turn Undead feat offer).
     $keys = @($Parameters.Keys | Where-Object { $_ -cne 'turnUndead' } | Sort-Object)
@@ -412,11 +418,10 @@ if($sprint22Boundary) {
 }
 $ownerProtection = $null
 $ownerOutcome = $null
-if (Test-KmgOwnerConfigurationProtected $Scenario) {
-    $ownerProtection = Enter-KmgOwnerConfigurationProtection -LiveModDirectory $liveModDirectory -StateRoot $StateRoot `
-        -BackupRoot 'C:\Dev\KingmakerGunslingerLab\runtime-backups\umm-params' `
-        -SettingsKeyPath 'Software\Owlcat Games\Pathfinder Kingmaker' -Owner "$ProfileId $runId"
-}
+$ownerProtected = Test-KmgOwnerConfigurationProtected $Scenario
+$ownerPlaces = @{ BackupRoot = 'C:\Dev\KingmakerGunslingerLab\runtime-backups\umm-params'
+    SettingsKeyPath = 'Software\Owlcat Games\Pathfinder Kingmaker' }
+if ($ownerProtected) { Assert-KmgOwnerConfigurationAdmission @ownerPlaces }
 try {
     & (Join-Path $PSScriptRoot 'Enter-KingmakerCompatibilityProfile.ps1') `
         -ProfileId $ProfileId -RunId $runId -KingmakerInstallDir $KingmakerInstallDir `
@@ -554,6 +559,12 @@ try {
     & (Join-Path $root 'scripts\Deploy-Local.ps1') @deployArguments -WhatIf -Confirm:$false
     $profileDeploymentPath = & (Join-Path $root 'scripts\Deploy-Local.ps1') `
         @deployArguments -PassThru -Confirm:$false
+    # From here on the run owns both, until they are back: nothing before this
+    # line can write over a change of the owner's.
+    if ($ownerProtected) {
+        $ownerProtection = Enter-KmgOwnerConfigurationProtection -LiveModDirectory $liveModDirectory `
+            -ProfileLease $compatRuntimeLease @ownerPlaces -Owner "$ProfileId $runId"
+    }
     foreach ($name in $Scenario) {
         $before = [DateTime]::UtcNow
         $arguments = @{
@@ -732,11 +743,16 @@ finally {
     }
     # The owner's settings come back before the Mods tree, under this profile's
     # lease, so that a failed Mods restoration cannot keep them from returning.
+    # The second attempt is made under the same lease: later, someone else may
+    # own the installation or have changed the values.
     if ($null -ne $ownerProtection) {
-        $deadline = [DateTime]::UtcNow.AddSeconds(60)
-        while (@(Get-Process -Name Kingmaker -ErrorAction SilentlyContinue).Count -gt 0 -and
-            [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 500 }
-        $ownerOutcome = Complete-KmgOwnerConfigurationProtection -Protection $ownerProtection -ParentLease $compatRuntimeLease
+        foreach ($attempt in 1, 2) {
+            $deadline = [DateTime]::UtcNow.AddSeconds(60)
+            while (@(Get-Process -Name Kingmaker -ErrorAction SilentlyContinue).Count -gt 0 -and
+                [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 500 }
+            $ownerOutcome = Complete-KmgOwnerConfigurationProtection -Protection $ownerProtection -ProfileLease $compatRuntimeLease -Earlier $ownerOutcome
+            if ($ownerOutcome.verified) { break }
+        }
     }
     if ($null -ne $compatRuntimeLease) { $compatRuntimeLease.Stream.Dispose() }
     $restorationErrors = @()
@@ -770,9 +786,6 @@ finally {
         }
     }
     if ($null -ne $ownerProtection) {
-        if (-not $ownerOutcome.verified) {
-            $ownerOutcome = Complete-KmgOwnerConfigurationProtection -Protection $ownerProtection -Earlier $ownerOutcome
-        }
         $restorationErrors += @(Get-KmgOwnerConfigurationFailure $ownerOutcome | Where-Object { $_ })
     }
     if ($restorationErrors.Count -gt 0) {

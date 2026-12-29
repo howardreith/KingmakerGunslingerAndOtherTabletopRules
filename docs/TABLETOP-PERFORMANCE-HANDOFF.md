@@ -9,8 +9,8 @@ The mod's hooks take 43 to 44% less time in the measured scene. **The frame rate
 frame. The managed heap of the whole game grew by less between samples, but that figure cannot say how much was allocated, by whom, or why.
 Pauses of about 0.2 s remain in both builds, and no cause is claimed for a difference in their number.
 
-Four reviews of PR #329 found open points in the code, the checks and this record. The "Corrections" sections list what was corrected. Two risks in the scripts for
-the installed game are open, see "After the fourth review".
+Four reviews of PR #329 found open points in the code, the checks and this record. The "Corrections" sections list what was corrected. The protection for the
+installed game has been tested offline only, see "After the fourth review".
 Results are kept with the build they were measured on. **`bt-fix-327` contains the mod exactly as it is on this branch, and passed five runs in the game.** The third
 review found nothing to change in the mod, so only the test harness and scripts have changed since. No timing belongs to this build. Owner acceptance is open.
 
@@ -197,7 +197,7 @@ Its third look (candidate `f0c9967c1`) confirmed both and asked for one more thi
 
 | Point | Correction |
 | --- | --- |
-| `Invoke-KingmakerCompatibilityProfile.ps1` admits the runs this branch added, but does not protect `Params.xml` and the game's settings | these five now need both: the two Bodyguard runs, the two Brown-Fur runs and Nereid. Both are copied before anything is staged and put back after the game has closed, before the mods, so that a fault there does not hold them up. Each is read back; if one is not as before, the run gives no result and the copy stays. The code is in `OwnerConfiguration.Common.ps1` and uses the existing protection of `Params.xml` |
+| `Invoke-KingmakerCompatibilityProfile.ps1` admits the runs this branch added, but does not protect `Params.xml` and the game's settings | these five now need both: the two Bodyguard runs, the two Brown-Fur runs and Nereid. Both are copied before the game starts and put back after the game has closed, before the mods, so that a fault there does not hold them up. Each is read back; if one is not as before, the run gives no result and the copy stays. The code is in `OwnerConfiguration.Common.ps1` and uses the existing protection of `Params.xml` |
 
 The self-review of that correction found a fault of mine: `192ad0d34` had changed the block that writes the module settings, and `Test-FeatureModuleCompatibilityParameters.ps1` no longer
 passed. The block is again as in v0.0.221, and the control with the feats off uses the shared generator. The runs admitted before this branch, Acadamae among them, still have no such protection.
@@ -241,15 +241,46 @@ because a declared one is written into the caller too. The scripts that protect 
 | clean-up test on the previous code: as it is, twice, then with the failure first, refused and in the changed copy | 8.0 + 8.0 + 1.9 + 4.5 | measured |
 
 Together 95 s of the 600 s approved, before the required gate. That gate (`focused`, filter `loader-compat`) comes after this text is committed: its result, the tested commit and the verdict of the
-one Codex review are in the text of PR #329. The gate compiles the mod and the harness and runs the harness tests; it does not run the two script tests above. With these checks the total is about 2697 s.
+one Codex review are in the text of PR #329. The gate builds the mod and the domain tests, which include some helper files of the test harness, and runs the domain tests that match the filter. It does not
+build the complete harness, and it does not run the two script tests above. The harness itself was last built separately, with its own script, for the corrections of the third round. With these checks the total is about 2697 s.
 
-**Two open risks in the scripts for the installed game**, found by the fourth review and not corrected. Do not use this way for another run, and do not merge these scripts, before they are:
+The eighth Codex look (`81f0376b3`) confirmed this correction and asked for three more: the two risks that the fourth review had found in the scripts for the installed game, and the description of the
+gate above, which had said that it builds the harness.
 
-- *A change in between could be lost.* `Enter-KmgOwnerConfigurationProtection` copies the settings under a lease and gives it back before the profile takes its own lock. A change by someone else in
-  that gap is not noticed, and the restoration, also after a failed entry, would write the older values over it. Needed: hold ownership throughout, or compare again under the profile's lock before
-  anything is staged, and leave newer values alone.
-- *A failed restoration of the game's settings could become the next starting point.* If `Params.xml` and the mods come back but both attempts on the registry fail, the run gives no result, but no record
-  blocks the next one, which would copy the wrong values as its intake. Needed: a lasting record that refuses a new protected run until the settings are verified.
+**The two risks, corrected.** The owner approved this pass with up to 600 s more of offline checks and one more Codex review.
+
+- *A change in between could be lost.* The copies were made under one lease and the profile then took its own lock; a change by someone else in that gap would have been written over, also after a failed
+  entry. Now nothing is copied before the profile holds its lock. Both copies are made under that lock, directly before the first start of the game, and put back under the same lock. An entry that fails or
+  is refused has no copy and writes nothing; if copying itself fails, nothing is written either. The second attempt to put things back is also made under that lock, no longer after it.
+- *A failed restoration could become the next starting point.* A receipt for the game's settings is now pending from before the game starts until the values have been read back as copied, as the one for
+  `Params.xml` already was. While it is pending, the next protected run is refused before anything is staged. `Restore-OwnerGameSettings.ps1` recovers the settings under the shared lock. It leaves them
+  alone if they are neither the copy nor what the run is known to have left behind, unless it is told to overwrite newer values.
+- A protected run together with one of the summoning reviews that restore the game's settings from a copy of their own is refused.
+
+What remains: from the call of the launcher on, the run owns both. A change by hand in the seconds before the game itself is up, or while it runs, cannot be told from the game's own and is put back.
+The summoning reviews from before this branch still make their copy before they take the lock; they are unchanged. No run in the installed game has used the protection yet.
+
+**Results on DATA**, 2026-12-29 from 15:18 local time, Windows PowerShell 5.1, no game running, the other sessions' suites paused:
+
+- `Test-OwnerConfigurationProtection.ps1` passes 82 checks, 33 more than before. It runs the real scripts in a temporary folder with a registry key of its own. New: someone changes `Params.xml` and the
+  settings while the profile is being entered, and the entry then succeeds, fails, meets another owner's lock, or cannot make its copy; in all four the newer values stay. Windows itself refuses every write
+  to the test's key while it can still be read: `Params.xml` and the mods come back, the run gives no result, the next run is refused while writes fail and also when they work again, recovery respects
+  another owner's lock and later changes, puts back every kind of value, and only then is a run admitted again.
+- `Test-OwnerConfigurationFixtureCleanup.ps1` passes its 49 checks.
+- The same new test beside the previous scripts (`81f0376b3`), told to go on after a failed check, shows both faults: older values are written over newer ones after an entry that succeeds, fails or cannot
+  make its copy, and the next run is not refused, neither while writes fail nor afterwards.
+- The tests of the shared scripts still pass: `Test-UmmParamsProtection.ps1` (85 checks), the module settings (8,260), the Suggestion profile (14), the summoning profiles, and 142 domain tests of files that
+  read the runner.
+
+| Offline check in this pass (those in one row ran at the same time) | Seconds, measured |
+| --- | --- |
+| protection test, previous scripts, and the four tests of the shared scripts; the first two stopped at a mistake of the new test | 17.2 |
+| protection test and previous scripts, three more times until the new test itself was right; one of them was wasted, because an edit had not been applied | 12.5 + 11.8 + 13.0 |
+| protection test, complete, and once more after its line endings were put right | 10.8 + 10.0 |
+| clean-up test, complete | 58.1 |
+| domain tests of files that read the runner | 4.9 |
+
+Together 138 s of the 600 s approved, before the required gate (5.9 s the last time). With the gate at `81f0376b3` the total of all rounds is about 2842 s. The result of the gate and of the ninth Codex look are in the text of PR #329.
 
 The protected list has the two Bodyguard runs, the two Brown-Fur runs and Nereid. Both Ifrit runs, Sylph and Acadamae are outside it, also with a new package.
 
@@ -500,7 +531,7 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
   #328, but **not with #303**: `SpellstrikeDeliveryProbe.cs` and `ReporterRepairsProbe.cs` both define `MagusToggle`. That already happens when #303 meets master
   without this branch. The merged results were not run in the game and are not part of this branch.
 <!-- /overlap -->
-- Two open risks in the scripts for the installed game: see "After the fourth review".
+- The protection for the installed game has been tested offline only: see "After the fourth review".
 - Mounted Combat 0.3.6 is admitted for tests, pinned to its official release file. 0.3.5 stays refused.
 - Pauses of about 190 to 220 ms remain. v0.0.221 has them too.
 - Owner acceptance: none yet.
@@ -538,7 +569,7 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 0. Leave the resolution and `Params.xml` of the installed game alone: on 2026-12-29 at 16:23 UTC they read as before (see the runs of `bt-fix-326`); who put them back, and how they are now, is not known. Which script protects the resolution and `Params.xml`:
    the one at the head of this branch, and only for the two Bodyguard runs, the two Brown-Fur runs and Nereid. The one at `d11cb3c0e` protects nothing.
 1. Not run for lack of time: Ifrit, advanced Ifrit, Sylph and Nereid. How long they take has not been measured; look for recorded lengths before
-   planning them. **They wait for a protected way**, and that way first needs the two risks under "After the fourth review" corrected. The script accepts a package only in a worktree at the package's own commit, so `bt-fix-327` can only run with the unprotected script of
+   planning them. **They wait for a protected way.** The script accepts a package only in a worktree at the package's own commit, so `bt-fix-327` can only run with the unprotected script of
    `d11cb3c0e`. Needed first: a package built from a commit with the protection, for the other three also their names in its list, and an approved block.
 2. Also open: map casting, interaction and gamepad; the projected summon menu, scaled menus and the visual lifecycle; wasp activation in turns and in real
    time; Favored Class settings. The last group needs `KMG_AUTOMATION_WORKING`.

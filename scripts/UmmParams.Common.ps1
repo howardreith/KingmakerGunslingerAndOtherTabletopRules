@@ -79,9 +79,13 @@ function Backup-KmgUmmParams {
         [Parameter(Mandatory = $true)]$OwnerLease,
         [string]$Owner)
     Assert-KmgRuntimeLease $OwnerLease
-    if ($OwnerLease.Compatibility -or $null -eq $OwnerLease.State -or $OwnerLease.State.processId -ne $PID) {
+    # A compatibility profile lends its own lease, which carries no process
+    # record. Assert-KmgRuntimeLease has just bound it to this process.
+    $ownerProcess = if ($OwnerLease.Compatibility) {
+        [ordered]@{ processId = $PID; startedUtc = (Get-Process -Id $PID).StartTime.ToUniversalTime().ToString('o') }
+    } elseif ($null -eq $OwnerLease.State -or $OwnerLease.State.processId -ne $PID) {
         throw 'UMM Params.xml protection requires a live runtime lease owned by this process.'
-    }
+    } else { [ordered]@{ processId = [int]$OwnerLease.State.processId; startedUtc = [string]$OwnerLease.State.processStartedUtc } }
     $pending = @(Get-KmgPendingUmmParamsReceipts $BackupRoot)
     if ($pending.Count -gt 0) {
         throw ('A previous UMM Params.xml backup is still pending restoration: ' + $pending[0].receiptPath +
@@ -94,7 +98,7 @@ function Backup-KmgUmmParams {
         kind = 'KmgUmmParamsReceipt'; schemaVersion = 2; owner = $Owner
         ownerLease = [ordered]@{ runId = $OwnerLease.RunId; statePath = [IO.Path]::GetFullPath($OwnerLease.StatePath)
             stateRoot = [IO.Path]::GetFullPath((Split-Path -Parent $OwnerLease.LockPath)) }
-        ownerProcess = [ordered]@{ processId = [int]$OwnerLease.State.processId; startedUtc = [string]$OwnerLease.State.processStartedUtc }
+        ownerProcess = $ownerProcess
         paramsPath = [IO.Path]::GetFullPath($ParamsPath); existed = $existed
         intakeSha256 = $null; intakeLength = $null; backupPath = $null; backupSha256 = $null
         createdUtc = [DateTime]::UtcNow.ToString('o'); state = 'pending'
