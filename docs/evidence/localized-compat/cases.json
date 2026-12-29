@@ -261,6 +261,103 @@
    "race": "Ready (host-ready: equivalent-build;favoredClass=3efd38e7-8682-4b4d-8d53-e368a3664919/dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c;callOfTheWild=5d5d216f-c5e5-4acb-87e7-69ee6042ecb0/683c2a92315c720a0558cf8971ed8a34b2f439ab8fbe3483ccf8dfd1f6a1695a)"
   }
  },
+ "A02 provider that starts late": {
+  "01-host-starts-at-the-last-look": {
+   "start": "ZFavoredClass:60",
+   "startedBeforeTheFixture": true,
+   "looks": ["60 not started: ZFavoredClass", "1 running"],
+   "looksGranted": 60,
+   "calls": {"FavoredClassHostAdapter.Inspect": 63, "FavoredClassPublication.Commit": 1, "ToxicantGunChemistStack.Register": 1},
+   "unchangedOver200MoreFrames": true,
+   "hostTablesAtFirstLook": "class_guid_progression_map=EC91C300:47;class_guid_bonus_selection_map=4624B000:47",
+   "hostTables": "class_guid_progression_map=EC91C300:47;class_guid_bonus_selection_map=4624B000:47",
+   "rewards": "Ready (host-ready)",
+   "race": "Ready (host-ready)",
+   "favoredClassStatus": "Published",
+   "published": true,
+   "stack": "offered",
+   "stackRows": 1,
+   "urban": "Supported",
+   "callbacksLeft": [],
+   "verdict": "PASS"
+  },
+  "02-dependency-starts-late": {
+   "start": "CallOfTheWild:5",
+   "startedBeforeTheFixture": true,
+   "looks": ["5 not started: CallOfTheWild", "1 running"],
+   "looksGranted": 5,
+   "calls": {"FavoredClassHostAdapter.Inspect": 8, "FavoredClassPublication.Commit": 1, "ToxicantGunChemistStack.Register": 1},
+   "unchangedOver200MoreFrames": true,
+   "hostTablesAtFirstLook": "class_guid_progression_map=63610F00:47;class_guid_bonus_selection_map=BCF3FC00:47",
+   "hostTables": "class_guid_progression_map=63610F00:47;class_guid_bonus_selection_map=BCF3FC00:47",
+   "rewards": "Ready (host-ready)",
+   "race": "Ready (host-ready)",
+   "favoredClassStatus": "Published",
+   "published": true,
+   "stack": "offered",
+   "stackRows": 1,
+   "urban": "Supported",
+   "callbacksLeft": [],
+   "verdict": "PASS"
+  },
+  "03-host-first-dependency-later": {
+   "start": "ZFavoredClass:3+CallOfTheWild:40",
+   "startedBeforeTheFixture": true,
+   "looks": ["3 not started: CallOfTheWild and ZFavoredClass", "37 not started: CallOfTheWild", "1 running"],
+   "looksGranted": 40,
+   "calls": {"FavoredClassHostAdapter.Inspect": 43, "FavoredClassPublication.Commit": 1, "ToxicantGunChemistStack.Register": 1},
+   "unchangedOver200MoreFrames": true,
+   "hostTablesAtFirstLook": "class_guid_progression_map=3AA72B00:47;class_guid_bonus_selection_map=943A1800:47",
+   "hostTables": "class_guid_progression_map=3AA72B00:47;class_guid_bonus_selection_map=943A1800:47",
+   "rewards": "Ready (host-ready)",
+   "race": "Ready (host-ready)",
+   "favoredClassStatus": "Published",
+   "published": true,
+   "stack": "offered",
+   "stackRows": 1,
+   "urban": "Supported",
+   "callbacksLeft": [],
+   "verdict": "PASS"
+  },
+  "04-host-never-starts": {
+   "start": "ZFavoredClass:never",
+   "startedBeforeTheFixture": true,
+   "looks": ["61 not started: ZFavoredClass"],
+   "looksGranted": 60,
+   "calls": {"FavoredClassHostAdapter.Inspect": 63, "FavoredClassPublication.Commit": 0, "ToxicantGunChemistStack.Register": 1},
+   "unchangedOver200MoreFrames": true,
+   "hostTablesAtFirstLook": "class_guid_progression_map=AAEA6400:47;class_guid_bonus_selection_map=047D5100:47",
+   "hostTables": "class_guid_progression_map=AAEA6400:47;class_guid_bonus_selection_map=047D5100:47",
+   "rewards": "IncompleteInitialization (not-started)",
+   "race": "IncompleteInitialization (not-started)",
+   "favoredClassStatus": "HostIncomplete",
+   "published": false,
+   "stack": "withheld: host-IncompleteInitialization (not-started)",
+   "stackRows": 0,
+   "urban": "Supported",
+   "callbacksLeft": [],
+   "verdict": "PASS"
+  },
+  "05-host-has-two-owners": {
+   "start": "ZFavoredClass:owners",
+   "startedBeforeTheFixture": true,
+   "looks": ["1 running"],
+   "looksGranted": 0,
+   "calls": {"FavoredClassHostAdapter.Inspect": 3, "FavoredClassPublication.Commit": 0, "ToxicantGunChemistStack.Register": 1},
+   "unchangedOver200MoreFrames": true,
+   "hostTablesAtFirstLook": "class_guid_progression_map=D54D0000:47;class_guid_bonus_selection_map=09308B00:47",
+   "hostTables": "class_guid_progression_map=D54D0000:47;class_guid_bonus_selection_map=09308B00:47",
+   "rewards": "UnsupportedBinary (provider-binding: assembly-owners:ZFavoredClass=2)",
+   "race": "UnsupportedBinary (provider-binding: assembly-owners:ZFavoredClass=2)",
+   "favoredClassStatus": "UnsupportedBinary",
+   "published": false,
+   "stack": "withheld: host-UnsupportedBinary (provider-binding: assembly-owners:ZFavoredClass=2)",
+   "stackRows": 0,
+   "urban": "Supported",
+   "callbacksLeft": [],
+   "verdict": "PASS"
+  }
+ },
  "A02, A03 observers with the declared pair": {
   "original / original": [
    {
@@ -917,6 +1014,27 @@
      "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
     },
     {
+     "case": "another registered choice in place of the host's last one",
+     "expected": "IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live",
+     "passed": true,
+     "found": "IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-n ... (207 characters)",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "the host's last choice as an equal object outside the library",
+     "expected": "IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live",
+     "passed": true,
+     "found": "IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-n ... (207 characters)",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "a class map key that is no identity",
+     "expected": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
      "case": "the host on another library",
      "expected": "IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live",
      "passed": true,
@@ -928,6 +1046,20 @@
      "expected": "IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned",
      "passed": true,
      "found": "IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "the bonus map is ambiguous when it is checked",
+     "expected": "UnsupportedBinary:required-member|UnsupportedBinary:required-member|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "UnsupportedBinary:required-member|UnsupportedBinary:required-member|Ready:host-ready|Ready:binary-qualified",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "the bonus map is ambiguous when it is read again",
+     "expected": "IncompleteInitialization:unreadable-rewards|IncompleteInitialization:unreadable-rewards|Ready:host-ready|Ready:binary-qualified",
+     "passed": true,
+     "found": "IncompleteInitialization:unreadable-rewards|IncompleteInitialization:unreadable-rewards|Ready:host-ready|Ready:binary-qualified",
      "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
     },
     {
@@ -973,6 +1105,20 @@
      "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
     },
     {
+     "case": "CallOfTheWild owned by a second mod as well",
+     "expected": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "passed": true,
+     "found": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "CallOfTheWild not started yet",
+     "expected": "UnsupportedBinary:dependency-not-started|UnsupportedBinary:dependency-not-started|UnsupportedBinary:dependency-not-started|UnsupportedBinary:dependency-not-started",
+     "passed": true,
+     "found": "UnsupportedBinary:dependency-not-started|UnsupportedBinary:dependency-not-started|UnsupportedBinary:dependency-not-started|UnsupportedBinary:dependency-not-started",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
      "case": "ZFavoredClass switched off",
      "expected": "Disabled:disabled|Disabled:disabled|Disabled:disabled|Disabled:disabled",
      "passed": true,
@@ -984,6 +1130,20 @@
      "expected": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
      "passed": true,
      "found": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "ZFavoredClass owned by a second mod as well",
+     "expected": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "passed": true,
+     "found": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
+    },
+    {
+     "case": "ZFavoredClass not started yet",
+     "expected": "IncompleteInitialization:not-started|IncompleteInitialization:not-started|IncompleteInitialization:not-started|IncompleteInitialization:not-started",
+     "passed": true,
+     "found": "IncompleteInitialization:not-started|IncompleteInitialization:not-started|IncompleteInitialization:not-started|IncompleteInitialization:not-started",
      "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:binary-qualified"
     },
     {"case": "the race check cannot be attached", "passed": true, "attached": "False", "tracked": "0", "again": "True"},
@@ -1116,6 +1276,27 @@
      "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
     },
     {
+     "case": "another registered choice in place of the host's last one",
+     "expected": "IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live",
+     "passed": true,
+     "found": "IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-n ... (207 characters)",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "the host's last choice as an equal object outside the library",
+     "expected": "IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live",
+     "passed": true,
+     "found": "IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-not-live|IncompleteInitialization:completion-object-n ... (207 characters)",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "a class map key that is no identity",
+     "expected": "IncompleteInitialization:unverified-graph|IncompleteInitialization:unverified-graph|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "IncompleteInitialization:unverified-graph|IncompleteInitialization:unverified-graph|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
      "case": "the host on another library",
      "expected": "IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live|IncompleteInitialization:library-not-live",
      "passed": true,
@@ -1127,6 +1308,20 @@
      "expected": "IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned",
      "passed": true,
      "found": "IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned|IncompleteInitialization:library-unassigned",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "the bonus map is ambiguous when it is checked",
+     "expected": "UnsupportedBinary:required-member|UnsupportedBinary:required-member|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "UnsupportedBinary:required-member|UnsupportedBinary:required-member|Ready:host-ready|Ready:equivalent-build",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "the bonus map is ambiguous when it is read again",
+     "expected": "IncompleteInitialization:unreadable-rewards|IncompleteInitialization:unreadable-rewards|Ready:host-ready|Ready:equivalent-build",
+     "passed": true,
+     "found": "IncompleteInitialization:unreadable-rewards|IncompleteInitialization:unreadable-rewards|Ready:host-ready|Ready:equivalent-build",
      "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
     },
     {
@@ -1172,6 +1367,20 @@
      "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
     },
     {
+     "case": "CallOfTheWild owned by a second mod as well",
+     "expected": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "passed": true,
+     "found": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "CallOfTheWild not started yet",
+     "expected": "UnsupportedBinary:dependency-not-started|UnsupportedBinary:dependency-not-started|UnsupportedBinary:dependency-not-started|UnsupportedBinary:dependency-not-started",
+     "passed": true,
+     "found": "UnsupportedBinary:dependency-not-started|UnsupportedBinary:dependency-not-started|UnsupportedBinary:dependency-not-started|UnsupportedBinary:dependency-not-started",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
      "case": "ZFavoredClass switched off",
      "expected": "Disabled:disabled|Disabled:disabled|Disabled:disabled|Disabled:disabled",
      "passed": true,
@@ -1183,6 +1392,20 @@
      "expected": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
      "passed": true,
      "found": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "ZFavoredClass owned by a second mod as well",
+     "expected": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "passed": true,
+     "found": "UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding|UnsupportedBinary:provider-binding",
+     "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
+    },
+    {
+     "case": "ZFavoredClass not started yet",
+     "expected": "IncompleteInitialization:not-started|IncompleteInitialization:not-started|IncompleteInitialization:not-started|IncompleteInitialization:not-started",
+     "passed": true,
+     "found": "IncompleteInitialization:not-started|IncompleteInitialization:not-started|IncompleteInitialization:not-started|IncompleteInitialization:not-started",
      "after": "Ready:host-ready|Ready:ready|Ready:host-ready|Ready:equivalent-build"
     },
     {"case": "the race check cannot be attached", "passed": true, "attached": "False", "tracked": "0", "again": "True"},
@@ -1651,10 +1874,16 @@
      "observed": "[{\"ancestry\":\"ifrit\",\"class\":\"alchemist\",\"archetype\":null,\"favoredClassSelectionOpen\":true,\"favoredClassProgression\":\"FavoredClassAlchemistClassProgression\",\"offered\":[\"alchemist.bomb-damage\"]},{\"ancestry\":\"human\",\"class ... (1882 characters)"
     },
     {
+     "name": "fcb-elemental-fractional-threshold",
+     "status": "PASS",
+     "expected": "at each investment exactly one leaf is selectable and one rank is committed; the Undine Monk's grapple CMD rises every time and the Stunning Fist uses only with every third investment",
+     "observed": "undineMonk#1:selectable=partial;committed=1;grappleCmd=+1;stunningUses=+0;full/partial=0/1 | undineMonk#2:selectable=partial;committed=1;grappleCmd=+2;stunningUses=+0;full/partial=0/2 | undineMonk#3:selectable=full;committed=1;grappleCmd=+3;stunningUses=+1;full/partial=1/2 | undineMonk#4:selectable=partial;committed=1;grappleCmd=+4;stunningUses=+1;full/partial=1/3 | undineMonk#5:selectable=partial;committed=1;grappleCmd=+5;stunningUses=+1;full/partial=1/4 | undineMonk#6:selectable=full;committed=1;grappleCmd=+6;stunningUses=+2;full/partial=2/4 | oreadFighter#1:selectable=full;committed=1;bullRushCmd=+1 | oreadFighter#2:selectable=full;committed=1;bullRushCmd=+2 | oreadFighter#3:selectable=full;committed=1;bullRushCmd=+3"
+    },
+    {
      "name": "fcb-elemental-native-progressions",
      "status": "PASS",
      "expected": "native level-ups bank the mixed-rate Undine Monk counter (every investment +1 grapple CMD, every third +1 Stunning Fist use) and the divisor-one Oread Fighter counter (+1 bull rush CMD each) over lockstep controls",
-     "observed": "{\"undineMonk\":{\"levels\":[{\"level\":1,\"test\":{\"favoredClassSelectionOpen\":true,\"favoredClassProgression\":\"FavoredClassMonkClassProgression\",\"isComplete\":true,\"confirmationRoute\":\"LevelUpState.IsComplete gate, then LevelUpC ... (3224 characters)"
+     "observed": "{\"undineMonk\":{\"investments\":[{\"grappleCmdDelta\":1,\"bullRushCmdDelta\":0,\"stunningUsesDelta\":0,\"ranks\":\"0/1\",\"investment\":1,\"selectable\":\"partial\",\"committed\":1},{\"grappleCmdDelta\":2,\"bullRushCmdDelta\":0,\"stunningUsesDelt ... (4180 characters)"
     },
     {
      "name": "fcb-elemental-native-mechanics",
@@ -1683,10 +1912,16 @@
      "observed": "[{\"ancestry\":\"ifrit\",\"class\":\"alchemist\",\"archetype\":null,\"favoredClassSelectionOpen\":true,\"favoredClassProgression\":\"FavoredClassAlchemistClassProgression\",\"offered\":[\"alchemist.bomb-damage\"]},{\"ancestry\":\"human\",\"class ... (1882 characters)"
     },
     {
+     "name": "fcb-elemental-fractional-threshold",
+     "status": "PASS",
+     "expected": "at each investment exactly one leaf is selectable and one rank is committed; the Undine Monk's grapple CMD rises every time and the Stunning Fist uses only with every third investment",
+     "observed": "undineMonk#1:selectable=partial;committed=1;grappleCmd=+1;stunningUses=+0;full/partial=0/1 | undineMonk#2:selectable=partial;committed=1;grappleCmd=+2;stunningUses=+0;full/partial=0/2 | undineMonk#3:selectable=full;committed=1;grappleCmd=+3;stunningUses=+1;full/partial=1/2 | undineMonk#4:selectable=partial;committed=1;grappleCmd=+4;stunningUses=+1;full/partial=1/3 | undineMonk#5:selectable=partial;committed=1;grappleCmd=+5;stunningUses=+1;full/partial=1/4 | undineMonk#6:selectable=full;committed=1;grappleCmd=+6;stunningUses=+2;full/partial=2/4 | oreadFighter#1:selectable=full;committed=1;bullRushCmd=+1 | oreadFighter#2:selectable=full;committed=1;bullRushCmd=+2 | oreadFighter#3:selectable=full;committed=1;bullRushCmd=+3"
+    },
+    {
      "name": "fcb-elemental-native-progressions",
      "status": "PASS",
      "expected": "native level-ups bank the mixed-rate Undine Monk counter (every investment +1 grapple CMD, every third +1 Stunning Fist use) and the divisor-one Oread Fighter counter (+1 bull rush CMD each) over lockstep controls",
-     "observed": "{\"undineMonk\":{\"levels\":[{\"level\":1,\"test\":{\"favoredClassSelectionOpen\":true,\"favoredClassProgression\":\"FavoredClassMonkClassProgression\",\"isComplete\":true,\"confirmationRoute\":\"LevelUpState.IsComplete gate, then LevelUpC ... (3224 characters)"
+     "observed": "{\"undineMonk\":{\"investments\":[{\"grappleCmdDelta\":1,\"bullRushCmdDelta\":0,\"stunningUsesDelta\":0,\"ranks\":\"0/1\",\"investment\":1,\"selectable\":\"partial\",\"committed\":1},{\"grappleCmdDelta\":2,\"bullRushCmdDelta\":0,\"stunningUsesDelt ... (4180 characters)"
     },
     {
      "name": "fcb-elemental-native-mechanics",
@@ -2816,7 +3051,7 @@
       "name": "urban-controlled-trickery-and-spell-restriction",
       "status": "PASS",
       "expected": "Controlled Rage permits a Dexterity-based Trickery rule while exact native spell availability is prohibited only for the Rage duration",
-      "observed": "trickeryD20=16;spellAvailable=True/False/True;spellLock=0/1/0"
+      "observed": "trickeryD20=13;spellAvailable=True/False/True;spellLock=0/1/0"
      },
      {
       "name": "urban-repeated-low-hp-constitution",

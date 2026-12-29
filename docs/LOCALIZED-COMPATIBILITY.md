@@ -24,7 +24,14 @@ hash proves nothing in either direction: the code decides.
 ## How a build is judged
 
 **First, the running mod.** Each of the two mods must be loaded exactly once, switched on, started without an error, and its file
-must be readable. `Compatibility/LiveProvider.cs` answers that for all four decisions, for the original files too.
+must be readable. No other installed mod, whatever its name, may own the same assembly. `Compatibility/LiveProvider.cs` answers
+that for all four decisions, for the original files too. A mod that is installed and has not started yet is waited for, up to 60
+updates of the game. Then the feature is refused for good. Every other refusal is final at once.
+
+The rewards, Mostly Human and the combined archetype share one count of these looks. The combined archetype looks after the others,
+with what they left over. So it does not give up while they still wait, and it does not wait again after they gave up. The action
+bar and the Rage check do not use Favored Class. Each waits for Call of the Wild by itself, for the same number of updates. While a
+mod has not started, a look only reads the mod manager's list. It inspects nothing in the files.
 
 **Then its code.** `Compatibility/ResolvedMethodText.cs` writes what a loaded method does, with names in place of the numbers a compiler
 assigns: members, branch targets and compiler-made closures. Two builds of the same source give the same text. Every string
@@ -35,12 +42,14 @@ learned from the file being judged.
 - **The method must really be used.** Where Call of the Wild or Favored Class hooks the game, the reviewed method must be the one
   that Harmony runs, once, for its own mod, in the right role and order (`Compatibility/EffectiveHook.cs`).
 - **The finished objects count too.** Favored Class must work on the game's current library, with its own classes and menus in it.
-  A missing or doubled member stops only the features that use it.
+  The last object that its loading makes must be the library's own under its known identity; every feature needs that. What only
+  the rewards read declines only the rewards when it is missing, doubled or cannot be read.
 - **Refusals** name the requirement, for example `Core.load`, and the build. They are written once, as a warning, and never
   contain a path on the player's computer. A missing optional mod is only information.
 - **Registered is not repaired.** Another mod may change the action bar prefix after our correction. The correction then steps
-  aside but stays registered with Harmony. `CotwSpontaneousSlotCompatibility.Repair` therefore names the real state: only
-  `effective` means repaired. The log says when it stops being applied and when it is applied again, and the old reason is cleared.
+  aside but stays registered with Harmony. `CotwSpontaneousSlotCompatibility.Registered` says whether it is on the prefix now, and
+  `Repair` whether it works: only `effective` means repaired. It also asks whether the game still runs that prefix. The log says once
+  when the repair stops being applied and once when it is applied again, each with the build and the reason.
 - **There is no switch** to trust an unknown build, and no list of accepted translations.
 - **Limits.** A build whose code was changed is refused for the features that use that code, even if the change is harmless.
   Display text can only differ at the reviewed places.
@@ -89,35 +98,57 @@ that names the wrong pair fails; that was tried.
 
 ### One live object changed at a time
 
-32 cases in the running game, with the original and with the rebuilt pair: a mod that is off or installed twice; a
-missing, moved, doubled or re-owned hook; a stale or missing library; a replaced class, menu, row or shared bonus; and eight changes to Rage. Each gave the
-refusal it should, for the features it concerns, and everything was put back. A mod that failed to start, starts late, or whose
-file cannot be read was tested outside the game.
+41 cases in the running game, with the original and with the rebuilt pair: a mod that is off, not started, installed twice or also
+owned by a second mod; a missing, moved, doubled or re-owned hook; a stale or missing library; another object in place of the last
+one that Favored Class makes; a replaced class, menu, row or shared bonus; a reward table that cannot be read or has a malformed
+key; and eight changes to Rage. Each gave the refusal it should, for the features it concerns, and everything was put back. A mod
+that failed to start, or whose file cannot be read, was tested outside the game.
+
+### A mod that starts late
+
+Five starts of the game with the original pair, in which the mod manager reported a mod as not started when this mod first looked.
+The test held that back at the game's library load, after the mod had really started. The later steps are this mod's own.
+
+| Start | Looks | Rewards published | Combined archetype | Favored Class's own class tables |
+| --- | --- | --- | --- | --- |
+| Favored Class at the last look | 61 | once | registered once, one row | unchanged |
+| Call of the Wild five looks late | 6 | once | registered once, one row | unchanged |
+| Favored Class three looks late, Call of the Wild 40 | 41 | once | registered once, one row | unchanged |
+| Favored Class never | 61, then final | not | not offered, same reason | unchanged |
+| Favored Class also owned by a second mod | 1 | not | not offered, same reason | unchanged |
+
+The combined archetype added one look and its registration one more, in every start. After the decisions, nobody looked at Favored
+Class again over 200 more frames, and no callback was left. A test outside the game runs the same waiting code of both on the same
+updates in both orders, also with a start just after the last look, which nobody uses any more.
 
 ### Cases
 
 | Case | Result | What was seen |
 | --- | --- | --- |
 | A01 Reported refusals | **PARTIAL**, offline | The reported hashes were put into the new decision code: without evidence about the code, both reported reasons appear in the reported order. The old version was not run with such files, and the four features' refusals in it are read from its source |
-| A02, A03 Same or changed behavior | PASS | 11 file pairs offline against the real files, the four pairs and six changed files in the game, and the 32 live cases above |
-| A04 Rewards | PASS | With the original and the rebuilt pair: a Gunslinger's grit and an elemental reward over its fractional steps, no double choice, Mostly Human scope |
+| A02, A03 Same or changed behavior | PASS | 11 file pairs offline against the real files, the four pairs and six changed files in the game, and the 41 live cases above |
+| A04 Rewards | PASS | With the original and the rebuilt pair: a Gunslinger's grit, no double choice, Mostly Human scope. The Undine Monk's reward after each of six investments: exactly one of the two choices can be taken and one rank is committed; the defence against grapples rises by 1 every time, the Stunning Fist uses stay the same after the second and rise by 1 after the third |
 | A05 Saves | PASS | Rewards saved with the original pair, loaded with a refused file (ranks kept, bonus 0) and with a rebuilt pair (each bonus once). The separate path for missing mods is unchanged and covered by the domain suite only |
 | A06 Combined archetype | PASS | Rebuilt pair. One combined entry in creation and retraining, a cancelled creation leaves nothing. Twenty levels with every rank right; two choices of poison at 6. At level 8 with Intelligence 18 both pools hold 12: a poison touch spends 1 poison and no ordnance, an infused shot 1 ordnance and no poison. Saves, retraining, and the Gunslinger module off and on |
 | A07 Independent decisions | PASS | The tables above. Interrupted registration and conflicting claims: 54 cases in the game with each pair, each leaving nothing behind, with the hooks of the other mods as they were |
 | A08 Translated names | PASS | The same registration cases in an English and in a Chinese game. A short Chinese name and description are accepted; the same text on a conflicting identity, no text, or one member's own text are refused. The creator shows the entry in both languages. This mod's own text is English in both |
 | A09 Rage | PASS | The finished Rage passes with all four pairs. 32 powers, one by one, in ordinary and in Controlled Rage: each is present during both and gone after both. A number that changes was measured for 3 of them, and it is the same in both rages; for the others only their presence was seen. Urban Barbarian in play passes |
-| A10, A11, A12 Action bar repair | PASS, offline | The real installer against the original, a rebuilt, two corrected and six altered files, another game build, a mod loaded twice and an unreadable file |
-| A12 Later conflict | PASS, offline | With the original and the rebuilt file, twice in a row: repaired; another mod changes the prefix, the repair is reported as inactive and no corrected read is left; the change goes, the repair is in effect again with exactly one transpiler, and the old reason is gone. Before and after, an eligible conversion gives the right spell, source, spellbook and caster, and no spell slot is spent |
+| A10, A11, A12 Action bar repair | PASS, offline | The real installer against the original, a rebuilt, two corrected and six altered files, another game build, a mod loaded twice and an unreadable file. `offline.json` has for each the command, the files that were loaded, and the change as measured in the loaded file without this mod's help. Asked twice before Call of the Wild has started, it installs once and leaves nothing waiting |
+| A12 Later conflict | PASS, offline | With the original and the rebuilt file, twice in a row: repaired; another mod changes the prefix, the repair is reported as inactive and no corrected read is left; the change goes, the repair is in effect again with exactly one transpiler, and the old reason is gone. One report of each in the log, also over further rebuilds. With the correction taken off, or the prefix taken off the game's method, the repair is reported as not in effect. Before and after, an eligible conversion gives the right spell, source, spellbook and caster, and no spell slot is spent |
 | A10 Refresh without conversions | PASS, in the game | A real sorcerer's slot whose spell converts into nothing, refreshed five times: 0 options each time, no exception. This does not show that a conversion works |
 | A10 Eligible conversion | PASS, in the game | The same slot once the character may convert the spell: one option with the right spell, source, spellbook and caster, three times; no spell slot spent; 0 options once the right is taken away. The right was given by the test through the game's own spellbook list |
 | A13 Action bar by hand | **PARTIAL** | The slot was called directly. No controller, no mouse or keyboard, no change of page or party member |
 | A14 Reported files | **NOT RUN** | They are not here. The checks above say nothing about them |
 
-- **Builds.** The game checks used the candidate of commit `539a3763d`. Sessions of earlier candidates are listed as superseded and
-  support nothing in the tables.
+- **Builds.** Two candidates. After the last corrections, commit `f836cfb68`, everything they touch was run again with it: the pairs, the
+  changed files, the late start, registration and the elemental reward. The creator pictures, the levels, pools and saves of the combined archetype,
+  the rage powers, the saved rewards and the wrongly declared pair were seen with commit `539a3763d` and not run again. What those
+  test did not change. The decisions and the registration that run before it did, and those were checked again as above. `sessions.json` names the commit of every session. Sessions of earlier candidates are listed as
+  superseded and support nothing in the tables.
 - **Failed sessions** are in the list with their reasons. Two faults were in the product during this
   work: one wrong row of the expected Rage, and a request check that kept two of the checks from starting with a rebuilt pair. The
-  others were faults of the tests. One session fails on purpose, because it names the wrong pair.
+  others were faults of the tests, one crash of the game before this mod loaded, and one launch that stayed in the game's own
+  configuration window. One session fails on purpose, because it names the wrong pair.
 - **Older checks.** Two of the product's own checks (Mostly Human and rage inventory) also failed on the released 0.0.221 with
   the original files. They asked for more than the feature promises and were narrowed.
 

@@ -1077,7 +1077,7 @@
  {
   "session": "20261229T063443Z-umm-0.32.4-localized-compat-original",
   "result": "PASS",
-  "note": "original / original",
+  "note": "original / original, before the third round of corrections",
   "machine": "DATA",
   "loader": "umm-0.32.4",
   "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
@@ -1101,12 +1101,13 @@
    {"label": "05-disposable-favored-class-mostly-human", "verdict": "PASS", "seconds": 100},
    {"label": "06-observe-urban-barbarian-rage-inventory", "verdict": "PASS", "seconds": 93}
   ],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
  },
  {
   "session": "20261229T065156Z-umm-0.32.4-localized-compat-equivalent",
   "result": "PASS",
-  "note": "rebuilt / rebuilt",
+  "note": "rebuilt / rebuilt, before the third round of corrections",
   "machine": "DATA",
   "loader": "umm-0.32.4",
   "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
@@ -1133,7 +1134,784 @@
    {"label": "05-disposable-favored-class-mostly-human", "verdict": "PASS", "seconds": 99},
    {"label": "06-observe-urban-barbarian-rage-inventory", "verdict": "PASS", "seconds": 92}
   ],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T070344Z-umm-0.32.4-localized-compat-equivalent",
+  "result": "PASS",
+  "note": "OR, before the third round of corrections",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
+  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "ede9b063-cdc5-4102-8848-f4f7a656048c",
+   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
+   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [{"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}],
+  "launches": [
+   {"label": "01-decisions", "verdict": "PASS", "seconds": 103},
+   {"label": "02-observe-favored-class-contract", "verdict": "PASS", "seconds": 91},
+   {"label": "03-observe-favored-class-host-defects", "verdict": "PASS", "seconds": 94},
+   {"label": "04-disposable-favored-class-grit", "verdict": "PASS", "seconds": 96},
+   {"label": "05-disposable-favored-class-mostly-human", "verdict": "PASS", "seconds": 99},
+   {"label": "06-observe-urban-barbarian-rage-inventory", "verdict": "PASS", "seconds": 92}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T071342Z-umm-0.32.4-localized-compat-equivalent",
+  "result": "PASS",
+  "note": "RO, before the third round of corrections",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
+  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
+   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
+   "ZFavoredClass": "8279928d-c8c8-406c-9d23-5d49181e491f"
+  },
+  "rebuiltFiles": [{"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}],
+  "launches": [
+   {"label": "01-decisions", "verdict": "PASS", "seconds": 103},
+   {"label": "02-observe-favored-class-contract", "verdict": "PASS", "seconds": 90},
+   {"label": "03-observe-favored-class-host-defects", "verdict": "PASS", "seconds": 89},
+   {"label": "04-disposable-favored-class-grit", "verdict": "PASS", "seconds": 96},
+   {"label": "05-disposable-favored-class-mostly-human", "verdict": "PASS", "seconds": 99},
+   {"label": "06-observe-urban-barbarian-rage-inventory", "verdict": "PASS", "seconds": 92}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T074230Z-umm-0.32.4-localized-compat-race",
+  "result": "PASS",
+  "note": "race, before the third round of corrections",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
+  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
+   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
+   "ZFavoredClass": "175dde53-a740-4dee-8f43-7cf6346f58bc"
+  },
+  "rebuiltFiles": [{"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}],
+  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 102}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T074436Z-umm-0.32.4-localized-compat-predicate",
+  "result": "PASS",
+  "note": "predicate, before the third round of corrections",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
+  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
+   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
+   "ZFavoredClass": "261069a2-8b93-4194-84da-6f1d8790fbad"
+  },
+  "rebuiltFiles": [{"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}],
+  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 104}, {"label": "02-observe-favored-class-contract", "verdict": "PASS", "seconds": 91}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T074813Z-umm-0.32.4-localized-compat-helpers",
+  "result": "PASS",
+  "note": "ranks, before the third round of corrections",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
+  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "bad2aaeb7e165816cef688bb1d93d2ff8ee32aa3c9990b92c340720ce67494f4"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "7dca05d5-ffdc-4829-a91d-720eec197c28",
+   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
+   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [{"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "bad2aaeb7e165816cef688bb1d93d2ff8ee32aa3c9990b92c340720ce67494f4", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}],
+  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 102}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T075017Z-umm-0.32.4-localized-compat-seed",
+  "result": "PASS",
+  "note": "seed, before the third round of corrections",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
+  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "f3f6333c71d166bb37498eb73d4b15cb455e2aec81821ffff89498a6841c2e4b"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
+   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
+   "ZFavoredClass": "69e6f2e1-c532-4484-9cb5-692b4ffa76f4"
+  },
+  "rebuiltFiles": [{"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "f3f6333c71d166bb37498eb73d4b15cb455e2aec81821ffff89498a6841c2e4b", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}],
+  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 102}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T075222Z-umm-0.32.4-localized-compat-slot-fixed",
+  "result": "PASS",
+  "note": "slot-fixed, before the third round of corrections",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
+  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "0a12575d-8922-43d7-8e6a-364f19a5ef18",
+   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
+   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [{"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}],
+  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 102}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T075426Z-umm-0.32.4-localized-compat-slot-helper",
+  "result": "PASS",
+  "note": "slot-helper, before the third round of corrections",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
+  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "683c2a92315c720a0558cf8971ed8a34b2f439ab8fbe3483ccf8dfd1f6a1695a"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "5d5d216f-c5e5-4acb-87e7-69ee6042ecb0",
+   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
+   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [{"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "683c2a92315c720a0558cf8971ed8a34b2f439ab8fbe3483ccf8dfd1f6a1695a", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}],
+  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 101}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T075630Z-umm-0.32.4-localized-compat-publication",
+  "result": "PASS",
+  "note": "publication-RR, before the third round of corrections",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
+  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "ede9b063-cdc5-4102-8848-f4f7a656048c",
+   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
+   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
+   "ZFavoredClass": "8279928d-c8c8-406c-9d23-5d49181e491f"
+  },
+  "rebuiltFiles": [
+   {"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
+   {"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}
+  ],
+  "launches": [{"label": "01-publication-enGB", "verdict": "PASS", "seconds": 114}, {"label": "02-publication-zhCN", "verdict": "PASS", "seconds": 113}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T080038Z-umm-0.32.4-localized-compat-publication",
+  "result": "PASS",
+  "note": "publication-OO, before the third round of corrections",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
+  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
+   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-publication-enGB", "verdict": "PASS", "seconds": 116}, {"label": "02-publication-zhCN", "verdict": "PASS", "seconds": 113}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T084431Z-umm-0.32.4-localized-compat-gameplay",
+  "result": "PASS",
+  "note": "gameplay-RR, before the third round of corrections",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
+  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "ede9b063-cdc5-4102-8848-f4f7a656048c",
+   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
+   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
+   "ZFavoredClass": "8279928d-c8c8-406c-9d23-5d49181e491f"
+  },
+  "rebuiltFiles": [
+   {"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
+   {"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}
+  ],
+  "launches": [{"label": "01-disposable-favored-class-elemental-core", "verdict": "PASS", "seconds": 96}, {"label": "02-disposable-urban-barbarian-focused", "verdict": "PASS", "seconds": 91}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T084758Z-umm-0.32.4-localized-compat-gameplay",
+  "result": "PASS",
+  "note": "gameplay-OO, before the third round of corrections",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
+  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
+   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-disposable-favored-class-elemental-core", "verdict": "PASS", "seconds": 97}, {"label": "02-disposable-urban-barbarian-focused", "verdict": "PASS", "seconds": 90}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T100801Z-umm-0.32.4-localized-compat-start",
+  "result": "FAIL",
+  "note": "a fault of the test code: the probe could not write its counts; it also showed that Favored Class's normal start had undone the fixture's hold",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cd2402b251d48a62f2bd50dd70dd7d257a9d83ea", "zipSha256": "95db702a92986518c8ef44a64047f2fcefc784ebbef820540351da9bdf0a9871", "dllSha256": "3ca511801366c38486ddd0afc5feb1f15182adbc1007c8deeacba15eda57ccae"},
+  "harnessSha256": "8ee2e785a703f58c5e435e011098333d668f7c4877c2a940af0303c287ddbd1f",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "07d6e392-2b2f-4637-ac8e-9b6db078a49c",
+   "KmgLoaderCompatHarness": "81964d6b-bad4-4cf6-9fd7-29b7a0d2f674",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+   "KmgHarnessSecondOwner": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [],
+  "launches": [
+   {
+    "label": "01-host-starts-late",
+    "verdict": "FAIL",
+    "seconds": 104,
+    "problems": [
+     "harness: kmgDeedLifecycle[localizedProviderStart](localizedProviderStart): System.ArgumentException: Object serialized to Array. JObject instance expected.\r\n  at Newtonsoft.Json.Linq.JObject.FromObject (System.Object o, Newtonsoft.Json.JsonSerializer jsonSerializer) [0x0003a] in <4f213745d60e425fb763df319c826ddf>:0 \r\n  at Newtonsoft.Json.Linq.JObject.FromObject (System.Object o) [0x00007] in <4f21 ... (682 characters)"
+    ]
+   },
+   {
+    "label": "02-dependency-starts-late",
+    "verdict": "FAIL",
+    "seconds": 91,
+    "problems": [
+     "harness: kmgDeedLifecycle[localizedProviderStart](localizedProviderStart): System.ArgumentException: Object serialized to Array. JObject instance expected.\r\n  at Newtonsoft.Json.Linq.JObject.FromObject (System.Object o, Newtonsoft.Json.JsonSerializer jsonSerializer) [0x0003a] in <4f213745d60e425fb763df319c826ddf>:0 \r\n  at Newtonsoft.Json.Linq.JObject.FromObject (System.Object o) [0x00007] in <4f21 ... (682 characters)"
+    ]
+   },
+   {
+    "label": "03-host-never-starts",
+    "verdict": "FAIL",
+    "seconds": 95,
+    "problems": [
+     "harness: kmgDeedLifecycle[localizedProviderStart](localizedProviderStart): System.ArgumentException: Object serialized to Array. JObject instance expected.\r\n  at Newtonsoft.Json.Linq.JObject.FromObject (System.Object o, Newtonsoft.Json.JsonSerializer jsonSerializer) [0x0003a] in <4f213745d60e425fb763df319c826ddf>:0 \r\n  at Newtonsoft.Json.Linq.JObject.FromObject (System.Object o) [0x00007] in <4f21 ... (682 characters)"
+    ]
+   },
+   {
+    "label": "04-host-has-two-owners",
+    "verdict": "FAIL",
+    "seconds": 105,
+    "problems": [
+     "harness: kmgDeedLifecycle[localizedProviderStart](localizedProviderStart): System.ArgumentException: Object serialized to Array. JObject instance expected.\r\n  at Newtonsoft.Json.Linq.JObject.FromObject (System.Object o, Newtonsoft.Json.JsonSerializer jsonSerializer) [0x0003a] in <4f213745d60e425fb763df319c826ddf>:0 \r\n  at Newtonsoft.Json.Linq.JObject.FromObject (System.Object o) [0x00007] in <4f21 ... (682 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T101607Z-umm-0.32.4-localized-compat-start",
+  "result": "FAIL",
+  "note": "trial of the corrected test code, not a run of the committed harness: the first launch stayed in the game's own configuration window until the runner's time limit, and one launch expected Favored Class to be active although it was held back",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "cd2402b251d48a62f2bd50dd70dd7d257a9d83ea", "zipSha256": "95db702a92986518c8ef44a64047f2fcefc784ebbef820540351da9bdf0a9871", "dllSha256": "3ca511801366c38486ddd0afc5feb1f15182adbc1007c8deeacba15eda57ccae"},
+  "harnessSha256": "912c7b0d1a919329024fbdfa47cc5c0e94fe01cc290308acca4c7212bb988553",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "07d6e392-2b2f-4637-ac8e-9b6db078a49c",
+   "KmgLoaderCompatHarness": "cbf11ff9-9156-490b-8dd9-4bc1f5543c17",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+   "KmgHarnessSecondOwner": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [],
+  "launches": [
+   {"label": "01-host-starts-late", "verdict": "FAIL", "seconds": 900, "problems": ["launch timeout", "no in-process loader identity was recorded", "no harness result", "no loader log was captured for expectLog"]},
+   {"label": "02-dependency-starts-late", "verdict": "PASS", "seconds": 111},
+   {
+    "label": "03-host-never-starts",
+    "verdict": "FAIL",
+    "seconds": 112,
+    "problems": ["harness: expectMods(KingmakerGunslinger,CallOfTheWild,ZFavoredClass,KmgLoaderCompatHarness): mod ZFavoredClass is not active and loaded without error: active=False loaded=True error=False"]
+   },
+   {"label": "04-host-has-two-owners", "verdict": "PASS", "seconds": 132}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "earlier code, superseded"
+ },
+ {
+  "session": "20261229T104853Z-umm-0.32.4-localized-compat-start",
+  "result": "PASS",
+  "note": "original / original, a provider that starts late, never, or has two owners",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+   "KmgHarnessSecondOwner": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [],
+  "launches": [
+   {"label": "01-host-starts-at-the-last-look", "verdict": "PASS", "seconds": 322},
+   {"label": "02-dependency-starts-late", "verdict": "PASS", "seconds": 225},
+   {"label": "03-host-first-dependency-later", "verdict": "PASS", "seconds": 142},
+   {"label": "04-host-never-starts", "verdict": "PASS", "seconds": 166},
+   {"label": "05-host-has-two-owners", "verdict": "PASS", "seconds": 147}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T110652Z-umm-0.32.4-localized-compat-gameplay",
+  "result": "PASS",
+  "note": "original / original, an elemental reward and Urban Barbarian in play",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-disposable-favored-class-elemental-core", "verdict": "PASS", "seconds": 202}, {"label": "02-disposable-urban-barbarian-focused", "verdict": "PASS", "seconds": 155}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T111355Z-umm-0.32.4-localized-compat-gameplay",
+  "result": "PASS",
+  "note": "rebuilt / rebuilt, an elemental reward and Urban Barbarian in play",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "ede9b063-cdc5-4102-8848-f4f7a656048c",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "8279928d-c8c8-406c-9d23-5d49181e491f"
+  },
+  "rebuiltFiles": [
+   {"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
+   {"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}
+  ],
+  "launches": [{"label": "01-disposable-favored-class-elemental-core", "verdict": "PASS", "seconds": 150}, {"label": "02-disposable-urban-barbarian-focused", "verdict": "PASS", "seconds": 124}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T111928Z-umm-0.32.4-localized-compat-original",
+  "result": "PASS",
+  "note": "original / original",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [],
+  "launches": [
+   {"label": "01-decisions", "verdict": "PASS", "seconds": 160},
+   {"label": "02-observe-favored-class-contract", "verdict": "PASS", "seconds": 128},
+   {"label": "03-observe-favored-class-host-defects", "verdict": "PASS", "seconds": 119},
+   {"label": "04-disposable-favored-class-grit", "verdict": "PASS", "seconds": 124},
+   {"label": "05-disposable-favored-class-mostly-human", "verdict": "PASS", "seconds": 142},
+   {"label": "06-observe-urban-barbarian-rage-inventory", "verdict": "PASS", "seconds": 126}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T121309Z-umm-0.32.4-localized-compat-equivalent",
+  "result": "PASS",
+  "note": "rebuilt / rebuilt",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "ede9b063-cdc5-4102-8848-f4f7a656048c",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "8279928d-c8c8-406c-9d23-5d49181e491f"
+  },
+  "rebuiltFiles": [
+   {"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
+   {"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}
+  ],
+  "launches": [
+   {"label": "01-decisions", "verdict": "PASS", "seconds": 147},
+   {"label": "02-observe-favored-class-contract", "verdict": "PASS", "seconds": 161},
+   {"label": "03-observe-favored-class-host-defects", "verdict": "PASS", "seconds": 168},
+   {"label": "04-disposable-favored-class-grit", "verdict": "PASS", "seconds": 134},
+   {"label": "05-disposable-favored-class-mostly-human", "verdict": "PASS", "seconds": 127},
+   {"label": "06-observe-urban-barbarian-rage-inventory", "verdict": "PASS", "seconds": 116}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T122817Z-umm-0.32.4-localized-compat-equivalent",
+  "result": "PASS",
+  "note": "original / rebuilt",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "ede9b063-cdc5-4102-8848-f4f7a656048c",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [{"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}],
+  "launches": [
+   {"label": "01-decisions", "verdict": "PASS", "seconds": 118},
+   {"label": "02-observe-favored-class-contract", "verdict": "PASS", "seconds": 112},
+   {"label": "03-observe-favored-class-host-defects", "verdict": "PASS", "seconds": 125},
+   {"label": "04-disposable-favored-class-grit", "verdict": "PASS", "seconds": 130},
+   {"label": "05-disposable-favored-class-mostly-human", "verdict": "PASS", "seconds": 139},
+   {"label": "06-observe-urban-barbarian-rage-inventory", "verdict": "PASS", "seconds": 130}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T124145Z-umm-0.32.4-localized-compat-equivalent",
+  "result": "PASS",
+  "note": "rebuilt / original",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "8279928d-c8c8-406c-9d23-5d49181e491f"
+  },
+  "rebuiltFiles": [{"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}],
+  "launches": [
+   {"label": "01-decisions", "verdict": "PASS", "seconds": 142},
+   {"label": "02-observe-favored-class-contract", "verdict": "PASS", "seconds": 134},
+   {"label": "03-observe-favored-class-host-defects", "verdict": "PASS", "seconds": 128},
+   {"label": "04-disposable-favored-class-grit", "verdict": "PASS", "seconds": 190},
+   {"label": "05-disposable-favored-class-mostly-human", "verdict": "PASS", "seconds": 167},
+   {"label": "06-observe-urban-barbarian-rage-inventory", "verdict": "PASS", "seconds": 137}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T125739Z-umm-0.32.4-localized-compat-race",
+  "result": "PASS",
+  "note": "Favored Class race check reversed",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "175dde53-a740-4dee-8f43-7cf6346f58bc"
+  },
+  "rebuiltFiles": [{"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}],
+  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 117}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T130035Z-umm-0.32.4-localized-compat-predicate",
+  "result": "PASS",
+  "note": "Favored Class combination rule changed",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "261069a2-8b93-4194-84da-6f1d8790fbad"
+  },
+  "rebuiltFiles": [{"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}],
+  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 106}, {"label": "02-observe-favored-class-contract", "verdict": "PASS", "seconds": 96}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T130445Z-umm-0.32.4-localized-compat-helpers",
+  "result": "PASS",
+  "note": "Call of the Wild rank check, slot helper and Rage check changed",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "bad2aaeb7e165816cef688bb1d93d2ff8ee32aa3c9990b92c340720ce67494f4"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "7dca05d5-ffdc-4829-a91d-720eec197c28",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [{"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "bad2aaeb7e165816cef688bb1d93d2ff8ee32aa3c9990b92c340720ce67494f4", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}],
+  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 107}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T130716Z-umm-0.32.4-localized-compat-seed",
+  "result": "PASS",
+  "note": "Favored Class menu identity changed",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "f3f6333c71d166bb37498eb73d4b15cb455e2aec81821ffff89498a6841c2e4b"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "69e6f2e1-c532-4484-9cb5-692b4ffa76f4"
+  },
+  "rebuiltFiles": [{"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "f3f6333c71d166bb37498eb73d4b15cb455e2aec81821ffff89498a6841c2e4b", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}],
+  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 132}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T131014Z-umm-0.32.4-localized-compat-slot-fixed",
+  "result": "PASS",
+  "note": "action bar fault already corrected",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "0a12575d-8922-43d7-8e6a-364f19a5ef18",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [{"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}],
+  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 181}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T131412Z-umm-0.32.4-localized-compat-slot-helper",
+  "result": "PASS",
+  "note": "action bar fault already corrected, but the slot helper changed",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "683c2a92315c720a0558cf8971ed8a34b2f439ab8fbe3483ccf8dfd1f6a1695a"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "5d5d216f-c5e5-4acb-87e7-69ee6042ecb0",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [{"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "683c2a92315c720a0558cf8971ed8a34b2f439ab8fbe3483ccf8dfd1f6a1695a", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}],
+  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 164}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T131904Z-umm-0.32.4-localized-compat-publication",
+  "result": "PASS",
+  "note": "original / original, registration cases in English and in Chinese",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
+  },
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-publication-enGB", "verdict": "PASS", "seconds": 193}, {"label": "02-publication-zhCN", "verdict": "PASS", "seconds": 178}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
+ },
+ {
+  "session": "20261229T132626Z-umm-0.32.4-localized-compat-publication",
+  "result": "PASS",
+  "note": "rebuilt / rebuilt, registration cases in English and in Chinese",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "f836cfb6801db18fd3239e511489bfafa39d8b70", "zipSha256": "56a22c57c3bc09bedbc31e41a4bdafbafb72eb2a1bb1057628ba406ea1d0ea2f", "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"},
+  "harnessSha256": "fe70d0f334ec98dfb8945480185e1b8c302f816b766f9cc60fd6efe981cb036d",
+  "otherMods": {
+   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7"},
+   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9"}
+  },
+  "loadedModuleIds": {
+   "CallOfTheWild": "ede9b063-cdc5-4102-8848-f4f7a656048c",
+   "KingmakerGunslinger": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+   "KmgLoaderCompatHarness": "bf2f790b-33ff-4a6c-beeb-1a478379268d",
+   "ZFavoredClass": "8279928d-c8c8-406c-9d23-5d49181e491f"
+  },
+  "rebuiltFiles": [
+   {"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
+   {"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}
+  ],
+  "launches": [{"label": "01-publication-enGB", "verdict": "PASS", "seconds": 164}, {"label": "02-publication-zhCN", "verdict": "PASS", "seconds": 186}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "final code"
  },
  {
   "session": "20261229T070153Z-umm-0.32.4-localized-compat-misdeclared",
@@ -1158,244 +1936,8 @@
    {"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}
   ],
   "launches": [{"label": "01-observe-favored-class-contract", "verdict": "FAIL", "seconds": 90, "problems": ["product observe-favored-class-contract: FAIL"]}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
- },
- {
-  "session": "20261229T070344Z-umm-0.32.4-localized-compat-equivalent",
-  "result": "PASS",
-  "note": "original / rebuilt",
-  "machine": "DATA",
-  "loader": "umm-0.32.4",
-  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
-  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
-  "otherMods": {
-   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7"},
-   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
-  },
-  "loadedModuleIds": {
-   "CallOfTheWild": "ede9b063-cdc5-4102-8848-f4f7a656048c",
-   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
-   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
-   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
-  },
-  "rebuiltFiles": [{"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}],
-  "launches": [
-   {"label": "01-decisions", "verdict": "PASS", "seconds": 103},
-   {"label": "02-observe-favored-class-contract", "verdict": "PASS", "seconds": 91},
-   {"label": "03-observe-favored-class-host-defects", "verdict": "PASS", "seconds": 94},
-   {"label": "04-disposable-favored-class-grit", "verdict": "PASS", "seconds": 96},
-   {"label": "05-disposable-favored-class-mostly-human", "verdict": "PASS", "seconds": 99},
-   {"label": "06-observe-urban-barbarian-rage-inventory", "verdict": "PASS", "seconds": 92}
-  ],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
- },
- {
-  "session": "20261229T071342Z-umm-0.32.4-localized-compat-equivalent",
-  "result": "PASS",
-  "note": "rebuilt / original",
-  "machine": "DATA",
-  "loader": "umm-0.32.4",
-  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
-  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
-  "otherMods": {
-   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
-   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9"}
-  },
-  "loadedModuleIds": {
-   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
-   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
-   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
-   "ZFavoredClass": "8279928d-c8c8-406c-9d23-5d49181e491f"
-  },
-  "rebuiltFiles": [{"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}],
-  "launches": [
-   {"label": "01-decisions", "verdict": "PASS", "seconds": 103},
-   {"label": "02-observe-favored-class-contract", "verdict": "PASS", "seconds": 90},
-   {"label": "03-observe-favored-class-host-defects", "verdict": "PASS", "seconds": 89},
-   {"label": "04-disposable-favored-class-grit", "verdict": "PASS", "seconds": 96},
-   {"label": "05-disposable-favored-class-mostly-human", "verdict": "PASS", "seconds": 99},
-   {"label": "06-observe-urban-barbarian-rage-inventory", "verdict": "PASS", "seconds": 92}
-  ],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
- },
- {
-  "session": "20261229T074230Z-umm-0.32.4-localized-compat-race",
-  "result": "PASS",
-  "note": "Favored Class race check reversed",
-  "machine": "DATA",
-  "loader": "umm-0.32.4",
-  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
-  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
-  "otherMods": {
-   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
-   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691"}
-  },
-  "loadedModuleIds": {
-   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
-   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
-   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
-   "ZFavoredClass": "175dde53-a740-4dee-8f43-7cf6346f58bc"
-  },
-  "rebuiltFiles": [{"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}],
-  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 102}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
- },
- {
-  "session": "20261229T074436Z-umm-0.32.4-localized-compat-predicate",
-  "result": "PASS",
-  "note": "Favored Class combination rule changed",
-  "machine": "DATA",
-  "loader": "umm-0.32.4",
-  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
-  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
-  "otherMods": {
-   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
-   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d"}
-  },
-  "loadedModuleIds": {
-   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
-   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
-   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
-   "ZFavoredClass": "261069a2-8b93-4194-84da-6f1d8790fbad"
-  },
-  "rebuiltFiles": [{"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}],
-  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 104}, {"label": "02-observe-favored-class-contract", "verdict": "PASS", "seconds": 91}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
- },
- {
-  "session": "20261229T074813Z-umm-0.32.4-localized-compat-helpers",
-  "result": "PASS",
-  "note": "Call of the Wild rank check, slot helper and Rage check changed",
-  "machine": "DATA",
-  "loader": "umm-0.32.4",
-  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
-  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
-  "otherMods": {
-   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "bad2aaeb7e165816cef688bb1d93d2ff8ee32aa3c9990b92c340720ce67494f4"},
-   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
-  },
-  "loadedModuleIds": {
-   "CallOfTheWild": "7dca05d5-ffdc-4829-a91d-720eec197c28",
-   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
-   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
-   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
-  },
-  "rebuiltFiles": [{"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "bad2aaeb7e165816cef688bb1d93d2ff8ee32aa3c9990b92c340720ce67494f4", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}],
-  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 102}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
- },
- {
-  "session": "20261229T075017Z-umm-0.32.4-localized-compat-seed",
-  "result": "PASS",
-  "note": "Favored Class menu identity changed",
-  "machine": "DATA",
-  "loader": "umm-0.32.4",
-  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
-  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
-  "otherMods": {
-   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
-   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "f3f6333c71d166bb37498eb73d4b15cb455e2aec81821ffff89498a6841c2e4b"}
-  },
-  "loadedModuleIds": {
-   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
-   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
-   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
-   "ZFavoredClass": "69e6f2e1-c532-4484-9cb5-692b4ffa76f4"
-  },
-  "rebuiltFiles": [{"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "f3f6333c71d166bb37498eb73d4b15cb455e2aec81821ffff89498a6841c2e4b", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}],
-  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 102}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
- },
- {
-  "session": "20261229T075222Z-umm-0.32.4-localized-compat-slot-fixed",
-  "result": "PASS",
-  "note": "action bar fault already corrected",
-  "machine": "DATA",
-  "loader": "umm-0.32.4",
-  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
-  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
-  "otherMods": {
-   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122"},
-   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
-  },
-  "loadedModuleIds": {
-   "CallOfTheWild": "0a12575d-8922-43d7-8e6a-364f19a5ef18",
-   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
-   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
-   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
-  },
-  "rebuiltFiles": [{"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}],
-  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 102}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
- },
- {
-  "session": "20261229T075426Z-umm-0.32.4-localized-compat-slot-helper",
-  "result": "PASS",
-  "note": "action bar fault already corrected, but the slot helper changed",
-  "machine": "DATA",
-  "loader": "umm-0.32.4",
-  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
-  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
-  "otherMods": {
-   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "683c2a92315c720a0558cf8971ed8a34b2f439ab8fbe3483ccf8dfd1f6a1695a"},
-   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
-  },
-  "loadedModuleIds": {
-   "CallOfTheWild": "5d5d216f-c5e5-4acb-87e7-69ee6042ecb0",
-   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
-   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
-   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
-  },
-  "rebuiltFiles": [{"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "683c2a92315c720a0558cf8971ed8a34b2f439ab8fbe3483ccf8dfd1f6a1695a", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}],
-  "launches": [{"label": "01-decisions", "verdict": "PASS", "seconds": 101}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
- },
- {
-  "session": "20261229T075630Z-umm-0.32.4-localized-compat-publication",
-  "result": "PASS",
-  "note": "rebuilt / rebuilt, registration cases in English and in Chinese",
-  "machine": "DATA",
-  "loader": "umm-0.32.4",
-  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
-  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
-  "otherMods": {
-   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7"},
-   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9"}
-  },
-  "loadedModuleIds": {
-   "CallOfTheWild": "ede9b063-cdc5-4102-8848-f4f7a656048c",
-   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
-   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
-   "ZFavoredClass": "8279928d-c8c8-406c-9d23-5d49181e491f"
-  },
-  "rebuiltFiles": [
-   {"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
-   {"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}
-  ],
-  "launches": [{"label": "01-publication-enGB", "verdict": "PASS", "seconds": 114}, {"label": "02-publication-zhCN", "verdict": "PASS", "seconds": 113}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
- },
- {
-  "session": "20261229T080038Z-umm-0.32.4-localized-compat-publication",
-  "result": "PASS",
-  "note": "original / original, the same",
-  "machine": "DATA",
-  "loader": "umm-0.32.4",
-  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
-  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
-  "otherMods": {
-   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
-   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
-  },
-  "loadedModuleIds": {
-   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
-   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
-   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
-   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
-  },
-  "rebuiltFiles": [],
-  "launches": [{"label": "01-publication-enGB", "verdict": "PASS", "seconds": 116}, {"label": "02-publication-zhCN", "verdict": "PASS", "seconds": 113}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "the candidate before the last corrections; the mechanics tested here did not change"
  },
  {
   "session": "20261229T080445Z-umm-0.32.4-localized-compat-presentation",
@@ -1419,7 +1961,8 @@
   },
   "rebuiltFiles": [],
   "launches": [{"label": "01-presentation-enGB", "verdict": "PASS", "seconds": 149}, {"label": "02-presentation-zhCN", "verdict": "PASS", "seconds": 146}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "the candidate before the last corrections; the mechanics tested here did not change"
  },
  {
   "session": "20261229T080958Z-umm-0.32.4-gun-chemist-stack-poison",
@@ -1444,7 +1987,8 @@
    {"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}
   ],
   "launches": [{"label": "01-poison", "verdict": "PASS", "seconds": 274}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "the candidate before the last corrections; the mechanics tested here did not change"
  },
  {
   "session": "20261229T082752Z-umm-0.32.4-gun-chemist-stack-levels",
@@ -1469,7 +2013,8 @@
    {"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}
   ],
   "launches": [{"label": "01-levels", "verdict": "PASS", "seconds": 106}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "the candidate before the last corrections; the mechanics tested here did not change"
  },
  {
   "session": "20261229T082959Z-umm-0.32.4-gun-chemist-stack-persistence",
@@ -1501,7 +2046,8 @@
    {"label": "05-enable-gunslinger", "verdict": "PASS", "seconds": 93},
    {"label": "06-restored", "verdict": "PASS", "seconds": 103}
   ],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "the candidate before the last corrections; the mechanics tested here did not change"
  },
  {
   "session": "20261229T084021Z-umm-0.32.4-localized-compat-rage-powers",
@@ -1523,7 +2069,8 @@
   },
   "rebuiltFiles": [],
   "launches": [{"label": "01-rage-powers", "verdict": "PASS", "seconds": 106}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "the candidate before the last corrections; the mechanics tested here did not change"
  },
  {
   "session": "20261229T084225Z-umm-0.32.4-localized-compat-rage-powers",
@@ -1548,54 +2095,8 @@
    {"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}
   ],
   "launches": [{"label": "01-rage-powers", "verdict": "PASS", "seconds": 105}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
- },
- {
-  "session": "20261229T084431Z-umm-0.32.4-localized-compat-gameplay",
-  "result": "PASS",
-  "note": "rebuilt / rebuilt, an elemental reward and Urban Barbarian in play",
-  "machine": "DATA",
-  "loader": "umm-0.32.4",
-  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
-  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
-  "otherMods": {
-   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7"},
-   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9"}
-  },
-  "loadedModuleIds": {
-   "CallOfTheWild": "ede9b063-cdc5-4102-8848-f4f7a656048c",
-   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
-   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
-   "ZFavoredClass": "8279928d-c8c8-406c-9d23-5d49181e491f"
-  },
-  "rebuiltFiles": [
-   {"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"},
-   {"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}
-  ],
-  "launches": [{"label": "01-disposable-favored-class-elemental-core", "verdict": "PASS", "seconds": 96}, {"label": "02-disposable-urban-barbarian-focused", "verdict": "PASS", "seconds": 91}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
- },
- {
-  "session": "20261229T084758Z-umm-0.32.4-localized-compat-gameplay",
-  "result": "PASS",
-  "note": "original / original, the same",
-  "machine": "DATA",
-  "loader": "umm-0.32.4",
-  "product": {"commit": "539a3763db185c4a3f8ca64926215d3951db31d7", "zipSha256": "f9c2b56751edf4233efaa8388e86c85f72556a44dc46cd7fb5002bce785c3b75", "dllSha256": "95bde41d3892d1f34519ff2a6b7e00f33f825829285507f08eee85ae325d4fe8"},
-  "harnessSha256": "d909a6bfaf0f1e3050c9850e5fca6cce0fc95e47d8a77822fd1a01590876ec0f",
-  "otherMods": {
-   "CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"},
-   "ZFavoredClass": {"version": "1.3.1", "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}
-  },
-  "loadedModuleIds": {
-   "CallOfTheWild": "8caab254-aacf-4811-8093-44b9184e6e53",
-   "KingmakerGunslinger": "da3136de-fe14-4bdd-b052-4a9f5812c621",
-   "KmgLoaderCompatHarness": "f8c7d0ed-b1bb-4f44-b560-232a2057c677",
-   "ZFavoredClass": "3efd38e7-8682-4b4d-8d53-e368a3664919"
-  },
-  "rebuiltFiles": [],
-  "launches": [{"label": "01-disposable-favored-class-elemental-core", "verdict": "PASS", "seconds": 97}, {"label": "02-disposable-urban-barbarian-focused", "verdict": "PASS", "seconds": 90}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "the candidate before the last corrections; the mechanics tested here did not change"
  },
  {
   "session": "20261229T085123Z-umm-0.32.4-localized-compat-rewards-saved",
@@ -1617,7 +2118,8 @@
   },
   "rebuiltFiles": [],
   "launches": [{"label": "01-setup", "verdict": "PASS", "seconds": 107}, {"label": "02-check", "verdict": "PASS", "seconds": 101}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "the candidate before the last corrections; the mechanics tested here did not change"
  },
  {
   "session": "20261229T085509Z-umm-0.32.4-localized-compat-rewards-refused",
@@ -1639,7 +2141,8 @@
   },
   "rebuiltFiles": [{"file": "ZFavoredClass/ZFavoredClass.dll", "sha256": "80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691", "originalSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"}],
   "launches": [{"label": "01-refused", "verdict": "PASS", "seconds": 104}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "the candidate before the last corrections; the mechanics tested here did not change"
  },
  {
   "session": "20261229T085713Z-umm-0.32.4-localized-compat-rewards-restored",
@@ -1664,6 +2167,7 @@
    {"file": "CallOfTheWild/CallOfTheWild.dll", "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7", "originalSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}
   ],
   "launches": [{"label": "01-restored", "verdict": "PASS", "seconds": 102}],
-  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true},
+  "candidate": "the candidate before the last corrections; the mechanics tested here did not change"
  }
 ]

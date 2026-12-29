@@ -41,7 +41,7 @@ def harness(session, label, script):
 def product(session, label):
     result = launch(session, label, 'product/runtime-result.json')
     return {'scenario': result['scenario'], 'status': result['status'], 'assertions': [
-        {'name': row['name'], 'status': row['status'], 'expected': short(row['expected']), 'observed': short(row['observed'])} for row in result['assertions']]}
+        {'name': row['name'], 'status': row['status'], 'expected': short(row['expected']), 'observed': short(row['observed'], 1800 if row['name'] == 'fcb-elemental-fractional-threshold' else 220)} for row in result['assertions']]}
 
 
 def modules(session):
@@ -162,50 +162,71 @@ EARLIER = [
     ('20261229T035930Z', 'the action bar change, original / original; the test sorcerer had no spell slots, so the conversion check could not tell and failed'),
     ('20261229T041124Z', 'the same with a sorcerer that has slots'),
     ('20261229T052742Z', 'rebuilt / rebuilt; a fault of the test code in the product: the guarded request refused the declared pair, so the two observers never started and ran into the time limit'),
+    ('20261229T063443Z', 'original / original, before the third round of corrections'),
+    ('20261229T065156Z', 'rebuilt / rebuilt, before the third round of corrections'),
+    ('20261229T070344Z', 'OR, before the third round of corrections'),
+    ('20261229T071342Z', 'RO, before the third round of corrections'),
+    ('20261229T074230Z', 'race, before the third round of corrections'),
+    ('20261229T074436Z', 'predicate, before the third round of corrections'),
+    ('20261229T074813Z', 'ranks, before the third round of corrections'),
+    ('20261229T075017Z', 'seed, before the third round of corrections'),
+    ('20261229T075222Z', 'slot-fixed, before the third round of corrections'),
+    ('20261229T075426Z', 'slot-helper, before the third round of corrections'),
+    ('20261229T075630Z', 'publication-RR, before the third round of corrections'),
+    ('20261229T080038Z', 'publication-OO, before the third round of corrections'),
+    ('20261229T084431Z', 'gameplay-RR, before the third round of corrections'),
+    ('20261229T084758Z', 'gameplay-OO, before the third round of corrections'),
+    ('20261229T100801Z', "a fault of the test code: the probe could not write its counts; it also showed that Favored Class's normal start had undone the fixture's hold"),
+    ('20261229T101607Z', "trial of the corrected test code, not a run of the committed harness: the first launch stayed in the game's own configuration window until the runner's time limit, and one launch expected Favored Class to be active although it was held back"),
 ]
 NEW = [
-    ('OO', '20261229T063443Z'),
-    ('RR', '20261229T065156Z'),
+    ('start', '20261229T104853Z'),
+    ('gameplay-OO', '20261229T110652Z'),
+    ('gameplay-RR', '20261229T111355Z'),
+    ('OO', '20261229T111928Z'),
+    ('RR', '20261229T121309Z'),
+    ('OR', '20261229T122817Z'),
+    ('RO', '20261229T124145Z'),
+    ('race', '20261229T125739Z'),
+    ('predicate', '20261229T130035Z'),
+    ('ranks', '20261229T130445Z'),
+    ('seed', '20261229T130716Z'),
+    ('slot-fixed', '20261229T131014Z'),
+    ('slot-helper', '20261229T131412Z'),
+    ('publication-OO', '20261229T131904Z'),
+    ('publication-RR', '20261229T132626Z'),
+]
+# What these test did not change. The decisions and the registration that run before it did, and NEW checks those.
+KEPT = [
     ('misdeclared', '20261229T070153Z'),
-    ('OR', '20261229T070344Z'),
-    ('RO', '20261229T071342Z'),
-    ('race', '20261229T074230Z'),
-    ('predicate', '20261229T074436Z'),
-    ('ranks', '20261229T074813Z'),
-    ('seed', '20261229T075017Z'),
-    ('slot-fixed', '20261229T075222Z'),
-    ('slot-helper', '20261229T075426Z'),
-    ('publication-RR', '20261229T075630Z'),
-    ('publication-OO', '20261229T080038Z'),
     ('presentation', '20261229T080445Z'),
     ('poison-RR', '20261229T080958Z'),
     ('levels-RR', '20261229T082752Z'),
     ('persistence-RR', '20261229T082959Z'),
     ('powers-OO', '20261229T084021Z'),
     ('powers-RR', '20261229T084225Z'),
-    ('gameplay-RR', '20261229T084431Z'),
-    ('gameplay-OO', '20261229T084758Z'),
     ('rewards-saved', '20261229T085123Z'),
     ('rewards-refused', '20261229T085509Z'),
     ('rewards-restored', '20261229T085713Z'),
 ]
 NOTES = {
+    'start': 'original / original, a provider that starts late, never, or has two owners',
     'OO': 'original / original', 'RR': 'rebuilt / rebuilt', 'OR': 'original / rebuilt', 'RO': 'rebuilt / original',
     'misdeclared': 'rebuilt / rebuilt, declared as the original pair on purpose: this FAIL is the wanted result',
     'race': 'Favored Class race check reversed', 'predicate': 'Favored Class combination rule changed',
     'ranks': 'Call of the Wild rank check, slot helper and Rage check changed', 'seed': 'Favored Class menu identity changed',
     'slot-fixed': 'action bar fault already corrected', 'slot-helper': 'action bar fault already corrected, but the slot helper changed',
-    'publication-RR': 'rebuilt / rebuilt, registration cases in English and in Chinese', 'publication-OO': 'original / original, the same',
+    'publication-RR': 'rebuilt / rebuilt, registration cases in English and in Chinese', 'publication-OO': 'original / original, registration cases in English and in Chinese',
     'presentation': 'original / original, creator with the combined archetype in English and in Chinese',
     'poison-RR': 'rebuilt / rebuilt, both pools at level 8', 'levels-RR': 'rebuilt / rebuilt, Toxicant / Gun Chemist levels',
     'persistence-RR': 'rebuilt / rebuilt, Toxicant / Gun Chemist saves, retraining, module off and on',
     'powers-OO': 'original / original, rage powers', 'powers-RR': 'rebuilt / rebuilt, rage powers',
-    'gameplay-RR': 'rebuilt / rebuilt, an elemental reward and Urban Barbarian in play', 'gameplay-OO': 'original / original, the same',
+    'gameplay-RR': 'rebuilt / rebuilt, an elemental reward and Urban Barbarian in play', 'gameplay-OO': 'original / original, an elemental reward and Urban Barbarian in play',
     'rewards-saved': 'rewards saved and loaded with the original pair', 'rewards-refused': 'the same save with a refused Favored Class',
     'rewards-restored': 'the same save with the rebuilt pair',
 }
 FAULTS = {}
-LAST = {name: value for name, value in NEW}
+LAST = {name: value for name, value in NEW + KEPT}
 PAIRS = {'original / original': 'OO', 'rebuilt / rebuilt': 'RR', 'original / rebuilt': 'OR', 'rebuilt / original': 'RO'}
 DECISIONS = dict(PAIRS, **{
     'race check reversed': 'race', 'combination rule changed': 'predicate', 'menu identity changed': 'seed',
@@ -251,12 +272,17 @@ def pools(name):
 
 
 def main():
-    write('sessions.json', [dict(session(*entry), candidate='earlier code, superseded') for entry in EARLIER] + [session(value, FAULTS.get(value) or NOTES[name]) for name, value in NEW])
+    write('sessions.json', [dict(session(*entry), candidate='earlier code, superseded') for entry in EARLIER] + [
+        dict(session(value, FAULTS.get(value) or NOTES[name]), candidate=which) for which, rows in (('final code', NEW), ('the candidate before the last corrections; the mechanics tested here did not change', KEPT))
+        for name, value in rows])
     first = harness(LAST['OO'], '01', 'localizedCompatibility')
     MODULES.add(first['game']['assembly']['mvid'])
     cases = {'game and settings': {'game': first['game'], 'mod settings': first['providerSettings'],
                                    'the same in every pair': all(harness(LAST[name], '01', 'localizedCompatibility')[key] == first[key] for name in PAIRS.values() for key in ('game', 'providerSettings'))}}
     cases['A07 decisions'] = {name: decision(LAST[value]) for name, value in DECISIONS.items()}
+    cases['A02 provider that starts late'] = {row['label']: dict(pick(harness(LAST['start'], row['label'], 'localizedProviderStart'), 'start', 'startedBeforeTheFixture', 'looks', 'looksGranted', 'calls', 'unchangedOver200MoreFrames', 'hostTablesAtFirstLook', 'hostTables',
+                                                                  'rewards', 'race', 'favoredClassStatus', 'published', 'stack', 'stackRows', 'urban', 'callbacksLeft'), verdict=row['verdict'])
+                                              for row in session(LAST['start'], '')['launches']}
     cases['A02, A03 observers with the declared pair'] = {name: [product(LAST[value], label) for label in ('02', '03')] for name, value in PAIRS.items()}
     cases['A02 wrongly declared pair'] = product(LAST['misdeclared'], '01')
     cases['A07 only the combination rule changed, rewards observer'] = product(LAST['predicate'], '02')
