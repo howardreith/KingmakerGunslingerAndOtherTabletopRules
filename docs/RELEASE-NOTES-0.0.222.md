@@ -33,7 +33,7 @@ Back up your saves and replace the previous mod with one copy of this version. A
 
 ## Verification
 
-- **Tests.** The mod compiles and the complete test suite passes (3,553 tests).
+- **Tests.** The mod compiles and the complete test suite passes (3,557 tests).
 - **In the game, both changes together.** A development build of the same source, without the version change, passed scripted checks with rebuilt copies of both mods: the separate decisions, then the Fighter's levels, bonuses and shots. Nobody played through them by hand.
 - **In the game, on earlier builds.** All four combinations of original and rebuilt copies, deliberately changed copies, late starts, saves, and the Fighter choice with and without Call of the Wild. Details are in the [compatibility record](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/v0.0.222/docs/LOCALIZED-COMPATIBILITY.md) and the [Fighter record](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/v0.0.222/docs/FIGHTER-FIREARMS-TRAINING.md).
 - **Not checked.** The reported Chinese files. The action bar with a controller or with mouse and keyboard. How the new choice looks on the level-up screen. The release ZIP itself has automated validation and has not been run in the game.
