@@ -20,7 +20,7 @@ game also lets the Fighter raise one group already known by 1, and that can be F
 - **Existing characters** keep the groups they have. Take Firearms at the next choice, or retrain.
 - **Bombardier's Utility Belt** is unchanged: it adds bombs, not Alchemical Ordnance.
 - **Saves:** a character who has taken the group needs this mod, as with every other choice from it. With the Gunslinger module
-  off, the choice is no longer offered, and characters who have it keep it.
+  off, nobody can newly choose Firearms. Characters who have it keep it and can still raise it at levels 9, 13 and 17.
 
 **The tabletop rule differs.** On the tabletop, every group you already have goes up by 1 at levels 9, 13 and 17. In
 Kingmaker only the one you pick does. Firearms follows Kingmaker, like the other groups.
@@ -44,6 +44,8 @@ advance it, and the gloves raise its rank, with no schedule or glove rule of our
   A two-handed firearm swung as a club keeps Call of the Wild's two-handed training.
 - **Publication:** once, on the first update, after every mod's library work. Both selections change or neither does. If it
   fails, the log names the failure and the rest of the mod goes on.
+- **Gunslinger module off:** the feature stays in the advancement selection only. The game itself limits that one to groups the
+  character already has, so nobody gains Firearms through it, and the level-up screen leaves it out for everybody else.
 
 ## Before and after
 
@@ -77,9 +79,11 @@ All game checks ran on DATA in the disposable copy of the game, none on the lapt
 holds the extracts: `sessions.json` lists every session in order, failed ones too, with the exact files, times and whether the
 machine was restored; `cases.json` holds the rows behind this table. `extract.py` copied them from the sessions' own records.
 
-Shots were compared between two characters of the same build, one with Firearms and one with Bows, under the same dice. The
-comparison looks at each attack roll, hand, target and damage packet. It fails if the bonus is missing, doubled or on another packet;
-that was tried with altered records.
+Shots were compared between two characters of the same build, one with Firearms and one with Bows. In all of them but
+one, both characters had the same natural rolls. The exception is the pistol in each hand: its shots were not forced, and the
+rolls were 20 (a critical) and 10 with Firearms, 18 and 9 without. That pair shows the attack bonus and the flat damage of each
+hand, which do not depend on the roll; it does not compare results. The comparison looks at each attack's bonus, hand, target and
+damage packet. It fails if the bonus is missing, doubled or on another packet; that was tried with altered records.
 
 | Case | Result | What was seen |
 | --- | --- | --- |
@@ -93,16 +97,39 @@ that was tried with altered records.
 | B08 Call of the Wild | PASS | The same numbers in every table and shot. Both lists equal those of 0.0.221 plus Firearms. Its Advanced Weapon Training at 9 is open to a Crossbows Fighter, as in 0.0.221, and closed to a Fighter with Firearms only. A club keeps its two-handed training. Drill Sergeant has no such choice, as before |
 | B09 Weapon Focus | PASS | Five weapons (three firearms, two crossbows), with and without Weapon Focus Plus: Weapon Focus (Pistol) helps the pistol only. Point-Blank Master and Snap Shot still ask for the right kind |
 | B10 Saves | PASS | Load, Gunslinger module off and on again, retraining away and back; a cancelled choice leaves nothing. A Crossbow Fighter saved by the released 0.0.221 loads unchanged and can take Firearms at 13 |
-| B11 Publication | PASS, offline | Repeated publication, a conflicting identity and a failure halfway, in the domain suite |
+| B10 Level 9 with the module off | PASS | See below. Without other mods and with Call of the Wild |
+| B11 Publication | PASS, offline | Repeated publication, a conflicting identity, a failure halfway, and which list depends on the module, in the domain suite |
 | B12 Belt | PASS | Daily maximum with the belt on: bombs 8 to 12, ordnance 8 to 8 |
+
+### Level 9 with the Gunslinger module off
+
+A Fighter 8 whose only group is Firearms, chosen at 5, was saved with the module on. The game was restarted with the module off, the save
+loaded, and level 9 taken through the game's own level-up. The result was saved, and loaded after a restart with the module on. A
+Fighter with Crossbows went through the same steps.
+
+| Step | Before the correction | Now | Crossbow Fighter, both |
+| --- | --- | --- | --- |
+| Groups that can be raised, before a new group is chosen | none | Firearms | Crossbows |
+| The same after choosing Bows as the new group | Bows | Bows, Firearms | Bows, Crossbows |
+| Ranks at 9 | Firearms 1, Bows 2 | Firearms 2, Bows 1 | Crossbows 2, Bows 1 |
+| Pistol (crossbow) at 8 and 9 | 19/1, 20/1 | 19/1, 21/2 | 19/1, 21/2 |
+| Loaded with the module on, then level 13 | Firearms 1, then 2 | Firearms 2, then 3 | Crossbows 2, then 3 |
+
+The first row is the one that shows the fault. A new group can be raised at the level it is chosen, so the level could be finished
+before the correction too, but the advance went to Bows. With the module off nobody can newly choose Firearms: a Fighter 5 is not
+offered it, and the Crossbow Fighter can neither choose nor raise it, not even when the test asks the game for it directly.
 
 - **Spellstrike, reaction shots, poison and special cartridges** were not measured one by one with the training. Their extra damage
   is a separate packet or a separate damage event, and the bonus goes to the weapon's own damage only, as the infused shots show.
   Reaction shots with the feats were run in the game without comparing the training.
-- **Builds.** The new build is the candidate of commit `7d45a5084`. The domain tests ran in the focused gate with the filter
+- **Builds.** The tables above come from the candidate of commit `7d45a5084`. The level 9 correction is commit `06eb58681`. On its
+  candidate the level 9 case, choice, bonuses, gloves and attacks with and without Call of the Wild, and saves ran again; the row
+  "corrected build, same checks again" in `cases.json` compares them. Weapon Focus, reaction shots, the belt, Spellstrike and the save from
+  0.0.221 were not run again: the correction only changes which list holds Firearms when the module is off.
+  The domain tests ran in the focused gate with the filter
   that selects nearly all of them, not as the complete suite of a release.
-- **Failed sessions** are in the list with their reasons. One fault was in the product: the first candidate had no icon. The others were faults of the
-  tests, among them a natural 1 of a control shot and a companion who joined in with a fire blast.
+- **Failed sessions** are in the list with their reasons. Two faults were in the product: the first candidate had no icon, and level 9 with the module
+  off. The others were faults of the tests, among them a natural 1 of a control shot and a companion who joined in with a fire blast.
 - **Not shown:** the level-up screen was driven by the test code, not by hand, and nobody has judged the icon and text in the game.
 
 ## Draft update for the reporter (not sent)

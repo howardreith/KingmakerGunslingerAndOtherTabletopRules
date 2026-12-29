@@ -145,8 +145,16 @@ SESSIONS = [
     ('20261229T013919Z', 'the same, with a compared shot repeated after a natural 1'),
     ('20261229T014621Z', 'the released 0.0.221 saves a Crossbow Fighter'),
     ('20261229T014823Z', 'this branch loads that save'),
+    ('20261229T030623Z', 'level 9 with the Gunslinger module off, build before the correction. A real fault: a Fighter with only Firearms cannot raise it'),
+    ('20261229T031402Z', 'the same steps on the corrected build; the test forgot the +1 attack that level 9 itself gives, for both characters'),
+    ('20261229T032109Z', 'saves, retraining, module off and on, corrected build'),
+    ('20261229T032848Z', 'choice, bonuses, gloves and attacks, corrected build'),
+    ('20261229T033319Z', 'the same with Call of the Wild, corrected build'),
+    ('20261229T033940Z', 'level 9 with the module off, corrected build, with the corrected check'),
+    ('20261229T034731Z', 'the same with Call of the Wild'),
 ]
-CORE, COTW, BASE, PERSIST, REGRESSION, REACTIONS, SETUP, EARLIER = '20261229T001837Z', '20261229T002429Z', '20261229T003047Z', '20261229T003412Z', '20261229T004420Z', '20261229T013919Z', '20261229T014621Z', '20261229T014823Z'
+BEFORE, AFTER_FIRST, PERSIST_NEW, CORE_NEW, COTW_NEW, AFTER, AFTER_COTW = '20261229T030623Z', '20261229T031402Z', '20261229T032109Z', '20261229T032848Z', '20261229T033319Z', '20261229T033940Z', '20261229T034731Z'
+CORE, COTW, BASE, PERSIST_OLD, REGRESSION, REACTIONS, SETUP, EARLIER = '20261229T001837Z', '20261229T002429Z', '20261229T003047Z', '20261229T003412Z', '20261229T004420Z', '20261229T013919Z', '20261229T014621Z', '20261229T014823Z'
 BELT = '20261229T011358Z'
 PLAIN_BASE = '20261228T200912Z'
 
@@ -248,6 +256,34 @@ def focus(session, label):
     return {'Weapon Focus Plus': row['weaponFocusPlusStatus'], 'Weapon Focus in': {name: numbers(value) for name, value in row['weaponFocus'].items()}}
 
 
+def module_level(session):
+    """Fighter 8 saved with the module on, level 9 with it off, loaded with it on again."""
+    out = {}
+    for label, script, key in (('01', 'fighterFirearmModuleSetup', 'setup'), ('03', 'fighterFirearmModuleLevel', 'moduleOff'), ('05', 'fighterFirearmModuleReturn', 'moduleOn')):
+        row = harness(session, label, script)
+        one = {'findings': row.get('findings')}
+        for name, value in row[key].items():
+            if not isinstance(value, dict):
+                one[name] = value
+                continue
+            part = {'choices': history(value)}
+            part.update(pick(value, 'state', 'loaded', 'choiceAt9', 'offers'))
+            part.update({name: numbers(value[name]) for name in ('bonusesAt8', 'bonusesAt9') if name in value})
+            one[name] = part
+        out[{'setup': 'saved at 8, module on', 'moduleOff': 'level 9, module off', 'moduleOn': 'loaded, module on again'}[key]] = one
+    return out
+
+
+def verdicts(old, new):
+    """The corrected build against the reviewed one: the sheet must be equal, and each attack comparison ok again."""
+    a, b = attacks(old), attacks(new)
+    rows = {}
+    for name in ('shots', 'ordnance'):
+        rows.update({key: value['verdict'] for key, value in b[name].items()})
+    rows.update({'two pistols': b['two pistols']['verdict'], 'cone': b['cone']['verdict']})
+    return {'comparisons': rows, 'sheet equal': a['sheet'] == b['sheet'], 'bonuses equal': bonuses(old) == bonuses(new), 'choices and ranks equal': levels(old) == levels(new), 'gloves equal': gloves(old) == gloves(new)}
+
+
 def main():
     write('sessions.json', [session(*entry) for entry in SESSIONS])
     old, new = levels(BASE), levels(COTW)
@@ -263,7 +299,9 @@ def main():
                                  'two pistols and cone': [attacks(COTW)[name]['verdict'] for name in ('two pistols', 'cone')]},
         'B09 Weapon Focus per kind': {'without Weapon Focus Plus': focus(CORE, '01'), 'with Weapon Focus Plus': focus(REGRESSION, '03'),
                                       'Snap Shot': pick(harness(REACTIONS, '01', 'followUpSnapShot'), 'prerequisites', 'greaterSnapShotAdds')},
-        'B10 saves': {'saved': saved(PERSIST, '01', 'fighterFirearmSaveSetup'), 'loaded': saved(PERSIST, '02'), 'Gunslinger module off': saved(PERSIST, '04', 'module-off'), 'module on again': saved(PERSIST, '06', 'module-on-again'),
+        'B10 level 9 with the module off': {'before the correction': module_level(BEFORE), 'corrected': module_level(AFTER), 'corrected, Call of the Wild': module_level(AFTER_COTW)},
+        'corrected build, same checks again': {'without other mods': verdicts(CORE, CORE_NEW), 'Call of the Wild': verdicts(COTW, COTW_NEW)},
+        'B10 saves': {'saved': saved(PERSIST_NEW, '01', 'fighterFirearmSaveSetup'), 'loaded': saved(PERSIST_NEW, '02'), 'Gunslinger module off': saved(PERSIST_NEW, '04', 'module-off'), 'module on again': saved(PERSIST_NEW, '06', 'module-on-again'),
                       'saved by the released 0.0.221': saved(SETUP, '01', 'fighterFirearmSaveSetup'), 'loaded by this branch': saved(EARLIER, '01')},
         'B12 Bombardier\'s Utility Belt': harness(BELT, '01', 'followUpBelt')['daily']}))
 

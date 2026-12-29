@@ -1565,6 +1565,549 @@
    "greaterSnapShotAdds": {"pistol": 2.0, "crossbow": 2.0, "bow": 2.0, "pistolAttack": 0, "bowAttack": 0}
   }
  },
+ "B10 level 9 with the module off": {
+  "before the correction": {
+   "saved at 8, module on": {
+    "findings": [],
+    "KMG Firearms Fighter": {
+     "choices": [{"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf"], "selected": true, "complete": true, "ranks": {"KMG_WeaponTrainingFirearms": 1}}],
+     "state": {"ranks": {"KMG_WeaponTrainingFirearms": 1}, "part": 1, "gloves": null}
+    },
+    "KMG Crossbow Fighter": {
+     "choices": [{"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5"], "selected": true, "complete": true, "ranks": {"WeaponTrainingCrossbows": 1}}],
+     "state": {"ranks": {"WeaponTrainingCrossbows": 1}, "part": 1, "gloves": null}
+    }
+   },
+   "level 9, module off": {
+    "findings": [
+     "KMG Firearms Fighter: the group it has cannot be raised, only []",
+     "KMG Firearms Fighter: to raise after a new group [\"WeaponTrainingBows\"]",
+     "KMG Firearms Fighter: raising Firearms directly answers False",
+     "KMG Firearms Fighter level 9: a planned training was refused",
+     "KMG Firearms Fighter level 9: an extra weapon training choice",
+     "KMG Firearms Fighter: ranks at 9 {\"KMG_WeaponTrainingFirearms\":1,\"WeaponTrainingBows\":2}",
+     "KMG Firearms Fighter: the bonus did not grow by one",
+     "KMG Crossbow Fighter: the bonus did not grow by one"
+    ],
+    "status": "registered;module-off",
+    "KMG Firearms Fighter": {
+     "choices": [
+      {
+       "level": 9,
+       "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > e0401ecade57d4144978dbd714c4069f", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+       "selected": false,
+       "complete": true,
+       "ranks": {"KMG_WeaponTrainingFirearms": 1, "WeaponTrainingBows": 2}
+      }
+     ],
+     "loaded": {"ranks": {"KMG_WeaponTrainingFirearms": 1}, "part": 1, "gloves": null},
+     "choiceAt9": {
+      "classAccepted": true,
+      "newOpen": [
+       "ArmedBravery",
+       "CombatManeuverDefense",
+       "EffortlessDualWielding",
+       "FightersReflexes",
+       "FightersTactics",
+       "TrainedInitiative",
+       "WeaponTrainingAxes",
+       "WeaponTrainingBows",
+       "WeaponTrainingClose",
+       "WeaponTrainingCrossbows",
+       "WeaponTrainingDouble",
+       "WeaponTrainingHammers",
+       "WeaponTrainingHeavyBlades",
+       "WeaponTrainingLightBlades",
+       "WeaponTrainingNatural",
+       "WeaponTrainingPolearms",
+       "WeaponTrainingSpears"
+      ],
+      "raiseBeforeNewGroup": [],
+      "firearmsAsNewTaken": false,
+      "newGroupTaken": true,
+      "raiseAfterNewGroup": ["WeaponTrainingBows"],
+      "firearmsRaisedInPreview": false,
+      "previewRanks": {"KMG_WeaponTrainingFirearms": 1, "WeaponTrainingBows": 1},
+      "hiddenWhenClosed": false,
+      "afterCancel": {"KMG_WeaponTrainingFirearms": 1}
+     },
+     "bonusesAt8": {"KMG_EarlyPistol_Item": "19/1 rank 1", "StandardLightCrossbow": "18/0 rank 0"},
+     "bonusesAt9": {"KMG_EarlyPistol_Item": "20/1 rank 1", "StandardLightCrossbow": "19/0 rank 0"}
+    },
+    "KMG Crossbow Fighter": {
+     "choices": [
+      {
+       "level": 9,
+       "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > e0401ecade57d4144978dbd714c4069f", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+       "selected": true,
+       "complete": true,
+       "ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}
+      }
+     ],
+     "loaded": {"ranks": {"WeaponTrainingCrossbows": 1}, "part": 1, "gloves": null},
+     "choiceAt9": {
+      "classAccepted": true,
+      "newOpen": [
+       "ArmedBravery",
+       "CombatManeuverDefense",
+       "EffortlessDualWielding",
+       "FightersReflexes",
+       "FightersTactics",
+       "TrainedInitiative",
+       "WeaponTrainingAxes",
+       "WeaponTrainingBows",
+       "WeaponTrainingClose",
+       "WeaponTrainingDouble",
+       "WeaponTrainingHammers",
+       "WeaponTrainingHeavyBlades",
+       "WeaponTrainingLightBlades",
+       "WeaponTrainingNatural",
+       "WeaponTrainingPolearms",
+       "WeaponTrainingSpears"
+      ],
+      "raiseBeforeNewGroup": ["WeaponTrainingCrossbows"],
+      "firearmsAsNewTaken": false,
+      "newGroupTaken": true,
+      "raiseAfterNewGroup": ["WeaponTrainingBows", "WeaponTrainingCrossbows"],
+      "firearmsRaisedInPreview": false,
+      "previewRanks": {"WeaponTrainingCrossbows": 1, "WeaponTrainingBows": 1},
+      "hiddenWhenClosed": false,
+      "afterCancel": {"WeaponTrainingCrossbows": 1}
+     },
+     "bonusesAt8": {"KMG_EarlyPistol_Item": "18/0 rank 0", "StandardLightCrossbow": "19/1 rank 1"},
+     "bonusesAt9": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "21/2 rank 2"}
+    },
+    "fighterAt5": {
+     "choices": [],
+     "offers": {
+      "classAccepted": true,
+      "new": [
+       "WeaponTrainingAxes",
+       "WeaponTrainingBows",
+       "WeaponTrainingClose",
+       "WeaponTrainingCrossbows",
+       "WeaponTrainingDouble",
+       "WeaponTrainingHammers",
+       "WeaponTrainingHeavyBlades",
+       "WeaponTrainingLightBlades",
+       "WeaponTrainingNatural",
+       "WeaponTrainingPolearms",
+       "WeaponTrainingSpears"
+      ],
+      "newSelections": 1,
+      "raise": null,
+      "raiseSelections": 0
+     }
+    }
+   },
+   "loaded, module on again": {
+    "findings": [
+     "KMG Firearms Fighter: ranks after the load {\"ranks\":{\"KMG_WeaponTrainingFirearms\":1,\"WeaponTrainingBows\":2},\"part\":2,\"gloves\":null}",
+     "KMG Firearms Fighter: the rank on the weapon",
+     "KMG Firearms Fighter: the next choice with the module on {\"KMG_WeaponTrainingFirearms\":2,\"WeaponTrainingBows\":2,\"WeaponTrainingCrossbows\":1}"
+    ],
+    "status": "offered",
+    "KMG Firearms Fighter": {
+     "choices": [
+      {
+       "level": 13,
+       "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+       "selected": true,
+       "complete": true,
+       "ranks": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingBows": 2, "WeaponTrainingCrossbows": 1}
+      }
+     ],
+     "loaded": {"ranks": {"KMG_WeaponTrainingFirearms": 1, "WeaponTrainingBows": 2}, "part": 2, "gloves": null},
+     "bonusesAt9": {"KMG_EarlyPistol_Item": "20/1 rank 1", "StandardLightCrossbow": "19/0 rank 0"}
+    },
+    "KMG Crossbow Fighter": {
+     "choices": [
+      {
+       "level": 13,
+       "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+       "selected": true,
+       "complete": true,
+       "ranks": {"WeaponTrainingCrossbows": 3, "WeaponTrainingBows": 1, "KMG_WeaponTrainingFirearms": 1}
+      }
+     ],
+     "loaded": {"ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}, "part": 2, "gloves": null},
+     "bonusesAt9": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "21/2 rank 2"}
+    }
+   }
+  },
+  "corrected": {
+   "saved at 8, module on": {
+    "findings": [],
+    "KMG Firearms Fighter": {
+     "choices": [{"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf"], "selected": true, "complete": true, "ranks": {"KMG_WeaponTrainingFirearms": 1}}],
+     "state": {"ranks": {"KMG_WeaponTrainingFirearms": 1}, "part": 1, "gloves": null}
+    },
+    "KMG Crossbow Fighter": {
+     "choices": [{"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5"], "selected": true, "complete": true, "ranks": {"WeaponTrainingCrossbows": 1}}],
+     "state": {"ranks": {"WeaponTrainingCrossbows": 1}, "part": 1, "gloves": null}
+    }
+   },
+   "level 9, module off": {
+    "findings": [],
+    "status": "registered;module-off;advance-only",
+    "KMG Firearms Fighter": {
+     "choices": [
+      {
+       "level": 9,
+       "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > e0401ecade57d4144978dbd714c4069f", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+       "selected": true,
+       "complete": true,
+       "ranks": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingBows": 1}
+      }
+     ],
+     "loaded": {"ranks": {"KMG_WeaponTrainingFirearms": 1}, "part": 1, "gloves": null},
+     "choiceAt9": {
+      "classAccepted": true,
+      "newOpen": [
+       "ArmedBravery",
+       "CombatManeuverDefense",
+       "EffortlessDualWielding",
+       "FightersReflexes",
+       "FightersTactics",
+       "TrainedInitiative",
+       "WeaponTrainingAxes",
+       "WeaponTrainingBows",
+       "WeaponTrainingClose",
+       "WeaponTrainingCrossbows",
+       "WeaponTrainingDouble",
+       "WeaponTrainingHammers",
+       "WeaponTrainingHeavyBlades",
+       "WeaponTrainingLightBlades",
+       "WeaponTrainingNatural",
+       "WeaponTrainingPolearms",
+       "WeaponTrainingSpears"
+      ],
+      "raiseBeforeNewGroup": ["KMG_WeaponTrainingFirearms"],
+      "firearmsAsNewTaken": false,
+      "newGroupTaken": true,
+      "raiseAfterNewGroup": ["WeaponTrainingBows", "KMG_WeaponTrainingFirearms"],
+      "firearmsRaisedInPreview": true,
+      "previewRanks": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingBows": 1},
+      "hiddenWhenClosed": true,
+      "afterCancel": {"KMG_WeaponTrainingFirearms": 1}
+     },
+     "bonusesAt8": {"KMG_EarlyPistol_Item": "19/1 rank 1", "StandardLightCrossbow": "18/0 rank 0"},
+     "bonusesAt9": {"KMG_EarlyPistol_Item": "21/2 rank 2", "StandardLightCrossbow": "19/0 rank 0"}
+    },
+    "KMG Crossbow Fighter": {
+     "choices": [
+      {
+       "level": 9,
+       "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > e0401ecade57d4144978dbd714c4069f", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+       "selected": true,
+       "complete": true,
+       "ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}
+      }
+     ],
+     "loaded": {"ranks": {"WeaponTrainingCrossbows": 1}, "part": 1, "gloves": null},
+     "choiceAt9": {
+      "classAccepted": true,
+      "newOpen": [
+       "ArmedBravery",
+       "CombatManeuverDefense",
+       "EffortlessDualWielding",
+       "FightersReflexes",
+       "FightersTactics",
+       "TrainedInitiative",
+       "WeaponTrainingAxes",
+       "WeaponTrainingBows",
+       "WeaponTrainingClose",
+       "WeaponTrainingDouble",
+       "WeaponTrainingHammers",
+       "WeaponTrainingHeavyBlades",
+       "WeaponTrainingLightBlades",
+       "WeaponTrainingNatural",
+       "WeaponTrainingPolearms",
+       "WeaponTrainingSpears"
+      ],
+      "raiseBeforeNewGroup": ["WeaponTrainingCrossbows"],
+      "firearmsAsNewTaken": false,
+      "newGroupTaken": true,
+      "raiseAfterNewGroup": ["WeaponTrainingBows", "WeaponTrainingCrossbows"],
+      "firearmsRaisedInPreview": false,
+      "previewRanks": {"WeaponTrainingCrossbows": 1, "WeaponTrainingBows": 1},
+      "hiddenWhenClosed": true,
+      "afterCancel": {"WeaponTrainingCrossbows": 1}
+     },
+     "bonusesAt8": {"KMG_EarlyPistol_Item": "18/0 rank 0", "StandardLightCrossbow": "19/1 rank 1"},
+     "bonusesAt9": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "21/2 rank 2"}
+    },
+    "fighterAt5": {
+     "choices": [],
+     "offers": {
+      "classAccepted": true,
+      "new": [
+       "WeaponTrainingAxes",
+       "WeaponTrainingBows",
+       "WeaponTrainingClose",
+       "WeaponTrainingCrossbows",
+       "WeaponTrainingDouble",
+       "WeaponTrainingHammers",
+       "WeaponTrainingHeavyBlades",
+       "WeaponTrainingLightBlades",
+       "WeaponTrainingNatural",
+       "WeaponTrainingPolearms",
+       "WeaponTrainingSpears"
+      ],
+      "newSelections": 1,
+      "raise": null,
+      "raiseSelections": 0
+     }
+    }
+   },
+   "loaded, module on again": {
+    "findings": [],
+    "status": "offered",
+    "KMG Firearms Fighter": {
+     "choices": [
+      {
+       "level": 13,
+       "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+       "selected": true,
+       "complete": true,
+       "ranks": {"KMG_WeaponTrainingFirearms": 3, "WeaponTrainingBows": 1, "WeaponTrainingCrossbows": 1}
+      }
+     ],
+     "loaded": {"ranks": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingBows": 1}, "part": 2, "gloves": null},
+     "bonusesAt9": {"KMG_EarlyPistol_Item": "21/2 rank 2", "StandardLightCrossbow": "19/0 rank 0"}
+    },
+    "KMG Crossbow Fighter": {
+     "choices": [
+      {
+       "level": 13,
+       "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+       "selected": true,
+       "complete": true,
+       "ranks": {"WeaponTrainingCrossbows": 3, "WeaponTrainingBows": 1, "KMG_WeaponTrainingFirearms": 1}
+      }
+     ],
+     "loaded": {"ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}, "part": 2, "gloves": null},
+     "bonusesAt9": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "21/2 rank 2"}
+    }
+   }
+  },
+  "corrected, Call of the Wild": {
+   "saved at 8, module on": {
+    "findings": [],
+    "KMG Firearms Fighter": {
+     "choices": [{"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf"], "selected": true, "complete": true, "ranks": {"KMG_WeaponTrainingFirearms": 1}}],
+     "state": {"ranks": {"KMG_WeaponTrainingFirearms": 1}, "part": 1, "gloves": null}
+    },
+    "KMG Crossbow Fighter": {
+     "choices": [{"level": 5, "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5"], "selected": true, "complete": true, "ranks": {"WeaponTrainingCrossbows": 1}}],
+     "state": {"ranks": {"WeaponTrainingCrossbows": 1}, "part": 1, "gloves": null}
+    }
+   },
+   "level 9, module off": {
+    "findings": [],
+    "status": "registered;module-off;advance-only",
+    "KMG Firearms Fighter": {
+     "choices": [
+      {
+       "level": 9,
+       "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > e0401ecade57d4144978dbd714c4069f", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+       "selected": true,
+       "complete": true,
+       "ranks": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingBows": 1}
+      }
+     ],
+     "loaded": {"ranks": {"KMG_WeaponTrainingFirearms": 1}, "part": 1, "gloves": null},
+     "choiceAt9": {
+      "classAccepted": true,
+      "newOpen": [
+       "WeaponTrainingAxes",
+       "WeaponTrainingBows",
+       "WeaponTrainingClose",
+       "WeaponTrainingCrossbows",
+       "WeaponTrainingDouble",
+       "WeaponTrainingHammers",
+       "WeaponTrainingHeavyBlades",
+       "WeaponTrainingLightBlades",
+       "WeaponTrainingNatural",
+       "WeaponTrainingPolearms",
+       "WeaponTrainingSpears",
+       "WeaponTrainingMonk",
+       "WeaponTrainingThrown"
+      ],
+      "raiseBeforeNewGroup": ["KMG_WeaponTrainingFirearms"],
+      "firearmsAsNewTaken": false,
+      "newGroupTaken": true,
+      "raiseAfterNewGroup": ["WeaponTrainingBows", "KMG_WeaponTrainingFirearms"],
+      "firearmsRaisedInPreview": true,
+      "previewRanks": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingBows": 1},
+      "hiddenWhenClosed": true,
+      "afterCancel": {"KMG_WeaponTrainingFirearms": 1}
+     },
+     "bonusesAt8": {"KMG_EarlyPistol_Item": "19/1 rank 1", "StandardLightCrossbow": "18/0 rank 0"},
+     "bonusesAt9": {"KMG_EarlyPistol_Item": "21/2 rank 2", "StandardLightCrossbow": "19/0 rank 0"}
+    },
+    "KMG Crossbow Fighter": {
+     "choices": [
+      {
+       "level": 9,
+       "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > e0401ecade57d4144978dbd714c4069f", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+       "selected": true,
+       "complete": true,
+       "ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}
+      }
+     ],
+     "loaded": {"ranks": {"WeaponTrainingCrossbows": 1}, "part": 1, "gloves": null},
+     "choiceAt9": {
+      "classAccepted": true,
+      "newOpen": [
+       "ArmedBravery",
+       "CombatManeuverDefense",
+       "EffortlessDualWielding",
+       "FightersReflexes",
+       "FightersTactics",
+       "TrainedInitiative",
+       "WeaponTrainingAxes",
+       "WeaponTrainingBows",
+       "WeaponTrainingClose",
+       "WeaponTrainingDouble",
+       "WeaponTrainingHammers",
+       "WeaponTrainingHeavyBlades",
+       "WeaponTrainingLightBlades",
+       "WeaponTrainingNatural",
+       "WeaponTrainingPolearms",
+       "WeaponTrainingSpears",
+       "WeaponTrainingMonk",
+       "WeaponTrainingThrown",
+       "VersatileWeaponTraining",
+       "DazzlingIntimidationAdvancedWeaponTrainingFeature",
+       "DefensiveWeaponTrainingAdvancedWeaponTrainingFeature",
+       "FocusedWeaponAdvancedWeaponTrainingFeatureSelection",
+       "TrainedThrowAdvancedWeaponTrainingFeature",
+       "WarriorSpiritEnchancementFeatureSelection"
+      ],
+      "raiseBeforeNewGroup": ["WeaponTrainingCrossbows"],
+      "firearmsAsNewTaken": false,
+      "newGroupTaken": true,
+      "raiseAfterNewGroup": ["WeaponTrainingBows", "WeaponTrainingCrossbows"],
+      "firearmsRaisedInPreview": false,
+      "previewRanks": {"WeaponTrainingCrossbows": 1, "WeaponTrainingBows": 1},
+      "hiddenWhenClosed": true,
+      "afterCancel": {"WeaponTrainingCrossbows": 1}
+     },
+     "bonusesAt8": {"KMG_EarlyPistol_Item": "18/0 rank 0", "StandardLightCrossbow": "19/1 rank 1"},
+     "bonusesAt9": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "21/2 rank 2"}
+    },
+    "fighterAt5": {
+     "choices": [],
+     "offers": {
+      "classAccepted": true,
+      "new": [
+       "WeaponTrainingAxes",
+       "WeaponTrainingBows",
+       "WeaponTrainingClose",
+       "WeaponTrainingCrossbows",
+       "WeaponTrainingDouble",
+       "WeaponTrainingHammers",
+       "WeaponTrainingHeavyBlades",
+       "WeaponTrainingLightBlades",
+       "WeaponTrainingNatural",
+       "WeaponTrainingPolearms",
+       "WeaponTrainingSpears",
+       "WeaponTrainingMonk",
+       "WeaponTrainingThrown"
+      ],
+      "newSelections": 1,
+      "raise": null,
+      "raiseSelections": 0
+     }
+    }
+   },
+   "loaded, module on again": {
+    "findings": [],
+    "status": "offered",
+    "KMG Firearms Fighter": {
+     "choices": [
+      {
+       "level": 13,
+       "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > 9cdfc2a236ee6d349ad6d8a2170477d5", "5f3cc7b9a46b880448275763fe70c0b0 > f47b94d0eb924f21a4c536e584739edf"],
+       "selected": true,
+       "complete": true,
+       "ranks": {"KMG_WeaponTrainingFirearms": 3, "WeaponTrainingBows": 1, "WeaponTrainingCrossbows": 1}
+      }
+     ],
+     "loaded": {"ranks": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingBows": 1}, "part": 2, "gloves": null},
+     "bonusesAt9": {"KMG_EarlyPistol_Item": "21/2 rank 2", "StandardLightCrossbow": "19/0 rank 0"}
+    },
+    "KMG Crossbow Fighter": {
+     "choices": [
+      {
+       "level": 13,
+       "chosen": ["b8cecf4e5e464ad41b79d5b42b76b399 > f47b94d0eb924f21a4c536e584739edf", "5f3cc7b9a46b880448275763fe70c0b0 > 9cdfc2a236ee6d349ad6d8a2170477d5"],
+       "selected": true,
+       "complete": true,
+       "ranks": {"WeaponTrainingCrossbows": 3, "WeaponTrainingBows": 1, "KMG_WeaponTrainingFirearms": 1}
+      }
+     ],
+     "loaded": {"ranks": {"WeaponTrainingCrossbows": 2, "WeaponTrainingBows": 1}, "part": 2, "gloves": null},
+     "bonusesAt9": {"KMG_EarlyPistol_Item": "19/0 rank 0", "StandardLightCrossbow": "21/2 rank 2"}
+    }
+   }
+  }
+ },
+ "corrected build, same checks again": {
+  "without other mods": {
+   "comparisons": {
+    "pistol natural 15": "ok",
+    "pistol natural 20": "ok",
+    "musket natural 15": "ok",
+    "musket natural 20": "ok",
+    "blunderbuss natural 15": "ok",
+    "blunderbuss natural 20": "ok",
+    "named pistol natural 15": "ok",
+    "musket +1 natural 15": "ok",
+    "battered pistol natural 15": "ok",
+    "flaming pistol natural 15": "ok",
+    "light crossbow natural 15": "ok",
+    "light crossbow natural 20": "ok",
+    "infused": "ok",
+    "infused flaming": "ok",
+    "ordinary at zero ordnance": "ok",
+    "infused scatter": "ok",
+    "two pistols": "ok",
+    "cone": "ok"
+   },
+   "sheet equal": true,
+   "bonuses equal": true,
+   "choices and ranks equal": true,
+   "gloves equal": true
+  },
+  "Call of the Wild": {
+   "comparisons": {
+    "pistol natural 15": "ok",
+    "pistol natural 20": "ok",
+    "musket natural 15": "ok",
+    "musket natural 20": "ok",
+    "blunderbuss natural 15": "ok",
+    "blunderbuss natural 20": "ok",
+    "named pistol natural 15": "ok",
+    "musket +1 natural 15": "ok",
+    "battered pistol natural 15": "ok",
+    "flaming pistol natural 15": "ok",
+    "light crossbow natural 15": "ok",
+    "light crossbow natural 20": "ok",
+    "infused": "ok",
+    "infused flaming": "ok",
+    "ordinary at zero ordnance": "ok",
+    "infused scatter": "ok",
+    "two pistols": "ok",
+    "cone": "ok"
+   },
+   "sheet equal": true,
+   "bonuses equal": true,
+   "choices and ranks equal": true,
+   "gloves equal": true
+  }
+ },
  "B10 saves": {
   "saved": {
    "KMG Firearms Fighter": {
@@ -1653,8 +2196,8 @@
    }
   },
   "Gunslinger module off": {
-   "status": "registered;module-off",
-   "selections": 0,
+   "status": "registered;module-off;advance-only",
+   "selections": 1,
    "main": {"ranks": {"KMG_WeaponTrainingFirearms": 1}, "part": 1, "gloves": null},
    "KMG Firearms Fighter": {
     "loaded": {"ranks": {"KMG_WeaponTrainingFirearms": 4, "WeaponTrainingBows": 3}, "part": 2, "gloves": "GlovesOfDuelingNormalItem"},

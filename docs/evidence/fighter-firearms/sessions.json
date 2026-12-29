@@ -695,5 +695,146 @@
   "rebuiltFiles": [],
   "launches": [{"label": "01-earlier", "verdict": "PASS", "seconds": 94}],
   "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T030623Z-umm-0.32.4-fighter-firearms-module-level",
+  "result": "FAIL",
+  "note": "level 9 with the Gunslinger module off, build before the correction. A real fault: a Fighter with only Firearms cannot raise it",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "7d45a50846cc00d7665f807419786cd7e7846824", "zipSha256": "5cac75f52fe1ec55ec1d7405c6d2bbdd2de86aff5acf61734a1e3759c7a8b8e3", "dllSha256": "00ae8457764c285c029f148d9e50a7369ae27bc3b304f3b645d94de244eafad5"},
+  "harnessSha256": "a1d98caad56c06d57dc02dd988f73c16aef3222b91d7b79376cd5427f67bda01",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {"label": "01-setup", "verdict": "PASS", "seconds": 95},
+   {"label": "02-disable-gunslinger", "verdict": "PASS", "seconds": 78},
+   {
+    "label": "03-module-off",
+    "verdict": "FAIL",
+    "seconds": 92,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmModuleLevel](fighterFirearmModuleLevel): KMG Firearms Fighter: the group it has cannot be raised, only []; KMG Firearms Fighter: to raise after a new group [\"WeaponTrainingBows\"]; KMG Firearms Fighter: raising Firearms directly answers False; KMG Firearms Fighter level 9: a planned training was refused; KMG Firearms Fighter level 9: an extra weapon training  ... (602 characters)"
+    ]
+   },
+   {"label": "04-enable-gunslinger", "verdict": "PASS", "seconds": 79},
+   {
+    "label": "05-module-on-again",
+    "verdict": "FAIL",
+    "seconds": 88,
+    "problems": [
+     "harness: kmgDeedLifecycle[fighterFirearmModuleReturn](fighterFirearmModuleReturn): KMG Firearms Fighter: ranks after the load {\"ranks\":{\"KMG_WeaponTrainingFirearms\":1,\"WeaponTrainingBows\":2},\"part\":2,\"gloves\":null}; KMG Firearms Fighter: the rank on the weapon; KMG Firearms Fighter: the next choice with the module on {\"KMG_WeaponTrainingFirearms\":2,\"WeaponTrainingBows\":2,\"WeaponTrainingCrossbows\": ... (402 characters)"
+    ]
+   }
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T031402Z-umm-0.32.4-fighter-firearms-module-level",
+  "result": "FAIL",
+  "note": "the same steps on the corrected build; the test forgot the +1 attack that level 9 itself gives, for both characters",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "06eb58681eb6754f716a4d6122edb2410627aedb", "zipSha256": "d6abef269d0989a6015ad6b994f9305c208aa0ede6f6781b628d105fcc596bba", "dllSha256": "a621a597004d26409dd21d65d516873f6959fd067c544b35ff6cebc389aca3cd"},
+  "harnessSha256": "a1d98caad56c06d57dc02dd988f73c16aef3222b91d7b79376cd5427f67bda01",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {"label": "01-setup", "verdict": "PASS", "seconds": 94},
+   {"label": "02-disable-gunslinger", "verdict": "PASS", "seconds": 79},
+   {
+    "label": "03-module-off",
+    "verdict": "FAIL",
+    "seconds": 85,
+    "problems": ["harness: kmgDeedLifecycle[fighterFirearmModuleLevel](fighterFirearmModuleLevel): KMG Firearms Fighter: the bonus did not grow by one; KMG Crossbow Fighter: the bonus did not grow by one"]
+   },
+   {"label": "04-enable-gunslinger", "verdict": "PASS", "seconds": 63},
+   {"label": "05-module-on-again", "verdict": "PASS", "seconds": 82}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T032109Z-umm-0.32.4-fighter-firearms-persistence",
+  "result": "PASS",
+  "note": "saves, retraining, module off and on, corrected build",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "06eb58681eb6754f716a4d6122edb2410627aedb", "zipSha256": "d6abef269d0989a6015ad6b994f9305c208aa0ede6f6781b628d105fcc596bba", "dllSha256": "a621a597004d26409dd21d65d516873f6959fd067c544b35ff6cebc389aca3cd"},
+  "harnessSha256": "a1d98caad56c06d57dc02dd988f73c16aef3222b91d7b79376cd5427f67bda01",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {"label": "01-setup", "verdict": "PASS", "seconds": 85},
+   {"label": "02-check", "verdict": "PASS", "seconds": 77},
+   {"label": "03-disable-gunslinger", "verdict": "PASS", "seconds": 66},
+   {"label": "04-module-off", "verdict": "PASS", "seconds": 73},
+   {"label": "05-enable-gunslinger", "verdict": "PASS", "seconds": 65},
+   {"label": "06-module-on-again", "verdict": "PASS", "seconds": 74}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T032848Z-umm-0.32.4-fighter-firearms-core",
+  "result": "PASS",
+  "note": "choice, bonuses, gloves and attacks, corrected build",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "06eb58681eb6754f716a4d6122edb2410627aedb", "zipSha256": "d6abef269d0989a6015ad6b994f9305c208aa0ede6f6781b628d105fcc596bba", "dllSha256": "a621a597004d26409dd21d65d516873f6959fd067c544b35ff6cebc389aca3cd"},
+  "harnessSha256": "a1d98caad56c06d57dc02dd988f73c16aef3222b91d7b79376cd5427f67bda01",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-core", "verdict": "PASS", "seconds": 229}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T033319Z-umm-0.32.4-fighter-firearms-cotw",
+  "result": "PASS",
+  "note": "the same with Call of the Wild, corrected build",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "06eb58681eb6754f716a4d6122edb2410627aedb", "zipSha256": "d6abef269d0989a6015ad6b994f9305c208aa0ede6f6781b628d105fcc596bba", "dllSha256": "a621a597004d26409dd21d65d516873f6959fd067c544b35ff6cebc389aca3cd"},
+  "harnessSha256": "a1d98caad56c06d57dc02dd988f73c16aef3222b91d7b79376cd5427f67bda01",
+  "otherMods": {"CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}},
+  "rebuiltFiles": [],
+  "launches": [{"label": "01-cotw", "verdict": "PASS", "seconds": 311}],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T033940Z-umm-0.32.4-fighter-firearms-module-level",
+  "result": "PASS",
+  "note": "level 9 with the module off, corrected build, with the corrected check",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "06eb58681eb6754f716a4d6122edb2410627aedb", "zipSha256": "d6abef269d0989a6015ad6b994f9305c208aa0ede6f6781b628d105fcc596bba", "dllSha256": "a621a597004d26409dd21d65d516873f6959fd067c544b35ff6cebc389aca3cd"},
+  "harnessSha256": "e26f8029e6b2708673f10d5f7546367c4d0e0326e7d2cd8c5e135907db6337eb",
+  "otherMods": {},
+  "rebuiltFiles": [],
+  "launches": [
+   {"label": "01-setup", "verdict": "PASS", "seconds": 97},
+   {"label": "02-disable-gunslinger", "verdict": "PASS", "seconds": 80},
+   {"label": "03-module-off", "verdict": "PASS", "seconds": 95},
+   {"label": "04-enable-gunslinger", "verdict": "PASS", "seconds": 80},
+   {"label": "05-module-on-again", "verdict": "PASS", "seconds": 93}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
+ },
+ {
+  "session": "20261229T034731Z-umm-0.32.4-fighter-firearms-module-level-cotw",
+  "result": "PASS",
+  "note": "the same with Call of the Wild",
+  "machine": "DATA",
+  "loader": "umm-0.32.4",
+  "product": {"commit": "06eb58681eb6754f716a4d6122edb2410627aedb", "zipSha256": "d6abef269d0989a6015ad6b994f9305c208aa0ede6f6781b628d105fcc596bba", "dllSha256": "a621a597004d26409dd21d65d516873f6959fd067c544b35ff6cebc389aca3cd"},
+  "harnessSha256": "e26f8029e6b2708673f10d5f7546367c4d0e0326e7d2cd8c5e135907db6337eb",
+  "otherMods": {"CallOfTheWild": {"version": "1.14.4c-2.1", "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"}},
+  "rebuiltFiles": [],
+  "launches": [
+   {"label": "01-setup", "verdict": "PASS", "seconds": 149},
+   {"label": "02-disable-gunslinger", "verdict": "PASS", "seconds": 126},
+   {"label": "03-module-off", "verdict": "PASS", "seconds": 144},
+   {"label": "04-enable-gunslinger", "verdict": "PASS", "seconds": 124},
+   {"label": "05-module-on-again", "verdict": "PASS", "seconds": 140}
+  ],
+  "restoration": {"ownership": "completed", "transactionSucceeded": true, "registryRestored": true, "ownerInstallUnchanged": true, "ownerSavesUnchanged": true}
  }
 ]
