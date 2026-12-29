@@ -394,7 +394,7 @@ namespace KingmakerGunslinger.DomainTests
                 "Crowd Control uses reach or frame polling.");
             foreach (string token in new[] {
                 "ProviderBuild.CallOfTheWildModuleVersionId", "ProviderBuild.CallOfTheWildSha256",
-                "cotw-assembly-count=", "UrbanRageGraphPolicy.FailedCheck(",
+                "OptionalProvider.WhenStarted(", "UrbanRageGraphPolicy.FailedCheck(",
                 "finalized-native-rage-tail", "UrbanCotwSurface.Supported",
                 "UrbanCotwSurface.Unknown" })
                 Assertions.True(cotw.Contains(token),

@@ -19,20 +19,29 @@ namespace KingmakerGunslinger.FavoredClass
             Behavior = new Dictionary<string, string>(StringComparer.Ordinal);
         }
 
-        internal bool HostModInstalled { get; set; }
-        internal bool HostModEnabled { get; set; }
+        /// <summary>The one running host, or why there is none to rely on.</summary>
+        internal LiveProviderState HostState { get; set; }
+        internal string HostProblem { get; set; }
         internal string HostModVersion { get; set; }
-        internal bool HostAssemblyLoaded { get; set; }
         internal string HostAssemblyName { get; set; }
         internal string HostModuleVersionId { get; set; }
         internal string HostFileSha256 { get; set; }
 
-        internal bool CallOfTheWildAssemblyLoaded { get; set; }
+        internal LiveProviderState CallOfTheWildState { get; set; }
+        internal string CallOfTheWildProblem { get; set; }
         internal string CallOfTheWildModuleVersionId { get; set; }
         internal string CallOfTheWildFileSha256 { get; set; }
 
-        /// <summary>First required type or member that was absent or malformed.</summary>
+        /// <summary>
+        /// The first type or member that is absent, malformed or ambiguous, by who needs it: every route, the Mostly Human
+        /// access, and our own bonuses.
+        /// </summary>
+        internal string MissingSharedMember { get; set; }
+        internal string MissingRaceMember { get; set; }
         internal string MissingMember { get; set; }
+
+        /// <summary>Why the host's own start is not the one the game runs after Call of the Wild's, or null.</summary>
+        internal string LoadHookProblem { get; set; }
 
         /// <summary>SHA-256 of each fingerprinted method's IL body, by contract key.</summary>
         internal Dictionary<string, string> MethodIlSha256 { get; private set; }
@@ -42,9 +51,6 @@ namespace KingmakerGunslinger.FavoredClass
         /// null when it is met, or the methods that differ. Empty when nothing was inspected.
         /// </summary>
         internal Dictionary<string, string> Behavior { get; private set; }
-
-        /// <summary>For a build other than the reference pair: why the inspected assemblies are not the only live ones.</summary>
-        internal string BindingProblem { get; set; }
 
         /// <summary>The observed builds, for logs.</summary>
         internal string Builds
@@ -65,6 +71,9 @@ namespace KingmakerGunslinger.FavoredClass
     {
         internal bool LibraryAssigned { get; set; }
 
+        /// <summary>The host's library is the game's own, and not one that a reload left behind.</summary>
+        internal bool LibraryIsLive { get; set; }
+
         /// <summary>
         /// <c>Core.prestigious_spellcaster</c> is assigned by the last step of
         /// <c>Core.load()</c>, after the custom JSON pass.
@@ -75,15 +84,20 @@ namespace KingmakerGunslinger.FavoredClass
         internal string GunslingerClassGuid { get; set; }
         internal string GunslingerProgressionGuid { get; set; }
         internal string GunslingerBonusSelectionGuid { get; set; }
+
+        /// <summary>Both rows are the library's own objects.</summary>
+        internal bool GunslingerRowsOwned { get; set; }
         internal bool GunslingerProgressionOffered { get; set; }
         internal int GunslingerProgressionLevels { get; set; }
+
+        /// <summary>Levels 1 to 20, each once and with one bonus menu.</summary>
         internal bool GunslingerLevelsGrantBonusSelection { get; set; }
         internal bool GenericHitPointLeafPresent { get; set; }
         internal bool GenericSkillLeavesPresent { get; set; }
 
         /// <summary>
         /// For a build other than the reference pair: the first live object that is not the library's own under the
-        /// identity the host derives from its class, or null.
+        /// identity the host gives it, or null. Our own class is not part of it.
         /// </summary>
         internal string GraphProblem { get; set; }
     }
@@ -212,6 +226,12 @@ namespace KingmakerGunslinger.FavoredClass
         /// <summary>Host MergeIds seed for per-class favored bonus selections.</summary>
         internal const string BonusSelectionSeed = "f431abc7ab7b4771a58fff7ee2af8a01";
 
+        /// <summary>The host's shared choices. Its favored class choice is in the dependency policy.</summary>
+        internal const string HitPointGuid = "c16eded5cc1948faab43177135fc7845";
+        internal const string SkillGuid = "c89e40e58ef24c59af77c50eff6dbc1b";
+        internal const string PartOfSkillGuid = "e2aa9c64c4a20ac03e39e52e2c4897d3";
+        internal const string PrestigiousSpellcasterGuid = "be5be3cd68cc4574ab0ff3ee72ec59a1";
+
         /// <summary>Levels the host gives a base-class favored progression.</summary>
         internal const int BaseClassProgressionLevels = 20;
 
@@ -284,13 +304,14 @@ namespace KingmakerGunslinger.FavoredClass
         /// </summary>
         internal static FavoredClassHostDecision EvaluateBinary(FavoredClassHostObservation observed)
         {
-            return Evaluate(observed, RewardRequirements, true);
+            return Evaluate(observed, RewardRequirements, value => value.MissingSharedMember ?? value.MissingRaceMember ??
+                value.MissingMember, value => value.LoadHookProblem);
         }
 
         /// <summary>The binary gate for the Mostly Human access alone, whatever our own bonuses decide.</summary>
         internal static FavoredClassHostDecision EvaluateRaceRoute(FavoredClassHostObservation observed)
         {
-            return Evaluate(observed, RaceRequirements, true);
+            return Evaluate(observed, RaceRequirements, value => value.MissingSharedMember ?? value.MissingRaceMember, value => null);
         }
 
         /// <summary>
@@ -299,44 +320,53 @@ namespace KingmakerGunslinger.FavoredClass
         /// </summary>
         internal static FavoredClassHostDecision EvaluateStack(FavoredClassHostObservation observed)
         {
-            return Evaluate(observed, StackRequirements, false);
+            return Evaluate(observed, StackRequirements, value => value.MissingSharedMember, value => null);
         }
 
         /// <summary>
-        /// Installed, enabled and loaded; then the reference pair by its exact files, or another readable build by
+        /// Both providers running, once each and readable; then the reference pair by its exact files, or another build by
         /// the inspected behavior. Without that evidence the file identity is all that is known, and it refuses.
+        /// <paramref name="member"/> and <paramref name="hook"/> name what this route alone needs of the live host.
         /// </summary>
         private static FavoredClassHostDecision Evaluate(FavoredClassHostObservation observed, string[] requirements,
-            bool rewardMembers)
+            Func<FavoredClassHostObservation, string> member, Func<FavoredClassHostObservation, string> hook)
         {
-            if (observed == null || !observed.HostModInstalled)
+            if (observed == null || observed.HostState == LiveProviderState.Absent)
                 return FavoredClassHostDecision.Of(FavoredClassHostState.Absent, "not-installed", null);
-            if (!observed.HostModEnabled)
-                return FavoredClassHostDecision.Of(FavoredClassHostState.Disabled, "disabled", null);
-            if (!observed.HostAssemblyLoaded)
-                return FavoredClassHostDecision.Of(FavoredClassHostState.Absent, "not-loaded", null);
+            switch (observed.HostState)
+            {
+                case LiveProviderState.Disabled: return FavoredClassHostDecision.Of(FavoredClassHostState.Disabled, "disabled", null);
+                case LiveProviderState.NotReady: return FavoredClassHostDecision.Of(FavoredClassHostState.Absent, "not-loaded", null);
+                case LiveProviderState.Failed: return FavoredClassHostDecision.Of(FavoredClassHostState.Absent, "load-failed", null);
+                case LiveProviderState.Ambiguous: return Unsupported("provider-binding", observed.HostProblem);
+            }
             if (!string.Equals(observed.HostAssemblyName, HostAssemblyName, StringComparison.Ordinal))
                 return Unsupported("assembly-name", observed.HostAssemblyName);
-            if (!IsReferencePair(observed) && observed.Behavior.Count != 0 &&
-                !Same(observed.HostFileSha256, ProviderBuild.Unavailable) &&
-                !Same(observed.CallOfTheWildFileSha256, ProviderBuild.Unavailable))
-                return EvaluateRebuilt(observed, requirements, rewardMembers);
+            if (observed.HostState == LiveProviderState.Unreadable) return Unsupported("binary-unreadable", observed.HostModuleVersionId);
+            switch (observed.CallOfTheWildState)
+            {
+                case LiveProviderState.Absent:
+                case LiveProviderState.NotReady: return Unsupported("dependency-not-loaded", CallOfTheWildAssemblyName);
+                case LiveProviderState.Disabled: return Unsupported("dependency-disabled", CallOfTheWildAssemblyName);
+                case LiveProviderState.Failed: return Unsupported("dependency-failed", CallOfTheWildAssemblyName);
+                case LiveProviderState.Ambiguous: return Unsupported("provider-binding", observed.CallOfTheWildProblem);
+                case LiveProviderState.Unreadable: return Unsupported("dependency-unreadable", observed.CallOfTheWildModuleVersionId);
+            }
+            if (!IsReferencePair(observed) && observed.Behavior.Count != 0)
+                return EvaluateRebuilt(observed, requirements, member(observed), hook(observed));
             if (!string.Equals(observed.HostFileSha256, VerifiedHostFileSha256,
                     StringComparison.OrdinalIgnoreCase))
                 return Unsupported("binary-sha256", observed.HostFileSha256);
             if (!string.Equals(observed.HostModuleVersionId, VerifiedHostModuleVersionId,
                     StringComparison.OrdinalIgnoreCase))
                 return Unsupported("binary-mvid", observed.HostModuleVersionId);
-            if (!observed.CallOfTheWildAssemblyLoaded)
-                return Unsupported("dependency-not-loaded", CallOfTheWildAssemblyName);
             if (!string.Equals(observed.CallOfTheWildFileSha256, VerifiedCallOfTheWildFileSha256,
                     StringComparison.OrdinalIgnoreCase))
                 return Unsupported("dependency-sha256", observed.CallOfTheWildFileSha256);
             if (!string.Equals(observed.CallOfTheWildModuleVersionId,
                     VerifiedCallOfTheWildModuleVersionId, StringComparison.OrdinalIgnoreCase))
                 return Unsupported("dependency-mvid", observed.CallOfTheWildModuleVersionId);
-            if (!string.IsNullOrEmpty(observed.MissingMember))
-                return Unsupported("required-member", observed.MissingMember);
+            if (member(observed) != null) return Unsupported("required-member", member(observed));
             foreach (KeyValuePair<string, string> expected in VerifiedIl.OrderBy(
                 value => value.Key, StringComparer.Ordinal))
             {
@@ -345,18 +375,14 @@ namespace KingmakerGunslinger.FavoredClass
                     !string.Equals(actual, expected.Value, StringComparison.OrdinalIgnoreCase))
                     return Unsupported("unverified-behavior:" + expected.Key, actual);
             }
+            if (hook(observed) != null) return Unsupported("unverified-hook:" + LoadDictionaryPostfixKey, hook(observed));
             return FavoredClassHostDecision.Of(FavoredClassHostState.Ready, "binary-qualified", null);
         }
 
         private static FavoredClassHostDecision EvaluateRebuilt(FavoredClassHostObservation observed,
-            string[] requirements, bool rewardMembers)
+            string[] requirements, string member, string hook)
         {
-            if (!observed.CallOfTheWildAssemblyLoaded)
-                return Unsupported("dependency-not-loaded", CallOfTheWildAssemblyName);
-            if (!string.IsNullOrEmpty(observed.BindingProblem))
-                return Unsupported("provider-binding", observed.BindingProblem + ";" + observed.Builds);
-            if (rewardMembers && !string.IsNullOrEmpty(observed.MissingMember))
-                return Unsupported("required-member", observed.MissingMember + ";" + observed.Builds);
+            if (member != null) return Unsupported("required-member", member + ";" + observed.Builds);
             foreach (string requirement in requirements)
             {
                 string problem;
@@ -364,6 +390,7 @@ namespace KingmakerGunslinger.FavoredClass
                 if (problem != null)
                     return Unsupported("unverified-behavior:" + requirement, problem + ";" + observed.Builds);
             }
+            if (hook != null) return Unsupported("unverified-hook:" + ProviderContract.LoadPostfix, hook + ";" + observed.Builds);
             return FavoredClassHostDecision.Of(FavoredClassHostState.Ready, EquivalentBuild, observed.Builds);
         }
 
@@ -386,7 +413,7 @@ namespace KingmakerGunslinger.FavoredClass
 
         /// <summary>
         /// The finished host for Mostly Human access. That route finds each race prerequisite by its own object, so the
-        /// identities of the bonus menus do not concern it.
+        /// bonus menus do not concern it.
         /// </summary>
         internal static FavoredClassHostDecision EvaluateRaceHost(
             FavoredClassHostDecision binary, FavoredClassHostReadinessObservation observed)
@@ -401,32 +428,37 @@ namespace KingmakerGunslinger.FavoredClass
                 throw new ArgumentNullException("binary");
             if (!binary.IsReady)
                 return binary;
-            if (observed == null || !observed.LibraryAssigned)
-                return Incomplete("library-unassigned");
-            if (!observed.CoreLoadCompleted)
-                return Incomplete("core-load-incomplete");
-            if (!observed.FavoredClassSelectionPresent)
+            string unfinished = Unfinished(observed);
+            if (unfinished != null) return Incomplete(unfinished);
+            if (menus && !observed.FavoredClassSelectionPresent)
                 return Incomplete("favored-class-selection-missing");
-            if (!string.IsNullOrEmpty(observed.GraphProblem) && menus)
+            if (menus && !string.IsNullOrEmpty(observed.GraphProblem))
                 return FavoredClassHostDecision.Of(FavoredClassHostState.IncompleteInitialization,
                     "unverified-graph", observed.GraphProblem);
             return FavoredClassHostDecision.Of(FavoredClassHostState.Ready, "host-ready",
                 binary.Reason == EquivalentBuild ? EquivalentBuild + ";" + binary.Detail : null);
         }
 
+        /// <summary>The part of the host's initialization that every route shares, or null when it is complete.</summary>
+        private static string Unfinished(FavoredClassHostReadinessObservation observed)
+        {
+            return observed == null || !observed.LibraryAssigned ? "library-unassigned" :
+                !observed.LibraryIsLive ? "library-not-live" : !observed.CoreLoadCompleted ? "core-load-incomplete" : null;
+        }
+
         /// <summary>
-        /// The part of the host's initialization that every route shares, for the combined archetype. Whether the
-        /// host's own combinations are complete is read from the selector.
+        /// The finished host for the combined archetype. Whether the host's own combinations are complete is read from
+        /// the selector.
         /// </summary>
         internal static FavoredClassHostDecision EvaluateStackReadiness(FavoredClassHostDecision binary,
-            bool libraryAssigned, bool coreLoadCompleted)
+            FavoredClassHostReadinessObservation observed)
         {
             if (binary == null)
                 throw new ArgumentNullException("binary");
             if (!binary.IsReady)
                 return binary;
-            return !libraryAssigned ? Incomplete("library-unassigned") :
-                !coreLoadCompleted ? Incomplete("core-load-incomplete") : binary;
+            string unfinished = Unfinished(observed);
+            return unfinished == null ? binary : Incomplete(unfinished);
         }
 
         /// <summary>
@@ -446,8 +478,6 @@ namespace KingmakerGunslinger.FavoredClass
                 throw new ArgumentNullException("host");
             if (!host.IsReady)
                 return host;
-            if (!observed.GenericHitPointLeafPresent || !observed.GenericSkillLeavesPresent)
-                return Incomplete("generic-rewards-missing");
             if (string.IsNullOrEmpty(observed.GunslingerProgressionGuid) ||
                 string.IsNullOrEmpty(observed.GunslingerBonusSelectionGuid))
                 return FavoredClassHostDecision.Of(FavoredClassHostState.GunslingerMissing,
@@ -459,6 +489,9 @@ namespace KingmakerGunslinger.FavoredClass
                 return FavoredClassHostDecision.Of(FavoredClassHostState.GunslingerMissing,
                     "gunslinger-identity-mismatch", observed.GunslingerProgressionGuid + "/" +
                     observed.GunslingerBonusSelectionGuid);
+            if (!observed.GunslingerRowsOwned)
+                return FavoredClassHostDecision.Of(FavoredClassHostState.GunslingerMissing,
+                    "gunslinger-row-replaced", null);
             if (!observed.GunslingerProgressionOffered)
                 return FavoredClassHostDecision.Of(FavoredClassHostState.GunslingerMissing,
                     "gunslinger-progression-not-offered", null);
@@ -467,6 +500,9 @@ namespace KingmakerGunslinger.FavoredClass
                 return FavoredClassHostDecision.Of(FavoredClassHostState.GunslingerMissing,
                     "gunslinger-progression-shape",
                     observed.GunslingerProgressionLevels.ToString(CultureInfo.InvariantCulture));
+            // Only a scanned class has a menu to look for them in.
+            if (!observed.GenericHitPointLeafPresent || !observed.GenericSkillLeavesPresent)
+                return Incomplete("generic-rewards-missing");
             return FavoredClassHostDecision.Of(FavoredClassHostState.Ready, "ready", null);
         }
 

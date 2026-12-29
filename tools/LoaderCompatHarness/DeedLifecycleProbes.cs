@@ -402,6 +402,7 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistShotBoundaries": routine = GunChemistShotBoundaries(); break;
                     case "gunChemistPublication": routine = GunChemistPublication(); break;
                     case "localizedCompatibility": routine = LocalizedCompatibility(); break;
+                    case "localizedLiveDefects": routine = LocalizedLiveDefects(); break;
                     case "localizedRagePowers": routine = LocalizedRagePowers(); break;
                     case "localizedRewardSetup": routine = LocalizedRewardSetup(); break;
                     case "localizedRewardCheck": routine = LocalizedRewardCheck(); break;

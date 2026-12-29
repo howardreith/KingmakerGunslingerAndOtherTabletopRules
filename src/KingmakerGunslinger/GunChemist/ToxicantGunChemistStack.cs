@@ -12,6 +12,7 @@ using Kingmaker.EntitySystem.Stats;
 using Kingmaker.UnitLogic;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Compatibility;
 using KingmakerGunslinger.FavoredClass;
 using UnityEngine;
 using UnityModManagerNet;
@@ -31,7 +32,6 @@ namespace KingmakerGunslinger.GunChemist
         private const BindingFlags AnyInstance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const string HostTypeName = "ZFavoredClass.StackingArchetypes";
         private const string MarkerTypeName = HostTypeName + "+CombineArchetypes";
-        private const string HookTypeName = HostTypeName + "+ProgressionData__AddArchetype__Patch";
 
         private static readonly FieldInfo ParentField = typeof(BlueprintArchetype).GetField("m_ParentClass", AnyInstance);
 
@@ -88,7 +88,7 @@ namespace KingmakerGunslinger.GunChemist
             try
             {
                 // Its own look at the host: a refused bonus says nothing about the combination, and the reverse.
-                FavoredClassStackHost found = FavoredClassHostAdapter.ResolveStack(context.ModEntry);
+                FavoredClassStackHost found = FavoredClassHostAdapter.ResolveStack(context);
                 if (!found.Decision.IsReady)
                 {
                     string reason = "host-" + found.Decision;
@@ -285,7 +285,8 @@ namespace KingmakerGunslinger.GunChemist
                 throw new Refusal("host-stacking-members");
             var rows = lookup == null ? null : lookup.GetValue(null) as Dictionary<string, BlueprintArchetype>;
             if (rows == null) throw new Refusal("host-lookup-missing");
-            if (!HookInstalled(context, assembly)) throw new Refusal("host-hook-missing");
+            string hook = HookProblem(context, assembly);
+            if (hook != null) throw new Refusal("host-" + hook);
             return new Host { Marker = marker, Members = members, Lookup = rows, Accepts = accepts };
         }
 
@@ -296,17 +297,15 @@ namespace KingmakerGunslinger.GunChemist
             return marker.GetFields(own).SequenceEqual(new[] { members }) && marker.GetMethods(own).Length == 0;
         }
 
-        /// <summary>Without this postfix the row would be chosen and grant nothing.</summary>
+        /// <summary>Without this postfix the row would be chosen and grant nothing, and twice it would grant twice.</summary>
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static bool HookInstalled(ModContext context, Assembly host)
+        private static string HookProblem(ModContext context, Assembly host)
         {
             MethodInfo target = typeof(UnitProgressionData).GetMethod("AddArchetype", AnyInstance, null,
                 new[] { typeof(BlueprintCharacterClass), typeof(BlueprintArchetype) }, null);
-            // The newer loaders' Harmony facade throws when asked about a method nobody patched.
-            if (target == null || !context.Harmony.GetPatchedMethods().Contains(target)) return false;
-            return context.Harmony.GetPatchInfo(target).Postfixes.Any(value => value.patch != null &&
-                value.patch.DeclaringType != null && value.patch.DeclaringType.Assembly == host &&
-                value.patch.DeclaringType.FullName == HookTypeName && value.patch.Name == "Postfix");
+            LiveProvider dependency = OptionalProvider.Observe(ProviderBuild.CallOfTheWild);
+            return EffectiveHook.Problem(context.Harmony, target, ProviderContract.Of(host, dependency.Assembly)
+                .Reviewed(ProviderContract.StackHook), false, FavoredClassHostContract.HostModId);
         }
 
         /// <summary>The host's own predicate only reads the two archetypes. Both orders must pass.</summary>
@@ -417,7 +416,8 @@ namespace KingmakerGunslinger.GunChemist
             claims.LookupOccupied |= mapped != 0;
             claims.LookupSame = pair != null && ReferenceEquals(lookup, pair) && mapped == 1;
             claims.TextProblem = pair == null ? null : ToxicantStackRules.TextProblem(
-                pair.LocalizedName == null ? null : pair.Name, pair.LocalizedDescription == null ? null : pair.Description);
+                pair.LocalizedName == null ? null : pair.Name, pair.LocalizedDescription == null ? null : pair.Description,
+                toxicant.Name, gunChemist.Name, toxicant.Description, gunChemist.Description);
             claims.OwnRows = pair == null ? 0 : alchemist.Archetypes.Count(row => ReferenceEquals(row, pair));
             // The host installs whatever a marker names, also through another combination, so a malformed or nested row
             // that ends up with both members is a claim too.

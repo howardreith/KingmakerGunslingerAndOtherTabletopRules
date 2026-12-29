@@ -234,6 +234,8 @@
     <Compile Include="Compatibility\ProviderContract.cs" />
     <Compile Include="Compatibility\ResolvedMethodText.cs" />
     <Compile Include="Compatibility\CotwWeaponFocusCasterCheckCompatibility.cs" />
+    <Compile Include="Compatibility\EffectiveHook.cs" />
+    <Compile Include="Compatibility\LiveProvider.cs" />
     <Compile Include="Compatibility\OptionalProvider.cs" />
     <Compile Include="Firing\ReactionReloadPolicy.cs" />
     <Compile Include="Compatibility\CotwFirearmFocusCompatibility.cs" />

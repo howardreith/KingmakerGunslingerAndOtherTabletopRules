@@ -49,24 +49,32 @@ namespace KingmakerGunslinger.Compatibility
         {
             _context = context;
             if (_patched != null) return;
+            OptionalProvider.WhenStarted(context.ModEntry, ProviderBuild.CallOfTheWild, provider => Install(context, provider));
+        }
+
+        private static void Install(ModContext context, LiveProvider provider)
+        {
+            if (provider.State == LiveProviderState.Absent || provider.State == LiveProviderState.Disabled)
+            {
+                Log("contract.not-needed", "Call of the Wild is not running. reason=" + provider.Problem);
+                return;
+            }
             MethodInfo prefix = null;
-            string build = "not-read";
+            string build = provider.Build == null ? "not-read" : provider.Build.ToString();
             try
             {
-                Assembly[] matches = AppDomain.CurrentDomain.GetAssemblies()
-                    .Where(value => value.GetName().Name == ProviderBuild.CallOfTheWild).ToArray();
-                if (matches.Length == 0) return;
-                if (matches.Length != 1) throw new Unverified("assembly-count=" + matches.Length);
-                build = ProviderBuild.Of(matches[0]).ToString();
+                if (!provider.IsReady) throw new Unverified("provider-" + provider.Problem);
                 bool alreadyCorrect;
-                MethodInfo verified = VerifyContract(matches[0], out alreadyCorrect);
+                MethodInfo verified = VerifyContract(provider.Assembly, out alreadyCorrect);
+                MethodInfo native = typeof(MechanicActionBarSlotSpontaneusSpell)
+                    .GetMethod("GetConvertedAbilityData");
+                string hook = EffectiveHook.Problem(context.Harmony, native, verified, true, ProviderBuild.CallOfTheWild);
+                if (hook != null) throw new Unverified("prefix-" + hook);
                 if (alreadyCorrect)
                 {
                     Log("contract.already-correct", "This build of Call of the Wild reads the right slot. No repair is needed. " + build);
                     return;
                 }
-                MethodInfo native = typeof(MechanicActionBarSlotSpontaneusSpell)
-                    .GetMethod("GetConvertedAbilityData");
                 // The installed Harmony12 facade throws when GetPatchInfo is
                 // called for an unpatched method. A diagnostic must never consume
                 // this adapter's only installation opportunity.
@@ -74,7 +82,7 @@ namespace KingmakerGunslinger.Compatibility
                 Diagnostic("prefix-patches.before", () => Describe(context.Harmony, verified));
                 Diagnostic("assemblies", () => "cotw=" + build + ";game=" +
                     ProviderBuild.Of(native.Module.Assembly) + ";kmg=" + ProviderBuild.Of(context.Assembly));
-                _providers = ProviderContract.Of(null, matches[0]).Providers;
+                _providers = ProviderContract.Of(null, provider.Assembly).Providers;
                 _drift = null;
                 _installing = true;
                 prefix = verified;
@@ -131,8 +139,9 @@ namespace KingmakerGunslinger.Compatibility
         }
 
         /// <summary>
-        /// The one prefix this repair understands, from this assembly. <paramref name="alreadyCorrect"/> means that the
-        /// build has the same prefix with the right slot. Anything else throws and is left alone.
+        /// The one prefix this repair understands, from this assembly, with the reviewed conversions behind it.
+        /// <paramref name="alreadyCorrect"/> means that the build has the same prefix with the right slot. Anything else
+        /// throws and is left alone.
         /// </summary>
         internal static MethodInfo VerifyContract(Assembly cotw, out bool alreadyCorrect)
         {
@@ -148,8 +157,7 @@ namespace KingmakerGunslinger.Compatibility
             ProviderContract contract = ProviderContract.Of(null, cotw);
             ResolvedMethodText text = ResolvedMethodText.Read(named[0], contract.Providers);
             alreadyCorrect = text.Digest == CorrectPrefix;
-            if (alreadyCorrect) return named[0];
-            if (text.Digest != DefectivePrefix) throw new Unverified("unverified-prefix:" + (text.Problem ?? text.Digest));
+            if (!alreadyCorrect && text.Digest != DefectivePrefix) throw new Unverified("unverified-prefix:" + (text.Problem ?? text.Digest));
             string problem = contract.Problem(ProviderContract.SlotConversion);
             if (problem != null) throw new Unverified("unverified-conversion:" + problem);
             return named[0];
@@ -286,12 +294,12 @@ namespace KingmakerGunslinger.Compatibility
                 Describe(patches.Postfixes) + ";transpilers=" + Describe(patches.Transpilers);
         }
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private static string Describe(HarmonyInstance harmony, MethodBase target)
         {
             // Verified shim GetPatchedMethods delegates to Harmony's global
             // GetAllPatchedMethods, so foreign owners are not omitted here.
-            return harmony.GetPatchedMethods().Contains(target)
-                ? Describe(harmony.GetPatchInfo(target)) : "none";
+            return Describe(EffectiveHook.On(harmony, target));
         }
 
         private static void Diagnostic(string name, Func<string> read)

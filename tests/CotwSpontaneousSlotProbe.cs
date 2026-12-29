@@ -13,6 +13,7 @@ using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
+using UnityModManagerNet;
 
 public static class CotwSpontaneousSlotProbe
 {
@@ -158,6 +159,35 @@ public static class CotwSpontaneousSlotProbe
             return exception.InnerException.Message;
         }
     }
+    /// <summary>One installed mod as the mod manager holds it after a normal start.</summary>
+    private static UnityModManager.ModEntry Entry(string id, Assembly assembly)
+    {
+        var entry = Raw<UnityModManager.ModEntry>();
+        var info = Raw<UnityModManager.ModInfo>();
+        info.Id = id; info.Version = "1.0";
+        Set(entry, "Info", info); Set(entry, "mAssembly", assembly); Set(entry, "Enabled", true);
+        Set(entry, "mStarted", true); Set(entry, "mActive", assembly != null);
+        return entry;
+    }
+    private const string Cotw = "CallOfTheWild";
+    private static readonly List<string> Events = new List<string>();
+    private static void Heard(string phase, string eventName, string message) { if (phase == "cotw-actionbar") Events.Add(eventName + "|" + message); }
+    private static void Listen(Assembly mod, HarmonyInstance harmony)
+    {
+        Type logger = mod.GetType("KingmakerGunslinger.Bootstrap.ModLogger", true);
+        foreach (string name in new[] {"Info", "Warning", "Failure"})
+            harmony.Patch(logger.GetMethod(name, Hidden), new HarmonyMethod(typeof(CotwSpontaneousSlotProbe).GetMethod("Heard", Hidden)), null, null);
+    }
+    /// <summary>Everything Harmony holds for a method: role, owner, order, priority and constraints.</summary>
+    private static string Held(HarmonyInstance harmony, MethodBase target)
+    {
+        if (!harmony.GetPatchedMethods().Contains(target)) return "none";
+        Patches held = harmony.GetPatchInfo(target);
+        Func<string, IEnumerable<Patch>, string> list = (role, patches) => string.Join(";", patches.OrderBy(value => value.index).Select(value =>
+            role + ":" + value.owner + ":" + value.priority + ":" + string.Join(",", value.before) + ":" + string.Join(",", value.after) + ":" +
+            value.patch.DeclaringType.FullName + "." + value.patch.Name).ToArray());
+        return list("pre", held.Prefixes) + "/" + list("post", held.Postfixes) + "/" + list("trans", held.Transpilers);
+    }
     private static object Context(Assembly mod, HarmonyInstance harmony)
     {
         object context = FormatterServices.GetUninitializedObject(mod.GetType("KingmakerGunslinger.Bootstrap.ModContext", true));
@@ -168,7 +198,118 @@ public static class CotwSpontaneousSlotProbe
         // the absent external logger; real installation/patching stays intact.
         Set(context, "<Logger>k__BackingField", FormatterServices.GetUninitializedObject(
             mod.GetType("KingmakerGunslinger.Bootstrap.ModLogger", true)));
+        Set(context, "<ModEntry>k__BackingField", Entry("KingmakerGunslinger", mod));
         return context;
+    }
+    private static bool _diagnosticFails;
+    private static void FailDiagnostic() { if (_diagnosticFails) throw new System.IO.IOException("owned diagnostic fixture"); }
+    /// <summary>
+    /// The real installer against each state of the provider and of its registration. It must install once where the
+    /// reviewed prefix is what the game runs, and otherwise say why and leave every patch as it was.
+    /// </summary>
+    private static void CheckInstaller(Assembly mod, Type adapter, Assembly cotw, MethodInfo prefix, MethodInfo target, HarmonyInstance harmony, HarmonyInstance native)
+    {
+        FieldInfo patched = adapter.GetField("_patched", Hidden);
+        MethodInfo own = adapter.GetMethod("Transpile", Hidden), install = adapter.GetMethod("Install", Hidden, null,
+            new[] {mod.GetType("KingmakerGunslinger.Bootstrap.ModContext", true)}, null);
+        List<UnityModManager.ModEntry> mods = UnityModManager.modEntries;
+        Action<string, string, Action, Action> refused = (name, expected, arrange, restore) =>
+        {
+            arrange();
+            string slot = Held(harmony, target), before = Held(harmony, prefix);
+            Events.Clear();
+            install.Invoke(null, new[] {Context(mod, harmony)});
+            string said = string.Join(" & ", Events.ToArray());
+            Check(patched.GetValue(null) == null && Held(harmony, target) == slot && Held(harmony, prefix) == before, name + ": nothing patched");
+            Check(Events.Count == 1 && said.Contains(expected), name + ": says " + expected + (said.Contains(expected) ? "" : " but said " + said));
+            restore();
+        };
+        Action<string, Action<UnityModManager.ModEntry>, string> provider = (name, change, expected) =>
+        {
+            UnityModManager.ModEntry entry = Entry(Cotw, cotw);
+            refused(name, expected, () => { change(entry); mods.Clear(); mods.Add(entry); }, () => { mods.Clear(); mods.Add(Entry(Cotw, cotw)); });
+        };
+        provider("provider switched off", value => value.Enabled = false, "contract.not-needed");
+        provider("provider whose start failed", value => Set(value, "mErrorOnLoading", true), "reason=provider-load-failed");
+        provider("another mod's assembly under the ID", value => Set(value, "mAssembly", mod), "reason=provider-assembly-name:KingmakerGunslinger");
+        refused("provider without its mod", "reason=provider-assembly-without-mod:CallOfTheWild=1", mods.Clear, () => mods.Add(Entry(Cotw, cotw)));
+        refused("provider installed twice", "reason=provider-mod-count:CallOfTheWild=2", () => mods.Add(Entry(Cotw, cotw)), () => mods.RemoveAt(1));
+
+        // What the game really runs, whatever the patch class says.
+        MethodInfo heard = typeof(CotwSpontaneousSlotProbe).GetMethod("NeighborPostfix", Hidden);
+        Action again = () =>
+        {
+            harmony.Unpatch(target, prefix); harmony.Unpatch(target, heard);
+            native.Patch(target, new HarmonyMethod(prefix), null, null);
+            HarmonyInstance.Create("KMG.Tests.ForeignCotwOwner").Patch(target, null, new HarmonyMethod(heard), null);
+        };
+        MethodInfo sibling = cotw.GetType("CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotMemorizedSpell__GetConvertedAbilityData__Patch", true).GetMethod("Prefix", Hidden);
+        refused("prefix not registered", "reason=prefix-hook-not-installed", () => harmony.Unpatch(target, prefix), again);
+        refused("another prefix of the provider in its place", "reason=prefix-hook-not-installed", () =>
+            { harmony.Unpatch(target, prefix); native.Patch(target, new HarmonyMethod(sibling), null, null); }, () => { harmony.Unpatch(target, sibling); again(); });
+        refused("prefix registered twice", "reason=prefix-hook-count=2", () => native.Patch(target, new HarmonyMethod(prefix), null, null), again);
+        refused("prefix registered by another mod", "reason=prefix-hook-owner=KMG.Tests.CotwSpontaneousSlot", () =>
+            { harmony.Unpatch(target, prefix); harmony.Patch(target, new HarmonyMethod(prefix), null, null); }, again);
+
+        // A start that is spread over later updates.
+        UnityModManager.ModEntry late = Entry(Cotw, null);
+        Set(late, "mStarted", false);
+        mods.Clear(); mods.Add(late);
+        object context = Context(mod, harmony);
+        var ours = (UnityModManager.ModEntry)context.GetType().GetProperty("ModEntry", Hidden).GetValue(context, null);
+        string held = Held(harmony, target);
+        Events.Clear();
+        install.Invoke(null, new[] {context});
+        Check(ours.OnUpdate != null && Events.Count == 0 && patched.GetValue(null) == null, "a provider that has not started is waited for");
+        ours.OnUpdate(ours, 0.016f);
+        Check(ours.OnUpdate != null && Events.Count == 0, "and still on the next update");
+        Set(late, "mAssembly", cotw); Set(late, "mStarted", true); Set(late, "mActive", true);
+        ours.OnUpdate(ours, 0.016f);
+        Check(ours.OnUpdate == null && Equals(patched.GetValue(null), prefix) && Transpilers(harmony, prefix, adapter) == 1, "then repaired once, and no callback is left");
+        harmony.Unpatch(prefix, own); patched.SetValue(null, null);
+        late = Entry(Cotw, null); Set(late, "mStarted", false);
+        mods.Clear(); mods.Add(late); context = Context(mod, harmony);
+        ours = (UnityModManager.ModEntry)context.GetType().GetProperty("ModEntry", Hidden).GetValue(context, null);
+        Events.Clear();
+        install.Invoke(null, new[] {context});
+        int updates = 0;
+        while (ours.OnUpdate != null && updates < 1000) { ours.OnUpdate(ours, 0.016f); updates++; }
+        Check(updates > 0 && updates < 1000 && Events.Count == 1 && Events[0].Contains("reason=provider-not-loaded"), "a provider that never starts is given up after " + updates + " updates");
+        mods.Clear(); mods.Add(Entry(Cotw, cotw));
+
+        // A diagnostic that throws while the repair is being installed.
+        MethodInfo describe = adapter.GetMethod("Describe", Hidden, null, new[] {typeof(HarmonyInstance), typeof(MethodBase)}, null);
+        HarmonyInstance reader = HarmonyInstance.Create("KMG.Tests.Diagnostics");
+        reader.Patch(describe, new HarmonyMethod(typeof(CotwSpontaneousSlotProbe).GetMethod("FailDiagnostic", Hidden)), null, null);
+        _diagnosticFails = true;
+        Events.Clear();
+        install.Invoke(null, new[] {Context(mod, harmony)});
+        _diagnosticFails = false;
+        Check(Events.Count(value => value.StartsWith("diagnostic.unavailable|", StringComparison.Ordinal) && value.Contains("IOException")) == 2, "both failing diagnostics are reported");
+        Check(Equals(patched.GetValue(null), prefix) && Transpilers(harmony, prefix, adapter) == 1, "and the repair is installed all the same");
+        string installed = Events.Single(value => value.StartsWith("installed|", StringComparison.Ordinal));
+        Check(installed.Contains(cotw.ManifestModule.ModuleVersionId.ToString()) && installed.Contains(target.Module.ModuleVersionId.ToString()), "the report names both real builds");
+        Check(Held(harmony, target) == held, "the native method keeps every patch, owner and order");
+        harmony.Unpatch(prefix, own); patched.SetValue(null, null);
+        reader.UnpatchAll(reader.Id);
+        Check(Held(harmony, prefix) == "none//" || Held(harmony, prefix) == "none" || Held(harmony, prefix) == "//", "the fixture is clean again");
+    }
+    /// <summary>Providers that need a process of their own: a second copy in memory, and one without a readable file.</summary>
+    public static void RunProvider(Assembly mod, string state)
+    {
+        HarmonyInstance harmony = HarmonyInstance.Create("KMG.Tests.CotwSpontaneousSlot");
+        Type adapter = mod.GetType("KingmakerGunslinger.Compatibility.CotwSpontaneousSlotCompatibility", true);
+        Assembly file = typeof(CallOfTheWild.Main).Assembly;
+        Listen(mod, harmony);
+        UnityModManager.modEntries.Clear();
+        UnityModManager.modEntries.Add(Entry(Cotw, file));
+        if (state == "twice") Assembly.Load(System.IO.File.ReadAllBytes(file.Location));
+        int before = harmony.GetPatchedMethods().Count();
+        adapter.GetMethod("Install", Hidden, null, new[] {mod.GetType("KingmakerGunslinger.Bootstrap.ModContext", true)}, null).Invoke(null, new[] {Context(mod, harmony)});
+        Console.WriteLine("ANSWER " + string.Join(" & ", Events.ToArray()));
+        Check(Events.Count == 1 && Events[0].Contains(state == "twice" ? "reason=provider-assembly-count:CallOfTheWild=2" : "reason=provider-file-unreadable"), "a provider that is " + state + " is refused");
+        Check(adapter.GetField("_patched", Hidden).GetValue(null) == null && harmony.GetPatchedMethods().Count() == before, "nothing is patched");
+        Console.WriteLine("Provider assertions: PASS=" + _passed + ";FAIL=0");
     }
     private static bool _harmless, _changing, _throwing;
     private static IEnumerable<CodeInstruction> ForeignTranspiler(IEnumerable<CodeInstruction> instructions)
@@ -196,17 +337,28 @@ public static class CotwSpontaneousSlotProbe
         object answer = Verify(adapter, typeof(CallOfTheWild.Main).Assembly);
         Console.WriteLine("ANSWER " + answer);
         Check(answer is string && ((string)answer).StartsWith(expected, StringComparison.Ordinal), "the build is answered with " + expected);
+        Listen(mod, harmony);
+        Assembly cotw = typeof(CallOfTheWild.Main).Assembly;
+        UnityModManager.modEntries.Clear();
+        UnityModManager.modEntries.Add(Entry(Cotw, cotw));
+        MethodInfo target = typeof(MechanicActionBarSlotSpontaneusSpell).GetMethod("GetConvertedAbilityData");
+        MethodInfo prefix = cotw.GetType("CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch", true).GetMethod("Prefix", Hidden);
+        HarmonyInstance.Create(Cotw).Patch(target, new HarmonyMethod(prefix), null, null);
         int before = harmony.GetPatchedMethods().Count();
-        adapter.GetMethod("Install", Hidden).Invoke(null, new[] {Context(mod, harmony)});
+        string slot = Held(harmony, target);
+        adapter.GetMethod("Install", Hidden, null, new[] {mod.GetType("KingmakerGunslinger.Bootstrap.ModContext", true)}, null).Invoke(null, new[] {Context(mod, harmony)});
         Check(adapter.GetField("_patched", Hidden).GetValue(null) == null, "nothing is recorded as installed");
-        Check(harmony.GetPatchedMethods().Count() == before, "no method was patched");
+        Check(harmony.GetPatchedMethods().Count() == before && Held(harmony, target) == slot, "no method was patched");
+        string wanted = expected == "already-correct" ? "contract.already-correct|" : "contract.refused|";
+        Check(Events.Count == 1 && Events[0].StartsWith(wanted, StringComparison.Ordinal) && (expected == "already-correct" || Events[0].Contains("reason=" + expected)),
+            "the report gives this answer once: " + string.Join(" & ", Events.ToArray()));
         Console.WriteLine("Untouched-build assertions: PASS=" + _passed + ";FAIL=0");
     }
     private static void CheckForeignTranspilers(Assembly mod, Type adapter, MethodInfo prefix, HarmonyInstance harmony, HarmonyInstance foreign)
     {
         MethodInfo other = typeof(CotwSpontaneousSlotProbe).GetMethod("ForeignTranspiler", Hidden);
         FieldInfo patched = adapter.GetField("_patched", Hidden);
-        MethodInfo install = adapter.GetMethod("Install", Hidden);
+        MethodInfo install = adapter.GetMethod("Install", Hidden, null, new[] {mod.GetType("KingmakerGunslinger.Bootstrap.ModContext", true)}, null);
         var context = new[] {Context(mod, harmony)};
         foreach (string state in new[] {"changed", "failing", "harmless"})
         {
@@ -258,8 +410,13 @@ public static class CotwSpontaneousSlotProbe
             object settings = FormatterServices.GetUninitializedObject(settingsField.FieldType);
             settingsField.SetValue(null, settings);
             FieldInfo meta = settings.GetType().GetField("<metamagic_for_spontaneous_spell_conversion>k__BackingField", Hidden);
-            foreign.Patch(target, new HarmonyMethod(brokenPrefix),
-                new HarmonyMethod(typeof(CotwSpontaneousSlotProbe).GetMethod("NeighborPostfix", Hidden)), null);
+            HarmonyInstance provider = HarmonyInstance.Create(Cotw);
+            provider.Patch(target, new HarmonyMethod(brokenPrefix), null, null);
+            foreign.Patch(target, null, new HarmonyMethod(typeof(CotwSpontaneousSlotProbe).GetMethod("NeighborPostfix", Hidden)), null);
+            Listen(mod, foreign);
+            UnityModManager.modEntries.Clear();
+            UnityModManager.modEntries.Add(Entry(Cotw, cotw));
+            MethodInfo install = adapter.GetMethod("Install", Hidden, null, new[] {mod.GetType("KingmakerGunslinger.Bootstrap.ModContext", true)}, null);
             Patches before = harmony.GetPatchInfo(target);
             // Match production order: CotW already patched the native method
             // before KMG instruments the existing prefix itself.
@@ -269,14 +426,15 @@ public static class CotwSpontaneousSlotProbe
                 Console.WriteLine("BASELINE installed Harmony12 GetPatchInfo(unpatched) throws NullReferenceException"); }
             Check(nullMetadata, "unpatched prefix has no metadata before real installer");
             CheckForeignTranspilers(mod, adapter, brokenPrefix, harmony, foreign);
+            CheckInstaller(mod, adapter, cotw, brokenPrefix, target, harmony, provider);
             object context = Context(mod, harmony);
-            adapter.GetMethod("Install", Hidden).Invoke(null, new[] {context});
+            install.Invoke(null, new[] {context});
             Check(Equals(adapter.GetField("_patched", Hidden).GetValue(null), brokenPrefix), "real installer reaches patch completion on an unpatched CotW prefix");
             string owners = (string)adapter.GetMethod("Describe", Hidden, null,
                 new[] {typeof(HarmonyInstance),typeof(MethodBase)}, null).Invoke(null,new object[] {harmony,target});
-            Check(owners.Contains(foreign.Id) && owners.Contains("NeighborPostfix"), "metadata inspection includes foreign owners and neighbors");
+            Check(owners.Contains(foreign.Id) && owners.Contains(Cotw) && owners.Contains("NeighborPostfix"), "metadata inspection includes foreign owners and neighbors");
             Check(harmony.GetPatchInfo(brokenPrefix).Transpilers.Count == 1, "real installer registers exactly one correction");
-            adapter.GetMethod("Install", Hidden).Invoke(null, new[] {context});
+            install.Invoke(null, new[] {context});
             Check(harmony.GetPatchInfo(brokenPrefix).Transpilers.Count == 1, "repeated real installation is idempotent");
             Func<string> failDiagnostic = () => { throw new System.IO.IOException("owned diagnostic fixture"); };
             adapter.GetMethod("Diagnostic", Hidden).Invoke(null, new object[] {"fixture-read-failure", failDiagnostic});
@@ -348,6 +506,8 @@ public static class CotwSpontaneousSlotProbe
         {
             harmony.UnpatchAll(harmony.Id);
             foreign.UnpatchAll(foreign.Id);
+            harmony.UnpatchAll(Cotw);
+            UnityModManager.modEntries.Clear();
             adapter.GetField("_context", Hidden).SetValue(null,null);
             adapter.GetField("_patched", Hidden).SetValue(null,null);
             _harmless = _changing = _throwing = false;

@@ -184,11 +184,16 @@ namespace KingmakerGunslinger.GunChemist
                 expected.OrderBy(value => value, StringComparer.Ordinal), StringComparer.Ordinal);
         }
 
-        /// <summary>Any language and any length will do, but a player must have something to read.</summary>
-        internal static string TextProblem(string name, string description)
+        /// <summary>
+        /// Any language and any length will do, but a player must have something to read, and it must not present the row as
+        /// one of its two members. <paramref name="members"/> holds their names and descriptions.
+        /// </summary>
+        internal static string TextProblem(string name, string description, params string[] members)
         {
             return string.IsNullOrWhiteSpace(name) ? "pair-name-missing" :
-                string.IsNullOrWhiteSpace(description) ? "pair-description-missing" : null;
+                string.IsNullOrWhiteSpace(description) ? "pair-description-missing" :
+                members.Contains(name) ? "pair-name-of-a-member" :
+                members.Contains(description) ? "pair-description-of-a-member" : null;
         }
 
         /// <summary>

@@ -357,6 +357,14 @@ try {
             if (@($identity.harmony2).Count -ne 1 -or $identity.harmony2[0].sha256 -ne $expectedHarmony2) { $record.problems += 'in-process 0Harmony is not exactly the profile file' }
             if ($identity.harmony12.sha256 -ne $expectedHarmony12) { $record.problems += 'in-process 0Harmony12 is not the profile file' }
             if ($record.identity.productSha256 -ne $expectedProduct) { $record.problems += 'in-process product DLL is not the candidate' }
+            # The verdicts of a run belong to the provider files the process really loaded.
+            $record.identity.providers = [ordered]@{}
+            foreach ($provider in @('CallOfTheWild', 'ZFavoredClass') | Where-Object { @($session.ownerMods) -ccontains $_ }) {
+                $staged = Get-LcSha256 (Join-Path $paths.ModsDir "$provider\$provider.dll")
+                $entry = @($identity.modEntries | Where-Object id -ceq $provider)
+                $record.identity.providers[$provider] = $(if ($entry.Count -eq 1) { $entry[0].assembly.sha256 })
+                if ($entry.Count -ne 1 -or $entry[0].assembly.sha256 -cne $staged) { $record.problems += "in-process $provider is not the staged file" }
+            }
             if ($tentacleIntake) {
                 try { $record.tentacleProviders = @(Read-LcTentacleLoadedProviders $identity $tentacleIntake $paths.ModsDir) }
                 catch { $record.problems += $_.Exception.Message }

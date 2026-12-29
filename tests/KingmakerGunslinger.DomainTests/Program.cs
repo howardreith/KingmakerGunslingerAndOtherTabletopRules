@@ -625,6 +625,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("favored-class.host-absent-disabled", FavoredClassHostContractTests.AbsentDisabledAndUnloadedHostsAreInactive),
             Case("favored-class.host-same-version-rejected", FavoredClassHostContractTests.SameVersionDifferentBinaryIsRejected),
             Case("favored-class.host-readiness", FavoredClassHostContractTests.ReadinessRequiresCompleteInitializationAndGunslinger),
+            Case("compatibility.live-provider", LocalizedCompatibilityTests.OneRunningProviderIsNamed),
             Case("favored-class.host-other-hash", LocalizedCompatibilityTests.AnotherHashAloneStillRefuses),
             Case("favored-class.host-separate-routes", LocalizedCompatibilityTests.EachRouteNeedsOnlyItsOwnBehavior),
             Case("favored-class.host-other-build-readiness", LocalizedCompatibilityTests.VerifiedCodeStillNeedsAFinishedHost),

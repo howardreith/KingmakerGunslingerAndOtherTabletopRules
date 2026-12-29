@@ -1293,7 +1293,7 @@ namespace KmgLoaderCompatHarness
                 var pairRows=show(ordered.Skip(Math.Max(0,index-1)).Take(3));
                 record["pairNeighborRows"]=pairRows;
                 record["pairVisible"]=readable(pairRows) && pairRows.Any(v=>(string)v["id"]==ToxicantPairGuid &&
-                    v["text"].Values<string>().Contains("Toxicant / Gun Chemist"));
+                    v["text"].Values<string>().Contains(pair.Name));
                 foreach (object w in CaptureGc(photos,kind+"-pair-neighbors")) yield return w;
                 // Neither combination row shows a picture.
                 Func<CharBuildSelectorItem,bool> pictured=item=>{ var drawn=(Image)Member(item,"m_ItemIcon"); return drawn!=null &&
@@ -1303,7 +1303,7 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in Frames(30)) yield return w;
                 record["pairMembers"]=new JArray(controller.Preview.Progression.GetClassData(alchemist).Archetypes.Select(a=>a.AssetGuid)
                     .OrderBy(id=>id,StringComparer.Ordinal));
-                record["pairDescription"]=new JArray(VisibleTexts().Where(text=>text.Contains(pair.Description.Substring(0,40))).Distinct().Take(3));
+                record["pairDescription"]=new JArray(VisibleTexts().Where(text=>text.Contains(pair.Description.Substring(0,Math.Min(40,pair.Description.Length)))).Distinct().Take(3));
                 foreach (object w in CaptureGc(photos,kind+"-pair-description")) yield return w;
                 record["pairSelected"]=((JArray)record["pairMembers"]).Values<string>().SequenceEqual(new[]{ToxicantPairGuid,
                     GunChemistArchetypeGuid,ToxicantMemberGuid}.OrderBy(id=>id,StringComparer.Ordinal));

@@ -1,4 +1,5 @@
 using System;
+using KingmakerGunslinger.Compatibility;
 using KingmakerGunslinger.FavoredClass;
 
 namespace KingmakerGunslinger.DomainTests
@@ -51,15 +52,15 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(FavoredClassHostState.Absent,
                 FavoredClassHostContract.EvaluateBinary(null).State, "Null observation.");
             FavoredClassHostObservation absent = Qualified();
-            absent.HostModInstalled = false;
+            absent.HostState = LiveProviderState.Absent;
             Assertions.Equal(FavoredClassHostState.Absent,
                 FavoredClassHostContract.EvaluateBinary(absent).State, "Not installed.");
             FavoredClassHostObservation disabled = Qualified();
-            disabled.HostModEnabled = false;
+            disabled.HostState = LiveProviderState.Disabled;
             Assertions.Equal(FavoredClassHostState.Disabled,
                 FavoredClassHostContract.EvaluateBinary(disabled).State, "Disabled.");
             FavoredClassHostObservation unloaded = Qualified();
-            unloaded.HostAssemblyLoaded = false;
+            unloaded.HostState = LiveProviderState.NotReady;
             Assertions.Equal(FavoredClassHostState.Absent,
                 FavoredClassHostContract.EvaluateBinary(unloaded).State, "Not loaded.");
         }
@@ -70,7 +71,7 @@ namespace KingmakerGunslinger.DomainTests
             AssertUnsupported(o => o.HostFileSha256 = new string('0', 64), "binary-sha256");
             AssertUnsupported(o => o.HostModuleVersionId = Guid.Empty.ToString("D"), "binary-mvid");
             AssertUnsupported(o => o.HostAssemblyName = "ZFavoredClassFork", "assembly-name");
-            AssertUnsupported(o => o.CallOfTheWildAssemblyLoaded = false, "dependency-not-loaded");
+            AssertUnsupported(o => o.CallOfTheWildState = LiveProviderState.NotReady, "dependency-not-loaded");
             AssertUnsupported(o => o.CallOfTheWildFileSha256 = new string('1', 64), "dependency-sha256");
             AssertUnsupported(o => o.CallOfTheWildModuleVersionId = Guid.Empty.ToString("D"),
                 "dependency-mvid");
@@ -79,6 +80,8 @@ namespace KingmakerGunslinger.DomainTests
             AssertUnsupported(o => o.MethodIlSha256[FavoredClassHostContract.PrerequisiteRaceCheckKey] =
                 new string('2', 64), "unverified-behavior:" +
                 FavoredClassHostContract.PrerequisiteRaceCheckKey);
+            AssertUnsupported(o => o.LoadHookProblem = "hook-count=2", "unverified-hook:" +
+                FavoredClassHostContract.LoadDictionaryPostfixKey);
             AssertUnsupported(o => o.MethodIlSha256.Remove(FavoredClassHostContract.CoreLoadKey),
                 "unverified-behavior:" + FavoredClassHostContract.CoreLoadKey);
             FavoredClassHostObservation relabeled = Qualified();
@@ -96,18 +99,26 @@ namespace KingmakerGunslinger.DomainTests
                 FavoredClassHostContract.EvaluateReadiness(binary, Ready()).State, "Ready host.");
             AssertReadiness(r => r.LibraryAssigned = false,
                 FavoredClassHostState.IncompleteInitialization, "library-unassigned");
+            AssertReadiness(r => r.LibraryIsLive = false,
+                FavoredClassHostState.IncompleteInitialization, "library-not-live");
             AssertReadiness(r => r.CoreLoadCompleted = false,
                 FavoredClassHostState.IncompleteInitialization, "core-load-incomplete");
             AssertReadiness(r => r.FavoredClassSelectionPresent = false,
                 FavoredClassHostState.IncompleteInitialization, "favored-class-selection-missing");
             AssertReadiness(r => r.GenericSkillLeavesPresent = false,
                 FavoredClassHostState.IncompleteInitialization, "generic-rewards-missing");
-            AssertReadiness(r => { r.GunslingerProgressionGuid = null; r.GunslingerBonusSelectionGuid = null; },
+            // What the live reader sees when our class was not scanned: no menu, and so nothing in it either.
+            AssertReadiness(r => { r.GunslingerProgressionGuid = null; r.GunslingerBonusSelectionGuid = null;
+                r.GenericHitPointLeafPresent = r.GenericSkillLeavesPresent = r.GunslingerRowsOwned = false; },
                 FavoredClassHostState.GunslingerMissing, "gunslinger-not-scanned");
             AssertReadiness(r => r.GunslingerBonusSelectionGuid = "fd061501b776ecb5cdcd7037872f4d20",
                 FavoredClassHostState.GunslingerMissing, "gunslinger-identity-mismatch");
             AssertReadiness(r => r.GunslingerProgressionOffered = false,
                 FavoredClassHostState.GunslingerMissing, "gunslinger-progression-not-offered");
+            AssertReadiness(r => r.GunslingerRowsOwned = false,
+                FavoredClassHostState.GunslingerMissing, "gunslinger-row-replaced");
+            AssertReadiness(r => r.GunslingerLevelsGrantBonusSelection = false,
+                FavoredClassHostState.GunslingerMissing, "gunslinger-progression-shape");
             AssertReadiness(r => r.GunslingerProgressionLevels = 10,
                 FavoredClassHostState.GunslingerMissing, "gunslinger-progression-shape");
             FavoredClassHostReadinessObservation noGunslinger = Ready();
@@ -130,14 +141,12 @@ namespace KingmakerGunslinger.DomainTests
         {
             FavoredClassHostObservation observed = new FavoredClassHostObservation
             {
-                HostModInstalled = true,
-                HostModEnabled = true,
+                HostState = LiveProviderState.Ready,
                 HostModVersion = FavoredClassHostContract.VerifiedHostModVersion,
-                HostAssemblyLoaded = true,
                 HostAssemblyName = FavoredClassHostContract.HostAssemblyName,
                 HostModuleVersionId = FavoredClassHostContract.VerifiedHostModuleVersionId,
                 HostFileSha256 = FavoredClassHostContract.VerifiedHostFileSha256.ToUpperInvariant(),
-                CallOfTheWildAssemblyLoaded = true,
+                CallOfTheWildState = LiveProviderState.Ready,
                 CallOfTheWildModuleVersionId = FavoredClassHostContract.VerifiedCallOfTheWildModuleVersionId,
                 CallOfTheWildFileSha256 = FavoredClassHostContract.VerifiedCallOfTheWildFileSha256,
             };
@@ -151,11 +160,13 @@ namespace KingmakerGunslinger.DomainTests
             return new FavoredClassHostReadinessObservation
             {
                 LibraryAssigned = true,
+                LibraryIsLive = true,
                 CoreLoadCompleted = true,
                 FavoredClassSelectionPresent = true,
                 GunslingerClassGuid = GunslingerClassGuid,
                 GunslingerProgressionGuid = "cbe4e1941a5f0fa8229919016a6b283b",
                 GunslingerBonusSelectionGuid = "5ffbec509d160a812695bef00c968c9b",
+                GunslingerRowsOwned = true,
                 GunslingerProgressionOffered = true,
                 GunslingerProgressionLevels = 20,
                 GunslingerLevelsGrantBonusSelection = true,

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
 
@@ -54,15 +53,6 @@ namespace KingmakerGunslinger.Compatibility
                 if (build.Sha256 != Unavailable) Known.Add(assembly, build);
                 return build;
             }
-        }
-
-        /// <summary>Null when this is the only loaded assembly of its name.</summary>
-        internal static string DuplicateProblem(IEnumerable<Assembly> loaded, Assembly bound)
-        {
-            string name = bound.GetName().Name;
-            Assembly[] matches = loaded.Where(value => value.GetName().Name == name).ToArray();
-            return matches.Length == 1 && ReferenceEquals(matches[0], bound) ? null :
-                "assembly-count:" + name + "=" + matches.Length;
         }
 
         internal static string FileSha256(string path)

@@ -1,6 +1,6 @@
 {
   "name": "localized-compat-predicate",
-  "description": "A controlled Favored Class rebuild with a changed combination rule: only the combined archetype is withheld.",
+  "description": "A controlled Favored Class rebuild with a changed combination rule: only the combined archetype is withheld. The bonuses are judged by their own requirements and stay.",
   "ownerMods": [
     "CallOfTheWild",
     "ZFavoredClass"
@@ -52,6 +52,16 @@
             "timeoutSeconds": 600
           }
         ]
+      }
+    },
+    {
+      "label": "observe-favored-class-contract",
+      "product": {
+        "scenario": "observe-favored-class-contract",
+        "parameters": {
+          "providerBuild": "equivalent"
+        },
+        "timeoutSeconds": 600
       }
     }
   ]

@@ -50,6 +50,18 @@
               "slot": "repaired"
             },
             "timeoutSeconds": 600
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "localizedLiveDefects",
+            "match": "localizedLiveDefects",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "build": "reference"
+            },
+            "timeoutSeconds": 600
           }
         ]
       }
@@ -58,6 +70,14 @@
       "label": "observe-favored-class-contract",
       "product": {
         "scenario": "observe-favored-class-contract",
+        "parameters": {},
+        "timeoutSeconds": 600
+      }
+    },
+    {
+      "label": "observe-favored-class-host-defects",
+      "product": {
+        "scenario": "observe-favored-class-host-defects",
         "parameters": {},
         "timeoutSeconds": 600
       }
@@ -82,14 +102,6 @@
       "label": "observe-urban-barbarian-rage-inventory",
       "product": {
         "scenario": "observe-urban-barbarian-rage-inventory",
-        "parameters": {},
-        "timeoutSeconds": 600
-      }
-    },
-    {
-      "label": "observe-favored-class-host-defects",
-      "product": {
-        "scenario": "observe-favored-class-host-defects",
         "parameters": {},
         "timeoutSeconds": 600
       }

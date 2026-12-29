@@ -422,21 +422,32 @@ function Resolve-LcControlledProviders($Paths, [string]$Root, [string[]]$OwnerMo
     }
     $manifest = @((Read-LcJSONDocument (Join-Path $full 'controlled-providers.json')).value.rebuilt)
     if ($manifest.Count -eq 0) { throw 'controlled-providers.json lists no rebuilt DLL.' }
+    # One entry per file, whatever its letter case or separators: a repeated entry would pay for another file's change.
+    $listed = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($entry in $manifest) {
+        if (-not $listed.Add(([string]$entry.file).Replace('\', '/'))) { throw "controlled-providers.json lists a DLL twice: $($entry.file)" }
+    }
     $trees = [ordered]@{}
     $seen = @()
     foreach ($name in $OwnerMods) {
         if ($name -notmatch '^[A-Za-z0-9_-]+$') { throw "Controlled providers need plain owner names: $name" }
         [string[]]$original = Get-LcTreeManifest (Join-Path $Paths.Pristine "Mods\$name")
         [string[]]$rebuilt = Get-LcTreeManifest (Join-Path $full "Mods\$name")
-        $changed = @($manifest | Where-Object { $_.file -like "$name/*" })
+        $changed = @($manifest | Where-Object { ([string]$_.file).Replace('\', '/') -like "$name/*" })
         foreach ($entry in $changed) {
-            if ($entry.file -notmatch '^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\.dll$') { throw "Only a mod's own DLL may be rebuilt: $($entry.file)" }
+            if ($entry.file -cne "$name/$name.dll") { throw "Only a mod's own DLL may be rebuilt: $($entry.file)" }
             if ((Get-LcSha256 (Join-Path $Paths.Pristine "Mods\$($entry.file)")) -cne $entry.originalSha256) { throw "Not a rebuild of the pristine DLL: $($entry.file)" }
             if ((Get-LcSha256 (Join-Path $full "Mods\$($entry.file)")) -cne $entry.sha256 -or $entry.sha256 -ceq $entry.originalSha256) { throw "The rebuilt DLL is not the listed one: $($entry.file)" }
             $seen += $entry.file
         }
-        $difference = @(Compare-Object $original $rebuilt)
-        if ($difference.Count -ne 2 * $changed.Count) { throw "A file of $name other than its rebuilt DLL differs from the pristine copy." }
+        # Exactly the listed files, each from its listed original to its listed rebuild; nothing added, removed or renamed.
+        [string[]]$expected = @($original | ForEach-Object {
+            $line = $_
+            foreach ($entry in $changed) { if ($line -ceq "$name.dll|$($entry.originalSha256)") { $line = "$name.dll|$($entry.sha256)" } }
+            $line
+        })
+        [Array]::Sort($expected, [StringComparer]::Ordinal)
+        if (($expected -join "`n") -cne ($rebuilt -join "`n")) { throw "A file of $name other than its rebuilt DLL differs from the pristine copy." }
         $trees[$name] = $rebuilt -join "`n"
     }
     if ($seen.Count -ne $manifest.Count) { throw 'controlled-providers.json names a DLL outside the session''s mods.' }

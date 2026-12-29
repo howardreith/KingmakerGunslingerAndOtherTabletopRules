@@ -280,13 +280,31 @@ namespace KingmakerGunslinger.Compatibility
                 (failed.Length > 3 ? ",and-" + (failed.Length - 3) + "-more" : string.Empty);
         }
 
+        /// <summary>
+        /// The live method a requirement names first, when it is the reviewed one. A hook is only as good as this very
+        /// method being the registered one, which <see cref="EffectiveHook"/> answers.
+        /// </summary>
+        internal MethodInfo Reviewed(string requirement)
+        {
+            Entry entry = Entries.FirstOrDefault(value => value.Requirement == requirement);
+            return entry == null ? null : Find(entry) as MethodInfo;
+        }
+
         private bool IsMet(Entry entry)
         {
+            return Find(entry) != null;
+        }
+
+        /// <summary>The one method of that name with the reviewed instructions, or null.</summary>
+        private MethodBase Find(Entry entry)
+        {
             Assembly assembly;
-            if (!_providers.TryGetValue(entry.Type.Substring(0, entry.Type.IndexOf('.')), out assembly)) return false;
+            if (!_providers.TryGetValue(entry.Type.Substring(0, entry.Type.IndexOf('.')), out assembly)) return null;
             Type type = assembly.GetType(entry.Type, false, false);
-            return type != null && type.GetMembers(Declared).OfType<MethodBase>().Count(value => value.Name == entry.Method &&
-                ResolvedMethodText.Read(value, _providers, entry.DisplayText).Digest == entry.Digest) == 1;
+            MethodBase[] found = type == null ? new MethodBase[0] : type.GetMembers(Declared).OfType<MethodBase>()
+                .Where(value => value.Name == entry.Method &&
+                    ResolvedMethodText.Read(value, _providers, entry.DisplayText).Digest == entry.Digest).ToArray();
+            return found.Length == 1 ? found[0] : null;
         }
     }
 }

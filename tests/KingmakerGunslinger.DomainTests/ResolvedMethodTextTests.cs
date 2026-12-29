@@ -151,9 +151,6 @@ namespace Provider {
                 Assertions.True(ProviderContract.Of(null, null).Problem(requirement) != null, requirement + " refuses a missing provider");
             }
             Assertions.Equal("no-such-requirement", ProviderContract.Of(stranger, stranger).Problem("another"), "an unknown requirement is never met");
-            Assertions.Equal(null, ProviderBuild.DuplicateProblem(new[] { stranger, typeof(string).Assembly }, stranger), "one copy");
-            Assertions.Equal("assembly-count:" + stranger.GetName().Name + "=2",
-                ProviderBuild.DuplicateProblem(new[] { stranger, stranger }, stranger), "two copies");
             Assertions.Equal(ProviderBuild.Unavailable, ProviderBuild.FileSha256(null), "no file");
         }
     }

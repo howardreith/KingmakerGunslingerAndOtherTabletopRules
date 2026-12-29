@@ -1,6 +1,6 @@
 {
   "name": "localized-compat-equivalent",
-  "description": "Controlled rebuilds with other hashes, tokens, compiler names and display text (-ControlledProviderRoot): the same behavior is accepted and works.",
+  "description": "Controlled rebuilds with other hashes, tokens, compiler names and display text (-ControlledProviderRoot): the same behavior is accepted and works. The request names the pair as equivalent, so a run on the reference files fails.",
   "ownerMods": [
     "CallOfTheWild",
     "ZFavoredClass"
@@ -50,6 +50,18 @@
               "slot": "repaired"
             },
             "timeoutSeconds": 600
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "localizedLiveDefects",
+            "match": "localizedLiveDefects",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "build": "equivalent"
+            },
+            "timeoutSeconds": 600
           }
         ]
       }
@@ -58,7 +70,19 @@
       "label": "observe-favored-class-contract",
       "product": {
         "scenario": "observe-favored-class-contract",
-        "parameters": {},
+        "parameters": {
+          "providerBuild": "equivalent"
+        },
+        "timeoutSeconds": 600
+      }
+    },
+    {
+      "label": "observe-favored-class-host-defects",
+      "product": {
+        "scenario": "observe-favored-class-host-defects",
+        "parameters": {
+          "providerBuild": "equivalent"
+        },
         "timeoutSeconds": 600
       }
     },

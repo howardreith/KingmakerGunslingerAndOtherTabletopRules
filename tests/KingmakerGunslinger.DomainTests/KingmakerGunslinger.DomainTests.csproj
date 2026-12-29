@@ -115,6 +115,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\FavoredClass\FavoredClassEligibility.cs"><Link>FavoredClass\FavoredClassEligibility.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\FavoredClass\FavoredClassRaceIdentity.cs"><Link>FavoredClass\FavoredClassRaceIdentity.cs</Link></Compile>
     <Compile Include="FavoredClassHostContractTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Compatibility\LiveProvider.cs"><Link>Compatibility\LiveProvider.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Compatibility\ProviderBuild.cs"><Link>Compatibility\ProviderBuild.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Compatibility\ProviderContract.cs"><Link>Compatibility\ProviderContract.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Compatibility\ResolvedMethodText.cs"><Link>Compatibility\ResolvedMethodText.cs</Link></Compile>

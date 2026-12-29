@@ -74,13 +74,17 @@ namespace KingmakerGunslinger.UrbanBarbarian
         internal string[] NativeTypes = new string[0], UrbanTypes = new string[0];
 
         /// <summary>
-        /// Activated steps that give a buff, as "what they ask>buff": facts of the raging character ("!" when it must lack
-        /// one), "caster-only" and "once" (not while the buff is already there).
+        /// Steps that give a buff, as "what they ask>buff": facts of the raging character ("!" when it must lack one),
+        /// "caster-only" and "once" (not while the buff is already there). A different way of giving it is added in
+        /// parentheses. The first list is for the start of Rage and the second for each round of it.
         /// </summary>
-        internal string[] NativePowers = new string[0];
+        internal string[] NativePowers = new string[0], NativeRoundPowers = new string[0];
 
         /// <summary>The buffs that ending Rage takes away again.</summary>
         internal string[] NativeEndings = new string[0];
+
+        /// <summary>Buffs named by any step that is neither of these, as "list:action>buff".</summary>
+        internal string[] Strays = new string[0];
 
         /// <summary>What each of Call of the Wild's entries lets count as Rage, or why it is not the library's own fact.</summary>
         internal string[] Routes = new string[0];
@@ -149,7 +153,9 @@ namespace KingmakerGunslinger.UrbanBarbarian
             "c085888db293f2741b881cc989a2ab14+once>ec7db4946877f73439c4ee661f645452", // Beast Totem
             "602d2684add008b4ba748af95c3f8b2e+once>80ab616e15509f341bc4b42c2c480499", // Greater Beast Totem
             "2f59c85adec695b418a66242f2ba08b8+once>7f043b6980cdcbe42b52f0837a0e7361", // Fearless Rage
-            "fd0fb6aef4000a443bdc45363410e377+caster-only+once>3858dd3e9a94f0b41abdc58387d68ccf" // Guarded Stance
+            "fd0fb6aef4000a443bdc45363410e377+caster-only+once>3858dd3e9a94f0b41abdc58387d68ccf", // Guarded Stance
+            // Call of the Wild's Lesser Atavism Totem keeps Animal Fury's bite.
+            "25954b1652bebc2409f9cb9d5728bceb+ecbb5b8b2c354ee89949f8f163982ef7+once>a67b51a8074ae47438280be0a87b01b6"
         };
 
         internal static readonly string[] NativeEndings =
@@ -179,8 +185,12 @@ namespace KingmakerGunslinger.UrbanBarbarian
                 return "finalized-native-rage-tail";
             if (!graph.Routes.SequenceEqual(Routes)) return "cotw-rage-routes=" + string.Join(",", graph.Routes);
             if (graph.RoutingProblem != null) return "cotw-rage-routing=" + graph.RoutingProblem;
-            string missing = Missing(graph.NativePowers, NativePowers) ?? Missing(graph.NativeEndings, NativeEndings);
+            string[] kept = NativePowers.Select(Buff).ToArray();
+            string missing = Missing(graph.NativePowers, NativePowers, kept) ?? Missing(graph.NativeRoundPowers, NativePowers, kept) ??
+                Missing(graph.NativeEndings, NativeEndings, kept);
             if (missing != null) return "native-rage-action=" + missing;
+            string stray = graph.Strays.FirstOrDefault(value => kept.Contains(Buff(value)));
+            if (stray != null) return "native-rage-conflict=" + stray;
             if ((graph.NativeDescriptor & RageDescriptor) == 0) return "native-rage-descriptor=" + graph.NativeDescriptor;
             if (graph.UrbanTypes.Any(value => value.StartsWith("CallOfTheWild.", StringComparison.Ordinal)))
                 return "duplicate-cotw-behavior";
@@ -189,12 +199,22 @@ namespace KingmakerGunslinger.UrbanBarbarian
             return graph.UrbanDescriptor == graph.NativeDescriptor ? null : "urban-rage-descriptor=" + graph.UrbanDescriptor;
         }
 
-        /// <summary>The first expected step that is absent, repeated or out of order.</summary>
-        private static string Missing(string[] actual, string[] expected)
+        /// <summary>
+        /// The first step that is wrong among those that concern the buffs of the game's own rage powers: absent, repeated,
+        /// asking or giving otherwise, or out of order. Steps for any other buff are not looked at.
+        /// </summary>
+        private static string Missing(string[] actual, string[] expected, string[] kept)
         {
-            string[] found = actual.Where(expected.Contains).ToArray();
-            return found.SequenceEqual(expected) ? null :
+            string[] found = actual.Where(value => kept.Contains(Buff(value))).ToArray();
+            return found.SequenceEqual(expected) ? null : found.FirstOrDefault(value => !expected.Contains(value)) ??
                 expected.FirstOrDefault(value => found.Count(other => other == value) != 1) ?? "order";
+        }
+
+        /// <summary>The GUID a step is about, without how it is given or that its object is not the library's own.</summary>
+        private static string Buff(string step)
+        {
+            string buff = step.Substring(step.IndexOf('>') + 1);
+            return buff.Length > 32 ? buff.Substring(0, 32) : buff;
         }
     }
 

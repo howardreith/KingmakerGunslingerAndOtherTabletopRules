@@ -158,7 +158,7 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.False(bridge.Contains(forbidden), "Bridge must not: " + forbidden);
             string coordinator = Read("src", "KingmakerGunslinger", "FavoredClass",
                 "FavoredClassIntegrationCoordinator.cs");
-            int prepare = coordinator.IndexOf("PrepareAncestryBridge(context, host);", StringComparison.Ordinal);
+            int prepare = coordinator.IndexOf("string attached = PrepareAncestryBridge(context, host)", StringComparison.Ordinal);
             int disabled = coordinator.IndexOf("if (!profile.IntegrationEnabled)\n", StringComparison.Ordinal);
             int commit = coordinator.IndexOf("publication.Commit();", StringComparison.Ordinal);
             Assertions.True(prepare > 0 && disabled > prepare && commit > prepare,

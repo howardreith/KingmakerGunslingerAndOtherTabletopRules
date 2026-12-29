@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using KingmakerGunslinger.Compatibility;
 using KingmakerGunslinger.FavoredClass;
 using KingmakerGunslinger.GunChemist;
@@ -20,8 +21,8 @@ namespace KingmakerGunslinger.DomainTests
         private static FavoredClassHostObservation Reported(bool hostToo, bool inspected)
         {
             var observed = new FavoredClassHostObservation {
-                HostModInstalled = true, HostModEnabled = true, HostModVersion = "1.3.1", HostAssemblyLoaded = true,
-                HostAssemblyName = "ZFavoredClass", CallOfTheWildAssemblyLoaded = true,
+                HostState = LiveProviderState.Ready, HostModVersion = "1.3.1",
+                HostAssemblyName = "ZFavoredClass", CallOfTheWildState = LiveProviderState.Ready,
                 HostModuleVersionId = hostToo ? "00000000-0000-0000-0000-000000000001" : "3efd38e7-8682-4b4d-8d53-e368a3664919",
                 HostFileSha256 = hostToo ? "d03f5a001663819eba3cb61466bb9577e1b1dcfc5de27d78890f6035462d01e2" :
                     "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
@@ -39,21 +40,24 @@ namespace KingmakerGunslinger.DomainTests
                 // The two reasons the reporter's log can show, in the order the checks run.
                 Expect(route(Reported(true, false)), "binary-sha256");
                 Expect(route(Reported(false, false)), "dependency-sha256");
-                FavoredClassHostObservation unreadable = Reported(true, true);
-                unreadable.HostFileSha256 = "unavailable";
-                Expect(route(unreadable), "binary-sha256");
-                unreadable = Reported(false, true);
-                unreadable.CallOfTheWildFileSha256 = "unavailable";
-                Expect(route(unreadable), "dependency-sha256");
-                FavoredClassHostObservation disabled = Reported(true, true);
-                disabled.HostModEnabled = false;
-                Assertions.Equal(FavoredClassHostState.Disabled, route(disabled).State, "a disabled host stays disabled");
-                FavoredClassHostObservation alone = Reported(true, true);
-                alone.CallOfTheWildAssemblyLoaded = false;
-                Expect(route(alone), "dependency-not-loaded");
-                FavoredClassHostObservation twice = Reported(true, true);
-                twice.BindingProblem = "assembly-count:CallOfTheWild=2";
-                Expect(route(twice), "provider-binding");
+                Func<LiveProviderState, LiveProviderState, FavoredClassHostDecision> running = (host, dependency) =>
+                {
+                    FavoredClassHostObservation observed = Reported(true, true);
+                    observed.HostState = host;
+                    observed.CallOfTheWildState = dependency;
+                    return route(observed);
+                };
+                Assertions.Equal(FavoredClassHostState.Disabled, running(LiveProviderState.Disabled, LiveProviderState.Ready).State, "off");
+                Assertions.Equal("not-loaded", running(LiveProviderState.NotReady, LiveProviderState.Ready).Reason, "too early");
+                Assertions.Equal("load-failed", running(LiveProviderState.Failed, LiveProviderState.Ready).Reason, "its start failed");
+                Expect(running(LiveProviderState.Ambiguous, LiveProviderState.Ready), "provider-binding");
+                Expect(running(LiveProviderState.Unreadable, LiveProviderState.Ready), "binary-unreadable");
+                Expect(running(LiveProviderState.Ready, LiveProviderState.Absent), "dependency-not-loaded");
+                Expect(running(LiveProviderState.Ready, LiveProviderState.NotReady), "dependency-not-loaded");
+                Expect(running(LiveProviderState.Ready, LiveProviderState.Disabled), "dependency-disabled");
+                Expect(running(LiveProviderState.Ready, LiveProviderState.Failed), "dependency-failed");
+                Expect(running(LiveProviderState.Ready, LiveProviderState.Ambiguous), "provider-binding");
+                Expect(running(LiveProviderState.Ready, LiveProviderState.Unreadable), "dependency-unreadable");
             }
         }
 
@@ -91,17 +95,26 @@ namespace KingmakerGunslinger.DomainTests
                         if (row.Value[route]) Assertions.True(actual[route].IsReady, row.Key + " does not concern route " + route);
                         else Expect(actual[route], "unverified-behavior:" + row.Key);
                 }
-            FavoredClassHostObservation member = Reported(true, true);
-            member.MissingMember = "Core.favored_hp";
-            Expect(FavoredClassHostContract.EvaluateBinary(member), "required-member");
-            Assertions.True(FavoredClassHostContract.EvaluateStack(member).IsReady, "a missing bonus member does not concern the stack");
+            // Who else a missing member concerns: bonuses, Mostly Human access, combined archetype.
+            Action<Action<FavoredClassHostObservation>, string, bool, bool> only = (change, reason, race, stack) =>
+            {
+                FavoredClassHostObservation observed = Reported(true, true);
+                change(observed);
+                Expect(FavoredClassHostContract.EvaluateBinary(observed), reason);
+                Assertions.Equal(race, FavoredClassHostContract.EvaluateRaceRoute(observed).IsReady, reason + ", Mostly Human access");
+                Assertions.Equal(stack, FavoredClassHostContract.EvaluateStack(observed).IsReady, reason + ", combined archetype");
+            };
+            only(value => value.MissingMember = "Core.favored_hp", "required-member", true, true);
+            only(value => value.LoadHookProblem = "hook-not-installed", "unverified-hook:Main.LoadDictionary.Postfix", true, true);
+            only(value => value.MissingRaceMember = "PrerequisiteRace.race", "required-member", false, true);
+            only(value => value.MissingSharedMember = "Main.library", "required-member", false, false);
         }
 
         internal static void VerifiedCodeStillNeedsAFinishedHost()
         {
             FavoredClassHostDecision binary = FavoredClassHostContract.EvaluateBinary(Reported(true, true));
             Func<FavoredClassHostReadinessObservation> finished = () => new FavoredClassHostReadinessObservation {
-                LibraryAssigned = true, CoreLoadCompleted = true, FavoredClassSelectionPresent = true };
+                LibraryAssigned = true, LibraryIsLive = true, CoreLoadCompleted = true, FavoredClassSelectionPresent = true };
             FavoredClassHostDecision host = FavoredClassHostContract.EvaluateHost(binary, finished());
             Assertions.True(host.IsReady && host.Detail.StartsWith("equivalent-build;", StringComparison.Ordinal), "ready, and labeled");
             FavoredClassHostReadinessObservation stray = finished();
@@ -109,37 +122,56 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal("unverified-graph", FavoredClassHostContract.EvaluateHost(binary, stray).Reason, "a foreign live object refuses");
             Assertions.True(FavoredClassHostContract.EvaluateRaceHost(FavoredClassHostContract.EvaluateRaceRoute(Reported(true, true)), stray).IsReady,
                 "but not Mostly Human access, which does not use the menus");
+            stray.FavoredClassSelectionPresent = false;
+            Assertions.True(FavoredClassHostContract.EvaluateRaceHost(FavoredClassHostContract.EvaluateRaceRoute(Reported(true, true)), stray).IsReady,
+                "nor a missing menu");
+            stray.LibraryIsLive = false;
+            Assertions.Equal("library-not-live", FavoredClassHostContract.EvaluateRaceHost(
+                FavoredClassHostContract.EvaluateRaceRoute(Reported(true, true)), stray).Reason, "a host on another library refuses it");
+            stray.LibraryIsLive = true;
             stray.CoreLoadCompleted = false;
             Assertions.Equal("core-load-incomplete", FavoredClassHostContract.EvaluateRaceHost(
                 FavoredClassHostContract.EvaluateRaceRoute(Reported(true, true)), stray).Reason, "an unfinished host refuses both");
-            Assertions.Equal("gunslinger-not-scanned", FavoredClassHostContract.EvaluateGunslinger(host, new FavoredClassHostReadinessObservation {
-                GenericHitPointLeafPresent = true, GenericSkillLeavesPresent = true }).Reason, "only the Gunslinger entry is missing");
+            Assertions.Equal("gunslinger-not-scanned", FavoredClassHostContract.EvaluateGunslinger(host, new FavoredClassHostReadinessObservation())
+                .Reason, "only the Gunslinger entry is missing");
             FavoredClassHostDecision stack = FavoredClassHostContract.EvaluateStack(Reported(true, true));
-            Assertions.Equal("library-unassigned", FavoredClassHostContract.EvaluateStackReadiness(stack, false, false).Reason, "too early");
-            Assertions.Equal("core-load-incomplete", FavoredClassHostContract.EvaluateStackReadiness(stack, true, false).Reason,
+            Assertions.Equal("library-unassigned", FavoredClassHostContract.EvaluateStackReadiness(stack, null).Reason, "too early");
+            FavoredClassHostReadinessObservation shared = finished();
+            shared.LibraryIsLive = false;
+            Assertions.Equal("library-not-live", FavoredClassHostContract.EvaluateStackReadiness(stack, shared).Reason, "another library");
+            shared.LibraryIsLive = true;
+            shared.CoreLoadCompleted = false;
+            Assertions.Equal("core-load-incomplete", FavoredClassHostContract.EvaluateStackReadiness(stack, shared).Reason,
                 "a shared initialization failure still matters");
-            Assertions.True(FavoredClassHostContract.EvaluateStackReadiness(stack, true, true).IsReady, "finished");
+            shared.CoreLoadCompleted = true;
+            shared.GraphProblem = "a bonus menu";
+            Assertions.True(FavoredClassHostContract.EvaluateStackReadiness(stack, shared).IsReady, "finished, whatever the bonuses are");
             Assertions.Equal("binary-sha256", FavoredClassHostContract.EvaluateStackReadiness(
-                FavoredClassHostContract.EvaluateStack(Reported(true, false)), true, true).Reason, "readiness never replaces the check");
+                FavoredClassHostContract.EvaluateStack(Reported(true, false)), shared).Reason, "readiness never replaces the check");
         }
 
         internal static void PairTextIsNotIdentity()
         {
             string reason;
             Func<string, string, StackClaims> pair = (name, description) => new StackClaims { IdentityOccupied = true, IdentityEquivalent = true,
-                LookupOccupied = true, LookupSame = true, OwnRows = 1, TextProblem = ToxicantStackRules.TextProblem(name, description) };
+                LookupOccupied = true, LookupSame = true, OwnRows = 1, TextProblem = ToxicantStackRules.TextProblem(name, description, "毒药师", "火药师", "一名毒药师", "一名火药师") };
             foreach (string name in new[] { "Toxicant / Gun Chemist", "毒", "毒药师／火药师" })
                 Assertions.Equal(StackPlan.Reuse, ToxicantStackRules.Plan(pair(name, "说明"), true, out reason), "any readable name");
             Assertions.Equal(StackPlan.Conflict, ToxicantStackRules.Plan(pair(" ", "说明"), true, out reason), "nothing to read");
             Assertions.Equal("pair-name-missing", reason, "the name is named");
             ToxicantStackRules.Plan(pair("毒", ""), true, out reason);
             Assertions.Equal("pair-description-missing", reason, "the description is named");
+            Assertions.Equal(StackPlan.Conflict, ToxicantStackRules.Plan(pair("毒药师", "说明"), true, out reason), "the name of one member");
+            Assertions.Equal("pair-name-of-a-member", reason, "does not say what the row is");
+            ToxicantStackRules.Plan(pair("毒药师／火药师", "一名火药师"), true, out reason);
+            Assertions.Equal("pair-description-of-a-member", reason, "nor does its description");
             StackClaims foreign = pair("Toxicant / Gun Chemist", "A toxicant gun chemist");
             foreign.IdentityEquivalent = false;
             Assertions.Equal(StackPlan.Conflict, ToxicantStackRules.Plan(foreign, true, out reason), "the right text on another object");
             Assertions.Equal("identity-occupied", reason, "is still another object");
         }
 
+        private const string OtherBuff = "c9740cc8686045bf8b9a72b41b08aa9e";
         private const string Powers = "c52e4fdad5df5d047b7ab077a9907937+caster-only+once>a8a733d2605c66548b652f312ea4dbf3";
 
         private static UrbanRageGraph Rage()
@@ -156,6 +188,8 @@ namespace KingmakerGunslinger.DomainTests
                 UrbanTypes = new[] { native[1], native[2], native[3], native[6], native[8], native[9],
                     "KingmakerGunslinger.UrbanBarbarian.ControlledRageAbilityScoreBonus" },
                 NativePowers = UrbanRageGraphPolicy.NativePowers.Concat(new[] { "a-power-of-call-of-the-wild>its-buff" }).ToArray(),
+                NativeRoundPowers = new[] { "another-power>another-buff" }.Concat(UrbanRageGraphPolicy.NativePowers).ToArray(),
+                Strays = new[] { "end:ContextActionRemoveBuff>" + OtherBuff },
                 NativeEndings = new[] { "a8a733d2605c66548b652f312ea4dbf3", "9a8a16f5734eec7439c5c77000316742",
                     "c6271b3183c48d54b8defd272bea0665", "3858dd3e9a94f0b41abdc58387d68ccf" },
                 Routes = new[] { "30e6b21b6baa49669b33adf46806fdfa", "0ffae7df4361457794a5b382ef7ce32c",
@@ -183,8 +217,19 @@ namespace KingmakerGunslinger.DomainTests
             refuse("cotw-rage-routing", graph => graph.RoutingProblem = "not-installed");
             refuse("native-rage-action", graph => graph.NativePowers[0] = "4b3fb3c9473a00f4fa526f4bd3fc8b7a+caster-only+once>a8a733d2605c66548b652f312ea4dbf3");
             // Without these two an ally who shares the rage would gain the power, or each round would give it again.
-            refuse("native-rage-action=" + Powers, graph => graph.NativePowers[0] = Powers.Replace("+caster-only", string.Empty));
-            refuse("native-rage-action=" + Powers, graph => graph.NativePowers[0] = Powers.Replace("+once", string.Empty));
+            refuse("native-rage-action=" + Powers.Replace("+caster-only", string.Empty), graph => graph.NativePowers[0] = Powers.Replace("+caster-only", string.Empty));
+            refuse("native-rage-action=" + Powers.Replace("+once", string.Empty), graph => graph.NativePowers[0] = Powers.Replace("+once", string.Empty));
+            // The expected step is there, and another one gives, takes away or replaces the same buff.
+            const string second = "602d2684add008b4ba748af95c3f8b2e+once>a8a733d2605c66548b652f312ea4dbf3";
+            refuse("native-rage-action=" + second, graph => graph.NativePowers = graph.NativePowers.Concat(new[] { second }).ToArray());
+            refuse("native-rage-action=" + second, graph => graph.NativeRoundPowers = graph.NativeRoundPowers.Concat(new[] { second }).ToArray());
+            refuse("native-rage-action=" + Powers + "(own-life)", graph => graph.NativePowers[0] += "(own-life)");
+            refuse("native-rage-action=" + Powers + "-replaced", graph => graph.NativePowers[0] += "-replaced");
+            refuse("native-rage-conflict=start:ContextActionApplyBuff", graph => graph.Strays = graph.Strays.Concat(
+                new[] { "start:ContextActionApplyBuff>a8a733d2605c66548b652f312ea4dbf3" }).ToArray());
+            refuse("native-rage-action", graph => graph.NativeRoundPowers = new string[0]);
+            refuse("native-rage-action", graph => graph.NativeEndings = graph.NativeEndings.Concat(
+                new[] { "ec7db4946877f73439c4ee661f645452" }).ToArray());
             refuse("native-rage-action", graph => graph.NativePowers = graph.NativePowers.Concat(new[] { Powers }).ToArray());
             refuse("native-rage-action=order", graph => Array.Reverse(graph.NativePowers));
             refuse("native-rage-action", graph => graph.NativeEndings = graph.NativeEndings.Take(3).ToArray());
@@ -206,6 +251,40 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(unverified, text(UrbanCotwSurface.Ambiguous), "present twice");
             Assertions.True(UrbanCotwCompatibilityPolicy.Evaluate(UrbanCotwSurface.Unknown, false, false, false, "native-rage-action=x")
                 .Diagnostic.Contains("native-rage-action=x"), "the log names the check");
+        }
+
+        internal static void OneRunningProviderIsNamed()
+        {
+            Assembly own = typeof(LocalizedCompatibilityTests).Assembly, other = typeof(Enumerable).Assembly;
+            string name = own.GetName().Name;
+            Func<LiveProviderEntry> entry = () => new LiveProviderEntry { Id = name, Version = "1", Enabled = true, Loaded = true, Active = true, Assembly = own };
+            Action<string, LiveProviderState, string, Action<LiveProviderEntry>, Assembly[]> judge = (text, state, problem, change, loaded) =>
+            {
+                LiveProviderEntry one = entry();
+                change(one);
+                LiveProvider live = LiveProvider.Judge(name, new[] { one, new LiveProviderEntry { Id = "Another" } }, loaded);
+                Assertions.Equal(state, live.State, text);
+                Assertions.Equal(problem, live.Problem, text);
+                Assertions.Equal(live.IsReady, live.Assembly != null, text + ": an assembly only when it can be used");
+            };
+            Assembly[] alone = { other, own };
+            judge("running", LiveProviderState.Ready, null, value => { }, alone);
+            judge("switched off, still loaded", LiveProviderState.Disabled, "disabled", value => value.Enabled = false, alone);
+            judge("its start failed, still loaded", LiveProviderState.Failed, "load-failed", value => value.ErrorOnLoading = true, alone);
+            judge("not started yet", LiveProviderState.NotReady, "not-loaded", value => { value.Loaded = value.Active = false; value.Assembly = null; }, new[] { other });
+            judge("another file under the ID", LiveProviderState.Ambiguous, "assembly-name:" + other.GetName().Name, value => value.Assembly = other, alone);
+            judge("loaded twice", LiveProviderState.Ambiguous, "assembly-count:" + name + "=2", value => { }, new[] { own, own });
+            Assertions.Equal(LiveProviderState.Absent, LiveProvider.Judge(name, new LiveProviderEntry[0], new[] { other }).State, "not installed");
+            LiveProvider orphan = LiveProvider.Judge(name, new LiveProviderEntry[0], alone);
+            Assertions.Equal("assembly-without-mod:" + name + "=1", orphan.Problem, "loaded, and no mod owns it");
+            Assertions.Equal(LiveProviderState.Ambiguous, orphan.State, "is not absent");
+            Assertions.Equal("mod-count:" + name + "=2", LiveProvider.Judge(name, new[] { entry(), entry() }, alone).Problem, "installed twice");
+            // An assembly without a file, as a build that cannot be read.
+            Assembly made = AppDomain.CurrentDomain.DefineDynamicAssembly(new AssemblyName("Made"), System.Reflection.Emit.AssemblyBuilderAccess.Run);
+            LiveProvider unread = LiveProvider.Judge("Made", new[] { new LiveProviderEntry { Id = "Made", Enabled = true, Loaded = true, Active = true,
+                Assembly = made } }, new[] { made });
+            Assertions.Equal(LiveProviderState.Unreadable, unread.State, "no readable file");
+            Assertions.False(unread.IsReady, "is not used");
         }
 
         private static void Expect(FavoredClassHostDecision decision, string reason)
