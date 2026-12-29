@@ -154,8 +154,19 @@ failed for the wrong reason (`d532a5d1c`). It also found that a scroll whose rea
 | The hand-edit probe ordered a free action and looked at the cooldowns too late | it orders a standard action, reads the cooldowns in every frame, and pays the same order once as a control (`2f611d74a`, `ab9016bff`) |
 | Other attacks advanced the wasp scenario | see the wasp row above (`3d250e7fd`) |
 | A walk without one of the planned buffs could be valid | a buff that is not found stays in the plan, so no walker has it. All eight exist in the game's files (`2f611d74a`) |
-| A probe script stopped while waiting kept what it had taken | ending a probe now ends its script too, with its own line in the cleanup report; a failure there stops the launch (`2f611d74a`) |
+| A probe script stopped while waiting kept what it had taken | ending a probe now ends its script too, with its own line in the cleanup report; a failure there stops the launch (`2f611d74a`). Not complete: see round 2 |
 | The texture check was said to have run paused | it had not: the runner lifted the pause before the first look. The table says so now, and the check keeps its pause from now on (`2f611d74a`) |
+
+**Codex review, round 2** (candidate `2c4c2844e`): the other corrections were confirmed. Two points about the test harness, both confirmed and corrected in `a3a48a4cf`.
+The mod itself did not change.
+
+| Point | Correction |
+| --- | --- |
+| Something that a script could not give back while it ran out, or while a fault ended it, was not in the cleanup report, so the next check could start | what the new checks take for a while is now held by the probe's owner. A failed release is kept, reported beside the fault, tried once, and stops the launch |
+| A pistol check that was broken off left its two test units registered in the game | they are held from the first spawn on. A unit still waiting to be created is taken out of the queue, one in the area is removed by the game's own pass, and both must then be registered nowhere, or the launch stops. The general clean-up leaves them alone. The rim check and the two walks do the same |
+
+Limits: this is tested without the game, with stand-ins for its queue and its area; in the game it has not run. Older checks of the harness still use plain `finally`
+blocks, and the units that they leave are still only disposed.
 
 ## Cases
 
@@ -199,13 +210,13 @@ belongs to it yet.
 <!-- offline -->
 ### Offline, on DATA
 
-- Complete suite at `ab9016bff`, the last commit that changes the mod, its tests or the harness: 3,607 registered, 3,605 passed, 0 failed, 2 not applicable (158 s). Not applicable: a
+- Complete suite at `a3a48a4cf`, the last commit that changes the tests or the harness: 3,608 registered, 3,606 passed, 0 failed, 2 not applicable (127 s). Not applicable: a
   symbolic link, which Windows does not permit here, and a check that needs the output of a filtered build.
 - Loader-compatibility safety: 289 passed, 0 failed, all 138 required scenarios.
-- Mounted Combat members, read from a local compile of `ab9016bff`: 7 of 7 releases pass (0.2.22, 0.2.23, 0.2.30, 0.3.0, 0.3.1, 0.3.2, 0.3.6). They prove the
+- Mounted Combat members, read from a local compile of `ab9016bff`, the last commit that changes the mod: 7 of 7 releases pass (0.2.22, 0.2.23, 0.2.30, 0.3.0, 0.3.1, 0.3.2, 0.3.6). They prove the
   binding, not the behaviour.
 - Icon catalog check: pass. The test harness compiles against that same source.
-- Focused validation of the second round took about 23 minutes in all, added up from the logs and partly estimated, and the last gate about 4 more. No package was built and no game was started in it.
+- Focused validation of the second round took about 30 minutes in all, the last gate included; this is added up from the logs and partly estimated. That uses up the ordinary limit. No package was built and no game was started in it.
 <!-- /offline -->
 
 ### In the game, `bt-fix-325`, all on DATA
@@ -331,7 +342,7 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
 Each group of commits was tried with `git revert --no-commit` in a throwaway worktree, newest first. The reverted trees were not built or tested.
 This was done before the corrections. To take a finding back now, first take back its correction commits.
 
-Second round, newest first: `ab9016bff`, `2c4973c23`, `2f611d74a`, `3d250e7fd` and `006789945` (these five only together: a slip while committing put
+Second round, newest first: `a3a48a4cf` (harness and tests only, comes off alone), `ab9016bff`, `2c4973c23`, `2f611d74a`, `3d250e7fd` and `006789945` (these five only together: a slip while committing put
 the renaming of the row files into the last one, their new content into the fourth and their tests into the third), `b65f6363a`, `d532a5d1c` (harness), `751233487` (session), `e920f8556` (harness), `957c6c782`, `80c81ed26`, `7caf29d57`, `ddf2ee0c5`, `bf1f58479`. They come off in
 this order without a conflict and leave the source of `555ce4d6b` (tried with `git merge-tree`, not built). Alone, only `751233487`,
 `7caf29d57` and `ddf2ee0c5` come off; the others need the newer commits taken back first.
