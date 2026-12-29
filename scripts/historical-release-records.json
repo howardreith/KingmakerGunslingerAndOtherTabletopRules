@@ -37,6 +37,15 @@
       "packageSha256": "159de9a0152828db0dfbf0b8adbba410116afa927e982b4df674c6d1ba4372bd",
       "dllSha256": "5a393c764300a6100f36ef09b4224817435355c2dd24dc87f78449616176d32d",
       "dllMvid": "36e3b5f3-3125-478b-8169-4ddba686b227"
+    },
+    {
+      "version": "0.0.221",
+      "tag": "v0.0.221",
+      "tagCommit": "e722fdd9e8c43a8d6fe560df9c7c4dd579fe9fe4",
+      "asset": "KingmakerGunslinger-0.0.221-mounted-combat-versions.zip",
+      "packageSha256": "804449a182f48b623ce90f54869a9a9f237c4b34081f391091e285ed9a2a3f85",
+      "dllSha256": "9bdb33ce58c320e0246d282248b4d7d0ac6e174750d33ec95067dfca191a6df8",
+      "dllMvid": "ca4543e5-b4db-477f-b984-a864b76e4d35"
     }
   ]
 }
