@@ -339,6 +339,7 @@
     <Compile Include="Summoning\GiantSummonPresentationPolicy.cs" />
     <Compile Include="Summoning\GiantSummonPresentationPatch.cs" />
     <Compile Include="Summoning\GiantSummonPalettePolicy.cs" />
+    <Compile Include="Summoning\RimAnimationShares.cs" />
     <Compile Include="Summoning\StrikeTargetRenderer.cs" />
     <Compile Include="Summoning\GiantSummonPaletteRuntime.cs" />
     <Compile Include="Summoning\CrabSummonAnimationBindingPolicy.cs" />
