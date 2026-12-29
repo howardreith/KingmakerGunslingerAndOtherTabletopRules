@@ -10,6 +10,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
     {
         private readonly SortedDictionary<string, int> _counts =
             new SortedDictionary<string, int>(StringComparer.Ordinal);
+        private bool _shared;
         internal bool LegacyMigrationComplete { get; private set; }
 
         internal int Count(string stableId)
@@ -23,6 +24,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
         {
             if (visitedIds == null) throw new ArgumentNullException("visitedIds");
             if (LegacyMigrationComplete) return;
+            RequireOwn();
             string[] ids = visitedIds.Distinct(StringComparer.Ordinal).ToArray();
             foreach (string id in ids) RequireId(id);
             foreach (string id in ids) if (!_counts.ContainsKey(id)) _counts.Add(id, 1);
@@ -31,6 +33,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
 
         internal void RecordOrdinaryArrival(string stableId)
         {
+            RequireOwn();
             int before = Count(stableId);
             _counts[stableId] = before == int.MaxValue ? before : before + 1;
         }
@@ -70,6 +73,33 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 state._counts.Add(pair[0], count);
             }
             return state;
+        }
+
+        private void RequireOwn()
+        {
+            if (_shared) throw new InvalidOperationException("A shared familiarity reading cannot be changed.");
+        }
+
+        /// <summary>
+        /// One parsed copy of one saved text, for readers only. It belongs to
+        /// that exact text: any other text is parsed again, and a text that
+        /// cannot be parsed throws every time.
+        /// </summary>
+        internal sealed class Reading
+        {
+            private string _text;
+            private TeleportFamiliarityState _state;
+            internal TeleportFamiliarityState For(string serialized)
+            {
+                if (_state == null || !string.Equals(_text, serialized, StringComparison.Ordinal))
+                {
+                    TeleportFamiliarityState state = Parse(serialized);
+                    state._shared = true;
+                    _state = state;
+                    _text = serialized;
+                }
+                return _state;
+            }
         }
 
         private static void RequireId(string stableId)
