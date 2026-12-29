@@ -3963,7 +3963,7 @@ namespace KingmakerGunslinger.DomainTests
                 modifier.Contains("Owner.Stats.AC.AddModifier") &&
                 modifier.Contains("Owner.Stats.AC.RemoveModifier") &&
                 expiration.Contains("HarmonyPatch(typeof(BuffCollection), \"Tick\")") &&
-                expiration.Contains("__instance.GetBuff(dodge.ArmorClassBuff)") &&
+                expiration.Contains("Buff buff = BuffScan.First(__instance, dodge.ArmorClassBuff);") &&
                 expiration.Contains("expiredByTimeLeft") &&
                 expiration.Contains("expiredByEndTime") &&
                 expiration.Contains("__instance.RemoveFact(buff)") &&
