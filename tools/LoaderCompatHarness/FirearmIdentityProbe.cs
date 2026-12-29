@@ -23,13 +23,14 @@ namespace KmgLoaderCompatHarness
             internal UnitEntityData Unit, Foe;
             internal ItemEntityWeapon Sword;
             internal int Struck;
+            internal RuleAttackWithWeapon Strike;
 
             public UnitEntityData GetSubscribingUnit() { return Unit; }
             public void OnEventAboutToTrigger(RuleAttackWithWeapon evt)
             {
                 if (Struck != 0 || ReferenceEquals(evt.Weapon, Sword)) return;
                 Struck++;
-                Rulebook.Trigger(new RuleAttackWithWeapon(Unit, Foe, Sword, 0));
+                Strike = Rulebook.Trigger(new RuleAttackWithWeapon(Unit, Foe, Sword, 0));
             }
 
             public void OnEventDidTrigger(RuleAttackWithWeapon evt) { }
@@ -101,6 +102,13 @@ namespace KmgLoaderCompatHarness
             return state.Type == JTokenType.Object ? (int)state["loadedRounds"] : -1;
         }
 
+        // The game rolled the sword's own attack: the roll belongs to that strike, to its weapon, and has a die.
+        private static bool Resolved(NestedStrike nested)
+        {
+            RuleAttackRoll roll = nested.Strike == null ? null : nested.Strike.AttackRoll;
+            return roll != null && ReferenceEquals(nested.Strike.Weapon, nested.Sword) && ReferenceEquals(roll.Weapon, nested.Sword) && (int)roll.Roll >= 1;
+        }
+
         /// <summary>The events first, then real attacks: the pistol that fires gives up exactly one round, and only that one.</summary>
         private IEnumerator<object> FirearmIdentity()
         {
@@ -151,13 +159,13 @@ namespace KmgLoaderCompatHarness
                     int[] after = { PistolRounds(first), PistolRounds(second) };
                     int byFirst = fired.Count(item => ReferenceEquals(item, first)), bySecond = fired.Count(item => ReferenceEquals(item, second));
                     paid.Add(new JObject { ["case"] = name, ["before"] = new JArray(before), ["after"] = new JArray(after), ["shotsByFirst"] = byFirst, ["shotsBySecond"] = bySecond,
-                        ["swordStrikes"] = nested.Struck, ["rolls"] = new JArray(fired.Select(item => ReferenceEquals(item, sword) ? "sword" : ReferenceEquals(item, first) ? "first" : ReferenceEquals(item, second) ? "second" : "other")) });
+                        ["swordStrikes"] = nested.Struck, ["swordResolved"] = Resolved(nested), ["rolls"] = new JArray(fired.Select(item => ReferenceEquals(item, sword) ? "sword" : ReferenceEquals(item, first) ? "first" : ReferenceEquals(item, second) ? "second" : "other")) });
                     Expect(before[0] == (one ? 1 : 0) && before[1] == (two ? 1 : 0), name + ": the pistols were not loaded as planned");
                     Expect(before[0] - after[0] == byFirst && before[1] - after[1] == bySecond, name + ": a pistol gave up another number of rounds than it fired");
-                    Expect(byFirst + bySecond > 0 && byFirst <= 1 && bySecond <= 1, name + ": not one shot for each round");
-                    Expect(one || byFirst == 0, name + ": the empty first pistol fired");
-                    Expect(two || bySecond == 0, name + ": the empty second pistol fired");
-                    if (strike) Expect(nested.Struck == 1, name + ": the strike inside the shot did not happen");
+                    Expect(byFirst == (one ? 1 : 0) && bySecond == (two ? 1 : 0), name + ": the pistols fired " + byFirst + " and " + bySecond + " shots, not one for each round");
+                    Expect(after[0] == 0 && after[1] == 0, name + ": a round was left");
+                    Expect(fired.Length == byFirst + bySecond + (strike ? 1 : 0), name + ": an attack was rolled that nobody ordered");
+                    if (strike) Expect(nested.Struck == 1 && Resolved(nested), name + ": the sword strike inside the shot was not carried out");
                     ReleaseWitness(actor, foe);
                     yield return GameSeconds(0.2);
                 }

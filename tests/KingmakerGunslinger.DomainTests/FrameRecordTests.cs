@@ -45,5 +45,41 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(1, (int)record.Summary()["samplesWithoutRoom"], "a full buffer says so");
             Assertions.Equal(3, record.Count, "and keeps what it has");
         }
+
+        private static List<WalkerRecord> Walkers()
+        {
+            var walkers = new List<WalkerRecord>();
+            for (int i = 0; i < 6; i++) walkers.Add(new WalkerRecord { Before = new[] { "b", "a" }, After = new[] { "a", "b" }, Meters = 200, Frames = 1000, FramesMoving = 950 });
+            return walkers;
+        }
+
+        internal static void ALongWalkNeedsEveryFrameBuffAndStep()
+        {
+            string[] buffs = { "a", "b" };
+            Assertions.Equal(0, LongWalkRules.Problems(true, 119.9, 120, buffs, Walkers()).Count, "a proper walk");
+            // One frame missing in two minutes: neither the time nor the room for samples shows it.
+            var record = new FrameRecord(100000);
+            for (int frame = 0; frame < 12000; frame++) if (frame != 6000) record.Sample(frame, 10, 0, 0);
+            Dictionary<string, object> summary = record.Summary();
+            Assertions.True((double)summary["seconds"] > 114 && (int)summary["samplesWithoutRoom"] == 0, "the old conditions are met");
+            Assertions.Equal(1, LongWalkRules.Problems((bool)summary["complete"], (double)summary["seconds"], 120, buffs, Walkers()).Count, "and it is not valid");
+            Assertions.Equal(1, LongWalkRules.Problems(true, 113, 120, buffs, Walkers()).Count, "too short");
+            Assertions.Equal(1, LongWalkRules.Problems(true, 120, 120, buffs, Walkers().GetRange(0, 5)).Count, "five walkers");
+            foreach (Action<WalkerRecord> change in new Action<WalkerRecord>[] {
+                walker => walker.Before = new[] { "a" }, walker => walker.After = new[] { "a" }, walker => walker.After = null, walker => walker.After = new[] { "a", "c" },
+                walker => walker.After = new[] { "a", "b", "b" }, walker => walker.Before = new[] { "a", "b", "c" }, walker => walker.Meters = 10, walker => walker.FramesMoving = 700 })
+            {
+                List<WalkerRecord> walkers = Walkers();
+                change(walkers[4]);
+                List<string> problems = LongWalkRules.Problems(true, 120, 120, buffs, walkers);
+                Assertions.Equal(1, problems.Count, "one walker differs: " + string.Join("; ", problems));
+                Assertions.True(problems[0].StartsWith("walker 4 ", StringComparison.Ordinal), "and is named");
+            }
+            List<WalkerRecord> alike = Walkers();
+            foreach (WalkerRecord walker in alike) walker.Before = walker.After = new[] { "own", "a", "b" };
+            Assertions.Equal(0, LongWalkRules.Problems(true, 120, 120, buffs, alike).Count, "one more buff that all have all the time");
+            foreach (WalkerRecord walker in alike) walker.Before = walker.After = new[] { "a" };
+            Assertions.Equal(12, LongWalkRules.Problems(true, 120, 120, buffs, alike).Count, "all alike without a planned one");
+        }
     }
 }

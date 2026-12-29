@@ -93,4 +93,40 @@ namespace KmgLoaderCompatHarness
             };
         }
     }
+
+    /// <summary>One walker of the long walk: its buffs at both ends of the measured time, and the way it covered in it.</summary>
+    internal sealed class WalkerRecord
+    {
+        internal string[] Before, After;
+        internal double Meters;
+        internal int Frames, FramesMoving;
+    }
+
+    /// <summary>Whether a long walk measured what it is meant to: every frame, six equal walkers, and walking.</summary>
+    internal static class LongWalkRules
+    {
+        internal const double ShareOfTime = 0.95, ShareMoving = 0.8, SlowestMetersPerSecond = 0.5;
+
+        internal static List<string> Problems(bool complete, double seconds, double planned, string[] buffs, IList<WalkerRecord> walkers)
+        {
+            var problems = new List<string>();
+            if (!complete) problems.Add("the window is not complete: a frame was not sampled, or there was no room for it");
+            if (!(seconds >= planned * ShareOfTime)) problems.Add("only " + seconds.ToString("0.#", CultureInfo.InvariantCulture) + " s of " + planned.ToString("0.#", CultureInfo.InvariantCulture) + " s were measured");
+            if (walkers.Count != 6) problems.Add(walkers.Count + " walkers instead of six");
+            if (buffs.Length == 0) problems.Add("no buffs were planned");
+            // What the creatures carry besides the planned buffs may be there, as long as it is the same for all of them all the time.
+            string[] same = walkers.Count == 0 || walkers[0].Before == null ? new string[0] : walkers[0].Before.OrderBy(value => value, StringComparer.Ordinal).ToArray();
+            for (int i = 0; i < walkers.Count; i++)
+            {
+                WalkerRecord walker = walkers[i];
+                foreach (var end in new[] { new KeyValuePair<string, string[]>("before", walker.Before), new KeyValuePair<string, string[]>("after", walker.After) })
+                    if (end.Value == null || buffs.Except(end.Value, StringComparer.Ordinal).Any()) problems.Add("walker " + i + " did not have every planned buff " + end.Key + " the measured time");
+                    else if (!same.SequenceEqual(end.Value.OrderBy(value => value, StringComparer.Ordinal), StringComparer.Ordinal))
+                        problems.Add("walker " + i + " did not have the same buffs as the others " + end.Key + " the measured time");
+                if (!(walker.Meters >= seconds * SlowestMetersPerSecond)) problems.Add("walker " + i + " covered only " + walker.Meters.ToString("0.#", CultureInfo.InvariantCulture) + " m");
+                if (walker.Frames == 0 || walker.FramesMoving < walker.Frames * ShareMoving) problems.Add("walker " + i + " moved in " + walker.FramesMoving + " of " + walker.Frames + " frames");
+            }
+            return problems;
+        }
+    }
 }

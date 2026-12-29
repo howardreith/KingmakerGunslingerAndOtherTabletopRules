@@ -236,6 +236,13 @@ namespace KmgLoaderCompatHarness
                 // Same mesh, fewer bones: only a kept count could still choose this body.
                 parts[1].bones = bones("few", 8);
                 Expect(ReferenceEquals(found(), parts[0]), "a cleared strike remembered the bones of the last one");
+                // Every pose clears before it aims at a hit. A body that has lost its bones under the same mesh is no target then, although it was one a moment ago.
+                parts[0].bones = bones("tooFew", 7);
+                clear.Invoke(finder, null);
+                Expect(ReferenceEquals(found(), parts[1]), "a body with seven bones was still chosen for the hit");
+                parts[1].bones = bones("tooFewAsWell", 7);
+                clear.Invoke(finder, null);
+                Expect(found() == null, "a hit was aimed at a view without an eligible body");
             }
             finally
             {

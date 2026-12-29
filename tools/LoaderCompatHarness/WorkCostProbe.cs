@@ -319,20 +319,49 @@ namespace KmgLoaderCompatHarness
             double began = Time.realtimeSinceStartup;
             var window = new FrameWindow();
             Func<double> passed = () => Time.realtimeSinceStartup - began;
-            Action sample = () => { if (passed() >= warmUp && passed() < warmUp + measured) window.Sample(); };
+            // The active buffs by blueprint, not by number: another effect in place of a planned one would keep the number.
+            Func<UnitEntityData, string[]> active = unit => unit.Descriptor.Buffs.RawFacts.Where(fact => fact != null && fact.Active).Select(fact => fact.Blueprint.name + " " + fact.Blueprint.AssetGuid)
+                .OrderBy(value => value, StringComparer.Ordinal).ToArray();
+            WalkerRecord[] walkers = party.Select(unit => new WalkerRecord()).ToArray();
+            Vector3[] last = party.Select(unit => unit.Position).ToArray();
+            int counted = -1;
+            Action sample = () =>
+            {
+                if (passed() < warmUp || passed() >= warmUp + measured || Time.frameCount == counted) return;
+                bool first = counted < 0;
+                counted = Time.frameCount;
+                window.Sample();
+                for (int i = 0; i < walkers.Length; i++)
+                {
+                    Vector3 now = party[i].Position;
+                    if (first) walkers[i].Before = active(party[i]);
+                    else
+                    {
+                        float step = Vector3.Distance(now, last[i]);
+                        walkers[i].Frames++;
+                        walkers[i].Meters += step;
+                        if (step > 0.0001f) walkers[i].FramesMoving++;
+                    }
+                    last[i] = now;
+                }
+            };
             int turns = 0;
             while (passed() < warmUp + measured)
             {
                 foreach (object wait in WorkCostWalk(party, slots, from, to, 1, sample)) yield return wait;
                 turns++;
             }
+            for (int i = 0; i < walkers.Length; i++) walkers[i].After = active(party[i]);
             JObject row = window.Write(Path.Combine(evidenceDirectory, "frames-long-walk.csv"));
             Record["longWalk"] = row;
             Record["roundTrips"] = turns;
             Record["scene"] = new JObject { ["units"] = game.State.Units.Count(), ["areas"] = game.State.AreaEffects.Count(), ["screen"] = Screen.width + "x" + Screen.height,
                 ["quality"] = QualitySettings.GetQualityLevel(), ["combat"] = party.Any(unit => unit.IsInCombat), ["turnBased"] = TurnBased.Controllers.CombatController.IsInTurnBasedCombat() };
-            Expect((int)row["samplesWithoutRoom"] == 0, "the window was longer than its buffer");
-            Expect((double)row["seconds"] > measured * 0.95, "the measured time is shorter than planned");
+            Record["walkers"] = new JArray(walkers.Select(walker => new JObject { ["buffsBefore"] = new JArray(walker.Before ?? new string[0]), ["buffsAfter"] = new JArray(walker.After),
+                ["meters"] = Math.Round(walker.Meters, 1), ["frames"] = walker.Frames, ["framesMoving"] = walker.FramesMoving }));
+            List<string> problems = LongWalkRules.Problems((bool)row["complete"], (double)row["seconds"], measured, buffs.Select(buff => buff.name + " " + buff.AssetGuid).ToArray(), walkers);
+            row["valid"] = problems.Count == 0;
+            foreach (string problem in problems) Expect(false, problem);
             Expect(!party.Any(unit => unit.IsInCombat), "a fight began");
         }
 

@@ -1,6 +1,6 @@
 {
   "name": "ownership-checks",
-  "description": "Which weapon each attack event belongs to and which pistol pays for a shot, against the item each event was made with and the lookup of v0.0.221; and who still holds a retired texture, a strike target or a rim colour. In between, a Black Tentacles pass started from inside the damage of another pass, which must not check a creature twice.",
+  "description": "Which weapon each attack event belongs to and which pistol pays for a shot, against the item each event was made with and the lookup of v0.0.221; and who still holds a retired texture, a strike target or a rim colour. In between, a Black Tentacles pass started from inside the damage of another pass, which must not check a creature twice; and an ability that is edited in place while its user is held.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
@@ -44,6 +44,16 @@
             "continueOnFailure": true,
             "invariants": {
               "scene": "nested"
+            }
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "tentacle-hand-edits",
+            "match": "blackTentaclesCombat",
+            "timeoutSeconds": 240,
+            "continueOnFailure": true,
+            "invariants": {
+              "scene": "hand-edits"
             }
           },
           {

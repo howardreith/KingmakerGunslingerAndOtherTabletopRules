@@ -2855,6 +2855,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("gunslingers-dodge.expiry-clocks", GunslingerDodgeExpiryTests.EitherNativeClockEndsIt),
             Case("loader-compat.frame-record.alignment", FrameRecordTests.NamesTheFrameThatWasSlow),
             Case("loader-compat.frame-record.missed", FrameRecordTests.FlagsWhatItMissed),
+            Case("loader-compat.long-walk.validity", FrameRecordTests.ALongWalkNeedsEveryFrameBuffAndStep),
             Case("third-playtest.grit-shared-ui", ThirdPlaytestGritSharedUi),
             Case("third-playtest.empty-command-preconstruction", ThirdPlaytestEmptyPreconstruction),
             Case("fourth-playtest.overhaul-maintenance", FourthPlaytestOverhaulMaintenance),

@@ -1,4 +1,7 @@
-"""Turns the frame files of finished work-cost sessions into one row per window.
+"""LEGACY reader: turns the frame files of the work-cost sessions of 2026-12-29 into one row per window.
+
+It reads only what the harness wrote before commit d1985d15b: the columns below and exactly these eight windows. Any other file, such as
+one with engine frame numbers or a long walk, is refused. Newer launches carry their own summary beside each file in harness-result.json.
 
 Usage: python -I Read-WorkCostWindows.py <output.csv> <build>=<session directory> [...]
 Sessions are listed in the order they were run. A session directory is only read. The totals per activity and build
@@ -11,6 +14,7 @@ import json
 import os
 import sys
 
+COLUMNS = ['frame', 'frame_ms', 'gc_changed']
 ORDER = ['still1', 'walk1', 'still2', 'walk2', 'still3', 'walk3', 'fight1', 'fight2']
 HEAD = ('build,launch,session,window,frames,intervals_not_sampled,seconds,median_ms,p95_ms,p99_ms,max_ms,above_33,above_50,above_100,'
         'samples_with_collection,above_50_with_collection_in_same_sample,above_50_with_collection_in_same_or_previous_sample,'
@@ -43,7 +47,10 @@ def main():
             record = windows_in(json.load(source))
         for name in ORDER:
             with open(os.path.join(found[0], 'frames-' + name + '.csv'), encoding='utf-8-sig') as source:
-                rows = [(float(row[1]), int(row[2])) for row in list(csv.reader(source))[1:]]
+                lines_read = list(csv.reader(source))
+            if not lines_read or lines_read[0] != COLUMNS:
+                raise SystemExit('%s has the columns %s, not %s: this reader is for the sessions of 2026-12-29 only' % (name, lines_read[:1], COLUMNS))
+            rows = [(float(row[1]), int(row[2])) for row in lines_read[1:]]
             ms = sorted(row[0] for row in rows)
 
             def at(share):
