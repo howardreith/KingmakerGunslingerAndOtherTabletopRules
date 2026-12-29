@@ -186,6 +186,13 @@ namespace KmgLoaderCompatHarness
                         foreach (object wait in WaitWitnessTurn(shooter, controller, rows, "turn")) yield return wait;
                     }
                     foreach (object wait in RunSnapCase(test, shooter, foe, from, along, ammunition, answers, rows)) yield return wait;
+                    // These shots have no second one to compare with. After a natural 1 the same shot is taken again, and the miss stays in the record.
+                    for (int again = 1; again <= 3 && new[] { "crossbow-control", "bow", "greater", "greater-crossbow", "greater-bow" }.Contains(test.Name) &&
+                        rows[test.Name]?["rolls"] is JArray rolled && rolled.Count == 1 && (int)rolled[0]["die"] == 1; again++)
+                    {
+                        rows[test.Name + " natural 1, " + again] = rows[test.Name];
+                        foreach (object wait in RunSnapCase(test, shooter, foe, from, along, ammunition, answers, rows)) yield return wait;
+                    }
                     if (!test.TurnBased) continue;
                     // Every turn-based case starts its own turn-based fight.
                     SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
