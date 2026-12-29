@@ -164,6 +164,7 @@ $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
 Assert-KmgSuggestionProfileSelection -ProfileId $ProfileId -Scenario $Scenario -PackagePath $PackagePath `
     -ReferenceRoot $ReferenceRoot -RepositoryRoot $root
 . (Join-Path (Split-Path $PSScriptRoot) 'RuntimeCoordination.Common.ps1')
+. (Join-Path $PSScriptRoot 'OwnerConfiguration.Common.ps1')
 . (Join-Path (Split-Path $PSScriptRoot) 'RuntimeHarness.Common.ps1')
 . (Join-Path (Split-Path $PSScriptRoot) 'RuntimeAutomation.Common.ps1')
 . (Join-Path (Split-Path $PSScriptRoot) 'ExpandedSummoningOrchestration.Common.ps1')
@@ -399,6 +400,13 @@ if($sprint22Boundary) {
     try { $sprint22SettingsSnapshot=@(Get-KmgFlatGameSettingsValues -Key $nativeKey) }
     finally { $nativeKey.Dispose() }
 }
+$ownerProtection = $null
+$ownerOutcome = $null
+if (Test-KmgOwnerConfigurationProtected $Scenario) {
+    $ownerProtection = Enter-KmgOwnerConfigurationProtection -LiveModDirectory $liveModDirectory -StateRoot $StateRoot `
+        -BackupRoot 'C:\Dev\KingmakerGunslingerLab\runtime-backups\umm-params' `
+        -SettingsKeyPath 'Software\Owlcat Games\Pathfinder Kingmaker' -Owner "$ProfileId $runId"
+}
 try {
     & (Join-Path $PSScriptRoot 'Enter-KingmakerCompatibilityProfile.ps1') `
         -ProfileId $ProfileId -RunId $runId -KingmakerInstallDir $KingmakerInstallDir `
@@ -483,47 +491,49 @@ try {
             -AllowMissingDefaults:$cleanup2ModuleOff
         [IO.File]::WriteAllBytes($settingsPath, $settingsOff)
     }
-    if ($moduleScenario -or $bodyguardDisabled) {
-        $moduleValues = $Parameters
-        if ($bodyguardDisabled) {
-            $moduleValues = @{ bodyguardFeats = $false }
-            foreach ($key in @('gunslinger', 'acadamaeGraduate', 'shieldOther', 'expandedSummoning', 'elvenBranchedSpears',
-                'easternWeapons', 'brownFurTransmuter', 'urbanBarbarian', 'protectionFromAlignmentControlImmunity',
-                'elementalRaces', 'teleportationSpells', 'magicCircleSpells')) { $moduleValues[$key] = $true }
-        }
+    if ($moduleScenario) {
         $settingsPath = Join-Path $KingmakerInstallDir `
             'Mods\KingmakerGunslinger\FeatureModules.json'
         $settings = [ordered]@{ schemaVersion = 12
-            gunslinger = [bool]$moduleValues.gunslinger
-            'acadamae-graduate' = [bool]$moduleValues.acadamaeGraduate
-            'shield-other' = [bool]$moduleValues.shieldOther
-            'expanded-summoning' = [bool]$moduleValues.expandedSummoning
-            'elven-branched-spears' = [bool]$moduleValues.elvenBranchedSpears
-            'eastern-weapons' = [bool]$moduleValues.easternWeapons
-            'brown-fur-transmuter' = [bool]$moduleValues.brownFurTransmuter
-            'urban-barbarian' = [bool]$moduleValues.urbanBarbarian
-            'bodyguard-feats' = [bool]$moduleValues.bodyguardFeats
+            gunslinger = [bool]$Parameters.gunslinger
+            'acadamae-graduate' = [bool]$Parameters.acadamaeGraduate
+            'shield-other' = [bool]$Parameters.shieldOther
+            'expanded-summoning' = [bool]$Parameters.expandedSummoning
+            'elven-branched-spears' = [bool]$Parameters.elvenBranchedSpears
+            'eastern-weapons' = [bool]$Parameters.easternWeapons
+            'brown-fur-transmuter' = [bool]$Parameters.brownFurTransmuter
+            'urban-barbarian' = [bool]$Parameters.urbanBarbarian
+            'bodyguard-feats' = [bool]$Parameters.bodyguardFeats
             'protection-from-alignment-control-immunity' =
-                [bool]$moduleValues.protectionFromAlignmentControlImmunity
-            'elemental-races' = [bool]$moduleValues.elementalRaces
-            'teleportation-spells' = [bool]$moduleValues.teleportationSpells
-            'magic-circle-spells' = [bool]$moduleValues.magicCircleSpells
+                [bool]$Parameters.protectionFromAlignmentControlImmunity
+            'elemental-races' = [bool]$Parameters.elementalRaces
+            'teleportation-spells' = [bool]$Parameters.teleportationSpells
+            'magic-circle-spells' = [bool]$Parameters.magicCircleSpells
             # Turn Undead (optional default-ON key, outside the module matrix):
             # written explicitly; the independent turnUndead value when given,
             # otherwise OFF only in the all-off profile.
-            'turn-undead' = $(if ($moduleValues.ContainsKey('turnUndead')) { [bool]$moduleValues.turnUndead } else {
-                [bool]($moduleValues.gunslinger -or $moduleValues.acadamaeGraduate -or
-                $moduleValues.shieldOther -or $moduleValues.expandedSummoning -or
-                $moduleValues.elvenBranchedSpears -or $moduleValues.easternWeapons -or
-                $moduleValues.brownFurTransmuter -or $moduleValues.urbanBarbarian -or
-                $moduleValues.bodyguardFeats -or $moduleValues.protectionFromAlignmentControlImmunity -or
-                $moduleValues.elementalRaces -or $moduleValues.teleportationSpells -or
-                $moduleValues.magicCircleSpells) }) }
+            'turn-undead' = $(if ($Parameters.ContainsKey('turnUndead')) { [bool]$Parameters.turnUndead } else {
+                [bool]($Parameters.gunslinger -or $Parameters.acadamaeGraduate -or
+                $Parameters.shieldOther -or $Parameters.expandedSummoning -or
+                $Parameters.elvenBranchedSpears -or $Parameters.easternWeapons -or
+                $Parameters.brownFurTransmuter -or $Parameters.urbanBarbarian -or
+                $Parameters.bodyguardFeats -or $Parameters.protectionFromAlignmentControlImmunity -or
+                $Parameters.elementalRaces -or $Parameters.teleportationSpells -or
+                $Parameters.magicCircleSpells) }) }
         $temporary = $settingsPath + '.kmg-profile.tmp'
         [IO.File]::WriteAllText($temporary,
             ($settings | ConvertTo-Json -Depth 4),
             (New-Object Text.UTF8Encoding($false)))
         Move-Item -LiteralPath $temporary -Destination $settingsPath -Force
+    }
+    if ($bodyguardDisabled) {
+        . (Join-Path $root 'scripts\FeatureModuleCatalog.ps1')
+        $moduleValues = @{}
+        foreach ($module in Get-KmgFeatureModuleCatalog) { $moduleValues[$module.RuntimeParameter] = $true }
+        $moduleValues.bodyguardFeats = $false
+        [IO.File]::WriteAllText((Join-Path $KingmakerInstallDir 'Mods\KingmakerGunslinger\FeatureModules.json'),
+            (New-KmgFeatureModuleSettingsDocument -RuntimeValues $moduleValues | ConvertTo-Json -Depth 4),
+            (New-Object Text.UTF8Encoding($false)))
     }
     # Enter staged this candidate in a fresh profile. Create its own validated
     # deployment receipt under the transaction lease, after profile settings.
@@ -710,7 +720,16 @@ finally {
                 -ExitFailure $exitFailure
         }
     }
+    # The owner's settings come back before the Mods tree, under this profile's
+    # lease, so that a failed Mods restoration cannot keep them from returning.
+    if ($null -ne $ownerProtection) {
+        $deadline = [DateTime]::UtcNow.AddSeconds(60)
+        while (@(Get-Process -Name Kingmaker -ErrorAction SilentlyContinue).Count -gt 0 -and
+            [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 500 }
+        $ownerOutcome = Complete-KmgOwnerConfigurationProtection -Protection $ownerProtection -ParentLease $compatRuntimeLease
+    }
     if ($null -ne $compatRuntimeLease) { $compatRuntimeLease.Stream.Dispose() }
+    $restorationErrors = @()
     if ($entered) {
         $deadline = [DateTime]::UtcNow.AddSeconds(60)
         while (@(Get-Process -Name Kingmaker -ErrorAction SilentlyContinue).Count -gt 0 -and
@@ -736,11 +755,21 @@ finally {
             }
         }
         catch {
-            if ($null -ne $primaryError) {
-                throw "Profile failed: $($primaryError.Exception.Message) Restoration also failed: $($_.Exception.Message)"
-            }
-            throw
+            if ($null -eq $ownerProtection -and $null -eq $primaryError) { throw }
+            $restorationErrors += $_.Exception.Message
         }
+    }
+    if ($null -ne $ownerProtection) {
+        if (-not $ownerOutcome.verified) {
+            $ownerOutcome = Complete-KmgOwnerConfigurationProtection -Protection $ownerProtection -Earlier $ownerOutcome
+        }
+        $restorationErrors += @(Get-KmgOwnerConfigurationFailure $ownerOutcome | Where-Object { $_ })
+    }
+    if ($restorationErrors.Count -gt 0) {
+        if ($null -ne $primaryError) {
+            throw "Profile failed: $($primaryError.Exception.Message) Restoration also failed: $($restorationErrors -join ' ')"
+        }
+        throw ($restorationErrors -join ' ')
     }
 }
 if ($null -ne $primaryError) { throw $primaryError }
@@ -841,6 +870,7 @@ $profileReceipt = [ordered]@{
     featureSettingsRestoredSha256 = $featureSettingsRestoredSha
     featureSettingsExactBytesRestored = $featureSettingsBytesRestored
     featureSettingsEvidencePath = $featureSettingsEvidencePath
+    ownerConfiguration = $ownerOutcome
     runtimeResults = @($results)
 }
 if ($developmentCandidate) {

@@ -192,6 +192,15 @@ The third review found no fault in the mod and named two follow-ups in the test 
 Its second look confirmed the first and the last point and asked for two more things about the Acadamae run: the difference between the game settings before and after it, and proof that
 Call of the Wild was active. Both are answered from the same records, below and in the receipts. It also found the wrong mod manager version for that run; corrected.
 
+Its third look (candidate `f0c9967c1`) confirmed both and asked for one more thing, in the script for runs in the installed game:
+
+| Point | Correction |
+| --- | --- |
+| `Invoke-KingmakerCompatibilityProfile.ps1` admits the runs this branch added, but does not protect `Params.xml` and the game's settings | these five now need both: the two Bodyguard runs, the two Brown-Fur runs and Nereid. Both are copied before anything is staged and put back after the game has closed, before the mods, so that a fault there does not hold them up. Each is read back; if one is not as before, the run gives no result and the copy stays. The code is in `OwnerConfiguration.Common.ps1` and uses the existing protection of `Params.xml` |
+
+The self-review of that correction found a fault of mine: `192ad0d34` had changed the block that writes the module settings, and `Test-FeatureModuleCompatibilityParameters.ps1` no longer
+passed. The block is again as in v0.0.221, and the control with the feats off uses the shared generator. The runs admitted before this branch, Acadamae among them, still have no such protection.
+
 One optional point, corrected in `796a56d7e`: the long walk reads buffs and scene in the first and the last measured sample, not when the walk around them is over.
 
 ## Cases
@@ -247,6 +256,12 @@ same mod as the present head.
   on the same source, ran 3,604 tests without a failure. No package was built and no game was started in it.
 - After the third review only the harness tests ran: 15 at `508f3c37e`, 16 at `796a56d7e` (3,611 registered). All pass, and each new test fails when its correction is taken
   out. The complete suite has not run on these two commits; the mod is the same as in the complete run above.
+- After the third Codex review, scripts only: `Test-OwnerConfigurationProtection.ps1` passes 36 checks in 11 s. It runs the real script in a temporary folder with a registry key of its own; the
+  build checks, the deployment and the game are stand-ins. Covered: a normal end for all five runs, a failed run, `Params.xml`, settings or mods that cannot be put back, and refusals before
+  staging. Each of six deliberate breaks is noticed. The module settings test passes again (8,260 checks), as do 142 domain tests of files that read this script, and
+  `Test-UmmParamsProtection.ps1` (85). No run in the installed game has used the protection yet.
+- Five other script tests of this area fail, in the same way as on v0.0.221, and were left alone: `Test-CompatibilityCandidateReuse`, `Test-Sprint22InstalledStack`,
+  `Test-OptionalModCompatibilityObserver`, `Test-KingmakerCompatibilityProfileResolution` (needs a built package) and `Test-KingmakerCompatibilityProfile` (another session's game was running).
 <!-- /offline -->
 
 ### In the game, `bt-fix-325`, all on DATA
@@ -289,7 +304,7 @@ The first and the last row ran in the disposable copy. The others ran in the ins
 "Restored" and verified. All files of the installed mod had the same hashes after the last run as before the first.
 
 **These runs did not leave everything as it was.** Found only later, by comparing the lists and settings of the game-copy runs before and after them; the count of game starts rose by five,
-which are these five. This route does not cover the following, and none of it has been put back:
+which are these five. This route did not cover the following then, and none of it has been put back:
 
 - The resolution of the installed game changed from 1920 x 1080 to 1920 x 1200. Why was not examined.
 - `Params.xml` of Unity Mod Manager kept only the entries of the two mods that were staged (3,243 to 845 bytes). The lost entries of 15 mods say no more than "enabled, no hotkey", which
@@ -354,7 +369,8 @@ Focus Plus 1.1.0 in the cartridge run.
 off, so that it could restore everything. Of the 36 s, about 7 were that restoration and 29 still the check. Ifrit, advanced Ifrit, Sylph and Nereid were not started.
 
 Checks after the block, for the harness corrections and the required gates: 28 + 3.6 + 3.3 + 25 + 8.7 s. **In all about 1,905 s, some 105 s over the limit**; each further gate for a Codex
-review adds 3 to 9 s. No game was started and no package built in that time.
+review adds 3 to 9 s. The gate at `f0c9967c1` took 5 s and the script tests of the last correction about 100 s (estimated), so the round stands at about 2,010 s, some 210 s over. No game was
+started and no package built in that time.
 
 ## Timing
 
@@ -431,7 +447,7 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
 Each group of commits was tried with `git revert --no-commit` in a throwaway worktree, newest first. The reverted trees were not built or tested.
 This was done before the corrections. To take a finding back now, first take back its correction commits.
 
-Third round, newest first: `796a56d7e`, `508f3c37e` (harness and tests only).
+Third round, newest first: the commit that adds `OwnerConfiguration.Common.ps1` (scripts only), `796a56d7e`, `508f3c37e` (harness and tests only).
 
 Second round, newest first: `a3a48a4cf` (harness and tests only, comes off alone), `ab9016bff`, `2c4973c23`, `2f611d74a`, `3d250e7fd` and `006789945` (these five only together: a slip while committing put
 the renaming of the row files into the last one, their new content into the fourth and their tests into the third), `b65f6363a`, `d532a5d1c` (harness), `751233487` (session), `e920f8556` (harness), `957c6c782`, `80c81ed26`, `7caf29d57`, `ddf2ee0c5`, `bf1f58479`. They come off in
@@ -456,8 +472,8 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 ## Resume here
 
 <!-- resume -->
-0. Owner: put back the resolution and `Params.xml` of the installed game (see the runs of `bt-fix-326`), or leave them? Before another run in the installed game, keep a copy of
-   both, since `Invoke-KingmakerCompatibilityProfile.ps1` does not.
+0. Owner: put back the resolution and `Params.xml` of the installed game (see the runs of `bt-fix-326`), or leave them? The runs this branch added now protect
+   both. For any other run through `Invoke-KingmakerCompatibilityProfile.ps1`, keep a copy first.
 1. Not run for lack of time: Ifrit, advanced Ifrit, Sylph and Nereid. How long they take has not been measured; look for recorded lengths before
    planning them. They need another approved block; `bt-fix-327` can be used for them as it is, with the worktree at `d11cb3c0e`.
 2. Also open: map casting, interaction and gamepad; the projected summon menu, scaled menus and the visual lifecycle; wasp activation in turns and in real
