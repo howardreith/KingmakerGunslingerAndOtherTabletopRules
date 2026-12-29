@@ -1059,6 +1059,7 @@
     <Compile Include="Development\ReflectionAccess.cs" />
     <Compile Include="Development\SetSelection.cs" />
     <Compile Include="Development\LiveFacts.cs" />
+    <Compile Include="Development\LiveUnits.cs" />
     <Compile Include="Development\PersistenceEvidenceData.cs" />
     <Compile Include="Development\PersistenceEvidenceRecorder.cs" />
     <Compile Include="Development\PersistenceRuntimePreflightProbe.cs" />
