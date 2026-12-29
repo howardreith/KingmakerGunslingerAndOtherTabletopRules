@@ -40,6 +40,8 @@ namespace KingmakerGunslinger.Summoning
         private float _bakedGapAfter = -1f;
         private bool _bakedGapMeasured;
         private int _appliedFrame = -1;
+        // The hit that the pose in place was made for. Only the observers ask.
+        private WeakReference _impactOf;
         private Bounds _appliedTarget;
         private readonly StrikeTargetRenderer _targetRenderer =
             new StrikeTargetRenderer();
@@ -135,30 +137,44 @@ namespace KingmakerGunslinger.Summoning
             _begins++;
         }
 
-        internal void Impact(UnitEntityData target)
+        internal static bool IsSting(RuleAttackWithWeapon attack)
         {
+            return attack != null && attack.Weapon != null &&
+                attack.Weapon.Blueprint != null &&
+                attack.Weapon.Blueprint.name ==
+                    "KMG_Summoning_Natural_WaspSting1d8";
+        }
+
+        internal void Impact(RuleAttackWithWeapon attack)
+        {
+            UnitEntityData target = attack.Target;
+            _impactOf = new WeakReference(attack);
             // Whatever an observer reads after this hit belongs to this hit, or
             // is missing: two stings can land in one frame.
             _appliedFrame = -1;
             if (target == null || target.View == null) return;
-            if (_strike.Impact(target, Time.unscaledTime))
-            {
-                _targetRenderer.Clear();
-                _begins++;
-            }
+            // The body is chosen anew for the hit itself, also when its bones
+            // have changed under the same mesh since the approach.
+            _targetRenderer.Clear();
+            if (_strike.Impact(target, Time.unscaledTime)) _begins++;
             _impacts++;
             ApplyAtCurrentTime();
         }
 
-        internal string Describe()
+        /// <summary>The hit whose pose is in place now, or null.</summary>
+        internal object ImpactOf
+        { get { return _impactOf == null ? null : _impactOf.Target; } }
+
+        internal string Describe(object attack)
         {
             return "begins=" + _begins + ";impacts=" + _impacts +
                 ";tip=" + _tipIndex +
                 ";gap=" + _gapBefore.ToString("0.###",
                     CultureInfo.InvariantCulture) + "->" +
                 _gapAfter.ToString("0.###", CultureInfo.InvariantCulture) +
-                ";bakedGap=" + MeasureBakedGap().ToString("0.###",
-                    CultureInfo.InvariantCulture);
+                ";bakedGap=" + (!ReferenceEquals(attack, ImpactOf) ?
+                    "of-another-attack" : MeasureBakedGap().ToString("0.###",
+                    CultureInfo.InvariantCulture));
         }
 
         /// <summary>
@@ -280,14 +296,11 @@ namespace KingmakerGunslinger.Summoning
     {
         private static void Prefix(RuleAttackWithWeapon __instance)
         {
-            if (__instance == null || __instance.Weapon == null ||
-                __instance.Weapon.Blueprint == null ||
-                __instance.Weapon.Blueprint.name !=
-                    "KMG_Summoning_Natural_WaspSting1d8") return;
+            if (!GiantWaspVisualSting.IsSting(__instance)) return;
             GiantWaspVisualSting pose = GiantWaspVisualSting.For(
                 __instance.Initiator);
             if (pose == null) return;
-            try { pose.Impact(__instance.Target); }
+            try { pose.Impact(__instance); }
             catch (Exception error)
             {
                 // A visual pose must never cancel the game's weapon rule.

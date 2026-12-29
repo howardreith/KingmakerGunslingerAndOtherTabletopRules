@@ -26,6 +26,18 @@ namespace KingmakerGunslinger.RuntimeTesting
             _stings.Add(new Entry { Gap = gap, Failure = valid ? null : "no-pose-this-frame" });
         }
 
+        /// <summary>
+        /// One resolved attack of the creature. Anything but a sting is no entry at all. A sting counts with the gap of the pose that
+        /// was made for this very attack, or with what was missing for one; the pose of another one, in the same frame or inside it, is not a measurement of this.
+        /// </summary>
+        internal void Resolved(bool isSting, string missing, object attack, object poseMadeFor, Func<float> gap)
+        {
+            if (!isSting) return;
+            if (missing != null) NotMeasured(missing);
+            else if (attack == null || !ReferenceEquals(attack, poseMadeFor)) NotMeasured(poseMadeFor == null ? "no-pose-for-this-sting" : "pose-of-another-attack");
+            else Measured(gap());
+        }
+
         internal void NotMeasured(string reason)
         {
             _stings.Add(new Entry { Gap = -1f, Failure = string.IsNullOrEmpty(reason) ? "unknown" : reason });

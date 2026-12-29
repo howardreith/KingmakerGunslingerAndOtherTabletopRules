@@ -1969,6 +1969,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("strike-pose.course.time-ends-it", StrikeCourseTests.TimeAloneEndsAStrike),
             Case("strike-pose.course.attached", StrikeCourseTests.AnAttachedAttackerKeepsItsPose),
             Case("strike-pose.sting-verdict", StrikeCourseTests.TheFirstTwoStingsDecide),
+            Case("strike-pose.sting-identity", StrikeCourseTests.AMeasurementBelongsToItsOwnSting),
             Case("black-tentacles.mounted-members", BlackTentaclesTests.MountedReleaseMembers),
             Case("black-tentacles.motion", BlackTentaclesTests.LimbsStayPlantedMoveAndCloseAroundTheBody),
             Case("black-tentacles.arithmetic", BlackTentaclesTests.ArithmeticMatchesThePrintedSpell),

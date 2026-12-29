@@ -157,6 +157,8 @@ namespace KingmakerGunslinger.Summoning
                 !ReferenceEquals(weapon, _bite) && !ReferenceEquals(weapon, _tailWeapon)) return;
             if (!ReferenceEquals(_strike.Target, target) ||
                 _tailAttack != ReferenceEquals(weapon, _tailWeapon)) Begin(target, weapon);
+            // The body is chosen anew for the hit itself, also when its bones have changed under the same mesh since the approach.
+            _targetRenderer.Clear();
             _strike.Impact(target, Time.unscaledTime);
             _impacts++;
             ApplyAtCurrentTime();

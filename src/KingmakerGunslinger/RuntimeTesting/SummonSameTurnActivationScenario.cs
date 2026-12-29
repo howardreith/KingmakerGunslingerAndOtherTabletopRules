@@ -1894,20 +1894,22 @@ namespace KingmakerGunslinger.RuntimeTesting
             // about the picture can make the rest of the observer give up.
             private void ObserveWaspSting(RuleAttackWithWeapon attack)
             {
+                bool isSting = GiantWaspVisualSting.IsSting(attack);
                 try
                 {
                     UnitEntityView source = attack.Initiator.View;
                     GiantWaspVisualSting sting = source == null ? null :
                         source.GetComponent<GiantWaspVisualSting>();
-                    if (source == null) _waspStings.NotMeasured("no-wasp-view");
-                    else if (attack.Target.View == null)
-                        _waspStings.NotMeasured("no-target-view");
-                    else if (sting == null || !sting.isActiveAndEnabled)
-                        _waspStings.NotMeasured("no-active-pose");
-                    else _waspStings.Measured(sting.MeasureBakedGap());
+                    string missing = source == null ? "no-wasp-view" :
+                        attack.Target.View == null ? "no-target-view" :
+                        sting == null || !sting.isActiveAndEnabled ?
+                            "no-active-pose" : null;
+                    _waspStings.Resolved(isSting, missing, attack,
+                        missing == null ? sting.ImpactOf : null,
+                        () => sting.MeasureBakedGap());
                 }
                 catch (Exception exception)
-                { _waspStings.NotMeasured(exception.GetType().Name); }
+                { if (isSting) _waspStings.NotMeasured(exception.GetType().Name); }
             }
 
             private void ObserveFlightImpactGeometry(RuleAttackWithWeapon attack)
@@ -1987,7 +1989,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ";eagleLunge=" + (lunge == null ? "<none>" :
                         lunge.Describe()) +
                     ";waspSting=" + (waspSting == null ? "<none>" :
-                        waspSting.Describe()) +
+                        waspSting.Describe(attack)) +
                     ";stirgeTouch=" + (stirgeTouch == null ? "<none>" :
                         stirgeTouch.Describe()) +
                     ";viewForwardDot=" + facingDot.ToString("0.###",

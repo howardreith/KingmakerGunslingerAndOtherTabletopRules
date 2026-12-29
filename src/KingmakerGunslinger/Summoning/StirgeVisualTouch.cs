@@ -135,11 +135,10 @@ namespace KingmakerGunslinger.Summoning
         internal void Impact(UnitEntityData target)
         {
             if (target == null || target.View == null) return;
-            if (_strike.Impact(target, Time.unscaledTime))
-            {
-                _targetRenderer.Clear();
-                _begins++;
-            }
+            // The body is chosen anew for the hit itself, also when its bones
+            // have changed under the same mesh since the approach.
+            _targetRenderer.Clear();
+            if (_strike.Impact(target, Time.unscaledTime)) _begins++;
             _impacts++;
             ApplyAtCurrentTime();
         }

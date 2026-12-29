@@ -84,5 +84,46 @@ namespace KingmakerGunslinger.DomainTests
                     Assertions.False(row.Passed, "sting " + (place + 1) + " failed, and four good ones after it change nothing: " + row.Describe());
                 }
         }
+
+        internal static void AMeasurementBelongsToItsOwnSting()
+        {
+            // The pose keeps the attack it was last made for. The observer hears of an attack when it has been resolved.
+            object first = new object(), second = new object(), other = new object();
+            object pose = null;
+            int measured = 0;
+            Func<float> gap = () => { measured++; return 0.1f; };
+            var row = new StingContactVerdict();
+            foreach (object sting in new[] { first, second }) { pose = sting; row.Resolved(true, null, sting, pose, gap); }
+            Assertions.True(row.Passed && measured == 2, "two stings in one frame, each with its own pose");
+
+            // The second is made inside the first, so the pose is no longer the first one's when that is resolved.
+            row = new StingContactVerdict();
+            pose = second;
+            row.Resolved(true, null, second, pose, gap);
+            row.Resolved(true, null, first, pose, gap);
+            Assertions.False(row.Passed, "one measurement does not serve two stings");
+            Assertions.Equal("stings=2;bakedGaps=0.1,pose-of-another-attack", row.Describe(), "and says so");
+
+            row = new StingContactVerdict();
+            measured = 0;
+            row.Resolved(true, null, first, null, gap);
+            row.Resolved(true, null, second, second, gap);
+            row.Resolved(true, null, other, other, gap);
+            Assertions.False(row.Passed, "a first sting without a pose is not made up for by later ones");
+            Assertions.Equal("stings=3;bakedGaps=no-pose-for-this-sting,0.1,0.1", row.Describe(), "it has its own entry");
+            Assertions.Equal(2, measured, "and is not measured with the pose of another");
+
+            row = new StingContactVerdict();
+            row.Resolved(true, null, first, first, gap);
+            measured = 0;
+            row.Resolved(false, null, other, first, gap);
+            Assertions.True(row.Stings == 1 && measured == 0, "an attack with something else is neither counted nor measured");
+            row.Resolved(true, null, second, second, gap);
+            Assertions.True(row.Passed, "and does not take the place of a sting");
+            row.Resolved(false, "no-target-view", other, null, gap);
+            Assertions.Equal(2, row.Stings, "also when something is missing for it");
+            row.Resolved(true, "no-target-view", other, null, gap);
+            Assertions.Equal("stings=3;bakedGaps=0.1,0.1,no-target-view", row.Describe(), "a sting says what was missing");
+        }
     }
 }
