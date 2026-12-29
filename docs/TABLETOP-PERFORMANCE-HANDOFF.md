@@ -189,6 +189,9 @@ The third review found no fault in the mod and named two follow-ups in the test 
 | Other mods were named incompletely | the same file has every mod of every run with version and full hash, the recipes and the commands |
 | Time was not cumulative and left out the checks after the block | see "Time" below |
 
+Its second look confirmed the first and the last point and asked for two more things about the Acadamae run: the difference between the game settings before and after it, and proof that
+Call of the Wild was active. Both are answered from the same records, below and in the receipts. It also found the wrong mod manager version for that run; corrected.
+
 One optional point, corrected in `796a56d7e`: the long walk reads buffs and scene in the first and the last measured sample, not when the walk around them is over.
 
 ## Cases
@@ -285,6 +288,16 @@ The first and the last row ran in the disposable copy. The others ran in the ins
 `compat-20261229T114643Z-8fbf27623173`, `compat-20261229T114905Z-37b8cb869817`, `compat-20261229T115123Z-d1f67a6d6696`, `compat-20261229T115437Z-e009c6c3ac0c`, each
 "Restored" and verified. All files of the installed mod had the same hashes after the last run as before the first.
 
+**These runs did not leave everything as it was.** Found only later, by comparing the lists and settings of the game-copy runs before and after them; the count of game starts rose by five,
+which are these five. This route does not cover the following, and none of it has been put back:
+
+- The resolution of the installed game changed from 1920 x 1080 to 1920 x 1200. Why was not examined.
+- `Params.xml` of Unity Mod Manager kept only the entries of the two mods that were staged (3,243 to 845 bytes). The lost entries of 15 mods say no more than "enabled, no hotkey", which
+  should make no difference. An identical copy of the earlier file exists.
+- `Log.txt` of Unity Mod Manager and two counters of the engine, as at every start.
+
+The 95 saves, all mods and the other 62 settings are equal.
+
 The pair of the last row: Tabletop DLL `175d8a72ab4d06de…`, Mounted Combat 0.3.6 DLL `bbf72e7097b6da15…` (MVID `43003765-1454-41ad-b25b-5bcdef6d2ec3`). In that scene
 the mount was held, not the rider, so it does not show that a held rider keeps a free mount in place.
 
@@ -296,7 +309,8 @@ and cost about 20 s. What is still open in the table did not fit, and no new bud
 
 ### In the game, `bt-fix-327`, all on DATA on 2026-12-29
 
-One block of 30 minutes, approved by the owner. Kingmaker 2.1.7b, Unity Mod Manager 0.31.1.
+One block of 30 minutes, approved by the owner. Kingmaker 2.1.7b. Four runs used the game copy with Unity Mod Manager 0.31.1; the Acadamae run used the installed game with
+its own Unity Mod Manager 0.33.0.
 
 | Run | What it checked | Result | Length |
 | --- | --- | --- | --- |
@@ -313,13 +327,15 @@ No failure and no unknown result. No step reported a failed clean-up. The values
 
 - The four runs in the game copy: transaction completed, no recovery needed, game settings read back and equal to their backup, 95 owner saves and 1,070 files of the
   installation unchanged.
-- The Acadamae run used the installed game. Its transaction is restored and verified: Mods folder, sound bank and settings. It does not check the saves itself. The lists that the
-  runs before and after it took show 95 equal saves and **one changed file: `Log.txt` of Unity Mod Manager**, 183,170 bytes before and 205,877 after. That is the mod manager's log of
-  the game start. This route does not put it back, and there is no copy of the earlier one. Nothing else differs.
+- The Acadamae run used the installed game. Its transaction is restored and verified: Mods folder, sound bank and the settings of Call of the Wild and of this mod. It checks neither
+  the saves nor the game's own settings. The lists that the runs before and after it took show 95 equal saves and **one changed file: `Log.txt` of Unity Mod Manager**, 183,170 bytes before and
+  205,877 after. The mod manager writes it anew at every start of the game. This route does not put it back, and there is no copy of the earlier one. No other listed file differs.
+- The game's own settings in the registry, before and after that run: 64 of 66 values are equal. **Two differ:** the engine's count of game starts, one higher, and its session number.
+  The engine writes both at every start. No setting that a player chooses changed. They were not put back.
 - Checked once more later that day: all 1,057 files under `Mods` are as before the run.
 
-**Identities.** The same file lists, for every run, each mod that was staged and that the game loaded, with version and full hash, the recipe and the command. Mounted Combat 0.3.6 in
-the mounted run; Call of the Wild 1.14.4c-2.1 in the Acadamae run; Call of the Wild, Races Unleashed 1.0.11, Tweak or Treat 1.1.0 and Favored Class 1.3.1 in the last two, and Weapon
+**Identities.** The same file lists, for every run, each mod that was staged and that the game loaded, with version and full hash, the recipe and the command. For the Acadamae run the launch log shows
+Call of the Wild active and its hooks beside the ones of this mod. Mounted Combat 0.3.6 in the mounted run; Call of the Wild 1.14.4c-2.1 in the Acadamae run; Call of the Wild, Races Unleashed 1.0.11, Tweak or Treat 1.1.0 and Favored Class 1.3.1 in the last two, and Weapon
 Focus Plus 1.1.0 in the cartridge run.
 
 **Time.** The clock ran from the start of the build. Every part includes its restoration.
@@ -337,8 +353,8 @@ Focus Plus 1.1.0 in the cartridge run.
 **The Spellstrike run should not have been started.** 576 s were left; it was planned with 300 s, although `docs/REPORTER-REPAIRS-HANDOFF.md` records 613 to 639 s for it. It was not cut
 off, so that it could restore everything. Of the 36 s, about 7 were that restoration and 29 still the check. Ifrit, advanced Ifrit, Sylph and Nereid were not started.
 
-Checks after the block, for the harness corrections and the required gates: 28 + 3.6 + 3.3 + 25 s. **In all about 1,896 s, some 96 s over the limit**; each further gate for a Codex
-review adds 3 to 4 s. No game was started and no package built in that time.
+Checks after the block, for the harness corrections and the required gates: 28 + 3.6 + 3.3 + 25 + 8.7 s. **In all about 1,905 s, some 105 s over the limit**; each further gate for a Codex
+review adds 3 to 9 s. No game was started and no package built in that time.
 
 ## Timing
 
@@ -440,6 +456,8 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 ## Resume here
 
 <!-- resume -->
+0. Owner: put back the resolution and `Params.xml` of the installed game (see the runs of `bt-fix-326`), or leave them? Before another run in the installed game, keep a copy of
+   both, since `Invoke-KingmakerCompatibilityProfile.ps1` does not.
 1. Not run for lack of time: Ifrit, advanced Ifrit, Sylph and Nereid. How long they take has not been measured; look for recorded lengths before
    planning them. They need another approved block; `bt-fix-327` can be used for them as it is, with the worktree at `d11cb3c0e`.
 2. Also open: map casting, interaction and gamepad; the projected summon menu, scaled menus and the visual lifecycle; wasp activation in turns and in real

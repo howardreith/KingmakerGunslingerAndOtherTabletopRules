@@ -84,13 +84,36 @@
    "betweenTheListsOfTheRunsBeforeAndAfter": {
     "savesEqual": true,
     "saves": 95,
+    "gameSettings": {
+     "before": {
+      "what": "read back at the end of the run before",
+      "sha256": "8156f0e0f64763995e81570c39bd20e3feebfa03390758b8514039376cf85b82"
+     },
+     "after": {
+      "what": "exported at the start of the run after",
+      "sha256": "1436e94b493fadc3dccbcaa2569296c2fd4d04922c6952a408cad740c0476c1c"
+     },
+     "values": 66,
+     "equal": 64,
+     "changed": [
+      {
+       "name": "unity.player_session_count_h922449978",
+       "change": "one higher"
+      },
+      {
+       "name": "unity.player_sessionid_h1351336811",
+       "change": "another number; left out here"
+      }
+     ],
+     "note": "The engine writes both by itself at every start of the game. By the rule of the repository (every value equal) the two exports are therefore not equal. They were not put back."
+    },
     "installFiles": 1070,
     "changed": [
      {
       "file": "Kingmaker_Data/Managed/UnityModManager/Log.txt",
       "bytesBefore": 183170,
       "bytesAfter": 205877,
-      "note": "the mod manager's own log of the game start; no copy of the earlier log was kept"
+      "note": "the mod manager's own log, written anew at every start of the game; no copy of the earlier one was kept"
      }
     ]
    },
@@ -226,6 +249,38 @@
    }
   }
  ],
+ "earlierRunsInTheInstalledGame": {
+  "what": "The five starts of the installed game with bt-fix-326, 2026-12-29 11:46 to 11:59 UTC, by the lists and exports of the game-copy runs before and after them",
+  "settingsBeforeSha256": "9a560d4874e39e0d534d0c0b032d0566f27ff11a0e1fed0ff4a98b2b647f8502",
+  "settingsAfterSha256": "8156f0e0f64763995e81570c39bd20e3feebfa03390758b8514039376cf85b82",
+  "savesEqual": true,
+  "installFiles": 1070,
+  "changed": [
+   {
+    "what": "screen resolution of the game",
+    "before": "1920 x 1080",
+    "after": "1920 x 1200",
+    "note": "two of 66 registry values; why it changed was not examined"
+   },
+   {
+    "what": "UnityModManager/Params.xml",
+    "bytesBefore": 3243,
+    "bytesAfter": 845,
+    "sha256Before": "dfdb68962dadc94ab54515da085c5f9147877e3ec647399ba63f6dc51e0086e8",
+    "sha256After": "777c6ac5a9fb8f88c5a54874befc1a30f366de95e65154fc425dc4c88a42a3f9",
+    "note": "the mod manager kept only the entries of the two mods that were staged. The lost entries say: enabled, no hotkey. An identical copy of the earlier file exists."
+   },
+   {
+    "what": "UnityModManager/Log.txt",
+    "note": "written anew at every start"
+   },
+   {
+    "what": "engine counters",
+    "note": "game starts five higher, another session number"
+   }
+  ],
+  "state": "not put back; for the owner to decide"
+ },
  "identities": {
   "20261229T150655Z-umm-0.31.1-ownership-checks": {
    "recipe": "scripts/compatibility/loader-compat/sessions/ownership-checks.json",
@@ -441,7 +496,9 @@
    "loader": {
     "ummSha256": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
     "harmony12Sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
-    "note": "installed files, from the list taken after the run"
+    "umm": "0.33.0",
+    "harmony2Sha256": "df043f05c6e43602fa8e8f38f52a3a2cf962aab7a65a9d85573ea25f01a63e80",
+    "note": "the installed game has its own mod manager, not the 0.31.1 of the game copy; version from the launch log, files from the list taken after the run"
    },
    "harness": "none; the scenario is part of the mod",
    "staged": [
@@ -473,10 +530,23 @@
     }
    ],
    "loadedByTheGame": {
-    "semanticVersion": "0.0.221",
-    "gitCommit": "d11cb3c0e090506410e2c4a0116b7767283ff756",
-    "moduleVersionId": "3b51594a-23b4-4adb-95ac-fb68ec78779e",
-    "loadedModuleSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49"
+    "product": {
+     "semanticVersion": "0.0.221",
+     "gitCommit": "d11cb3c0e090506410e2c4a0116b7767283ff756",
+     "moduleVersionId": "3b51594a-23b4-4adb-95ac-fb68ec78779e",
+     "loadedModuleSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49"
+    },
+    "launchLogSha256": "a7e22c2505d753b462e170a9e34b1c94d50805e733f87fdd5c8c5b1f1cc78674",
+    "launchLogLines": [
+     "[Manager] Version: 0.33.0.0.",
+     "[CallOfTheWild] Version '1.14.4c-2.1'. Loading.",
+     "[CallOfTheWild] Active.",
+     "[KingmakerGunslinger] Version '0.0.221'. Loading.",
+     "[KingmakerGunslinger] Active.",
+     "[Manager] FINISH. SUCCESSFUL LOADED 2/2 MODS."
+    ],
+    "hooksOnTheCastingTimeQuestion": "target=Kingmaker.UnitLogic.Abilities.AbilityData.get_RequireFullRoundAction();applied=True;cotwOwners=CallOfTheWild;prefixes=;postfixes=0:CallOfTheWild/400/CallOfTheWild.SpellManipulationMechanics.AbilityData__RequireFullRoundAction__Patch.Postfix/before=/after=|1:CallOfTheWild/400/CallOfTheWild.TurnActionMechanics.AbilityData__RequireFullRoundAction__Patch.Postfix/before=/after=|2:KingmakerGunslinger/400/KingmakerGunslinger.Reloading.ReloadAbilityFullRoundPatch.Postfix/before=/after=|3:KingmakerGunslinger/400/KingmakerGunslinger.Acadamae.AcadamaeRequireFullRoundActionPatch.Postfix/before=/after=CallOfTheWild;transpilers=",
+    "errorsInTheLog": "9, all 'The native combat-log view is unavailable': the scenario runs without a save and has no combat log. The scenario expects this; that an entry appears in the log is not shown."
    },
    "sourceSha256": "7ff73d39a8ff6699600f82a0317ea190152f1d44f19a68f0eef117ee83d6646d"
   }
@@ -562,10 +632,15 @@
     "what": "long-walk correction: harness compiled, 16 tests, one trial change",
     "seconds": 25,
     "kind": "measured"
+   },
+   {
+    "what": "required gate at f995c73bd, 16 tests",
+    "seconds": 8.7,
+    "kind": "measured by the controller"
    }
   ],
-  "totalSeconds": 1896,
-  "totalNote": "about 96 s over the limit of 1,800 s. Each later required gate adds about 3 to 4 s; the controller's receipts have them. Waiting, reading records and the Codex reviews are not counted.",
+  "totalSeconds": 1905,
+  "totalNote": "about 105 s over the limit of 1,800 s. Each later required gate adds 3 to 9 s; the controller's receipts have them. Waiting, reading records and the Codex reviews are not counted.",
   "completeSuite": "last run at a3a48a4cf in the round before, 127 s; not part of this ledger and not a result of the present head"
  }
 }
