@@ -47,6 +47,8 @@ namespace KingmakerGunslinger.Summoning
         private bool _tipInside;
         private int _begins;
         private int _impacts;
+        private readonly StrikeTargetRenderer _targetRenderer =
+            new StrikeTargetRenderer();
 
         internal void Configure(UnitEntityView view,
             SkinnedMeshRenderer renderer)
@@ -129,6 +131,7 @@ namespace KingmakerGunslinger.Summoning
         {
             if (_view == null || _head == null || target == null ||
                 target.View == null) return;
+            _targetRenderer.Clear();
             _target = target;
             _startedAt = Time.unscaledTime;
             _impactAt = -1f;
@@ -203,16 +206,10 @@ namespace KingmakerGunslinger.Summoning
             if (weight <= 0f)
             {
                 _target = null;
+                _targetRenderer.Clear();
                 return;
             }
-            SkinnedMeshRenderer targetRenderer = _target.View
-                .GetComponentsInChildren<SkinnedMeshRenderer>(true)
-                .Where(value => value != null && value.enabled &&
-                    value.sharedMesh != null && value.sharedMesh.vertexCount >= 100 &&
-                    value.bones != null && value.bones.Length >= 8)
-                .OrderByDescending(value => value.bones.Length)
-                .ThenByDescending(value => value.bounds.size.sqrMagnitude)
-                .FirstOrDefault();
+            SkinnedMeshRenderer targetRenderer = _targetRenderer.Find(_target.View);
             if (targetRenderer == null) return;
             Bounds targetBounds = targetRenderer.bounds;
             _nativeRootPosition = _root.position;
@@ -298,7 +295,10 @@ namespace KingmakerGunslinger.Summoning
         }
 
         private void OnDisable()
-        { RestoreNative(); }
+        {
+            RestoreNative();
+            _targetRenderer.Clear();
+        }
 
         private void OnDestroy()
         {

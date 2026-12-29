@@ -52,6 +52,8 @@ namespace KingmakerGunslinger.Summoning
         private int _impacts;
         private float _gapBefore = -1f;
         private float _gapAfter = -1f;
+        private readonly StrikeTargetRenderer _targetRenderer =
+            new StrikeTargetRenderer();
 
         internal void Configure(string key, UnitEntityView view,
             SkinnedMeshRenderer renderer)
@@ -146,6 +148,7 @@ namespace KingmakerGunslinger.Summoning
                 !ReferenceEquals(weapon, _bite) && !ReferenceEquals(weapon, _tailWeapon)) return;
             RestoreNative();
             _tailAttack = ReferenceEquals(weapon, _tailWeapon);
+            _targetRenderer.Clear();
             _target = target;
             _startedAt = Time.unscaledTime;
             _impactAt = -1f;
@@ -214,12 +217,12 @@ namespace KingmakerGunslinger.Summoning
             float elapsed = Time.unscaledTime - _startedAt;
             float sinceImpact = _impactAt < 0f ? -1f : Time.unscaledTime - _impactAt;
             float weight = EagleAttackLungePolicy.Weight(elapsed, sinceImpact);
-            if (weight <= 0f) { if (_impactAt >= 0f || elapsed > 1.22f) _target = null; return; }
-            var targetRenderer = _target.View.GetComponentsInChildren<SkinnedMeshRenderer>(true)
-                .Where(value => value != null && value.enabled && value.sharedMesh != null &&
-                    value.sharedMesh.vertexCount >= 100 && value.bones.Length >= 8)
-                .OrderByDescending(value => value.bones.Length)
-                .ThenByDescending(value => value.bounds.size.sqrMagnitude).FirstOrDefault();
+            if (weight <= 0f)
+            {
+                if (_impactAt >= 0f || elapsed > 1.22f) { _target = null; _targetRenderer.Clear(); }
+                return;
+            }
+            SkinnedMeshRenderer targetRenderer = _targetRenderer.Find(_target.View);
             if (targetRenderer == null) return;
             Bounds bounds = targetRenderer.bounds;
             _nativeTail = _tail.rotation;
@@ -259,7 +262,7 @@ namespace KingmakerGunslinger.Summoning
                 _root.localPosition = _nativeRootLocal;
             _applied = false;
         }
-        private void OnDisable() { RestoreNative(); }
+        private void OnDisable() { RestoreNative(); _targetRenderer.Clear(); }
         private void OnDestroy() { RestoreNative(); }
     }
 

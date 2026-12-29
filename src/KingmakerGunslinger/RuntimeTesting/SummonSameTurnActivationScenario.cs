@@ -1944,7 +1944,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     .GetComponent<StirgeVisualTouch>();
                 if (_flightCreature == "giant-wasp")
                     _waspBakedGaps.Add(waspSting == null ?
-                        float.PositiveInfinity : waspSting.BakedGapAfter);
+                        float.PositiveInfinity : waspSting.MeasureBakedGap());
                 if (_flightCreature == "stirge")
                 {
                     _stirgeBakedGaps.Add(stirgeTouch == null ?
