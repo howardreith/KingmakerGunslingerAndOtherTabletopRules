@@ -104,19 +104,9 @@ namespace KingmakerGunslinger.BrownFur
             if (ability == null || ability.Caster == null ||
                 ability.Blueprint == null)
                 return Fail("share-pending-ability-missing", out failure);
-            CotwArcanistResolution resolution =
-                BrownFurOptionalExtensionCoordinator.Current;
-            BrownFurBlueprintSet blueprints =
-                BrownFurOptionalExtensionCoordinator.Blueprints;
-            if (resolution == null || !resolution.Decision.IsCompatible ||
-                resolution.Contract == null || blueprints == null)
-                return Fail("share-pending-contract-unavailable", out failure);
-            BrownFurPlayerIntentDecision intent =
-                BrownFurPlayerIntentRuntime.Observe(ability.Caster, blueprints);
-            if (!intent.Valid || !intent.HasShareTransmutation ||
-                !intent.ShareTransmutationRequested)
-                return Fail(intent.Valid ? "share-pending-not-armed" :
-                    intent.Failure, out failure);
+            // These getters are asked for every ability on screen. What the ability can never be shared for comes first, then
+            // the owner's feature. Reading the intent also repairs a toggle that disagrees with its marker; every new ability
+            // command does that too, whoever gives it, so a preview of another ability need not.
             if (ability.Blueprint.Type != AbilityType.Spell ||
                 ability.Spellbook == null || ability.SourceItem != null)
                 return Fail("share-pending-not-genuine-spell", out failure);
@@ -124,6 +114,22 @@ namespace KingmakerGunslinger.BrownFur
                 return Fail("share-pending-not-transmutation", out failure);
             if (ability.Blueprint.Range != AbilityRange.Personal)
                 return Fail("share-pending-not-personal", out failure);
+            CotwArcanistResolution resolution =
+                BrownFurOptionalExtensionCoordinator.Current;
+            BrownFurBlueprintSet blueprints =
+                BrownFurOptionalExtensionCoordinator.Blueprints;
+            if (resolution == null || !resolution.Decision.IsCompatible ||
+                resolution.Contract == null || blueprints == null)
+                return Fail("share-pending-contract-unavailable", out failure);
+            if (blueprints.ShareTransmutation == null ||
+                !ability.Caster.HasFact(blueprints.ShareTransmutation))
+                return Fail("share-pending-not-armed", out failure);
+            BrownFurPlayerIntentDecision intent =
+                BrownFurPlayerIntentRuntime.Observe(ability.Caster, blueprints);
+            if (!intent.Valid || !intent.HasShareTransmutation ||
+                !intent.ShareTransmutationRequested)
+                return Fail(intent.Valid ? "share-pending-not-armed" :
+                    intent.Failure, out failure);
             BrownFurSpellInventoryRecord record =
                 BrownFurCastIntentRuntime.FindRecord(resolution.Contract,
                     ability);

@@ -88,9 +88,10 @@ namespace KingmakerGunslinger.BrownFur
 
         private Scope Find(TAbility ability)
         {
-            if (ability == null) return null;
-            return _scopes.Values.FirstOrDefault(value =>
-                ReferenceEquals(value.Ability, ability));
+            if (ability == null || _scopes.Count == 0) return null;
+            foreach (Scope scope in _scopes.Values)
+                if (ReferenceEquals(scope.Ability, ability)) return scope;
+            return null;
         }
     }
 }
