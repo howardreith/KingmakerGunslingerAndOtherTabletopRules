@@ -7,6 +7,7 @@ using System.Reflection;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Persistence;
 using Kingmaker.View;
 using Kingmaker.Visual.MaterialEffects;
 using Kingmaker.Visual.MaterialEffects.RimLighting;
@@ -29,6 +30,31 @@ namespace KmgLoaderCompatHarness
             foreach (object wait in RetiredTextures()) yield return wait;
             foreach (object wait in StrikeTargets()) yield return wait;
             foreach (object wait in RimOwners()) yield return wait;
+            foreach (object wait in TexturesAcrossAreas()) yield return wait;
+        }
+
+        /// <summary>Retired in one area, looked for in another. The probe's creatures stay behind, so this comes last.</summary>
+        private IEnumerable<object> TexturesAcrossAreas()
+        {
+            var row = new JObject();
+            Record["areaChange"] = row;
+            MethodInfo retire = Product(SummoningTypes + "GiantSummonPaletteJanitor").GetMethod("Retire", Any);
+            Texture2D free = new Texture2D(64, 64) { name = "KMG_ProbeFree" }, held = new Texture2D(64, 64) { name = "KMG_ProbeHeld" };
+            Material source = Resources.FindObjectsOfTypeAll<Material>().First(value => value != null && value.HasProperty("_MainTex"));
+            var foreign = new Material(source) { name = "KMG_ProbeForeignArea", hideFlags = HideFlags.HideAndDontSave };
+            tentacles.Own("area probe", () => { UnityEngine.Object.Destroy(foreign); if (held != null) UnityEngine.Object.Destroy(held); if (free != null) UnityEngine.Object.Destroy(free); });
+            foreign.SetTexture("_MainTex", held);
+            var away = Blueprint<Kingmaker.Globalmap.Blueprints.BlueprintLocation>("away").AreaEntrance;
+            retire.Invoke(null, new object[] { free });
+            retire.Invoke(null, new object[] { held });
+            Game.Instance.LoadArea(away, AutoSaveMode.None);
+            yield return Until("the other area", () => !LoadingProcess.Instance.IsLoadingInProcess && Game.Instance.CurrentlyLoadedArea == away.Area, 150);
+            yield return Until("the deadline", RealSeconds(11), 20);
+            row["freeGone"] = free == null;
+            row["heldKept"] = held != null;
+            row["outcome"] = (string)ProductStatic(SummoningTypes + "GiantSummonPaletteJanitor", "Outcome");
+            Expect(free == null, "a texture that nothing uses outlived the change of area");
+            Expect(held != null, "a texture that a material holds did not survive the change of area");
         }
 
         private IEnumerable<object> RetiredTextures()
@@ -97,7 +123,7 @@ namespace KmgLoaderCompatHarness
                 row[at + " outcome"] = (string)ProductStatic(SummoningTypes + "GiantSummonPaletteJanitor", "Outcome");
             }
 
-            // Held past the deadline, and once more across a reload of the area.
+            // Held past the deadline.
             Game.Instance.IsPaused = false;
             foreign.SetTexture(property, kept);
             retire.Invoke(null, new object[] { kept });

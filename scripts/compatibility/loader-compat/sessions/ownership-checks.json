@@ -40,13 +40,14 @@
             "op": "kmgDeedLifecycle",
             "label": "visual-ownership",
             "match": "visualOwnership",
-            "timeoutSeconds": 240,
+            "timeoutSeconds": 360,
             "continueOnFailure": true,
             "invariants": {
               "ability": "984386dce5bf4788b508e9f61c7568e5",
               "buff": "88ca4220e3944b65b2b9fb3afea35b08",
               "class": "abca4797366d4df0831a418eee39069a",
-              "grit": "9876b3e744dd422b9c259d19861ad222"
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "away": "758559f44d15fc844bf30a10a83154d5"
             }
           }
         ]
