@@ -147,8 +147,8 @@ namespace KingmakerGunslinger.DomainTests
                 double standard = 0, move = 0;
                 for (int frame = 0; frame < 600; frame++)
                 {
-                    if (frame == 5 && charge == "standard") standard = 6;
-                    if (frame == 5 && charge == "move") move = 3;
+                    if (frame == 100 && charge == "standard") standard = 6 - 2; // acted two seconds after it started
+                    if (frame == 100 && charge == "move") move = 3 - 2;
                     watch.Look(standard, move);
                     standard = Math.Max(0, standard - 0.02);
                     move = Math.Max(0, move - 0.02);
@@ -158,6 +158,10 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.Equal(charge == "standard", watch.PaidStandard, charge + ": the price of the control");
             }
             Assertions.False(new ActionDebitWatch().Free, "no look, no pass");
+            var old = new ActionDebitWatch();
+            old.Look(1, 0);
+            old.Look(0.5, 0);
+            Assertions.False(old.PaidStandard || old.Free, "what was booked before the order is neither its price nor nothing");
         }
 
         internal static void TimedOutProbeCannotSupplyTheNextProbesResult()

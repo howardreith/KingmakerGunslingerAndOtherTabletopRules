@@ -91,18 +91,22 @@ namespace KmgLoaderCompatHarness
     {
         internal int Looks;
         internal double Standard, Move;
+        private bool _beganFree;
 
         internal void Look(double standard, double move)
         {
-            Looks++;
+            if (Looks++ == 0) _beganFree = standard <= 0 && move <= 0;
             Standard = Math.Max(Standard, standard);
             Move = Math.Max(Move, move);
         }
 
         /// <summary>Nothing was booked at any look. Without a look nothing is known, and that is no pass.</summary>
         internal bool Free { get { return Looks > 0 && Standard <= 0 && Move <= 0; } }
-        /// <summary>A standard action was booked: six seconds, less the moment until the first look.</summary>
-        internal bool PaidStandard { get { return Standard > 5; } }
+        /// <summary>
+        /// A standard action was booked after the first look. The game books six seconds less the time that the command took to act, so the
+        /// amount depends on the animation; the first look had to find nothing booked.
+        /// </summary>
+        internal bool PaidStandard { get { return _beganFree && Standard > 0; } }
     }
 
     /// <summary>A probe that owns things in the running game and can give them back.</summary>
