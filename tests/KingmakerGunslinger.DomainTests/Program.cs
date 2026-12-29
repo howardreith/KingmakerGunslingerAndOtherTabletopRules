@@ -763,6 +763,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("elemental-heritages.stats", ElementalHeritagePolicyTests.AbilityModifiersAndOverlayDeltasAreExact),
             Case("elemental-heritages.legacy-resolution", ElementalHeritagePolicyTests.LegacyAbsenceResolvesToGeneralAndInvalidStatesFailClosed),
             Case("elemental-heritages.sla-adaptations", ElementalHeritagePolicyTests.NativeDonorsAndProjectOwnedImplementationsAreExact),
+            Case("elemental-feats.concealment-stops-when-settled", ElementalFeatPolicyTests.ConcealmentReadingStopsOnlyWhenSettled),
             Case("elemental-feats.native-audit", ElementalFeatPolicyTests.NativeAuditAndReleaseBPoliciesAreExact),
             Case("elemental-traits.catalog-slots", ElementalAlternateTraitPolicyTests.CatalogAndReplacementSlotsAreExact),
             Case("elemental-traits.passive-save-boundaries", ElementalAlternateTraitPassivePolicyTests.SavesUseOneExactRacialBonus),
