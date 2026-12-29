@@ -15033,6 +15033,11 @@
       "authorization": "Icon overhaul v2 mission section 7; exact cache extension / post-registration owned mapping and guarded read-only census. Entire remaining source must match baseline.",
       "authorizedFeatureEdits": [
         {
+          "before": "            BlueprintManifest manifest = BlueprintManifest.Load(modDirectory);\n",
+          "after": "            BlueprintManifest manifest = BlueprintManifestGeneration.Shared.For(library, modDirectory);\n",
+          "authorization": "Tabletop performance mission 2026-12-28, finding T11: the bootstrap's one validated manifest is shared with the later modules of the same library. No icon assignment or other bootstrap hunk changes."
+        },
+        {
           "before": "                int gritUiAbilities = Grit.GritAbilityUiIntegration.Apply(\n                    library, gunslingerClassBlueprints.Grit.Resource,\n                    gunslingerClassBlueprints.Dodge.ProneAbility);\n",
           "after": "                int gritUiAbilities = Grit.GritAbilityUiIntegration.Apply(\n                    gunslingerClassBlueprints);\n",
           "authorization": "Owner task 2026-11-15, missing Gunslinger class report against v0.0.190 (grit UI recipient contract): one exact call-site edit. The shared grit UI pass receives the constructed Gunslinger blueprint set instead of the library, the grit resource and the Dodge ability, so its recipients are typed blueprint identities and no displayed description is read. The owner's task directs the authorized process for the precise required delta when a pinned file must change. Art-neutral: no icon, sprite or assignment is referenced, and the surrounding log line and the ProjectAssetIcons.Apply call are untouched. Reversed first; the pinned baseline hash is unchanged."

@@ -66,7 +66,8 @@ namespace KingmakerGunslinger.HeirloomWeapons
             BlueprintManifest manifest;
             try
             {
-                manifest = BlueprintManifest.Load(Path.GetDirectoryName(
+                manifest = BlueprintManifestGeneration.Shared.For(
+                    BlueprintBootstrap.Library, Path.GetDirectoryName(
                     context.Assembly.Location));
             }
             catch (Exception exception)

@@ -122,7 +122,7 @@ namespace KingmakerGunslinger.TurnUndead
         private static void Initialize(ModContext context, LibraryScriptableObject library)
         {
             string modDirectory = Path.GetDirectoryName(context.Assembly.Location);
-            BlueprintManifest manifest = BlueprintManifest.Load(modDirectory);
+            BlueprintManifest manifest = BlueprintManifestGeneration.Shared.For(library, modDirectory);
             var registry = new BlueprintRegistry(library, manifest, context.Logger);
             TurnUndeadBlueprintSet set = null;
             TurnUndeadResistancePublication resistance = null;

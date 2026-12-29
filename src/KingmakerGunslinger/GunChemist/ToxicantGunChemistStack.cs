@@ -189,7 +189,7 @@ namespace KingmakerGunslinger.GunChemist
 
             BlueprintArchetype[] rows = alchemist.Archetypes;
             var registry = new BlueprintRegistry(library,
-                BlueprintManifest.Load(System.IO.Path.GetDirectoryName(context.Assembly.Location)), context.Logger);
+                BlueprintManifestGeneration.Shared.For(library, System.IO.Path.GetDirectoryName(context.Assembly.Location)), context.Logger);
             RegistrationJournal.Run(registry.RollbackAll, changes =>
             {
                 BlueprintArchetype pair = AddIdentity(registry, alchemist, host, toxicant, gunChemist, changes);
