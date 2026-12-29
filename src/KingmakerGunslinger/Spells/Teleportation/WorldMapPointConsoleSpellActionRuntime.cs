@@ -250,7 +250,8 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 _rows.Withdraw();
                 return false;
             }
-            public bool CanExecute { get { return TeleportContextConfirmationPresenter.CanExecute(_fresh); } }
+            // The reader as it is now: Begin refuses a scroll without a certain one, and by then the destination is closed.
+            public bool CanExecute { get { return _fresh.ReaderResolved && TeleportContextConfirmationPresenter.CanExecute(_fresh); } }
             public void Withdraw() { _rows.Withdraw(); }
             public void CloseDestination()
             {

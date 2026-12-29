@@ -18,7 +18,7 @@ namespace KingmakerGunslinger.DomainTests
             internal readonly Dialog Own = new Dialog();
             internal readonly List<Dialog> Others = new List<Dialog>();
             internal float TimeScale = 1f, Now = 100f;
-            internal bool Rows = true, Gamepad = true, SourceLeft = true, PresenterFree = true;
+            internal bool Rows = true, Gamepad = true, SourceLeft = true, Executable = true;
             internal object Made = new object(), Model;
             internal int Searches, Closed, Cast;
             internal Action WhileClosing = () => { };
@@ -45,7 +45,7 @@ namespace KingmakerGunslinger.DomainTests
             public bool ViewIsCurrent { get { return Gamepad && ReferenceEquals(Model, Made); } }
             public bool DialogShown { get { return AnyDialog(); } }
             public bool Prepare() { if (!SourceLeft) Withdraw(); return SourceLeft; }
-            public bool CanExecute { get { return PresenterFree; } }
+            public bool CanExecute { get { return Executable; } }
             public void Withdraw() { Rows = false; }
             public void CloseDestination() { Closed++; Rows = false; Model = null; WhileClosing(); }
             public void Begin() { if (!AnyDialog()) Cast++; }
@@ -122,10 +122,10 @@ namespace KingmakerGunslinger.DomainTests
             gone.Choose();
             Assertions.True(!gone.Rows && gone.Closed == 0 && gone.Cast == 0, "the spell is gone: the rows go, the destination stays");
             Screen busy = Settled();
-            busy.PresenterFree = false;
+            busy.Executable = false;
             busy.Choose();
-            Assertions.True(busy.Rows && busy.Closed == 0 && busy.Cast == 0, "no room for its confirmation: nothing happens, and it can be chosen again");
-            busy.PresenterFree = true;
+            Assertions.True(busy.Rows && busy.Closed == 0 && busy.Cast == 0, "no confirmation or no certain reader: nothing happens, and it can be chosen again");
+            busy.Executable = true;
             busy.Choose();
             Assertions.True(busy.Closed == 1 && busy.Cast == 1, "as here");
 
