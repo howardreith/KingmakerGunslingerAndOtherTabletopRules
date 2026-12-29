@@ -127,7 +127,7 @@ updates in both orders, also with a start just after the last look, which nobody
 | --- | --- | --- |
 | A01 Reported refusals | **PARTIAL**, offline | The reported hashes were put into the new decision code: without evidence about the code, both reported reasons appear in the reported order. The old version was not run with such files, and the four features' refusals in it are read from its source |
 | A02, A03 Same or changed behavior | PASS | 11 file pairs offline against the real files, the four pairs and six changed files in the game, and the 41 live cases above |
-| A04 Rewards | PASS | With the original and the rebuilt pair: a Gunslinger's grit, no double choice, Mostly Human scope. The Undine Monk's reward after each of six investments: exactly one of the two choices can be taken and one rank is committed; the defence against grapples rises by 1 every time, the Stunning Fist uses stay the same after the second and rise by 1 after the third |
+| A04 Rewards | PASS | With the original and the rebuilt pair: a Gunslinger's grit, no double choice, Mostly Human scope. The Undine Monk's reward after each of six investments: exactly one of the two choices can be taken and one rank is committed; the defence against grapples rises by 1 every time, the Stunning Fist uses stay the same after the second and rise by 1 after the third. The check says PASS only when every one of these was measured: with no bonus menu for the Monk, made on purpose, it fails and shows what is missing |
 | A05 Saves | PASS | Rewards saved with the original pair, loaded with a refused file (ranks kept, bonus 0) and with a rebuilt pair (each bonus once). The separate path for missing mods is unchanged and covered by the domain suite only |
 | A06 Combined archetype | PASS | Rebuilt pair. One combined entry in creation and retraining, a cancelled creation leaves nothing. Twenty levels with every rank right; two choices of poison at 6. At level 8 with Intelligence 18 both pools hold 12: a poison touch spends 1 poison and no ordnance, an infused shot 1 ordnance and no poison. Saves, retraining, and the Gunslinger module off and on |
 | A07 Independent decisions | PASS | The tables above. Interrupted registration and conflicting claims: 54 cases in the game with each pair, each leaving nothing behind, with the hooks of the other mods as they were |
@@ -140,15 +140,16 @@ updates in both orders, also with a start just after the last look, which nobody
 | A13 Action bar by hand | **PARTIAL** | The slot was called directly. No controller, no mouse or keyboard, no change of page or party member |
 | A14 Reported files | **NOT RUN** | They are not here. The checks above say nothing about them |
 
-- **Builds.** Two candidates. After the last corrections, commit `f836cfb68`, everything they touch was run again with it: the pairs, the
-  changed files, the late start, registration and the elemental reward. The creator pictures, the levels, pools and saves of the combined archetype,
+- **Builds.** Three candidates. The elemental reward was seen with the last one, commit `2ce3bd85b`; that change only concerns the check
+  itself. The pairs, the changed files, the late start and the registration were seen with commit `f836cfb68`. The creator pictures, the levels, pools and saves of the combined archetype,
   the rage powers, the saved rewards and the wrongly declared pair were seen with commit `539a3763d` and not run again. What those
   test did not change. The decisions and the registration that run before it did, and those were checked again as above. `sessions.json` names the commit of every session. Sessions of earlier candidates are listed as
   superseded and support nothing in the tables.
 - **Failed sessions** are in the list with their reasons. Two faults were in the product during this
   work: one wrong row of the expected Rage, and a request check that kept two of the checks from starting with a rebuilt pair. The
   others were faults of the tests, one crash of the game before this mod loaded, and one launch that stayed in the game's own
-  configuration window. One session fails on purpose, because it names the wrong pair.
+  configuration window. Two sessions fail on purpose: one names the wrong pair, and one has
+  no bonus menu for the Monk.
 - **Older checks.** Two of the product's own checks (Mostly Human and rage inventory) also failed on the released 0.0.221 with
   the original files. They asked for more than the feature promises and were narrowed.
 

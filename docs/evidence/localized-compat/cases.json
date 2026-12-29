@@ -792,7 +792,7 @@
     "name": "fcb-host-binary-identity",
     "status": "FAIL",
     "expected": "the loaded Favored Class and Call of the Wild assemblies are exactly the qualified files (SHA-256, MVID, member shapes and method fingerprints)",
-    "observed": "{\"decision\":\"Ready (host-ready: equivalent-build;favoredClass=8279928d-c8c8-406c-9d23-5d49181e491f/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=ede9b063-cdc5-4102-8848-f4f7a656048c/cf172 ... (1895 characters)"
+    "observed": "{\"decision\":\"Ready (host-ready: equivalent-build;favoredClass=8279928d-c8c8-406c-9d23-5d49181e491f/835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9;callOfTheWild=ede9b063-cdc5-4102-8848-f4f7a656048c/cf172 ... (1895 characters) ... failures=declared reference, found equivalent"
    },
    {
     "name": "fcb-settings-profile",
@@ -1877,7 +1877,7 @@
      "name": "fcb-elemental-fractional-threshold",
      "status": "PASS",
      "expected": "at each investment exactly one leaf is selectable and one rank is committed; the Undine Monk's grapple CMD rises every time and the Stunning Fist uses only with every third investment",
-     "observed": "undineMonk#1:selectable=partial;committed=1;grappleCmd=+1;stunningUses=+0;full/partial=0/1 | undineMonk#2:selectable=partial;committed=1;grappleCmd=+2;stunningUses=+0;full/partial=0/2 | undineMonk#3:selectable=full;committed=1;grappleCmd=+3;stunningUses=+1;full/partial=1/2 | undineMonk#4:selectable=partial;committed=1;grappleCmd=+4;stunningUses=+1;full/partial=1/3 | undineMonk#5:selectable=partial;committed=1;grappleCmd=+5;stunningUses=+1;full/partial=1/4 | undineMonk#6:selectable=full;committed=1;grappleCmd=+6;stunningUses=+2;full/partial=2/4 | oreadFighter#1:selectable=full;committed=1;bullRushCmd=+1 | oreadFighter#2:selectable=full;committed=1;bullRushCmd=+2 | oreadFighter#3:selectable=full;committed=1;bullRushCmd=+3"
+     "observed": "\"undineMonk#1:selectable=partial;committed=1;grappleCmdDelta=1;stunningUsesDelta=0;full/partial=0/1 | undineMonk#2:selectable=partial;committed=1;grappleCmdDelta=2;stunningUsesDelta=0;full/partial=0/2 | undineMonk#3:selectable=full;committed=1;grappleCmdDelta=3;stunningUsesDelta=1;full/partial=1/2 | undineMonk#4:selectable=partial;committed=1;grappleCmdDelta=4;stunningUsesDelta=1;full/partial=1/3 | undineMonk#5:selectable=partial;committed=1;grappleCmdDelta=5;stunningUsesDelta=1;full/partial=1/4 | undineMonk#6:selectable=full;committed=1;grappleCmdDelta=6;stunningUsesDelta=2;full/partial=2/4 | oreadFighter#1:selectable=full;committed=1;bullRushCmdDelta=1 | oreadFighter#2:selectable=full;committed=1;bullRushCmdDelta=2 | oreadFighter#3:selectable=full;committed=1;bullRushCmdDelta=3\""
     },
     {
      "name": "fcb-elemental-native-progressions",
@@ -1915,7 +1915,7 @@
      "name": "fcb-elemental-fractional-threshold",
      "status": "PASS",
      "expected": "at each investment exactly one leaf is selectable and one rank is committed; the Undine Monk's grapple CMD rises every time and the Stunning Fist uses only with every third investment",
-     "observed": "undineMonk#1:selectable=partial;committed=1;grappleCmd=+1;stunningUses=+0;full/partial=0/1 | undineMonk#2:selectable=partial;committed=1;grappleCmd=+2;stunningUses=+0;full/partial=0/2 | undineMonk#3:selectable=full;committed=1;grappleCmd=+3;stunningUses=+1;full/partial=1/2 | undineMonk#4:selectable=partial;committed=1;grappleCmd=+4;stunningUses=+1;full/partial=1/3 | undineMonk#5:selectable=partial;committed=1;grappleCmd=+5;stunningUses=+1;full/partial=1/4 | undineMonk#6:selectable=full;committed=1;grappleCmd=+6;stunningUses=+2;full/partial=2/4 | oreadFighter#1:selectable=full;committed=1;bullRushCmd=+1 | oreadFighter#2:selectable=full;committed=1;bullRushCmd=+2 | oreadFighter#3:selectable=full;committed=1;bullRushCmd=+3"
+     "observed": "\"undineMonk#1:selectable=partial;committed=1;grappleCmdDelta=1;stunningUsesDelta=0;full/partial=0/1 | undineMonk#2:selectable=partial;committed=1;grappleCmdDelta=2;stunningUsesDelta=0;full/partial=0/2 | undineMonk#3:selectable=full;committed=1;grappleCmdDelta=3;stunningUsesDelta=1;full/partial=1/2 | undineMonk#4:selectable=partial;committed=1;grappleCmdDelta=4;stunningUsesDelta=1;full/partial=1/3 | undineMonk#5:selectable=partial;committed=1;grappleCmdDelta=5;stunningUsesDelta=1;full/partial=1/4 | undineMonk#6:selectable=full;committed=1;grappleCmdDelta=6;stunningUsesDelta=2;full/partial=2/4 | oreadFighter#1:selectable=full;committed=1;bullRushCmdDelta=1 | oreadFighter#2:selectable=full;committed=1;bullRushCmdDelta=2 | oreadFighter#3:selectable=full;committed=1;bullRushCmdDelta=3\""
     },
     {
      "name": "fcb-elemental-native-progressions",
@@ -1933,6 +1933,44 @@
     {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
    ]
   }
+ },
+ "A04 interrupted on purpose, no bonus menu for the Monk": {
+  "scenario": "disposable-favored-class-elemental-core",
+  "status": "FAIL",
+  "assertions": [
+   {
+    "name": "fcb-integration-published",
+    "status": "PASS",
+    "expected": "the exact qualified host is ready, owned leaves are published and mechanics are enabled",
+    "observed": "availability=Published;publishedLeaves=188;skipped=gunslinger.nimble-drow:profile-disabled,gunslinger.cmb-dirty-trick-trip:profile-disabled,monk.unarmed-confirmation:class-not-scanned,monk.grapple-cmd-and-stunning:class- ... (21961 characters)"
+   },
+   {
+    "name": "fcb-elemental-class-menus",
+    "status": "FAIL",
+    "expected": "each class's own host menu offers exactly its adopted geniekin counter to that ancestry (Ifrit Alchemist/Inquisitor/Rogue, Oread Fighter/Monk, Undine Monk/Cleric), never to other ancestries, and not to a Vivisectionist",
+    "observed": "[{\"ancestry\":\"ifrit\",\"class\":\"alchemist\",\"archetype\":null,\"favoredClassSelectionOpen\":true,\"favoredClassProgression\":\"FavoredClassAlchemistClassProgression\",\"offered\":[\"alchemist.bomb-damage\"]},{\"ancestry\":\"human\",\"class ... (2009 characters) ... failures=oread/monk: NullReferenceException: Object reference not set to an instance of an object|undine/monk: NullReferenceException: Object reference not set to an instance of an object|8 of 10 menus observed"
+   },
+   {
+    "name": "fcb-elemental-fractional-threshold",
+    "status": "FAIL",
+    "expected": "at each investment exactly one leaf is selectable and one rank is committed; the Undine Monk's grapple CMD rises every time and the Stunning Fist uses only with every third investment",
+    "observed": "\"oreadFighter#1:selectable=full;committed=1;bullRushCmdDelta=1 | oreadFighter#2:selectable=full;committed=1;bullRushCmdDelta=2 | oreadFighter#3:selectable=full;committed=1;bullRushCmdDelta=3\";failures=undine monk: Favored Class has no bonus menu for this class|undineMonk: 0 of 6 investments observed"
+   },
+   {
+    "name": "fcb-elemental-native-progressions",
+    "status": "FAIL",
+    "expected": "native level-ups bank the mixed-rate Undine Monk counter (every investment +1 grapple CMD, every third +1 Stunning Fist use) and the divisor-one Oread Fighter counter (+1 bull rush CMD each) over lockstep controls",
+    "observed": "{\"undineMonk\":{},\"oreadFighter\":{\"investments\":[{\"bullRushCmdDelta\":1,\"tripCmdDelta\":0,\"rank\":1,\"investment\":1,\"selectable\":\"full\",\"committed\":1},{\"bullRushCmdDelta\":2,\"tripCmdDelta\":0,\"rank\":2,\"investment\":2,\"selectable ... (1537 characters) ... failures=undine monk: Favored Class has no bonus menu for this class|undineMonk: 0 of 6 investments observed"
+   },
+   {
+    "name": "fcb-elemental-native-mechanics",
+    "status": "PASS",
+    "expected": "bomb damage only on bomb damage (not buff follow-ups or other abilities), Intimidate only against fire creatures (I05) or when demoralizing (I07; a native action list closes the demoralize's frame in a finally block, so  ... (467 characters)",
+    "observed": "{\"bombControl\":5,\"bombRank3\":8,\"bombRank1OtherOwner\":6,\"acidBuffFollowUpRank3\":5,\"fireballRank3\":5,\"demoralizeElementFound\":true,\"controlDemoralizeFire\":0,\"inquisitorDemoralizeFire\":2,\"inquisitorDemoralizePlain\":0,\"rogue ... (841 characters)"
+   },
+   {"name": "external-isolation", "status": "PASS", "expected": "unchanged party and global-unit snapshots", "observed": "cleaned=True"},
+   {"name": "loaded-mod-version", "status": "PASS", "expected": "0.0.221", "observed": "0.0.221"}
+  ]
  },
  "A05 saved rewards": {
   "loaded with the original pair": {"decision": "Ready (host-ready)", "rewards": {"gunslinger.grit": {"full": 1, "partial": 3}, "gunslinger.initiative-deed": {"full": 1, "partial": 3}}, "gains": {"grit": 1, "initiative": 1, "gritMaximum": 2}, "findings": []},
@@ -2959,13 +2997,13 @@
       "name": "urban-ordinary-allocation-and-leakage",
       "status": "PASS",
       "expected": "full DEX +4 and CON +4 work; CON allocation leaks no attack, damage, temporary HP, Will, or AC; spellcasting restriction remains",
-      "observed": "Ordinary:0/4/0->0/4/0;substituted=True;Ordinary:0/0/4->0/0/4;substituted=True;attack=1->1;damage=0->0;will=0->0;ac=6->6;temporaryHp=0->0;components=Kingmaker.Designers.Mechanics.Buffs.BuffParticleEffectPlay,Kingmaker.Uni ... (633 characters)"
+      "observed": "Ordinary:0/4/0->0/4/0;substituted=True;Ordinary:0/0/4->0/0/4;substituted=True;attack=1->1;damage=0->0;will=0->0;ac=6->6;temporaryHp=0->0;components=Kingmaker.Designers.Mechanics.Buffs.BuffParticleEffectPlay,Kingmaker.Uni ... (632 characters)"
      },
      {
       "name": "urban-controlled-trickery-and-spell-restriction",
       "status": "PASS",
       "expected": "Controlled Rage permits a Dexterity-based Trickery rule while exact native spell availability is prohibited only for the Rage duration",
-      "observed": "trickeryD20=20;spellAvailable=True/False/True;spellLock=0/1/0"
+      "observed": "trickeryD20=5;spellAvailable=True/False/True;spellLock=0/1/0"
      },
      {
       "name": "urban-repeated-low-hp-constitution",
@@ -3051,7 +3089,7 @@
       "name": "urban-controlled-trickery-and-spell-restriction",
       "status": "PASS",
       "expected": "Controlled Rage permits a Dexterity-based Trickery rule while exact native spell availability is prohibited only for the Rage duration",
-      "observed": "trickeryD20=13;spellAvailable=True/False/True;spellLock=0/1/0"
+      "observed": "trickeryD20=10;spellAvailable=True/False/True;spellLock=0/1/0"
      },
      {
       "name": "urban-repeated-low-hp-constitution",

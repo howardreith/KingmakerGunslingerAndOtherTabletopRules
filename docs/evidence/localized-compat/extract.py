@@ -41,7 +41,14 @@ def harness(session, label, script):
 def product(session, label):
     result = launch(session, label, 'product/runtime-result.json')
     return {'scenario': result['scenario'], 'status': result['status'], 'assertions': [
-        {'name': row['name'], 'status': row['status'], 'expected': short(row['expected']), 'observed': short(row['observed'], 1800 if row['name'] == 'fcb-elemental-fractional-threshold' else 220)} for row in result['assertions']]}
+        {'name': row['name'], 'status': row['status'], 'expected': short(row['expected']), 'observed': observed(row)} for row in result['assertions']]}
+
+
+def observed(row):
+    text = short(row['observed'], 1800 if row['name'] == 'fcb-elemental-fractional-threshold' else 220)
+    # A failed row says at its end what was wrong.
+    end = clean(row['observed']).rpartition(';failures=')[2]
+    return text if row['status'] == 'PASS' or end in text or ';failures=' not in row['observed'] else text + ' ... failures=' + short(end, 400)
 
 
 def modules(session):
@@ -178,11 +185,17 @@ EARLIER = [
     ('20261229T084758Z', 'gameplay-OO, before the third round of corrections'),
     ('20261229T100801Z', "a fault of the test code: the probe could not write its counts; it also showed that Favored Class's normal start had undone the fixture's hold"),
     ('20261229T101607Z', "trial of the corrected test code, not a run of the committed harness: the first launch stayed in the game's own configuration window until the runner's time limit, and one launch expected Favored Class to be active although it was held back"),
+    ('20261229T110652Z', 'original / original, an elemental reward; correct values, before its verdict was tightened'),
+    ('20261229T111355Z', 'rebuilt / rebuilt, the same'),
+]
+# The last change: the elemental observer's verdicts.
+LATEST = [
+    ('gameplay-OO', '20261229T141359Z'),
+    ('gameplay-RR', '20261229T142042Z'),
+    ('interrupted', '20261229T141822Z'),
 ]
 NEW = [
     ('start', '20261229T104853Z'),
-    ('gameplay-OO', '20261229T110652Z'),
-    ('gameplay-RR', '20261229T111355Z'),
     ('OO', '20261229T111928Z'),
     ('RR', '20261229T121309Z'),
     ('OR', '20261229T122817Z'),
@@ -210,6 +223,7 @@ KEPT = [
     ('rewards-restored', '20261229T085713Z'),
 ]
 NOTES = {
+    'interrupted': 'original / original, no bonus menu for the Monk: this FAIL is the wanted result',
     'start': 'original / original, a provider that starts late, never, or has two owners',
     'OO': 'original / original', 'RR': 'rebuilt / rebuilt', 'OR': 'original / rebuilt', 'RO': 'rebuilt / original',
     'misdeclared': 'rebuilt / rebuilt, declared as the original pair on purpose: this FAIL is the wanted result',
@@ -226,7 +240,7 @@ NOTES = {
     'rewards-restored': 'the same save with the rebuilt pair',
 }
 FAULTS = {}
-LAST = {name: value for name, value in NEW + KEPT}
+LAST = {name: value for name, value in LATEST + NEW + KEPT}
 PAIRS = {'original / original': 'OO', 'rebuilt / rebuilt': 'RR', 'original / rebuilt': 'OR', 'rebuilt / original': 'RO'}
 DECISIONS = dict(PAIRS, **{
     'race check reversed': 'race', 'combination rule changed': 'predicate', 'menu identity changed': 'seed',
@@ -273,7 +287,7 @@ def pools(name):
 
 def main():
     write('sessions.json', [dict(session(*entry), candidate='earlier code, superseded') for entry in EARLIER] + [
-        dict(session(value, FAULTS.get(value) or NOTES[name]), candidate=which) for which, rows in (('final code', NEW), ('the candidate before the last corrections; the mechanics tested here did not change', KEPT))
+        dict(session(value, FAULTS.get(value) or NOTES[name]), candidate=which) for which, rows in (('final code', LATEST), ('the candidate before the last change, which only concerns the elemental observer', NEW), ('the candidate before the third round of corrections; the mechanics tested here did not change', KEPT))
         for name, value in rows])
     first = harness(LAST['OO'], '01', 'localizedCompatibility')
     MODULES.add(first['game']['assembly']['mvid'])
@@ -289,6 +303,7 @@ def main():
     cases['A03, A07 one live object changed at a time'] = {name: defects(value) for name, value in (('original / original', 'OO'), ('rebuilt / rebuilt', 'RR'))}
     cases['A04 rewards and scope'] = {name: [product(LAST[value], label) for label in ('04', '05')] for name, value in PAIRS.items()}
     cases['A04 rewards and scope'].update({'elemental, original / original': product(LAST['gameplay-OO'], '01'), 'elemental, rebuilt / rebuilt': product(LAST['gameplay-RR'], '01')})
+    cases['A04 interrupted on purpose, no bonus menu for the Monk'] = product(LAST['interrupted'], '01')
     cases['A05 saved rewards'] = {name: {key: short(clean(value), 420) if key == 'decision' else value for key, value in pick(harness(value, label, 'localizedRewardCheck'), 'decision', 'rewards', 'gains', 'findings').items()}
                                   for name, value, label in (('loaded with the original pair', LAST['rewards-saved'], '02'), ('loaded with a refused file', LAST['rewards-refused'], '01'), ('loaded with the rebuilt pair', LAST['rewards-restored'], '01'))}
     levels = harness(LAST['levels-RR'], '01', 'gunChemistStackLevels')['stackLevels']
