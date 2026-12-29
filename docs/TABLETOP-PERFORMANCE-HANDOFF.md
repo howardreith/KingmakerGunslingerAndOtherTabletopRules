@@ -5,13 +5,16 @@ no merge, version change, tag or release.
 
 ## Verdict
 
-In ordinary play the mod now creates about half as much short-lived memory and spends about 43% less time in its own hooks. **The frame rate did not change
-measurably** on the test PC: the hooks were already a small part of a frame. The single pauses of about 0.2 seconds, when the game clears memory, are still there. There
-were 7 instead of 9 in the test, which is too few to call an improvement.
+The mod's hooks take 43 to 44% less time in the measured scene. **The frame rate did not change measurably**: those hooks were already a small part of a
+frame. The managed heap of the whole game grew by less between samples, but that figure cannot say how much was allocated, by whom, or why.
+Pauses of about 0.2 s remain in both builds, and no cause is claimed for a difference in their number.
 
-Ready for owner review. Some findings have not been exercised in a running game; they are listed under "Not tested in the game".
+The first review of PR #329 found open points in the code, the checks and this record. They are corrected on the branch; "Corrections after the first review" lists
+them. Results are kept with the build they were measured on. Owner acceptance is open.
 
 ## Packages
+
+`bt-fix-325` is the build of the timing and of the first game sessions. It does not contain the corrections.
 
 | | Baseline | Candidate |
 | --- | --- | --- |
@@ -22,7 +25,9 @@ Ready for owner review. Some findings have not been exercised in a running game;
 | DLL MVID | `ca4543e5-b4db-477f-b984-a864b76e4d35` | `b28e29e0-15f2-4b5b-8daf-73a91b85d040` |
 | DLL size | 23,209,984 bytes | 23,228,416 bytes |
 
-Commits after the candidate change only tests, the test harness and documents.
+<!-- candidate -->
+The corrected build will be `bt-fix-326`. It has not been built yet, so every in-game cell for it reads "not run".
+<!-- /candidate -->
 
 ## What changed
 
@@ -30,7 +35,7 @@ Commits after the candidate change only tests, the test harness and documents.
 
 | Finding | Before | After | Basis | Commits |
 | --- | --- | --- | --- | --- |
-| X1 no field, shared turn | area walk for each question | leaves at once without a field | test | `0185aeb18` |
+| X1 no field, shared turn | area walk for each question | leaves at once without a field | test | `0185aeb18` `16baec282` |
 | X2 tick and cast checks | arrays built again for each question | one selection per change of the area set | test | `0185aeb18` |
 | T1 Bodyguard | feat and marker read for every unit in the world | only for units close enough | source | `0c3c924a1` |
 | T2 weapon classification | member search by reflection for each event | native events read directly | source | `0a64d4476` `4cb3fde1d` `8c0eef2c8` |
@@ -38,15 +43,16 @@ Commits after the candidate change only tests, the test harness and documents.
 | T4 deed markers | allocating buff scans | indexed scans | source | `0a64d4476` |
 | T5 full attacks | lists for every attacker | none without a firearm | test | `2dc03c5b2` `8c0eef2c8` |
 | T6 reload price | 3, 6 and 2 evaluations (preview, planning, Lightning) | 1, 2 and 1 | source | `2c9477f67` |
-| T7 Acadamae | 3 or more chain reads, 2 for others | 1, and 0 for others | source | `88a461478` `62822e9db` |
+| T6 Snap Shot foes | held by their wielder until another threat | held weakly | test | `5ae12052b` |
+| T7 Acadamae | 3 or more chain reads, 2 for others | 1, and 0 for others; an endless chain is refused | test | `88a461478` `62822e9db` `996c308be` |
 | T8 Brown-Fur | 7 toggle passes, up to 14 marker searches | 1 each; ordinary abilities leave at once | source | `55712bbd4` `62822e9db` `09ab72b25` |
-| T9 active field | new lists each pass | lists reused | test | `d0bcd143b` `754b65097` |
+| T9 active field | new lists each pass; a pass inside the damage checked a creature twice | lists reused; one check for each round | test | `d0bcd143b` `754b65097` `d560efec3` |
 | T10 visible tentacles | slot searches | direct slots | test | `d0bcd143b` |
 | T11 registration | up to 12 manifest reads, about 8,079 log lines | 1 and 0 | source, read also test | `a6a36de92` `ecdd82ef3` |
 | T12 mesh import | 31,141,320 bytes of scratch arrays | 0 | test | `1c036c9e8` |
-| T13 wasp | 2 bakes, 2 vertex copies per active frame | 1 and 0 | source | `cf411699c` |
-| T14 gesture and rim | 2 to 3 checks per frame | 1 | source | `0aa0307bc` |
-| T15 textures | about 1,250 material sweeps | 82 | simulation | `3b1879d09` `0c695abf0` |
+| T13 wasp | 2 bakes and 2 new vertex arrays per active frame | 1 bake, 1 copy into a list that is kept | source | `cf411699c` `f18364fae` |
+| T14 gesture and rim | 2 to 3 checks per frame; rim colour could pass to another creature | 1; looked up again for each creature | source, rim test | `0aa0307bc` `de5012ab1` `90747a89b` |
+| T15 textures | about 1,250 material sweeps over three named slots | 82, over every texture slot | simulation | `3b1879d09` `0c695abf0` `c10c9c06b` |
 | T16 menu | 31 record checks, 6 forced layouts | 1 and 4 | source | `04a74f711` |
 | T17 map spells | visits parsed per row, 3 map walks | 0 and 2 | source | `4a0a21a37` |
 | T18 shot view | 2 muzzle searches per shot | 1 | source | `51689723f` |
@@ -70,23 +76,84 @@ Left alone on purpose:
 - Bodyguard: `candidate.skipped` is logged only with the combat trace or diagnostics on.
 - Start-up: `registry.registered` lines need `-kmgRegistryLedger`.
 - Attacks without a firearm no longer count as a "duplicate" discharge in the diagnostics.
-- A pooled rim effect is no longer recoloured for another creature.
+- A pooled rim effect no longer carries one creature's colour to another.
+- Black Tentacles: if the damage to one creature starts another pass of the spell, the creatures behind it are checked once for that round, not twice. This is
+  a rules fix; v0.0.221 decides the same way. No shipped content is known to cause it.
+- Acadamae Graduate: an ability whose chain of conversions does not end within 32 steps is refused. The game itself would not come back from asking about it.
+- Another mod's console popup hides the teleport rows within half a second instead of on the next frame. Choosing a row still asks everything again.
+
+## Corrections after the first review
+
+| Point raised | Outcome |
+| --- | --- |
+| X1 lookup outside the guard | confirmed; the lookup runs inside the mark and the handler (`16baec282`) |
+| T9 nested pass | confirmed, also in v0.0.221; fixed and asserted by order (`d560efec3`) |
+| T7 chains without an end | confirmed past 32 links; refused before any question (`996c308be`) |
+| T15 texture held through another property | confirmed; every texture property counts (`c10c9c06b`) |
+| T14 rim colour or its absence kept for the next creature | confirmed (`de5012ab1`); the colour written into a pooled effect was a second way (`90747a89b`) |
+| T13 strike targets after interruption, detachment or disabling | confirmed; released, and bones are counted again every ten frames (`f18364fae`) |
+| T13 a sting that could not be measured | confirmed; every sting is an entry and the first two decide (`f18364fae`) |
+| T6 foes kept after leaving an area | confirmed; held weakly (`5ae12052b`). Growth without limit was not shown |
+| Hand use after an edit in place | confirmed; an order about to act always reads anew (`ad6012268`) |
+| Popups that are covered, second or replaced | confirmed; the full search also runs twice a second (`ad6012268`) |
+| Bodyguard checked only with recording on | confirmed; seven situations now also run as in play (`ad6012268`) |
+| Dodge test pinned source text | confirmed; replaced by behaviour (`ad6012268`) |
+| Firearm reads compared with themselves | confirmed; compared with the item of the event and the v0.0.221 lookup (`d1985d15b`) |
+| Memory and collection wording, counts, recipes | corrected here and in `evidence/tabletop-performance/README.md` |
+
+An independent review of these corrections found no rule defect. Its two small visual findings and three weak checks are repaired in `90747a89b`.
+
+## Cases
+
+"Pass" is a result of exactly the build in the column head. Offline tests do not show native behaviour.
+
+<!-- cases -->
+| Finding | Case | Offline, this branch | In the game, `bt-fix-325` | In the game, `bt-fix-326` | Still open |
+| --- | --- | --- | --- | --- | --- |
+| X1 | No-field movement | black-tentacles 33 pass, with a lookup that fails and one that asks again | direct call only, 0.099 to 0.030 us; says nothing about mounted movement | not run | a mounted party without a field |
+| X1 | Shared turn | same 33; Mounted Combat members 7 of 7 releases | mounted-held passes with Mounted Combat 0.3.2 | not run | none known |
+| X2 | Tick and cast checks | field index 6 pass; an edit inside an ability is seen | boundaries and play pass | not run | none known |
+| T1 | Bodyguard | bodyguard 31 pass | not run | not run | none known |
+| T7 | Acadamae | acadamae 18 pass, with chains that never end | timing only | not run | none known |
+| T8 | Brown-Fur | brown-fur 102 pass | combinations with Call of the Wild pass | not run | none known |
+| T19 | Concealment | elemental 219 pass | not run | not run | Ifrit and Sylph scenarios |
+| T20 | Auras | elemental 219 pass | not run | not run | Ifrit advanced scenario |
+| T21 | Fascination and AI | elemental 219, expanded-summoning 743 pass | not run | not run | Nereid scenario |
+| T2 | Weapon classification | firearm and marker tests pass | both reads agree on real shots, but the check used the same patch path | not run | none known |
+| T3 | Reach | summon-reach4 10 pass | timing only | not run | none known |
+| T4 | Buff-sensitive hooks | dodge 26 pass, now by behaviour | timing only | not run | Dodge scenario in play |
+| T5 | Full attacks | pistolero 14, dual-pistols 27 pass | reload matrix and dual pistols pass | not run | none known |
+| T6 | Inventory and reactions | full-attack-reload 6, lightning 8, snap-shot 4 pass | reload matrix passes; leaving an area not run | not run | leaving an area without another threat |
+| T18 | Projectile and audio | muzzle 11, audio 12 pass | dual pistols pass; no sound change | not run | none known |
+| T23 | Idle services | mephit 3 pass | not run | not run | no scenario of its own |
+| T9 | Active field | pass tests 4, nested order asserted | play and boundaries pass | not run | none known |
+| T10 | Visible tentacles | black-tentacles 33 pass | play passes | not run | graphics card time |
+| T11 | Registration | blueprints 11 pass, 1 not applicable here | starts and registers | not run | none known |
+| T22 | Favored Class options | trait 90, save 42, aid 12 pass | not run | not run | settings window, withdrawal, re-enable, foreign edit, rollback |
+| T16 | Menu | menu 33, cleric 20, cleanup 55 pass; a second or replaced popup is seen | publication passes | not run | mouse, keyboard, gamepad and scaled menus |
+| T17 | Map spells | teleportation 144 pass | not run | not run | casting, interaction and gamepad scenarios |
+| T12 | Asset import | summon-assets 8, icon 33 pass | loads in every session | not run | none known |
+| T13 | Wasp | wasp 8, strike-pose 3 pass, every sting counted | not run | not run | real-time and turn-based sting, two in one frame |
+| T14 | Gesture and rim | cleanup 55, rim 3 pass | not run | not run | a look at the crab, brachiosaurus and rim light |
+| T15 | Texture lifetime | giant 8, summon-assets 8 pass | not run | not run | a look at dismissed giants |
+| T15 | Other graphics | summon-assets 8 pass | not run | not run | a look at the coats |
+<!-- /cases -->
 
 ## Tests
 
-Offline, on the candidate commit:
+<!-- offline -->
+### Offline, on DATA
 
-- 1,810 selected domain tests passed, 0 failed (3,580 registered; 26 s). `blueprints.ledger-symbolic-link` was not run: Windows on DATA does not grant
-  the permission, and a filtered build refuses the skip.
-- Mounted Combat member checks: 0.2.22, 0.2.23, 0.2.30, 0.3.0, 0.3.1 and 0.3.2 pass. They prove the binding, not the behaviour.
-- Loader-compatibility safety: 274 passed, 0 failed.
-- Complete suite, first on OLD LAPTOP at the candidate commit (run 52464086353): 3,577 passed, **1 failed**, 2 not applicable.
-  `third-playtest.dodge-one-round-two-ac` still looked for the text `GetBuff` in the Dodge expiry guard, which T4 had replaced. The engine's `GetBuff` and the
-  replacement read the same live list in the same order, so the test was brought up to date and the mod was not changed. The selected tests had
-  not included it.
-- Complete suite on DATA after that correction: 3,578 passed, 0 failed, 2 not applicable (80 s).
+- Complete suite at `90747a89b`, the last commit that changes the mod: 3,597 registered, 3,595 passed, 0 failed, 2 not applicable (207 s on a busy PC). Not
+  applicable: a symbolic link, which Windows does not permit here, and a check that needs the output of a filtered build.
+- Loader-compatibility safety: 289 passed, 0 failed, all 138 required scenarios.
+- Mounted Combat members: 7 of 7 releases pass (0.2.22, 0.2.23, 0.2.30, 0.3.0, 0.3.1, 0.3.2, 0.3.6). They prove the binding, not the behaviour.
+- Icon catalog check: pass.
+<!-- /offline -->
 
-In the game, all on DATA, in the disposable game copy (Kingmaker 2.1.7b, Unity Mod Manager 0.31.1):
+### In the game, `bt-fix-325`, all on DATA
+
+In the disposable game copy (Kingmaker 2.1.7b, Unity Mod Manager 0.31.1):
 
 | Session | Result | Length |
 | --- | --- | --- |
@@ -99,46 +166,53 @@ In the game, all on DATA, in the disposable game copy (Kingmaker 2.1.7b, Unity M
 | `073231Z` black-tentacles-boundaries | pass, 4 launches | 576 s |
 | `081518Z` black-tentacles-mounted-held with Mounted Combat 0.3.2 | pass, 5 launches | 721 s |
 | `095337Z` summoning-publication-boundary with Races Unleashed | pass, 4 launches | 261 s |
-| `091938Z` to `093931Z` work-cost-trial, 3 each of v0.0.221 and the candidate | pass, 6 launches | 235 to 240 s each |
+| `091938Z` to `093931Z` work-cost-trial, 3 each of v0.0.221 and `bt-fix-325` | pass, 6 launches | 235 to 240 s each |
 | `094333Z` to `095106Z` tentacle-load-cost, 2 each | pass, 4 launches | 144 to 156 s each |
 
 After each of these the transaction completed, the game settings were put back and the owner files were verified.
 
-OLD LAPTOP: run 52464086353 (Bodyguard, Acadamae, Brown-Fur) is `unknown`, and no game was started. Its log says `infrastructure-failed`: the package
-build stopped at the failed test above. Uploading the evidence failed as well, because GitHub's artifact storage is full. It was not submitted again. The second
-chain (Ifrit, Sylph, Nereid, teleport casting) was not submitted.
+OLD LAPTOP: complete suite 3,577 passed, 1 failed, 2 not applicable (run 52464086353). The failed test looked for replaced source text; it now tests behaviour. The
+game part of that run is `unknown`: no game was started. The laptop was not used again.
 
-Not tested in the game: Bodyguard (T1), Acadamae casting (T7), Brown-Fur player intent and share scenarios (T8), Ifrit, Sylph and Nereid feats (T19, T20, T21),
-Favored Class settings (T22), menus by mouse, keyboard, gamepad and scaled UI (T16), map spells (T17), wasp, gesture and rim (T13, T14) and dismissing
-several giants (T15). Nobody has looked at the visual changes in the game yet.
+<!-- live -->
+### In the game, `bt-fix-326`
 
-Not covered by a domain test: the shared price in `PlanningSequence`, the projectile pool shortcut, `ModalCoversRows`, `StrikeTargetRenderer`, the
-gesture `_enabledCount`, the removed layout passes, the registry failure line and switch, and the trait "Changed" logic.
+Not run yet.
+<!-- /live -->
 
 ## Timing
 
-Measured on DATA on 2026-12-29, 04:19 to 04:53. The two packages took turns, one fresh process each, with the same harness, scene, fixed camera and 1280x720, on a quiet
-PC (2 to 10% load before each launch, 20% before the first). Six firearm users stand, walk a fixed route and shoot at one target. Values are the median and, in brackets, the lowest and
-highest window. Raw summaries are in `evidence/tabletop-performance/`.
+Measured on DATA on 2026-12-29, 04:19 to 04:53, for v0.0.221 and `bt-fix-325`. **The corrected build was not timed.** Recipes, identities and the meaning of each
+figure are in `evidence/tabletop-performance/README.md`; the 48 windows are in `windows-20261229.csv`. The two packages took turns, one fresh process each, with the
+same harness, scene, fixed camera and 1280x720. Six firearm users stand, walk a fixed route and shoot at one target: an exploratory load, not a typical party.
+Values are the median and, in brackets, the lowest and highest window.
 
-| | v0.0.221 | Candidate | Reading |
+| | v0.0.221 | `bt-fix-325` | Reading |
 | --- | --- | --- | --- |
-| Mod hooks while walking, ms per frame | 0.129 [0.123..0.132] | 0.073 [0.071..0.076] | 44% less |
-| Mod hooks in a fight, ms per frame | 0.295 [0.281..0.360] | 0.170 [0.135..0.176] | 43% less |
-| New memory, standing, bytes per frame | 21,120 [17,880..25,680] | 8,811 [7,609..11,630] | 58% less |
-| New memory, walking, bytes per frame | 17,460 [15,190..20,640] | 9,548 [6,633..10,030] | 45% less |
-| New memory, fighting, bytes per frame | 26,040 [20,370..41,450] | 13,100 [9,277..17,780] | 50% less |
-| New memory in all windows (about 350 s) | 959 MB | 449 MB | 53% less |
+| Sum of hook durations, walking, ms per frame | 0.129 [0.123..0.132] | 0.073 [0.071..0.076] | 44% less |
+| Sum of hook durations, fighting, ms per frame | 0.295 [0.281..0.360] | 0.170 [0.135..0.176] | 43% less |
 | Frame, standing, median ms | 7.52 [7.17..7.73] | 7.28 [7.07..7.80] | within the spread |
 | Frame, walking, median ms | 7.62 [7.22..8.16] | 7.52 [7.26..8.13] | within the spread |
 | Frame, fighting, median ms | 7.62 [7.54..7.68] | 7.52 [7.44..7.58] | 0.1 ms; ranges touch |
-| Collections in all windows | 9 | 7 | too few to judge |
-| Frames over 50 ms, of them at a collection | 12, 9 | 10, 6 | too few to judge |
 | Longest frame, ms | 214 | 194 | not judged |
-| Start to main menu, s (5 launches each) | 58.0 [57.7..58.3] | 56.8 [56.7..58.2] | about 1 s; ranges overlap |
+| Start to main menu, s (5 launches each) | 58.0 [57.7..58.3] | 56.8 [56.7..58.2] | ranges overlap |
+| Positive heap changes of the whole game, sum of all windows | 959 MB | 449 MB | see below |
 
-Memory is the whole game's managed growth, not only the mod's. The hook times come from separate windows in which each hook is timed, so they include that
-overhead on both sides.
+A sum of hook durations can count nested hooks twice. It is not the mod's whole processor use. All 484 hooks were watched in both builds, none was refused, and
+the timers' own cost is included.
+
+The heap figure is a sum of increases between samples, without the intervals that contain a collection. It is not an allocation counter and covers the whole
+game, so it supports no statement about the mod's share or about short-lived memory.
+
+| Slow frames, v0.0.221 to `bt-fix-325` | Measured time, s | Above 50 ms | Of these with a collection in the same sample | In the same or previous sample |
+| --- | --- | --- | --- | --- |
+| Standing | 72.0 to 72.4 | 0 to 3 | 0 to 2 | 0 to 3 |
+| Walking | 189.7 to 187.6 | 5 to 2 | 5 to 2 | 5 to 2 |
+| Fighting | 90.7 to 90.4 | 7 to 5 | 4 to 2 | 4 to 2 |
+| Total | 352.5 to 350.4 | 12 to 10 | 9 to 6 | 9 to 7 |
+
+Samples with a collection, over all frames: 9 to 7. Standing got worse in this small sample, walking and fighting better. With this few events that shows no
+direction, and overlap does not show a cause.
 
 Largest single changes, microseconds per frame: Acadamae 24.8 to 0.9, Brown-Fur share check 14.5 to 3.1, Dodge expiry 15.0 to 6.2 (all walking), firearm attack
 orders 121 to 68 (fight). An attack bonus rule fell from 4.7 to 2.7 us per call; the armor class rule did not change (26.6 and 26.8 us). One hook became slower:
@@ -146,30 +220,37 @@ orders 121 to 68 (fight). An attack bonus rule fell from 4.7 to 2.7 us per call;
 
 Black Tentacles, ms per frame (two launches each):
 
-| Fields | v0.0.221 | Candidate | Drawing alone |
+| Fields | v0.0.221 | `bt-fix-325` | `LateUpdate` alone |
 | --- | --- | --- | --- |
 | 0 | 0.010 | 0.008 | none |
 | 1 | 1.088 | 0.986 | 0.911 to 0.876 |
 | 3 | 2.700 | 2.442 | 2.404 to 2.261 |
 
-The rules part fell by about 38%, but drawing the tentacles is about 90% of the cost and fell by only 4 to 6%.
+The rules part fell by about 38%. `BlackTentaclesView.LateUpdate`, the pose and the hand-over of the mesh together, is about 90% of the cost and fell by 4 to 6%. That is
+processor time. Graphics card time was not measured.
+
+A direct call of the restraint question fell from 0.099 to 0.030 us. It does not include the movement hook of a mounted rider, so it does not show a saving there.
 
 ## Review
 
-Three independent reviews (firearms; startup, menus and assets; combat and spells) found one defect to fix: a Brown-Fur toggle stayed lit after its marker was
+Before the draft, three independent reviews (firearms; startup, menus and assets; combat and spells) found one defect to fix: a Brown-Fur toggle stayed lit after its marker was
 lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (`063126Z`).
 
 ## Risks and overlap
 
 - `BlueprintBootstrap.cs` has one new authorized entry in the icon catalog check (T11).
-- PR #327 changes `ToxicantGunChemistStack.cs` too. A trial merge of its branch showed no conflict; the merged result was not built.
-- Mounted Combat 0.3.5 and 0.3.6 are not admitted by the paired test intake, so they are untested with this candidate.
-- Single pauses of about 190 to 220 ms at a garbage collection remain in the candidate. v0.0.221 has them too.
+<!-- overlap -->
+- Other drafts, merged for trial with this branch on 2026-12-29 (`git merge-tree`, nothing taken over): #327 (`f7e7856e7`) and #328 (`5715c625a`) conflict only in
+  the "Unreleased" part of `CHANGELOG.md`. #303 (`664ef57df`) merges without a conflict. #327 also changes `ToxicantGunChemistStack.cs`; both edits fit together as text.
+<!-- /overlap -->
+- Mounted Combat 0.3.6 is admitted for tests, pinned to its official release file. 0.3.5 stays refused.
+- Pauses of about 190 to 220 ms remain. v0.0.221 has them too.
 - Owner acceptance: none yet.
 
 ## Rollback
 
 Each group of commits was tried with `git revert --no-commit` in a throwaway worktree, newest first. The reverted trees were not built or tested.
+This was done before the corrections. To take a finding back now, first take back its correction commit from the table above, newest first.
 
 - Clean: T1, T6, T8, T12, T15, T16, T17, T18, T19 with T20, T23, T2 with T4, T11 with T22.
 - Conflict only in lists of files or test cases (`.csproj`, `Program.cs`; keep the other findings' lines): T3, T9 with T10, T13, T14, T21, and T7 taken back
@@ -182,8 +263,9 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 
 ## Resume here
 
-1. Owner review of the draft PR, and a look at the visual changes (wasp, crab and brachiosaurus gestures, rim light, giants, menus).
-2. Run the two laptop chains on the current head once GitHub accepts evidence again, or run the same scenarios on DATA.
-3. If the pauses matter: play both packages for 15 minutes or more each and count collections. That separates "half the memory" from "half the pauses", which this
-   test was too short to do.
-4. If the spell's cost matters: work on `BlackTentaclesView.LateUpdate`. It is the largest cost measured here, at 2.3 ms a frame with three fields.
+<!-- resume -->
+1. Build `bt-fix-326` from the head of this branch and run the open cells of the table on DATA, when no other session uses it.
+2. Owner review of the draft PR, and a look at the visual changes (wasp, crab and brachiosaurus gestures, rim light, giants, menus).
+3. If the pauses matter: `sessions/long-walk.json` walks for 120 s after 30 s of warm-up. Run it in turns for both packages, three times each.
+4. If the spell's cost matters: work on `BlackTentaclesView.LateUpdate`, 2.3 ms a frame with three fields.
+<!-- /resume -->
