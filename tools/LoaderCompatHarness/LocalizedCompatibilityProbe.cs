@@ -32,6 +32,17 @@ namespace KmgLoaderCompatHarness
         {
             Assembly[] loaded = AppDomain.CurrentDomain.GetAssemblies();
             Assembly host = loaded.Single(value => value.GetName().Name == "ZFavoredClass"), cotw = loaded.Single(value => value.GetName().Name == "CallOfTheWild");
+            // The game and the settings these answers belong to.
+            Record["game"] = new JObject { ["version"] = Application.version, ["assembly"] = LoaderIdentity.Describe(typeof(Game).Assembly) };
+            ((JObject)Record["game"]["assembly"]).Remove("location");
+            var settings = new JObject();
+            Record["providerSettings"] = settings;
+            foreach (Assembly provider in new[] { host, cotw })
+            {
+                string path = UnityModManagerNet.UnityModManager.modEntries.Single(value => value.Assembly == provider).Path;
+                foreach (string file in System.IO.Directory.GetFiles(path, "*ettings.json"))
+                    settings[provider.GetName().Name + "/" + System.IO.Path.GetFileName(file)] = JToken.Parse(System.IO.File.ReadAllText(file));
+            }
             // Every reviewed method, read by the game's own runtime.
             Type contractType = Product("KingmakerGunslinger.Compatibility.ProviderContract");
             object contract = contractType.GetMethod("Of", Any).Invoke(null, new object[] { host, cotw });
