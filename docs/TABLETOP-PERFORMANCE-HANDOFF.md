@@ -31,7 +31,7 @@ review found nothing to change in the mod, so only the test harness has changed 
 mod and the test harness again, so no result of `bt-fix-326` counts for the present head.
 
 `bt-fix-327` contains the corrections of the second round. It was made once, from the reviewed commit `d11cb3c0e090506410e2c4a0116b7767283ff756`. No file of the mod
-has changed since. The harness has (`508f3c37e`), so its hash belongs to these runs only.
+has changed since. The harness has (`508f3c37e`, `796a56d7e`), so its hash belongs to these runs only.
 
 | | `bt-fix-326` | `bt-fix-327` |
 | --- | --- | --- |
@@ -180,6 +180,17 @@ The third review found no fault in the mod and named two follow-ups in the test 
 | Pistol check: a fault while the other creatures are quieted could leave some without their AI, and the next check could start | the way back is held before the first creature is touched, each creature is listed before anything is done to it, and each is woken on its own. A failure stops the launch. The older checks that quiet creatures get the same. In the run of `bt-fix-327` this fault did not occur: all 25 creatures were quieted, and the clean-up had no failure |
 | Long walk: the sample at the end of the measured time was refused, and with it a long frame that ran across the end | the first sample at or after the end is taken, once, and the record gives the time that was really measured. A 200 ms frame across the end and an ordinary end are tested. No long walk has run yet |
 
+**Codex review of this round** (candidate `0a608b57f`): both corrections were confirmed, nothing in the mod was questioned. Four required points about this record:
+
+| Point | Correction |
+| --- | --- |
+| The committed values showed only parts of two of the five runs | `bt-fix-327-20261229.json` now has every step, its clean-up result and the observations of all five |
+| Restoration was only asserted | `bt-fix-327-receipts-20261229.json` has the receipts. Reading them showed that "installation unchanged" was too much: see "Restoration" below |
+| Other mods were named incompletely | the same file has every mod of every run with version and full hash, the recipes and the commands |
+| Time was not cumulative and left out the checks after the block | see "Time" below |
+
+One optional point, corrected in `796a56d7e`: the long walk reads buffs and scene in the first and the last measured sample, not when the walk around them is over.
+
 ## Cases
 
 "Pass" is a result of exactly the build in the column head. Offline tests do not show native behaviour. The offline column is the present head. `bt-fix-327` has the
@@ -213,7 +224,7 @@ same mod as the present head.
 | T12 | Asset import | summon-assets 8, icon 33 pass | loads in every session | loads in every run | loads in every run | none known |
 | T13 | Wasp | wasp 8, strike-pose 5 pass, each measurement tied to its sting, other attacks ignored | not run | target part passes: let go at the end, new bones seen after 10 frames; no sting played | target part passes; no sting played | real-time and turn-based sting, two in one frame |
 | T14 | Gesture and rim | cleanup 55, rim 3 pass | not run | rim part passes: no colour passes on, also with one pooled effect | rim part passes | a look at the crab, brachiosaurus and rim light |
-| T15 | Texture lifetime | giant 8, summon-assets 8 pass | not run | pass: 40 at once, past the deadline, across an area change. Retired while paused too, but the runner then lifted the pause: work during a pause is not shown | pass, also with a pause that lasted: 33 looks, all 33 paused | a look at dismissed giants |
+| T15 | Texture lifetime | giant 8, summon-assets 8 pass | not run | pass: 40 at once, past the deadline, across an area change. Retired while paused too, but the runner then lifted the pause: work during a pause is not shown | pass, also with a pause that lasted: the game was paused at each of 33 looks; it was not read between them | a look at dismissed giants |
 | T15 | Other graphics | summon-assets 8 pass | not run | not run | not run | a look at the coats |
 <!-- /cases -->
 
@@ -222,7 +233,7 @@ same mod as the present head.
 <!-- offline -->
 ### Offline, on DATA
 
-- Complete suite at `a3a48a4cf`, the last commit that changes the tests or the harness: 3,608 registered, 3,606 passed, 0 failed, 2 not applicable (127 s). Not applicable: a
+- Complete suite at `a3a48a4cf`: 3,608 registered, 3,606 passed, 0 failed, 2 not applicable (127 s). Not applicable: a
   symbolic link, which Windows does not permit here, and a check that needs the output of a filtered build.
 - Loader-compatibility safety: 289 passed, 0 failed, all 138 required scenarios.
 - Mounted Combat members, read from a local compile of `ab9016bff` (the mod itself last changed in `3d250e7fd`): 7 of 7 releases pass (0.2.22, 0.2.23, 0.2.30, 0.3.0, 0.3.1, 0.3.2, 0.3.6). They prove the
@@ -231,8 +242,8 @@ same mod as the present head.
 - Focused validation of the second round took about 34 minutes: about 24 for its own runs (partly estimated) and 10 for the gates that each Codex review requires.
   That is about four more than the ordinary limit of 30. The last of these gates, after a change to this document only, ran the harness tests alone; the one before it,
   on the same source, ran 3,604 tests without a failure. No package was built and no game was started in it.
-- After the third review only the 15 harness tests ran on `508f3c37e` (3,610 registered; all 15 pass, and both new ones fail on the former behaviour). The complete suite has
-  not run on it; the mod is the same as in the complete run above.
+- After the third review only the harness tests ran: 15 at `508f3c37e`, 16 at `796a56d7e` (3,611 registered). All pass, and each new test fails when its correction is taken
+  out. The complete suite has not run on these two commits; the mod is the same as in the complete run above.
 <!-- /offline -->
 
 ### In the game, `bt-fix-325`, all on DATA
@@ -296,17 +307,38 @@ One block of 30 minutes, approved by the owner. Kingmaker 2.1.7b, Unity Mod Mana
 | `20261229T151651Z` firearm-followup-cartridge-switch-candidate | nine cases with another cartridge chosen late | pass | 159 s |
 | `20261229T151929Z` reporter-repairs-spellstrike-candidate | 27 trials and a full attack in turns | pass | 612 s |
 
-No failure and no unknown result. No step reported a failed clean-up. Selected values are in `evidence/tabletop-performance/bt-fix-327-20261229.json`.
+No failure and no unknown result. No step reported a failed clean-up. The values are in `evidence/tabletop-performance/bt-fix-327-20261229.json`.
 
-**Restoration.** Every run ended with its transaction completed, game settings read back and equal, 95 owner saves and the installation unchanged. Leases: `runtime-20261229T150709Z-630771db`,
-`runtime-20261229T151220Z-a30eec6e`, `runtime-20261229T151701Z-c0ddf44e`, `runtime-20261229T151938Z-cc453952`; the Acadamae run used the installed game and
-`compat-20261229T150941Z-b0e2b690698e`, restored and verified. The files of the installed mod have the same combined hash as before (`4959a442…745713`).
+**Restoration.** Receipts: `evidence/tabletop-performance/bt-fix-327-receipts-20261229.json`.
 
-Other mods, by DLL SHA-256: Mounted Combat 0.3.6 `bbf72e7097b6da15…` (MVID `43003765-1454-41ad-b25b-5bcdef6d2ec3`); in the last two rows Call of the Wild 1.14.4c-2.1
-`4ebf8e1ed3e66ffe…`, Races Unleashed 1.0.11 `6d18168cb90ffe60…`, Tweak or Treat 1.1.0 `a518324e15632aba…`.
+- The four runs in the game copy: transaction completed, no recovery needed, game settings read back and equal to their backup, 95 owner saves and 1,070 files of the
+  installation unchanged.
+- The Acadamae run used the installed game. Its transaction is restored and verified: Mods folder, sound bank and settings. It does not check the saves itself. The lists that the
+  runs before and after it took show 95 equal saves and **one changed file: `Log.txt` of Unity Mod Manager**, 183,170 bytes before and 205,877 after. That is the mod manager's log of
+  the game start. This route does not put it back, and there is no copy of the earlier one. Nothing else differs.
+- Checked once more later that day: all 1,057 files under `Mods` are as before the run.
 
-**Time.** 1,836 of 1,800 s, 36 s too long. The Spellstrike run was planned with 300 s, although `docs/REPORTER-REPAIRS-HANDOFF.md` records 613 and 639 s for it; with the right
-figure it would not have been started. It was not cut off, so that it could restore everything. Ifrit, advanced Ifrit, Sylph and Nereid did not fit and were not started.
+**Identities.** The same file lists, for every run, each mod that was staged and that the game loaded, with version and full hash, the recipe and the command. Mounted Combat 0.3.6 in
+the mounted run; Call of the Wild 1.14.4c-2.1 in the Acadamae run; Call of the Wild, Races Unleashed 1.0.11, Tweak or Treat 1.1.0 and Favored Class 1.3.1 in the last two, and Weapon
+Focus Plus 1.1.0 in the cartridge run.
+
+**Time.** The clock ran from the start of the build. Every part includes its restoration.
+
+| After | Seconds | Cumulative | Left of 1,800 |
+| --- | --- | --- | --- |
+| build | 452 | 452 | 1,348 |
+| harness | 17 | 469 | 1,331 |
+| ownership-checks | 165 | 635 | 1,165 |
+| Acadamae Graduate | 151 | 786 | 1,014 |
+| mounted-guard | 279 | 1,065 | 735 |
+| cartridge-switch | 159 | 1,224 | 576 |
+| Spellstrike | 612 | 1,836 | 36 over |
+
+**The Spellstrike run should not have been started.** 576 s were left; it was planned with 300 s, although `docs/REPORTER-REPAIRS-HANDOFF.md` records 613 to 639 s for it. It was not cut
+off, so that it could restore everything. Of the 36 s, about 7 were that restoration and 29 still the check. Ifrit, advanced Ifrit, Sylph and Nereid were not started.
+
+Checks after the block, for the harness corrections and the required gates: 28 + 3.6 + 3.3 + 25 s. **In all about 1,896 s, some 96 s over the limit**; each further gate for a Codex
+review adds 3 to 4 s. No game was started and no package built in that time.
 
 ## Timing
 
@@ -383,7 +415,7 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
 Each group of commits was tried with `git revert --no-commit` in a throwaway worktree, newest first. The reverted trees were not built or tested.
 This was done before the corrections. To take a finding back now, first take back its correction commits.
 
-Third round: `508f3c37e` (harness and tests only, comes off alone).
+Third round, newest first: `796a56d7e`, `508f3c37e` (harness and tests only).
 
 Second round, newest first: `a3a48a4cf` (harness and tests only, comes off alone), `ab9016bff`, `2c4973c23`, `2f611d74a`, `3d250e7fd` and `006789945` (these five only together: a slip while committing put
 the renaming of the row files into the last one, their new content into the fourth and their tests into the third), `b65f6363a`, `d532a5d1c` (harness), `751233487` (session), `e920f8556` (harness), `957c6c782`, `80c81ed26`, `7caf29d57`, `ddf2ee0c5`, `bf1f58479`. They come off in

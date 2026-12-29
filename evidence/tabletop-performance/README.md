@@ -19,7 +19,8 @@ Harness DLL in all ten launches: SHA-256 `ce8f815b525c4518206644dd83b661c5623790
 - `matched-timing.txt`: median [lowest..highest] per figure, v0.0.221 first. `managedBytesPerFrame` is the heap change described below.
 - `frames-summary.csv`: the first summary. It counts a collection only in the same sample as the slow frame, which missed one (see below).
 
-- `bt-fix-327-20261229.json`: not timing. Shots, action costs, the pause and the held rider on `bt-fix-327`, unchanged values.
+- `bt-fix-327-20261229.json`: not timing. The five runs of `bt-fix-327`: every step, its clean-up result and what was observed, unchanged values.
+- `bt-fix-327-receipts-20261229.json`: the restoration receipts of these runs, the mods that each one loaded, the commands, and the time ledger.
 - `pistols-20261229T114405Z.json`: not timing. The recorded shots of each hand on `bt-fix-326`, an unchanged extract.
 
 ## Recipes

@@ -1,24 +1,90 @@
 {
- "what": "Unchanged values from the runs of bt-fix-327 on DATA, 2026-12-29. Rounds are first and second pistol. booked is the highest cooldown seen in any frame, in seconds. horseFarthest is in metres.",
+ "what": "Unchanged values from the five runs of bt-fix-327 on DATA, 2026-12-29. Each run names the SHA-256 of the private record it was read from. Rounds are first and second pistol. booked is the highest cooldown seen in any sampled frame, in seconds. Distances are in metres. Grips are rider / horse. A pause was read once per look, not between looks.",
  "build": {
+  "package": "bt-fix-327",
   "commit": "d11cb3c0e090506410e2c4a0116b7767283ff756",
+  "packageSha256": "f51b17d1855be409f2b00d05f1cc1fc53ae1f4622181882ac6d77e96617de40a",
   "dllSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49",
+  "dllMvid": "3b51594a-23b4-4adb-95ac-fb68ec78779e",
   "harnessSha256": "ab736eee8e3ecdadbbe8bfd2958e6bb516ad594d19e158a79a57d31fceac0e63"
  },
  "ownershipChecks": {
   "session": "20261229T150655Z",
   "sourceSha256": "dbc011a642364e0bae41e8ef6d177693b574bdc9828f930ae3979be602678a2b",
+  "status": "passed",
+  "failure": null,
+  "startedUtc": "2026-12-29T15:07:26.3118714Z",
+  "finishedUtc": "2026-12-29T15:09:34.1604935Z",
+  "steps": [
+   {
+    "step": "kmgDeedLifecycle[firearm-identity](firearmIdentity)",
+    "status": "Done",
+    "failure": null,
+    "isolationRestored": true
+   },
+   {
+    "step": "kmgDeedLifecycle[tentacle-pass-within-damage](blackTentaclesCombat)",
+    "status": "Done",
+    "failure": null,
+    "isolationRestored": true
+   },
+   {
+    "step": "kmgDeedLifecycle[tentacle-hand-edits](blackTentaclesCombat)",
+    "status": "Done",
+    "failure": null,
+    "isolationRestored": true
+   },
+   {
+    "step": "kmgDeedLifecycle[visual-ownership](visualOwnership)",
+    "status": "Done",
+    "failure": null,
+    "isolationRestored": true
+   }
+  ],
+  "clean-up": [
+   {
+    "step": "firearm-identity",
+    "findings": [],
+    "endedBecause": "",
+    "cleanupSteps": 17,
+    "cleanupFailures": [],
+    "passed": true,
+    "isolationRestored": true
+   },
+   {
+    "step": "tentacle-pass-within-damage",
+    "findings": [],
+    "endedBecause": "",
+    "cleanupSteps": 13,
+    "cleanupFailures": [],
+    "passed": true,
+    "isolationRestored": true
+   },
+   {
+    "step": "tentacle-hand-edits",
+    "findings": [],
+    "endedBecause": "",
+    "cleanupSteps": 15,
+    "cleanupFailures": [],
+    "passed": true,
+    "isolationRestored": true
+   },
+   {
+    "step": "visual-ownership",
+    "findings": [],
+    "endedBecause": "",
+    "cleanupSteps": 10,
+    "cleanupFailures": [],
+    "passed": true,
+    "isolationRestored": true
+   }
+  ],
+  "creaturesQuietedByThePistolStep": 25,
   "attacks": [
    {
     "case": "both",
-    "before": [
-     1,
-     1
-    ],
-    "after": [
-     0,
-     0
-    ],
+    "before": [1, 1],
+    "after": [0, 0],
     "shotsByFirst": 1,
     "shotsBySecond": 1,
     "swordStrikes": 0,
@@ -30,14 +96,8 @@
    },
    {
     "case": "first only",
-    "before": [
-     1,
-     0
-    ],
-    "after": [
-     0,
-     0
-    ],
+    "before": [1, 0],
+    "after": [0, 0],
     "shotsByFirst": 1,
     "shotsBySecond": 0,
     "swordStrikes": 0,
@@ -48,14 +108,8 @@
    },
    {
     "case": "second only",
-    "before": [
-     0,
-     1
-    ],
-    "after": [
-     0,
-     0
-    ],
+    "before": [0, 1],
+    "after": [0, 0],
     "shotsByFirst": 0,
     "shotsBySecond": 1,
     "swordStrikes": 0,
@@ -66,14 +120,8 @@
    },
    {
     "case": "both, with a sword strike inside the first shot",
-    "before": [
-     1,
-     1
-    ],
-    "after": [
-     0,
-     0
-    ],
+    "before": [1, 1],
+    "after": [0, 0],
     "shotsByFirst": 1,
     "shotsBySecond": 1,
     "swordStrikes": 1,
@@ -85,6 +133,7 @@
     ]
    }
   ],
+  "attackEvents": 17,
   "nestedPass": {
    "innerPasses": 1,
    "checksInside": 3,
@@ -92,10 +141,7 @@
     true,
     true
    ],
-   "damaged": [
-    6,
-    5
-   ]
+   "damaged": [6, 5]
   },
   "nestedChecks": 4,
   "handEdits": {
@@ -196,88 +242,2046 @@
     "heldToTheEnd": true
    }
   },
-  "pause": {
+  "textures": {
+   "shader": "Standard",
+   "property": "_DetailAlbedoMap",
+   "materials": 3913,
+   "sweepMs": {
+    "median": 1.064,
+    "max": 3.508
+   },
+   "running fortyGoneAfterMs": 23.0,
+   "running looks": 34,
+   "running looksWhilePaused": 0,
+   "running outcome": "outstanding=0;sweeps=42;retired-unbound=41;left-bound-after-deadline=0",
    "paused fortyGoneAfterMs": 11.0,
    "paused looks": 33,
    "paused looksWhilePaused": 33,
-   "paused outcome": "outstanding=0;sweeps=78;retired-unbound=82;left-bound-after-deadline=0"
+   "paused outcome": "outstanding=0;sweeps=78;retired-unbound=82;left-bound-after-deadline=0",
+   "holderScene": "DontDestroyOnLoad",
+   "afterDeadline": "outstanding=0;sweeps=147;retired-unbound=82;left-bound-after-deadline=1"
+  },
+  "strikeTargets": {
+   "framesUntilNewBonesCount": 10
+  },
+  "rim": {
+   "pooledEffect": [
+    "recoloured",
+    "its own",
+    "recoloured",
+    "its own"
+   ],
+   "creature": "KMG_Summoning_Unit_DustMephit",
+   "order": [
+    "recoloured",
+    "left alone",
+    "recoloured",
+    "left alone"
+   ]
   }
+ },
+ "acadamaeGraduate": {
+  "sourceSha256": "6fc90fce15bf4181f4e93d96f3284ef765258ee5a85410cd6259aa72d441eedf",
+  "runId": "20261229T1510285409832Z-f95900471d12449ab2733d2099bee401",
+  "scenario": "disposable-acadamae-graduate",
+  "status": "PASS",
+  "loadedModVersion": "0.0.221",
+  "gitCommit": "d11cb3c0e090506410e2c4a0116b7767283ff756",
+  "gameVersion": "2.1.7b",
+  "startUtc": "2026-12-29T15:10:37.8809443Z",
+  "endUtc": "2026-12-29T15:12:01.9395635Z",
+  "warnings": [],
+  "exceptionSummary": "",
+  "assertions": [
+   {
+    "name": "acadamae-prepared-summoning",
+    "expected": "real prepared arcane Conjuration (Summoning) spell",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-prerequisite-presentation",
+    "expected": "one native prerequisite presentation and no duplicate description copy",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-mode-grant-default-off",
+    "expected": "feat grants exact native mode, initially off",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-mode-off-native-cast",
+    "expected": "mode OFF remains Full-Round and causes no save or fatigue",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-off-on-off-player-command",
+    "expected": "a new player command created immediately after turning the mode OFF is Full-Round and unarmed",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-action-parity",
+    "expected": "Full-Round becomes Standard in UI/runtime",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-save-success",
+    "expected": "one Fortitude save succeeds; no fatigue",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-combat-log-feedback",
+    "expected": "one concise native combat-log attempt per terminal Acadamae resolution",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-native-command-failure",
+    "expected": "real UnitUseAbility.OnAction spends one slot, fails one Fortitude save, and applies permanent fatigue",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-success-while-fatigued",
+    "expected": "successful save while Fatigued causes no escalation",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-second-failure-exhausts",
+    "expected": "second failed save while Fatigued produces one permanent Exhausted fact",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-exhausted-repeat-stable",
+    "expected": "another failed save while Exhausted neither duplicates nor downgrades",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-save-failure",
+    "expected": "next Fortitude save fails; Fatigued applies",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-cancellation",
+    "expected": "cancelled marker causes no save or fatigue",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-command-snapshot",
+    "expected": "ON-built command retains risk; OFF-built command is not retroactive",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-fatigue-lifetime",
+    "expected": "independent indefinite canonical fatigue survives spell-context cleanup",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-fatigue-rest-removal",
+    "expected": "canonical fatigue is removed by native rest",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-mode-view-lifecycle",
+    "expected": "attached-view marker activation is persistent and no-FX safe",
+    "status": "PASS"
+   },
+   {
+    "name": "acadamae-cord-integration",
+    "expected": "failed save becomes one d6 Cord damage and no fatigue",
+    "status": "PASS"
+   },
+   {
+    "name": "request-local-cleanup",
+    "expected": "spellbook, conditions, belt, damage, unit cleaned",
+    "status": "PASS"
+   }
+  ],
+  "observedOnceForAll": [
+   "spell=SummonMonsterISingle:8fd74eddd9b6c224693d9ab241f25e84",
+   "level=1",
+   "prepared=True",
+   "prerequisitePresentation=True",
+   "modeGranted=True",
+   "modeOff=True",
+   "offCount=0",
+   "offAfterOn=True",
+   "markerLingeringAfterOff=True",
+   "offAfterOnCommand=True",
+   "offAfterOnSlotSpent=True",
+   "offAfterOnEligibility=constructor=three-argument-authoritative",
+   "command=Standard",
+   "commandId=0",
+   "caster=-unit name not set-",
+   "featRank=1",
+   "mode=False",
+   "modeState=off-marker-lingering",
+   "marker=True",
+   "spell=KMG_Summoning_Ability_SM_Tier1_Dog_One:d59150382b2c426aa3111d4a6b53acb0",
+   "isSpell=True",
+   "school=Conjuration",
+   "descriptor=512(Summoning)",
+   "level=1",
+   "spellbook=WizardSpellbook:5a38c9ac8607890409fcb8f6342da6f4",
+   "arcane=True",
+   "spontaneous=False",
+   "prepared=True",
+   "canSpend=False",
+   "slot=-1202494464",
+   "slotAvailable=True",
+   "slotSpell=SummonMonsterISingle:8fd74eddd9b6c224693d9ab241f25e84",
+   "paramSpellSlot=exact",
+   "convertedFrom=KMG_Summoning_Ability_SM_Tier1_Dog_One:d59150382b2c426aa3111d4a6b53acb0@-1699381248->SummonMonsterISingle:8fd74eddd9b6c224693d9ab241f25e84@597683200",
+   "preRequireFullRound=True",
+   "actionType=Standard",
+   "runtimeActionType=Standard",
+   "status=mode-disabled",
+   "eligible=False",
+   "canonicalSpell=SummonMonsterISingle:8fd74eddd9b6c224693d9ab241f25e84",
+   "canonicalLevel=1",
+   "slotResolution=converted-chain-param",
+   "presentation=True",
+   "successCount=1",
+   "failureCount=8",
+   "successNatural=20",
+   "successModifier=100",
+   "successTotal=120",
+   "successResolutionCount=1",
+   "finalResolutionAttempts=8",
+   "nativeCombatLog=0->1->1",
+   "nativeFailure=True",
+   "nativeFailureNatural=1",
+   "nativeFailureModifier=-100",
+   "nativeFailureTotal=-99",
+   "nativeFailureDisposition=fatigued-permanent",
+   "successWhileFatigued=True:3",
+   "secondFailureEscalated=True:4",
+   "exhaustedRepeatStable=True:5",
+   "cancellationCount=6",
+   "cordCount=7",
+   "dc=16",
+   "cordHpBefore=31",
+   "cordRoll=5",
+   "cordApplied=5",
+   "cordDamage=5",
+   "cordBuffCalls=1",
+   "cordExactMatches=1",
+   "cordBuffRetained=False",
+   "snapshot=True",
+   "fatigueIndependent=True",
+   "fatigueEndField=True",
+   "fatigueEndNull=True",
+   "fatigueEndValue=<null>",
+   "fatigueContext=True",
+   "fatigueParentAbsent=True",
+   "fatigueContextDistinct=True",
+   "fatigueRemoveOnRest=True",
+   "fatiguePermanent=True",
+   "survivedContextCleanup=True",
+   "restRemoved=True",
+   "modeViewLifecycle=True",
+   "realSuccessCommand=True",
+   "realSuccessSlotSpent=True",
+   "realFailureCommand=True",
+   "realFailureSlotSpent=True",
+   "eligibilityTrace=constructor=three-argument-authoritative",
+   "command=Standard",
+   "commandId=0",
+   "caster=-unit name not set-",
+   "featRank=1",
+   "mode=True",
+   "modeState=on",
+   "marker=True",
+   "spell=KMG_Summoning_Ability_SM_Tier1_Dog_One:d59150382b2c426aa3111d4a6b53acb0",
+   "isSpell=True",
+   "school=Conjuration",
+   "descriptor=512(Summoning)",
+   "level=1",
+   "spellbook=WizardSpellbook:5a38c9ac8607890409fcb8f6342da6f4",
+   "arcane=True",
+   "spontaneous=False",
+   "prepared=True",
+   "canSpend=False",
+   "slot=-1202494464",
+   "slotAvailable=True",
+   "slotSpell=SummonMonsterISingle:8fd74eddd9b6c224693d9ab241f25e84",
+   "paramSpellSlot=exact",
+   "convertedFrom=KMG_Summoning_Ability_SM_Tier1_Dog_One:d59150382b2c426aa3111d4a6b53acb0@-51373312->SummonMonsterISingle:8fd74eddd9b6c224693d9ab241f25e84@772630656",
+   "preRequireFullRound=True",
+   "actionType=Standard",
+   "runtimeActionType=Standard",
+   "status=full-round-to-standard",
+   "eligible=True",
+   "canonicalSpell=SummonMonsterISingle:8fd74eddd9b6c224693d9ab241f25e84",
+   "canonicalLevel=1",
+   "slotResolution=memorized-blueprint-identity",
+   "cleaned=True"
+  ]
  },
  "mountedGuard": {
   "session": "20261229T151211Z",
   "provider": "Mounted Combat 0.3.6",
-  "providerDllSha256": "bbf72e7097b6da15efea35a93fadd01b9cc74eba443a4d94f297d8c9dc403148",
   "turns": {
    "sourceSha256": "47cea8c24c8a7bbe4643ad015a5c5a8fb5a4ff6ec612caf7cb6eb3c0c1931a35",
+   "status": "passed",
+   "failure": null,
+   "startedUtc": "2026-12-29T15:12:33.0327026Z",
+   "finishedUtc": "2026-12-29T15:15:00.6956793Z",
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[black-tentacles-mounted-held](blackTentaclesCombat)",
+     "status": "Done",
+     "failure": null,
+     "isolationRestored": true
+    }
+   ],
+   "clean-up": [
+    {
+     "step": "black-tentacles-mounted-held",
+     "findings": [],
+     "endedBecause": "",
+     "cleanupSteps": 13,
+     "cleanupFailures": [],
+     "passed": true,
+     "isolationRestored": true
+    }
+   ],
    "holds": [
     {
-     "scene": "heldHelper",
+     "scene": [
+      "before heldHelper",
+      "heldHelper"
+     ],
+     "grips": [
+      "0c98be41-4a99-47d7-b170-3f4f70db5f14#1 / none"
+     ],
+     "turns": true,
+     "firstFrame": 7122,
+     "from": 43255.172,
+     "generation": 2,
+     "walkWhenCaught": 0,
+     "lastHeldFrame": 7167,
+     "to": 43255.172,
      "horseFarthest": 0.0,
-     "moveUsed": 0.0
+     "riderFarthest": 0.0,
+     "riderOffItsSeat": 0.0,
+     "attached": true,
+     "MoveUsed": 0.0,
+     "TimeMoved": 0.0,
+     "TimeStepped": 0.0,
+     "TimeForced": 0.0,
+     "moveCostOfAttacks": 0.0,
+     "moveCostOfHorseAttacks": 0.0,
+     "moveWrittenByEndTurn": 0.0,
+     "walks": [],
+     "movePaid": 0.0,
+     "closed": "released"
     },
     {
-     "scene": "heldClick",
+     "scene": [
+      "before heldClick",
+      "heldClick"
+     ],
+     "grips": [
+      "3dacf24d-79f8-488c-a9fb-960e98054cde#1 / none"
+     ],
+     "turns": true,
+     "firstFrame": 8008,
+     "from": 43261.172,
+     "generation": 2,
+     "walkWhenCaught": 0,
+     "lastHeldFrame": 8053,
+     "to": 43261.172,
      "horseFarthest": 0.0,
-     "moveUsed": 0.0
+     "riderFarthest": 0.0,
+     "riderOffItsSeat": 0.0,
+     "attached": true,
+     "MoveUsed": 0.0,
+     "TimeMoved": 0.0,
+     "TimeStepped": 0.0,
+     "TimeForced": 0.0,
+     "moveCostOfAttacks": 0.0,
+     "moveCostOfHorseAttacks": 0.0,
+     "moveWrittenByEndTurn": 0.0,
+     "walks": [],
+     "movePaid": 0.0,
+     "closed": "released"
     },
     {
-     "scene": "heldEdge",
+     "scene": [
+      "before heldEdge",
+      "heldEdge"
+     ],
+     "grips": [
+      "e4f983b3-85ff-4f5b-b173-05d7e665fccb#1 / none"
+     ],
+     "turns": true,
+     "firstFrame": 8600,
+     "from": 43267.172,
+     "generation": 2,
+     "walkWhenCaught": 0,
+     "lastHeldFrame": 8645,
+     "to": 43267.172,
      "horseFarthest": 0.0,
-     "moveUsed": 0.0
+     "riderFarthest": 0.0,
+     "riderOffItsSeat": 0.0,
+     "attached": true,
+     "MoveUsed": 0.0,
+     "TimeMoved": 0.0,
+     "TimeStepped": 0.0,
+     "TimeForced": 0.0,
+     "moveCostOfAttacks": 0.0,
+     "moveCostOfHorseAttacks": 0.0,
+     "moveWrittenByEndTurn": 0.0,
+     "walks": [],
+     "movePaid": 0.0,
+     "closed": "released"
     },
     {
-     "scene": "heldMountSelected",
+     "scene": [
+      "before heldMountSelected",
+      "heldMountSelected"
+     ],
+     "grips": [
+      "60c8b070-f3cb-4b1a-aa47-1dd2972edd4d#1 / none"
+     ],
+     "turns": true,
+     "firstFrame": 9245,
+     "from": 43273.172,
+     "generation": 2,
+     "walkWhenCaught": 0,
+     "lastHeldFrame": 9290,
+     "to": 43273.172,
      "horseFarthest": 0.0,
-     "moveUsed": 0.0
+     "riderFarthest": 0.0,
+     "riderOffItsSeat": 0.0,
+     "attached": true,
+     "MoveUsed": 0.0,
+     "TimeMoved": 0.0,
+     "TimeStepped": 0.0,
+     "TimeForced": 0.0,
+     "moveCostOfAttacks": 0.0,
+     "moveCostOfHorseAttacks": 0.0,
+     "moveWrittenByEndTurn": 0.0,
+     "walks": [],
+     "movePaid": 0.0,
+     "closed": "released"
     },
     {
-     "scene": "heldStep",
+     "scene": [
+      "before heldStep",
+      "heldStep"
+     ],
+     "grips": [
+      "e226e73e-0d2b-456b-8266-014916615bf8#1 / none"
+     ],
+     "turns": true,
+     "firstFrame": 9954,
+     "from": 43279.172,
+     "generation": 2,
+     "walkWhenCaught": 0,
+     "lastHeldFrame": 9999,
+     "to": 43279.172,
      "horseFarthest": 0.0,
-     "moveUsed": 0.0
+     "riderFarthest": 0.0,
+     "riderOffItsSeat": 0.0,
+     "attached": true,
+     "MoveUsed": 0.0,
+     "TimeMoved": 0.0,
+     "TimeStepped": 0.0,
+     "TimeForced": 0.0,
+     "moveCostOfAttacks": 0.0,
+     "moveCostOfHorseAttacks": 0.0,
+     "moveWrittenByEndTurn": 0.0,
+     "walks": [],
+     "movePaid": 0.0,
+     "closed": "the scene ended"
     }
-   ]
+   ],
+   "pair": {
+    "admitted": true,
+    "size": "Medium",
+    "horseBlueprint": "4016c7db400ab721ff125aef9e65e202",
+    "errors": []
+   },
+   "freeControls": {
+    "freeBeforeSpell": {
+     "requested": 2.00000024,
+     "travelled": 2.00000381,
+     "result": "Success",
+     "attached": true,
+     "faults": []
+    },
+    "freeInField": {
+     "requested": 2.00000024,
+     "travelled": 2.00000381,
+     "result": "Success",
+     "attached": true,
+     "faults": []
+    },
+    "freeStep": {
+     "requested": 1.20000076,
+     "travelled": 1.20000279,
+     "result": "Success",
+     "attached": true,
+     "faults": []
+    }
+   },
+   "refusedOrders": {
+    "heldHelper": {
+     "grips": [
+      "0c98be41-4a99-47d7-b170-3f4f70db5f14#1",
+      "none"
+     ],
+     "canMove": false,
+     "horseCanMove": false,
+     "rejections": [
+      "WrongActionState"
+     ],
+     "horseFarthest": 0.0,
+     "riderFarthest": 0.0
+    },
+    "heldClick": {
+     "grips": [
+      "3dacf24d-79f8-488c-a9fb-960e98054cde#1",
+      "none"
+     ],
+     "canMove": false,
+     "horseCanMove": false,
+     "rejections": [
+      "WrongActionState"
+     ],
+     "horseFarthest": 0.0,
+     "riderFarthest": 0.0
+    },
+    "heldEdge": {
+     "grips": [
+      "e4f983b3-85ff-4f5b-b173-05d7e665fccb#1",
+      "none"
+     ],
+     "canMove": false,
+     "horseCanMove": false,
+     "rejections": [
+      "WrongActionState"
+     ],
+     "horseFarthest": 0.0,
+     "riderFarthest": 0.0
+    },
+    "heldMountSelected": {
+     "grips": [
+      "60c8b070-f3cb-4b1a-aa47-1dd2972edd4d#1",
+      "none"
+     ],
+     "canMove": false,
+     "horseCanMove": false,
+     "rejections": [
+      "WrongActionState"
+     ],
+     "horseFarthest": 0.0,
+     "riderFarthest": 0.0
+    },
+    "heldStep": {
+     "grips": [
+      "e226e73e-0d2b-456b-8266-014916615bf8#1",
+      "none"
+     ],
+     "canMove": false,
+     "horseCanMove": false,
+     "rejections": [
+      "WrongActionState"
+     ],
+     "horseFarthest": 0.0,
+     "riderFarthest": 0.0
+    }
+   }
   },
   "realTime": {
    "sourceSha256": "400bddcd539e1cda1eb2217b811b73f10569b6bb2a19f737cf4bcf0242251a74",
-   "holds": [
+   "status": "passed",
+   "failure": null,
+   "startedUtc": "2026-12-29T15:15:16.1744485Z",
+   "finishedUtc": "2026-12-29T15:16:44.0874987Z",
+   "steps": [
     {
-     "scene": "realUnderWay",
-     "horseFarthest": 0.0,
-     "moveUsed": 0.0
-    },
-    {
-     "scene": "realFresh",
-     "horseFarthest": 0.0,
-     "moveUsed": 0.0
-    },
-    {
-     "scene": "realSpellEnds",
-     "horseFarthest": 0.0,
-     "moveUsed": 0.0
-    },
-    {
-     "scene": "realSpellEnds",
-     "horseFarthest": 0.0,
-     "moveUsed": 0.0
+     "step": "kmgDeedLifecycle[black-tentacles-mounted-held-real](blackTentaclesCombat)",
+     "status": "Done",
+     "failure": null,
+     "isolationRestored": true
     }
    ],
-   "after": {
+   "clean-up": [
+    {
+     "step": "black-tentacles-mounted-held-real",
+     "findings": [],
+     "endedBecause": "",
+     "cleanupSteps": 13,
+     "cleanupFailures": [],
+     "passed": true,
+     "isolationRestored": true
+    }
+   ],
+   "holds": [
+    {
+     "scene": [
+      "realUnderWay"
+     ],
+     "grips": [
+      "4a58951f-ea57-4327-a550-d6fecc3074a7#1 / none"
+     ],
+     "turns": false,
+     "firstFrame": 4306,
+     "from": 43232.721,
+     "generation": 3,
+     "walkWhenCaught": 638789120,
+     "lastHeldFrame": 4735,
+     "to": 43236.268,
+     "horseFarthest": 0.0,
+     "riderFarthest": 0.114777818,
+     "riderOffItsSeat": 0.114777796,
+     "attached": true,
+     "MoveUsed": 0.0,
+     "TimeMoved": 0.0,
+     "TimeStepped": 0.0,
+     "TimeForced": 0.0,
+     "moveCostOfAttacks": 0.0,
+     "moveCostOfHorseAttacks": 0.0,
+     "moveWrittenByEndTurn": 0.0,
+     "walks": [638789120],
+     "movePaid": 0.0,
+     "closed": "released"
+    },
+    {
+     "scene": [
+      "realFresh"
+     ],
+     "grips": [
+      "23b5b548-af43-4e13-b1d9-8fd286ef1922#1 / none"
+     ],
+     "turns": false,
+     "firstFrame": 5014,
+     "from": 43238.737,
+     "generation": 3,
+     "walkWhenCaught": 0,
+     "lastHeldFrame": 5384,
+     "to": 43242.261999999995,
+     "horseFarthest": 0.0,
+     "riderFarthest": 0.0,
+     "riderOffItsSeat": 0.0,
+     "attached": true,
+     "MoveUsed": 0.0,
+     "TimeMoved": 0.0,
+     "TimeStepped": 0.0,
+     "TimeForced": 0.0,
+     "moveCostOfAttacks": 0.0,
+     "moveCostOfHorseAttacks": 0.0,
+     "moveWrittenByEndTurn": 0.0,
+     "walks": [-1281547776],
+     "movePaid": 0.0,
+     "closed": "released"
+    },
+    {
+     "scene": [
+      "realSpellEnds"
+     ],
+     "grips": [
+      "bcf00b8d-c585-42f6-8895-8a5585f37efe#1 / none"
+     ],
+     "turns": false,
+     "firstFrame": 5673,
+     "from": 43244.886,
+     "generation": 3,
+     "walkWhenCaught": 0,
+     "lastHeldFrame": 5879,
+     "to": 43246.926,
+     "horseFarthest": 0.0,
+     "riderFarthest": 0.0,
+     "riderOffItsSeat": 0.0,
+     "attached": true,
+     "MoveUsed": 0.0,
+     "TimeMoved": 0.0,
+     "TimeStepped": 0.0,
+     "TimeForced": 0.0,
+     "moveCostOfAttacks": 0.0,
+     "moveCostOfHorseAttacks": 0.0,
+     "moveWrittenByEndTurn": 0.0,
+     "walks": [732942848],
+     "movePaid": 0.0,
+     "closed": "released"
+    },
+    {
+     "scene": [
+      "realSpellEnds"
+     ],
+     "grips": [
+      "ddcd21eb-53f8-40fe-9d76-e67de72b8b37#1 / none"
+     ],
+     "turns": false,
+     "firstFrame": 6047,
+     "from": 43248.458,
+     "generation": 3,
+     "walkWhenCaught": 0,
+     "lastHeldFrame": 6049,
+     "to": 43248.492,
+     "horseFarthest": 0.0,
+     "riderFarthest": 0.0,
+     "riderOffItsSeat": 0.0,
+     "attached": true,
+     "MoveUsed": 0.0,
+     "TimeMoved": 0.0,
+     "TimeStepped": 0.0,
+     "TimeForced": 0.0,
+     "moveCostOfAttacks": 0.0,
+     "moveCostOfHorseAttacks": 0.0,
+     "moveWrittenByEndTurn": 0.0,
+     "walks": [],
+     "movePaid": 0.0,
+     "closed": "dismounted by the scene"
+    }
+   ],
+   "pair": {
+    "admitted": true,
+    "size": "Medium",
+    "horseBlueprint": "4016c7db400ab721ff125aef9e65e202",
+    "errors": []
+   },
+   "freeControl": {
+    "requested": 3.00000024,
+    "travelled": 2.95643115,
+    "result": "Success",
+    "attached": true,
+    "faults": []
+   },
+   "orders": {
     "realUnderWay": {
+     "ordered": true,
      "sameOrder": true,
+     "released": true,
+     "farthestWhileHeld": 0.0,
      "orderAfterRelease": "the same",
-     "result": "Success"
+     "result": "Success",
+     "left": 0.0548493937,
+     "horseEscapes": 0
     },
     "realFresh": {
+     "ordered": true,
      "sameOrder": true,
+     "released": true,
+     "farthestWhileHeld": 0.0,
      "orderAfterRelease": "the same",
-     "result": "Success"
+     "result": "Success",
+     "left": 0.0470575131,
+     "horseEscapes": 0
     },
     "realSpellEnds": {
+     "ordered": true,
      "sameOrder": true,
+     "released": true,
+     "farthestWhileHeld": 0.0,
      "orderAfterRelease": "the same",
-     "result": "Success"
+     "result": "Success",
+     "left": 0.0473798662,
+     "horseEscapes": 0
     }
+   },
+   "dismounted": {
+    "heldAfterDismount": true,
+    "horseHeld": false,
+    "held": true,
+    "movesAlone": true,
+    "horse": 1.51421893,
+    "rider": 0.0
    }
+  }
+ },
+ "cartridgeSwitch": {
+  "session": "20261229T151651Z",
+  "sourceSha256": "08389e5d436706a83378c0535f52513e4c58549991f2789cdd614eb12bcf40c8",
+  "status": "passed",
+  "failure": null,
+  "startedUtc": "2026-12-29T15:17:14.8516444Z",
+  "finishedUtc": "2026-12-29T15:19:21.9040090Z",
+  "steps": [
+   {
+    "step": "expectMods(KingmakerGunslinger,CallOfTheWild,RacesUnleashed,TweakOrTreat,ZFavoredClass,WeaponFocusPlus,KmgLoaderCompatHarness)",
+    "status": "Done",
+    "failure": null,
+    "isolationRestored": true
+   },
+   {
+    "step": "kmgDeedLifecycle[followUpSnapShot-supply](followUpSnapShot)",
+    "status": "Done",
+    "failure": null,
+    "isolationRestored": true
+   }
+  ],
+  "clean-up": [
+   {
+    "step": "followUpSnapShot-supply",
+    "findings": [],
+    "endedBecause": "",
+    "cleanupSteps": 13,
+    "cleanupFailures": [],
+    "passed": true,
+    "isolationRestored": true
+   }
+  ],
+  "cases": {
+   "flare-ordered": {
+    "choices": {
+     "first": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": false
+     },
+     "flare": {
+      "chosen": "Flare",
+      "free": true,
+      "lightning": false,
+      "holsters": false
+     },
+     "again": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": false
+     }
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 0,
+    "reloads": 0,
+    "cartridges": {
+     "before": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     },
+     "after": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     }
+    },
+    "rounds": {
+     "before": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     },
+     "after": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     }
+    },
+    "flares": {
+     "before": 20,
+     "after": 20
+    },
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 0
+   },
+   "flare-pair-ordered": {
+    "choices": {
+     "first": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": true
+     },
+     "flare": {
+      "chosen": "Flare",
+      "free": true,
+      "lightning": false,
+      "holsters": true
+     },
+     "again": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": true
+     }
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 0,
+    "reloads": 0,
+    "cartridges": {
+     "before": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     },
+     "after": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     }
+    },
+    "rounds": {
+     "before": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     },
+     "after": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     }
+    },
+    "flares": {
+     "before": 20,
+     "after": 20
+    },
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 0
+   },
+   "flare-pair-answer": {
+    "choices": {
+     "first": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": true
+     },
+     "flare": {
+      "chosen": "Flare",
+      "free": true,
+      "lightning": false,
+      "holsters": true
+     },
+     "again": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": true
+     }
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 1,
+    "reloads": 0,
+    "cartridges": {
+     "before": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     },
+     "after": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     }
+    },
+    "rounds": {
+     "before": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     },
+     "after": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     }
+    },
+    "flares": {
+     "before": 20,
+     "after": 20
+    },
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 1
+   },
+   "paper-kept-pair": {
+    "choices": {
+     "first": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": true
+     },
+     "flare": {
+      "chosen": "Flare",
+      "free": true,
+      "lightning": false,
+      "holsters": true
+     },
+     "again": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": true
+     }
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 2,
+    "reloads": 1,
+    "cartridges": {
+     "before": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     },
+     "after": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 19
+     }
+    },
+    "rounds": {
+     "before": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     },
+     "after": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     }
+    },
+    "flares": {
+     "before": 20,
+     "after": 20
+    },
+    "chosenAfter": "Paper",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 3
+   },
+   "paper-kept": {
+    "choices": {
+     "first": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": false
+     },
+     "flare": {
+      "chosen": "Flare",
+      "free": true,
+      "lightning": false,
+      "holsters": false
+     },
+     "again": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": false
+     }
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 1,
+    "reloads": 1,
+    "cartridges": {
+     "before": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     },
+     "after": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 19
+     }
+    },
+    "rounds": {
+     "before": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     },
+     "after": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     }
+    },
+    "flares": {
+     "before": 20,
+     "after": 20
+    },
+    "chosenAfter": "Paper",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 2
+   },
+   "flare-answer": {
+    "choices": {
+     "first": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": false
+     },
+     "flare": {
+      "chosen": "Flare",
+      "free": true,
+      "lightning": false,
+      "holsters": false
+     },
+     "again": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": false
+     }
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 1,
+    "reloads": 0,
+    "cartridges": {
+     "before": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     },
+     "after": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     }
+    },
+    "rounds": {
+     "before": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     },
+     "after": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     }
+    },
+    "flares": {
+     "before": 20,
+     "after": 20
+    },
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 1
+   },
+   "flare-after-reload": {
+    "choices": {
+     "first": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": false
+     },
+     "flare": {
+      "chosen": "Flare",
+      "free": true,
+      "lightning": false,
+      "holsters": false
+     },
+     "again": {
+      "chosen": "Paper",
+      "free": true,
+      "lightning": false,
+      "holsters": false
+     }
+    },
+    "accepted": true,
+    "ordered": false,
+    "spent": 1,
+    "answers": 1,
+    "reloads": 1,
+    "cartridges": {
+     "before": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     },
+     "after": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 19
+     }
+    },
+    "rounds": {
+     "before": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     },
+     "after": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     }
+    },
+    "flares": {
+     "before": 20,
+     "after": 20
+    },
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 2
+   },
+   "flare-already-loaded": {
+    "choices": {
+     "first": {
+      "chosen": "Paper",
+      "free": false,
+      "lightning": null,
+      "holsters": null
+     },
+     "flare": {
+      "chosen": "Flare",
+      "free": false,
+      "lightning": null,
+      "holsters": null
+     },
+     "again": {
+      "chosen": "Paper",
+      "free": false,
+      "lightning": null,
+      "holsters": null
+     }
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 0,
+    "reloads": 0,
+    "cartridges": {
+     "before": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     },
+     "after": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     }
+    },
+    "rounds": {
+     "before": {
+      "loadedRounds": 1,
+      "condition": "Normal"
+     },
+     "after": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     }
+    },
+    "flares": {
+     "before": 20,
+     "after": 20
+    },
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 1
+   },
+   "flare-lightning-ordered": {
+    "choices": {
+     "first": {
+      "chosen": "Loose",
+      "free": true,
+      "lightning": true,
+      "holsters": false
+     },
+     "flare": {
+      "chosen": "Flare",
+      "free": true,
+      "lightning": false,
+      "holsters": false
+     },
+     "again": {
+      "chosen": "Loose",
+      "free": true,
+      "lightning": true,
+      "holsters": false
+     }
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 0,
+    "reloads": 0,
+    "cartridges": {
+     "before": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     },
+     "after": {
+      "blackPowder": 20,
+      "leadBalls": 20,
+      "paperCartridges": 20
+     }
+    },
+    "rounds": {
+     "before": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     },
+     "after": {
+      "loadedRounds": 0,
+      "condition": "Normal"
+     }
+    },
+    "flares": {
+     "before": 20,
+     "after": 20
+    },
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 0
+   }
+  }
+ },
+ "spellstrike": {
+  "session": "20261229T151929Z",
+  "sourceSha256": "304d390f99fbc5931f8cc5b94c378391778f30ffd7f0282611cb4727f67263a4",
+  "status": "passed",
+  "failure": null,
+  "startedUtc": "2026-12-29T15:19:52.1049953Z",
+  "finishedUtc": "2026-12-29T15:29:34.1753753Z",
+  "steps": [
+   {
+    "step": "expectMods(KingmakerGunslinger,CallOfTheWild,RacesUnleashed,TweakOrTreat,ZFavoredClass,KmgLoaderCompatHarness)",
+    "status": "Done",
+    "failure": null,
+    "isolationRestored": true
+   },
+   {
+    "step": "kmgDeedLifecycle[reporterSpellstrike](reporterSpellstrike)",
+    "status": "Done",
+    "failure": null,
+    "isolationRestored": true
+   }
+  ],
+  "clean-up": [
+   {
+    "step": "reporterSpellstrike",
+    "findings": [],
+    "endedBecause": "",
+    "cleanupSteps": 67,
+    "cleanupFailures": [],
+    "passed": true,
+    "isolationRestored": true
+   }
+  ],
+  "trials": {
+   "snowball-preloaded": {
+    "slotsSpent": 1,
+    "paperSpent": 2,
+    "roundsFired": 3,
+    "reloads": 0,
+    "reloadCasts": 0,
+    "weaponDamageEvents": 2,
+    "spellDamageEvents": 1,
+    "refused": 0,
+    "resumed": 0,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 1,
+    "attacks": [
+     "Hit",
+     "Hit",
+     "Miss"
+    ],
+    "casts": [
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "snowball-empty": {
+    "slotsSpent": 1,
+    "paperSpent": 2,
+    "roundsFired": 2,
+    "reloads": 1,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 1,
+    "spellDamageEvents": 1,
+    "refused": 0,
+    "resumed": 1,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [
+     "Hit",
+     "Miss"
+    ],
+    "casts": [
+     "KMG_ReloadTestMusket_Ability ok",
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "snowball-preloaded-combat-off": {
+    "slotsSpent": 1,
+    "paperSpent": 0,
+    "roundsFired": 1,
+    "reloads": 0,
+    "reloadCasts": 0,
+    "weaponDamageEvents": 1,
+    "spellDamageEvents": 1,
+    "refused": 0,
+    "resumed": 0,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 1,
+    "attacks": [
+     "Hit"
+    ],
+    "casts": [
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "snowball-empty-combat-off": {
+    "slotsSpent": 1,
+    "paperSpent": 1,
+    "roundsFired": 1,
+    "reloads": 1,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 1,
+    "spellDamageEvents": 1,
+    "refused": 0,
+    "resumed": 1,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [
+     "Hit"
+    ],
+    "casts": [
+     "KMG_ReloadTestMusket_Ability ok",
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "ray-preloaded": {
+    "slotsSpent": 1,
+    "paperSpent": 2,
+    "roundsFired": 3,
+    "reloads": 0,
+    "reloadCasts": 0,
+    "weaponDamageEvents": 3,
+    "spellDamageEvents": 2,
+    "refused": 0,
+    "resumed": 0,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 1,
+    "attacks": [
+     "Hit",
+     "Hit",
+     "Hit"
+    ],
+    "casts": [
+     "ScorchingRay ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:ScorchingRay Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "ray-empty": {
+    "slotsSpent": 1,
+    "paperSpent": 3,
+    "roundsFired": 3,
+    "reloads": 1,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 2,
+    "spellDamageEvents": 2,
+    "refused": 0,
+    "resumed": 1,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [
+     "Hit",
+     "Hit",
+     "Miss"
+    ],
+    "casts": [
+     "KMG_ReloadTestMusket_Ability ok",
+     "ScorchingRay ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+     "UnitUseAbility:ScorchingRay Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "grasp-touch-empty": {
+    "slotsSpent": 1,
+    "paperSpent": 0,
+    "roundsFired": 0,
+    "reloads": 0,
+    "reloadCasts": 0,
+    "weaponDamageEvents": 0,
+    "spellDamageEvents": 1,
+    "refused": 0,
+    "resumed": 0,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [],
+    "casts": [
+     "ShockingGraspCast ok",
+     "ShockingGraspEffect ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:ShockingGraspCast Success",
+     "UnitUseAbility:ShockingGraspEffect Success"
+    ]
+   },
+   "grasp-reach-preloaded": {
+    "slotsSpent": 1,
+    "paperSpent": 2,
+    "roundsFired": 3,
+    "reloads": 0,
+    "reloadCasts": 0,
+    "weaponDamageEvents": 2,
+    "spellDamageEvents": 0,
+    "refused": 0,
+    "resumed": 0,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 1,
+    "attacks": [
+     "Hit",
+     "Hit",
+     "Miss"
+    ],
+    "casts": [
+     "ShockingGraspEffect ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:ShockingGraspEffect Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "grasp-reach-empty": {
+    "slotsSpent": 1,
+    "paperSpent": 3,
+    "roundsFired": 3,
+    "reloads": 1,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 2,
+    "spellDamageEvents": 0,
+    "refused": 0,
+    "resumed": 1,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [
+     "Hit",
+     "Hit",
+     "Miss"
+    ],
+    "casts": [
+     "KMG_ReloadTestMusket_Ability ok",
+     "ShockingGraspEffect ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+     "UnitUseAbility:ShockingGraspEffect Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "snowball-empty-miss": {
+    "slotsSpent": 1,
+    "paperSpent": 3,
+    "roundsFired": 3,
+    "reloads": 1,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 0,
+    "spellDamageEvents": 0,
+    "refused": 0,
+    "resumed": 1,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [
+     "Miss",
+     "Miss",
+     "Miss"
+    ],
+    "casts": [
+     "KMG_ReloadTestMusket_Ability ok",
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "snowball-empty-auto-off": {
+    "slotsSpent": 0,
+    "paperSpent": 0,
+    "roundsFired": 0,
+    "reloads": 0,
+    "reloadCasts": 0,
+    "weaponDamageEvents": 0,
+    "spellDamageEvents": 0,
+    "refused": 1,
+    "resumed": 0,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [],
+    "casts": [],
+    "commandEnds": []
+   },
+   "snowball-empty-no-ammunition": {
+    "slotsSpent": 0,
+    "paperSpent": 0,
+    "roundsFired": 0,
+    "reloads": 0,
+    "reloadCasts": 0,
+    "weaponDamageEvents": 0,
+    "spellDamageEvents": 0,
+    "refused": 1,
+    "resumed": 0,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [],
+    "casts": [],
+    "commandEnds": []
+   },
+   "snowball-empty-loose": {
+    "slotsSpent": 1,
+    "paperSpent": 1,
+    "roundsFired": 1,
+    "reloads": 1,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 1,
+    "spellDamageEvents": 1,
+    "refused": 0,
+    "resumed": 1,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [
+     "Hit"
+    ],
+    "casts": [
+     "KMG_ReloadTestMusket_Ability ok",
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "snowball-empty-just-drawn": {
+    "slotsSpent": 1,
+    "paperSpent": 1,
+    "roundsFired": 1,
+    "reloads": 1,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 1,
+    "spellDamageEvents": 1,
+    "refused": 0,
+    "resumed": 1,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [
+     "Hit"
+    ],
+    "casts": [
+     "KMG_ReloadTestMusket_Ability ok",
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "snowball-just-drawn-swift": {
+    "slotsSpent": 1,
+    "paperSpent": 1,
+    "roundsFired": 1,
+    "reloads": 1,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 1,
+    "spellDamageEvents": 1,
+    "refused": 0,
+    "resumed": 1,
+    "interfered": true,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [
+     "Hit"
+    ],
+    "casts": [
+     "KMG_GunslingerDodge_ProneAbility ok",
+     "KMG_ReloadTestMusket_Ability ok",
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:KMG_GunslingerDodge_ProneAbility Success",
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "snowball-just-drawn-stopped": {
+    "slotsSpent": 0,
+    "paperSpent": 0,
+    "roundsFired": 0,
+    "reloads": 1,
+    "reloadCasts": 0,
+    "weaponDamageEvents": 0,
+    "spellDamageEvents": 0,
+    "refused": 0,
+    "resumed": 0,
+    "interfered": true,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [],
+    "casts": [],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Interrupt"
+    ]
+   },
+   "snowball-just-drawn-weapon-changed": {
+    "slotsSpent": 0,
+    "paperSpent": 0,
+    "roundsFired": 0,
+    "reloads": 1,
+    "reloadCasts": 0,
+    "weaponDamageEvents": 0,
+    "spellDamageEvents": 0,
+    "refused": 1,
+    "resumed": 0,
+    "interfered": true,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [],
+    "casts": [],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Interrupt"
+    ]
+   },
+   "snowball-empty-stopped": {
+    "slotsSpent": 0,
+    "paperSpent": 0,
+    "roundsFired": 0,
+    "reloads": 1,
+    "reloadCasts": 0,
+    "weaponDamageEvents": 0,
+    "spellDamageEvents": 0,
+    "refused": 0,
+    "resumed": 0,
+    "interfered": true,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [],
+    "casts": [],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Interrupt"
+    ]
+   },
+   "snowball-empty-weapon-changed": {
+    "slotsSpent": 0,
+    "paperSpent": 0,
+    "roundsFired": 0,
+    "reloads": 1,
+    "reloadCasts": 0,
+    "weaponDamageEvents": 0,
+    "spellDamageEvents": 0,
+    "refused": 1,
+    "resumed": 0,
+    "interfered": true,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [],
+    "casts": [],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Interrupt"
+    ]
+   },
+   "snowball-empty-new-order": {
+    "slotsSpent": 0,
+    "paperSpent": 0,
+    "roundsFired": 0,
+    "reloads": 1,
+    "reloadCasts": 0,
+    "weaponDamageEvents": 0,
+    "spellDamageEvents": 0,
+    "refused": 0,
+    "resumed": 0,
+    "interfered": true,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [],
+    "casts": [],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Interrupt",
+     "UnitMoveTo: Interrupt"
+    ]
+   },
+   "snowball-empty-target-dies": {
+    "slotsSpent": 0,
+    "paperSpent": 1,
+    "roundsFired": 0,
+    "reloads": 1,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 0,
+    "spellDamageEvents": 0,
+    "refused": 1,
+    "resumed": 0,
+    "interfered": true,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [],
+    "casts": [
+     "KMG_ReloadTestMusket_Ability ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success"
+    ]
+   },
+   "snowball-empty-ai-on": {
+    "slotsSpent": 1,
+    "paperSpent": 3,
+    "roundsFired": 3,
+    "reloads": 1,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 2,
+    "spellDamageEvents": 1,
+    "refused": 0,
+    "resumed": 1,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [
+     "Hit",
+     "Hit",
+     "Miss"
+    ],
+    "casts": [
+     "KMG_ReloadTestMusket_Ability ok",
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "snowball-after-swift-action": {
+    "slotsSpent": 1,
+    "paperSpent": 3,
+    "roundsFired": 3,
+    "reloads": 1,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 3,
+    "spellDamageEvents": 1,
+    "refused": 0,
+    "resumed": 1,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [
+     "Hit",
+     "Hit",
+     "Hit"
+    ],
+    "casts": [
+     "ArcaneWeaponSwitchAbility ok",
+     "KMG_ReloadTestMusket_Ability ok",
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:ArcaneWeaponSwitchAbility Success",
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "snowball-over-paused-attack": {
+    "slotsSpent": 1,
+    "paperSpent": 3,
+    "roundsFired": 3,
+    "reloads": 0,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 2,
+    "spellDamageEvents": 1,
+    "refused": 0,
+    "resumed": 1,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [
+     "Hit",
+     "Hit",
+     "Miss"
+    ],
+    "casts": [
+     "KMG_ReloadTestMusket_Ability ok",
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "snowball-over-paused-move": {
+    "slotsSpent": 1,
+    "paperSpent": 1,
+    "roundsFired": 1,
+    "reloads": 1,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 1,
+    "spellDamageEvents": 1,
+    "refused": 0,
+    "resumed": 1,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [
+     "Hit"
+    ],
+    "casts": [
+     "KMG_ReloadTestMusket_Ability ok",
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitMoveTo: Interrupt",
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Success"
+    ]
+   },
+   "snowball-crossbow": {
+    "slotsSpent": 1,
+    "paperSpent": 0,
+    "roundsFired": 3,
+    "reloads": 0,
+    "reloadCasts": 0,
+    "weaponDamageEvents": 2,
+    "spellDamageEvents": 1,
+    "refused": 0,
+    "resumed": 0,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": null,
+    "attacks": [
+     "Hit",
+     "Miss",
+     "Hit"
+    ],
+    "casts": [
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Interrupt"
+    ]
+   },
+   "snowball-empty-misfire": {
+    "slotsSpent": 1,
+    "paperSpent": 1,
+    "roundsFired": 1,
+    "reloads": 1,
+    "reloadCasts": 1,
+    "weaponDamageEvents": 0,
+    "spellDamageEvents": 0,
+    "refused": 0,
+    "resumed": 1,
+    "pendingSpell": "none",
+    "spellstrikeAfter": true,
+    "loadedBefore": 0,
+    "attacks": [
+     "Miss"
+    ],
+    "casts": [
+     "KMG_ReloadTestMusket_Ability ok",
+     "Snowball ok"
+    ],
+    "commandEnds": [
+     "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+     "UnitUseAbility:Snowball Success",
+     "UnitAttack: Success"
+    ]
+   }
+  },
+  "fullAttackInTurns": {
+   "spellstrike": true,
+   "slotsSpent": 1,
+   "paperSpent": 3,
+   "roundsFired": 3,
+   "reloads": 1,
+   "reloadCasts": 1,
+   "pendingSpell": "none",
+   "loadedBefore": null,
+   "attacks": [
+    "Hit",
+    "Hit",
+    "Hit"
+   ],
+   "casts": [
+    "KMG_ReloadTestMusket_Ability ok",
+    "Snowball ok"
+   ],
+   "commandEnds": [
+    "UnitUseAbility:KMG_ReloadTestMusket_Ability Success",
+    "UnitUseAbility:Snowball Success",
+    "UnitAttack: Interrupt"
+   ],
+   "fullAttack": 3,
+   "turnStillOpenAfterwards": false,
+   "standardBefore": true,
+   "standardAfter": false
   }
  }
 }
