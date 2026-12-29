@@ -30,11 +30,11 @@ try {
     $script:LcCopiesRoot = $copies
 
     foreach ($leaf in @('mounted','mounted-real','mounted-controls','mounted-edges','custom-spells',
-            'mounted-delay','mounted-ordinary','mounted-persistence','mounted-held')) {
+            'mounted-delay','mounted-ordinary','mounted-persistence','mounted-held','mounted-guard')) {
         $bt = Read-LcJSONDocument (Join-Path $PSScriptRoot "sessions\black-tentacles-$leaf.json")
         $mode = Select-LcTentacleRoute $bt 'umm-0.31.1' 'bt-fix-14' $false
         $refusal = Get-Refusal { Assert-LcTentacleProducer 'producer' $mode $bt.value.name }
-        $focused = $leaf -cin @('mounted-delay','mounted-ordinary','mounted-persistence','mounted-held')
+        $focused = $leaf -cin @('mounted-delay','mounted-ordinary','mounted-persistence','mounted-held','mounted-guard')
         Assert-That (($focused -and -not $refusal) -or (-not $focused -and $refusal -like '*pinned mounted*')) "tentacle-$leaf-producer"
         Assert-That ((Get-Refusal { Assert-LcTentacleProducer 'producer' '' $bt.value.name }) -like '*pinned mounted*') "tentacle-$leaf-profile-required"
         $pins = @(Get-LcTentaclePins $mode)

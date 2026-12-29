@@ -290,6 +290,52 @@ namespace KmgLoaderCompatHarness
             return null;
         }
 
+        /// <summary>Runs the spell's own pass once more from inside the first damage that a field deals.</summary>
+        private sealed class PassWithinDamage : Kingmaker.PubSubSystem.IDamageHandler
+        {
+            internal Func<int> Checks;
+            internal Action Pass;
+            internal int Runs, ChecksInside;
+
+            public void HandleDamageDealt(Kingmaker.RuleSystem.Rules.Damage.RuleDealDamage dealDamage)
+            {
+                if (Runs != 0 || Checks() == 0) return;
+                Runs++;
+                int before = Checks();
+                Pass();
+                ChecksInside += Checks() - before;
+            }
+        }
+
+        /// <summary>
+        /// A pass started by the damage of another pass, induced on the game's own damage event. The second creature is checked by the inner
+        /// pass, and the outer one must not check, hold or hurt it again for the same field and round.
+        /// </summary>
+        private IEnumerable<object> TentacleNested(TentacleStage stage)
+        {
+            var row = new JObject();
+            Record["nested"] = row;
+            UnitEntityData[] inside = { stage.Main, stage.Foe };
+            stage.Main.Position = stage.Centre - stage.Away * 1.5f;
+            stage.Foe.Position = stage.Centre + stage.Away * 1.5f;
+            yield return GameFrames(3);
+            int[] damageBefore = inside.Select(unit => unit.Damage).ToArray();
+            MethodInfo tick = stage.Runtime.GetMethod("Tick", Any);
+            var nested = new PassWithinDamage { Checks = () => TraceCount("check", null), Pass = () => tick.Invoke(null, null) };
+            Kingmaker.PubSubSystem.EventBus.Subscribe(nested);
+            try { foreach (object wait in CastTentacles(stage, stage.Centre, 19)) yield return wait; }
+            finally { Kingmaker.PubSubSystem.EventBus.Unsubscribe(nested); }
+            JToken[] checks = TentacleTrace.Events.Where(value => (string)value["event"] == "check").ToArray();
+            row["innerPasses"] = nested.Runs;
+            row["checksInside"] = nested.ChecksInside;
+            row["checks"] = new JArray(checks.Select(value => (string)value["unit"] + " round " + value["round"]));
+            row["held"] = new JArray(inside.Select(unit => OnUnit(unit, stage.Held) != null));
+            row["damaged"] = new JArray(inside.Select((unit, i) => unit.Damage - damageBefore[i]));
+            Expect(nested.Runs == 1 && nested.ChecksInside >= 1, "no check was made inside the damage, so nothing was tested");
+            foreach (UnitEntityData unit in inside)
+                Expect(checks.Count(value => (string)value["unit"] == unit.UniqueId && (int)value["round"] == 0) == 1, unit.Blueprint.name + " was not checked exactly once in the first round");
+        }
+
         /// <summary>BT05's reentry, BT13, and the pause, delay and walking parts of BT19 and BT26.</summary>
         private IEnumerable<object> TentacleTiming(TentacleStage stage)
         {

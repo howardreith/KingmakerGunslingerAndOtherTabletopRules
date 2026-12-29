@@ -18,6 +18,7 @@ function Select-LcTentacleRoute($Document, [string]$Loader, [string]$Purpose, [b
         'black-tentacles-mounted-delay' = '21bc8fd3b2d04e3ac64046fefdf455de5762dfe73ab7d482c2fed72953ce7b83'
         'black-tentacles-mounted-ordinary' = 'd6f8675aa492237232a08d262669c6223b79438e410116fff618b1c3f2f293ce'
         'black-tentacles-mounted-held' = 'bbd3da3897b3dbd7cee1e95f9120e69aed46ccb1155aba173a3f20e835b91ad6'
+        'black-tentacles-mounted-guard' = '1d71a776c6b37012411988d8e66b6d82702df4f3ab772647a1fc2c5d03fd188d'
         'black-tentacles-mounted-persistence' = '3528f0154332c2b5e26bf28765747c8dd3b5c494c05278c187dd6df147f5ccf6'
     }
     if ($Suggestion -or $Loader -cne 'umm-0.31.1' -or $Purpose -cnotmatch '^bt-fix-[0-9]+$' -or
@@ -40,7 +41,7 @@ function Select-LcTentacleRoute($Document, [string]$Loader, [string]$Purpose, [b
 # receipt, clean producer, stamped DLL and current material inputs there.
 function Assert-LcTentacleProducer([string]$Root, [string]$Mode, [string]$Name) {
     if ($Root -and ($Mode -cnotin @('paired','paired-023','paired-030','paired-0300','paired-0301','paired-0302','paired-0306') -or $Name -cnotin @(
-        'black-tentacles-mounted-delay', 'black-tentacles-mounted-ordinary', 'black-tentacles-mounted-persistence', 'black-tentacles-mounted-held'))) {
+        'black-tentacles-mounted-delay', 'black-tentacles-mounted-ordinary', 'black-tentacles-mounted-persistence', 'black-tentacles-mounted-held', 'black-tentacles-mounted-guard'))) {
         throw 'A separate tentacle producer requires a pinned mounted follow-up.'
     }
 }
