@@ -29,11 +29,11 @@ namespace KmgLoaderCompatHarness
         {
             foreach (object wait in RetiredTextures()) yield return wait;
             foreach (object wait in StrikeTargets()) yield return wait;
-            foreach (object wait in RimOwners()) yield return wait;
+            using (HoldNewUnits("creatures with a rim colour")) foreach (object wait in RimOwners()) yield return wait;
             foreach (object wait in TexturesAcrossAreas()) yield return wait;
         }
 
-        /// <summary>Retired in one area, looked for in another. The probe's creatures stay behind, so this comes last.</summary>
+        /// <summary>Retired in one area, looked for in another. It leaves the area, so it comes last.</summary>
         private IEnumerable<object> TexturesAcrossAreas()
         {
             var row = new JObject();
@@ -193,7 +193,12 @@ namespace KmgLoaderCompatHarness
             Func<bool> holds = () => (bool)type.GetProperty("HoldsAnything", Any).GetValue(finder, null);
             var root = new GameObject("KMG_ProbeBody");
             Mesh mesh = null, other = null;
-            try
+            using (tentacles.Hold("probe body", () =>
+            {
+                UnityEngine.Object.Destroy(root);
+                if (mesh != null) UnityEngine.Object.Destroy(mesh);
+                if (other != null) UnityEngine.Object.Destroy(other);
+            }))
             {
                 Func<int, Mesh> body = count =>
                 {
@@ -252,12 +257,6 @@ namespace KmgLoaderCompatHarness
                 clear.Invoke(finder, null);
                 Expect(found() == null, "a hit was aimed at a view without an eligible body");
             }
-            finally
-            {
-                UnityEngine.Object.Destroy(root);
-                if (mesh != null) UnityEngine.Object.Destroy(mesh);
-                if (other != null) UnityEngine.Object.Destroy(other);
-            }
         }
 
         private IEnumerable<object> RimOwners()
@@ -276,7 +275,7 @@ namespace KmgLoaderCompatHarness
             UnitEntityData plain = Gunslinger("RimWitness", at + Vector3.left * 2f, 1, 12);
             yield return Until("two views", () => bright.IsInState && bright.View != null && plain.IsInState && plain.View != null, 20);
             var moved = new GameObject("KMG_ProbeRim");
-            try
+            using (tentacles.Hold("probe rim", () => UnityEngine.Object.Destroy(moved)))
             {
                 moved.SetActive(false);
                 moved.transform.SetParent(bright.View.transform, false);
@@ -320,7 +319,6 @@ namespace KmgLoaderCompatHarness
                 row["order"] = new JArray(order);
                 Expect(order.SequenceEqual(new[] { "recoloured", "left alone", "recoloured", "left alone" }), "a rim colour, or its absence, followed the controller to another creature: " + string.Join(", ", order));
             }
-            finally { UnityEngine.Object.Destroy(moved); }
         }
     }
 }

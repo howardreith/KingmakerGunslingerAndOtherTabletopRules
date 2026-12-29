@@ -118,59 +118,57 @@ namespace KmgLoaderCompatHarness
             var silenced = SilenceOthers();
             var paid = new JArray();
             Record["paid"] = paid;
-            try
+            using (tentacles.Hold("silenced brains", () => Restore(silenced)))
             {
                 foreach (string name in new[] { "both", "first only", "second only", "both, with a sword strike inside the first shot" })
                 {
                     Game.Instance.IsPaused = true;
-                    UnitEntityData actor = DualWitness("Identity", from, to, out UnitEntityData foe, out ItemEntityWeapon first, out ItemEntityWeapon second);
-                    var sword = new ItemEntityWeapon(PlainWeapon("StandardLongsword", false));
-                    if (Record["events"] == null)
+                    // From the first of the two on, also when the pair is only half made or the attack never ends.
+                    using (HoldNewUnits("witnesses, " + name))
                     {
-                        Expect(ReferenceEquals(first.Blueprint, second.Blueprint) && !ReferenceEquals(first, second), "the pistols are not two items of one blueprint");
-                        Record["events"] = EventWeapons(actor, foe, first, second, sword);
+                        UnitEntityData actor = DualWitness("Identity", from, to, out UnitEntityData foe, out ItemEntityWeapon first, out ItemEntityWeapon second);
+                        var sword = new ItemEntityWeapon(PlainWeapon("StandardLongsword", false));
+                        if (Record["events"] == null)
+                        {
+                            Expect(ReferenceEquals(first.Blueprint, second.Blueprint) && !ReferenceEquals(first, second), "the pistols are not two items of one blueprint");
+                            Record["events"] = EventWeapons(actor, foe, first, second, sword);
+                        }
+                        bool one = name != "second only", two = name != "first only", strike = name.Contains("strike");
+                        SetRounds(first, one);
+                        SetRounds(second, two);
+                        yield return GameSeconds(0.4);
+                        int[] before = { PistolRounds(first), PistolRounds(second) };
+                        int shots = observer.Shots.Count;
+                        var nested = new NestedStrike { Unit = actor, Foe = foe, Sword = sword };
+                        using (tentacles.Hold("the sword strike inside the shot", () => EventBus.Unsubscribe(nested)))
+                        using (tentacles.Hold("forced roll", CancelNatural))
+                        {
+                            if (strike) EventBus.Subscribe(nested);
+                            actor.CombatState.Cooldown.StandardAction = 0f;
+                            actor.CombatState.Cooldown.MoveAction = 0f;
+                            QueueNatural(19);
+                            var command = new UnitAttack(foe);
+                            command.IgnoreCooldown(null);
+                            actor.Commands.Run(command);
+                            double started = Now();
+                            yield return Until("attack " + name, () => command.IsFinished || Now() >= started + 8, 40);
+                            yield return GameSeconds(0.5);
+                        }
+                        ItemEntityWeapon[] fired = observer.Shots.Skip(shots).Select(shot => shot.Key.Weapon).ToArray();
+                        int[] after = { PistolRounds(first), PistolRounds(second) };
+                        int byFirst = fired.Count(item => ReferenceEquals(item, first)), bySecond = fired.Count(item => ReferenceEquals(item, second));
+                        paid.Add(new JObject { ["case"] = name, ["before"] = new JArray(before), ["after"] = new JArray(after), ["shotsByFirst"] = byFirst, ["shotsBySecond"] = bySecond,
+                            ["swordStrikes"] = nested.Struck, ["swordResolved"] = Resolved(nested), ["rolls"] = new JArray(fired.Select(item => ReferenceEquals(item, sword) ? "sword" : ReferenceEquals(item, first) ? "first" : ReferenceEquals(item, second) ? "second" : "other")) });
+                        Expect(before[0] == (one ? 1 : 0) && before[1] == (two ? 1 : 0), name + ": the pistols were not loaded as planned");
+                        Expect(before[0] - after[0] == byFirst && before[1] - after[1] == bySecond, name + ": a pistol gave up another number of rounds than it fired");
+                        Expect(byFirst == (one ? 1 : 0) && bySecond == (two ? 1 : 0), name + ": the pistols fired " + byFirst + " and " + bySecond + " shots, not one for each round");
+                        Expect(after[0] == 0 && after[1] == 0, name + ": a round was left");
+                        Expect(fired.Length == byFirst + bySecond + (strike ? 1 : 0), name + ": an attack was rolled that nobody ordered");
+                        if (strike) Expect(nested.Struck == 1 && Resolved(nested), name + ": the sword strike inside the shot was not carried out");
                     }
-                    bool one = name != "second only", two = name != "first only", strike = name.Contains("strike");
-                    SetRounds(first, one);
-                    SetRounds(second, two);
-                    yield return GameSeconds(0.4);
-                    int[] before = { PistolRounds(first), PistolRounds(second) };
-                    int shots = observer.Shots.Count;
-                    var nested = new NestedStrike { Unit = actor, Foe = foe, Sword = sword };
-                    if (strike) EventBus.Subscribe(nested);
-                    try
-                    {
-                        actor.CombatState.Cooldown.StandardAction = 0f;
-                        actor.CombatState.Cooldown.MoveAction = 0f;
-                        QueueNatural(19);
-                        var command = new UnitAttack(foe);
-                        command.IgnoreCooldown(null);
-                        actor.Commands.Run(command);
-                        double started = Now();
-                        yield return Until("attack " + name, () => command.IsFinished || Now() >= started + 8, 40);
-                        yield return GameSeconds(0.5);
-                    }
-                    finally
-                    {
-                        CancelNatural();
-                        if (strike) EventBus.Unsubscribe(nested);
-                    }
-                    ItemEntityWeapon[] fired = observer.Shots.Skip(shots).Select(shot => shot.Key.Weapon).ToArray();
-                    int[] after = { PistolRounds(first), PistolRounds(second) };
-                    int byFirst = fired.Count(item => ReferenceEquals(item, first)), bySecond = fired.Count(item => ReferenceEquals(item, second));
-                    paid.Add(new JObject { ["case"] = name, ["before"] = new JArray(before), ["after"] = new JArray(after), ["shotsByFirst"] = byFirst, ["shotsBySecond"] = bySecond,
-                        ["swordStrikes"] = nested.Struck, ["swordResolved"] = Resolved(nested), ["rolls"] = new JArray(fired.Select(item => ReferenceEquals(item, sword) ? "sword" : ReferenceEquals(item, first) ? "first" : ReferenceEquals(item, second) ? "second" : "other")) });
-                    Expect(before[0] == (one ? 1 : 0) && before[1] == (two ? 1 : 0), name + ": the pistols were not loaded as planned");
-                    Expect(before[0] - after[0] == byFirst && before[1] - after[1] == bySecond, name + ": a pistol gave up another number of rounds than it fired");
-                    Expect(byFirst == (one ? 1 : 0) && bySecond == (two ? 1 : 0), name + ": the pistols fired " + byFirst + " and " + bySecond + " shots, not one for each round");
-                    Expect(after[0] == 0 && after[1] == 0, name + ": a round was left");
-                    Expect(fired.Length == byFirst + bySecond + (strike ? 1 : 0), name + ": an attack was rolled that nobody ordered");
-                    if (strike) Expect(nested.Struck == 1 && Resolved(nested), name + ": the sword strike inside the shot was not carried out");
-                    ReleaseWitness(actor, foe);
                     yield return GameSeconds(0.2);
                 }
             }
-            finally { Restore(silenced); }
         }
     }
 }

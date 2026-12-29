@@ -74,68 +74,170 @@ namespace KingmakerGunslinger.DomainTests
             return report;
         }
 
+        /// <summary>A probe that runs a script as the harness does: one step for each poll, and a fault becomes the verdict.</summary>
+        private sealed class ScriptProbe : IOwnedProbe
+        {
+            internal IEnumerator<object> Script;
+            internal readonly OwnedResources Owned = new OwnedResources();
+            internal readonly List<string> Units = new List<string>(), GenericallyReleased = new List<string>();
+
+            public object Result { get { return null; } }
+
+            public string Poll()
+            {
+                try { return Script.MoveNext() ? null : string.Empty; }
+                catch (Exception exception) { return exception.Message; }
+            }
+
+            public CleanupReport Release(string testFailure)
+            {
+                var releases = new List<KeyValuePair<string, Action>>
+                {
+                    new KeyValuePair<string, Action>("suspended script", () => ProbeCleanup.EndScript(ref Script)),
+                    new KeyValuePair<string, Action>("what the script owns", Owned.ReleaseAll)
+                };
+                releases.AddRange(ProbeCleanup.Each("unit", Units, GenericallyReleased.Add));
+                return ProbeCleanup.RunAll(releases);
+            }
+        }
+
         // What a probe script takes from the game, each held in its own way, and how often each was given back.
         private sealed class Shared
         {
             internal int Powder = 3, Returned, Woken, Unsubscribed;
-            internal bool Brain = true, Subscribed, Stuck;
+            internal bool Brain = true, Subscribed, Stuck, SuppliesStuck, Faulty;
         }
 
-        private sealed class Lent : IDisposable
+        private static IEnumerable<object> InnerScript(OwnedResources owned, Shared shared)
         {
-            private readonly Shared _shared;
-            private readonly int _before;
-            internal Lent(Shared shared) { _shared = shared; _before = shared.Powder; shared.Powder = 20; }
-            public void Dispose() { _shared.Powder = _before; _shared.Returned++; }
-        }
-
-        private static IEnumerable<object> InnerScript(Shared shared)
-        {
-            shared.Subscribed = true;
-            try { yield return null; yield return null; }
-            finally
+            using (owned.Hold("subscription", () => { shared.Unsubscribed++; if (shared.Stuck) throw new InvalidOperationException("still subscribed"); shared.Subscribed = false; }))
             {
-                shared.Unsubscribed++;
-                if (shared.Stuck) throw new InvalidOperationException("still subscribed");
-                shared.Subscribed = false;
+                shared.Subscribed = true;
+                yield return null;
+                if (shared.Faulty) throw new InvalidOperationException("the attack was not given");
+                yield return null;
             }
         }
 
-        private static IEnumerator<object> Script(Shared shared)
+        private static IEnumerator<object> Script(OwnedResources owned, Shared shared)
         {
-            shared.Brain = false;
-            try
+            using (owned.Hold("brain", () => { shared.Brain = true; shared.Woken++; }))
             {
-                using (new Lent(shared))
-                    foreach (object wait in InnerScript(shared)) yield return wait;
+                shared.Brain = false;
+                int before = shared.Powder;
+                using (owned.Hold("supplies", () => { shared.Returned++; if (shared.SuppliesStuck) throw new InvalidOperationException("still lent"); shared.Powder = before; }))
+                {
+                    shared.Powder = 20;
+                    foreach (object wait in InnerScript(owned, shared)) yield return wait;
+                }
             }
-            finally { shared.Brain = true; shared.Woken++; }
         }
 
-        internal static void ASuspendedScriptGivesEverythingBack()
+        internal static void AScriptGivesEverythingBackOnEveryWayOut()
         {
-            foreach (string end in new[] { "timeout", "a predicate that throws", "stuck", "finished" })
+            // How the script ends, and what cannot be given back. Every release is tried once, whatever the others did.
+            foreach (string end in new[] { "timeout", "a predicate that throws", "runs out", "a fault in the script" })
+                foreach (string stuck in new[] { "", "subscription", "supplies", "subscription and supplies" })
+                {
+                    string at = end + (stuck == "" ? "" : ", stuck " + stuck);
+                    var shared = new Shared { Stuck = stuck.Contains("subscription"), SuppliesStuck = stuck.Contains("supplies"), Faulty = end == "a fault in the script" };
+                    var probe = new ScriptProbe();
+                    probe.Script = Script(probe.Owned, shared);
+                    var slot = new ProbeSlot();
+                    slot.Begin("0|script", probe);
+                    Assertions.True(slot.Poll("0|script") == null && shared.Subscribed && !shared.Brain && shared.Powder == 20, at + ": it holds all three and waits");
+                    ProbeOutcome outcome = null;
+                    if (end == "timeout" || end == "a predicate that throws") outcome = slot.Terminate("0|script", end);
+                    else while (outcome == null) outcome = slot.Poll("0|script");
+                    Assertions.Equal(end == "runs out" ? string.Empty : end == "a fault in the script" ? "the attack was not given" : end, outcome.TestFailure, at + ": the probe's own end is not hidden");
+                    Assertions.Equal("1,1,1", shared.Unsubscribed + "," + shared.Returned + "," + shared.Woken, at + ": each once");
+                    Assertions.True(shared.Brain && shared.Subscribed == shared.Stuck && shared.Powder == (shared.SuppliesStuck ? 20 : 3), at + ": what could be given back was");
+                    bool restored = stuck == "";
+                    Assertions.Equal(restored, outcome.IsolationRestored && slot.IsolationRestored, at + ": and that is what is reported");
+                    Assertions.Equal(shared.Stuck, string.Join("; ", outcome.Cleanup.Failures).Contains("subscription: InvalidOperationException: still subscribed"), at + ": the subscription's reason");
+                    Assertions.Equal(shared.SuppliesStuck, string.Join("; ", outcome.Cleanup.Failures).Contains("supplies: InvalidOperationException: still lent"), at + ": the supplies' reason");
+                    Assertions.Equal(restored && end == "runs out", outcome.Passed, at + ": the verdict");
+                    Assertions.Equal(restored ? StepContinuation.Advance : StepContinuation.StopLaunch, ProbeSlot.Decide(!outcome.Passed, true, slot.IsolationRestored), at + ": whether another step may follow");
+                    if (restored) slot.Begin("1|next", new ScriptProbe());
+                    else Assertions.Throws<InvalidOperationException>(() => slot.Begin("1|next", new ScriptProbe()), "no probe starts after it");
+                    if (!restored) slot.Terminate("0|script", "again");
+                    Assertions.Equal("1,1,1", shared.Unsubscribed + "," + shared.Returned + "," + shared.Woken, at + ": and never twice");
+                }
+        }
+
+        // A game that creates units a moment after they are ordered, and knows them in two places.
+        private sealed class UnitGame
+        {
+            internal readonly List<string> Queue = new List<string>(), Area = new List<string>(), Removed = new List<string>();
+            internal string Trouble = string.Empty;
+
+            internal void Spawn(ScriptProbe probe, string unit) { Queue.Add(unit); probe.Units.Add(unit); }
+            internal void Tick() { Area.AddRange(Queue); Queue.Clear(); }
+
+            internal void Remove(string unit)
             {
-                var shared = new Shared { Stuck = end == "stuck" };
-                IEnumerator<object> script = Script(shared);
-                var probe = new StandInProbe("script", new List<string>(), new string[] { null },
-                    () => ProbeCleanup.RunAll(new[] { new KeyValuePair<string, Action>("suspended script", () => ProbeCleanup.EndScript(ref script)) }));
-                var slot = new ProbeSlot();
-                slot.Begin("0|script", probe);
-                Assertions.True(script.MoveNext() && shared.Subscribed && !shared.Brain && shared.Powder == 20, end + ": it holds all three and waits");
-                if (end == "finished") while (script.MoveNext()) { }
-                ProbeOutcome outcome = slot.Terminate("0|script", end == "finished" ? string.Empty : end);
-                Assertions.True(shared.Brain && shared.Powder == 3, end + ": brain and supplies are as before");
-                Assertions.Equal("1,1,1", shared.Unsubscribed + "," + shared.Returned + "," + shared.Woken, end + ": each once");
-                bool restored = end != "stuck";
-                Assertions.Equal(!restored, shared.Subscribed, end + ": the subscription");
-                Assertions.Equal(restored, outcome.IsolationRestored && slot.IsolationRestored, end + ": and that is what is reported");
-                Assertions.Equal(restored ? StepContinuation.Advance : StepContinuation.StopLaunch, ProbeSlot.Decide(end != "finished", true, slot.IsolationRestored), end + ": whether another step may follow");
-                if (!restored) Assertions.Throws<InvalidOperationException>(() => slot.Begin("1|next", probe), "no probe starts after it");
-                slot.Terminate("0|script", "again");
-                ProbeCleanup.EndScript(ref script);
-                Assertions.Equal("1,1,1", shared.Unsubscribed + "," + shared.Returned + "," + shared.Woken, end + ": and never twice");
+                Removed.Add(unit);
+                if (Trouble == "throws" && unit == "actor") throw new InvalidOperationException("no way out");
+                if (Trouble == "stays" && unit == "actor") return;
+                if (!Queue.Remove(unit)) Area.Remove(unit);
             }
+
+            internal ICollection<string> Registrations(string unit)
+            {
+                if (Trouble == "cannot tell") throw new MissingFieldException("the queue");
+                var where = new List<string>();
+                if (Queue.Contains(unit)) where.Add("the queue");
+                if (Area.Contains(unit)) where.Add("the area");
+                return where;
+            }
+        }
+
+        private static IEnumerator<object> Witnesses(ScriptProbe probe, UnitGame game, string fault)
+        {
+            var others = new List<string>(probe.Units);
+            using (probe.Owned.Hold("witnesses", () => UnitRemoval.Remove(probe.Units, unit => !others.Contains(unit), game.Remove, game.Registrations)))
+            {
+                game.Spawn(probe, "actor");
+                if (fault == "half made") throw new InvalidOperationException("no target");
+                game.Spawn(probe, "foe");
+                if (fault == "before the first step") throw new InvalidOperationException("no weapon");
+                yield return null;
+                if (fault == "later") throw new InvalidOperationException("no attack");
+                yield return null;
+            }
+        }
+
+        internal static void TestUnitsAreRemovedOnEveryWayOut()
+        {
+            foreach (string end in new[] { "half made", "before the first step", "abandoned while queued", "abandoned in the area", "later", "runs out" })
+                foreach (string trouble in new[] { "", "throws", "stays", "cannot tell" })
+                {
+                    string at = end + (trouble == "" ? "" : ", removal " + trouble);
+                    var game = new UnitGame { Trouble = trouble };
+                    var probe = new ScriptProbe();
+                    game.Spawn(probe, "older");
+                    game.Tick();
+                    probe.Script = Witnesses(probe, game, end);
+                    var slot = new ProbeSlot();
+                    slot.Begin("0|pistols", probe);
+                    ProbeOutcome outcome = slot.Poll("0|pistols");
+                    if (end != "half made" && end != "before the first step")
+                    {
+                        Assertions.True(outcome == null && game.Queue.Count == 2, at + ": both wait to be created");
+                        if (end != "abandoned while queued") game.Tick();
+                        if (end.StartsWith("abandoned", StringComparison.Ordinal)) outcome = slot.Abandon("the wait ran out");
+                        else while (outcome == null) outcome = slot.Poll("0|pistols");
+                    }
+                    Assertions.Equal(end == "half made" ? "actor" : "actor,foe", string.Join(",", game.Removed), at + ": each is removed once, whatever happened to the other");
+                    Assertions.Equal("older", string.Join(",", probe.GenericallyReleased), at + ": nobody else releases them, and a unit from before is not touched here");
+                    Assertions.False(probe.Units.Contains("actor") || probe.Units.Contains("foe"), at + ": and no one owns them any more");
+                    Assertions.False(game.Queue.Contains("foe") || game.Area.Contains("foe"), at + ": the foe is gone in any case");
+                    Assertions.Equal(trouble == "throws" || trouble == "stays", game.Queue.Contains("actor") || game.Area.Contains("actor"), at + ": the actor");
+                    Assertions.Equal(trouble == "", slot.IsolationRestored, at + ": what is reported");
+                    Assertions.Equal(trouble == "" ? StepContinuation.Advance : StepContinuation.StopLaunch, ProbeSlot.Decide(true, true, slot.IsolationRestored), at + ": whether another step may follow");
+                    if (trouble != "") Assertions.Throws<InvalidOperationException>(() => slot.Begin("1|next", new ScriptProbe()), "no probe starts after it");
+                    Assertions.Equal(trouble == "" && end == "runs out", outcome.Passed, at + ": the verdict");
+                }
         }
 
         internal static void ADebitIsSeenEvenWhenItIsGoneAtTheEnd()

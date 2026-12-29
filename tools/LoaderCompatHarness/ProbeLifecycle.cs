@@ -42,8 +42,24 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
+        /// One release for each thing that a script may still own when it is over. A script that is ended by an earlier release of the same
+        /// report can give back or remove some of them itself; those are no longer on the list then, and are left alone here.
+        /// </summary>
+        public static IEnumerable<KeyValuePair<string, Action>> Each<T>(string name, IList<T> owned, Action<T> release)
+        {
+            var releases = new List<KeyValuePair<string, Action>>();
+            for (int index = 0; index < owned.Count; index++)
+            {
+                T one = owned[index];
+                releases.Add(new KeyValuePair<string, Action>(name + " " + (index + 1) + " of " + owned.Count, () => { if (owned.Contains(one)) release(one); }));
+            }
+            return releases;
+        }
+
+        /// <summary>
         /// Ends a script that is still waiting between two of its steps: everything it holds in a using or finally block, also in the scripts
-        /// inside it, is given back now, once. For a script that has run to its end, or has thrown, there is nothing left to do.
+        /// inside it, is given back now, once. For a script that has run to its end, or has thrown, there is nothing left to do. What failed
+        /// while such a script ran out is known only for things taken with <see cref="OwnedResources.Hold"/>.
         /// </summary>
         public static void EndScript(ref IEnumerator<object> script)
         {
@@ -61,10 +77,46 @@ namespace KmgLoaderCompatHarness
     internal sealed class OwnedResources
     {
         private readonly List<KeyValuePair<string, Action>> entries = new List<KeyValuePair<string, Action>>();
+        private readonly List<string> lost = new List<string>();
 
         public int Count { get { return entries.Count; } }
 
         public void Own(string name, Action release) { entries.Add(new KeyValuePair<string, Action>(name, release)); }
+
+        /// <summary>
+        /// For something a script needs only for a while: a using block gives it back at its end, on every way out. It is released once, there
+        /// or by ReleaseAll. A failure does not hide the fault that ended the block, nor is it lost with the script: ReleaseAll reports it.
+        /// </summary>
+        public IDisposable Hold(string name, Action release)
+        {
+            var held = new Held { Owner = this, Name = name, Release = release };
+            Own(name, held.End);
+            return held;
+        }
+
+        private sealed class Held : IDisposable
+        {
+            internal OwnedResources Owner;
+            internal string Name;
+            internal Action Release;
+
+            internal void End()
+            {
+                Action release = Release;
+                Release = null;
+                if (release == null) return;
+                try { release(); }
+                catch (Exception exception) { Owner.lost.Add(Failure(Name, exception)); }
+            }
+
+            public void Dispose()
+            {
+                Owner.entries.RemoveAll(entry => ReferenceEquals(entry.Value.Target, this));
+                End();
+            }
+        }
+
+        private static string Failure(string name, Exception exception) { return name + ": " + exception.GetType().Name + ": " + exception.Message; }
 
         public void ReleaseAll()
         {
@@ -74,10 +126,39 @@ namespace KmgLoaderCompatHarness
                 try { entries[index].Value(); }
                 catch (Exception exception)
                 {
-                    failures.Add(entries[index].Key + ": " + exception.GetType().Name + ": " + exception.Message);
+                    failures.Add(Failure(entries[index].Key, exception));
                     continue;
                 }
                 entries.RemoveAt(index);
+            }
+            failures.AddRange(lost);
+            if (failures.Count > 0) throw new InvalidOperationException(string.Join("; ", failures.ToArray()));
+        }
+    }
+
+    /// <summary>
+    /// Takes a script's own units out of the game. A unit that waits to be created and one that is in the area need different ways out, and a
+    /// unit that is merely disposed stays registered. So each is removed once, and must then be registered nowhere.
+    /// </summary>
+    internal static class UnitRemoval
+    {
+        /// <param name="owned">Every unit the probe answers for. One that is removed here leaves the list first, so nobody else releases it.</param>
+        /// <param name="mine">Which of them to remove.</param>
+        /// <param name="registrations">Where a unit is still known. If it cannot tell, the removal has failed.</param>
+        internal static void Remove<T>(IList<T> owned, Func<T, bool> mine, Action<T> remove, Func<T, ICollection<string>> registrations)
+        {
+            var failures = new List<string>();
+            foreach (T unit in new List<T>(owned))
+            {
+                if (!mine(unit)) continue;
+                owned.Remove(unit);
+                try
+                {
+                    remove(unit);
+                    ICollection<string> left = registrations(unit);
+                    if (left.Count > 0) failures.Add("a unit is still in " + string.Join(", ", new List<string>(left).ToArray()));
+                }
+                catch (Exception exception) { failures.Add("a unit was not removed: " + exception.GetType().Name + ": " + exception.Message); }
             }
             if (failures.Count > 0) throw new InvalidOperationException(string.Join("; ", failures.ToArray()));
         }

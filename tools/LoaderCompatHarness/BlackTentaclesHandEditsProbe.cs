@@ -48,7 +48,8 @@ namespace KmgLoaderCompatHarness
             BlueprintComponent loading = reload.ComponentsArray.Single(component => component.GetType().Name == "ReloadTestMusketAbilityLogic");
             var made = new List<UnityEngine.Object>();
             tentacles.Own("the edited abilities", () => { foreach (UnityEngine.Object value in made) UnityEngine.Object.Destroy(value); });
-            using (var supplies = new AmmunitionScope())
+            var supplies = new AmmunitionScope();
+            using (tentacles.Hold("ammunition", supplies.Dispose))
             {
                 foreach (bool nested in new[] { false, true })
                     foreach (bool becomesLegal in new[] { true, false })

@@ -322,9 +322,11 @@ namespace KmgLoaderCompatHarness
             int[] damageBefore = inside.Select(unit => unit.Damage).ToArray();
             MethodInfo tick = stage.Runtime.GetMethod("Tick", Any);
             var nested = new PassWithinDamage { Checks = () => TraceCount("check", null), Pass = () => tick.Invoke(null, null) };
-            Kingmaker.PubSubSystem.EventBus.Subscribe(nested);
-            try { foreach (object wait in CastTentacles(stage, stage.Centre, 19)) yield return wait; }
-            finally { Kingmaker.PubSubSystem.EventBus.Unsubscribe(nested); }
+            using (tentacles.Hold("the pass within the damage", () => Kingmaker.PubSubSystem.EventBus.Unsubscribe(nested)))
+            {
+                Kingmaker.PubSubSystem.EventBus.Subscribe(nested);
+                foreach (object wait in CastTentacles(stage, stage.Centre, 19)) yield return wait;
+            }
             JToken[] checks = TentacleTrace.Events.Where(value => (string)value["event"] == "check").ToArray();
             row["innerPasses"] = nested.Runs;
             row["checksInside"] = nested.ChecksInside;

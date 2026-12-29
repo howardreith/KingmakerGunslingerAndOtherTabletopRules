@@ -130,6 +130,8 @@ namespace KmgLoaderCompatHarness
                 throw new InvalidOperationException("no straight walkable line of 45 ft was found near the main character");
             Vector3 along = (to - from).normalized, across = Vector3.Cross(Vector3.up, along);
             Vector3[] slots = Enumerable.Range(0, 6).Select(i => across * ((i % 3 - 1) * 1.5f) + along * (i / 3 * 1.5f)).ToArray();
+            // Removed with everything else that the probe owns, whatever its end.
+            HoldNewUnits("the party and its target");
             var party = new List<UnitEntityData>();
             var weapons = new List<ItemEntityWeapon>();
             for (int i = 0; i < slots.Length; i++)
@@ -290,6 +292,7 @@ namespace KmgLoaderCompatHarness
             string[] names = { "BlessBuff", "ShieldOfFaithBuff", "MageArmorBuff", "BullsStrengthBuff", "CatsGraceBuff", "BearsEnduranceBuff", "ResistFireBuff", "HeroismBuff" };
             var buffs = ResourcesLibrary.GetBlueprints<Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff>().Where(value => value != null && names.Contains(value.name))
                 .GroupBy(value => value.name).Select(group => group.OrderBy(value => value.AssetGuid, StringComparer.Ordinal).First()).OrderBy(value => value.name, StringComparer.Ordinal).ToArray();
+            HoldNewUnits("the party");
             var party = new List<UnitEntityData>();
             for (int i = 0; i < slots.Length; i++)
             {
