@@ -279,6 +279,11 @@ $sprint22ReviewScenario = @($Scenario | Where-Object { $_ -cin @(
 if ($assetAttributionScenario -and $Scenario.Count -ne 1) {
     throw 'Asset attribution must run as one fresh-process profile scenario.'
 }
+# The disabled control needs a process that started with the feat module off.
+$bodyguardDisabled = @($Scenario | Where-Object { $_ -ceq 'disposable-bodyguard-feats-disabled' }).Count -gt 0
+if ($bodyguardDisabled -and $Scenario.Count -ne 1) {
+    throw 'The disabled Bodyguard control must run as one fresh-process profile scenario; no profile entered.'
+}
 if ($moduleScenario) {
     # turnUndead is an optional independent Boolean (the Turn Undead feat offer).
     $keys = @($Parameters.Keys | Where-Object { $_ -cne 'turnUndead' } | Sort-Object)
@@ -478,35 +483,42 @@ try {
             -AllowMissingDefaults:$cleanup2ModuleOff
         [IO.File]::WriteAllBytes($settingsPath, $settingsOff)
     }
-    if ($moduleScenario) {
+    if ($moduleScenario -or $bodyguardDisabled) {
+        $moduleValues = $Parameters
+        if ($bodyguardDisabled) {
+            $moduleValues = @{ bodyguardFeats = $false }
+            foreach ($key in @('gunslinger', 'acadamaeGraduate', 'shieldOther', 'expandedSummoning', 'elvenBranchedSpears',
+                'easternWeapons', 'brownFurTransmuter', 'urbanBarbarian', 'protectionFromAlignmentControlImmunity',
+                'elementalRaces', 'teleportationSpells', 'magicCircleSpells')) { $moduleValues[$key] = $true }
+        }
         $settingsPath = Join-Path $KingmakerInstallDir `
             'Mods\KingmakerGunslinger\FeatureModules.json'
         $settings = [ordered]@{ schemaVersion = 12
-            gunslinger = [bool]$Parameters.gunslinger
-            'acadamae-graduate' = [bool]$Parameters.acadamaeGraduate
-            'shield-other' = [bool]$Parameters.shieldOther
-            'expanded-summoning' = [bool]$Parameters.expandedSummoning
-            'elven-branched-spears' = [bool]$Parameters.elvenBranchedSpears
-            'eastern-weapons' = [bool]$Parameters.easternWeapons
-            'brown-fur-transmuter' = [bool]$Parameters.brownFurTransmuter
-            'urban-barbarian' = [bool]$Parameters.urbanBarbarian
-            'bodyguard-feats' = [bool]$Parameters.bodyguardFeats
+            gunslinger = [bool]$moduleValues.gunslinger
+            'acadamae-graduate' = [bool]$moduleValues.acadamaeGraduate
+            'shield-other' = [bool]$moduleValues.shieldOther
+            'expanded-summoning' = [bool]$moduleValues.expandedSummoning
+            'elven-branched-spears' = [bool]$moduleValues.elvenBranchedSpears
+            'eastern-weapons' = [bool]$moduleValues.easternWeapons
+            'brown-fur-transmuter' = [bool]$moduleValues.brownFurTransmuter
+            'urban-barbarian' = [bool]$moduleValues.urbanBarbarian
+            'bodyguard-feats' = [bool]$moduleValues.bodyguardFeats
             'protection-from-alignment-control-immunity' =
-                [bool]$Parameters.protectionFromAlignmentControlImmunity
-            'elemental-races' = [bool]$Parameters.elementalRaces
-            'teleportation-spells' = [bool]$Parameters.teleportationSpells
-            'magic-circle-spells' = [bool]$Parameters.magicCircleSpells
+                [bool]$moduleValues.protectionFromAlignmentControlImmunity
+            'elemental-races' = [bool]$moduleValues.elementalRaces
+            'teleportation-spells' = [bool]$moduleValues.teleportationSpells
+            'magic-circle-spells' = [bool]$moduleValues.magicCircleSpells
             # Turn Undead (optional default-ON key, outside the module matrix):
             # written explicitly; the independent turnUndead value when given,
             # otherwise OFF only in the all-off profile.
-            'turn-undead' = $(if ($Parameters.ContainsKey('turnUndead')) { [bool]$Parameters.turnUndead } else {
-                [bool]($Parameters.gunslinger -or $Parameters.acadamaeGraduate -or
-                $Parameters.shieldOther -or $Parameters.expandedSummoning -or
-                $Parameters.elvenBranchedSpears -or $Parameters.easternWeapons -or
-                $Parameters.brownFurTransmuter -or $Parameters.urbanBarbarian -or
-                $Parameters.bodyguardFeats -or $Parameters.protectionFromAlignmentControlImmunity -or
-                $Parameters.elementalRaces -or $Parameters.teleportationSpells -or
-                $Parameters.magicCircleSpells) }) }
+            'turn-undead' = $(if ($moduleValues.ContainsKey('turnUndead')) { [bool]$moduleValues.turnUndead } else {
+                [bool]($moduleValues.gunslinger -or $moduleValues.acadamaeGraduate -or
+                $moduleValues.shieldOther -or $moduleValues.expandedSummoning -or
+                $moduleValues.elvenBranchedSpears -or $moduleValues.easternWeapons -or
+                $moduleValues.brownFurTransmuter -or $moduleValues.urbanBarbarian -or
+                $moduleValues.bodyguardFeats -or $moduleValues.protectionFromAlignmentControlImmunity -or
+                $moduleValues.elementalRaces -or $moduleValues.teleportationSpells -or
+                $moduleValues.magicCircleSpells) }) }
         $temporary = $settingsPath + '.kmg-profile.tmp'
         [IO.File]::WriteAllText($temporary,
             ($settings | ConvertTo-Json -Depth 4),
