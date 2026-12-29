@@ -757,8 +757,7 @@ namespace KingmakerGunslinger.Summoning
     // live material binds it; after its bound it is left alone as foreign-held.
     internal sealed class GiantSummonPaletteJanitor : MonoBehaviour
     {
-        private static readonly int[] Slots = { Shader.PropertyToID("_MainTex"), Shader.PropertyToID("_BumpMap"),
-            Shader.PropertyToID("_Parameters") };
+        private static readonly List<int> Properties = new List<int>();
         private static readonly TextureRetirementQueue<Texture2D> Pending = new TextureRetirementQueue<Texture2D>();
         private static GiantSummonPaletteJanitor _instance;
 
@@ -779,19 +778,29 @@ namespace KingmakerGunslinger.Summoning
         }
 
         // Every loaded material counts: the ones of hidden renderers, foreign
-        // ones and those on no renderer at all.
-        private static void CollectBound(HashSet<Texture2D> wanted, HashSet<Texture2D> bound)
+        // ones and those on no renderer at all. So does every texture property
+        // that the material's own shader has, whatever its name. A material
+        // that cannot be read could hold any of the textures, so all are kept.
+        internal static void CollectBound(HashSet<Texture2D> wanted, HashSet<Texture2D> bound)
         {
             foreach (Material material in Resources.FindObjectsOfTypeAll<Material>())
             {
                 if (material == null) continue;
-                foreach (int slot in Slots)
+                try
                 {
-                    if (!material.HasProperty(slot)) continue;
-                    var texture = material.GetTexture(slot) as Texture2D;
-                    if (texture == null || !wanted.Contains(texture)) continue;
-                    bound.Add(texture);
-                    if (bound.Count == wanted.Count) return;
+                    material.GetTexturePropertyNameIDs(Properties);
+                    for (int index = 0; index < Properties.Count; index++)
+                    {
+                        var texture = material.GetTexture(Properties[index]) as Texture2D;
+                        if (texture == null || !wanted.Contains(texture)) continue;
+                        bound.Add(texture);
+                        if (bound.Count == wanted.Count) return;
+                    }
+                }
+                catch (Exception)
+                {
+                    bound.UnionWith(wanted);
+                    return;
                 }
             }
         }
