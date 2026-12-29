@@ -537,6 +537,11 @@
     <Compile Include="BodyguardPolicyTests.cs" />
     <Compile Include="BlackTentaclesTests.cs" />
     <Compile Include="SetSelectionTests.cs" />
+    <Compile Include="SummonAssetWorkTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Assets\SkinInfluenceDecoder.cs"><Link>Assets\SkinInfluenceDecoder.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Summoning\GiantPaletteTexelMap.cs"><Link>Summoning\GiantPaletteTexelMap.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Summoning\TextureRetirementQueue.cs"><Link>Summoning\TextureRetirementQueue.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Summoning\RimAnimationShares.cs"><Link>Summoning\RimAnimationShares.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Development\SetSelection.cs"><Link>Development\SetSelection.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\BlackTentaclesRules.cs"><Link>Spells\BlackTentacles\BlackTentaclesRules.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\TentacleField.cs"><Link>Spells\BlackTentacles\TentacleField.cs</Link></Compile>
