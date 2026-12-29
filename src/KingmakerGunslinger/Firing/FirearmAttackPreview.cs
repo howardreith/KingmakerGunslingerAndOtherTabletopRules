@@ -228,7 +228,7 @@ namespace KingmakerGunslinger.Firing
                 Auto = DualFirearmAttackRuntime.AutoUseReload(actor),
                 Available = next.IsAvailable,
                 Action = next.Plan == null ? EffectiveReloadAction.Unknown : next.Plan.Action,
-                Lightning = DualFirearmAttackRuntime.FreeLightning(actor, item, true) != null
+                Lightning = DualFirearmAttackRuntime.FreeLightning(actor, item, true, next) != null
             };
             var loaded = CartridgeResolutionRuntime.LoadedProfile(item);
             if (loaded != null)

@@ -107,12 +107,19 @@ namespace KingmakerGunslinger.Compatibility
             context.ModEntry.OnUpdate += Update;
         }
 
+        // The last frame that asked must not keep its units, and through them their area, after the questions stop.
+        private static void DropAnswers(UnityModManagerNet.UnityModManager.ModEntry entry, float delta)
+        {
+            if (Answers.Count != 0 && UnityEngine.Time.frameCount != _answersFrame) Answers.Clear();
+        }
+
         private static void Update(UnityModManagerNet.UnityModManager.ModEntry entry, float delta)
         {
             if (!BlueprintBootstrap.IsInitialized && !BlueprintBootstrap.IsFailed) return;
             _context.ModEntry.OnUpdate -= Update;
             Status = BlueprintBootstrap.IsFailed ? "blocked" :
                 !_context.FeatureModules.Active.Gunslinger ? "module-off" : Apply();
+            if (_ready) _context.ModEntry.OnUpdate += DropAnswers;
         }
 
         private static string Apply()

@@ -45,6 +45,15 @@ namespace KingmakerGunslinger.Deeds
             BlueprintItem blackPowder, BlueprintItem leadBall,
             BlueprintBuff usedMarker, bool assumeEmpty)
         {
+            return Evaluate(caster, item, blackPowder, leadBall, usedMarker, assumeEmpty, null);
+        }
+
+        /// <param name="priced">The ordinary reload of this same item under the same assumption, when the caller's own
+        /// decision has just evaluated it and nothing has happened since; otherwise null.</param>
+        internal static LightningReloadAvailability Evaluate(UnitDescriptor caster, ItemEntityWeapon item,
+            BlueprintItem blackPowder, BlueprintItem leadBall,
+            BlueprintBuff usedMarker, bool assumeEmpty, ReloadTestMusketAvailability priced)
+        {
             ExactEquippedFirearmContext firearm;
             string reason;
             bool exact = item != null
@@ -67,7 +76,7 @@ namespace KingmakerGunslinger.Deeds
                 inventory = new KingmakerReloadAmmunitionInventory(
                     game.Player.Inventory, blackPowder, leadBall,
                     BlueprintBootstrap.BasicAmmunition.PaperCartridge);
-                ReloadTestMusketAvailability normal = ReloadTestMusketRuntime.EvaluateItem(
+                ReloadTestMusketAvailability normal = priced ?? ReloadTestMusketRuntime.EvaluateItem(
                     caster, firearm.Weapon, blackPowder, leadBall, assumeEmpty);
                 reloadPlan = normal.Plan;
                 ammunition = normal.IsAvailable;
