@@ -159,6 +159,12 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+# The parameter list above accepts any letter case; the rules below and the game do not.
+$admittedScenarios = @($MyInvocation.MyCommand.Parameters['Scenario'].Attributes |
+    Where-Object { $_ -is [Management.Automation.ValidateSetAttribute] } | ForEach-Object { $_.ValidValues })
+foreach ($name in @($Scenario)) {
+    if ($admittedScenarios -cnotcontains $name) { throw "Scenario names are exact, also in letter case: $name. No profile was entered." }
+}
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
 . (Join-Path $PSScriptRoot 'CompatibilityProfile.Common.ps1')
 Assert-KmgSuggestionProfileSelection -ProfileId $ProfileId -Scenario $Scenario -PackagePath $PackagePath `
@@ -197,6 +203,10 @@ $expectedInstall = 'C:\Program Files (x86)\Steam\steamapps\common\Pathfinder Kin
 if (-not [IO.Path]::GetFullPath($KingmakerInstallDir).TrimEnd('\').Equals(
     [IO.Path]::GetFullPath($expectedInstall).TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) {
     throw 'The runtime/deployment guards support only the exact current Kingmaker installation; no profile was entered.'
+}
+$expectedStateRoot = [IO.Path]::GetFullPath('C:\Dev\KingmakerGunslingerLab\compatibility-state').TrimEnd('\')
+if (-not [IO.Path]::GetFullPath($StateRoot).TrimEnd('\').Equals($expectedStateRoot, [StringComparison]::OrdinalIgnoreCase)) {
+    throw "Public transaction state root must be exact: $expectedStateRoot; no profile was entered."
 }
 $expectedVersion = [string](Read-KmgCompatibilityJson (Join-Path $root 'Info.json')).Version
 $runId = 'compat-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-' +

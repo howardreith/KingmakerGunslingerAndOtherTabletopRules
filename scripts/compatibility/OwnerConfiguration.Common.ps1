@@ -20,7 +20,7 @@ $script:KmgOwnerConfigurationScenarios = @(
     'disposable-elemental-nereid')
 
 function Test-KmgOwnerConfigurationProtected([string[]]$Scenario) {
-    return @($Scenario | Where-Object { $_ -cin $script:KmgOwnerConfigurationScenarios }).Count -gt 0
+    return @($Scenario | Where-Object { $_ -in $script:KmgOwnerConfigurationScenarios }).Count -gt 0
 }
 
 function Use-KmgOwnerGameSettingsKey([string]$KeyPath, [bool]$Writable, [scriptblock]$Action) {

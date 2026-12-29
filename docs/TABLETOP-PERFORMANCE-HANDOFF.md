@@ -201,6 +201,15 @@ Its third look (candidate `f0c9967c1`) confirmed both and asked for one more thi
 The self-review of that correction found a fault of mine: `192ad0d34` had changed the block that writes the module settings, and `Test-FeatureModuleCompatibilityParameters.ps1` no longer
 passed. The block is again as in v0.0.221, and the control with the feats off uses the shared generator. The runs admitted before this branch, Acadamae among them, still have no such protection.
 
+Its fourth look (candidate `debc65f1e`) found four faults in that correction, all confirmed:
+
+| Point | Correction |
+| --- | --- |
+| A run named in another letter case was accepted and started without the protection | names are exact, also in letter case; anything else is refused before the script does anything. That holds for every run of this script |
+| The new test left its stand-in for `Get-Process` behind, so later checks in the same window would not have seen a running game | the caller's own command comes back first of all in the clean-up. `Test-OwnerConfigurationFixtureCleanup.ps1` checks it after a normal end and after a failure |
+| With another `-StateRoot` the copies were made before the shared lock was looked at | the script refuses another root at its start |
+| This document recommended `bt-fix-327` at `d11cb3c0e` for the open runs; the script there has no protection | see "Resume here": these runs wait |
+
 One optional point, corrected in `796a56d7e`: the long walk reads buffs and scene in the first and the last measured sample, not when the walk around them is over.
 
 ## Cases
@@ -256,9 +265,9 @@ same mod as the present head.
   on the same source, ran 3,604 tests without a failure. No package was built and no game was started in it.
 - After the third review only the harness tests ran: 15 at `508f3c37e`, 16 at `796a56d7e` (3,611 registered). All pass, and each new test fails when its correction is taken
   out. The complete suite has not run on these two commits; the mod is the same as in the complete run above.
-- After the third Codex review, scripts only: `Test-OwnerConfigurationProtection.ps1` passes 36 checks in 11 s. It runs the real script in a temporary folder with a registry key of its own; the
+- After the third Codex review, scripts only: `Test-OwnerConfigurationProtection.ps1` passes 49 checks and its clean-up test 7. It runs the real script in a temporary folder with a registry key of its own; the
   build checks, the deployment and the game are stand-ins. Covered: a normal end for all five runs, a failed run, `Params.xml`, settings or mods that cannot be put back, and refusals before
-  staging. Each of six deliberate breaks is noticed. The module settings test passes again (8,260 checks), as do 142 domain tests of files that read this script, and
+  staging. Each of ten deliberate breaks is noticed. The module settings test passes again (8,260 checks), as do 142 domain tests of files that read this script, and
   `Test-UmmParamsProtection.ps1` (85). No run in the installed game has used the protection yet.
 - Four other script tests of this area fail, in the same way as on v0.0.221, and were left alone: `Test-CompatibilityCandidateReuse`, `Test-Sprint22InstalledStack`,
   `Test-OptionalModCompatibilityObserver` and `Test-KingmakerCompatibilityProfileResolution` (needs a built package). `Test-KingmakerCompatibilityProfile` fails while any Kingmaker runs, as
@@ -374,7 +383,7 @@ Focus Plus 1.1.0 in the cartridge run.
 off, so that it could restore everything. Of the 36 s, about 7 were that restoration and 29 still the check. Ifrit, advanced Ifrit, Sylph and Nereid were not started.
 
 Checks after the block, for the harness corrections and the required gates: 28 + 3.6 + 3.3 + 25 + 8.7 s. **In all about 1,905 s, some 105 s over the limit**; each further gate for a Codex
-review adds 3 to 9 s. The gate at `f0c9967c1` took 5 s and the script tests of the last correction about 100 s (estimated), the gate after it 19 s, so the round stands at about 2,030 s, some 230 s over. No game was
+review adds 3 to 9 s. The gate at `f0c9967c1` took 5 s and the script tests of the last correction about 100 s (estimated), the gates after it 19 and 8 s, the tests after the fourth Codex look about 90 s (estimated), so the round stands at about 2,130 s, some 330 s over. No game was
 started and no package built in that time.
 
 ## Timing
@@ -477,9 +486,11 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 ## Resume here
 
 <!-- resume -->
-0. Nothing to put back any more in the installed game (see the runs of `bt-fix-326`). The runs this branch added now protect the resolution and `Params.xml`. For any other run through `Invoke-KingmakerCompatibilityProfile.ps1`, keep a copy first.
+0. Nothing to put back any more in the installed game (see the runs of `bt-fix-326`). Which script protects the resolution and `Params.xml`:
+   the one at the head of this branch, and only for the two Bodyguard runs, the two Brown-Fur runs and Nereid. The one at `d11cb3c0e` protects nothing.
 1. Not run for lack of time: Ifrit, advanced Ifrit, Sylph and Nereid. How long they take has not been measured; look for recorded lengths before
-   planning them. They need another approved block; `bt-fix-327` can be used for them as it is, with the worktree at `d11cb3c0e`.
+   planning them. **They wait for a protected way.** The script accepts a package only in a worktree at the package's own commit, so `bt-fix-327` can only run with the unprotected script of
+   `d11cb3c0e`. Needed first: a package built from a commit with the protection, for the other three also their names in its list, and an approved block.
 2. Also open: map casting, interaction and gamepad; the projected summon menu, scaled menus and the visual lifecycle; wasp activation in turns and in real
    time; Favored Class settings. The last group needs `KMG_AUTOMATION_WORKING`.
 3. Owner review of the draft PR, and a look at the visual changes (wasp, crab and brachiosaurus gestures, rim light, giants, coats, menus).

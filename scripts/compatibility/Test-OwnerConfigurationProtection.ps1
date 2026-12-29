@@ -4,7 +4,8 @@
    build checks, the deployment and the game itself are fixtures. Never touches
    the installed game, its settings key or its backups, and starts nothing. #>
 [CmdletBinding()]
-param()
+# Fails on purpose once everything is set up; for Test-OwnerConfigurationFixtureCleanup.ps1.
+param([switch]$InjectFailure)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $id = [Guid]::NewGuid().ToString('N').Substring(0, 12)
@@ -24,7 +25,8 @@ function Assert-True([bool]$Condition, [string]$Label) {
     $script:passes++
 }
 # The repository's process-observation seam: a game another session has open on
-# this machine must neither be seen nor touched here.
+# this machine must neither be seen nor touched here. The caller's own command comes back at the end.
+$callerGetProcess = if (Test-Path -LiteralPath function:\Get-Process) { (Get-Item -LiteralPath function:\Get-Process).ScriptBlock } else { $null }
 function global:Get-Process {
     [CmdletBinding()]param([string]$Name, [int]$Id)
     if ($Name -ceq 'Kingmaker') { return }
@@ -62,12 +64,12 @@ function Reset-Case {
     $global:KmgOwnTrace = 0; $global:KmgOwnMode = $null; $global:KmgOwnStaged = $null
 }
 # One call of the actual runner. The output is what a caller would take as the verdict.
-function Invoke-Case([string]$Scenario, [string]$Mode) {
+function Invoke-Case([string[]]$Scenario, [string]$Mode, [string]$StateRoot = $state) {
     $global:KmgOwnMode = $Mode
     $result = $null; $message = $null
     try {
         $result = @(& (Join-Path $scripts 'compatibility\Invoke-KingmakerCompatibilityProfile.ps1') -ProfileId gunslinger-only `
-            -Scenario $Scenario -ReuseInstalledArtifact -PackagePath $package -Confirm:$false 6>$null) |
+            -Scenario $Scenario -ReuseInstalledArtifact -PackagePath $package -StateRoot $StateRoot -Confirm:$false 6>$null) |
             Where-Object { $_ -is [psobject] -and $_.PSObject.Properties['restorationVerified'] -and $_.PSObject.Properties['runtimeResults'] }
     } catch { $message = $_.Exception.Message }
     finally { if ($global:KmgOwnHeld) { $global:KmgOwnHeld.Dispose(); $global:KmgOwnHeld = $null } }
@@ -139,6 +141,8 @@ New-Item -ItemType Directory -Path $directory | Out-Null
         Assert-True ((Test-KmgOwnerConfigurationProtected @('mod-load-smoke', $name)) -and $runnerText.Contains("        '$name',")) "$name is selectable and protected, also in a mixed run"
     }
 
+    if ($InjectFailure) { Reset-Case; throw 'Injected fixture failure.' }
+
     # A pass. Unrelated Params.xml entries, the display setting and the game's own new value are all as before.
     foreach ($name in $protectedNames) {
         Reset-Case; $settings = Get-SettingsText; $mods = Get-ModsText
@@ -193,15 +197,39 @@ New-Item -ItemType Directory -Path $directory | Out-Null
     Assert-True ($case.error -like '*install identity file is missing*' -and $global:KmgOwnTrace -eq 0 -and (Get-ModsText) -ceq $mods) 'a profile that cannot be entered starts nothing'
     Assert-True (@(Get-KmgPendingUmmParamsReceipts $backups).Count -eq 0 -and (Test-ParamsBack) -and (Get-SettingsText) -ceq $settings -and (Test-LockFree)) 'and leaves no pending receipt'
 
+    # A name in another letter case would miss the exact rules: refused, alone and in a mixed run.
+    foreach ($names in @(@('Disposable-Bodyguard-Feats'), @('disposable-bodyguard-feats-Disabled'), @('DISPOSABLE-ELEMENTAL-NEREID'),
+        @('mod-load-smoke', 'disposable-elemental-Nereid'), @('Mod-Load-Smoke'))) {
+        Reset-Case; $settings = Get-SettingsText; $mods = Get-ModsText
+        $case = Invoke-Case $names 'pass'
+        Assert-True ($case.error -like '*exact, also in letter case*' -and $null -eq $case.receipt -and $global:KmgOwnTrace -eq 0) "$($names -join '+') is refused"
+        Assert-True ((Test-ParamsBack) -and (Get-SettingsText) -ceq $settings -and (Get-ModsText) -ceq $mods -and (Test-LockFree) -and
+            -not (Test-Path -LiteralPath $backups)) "$($names -join '+') changes nothing"
+    }
+
+    # Another coordination root would not see who holds the installation: refused before anything is written.
+    Reset-Case; $settings = Get-SettingsText; $mods = Get-ModsText
+    $lock = Join-Path $state 'compatibility.lock'; $foreign = Join-Path $boundary 'foreign-state'
+    [IO.File]::WriteAllText($lock, 'another-owner')
+    $case = Invoke-Case 'disposable-bodyguard-feats' 'pass' $foreign
+    Assert-True ($case.error -like '*state root must be exact*' -and $null -eq $case.receipt -and $global:KmgOwnTrace -eq 0) 'another coordination root is refused'
+    Assert-True ([IO.File]::ReadAllText($lock) -ceq 'another-owner' -and @(Get-ChildItem -LiteralPath $state).Count -eq 1 -and -not (Test-Path -LiteralPath $foreign) -and
+        -not (Test-Path -LiteralPath $backups) -and (Test-ParamsBack) -and (Get-SettingsText) -ceq $settings -and (Get-ModsText) -ceq $mods) 'and nothing is written, the other owner''s lock included'
+    $case = Invoke-Case 'disposable-bodyguard-feats' 'pass'
+    Assert-True ($case.error -like '*lock already exists*' -and $global:KmgOwnTrace -eq 0 -and [IO.File]::ReadAllText($lock) -ceq 'another-owner' -and
+        -not (Test-Path -LiteralPath $backups) -and (Get-ModsText) -ceq $mods) 'the held installation is refused in the right root too'
+
     # Selections from before this protection keep their own behaviour.
     Reset-Case
     $case = Invoke-Case 'mod-load-smoke' 'pass'
     Assert-True ($null -eq $case.error -and $null -eq $case.receipt.ownerConfiguration -and -not (Test-Path -LiteralPath $backups)) 'an existing selection still runs without it'
     Write-Host "Owner configuration protection tests PASS=$script:passes; no installed file, live setting or game touched."
 } finally {
+    # First, so that nothing below can leave the caller blind to a running game.
+    if ($null -ne $callerGetProcess) { Set-Item -LiteralPath function:global:Get-Process -Value $callerGetProcess }
+    else { Remove-Item -LiteralPath function:\Get-Process }
     if ($global:KmgOwnHeld) { $global:KmgOwnHeld.Dispose() }
     [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree($keyPath, $false)
-    Remove-Item -LiteralPath function:global:Get-Process
     Remove-Variable -Scope Global -Name KmgOwnTrace, KmgOwnMode, KmgOwnHeld, KmgOwnStaged -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $boundary) { Remove-Item -LiteralPath $boundary -Recurse -Force }
 }
