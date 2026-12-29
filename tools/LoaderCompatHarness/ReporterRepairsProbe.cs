@@ -1096,7 +1096,10 @@ namespace KmgLoaderCompatHarness
                 int direct = ((JArray)shot["packets"]).Count(p => ((JArray)p["packets"]).Any(x => ((string)x).StartsWith("ForceDamage:0d6") || ((string)x).StartsWith("ForceDamage") && ((string)x).EndsWith("=" + test.Direct)));
                 Judge((int)shot["deliveriesDelta"] == 1 && (int)shot["usesSpent"] == 1, test.Name + ": not exactly one delivery for one use");
                 Judge(record.Contains("dc=" + test.Dc) || record.Contains("saveDc=" + test.Dc) || record.Contains("DC " + test.Dc), test.Name + ": record " + record);
-                if (test.Force) Judge(ReflexSaves(target).Count == 1 && (int)ReflexSaves(target)[0] == test.Dc, test.Name + ": the target's own save is not one at DC " + test.Dc);
+                // The companions fight as well and may hit this target with something of their own.
+                int[] forced = repairWatch.Saves.OfType<JObject>().Where(save => (string)save["who"] == target.UniqueId && (string)save["type"] == "Reflex" &&
+                    (string)save["from"] == chemist.UniqueId).Select(save => (int)save["dc"]).ToArray();
+                if (test.Force) Judge(forced.Length == 1 && forced[0] == test.Dc, test.Name + ": the target's own save is not one at DC " + test.Dc);
                 Judge(delivery.Contains(test.Dice + "d" + (test.Force ? 4 : 6)) || delivery.Contains("dice=" + test.Dice), test.Name + ": delivery " + delivery);
                 if (Candidate) Judge(delivery.Contains(";gear=" + test.Direct + ";") || test.Direct > 0 && delivery.Contains(";gear=") && !delivery.Contains(";gear=0;"), test.Name + ": direct gear damage in " + delivery);
                 if (item != null && slot.HasItem) TakeOff(slot);
