@@ -339,6 +339,10 @@
     <Compile Include="Summoning\GiantSummonPresentationPolicy.cs" />
     <Compile Include="Summoning\GiantSummonPresentationPatch.cs" />
     <Compile Include="Summoning\GiantSummonPalettePolicy.cs" />
+    <Compile Include="Summoning\GiantPaletteTexelMap.cs" />
+    <Compile Include="Summoning\TextureRetirementQueue.cs" />
+    <Compile Include="Summoning\RimAnimationShares.cs" />
+    <Compile Include="Summoning\StrikeTargetRenderer.cs" />
     <Compile Include="Summoning\GiantSummonPaletteRuntime.cs" />
     <Compile Include="Summoning\CrabSummonAnimationBindingPolicy.cs" />
     <Compile Include="Summoning\SummonAttackGesturePolicy.cs" />
@@ -739,6 +743,7 @@
     <Compile Include="Actions\ExactEquippedFirearmResolver.cs" />
     <Compile Include="Assets\FirearmAssetRuntime.cs" />
     <Compile Include="Assets\PteranodonAssetRuntime.cs" />
+    <Compile Include="Assets\SkinInfluenceDecoder.cs" />
     <Compile Include="Audio\FirearmSoundEventCatalog.cs" />
     <Compile Include="Audio\FirearmSoundBankManifest.cs" />
     <Compile Include="Audio\FirearmSoundBankManifestLoader.cs" />

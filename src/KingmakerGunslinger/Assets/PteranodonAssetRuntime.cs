@@ -675,7 +675,7 @@ namespace KingmakerGunslinger.Assets
                         throw new InvalidDataException("crocodilian anatomy/bone contract");
                     string[] names;
                     AlbedoRequirement requirement;
-                    mesh = BuildMesh(json, out names, out requirement,
+                    mesh = BuildMesh(payload, out names, out requirement,
                         CrocodilianVisualPolicy.Bones);
                     string reason;
                     albedo = LoadAlbedo(Path.GetDirectoryName(path), requirement, out reason);
@@ -763,7 +763,7 @@ namespace KingmakerGunslinger.Assets
                     context.Logger.Info(key, "mesh.published",
                         "Validated original Sprint 14 mesh: vertices=" +
                         mesh.vertexCount + ";triangles=" +
-                        mesh.triangles.Length / 3 + ";bones=" + names.Length +
+                        TriangleCount(mesh) + ";bones=" + names.Length +
                         ";albedo=" + albedo.width + "x" + albedo.height);
                 }
                 catch (Exception error)
@@ -836,7 +836,7 @@ namespace KingmakerGunslinger.Assets
                     context.Logger.Info(key, "mesh.published",
                         "Validated original Sprint 13 mesh: vertices=" +
                         mesh.vertexCount + ";triangles=" +
-                        mesh.triangles.Length / 3 + ";bones=" + names.Length +
+                        TriangleCount(mesh) + ";bones=" + names.Length +
                         ";albedo=" + albedo.width + "x" + albedo.height);
                 }
                 catch (Exception error)
@@ -909,7 +909,7 @@ namespace KingmakerGunslinger.Assets
                     context.Logger.Info(key, "mesh.published",
                         "Validated original Sprint 12 mesh: vertices=" +
                         mesh.vertexCount + ";triangles=" +
-                        mesh.triangles.Length / 3 + ";bones=" + names.Length +
+                        TriangleCount(mesh) + ";bones=" + names.Length +
                         ";albedo=" + albedo.width + "x" + albedo.height);
                 }
                 catch (Exception error)
@@ -981,7 +981,7 @@ namespace KingmakerGunslinger.Assets
                     }
                     context.Logger.Info(key, "mesh.published",
                         "Validated original ungulate mesh: vertices=" + mesh.vertexCount +
-                        ";triangles=" + mesh.triangles.Length / 3 +
+                        ";triangles=" + TriangleCount(mesh) +
                         ";bones=" + names.Length + ";albedo=" +
                         albedo.width + "x" + albedo.height);
                 }
@@ -1071,7 +1071,7 @@ namespace KingmakerGunslinger.Assets
                 context.Logger.Info("pteranodon", "mesh.published",
                     "Validated the Pteranodon visual: vertices=" +
                     mesh.vertexCount + ";triangles=" +
-                    (mesh.triangles.Length / 3) + ";bones=" + names.Length +
+                    TriangleCount(mesh) + ";bones=" + names.Length +
                     ";albedo=" + albedo.width + "x" + albedo.height);
             }
             catch (Exception error)
@@ -1137,7 +1137,7 @@ namespace KingmakerGunslinger.Assets
                 }
                 context.Logger.Info("dire-bat", "mesh.published",
                     "Validated original Bat mesh: vertices=" + mesh.vertexCount +
-                    ";triangles=" + mesh.triangles.Length / 3 +
+                    ";triangles=" + TriangleCount(mesh) +
                     ";bones=" + names.Length + ";albedo=" +
                     albedo.width + "x" + albedo.height);
             }
@@ -1204,7 +1204,7 @@ namespace KingmakerGunslinger.Assets
                 }
                 context.Logger.Info("eagle", "mesh.published",
                     "Validated original Eagle mesh: vertices=" + mesh.vertexCount +
-                    ";triangles=" + mesh.triangles.Length / 3 +
+                    ";triangles=" + TriangleCount(mesh) +
                     ";bones=" + names.Length + ";albedo=" +
                     albedo.width + "x" + albedo.height);
             }
@@ -1271,7 +1271,7 @@ namespace KingmakerGunslinger.Assets
                 }
                 context.Logger.Info("giant-wasp", "mesh.published",
                     "Validated original Wasp mesh: vertices=" + mesh.vertexCount +
-                    ";triangles=" + mesh.triangles.Length / 3 +
+                    ";triangles=" + TriangleCount(mesh) +
                     ";bones=" + names.Length + ";albedo=" +
                     albedo.width + "x" + albedo.height);
             }
@@ -1338,7 +1338,7 @@ namespace KingmakerGunslinger.Assets
                 }
                 context.Logger.Info("stirge", "mesh.published",
                     "Validated original Stirge mesh: vertices=" + mesh.vertexCount +
-                    ";triangles=" + mesh.triangles.Length / 3 +
+                    ";triangles=" + TriangleCount(mesh) +
                     ";bones=" + names.Length + ";albedo=" +
                     albedo.width + "x" + albedo.height);
             }
@@ -1379,7 +1379,17 @@ namespace KingmakerGunslinger.Assets
         internal static Mesh BuildMesh(string json, out string[] boneNames,
             out AlbedoRequirement albedo, string[] allowedBones)
         {
-            JObject document = JObject.Parse(json);
+            return BuildMesh(JObject.Parse(json), out boneNames, out albedo,
+                allowedBones);
+        }
+
+        /// <summary>
+        /// The same for a caller that has parsed the file already to check its
+        /// anatomy, so the payload text is read once and not twice.
+        /// </summary>
+        internal static Mesh BuildMesh(JObject document, out string[] boneNames,
+            out AlbedoRequirement albedo, string[] allowedBones)
+        {
             int schema = (int?)document["schemaVersion"] ?? 0;
             if (schema != SupportedSchemaVersion)
                 throw new InvalidDataException(
@@ -1457,32 +1467,14 @@ namespace KingmakerGunslinger.Assets
             var weights = new BoneWeight[vertexCount];
             for (int index = 0; index < vertexCount; index++)
             {
-                var slots = new int[4];
-                var values = new float[4];
-                float total = 0f;
-                for (int slot = 0; slot < 4; slot++)
-                {
-                    slots[slot] = BitConverter.ToInt32(blob, offset);
-                    offset += 4;
-                    values[slot] = BitConverter.ToSingle(blob, offset);
-                    offset += 4;
-                    total += values[slot];
-                    if (values[slot] <= 0f) continue;
-                    if (slots[slot] < 0 || slots[slot] >= names.Length)
-                        throw new InvalidDataException(
-                            "A vertex weight indexes bone " + slots[slot] +
-                            " of " + names.Length + ".");
-                }
-
-                if (Math.Abs(total - 1f) > 0.001f)
-                    throw new InvalidDataException(
-                        "A vertex weight sums to " + total + ".");
+                SkinInfluences row = SkinInfluenceDecoder.Read(blob, ref offset,
+                    names.Length);
                 weights[index] = new BoneWeight
                 {
-                    boneIndex0 = slots[0], weight0 = values[0],
-                    boneIndex1 = slots[1], weight1 = values[1],
-                    boneIndex2 = slots[2], weight2 = values[2],
-                    boneIndex3 = slots[3], weight3 = values[3]
+                    boneIndex0 = row.Index0, weight0 = row.Weight0,
+                    boneIndex1 = row.Index1, weight1 = row.Weight1,
+                    boneIndex2 = row.Index2, weight2 = row.Weight2,
+                    boneIndex3 = row.Index3, weight3 = row.Weight3
                 };
             }
 
@@ -1504,6 +1496,11 @@ namespace KingmakerGunslinger.Assets
             boneNames = names;
             return mesh;
         }
+
+        // Every mesh built here has one submesh of whole triangles. Asking for
+        // the count does not copy the index buffer, as mesh.triangles does.
+        private static int TriangleCount(Mesh mesh)
+        { return (int)(mesh.GetIndexCount(0) / 3u); }
 
         private static AlbedoRequirement ReadAlbedoRequirement(JObject albedo)
         {

@@ -1,6 +1,6 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using Harmony12;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.RuleSystem;
@@ -39,6 +39,12 @@ namespace KingmakerGunslinger.Summoning
         private float _gapBefore = -1f;
         private float _gapAfter = -1f;
         private float _bakedGapAfter = -1f;
+        private bool _bakedGapMeasured;
+        private int _appliedFrame = -1;
+        private Bounds _appliedTarget;
+        private readonly StrikeTargetRenderer _targetRenderer =
+            new StrikeTargetRenderer();
+        private readonly List<Vector3> _bakedVertices = new List<Vector3>();
         private int _begins;
         private int _impacts;
 
@@ -125,6 +131,7 @@ namespace KingmakerGunslinger.Summoning
         {
             if (_view == null || _tail == null || target == null ||
                 target.View == null) return;
+            _targetRenderer.Clear();
             _target = target;
             _startedAt = Time.unscaledTime;
             _impactAt = -1f;
@@ -148,11 +155,36 @@ namespace KingmakerGunslinger.Summoning
                 ";gap=" + _gapBefore.ToString("0.###",
                     CultureInfo.InvariantCulture) + "->" +
                 _gapAfter.ToString("0.###", CultureInfo.InvariantCulture) +
-                ";bakedGap=" + _bakedGapAfter.ToString("0.###",
+                ";bakedGap=" + MeasureBakedGap().ToString("0.###",
                     CultureInfo.InvariantCulture);
         }
 
-        internal float BakedGapAfter { get { return _bakedGapAfter; } }
+        /// <summary>
+        /// The distance between the stinger tip as it is skinned now and the
+        /// target's bounds, or -1 when no corrected pose is in place. Only
+        /// the observers ask, so only they pay for the second bake: it runs
+        /// at the call, on the pose this very frame applied. An answer is
+        /// kept for that pose alone and never outlives it.
+        /// </summary>
+        internal float MeasureBakedGap()
+        {
+            if (!_poseApplied || _appliedFrame != Time.frameCount ||
+                _renderer == null || _baked == null) return -1f;
+            if (_bakedGapMeasured) return _bakedGapAfter;
+            Vector3 bakedTip = BakeTip();
+            _bakedGapAfter = Vector3.Distance(bakedTip,
+                _appliedTarget.ClosestPoint(bakedTip));
+            _bakedGapMeasured = true;
+            return _bakedGapAfter;
+        }
+
+        private Vector3 BakeTip()
+        {
+            _renderer.BakeMesh(_baked);
+            _baked.GetVertices(_bakedVertices);
+            return _renderer.transform.TransformPoint(
+                _bakedVertices[_tipIndex]);
+        }
 
         private void LateUpdate()
         { ApplyAtCurrentTime(); }
@@ -171,24 +203,18 @@ namespace KingmakerGunslinger.Summoning
             {
                 if (elapsed > EagleAttackLungePolicy.PreImpactLimitSeconds +
                     EagleAttackLungePolicy.ReturnSeconds || _impactAt >= 0f)
+                {
                     _target = null;
+                    _targetRenderer.Clear();
+                }
                 return;
             }
-            SkinnedMeshRenderer targetRenderer = _target.View
-                .GetComponentsInChildren<SkinnedMeshRenderer>(true)
-                .Where(value => value != null && value.enabled &&
-                    value.sharedMesh != null && value.sharedMesh.vertexCount >= 100 &&
-                    value.bones != null && value.bones.Length >= 8)
-                .OrderByDescending(value => value.bones.Length)
-                .ThenByDescending(value => value.bounds.size.sqrMagnitude)
-                .FirstOrDefault();
+            SkinnedMeshRenderer targetRenderer = _targetRenderer.Find(_target.View);
             if (targetRenderer == null) return;
             Bounds targetBounds = targetRenderer.bounds;
             _nativeTail = _tail.rotation;
             _nativeRoot = _root.position;
-            _renderer.BakeMesh(_baked);
-            _tipLocal = _tail.InverseTransformPoint(_renderer.transform
-                .TransformPoint(_baked.vertices[_tipIndex]));
+            _tipLocal = _tail.InverseTransformPoint(BakeTip());
             Vector3 tip = _tail.TransformPoint(_tipLocal);
             Vector3 current = tip - _tail.position;
             Vector3 desired = targetBounds.ClosestPoint(_tail.position) -
@@ -208,13 +234,11 @@ namespace KingmakerGunslinger.Summoning
             _appliedTail = _tail.rotation;
             _appliedRoot = _root.position;
             _poseApplied = true;
+            _appliedFrame = Time.frameCount;
+            _appliedTarget = targetBounds;
+            _bakedGapMeasured = false;
             tip = _tail.TransformPoint(_tipLocal);
             _gapAfter = Vector3.Distance(tip, targetBounds.ClosestPoint(tip));
-            _renderer.BakeMesh(_baked);
-            Vector3 bakedTip = _renderer.transform.TransformPoint(
-                _baked.vertices[_tipIndex]);
-            _bakedGapAfter = Vector3.Distance(bakedTip,
-                targetBounds.ClosestPoint(bakedTip));
         }
 
         private void RestoreNative()
@@ -230,7 +254,10 @@ namespace KingmakerGunslinger.Summoning
         }
 
         private void OnDisable()
-        { RestoreNative(); }
+        {
+            RestoreNative();
+            _targetRenderer.Clear();
+        }
 
         private void OnDestroy()
         {

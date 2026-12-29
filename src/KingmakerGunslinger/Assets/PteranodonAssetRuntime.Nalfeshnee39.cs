@@ -106,7 +106,7 @@ namespace KingmakerGunslinger.Assets
                         "Sprint 39 nalfeshnee anatomy/donor contract");
                 string[] names;
                 AlbedoRequirement requirement;
-                mesh = BuildMesh(json, out names, out requirement,
+                mesh = BuildMesh(payload, out names, out requirement,
                     InfernalVisualPolicy36.Bones);
                 string reason;
                 albedo = LoadAlbedo(Path.GetDirectoryName(path), requirement,

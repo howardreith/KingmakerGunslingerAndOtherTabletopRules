@@ -102,16 +102,18 @@ namespace KingmakerGunslinger.Summoning
             var pixels = new Color32[size * size];
             Color32 baseColor = ToColor32(coat.BaseRed, coat.BaseGreen, coat.BaseBlue);
             for (int index = 0; index < pixels.Length; index++) pixels[index] = baseColor;
+            // A vertex is shared by several triangles and its colour depends on
+            // nothing but itself, so each is shaded once.
+            var shades = new Color32[vertices.Length];
+            for (int index = 0; index < shades.Length; index++)
+                shades[index] = Shade(vertices[index], bounds, longAxis, upAxis, coat);
             int drawn = 0;
             for (int index = 0; index + 2 < triangles.Length; index += 3)
             {
                 int a = triangles[index], b = triangles[index + 1], c = triangles[index + 2];
                 if (a >= vertices.Length || b >= vertices.Length || c >= vertices.Length)
                     continue;
-                Color32 colorA = Shade(vertices[a], bounds, longAxis, upAxis, coat);
-                Color32 colorB = Shade(vertices[b], bounds, longAxis, upAxis, coat);
-                Color32 colorC = Shade(vertices[c], bounds, longAxis, upAxis, coat);
-                DrawTriangle(pixels, size, uvs[a], uvs[b], uvs[c], colorA, colorB, colorC);
+                DrawTriangle(pixels, size, uvs[a], uvs[b], uvs[c], shades[a], shades[b], shades[c]);
                 drawn++;
             }
             texture.SetPixels32(pixels);
@@ -261,12 +263,15 @@ namespace KingmakerGunslinger.Summoning
     /// The rim light on the mephit rigs is a looping rim animation that
     /// reaches the view's material controller after the view attaches (with
     /// the unit's spawned effects), so an attach-time pass cannot see it
-    /// (round 13). This prefix on the controller's Update looks up, once
-    /// per controller, whether its view is a registered variant with a rim
-    /// colour, and thereafter recolours every new looping animation in the
-    /// controller's rim list before the controller evaluates it. Transient
-    /// animations (hit flashes) keep the game's colour. Nothing shared is
-    /// touched: the settings objects belong to this view's effects.
+    /// (round 13). This prefix on the controller's Update leaves at once
+    /// while the controller holds no looping animation, which is the case for
+    /// nearly every creature. Otherwise it looks up, once per controller,
+    /// whether its view is a registered variant with a rim colour, and
+    /// recolours every new looping animation in the controller's rim list
+    /// before the controller evaluates it. Transient animations (hit flashes)
+    /// keep the game's colour. Only animations this controller holds now are
+    /// written: an effect that has left is pooled and may serve another
+    /// creature.
     /// </summary>
     [HarmonyPatch(typeof(StandardMaterialController), "Update")]
     internal static class ExpandedSummoningRimAnimationPatch
@@ -275,9 +280,8 @@ namespace KingmakerGunslinger.Summoning
         {
             internal Color? Rim;
             internal bool Resolved;
-            internal int Recoloured;
-            internal readonly HashSet<RimLightingAnimationSettings> Seen =
-                new HashSet<RimLightingAnimationSettings>();
+            // Only for a registered variant with a rim colour.
+            internal RimAnimationShares<RimLightingAnimationSettings> Shares;
         }
 
         private static readonly ConditionalWeakTable<StandardMaterialController, State> States =
@@ -286,12 +290,36 @@ namespace KingmakerGunslinger.Summoning
             .GetField("m_RimController", BindingFlags.Instance | BindingFlags.NonPublic |
                 BindingFlags.Public);
 
+        // The game's own getter for that field, as a direct call: this runs for
+        // every material controller on every frame.
+        private static readonly Func<StandardMaterialController, RimLightingAnimationController>
+            ReadRimController = BindRimController();
+
+        private static Func<StandardMaterialController, RimLightingAnimationController> BindRimController()
+        {
+            PropertyInfo property = typeof(StandardMaterialController).GetProperty("RimController",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            MethodInfo getter = property == null ? null : property.GetGetMethod(true);
+            return getter == null ? null :
+                (Func<StandardMaterialController, RimLightingAnimationController>)Delegate.CreateDelegate(
+                    typeof(Func<StandardMaterialController, RimLightingAnimationController>), getter, false);
+        }
+
         /// <summary>The controller's rim animation list owner (a private field of the game's controller).</summary>
         internal static RimLightingAnimationController RimControllerOf(
             StandardMaterialController controller)
         {
-            return controller == null || RimControllerField == null ? null :
+            if (controller == null) return null;
+            if (ReadRimController != null) return ReadRimController(controller);
+            return RimControllerField == null ? null :
                 RimControllerField.GetValue(controller) as RimLightingAnimationController;
+        }
+
+        private static bool HoldsLoop(List<RimLightingAnimationSettings> animations)
+        {
+            for (int index = 0; index < animations.Count; index++)
+                if (animations[index] != null && animations[index].LoopAnimation) return true;
+            return false;
         }
 
         /// <summary>"rim=R/G/B;recoloured=N" for a view's controller, or "&lt;none&gt;".</summary>
@@ -305,7 +333,7 @@ namespace KingmakerGunslinger.Summoning
                 state.Rim.Value.r.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "/" +
                 state.Rim.Value.g.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "/" +
                 state.Rim.Value.b.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "<none>") +
-                ";recoloured=" + state.Recoloured;
+                ";recoloured=" + (state.Shares == null ? 0 : state.Shares.Arrived);
         }
 
         private static void Prefix(StandardMaterialController __instance)
@@ -320,6 +348,8 @@ namespace KingmakerGunslinger.Summoning
                     States.Remove(__instance);
                     return;
                 }
+                RimLightingAnimationController rims = RimControllerOf(__instance);
+                if (rims == null || rims.Animations == null || !HoldsLoop(rims.Animations)) return;
                 State state;
                 if (!States.TryGetValue(__instance, out state))
                 {
@@ -332,27 +362,23 @@ namespace KingmakerGunslinger.Summoning
                     if (view == null || view.EntityData == null ||
                         view.EntityData.Blueprint == null) return;
                     state.Rim = ExpandedSummoningVisualVariantPatch.RimFor(view);
+                    if (state.Rim.HasValue)
+                        state.Shares = new RimAnimationShares<RimLightingAnimationSettings>();
                     state.Resolved = true;
                 }
                 if (!state.Rim.HasValue) return;
-                RimLightingAnimationController rims = RimControllerOf(__instance);
-                if (rims == null || rims.Animations == null) return;
-                bool arrived = false;
+                bool write = false;
                 foreach (RimLightingAnimationSettings settings in rims.Animations)
-                {
-                    if (settings == null || !settings.LoopAnimation || state.Seen.Contains(settings))
-                        continue;
-                    state.Seen.Add(settings);
-                    state.Recoloured++;
-                    arrived = true;
-                }
-                if (!arrived) return;
+                    if (settings != null && settings.LoopAnimation)
+                        write |= state.Shares.Observe(settings, Time.frameCount);
+                if (!write) return;
                 // The controller adds its looping animations together: each
                 // recoloured one carries an equal share of the target, so the
                 // combined glow lands on the profile's brightness.
-                foreach (RimLightingAnimationSettings settings in state.Seen)
-                    ExpandedSummoningVisualVariantPatch.RecolourRimAnimation(settings,
-                        state.Rim.Value, state.Seen.Count);
+                foreach (RimLightingAnimationSettings settings in rims.Animations)
+                    if (settings != null && settings.LoopAnimation)
+                        ExpandedSummoningVisualVariantPatch.RecolourRimAnimation(settings,
+                            state.Rim.Value, state.Shares.Arrived);
             }
             catch (Exception)
             {
