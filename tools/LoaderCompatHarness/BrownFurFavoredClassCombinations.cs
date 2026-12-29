@@ -267,7 +267,7 @@ namespace KmgLoaderCompatHarness
             var marker = ((BlueprintBuff[])B("ScoreBuffs"))[0];
             var spell = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(magicMissile);
             if (toggle == null || marker == null || spell == null) { problems.Add("the toggle repair fixture is unavailable"); yield break; }
-            var shown = new AbilityData(spell, Book(caster, "CastingSpellbook"));
+            var shown = new AbilityData(spell, caster.Descriptor.Spellbooks.Single(book => book.Blueprint.Spontaneous));
             toggle.IsOn = true;
             yield return null;
             yield return null;
