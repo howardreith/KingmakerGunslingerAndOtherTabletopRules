@@ -335,7 +335,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         /// </summary>
         private string FcbDeclaredBuild()
         {
-            JToken declared = _request.Parameters == null ? null : _request.Parameters["providerBuild"];
+            JToken declared = _request.Parameters == null ? null : _request.Parameters[DeclaredProviderPolicy.Parameter];
             return declared == null ? "reference" : declared.Type == JTokenType.String ? (string)declared : "<malformed>";
         }
 

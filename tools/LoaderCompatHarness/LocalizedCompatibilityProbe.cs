@@ -318,6 +318,8 @@ namespace KmgLoaderCompatHarness
         {
             UnitEntityData unit = SpawnFriendly("Slot", Near(3f, 0f));
             Spellbook book = unit.Descriptor.DemandSpellbook(Asset<BlueprintCharacterClass>(SorcererClass).Spellbook);
+            // Without the Charisma for it the character would have no spell slots, and none could be seen to be kept.
+            unit.Descriptor.Stats.Charisma.BaseValue = 18;
             book.AddCasterLevel();
             var spell = Asset<BlueprintAbility>(MagicMissile);
             book.AddKnown(1, spell);

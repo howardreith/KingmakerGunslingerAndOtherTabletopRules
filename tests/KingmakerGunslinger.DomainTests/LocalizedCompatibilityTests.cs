@@ -5,7 +5,9 @@ using System.Reflection;
 using KingmakerGunslinger.Compatibility;
 using KingmakerGunslinger.FavoredClass;
 using KingmakerGunslinger.GunChemist;
+using KingmakerGunslinger.RuntimeTesting;
 using KingmakerGunslinger.UrbanBarbarian;
+using Newtonsoft.Json.Linq;
 
 namespace KingmakerGunslinger.DomainTests
 {
@@ -285,6 +287,22 @@ namespace KingmakerGunslinger.DomainTests
                 Assembly = made } }, new[] { made });
             Assertions.Equal(LiveProviderState.Unreadable, unread.State, "no readable file");
             Assertions.False(unread.IsReady, "is not used");
+        }
+
+        /// <summary>The guarded request normally takes no parameters. A refused one leaves the game waiting for the runner's limit.</summary>
+        internal static void OnlyTheTwoObserversMayDeclareAPair()
+        {
+            Func<string, string, bool> accepts = (scenario, json) =>
+                DeclaredProviderPolicy.IsDeclaration(scenario, json == null ? null : JObject.Parse(json));
+            foreach (string observer in new[] { RuntimeTestScenarioCatalog.ObserveFavoredClassContract, RuntimeTestScenarioCatalog.ObserveFavoredClassHostDefects })
+            {
+                Assertions.True(accepts(observer, "{\"providerBuild\":\"equivalent\"}"), observer + " with a rebuilt pair");
+                Assertions.True(accepts(observer, "{\"providerBuild\":\"reference\"}"), observer + " with the reference pair");
+                foreach (string refused in new[] { null, "{}", "{\"providerBuild\":\"trusted\"}", "{\"providerBuild\":true}",
+                    "{\"providerBuild\":\"equivalent\",\"save\":\"x\"}", "{\"provider\":\"equivalent\"}" })
+                    Assertions.False(accepts(observer, refused), observer + " with " + (refused ?? "no parameters"));
+            }
+            Assertions.False(accepts("disposable-favored-class-grit", "{\"providerBuild\":\"equivalent\"}"), "another scenario");
         }
 
         private static void Expect(FavoredClassHostDecision decision, string reason)
