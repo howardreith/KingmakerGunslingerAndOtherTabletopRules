@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
@@ -152,17 +153,16 @@ namespace KingmakerGunslinger.FavoredClass
             result.Main = host.Assembly.GetType(FavoredClassHostContract.MainTypeName, false, false);
             result.PrerequisiteRace = host.Assembly.GetType(
                 FavoredClassHostContract.PrerequisiteRaceTypeName, false, false);
-            Type fullRank = cotw.Assembly.GetType(
-                FavoredClassHostContract.FullRankPrerequisiteTypeName, false, false);
             // Each route has its own members, so one that only our bonuses use cannot refuse another route.
             observed.MissingSharedMember = Members(() => CheckSharedMembers(result.Core, result.Main));
             observed.MissingRaceMember = Members(() =>
             {
                 result.RaceField = result.PrerequisiteRace == null ? null : result.PrerequisiteRace.GetField("race", AnyInstance);
-                return CheckRaceMembers(result.PrerequisiteRace, result.RaceField);
+                return CheckRaceMembers(result.PrerequisiteRace, result.RaceField, observed);
             });
             MethodInfo postfix = null;
-            observed.MissingMember = Members(() => CheckRewardMembers(result.Core, result.Main, fullRank, observed, out postfix));
+            observed.MissingMember = Members(() => CheckRewardMembers(result.Core, result.Main, cotw.Assembly.GetType(
+                FavoredClassHostContract.FullRankPrerequisiteTypeName, false, false), observed, out postfix));
             ProviderContract contract = ProviderContract.Of(host.Assembly, cotw.Assembly);
             bool reference = FavoredClassHostContract.IsReferencePair(observed);
             observed.LoadHookProblem = Members(() => LoadHookProblem(context,
@@ -212,16 +212,18 @@ namespace KingmakerGunslinger.FavoredClass
         }
 
         /// <summary>
-        /// What every route shares: the host works on the game's own library and has finished. Core's own initializer needs
-        /// that library, so nothing reads Core before it is there.
+        /// What every route shares: the host works on the game's own library and has finished, which its last own object in
+        /// that library shows. Core's own initializer needs the library, so nothing reads Core before it is there.
         /// </summary>
         private static void ReadShared(Inspection found, FavoredClassHostReadinessObservation readiness)
         {
             object library = ReadStatic(found.Main, FavoredClassHostContract.LibraryField);
             readiness.LibraryAssigned = library != null;
             readiness.LibraryIsLive = library != null && ReferenceEquals(library, BlueprintBootstrap.Library);
-            readiness.CoreLoadCompleted = readiness.LibraryIsLive &&
-                ReadStatic(found.Core, FavoredClassHostContract.PrestigiousSpellcasterField) != null;
+            var last = !readiness.LibraryIsLive ? null :
+                ReadStatic(found.Core, FavoredClassHostContract.PrestigiousSpellcasterField) as BlueprintScriptableObject;
+            readiness.CoreLoadCompleted = last != null;
+            readiness.CompletionIsLive = Owned(last, FavoredClassHostContract.PrestigiousSpellcasterGuid);
         }
 
         internal static FavoredClassHostHandles Resolve(ModContext context, string gunslingerClassGuid)
@@ -246,10 +248,16 @@ namespace KingmakerGunslinger.FavoredClass
             BlueprintFeature hitPoint = null;
             BlueprintFeature skillFull = null;
             BlueprintFeature skillPartial = null;
-            // The Mostly Human access finds its prerequisites without the menus, and only names them by these.
-            if (readiness.CoreLoadCompleted)
-                bonusMap = ReadStatic(core, FavoredClassHostContract.BonusSelectionMapField) as IDictionary;
-            if (readiness.CoreLoadCompleted && decision.IsReady)
+            bool finished = readiness.CoreLoadCompleted && readiness.CompletionIsLive;
+            // The Mostly Human access finds its prerequisites without the menus, and only names them by these. So whatever
+            // cannot be read from here on declines our bonuses, and nothing else.
+            if (finished)
+                readiness.RewardProblem = Members(() =>
+                {
+                    bonusMap = ReadStatic(core, FavoredClassHostContract.BonusSelectionMapField) as IDictionary;
+                    return null;
+                });
+            if (finished && decision.IsReady && readiness.RewardProblem == null) readiness.RewardProblem = Members(() =>
             {
                 var favoredClassSelection = ReadStatic(core,
                     FavoredClassHostContract.FavoredClassSelectionField) as BlueprintFeatureSelection;
@@ -266,9 +274,9 @@ namespace KingmakerGunslinger.FavoredClass
                     hitPoint, skillFull, skillPartial);
                 if (!FavoredClassHostContract.IsReferencePair(observed))
                     readiness.GraphProblem = GraphProblem(progressionMap, bonusMap, gunslingerClassGuid, favoredClassSelection,
-                        ReadStatic(core, FavoredClassHostContract.PrestigiousSpellcasterField) as BlueprintScriptableObject,
                         hitPoint, skillFull, skillPartial);
-            }
+                return null;
+            });
             FavoredClassHostDecision hostDecision =
                 FavoredClassHostContract.EvaluateHost(decision, readiness);
             raceDecision = FavoredClassHostContract.EvaluateRaceHost(raceDecision, readiness);
@@ -317,33 +325,41 @@ namespace KingmakerGunslinger.FavoredClass
                 .TryGetValue(blueprint.AssetGuid, out known) && ReferenceEquals(known, blueprint);
         }
 
+        private static bool Owned(BlueprintScriptableObject blueprint, string guid)
+        {
+            return Owned(blueprint) && blueprint.AssetGuid == guid;
+        }
+
+        /// <summary>32 hexadecimal digits, the only form an identity can be derived from.</summary>
+        private static bool IsGuid(string value)
+        {
+            return value != null && value.Length == 32 && value.All(Uri.IsHexDigit);
+        }
+
         /// <summary>
         /// The live objects of a build that is not the reference pair: every class but ours with the progression and bonus
         /// menu the host derives from its GUID, then the shared menus and choices under their fixed identities and with
         /// their own number of ranks, each the library's own object.
         /// </summary>
         private static string GraphProblem(IDictionary progressions, IDictionary selections, string gunslinger,
-            BlueprintFeatureSelection choice, BlueprintScriptableObject last, BlueprintFeature hitPoint, BlueprintFeature skill,
-            BlueprintFeature partOfSkill)
+            BlueprintFeatureSelection choice, BlueprintFeature hitPoint, BlueprintFeature skill, BlueprintFeature partOfSkill)
         {
-            Func<BlueprintScriptableObject, string, bool> owned = (blueprint, guid) => Owned(blueprint) && blueprint.AssetGuid == guid;
             if (progressions == null || selections == null || progressions.Count == 0) return "class maps";
             var classes = new HashSet<string>(StringComparer.Ordinal);
             foreach (object key in progressions.Keys.Cast<object>().Concat(selections.Keys.Cast<object>()))
             {
                 var guid = key as string;
                 if (guid == gunslinger || guid != null && !classes.Add(guid)) continue;
-                if (guid == null || guid.Length != 32 || !progressions.Contains(guid) || !selections.Contains(guid) ||
-                    !owned(progressions[guid] as BlueprintScriptableObject, FavoredClassHostContract.ExpectedProgressionGuid(guid)) ||
-                    !owned(selections[guid] as BlueprintScriptableObject,
+                if (!IsGuid(guid) || !progressions.Contains(guid) || !selections.Contains(guid) ||
+                    !Owned(progressions[guid] as BlueprintScriptableObject, FavoredClassHostContract.ExpectedProgressionGuid(guid)) ||
+                    !Owned(selections[guid] as BlueprintScriptableObject,
                         FavoredClassHostContract.ExpectedBonusSelectionGuid(guid)))
                     return "class " + (guid ?? "<null>");
             }
-            return !owned(choice, FavoredClassDependencyPolicy.FavoredClassChoiceGuid) ? "shared favored-class-choice" :
-                !owned(last, FavoredClassHostContract.PrestigiousSpellcasterGuid) ? "shared prestigious-spellcaster" :
-                !owned(hitPoint, FavoredClassHostContract.HitPointGuid) || hitPoint.Ranks != 20 ? "shared hit-point" :
-                !owned(skill, FavoredClassHostContract.SkillGuid) || skill.Ranks != 10 ? "shared skill-rank" :
-                !owned(partOfSkill, FavoredClassHostContract.PartOfSkillGuid) || partOfSkill.Ranks != 10 ? "shared part-of-skill-rank" : null;
+            return !Owned(choice, FavoredClassDependencyPolicy.FavoredClassChoiceGuid) ? "shared favored-class-choice" :
+                !Owned(hitPoint, FavoredClassHostContract.HitPointGuid) || hitPoint.Ranks != 20 ? "shared hit-point" :
+                !Owned(skill, FavoredClassHostContract.SkillGuid) || skill.Ranks != 10 ? "shared skill-rank" :
+                !Owned(partOfSkill, FavoredClassHostContract.PartOfSkillGuid) || partOfSkill.Ranks != 10 ? "shared part-of-skill-rank" : null;
         }
 
         /// <summary>The library and the last thing the host's own load assigns.</summary>
@@ -354,15 +370,17 @@ namespace KingmakerGunslinger.FavoredClass
                 MissingStatic(core, FavoredClassHostContract.PrestigiousSpellcasterField, typeof(BlueprintFeatureSelection));
         }
 
-        private static string CheckRaceMembers(Type prerequisiteRace, FieldInfo raceField)
+        private static string CheckRaceMembers(Type prerequisiteRace, FieldInfo raceField, FavoredClassHostObservation observed)
         {
             if (prerequisiteRace == null) return "required-types";
             if (raceField == null || raceField.FieldType != typeof(BlueprintRace)) return "PrerequisiteRace.race";
             if (!typeof(Kingmaker.Blueprints.Classes.Prerequisites.Prerequisite).IsAssignableFrom(prerequisiteRace))
                 return "PrerequisiteRace base type";
             MethodInfo check = Check(prerequisiteRace);
-            return check == null || check.ReturnType != typeof(bool) || check.DeclaringType != prerequisiteRace ?
-                "PrerequisiteRace.Check" : null;
+            if (check == null || check.ReturnType != typeof(bool) || check.DeclaringType != prerequisiteRace)
+                return "PrerequisiteRace.Check";
+            observed.MethodIlSha256[FavoredClassHostContract.PrerequisiteRaceCheckKey] = IlSha256(check);
+            return null;
         }
 
         private static MethodInfo Check(Type prerequisite)
@@ -395,7 +413,6 @@ namespace KingmakerGunslinger.FavoredClass
                 favoredHp.FieldType.GetField("partial", AnyInstance) == null)
                 return "Core.FavoredClassFeature";
 
-            MethodInfo check = Check(core.Assembly.GetType(FavoredClassHostContract.PrerequisiteRaceTypeName, false, false));
             MethodInfo fullRankCheck = Check(fullRank);
             MethodInfo load = core.GetMethod("load", AnyStatic, null, Type.EmptyTypes, null);
             MethodInfo add = core.GetMethod("addFavoredClassBonus", AnyStatic, null,
@@ -409,7 +426,6 @@ namespace KingmakerGunslinger.FavoredClass
                 return "PrerequisiteFeatureFullRank.Check";
             if (load == null || add == null || custom == null || postfix == null)
                 return "Core lifecycle methods";
-            observed.MethodIlSha256[FavoredClassHostContract.PrerequisiteRaceCheckKey] = IlSha256(check);
             observed.MethodIlSha256[FavoredClassHostContract.FullRankCheckKey] = IlSha256(fullRankCheck);
             observed.MethodIlSha256[FavoredClassHostContract.CoreLoadKey] = IlSha256(load);
             observed.MethodIlSha256[FavoredClassHostContract.AddFavoredClassBonusKey] = IlSha256(add);
@@ -418,12 +434,14 @@ namespace KingmakerGunslinger.FavoredClass
             return null;
         }
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private static string MissingStatic(Type type, string name, Type expected)
         {
             FieldInfo field = type.GetField(name, AnyStatic);
             return field == null || field.FieldType != expected ? type.Name + "." + name : null;
         }
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private static object ReadStatic(Type type, string name)
         {
             FieldInfo field = type == null ? null : type.GetField(name, AnyStatic);

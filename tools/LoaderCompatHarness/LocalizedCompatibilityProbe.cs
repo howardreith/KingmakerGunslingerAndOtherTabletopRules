@@ -78,7 +78,7 @@ namespace KmgLoaderCompatHarness
 
             // Registered and in effect are two things: only the product's own answer about the last rebuild counts as repaired.
             const string Slot = "KingmakerGunslinger.Compatibility.CotwSpontaneousSlotCompatibility";
-            bool registered = ProductStatic(Slot, "_patched") != null;
+            var registered = (bool)ProductStatic(Slot, "Registered");
             string repair = (string)ProductStatic(Slot, "Repair");
             Record["slotRegistered"] = registered;
             Record["slotRepair"] = repair;

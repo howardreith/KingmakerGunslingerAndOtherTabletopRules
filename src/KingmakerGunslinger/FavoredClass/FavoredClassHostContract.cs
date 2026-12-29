@@ -80,6 +80,8 @@ namespace KingmakerGunslinger.FavoredClass
         /// </summary>
         internal bool CoreLoadCompleted { get; set; }
 
+        /// <summary>That object is the library's own under its fixed identity, and not one that was put in its place.</summary>
+        internal bool CompletionIsLive { get; set; }
         internal bool FavoredClassSelectionPresent { get; set; }
         internal string GunslingerClassGuid { get; set; }
         internal string GunslingerProgressionGuid { get; set; }
@@ -100,6 +102,11 @@ namespace KingmakerGunslinger.FavoredClass
         /// identity the host gives it, or null. Our own class is not part of it.
         /// </summary>
         internal string GraphProblem { get; set; }
+
+        /// <summary>
+        /// Why something that only our bonuses read could not be read, or null. It declines the bonuses and nothing else.
+        /// </summary>
+        internal string RewardProblem { get; set; }
     }
 
     internal enum FavoredClassHostState
@@ -116,6 +123,28 @@ namespace KingmakerGunslinger.FavoredClass
         GunslingerMissing,
         /// <summary>Verified host, complete initialization, Gunslinger scanned.</summary>
         Ready
+    }
+
+    /// <summary>
+    /// One consumer's patience with a host that can still become ready: a bounded number of further looks, and none at a
+    /// final answer.
+    /// </summary>
+    internal sealed class FavoredClassHostWait
+    {
+        internal const int LibraryUpdates = 2;
+
+        private int _starts, _libraries;
+
+        /// <summary>Looks granted so far.</summary>
+        internal int Used { get { return _starts + _libraries; } }
+
+        /// <summary>Whether to look again on the next update, for any of the routes this consumer decides.</summary>
+        internal bool Again(params FavoredClassHostDecision[] decisions)
+        {
+            if (decisions.Any(FavoredClassHostContract.AwaitsStart))
+                return _starts < Compatibility.LiveProvider.StartUpdates && ++_starts > 0;
+            return decisions.Any(FavoredClassHostContract.AwaitsLibrary) && _libraries < LibraryUpdates && ++_libraries > 0;
+        }
     }
 
     internal sealed class FavoredClassHostDecision
@@ -305,13 +334,14 @@ namespace KingmakerGunslinger.FavoredClass
         internal static FavoredClassHostDecision EvaluateBinary(FavoredClassHostObservation observed)
         {
             return Evaluate(observed, RewardRequirements, value => value.MissingSharedMember ?? value.MissingRaceMember ??
-                value.MissingMember, value => value.LoadHookProblem);
+                value.MissingMember, value => value.LoadHookProblem, VerifiedIl.Keys.ToArray());
         }
 
         /// <summary>The binary gate for the Mostly Human access alone, whatever our own bonuses decide.</summary>
         internal static FavoredClassHostDecision EvaluateRaceRoute(FavoredClassHostObservation observed)
         {
-            return Evaluate(observed, RaceRequirements, value => value.MissingSharedMember ?? value.MissingRaceMember, value => null);
+            return Evaluate(observed, RaceRequirements, value => value.MissingSharedMember ?? value.MissingRaceMember, value => null,
+                new[] { PrerequisiteRaceCheckKey });
         }
 
         /// <summary>
@@ -320,23 +350,25 @@ namespace KingmakerGunslinger.FavoredClass
         /// </summary>
         internal static FavoredClassHostDecision EvaluateStack(FavoredClassHostObservation observed)
         {
-            return Evaluate(observed, StackRequirements, value => value.MissingSharedMember, value => null);
+            return Evaluate(observed, StackRequirements, value => value.MissingSharedMember, value => null, new string[0]);
         }
 
         /// <summary>
         /// Both providers running, once each and readable; then the reference pair by its exact files, or another build by
         /// the inspected behavior. Without that evidence the file identity is all that is known, and it refuses.
-        /// <paramref name="member"/> and <paramref name="hook"/> name what this route alone needs of the live host.
+        /// <paramref name="member"/>, <paramref name="hook"/> and <paramref name="methods"/> name what this route alone needs
+        /// of the live host.
         /// </summary>
         private static FavoredClassHostDecision Evaluate(FavoredClassHostObservation observed, string[] requirements,
-            Func<FavoredClassHostObservation, string> member, Func<FavoredClassHostObservation, string> hook)
+            Func<FavoredClassHostObservation, string> member, Func<FavoredClassHostObservation, string> hook,
+            string[] methods)
         {
             if (observed == null || observed.HostState == LiveProviderState.Absent)
                 return FavoredClassHostDecision.Of(FavoredClassHostState.Absent, "not-installed", null);
             switch (observed.HostState)
             {
                 case LiveProviderState.Disabled: return FavoredClassHostDecision.Of(FavoredClassHostState.Disabled, "disabled", null);
-                case LiveProviderState.NotReady: return FavoredClassHostDecision.Of(FavoredClassHostState.Absent, "not-loaded", null);
+                case LiveProviderState.NotReady: return Incomplete(HostNotStarted);
                 case LiveProviderState.Failed: return FavoredClassHostDecision.Of(FavoredClassHostState.Absent, "load-failed", null);
                 case LiveProviderState.Ambiguous: return Unsupported("provider-binding", observed.HostProblem);
             }
@@ -345,8 +377,8 @@ namespace KingmakerGunslinger.FavoredClass
             if (observed.HostState == LiveProviderState.Unreadable) return Unsupported("binary-unreadable", observed.HostModuleVersionId);
             switch (observed.CallOfTheWildState)
             {
-                case LiveProviderState.Absent:
-                case LiveProviderState.NotReady: return Unsupported("dependency-not-loaded", CallOfTheWildAssemblyName);
+                case LiveProviderState.Absent: return Unsupported("dependency-not-loaded", CallOfTheWildAssemblyName);
+                case LiveProviderState.NotReady: return Unsupported(DependencyNotStarted, CallOfTheWildAssemblyName);
                 case LiveProviderState.Disabled: return Unsupported("dependency-disabled", CallOfTheWildAssemblyName);
                 case LiveProviderState.Failed: return Unsupported("dependency-failed", CallOfTheWildAssemblyName);
                 case LiveProviderState.Ambiguous: return Unsupported("provider-binding", observed.CallOfTheWildProblem);
@@ -367,7 +399,7 @@ namespace KingmakerGunslinger.FavoredClass
                     VerifiedCallOfTheWildModuleVersionId, StringComparison.OrdinalIgnoreCase))
                 return Unsupported("dependency-mvid", observed.CallOfTheWildModuleVersionId);
             if (member(observed) != null) return Unsupported("required-member", member(observed));
-            foreach (KeyValuePair<string, string> expected in VerifiedIl.OrderBy(
+            foreach (KeyValuePair<string, string> expected in VerifiedIl.Where(value => methods.Contains(value.Key)).OrderBy(
                 value => value.Key, StringComparer.Ordinal))
             {
                 string actual;
@@ -430,6 +462,9 @@ namespace KingmakerGunslinger.FavoredClass
                 return binary;
             string unfinished = Unfinished(observed);
             if (unfinished != null) return Incomplete(unfinished);
+            if (menus && !string.IsNullOrEmpty(observed.RewardProblem))
+                return FavoredClassHostDecision.Of(FavoredClassHostState.IncompleteInitialization,
+                    "unreadable-rewards", observed.RewardProblem);
             if (menus && !observed.FavoredClassSelectionPresent)
                 return Incomplete("favored-class-selection-missing");
             if (menus && !string.IsNullOrEmpty(observed.GraphProblem))
@@ -442,8 +477,25 @@ namespace KingmakerGunslinger.FavoredClass
         /// <summary>The part of the host's initialization that every route shares, or null when it is complete.</summary>
         private static string Unfinished(FavoredClassHostReadinessObservation observed)
         {
-            return observed == null || !observed.LibraryAssigned ? "library-unassigned" :
-                !observed.LibraryIsLive ? "library-not-live" : !observed.CoreLoadCompleted ? "core-load-incomplete" : null;
+            return observed == null || !observed.LibraryAssigned ? LibraryUnassigned :
+                !observed.LibraryIsLive ? LibraryNotLive : !observed.CoreLoadCompleted ? "core-load-incomplete" :
+                !observed.CompletionIsLive ? "completion-object-not-live" : null;
+        }
+
+        // The only answers that a later update can still change. Every other refusal is final.
+        private const string HostNotStarted = "not-started", DependencyNotStarted = "dependency-not-started",
+            LibraryUnassigned = "library-unassigned", LibraryNotLive = "library-not-live";
+
+        /// <summary>The host or Call of the Wild is installed and switched on, and has not started.</summary>
+        internal static bool AwaitsStart(FavoredClassHostDecision decision)
+        {
+            return decision.Reason == HostNotStarted || decision.Reason == DependencyNotStarted;
+        }
+
+        /// <summary>The host takes the library from the load that has just run, so a later update may find it there.</summary>
+        internal static bool AwaitsLibrary(FavoredClassHostDecision decision)
+        {
+            return decision.Reason == LibraryUnassigned || decision.Reason == LibraryNotLive;
         }
 
         /// <summary>

@@ -61,8 +61,8 @@ namespace KingmakerGunslinger.DomainTests
                 FavoredClassHostContract.EvaluateBinary(disabled).State, "Disabled.");
             FavoredClassHostObservation unloaded = Qualified();
             unloaded.HostState = LiveProviderState.NotReady;
-            Assertions.Equal(FavoredClassHostState.Absent,
-                FavoredClassHostContract.EvaluateBinary(unloaded).State, "Not loaded.");
+            Assertions.Equal(FavoredClassHostState.IncompleteInitialization,
+                FavoredClassHostContract.EvaluateBinary(unloaded).State, "Installed and not started is not the same as not installed.");
         }
 
         // H05: a matching version string never qualifies a different binary.
@@ -71,7 +71,7 @@ namespace KingmakerGunslinger.DomainTests
             AssertUnsupported(o => o.HostFileSha256 = new string('0', 64), "binary-sha256");
             AssertUnsupported(o => o.HostModuleVersionId = Guid.Empty.ToString("D"), "binary-mvid");
             AssertUnsupported(o => o.HostAssemblyName = "ZFavoredClassFork", "assembly-name");
-            AssertUnsupported(o => o.CallOfTheWildState = LiveProviderState.NotReady, "dependency-not-loaded");
+            AssertUnsupported(o => o.CallOfTheWildState = LiveProviderState.NotReady, "dependency-not-started");
             AssertUnsupported(o => o.CallOfTheWildFileSha256 = new string('1', 64), "dependency-sha256");
             AssertUnsupported(o => o.CallOfTheWildModuleVersionId = Guid.Empty.ToString("D"),
                 "dependency-mvid");
@@ -162,6 +162,7 @@ namespace KingmakerGunslinger.DomainTests
                 LibraryAssigned = true,
                 LibraryIsLive = true,
                 CoreLoadCompleted = true,
+                CompletionIsLive = true,
                 FavoredClassSelectionPresent = true,
                 GunslingerClassGuid = GunslingerClassGuid,
                 GunslingerProgressionGuid = "cbe4e1941a5f0fa8229919016a6b283b",

@@ -29,10 +29,14 @@ namespace KingmakerGunslinger.Compatibility
         /// <summary>The running copy as the mod manager and the process see it now.</summary>
         internal static LiveProvider Observe(string name)
         {
-            return LiveProvider.Judge(name, UnityModManager.modEntries.Where(value => value != null && value.Info != null)
-                .Select(value => new LiveProviderEntry { Id = value.Info.Id, Version = value.Info.Version, Enabled = value.Enabled,
-                    Loaded = value.Loaded, Active = value.Active, ErrorOnLoading = value.ErrorOnLoading, Assembly = value.Assembly })
-                .ToArray(), AppDomain.CurrentDomain.GetAssemblies());
+            try
+            {
+                return LiveProvider.Judge(name, UnityModManager.modEntries.Where(value => value != null && value.Info != null)
+                    .Select(value => new LiveProviderEntry { Id = value.Info.Id, Version = value.Info.Version, Enabled = value.Enabled,
+                        Loaded = value.Loaded, Active = value.Active, ErrorOnLoading = value.ErrorOnLoading, Assembly = value.Assembly })
+                    .ToArray(), AppDomain.CurrentDomain.GetAssemblies());
+            }
+            catch (Exception exception) { return LiveProvider.Unobservable(name, exception); }
         }
 
         /// <summary>
@@ -43,7 +47,7 @@ namespace KingmakerGunslinger.Compatibility
         {
             LiveProvider now = Observe(name);
             if (now.State != LiveProviderState.NotReady || owner == null) { use(now); return; }
-            int left = StartUpdates;
+            int left = LiveProvider.StartUpdates;
             Action<UnityModManager.ModEntry, float> again = null;
             again = (entry, delta) =>
             {
@@ -54,8 +58,5 @@ namespace KingmakerGunslinger.Compatibility
             };
             owner.OnUpdate += again;
         }
-
-        /// <summary>Every mod has started before the first update, so this only covers a start that is spread out.</summary>
-        private const int StartUpdates = 60;
     }
 }

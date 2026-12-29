@@ -34,8 +34,12 @@ namespace KingmakerGunslinger.Compatibility
         private static ModContext _context;
         private static MethodInfo _patched;
         private static IDictionary<string, Assembly> _providers;
+        private static string _build;
         private static string _drift;
+        // What the log said last, so that a state is reported when it changes and not at every rebuild.
+        private static string _reported;
         private static bool _installing;
+        private static bool _waiting;
         private static int _observations;
         private static int _pendingObservations;
 
@@ -45,11 +49,18 @@ namespace KingmakerGunslinger.Compatibility
             internal Unverified(string reason) : base(reason) { }
         }
 
+        /// <summary>Our transpiler is on Call of the Wild's prefix now. That alone does not say that it takes effect.</summary>
+        internal static bool Registered
+        {
+            get { return _patched != null && _context != null && HasOwn(_context.Harmony, _patched); }
+        }
+
         /// <summary>
         /// Whether the prefix the game runs is corrected, and not merely whether our transpiler is registered on it: a
-        /// registered transpiler steps aside when another mod changed the instructions first. "effective" is the only answer
-        /// that means repaired; the others are "not-installed", "removed", "inactive:" with the reason, and "followed-by:"
-        /// when another mod's transpiler runs after ours, whose result we do not see.
+        /// registered transpiler steps aside when another mod changed the instructions first, and a corrected prefix does
+        /// nothing once it is off the game's method. "effective" is the only answer that means repaired; the others are
+        /// "not-installed", "removed", "prefix-" with what is wrong with its own registration, "inactive:" with the reason,
+        /// and "followed-by:" when another mod's transpiler runs after ours, whose result we do not see.
         /// </summary>
         internal static string Repair
         {
@@ -59,6 +70,8 @@ namespace KingmakerGunslinger.Compatibility
                 Patches patches = _context == null ? null : EffectiveHook.On(_context.Harmony, _patched);
                 Patch own = patches == null ? null : patches.Transpilers.FirstOrDefault(value => value.patch == OwnTranspiler);
                 if (own == null) return "removed";
+                string hook = EffectiveHook.Problem(_context.Harmony, Native, _patched, true, ProviderBuild.CallOfTheWild);
+                if (hook != null) return "prefix-" + hook;
                 if (_drift != null) return "inactive:" + _drift;
                 Patch later = patches.Transpilers.FirstOrDefault(value => value.patch != OwnTranspiler && !EffectiveHook.Precedes(value, own));
                 return later == null ? "effective" : "followed-by:" + later.owner;
@@ -68,8 +81,19 @@ namespace KingmakerGunslinger.Compatibility
         internal static void Install(ModContext context)
         {
             _context = context;
-            if (_patched != null) return;
-            OptionalProvider.WhenStarted(context.ModEntry, ProviderBuild.CallOfTheWild, provider => Install(context, provider));
+            // One installation, however often it is asked for: also while Call of the Wild has not started yet.
+            if (_patched != null || _waiting) return;
+            _waiting = true;
+            OptionalProvider.WhenStarted(context.ModEntry, ProviderBuild.CallOfTheWild, provider =>
+            {
+                _waiting = false;
+                if (_patched == null) Install(context, provider);
+            });
+        }
+
+        private static MethodInfo Native
+        {
+            get { return typeof(MechanicActionBarSlotSpontaneusSpell).GetMethod("GetConvertedAbilityData"); }
         }
 
         private static void Install(ModContext context, LiveProvider provider)
@@ -86,8 +110,7 @@ namespace KingmakerGunslinger.Compatibility
                 if (!provider.IsReady) throw new Unverified("provider-" + provider.Problem);
                 bool alreadyCorrect;
                 MethodInfo verified = VerifyContract(provider.Assembly, out alreadyCorrect);
-                MethodInfo native = typeof(MechanicActionBarSlotSpontaneusSpell)
-                    .GetMethod("GetConvertedAbilityData");
+                MethodInfo native = Native;
                 string hook = EffectiveHook.Problem(context.Harmony, native, verified, true, ProviderBuild.CallOfTheWild);
                 if (hook != null) throw new Unverified("prefix-" + hook);
                 if (alreadyCorrect)
@@ -103,7 +126,8 @@ namespace KingmakerGunslinger.Compatibility
                 Diagnostic("assemblies", () => "cotw=" + build + ";game=" +
                     ProviderBuild.Of(native.Module.Assembly) + ";kmg=" + ProviderBuild.Of(context.Assembly));
                 _providers = ProviderContract.Of(null, provider.Assembly).Providers;
-                _drift = null;
+                _build = build;
+                _drift = _reported = null;
                 _installing = true;
                 prefix = verified;
                 context.Harmony.Patch(prefix, null, null, new HarmonyMethod(OwnTranspiler));
@@ -139,7 +163,7 @@ namespace KingmakerGunslinger.Compatibility
         private static void Remove(ModContext context, MethodInfo prefix)
         {
             _patched = null;
-            _drift = null;
+            _drift = _reported = null;
             try
             {
                 if (HasOwn(context.Harmony, prefix)) context.Harmony.Unpatch(prefix, OwnTranspiler);
@@ -204,9 +228,10 @@ namespace KingmakerGunslinger.Compatibility
             if (actual != DefectiveSteps || body.Any(value => value.blocks.Count != 0))
             {
                 _drift = "changed-instructions:" + (actual ?? "unreadable");
-                if (!_installing && _context != null)
+                if (!_installing && _context != null && _reported != _drift)
                     _context.Logger.Warning("cotw-actionbar", "repair.inactive", "Another mod changed the prefix this repair corrects, so the repair is no longer applied. " +
-                        LeftAlone + "reason=" + _drift);
+                        LeftAlone + "reason=" + _drift + ";cotw=" + _build);
+                _reported = _drift;
                 return body;
             }
             MethodInfo wrongGetter = typeof(MechanicActionBarSlotMemorizedSpell)
@@ -225,9 +250,10 @@ namespace KingmakerGunslinger.Compatibility
                 read.operand = correctGetter;
             }
             // Harmony rebuilds the prefix whenever a patch on it comes or goes, so an earlier refusal ends here.
-            if (_drift != null && !_installing && _context != null)
-                _context.Logger.Info("cotw-actionbar", "repair.active", "The prefix has its reviewed instructions again, and the repair is applied. earlier=" + _drift);
-            _drift = null;
+            if (_reported != null && !_installing && _context != null)
+                _context.Logger.Info("cotw-actionbar", "repair.active", "The prefix has its reviewed instructions again, and the repair is applied. earlier=" +
+                    _reported + ";cotw=" + _build);
+            _drift = _reported = null;
             body[0].labels.Add(ready);
             var result = new List<CodeInstruction> {
                 new CodeInstruction(OpCodes.Ldarg_0),

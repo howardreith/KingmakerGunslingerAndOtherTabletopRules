@@ -109,8 +109,9 @@ public static class CotwSpontaneousSlotProbe
                 // the exact production callback, not unrelated settings/graph setup.
                 Delegate callback = Delegate.CreateDelegate(update.FieldType, owner.GetMethod("FirstUpdate",Hidden));
                 update.SetValue(entry,callback);
-                FieldInfo retries = owner.GetField("_pendingRetries",Hidden);
-                object retryBefore = retries == null ? null : retries.GetValue(null);
+                FieldInfo wait = owner.GetField("Wait",Hidden);
+                Func<object> looks = () => wait == null ? null : wait.FieldType.GetProperty("Used",Hidden).GetValue(wait.GetValue(null),null);
+                object looksBefore = looks();
                 try
                 {
                     for(int frame=0;frame<3;frame++) callback.DynamicInvoke(entry,0.016f);
@@ -118,7 +119,7 @@ public static class CotwSpontaneousSlotProbe
                     Delegate retained = (Delegate)update.GetValue(entry);
                     Check(retained != null && retained.GetInvocationList().Length == 1 && retained.Equals(callback),
                         name+" retains exactly one real UMM callback");
-                    if(retries != null) Check(Equals(retryBefore,retries.GetValue(null)), "Favored Class dependency wait does not consume host retry budget");
+                    if(wait != null) Check(Equals(looksBefore,looks()), "Favored Class dependency wait does not consume host retry budget");
                     // The native graph is deliberately absent here. A committed
                     // readiness signal must reach existing validation and detach
                     // on its real failure path, rather than wait forever. This
@@ -143,6 +144,59 @@ public static class CotwSpontaneousSlotProbe
             bootstrapState.SetValue(null,previousBootstrapState);
             Set(context,"<ModEntry>k__BackingField",previousEntry);
         }
+    }
+    /// <summary>What this process really loaded. The caller compares it with what it meant to load.</summary>
+    private static void Modules(Assembly mod)
+    {
+        var loaded = new List<Assembly> { mod, typeof(CallOfTheWild.Main).Assembly, typeof(MechanicActionBarSlotSpontaneusSpell).Assembly,
+            typeof(HarmonyInstance).Assembly, typeof(UnityModManager).Assembly };
+        foreach (Assembly value in loaded)
+        {
+            string file = value.Location, hash = "not-from-a-file";
+            if (!string.IsNullOrEmpty(file))
+                using (var sha = System.Security.Cryptography.SHA256.Create())
+                    hash = BitConverter.ToString(sha.ComputeHash(System.IO.File.ReadAllBytes(file))).Replace("-", "").ToLowerInvariant();
+            Console.WriteLine("MODULE " + value.GetName().Name + " " + value.GetName().Version + " " + value.ManifestModule.ModuleVersionId + " " + hash + " " + file);
+        }
+        Console.WriteLine("RUNTIME " + Environment.Version + " " + (Environment.Is64BitProcess ? "64-bit" : "32-bit"));
+    }
+    /// <summary>
+    /// The provider's method as its own bytes have it, read here and not by the product: its length, its operations, and
+    /// for each read of a slot's spell which class the read belongs to and what was pushed as its receiver.
+    /// </summary>
+    private static void Shape(string label, MethodInfo method)
+    {
+        byte[] il = method.GetMethodBody().GetILAsByteArray();
+        var codes = typeof(OpCodes).GetFields().Select(value => (OpCode)value.GetValue(null)).ToDictionary(value => (ushort)value.Value);
+        var operations = new List<string>();
+        var reads = new List<string>();
+        for (int at = 0; at < il.Length;)
+        {
+            OpCode code = il[at] == 0xFE ? codes[(ushort)(0xFE00 | il[at + 1])] : codes[il[at]];
+            at += code.Size;
+            int size = code.OperandType == OperandType.InlineNone ? 0 : code.OperandType == OperandType.InlineI8 || code.OperandType == OperandType.InlineR ? 8 :
+                code.OperandType == OperandType.InlineVar ? 2 : code.OperandType.ToString().StartsWith("Short", StringComparison.Ordinal) &&
+                code.OperandType != OperandType.ShortInlineR ? 1 : code.OperandType == OperandType.InlineSwitch ? 4 + 4 * BitConverter.ToInt32(il, at) : 4;
+            if (code.OperandType == OperandType.InlineMethod || code.OperandType == OperandType.InlineField)
+            {
+                MemberInfo member = method.Module.ResolveMember(BitConverter.ToInt32(il, at),
+                    method.DeclaringType.IsGenericType ? method.DeclaringType.GetGenericArguments() : null, null);
+                if (member.DeclaringType != null && member.DeclaringType.Name.StartsWith("MechanicActionBarSlot", StringComparison.Ordinal) &&
+                    (member.Name == "get_Spell" || member.Name == "Spell"))
+                    reads.Add(member.DeclaringType.Name + "." + member.Name + "<" + operations[operations.Count - 1]);
+            }
+            operations.Add(code.Name);
+            at += size;
+        }
+        Console.WriteLine("SHAPE " + label + " length=" + il.Length + " parameters=" + string.Join(",", method.GetParameters().Select(value => value.ParameterType.Name).ToArray()) +
+            " reads=" + string.Join(",", reads.ToArray()) + " operations=" + string.Join("|", operations.ToArray()));
+    }
+    private static void Shapes(Assembly cotw)
+    {
+        const string scope = "CallOfTheWild.SpellManipulationMechanics.";
+        Shape("prefix", cotw.GetType(scope + "MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch", true).GetMethod("Prefix", Hidden));
+        foreach (MethodInfo helper in cotw.GetType(scope + "AbilityConvertSpell", true).GetMethods(Hidden | BindingFlags.DeclaredOnly).Where(value => value.Name == "canBeUsedOn"))
+            Shape("canBeUsedOn", helper);
     }
     /// <summary>Calls the product's check: the prefix, "already-correct", or the reason it refuses.</summary>
     private static object Verify(Type adapter, Assembly provider)
@@ -207,7 +261,7 @@ public static class CotwSpontaneousSlotProbe
     /// The real installer against each state of the provider and of its registration. It must install once where the
     /// reviewed prefix is what the game runs, and otherwise say why and leave every patch as it was.
     /// </summary>
-    private static void CheckInstaller(Assembly mod, Type adapter, Assembly cotw, MethodInfo prefix, MethodInfo target, HarmonyInstance harmony, HarmonyInstance native)
+    private static void CheckInstaller(Assembly mod, Type adapter, Assembly cotw, MethodInfo prefix, MethodInfo target, HarmonyInstance harmony, HarmonyInstance native, Action<string> converts)
     {
         FieldInfo patched = adapter.GetField("_patched", Hidden);
         MethodInfo own = adapter.GetMethod("Transpile", Hidden), install = adapter.GetMethod("Install", Hidden, null,
@@ -252,7 +306,8 @@ public static class CotwSpontaneousSlotProbe
         refused("prefix registered by another mod", "reason=prefix-hook-owner=KMG.Tests.CotwSpontaneousSlot", () =>
             { harmony.Unpatch(target, prefix); harmony.Patch(target, new HarmonyMethod(prefix), null, null); }, again);
 
-        // A start that is spread over later updates.
+        // A start that is spread over later updates, and two requests before it.
+        FieldInfo waiting = adapter.GetField("_waiting", Hidden);
         UnityModManager.ModEntry late = Entry(Cotw, null);
         Set(late, "mStarted", false);
         mods.Clear(); mods.Add(late);
@@ -261,22 +316,47 @@ public static class CotwSpontaneousSlotProbe
         string held = Held(harmony, target);
         Events.Clear();
         install.Invoke(null, new[] {context});
+        install.Invoke(null, new[] {context});
         Check(ours.OnUpdate != null && Events.Count == 0 && patched.GetValue(null) == null, "a provider that has not started is waited for");
+        Check(ours.OnUpdate.GetInvocationList().Length == 1 && (bool)waiting.GetValue(null), "two requests share one callback");
         ours.OnUpdate(ours, 0.016f);
         Check(ours.OnUpdate != null && Events.Count == 0, "and still on the next update");
         Set(late, "mAssembly", cotw); Set(late, "mStarted", true); Set(late, "mActive", true);
         ours.OnUpdate(ours, 0.016f);
         Check(ours.OnUpdate == null && Equals(patched.GetValue(null), prefix) && Transpilers(harmony, prefix, adapter) == 1, "then repaired once, and no callback is left");
+        Check(!(bool)waiting.GetValue(null) && Events.Count(value => value.StartsWith("installed|", StringComparison.Ordinal)) == 1 &&
+            Events.All(value => !value.StartsWith("contract.refused|", StringComparison.Ordinal)), "one installation is reported and no refusal");
+        Check((string)adapter.GetProperty("Repair", Hidden).GetValue(null, null) == "effective" && CorrectedReads(prefix) == 3, "in effect, with three corrected reads");
+        Check(Held(harmony, target) == held, "and every other owner is as before");
+        converts("late start");
+        install.Invoke(null, new[] {context});
+        Check(ours.OnUpdate == null && Transpilers(harmony, prefix, adapter) == 1, "a third request afterwards changes nothing");
         harmony.Unpatch(prefix, own); patched.SetValue(null, null);
+        // It starts, and then is not what was reviewed: refused once, and nothing goes on waiting.
+        late = Entry(Cotw, null); Set(late, "mStarted", false);
+        mods.Clear(); mods.Add(late); context = Context(mod, harmony);
+        ours = (UnityModManager.ModEntry)context.GetType().GetProperty("ModEntry", Hidden).GetValue(context, null);
+        Events.Clear();
+        install.Invoke(null, new[] {context}); install.Invoke(null, new[] {context});
+        Set(late, "mAssembly", mod); Set(late, "mStarted", true); Set(late, "mActive", true);
+        ours.OnUpdate(ours, 0.016f);
+        Check(ours.OnUpdate == null && !(bool)waiting.GetValue(null) && patched.GetValue(null) == null && Transpilers(harmony, prefix, adapter) == 0 &&
+            Events.Count == 1 && Events[0].Contains("reason=provider-assembly-name"), "a late start that is refused is refused once");
         late = Entry(Cotw, null); Set(late, "mStarted", false);
         mods.Clear(); mods.Add(late); context = Context(mod, harmony);
         ours = (UnityModManager.ModEntry)context.GetType().GetProperty("ModEntry", Hidden).GetValue(context, null);
         Events.Clear();
         install.Invoke(null, new[] {context});
+        install.Invoke(null, new[] {context});
         int updates = 0;
         while (ours.OnUpdate != null && updates < 1000) { ours.OnUpdate(ours, 0.016f); updates++; }
         Check(updates > 0 && updates < 1000 && Events.Count == 1 && Events[0].Contains("reason=provider-not-loaded"), "a provider that never starts is given up after " + updates + " updates");
+        Check(!(bool)waiting.GetValue(null) && patched.GetValue(null) == null, "and nothing is left pending");
         mods.Clear(); mods.Add(Entry(Cotw, cotw));
+        install.Invoke(null, new[] {context});
+        Check(ours.OnUpdate == null && Equals(patched.GetValue(null), prefix) && Transpilers(harmony, prefix, adapter) == 1, "a later request with a running provider still installs");
+        harmony.Unpatch(prefix, own); patched.SetValue(null, null);
+        refused("another mod that owns the same assembly", "reason=provider-assembly-owners:CallOfTheWild=2", () => mods.Add(Entry("SomethingElse", cotw)), () => mods.RemoveAt(1));
 
         // A diagnostic that throws while the repair is being installed.
         MethodInfo describe = adapter.GetMethod("Describe", Hidden, null, new[] {typeof(HarmonyInstance), typeof(MethodBase)}, null);
@@ -301,6 +381,7 @@ public static class CotwSpontaneousSlotProbe
         HarmonyInstance harmony = HarmonyInstance.Create("KMG.Tests.CotwSpontaneousSlot");
         Type adapter = mod.GetType("KingmakerGunslinger.Compatibility.CotwSpontaneousSlotCompatibility", true);
         Assembly file = typeof(CallOfTheWild.Main).Assembly;
+        Modules(mod);
         Listen(mod, harmony);
         UnityModManager.modEntries.Clear();
         UnityModManager.modEntries.Add(Entry(Cotw, file));
@@ -330,16 +411,27 @@ public static class CotwSpontaneousSlotProbe
         _correctedReads = body.Count(value => value.operand is MethodInfo && ((MethodInfo)value.operand).Name == "ReadSpell");
         return body;
     }
+    private static int CorrectedReads(MethodInfo prefix)
+    {
+        MethodInfo look = typeof(CotwSpontaneousSlotProbe).GetMethod("Look", Hidden);
+        HarmonyInstance viewer = HarmonyInstance.Create("KMG.Tests.Viewer");
+        _correctedReads = -1;
+        viewer.Patch(prefix, null, null, new HarmonyMethod(look) {prioritiy = Priority.Last});
+        viewer.Unpatch(prefix, look);
+        return _correctedReads;
+    }
     /// <summary>
     /// Being registered is not being in effect: another mod changes the prefix after the repair, and later takes that back.
     /// The defective prefix itself is never called; it would read the slot as another class.
     /// </summary>
-    private static void CheckLaterConflict(Type adapter, MethodInfo prefix, HarmonyInstance harmony, HarmonyInstance foreign, Action<string> converts)
+    private static void CheckLaterConflict(Type adapter, MethodInfo prefix, HarmonyInstance harmony, HarmonyInstance foreign, MethodInfo target, Action<string> converts)
     {
         MethodInfo other = typeof(CotwSpontaneousSlotProbe).GetMethod("ForeignTranspiler", Hidden), look = typeof(CotwSpontaneousSlotProbe).GetMethod("Look", Hidden);
         FieldInfo patched = adapter.GetField("_patched", Hidden), drift = adapter.GetField("_drift", Hidden);
         HarmonyInstance viewer = HarmonyInstance.Create("KMG.Tests.Viewer");
         Func<string> repair = () => (string)adapter.GetProperty("Repair", Hidden).GetValue(null, null);
+        Func<bool> registered = () => (bool)adapter.GetProperty("Registered", Hidden).GetValue(null, null);
+        string build = prefix.Module.ModuleVersionId.ToString();
         Func<int> corrected = () =>
         {
             _correctedReads = -1;
@@ -359,23 +451,33 @@ public static class CotwSpontaneousSlotProbe
             _changing = true;
             foreign.Patch(prefix, null, null, new HarmonyMethod(other) {prioritiy = Priority.First});
             Check(repair().StartsWith("inactive:changed-instructions:", StringComparison.Ordinal), at + "reported as " + repair());
-            Check(patched.GetValue(null) != null && Transpilers(harmony, prefix, adapter) == 1, at + "still registered, which proves nothing");
+            Check(registered() && Transpilers(harmony, prefix, adapter) == 1, at + "still registered, which proves nothing");
             Check(said("repair.inactive") == 1 && said("repair.active") == 0, at + "the log says once that the repair is not applied");
             Check(corrected() == 0, at + "no corrected read is left in the running prefix");
-            Events.Clear();
+            Check(corrected() == 0 && said("repair.inactive") == 1 && said("repair.active") == 0, at + "four more rebuilds of the same conflict say nothing new");
+            Check(Events.Single(value => value.StartsWith("repair.inactive|", StringComparison.Ordinal)).Contains("reason=changed-instructions:") &&
+                Events.Single(value => value.StartsWith("repair.inactive|", StringComparison.Ordinal)).Contains(build), at + "the report names the reason and the build");
             foreign.Unpatch(prefix, other);
             _changing = false;
             Check(repair() == "effective" && drift.GetValue(null) == null, at + "in effect again, and the old reason is gone");
-            Check(said("repair.active") == 1 && said("repair.inactive") == 0, at + "the log says once that it is applied again");
+            Check(said("repair.active") == 1 && said("repair.inactive") == 1, at + "the log says once that it is applied again");
+            Check(Events.Single(value => value.StartsWith("repair.active|", StringComparison.Ordinal)).Contains("earlier=changed-instructions:") &&
+                Events.Single(value => value.StartsWith("repair.active|", StringComparison.Ordinal)).Contains(build), at + "and names the earlier reason and the build");
             Check(corrected() == 3 && Transpilers(harmony, prefix, adapter) == 1 && Transpilers(harmony, prefix, typeof(CotwSpontaneousSlotProbe)) == 0,
                 at + "three corrected reads, and exactly one transpiler, ours");
+            Check(said("repair.inactive") == 1 && said("repair.active") == 1, at + "one report of each for the whole conflict");
             converts(at + "after the conflict");
         }
         MethodInfo own = adapter.GetMethod("Transpile", Hidden);
         harmony.Unpatch(prefix, own);
-        Check(repair() == "removed" && patched.GetValue(null) != null, "taken off by somebody else: reported as removed");
+        Check(repair() == "removed" && !registered() && patched.GetValue(null) != null, "taken off by somebody else: reported as removed and not registered");
         harmony.Patch(prefix, null, null, new HarmonyMethod(own));
-        Check(repair() == "effective" && Transpilers(harmony, prefix, adapter) == 1, "and in effect once it is back");
+        Check(repair() == "effective" && registered() && Transpilers(harmony, prefix, adapter) == 1, "and in effect once it is back");
+        harmony.Unpatch(target, prefix);
+        Check(registered() && repair() == "prefix-hook-not-installed", "the corrected prefix is off the game's method: registered, and not in effect");
+        HarmonyInstance.Create(Cotw).Patch(target, new HarmonyMethod(prefix), null, null);
+        Check(registered() && repair() == "effective" && corrected() == 3, "and in effect once the game runs it again");
+        converts("the prefix is back on the game's method");
     }
     private static int Transpilers(HarmonyInstance harmony, MethodBase prefix, Type owner)
     {
@@ -390,6 +492,8 @@ public static class CotwSpontaneousSlotProbe
     {
         HarmonyInstance harmony = HarmonyInstance.Create("KMG.Tests.CotwSpontaneousSlot");
         Type adapter = mod.GetType("KingmakerGunslinger.Compatibility.CotwSpontaneousSlotCompatibility", true);
+        Modules(mod);
+        Shapes(typeof(CallOfTheWild.Main).Assembly);
         object answer = Verify(adapter, typeof(CallOfTheWild.Main).Assembly);
         Console.WriteLine("ANSWER " + answer);
         Check(answer is string && ((string)answer).StartsWith(expected, StringComparison.Ordinal), "the build is answered with " + expected);
@@ -402,8 +506,11 @@ public static class CotwSpontaneousSlotProbe
         HarmonyInstance.Create(Cotw).Patch(target, new HarmonyMethod(prefix), null, null);
         int before = harmony.GetPatchedMethods().Count();
         string slot = Held(harmony, target);
+        Console.WriteLine("HELD before " + before + " " + slot);
         adapter.GetMethod("Install", Hidden, null, new[] {mod.GetType("KingmakerGunslinger.Bootstrap.ModContext", true)}, null).Invoke(null, new[] {Context(mod, harmony)});
-        Check(adapter.GetField("_patched", Hidden).GetValue(null) == null, "nothing is recorded as installed");
+        Console.WriteLine("HELD after " + harmony.GetPatchedMethods().Count() + " " + Held(harmony, target));
+        Console.WriteLine("REPORT " + string.Join(" & ", Events.ToArray()));
+        Check(adapter.GetField("_patched", Hidden).GetValue(null) == null && !(bool)adapter.GetProperty("Registered", Hidden).GetValue(null, null), "nothing is recorded as installed");
         Check(harmony.GetPatchedMethods().Count() == before && Held(harmony, target) == slot, "no method was patched");
         string wanted = expected == "already-correct" ? "contract.already-correct|" : "contract.refused|";
         Check(Events.Count == 1 && Events[0].StartsWith(wanted, StringComparison.Ordinal) && (expected == "already-correct" || Events[0].Contains("reason=" + expected)),
@@ -440,6 +547,8 @@ public static class CotwSpontaneousSlotProbe
         HarmonyInstance foreign = HarmonyInstance.Create("KMG.Tests.ForeignCotwOwner");
         Type adapter = mod.GetType("KingmakerGunslinger.Compatibility.CotwSpontaneousSlotCompatibility", true);
         Assembly cotw = typeof(CallOfTheWild.Main).Assembly;
+        Modules(mod);
+        Shapes(cotw);
         var brokenPrefix = Verify(adapter, cotw) as MethodInfo;
         Check(brokenPrefix != null, "this build's prefix is the reviewed defective one");
         MethodInfo target = typeof(MechanicActionBarSlotSpontaneusSpell).GetMethod("GetConvertedAbilityData");
@@ -483,9 +592,21 @@ public static class CotwSpontaneousSlotProbe
                 Console.WriteLine("BASELINE installed Harmony12 GetPatchInfo(unpatched) throws NullReferenceException"); }
             Check(nullMetadata, "unpatched prefix has no metadata before real installer");
             CheckForeignTranspilers(mod, adapter, brokenPrefix, harmony, foreign);
-            CheckInstaller(mod, adapter, cotw, brokenPrefix, target, harmony, provider);
+            Action<string> converts = when =>
+            {
+                List<AbilityData> options = slot.GetConvertedAbilityData();
+                Check(options.Count == 1 && ReferenceEquals(options[0].Blueprint, conversion) && ReferenceEquals(options[0].ConvertedFrom, spell) &&
+                    ReferenceEquals(options[0].Spellbook, book) && ReferenceEquals(options[0].Caster, owner), when + ": an eligible conversion with the right spell, source, book and caster");
+                Check(((int[])typeof(Spellbook).GetField("m_SpontaneousSlots", Hidden).GetValue(book))[1] == 3, when + ": no spell slot spent");
+            };
+            CheckInstaller(mod, adapter, cotw, brokenPrefix, target, harmony, provider, converts);
             object context = Context(mod, harmony);
+            Console.WriteLine("HELD before " + harmony.GetPatchedMethods().Count() + " " + Held(harmony, target));
+            Events.Clear();
             install.Invoke(null, new[] {context});
+            Console.WriteLine("HELD after " + harmony.GetPatchedMethods().Count() + " " + Held(harmony, target));
+            Console.WriteLine("HELD prefix " + Held(harmony, brokenPrefix));
+            Console.WriteLine("REPORT " + string.Join(" & ", Events.Where(value => value.StartsWith("installed|", StringComparison.Ordinal)).ToArray()));
             Check(Equals(adapter.GetField("_patched", Hidden).GetValue(null), brokenPrefix), "real installer reaches patch completion on an unpatched CotW prefix");
             string owners = (string)adapter.GetMethod("Describe", Hidden, null,
                 new[] {typeof(HarmonyInstance),typeof(MethodBase)}, null).Invoke(null,new object[] {harmony,target});
@@ -548,13 +669,7 @@ public static class CotwSpontaneousSlotProbe
             Check(((int[])typeof(Spellbook).GetField("m_SpontaneousSlots", Hidden).GetValue(book))[1] == 3, "presentation does not spend slots");
             Check(Equals(Verify(adapter, mod), "prefix-count=0"), "an assembly without the prefix is refused");
             // A neighbor that changes the prefix later, and before our turn, makes the repair step aside.
-            CheckLaterConflict(adapter, brokenPrefix, harmony, foreign, when =>
-            {
-                List<AbilityData> options = slot.GetConvertedAbilityData();
-                Check(options.Count == 1 && ReferenceEquals(options[0].Blueprint, conversion) && ReferenceEquals(options[0].ConvertedFrom, spell) &&
-                    ReferenceEquals(options[0].Spellbook, book) && ReferenceEquals(options[0].Caster, owner), when + ": an eligible conversion with the right spell, source, book and caster");
-                Check(((int[])typeof(Spellbook).GetField("m_SpontaneousSlots", Hidden).GetValue(book))[1] == 3, when + ": no spell slot spent");
-            });
+            CheckLaterConflict(adapter, brokenPrefix, harmony, foreign, target, converts);
             Check(_neighborCalls > 0, "foreign native postfix actually executes after correction");
             CheckPendingStartupCallbacks(mod,context);
             Console.WriteLine("Native-contract adapter assertions: PASS=" + _passed + ";FAIL=0;saveLoad=NOT_RUN");

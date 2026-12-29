@@ -109,8 +109,10 @@ namespace KingmakerGunslinger.DomainTests
                 adapter.IndexOf("ReadStatic(core,", StringComparison.Ordinal));
             Assertions.True(library > 0 && firstCoreStatic > library,
                 "Main.library must be read before any Core static.");
-            Assertions.True(adapter.Contains("readiness.CoreLoadCompleted = readiness.LibraryIsLive &&") &&
-                adapter.Contains("if (readiness.CoreLoadCompleted && decision.IsReady)"),
+            Assertions.True(adapter.Contains("var last = !readiness.LibraryIsLive ? null :\n                ReadStatic(found.Core,") &&
+                adapter.Contains("bool finished = readiness.CoreLoadCompleted && readiness.CompletionIsLive;") &&
+                adapter.Contains("            if (finished)\n                readiness.RewardProblem = Members(") &&
+                adapter.Contains("if (finished && decision.IsReady && readiness.RewardProblem == null)"),
                 "Core statics are read only after the live library is observed.");
             string bootstrap = Read("src", "KingmakerGunslinger", "Bootstrap", "BlueprintBootstrap.cs");
             Assertions.True(bootstrap.Contains("var favoredClassRegistry = new BlueprintRegistry(") &&

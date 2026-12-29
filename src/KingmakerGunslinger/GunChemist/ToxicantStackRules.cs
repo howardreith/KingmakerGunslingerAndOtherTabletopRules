@@ -70,7 +70,7 @@ namespace KingmakerGunslinger.GunChemist
         internal const string DiscoveryGuid = "cd86c437488386f438dcc9ae727ea2a6";
 
         /// <summary>More than the coordinator's own first update and retries.</summary>
-        internal const int MaximumPendingUpdates = 8;
+        internal const int MaximumPendingUpdates = Compatibility.LiveProvider.StartUpdates + 8;
 
         internal const string Description =
             "A toxicant gun chemist infuses ammunition with alchemical ordnance and produces a toxin that can be applied to a weapon or delivered by touch. You still prepare extracts. Toxic Secretion replaces mutagen, and alchemical ordnance replaces bombs. Poison and ordnance have separate daily uses.";

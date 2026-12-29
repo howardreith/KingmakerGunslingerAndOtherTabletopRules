@@ -50,12 +50,19 @@ namespace KingmakerGunslinger.DomainTests
                     return route(observed);
                 };
                 Assertions.Equal(FavoredClassHostState.Disabled, running(LiveProviderState.Disabled, LiveProviderState.Ready).State, "off");
-                Assertions.Equal("not-loaded", running(LiveProviderState.NotReady, LiveProviderState.Ready).Reason, "too early");
+                Assertions.Equal("not-started", running(LiveProviderState.NotReady, LiveProviderState.Ready).Reason, "too early");
                 Assertions.Equal("load-failed", running(LiveProviderState.Failed, LiveProviderState.Ready).Reason, "its start failed");
                 Expect(running(LiveProviderState.Ambiguous, LiveProviderState.Ready), "provider-binding");
                 Expect(running(LiveProviderState.Unreadable, LiveProviderState.Ready), "binary-unreadable");
                 Expect(running(LiveProviderState.Ready, LiveProviderState.Absent), "dependency-not-loaded");
-                Expect(running(LiveProviderState.Ready, LiveProviderState.NotReady), "dependency-not-loaded");
+                Expect(running(LiveProviderState.Ready, LiveProviderState.NotReady), "dependency-not-started");
+                foreach (LiveProviderState state in Enum.GetValues(typeof(LiveProviderState)))
+                {
+                    Assertions.Equal(state == LiveProviderState.NotReady, new FavoredClassHostWait().Again(running(state, LiveProviderState.Ready)),
+                        "only a host that has not started is looked at again: " + state);
+                    Assertions.Equal(state == LiveProviderState.NotReady, new FavoredClassHostWait().Again(running(LiveProviderState.Ready, state)),
+                        "only a dependency that has not started is looked at again: " + state);
+                }
                 Expect(running(LiveProviderState.Ready, LiveProviderState.Disabled), "dependency-disabled");
                 Expect(running(LiveProviderState.Ready, LiveProviderState.Failed), "dependency-failed");
                 Expect(running(LiveProviderState.Ready, LiveProviderState.Ambiguous), "provider-binding");
@@ -116,7 +123,7 @@ namespace KingmakerGunslinger.DomainTests
         {
             FavoredClassHostDecision binary = FavoredClassHostContract.EvaluateBinary(Reported(true, true));
             Func<FavoredClassHostReadinessObservation> finished = () => new FavoredClassHostReadinessObservation {
-                LibraryAssigned = true, LibraryIsLive = true, CoreLoadCompleted = true, FavoredClassSelectionPresent = true };
+                LibraryAssigned = true, LibraryIsLive = true, CoreLoadCompleted = true, CompletionIsLive = true, FavoredClassSelectionPresent = true };
             FavoredClassHostDecision host = FavoredClassHostContract.EvaluateHost(binary, finished());
             Assertions.True(host.IsReady && host.Detail.StartsWith("equivalent-build;", StringComparison.Ordinal), "ready, and labeled");
             FavoredClassHostReadinessObservation stray = finished();
@@ -134,6 +141,18 @@ namespace KingmakerGunslinger.DomainTests
             stray.CoreLoadCompleted = false;
             Assertions.Equal("core-load-incomplete", FavoredClassHostContract.EvaluateRaceHost(
                 FavoredClassHostContract.EvaluateRaceRoute(Reported(true, true)), stray).Reason, "an unfinished host refuses both");
+            // The object that shows the finished load concerns every route; what cannot be read of the bonuses, only them.
+            FavoredClassHostDecision race = FavoredClassHostContract.EvaluateRaceRoute(Reported(true, true)), rows = FavoredClassHostContract.EvaluateStack(Reported(true, true));
+            FavoredClassHostReadinessObservation replaced = finished();
+            replaced.CompletionIsLive = false;
+            foreach (FavoredClassHostDecision refused in new[] { FavoredClassHostContract.EvaluateHost(binary, replaced),
+                FavoredClassHostContract.EvaluateRaceHost(race, replaced), FavoredClassHostContract.EvaluateStackReadiness(rows, replaced) })
+                Assertions.Equal("completion-object-not-live", refused.Reason, "another object in its place refuses every route");
+            FavoredClassHostReadinessObservation unread = finished();
+            unread.RewardProblem = "ambiguous-member";
+            Assertions.Equal("unreadable-rewards", FavoredClassHostContract.EvaluateHost(binary, unread).Reason, "unreadable bonuses are declined");
+            Assertions.True(FavoredClassHostContract.EvaluateRaceHost(race, unread).IsReady && FavoredClassHostContract.EvaluateStackReadiness(rows, unread).IsReady,
+                "and nothing else is");
             Assertions.Equal("gunslinger-not-scanned", FavoredClassHostContract.EvaluateGunslinger(host, new FavoredClassHostReadinessObservation())
                 .Reason, "only the Gunslinger entry is missing");
             FavoredClassHostDecision stack = FavoredClassHostContract.EvaluateStack(Reported(true, true));
@@ -255,6 +274,30 @@ namespace KingmakerGunslinger.DomainTests
                 .Diagnostic.Contains("native-rage-action=x"), "the log names the check");
         }
 
+        /// <summary>A consumer looks again for a bounded time, and at a final answer not at all.</summary>
+        internal static void WaitingForAProviderEnds()
+        {
+            Func<FavoredClassHostState, string, FavoredClassHostDecision> says = (state, reason) => FavoredClassHostDecision.Of(state, reason, null);
+            FavoredClassHostDecision start = says(FavoredClassHostState.IncompleteInitialization, "not-started"),
+                library = says(FavoredClassHostState.IncompleteInitialization, "library-unassigned"),
+                final = says(FavoredClassHostState.UnsupportedBinary, "unverified-behavior:Core.load"), ready = says(FavoredClassHostState.Ready, "host-ready");
+            Func<FavoredClassHostWait, FavoredClassHostDecision[], int> looks = (wait, routes) =>
+            {
+                int count = 0;
+                while (count < 1000 && wait.Again(routes)) count++;
+                return count;
+            };
+            var one = new FavoredClassHostWait();
+            Assertions.Equal(LiveProvider.StartUpdates, looks(one, new[] { start }), "a provider that never starts");
+            Assertions.Equal(FavoredClassHostWait.LibraryUpdates, looks(one, new[] { library }), "then its library, which has its own limit");
+            Assertions.Equal(LiveProvider.StartUpdates + FavoredClassHostWait.LibraryUpdates, one.Used, "every look is counted");
+            Assertions.False(one.Again(start, library), "and nothing starts over");
+            Assertions.Equal(LiveProvider.StartUpdates, looks(new FavoredClassHostWait(), new[] { final, start }), "one route is final and the other is not");
+            Assertions.Equal(0, looks(new FavoredClassHostWait(), new[] { final, ready }), "both are final");
+            Assertions.True(ToxicantStackRules.MaximumPendingUpdates > LiveProvider.StartUpdates + FavoredClassHostWait.LibraryUpdates,
+                "the combined archetype does not give up before the coordinator does");
+        }
+
         internal static void OneRunningProviderIsNamed()
         {
             Assembly own = typeof(LocalizedCompatibilityTests).Assembly, other = typeof(Enumerable).Assembly;
@@ -276,6 +319,13 @@ namespace KingmakerGunslinger.DomainTests
             judge("not started yet", LiveProviderState.NotReady, "not-loaded", value => { value.Loaded = value.Active = false; value.Assembly = null; }, new[] { other });
             judge("another file under the ID", LiveProviderState.Ambiguous, "assembly-name:" + other.GetName().Name, value => value.Assembly = other, alone);
             judge("loaded twice", LiveProviderState.Ambiguous, "assembly-count:" + name + "=2", value => { }, new[] { own, own });
+            foreach (bool on in new[] { true, false })
+            {
+                LiveProvider shared = LiveProvider.Judge(name, new[] { new LiveProviderEntry { Id = "Another", Enabled = on, Loaded = on, Active = on, Assembly = own }, entry() }, alone);
+                Assertions.Equal("assembly-owners:" + name + "=2", shared.Problem, "a mod under another name owns the same assembly, switched on: " + on);
+                Assertions.Equal(LiveProviderState.Ambiguous, shared.State, "so nobody knows who runs it");
+            }
+            Assertions.Equal(LiveProviderState.Ambiguous, LiveProvider.Unobservable(name, new InvalidOperationException()).State, "the mods cannot be listed");
             Assertions.Equal(LiveProviderState.Absent, LiveProvider.Judge(name, new LiveProviderEntry[0], new[] { other }).State, "not installed");
             LiveProvider orphan = LiveProvider.Judge(name, new LiveProviderEntry[0], alone);
             Assertions.Equal("assembly-without-mod:" + name + "=1", orphan.Problem, "loaded, and no mod owns it");

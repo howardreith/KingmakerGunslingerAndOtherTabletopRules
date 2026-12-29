@@ -20,12 +20,11 @@ namespace KingmakerGunslinger.FavoredClass
     internal static class FavoredClassIntegrationCoordinator
     {
         internal const string Phase = "favored-class";
-        internal const int MaximumPendingUpdateRetries = 2;
 
         private static readonly object Gate = new object();
         private static ModContext _context;
         private static bool _attached;
-        private static int _pendingRetries;
+        private static readonly FavoredClassHostWait Wait = new FavoredClassHostWait();
         private static FavoredClassPublication _publication;
         private static FavoredClassHostHandles _host;
         private static FavoredClassSettingsResult _settings;
@@ -110,22 +109,15 @@ namespace KingmakerGunslinger.FavoredClass
             // Waiting for our own registration is not an unsupported host and
             // must not consume the optional host's bounded retry allowance.
             if (context != null && !BlueprintBootstrap.IsInitialized && !context.IsFailed) return;
-            bool retry = !TryResolveAndPublish("first-update-after-load-dictionary");
-            lock (Gate)
-            {
-                if (retry && _pendingRetries < MaximumPendingUpdateRetries)
-                {
-                    _pendingRetries++;
-                    return;
-                }
-                _attached = false;
-            }
+            if (!TryResolveAndPublish("first-update-after-load-dictionary")) return;
+            lock (Gate) _attached = false;
             if (context != null) context.ModEntry.OnUpdate -= FirstUpdate;
         }
 
         /// <summary>
         /// Resolves and publishes. Returns false only for a pending state
-        /// that a later update may resolve (library not yet assigned).
+        /// that a later update may resolve (a provider that has not started,
+        /// or a library not yet assigned), and only a bounded number of times.
         /// Repeated calls are idempotent.
         /// </summary>
         internal static bool TryResolveAndPublish(string checkpoint)
@@ -168,6 +160,14 @@ namespace KingmakerGunslinger.FavoredClass
                 FavoredClassHostHandles host = FavoredClassHostAdapter.Resolve(context,
                     set.GunslingerClassGuid);
                 lock (Gate) _host = host;
+                bool first = Wait.Used == 0;
+                if (Wait.Again(host.Decision, host.RaceDecision))
+                {
+                    if (first)
+                        context.Logger.Info(Phase, "late-publication.waiting", "checkpoint=" + checkpoint + ";host=" + host.Decision +
+                            ";race=" + host.RaceDecision);
+                    return false;
+                }
                 if (!host.Decision.IsReady)
                 {
                     FavoredClassRuntime.DeactivateHost("host-" + host.Decision.State);
@@ -178,9 +178,6 @@ namespace KingmakerGunslinger.FavoredClass
                         access = PrepareAncestryBridge(context, host) ? "kept" : "unavailable";
                         bridgeResolved = true;
                     }
-                    // The host takes the library from the load that has just run, so a later update may find it there.
-                    bool pending = new[] { host.Decision.Reason, host.RaceDecision.Reason }.Any(value =>
-                        value == "library-unassigned" || value == "library-not-live");
                     Report(context, new FavoredClassIntegrationStatus(
                         profile.IntegrationEnabled
                             ? FavoredClassIntegrationStatus.FromHostState(host.Decision.State)
@@ -188,7 +185,7 @@ namespace KingmakerGunslinger.FavoredClass
                         profile.IntegrationEnabled ? host.Decision + ";withheld=our-favored-class-bonuses;mostlyHumanAccess=" + access :
                             "The favored-class integration is disabled; owned identities stay registered for saves.",
                         0, null), checkpoint);
-                    return !pending;
+                    return true;
                 }
                 // The Mostly Human racial trait's human access is part of the
                 // trait, not of the favored-class integration: its scope is

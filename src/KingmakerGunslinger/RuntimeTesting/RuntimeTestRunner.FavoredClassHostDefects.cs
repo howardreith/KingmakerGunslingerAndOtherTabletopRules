@@ -95,8 +95,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Tuple.Create("dependency-other-sha256", (Action<FavoredClassHostObservation>)(value =>
                     value.CallOfTheWildFileSha256 = FcbFlipHex(value.CallOfTheWildFileSha256)),
                     reference ? "dependency-sha256" : null),
-                Tuple.Create("dependency-not-loaded", (Action<FavoredClassHostObservation>)(value =>
-                    value.CallOfTheWildState = LiveProviderState.NotReady), "dependency-not-loaded"),
+                Tuple.Create("dependency-not-started", (Action<FavoredClassHostObservation>)(value =>
+                    value.CallOfTheWildState = LiveProviderState.NotReady), "dependency-not-started"),
                 Tuple.Create("dependency-disabled", (Action<FavoredClassHostObservation>)(value =>
                     value.CallOfTheWildState = LiveProviderState.Disabled), "dependency-disabled"),
             };
@@ -149,6 +149,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     value.LibraryIsLive = false)),
                 Tuple.Create("core-load-incomplete", (Action<FavoredClassHostReadinessObservation>)(value =>
                     value.CoreLoadCompleted = false)),
+                Tuple.Create("completion-object-not-live", (Action<FavoredClassHostReadinessObservation>)(value =>
+                    value.CompletionIsLive = false)),
+                Tuple.Create("unreadable-rewards", (Action<FavoredClassHostReadinessObservation>)(value =>
+                    value.RewardProblem = "ambiguous-member")),
                 Tuple.Create("favored-class-selection-missing", (Action<FavoredClassHostReadinessObservation>)(value =>
                     value.FavoredClassSelectionPresent = false)),
             };
@@ -347,6 +351,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 LibraryIsLive = live.LibraryIsLive,
                 GunslingerRowsOwned = live.GunslingerRowsOwned,
                 CoreLoadCompleted = live.CoreLoadCompleted,
+                CompletionIsLive = live.CompletionIsLive,
+                RewardProblem = live.RewardProblem,
                 FavoredClassSelectionPresent = live.FavoredClassSelectionPresent,
                 GunslingerClassGuid = live.GunslingerClassGuid,
                 GunslingerProgressionGuid = live.GunslingerProgressionGuid,

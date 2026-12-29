@@ -34,7 +34,7 @@ namespace KmgLoaderCompatHarness
             RageDefects(rows);
             Record["count"] = rows.Count;
             string[] wrong = rows.Where(row => (bool?)row["passed"] != true).Select(row => (string)row["case"]).ToArray();
-            Expect(rows.Count == 32 && wrong.Length == 0, rows.Count + " live defects, wrong: " + string.Join(", ", wrong));
+            Expect(rows.Count == 41 && wrong.Length == 0, rows.Count + " live defects, wrong: " + string.Join(", ", wrong));
             yield break;
         }
 
@@ -124,10 +124,33 @@ namespace KmgLoaderCompatHarness
             object last = get(core, "prestigious_spellcaster");
             check("the host's load did not finish", Enumerable.Repeat(incomplete + "core-load-incomplete", 4).ToArray(),
                 () => set(core, "prestigious_spellcaster", null), () => set(core, "prestigious_spellcaster", last));
+            string notLive = incomplete + "completion-object-not-live";
+            check("another registered choice in place of the host's last one", Enumerable.Repeat(notLive, 4).ToArray(),
+                () => set(core, "prestigious_spellcaster", choice), () => set(core, "prestigious_spellcaster", last));
+            BlueprintFeatureSelection lastTwin = UnityEngine.Object.Instantiate((BlueprintFeatureSelection)last);
+            Record["twinHasTheGuid"] = lastTwin.AssetGuid == ((BlueprintFeatureSelection)last).AssetGuid;
+            Expect((bool)Record["twinHasTheGuid"], "the copy of the host's last choice has another GUID");
+            check("the host's last choice as an equal object outside the library", Enumerable.Repeat(notLive, 4).ToArray(),
+                () => set(core, "prestigious_spellcaster", lastTwin), () => set(core, "prestigious_spellcaster", last));
+            const string malformed = "zz23456789abcdef0123456789abcdef";
+            check("a class map key that is no identity", new[] { graph, graph, null, null },
+                () => { progressions[malformed] = progression; selections[malformed] = selection; },
+                () => { progressions.Remove(malformed); selections.Remove(malformed); });
             object library = get(main, "library");
             var stale = ScriptableObject.CreateInstance<LibraryScriptableObject>();
             check("the host on another library", Enumerable.Repeat(incomplete + "library-not-live", 4).ToArray(), () => set(main, "library", stale), () => set(main, "library", library));
             check("the host without a library", Enumerable.Repeat(incomplete + "library-unassigned", 4).ToArray(), () => set(main, "library", null), () => set(main, "library", library));
+
+            // What only our bonuses read: they are declined, and the race check and the combinations stay.
+            HarmonyInstance reader = HarmonyInstance.Create("KmgLoaderCompatHarness.Reader");
+            Type adapter = Product(FavoredClassNamespace + "FavoredClassHostAdapter");
+            foreach (var step in new[] { Tuple.Create("MissingStatic", "UnsupportedBinary:required-member", "when it is checked"),
+                Tuple.Create("ReadStatic", incomplete + "unreadable-rewards", "when it is read again") })
+            {
+                MethodInfo target = adapter.GetMethod(step.Item1, Any), fault = typeof(DeedLifecycleProbe).GetMethod("AmbiguousBonusMap", Any);
+                check("the bonus map is ambiguous " + step.Item3, new[] { step.Item2, step.Item2, null, null },
+                    () => reader.Patch(target, new HarmonyMethod(fault)), () => reader.Unpatch(target, fault));
+            }
 
             // The host's start: only our bonuses rest on it here, for the others look at what it left.
             HarmonyInstance harmony = HarmonyInstance.Create("KmgLoaderCompatHarness.Defects");
@@ -163,6 +186,11 @@ namespace KmgLoaderCompatHarness
                     () => entry.Enabled = false, () => entry.Enabled = enabled);
                 check(id + " installed twice", Enumerable.Repeat("UnsupportedBinary:provider-binding", 4).ToArray(),
                     () => UnityModManager.modEntries.Add(entry), () => UnityModManager.modEntries.RemoveAt(UnityModManager.modEntries.Count - 1));
+                check(id + " owned by a second mod as well", Enumerable.Repeat("UnsupportedBinary:provider-binding", 4).ToArray(),
+                    () => UnityModManager.modEntries.Add(LocalizedStartFixture.SecondOwner(entry.Assembly)), () => UnityModManager.modEntries.RemoveAt(UnityModManager.modEntries.Count - 1));
+                FieldInfo started = typeof(UnityModManager.ModEntry).GetField("mStarted", Any), active = typeof(UnityModManager.ModEntry).GetField("mActive", Any);
+                check(id + " not started yet", Enumerable.Repeat(id == "ZFavoredClass" ? incomplete + "not-started" : "UnsupportedBinary:dependency-not-started", 4).ToArray(),
+                    () => { started.SetValue(entry, false); active.SetValue(entry, false); }, () => { started.SetValue(entry, true); active.SetValue(entry, true); });
             }
 
             // A Mostly Human access that cannot be attached says so and leaves nothing half done.
@@ -246,6 +274,12 @@ namespace KmgLoaderCompatHarness
                 () => { whole(); controlled.Activated.Actions = controlledStart; });
             check("a new power that Controlled Rage lacks", "urban-rage-actions", () => steps.Activated.Actions = longer, whole);
             Expect(ReferenceEquals(steps.Activated.Actions, start) && ReferenceEquals(steps.Deactivated.Actions, end) && ReferenceEquals(steps.NewRound.Actions, round), "Rage was not put back");
+        }
+
+        private static bool AmbiguousBonusMap(string name)
+        {
+            if (name == "class_guid_bonus_selection_map") throw new AmbiguousMatchException("harness");
+            return true;
         }
 
         private static object ProductContext()

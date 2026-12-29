@@ -37,6 +37,12 @@ namespace KingmakerGunslinger.Compatibility
     /// </summary>
     internal sealed class LiveProvider
     {
+        /// <summary>
+        /// Updates a provider that is installed and has not started is waited for. Every mod has started before the first
+        /// update, so this only covers a start that is spread out.
+        /// </summary>
+        internal const int StartUpdates = 60;
+
         private LiveProvider(LiveProviderState state, string problem, LiveProviderEntry entry, ProviderBuild build)
         {
             State = state;
@@ -62,7 +68,7 @@ namespace KingmakerGunslinger.Compatibility
 
         internal static LiveProvider Judge(string name, IEnumerable<LiveProviderEntry> installed, IEnumerable<Assembly> loaded)
         {
-            LiveProviderEntry[] entries = installed.Where(value => value.Id == name).ToArray();
+            LiveProviderEntry[] all = installed.ToArray(), entries = all.Where(value => value.Id == name).ToArray();
             Assembly[] matches = loaded.Where(value => value.GetName().Name == name).ToArray();
             if (entries.Length == 0)
                 return matches.Length == 0 ? Not(LiveProviderState.Absent, "not-installed", null) :
@@ -76,10 +82,19 @@ namespace KingmakerGunslinger.Compatibility
                 return Not(LiveProviderState.Ambiguous, "assembly-name:" + entry.Assembly.GetName().Name, entry);
             if (matches.Length != 1 || !ReferenceEquals(matches[0], entry.Assembly))
                 return Not(LiveProviderState.Ambiguous, "assembly-count:" + name + "=" + matches.Length, entry);
+            // Whatever the other one calls itself: with two owners, nobody knows which of them runs this assembly.
+            int owners = all.Count(value => ReferenceEquals(value.Assembly, entry.Assembly));
+            if (owners != 1) return Not(LiveProviderState.Ambiguous, "assembly-owners:" + name + "=" + owners, entry);
             ProviderBuild build = ProviderBuild.Of(entry.Assembly);
             return build.Sha256 == ProviderBuild.Unavailable ?
                 new LiveProvider(LiveProviderState.Unreadable, "file-unreadable", entry, build) :
                 new LiveProvider(LiveProviderState.Ready, null, entry, build);
+        }
+
+        /// <summary>The mods or their assemblies could not be listed. Nobody can be named, so nothing is used.</summary>
+        internal static LiveProvider Unobservable(string name, Exception exception)
+        {
+            return Not(LiveProviderState.Ambiguous, "not-observable:" + name + "=" + exception.GetType().Name, null);
         }
 
         private static LiveProvider Not(LiveProviderState state, string problem, LiveProviderEntry entry)
