@@ -461,6 +461,129 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        // ---- a Fighter whose only group is Firearms, and the level 9 choice with the Gunslinger module off ----
+
+        /// <summary>Level 8 Fighters with one group each, chosen at 5: Firearms, and Crossbows for comparison.</summary>
+        private IEnumerator<object> FighterFirearmModuleSetup()
+        {
+            Game.Instance.IsPaused = true;
+            var rows = new JObject();
+            Record["setup"] = rows;
+            foreach (string name in new[] { TrainedName, ControlName })
+            {
+                string group = name == TrainedName ? FirearmTrainingGuid : CrossbowTrainingGuid;
+                var row = new JObject();
+                rows[name] = row;
+                UnitEntityData unit = TrainedFighter(name, Near(name == TrainedName ? 2f : -2f, 2f), 8, new Dictionary<int, string[]> { [5] = new[] { group } }, row, true);
+                row["state"] = SavedTraining(unit);
+                row["characterLevel"] = unit.Descriptor.Progression.CharacterLevel;
+                Expect(unit.Descriptor.Progression.CharacterLevel == 8 && RankOf(unit, group) == 1 && TrainingRanks(unit).Count == 1, name + ": not a Fighter 8 with one group");
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// The native level 9 choices of one character, then cancelled. A new group chosen at this level can be raised at once,
+        /// so what may be raised is read before and after it: only the first list is about the group the character brought.
+        /// </summary>
+        private JObject RaiseBeforeAndAfter(UnitEntityData unit, string newGroup)
+        {
+            var row = new JObject();
+            BlueprintFeature firearms = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(FirearmTrainingGuid);
+            LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false, null, null, LevelUpState.CharBuildMode.LevelUp);
+            try
+            {
+                row["classAccepted"] = controller.SelectClass(FighterBlueprint, false);
+                controller.ApplyClassMechanics();
+                Func<string, FeatureSelectionState> state = guid => controller.State.Selections.Single(value => (value.Selection as BlueprintScriptableObject)?.AssetGuid == guid);
+                Func<string, JArray> open = guid => new JArray(state(guid).Selection.ExtractSelectionItems(controller.Unit, controller.Preview).Where(item => item.Feature != null &&
+                    state(guid).Selection.CanSelect(controller.Preview, controller.State, state(guid), item)).Select(item => item.Feature.name));
+                row["newOpen"] = open(NewGroupSelection);
+                row["raiseBeforeNewGroup"] = open(RaiseGroupSelection);
+                // Asked directly as well, past every list.
+                row["firearmsAsNewTaken"] = controller.SelectFeature(state(NewGroupSelection), firearms);
+                IFeatureSelectionItem item9 = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(newGroup);
+                row["newGroupTaken"] = controller.SelectFeature(state(NewGroupSelection), item9);
+                row["raiseAfterNewGroup"] = open(RaiseGroupSelection);
+                row["firearmsRaisedInPreview"] = controller.SelectFeature(state(RaiseGroupSelection), firearms);
+                row["previewRanks"] = TrainingRanks(controller.Preview);
+                // The flag by which the game's own screen leaves out what a character cannot take.
+                row["hiddenWhenClosed"] = firearms.HideNotAvailibleInUI;
+            }
+            finally { controller.Cancel(); }
+            row["afterCancel"] = TrainingRanks(unit);
+            return row;
+        }
+
+        /// <summary>The save of the setup, loaded with the module off: ordinary Fighter 9 for both characters.</summary>
+        private IEnumerator<object> FighterFirearmModuleLevel()
+        {
+            Game.Instance.IsPaused = true;
+            var rows = new JObject();
+            Record["moduleOff"] = rows;
+            rows["status"] = (string)ProductStatic(TrainingType, "Status");
+            string own = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(FirearmTrainingGuid).name;
+            var weapons = new[] { Firearm("Pistol"), PlainWeapon(WeaponCategory.LightCrossbow) };
+            foreach (string name in new[] { TrainedName, ControlName })
+            {
+                bool trained = name == TrainedName;
+                string group = trained ? FirearmTrainingGuid : CrossbowTrainingGuid, groupName = trained ? own : "WeaponTrainingCrossbows";
+                UnitEntityData unit = NamedCharacter(name);
+                if (unit == null) { findings.Add(name + " did not load"); yield break; }
+                var row = new JObject { ["loaded"] = SavedTraining(unit), ["bonusesAt8"] = ModifiersOf(unit, weapons) };
+                rows[name] = row;
+                Expect(unit.Descriptor.Progression.CharacterLevel == 8 && RankOf(unit, group) == 1 && TrainingRanks(unit).Count == 1, name + ": ranks after the load " + row["loaded"]);
+                JObject choice = RaiseBeforeAndAfter(unit, BowTrainingGuid);
+                row["choiceAt9"] = choice;
+                Expect(choice["raiseBeforeNewGroup"].Select(value => (string)value).SequenceEqual(new[] { groupName }), name + ": the group it has cannot be raised, only " + choice["raiseBeforeNewGroup"].ToString(Newtonsoft.Json.Formatting.None));
+                Expect(choice["raiseAfterNewGroup"].Select(value => (string)value).OrderBy(value => value).SequenceEqual(new[] { groupName, "WeaponTrainingBows" }.OrderBy(value => value)),
+                    name + ": to raise after a new group " + choice["raiseAfterNewGroup"].ToString(Newtonsoft.Json.Formatting.None));
+                Expect(!choice["newOpen"].Any(value => (string)value == own) && !(bool)choice["firearmsAsNewTaken"], name + ": Firearms can be newly chosen with the module off");
+                Expect((bool)choice["firearmsRaisedInPreview"] == trained, name + ": raising Firearms directly answers " + choice["firearmsRaisedInPreview"]);
+                Expect(((JObject)choice["afterCancel"]).Count == 1, name + ": a cancelled level left something behind");
+                Advance(unit, 9, 9, new Dictionary<int, string[]> { [9] = new[] { BowTrainingGuid, group } }, row);
+                JToken level = row["levels9-9"][0];
+                row["bonusesAt9"] = ModifiersOf(unit, weapons);
+                Expect((bool)level["nativeLevelUpComplete"] && !level["unselectedSelectionsWithChoices"].Any() && unit.Descriptor.Progression.CharacterLevel == 9, name + ": level 9 is not complete");
+                Expect(RankOf(unit, group) == 2 && RankOf(unit, BowTrainingGuid) == 1 && TrainingRanks(unit).Count == 2, name + ": ranks at 9 " + TrainingRanks(unit).ToString(Newtonsoft.Json.Formatting.None));
+                Expect(Gain((JObject)row["bonusesAt8"], (JObject)row["bonusesAt9"], weapons[trained ? 0 : 1].name, 1), name + ": the bonus did not grow by one");
+                yield return null;
+            }
+            // A Fighter who reaches the first choice with the module off.
+            var fresh = new JObject();
+            rows["fighterAt5"] = fresh;
+            UnitEntityData young = TrainedFighter("Untrained", Near(3f, -2f), 4, null, fresh);
+            fresh["offers"] = OffersAt(young, FighterBlueprint);
+            Expect(fresh["offers"]["new"].Any(value => (string)value == "WeaponTrainingCrossbows") && !fresh["offers"]["new"].Any(value => (string)value == own), "a Fighter 5 is offered Firearms with the module off");
+            RemoveSpawned();
+            yield return null;
+        }
+
+        /// <summary>The save made after that level, loaded with the module on again.</summary>
+        private IEnumerator<object> FighterFirearmModuleReturn()
+        {
+            Game.Instance.IsPaused = true;
+            var rows = new JObject();
+            Record["moduleOn"] = rows;
+            rows["status"] = (string)ProductStatic(TrainingType, "Status");
+            var weapons = new[] { Firearm("Pistol"), PlainWeapon(WeaponCategory.LightCrossbow) };
+            foreach (string name in new[] { TrainedName, ControlName })
+            {
+                bool trained = name == TrainedName;
+                string group = trained ? FirearmTrainingGuid : CrossbowTrainingGuid, other = trained ? CrossbowTrainingGuid : FirearmTrainingGuid;
+                UnitEntityData unit = NamedCharacter(name);
+                if (unit == null) { findings.Add(name + " did not load"); yield break; }
+                var row = new JObject { ["loaded"] = SavedTraining(unit), ["bonusesAt9"] = ModifiersOf(unit, weapons) };
+                rows[name] = row;
+                Expect(unit.Descriptor.Progression.CharacterLevel == 9 && RankOf(unit, group) == 2 && RankOf(unit, BowTrainingGuid) == 1 && TrainingRanks(unit).Count == 2 &&
+                    (int)row["loaded"]["part"] == 2, name + ": ranks after the load " + row["loaded"].ToString(Newtonsoft.Json.Formatting.None));
+                Expect((int)row["bonusesAt9"][weapons[trained ? 0 : 1].name]["trainingRank"] == 2 && (int)row["bonusesAt9"][weapons[trained ? 1 : 0].name]["trainingRank"] == 0, name + ": the rank on the weapon");
+                Advance(unit, 10, 13, new Dictionary<int, string[]> { [13] = new[] { other, group } }, row);
+                Expect(RankOf(unit, group) == 3 && RankOf(unit, other) == 1 && RankOf(unit, BowTrainingGuid) == 1, name + ": the next choice with the module on " + TrainingRanks(unit).ToString(Newtonsoft.Json.Formatting.None));
+                yield return null;
+            }
+        }
+
         private IEnumerator<object> FighterFirearmSaveCheck()
         {
             Game.Instance.IsPaused = true;
@@ -470,7 +593,8 @@ namespace KmgLoaderCompatHarness
             rows["status"] = (string)ProductStatic(TrainingType, "Status");
             rows["selections"] = ResourcesLibrary.GetBlueprints<BlueprintFeatureSelection>().Count(value => value.AllFeatures != null &&
                 value.AllFeatures.Any(item => item != null && item.AssetGuid == FirearmTrainingGuid));
-            Expect((int)rows["selections"] == (offered ? 2 : 0), "offered in " + rows["selections"] + " selections");
+            // With the module off only the characters who have the group meet it, where a group they have is raised.
+            Expect((int)rows["selections"] == (offered ? 2 : 1), "offered in " + rows["selections"] + " selections");
             bool earlier = Id("product") == "earlier";
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
             rows["main"] = SavedTraining(main);

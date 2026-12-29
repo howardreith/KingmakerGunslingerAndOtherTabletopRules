@@ -2494,6 +2494,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("fighter-firearms.coverage", FighterFirearmTrainingTests.OnlyShotsFromSupportedFirearms),
             Case("fighter-firearms.rank", FighterFirearmTrainingTests.EachWeaponHasItsOwnRank),
             Case("fighter-firearms.publication", FighterFirearmTrainingTests.PublicationIsBothOrNeither),
+            Case("fighter-firearms.module-off", FighterFirearmTrainingTests.ModuleOffKeepsTheAdvance),
             Case("fighter-firearms.identity", FighterFirearmTrainingTests.IdentityIsPermanent),
             Case("dual-pistols.quick-draw-provider-modes", QuickDrawProviderModes),
             Case("dual-pistols.quick-draw-draw-free-stow-not", QuickDrawDrawIsFreeStowIsNot),

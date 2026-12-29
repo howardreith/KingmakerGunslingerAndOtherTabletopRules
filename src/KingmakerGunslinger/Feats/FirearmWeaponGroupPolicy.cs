@@ -19,6 +19,15 @@ namespace KingmakerGunslinger.Feats
         }
 
         /// <summary>
+        /// The native selections that hold the group. A disabled module hides new choices and takes nothing from a character,
+        /// so only the choice of a new group depends on it, not the raising of a group already chosen.
+        /// </summary>
+        internal static string[] Selections(bool moduleOn, string newGroup, string raiseGroup)
+        {
+            return moduleOn ? new[] { newGroup, raiseGroup } : new[] { raiseGroup };
+        }
+
+        /// <summary>
         /// The rank in place of what the game and other mods found through the crossbow category. A covered firearm has its
         /// own group's rank. A two-handed firearm swung as a club keeps two-handed training, and any other firearm has none.
         /// </summary>

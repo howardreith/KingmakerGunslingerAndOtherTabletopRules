@@ -28,7 +28,8 @@ namespace KingmakerGunslinger.Feats
     /// The Fighter's Weapon Training (Firearms), an ordinary member of the game's weapon training group. The two native
     /// selections offer and advance it, and Gloves of Dueling raise its rank, exactly as they do for the other groups.
     /// Only the question "does this weapon belong?" is ours. Runs once on the first update, after every mod's library work.
-    /// The feature is always registered, so a save that holds it always loads; it is offered with the Gunslinger module on.
+    /// The feature is always registered, so a save that holds it always loads. It is a new choice only with the Gunslinger
+    /// module on. A character who has it can raise it either way, or the level 9, 13 and 17 advance would be lost.
     /// </summary>
     internal static class FighterFirearmTraining
     {
@@ -93,9 +94,11 @@ namespace KingmakerGunslinger.Feats
             var last = new HarmonyMethod(typeof(FighterFirearmTraining).GetMethod("AfterGetWeaponRank", BindingFlags.Static | BindingFlags.NonPublic));
             last.prioritiy = Priority.Last;
             _context.Harmony.Patch(rank, null, last, null);
-            if (!_context.FeatureModules.Active.Gunslinger) return "registered;module-off";
-            Publish(library, Feature, null);
-            return "offered";
+            bool moduleOn = _context.FeatureModules.Active.Gunslinger;
+            // The level-up screen then leaves it out for everybody who cannot raise it.
+            if (!moduleOn) Feature.HideNotAvailibleInUI = true;
+            Publish(library, Feature, moduleOn, null);
+            return moduleOn ? "offered" : "registered;module-off;advance-only";
         }
 
         private static BlueprintFeature Create(BlueprintFeature donor, Sprite icon)
@@ -122,17 +125,18 @@ namespace KingmakerGunslinger.Feats
             return feature;
         }
 
-        /// <summary>Adds the choice to the native "new group" and "raise a group" selections, both or neither.</summary>
-        internal static void Publish(LibraryScriptableObject library, BlueprintFeature feature, Action<int> beforeWrite)
+        /// <summary>Adds the choice to the native "new group" and "raise a group" selections, both or neither. With the module
+        /// off it goes only to the second, which the game itself limits to groups the character already has.</summary>
+        internal static void Publish(LibraryScriptableObject library, BlueprintFeature feature, bool moduleOn, Action<int> beforeWrite)
         {
-            BlueprintFeatureSelection choose = BlueprintLibraryLookup.RequireExact<BlueprintFeatureSelection>(library, SelectionGuid,
-                "native Weapon Training selection"), raise = BlueprintLibraryLookup.RequireExact<BlueprintFeatureSelection>(library,
-                RankUpSelectionGuid, "native Weapon Training advancement selection");
-            BodyguardFeatPublicationTransaction<BlueprintFeature>.Publish(new[]
-            {
-                new BodyguardPublicationSurface<BlueprintFeature>("weapon-training.new", () => choose.AllFeatures, value => choose.AllFeatures = value),
-                new BodyguardPublicationSurface<BlueprintFeature>("weapon-training.advance", () => raise.AllFeatures, value => raise.AllFeatures = value)
-            }, new[] { feature }, value => value.AssetGuid, value => value.Name ?? string.Empty, beforeWrite);
+            BlueprintFeatureSelection[] selections = FirearmWeaponGroupPolicy.Selections(moduleOn, SelectionGuid, RankUpSelectionGuid)
+                .Select(guid => BlueprintLibraryLookup.RequireExact<BlueprintFeatureSelection>(library, guid, "native Weapon Training selection " + guid)).ToArray();
+            if (!moduleOn && selections.Any(value => value.Mode != SelectionMode.OnlyRankUp))
+                throw new InvalidOperationException("The native advancement selection is no longer limited to groups the character has.");
+            BodyguardFeatPublicationTransaction<BlueprintFeature>.Publish(selections.Select(selection =>
+                new BodyguardPublicationSurface<BlueprintFeature>("weapon-training." + selection.AssetGuid, () => selection.AllFeatures,
+                    value => selection.AllFeatures = value)).ToArray(),
+                new[] { feature }, value => value.AssetGuid, value => value.Name ?? string.Empty, beforeWrite);
         }
 
         internal static bool Covers(ItemEntityWeapon weapon)

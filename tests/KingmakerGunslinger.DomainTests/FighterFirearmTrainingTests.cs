@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using KingmakerGunslinger.BodyguardFeats;
@@ -77,6 +78,26 @@ namespace KingmakerGunslinger.DomainTests
             bool refused = false;
             try { Publish(lists, new Choice { Id = "own" }, null); } catch (InvalidOperationException) { refused = true; }
             Assertions.True(refused && ReferenceEquals(lists[0], before), "another object under the same identity is refused");
+        }
+
+        /// <summary>
+        /// The game's own two rules: a new group must be one the character lacks, a raised one must be one the character has.
+        /// With the module off a Fighter whose only group is Firearms must still be able to raise it, before any new group.
+        /// </summary>
+        internal static void ModuleOffKeepsTheAdvance()
+        {
+            Choice own = new Choice { Id = "own" }, axes = new Choice { Id = "axes" };
+            foreach (bool moduleOn in new[] { true, false })
+            {
+                var lists = new Dictionary<string, Choice[]> { ["new"] = new[] { axes }, ["raise"] = new[] { axes } };
+                BodyguardFeatPublicationTransaction<Choice>.Publish(FirearmWeaponGroupPolicy.Selections(moduleOn, "new", "raise").Select(name =>
+                    new BodyguardPublicationSurface<Choice>(name, () => lists[name], value => lists[name] = value)).ToArray(),
+                    new[] { own }, value => value.Id, value => value.Id, null);
+                Func<string, Choice[], string> open = (name, has) => string.Join(",", lists[name].Where(value => has.Contains(value) == (name == "raise")).Select(value => value.Id));
+                Assertions.Equal("own", open("raise", new[] { own }), "raising the only group, module on: " + moduleOn);
+                Assertions.Equal("axes", open("raise", new[] { axes }), "an untrained character raises only what they have, module on: " + moduleOn);
+                Assertions.Equal(moduleOn ? "axes,own" : "axes", open("new", new Choice[0]), "a new choice, module on: " + moduleOn);
+            }
         }
 
         internal static void IdentityIsPermanent()
