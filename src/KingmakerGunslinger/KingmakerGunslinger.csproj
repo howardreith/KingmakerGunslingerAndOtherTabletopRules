@@ -529,6 +529,8 @@
     <Compile Include="Acadamae\AcadamaeCastDecision.cs" />
     <Compile Include="Acadamae\AcadamaeCastingPolicy.cs" />
     <Compile Include="Acadamae\AcadamaeInvocationTracker.cs" />
+    <Compile Include="Acadamae\AcadamaeConversionChain.cs" />
+    <Compile Include="Acadamae\AcadamaeTraceGate.cs" />
     <Compile Include="Acadamae\AcadamaeCastingPatches.cs" />
     <Compile Include="Acadamae\AcadamaePrerequisiteRequest.cs" />
     <Compile Include="Acadamae\AcadamaePrerequisiteDecision.cs" />
@@ -1056,6 +1058,7 @@
     <Compile Include="Development\KingmakerDevelopmentBridge.cs" />
     <Compile Include="Development\ReflectionAccess.cs" />
     <Compile Include="Development\SetSelection.cs" />
+    <Compile Include="Development\LiveFacts.cs" />
     <Compile Include="Development\PersistenceEvidenceData.cs" />
     <Compile Include="Development\PersistenceEvidenceRecorder.cs" />
     <Compile Include="Development\PersistenceRuntimePreflightProbe.cs" />

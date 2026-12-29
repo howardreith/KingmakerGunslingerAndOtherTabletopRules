@@ -68,7 +68,7 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(casting.Contains("AccelerationModeActive =") &&
                 casting.Contains("AcadamaeGraduateMode.Marker") &&
                 casting.Contains("ResolveEffectiveModeState(ability)") &&
-                casting.Contains("matches[0].IsOn") &&
+                casting.Contains("isOn = hasActivatable && toggle.IsOn") &&
                 casting.Contains("AccelerationModeActive = mode.Active") &&
                 casting.Contains("eligibility.decision") &&
                 casting.Contains("constructor=three-argument-authoritative") &&

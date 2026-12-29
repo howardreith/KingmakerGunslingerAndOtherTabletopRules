@@ -537,6 +537,7 @@
     <Compile Include="BodyguardPolicyTests.cs" />
     <Compile Include="BlackTentaclesTests.cs" />
     <Compile Include="SetSelectionTests.cs" />
+    <Compile Include="AcadamaeConversionChainTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Development\SetSelection.cs"><Link>Development\SetSelection.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\BlackTentaclesRules.cs"><Link>Spells\BlackTentacles\BlackTentaclesRules.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\TentacleField.cs"><Link>Spells\BlackTentacles\TentacleField.cs</Link></Compile>
@@ -674,6 +675,8 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaeCastDecision.cs"><Link>Acadamae\AcadamaeCastDecision.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaeCastingPolicy.cs"><Link>Acadamae\AcadamaeCastingPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaeInvocationTracker.cs"><Link>Acadamae\AcadamaeInvocationTracker.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaeConversionChain.cs"><Link>Acadamae\AcadamaeConversionChain.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaeTraceGate.cs"><Link>Acadamae\AcadamaeTraceGate.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaePrerequisiteRequest.cs"><Link>Acadamae\AcadamaePrerequisiteRequest.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaePrerequisiteDecision.cs"><Link>Acadamae\AcadamaePrerequisiteDecision.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acadamae\AcadamaePrerequisitePolicy.cs"><Link>Acadamae\AcadamaePrerequisitePolicy.cs</Link></Compile>
