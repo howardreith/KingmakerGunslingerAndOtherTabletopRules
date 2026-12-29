@@ -9,8 +9,9 @@ The mod's hooks take 43 to 44% less time in the measured scene. **The frame rate
 frame. The managed heap of the whole game grew by less between samples, but that figure cannot say how much was allocated, by whom, or why.
 Pauses of about 0.2 s remain in both builds, and no cause is claimed for a difference in their number.
 
-The first review of PR #329 found open points in the code, the checks and this record. They are corrected on the branch; "Corrections after the first review" lists
-them. Results are kept with the build they were measured on. Owner acceptance is open.
+Two reviews of PR #329 found open points in the code, the checks and this record. They are corrected on the branch; the two "Corrections" sections list them.
+Results are kept with the build they were measured on. **The corrections of the second round have not been built into a package or run in the game.** Owner
+acceptance is open.
 
 ## Packages
 
@@ -26,7 +27,8 @@ them. Results are kept with the build they were measured on. Owner acceptance is
 | DLL size | 23,209,984 bytes | 23,228,416 bytes |
 
 <!-- candidate -->
-`bt-fix-326` is the corrected build, made from `961d30a9689549d5e887915f4c65b96882c9b3f1`. Commits after it change only documents.
+`bt-fix-326` contains the corrections of the first round. It was made from `961d30a9689549d5e887915f4c65b96882c9b3f1`. The commits of the second round change the
+mod and the test harness again, so no result of `bt-fix-326` counts for the present head.
 
 | | `bt-fix-326` |
 | --- | --- |
@@ -88,7 +90,10 @@ Left alone on purpose:
 - Black Tentacles: if the damage to one creature starts another pass of the spell, the creatures behind it are checked once for that round, not twice. This is
   a rules fix; v0.0.221 decides the same way. No shipped content is known to cause it.
 - Acadamae Graduate: an ability whose chain of conversions does not end within 32 steps is refused. The game itself would not come back from asking about it.
-- Another mod's console popup hides the teleport rows within half a second instead of on the next frame. Choosing a row still asks everything again.
+- Acadamae Graduate again: v0.0.221 also accepted a chain that does end but has more than 32 steps, by its first 32. Such an ability is now refused the
+  shortened casting and is cast in a full round as usual. A chain that never ends made v0.0.221 stand still. Neither kind is known to exist in shipped content.
+- Gamepad: choosing a teleport row while a dialog covers it, or after the view or the device has changed, leaves the destination window as it is and only removes
+  the rows. v0.0.221 closed the window first and noticed the dialog afterwards; no spell was charged.
 
 ## Corrections after the first review
 
@@ -111,37 +116,67 @@ Left alone on purpose:
 
 An independent review of these corrections found no rule defect. Its two small visual findings and three weak checks are repaired in `90747a89b`.
 
+## Corrections after the second review
+
+T9 and T7 were first shown by tests that failed on `555ce4d6b`. For X2, that commit's own test asserted the old answer, and the product used it. The others were
+confirmed by reading the code; their tests exercise the repaired decision, not the native screens or poses.
+
+| Point raised | Outcome |
+| --- | --- |
+| X2 an old answer cancels a legal order | confirmed; the ability is read anew for every question, only fixed facts about component types are kept (`7caf29d57`). v0.0.221 read loading anew each time but kept the answer about weapon attacks for good |
+| T9 a creature that has left is caught again | confirmed, inherited: the v0.0.221 order does the same, and the test asserts that too. After a pass inside a pass, the outer one asks again who is there (`bf1f58479`) |
+| T7 another object of the slot's spell | confirmed, inherited; that object's own chain has to end too before its level is asked for or it is bound (`ddf2ee0c5`) |
+| T7 the same walk in `CanSpend` | ruled out: the game compares two spells link by link, so the checked, finite chain ends the comparison |
+| T17 rows under a second dialog, and a choice in the same frame | confirmed. Half a second of selectable rows came from this branch; closing the destination first is inherited. Every gamepad dialog stops the interface's clock, and while it is stopped the complete search runs in every frame. A choice checks device, view and dialogs before it closes anything (`80c81ed26`) |
+| Pistols: one of two loaded pistols would have been enough | confirmed in the check, not in the result: the kept record of `114405Z` reads (1,1), (1,0), (0,1), (1,1) shots, every round paid, one sword strike (`evidence/tabletop-performance/pistols-20261229T114405Z.json`). The check now demands exactly that, and a rolled sword attack (`e920f8556`) |
+| Wasp: a measurement could serve another attack | confirmed; the pose remembers its attack, and only that sting is measured with it. Every pose chooses the target's body anew at the hit (`957c6c782`) |
+| Long walk valid with a frame missing | confirmed; `complete`, six walkers with the same planned buffs at both ends, and their real movement are required (`e920f8556`) |
+| Old window reader | labelled legacy; it refuses the new columns (`e920f8556`) |
+
+Known and left as in v0.0.221: a creature that damage moves out of the field, without a further pass, is still judged by where it stood when the pass began. The
+teleport rows for mouse and keyboard still hide their panel before the confirmation checks for a dialog; no charge follows from it.
+
+**Self-review of this round.** An independent reviewer read the first six commits against v0.0.221 and the decompiled engine. It found one real fault, in the new
+native probe: the game keeps an ability's own checks after the first question, so the reload's check would have outlived its removal and the probe would have
+failed for the wrong reason (`d532a5d1c`). It also found that a scroll whose reader becomes uncertain in the frame of the press still closed the destination
+(`b65f6363a`). Two limits stay, both on purpose:
+
+- A creature that cannot be placed at the moment is not checked by an overtaken pass. That is how every ordinary pass treats it too; it keeps its hold.
+- A refusal is free while the ability is offered, waits, or starts. The engine asks about interruption in the same tick just before the action. Only an edit within
+  that one tick would reach the last check, and there the engine books the action, as in v0.0.221.
+
 ## Cases
 
-"Pass" is a result of exactly the build in the column head. Offline tests do not show native behaviour.
+"Pass" is a result of exactly the build in the column head. Offline tests do not show native behaviour. The offline column is the present head; no game run
+belongs to it yet.
 
 <!-- cases -->
 | Finding | Case | Offline, this branch | In the game, `bt-fix-325` | In the game, `bt-fix-326` | Still open |
 | --- | --- | --- | --- | --- | --- |
-| X1 | No-field movement | black-tentacles 33 pass, with a lookup that fails and one that asks again | direct call only, 0.099 to 0.030 us; says nothing about mounted movement | not run | a mounted party without a field |
-| X1 | Shared turn | same 33; Mounted Combat members 7 of 7 releases | mounted-held passes with Mounted Combat 0.3.2 | partly: with Mounted Combat 0.3.6 a held mount stays put, the pair delays, and moves after a paid escape | a held rider with a free mount (mounted-guard) |
-| X2 | Tick and cast checks | field index 6 pass; an edit inside an ability is seen | boundaries and play pass | one paired scene passes with fields cast, broken off and renewed | play and boundaries on the corrected build |
+| X1 | No-field movement | black-tentacles 35 pass, with a lookup that fails and one that asks again | direct call only, 0.099 to 0.030 us; says nothing about mounted movement | not run | a mounted party without a field |
+| X1 | Shared turn | same 35; Mounted Combat members 7 of 7 releases | mounted-held passes with Mounted Combat 0.3.2 | partly: with Mounted Combat 0.3.6 a held mount stays put, the pair delays, and moves after a paid escape | a held rider with a free mount (mounted-guard) |
+| X2 | Tick and cast checks | black-tentacles 35 pass; an ability edited in place is judged as it is now, both ways | boundaries and play pass | one paired scene passes with fields cast, broken off and renewed | the new `hand-edits` scene; play and boundaries |
 | T1 | Bodyguard | bodyguard 31 pass | not run | pass, 29 checks, seven situations also as in play; with the feats off, 6 checks pass | none known |
-| T7 | Acadamae | acadamae 18 pass, with chains that never end | timing only | pass with Call of the Wild, 20 checks | none known |
+| T7 | Acadamae | acadamae 19 pass, with chains that never end, also behind a slot | timing only | pass with Call of the Wild, 20 checks | Acadamae again, the resolver has changed |
 | T8 | Brown-Fur | brown-fur 102 pass | combinations with Call of the Wild pass | pass with Call of the Wild: intent 9, sharing 7 checks | none known |
 | T19 | Concealment | elemental 219 pass | not run | not run | Ifrit and Sylph scenarios |
 | T20 | Auras | elemental 219 pass | not run | not run | Ifrit advanced scenario |
 | T21 | Fascination and AI | elemental 219, expanded-summoning 743 pass | not run | not run | Nereid scenario |
-| T2 | Weapon classification | firearm and marker tests pass | both reads agree on real shots, but the check used the same patch path | pass: 17 events and 6 shots with two pistols of one kind, also with a sword strike inside a shot | planning, immediate reload and a late change of supply |
+| T2 | Weapon classification | firearm and marker tests pass | both reads agree on real shots, but the check used the same patch path | pass: 17 events and 6 shots with two pistols of one kind, also with a sword strike inside a shot; exact counts re-read from the record | the stricter check itself; planning, immediate reload and a late change of supply |
 | T3 | Reach | summon-reach4 10 pass | timing only | not run | run on the corrected build |
 | T4 | Buff-sensitive hooks | dodge 26 pass, now by behaviour | timing only | not run | Dodge scenario in play |
 | T5 | Full attacks | pistolero 14, dual-pistols 27 pass | reload matrix and dual pistols pass | not run | cartridge and Spellstrike rechecks |
 | T6 | Inventory and reactions | full-attack-reload 6, lightning 8, snap-shot 4 pass | reload matrix passes; leaving an area not run | not run | leaving an area without another threat |
 | T18 | Projectile and audio | muzzle 11, audio 12 pass | dual pistols pass; no sound change | not run | run on the corrected build |
 | T23 | Idle services | mephit 3 pass | not run | not run | no scenario of its own |
-| T9 | Active field | pass tests 4, nested order asserted | play and boundaries pass | pass: a pass inside the damage checks each creature once | play and boundaries on the corrected build |
-| T10 | Visible tentacles | black-tentacles 33 pass | play passes | not run | graphics card time |
+| T9 | Active field | pass tests 7: nested order, re-entry, leaving, unknown membership | play and boundaries pass | pass: a pass inside the damage checks each creature once | the nested scene again, the pass has changed; play and boundaries |
+| T10 | Visible tentacles | black-tentacles 35 pass | play passes | not run | graphics card time |
 | T11 | Registration | blueprints 11 pass, 1 not applicable here | starts and registers | starts and registers in every run | none known |
 | T22 | Favored Class options | trait 90, save 42, aid 12 pass | not run | not run | settings window, withdrawal, re-enable, foreign edit, rollback |
 | T16 | Menu | menu 33, cleric 20, cleanup 55 pass; a second or replaced popup is seen | publication passes | not run | mouse, keyboard, gamepad and scaled menus |
-| T17 | Map spells | teleportation 144 pass | not run | not run | casting, interaction and gamepad scenarios |
+| T17 | Map spells | teleportation 146 pass, with dialogs, a changed device and a choice in the same frame | not run | not run | casting, interaction and gamepad scenarios |
 | T12 | Asset import | summon-assets 8, icon 33 pass | loads in every session | loads in every run | none known |
-| T13 | Wasp | wasp 8, strike-pose 3 pass, every sting counted | not run | target part passes: let go at the end, new bones seen after 10 frames; no sting played | real-time and turn-based sting, two in one frame |
+| T13 | Wasp | wasp 8, strike-pose 4 pass, each measurement tied to its sting | not run | target part passes: let go at the end, new bones seen after 10 frames; no sting played | real-time and turn-based sting, two in one frame |
 | T14 | Gesture and rim | cleanup 55, rim 3 pass | not run | rim part passes: no colour passes on, also with one pooled effect | a look at the crab, brachiosaurus and rim light |
 | T15 | Texture lifetime | giant 8, summon-assets 8 pass | not run | pass: 40 at once, paused, past the deadline, across an area change | a look at dismissed giants |
 | T15 | Other graphics | summon-assets 8 pass | not run | not run | a look at the coats |
@@ -152,11 +187,13 @@ An independent review of these corrections found no rule defect. Its two small v
 <!-- offline -->
 ### Offline, on DATA
 
-- Complete suite at `90747a89b`, the last commit that changes the mod: 3,597 registered, 3,595 passed, 0 failed, 2 not applicable (207 s on a busy PC). Not
-  applicable: a symbolic link, which Windows does not permit here, and a check that needs the output of a filtered build.
+- Complete suite at `b65f6363a`, the last commit that changes the mod: 3,604 registered, 3,602 passed, 0 failed, 2 not applicable (135 s). Not applicable: a
+  symbolic link, which Windows does not permit here, and a check that needs the output of a filtered build.
 - Loader-compatibility safety: 289 passed, 0 failed, all 138 required scenarios.
-- Mounted Combat members: 7 of 7 releases pass (0.2.22, 0.2.23, 0.2.30, 0.3.0, 0.3.1, 0.3.2, 0.3.6). They prove the binding, not the behaviour.
-- Icon catalog check: pass.
+- Mounted Combat members, read from a local compile of `b65f6363a`: 7 of 7 releases pass (0.2.22, 0.2.23, 0.2.30, 0.3.0, 0.3.1, 0.3.2, 0.3.6). They prove the
+  binding, not the behaviour.
+- Icon catalog check: pass. The test harness compiles against that same source.
+- Focused validation of the second round took roughly 10 minutes in all (estimated, not metered). No package was built and no game was started in it.
 <!-- /offline -->
 
 ### In the game, `bt-fix-325`, all on DATA
@@ -282,7 +319,11 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
 Each group of commits was tried with `git revert --no-commit` in a throwaway worktree, newest first. The reverted trees were not built or tested.
 This was done before the corrections. To take a finding back now, first take back its correction commits.
 
-The nine correction commits come off without a conflict in this order (tried with `git merge-tree`, not built): `90747a89b`, `ad6012268`, `5ae12052b`, `f18364fae`,
+Second round, newest first: `b65f6363a`, `d532a5d1c` (harness), `751233487` (session), `e920f8556` (harness), `957c6c782`, `80c81ed26`, `7caf29d57`, `ddf2ee0c5`, `bf1f58479`. They come off in
+this order without a conflict and leave the source of `555ce4d6b` (tried with `git merge-tree`, not built). Each also comes off alone, except `80c81ed26` (after `b65f6363a`)
+and `e920f8556` (after `d532a5d1c` and `751233487`).
+
+The nine correction commits of the first round come off without a conflict in this order (tried with `git merge-tree`, not built): `90747a89b`, `ad6012268`, `5ae12052b`, `f18364fae`,
 `de5012ab1`, `c10c9c06b`, `996c308be`, `d560efec3`, `16baec282`. Alone, `16baec282`, `5ae12052b` and `f18364fae` conflict in lists of files or test cases, and
 `f18364fae` also in `StirgeVisualTouch.cs` (take `90747a89b` back first).
 
@@ -300,10 +341,14 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 ## Resume here
 
 <!-- resume -->
-1. Owner: allow more time on DATA, or accept the open cells. In order of value: `black-tentacles-mounted-guard` with Mounted Combat 0.3.6 (a held rider, 2 launches, about 5 minutes);
-   `firearm-followup-cartridge-switch-candidate` and `reporter-repairs-spellstrike-candidate`; Ifrit, Sylph and Nereid; map casting, interaction and gamepad; the
-   projected summon menu and the visual lifecycle; wasp activation in turns and in real time; Favored Class settings. The last group needs `KMG_AUTOMATION_WORKING`.
-2. Owner review of the draft PR, and a look at the visual changes (wasp, crab and brachiosaurus gestures, rim light, giants, menus).
-3. If the pauses matter: `sessions/long-walk.json` walks for 120 s after 30 s of warm-up. Three launches for each package take about 25 minutes.
-4. If the spell's cost matters: work on `BlackTentaclesView.LateUpdate`, 2.3 ms a frame with three fields.
+1. Owner: approve one more block of 30 minutes on DATA, or accept the open cells. Nothing is started before that. In this order, from one new build:
+   `ownership-checks` (with the new `hand-edits` scene) and `disposable-acadamae-graduate`; `black-tentacles-mounted-guard` with Mounted Combat 0.3.6, 2 launches, turns and
+   real time (a held rider keeps a free mount in place); `firearm-followup-cartridge-switch-candidate` and `reporter-repairs-spellstrike-candidate`. Building takes about
+   10 minutes and these runs about 17, so Ifrit, advanced Ifrit, Sylph and Nereid fit only if the runs are shorter than before.
+2. After that, still open: map casting, interaction and gamepad; the projected summon menu, scaled menus and the visual lifecycle; wasp activation in turns and in real
+   time; Favored Class settings. The last group needs `KMG_AUTOMATION_WORKING`.
+3. Owner review of the draft PR, and a look at the visual changes (wasp, crab and brachiosaurus gestures, rim light, giants, coats, menus).
+4. A block of its own, on frozen bytes: `sessions/long-walk.json`, six matched launches of 120 s after 30 s of warm-up, about 25 minutes. Until then neither fewer
+   pauses nor a better frame rate is claimed.
+5. If the spell's cost matters: work on `BlackTentaclesView.LateUpdate`, 2.3 ms a frame with three fields.
 <!-- /resume -->

@@ -15,8 +15,11 @@ Harness DLL in all ten launches: SHA-256 `ce8f815b525c4518206644dd83b661c5623790
 ## Files
 
 - `windows-20261229.csv`: 48 windows (6 launches of 8), written by `scripts/compatibility/loader-compat/Read-WorkCostWindows.py`. Use this one for slow frames.
+  That script reads only these old files (three columns, eight windows) and refuses newer ones, which carry their own summary in `harness-result.json`.
 - `matched-timing.txt`: median [lowest..highest] per figure, v0.0.221 first. `managedBytesPerFrame` is the heap change described below.
 - `frames-summary.csv`: the first summary. It counts a collection only in the same sample as the slow frame, which missed one (see below).
+
+- `pistols-20261229T114405Z.json`: not timing. The recorded shots of each hand on `bt-fix-326`, an unchanged extract.
 
 ## Recipes
 
