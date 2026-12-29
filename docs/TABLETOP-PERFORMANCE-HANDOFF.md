@@ -408,8 +408,8 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 ## Resume here
 
 <!-- resume -->
-1. Not run for lack of time: Ifrit, advanced Ifrit, Sylph and Nereid (about 3 minutes each, not measured). They need another approved block; `bt-fix-327` can be used for them
-   as it is, with the worktree at `d11cb3c0e`.
+1. Not run for lack of time: Ifrit, advanced Ifrit, Sylph and Nereid. How long they take has not been measured; look for recorded lengths before
+   planning them. They need another approved block; `bt-fix-327` can be used for them as it is, with the worktree at `d11cb3c0e`.
 2. Also open: map casting, interaction and gamepad; the projected summon menu, scaled menus and the visual lifecycle; wasp activation in turns and in real
    time; Favored Class settings. The last group needs `KMG_AUTOMATION_WORKING`.
 3. Owner review of the draft PR, and a look at the visual changes (wasp, crab and brachiosaurus gestures, rim light, giants, coats, menus).
