@@ -87,11 +87,10 @@ Left alone on purpose:
 - Start-up: `registry.registered` lines need `-kmgRegistryLedger`.
 - Attacks without a firearm no longer count as a "duplicate" discharge in the diagnostics.
 - A pooled rim effect no longer carries one creature's colour to another.
-- Black Tentacles: if the damage to one creature starts another pass of the spell, the creatures behind it are checked once for that round, not twice. This is
-  a rules fix; v0.0.221 decides the same way. No shipped content is known to cause it.
-- Acadamae Graduate: an ability whose chain of conversions does not end within 32 steps is refused. The game itself would not come back from asking about it.
-- Acadamae Graduate again: v0.0.221 also accepted a chain that does end but has more than 32 steps, by its first 32. Such an ability is now refused the
-  shortened casting and is cast in a full round as usual. A chain that never ends made v0.0.221 stand still. Neither kind is known to exist in shipped content.
+- Black Tentacles: if the damage to one creature starts another pass of the spell, the creatures behind it are checked once for that round. v0.0.221 checks them
+  twice, and catches one again that has left the field in between. This is a rules fix. No shipped content is known to cause either.
+- Acadamae Graduate: an ability whose chain of conversions has more than 32 steps, or never ends, is refused the shortened casting and is cast in a full round.
+  v0.0.221 judged a long chain that does end by its first 32 steps, and stood still on one that never ends. Neither kind is known to exist in shipped content.
 - Gamepad: choosing a teleport row while a dialog covers it, or after the view or the device has changed, leaves the destination window as it is and only removes
   the rows. v0.0.221 closed the window first and noticed the dialog afterwards; no spell was charged.
 
@@ -127,10 +126,10 @@ confirmed by reading the code; their tests exercise the repaired decision, not t
 | T9 a creature that has left is caught again | confirmed, inherited: the v0.0.221 order does the same, and the test asserts that too. After a pass inside a pass, the outer one asks again who is there (`bf1f58479`) |
 | T7 another object of the slot's spell | confirmed, inherited; that object's own chain has to end too before its level is asked for or it is bound (`ddf2ee0c5`) |
 | T7 the same walk in `CanSpend` | ruled out: the game compares two spells link by link, so the checked, finite chain ends the comparison |
-| T17 rows under a second dialog, and a choice in the same frame | confirmed. Half a second of selectable rows came from this branch; closing the destination first is inherited. Every gamepad dialog stops the interface's clock, and while it is stopped the complete search runs in every frame. A choice checks device, view and dialogs before it closes anything (`80c81ed26`) |
+| T17 rows under a second dialog, and a choice in the same frame | confirmed. Half a second of selectable rows came from this branch; every update looks through all dialog views again, as v0.0.221 does. That small saving is given up. Closing the destination first is inherited; a choice now checks device, view, dialogs and the scroll's reader before it closes anything (`80c81ed26`, `b65f6363a`, `3d250e7fd`) |
 | Pistols: one of two loaded pistols would have been enough | confirmed in the check, not in the result: the kept record of `114405Z` reads (1,1), (1,0), (0,1), (1,1) shots, every round paid, one sword strike (`evidence/tabletop-performance/pistols-20261229T114405Z.json`). The check now demands exactly that, and a rolled sword attack (`e920f8556`) |
-| Wasp: a measurement could serve another attack | confirmed; the pose remembers its attack, and only that sting is measured with it. Every pose chooses the target's body anew at the hit (`957c6c782`) |
-| Long walk valid with a frame missing | confirmed; `complete`, six walkers with the same planned buffs at both ends, and their real movement are required (`e920f8556`) |
+| Wasp: a measurement could serve another attack | confirmed; the pose remembers its attack, and only that sting is measured with it. Only stings are counted, waited for and pictured. Every pose chooses the target's body anew at the hit (`957c6c782`, `3d250e7fd`) |
+| Long walk valid with a frame missing | confirmed; `complete`, all eight planned buffs on all six walkers at both ends, and their real movement are required (`e920f8556`, `2f611d74a`) |
 | Old window reader | labelled legacy; it refuses the new columns (`e920f8556`) |
 
 Known and left as in v0.0.221: a creature that damage moves out of the field, without a further pass, is still judged by where it stood when the pass began. The
@@ -139,11 +138,24 @@ teleport rows for mouse and keyboard still hide their panel before the confirmat
 **Self-review of this round.** An independent reviewer read the first six commits against v0.0.221 and the decompiled engine. It found one real fault, in the new
 native probe: the game keeps an ability's own checks after the first question, so the reload's check would have outlived its removal and the probe would have
 failed for the wrong reason (`d532a5d1c`). It also found that a scroll whose reader becomes uncertain in the frame of the press still closed the destination
-(`b65f6363a`). Two limits stay, both on purpose:
+(`b65f6363a`). Three limits stay, all on purpose:
 
 - A creature that cannot be placed at the moment is not checked by an overtaken pass. That is how every ordinary pass treats it too; it keeps its hold.
 - A refusal is free while the ability is offered, waits, or starts. The engine asks about interruption in the same tick just before the action. Only an edit within
   that one tick would reach the last check, and there the engine books the action, as in v0.0.221.
+- An overtaken pass knows the fields that it began with. If the damage itself cast a new, stronger field, a creature caught by it in the inner pass could still be
+  checked for the older one. v0.0.221 has the same limit, and nothing is known to cast a field there.
+
+**Codex review, round 1** (candidate `1332a1275`): six points, all confirmed and corrected.
+
+| Point | Correction |
+| --- | --- |
+| Rows could stay under a second dialog when the interface's clock runs | the complete search in every update (`3d250e7fd`) |
+| The hand-edit probe ordered a free action and looked at the cooldowns too late | it orders a standard action, reads the cooldowns in every frame, and pays the same order once as a control (`2f611d74a`, `ab9016bff`) |
+| Other attacks advanced the wasp scenario | see the wasp row above (`3d250e7fd`) |
+| A walk without one of the planned buffs could be valid | a buff that is not found stays in the plan, so no walker has it. All eight exist in the game's files (`2f611d74a`) |
+| A probe script stopped while waiting kept what it had taken | ending a probe now ends its script too, with its own line in the cleanup report; a failure there stops the launch (`2f611d74a`) |
+| The texture check was said to have run paused | it had not: the runner lifted the pause before the first look. The table says so now, and the check keeps its pause from now on (`2f611d74a`) |
 
 ## Cases
 
@@ -176,9 +188,9 @@ belongs to it yet.
 | T16 | Menu | menu 33, cleric 20, cleanup 55 pass; a second or replaced popup is seen | publication passes | not run | mouse, keyboard, gamepad and scaled menus |
 | T17 | Map spells | teleportation 146 pass, with dialogs, a changed device and a choice in the same frame | not run | not run | casting, interaction and gamepad scenarios |
 | T12 | Asset import | summon-assets 8, icon 33 pass | loads in every session | loads in every run | none known |
-| T13 | Wasp | wasp 8, strike-pose 4 pass, each measurement tied to its sting | not run | target part passes: let go at the end, new bones seen after 10 frames; no sting played | real-time and turn-based sting, two in one frame |
+| T13 | Wasp | wasp 8, strike-pose 5 pass, each measurement tied to its sting, other attacks ignored | not run | target part passes: let go at the end, new bones seen after 10 frames; no sting played | real-time and turn-based sting, two in one frame |
 | T14 | Gesture and rim | cleanup 55, rim 3 pass | not run | rim part passes: no colour passes on, also with one pooled effect | a look at the crab, brachiosaurus and rim light |
-| T15 | Texture lifetime | giant 8, summon-assets 8 pass | not run | pass: 40 at once, paused, past the deadline, across an area change | a look at dismissed giants |
+| T15 | Texture lifetime | giant 8, summon-assets 8 pass | not run | pass: 40 at once, past the deadline, across an area change. Retired while paused too, but the runner then lifted the pause: work during a pause is not shown | the check with a lasting pause; a look at dismissed giants |
 | T15 | Other graphics | summon-assets 8 pass | not run | not run | a look at the coats |
 <!-- /cases -->
 
@@ -187,13 +199,13 @@ belongs to it yet.
 <!-- offline -->
 ### Offline, on DATA
 
-- Complete suite at `b65f6363a`, the last commit that changes the mod: 3,604 registered, 3,602 passed, 0 failed, 2 not applicable (135 s). Not applicable: a
+- Complete suite at `ab9016bff`, the last commit that changes the mod, its tests or the harness: 3,607 registered, 3,605 passed, 0 failed, 2 not applicable (158 s). Not applicable: a
   symbolic link, which Windows does not permit here, and a check that needs the output of a filtered build.
 - Loader-compatibility safety: 289 passed, 0 failed, all 138 required scenarios.
-- Mounted Combat members, read from a local compile of `b65f6363a`: 7 of 7 releases pass (0.2.22, 0.2.23, 0.2.30, 0.3.0, 0.3.1, 0.3.2, 0.3.6). They prove the
+- Mounted Combat members, read from a local compile of `ab9016bff`: 7 of 7 releases pass (0.2.22, 0.2.23, 0.2.30, 0.3.0, 0.3.1, 0.3.2, 0.3.6). They prove the
   binding, not the behaviour.
 - Icon catalog check: pass. The test harness compiles against that same source.
-- Focused validation of the second round took roughly 10 minutes in all (estimated, not metered). No package was built and no game was started in it.
+- Focused validation of the second round took about 23 minutes in all, added up from the logs and partly estimated, and the last gate about 4 more. No package was built and no game was started in it.
 <!-- /offline -->
 
 ### In the game, `bt-fix-325`, all on DATA
@@ -319,9 +331,10 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
 Each group of commits was tried with `git revert --no-commit` in a throwaway worktree, newest first. The reverted trees were not built or tested.
 This was done before the corrections. To take a finding back now, first take back its correction commits.
 
-Second round, newest first: `b65f6363a`, `d532a5d1c` (harness), `751233487` (session), `e920f8556` (harness), `957c6c782`, `80c81ed26`, `7caf29d57`, `ddf2ee0c5`, `bf1f58479`. They come off in
-this order without a conflict and leave the source of `555ce4d6b` (tried with `git merge-tree`, not built). Each also comes off alone, except `80c81ed26` (after `b65f6363a`)
-and `e920f8556` (after `d532a5d1c` and `751233487`).
+Second round, newest first: `ab9016bff`, `2c4973c23`, `2f611d74a`, `3d250e7fd` and `006789945` (these five only together: a slip while committing put
+the renaming of the row files into the last one, their new content into the fourth and their tests into the third), `b65f6363a`, `d532a5d1c` (harness), `751233487` (session), `e920f8556` (harness), `957c6c782`, `80c81ed26`, `7caf29d57`, `ddf2ee0c5`, `bf1f58479`. They come off in
+this order without a conflict and leave the source of `555ce4d6b` (tried with `git merge-tree`, not built). Alone, only `751233487`,
+`7caf29d57` and `ddf2ee0c5` come off; the others need the newer commits taken back first.
 
 The nine correction commits of the first round come off without a conflict in this order (tried with `git merge-tree`, not built): `90747a89b`, `ad6012268`, `5ae12052b`, `f18364fae`,
 `de5012ab1`, `c10c9c06b`, `996c308be`, `d560efec3`, `16baec282`. Alone, `16baec282`, `5ae12052b` and `f18364fae` conflict in lists of files or test cases, and
