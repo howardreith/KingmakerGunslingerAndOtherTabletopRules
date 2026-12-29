@@ -4,10 +4,22 @@
    build checks, the deployment and the game itself are fixtures. Never touches
    the installed game, its settings key or its backups, and starts nothing. #>
 [CmdletBinding()]
-# Fails on purpose once everything is set up; for Test-OwnerConfigurationFixtureCleanup.ps1.
-param([switch]$InjectFailure)
+# InjectFailure fails on purpose once everything is set up; for Test-OwnerConfigurationFixtureCleanup.ps1.
+# FixtureOf is set by this script itself: the process that started the fixture.
+param([switch]$InjectFailure, [int]$FixtureOf)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+if ($FixtureOf -eq 0) {
+    # The fixture hides any running game from its own checks. It does that in a
+    # process of its own, so the caller's commands are never replaced at all.
+    $arguments = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-FixtureOf', $PID)
+    if ($InjectFailure) { $arguments += '-InjectFailure' }
+    $lines = @(& "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" @arguments)
+    if ($LASTEXITCODE -ne 0) { throw $(if ($lines.Count -gt 0) { [string]$lines[-1] } else { 'The fixture process ended without a result.' }) }
+    Write-Host $lines[-1]
+    return
+}
+if ($FixtureOf -eq $PID) { throw 'The fixture must run in a process of its own.' }
 $id = [Guid]::NewGuid().ToString('N').Substring(0, 12)
 $boundary = [IO.Path]::GetFullPath((Join-Path ([IO.Path]::GetTempPath()) "kmg-own-$id"))
 $keyPath = "Software\KmgOwnerFixture-$id"
@@ -19,14 +31,14 @@ $evidence = Join-Path $boundary 'evidence'
 $backups = Join-Path $boundary 'backups'
 $paramsPath = Join-Path $install 'Kingmaker_Data\Managed\UnityModManager\Params.xml'
 $script:passes = 0
+$failure = $null
 $global:KmgOwnHeld = $null
 function Assert-True([bool]$Condition, [string]$Label) {
     if (-not $Condition) { throw "Owner configuration predicate failed: $Label" }
     $script:passes++
 }
 # The repository's process-observation seam: a game another session has open on
-# this machine must neither be seen nor touched here. The caller's own command comes back at the end.
-$callerGetProcess = if (Test-Path -LiteralPath function:\Get-Process) { (Get-Item -LiteralPath function:\Get-Process).ScriptBlock } else { $null }
+# this machine must neither be seen nor touched here.
 function global:Get-Process {
     [CmdletBinding()]param([string]$Name, [int]$Id)
     if ($Name -ceq 'Kingmaker') { return }
@@ -224,12 +236,13 @@ New-Item -ItemType Directory -Path $directory | Out-Null
     $case = Invoke-Case 'mod-load-smoke' 'pass'
     Assert-True ($null -eq $case.error -and $null -eq $case.receipt.ownerConfiguration -and -not (Test-Path -LiteralPath $backups)) 'an existing selection still runs without it'
     Write-Host "Owner configuration protection tests PASS=$script:passes; no installed file, live setting or game touched."
+} catch {
+    $failure = $_.Exception.Message
 } finally {
-    # First, so that nothing below can leave the caller blind to a running game.
-    if ($null -ne $callerGetProcess) { Set-Item -LiteralPath function:global:Get-Process -Value $callerGetProcess }
-    else { Remove-Item -LiteralPath function:\Get-Process }
     if ($global:KmgOwnHeld) { $global:KmgOwnHeld.Dispose() }
     [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree($keyPath, $false)
     Remove-Variable -Scope Global -Name KmgOwnTrace, KmgOwnMode, KmgOwnHeld, KmgOwnStaged -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $boundary) { Remove-Item -LiteralPath $boundary -Recurse -Force }
 }
+# The last line is what the calling process reports.
+if ($null -ne $failure) { [Console]::Out.WriteLine($failure.Replace("`r", '').Replace("`n", ' ')); exit 1 }
