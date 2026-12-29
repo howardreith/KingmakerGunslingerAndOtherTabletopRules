@@ -1,0 +1,283 @@
+{
+ "what": "Unchanged values from the runs of bt-fix-327 on DATA, 2026-12-29. Rounds are first and second pistol. booked is the highest cooldown seen in any frame, in seconds. horseFarthest is in metres.",
+ "build": {
+  "commit": "d11cb3c0e090506410e2c4a0116b7767283ff756",
+  "dllSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49",
+  "harnessSha256": "ab736eee8e3ecdadbbe8bfd2958e6bb516ad594d19e158a79a57d31fceac0e63"
+ },
+ "ownershipChecks": {
+  "session": "20261229T150655Z",
+  "sourceSha256": "dbc011a642364e0bae41e8ef6d177693b574bdc9828f930ae3979be602678a2b",
+  "attacks": [
+   {
+    "case": "both",
+    "before": [
+     1,
+     1
+    ],
+    "after": [
+     0,
+     0
+    ],
+    "shotsByFirst": 1,
+    "shotsBySecond": 1,
+    "swordStrikes": 0,
+    "swordResolved": false,
+    "rolls": [
+     "first",
+     "second"
+    ]
+   },
+   {
+    "case": "first only",
+    "before": [
+     1,
+     0
+    ],
+    "after": [
+     0,
+     0
+    ],
+    "shotsByFirst": 1,
+    "shotsBySecond": 0,
+    "swordStrikes": 0,
+    "swordResolved": false,
+    "rolls": [
+     "first"
+    ]
+   },
+   {
+    "case": "second only",
+    "before": [
+     0,
+     1
+    ],
+    "after": [
+     0,
+     0
+    ],
+    "shotsByFirst": 0,
+    "shotsBySecond": 1,
+    "swordStrikes": 0,
+    "swordResolved": false,
+    "rolls": [
+     "second"
+    ]
+   },
+   {
+    "case": "both, with a sword strike inside the first shot",
+    "before": [
+     1,
+     1
+    ],
+    "after": [
+     0,
+     0
+    ],
+    "shotsByFirst": 1,
+    "shotsBySecond": 1,
+    "swordStrikes": 1,
+    "swordResolved": true,
+    "rolls": [
+     "sword",
+     "first",
+     "second"
+    ]
+   }
+  ],
+  "nestedPass": {
+   "innerPasses": 1,
+   "checksInside": 3,
+   "held": [
+    true,
+    true
+   ],
+   "damaged": [
+    6,
+    5
+   ]
+  },
+  "nestedChecks": 4,
+  "handEdits": {
+   "loadingBecomesLegal": {
+    "gameChecks": 0,
+    "held": true,
+    "offeredBefore": false,
+    "reasonBefore": "You can't reload while held by the Black Tentacles.",
+    "offeredAfter": true,
+    "sameFrame": true,
+    "sameArray": true,
+    "price": "Standard",
+    "finished": true,
+    "acted": true,
+    "result": "Success",
+    "roundsSpent": 0,
+    "powderSpent": 0,
+    "booked": {
+     "looks": 298,
+     "standard": 4.4,
+     "move": 0.0
+    },
+    "heldToTheEnd": true
+   },
+   "loadingBecomesImpossible": {
+    "gameChecks": 0,
+    "held": true,
+    "offeredBefore": true,
+    "waiting": true,
+    "offeredAfter": false,
+    "reasonAfter": "You can't reload while held by the Black Tentacles.",
+    "sameFrame": true,
+    "sameArray": true,
+    "price": "Standard",
+    "finished": true,
+    "acted": false,
+    "result": "Interrupt",
+    "roundsSpent": 0,
+    "powderSpent": 0,
+    "booked": {
+     "looks": 59,
+     "standard": 0.0,
+     "move": 0.0
+    },
+    "control": {
+     "acted": true,
+     "result": "Success",
+     "standard": 4.4
+    },
+    "heldToTheEnd": true
+   },
+   "nestedStrikeBecomesLegal": {
+    "gameChecks": 0,
+    "held": true,
+    "offeredBefore": false,
+    "reasonBefore": "You can't use a two-handed weapon while held by the Black Tentacles.",
+    "offeredAfter": true,
+    "sameFrame": true,
+    "sameArray": true,
+    "price": "Standard",
+    "finished": true,
+    "acted": true,
+    "result": "Success",
+    "roundsSpent": 0,
+    "powderSpent": 0,
+    "booked": {
+     "looks": 299,
+     "standard": 5.47,
+     "move": 0.0
+    },
+    "heldToTheEnd": true
+   },
+   "nestedStrikeBecomesImpossible": {
+    "gameChecks": 0,
+    "held": true,
+    "offeredBefore": true,
+    "waiting": true,
+    "offeredAfter": false,
+    "reasonAfter": "You can't use a two-handed weapon while held by the Black Tentacles.",
+    "sameFrame": true,
+    "sameArray": true,
+    "price": "Standard",
+    "finished": true,
+    "acted": false,
+    "result": "Interrupt",
+    "roundsSpent": 0,
+    "powderSpent": 0,
+    "booked": {
+     "looks": 57,
+     "standard": 0.0,
+     "move": 0.0
+    },
+    "control": {
+     "acted": true,
+     "result": "Success",
+     "standard": 5.47
+    },
+    "heldToTheEnd": true
+   }
+  },
+  "pause": {
+   "paused fortyGoneAfterMs": 11.0,
+   "paused looks": 33,
+   "paused looksWhilePaused": 33,
+   "paused outcome": "outstanding=0;sweeps=78;retired-unbound=82;left-bound-after-deadline=0"
+  }
+ },
+ "mountedGuard": {
+  "session": "20261229T151211Z",
+  "provider": "Mounted Combat 0.3.6",
+  "providerDllSha256": "bbf72e7097b6da15efea35a93fadd01b9cc74eba443a4d94f297d8c9dc403148",
+  "turns": {
+   "sourceSha256": "47cea8c24c8a7bbe4643ad015a5c5a8fb5a4ff6ec612caf7cb6eb3c0c1931a35",
+   "holds": [
+    {
+     "scene": "heldHelper",
+     "horseFarthest": 0.0,
+     "moveUsed": 0.0
+    },
+    {
+     "scene": "heldClick",
+     "horseFarthest": 0.0,
+     "moveUsed": 0.0
+    },
+    {
+     "scene": "heldEdge",
+     "horseFarthest": 0.0,
+     "moveUsed": 0.0
+    },
+    {
+     "scene": "heldMountSelected",
+     "horseFarthest": 0.0,
+     "moveUsed": 0.0
+    },
+    {
+     "scene": "heldStep",
+     "horseFarthest": 0.0,
+     "moveUsed": 0.0
+    }
+   ]
+  },
+  "realTime": {
+   "sourceSha256": "400bddcd539e1cda1eb2217b811b73f10569b6bb2a19f737cf4bcf0242251a74",
+   "holds": [
+    {
+     "scene": "realUnderWay",
+     "horseFarthest": 0.0,
+     "moveUsed": 0.0
+    },
+    {
+     "scene": "realFresh",
+     "horseFarthest": 0.0,
+     "moveUsed": 0.0
+    },
+    {
+     "scene": "realSpellEnds",
+     "horseFarthest": 0.0,
+     "moveUsed": 0.0
+    },
+    {
+     "scene": "realSpellEnds",
+     "horseFarthest": 0.0,
+     "moveUsed": 0.0
+    }
+   ],
+   "after": {
+    "realUnderWay": {
+     "sameOrder": true,
+     "orderAfterRelease": "the same",
+     "result": "Success"
+    },
+    "realFresh": {
+     "sameOrder": true,
+     "orderAfterRelease": "the same",
+     "result": "Success"
+    },
+    "realSpellEnds": {
+     "sameOrder": true,
+     "orderAfterRelease": "the same",
+     "result": "Success"
+    }
+   }
+  }
+ }
+}
