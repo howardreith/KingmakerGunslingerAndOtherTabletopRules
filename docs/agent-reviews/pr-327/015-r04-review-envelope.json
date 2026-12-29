@@ -1,0 +1,136 @@
+{
+  "B": "e722fdd9e8c43a8d6fe560df9c7c4dd579fe9fe4",
+  "H": "6e46816de1d52fb010a3ed8db6913cd2b45f1309",
+  "M": "e722fdd9e8c43a8d6fe560df9c7c4dd579fe9fe4",
+  "amendment_revision": 1,
+  "amendment_sha256": "d7d86b6d49d03d0b3cfca3d5d064f52cc098190ec42ccd87179a1b485111d69f",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 222.6,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.179.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.3-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.3-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 1283870,
+        "input_tokens": 1401177,
+        "output_tokens": 6544,
+        "reasoning_output_tokens": 1318,
+        "total_tokens": 1407721
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.3-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a2c235-7918-7ea3-9570-c7a9858a7ff8",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "localized-compatibility-mission",
+    "sha256": "09266cccc10cae903d968b12f7842125175f298588401ed8467e8c5ee2887fce"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-kmg-localized-compatibility-20261228121313-f22e\\rounds\\r04\\envelope-1.json",
+  "pr": 327,
+  "project_sha256": "0ffbd11cde7e42f57e7c1058d223f97a526734cb9f40c76aeef916f9cbdae5ba",
+  "protocol": "agent-review.v1",
+  "publication": "r04-review",
+  "published": [
+    {
+      "comment_id": 8188922516,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/327#issuecomment-8188922516"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-kmg-localized-compatibility-20261228121313-f22e-r04-b4ee85",
+  "response_sha256": "131ad4b3497cdbfe2606a34224f653de030f28fc8a000e890f2d3428dbc67959",
+  "result": {
+    "candidate_commit": "6e46816de1d52fb010a3ed8db6913cd2b45f1309",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "R3-F1 is resolved. The elemental observer now requires complete measurements before either progression assertion can pass. The interrupted DATA fixture failed the three affected assertions as expected, while both complete provider profiles retained their correct results. The required focused gate passed on the exact candidate. No blocking findings remain under the effective mission and OWNER AMENDMENT 1.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "Verified the controller's focused gate receipt and matching log SHA-256 for 6e46816de1d52fb010a3ed8db6913cd2b45f1309. Production compilation succeeded. Of 3,549 selected tests, 3,548 passed, zero failed and one unrelated symbolic-link test was not applicable. The gate took 175.2 seconds.",
+        "Confirmed that favored-class.elemental-verdict-needs-measurements and the relevant compatibility test families ran successfully.",
+        "Independently compared the committed DATA observations for sessions 20261229T141359Z and 20261229T142042Z against the expected investment sequence. Both original and rebuilt profiles recorded all nine correct investments, including the Monk's third and sixth thresholds.",
+        "Checked DATA session 20261229T141822Z. The deliberately missing Monk menu produced FAIL for menus, fractional threshold and native progressions, with eight of ten menus, zero of six Monk investments and all three correct Fighter investments recorded.",
+        "All three DATA session records identify product commit 2ce3bd85bbb889812c64a3c9fc88654df5b33f9b and DLL SHA-256 2b46334532523f73226f7dae8b44c5c0efac3eeb096da177101c0947f3889881. They record completed restoration, unchanged owner installation and unchanged saves. The subsequent candidate commit changes documentation and evidence only.",
+        "Verified the supplied mission and amendment hashes, candidate HEAD, merge base and clean correction diff whitespace check."
+      ],
+      "inspected": [
+        "Mission, OWNER AMENDMENT 1, developer report, transcript guide, prior findings ledger and all three applicable repository instruction files.",
+        "Complete correction diff from 3d1b5f2b8dbeb366942f9b09a8ceea0826d9f7ae through 6e46816de1d52fb010a3ed8db6913cd2b45f1309.",
+        "ElementalRewardPolicy, runtime observer, domain regression cases, project includes, missing-menu harness fixture and guarded session definition.",
+        "Localized compatibility guide and the cases, sessions, offline and extraction records, including the retained Harmony conflict and eligible-conversion evidence."
+      ],
+      "limitations": [
+        "The independent review was read-only. Native observations were assessed from committed structured extracts. The raw foreground transcript and private session records were unavailable, and no build or game was launched by the reviewer.",
+        "A01 remains PARTIAL. The unchanged release was not exercised with rebuilt providers. The guide identifies the original-source inference and injected refusal-order evidence separately.",
+        "A13 remains PARTIAL. Direct in-game slot refresh and eligible conversion were observed, but controller and mouse/keyboard navigation were not exercised.",
+        "A14 remains NOT RUN. The reported Chinese bundle is unverified. Controlled rebuilds and zhCN game-locale checks do not establish compatibility with those exact DLLs.",
+        "Previous native and headless evidence remains bound to its recorded product commits. Combined integration with PR #328 and release qualification remain deferred."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "Traced the host's missing-selection path through publication, native level-up selection and confirmation, measurement collection, assertion construction and evidence extraction.",
+        "Inspected exception handling, partial observations, class-menu completeness, fixture isolation and the separation of harness-only overrides from the shipping assembly.",
+        "Checked that the retained slot diagnostics distinguish registration from effective repair and that the probe keeps zero-option refresh and eligible conversion observations separate."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R3-F1",
+        "rationale": "ElementalRewardPolicy requires six ordered Monk investments and three ordered Fighter investments, with the expected selectable leaf, one committed rank and the required numerical deltas. Both progression assertions use these completeness checks. An absent class selection now records a named failure and allows the other progression to run. The interrupted DATA case records FAIL for both assertions with zero Monk investments, preserves the three Fighter measurements and fails the incomplete menu assertion. Complete original and rebuilt DATA runs retain the correct threshold results. The new domain regression test also passed on the reviewed candidate."
+      }
+    ],
+    "request_id": "kmg-codex-kmg-localized-compatibility-20261228121313-f22e-r04-b4ee85",
+    "round": 4,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "The candidate independently qualifies favored-class rewards, Toxicant/Gun Chemist stacking, Urban Barbarian status and the spontaneous-slot repair for supported provider builds. The final correction prevents interrupted elemental observations from yielding unsupported PASS verdicts. It changes the observer and test harness without changing gameplay or compatibility decisions.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Review draft PR #327 and decide on integration and release.",
+        "When integrating with PR #328, preserve both Unreleased entries and run the combined build and focused checks specified in OWNER AMENDMENT 1.",
+        "Decide whether to send the unsent reporter reply and pursue exact translated-file testing."
+      ],
+      "scope_reviewed": "Round 4 correction of R3-F1 and its affected paths, including FavoredClassHostHandles.BonusSelectionFor, FavoredClassPublication, FavoredClassLevelUpHarness, elemental menus and progressions, runtime assertions, harness condition installation, guarded launch identity checks and evidence extraction. Also checked the retained owner-amendment conflict evidence and documented validation limits. The interrupted menu scan still records two caught null-reference exceptions, which correctly count as failures and are accompanied by the explicit missing-menu progression diagnosis.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 4,
+  "validated_at": "2026-12-29T14:33:59Z",
+  "workflow_fingerprint": "85362faeb520f5135e8b6f164b88ed8ea42aa095f3262576fb94515527ea44b1"
+}
