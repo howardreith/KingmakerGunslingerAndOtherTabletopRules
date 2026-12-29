@@ -242,8 +242,9 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
 <!-- overlap -->
 - Other drafts, merged for trial with this branch on 2026-12-29 (`git merge-tree`, nothing taken over): #327 (`f7e7856e7`) and #328 (`5715c625a`) conflict only in
   the "Unreleased" part of `CHANGELOG.md`. #303 (`664ef57df`) merges without a conflict. #327 also changes `ToxicantGunChemistStack.cs`; both edits fit together.
-  With all three merged at once, the mod and the test harness compile and the complete suite passes: 3,614 registered, 0 failed, 2 not applicable. The merged result
-  was not run in the game and is not part of this branch.
+  With all three merged at once, the mod compiles and the complete suite passes: 3,614 registered, 0 failed, 2 not applicable. The test harness compiles with #327 and
+  #328, but **not with #303**: `SpellstrikeDeliveryProbe.cs` and `ReporterRepairsProbe.cs` both define `MagusToggle`. That already happens when #303 meets master
+  without this branch. The merged results were not run in the game and are not part of this branch.
 <!-- /overlap -->
 - Mounted Combat 0.3.6 is admitted for tests, pinned to its official release file. 0.3.5 stays refused.
 - Pauses of about 190 to 220 ms remain. v0.0.221 has them too.
