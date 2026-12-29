@@ -331,16 +331,20 @@ namespace KingmakerGunslinger.Firing
             bool usable = context.EffectiveCondition != FirearmCondition.Wrecked && !stale && !Held(actor, weapon, authorized) &&
                 FirearmUseEligibility.ItemShotRefusal(actor, weapon) == null;
             // A whole sequence counts grit regainable during it; a shot that must be possible now does not.
-            var free = LegalFreeReload(actor, weapon, true);
-            var lightning = FreeLightning(actor, weapon, true);
+            // Both questions are about the same reload, and nothing is spent between them.
+            var priced = PriceReload(actor, weapon, true);
+            var free = FreeReload(priced);
+            var lightning = FreeLightning(actor, weapon, true, priced);
             bool immediateFree = usable && free != null && IsIterative(free.Plan.Profile);
             bool immediateLightning = usable && lightning != null && IsIterative(lightning.ReloadPlan.Profile);
             if (sequence && usable && !immediateFree && !immediateLightning)
             {
                 using (FirearmHandlingCapabilities.PlanningSequence())
                 {
-                    free = LegalFreeReload(actor, weapon, true);
-                    lightning = FreeLightning(actor, weapon, true);
+                    // The scope changes which hands can be freed, so the reload is evaluated again.
+                    priced = PriceReload(actor, weapon, true);
+                    free = FreeReload(priced);
+                    lightning = FreeLightning(actor, weapon, true, priced);
                 }
             }
             int units = 0;
@@ -383,11 +387,22 @@ namespace KingmakerGunslinger.Firing
         internal static ReloadTestMusketAvailability LegalFreeReload(UnitEntityData actor, ItemEntityWeapon weapon,
             bool assumeEmpty)
         {
+            return FreeReload(PriceReload(actor, weapon, assumeEmpty));
+        }
+
+        /// <summary>What reloading this exact pistol takes now, or null when the auto-use setting is off. It is read for one
+        /// decision and never kept: handling, reloading and firing evaluate it again.</summary>
+        private static ReloadTestMusketAvailability PriceReload(UnitEntityData actor, ItemEntityWeapon weapon, bool assumeEmpty)
+        {
             if (actor == null || actor.Descriptor == null || weapon == null) return null;
             if (!AutoUseReload(actor) || BlueprintBootstrap.BasicAmmunition == null) return null;
-            ReloadTestMusketAvailability availability = ReloadTestMusketRuntime.EvaluateItem(actor.Descriptor, weapon,
+            return ReloadTestMusketRuntime.EvaluateItem(actor.Descriptor, weapon,
                 BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, assumeEmpty);
-            return availability.IsAvailable && availability.Plan != null &&
+        }
+
+        private static ReloadTestMusketAvailability FreeReload(ReloadTestMusketAvailability availability)
+        {
+            return availability != null && availability.IsAvailable && availability.Plan != null &&
                 availability.Plan.Action == EffectiveReloadAction.Free && IsIterative(availability.Plan.Profile) ? availability : null;
         }
 
@@ -403,20 +418,29 @@ namespace KingmakerGunslinger.Firing
         /// </summary>
         internal static Deeds.LightningReloadAvailability FreeLightning(UnitEntityData actor, ItemEntityWeapon weapon, bool assumeEmpty)
         {
+            return FreeLightning(actor, weapon, assumeEmpty, null);
+        }
+
+        /// <param name="priced">The ordinary reload of this pistol under the same assumption, already evaluated by this same
+        /// decision; null evaluates it here.</param>
+        internal static Deeds.LightningReloadAvailability FreeLightning(UnitEntityData actor, ItemEntityWeapon weapon, bool assumeEmpty,
+            ReloadTestMusketAvailability priced)
+        {
             if (actor == null || actor.Descriptor == null || weapon == null || !AutoUseReload(actor)) return null;
             var gunslinger = BlueprintBootstrap.GunslingerClass;
             var lightning = gunslinger == null ? null : gunslinger.LightningReload;
             if (lightning == null || actor.Descriptor.Abilities.GetAbility(lightning.Ability) == null ||
                 BlueprintBootstrap.BasicAmmunition == null) return null;
+            // The deed's price and its hand rule rest on one evaluation of the ordinary reload.
+            ReloadTestMusketAvailability hands = priced ?? ReloadTestMusketRuntime.EvaluateItem(actor.Descriptor, weapon,
+                BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, assumeEmpty);
             Deeds.LightningReloadAvailability availability = Deeds.LightningReloadRuntime.Evaluate(actor.Descriptor, weapon,
                 BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall,
-                lightning.UsedMarker, assumeEmpty);
+                lightning.UsedMarker, assumeEmpty, hands);
             if (!availability.Decision.IsAvailable || availability.Decision.Action != Deeds.LightningReloadAction.Free ||
                 availability.Firearm == null || !ReferenceEquals(availability.Firearm.Weapon, weapon) ||
                 availability.ReloadPlan == null || !IsIterative(availability.ReloadPlan.Profile)) return null;
             // Freeing the loading hand must itself be legal (the deed's reload exception does not create a hand).
-            ReloadTestMusketAvailability hands = ReloadTestMusketRuntime.EvaluateItem(actor.Descriptor, weapon,
-                BlueprintBootstrap.BasicAmmunition.BlackPowder, BlueprintBootstrap.BasicAmmunition.LeadBall, assumeEmpty);
             return hands.HandDecision == ReloadHandDecision.Blocked ? null : availability;
         }
 

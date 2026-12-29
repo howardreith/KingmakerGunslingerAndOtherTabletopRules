@@ -42,21 +42,22 @@ namespace KingmakerGunslinger.Summoning
         internal static Kingmaker.Controllers.AbilityExecutionProcess Current;
         internal static int Frame = -1;
 
-        private sealed class Saved { internal Kingmaker.Controllers.AbilityExecutionProcess Process; internal int Frame; }
+        internal struct Saved { internal bool Entered; internal Kingmaker.Controllers.AbilityExecutionProcess Process; internal int Frame; }
 
         // A nested execution tick restores the enclosing one when it returns.
         // The native tick catches every exception its delivery raises, so the
         // postfix always runs.
-        private static void Prefix(Kingmaker.Controllers.AbilityExecutionProcess __instance, out object __state)
+        private static void Prefix(Kingmaker.Controllers.AbilityExecutionProcess __instance, out Saved __state)
         {
-            __state = new Saved { Process = Current, Frame = Frame };
+            __state = new Saved { Entered = true, Process = Current, Frame = Frame };
             Current = __instance; Frame = Time.frameCount;
         }
 
-        private static void Postfix(object __state)
+        private static void Postfix(Saved __state)
         {
-            var saved = (Saved)__state;
-            Current = saved.Process; Frame = saved.Frame;
+            // Another mod's prefix can skip ours; then there is nothing to restore.
+            if (!__state.Entered) return;
+            Current = __state.Process; Frame = __state.Frame;
         }
 
         /// <summary>The ability blueprint executing this frame for this launcher, if any.</summary>

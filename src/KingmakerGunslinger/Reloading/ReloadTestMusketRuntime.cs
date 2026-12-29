@@ -104,13 +104,15 @@ namespace KingmakerGunslinger.Reloading
             // order bound to one of them.
             ExactEquippedFirearmContext single;
             string ambiguity;
-            if (!ExactEquippedFirearmResolver.TryResolve(caster, out single, out ambiguity) &&
-                !ExactEquippedFirearmResolver.IsDualEarlyPistols(caster))
+            // One marked firearm is never the pair.
+            bool pair = !ExactEquippedFirearmResolver.TryResolve(caster, out single, out ambiguity);
+            if (pair && !ExactEquippedFirearmResolver.IsDualEarlyPistols(caster))
                 return Unavailable(ReloadPlayerFacingReasonPolicy.ForExactFirearmFailure(), "unsupported-loadout: " + ambiguity);
-            if (!ExactEquippedFirearmResolver.TryResolveItem(caster, item, out context, out rejection))
+            // The single firearm was read for this evaluation just now; the same item is not read twice.
+            if (!pair && item != null && ReferenceEquals(single.Weapon, item)) context = single;
+            else if (!ExactEquippedFirearmResolver.TryResolveItem(caster, item, out context, out rejection))
                 return Unavailable(ReloadPlayerFacingReasonPolicy.ForExactFirearmFailure(), rejection);
-            return EvaluateContext(caster, context, blackPowder, leadBall,
-                ExactEquippedFirearmResolver.IsDualEarlyPistols(caster), assumeEmpty);
+            return EvaluateContext(caster, context, blackPowder, leadBall, pair, assumeEmpty);
         }
 
         private static ReloadTestMusketAvailability EvaluateContext(

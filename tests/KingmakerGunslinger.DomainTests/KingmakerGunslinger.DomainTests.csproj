@@ -41,6 +41,8 @@
     <Compile Include="InfernalRules35Tests.cs" />
     <Compile Include="InfernalAdjacentRoutineVerdict35Tests.cs" />
     <Compile Include="SummonReach4Tests.cs" />
+    <Compile Include="MarkerCountTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Firearms\MarkerCount.cs"><Link>Firearms\MarkerCount.cs</Link></Compile>
     <Compile Include="SummonAdjacentRoutineVerdict4Tests.cs" />
     <Compile Include="InfernalRules36Tests.cs" />
     <Compile Include="VrockRules37Tests.cs" />

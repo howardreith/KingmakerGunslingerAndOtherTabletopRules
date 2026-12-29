@@ -1,8 +1,8 @@
 using System;
 using System.Globalization;
-using System.Linq;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Items.Weapons;
+using Kingmaker.Items;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.Development;
 
@@ -30,6 +30,9 @@ namespace KingmakerGunslinger.Firearms
             "m_Id",
             "EntityId"
         };
+
+        // The game's items have none of the members above.
+        private const string NoRuntimeId = "<unavailable>";
 
         private readonly WeaponBlueprintAccess _weaponTypeAccess;
 
@@ -65,9 +68,12 @@ namespace KingmakerGunslinger.Firearms
                 return false;
             }
 
-            object blueprintObject;
-            string blueprintMember;
-            if (!ReflectionAccess.TryGetFirstNonNullMember(
+            // Every held firearm is this exact type, and each decision about one resolves it again. The search by member name
+            // is for any other shape.
+            ItemEntityWeapon known = candidate.GetType() == typeof(ItemEntityWeapon) ? (ItemEntityWeapon)candidate : null;
+            object blueprintObject = known == null ? null : known.Blueprint;
+            string blueprintMember = ItemBlueprintMembers[0];
+            if (ReferenceEquals(blueprintObject, null) && !ReflectionAccess.TryGetFirstNonNullMember(
                 candidate,
                 ItemBlueprintMembers,
                 out blueprintObject,
@@ -90,7 +96,8 @@ namespace KingmakerGunslinger.Firearms
             BlueprintWeaponType weaponType;
             try
             {
-                weaponType = _weaponTypeAccess.Get(itemBlueprint);
+                weaponType = itemBlueprint.Type;
+                if (ReferenceEquals(weaponType, null)) weaponType = _weaponTypeAccess.Get(itemBlueprint);
             }
             catch (Exception exception)
             {
@@ -102,24 +109,22 @@ namespace KingmakerGunslinger.Firearms
                 return false;
             }
 
-            FirearmDefinitionComponent[] markers =
-                (weaponType.ComponentsArray ?? Array.Empty<BlueprintComponent>())
-                .OfType<FirearmDefinitionComponent>()
-                .ToArray();
-            if (markers.Length != 1)
+            FirearmDefinitionComponent marker;
+            int markers = FirearmMarkers.Count(weaponType, out marker);
+            if (markers != 1)
             {
                 rejectionReason = string.Format(
                     CultureInfo.InvariantCulture,
                     "Weapon type '{0}' contains {1} firearm markers; exactly one is required.",
                     weaponType.name,
-                    markers.Length);
+                    markers);
                 return false;
             }
 
             FirearmDefinition definition;
             try
             {
-                definition = markers[0].Definition;
+                definition = marker.Definition;
             }
             catch (Exception exception)
             {
@@ -134,8 +139,8 @@ namespace KingmakerGunslinger.Firearms
             firearm = new ResolvedFirearmItem(
                 candidate,
                 definition,
-                DescribeObject(candidate),
-                ReadFirstString(candidate, RuntimeIdMembers),
+                known == null ? DescribeObject(candidate) : ReadName(known),
+                known == null ? ReadFirstString(candidate, RuntimeIdMembers) : NoRuntimeId,
                 itemBlueprint.name,
                 ReadBlueprintId(itemBlueprint),
                 weaponType.name,
@@ -160,8 +165,16 @@ namespace KingmakerGunslinger.Firearms
             return false;
         }
 
-        private static string ReadBlueprintId(object blueprint)
+        // As DescribeObject answers for this type, including a name that is missing or cannot be read.
+        private static string ReadName(ItemEntityWeapon weapon)
         {
+            try { return weapon.Name ?? weapon.GetType().FullName; }
+            catch (Exception) { return weapon.GetType().FullName; }
+        }
+
+        private static string ReadBlueprintId(BlueprintScriptableObject blueprint)
+        {
+            if (blueprint.AssetGuid != null) return blueprint.AssetGuid;
             return ReadFirstString(
                 blueprint,
                 new[] { "AssetGuid", "m_AssetGuid", "AssetId" });

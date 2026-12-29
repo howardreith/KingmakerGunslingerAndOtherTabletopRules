@@ -46,10 +46,9 @@ namespace KingmakerGunslinger.Feats
             kind = default(FirearmKind);
             if (weapon == null || weapon.Blueprint == null ||
                 weapon.Blueprint.Type == null) return false;
-            FirearmDefinitionComponent[] markers = weapon.Blueprint.Type
-                .ComponentsArray.OfType<FirearmDefinitionComponent>().ToArray();
-            if (markers.Length != 1) return false;
-            try { kind = markers[0].Definition.Kind; return true; }
+            FirearmDefinitionComponent marker = FirearmMarkers.Single(weapon.Blueprint.Type);
+            if (ReferenceEquals(marker, null)) return false;
+            try { kind = marker.Definition.Kind; return true; }
             catch (Exception) { return false; }
         }
     }

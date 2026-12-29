@@ -56,7 +56,7 @@ namespace KingmakerGunslinger.Deeds
 
             try
             {
-                Buff buff = __instance.GetBuff(dodge.ArmorClassBuff);
+                Buff buff = BuffScan.First(__instance, dodge.ArmorClassBuff);
                 if (buff == null) return;
 
                 Interlocked.Increment(ref _activeObservations);

@@ -36,6 +36,11 @@ namespace KingmakerGunslinger.Summoning
             ref Feet __result)
         {
             UnitEntityData owner = __instance?.Wielder?.Unit;
+            // Reading a blueprint's name allocates, and every range query of
+            // every wielder comes here. The names decide for these two only.
+            string guid = owner?.Blueprint?.AssetGuid;
+            if (guid != SummonReachRepresentation4.CloudGiantOwner &&
+                guid != SummonReachRepresentation4.StormGiantOwner) return;
             string item = __instance?.Blueprint?.name;
             if (owner?.Blueprint == null || item == null) return;
             ModContext context;
