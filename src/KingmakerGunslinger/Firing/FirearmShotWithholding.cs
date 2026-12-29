@@ -156,9 +156,7 @@ namespace KingmakerGunslinger.Firing
                         reason = itemReason;
                         roundLimit = limited;
                     }
-                    // Listed from the first withheld shot on: nearly every attack list keeps all of its attacks.
-                    if (withhold && withheld == null) withheld = new List<bool>(new bool[index]);
-                    if (withheld != null) withheld.Add(withhold);
+                    FirearmUsePolicy.NoteAttack(ref withheld, index, withhold);
                 }
                 if (withheld == null) return;
                 List<int> keep = FirearmUsePolicy.KeptUnwithheld(withheld);

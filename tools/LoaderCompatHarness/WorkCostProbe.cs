@@ -252,7 +252,36 @@ namespace KmgLoaderCompatHarness
             calls["before time advances"] = Repeated(20000, i => early());
             calls["armor class rule"] = Repeated(2000, i => Rulebook.Trigger(new RuleCalculateAC(party[i % party.Count], foe, Kingmaker.RuleSystem.AttackType.Ranged)));
             calls["attack bonus rule"] = Repeated(2000, i => Rulebook.Trigger(new RuleCalculateAttackBonus(party[i % party.Count], foe, weapons[i % party.Count], 0)));
+            Record["eventReads"] = EventReads(party[0], foe, weapons[0]);
             Expect(game.State.AreaEffects.Count() == 0 || (int)ProductStatic(TentacleViews, "OpenCount") == 0, "a tentacle field was open during the measurement");
+        }
+
+        /// <summary>
+        /// The product reads the engine's attack events directly for its rules and by member name for its trace. Both must see the same
+        /// weapon, marker count and definition, on the fight's real shots and on a melee attack. A build without the second read is only noted.
+        /// </summary>
+        private JToken EventReads(UnitEntityData attacker, UnitEntityData foe, ItemEntityWeapon musket)
+        {
+            Type lookup = Product("KingmakerGunslinger.Diagnostics.FirearmMarkerLookup");
+            MethodInfo direct = lookup.GetMethod("ReadFromRuleEvent", Any, null, new[] { typeof(object) }, null), full = lookup.GetMethod("DescribeRuleEvent", Any);
+            if (direct == null || full == null) return "this build has one read";
+            var sword = new ItemEntityWeapon(PlainWeapon("StandardLongsword", false));
+            var events = new List<RulebookEvent> { new RuleAttackWithWeapon(attacker, foe, musket, 0), new RuleAttackWithWeapon(attacker, foe, sword, 0),
+                new RuleCalculateAC(attacker, foe, Kingmaker.RuleSystem.AttackType.Melee) };
+            foreach (RuleAttackRoll roll in observer.Shots.Select(shot => shot.Key).Take(12))
+            {
+                events.Add(roll);
+                if (roll.RuleAttackWithWeapon != null) events.Add(roll.RuleAttackWithWeapon);
+            }
+            var rows = new JArray();
+            foreach (RulebookEvent evt in events)
+            {
+                object a = direct.Invoke(null, new object[] { evt }), b = full.Invoke(null, new object[] { evt });
+                string[] read = new[] { a, b }.Select(value => Member(value, "HasWeapon") + "/" + Member(value, "MarkerCount") + "/" + (Member(value, "Definition") ?? "none")).ToArray();
+                rows.Add(evt.GetType().Name + " " + read[0]);
+                Expect(read[0] == read[1], "the direct read of " + evt.GetType().Name + " says " + read[0] + " and the full read " + read[1]);
+            }
+            return rows;
         }
 
         private IEnumerable<object> WorkCostWalk(List<UnitEntityData> party, Vector3[] slots, Vector3 from, Vector3 to, int rounds, Action sample)

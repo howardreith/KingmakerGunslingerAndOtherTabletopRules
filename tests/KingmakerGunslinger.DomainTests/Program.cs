@@ -2549,6 +2549,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("pistolero-repairs.dual-reload-target", DualReloadTargetHonorsChoiceAndAutomaticNeed),
             Case("pistolero-repairs.one-handed-off-hand-offset", OneHandedFirearmOffHandOffset),
             Case("pistolero-repairs.firearm-shot-restricted-per-shot", FirearmShotIsRestrictedPerShot),
+            Case("pistolero-repairs.withheld-positions", WithheldShotsKeepTheirPositions),
             Case("pistolero-repairs.combat-log-display-names", CombatLogLinesCarryDisplayNames),
             Case("pistolero-repairs.off-hand-pistol-attack-style", OffHandPistolUsesExtendedHandClips),
             Case("dual-pistols.grit-extra-grit-ranks", GritFeatExtraGritRanks),
