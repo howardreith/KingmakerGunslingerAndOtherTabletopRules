@@ -1,6 +1,6 @@
 # Other builds of Call of the Wild and Favored Class
 
-**Status:** in review, not released. Mission: [missions/LOCALIZED-COMPATIBILITY-MISSION.md](missions/LOCALIZED-COMPATIBILITY-MISSION.md).
+**Status:** released in v0.0.222. Mission: [missions/LOCALIZED-COMPATIBILITY-MISSION.md](missions/LOCALIZED-COMPATIBILITY-MISSION.md).
 
 A player with translated copies of Call of the Wild 1.14.4c and Favored Class 1.3.1 sent log lines in which this mod refuses both
 files. Up to 0.0.221 four features each accepted one exact file, so a translated or rebuilt DLL counted as unknown even when its
