@@ -87,6 +87,10 @@ namespace KingmakerGunslinger.Summoning
         internal static Receipt For(AbilityData child)
         { Receipt receipt; return child != null && Receipts.TryGetValue(child, out receipt) && receipt.Current ? receipt : null; }
 
+        // The record alone, unchecked; For is the checked form used at a cast.
+        internal static Receipt RecordOf(AbilityData child)
+        { Receipt receipt; return child != null && Receipts.TryGetValue(child, out receipt) ? receipt : null; }
+
         private static bool Prepare() { return ExactFactory(); }
         internal static bool ExactFactory()
         {
@@ -119,6 +123,9 @@ namespace KingmakerGunslinger.Summoning
         {
             internal AbilityData Conversion;
             internal BlueprintAbility[] Variants;
+            // Checked several times for every child, so it leaves out the walks
+            // over the parent's and the native feature's arrays. The full
+            // check follows the last child, before any child is used.
             internal Func<bool> Current;
             internal readonly List<AbilityData> Children = new List<AbilityData>();
             internal readonly List<AbilityData> ValidatedChildren = new List<AbilityData>();
@@ -152,9 +159,9 @@ namespace KingmakerGunslinger.Summoning
             var receipt = For(child);
             return receipt != null && ReferenceEquals(receipt.Conversion, source);
         }
-        private static List<AbilityData> NativeChildren(AbilityData conversion, BlueprintAbility[] variants, Func<bool> current)
+        private static List<AbilityData> NativeChildren(AbilityData conversion, BlueprintAbility[] variants, Func<bool> current, Func<bool> perChild)
         {
-            var projection = new FactoryProjection { Conversion = conversion, Variants = variants, Current = current };
+            var projection = new FactoryProjection { Conversion = conversion, Variants = variants, Current = perChild };
             try
             {
                 // Installed 06002FE4 IL00FB-0112 makes each variant child with
@@ -322,7 +329,8 @@ namespace KingmakerGunslinger.Summoning
                     // the rows the menu keeps. Execution is still gated separately.
                     if (route == DruidSummonConversionPolicy.Herald)
                     {
-                        projection = projection.Where(value => SummonClericAlignmentRuntime.PermitsRow(value, source.Caster, book)).ToArray();
+                        var facts = new SummonClericFactsForPass<UnitDescriptor>(SummonClericAlignmentRuntime.Read);
+                        projection = projection.Where(value => SummonClericAlignmentRuntime.PermitsRow(value, source.Caster, book, facts.Read)).ToArray();
                         if (projection.Length == 0) { removals.Add(conversion); continue; }
                     }
                     // A prepared Summon Nature's Ally is itself this parent, and
@@ -342,16 +350,16 @@ namespace KingmakerGunslinger.Summoning
                     if (originalRows.Any(value => value != null && !ReferenceEquals(value, conversion) &&
                         projection.Any(variant => ReferenceEquals(variant, value.Blueprint)))) continue;
                     var conversionContext = new ElementalInvocationContextSnapshot(() => References(conversion), () => Values(conversion));
-                    Func<bool> current = () => sourceContext.Current && conversionContext.Current && ReferenceEquals(__instance.SpellSlot, slot) &&
-                        ReferenceEquals(slot.Spell, source) && slot.Available == availability && ReferenceEquals(parent.Variants, variantArray) && variantArray.SequenceEqual(variants) &&
-                        ExactNativeFeature(grants[0].Blueprint, druid);
+                    Func<bool> perChild = () => sourceContext.Current && conversionContext.Current && ReferenceEquals(__instance.SpellSlot, slot) &&
+                        ReferenceEquals(slot.Spell, source) && slot.Available == availability && ReferenceEquals(parent.Variants, variantArray);
+                    Func<bool> current = () => perChild() && variantArray.SequenceEqual(variants) && ExactNativeFeature(grants[0].Blueprint, druid);
                     List<AbilityData> produced;
-                    if (!isAdditional) produced = NativeChildren(conversion, projection, current);
+                    if (!isAdditional) produced = NativeChildren(conversion, projection, current, perChild);
                     else
                     {
                         // An additional row that cannot be projected exactly
                         // stays raw; it never withdraws the ordinary projection.
-                        try { produced = NativeChildren(conversion, projection, current); }
+                        try { produced = NativeChildren(conversion, projection, current, perChild); }
                         catch (InvalidOperationException) { continue; }
                     }
                     var children = produced == null ? new AbilityData[0] : produced.Where(value => value != null &&
@@ -483,9 +491,9 @@ namespace KingmakerGunslinger.Summoning
             if (!___m_IsActive || __instance == null || __state == null || sourceSpell == null || ___m_Slots == null ||
                 !ReferenceEquals(__state.MechanicSlot?.GetContentData(), sourceSpell) || !__state.gameObject.activeInHierarchy) return;
             var rows = ___m_Slots.Select(value => value?.MechanicSlot?.GetContentData() as AbilityData).ToArray();
-            var receipts = rows.Select(DruidSummonConversionVariantPatch.For).Where(value => value != null).Distinct().ToArray();
+            var receipts = DruidSummonConversionPolicy.CurrentRecords(rows, DruidSummonConversionVariantPatch.RecordOf, value => value.Current);
             if (receipts.Length == 0) return;
-            if (!receipts.All(value => value.Current && ReferenceEquals(value.Source, sourceSpell) && ReferenceEquals(__state.MechanicSlot, value.Mechanism) && rows.SequenceEqual(value.ProjectedRows)) ||
+            if (!receipts.All(value => ReferenceEquals(value.Source, sourceSpell) && ReferenceEquals(__state.MechanicSlot, value.Mechanism) && rows.SequenceEqual(value.ProjectedRows)) ||
                 !ReferenceEquals(typeof(ActionBarSpellsGroup).GetField("m_SourceSpell", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(__instance), sourceSpell) ||
                 !ReferenceEquals(typeof(ActionBarGroupSlot).GetField("SubGroup", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(__state), __instance)) return;
             try
