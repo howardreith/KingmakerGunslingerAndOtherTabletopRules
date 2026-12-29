@@ -39,22 +39,46 @@ namespace KmgLoaderCompatHarness
             var row = new JObject();
             Record["areaChange"] = row;
             MethodInfo retire = Product(SummoningTypes + "GiantSummonPaletteJanitor").GetMethod("Retire", Any);
-            Texture2D free = new Texture2D(64, 64) { name = "KMG_ProbeFree" }, held = new Texture2D(64, 64) { name = "KMG_ProbeHeld" };
+            // Marked so that the engine's own clean-up between areas leaves them to the product.
+            Func<string, Texture2D> make = name => new Texture2D(64, 64) { name = name, hideFlags = HideFlags.HideAndDontSave };
+            Texture2D free = make("KMG_ProbeFree"), held = make("KMG_ProbeHeld"), late = make("KMG_ProbeLater");
             Material source = Resources.FindObjectsOfTypeAll<Material>().First(value => value != null && value.HasProperty("_MainTex"));
             var foreign = new Material(source) { name = "KMG_ProbeForeignArea", hideFlags = HideFlags.HideAndDontSave };
-            tentacles.Own("area probe", () => { UnityEngine.Object.Destroy(foreign); if (held != null) UnityEngine.Object.Destroy(held); if (free != null) UnityEngine.Object.Destroy(free); });
+            var second = new Material(source) { name = "KMG_ProbeSecondArea", hideFlags = HideFlags.HideAndDontSave };
+            tentacles.Own("area probe", () =>
+            {
+                UnityEngine.Object.Destroy(foreign);
+                UnityEngine.Object.Destroy(second);
+                foreach (Texture2D texture in new[] { held, free, late }) if (texture != null) UnityEngine.Object.Destroy(texture);
+            });
             foreign.SetTexture("_MainTex", held);
+            second.SetTexture("_MainTex", free);
             var away = Blueprint<Kingmaker.Globalmap.Blueprints.BlueprintLocation>("away").AreaEntrance;
-            retire.Invoke(null, new object[] { free });
             retire.Invoke(null, new object[] { held });
+            retire.Invoke(null, new object[] { free });
+            double retired = Time.realtimeSinceStartup;
             Game.Instance.LoadArea(away, AutoSaveMode.None);
             yield return Until("the other area", () => !LoadingProcess.Instance.IsLoadingInProcess && Game.Instance.CurrentlyLoadedArea == away.Area, 150);
-            yield return Until("the deadline", RealSeconds(11), 20);
-            row["freeGone"] = free == null;
+            double waited = Time.realtimeSinceStartup - retired;
+            row["secondsUntilArrival"] = Math.Round(waited, 1);
+            row["outcomeOnArrival"] = (string)ProductStatic(SummoningTypes + "GiantSummonPaletteJanitor", "Outcome");
+            Expect(free != null && held != null, "a texture that a material holds did not survive the change of area");
+            // Let go in the new area. Only a retirement that came along can still know this texture, and only before its deadline.
+            second.SetTexture("_MainTex", null);
+            yield return Until("two seconds", RealSeconds(2), 5);
+            bool withinDeadline = waited < 8;
+            row["retirementCameAlong"] = withinDeadline ? (JToken)(free == null) : "not decided: the load took longer than the deadline";
+            if (withinDeadline) Expect(free == null, "a texture let go after the change of area was forgotten");
+            // Retirement works in the new area too.
+            retire.Invoke(null, new object[] { late });
+            yield return Until("one second", RealSeconds(1), 5);
+            row["lateGone"] = late == null;
+            Expect(late == null, "a texture retired in the new area was kept");
+            yield return Until("the deadline", () => Time.realtimeSinceStartup > retired + 11, 20);
             row["heldKept"] = held != null;
             row["outcome"] = (string)ProductStatic(SummoningTypes + "GiantSummonPaletteJanitor", "Outcome");
-            Expect(free == null, "a texture that nothing uses outlived the change of area");
-            Expect(held != null, "a texture that a material holds did not survive the change of area");
+            Expect(held != null, "a texture was destroyed at its deadline while a material held it");
+            Expect(((string)row["outcome"]).StartsWith("outstanding=0;", StringComparison.Ordinal), "a texture was still waiting after its deadline: " + row["outcome"]);
         }
 
         private IEnumerable<object> RetiredTextures()
@@ -70,17 +94,27 @@ namespace KmgLoaderCompatHarness
             Material source = null;
             int property = 0;
             string propertyName = null;
+            Texture2D sample = make("KMG_ProbeSample");
+            var shaders = new HashSet<Shader>();
             foreach (Material material in Resources.FindObjectsOfTypeAll<Material>())
             {
-                if (material == null || material.shader == null) continue;
-                string[] names = material.GetTexturePropertyNames();
-                // Not one of the usual names, which an observer that knows only those would have found.
-                propertyName = names.FirstOrDefault(name => name != "_MainTex" && name != "_BaseMap" && name != "_BumpMap" && name != "_MasksMap" && material.HasProperty(name));
+                if (material == null || material.shader == null || !shaders.Add(material.shader)) continue;
+                // Not one of the usual names, which an observer that knows only those would have found, and one that takes a flat texture:
+                // a slot for a cube map refuses it.
+                var trial = new Material(material) { hideFlags = HideFlags.HideAndDontSave };
+                propertyName = material.GetTexturePropertyNames().FirstOrDefault(name =>
+                {
+                    if (name == "_MainTex" || name == "_BaseMap" || name == "_BumpMap" || name == "_MasksMap" || !trial.HasProperty(name)) return false;
+                    trial.SetTexture(name, sample);
+                    return ReferenceEquals(trial.GetTexture(name), sample);
+                });
+                UnityEngine.Object.DestroyImmediate(trial);
                 if (propertyName == null) continue;
                 source = material;
                 property = Shader.PropertyToID(propertyName);
                 break;
             }
+            UnityEngine.Object.DestroyImmediate(sample);
             Expect(source != null, "no loaded material has a second texture property");
             if (source == null) yield break;
             row["shader"] = source.shader.name;
@@ -199,7 +233,7 @@ namespace KmgLoaderCompatHarness
                 found();
                 clear.Invoke(finder, null);
                 Expect(!holds(), "a finished strike still holds its target");
-                parts[1].sharedMesh = mesh;
+                // Same mesh, fewer bones: only a kept count could still choose this body.
                 parts[1].bones = bones("few", 8);
                 Expect(ReferenceEquals(found(), parts[0]), "a cleared strike remembered the bones of the last one");
             }
@@ -247,6 +281,26 @@ namespace KmgLoaderCompatHarness
                     return settings.IntensityScale == 0.123f ? "left alone" : "recoloured";
                 };
                 string[] order = { ask(bright), ask(plain), ask(bright), ask(plain) };
+                // One pooled effect that serves both creatures in turn, as the game's pool may do.
+                var own = new Gradient();
+                own.SetKeys(new[] { new GradientColorKey(Color.gray, 0f), new GradientColorKey(Color.gray, 1f) }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) });
+                var pooled = new RimLightingAnimationSettings { LoopAnimation = true, ColorOverLifetime = own, IntensityOverLifetime = AnimationCurve.Linear(0, 1, 1, 1), IntensityScale = 0.123f };
+                Func<UnitEntityData, string> serve = owner =>
+                {
+                    moved.transform.SetParent(owner.View.transform, false);
+                    rims.Animations.Clear();
+                    rims.Animations.Add(pooled);
+                    prefix.Invoke(null, new object[] { controller });
+                    return pooled.IntensityScale == 0.123f && ReferenceEquals(pooled.ColorOverLifetime, own) ? "its own" : "recoloured";
+                };
+                var served = new List<string>();
+                foreach (UnitEntityData owner in new[] { bright, plain, bright, plain })
+                {
+                    served.Add(serve(owner));
+                    yield return GameFrames(3);
+                }
+                row["pooledEffect"] = new JArray(served);
+                Expect(served.SequenceEqual(new[] { "recoloured", "its own", "recoloured", "its own" }), "a pooled effect kept another creature's rim colour: " + string.Join(", ", served));
                 row["creature"] = lit;
                 row["order"] = new JArray(order);
                 Expect(order.SequenceEqual(new[] { "recoloured", "left alone", "recoloured", "left alone" }), "a rim colour, or its absence, followed the controller to another creature: " + string.Join(", ", order));

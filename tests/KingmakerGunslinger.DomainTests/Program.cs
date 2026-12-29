@@ -1716,6 +1716,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("summon-assets.texture-retirement-failure", SummonAssetWorkTests.RetirementSurvivesFailureAndForeignDestruction),
             Case("summon-assets.rim-shares-history", SummonAssetWorkTests.RimSharesMatchTheCompleteHistory),
             Case("summon-assets.rim-shares-retention", SummonAssetWorkTests.RimSharesKeepNoEffectAlive),
+            Case("summon-assets.rim-originals", SummonAssetWorkTests.PooledRimGetsItsOwnLookBack),
             Case("summon-assets.giant-texels", SummonAssetWorkTests.GiantTexelsAreTheSameColours),
             Case("pteranodon.mesh-data-well-formed", PteranodonMeshDataTests.ShippedMeshDataIsWellFormed),
             Case("expanded-summoning.overhaul-atlas-seams", PteranodonMeshDataTests.RevisedOutsiderAtlasFacesDoNotCrossTiles),

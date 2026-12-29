@@ -382,7 +382,13 @@ namespace KingmakerGunslinger.Summoning
                     state.Owner = new WeakReference(view.EntityData);
                     state.Resolved = true;
                 }
-                if (!state.Rim.HasValue) return;
+                if (!state.Rim.HasValue)
+                {
+                    foreach (RimLightingAnimationSettings settings in rims.Animations)
+                        if (settings != null && settings.LoopAnimation)
+                            ExpandedSummoningVisualVariantPatch.RestoreRimAnimation(settings);
+                    return;
+                }
                 bool write = false;
                 foreach (RimLightingAnimationSettings settings in rims.Animations)
                     if (settings != null && settings.LoopAnimation)
@@ -734,11 +740,26 @@ namespace KingmakerGunslinger.Summoning
         /// - the controller adds its looping animations together, so each
         /// of N carries a 1/N share of the target.
         /// </summary>
+        private sealed class RimLook { internal Gradient Colour; internal float Scale; }
+
+        private static readonly RimAnimationOriginals<RimLightingAnimationSettings, RimLook> RimLooks =
+            new RimAnimationOriginals<RimLightingAnimationSettings, RimLook>();
+
+        /// <summary>The animation's own colour and strength again, if a variant's were written into it.</summary>
+        internal static void RestoreRimAnimation(RimLightingAnimationSettings settings)
+        {
+            RimLook own = RimLooks.Take(settings);
+            if (own == null) return;
+            settings.ColorOverLifetime = own.Colour;
+            settings.IntensityScale = own.Scale;
+        }
+
         internal static void RecolourRimAnimation(RimLightingAnimationSettings settings,
             Color rim, int share)
         {
             float peakTarget = Mathf.Max(rim.r, Mathf.Max(rim.g, rim.b));
             if (settings == null || peakTarget <= 0f) return;
+            RimLooks.Keep(settings, value => new RimLook { Colour = value.ColorOverLifetime, Scale = value.IntensityScale });
             if (share < 1) share = 1;
             var normalized = new Color(rim.r / peakTarget, rim.g / peakTarget,
                 rim.b / peakTarget, 1f);

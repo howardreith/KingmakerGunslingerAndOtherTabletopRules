@@ -304,6 +304,36 @@ namespace KingmakerGunslinger.DomainTests
             return new WeakReference(rim);
         }
 
+        internal static void PooledRimGetsItsOwnLookBack()
+        {
+            var originals = new RimAnimationOriginals<Rim, string>();
+            var rim = new Rim { Colour = "grey" };
+            Assertions.True(!originals.Any && originals.Take(rim) == null, "Nothing was written, so nothing is handed back.");
+            // Two mephits in a row write their colours. Only the first look is the effect's own.
+            originals.Keep(rim, value => value.Colour); rim.Colour = "fire";
+            originals.Keep(rim, value => value.Colour); rim.Colour = "ice";
+            Assertions.True(originals.Any && originals.Take(new Rim()) == null, "Another effect is not concerned.");
+            Assertions.Equal("grey", originals.Take(rim), "The effect's own look comes back.");
+            Assertions.True(originals.Take(rim) == null, "It is handed back once, not on every frame.");
+            rim.Colour = "grey";
+            originals.Keep(rim, value => value.Colour); rim.Colour = "fire";
+            Assertions.Equal("grey", originals.Take(rim), "A later mephit starts the same course again.");
+
+            WeakReference gone = KeepAndForget(originals);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            Assertions.True(!gone.IsAlive, "An effect that is gone is not held.");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static WeakReference KeepAndForget(RimAnimationOriginals<Rim, string> originals)
+        {
+            var rim = new Rim { Colour = "grey" };
+            originals.Keep(rim, value => value.Colour);
+            return new WeakReference(rim);
+        }
+
         internal static void GiantTexelsAreTheSameColours()
         {
             var random = new Random(7);

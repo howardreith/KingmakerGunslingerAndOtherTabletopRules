@@ -166,13 +166,16 @@ namespace KingmakerGunslinger.Summoning
             ApplyAtCurrentTime();
         }
 
-        private float Weight()
+        private bool Attached()
         {
-            if (_strike.Target == null) return 0f;
-            bool attached = _view != null && _view.EntityData != null &&
+            return _strike.Target != null && _view != null && _view.EntityData != null &&
                 ReferenceEquals(StirgeHoldComponent.AttachedTarget(
                     _view.EntityData), _strike.Target);
-            return _strike.Weight(Time.unscaledTime, attached);
+        }
+
+        private float Weight()
+        {
+            return _strike.Target == null ? 0f : _strike.Weight(Time.unscaledTime, Attached());
         }
 
         private void ApplyAtCurrentTime()
@@ -276,8 +279,9 @@ namespace KingmakerGunslinger.Summoning
         private void OnDisable()
         {
             RestoreNative();
-            _strike.End();
             _targetRenderer.Clear();
+            // A view that is only hidden comes back; an attached stirge still holds its target then.
+            if (!Attached()) _strike.End();
         }
 
         private void OnDestroy()
