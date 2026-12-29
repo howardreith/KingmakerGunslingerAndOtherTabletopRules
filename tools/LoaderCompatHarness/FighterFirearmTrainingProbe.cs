@@ -334,7 +334,7 @@ namespace KmgLoaderCompatHarness
                 foreach (string key in new[] { "production", "battered" })
                     Expect(Gain(none, row, key, pair[0]) && (int)row[key]["trainingRank"] == pair[0], "the " + key + " musket at ranks " + pair[0] + "/" + pair[1] + ": " + row[key]);
             }
-            Expect(testMusket.IsRanged && (bool)Product("KingmakerGunslinger.Feats.FirearmCrossbowFeatIsolation").GetMethod("IsFirearm", Any).Invoke(null, new object[] { trials["test"] }),
+            Expect(testMusket.IsRanged && (bool)Product("KingmakerGunslinger.Feats.FirearmCrossbowFeatIsolation").GetMethod("IsFirearm", Any, null, new[] { typeof(ItemEntityWeapon) }, null).Invoke(null, new object[] { trials["test"] }),
                 "the Test Musket is no firearm any more");
 
             // Gloves of Dueling: the same steps for both groups, which must agree at every one of them.

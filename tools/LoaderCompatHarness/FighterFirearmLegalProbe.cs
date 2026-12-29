@@ -176,6 +176,13 @@ namespace KmgLoaderCompatHarness
             return main;
         }
 
+        /// <summary>For a weapon in the hand: equipping it takes away what its blueprint does not list.</summary>
+        private static void Enchant(ItemEntityWeapon weapon, BlueprintWeaponEnchantment property)
+        {
+            weapon.AddEnchantment(property, null, null);
+            if (weapon.Enchantments.Count(value => value.Blueprint == property && value.Active) != 1) throw new InvalidOperationException(property.name + " is not active on the weapon");
+        }
+
         /// <summary>One single attack ordered through the game's own command, its natural roll fixed.</summary>
         private IEnumerable<object> OrderShot(TrainingWatch watch, UnitEntityData shooter, UnitEntityData target, int natural, JObject row)
         {
@@ -184,6 +191,7 @@ namespace KmgLoaderCompatHarness
             shooter.CombatState.Cooldown.StandardAction = 0f;
             shooter.CombatState.Cooldown.MoveAction = 0f;
             shooter.Commands.InterruptAll(true);
+            if (!shooter.IsInState || !target.IsInState) throw new InvalidOperationException("the shooter or the target was never added to the area");
             watch.Start(shooter);
             QueueNatural(natural);
             var order = new UnitAttack(target) { IsSingleAttack = true };
@@ -256,7 +264,7 @@ namespace KmgLoaderCompatHarness
                     ["pistol"] = unit => new ItemEntityWeapon(weapons[0]), ["musket"] = unit => new ItemEntityWeapon(weapons[1]), ["blunderbuss"] = unit => new ItemEntityWeapon(weapons[2]),
                     ["named pistol"] = unit => new ItemEntityWeapon(named), ["musket +1"] = unit => new ItemEntityWeapon(magical),
                     ["battered pistol"] = unit => { var item = new ItemEntityWeapon(weapons[0]); ProductItems.BindBattered(item, unit); return item; },
-                    ["flaming pistol"] = unit => { var item = new ItemEntityWeapon(weapons[0]); item.AddEnchantment(flaming, null, null); return item; },
+                    ["flaming pistol"] = unit => new ItemEntityWeapon(weapons[0]),
                     ["light crossbow"] = unit => new ItemEntityWeapon(weapons[3])
                 };
                 var shots = new JObject();
@@ -272,6 +280,7 @@ namespace KmgLoaderCompatHarness
                             Game.Instance.IsPaused = true;
                             stand(unit);
                             ItemEntityWeapon weapon = Arm(unit, cases[name](unit));
+                            if (name == "flaming pistol") Enchant(weapon, flaming);
                             if (name != "light crossbow") LoadRound(weapon);
                             var one = new JObject();
                             row[ReferenceEquals(unit, trained) ? "trained" : "control"] = one;
@@ -450,8 +459,8 @@ namespace KmgLoaderCompatHarness
                             Game.Instance.IsPaused = true;
                             stand(unit);
                             var pistol = new ItemEntityWeapon(Firearm("Pistol"));
-                            if (name == "infused flaming") pistol.AddEnchantment(flaming, null, null);
                             Arm(unit, pistol);
+                            if (name == "infused flaming") Enchant(pistol, flaming);
                             bool empty = name == "ordinary at zero ordnance";
                             PrepareLoad(unit, pistol, resource, Toggle(unit), !empty);
                             if (empty) unit.Descriptor.Resources.Spend(resource, unit.Descriptor.Resources.GetResourceAmount(resource));

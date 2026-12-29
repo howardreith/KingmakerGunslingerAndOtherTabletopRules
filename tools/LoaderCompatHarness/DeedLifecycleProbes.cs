@@ -653,6 +653,8 @@ namespace KmgLoaderCompatHarness
                 {
                     observer.Units.Remove(unit);
                     unit.Commands.InterruptAll(true);
+                    // One still waiting for the engine to add it would block every unit after it.
+                    Unqueue(unit);
                     unit.Dispose();
                 }));
             }
