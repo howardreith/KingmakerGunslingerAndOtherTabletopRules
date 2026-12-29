@@ -241,7 +241,9 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
 - `BlueprintBootstrap.cs` has one new authorized entry in the icon catalog check (T11).
 <!-- overlap -->
 - Other drafts, merged for trial with this branch on 2026-12-29 (`git merge-tree`, nothing taken over): #327 (`f7e7856e7`) and #328 (`5715c625a`) conflict only in
-  the "Unreleased" part of `CHANGELOG.md`. #303 (`664ef57df`) merges without a conflict. #327 also changes `ToxicantGunChemistStack.cs`; both edits fit together as text.
+  the "Unreleased" part of `CHANGELOG.md`. #303 (`664ef57df`) merges without a conflict. #327 also changes `ToxicantGunChemistStack.cs`; both edits fit together.
+  With all three merged at once, the mod and the test harness compile and the complete suite passes: 3,614 registered, 0 failed, 2 not applicable. The merged result
+  was not run in the game and is not part of this branch.
 <!-- /overlap -->
 - Mounted Combat 0.3.6 is admitted for tests, pinned to its official release file. 0.3.5 stays refused.
 - Pauses of about 190 to 220 ms remain. v0.0.221 has them too.
@@ -250,7 +252,13 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
 ## Rollback
 
 Each group of commits was tried with `git revert --no-commit` in a throwaway worktree, newest first. The reverted trees were not built or tested.
-This was done before the corrections. To take a finding back now, first take back its correction commit from the table above, newest first.
+This was done before the corrections. To take a finding back now, first take back its correction commits.
+
+The nine correction commits come off without a conflict in this order (tried with `git merge-tree`, not built): `90747a89b`, `ad6012268`, `5ae12052b`, `f18364fae`,
+`de5012ab1`, `c10c9c06b`, `996c308be`, `d560efec3`, `16baec282`. Alone, `16baec282`, `5ae12052b` and `f18364fae` conflict in lists of files or test cases, and
+`f18364fae` also in `StirgeVisualTouch.cs` (take `90747a89b` back first).
+
+For the first group of commits:
 
 - Clean: T1, T6, T8, T12, T15, T16, T17, T18, T19 with T20, T23, T2 with T4, T11 with T22.
 - Conflict only in lists of files or test cases (`.csproj`, `Program.cs`; keep the other findings' lines): T3, T9 with T10, T13, T14, T21, and T7 taken back
