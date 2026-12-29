@@ -221,6 +221,7 @@ public static class CotwSpontaneousSlotProbe
             install.Invoke(null, new[] {Context(mod, harmony)});
             string said = string.Join(" & ", Events.ToArray());
             Check(patched.GetValue(null) == null && Held(harmony, target) == slot && Held(harmony, prefix) == before, name + ": nothing patched");
+            Check((string)adapter.GetProperty("Repair", Hidden).GetValue(null, null) == "not-installed" && adapter.GetField("_drift", Hidden).GetValue(null) == null, name + ": reported as not installed");
             Check(Events.Count == 1 && said.Contains(expected), name + ": says " + expected + (said.Contains(expected) ? "" : " but said " + said));
             restore();
         };
@@ -321,6 +322,61 @@ public static class CotwSpontaneousSlotProbe
         if (_changing) body[body.Count - 2].opcode = OpCodes.Ldc_I4_1;
         return body;
     }
+    private static int _correctedReads = -1;
+    /// <summary>Changes nothing. Registered last, it sees the instructions the game will really run.</summary>
+    private static IEnumerable<CodeInstruction> Look(IEnumerable<CodeInstruction> instructions)
+    {
+        List<CodeInstruction> body = instructions.ToList();
+        _correctedReads = body.Count(value => value.operand is MethodInfo && ((MethodInfo)value.operand).Name == "ReadSpell");
+        return body;
+    }
+    /// <summary>
+    /// Being registered is not being in effect: another mod changes the prefix after the repair, and later takes that back.
+    /// The defective prefix itself is never called; it would read the slot as another class.
+    /// </summary>
+    private static void CheckLaterConflict(Type adapter, MethodInfo prefix, HarmonyInstance harmony, HarmonyInstance foreign, Action<string> converts)
+    {
+        MethodInfo other = typeof(CotwSpontaneousSlotProbe).GetMethod("ForeignTranspiler", Hidden), look = typeof(CotwSpontaneousSlotProbe).GetMethod("Look", Hidden);
+        FieldInfo patched = adapter.GetField("_patched", Hidden), drift = adapter.GetField("_drift", Hidden);
+        HarmonyInstance viewer = HarmonyInstance.Create("KMG.Tests.Viewer");
+        Func<string> repair = () => (string)adapter.GetProperty("Repair", Hidden).GetValue(null, null);
+        Func<int> corrected = () =>
+        {
+            _correctedReads = -1;
+            viewer.Patch(prefix, null, null, new HarmonyMethod(look) {prioritiy = Priority.Last});
+            string seen = repair();
+            Check(seen.StartsWith("inactive:", StringComparison.Ordinal) || seen == "followed-by:" + viewer.Id, "a transpiler after ours is not vouched for: " + seen);
+            viewer.Unpatch(prefix, look);
+            return _correctedReads;
+        };
+        Func<string, int> said = name => Events.Count(value => value.StartsWith(name + "|", StringComparison.Ordinal));
+        Check(repair() == "effective" && corrected() == 3, "conflict 1: installed and in effect, three corrected reads");
+        converts("conflict 1: before the conflict");
+        for (int round = 1; round <= 2; round++)
+        {
+            string at = "conflict round " + round + ": ";
+            Events.Clear();
+            _changing = true;
+            foreign.Patch(prefix, null, null, new HarmonyMethod(other) {prioritiy = Priority.First});
+            Check(repair().StartsWith("inactive:changed-instructions:", StringComparison.Ordinal), at + "reported as " + repair());
+            Check(patched.GetValue(null) != null && Transpilers(harmony, prefix, adapter) == 1, at + "still registered, which proves nothing");
+            Check(said("repair.inactive") == 1 && said("repair.active") == 0, at + "the log says once that the repair is not applied");
+            Check(corrected() == 0, at + "no corrected read is left in the running prefix");
+            Events.Clear();
+            foreign.Unpatch(prefix, other);
+            _changing = false;
+            Check(repair() == "effective" && drift.GetValue(null) == null, at + "in effect again, and the old reason is gone");
+            Check(said("repair.active") == 1 && said("repair.inactive") == 0, at + "the log says once that it is applied again");
+            Check(corrected() == 3 && Transpilers(harmony, prefix, adapter) == 1 && Transpilers(harmony, prefix, typeof(CotwSpontaneousSlotProbe)) == 0,
+                at + "three corrected reads, and exactly one transpiler, ours");
+            converts(at + "after the conflict");
+        }
+        MethodInfo own = adapter.GetMethod("Transpile", Hidden);
+        harmony.Unpatch(prefix, own);
+        Check(repair() == "removed" && patched.GetValue(null) != null, "taken off by somebody else: reported as removed");
+        harmony.Patch(prefix, null, null, new HarmonyMethod(own));
+        Check(repair() == "effective" && Transpilers(harmony, prefix, adapter) == 1, "and in effect once it is back");
+    }
     private static int Transpilers(HarmonyInstance harmony, MethodBase prefix, Type owner)
     {
         return !harmony.GetPatchedMethods().Contains(prefix) ? 0 :
@@ -369,6 +425,7 @@ public static class CotwSpontaneousSlotProbe
             bool expected = state == "harmless";
             Check((patched.GetValue(null) != null) == expected, state + " neighbor: installed=" + expected);
             Check(Transpilers(harmony, prefix, adapter) == (expected ? 1 : 0), state + " neighbor: own transpilers are exact");
+            Check((string)adapter.GetProperty("Repair", Hidden).GetValue(null, null) == (expected ? "effective" : "not-installed"), state + " neighbor: the reported state");
             Check(Transpilers(harmony, prefix, typeof(CotwSpontaneousSlotProbe)) == 1, state + " neighbor stays registered");
             _harmless = _changing = _throwing = false;
             if (expected) harmony.Unpatch(prefix, adapter.GetMethod("Transpile", Hidden));
@@ -491,13 +548,13 @@ public static class CotwSpontaneousSlotProbe
             Check(((int[])typeof(Spellbook).GetField("m_SpontaneousSlots", Hidden).GetValue(book))[1] == 3, "presentation does not spend slots");
             Check(Equals(Verify(adapter, mod), "prefix-count=0"), "an assembly without the prefix is refused");
             // A neighbor that changes the prefix later, and before our turn, makes the repair step aside.
-            _changing = true;
-            MethodInfo late = typeof(CotwSpontaneousSlotProbe).GetMethod("ForeignTranspiler", Hidden);
-            foreign.Patch(brokenPrefix, null, null, new HarmonyMethod(late) {prioritiy = Priority.First});
-            Check(((string)adapter.GetField("_drift", Hidden).GetValue(null) ?? "").StartsWith("changed-instructions:"), "a later change before our turn is noticed");
-            foreign.Unpatch(brokenPrefix, late);
-            _changing = false;
-            Check(slot.GetConvertedAbilityData().Count == 1, "the correction works again once the neighbor is gone");
+            CheckLaterConflict(adapter, brokenPrefix, harmony, foreign, when =>
+            {
+                List<AbilityData> options = slot.GetConvertedAbilityData();
+                Check(options.Count == 1 && ReferenceEquals(options[0].Blueprint, conversion) && ReferenceEquals(options[0].ConvertedFrom, spell) &&
+                    ReferenceEquals(options[0].Spellbook, book) && ReferenceEquals(options[0].Caster, owner), when + ": an eligible conversion with the right spell, source, book and caster");
+                Check(((int[])typeof(Spellbook).GetField("m_SpontaneousSlots", Hidden).GetValue(book))[1] == 3, when + ": no spell slot spent");
+            });
             Check(_neighborCalls > 0, "foreign native postfix actually executes after correction");
             CheckPendingStartupCallbacks(mod,context);
             Console.WriteLine("Native-contract adapter assertions: PASS=" + _passed + ";FAIL=0;saveLoad=NOT_RUN");

@@ -26,7 +26,7 @@ namespace KmgLoaderCompatHarness
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
-        private const string SorcererClass = "b3a505fb61437dc4097f43c3f8f9a4cf", MagicMissile = "4ac47ddb9fa1eaf43a1b6809980cfbd2";
+        private const string SorcererClass = "b3a505fb61437dc4097f43c3f8f9a4cf", MagicMissile = "4ac47ddb9fa1eaf43a1b6809980cfbd2", ConversionSpell = "5590652e1c2225c4ca30c4a699ab3649";
 
         private IEnumerator<object> LocalizedCompatibility()
         {
@@ -76,8 +76,12 @@ namespace KmgLoaderCompatHarness
             Record["urbanText"] = (string)Member(urban, "InteroperabilityStatus");
             DescribeRage(cotw);
 
-            var prefix = ProductStatic("KingmakerGunslinger.Compatibility.CotwSpontaneousSlotCompatibility", "_patched") as MethodBase;
-            Record["slotInstalled"] = prefix != null;
+            // Registered and in effect are two things: only the product's own answer about the last rebuild counts as repaired.
+            const string Slot = "KingmakerGunslinger.Compatibility.CotwSpontaneousSlotCompatibility";
+            bool registered = ProductStatic(Slot, "_patched") != null;
+            string repair = (string)ProductStatic(Slot, "Repair");
+            Record["slotRegistered"] = registered;
+            Record["slotRepair"] = repair;
             if (Id("slot") != "refused") UseSpontaneousSlot();
 
             bool reference = Id("build") == "reference";
@@ -94,7 +98,7 @@ namespace KmgLoaderCompatHarness
             Expect((int)Record["mostlyHumanPrerequisites"] > 0 == (Id("race") == "Ready"), "Mostly Human access");
             Expect((stack == "offered") == (Id("stack") == "offered") && rows == (Id("stack") == "offered" ? 1 : 0), "combined archetype: " + stack + ", rows " + rows);
             Expect((string)Record["urban"] == Id("urban"), "Urban Barbarian: " + Record["urbanDiagnostic"]);
-            Expect((prefix != null) == (Id("slot") == "repaired"), "action bar repair installed: " + (prefix != null));
+            Expect(registered == (Id("slot") == "repaired") && repair == (registered ? "effective" : "not-installed"), "action bar repair: " + repair);
             yield break;
         }
 
@@ -321,9 +325,27 @@ namespace KmgLoaderCompatHarness
             var slot = new MechanicActionBarSlotSpontaneusSpell { Spell = known, Unit = unit };
             var counts = new JArray();
             for (int i = 0; i < 5; i++) counts.Add(slot.GetConvertedAbilityData().Count);
-            Record["slotConversions"] = counts;
+            // A repeated refresh of a spell that converts into nothing: safe, but no proof that a conversion works.
+            Record["slotRefreshWithoutConversion"] = counts;
             Record["slotSpellKept"] = ReferenceEquals(slot.Spell, known);
-            Expect((bool)Record["slotSpellKept"] && counts.Values<int>().Distinct().Count() == 1, "a spontaneous spell in the action bar");
+            Expect((bool)Record["slotSpellKept"] && counts.Values<int>().All(value => value == 0), "a spontaneous spell without conversions in the action bar");
+
+            // The same spell once the character may convert it, in the way the game's own class feature allows it.
+            var into = Asset<BlueprintAbility>(ConversionSpell);
+            var list = new BlueprintAbility[10];
+            list[1] = into;
+            book.Rest();
+            int slots = book.GetSpontaneousSlots(1);
+            book.AddSpellConversionList(list);
+            var eligible = new JArray();
+            for (int i = 0; i < 3; i++)
+                eligible.Add(new JArray(slot.GetConvertedAbilityData().Select(value => new JObject { ["spell"] = value.Blueprint.name, ["is"] = value.Blueprint == into,
+                    ["source"] = ReferenceEquals(value.ConvertedFrom, known), ["caster"] = ReferenceEquals(value.Caster, unit.Descriptor), ["spellbook"] = ReferenceEquals(value.Spellbook, book) })));
+            book.RemoveSpellConversionList(list);
+            int after = slot.GetConvertedAbilityData().Count, slotsAfter = book.GetSpontaneousSlots(1);
+            Record["slotEligibleConversion"] = new JObject { ["options"] = eligible, ["afterTheRightIsGone"] = after, ["slotsBefore"] = slots, ["slotsAfter"] = slotsAfter };
+            Expect(eligible.All(options => options.Count() == 1 && options[0].Children<JProperty>().Where(value => value.Name != "spell").All(value => (bool)value.Value)) &&
+                after == 0 && slots > 0 && slotsAfter == slots, "an eligible spontaneous conversion in the action bar");
         }
     }
 }

@@ -34,7 +34,7 @@ namespace KmgLoaderCompatHarness
             RageDefects(rows);
             Record["count"] = rows.Count;
             string[] wrong = rows.Where(row => (bool?)row["passed"] != true).Select(row => (string)row["case"]).ToArray();
-            Expect(rows.Count == 31 && wrong.Length == 0, rows.Count + " live defects, wrong: " + string.Join(", ", wrong));
+            Expect(rows.Count == 32 && wrong.Length == 0, rows.Count + " live defects, wrong: " + string.Join(", ", wrong));
             yield break;
         }
 
@@ -239,7 +239,12 @@ namespace KmgLoaderCompatHarness
             check("the reviewed step twice", action2, () => steps.Activated.Actions = start.Concat(new GameAction[] { expected }).ToArray(), whole);
             check("the reviewed step only at the start", action2, () => steps.NewRound.Actions = round.Where(value => giver(value) == null).ToArray(), whole);
             check("a guarded buff that outlives Rage", action2, () => gives.AsChild = !gives.AsChild, () => gives.AsChild = !gives.AsChild);
-            check("a new power of its own", "met", () => steps.Activated.Actions = start.Concat(new GameAction[] { give(unrelated) }).ToArray(), whole);
+            AddFactContextActions controlled = ((BlueprintBuff)Member(set, "RageBuff")).ComponentsArray.OfType<AddFactContextActions>().Single();
+            GameAction[] controlledStart = controlled.Activated.Actions;
+            GameAction[] longer = start.Concat(new GameAction[] { give(unrelated) }).ToArray();
+            check("a new power that both rages give", "met", () => steps.Activated.Actions = controlled.Activated.Actions = longer,
+                () => { whole(); controlled.Activated.Actions = controlledStart; });
+            check("a new power that Controlled Rage lacks", "urban-rage-actions", () => steps.Activated.Actions = longer, whole);
             Expect(ReferenceEquals(steps.Activated.Actions, start) && ReferenceEquals(steps.Deactivated.Actions, end) && ReferenceEquals(steps.NewRound.Actions, round), "Rage was not put back");
         }
 

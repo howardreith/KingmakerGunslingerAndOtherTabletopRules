@@ -45,6 +45,26 @@ namespace KingmakerGunslinger.Compatibility
             internal Unverified(string reason) : base(reason) { }
         }
 
+        /// <summary>
+        /// Whether the prefix the game runs is corrected, and not merely whether our transpiler is registered on it: a
+        /// registered transpiler steps aside when another mod changed the instructions first. "effective" is the only answer
+        /// that means repaired; the others are "not-installed", "removed", "inactive:" with the reason, and "followed-by:"
+        /// when another mod's transpiler runs after ours, whose result we do not see.
+        /// </summary>
+        internal static string Repair
+        {
+            get
+            {
+                if (_patched == null) return "not-installed";
+                Patches patches = _context == null ? null : EffectiveHook.On(_context.Harmony, _patched);
+                Patch own = patches == null ? null : patches.Transpilers.FirstOrDefault(value => value.patch == OwnTranspiler);
+                if (own == null) return "removed";
+                if (_drift != null) return "inactive:" + _drift;
+                Patch later = patches.Transpilers.FirstOrDefault(value => value.patch != OwnTranspiler && !EffectiveHook.Precedes(value, own));
+                return later == null ? "effective" : "followed-by:" + later.owner;
+            }
+        }
+
         internal static void Install(ModContext context)
         {
             _context = context;
@@ -119,6 +139,7 @@ namespace KingmakerGunslinger.Compatibility
         private static void Remove(ModContext context, MethodInfo prefix)
         {
             _patched = null;
+            _drift = null;
             try
             {
                 if (HasOwn(context.Harmony, prefix)) context.Harmony.Unpatch(prefix, OwnTranspiler);
@@ -203,6 +224,10 @@ namespace KingmakerGunslinger.Compatibility
                 read.opcode = OpCodes.Call;
                 read.operand = correctGetter;
             }
+            // Harmony rebuilds the prefix whenever a patch on it comes or goes, so an earlier refusal ends here.
+            if (_drift != null && !_installing && _context != null)
+                _context.Logger.Info("cotw-actionbar", "repair.active", "The prefix has its reviewed instructions again, and the repair is applied. earlier=" + _drift);
+            _drift = null;
             body[0].labels.Add(ready);
             var result = new List<CodeInstruction> {
                 new CodeInstruction(OpCodes.Ldarg_0),

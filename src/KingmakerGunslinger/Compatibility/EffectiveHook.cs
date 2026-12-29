@@ -47,7 +47,7 @@ namespace KingmakerGunslinger.Compatibility
         }
 
         /// <summary>Harmony's own order: the named constraints, then the priority, then the registration.</summary>
-        private static bool Precedes(Patch left, Patch right)
+        internal static bool Precedes(Patch left, Patch right)
         {
             if (Names(left.before, right.owner) || Names(right.after, left.owner)) return true;
             if (Names(right.before, left.owner) || Names(left.after, right.owner)) return false;
