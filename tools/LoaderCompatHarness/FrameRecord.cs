@@ -94,6 +94,34 @@ namespace KmgLoaderCompatHarness
         }
     }
 
+    /// <summary>
+    /// The samples that belong to a window between two times. A sample reports the frame before it, so the first one at or after the end is
+    /// taken too, once: it carries the frame that was running at the end, however long that took. The window is as long as its samples say.
+    /// </summary>
+    internal sealed class TimedWindow
+    {
+        private readonly double _from, _to;
+        private double _began, _ended;
+        private int _lastFrame;
+
+        internal TimedWindow(double from, double to) { _from = from; _to = to; }
+
+        internal bool Open { get; private set; }
+        internal bool Closed { get; private set; }
+        internal double Seconds { get { return _ended - _began; } }
+
+        internal bool Take(double now, int frame)
+        {
+            if (Closed || now < _from || Open && frame == _lastFrame) return false;
+            if (!Open) _began = now;
+            Open = true;
+            _ended = now;
+            _lastFrame = frame;
+            Closed = now >= _to;
+            return true;
+        }
+    }
+
     /// <summary>One walker of the long walk: its buffs at both ends of the measured time, and the way it covered in it.</summary>
     internal sealed class WalkerRecord
     {

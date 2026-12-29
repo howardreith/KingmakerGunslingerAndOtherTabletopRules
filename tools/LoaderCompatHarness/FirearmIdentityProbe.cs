@@ -115,11 +115,12 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             FindProjectileLane(out Vector3 from, out Vector3 to);
             to = from + (to - from).normalized * 4f;
-            var silenced = SilenceOthers();
+            var silenced = new List<UnitEntityData>();
             var paid = new JArray();
             Record["paid"] = paid;
             using (tentacles.Hold("silenced brains", () => Restore(silenced)))
             {
+                SilenceOthers(silenced);
                 foreach (string name in new[] { "both", "first only", "second only", "both, with a sword strike inside the first shot" })
                 {
                     Game.Instance.IsPaused = true;

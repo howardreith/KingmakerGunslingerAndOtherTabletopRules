@@ -328,12 +328,11 @@ namespace KmgLoaderCompatHarness
                 .OrderBy(value => value, StringComparer.Ordinal).ToArray();
             WalkerRecord[] walkers = party.Select(unit => new WalkerRecord()).ToArray();
             Vector3[] last = party.Select(unit => unit.Position).ToArray();
-            int counted = -1;
+            var time = new TimedWindow(warmUp, warmUp + measured);
             Action sample = () =>
             {
-                if (passed() < warmUp || passed() >= warmUp + measured || Time.frameCount == counted) return;
-                bool first = counted < 0;
-                counted = Time.frameCount;
+                bool first = !time.Open;
+                if (!time.Take(passed(), Time.frameCount)) return;
                 window.Sample();
                 for (int i = 0; i < walkers.Length; i++)
                 {
@@ -350,13 +349,15 @@ namespace KmgLoaderCompatHarness
                 }
             };
             int turns = 0;
-            while (passed() < warmUp + measured)
+            while (!time.Closed)
             {
                 foreach (object wait in WorkCostWalk(party, slots, from, to, 1, sample)) yield return wait;
                 turns++;
             }
             for (int i = 0; i < walkers.Length; i++) walkers[i].After = active(party[i]);
             JObject row = window.Write(Path.Combine(evidenceDirectory, "frames-long-walk.csv"));
+            row["plannedSeconds"] = measured;
+            row["clockSeconds"] = Math.Round(time.Seconds, 3);
             Record["longWalk"] = row;
             Record["roundTrips"] = turns;
             Record["scene"] = new JObject { ["units"] = game.State.Units.Count(), ["areas"] = game.State.AreaEffects.Count(), ["screen"] = Screen.width + "x" + Screen.height,

@@ -46,6 +46,41 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(3, record.Count, "and keeps what it has");
         }
 
+        internal static void ATimedWindowKeepsTheFrameThatCrossesItsEnd()
+        {
+            foreach (bool hitch in new[] { false, true })
+            {
+                string at = hitch ? "a hitch across the end" : "an ordinary end";
+                var time = new TimedWindow(30, 150);
+                var record = new FrameRecord(20000);
+                int taken = 0, walkersFrames = 0;
+                double last = 0;
+                // 100 frames in each second. The hitch runs from 149.9 to 150.1 s, and the sample after it reports it.
+                for (int frame = 0, hundredths = 0; hundredths <= 15500; frame++, hundredths += hitch && hundredths == 14990 ? 20 : 1)
+                    for (int look = 0; look < 2; look++)
+                    {
+                        double now = hundredths / 100.0;
+                        bool first = !time.Open;
+                        if (!time.Take(now, frame)) continue;
+                        taken++;
+                        if (!first) walkersFrames++;
+                        record.Sample(frame, (now - last) * 1000, 0, 0);
+                        last = now;
+                    }
+                Dictionary<string, object> summary = record.Summary();
+                Assertions.True(time.Closed && (bool)summary["complete"], at + ": closed, nothing missing");
+                Assertions.Equal(hitch ? 200.0 : 10.0, (double)summary["maxMs"], at + ": the longest frame");
+                Assertions.Equal(hitch ? 1 : 0, (int)summary["above50"], at + ": counted once");
+                Assertions.Equal(hitch ? 120.1 : 120.0, Math.Round(time.Seconds, 3), at + ": the time it really took");
+                Assertions.Equal(Math.Round(time.Seconds, 2), (double)summary["seconds"], at + ": and the frames add up to it");
+                Assertions.Equal(hitch ? 11992 : 12001, taken, at + ": each frame once, none after the end");
+                Assertions.Equal(record.Count, walkersFrames, at + ": the walkers are judged over the same frames");
+            }
+            var early = new TimedWindow(30, 150);
+            Assertions.False(early.Take(29.99, 1) || early.Open, "the warm-up is not part of it");
+            Assertions.True(early.Take(151, 2) && early.Closed && early.Seconds == 0, "a window that never ran has no length, so the walk is refused");
+        }
+
         private static List<WalkerRecord> Walkers()
         {
             var walkers = new List<WalkerRecord>();

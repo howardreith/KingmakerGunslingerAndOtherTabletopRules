@@ -164,6 +164,32 @@ namespace KmgLoaderCompatHarness
         }
     }
 
+    /// <summary>Quiets the creatures around a probe one after the other, so that a fault halfway leaves none of them quiet.</summary>
+    internal static class Quieting
+    {
+        /// <param name="quieted">Whoever wakes them again holds this list already. A creature is on it before anything is done to it.</param>
+        internal static void Apply<T>(IEnumerable<T> creatures, ICollection<T> quieted, Action<T> quiet)
+        {
+            foreach (T creature in creatures)
+            {
+                quieted.Add(creature);
+                quiet(creature);
+            }
+        }
+
+        /// <summary>Wakes each on its own. One that cannot be woken does not keep the others quiet, and is reported.</summary>
+        internal static void Undo<T>(IEnumerable<T> quieted, Action<T> wake)
+        {
+            var failures = new List<string>();
+            foreach (T creature in quieted)
+            {
+                try { wake(creature); }
+                catch (Exception exception) { failures.Add(exception.GetType().Name + ": " + exception.Message); }
+            }
+            if (failures.Count > 0) throw new InvalidOperationException(failures.Count + " still quiet: " + string.Join("; ", failures.ToArray()));
+        }
+    }
+
     /// <summary>
     /// What an order cost, read in every frame from the moment it is given. The game books an action when the command acts and then lets the
     /// cooldown run down, so a look at the end alone could miss it.

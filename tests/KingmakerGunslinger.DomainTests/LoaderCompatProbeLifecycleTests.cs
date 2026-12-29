@@ -165,6 +165,37 @@ namespace KingmakerGunslinger.DomainTests
                 }
         }
 
+        private static IEnumerator<object> QuietPlace(ScriptProbe probe, List<string> awake, string interruptFails, string wakeFails)
+        {
+            var quieted = new List<string>();
+            using (probe.Owned.Hold("silenced brains", () => Quieting.Undo(quieted, one => { if (one == wakeFails) throw new InvalidOperationException(one + " sleeps on"); awake.Add(one); })))
+            {
+                Quieting.Apply(new List<string>(awake), quieted, one => { awake.Remove(one); if (one == interruptFails) throw new InvalidOperationException("its order did not end"); });
+                yield return null;
+            }
+        }
+
+        internal static void CreaturesWakeAgainWhenQuietingFailsHalfway()
+        {
+            foreach (string interruptFails in new[] { null, "first", "second", "third" })
+                foreach (string wakeFails in new[] { null, "first" })
+                {
+                    string at = "fault at " + (interruptFails ?? "none") + ", cannot wake " + (wakeFails ?? "none");
+                    var awake = new List<string> { "first", "second", "third" };
+                    var probe = new ScriptProbe();
+                    probe.Script = QuietPlace(probe, awake, interruptFails, wakeFails);
+                    var slot = new ProbeSlot();
+                    slot.Begin("0|pistols", probe);
+                    ProbeOutcome outcome = null;
+                    while (outcome == null) { outcome = slot.Poll("0|pistols"); if (outcome == null) Assertions.Equal(0, awake.Count, at + ": all quiet while it runs"); }
+                    awake.Sort(StringComparer.Ordinal);
+                    Assertions.Equal(wakeFails == null ? "first,second,third" : "second,third", string.Join(",", awake), at + ": who is awake");
+                    Assertions.Equal(interruptFails == null ? string.Empty : "its order did not end", outcome.TestFailure, at + ": the fault is not hidden");
+                    Assertions.Equal(wakeFails == null ? StepContinuation.Advance : StepContinuation.StopLaunch, ProbeSlot.Decide(!outcome.Passed, true, slot.IsolationRestored), at + ": whether another step may follow");
+                    Assertions.Equal(wakeFails != null, string.Join("; ", outcome.Cleanup.Failures).Contains("silenced brains: InvalidOperationException: 1 still quiet"), at + ": the reason");
+                }
+        }
+
         // A game that creates units a moment after they are ordered, and knows them in two places.
         private sealed class UnitGame
         {
