@@ -424,6 +424,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("elemental-nereid.multiclass-current-stat", ElementalNereidPolicyTests.ChangedCharismaAndMulticlassLevel),
             Case("elemental-nereid.interruption-terminal", ElementalNereidPolicyTests.SavedOrInterruptedTargetsCannotBeReapplied),
             Case("elemental-nereid.reentry-expiration", ElementalNereidPolicyTests.ReentryCannotRerollOrExtendExpiredEffects),
+            Case("teleportation.console-rows.covered", ConsoleDialogWatchTests.ACoveredRowGoesAtTheNextUpdate),
+            Case("teleportation.console-rows.same-frame-choice", ConsoleDialogWatchTests.AChoiceInTheSameFrameClosesNothing),
             Case("teleportation.scroll.VisibleSelectionDoesNotMoveViewport", TeleportationScrollTests.VisibleSelectionDoesNotMoveViewport),
             Case("teleportation.scroll.SelectionAboveUsesSmallestScroll", TeleportationScrollTests.SelectionAboveUsesSmallestScroll),
             Case("teleportation.scroll.SelectionBelowUsesSmallestScroll", TeleportationScrollTests.SelectionBelowUsesSmallestScroll),

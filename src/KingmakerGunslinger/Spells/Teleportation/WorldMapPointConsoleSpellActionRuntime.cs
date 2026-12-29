@@ -217,15 +217,47 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 // GS-AUD-0035: race guard for a refresh landing between the
                 // confirm event and this handler. It spends nothing.
                 if (row.Action == null || !row.Action.ReaderResolved) return;
-                var context = TeleportationWorldMapAdapter.Capture(false);
-                var fresh = TeleportationWorldMapAdapter.Compose(context, _location.Blueprint).SingleOrDefault(value => value.Key == row.Action.Key);
-                if (fresh == null) { _ready = false; TeleportContextConfirmationPresenter.Unavailable(row.Action, context); WorldMapPointConsoleSpellActionRuntime.Clear(_panel); return; }
-                _ready = false; // Consume this original action event before any synchronous settlement.
-                var rolls = QualificationRolls;
-                _model.Cancel(); // Native disposal pops only the destination input layer.
-                TeleportContextConfirmationPresenter.Begin(fresh, context, rolls);
+                ConsoleRowChoice.Run(new Choice(this, row));
             }
             catch (Exception exception) { WorldMapPointSpellActionRuntime.Report(exception); }
+        }
+
+        // The view that these rows were added to still shows the destination they were made for.
+        private bool ViewIsCurrent
+        {
+            get { return _panel != null && Game.Instance.IsControllerGamepad && ReferenceEquals(_model, WorldMapPointConsoleSpellActionPatches.Model(_panel)); }
+        }
+
+        private void Withdraw() { _ready = false; WorldMapPointConsoleSpellActionRuntime.Clear(_panel); }
+
+        private sealed class Choice : IConsoleRowChoice
+        {
+            private readonly TeleportConsoleDestinationRows _rows;
+            private readonly Row _row;
+            private readonly ITeleportationRolls _rolls;
+            private TeleportationWorldMapContext _context;
+            private WorldMapPointSpellAction _fresh;
+            internal Choice(TeleportConsoleDestinationRows rows, Row row) { _rows = rows; _row = row; _rolls = rows.QualificationRolls; }
+            public bool ViewIsCurrent { get { return _rows.ViewIsCurrent; } }
+            public bool DialogShown { get { return TeleportationConfirmationSurface.UnrelatedModalShown(); } }
+            public bool Prepare()
+            {
+                _context = TeleportationWorldMapAdapter.Capture(false);
+                _fresh = TeleportationWorldMapAdapter.Compose(_context, _rows._location.Blueprint).SingleOrDefault(value => value.Key == _row.Action.Key);
+                if (_fresh != null) return true;
+                _rows._ready = false;
+                TeleportContextConfirmationPresenter.Unavailable(_row.Action, _context);
+                _rows.Withdraw();
+                return false;
+            }
+            public bool CanExecute { get { return TeleportContextConfirmationPresenter.CanExecute(_fresh); } }
+            public void Withdraw() { _rows.Withdraw(); }
+            public void CloseDestination()
+            {
+                _rows._ready = false; // Consume this original action event before any synchronous settlement.
+                _rows._model.Cancel(); // Native disposal pops only the destination input layer.
+            }
+            public void Begin() { TeleportContextConfirmationPresenter.Begin(_fresh, _context, _rolls); }
         }
         private void Update()
         {
@@ -235,8 +267,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 // An unrelated modal covering the popup invalidates the rows.
                 if (TeleportationConfirmationSurface.ModalCoversRows())
                 { WorldMapPointConsoleSpellActionRuntime.Clear(_panel); return; }
-                if (_panel == null || !Game.Instance.IsControllerGamepad || !ReferenceEquals(_model, WorldMapPointConsoleSpellActionPatches.Model(_panel)))
-                { WorldMapPointConsoleSpellActionRuntime.Clear(_panel); return; }
+                if (!ViewIsCurrent) { WorldMapPointConsoleSpellActionRuntime.Clear(_panel); return; }
                 var context = TeleportationWorldMapAdapter.Capture(TeleportContextConfirmationPresenter.Pending);
                 var current = TeleportationWorldMapAdapter.Compose(context, _location.Blueprint).ToDictionary(value => value.Key, StringComparer.Ordinal);
                 foreach (var row in _rows.ToArray())

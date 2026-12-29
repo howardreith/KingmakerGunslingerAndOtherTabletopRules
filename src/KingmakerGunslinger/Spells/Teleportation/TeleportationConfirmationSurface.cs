@@ -75,9 +75,9 @@ namespace KingmakerGunslinger.Spells.Teleportation
         /// screen context owns, so that view is read directly instead of
         /// searching all loaded objects. Nothing is kept between frames. When
         /// the view cannot be reached this way the full search answers. The
-        /// game makes no second view, but another mod could, so the full search
-        /// also runs twice a second. Opening a confirmation and casting always
-        /// use the full search, so a row that is still shown spends nothing.
+        /// game makes no second view, but another mod could: see
+        /// <see cref="ConsoleDialogWatch"/>. Choosing a row, opening a
+        /// confirmation and casting always use the full search.
         /// </summary>
         internal static bool ModalCoversRows()
         {
@@ -88,15 +88,11 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 LoadingConfig.GetValue(context) as Kingmaker.Assets.UI.Config.LoadingScreen.LoadingScreenConfig;
             var view = config == null ? null : config.DialogMessageBoxView;
             if (view == null || !view.gameObject.scene.IsValid() || !view.gameObject.scene.isLoaded) return UnrelatedModalShown();
-            if (view.transform.parent != null && view.transform.parent.gameObject.activeInHierarchy &&
-                ConsoleViewModel.GetValue(view, null) != null) return true;
-            float now = Time.unscaledTime;
-            if (now < _nextSearch && _nextSearch - now <= SearchSeconds) return false;
-            _nextSearch = now + SearchSeconds;
-            return UnrelatedModalShown();
+            return Dialogs.Covers(view.transform.parent != null && view.transform.parent.gameObject.activeInHierarchy &&
+                ConsoleViewModel.GetValue(view, null) != null, Game.Instance.TimeController.UiTimeScale, Time.unscaledTime, SearchDialogs);
         }
 
-        private const float SearchSeconds = 0.5f;
-        private static float _nextSearch;
+        private static readonly ConsoleDialogWatch Dialogs = new ConsoleDialogWatch();
+        private static readonly Func<bool> SearchDialogs = UnrelatedModalShown;
     }
 }
