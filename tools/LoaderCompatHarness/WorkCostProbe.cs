@@ -73,7 +73,20 @@ namespace KmgLoaderCompatHarness
                 ["msPerFrameWithoutLongest"] = Math.Round(Rows.Values.Sum(row => row.Ticks - row.Longest) * 1e3 / Stopwatch.Frequency / frames, 4), ["rows"] = rows };
         }
 
-        internal static void Remove() { if (harmony != null) harmony.UnpatchAll(Id); harmony = null; Rows.Clear(); }
+        // Exactly the hooks that Install wrapped: UnpatchAll reads every patched method and stops at one that Install could only skip.
+        internal static void Remove()
+        {
+            if (harmony == null) return;
+            var failed = new List<Exception>();
+            foreach (MethodBase hook in Rows.Keys.ToArray())
+            {
+                try { harmony.Unpatch(hook, HarmonyPatchType.All, Id); Rows.Remove(hook); }
+                catch (Exception exception) { failed.Add(exception); }
+            }
+            if (failed.Count != 0) throw new AggregateException("timing wrappers stayed on " + failed.Count + " hooks", failed);
+            harmony = null;
+        }
+
         private static void Before(out long __state) { __state = Stopwatch.GetTimestamp(); }
         private static void After(MethodBase __originalMethod, long __state)
         {
@@ -158,7 +171,8 @@ namespace KmgLoaderCompatHarness
 
             CameraRig rig = game.UI.GetCameraRig();
             Vector3 cameraBefore = rig.transform.position;
-            tentacles.Own("work cost camera", () => { game.CameraController.FixCamera.Value = false; rig.ScrollToImmediately(cameraBefore); });
+            bool fixedBefore = game.CameraController.FixCamera.Value;
+            tentacles.Own("work cost camera", () => { game.CameraController.FixCamera.Value = fixedBefore; rig.ScrollToImmediately(cameraBefore); });
             game.CameraController.FixCamera.Value = true;
             rig.ScrollToImmediately((from + to) / 2);
             int width = Screen.width, height = Screen.height, sync = QualitySettings.vSyncCount, target = Application.targetFrameRate;
@@ -187,17 +201,6 @@ namespace KmgLoaderCompatHarness
                 frames["walk" + round] = walk.Write(Path.Combine(evidenceDirectory, "frames-walk" + round + ".csv"));
             }
 
-            Assembly product = ProductProbes.Entry().Assembly;
-            var ledger = new JObject();
-            Record["hooks"] = ledger;
-            ledger["installed"] = HookLedger.Install(product, ProductProbes.ProductId);
-            yield return Until("the hooks to settle", WaitSeconds(1), 20);
-            HookLedger.Reset();
-            int start = Time.frameCount;
-            foreach (object wait in WorkCostWalk(party, slots, from, to, 1, null)) yield return wait;
-            ledger["walk"] = HookLedger.Read(Time.frameCount - start);
-            HookLedger.Remove();
-
             // A fight that nobody can win or lose: six muskets against one motionless target.
             UnitEntityData foe = SpawnHostile(party[0], to + along * 2f);
             foe.IsBrainActive = false;
@@ -223,15 +226,6 @@ namespace KmgLoaderCompatHarness
                 row["shots"] = shots() - firedBefore;
                 frames["fight" + round] = row;
             }
-            HookLedger.Install(product, ProductProbes.ProductId);
-            HookLedger.Reset();
-            start = Time.frameCount;
-            int counted = shots();
-            Func<bool> done = WaitSeconds(12);
-            yield return Until("the counted fight", () => { orders(); return done(); }, 90);
-            ledger["fight"] = HookLedger.Read(Time.frameCount - start);
-            ledger["fight"]["shots"] = shots() - counted;
-            HookLedger.Remove();
             foreach (UnitEntityData unit in party) unit.Commands.InterruptAll(true);
             Expect(shots() > 0, "nobody fired in the fight");
 
@@ -253,6 +247,30 @@ namespace KmgLoaderCompatHarness
             calls["armor class rule"] = Repeated(2000, i => Rulebook.Trigger(new RuleCalculateAC(party[i % party.Count], foe, Kingmaker.RuleSystem.AttackType.Ranged)));
             calls["attack bonus rule"] = Repeated(2000, i => Rulebook.Trigger(new RuleCalculateAttackBonus(party[i % party.Count], foe, weapons[i % party.Count], 0)));
             Record["eventReads"] = EventReads(party[0], foe, weapons[0]);
+
+            // The counted windows come last. A hook that was wrapped once keeps a detour, so nothing after this point may be timed.
+            Assembly product = ProductProbes.Entry().Assembly;
+            var ledger = new JObject();
+            Record["hooks"] = ledger;
+            ledger["installed"] = HookLedger.Install(product, ProductProbes.ProductId);
+            game.IsPaused = false;
+            yield return Until("the hooks to settle", WaitSeconds(1), 20);
+            HookLedger.Reset();
+            int start = Time.frameCount, counted = shots();
+            Func<bool> done = WaitSeconds(12);
+            yield return Until("the counted fight", () => { orders(); return done(); }, 90);
+            ledger["fight"] = HookLedger.Read(Time.frameCount - start);
+            ledger["fight"]["shots"] = shots() - counted;
+            foreach (UnitEntityData unit in party) unit.Commands.InterruptAll(true);
+            foe.IsInGame = false;
+            foreach (UnitEntityData unit in party.Concat(new[] { foe, main })) unit.CombatState.LeaveCombat();
+            yield return Until("the end of the fight", () => !party.Any(unit => unit.IsInCombat), 30);
+            yield return Until("the hooks to settle again", WaitSeconds(1), 20);
+            HookLedger.Reset();
+            start = Time.frameCount;
+            foreach (object wait in WorkCostWalk(party, slots, from, to, 1, null)) yield return wait;
+            ledger["walk"] = HookLedger.Read(Time.frameCount - start);
+            HookLedger.Remove();
             Expect(game.State.AreaEffects.Count() == 0 || (int)ProductStatic(TentacleViews, "OpenCount") == 0, "a tentacle field was open during the measurement");
         }
 

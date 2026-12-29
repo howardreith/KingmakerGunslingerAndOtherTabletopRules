@@ -34,8 +34,9 @@ namespace KingmakerGunslinger.Summoning
             return result;
         }
 
-        // The same rounding as Mathf.RoundToInt.
+        // The same rounding as Mathf.RoundToInt, which takes the product as a float: without the cast a runtime may round a more
+        // exact one, and a channel close to a half would differ by one step.
         private static int Byte(float channel)
-        { return Math.Max(0, Math.Min(255, (int)Math.Round((double)(channel * 255f)))); }
+        { return Math.Max(0, Math.Min(255, (int)Math.Round((double)(float)(channel * 255f)))); }
     }
 }

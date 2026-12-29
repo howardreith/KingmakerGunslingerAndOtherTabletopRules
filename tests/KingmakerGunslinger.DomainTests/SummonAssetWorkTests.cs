@@ -337,7 +337,7 @@ namespace KingmakerGunslinger.DomainTests
         // As the runtime did it: Mathf.RoundToInt, then Mathf.Clamp.
         private static int Byte(float channel)
         {
-            int value = (int)Math.Round((double)(channel * 255f));
+            int value = (int)Math.Round((double)(float)(channel * 255f));
             return value < 0 ? 0 : value > 255 ? 255 : value;
         }
     }
