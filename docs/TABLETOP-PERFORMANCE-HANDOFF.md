@@ -213,10 +213,12 @@ belongs to it yet.
 - Complete suite at `a3a48a4cf`, the last commit that changes the tests or the harness: 3,608 registered, 3,606 passed, 0 failed, 2 not applicable (127 s). Not applicable: a
   symbolic link, which Windows does not permit here, and a check that needs the output of a filtered build.
 - Loader-compatibility safety: 289 passed, 0 failed, all 138 required scenarios.
-- Mounted Combat members, read from a local compile of `ab9016bff`, the last commit that changes the mod: 7 of 7 releases pass (0.2.22, 0.2.23, 0.2.30, 0.3.0, 0.3.1, 0.3.2, 0.3.6). They prove the
+- Mounted Combat members, read from a local compile of `ab9016bff` (the mod itself last changed in `3d250e7fd`): 7 of 7 releases pass (0.2.22, 0.2.23, 0.2.30, 0.3.0, 0.3.1, 0.3.2, 0.3.6). They prove the
   binding, not the behaviour.
 - Icon catalog check: pass. The test harness compiles against that same source.
-- Focused validation of the second round took about 30 minutes in all, the last gate included; this is added up from the logs and partly estimated. That uses up the ordinary limit. No package was built and no game was started in it.
+- Focused validation of the second round took about 34 minutes: about 24 for its own runs (partly estimated) and 10 for the gates that each Codex review requires.
+  That is about four more than the ordinary limit of 30. The last of these gates, after a change to this document only, ran the harness tests alone; the one before it,
+  on the same source, ran 3,604 tests without a failure. No package was built and no game was started in it.
 <!-- /offline -->
 
 ### In the game, `bt-fix-325`, all on DATA
