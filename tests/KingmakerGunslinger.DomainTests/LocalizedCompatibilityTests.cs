@@ -440,6 +440,58 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(unread.IsReady, "is not used");
         }
 
+        /// <summary>A run that was interrupted has no failures of its own to show. Its verdict must not depend on that.</summary>
+        internal static void AnElementalVerdictNeedsItsMeasurements()
+        {
+            Func<JObject> complete = () =>
+            {
+                var monk = new JArray();
+                for (int investment = 1; investment <= 6; investment++)
+                    monk.Add(new JObject { ["investment"] = investment, ["selectable"] = investment % 3 == 0 ? "full" : "partial", ["committed"] = 1,
+                        ["grappleCmdDelta"] = investment, ["stunningUsesDelta"] = investment / 3, ["ranks"] = investment / 3 + "/" + (investment - investment / 3) });
+                var fighter = new JArray();
+                for (int investment = 1; investment <= 3; investment++)
+                    fighter.Add(new JObject { ["investment"] = investment, ["selectable"] = "full", ["committed"] = 1, ["bullRushCmdDelta"] = investment });
+                return new JObject { ["undineMonk"] = new JObject { ["investments"] = monk }, ["oreadFighter"] = new JObject { ["investments"] = fighter } };
+            };
+            Func<JToken, string> problems = value => string.Join(", ", ElementalRewardPolicy.ProgressionProblems(value));
+            Assertions.Equal(string.Empty, problems(complete()), "six and three investments, all measured");
+            string none = "undineMonk: 0 of 6 investments observed, oreadFighter: 0 of 3 investments observed";
+            foreach (JToken value in new JToken[] { null, JValue.CreateNull(), new JObject(), new JObject { ["undineMonk"] = null, ["oreadFighter"] = new JObject() } })
+            {
+                Assertions.Equal(none, problems(value), "never begun");
+                Assertions.Equal("not observed", ElementalRewardPolicy.Rows(value), "and says so");
+            }
+            Action<string, string, Action<JArray>> changed = (text, expected, change) =>
+            {
+                JObject value = complete();
+                change((JArray)value["undineMonk"]["investments"]);
+                Assertions.Equal(expected, problems(value), text);
+            };
+            JObject noMonk = complete();
+            noMonk["undineMonk"] = new JObject();
+            Assertions.Equal("undineMonk: 0 of 6 investments observed", problems(noMonk), "no menu for the Monk; the Fighter was measured");
+            Assertions.True(ElementalRewardPolicy.Rows(noMonk).StartsWith("oreadFighter#1:", StringComparison.Ordinal), "and is still shown");
+            changed("stopped after the second", "undineMonk: 2 of 6 investments observed", rows => { while (rows.Count > 2) rows.RemoveAt(2); });
+            changed("the third is missing", "undineMonk: 5 of 6 investments observed, undineMonk#3 investment=4 expected 3, undineMonk#3 selectable=partial expected full, undineMonk#3 grappleCmdDelta=4 expected 3, " +
+                "undineMonk#4 investment=5 expected 4, undineMonk#4 grappleCmdDelta=5 expected 4, undineMonk#5 investment=6 expected 5, undineMonk#5 selectable=full expected partial, " +
+                "undineMonk#5 grappleCmdDelta=6 expected 5, undineMonk#5 stunningUsesDelta=2 expected 1", rows => rows.RemoveAt(2));
+            changed("nothing measured at the third", "undineMonk#3 stunningUsesDelta=not observed expected 1", rows => ((JObject)rows[2]).Remove("stunningUsesDelta"));
+            changed("no menu at the third", "undineMonk#3 selectable=not observed expected full", rows => rows[2]["selectable"] = null);
+            changed("both choices at once", "undineMonk#2 selectable=full+partial expected partial", rows => rows[1]["selectable"] = "full+partial");
+            changed("no rank", "undineMonk#2 committed=0 expected 1", rows => rows[1]["committed"] = 0);
+            changed("a use too early", "undineMonk#2 stunningUsesDelta=1 expected 0", rows => rows[1]["stunningUsesDelta"] = 1);
+            changed("a number in words", "undineMonk#2 grappleCmdDelta=2 expected 2", rows => rows[1]["grappleCmdDelta"] = "2");
+
+            Func<int, JArray> menus = count => new JArray(Enumerable.Range(0, count).Select(index => new JObject { ["class"] = "x", ["offered"] = new JArray() }).ToArray());
+            Assertions.Equal(0, ElementalRewardPolicy.MenuProblems(menus(ElementalRewardPolicy.MenuCases)).Length, "every menu opened, also those that offer nothing");
+            Assertions.Equal("0 of 10 menus observed", ElementalRewardPolicy.MenuProblems(null).Single(), "never opened");
+            Assertions.Equal("9 of 10 menus observed", ElementalRewardPolicy.MenuProblems(menus(9)).Single(), "one short");
+            JArray unread = menus(10);
+            ((JObject)unread[4]).Remove("offered");
+            Assertions.Equal("9 of 10 menus observed", ElementalRewardPolicy.MenuProblems(unread).Single(), "one without an answer");
+        }
+
         /// <summary>The guarded request normally takes no parameters. A refused one leaves the game waiting for the runner's limit.</summary>
         internal static void OnlyTheTwoObserversMayDeclareAPair()
         {

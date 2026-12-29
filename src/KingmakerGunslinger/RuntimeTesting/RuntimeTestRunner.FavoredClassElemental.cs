@@ -159,8 +159,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool cleaned = false;
             try
             {
-                evidence["menus"] = RunElementalMenus(host, leaves, menuFailures);
-                evidence["progressions"] = RunElementalProgressions(host, leaves, progressionFailures);
+                // Each part answers for itself: what stops one is its own failure and no reason to skip the next.
+                Observe(evidence, "menus", menuFailures, () => RunElementalMenus(host, leaves, menuFailures));
+                var progressions = new JObject();
+                evidence["progressions"] = progressions;
+                RunElementalProgressions(progressions, host, leaves, progressionFailures);
                 BlueprintUnit source = BlueprintRoot.Instance.DefaultPlayerCharacter;
                 Func<UnitEntityData> create = () =>
                 {
@@ -168,7 +171,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     disposables.Add(unit);
                     return unit;
                 };
-                evidence["mechanics"] = ObserveElementalMechanics(create, leaves, mechanicsFailures);
+                Observe(evidence, "mechanics", mechanicsFailures, () => ObserveElementalMechanics(create, leaves, mechanicsFailures));
             }
             catch (Exception exception)
             {
@@ -190,13 +193,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                     SameReferences(unitsBefore, SnapshotReferences(allUnits));
             }
             string evidencePath = WriteFavoredClassEvidence("favored-class-elemental-core.json", evidence);
+            // A verdict needs the measurements themselves. An empty list of failures alone also describes a run that never began.
+            menuFailures.AddRange(ElementalRewardPolicy.MenuProblems(evidence["menus"]));
+            progressionFailures.AddRange(ElementalRewardPolicy.ProgressionProblems(evidence["progressions"]));
+            if (evidence["mechanics"] == null) mechanicsFailures.Add("not observed");
             assertions.Add(Assertion("fcb-elemental-class-menus",
                 "each class's own host menu offers exactly its adopted geniekin counter to that ancestry (Ifrit Alchemist/Inquisitor/Rogue, Oread Fighter/Monk, Undine Monk/Cleric), never to other ancestries, and not to a Vivisectionist",
                 Describe(evidence["menus"], menuFailures), menuFailures.Count == 0,
                 "level-1 native visit per race and class; BlueprintFeatureSelection.CanSelect"));
             assertions.Add(Assertion("fcb-elemental-fractional-threshold",
                 "at each investment exactly one leaf is selectable and one rank is committed; the Undine Monk's grapple CMD rises every time and the Stunning Fist uses only with every third investment",
-                ThresholdRows(evidence["progressions"]), progressionFailures.Count == 0,
+                Describe(ElementalRewardPolicy.Rows(evidence["progressions"]), progressionFailures), progressionFailures.Count == 0,
                 "BlueprintFeatureSelection.CanSelect; committed ranks; RuleCalculateCMD and BlueprintAbilityResource.GetMaxAmount over the lockstep control after every level"));
             assertions.Add(Assertion("fcb-elemental-native-progressions",
                 "native level-ups bank the mixed-rate Undine Monk counter (every investment +1 grapple CMD, every third +1 Stunning Fist use) and the divisor-one Oread Fighter counter (+1 bull rush CMD each) over lockstep controls",
@@ -216,6 +223,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ? RuntimeTestStatuses.Pass : RuntimeTestStatuses.Fail, assertions, null);
             result.EvidenceFiles.Add(evidencePath);
             return result;
+        }
+
+        private static void Observe(JObject evidence, string name, ICollection<string> failures, Func<JToken> observe)
+        {
+            try { evidence[name] = observe(); }
+            catch (Exception exception) { failures.Add(name + ": interrupted: " + exception); }
         }
 
         private JArray RunElementalMenus(FavoredClassHostHandles host, FavoredClassBlueprintSet leaves,
@@ -309,15 +322,14 @@ namespace KingmakerGunslinger.RuntimeTesting
             return rows;
         }
 
-        private JObject RunElementalProgressions(FavoredClassHostHandles host, FavoredClassBlueprintSet leaves,
-            IList<string> failures)
+        private void RunElementalProgressions(JObject result, FavoredClassHostHandles host, FavoredClassBlueprintSet leaves,
+            ICollection<string> failures)
         {
-            var result = new JObject();
             FavoredClassLeafPair grapple = leaves.Pair(FavoredClassCatalog.EffectGrappleStunning, null);
             FavoredClassLeafPair bullRush = leaves.Pair(FavoredClassCatalog.EffectBullRushDragDefense, null);
             BlueprintAbilityResource stunning = BlueprintLibraryLookup.RequireExact<BlueprintAbilityResource>(
                 BlueprintBootstrap.Library, FavoredClassBlueprints.StunningFistResourceGuid, "Stunning Fist resource");
-            result["undineMonk"] = RunLockstepProgression("undine monk", FavoredClassAncestry.Undine,
+            Observe(result, "undineMonk", failures, () => RunLockstepProgression("undine monk", FavoredClassAncestry.Undine,
                 grapple, 6, host, (test, control, target, investments) =>
                 {
                     var row = new JObject();
@@ -335,8 +347,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (bullRushDelta != 0) failures.Add("undine monk bull rush CMD changed");
                     if (uses != investments / 3) failures.Add(Fmt("undine monk Stunning Fist delta {0} after {1}", uses, investments));
                     return row;
-                }, failures);
-            result["oreadFighter"] = RunLockstepProgression("oread fighter", FavoredClassAncestry.Oread,
+                }, failures));
+            Observe(result, "oreadFighter", failures, () => RunLockstepProgression("oread fighter", FavoredClassAncestry.Oread,
                 bullRush, 3, host, (test, control, target, investments) =>
                 {
                     var row = new JObject();
@@ -350,22 +362,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (cmd != investments) failures.Add(Fmt("oread fighter bull rush CMD delta {0} after {1}", cmd, investments));
                     if (trip != 0) failures.Add("oread fighter trip CMD changed");
                     return row;
-                }, failures);
-            return result;
-        }
-
-        private static string ThresholdRows(JToken progressions)
-        {
-            var found = new List<string>();
-            foreach (string name in new[] { "undineMonk", "oreadFighter" })
-            {
-                var steps = progressions == null || progressions[name] == null ? null : progressions[name]["investments"] as JArray;
-                foreach (JToken step in steps ?? new JArray())
-                    found.Add(name + "#" + step["investment"] + ":selectable=" + step["selectable"] + ";committed=" + step["committed"] +
-                        (name == "undineMonk" ? ";grappleCmd=+" + step["grappleCmdDelta"] + ";stunningUses=+" + step["stunningUsesDelta"] +
-                        ";full/partial=" + step["ranks"] : ";bullRushCmd=+" + step["bullRushCmdDelta"]));
-            }
-            return found.Count == 0 ? "not observed" : string.Join(" | ", found.ToArray());
+                }, failures));
         }
 
         private static int CmdAgainst(UnitEntityData attacker, UnitEntityData defender, CombatManeuver maneuver)
@@ -375,7 +372,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private JObject RunLockstepProgression(string label, string ancestry, FavoredClassLeafPair pair,
             int levels, FavoredClassHostHandles host,
-            Func<UnitEntityData, UnitEntityData, UnitEntityData, int, JObject> observe, IList<string> failures)
+            Func<UnitEntityData, UnitEntityData, UnitEntityData, int, JObject> observe, ICollection<string> failures)
         {
             var result = new JObject();
             BlueprintCharacterClass characterClass = BlueprintLibraryLookup.RequireExact<BlueprintCharacterClass>(
@@ -383,6 +380,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             BlueprintFeatureSelection selection = host.BonusSelectionFor(characterClass.AssetGuid);
             BlueprintRace race = BlueprintLibraryLookup.RequireExact<BlueprintRace>(BlueprintBootstrap.Library,
                 FavoredClassRaceIdentities.All.Single(identity => identity.Ancestry == ancestry).RaceGuid, ancestry);
+            if (selection == null)
+            {
+                failures.Add(label + ": Favored Class has no bonus menu for this class");
+                return result;
+            }
             var reserved = new HashSet<string>(StringComparer.Ordinal) { selection.AssetGuid };
             UnitEntityData test = null, control = null, target = null;
             try
