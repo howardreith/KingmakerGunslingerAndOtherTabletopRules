@@ -546,7 +546,7 @@
     <Compile Include="SetSelectionTests.cs" />
     <Compile Include="GuardedQuestionTests.cs" />
     <Compile Include="RecentNotesTests.cs" />
-    <Compile Include="TimedAnswersTests.cs" />
+    <Compile Include="HeldHandsTests.cs" />
     <Compile Include="GunslingerDodgeExpiryTests.cs" />
     <Compile Include="FrameRecordTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\GunslingerDodgeExpiry.cs"><Link>Deeds\GunslingerDodgeExpiry.cs</Link></Compile>
@@ -565,7 +565,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Development\SetSelection.cs"><Link>Development\SetSelection.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Development\GuardedQuestion.cs"><Link>Development\GuardedQuestion.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Development\RecentNotes.cs"><Link>Development\RecentNotes.cs</Link></Compile>
-    <Compile Include="..\..\src\KingmakerGunslinger\Development\TimedAnswers.cs"><Link>Development\TimedAnswers.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\HeldHands.cs"><Link>Spells\BlackTentacles\HeldHands.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\BlackTentaclesRules.cs"><Link>Spells\BlackTentacles\BlackTentaclesRules.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\TentacleField.cs"><Link>Spells\BlackTentacles\TentacleField.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\TentacleEncounter.cs"><Link>Spells\BlackTentacles\TentacleEncounter.cs</Link></Compile>

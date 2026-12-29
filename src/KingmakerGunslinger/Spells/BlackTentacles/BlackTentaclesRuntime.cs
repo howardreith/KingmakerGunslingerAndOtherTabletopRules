@@ -64,7 +64,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal static BlackTentaclesBlueprintSet Blueprints
         {
             get { return s_blueprints; }
-            set { s_blueprints = value; Fields.Forget(); BlackTentaclesControl.ForgetAbilities(); }
+            set { s_blueprints = value; Fields.Forget(); }
         }
 
         internal static void VerifyContract()

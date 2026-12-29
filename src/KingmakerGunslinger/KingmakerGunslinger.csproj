@@ -1071,7 +1071,6 @@
     <Compile Include="Development\SetSelection.cs" />
     <Compile Include="Development\GuardedQuestion.cs" />
     <Compile Include="Development\RecentNotes.cs" />
-    <Compile Include="Development\TimedAnswers.cs" />
     <Compile Include="Development\LiveFacts.cs" />
     <Compile Include="Development\OncePerFrame.cs" />
     <Compile Include="Development\LiveUnits.cs" />
@@ -1379,6 +1378,7 @@
     <Compile Include="Reloading\IFirearmReloadAttachment.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesRules.cs" />
     <Compile Include="Spells\BlackTentacles\TentacleField.cs" />
+    <Compile Include="Spells\BlackTentacles\HeldHands.cs" />
     <Compile Include="Spells\BlackTentacles\TentacleEncounter.cs" />
     <Compile Include="Spells\BlackTentacles\TentaclePose.cs" />
     <Compile Include="Spells\BlackTentacles\TentacleMeshBuilder.cs" />
