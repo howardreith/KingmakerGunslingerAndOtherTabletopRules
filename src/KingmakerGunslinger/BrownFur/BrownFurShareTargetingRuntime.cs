@@ -101,19 +101,20 @@ namespace KingmakerGunslinger.BrownFur
         {
             delivery = BrownFurShareDelivery.None;
             failure = string.Empty;
-            if (ability == null || ability.Caster == null ||
-                ability.Blueprint == null)
+            if (ReferenceEquals(ability, null) || ability.Caster == null ||
+                ReferenceEquals(ability.Blueprint, null))
                 return Fail("share-pending-ability-missing", out failure);
-            // These getters are asked for every ability on screen. What the ability can never be shared for comes first, then
-            // the owner's feature. Reading the intent also repairs a toggle that disagrees with its marker; every new ability
+            // These getters are asked for every ability on screen, whoever owns it. Two plain fields refuse nearly all of them
+            // before any search or lock; the owner's feature comes next. Reading the intent also repairs a toggle that disagrees with its marker; every new ability
             // command does that too, whoever gives it, so a preview of another ability need not.
-            if (ability.Blueprint.Type != AbilityType.Spell ||
-                ability.Spellbook == null || ability.SourceItem != null)
+            if (ability.Blueprint.Type != AbilityType.Spell)
+                return Fail("share-pending-not-genuine-spell", out failure);
+            if (ability.Blueprint.Range != AbilityRange.Personal)
+                return Fail("share-pending-not-personal", out failure);
+            if (ability.Spellbook == null || ability.SourceItem != null)
                 return Fail("share-pending-not-genuine-spell", out failure);
             if (ability.Blueprint.School != SpellSchool.Transmutation)
                 return Fail("share-pending-not-transmutation", out failure);
-            if (ability.Blueprint.Range != AbilityRange.Personal)
-                return Fail("share-pending-not-personal", out failure);
             CotwArcanistResolution resolution =
                 BrownFurOptionalExtensionCoordinator.Current;
             BrownFurBlueprintSet blueprints =

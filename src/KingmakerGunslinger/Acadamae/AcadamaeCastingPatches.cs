@@ -281,8 +281,11 @@ namespace KingmakerGunslinger.Acadamae
         internal static void ApplyPresentation(AbilityData ability,
             ref bool requireFullRound)
         {
-            // The only possible change is from a full round to a standard action, for an owner of the feat.
-            if (IsInspecting || !requireFullRound || !HasAcadamaeFeatOwner(ability)) return;
+            // The action bar asks this for every ability. Only a full-round action can change, only with a spellbook somewhere
+            // in the ability's chain, and only for an owner of the feat.
+            if (!requireFullRound || IsInspecting ||
+                ReferenceEquals(ability.ConvertedFrom, null) && ability.Spellbook == null ||
+                !HasAcadamaeFeatOwner(ability)) return;
             AcadamaeEffectiveModeState mode = ResolveEffectiveModeState(ability);
             if (!mode.Active && PresentationTraces.IsSpent(Owner(ability), ability.Blueprint, ModeDisabled)) return;
             CanonicalInvocation invocation = ResolveCanonicalInvocation(ability);
