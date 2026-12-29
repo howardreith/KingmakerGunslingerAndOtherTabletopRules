@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using Kingmaker.RuleSystem.Rules;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.Diagnostics;
 using KingmakerGunslinger.Deeds;
@@ -151,7 +152,12 @@ namespace KingmakerGunslinger.Rules
                 int currentTargetArmorClass;
                 string targetAcMember;
 
-                if (!KingmakerArmorClassAccess.TryReadParticipants(
+                if (!TryReadShot(
+                        ruleCalculateArmorClass,
+                        out distanceMeters,
+                        out ordinaryArmorClass,
+                        out touchArmorClass) &&
+                    (!KingmakerArmorClassAccess.TryReadParticipants(
                         ruleCalculateArmorClass,
                         out initiator,
                         out target) ||
@@ -162,7 +168,7 @@ namespace KingmakerGunslinger.Rules
                     !KingmakerArmorClassAccess.TryReadTargetArmorClasses(
                         target,
                         out ordinaryArmorClass,
-                        out touchArmorClass) ||
+                        out touchArmorClass)) ||
                     !KingmakerArmorClassAccess.TryReadTargetArmorClass(
                         ruleCalculateArmorClass,
                         out currentTargetArmorClass,
@@ -256,6 +262,27 @@ namespace KingmakerGunslinger.Rules
             }
 
             return _attackFrames;
+        }
+
+        /// <summary>
+        /// The values that KingmakerArmorClassAccess finds by member name, read directly from the engine's own event. False
+        /// means that something is missing or out of range, and that the search has to decide.
+        /// </summary>
+        private static bool TryReadShot(object ruleCalculateArmorClass, out double distanceMeters,
+            out int ordinaryArmorClass, out int touchArmorClass)
+        {
+            distanceMeters = 0d;
+            ordinaryArmorClass = 0;
+            touchArmorClass = 0;
+            if (ruleCalculateArmorClass.GetType() != typeof(RuleCalculateAC)) return false;
+            var rule = (RuleCalculateAC)ruleCalculateArmorClass;
+            if (rule.Initiator == null || rule.Target == null || rule.Target.Descriptor == null ||
+                rule.Target.Stats == null || rule.Target.Stats.AC == null) return false;
+            distanceMeters = rule.Initiator.DistanceTo(rule.Target);
+            if (double.IsNaN(distanceMeters) || double.IsInfinity(distanceMeters) || distanceMeters < 0d) return false;
+            ordinaryArmorClass = rule.Target.Stats.AC.ModifiedValue;
+            touchArmorClass = rule.Target.Stats.AC.Touch;
+            return true;
         }
 
         private static FirearmMarkerSnapshot ResolveMarker(object ruleCalculateArmorClass)
