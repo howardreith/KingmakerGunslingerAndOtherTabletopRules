@@ -493,7 +493,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 // An unrelated modal covering the popup invalidates the offered
                 // actions: remove the rows rather than leave stale controls
                 // beneath (or clickable through) another dialog.
-                if (TeleportationConfirmationSurface.ModalCoversRows())
+                if (TeleportationConfirmationSurface.UnrelatedModalShown())
                 { WorldMapPointSpellActionRuntime.RemoveSpellRows(_panel); return; }
                 var context = TeleportationWorldMapAdapter.Capture(TeleportContextConfirmationPresenter.Pending);
                 var current = TeleportationWorldMapAdapter.Compose(context, _location == null ? null : _location.Blueprint).ToDictionary(value => value.Key, StringComparer.Ordinal);

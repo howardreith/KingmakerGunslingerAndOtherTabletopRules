@@ -153,6 +153,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         /// Asks anew where a creature is, after another pass has run inside this one: it may have left, and been released, since this
         /// pass looked. One that is outside now is left alone here, and so is one that cannot be placed at the moment. What it still
         /// has of a field, an entry or a hold, is for the next ordinary pass to end.
+        /// The fields are those this pass began with. One that is first cast by the damage in between is not among them; nothing is known
+        /// to cast one there.
         /// </summary>
         private static bool StillPresent(ITentacleWorld world, List<TentacleField> live, List<TentacleField> inside, ref Presence presence)
         {

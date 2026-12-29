@@ -207,8 +207,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 new Dictionary<UnitEntityData, int>();
             private readonly Dictionary<UnitEntityData, int> _sameAttacksByUnit =
                 new Dictionary<UnitEntityData, int>();
-            private readonly Dictionary<UnitEntityData, int> _flightTargetAttacksByUnit =
-                new Dictionary<UnitEntityData, int>();
+            private readonly FlightAttackLog<UnitEntityData> _flightAttacks;
             private readonly List<string> _flightImpactSamples =
                 new List<string>();
             private readonly StingContactVerdict _waspStings =
@@ -347,6 +346,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _kind = ResolveKind(request.Scenario);
                 _flightCreature = (string)request.Parameters?["flightCreature"] ??
                     (string)request.Parameters?["readinessCreature"];
+                _flightAttacks = new FlightAttackLog<UnitEntityData>(_flightCreature);
                 _surpriseEntry = string.Equals(
                     (string)request.Parameters?["combatEntry"],
                     SummonReadinessAdmissionPolicy.SurpriseEntry,
@@ -1620,8 +1620,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                             .SystemMechanics.SummonedUnitAppearBuff) == null);
                     if (!live || !active || !appearanceCleared) return;
                     if (_flightCreature != null &&
-                        !AllUnitsAtLeast(_flightTargetAttacksByUnit,
-                            _flightCreature == "giant-wasp" ? 2 : 1) &&
+                        !_flightAttacks.Reached(_summons) &&
                         _flightRtwpAttackWaitFrames++ < 600) return;
                     _evidence.RtwpNativeActive = true;
                     _evidence.RtwpNativeAppearanceCleared = true;
@@ -1878,11 +1877,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 else if (round == _castRound + 1)
                     _nextRoundSummonAttacks++;
                 if (_flightCreature != null && ReferenceEquals(
-                    attack.Target, _enemy) && attack.Weapon != null)
-                {
-                    Increment(_flightTargetAttacksByUnit, attack.Initiator);
+                    attack.Target, _enemy) && attack.Weapon != null &&
+                    _flightAttacks.Admit(attack.Initiator,
+                        GiantWaspVisualSting.IsSting(attack)))
                     ObserveFlightImpactGeometry(attack);
-                }
                 _diagnostics.Add("summon-attack=round=" + round +
                     ";target=" + Identity(attack.Target) +
                     ";weapon=" + (attack.Weapon == null ? "<none>" :
@@ -1894,7 +1892,6 @@ namespace KingmakerGunslinger.RuntimeTesting
             // about the picture can make the rest of the observer give up.
             private void ObserveWaspSting(RuleAttackWithWeapon attack)
             {
-                bool isSting = GiantWaspVisualSting.IsSting(attack);
                 try
                 {
                     UnitEntityView source = attack.Initiator.View;
@@ -1904,12 +1901,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                         attack.Target.View == null ? "no-target-view" :
                         sting == null || !sting.isActiveAndEnabled ?
                             "no-active-pose" : null;
-                    _waspStings.Resolved(isSting, missing, attack,
+                    _waspStings.Resolved(missing, attack,
                         missing == null ? sting.ImpactOf : null,
                         () => sting.MeasureBakedGap());
                 }
                 catch (Exception exception)
-                { if (isSting) _waspStings.NotMeasured(exception.GetType().Name); }
+                { _waspStings.NotMeasured(exception.GetType().Name); }
             }
 
             private void ObserveFlightImpactGeometry(RuleAttackWithWeapon attack)
@@ -2614,14 +2611,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                             _evidence.ExactSummonKind + ";turnBased=" +
                             _evidence.TurnBasedAtCast + ";targetAttacks=" +
                             string.Join(",", _summons.Select(value =>
-                                Count(_flightTargetAttacksByUnit, value))
+                                _flightAttacks.Count(value))
                                 .ToArray()) + ";rtwpWaitFrames=" +
                             _flightRtwpAttackWaitFrames,
                         _summons.Count == 1 && _evidence.ExactSummonKind &&
                             _evidence.TurnBasedAtCast ==
                                 (_kind != ScenarioKind.RtwpControl) &&
-                            AllUnitsAtLeast(_flightTargetAttacksByUnit,
-                                _flightCreature == "giant-wasp" ? 2 : 1),
+                            _flightAttacks.Reached(_summons),
                         "RuleSummonUnit, native combat mode and correlated RuleAttackWithWeapon target identity");
 
                 if (_flightCreature == "shadow-mastiff" &&

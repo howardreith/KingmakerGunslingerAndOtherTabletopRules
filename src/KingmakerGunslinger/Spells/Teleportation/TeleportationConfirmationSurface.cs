@@ -63,36 +63,5 @@ namespace KingmakerGunslinger.Spells.Teleportation
             // A bound view model means a console message is currently presented.
             return views.Any(value => ConsoleViewModel.GetValue(value, null) != null);
         }
-
-        private static readonly FieldInfo LoadingContext = typeof(Kingmaker.Assets.UI.Context.RootUiContext)
-            .GetField("m_LoadingScreenContext", BindingFlags.Instance | BindingFlags.NonPublic);
-        private static readonly FieldInfo LoadingConfig = typeof(Kingmaker.UI._ConsoleUI.Context.LoadingScreen.LoadingScreenContext)
-            .GetField("m_Config", BindingFlags.Instance | BindingFlags.NonPublic);
-
-        /// <summary>
-        /// The same question for rows already on screen, asked every frame. The
-        /// game shows every console message in the one view that its loading
-        /// screen context owns, so that view is read directly instead of
-        /// searching all loaded objects. Nothing is kept between frames. When
-        /// the view cannot be reached this way the full search answers. The
-        /// game makes no second view, but another mod could: see
-        /// <see cref="ConsoleDialogWatch"/>. Choosing a row, opening a
-        /// confirmation and casting always use the full search.
-        /// </summary>
-        internal static bool ModalCoversRows()
-        {
-            if (Game.Instance == null || !Game.Instance.IsControllerGamepad || !ConsoleContractValid) return UnrelatedModalShown();
-            var root = Game.Instance.RootUiContext;
-            object context = root == null || LoadingContext == null ? null : LoadingContext.GetValue(root);
-            var config = context == null || LoadingConfig == null ? null :
-                LoadingConfig.GetValue(context) as Kingmaker.Assets.UI.Config.LoadingScreen.LoadingScreenConfig;
-            var view = config == null ? null : config.DialogMessageBoxView;
-            if (view == null || !view.gameObject.scene.IsValid() || !view.gameObject.scene.isLoaded) return UnrelatedModalShown();
-            return Dialogs.Covers(view.transform.parent != null && view.transform.parent.gameObject.activeInHierarchy &&
-                ConsoleViewModel.GetValue(view, null) != null, Game.Instance.TimeController.UiTimeScale, Time.unscaledTime, SearchDialogs);
-        }
-
-        private static readonly ConsoleDialogWatch Dialogs = new ConsoleDialogWatch();
-        private static readonly Func<bool> SearchDialogs = UnrelatedModalShown;
     }
 }

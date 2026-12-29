@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using KingmakerGunslinger.RuntimeTesting;
 using KingmakerGunslinger.Summoning;
 
@@ -93,37 +94,74 @@ namespace KingmakerGunslinger.DomainTests
             int measured = 0;
             Func<float> gap = () => { measured++; return 0.1f; };
             var row = new StingContactVerdict();
-            foreach (object sting in new[] { first, second }) { pose = sting; row.Resolved(true, null, sting, pose, gap); }
+            foreach (object sting in new[] { first, second }) { pose = sting; row.Resolved(null, sting, pose, gap); }
             Assertions.True(row.Passed && measured == 2, "two stings in one frame, each with its own pose");
 
             // The second is made inside the first, so the pose is no longer the first one's when that is resolved.
             row = new StingContactVerdict();
             pose = second;
-            row.Resolved(true, null, second, pose, gap);
-            row.Resolved(true, null, first, pose, gap);
+            row.Resolved(null, second, pose, gap);
+            row.Resolved(null, first, pose, gap);
             Assertions.False(row.Passed, "one measurement does not serve two stings");
             Assertions.Equal("stings=2;bakedGaps=0.1,pose-of-another-attack", row.Describe(), "and says so");
 
             row = new StingContactVerdict();
             measured = 0;
-            row.Resolved(true, null, first, null, gap);
-            row.Resolved(true, null, second, second, gap);
-            row.Resolved(true, null, other, other, gap);
+            row.Resolved(null, first, null, gap);
+            row.Resolved(null, second, second, gap);
+            row.Resolved(null, other, other, gap);
             Assertions.False(row.Passed, "a first sting without a pose is not made up for by later ones");
             Assertions.Equal("stings=3;bakedGaps=no-pose-for-this-sting,0.1,0.1", row.Describe(), "it has its own entry");
             Assertions.Equal(2, measured, "and is not measured with the pose of another");
 
             row = new StingContactVerdict();
-            row.Resolved(true, null, first, first, gap);
-            measured = 0;
-            row.Resolved(false, null, other, first, gap);
-            Assertions.True(row.Stings == 1 && measured == 0, "an attack with something else is neither counted nor measured");
-            row.Resolved(true, null, second, second, gap);
-            Assertions.True(row.Passed, "and does not take the place of a sting");
-            row.Resolved(false, "no-target-view", other, null, gap);
-            Assertions.Equal(2, row.Stings, "also when something is missing for it");
-            row.Resolved(true, "no-target-view", other, null, gap);
-            Assertions.Equal("stings=3;bakedGaps=0.1,0.1,no-target-view", row.Describe(), "a sting says what was missing");
+            row.Resolved("no-target-view", other, null, gap);
+            Assertions.Equal("stings=1;bakedGaps=no-target-view", row.Describe(), "a sting says what was missing");
+        }
+
+        // The observer as the scenario runs it: each resolved attack is admitted or not, and only then measured and pictured. It stops at Reached.
+        private static string Watched(string creature, out bool finished, out bool passed, params object[] attacks)
+        {
+            object wasp = new object();
+            var units = new[] { wasp };
+            var log = new FlightAttackLog<object>(creature);
+            var row = new StingContactVerdict();
+            object pose = null;
+            var pictures = new List<string>();
+            foreach (string attack in attacks)
+            {
+                if (log.Reached(units)) break;
+                // "bite" is no sting. "sting:bare" has no pose, "sting:stale" the pose of a sting made inside it.
+                object made = new object();
+                bool sting = attack.StartsWith("sting", StringComparison.Ordinal);
+                if (attack == "sting") pose = made;
+                if (attack == "sting:bare") pose = null;
+                if (!log.Admit(wasp, sting)) continue;
+                row.Resolved(null, made, pose, () => 0.1f);
+                if (pictures.Count < 2) pictures.Add(attack);
+            }
+            finished = log.Reached(units);
+            passed = row.Passed;
+            Assertions.Equal(row.Stings, log.Count(wasp), "one entry for each counted attack");
+            return string.Join(",", pictures.ToArray());
+        }
+
+        internal static void OnlyStingsCountForTheWasp()
+        {
+            bool finished, passed;
+            Assertions.Equal("sting,sting", Watched("giant-wasp", out finished, out passed, "bite", "sting", "bite", "bite", "sting"), "only the stings are pictured");
+            Assertions.True(finished && passed, "with other attacks before and between them");
+            Assertions.Equal("sting", Watched("giant-wasp", out finished, out passed, "bite", "sting", "bite", "bite"), "one sting");
+            Assertions.False(finished || passed, "and it goes on waiting for the second");
+            Watched("giant-wasp", out finished, out passed, "bite", "bite", "bite");
+            Assertions.False(finished || passed, "without a sting it waits");
+            Watched("giant-wasp", out finished, out passed, "sting:bare", "bite", "sting");
+            Assertions.True(finished && !passed, "a first sting without a pose is counted and fails");
+            Watched("giant-wasp", out finished, out passed, "sting", "bite", "sting:stale");
+            Assertions.True(finished && !passed, "so does one with the pose of a sting inside it");
+            Assertions.Equal("bite", Watched("stirge", out finished, out passed, "bite", "bite"), "every attack of another creature counts, and one is enough");
+            Assertions.True(finished, "as before");
+            Assertions.False(new FlightAttackLog<object>(null).Admit(new object(), true), "a scenario without a flying creature counts none");
         }
     }
 }

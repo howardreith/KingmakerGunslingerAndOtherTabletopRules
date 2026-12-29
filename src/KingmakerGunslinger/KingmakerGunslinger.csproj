@@ -1559,7 +1559,7 @@
     <Compile Include="Spells\Teleportation\TeleportScrollReaderPolicy.cs" />
     <Compile Include="Spells\Teleportation\TeleportHandlerReflection.cs" />
     <Compile Include="Spells\Teleportation\TeleportScrollReaderAdapter.cs" />
-    <Compile Include="Spells\Teleportation\ConsoleDialogWatch.cs" />
+    <Compile Include="Spells\Teleportation\ConsoleRowChoice.cs" />
     <Compile Include="Spells\Teleportation\TeleportBeginPolicy.cs" />
     <Compile Include="Spells\Teleportation\TeleportationUiDivider.cs" />
     <Compile Include="Spells\Teleportation\TeleportationScrollVendorMigration.cs" />

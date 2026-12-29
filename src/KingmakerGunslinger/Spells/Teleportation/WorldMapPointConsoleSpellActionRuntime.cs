@@ -265,10 +265,10 @@ namespace KingmakerGunslinger.Spells.Teleportation
             if (!_ready) return;
             try
             {
-                // An unrelated modal covering the popup invalidates the rows.
-                if (TeleportationConfirmationSurface.ModalCoversRows())
+                // An unrelated modal covering the popup, in whichever view, invalidates the rows. Every loaded view is looked at in every
+                // update: a cheaper sign of a new dialog could be missing for a while, and the rows would stay selectable under it.
+                if (!ConsoleRowChoice.MayStay(ViewIsCurrent, TeleportationConfirmationSurface.UnrelatedModalShown))
                 { WorldMapPointConsoleSpellActionRuntime.Clear(_panel); return; }
-                if (!ViewIsCurrent) { WorldMapPointConsoleSpellActionRuntime.Clear(_panel); return; }
                 var context = TeleportationWorldMapAdapter.Capture(TeleportContextConfirmationPresenter.Pending);
                 var current = TeleportationWorldMapAdapter.Compose(context, _location.Blueprint).ToDictionary(value => value.Key, StringComparer.Ordinal);
                 foreach (var row in _rows.ToArray())
