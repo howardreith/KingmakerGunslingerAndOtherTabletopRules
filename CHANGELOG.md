@@ -1,3 +1,7 @@
+## Unreleased
+
+- Fighters can choose Weapon Training (Firearms), at the same levels and with the same ranks as the other weapon groups. It covers pistols, muskets and blunderbusses, and Gloves of Dueling improve it. It adds to Gun Training. It gives no proficiency, and firing still needs class grit or Alchemical Ordnance. Characters who already chose their groups keep them; you can take Firearms at the next choice or when retraining.
+
 ## 0.0.221 - Black Tentacles with any Mounted Combat version
 
 - Black Tentacles: a ridden mount's automatic escape no longer depends on the version of Kingmaker Mounted Combat, so an update of that mod doesn't switch it off. It works with 0.3.2. If an update ever removes something it needs, only this part stays off and the log names what is missing.

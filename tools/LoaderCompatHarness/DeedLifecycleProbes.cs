@@ -537,6 +537,16 @@ namespace KmgLoaderCompatHarness
                     case "reporterSpellstrike": routine = ReporterSpellstrike(); break;
                     case "reporterReach": routine = ReporterSpellstrike(true); break;
                     case "reporterModifiers": routine = ReporterModifiers(); break;
+                    case "fighterFirearmLevels": routine = FighterFirearmLevels(); break;
+                    case "fighterFirearmBonuses": routine = FighterFirearmBonuses(); break;
+                    case "fighterFirearmShots": routine = FighterFirearmShots(); break;
+                    case "fighterFirearmOrdnance": routine = FighterFirearmOrdnance(); break;
+                    case "fighterFirearmGloves": routine = FighterFirearmGloves(); break;
+                    case "fighterFirearmSaveSetup": routine = FighterFirearmSaveSetup(); break;
+                    case "fighterFirearmSaveCheck": routine = FighterFirearmSaveCheck(); break;
+                    case "fighterFirearmModuleSetup": routine = FighterFirearmModuleSetup(); break;
+                    case "fighterFirearmModuleLevel": routine = FighterFirearmModuleLevel(); break;
+                    case "fighterFirearmModuleReturn": routine = FighterFirearmModuleReturn(); break;
                     case "reporterPresentation": routine = ReporterPresentation(); break;
                     case "reporterOrdnance": routine = ReporterOrdnance(); break;
                     case "reporterSaveSetup": routine = ReporterSaveSetup(); break;
@@ -646,6 +656,8 @@ namespace KmgLoaderCompatHarness
                 {
                     observer.Units.Remove(unit);
                     unit.Commands.InterruptAll(true);
+                    // One still waiting for the engine to add it would block every unit after it.
+                    Unqueue(unit);
                     unit.Dispose();
                 }));
             }

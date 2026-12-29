@@ -99,6 +99,13 @@ namespace KingmakerGunslinger.Feats
                 Surrogates.TryGetValue(weapon.Blueprint.Type, out surrogate));
         }
 
+        /// <summary>The club a firearm becomes when it is swung.</summary>
+        internal static bool IsMeleeStandIn(BlueprintItemWeapon weapon)
+        {
+            object surrogate;
+            return weapon != null && weapon.Type != null && Surrogates.TryGetValue(weapon.Type, out surrogate);
+        }
+
         internal static bool IsFirearm(BlueprintItemWeapon weapon)
         {
             object surrogate;
