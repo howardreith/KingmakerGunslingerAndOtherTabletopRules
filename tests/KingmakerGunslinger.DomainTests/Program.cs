@@ -2167,6 +2167,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("grit-ui-recipients.membership-not-from-displayed-text", GritUiRecipientContractTests.MembershipDoesNotComeFromDisplayedText),
             Case("loader.production-dll-references-pinned-loader", LoaderReferenceContractTests.ProductionDllReferencesExactlyThePinnedLoader),
             Case("loader-compat-probe.timed-out-probe-cannot-supply-next-result", LoaderCompatProbeLifecycleTests.TimedOutProbeCannotSupplyTheNextProbesResult),
+            Case("loader-compat-probe.suspended-script-gives-everything-back", LoaderCompatProbeLifecycleTests.ASuspendedScriptGivesEverythingBack),
+            Case("loader-compat-probe.action-debit-watch", LoaderCompatProbeLifecycleTests.ADebitIsSeenEvenWhenItIsGoneAtTheEnd),
             Case("loader-compat-probe.throwing-probe-ended-and-released", LoaderCompatProbeLifecycleTests.ProbeThatThrowsIsEndedAndReleased),
             Case("loader-compat-probe.owned-resources-release-through-the-report", LoaderCompatProbeLifecycleTests.OwnedResourcesReleaseThroughTheReport),
             Case("loader-compat-probe.one-failing-cleanup-does-not-stop-others", LoaderCompatProbeLifecycleTests.OneFailingCleanupDoesNotStopTheOthers),

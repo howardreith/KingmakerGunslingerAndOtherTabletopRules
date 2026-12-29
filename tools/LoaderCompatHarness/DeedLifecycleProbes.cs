@@ -306,6 +306,8 @@ namespace KmgLoaderCompatHarness
         private double pendingDeadline;
         private bool subscribed;
         private int pausesLifted;
+        // Set by a script that is about the pause itself. Otherwise a pause is lifted, since scripts wait for game time.
+        private bool staysPaused;
         private int unitIndex;
 
         private readonly string evidenceDirectory;
@@ -321,7 +323,7 @@ namespace KmgLoaderCompatHarness
         {
             if (pending != null)
             {
-                if (Game.Instance.IsPaused)
+                if (Game.Instance.IsPaused && !staysPaused)
                 {
                     Game.Instance.IsPaused = false;
                     pausesLifted++;
@@ -623,6 +625,8 @@ namespace KmgLoaderCompatHarness
 
             var releases = new List<KeyValuePair<string, Action>>
             {
+                // First, since the script may still use what is released below.
+                new KeyValuePair<string, Action>("suspended script", () => ProbeCleanup.EndScript(ref routine)),
                 new KeyValuePair<string, Action>("black tentacles resources", tentacles.ReleaseAll),
                 new KeyValuePair<string, Action>("magic circle scroll state", ReleaseMagicCircleScroll),
                 new KeyValuePair<string, Action>("reporter repairs state", ReleaseReporterRepairs),

@@ -302,7 +302,8 @@ namespace KmgLoaderCompatHarness
             foreach (UnitEntityData unit in party) foreach (var buff in buffs) unit.Descriptor.AddBuff(buff, unit, null);
             Record["buffsPerUnit"] = new JArray(party.Select(unit => unit.Descriptor.Buffs.RawFacts.Count()));
             Record["buffs"] = new JArray(buffs.Select(buff => buff.name + " " + buff.AssetGuid));
-            Expect(buffs.Length >= 5, "only " + buffs.Length + " of the planned buffs exist");
+            string[] planned = LongWalkRules.Planned(names, buffs.ToDictionary(buff => buff.name, buff => buff.AssetGuid));
+            Record["plannedBuffs"] = new JArray(planned);
 
             CameraRig rig = game.UI.GetCameraRig();
             Vector3 cameraBefore = rig.transform.position;
@@ -359,7 +360,7 @@ namespace KmgLoaderCompatHarness
                 ["quality"] = QualitySettings.GetQualityLevel(), ["combat"] = party.Any(unit => unit.IsInCombat), ["turnBased"] = TurnBased.Controllers.CombatController.IsInTurnBasedCombat() };
             Record["walkers"] = new JArray(walkers.Select(walker => new JObject { ["buffsBefore"] = new JArray(walker.Before ?? new string[0]), ["buffsAfter"] = new JArray(walker.After),
                 ["meters"] = Math.Round(walker.Meters, 1), ["frames"] = walker.Frames, ["framesMoving"] = walker.FramesMoving }));
-            List<string> problems = LongWalkRules.Problems((bool)row["complete"], (double)row["seconds"], measured, buffs.Select(buff => buff.name + " " + buff.AssetGuid).ToArray(), walkers);
+            List<string> problems = LongWalkRules.Problems((bool)row["complete"], (double)row["seconds"], measured, planned, walkers);
             row["valid"] = problems.Count == 0;
             foreach (string problem in problems) Expect(false, problem);
             Expect(!party.Any(unit => unit.IsInCombat), "a fight began");

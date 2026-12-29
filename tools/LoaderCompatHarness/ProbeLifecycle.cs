@@ -40,6 +40,17 @@ namespace KmgLoaderCompatHarness
 
             return report;
         }
+
+        /// <summary>
+        /// Ends a script that is still waiting between two of its steps: everything it holds in a using or finally block, also in the scripts
+        /// inside it, is given back now, once. For a script that has run to its end, or has thrown, there is nothing left to do.
+        /// </summary>
+        public static void EndScript(ref IEnumerator<object> script)
+        {
+            IEnumerator<object> ending = script;
+            script = null;
+            if (ending != null) ending.Dispose();
+        }
     }
 
     /// <summary>
@@ -70,6 +81,28 @@ namespace KmgLoaderCompatHarness
             }
             if (failures.Count > 0) throw new InvalidOperationException(string.Join("; ", failures.ToArray()));
         }
+    }
+
+    /// <summary>
+    /// What an order cost, read in every frame from the moment it is given. The game books an action when the command acts and then lets the
+    /// cooldown run down, so a look at the end alone could miss it.
+    /// </summary>
+    internal sealed class ActionDebitWatch
+    {
+        internal int Looks;
+        internal double Standard, Move;
+
+        internal void Look(double standard, double move)
+        {
+            Looks++;
+            Standard = Math.Max(Standard, standard);
+            Move = Math.Max(Move, move);
+        }
+
+        /// <summary>Nothing was booked at any look. Without a look nothing is known, and that is no pass.</summary>
+        internal bool Free { get { return Looks > 0 && Standard <= 0 && Move <= 0; } }
+        /// <summary>A standard action was booked: six seconds, less the moment until the first look.</summary>
+        internal bool PaidStandard { get { return Standard > 5; } }
     }
 
     /// <summary>A probe that owns things in the running game and can give them back.</summary>

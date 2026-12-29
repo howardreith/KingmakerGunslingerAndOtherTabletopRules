@@ -74,6 +74,92 @@ namespace KingmakerGunslinger.DomainTests
             return report;
         }
 
+        // What a probe script takes from the game, each held in its own way, and how often each was given back.
+        private sealed class Shared
+        {
+            internal int Powder = 3, Returned, Woken, Unsubscribed;
+            internal bool Brain = true, Subscribed, Stuck;
+        }
+
+        private sealed class Lent : IDisposable
+        {
+            private readonly Shared _shared;
+            private readonly int _before;
+            internal Lent(Shared shared) { _shared = shared; _before = shared.Powder; shared.Powder = 20; }
+            public void Dispose() { _shared.Powder = _before; _shared.Returned++; }
+        }
+
+        private static IEnumerable<object> InnerScript(Shared shared)
+        {
+            shared.Subscribed = true;
+            try { yield return null; yield return null; }
+            finally
+            {
+                shared.Unsubscribed++;
+                if (shared.Stuck) throw new InvalidOperationException("still subscribed");
+                shared.Subscribed = false;
+            }
+        }
+
+        private static IEnumerator<object> Script(Shared shared)
+        {
+            shared.Brain = false;
+            try
+            {
+                using (new Lent(shared))
+                    foreach (object wait in InnerScript(shared)) yield return wait;
+            }
+            finally { shared.Brain = true; shared.Woken++; }
+        }
+
+        internal static void ASuspendedScriptGivesEverythingBack()
+        {
+            foreach (string end in new[] { "timeout", "a predicate that throws", "stuck", "finished" })
+            {
+                var shared = new Shared { Stuck = end == "stuck" };
+                IEnumerator<object> script = Script(shared);
+                var probe = new StandInProbe("script", new List<string>(), new string[] { null },
+                    () => ProbeCleanup.RunAll(new[] { new KeyValuePair<string, Action>("suspended script", () => ProbeCleanup.EndScript(ref script)) }));
+                var slot = new ProbeSlot();
+                slot.Begin("0|script", probe);
+                Assertions.True(script.MoveNext() && shared.Subscribed && !shared.Brain && shared.Powder == 20, end + ": it holds all three and waits");
+                if (end == "finished") while (script.MoveNext()) { }
+                ProbeOutcome outcome = slot.Terminate("0|script", end == "finished" ? string.Empty : end);
+                Assertions.True(shared.Brain && shared.Powder == 3, end + ": brain and supplies are as before");
+                Assertions.Equal("1,1,1", shared.Unsubscribed + "," + shared.Returned + "," + shared.Woken, end + ": each once");
+                bool restored = end != "stuck";
+                Assertions.Equal(!restored, shared.Subscribed, end + ": the subscription");
+                Assertions.Equal(restored, outcome.IsolationRestored && slot.IsolationRestored, end + ": and that is what is reported");
+                Assertions.Equal(restored ? StepContinuation.Advance : StepContinuation.StopLaunch, ProbeSlot.Decide(end != "finished", true, slot.IsolationRestored), end + ": whether another step may follow");
+                if (!restored) Assertions.Throws<InvalidOperationException>(() => slot.Begin("1|next", probe), "no probe starts after it");
+                slot.Terminate("0|script", "again");
+                ProbeCleanup.EndScript(ref script);
+                Assertions.Equal("1,1,1", shared.Unsubscribed + "," + shared.Returned + "," + shared.Woken, end + ": and never twice");
+            }
+        }
+
+        internal static void ADebitIsSeenEvenWhenItIsGoneAtTheEnd()
+        {
+            foreach (string charge in new[] { "none", "standard", "move" })
+            {
+                // The rejected order must leave the balance alone. The injected charge has run down long before the last look.
+                var watch = new ActionDebitWatch();
+                double standard = 0, move = 0;
+                for (int frame = 0; frame < 600; frame++)
+                {
+                    if (frame == 5 && charge == "standard") standard = 6;
+                    if (frame == 5 && charge == "move") move = 3;
+                    watch.Look(standard, move);
+                    standard = Math.Max(0, standard - 0.02);
+                    move = Math.Max(0, move - 0.02);
+                }
+                Assertions.True(standard == 0 && move == 0, charge + ": nothing is left to see at the end");
+                Assertions.Equal(charge == "none", watch.Free, charge + ": free only without a charge");
+                Assertions.Equal(charge == "standard", watch.PaidStandard, charge + ": the price of the control");
+            }
+            Assertions.False(new ActionDebitWatch().Free, "no look, no pass");
+        }
+
         internal static void TimedOutProbeCannotSupplyTheNextProbesResult()
         {
             var journal = new List<string>();

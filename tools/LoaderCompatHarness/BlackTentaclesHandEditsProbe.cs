@@ -11,6 +11,7 @@ using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
 using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.UnitLogic.Mechanics.Actions;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -70,6 +71,8 @@ namespace KmgLoaderCompatHarness
                         BlueprintAbility ability = UnityEngine.Object.Instantiate(reload);
                         made.Add(ability);
                         ability.name = "KMG_Probe_" + name;
+                        // The reload is a free action. This one has a price, so that a refusal has something to spare.
+                        ability.ActionType = UnitCommand.CommandType.Standard;
                         BlueprintComponent[] components = { effect };
                         ability.ComponentsArray = components;
                         // The game keeps the components that have a say in this once it has asked. Asked now, it keeps none, so that afterwards only the
@@ -107,8 +110,7 @@ namespace KmgLoaderCompatHarness
                         {
                             allow();
                             for (int i = 0; i < 3; i++) row["offeredBefore"] = data.IsAvailableForCast;
-                            // The order waits for its time, so the edit comes before it starts.
-                            gunner.CombatState.Cooldown.StandardAction = gunner.CombatState.Cooldown.MoveAction = 2f;
+                            // An order starts at the next tick at the earliest, so the edit comes before that.
                             order = new UnitUseAbility(data, gunner);
                             gunner.Commands.Run(order);
                             row["waiting"] = !order.IsStarted && !order.IsFinished;
@@ -118,19 +120,36 @@ namespace KmgLoaderCompatHarness
                         }
                         row["sameFrame"] = Time.frameCount == started;
                         row["sameArray"] = ReferenceEquals(ability.ComponentsArray, components) && ReferenceEquals(condition.IfTrue.Actions, actions);
-                        yield return Running(name, () => order.IsFinished && (order.ExecutionProcess == null || order.ExecutionProcess.IsEnded), 6);
-                        if (!becomesLegal) yield return Running("the old cooldown", () => gunner.CombatState.Cooldown.StandardAction <= 0 && gunner.CombatState.Cooldown.MoveAction <= 0, 5);
+                        row["price"] = order.Type.ToString();
+                        var debit = new ActionDebitWatch();
+                        Action look = () => debit.Look(gunner.CombatState.Cooldown.StandardAction, gunner.CombatState.Cooldown.MoveAction);
+                        look();
+                        yield return Running(name, () => { look(); return order.IsFinished && (order.ExecutionProcess == null || order.ExecutionProcess.IsEnded); }, 6);
+                        Func<bool> later = WaitSeconds(0.5);
+                        yield return Running("the moment after " + name, () => { look(); return later(); }, 5);
                         row["finished"] = order.IsFinished;
                         row["acted"] = order.IsActed;
                         row["result"] = order.Result.ToString();
                         row["roundsSpent"] = rounds - PistolRounds(weapon);
                         row["powderSpent"] = 20 - (int)supplies.Counts()["blackPowder"];
-                        row["cooldowns"] = new JArray(Math.Round(gunner.CombatState.Cooldown.StandardAction, 2), Math.Round(gunner.CombatState.Cooldown.MoveAction, 2));
+                        row["booked"] = new JObject { ["looks"] = debit.Looks, ["standard"] = Math.Round(debit.Standard, 2), ["move"] = Math.Round(debit.Move, 2) };
+                        if (!becomesLegal)
+                        {
+                            // The same ability once more, allowed again: this is what the refused order would have cost.
+                            allow();
+                            var control = new UnitUseAbility(data, gunner);
+                            var paid = new ActionDebitWatch();
+                            gunner.Commands.Run(control);
+                            yield return Running("the control of " + name, () => { paid.Look(gunner.CombatState.Cooldown.StandardAction, gunner.CombatState.Cooldown.MoveAction); return control.IsFinished; }, 6);
+                            row["control"] = new JObject { ["acted"] = control.IsActed, ["result"] = control.Result.ToString(), ["standard"] = Math.Round(paid.Standard, 2) };
+                            Expect(control.IsActed && control.Result == UnitCommand.ResultType.Success && paid.PaidStandard, name + ": the allowed order did not cost a standard action, so the refusal proves nothing");
+                        }
                         row["heldToTheEnd"] = OnUnit(gunner, stage.Held) != null;
                         gunner.Commands.InterruptAll(true);
                         gunner.Descriptor.Abilities.RemoveFact(ability);
                         yield return FieldsEnd(stage);
 
+                        Expect((string)row["price"] == "Standard", name + ": the order had no price");
                         Expect((int)row["gameChecks"] == 0, name + ": another check than the one about hands can refuse this ability");
                         Expect((bool)row["held"] && (bool)row["heldToTheEnd"], name + ": the hold was lost, so nothing was tested");
                         Expect((bool)row["sameFrame"] && (bool)row["sameArray"], name + ": the edit was not made in place and in one frame");
@@ -139,13 +158,14 @@ namespace KmgLoaderCompatHarness
                         {
                             Expect(!(bool)row["offeredBefore"] && ((string)row["reasonBefore"]).Contains(expected), name + ": the impossible ability was offered, or gave another reason");
                             Expect((bool)row["offeredAfter"] && (bool)row["acted"] && (string)row["result"] == "Success", name + ": an old answer stopped the legal order");
+                            Expect(debit.PaidStandard, name + ": the legal order did not cost a standard action");
                         }
                         else
                         {
                             Expect((bool)row["offeredBefore"] && (bool)row["waiting"], name + ": the legal order was not given");
                             Expect(!(bool)row["offeredAfter"] && ((string)row["reasonAfter"]).Contains(expected), name + ": an old answer still offered it");
                             Expect((bool)row["finished"] && !(bool)row["acted"] && (string)row["result"] != "Success", name + ": the impossible order was carried out");
-                            Expect((double)row["cooldowns"][0] == 0 && (double)row["cooldowns"][1] == 0, name + ": the refusal cost an action");
+                            Expect(debit.Free, name + ": the refusal cost an action");
                         }
                     }
             }

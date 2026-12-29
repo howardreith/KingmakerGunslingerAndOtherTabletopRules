@@ -56,6 +56,16 @@ namespace KingmakerGunslinger.DomainTests
         internal static void ALongWalkNeedsEveryFrameBuffAndStep()
         {
             string[] buffs = { "a", "b" };
+            // One of the planned buffs is not in the game's library. All six are equal without it, and move, and no frame is missing.
+            string[] names = { "Bless", "Heroism" };
+            var found = new Dictionary<string, string> { { "Bless", "1" } };
+            List<WalkerRecord> without = Walkers();
+            foreach (WalkerRecord walker in without) walker.Before = walker.After = new[] { "Bless 1" };
+            List<string> missing = LongWalkRules.Problems(true, 120, 120, LongWalkRules.Planned(names, found), without);
+            Assertions.Equal(12, missing.Count, "every walker lacks it at both ends");
+            found["Heroism"] = "2";
+            foreach (WalkerRecord walker in without) walker.Before = walker.After = new[] { "Bless 1", "Heroism 2" };
+            Assertions.Equal(0, LongWalkRules.Problems(true, 120, 120, LongWalkRules.Planned(names, found), without).Count, "with it the walk is valid");
             Assertions.Equal(0, LongWalkRules.Problems(true, 119.9, 120, buffs, Walkers()).Count, "a proper walk");
             // One frame missing in two minutes: neither the time nor the room for samples shows it.
             var record = new FrameRecord(100000);

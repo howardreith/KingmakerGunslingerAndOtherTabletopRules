@@ -138,13 +138,16 @@ namespace KmgLoaderCompatHarness
 
             foreach (bool paused in new[] { false, true })
             {
+                staysPaused = paused;
                 Game.Instance.IsPaused = paused;
+                int looks = 0, looksPaused = 0;
+                Action look = () => { looks++; if (Game.Instance.IsPaused) looksPaused++; };
                 var many = Enumerable.Range(0, 40).Select(i => make("KMG_ProbeMany" + i)).ToArray();
                 Texture2D released = make("KMG_ProbeReleased");
                 foreign.SetTexture(property, released);
                 foreach (Texture2D texture in many.Concat(new[] { released })) retire.Invoke(null, new object[] { texture });
                 double began = Time.realtimeSinceStartup;
-                yield return Until("the free textures to go", () => many.All(texture => texture == null) || Time.realtimeSinceStartup > began + 5, 10);
+                yield return Until("the free textures to go", () => { look(); return many.All(texture => texture == null) || Time.realtimeSinceStartup > began + 5; }, 10);
                 string at = paused ? "paused" : "running";
                 row[at + " fortyGoneAfterMs"] = Math.Round((Time.realtimeSinceStartup - began) * 1000);
                 Expect(many.All(texture => texture == null), at + ": textures that nothing uses were kept");
@@ -152,12 +155,17 @@ namespace KmgLoaderCompatHarness
                 Expect(released != null, at + ": a texture was destroyed while a material held it");
                 foreign.SetTexture(property, null);
                 began = Time.realtimeSinceStartup;
-                yield return Until("the released texture to go", () => released == null || Time.realtimeSinceStartup > began + 3, 6);
+                yield return Until("the released texture to go", () => { look(); return released == null || Time.realtimeSinceStartup > began + 3; }, 6);
                 Expect(released == null, at + ": a texture was kept after its last material let go");
+                look();
+                row[at + " looks"] = looks;
+                row[at + " looksWhilePaused"] = looksPaused;
+                Expect(looksPaused == (paused ? looks : 0), at + ": the pause did not last as planned");
                 row[at + " outcome"] = (string)ProductStatic(SummoningTypes + "GiantSummonPaletteJanitor", "Outcome");
             }
 
             // Held past the deadline.
+            staysPaused = false;
             Game.Instance.IsPaused = false;
             foreign.SetTexture(property, kept);
             retire.Invoke(null, new object[] { kept });

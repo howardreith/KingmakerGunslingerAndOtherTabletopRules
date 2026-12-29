@@ -107,6 +107,12 @@ namespace KmgLoaderCompatHarness
     {
         internal const double ShareOfTime = 0.95, ShareMoving = 0.8, SlowestMetersPerSecond = 0.5;
 
+        /// <summary>The buffs that a valid walk needs, by name and blueprint. A name that was not found stays in the list, so that no walker can have it.</summary>
+        internal static string[] Planned(IEnumerable<string> names, IDictionary<string, string> found)
+        {
+            return names.Select(name => { string id; return name + " " + (found.TryGetValue(name, out id) ? id : "(not found)"); }).ToArray();
+        }
+
         internal static List<string> Problems(bool complete, double seconds, double planned, string[] buffs, IList<WalkerRecord> walkers)
         {
             var problems = new List<string>();

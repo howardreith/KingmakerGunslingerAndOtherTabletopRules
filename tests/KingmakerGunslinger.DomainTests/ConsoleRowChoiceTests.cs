@@ -6,7 +6,7 @@ using KingmakerGunslinger.Spells.Teleportation;
 namespace KingmakerGunslinger.DomainTests
 {
     /// <summary>Spell rows in the gamepad destination window, and whatever may cover or replace that window while they are shown.</summary>
-    internal static class ConsoleDialogWatchTests
+    internal static class ConsoleRowChoiceTests
     {
         private sealed class Dialog { internal bool Shown; }
 
@@ -14,13 +14,12 @@ namespace KingmakerGunslinger.DomainTests
         // that every dialog stops, the destination window and the device in use.
         private sealed class Screen : IConsoleRowChoice
         {
-            private readonly ConsoleDialogWatch _watch = new ConsoleDialogWatch();
             internal readonly Dialog Own = new Dialog();
             internal readonly List<Dialog> Others = new List<Dialog>();
-            internal float TimeScale = 1f, Now = 100f;
+            internal bool ClockRuns = true;
             internal bool Rows = true, Gamepad = true, SourceLeft = true, Executable = true;
             internal object Made = new object(), Model;
-            internal int Searches, Closed, Cast;
+            internal int Closed, Cast;
             internal Action WhileClosing = () => { };
             internal Screen() { Model = Made; }
 
@@ -29,16 +28,15 @@ namespace KingmakerGunslinger.DomainTests
                 Dialog dialog = own ? Own : new Dialog();
                 if (!own) Others.Add(dialog);
                 dialog.Shown = true;
-                TimeScale = 0f;
+                ClockRuns = false;
                 return dialog;
             }
-            internal bool AnyDialog() { Searches++; return Own.Shown || Others.Any(dialog => dialog.Shown); }
+            internal bool AnyDialog() { return Own.Shown || Others.Any(dialog => dialog.Shown); }
 
             /// <summary>The rows' own update, once in every frame.</summary>
             internal void Update()
             {
-                Now += 0.02f;
-                if (Rows && (_watch.Covers(Own.Shown, TimeScale, Now, AnyDialog) || !ViewIsCurrent)) Withdraw();
+                if (Rows && !ConsoleRowChoice.MayStay(ViewIsCurrent, AnyDialog)) Withdraw();
             }
             internal void Choose() { if (Rows) ConsoleRowChoice.Run(this); }
 
@@ -61,30 +59,16 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void ACoveredRowGoesAtTheNextUpdate()
         {
+            // The clock that a dialog stops may have been set going again beneath it. That makes no difference.
             foreach (bool own in new[] { true, false })
-            {
-                Screen screen = Settled();
-                screen.Open(own);
-                screen.Update();
-                Assertions.False(screen.Rows, (own ? "the game's own view" : "a second view") + ": gone at the next update");
-            }
-            // Something else has set the clock going again beneath a dialog in a second view. The regular search still finds it.
-            Screen late = Settled();
-            late.Open(false);
-            late.TimeScale = 1f;
-            int frames = 0;
-            while (late.Rows && frames < 1000) { late.Update(); frames++; }
-            Assertions.True(frames * 0.02f <= ConsoleDialogWatch.SearchSeconds + 0.02f, "found after " + frames + " frames");
-
-            // What it is for: nothing searches every frame while nothing is shown.
-            Screen idle = Settled();
-            idle.Searches = 0;
-            for (int frame = 0; frame < 500; frame++) idle.Update();
-            Assertions.True(idle.Rows && idle.Searches >= 18 && idle.Searches <= 22, "ten seconds, " + idle.Searches + " searches");
-            idle.Now = 3f;
-            idle.Searches = 0;
-            idle.Update();
-            Assertions.Equal(1, idle.Searches, "a clock that starts again does not put the search off");
+                foreach (bool clockRuns in new[] { false, true })
+                {
+                    Screen screen = Settled();
+                    screen.Open(own);
+                    screen.ClockRuns = clockRuns;
+                    screen.Update();
+                    Assertions.False(screen.Rows, (own ? "the game's own view" : "a second view") + ", clock running " + clockRuns + ": gone at the next update");
+                }
 
             foreach (Action<Screen> replaced in new Action<Screen>[] { value => value.Gamepad = false, value => value.Model = new object(), value => value.Model = null })
             {
@@ -102,7 +86,7 @@ namespace KingmakerGunslinger.DomainTests
                 Screen screen = Settled();
                 Dialog dialog = null;
                 if (change.Contains("dialog")) dialog = screen.Open(change == "own dialog");
-                if (change.Contains("clock")) screen.TimeScale = 1f;
+                if (change.Contains("clock")) screen.ClockRuns = true;
                 if (change == "mouse") screen.Gamepad = false;
                 if (change == "another destination") screen.Model = new object();
                 if (change == "no destination") screen.Model = null;

@@ -535,8 +535,8 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\Teleportation\TeleportSpecialistSpellCachePolicy.cs"><Link>Spells\Teleportation\TeleportSpecialistSpellCachePolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\Teleportation\TeleportScrollReaderPolicy.cs"><Link>Spells\Teleportation\TeleportScrollReaderPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\Teleportation\TeleportHandlerReflection.cs"><Link>Spells\Teleportation\TeleportHandlerReflection.cs</Link></Compile>
-    <Compile Include="..\..\src\KingmakerGunslinger\Spells\Teleportation\ConsoleDialogWatch.cs"><Link>Spells\Teleportation\ConsoleDialogWatch.cs</Link></Compile>
-    <Compile Include="ConsoleDialogWatchTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Spells\Teleportation\ConsoleRowChoice.cs"><Link>Spells\Teleportation\ConsoleRowChoice.cs</Link></Compile>
+    <Compile Include="ConsoleRowChoiceTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\Teleportation\TeleportBeginPolicy.cs"><Link>Spells\Teleportation\TeleportBeginPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Firearms\MidgameFirearmCatalog.cs"><Link>Firearms\MidgameFirearmCatalog.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Acquisition\SkeletalSalesmanStockCatalog.cs"><Link>Acquisition\SkeletalSalesmanStockCatalog.cs</Link></Compile>
