@@ -157,12 +157,13 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         // changes back with the rider's own hold. Scripted scenes move the pair as before.
         private static void RiderHoldsMount(UnitState __instance, ref bool __result)
         {
-            if (!__result || !Installed || s_asking) return;
+            // The engine asks this for every creature, many times a frame, and usually no field is there.
+            if (!__result || !Installed || !BlackTentaclesRuntime.AnyField() || s_asking) return;
             s_asking = true;
             try
             {
                 var unit = __instance.Owner?.Unit;
-                if (unit != null && BlackTentaclesRuntime.AnyField() && Game.Instance.CurrentMode != GameModeType.Cutscene && RiderIsHeld(Owner(unit)))
+                if (unit != null && Game.Instance.CurrentMode != GameModeType.Cutscene && RiderIsHeld(Owner(unit)))
                     __result = false;
             }
             catch (Exception ex) { ReportOnce(ex); }

@@ -536,6 +536,8 @@
     <Compile Include="BodyguardBlueprintContractTests.cs" />
     <Compile Include="BodyguardPolicyTests.cs" />
     <Compile Include="BlackTentaclesTests.cs" />
+    <Compile Include="SetSelectionTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Development\SetSelection.cs"><Link>Development\SetSelection.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\BlackTentaclesRules.cs"><Link>Spells\BlackTentacles\BlackTentaclesRules.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\TentacleField.cs"><Link>Spells\BlackTentacles\TentacleField.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Spells\BlackTentacles\TentacleEncounter.cs"><Link>Spells\BlackTentacles\TentacleEncounter.cs</Link></Compile>

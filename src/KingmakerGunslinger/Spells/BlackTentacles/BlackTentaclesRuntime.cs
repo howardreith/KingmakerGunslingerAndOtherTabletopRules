@@ -25,6 +25,7 @@ using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.UnitLogic.Mechanics;
 using Kingmaker.Utility;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Development;
 using KingmakerGunslinger.Diagnostics;
 using KingmakerGunslinger.Summoning;
 using TurnBased.Controllers;
@@ -57,7 +58,13 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             new ConditionalWeakTable<AreaEffectEntityData, TentacleTerrainRefusals>();
         private static bool s_faultReported;
 
-        internal static BlackTentaclesBlueprintSet Blueprints { get; set; }
+        private static BlackTentaclesBlueprintSet s_blueprints;
+
+        internal static BlackTentaclesBlueprintSet Blueprints
+        {
+            get { return s_blueprints; }
+            set { s_blueprints = value; Fields.Forget(); BlackTentaclesControl.ForgetAbilities(); }
+        }
 
         internal static void VerifyContract()
         {
@@ -82,25 +89,27 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return TentacleAttempts.May(new EntityStore(unit.FreeformData), Game.Instance.TimeController.GameTime.Ticks, unit.IsInCombat);
         }
 
-        internal static AreaEffectEntityData[] ActiveAreas()
+        // The engine keeps every loaded area in one set: cast, restored, taken from a stash, ended and unloaded alike. An area never
+        // changes its blueprint, so the fields among them stay the same until that set itself changes.
+        private static readonly SetSelection<AreaEffectEntityData> Fields = new SetSelection<AreaEffectEntityData>(IsField);
+
+        private static HashSet<AreaEffectEntityData> LoadedAreas()
         {
-            if (Blueprints == null || Game.Instance == null || Game.Instance.State == null) return Array.Empty<AreaEffectEntityData>();
-            return Game.Instance.State.AreaEffects.All.Where(IsField).ToArray();
+            return Blueprints == null || Game.Instance == null || Game.Instance.State == null ? null : Game.Instance.State.AreaEffects.All;
         }
 
-        /// <summary>Whether the area has any field at all. Asked often, so it stops at the first and builds no list.</summary>
-        internal static bool AnyField()
-        {
-            if (Blueprints == null || Game.Instance == null || Game.Instance.State == null) return false;
-            foreach (AreaEffectEntityData area in Game.Instance.State.AreaEffects.All) if (IsField(area)) return true;
-            return false;
-        }
+        /// <summary>Every loaded field, in the engine's order. The array is shared: read it, never write to it.</summary>
+        internal static AreaEffectEntityData[] ActiveAreas() { return Fields.Of(LoadedAreas()); }
+
+        /// <summary>Whether the area has any field at all. Asked on every step of every creature.</summary>
+        internal static bool AnyField() { return Fields.Any(LoadedAreas()); }
 
         /// <summary>The restraint on this creature and the field that owns it, or null.</summary>
         internal static Buff HoldOn(UnitEntityData unit, out AreaEffectEntityData area)
         {
             area = null;
-            if (unit == null || Blueprints == null || unit.Descriptor == null) return null;
+            // Only a field that is still loaded can hold anyone, so without one there is no buff to look for.
+            if (unit == null || Blueprints == null || unit.Descriptor == null || !AnyField()) return null;
             foreach (Buff buff in unit.Buffs.Enumerable)
             {
                 if (!ReferenceEquals(buff.Blueprint, Blueprints.Held) || string.IsNullOrEmpty(buff.SourceAreaEffectId)) continue;
@@ -118,7 +127,12 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal static void BeforeTimeAdvances()
         {
             AreaEffectEntityData[] areas = ActiveAreas();
-            if (areas.Any(area => FieldOf(area).Withheld)) Run(areas, false);
+            foreach (AreaEffectEntityData area in areas)
+            {
+                if (!FieldOf(area).Withheld) continue;
+                Run(areas, false);
+                return;
+            }
         }
 
         private static void Run(AreaEffectEntityData[] areas, bool ordinary)

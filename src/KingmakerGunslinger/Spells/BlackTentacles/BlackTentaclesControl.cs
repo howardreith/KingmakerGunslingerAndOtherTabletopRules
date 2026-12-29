@@ -223,20 +223,41 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
         internal static bool LeavesOneHand(UnitEntityData unit) { return BlackTentaclesRuntime.Blueprints != null && Held(unit); }
 
-        private static bool Loads(BlueprintAbility ability)
+        // What an ability does with the hands follows from its components. Kept until another mod gives the blueprint a new component
+        // array, or this spell is published anew. Who is held, and what is in the hands, is never kept.
+        private sealed class HandUse
         {
-            return ability.ComponentsArray != null && ability.ComponentsArray.Any(component => Loading.Any(type => type.IsInstanceOfType(component)));
+            internal BlueprintComponent[] Components;
+            internal bool Loads, Strikes;
+        }
+
+        private static readonly Dictionary<BlueprintAbility, HandUse> HandUses = new Dictionary<BlueprintAbility, HandUse>();
+
+        internal static void ForgetAbilities() { HandUses.Clear(); }
+
+        private static HandUse UseOf(BlueprintAbility ability)
+        {
+            BlueprintComponent[] components = ability.ComponentsArray;
+            HandUse use;
+            if (HandUses.TryGetValue(ability, out use) && ReferenceEquals(use.Components, components)) return use;
+            use = new HandUse { Components = components };
+            if (components != null)
+            {
+                use.Loads = components.Any(component => Loading.Any(type => type.IsInstanceOfType(component)));
+                use.Strikes = !use.Loads && components.Any(component => Strikes(component, 0));
+            }
+            HandUses[ability] = use;
+            return use;
         }
 
         /// <summary>Why a held creature can't use this ability for want of a second hand, or null.</summary>
         internal static string HandsReason(AbilityData ability)
         {
-            return !NeedsFreeHands(ability) ? null : Loads(ability.Blueprint) ? LoadingReason : WeaponReason;
+            return !NeedsFreeHands(ability) ? null : UseOf(ability.Blueprint).Loads ? LoadingReason : WeaponReason;
         }
         private static readonly string[] WeaponActions = {
             typeof(ContextActionMeleeAttack).FullName, "CallOfTheWild.NewMechanics.ContextActionAttack", "CallOfTheWild.NewMechanics.ContextActionForceAttack"
         };
-        private static readonly Dictionary<BlueprintAbility, bool> StrikesWithWeapon = new Dictionary<BlueprintAbility, bool>();
 
         private static bool Strikes(object part, int depth)
         {
@@ -252,13 +273,11 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         /// <summary>An ability for which a held creature has no second hand: a strike with a two-handed weapon, or loading a gun.</summary>
         internal static bool NeedsFreeHands(AbilityData ability)
         {
-            if (ability == null || ability.Caster == null) return false;
-            BlueprintAbility blueprint = ability.Blueprint;
-            bool strikes;
-            if (Loads(blueprint)) return LeavesOneHand(ability.Caster.Unit);
-            if (!StrikesWithWeapon.TryGetValue(blueprint, out strikes))
-                StrikesWithWeapon[blueprint] = strikes = blueprint.ComponentsArray != null && blueprint.ComponentsArray.Any(component => Strikes(component, 0));
-            if (!strikes) return false;
+            // Both answers need a creature that is held now, and so a field.
+            if (ability == null || ability.Caster == null || !BlackTentaclesRuntime.AnyField()) return false;
+            HandUse use = UseOf(ability.Blueprint);
+            if (use.Loads) return LeavesOneHand(ability.Caster.Unit);
+            if (!use.Strikes) return false;
             UnitEntityData unit = ability.Caster.Unit;
             return unit != null && unit.Body.HandsAreEnabled && unit.Body.PrimaryHand != null && NeedsBothHands(unit.Body.PrimaryHand) && Held(unit);
         }
