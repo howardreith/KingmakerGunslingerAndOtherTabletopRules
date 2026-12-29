@@ -265,8 +265,8 @@ namespace KingmakerGunslinger.Summoning
     /// the unit's spawned effects), so an attach-time pass cannot see it
     /// (round 13). This prefix on the controller's Update leaves at once
     /// while the controller holds no looping animation, which is the case for
-    /// nearly every creature. Otherwise it looks up, once per controller,
-    /// whether its view is a registered variant with a rim colour, and
+    /// nearly every creature. Otherwise it looks up, once per controller
+    /// and creature, whether its view is a registered variant with a rim colour, and
     /// recolours every new looping animation in the controller's rim list
     /// before the controller evaluates it. Transient animations (hit flashes)
     /// keep the game's colour. Only animations this controller holds now are
@@ -280,6 +280,8 @@ namespace KingmakerGunslinger.Summoning
         {
             internal Color? Rim;
             internal bool Resolved;
+            // For whom the above was resolved, held weakly.
+            internal WeakReference View, Owner;
             // Only for a registered variant with a rim colour.
             internal RimAnimationShares<RimLightingAnimationSettings> Shares;
         }
@@ -336,6 +338,14 @@ namespace KingmakerGunslinger.Summoning
                 ";recoloured=" + (state.Shares == null ? 0 : state.Shares.Arrived);
         }
 
+        // The view may be given to another creature, and the controller moved under another view.
+        private static bool StillFor(StandardMaterialController controller, State state)
+        {
+            var view = state.View.Target as UnitEntityView;
+            return view != null && view.EntityData != null && ReferenceEquals(state.Owner.Target, view.EntityData) &&
+                controller.transform.IsChildOf(view.transform);
+        }
+
         private static void Prefix(StandardMaterialController __instance)
         {
             try
@@ -356,14 +366,20 @@ namespace KingmakerGunslinger.Summoning
                     state = new State();
                     States.Add(__instance, state);
                 }
-                if (!state.Resolved)
+                if (!state.Resolved || !StillFor(__instance, state))
                 {
+                    // Another creature's colour, or its lack of one, says nothing about this one.
+                    state.Resolved = false;
+                    state.Rim = null;
+                    state.Shares = null;
                     UnitEntityView view = __instance.GetComponentInParent<UnitEntityView>();
                     if (view == null || view.EntityData == null ||
                         view.EntityData.Blueprint == null) return;
                     state.Rim = ExpandedSummoningVisualVariantPatch.RimFor(view);
                     if (state.Rim.HasValue)
                         state.Shares = new RimAnimationShares<RimLightingAnimationSettings>();
+                    state.View = new WeakReference(view);
+                    state.Owner = new WeakReference(view.EntityData);
                     state.Resolved = true;
                 }
                 if (!state.Rim.HasValue) return;
