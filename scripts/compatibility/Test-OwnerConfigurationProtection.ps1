@@ -3,12 +3,19 @@
    in a temporary game folder and a temporary registry key of its own. Only the
    build checks, the deployment and the game itself are fixtures. Never touches
    the installed game, its settings key or its backups, and starts nothing. #>
-[CmdletBinding()]
-# Fails on purpose once everything is set up; for Test-OwnerConfigurationFixtureCleanup.ps1.
-param([switch]$InjectFailure)
+# The one argument, -InjectFailure, fails on purpose once everything is set up; for
+# Test-OwnerConfigurationFixtureCleanup.ps1. It is read from $args and not declared: a declared
+# parameter would be written into the caller when the caller's scope is kept (Invoke-Command -NoNewScope).
+if ($MyInvocation.InvocationName -ceq '.') { throw 'Run this test, do not dot-source it.' }
+if ($args.Count -gt 1 -or ($args.Count -eq 1 -and ($args[0] -isnot [string] -or $args[0] -cne '-InjectFailure'))) {
+    throw 'This test accepts -InjectFailure and nothing else.'
+}
+# Everything below, the process check above all, lives in this scope and ends with it, however the
+# test was started. So: no script-wide or global names here, and nothing dot-sourced.
+& {
+param([bool]$InjectFailure)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-if ($MyInvocation.InvocationName -ceq '.') { throw 'Run this test, do not dot-source it: its process check must stay in its own scope.' }
 $id = [Guid]::NewGuid().ToString('N').Substring(0, 12)
 $boundary = [IO.Path]::GetFullPath((Join-Path ([IO.Path]::GetTempPath()) "kmg-own-$id"))
 $keyPath = "Software\KmgOwnerFixture-$id"
@@ -19,15 +26,15 @@ $state = Join-Path $boundary 'state'
 $evidence = Join-Path $boundary 'evidence'
 $backups = Join-Path $boundary 'backups'
 $paramsPath = Join-Path $install 'Kingmaker_Data\Managed\UnityModManager\Params.xml'
-$script:passes = 0
-$global:KmgOwnHeld = $null
+$count = @{ passes = 0 }
+# Shared with the stand-in for the game, which is called from here.
+$kmgOwn = @{ Trace = 0; Mode = $null; Staged = $null; Held = $null }
 function Assert-True([bool]$Condition, [string]$Label) {
     if (-not $Condition) { throw "Owner configuration predicate failed: $Label" }
-    $script:passes++
+    $count.passes++
 }
 # The repository's process-observation seam: a game another session has open on
-# this machine must neither be seen nor touched here. It belongs to this script's
-# scope: everything called from here sees it, and it ends with this script.
+# this machine must neither be seen nor touched here. Everything called from here sees it.
 function Get-Process {
     [CmdletBinding()]param([string]$Name, [int]$Id)
     if ($Name -ceq 'Kingmaker') { return }
@@ -62,18 +69,18 @@ function Reset-Case {
     Use-Key { param($key)
         $key.SetValue('ScreenResolution', 8, 'DWord'); $key.SetValue('Height', 1080, 'DWord')
         $key.SetValue('session_count', [byte[]]@(49, 50, 0), 'Binary') }
-    $global:KmgOwnTrace = 0; $global:KmgOwnMode = $null; $global:KmgOwnStaged = $null
+    $kmgOwn.Trace = 0; $kmgOwn.Mode = $null; $kmgOwn.Staged = $null
 }
 # One call of the actual runner. The output is what a caller would take as the verdict.
 function Invoke-Case([string[]]$Scenario, [string]$Mode, [string]$StateRoot = $state) {
-    $global:KmgOwnMode = $Mode
+    $kmgOwn.Mode = $Mode
     $result = $null; $message = $null
     try {
         $result = @(& (Join-Path $scripts 'compatibility\Invoke-KingmakerCompatibilityProfile.ps1') -ProfileId gunslinger-only `
             -Scenario $Scenario -ReuseInstalledArtifact -PackagePath $package -StateRoot $StateRoot -Confirm:$false 6>$null) |
             Where-Object { $_ -is [psobject] -and $_.PSObject.Properties['restorationVerified'] -and $_.PSObject.Properties['runtimeResults'] }
     } catch { $message = $_.Exception.Message }
-    finally { if ($global:KmgOwnHeld) { $global:KmgOwnHeld.Dispose(); $global:KmgOwnHeld = $null } }
+    finally { if ($kmgOwn.Held) { $kmgOwn.Held.Dispose(); $kmgOwn.Held = $null } }
     return [pscustomobject]@{ receipt = $result; error = $message }
 }
 function Test-ParamsBack { return [Convert]::ToBase64String([IO.File]::ReadAllBytes($paramsPath)) -ceq [Convert]::ToBase64String($intakeParams) }
@@ -115,31 +122,33 @@ function Read-KmgBuildLocalManifest($PackagePath, $RepositoryRoot) { [pscustomob
     # What a game start does to the owner's configuration, and then one fault.
     Write-Fixture 'Invoke-KingmakerRuntimeTest.ps1' (@'
 [CmdletBinding()] param($Scenario,[Parameter(ValueFromRemainingArguments=$true)]$Rest)
-$global:KmgOwnTrace++
+$kmgOwn.Trace++
 $settingsFile = '@install@\Mods\KingmakerGunslinger\FeatureModules.json'
-if (Test-Path -LiteralPath $settingsFile) { $global:KmgOwnStaged = [IO.File]::ReadAllText($settingsFile) | ConvertFrom-Json }
+if (Test-Path -LiteralPath $settingsFile) { $kmgOwn.Staged = [IO.File]::ReadAllText($settingsFile) | ConvertFrom-Json }
 [IO.File]::WriteAllText('@params@', '<Param><LastUpdateCheck>2026-12-29T10:00:00</LastUpdateCheck><ModParams><Mod Id="KingmakerGunslinger" Enabled="true" /></ModParams></Param>')
 $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('@key@', $true)
 $key.SetValue('ScreenResolution', 0, 'DWord'); $key.SetValue('Height', 1200, 'DWord'); $key.SetValue('session_count', [byte[]]@(49, 51, 0), 'Binary')
 $key.SetValue('written_by_game', 'new', 'String')
-if ($global:KmgOwnMode -ceq 'settings-fault') { $key.CreateSubKey('unexpected').Dispose() }
+if ($kmgOwn.Mode -ceq 'settings-fault') { $key.CreateSubKey('unexpected').Dispose() }
 $key.Dispose()
-if ($global:KmgOwnMode -ceq 'params-fault') { $global:KmgOwnHeld = [IO.File]::Open('@params@', 'Open', 'Read', 'None') }
-if ($global:KmgOwnMode -ceq 'mods-fault') {
+if ($kmgOwn.Mode -ceq 'params-fault') { $kmgOwn.Held = [IO.File]::Open('@params@', 'Open', 'Read', 'None') }
+if ($kmgOwn.Mode -ceq 'mods-fault') {
     Get-ChildItem -LiteralPath '@install@' -Directory -Filter 'Mods.kmg-compat-*.original' | ForEach-Object { 'damaged' | Set-Content (Join-Path $_.FullName 'SomeOtherMod\kept.txt') }
 }
-if ($global:KmgOwnMode -ceq 'game-fault') { throw 'Injected game failure.' }
+if ($kmgOwn.Mode -ceq 'game-fault') { throw 'Injected game failure.' }
 $directory = Join-Path '@evidence@' ([Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $directory | Out-Null
 @{ scenario = $Scenario; status = 'PASS'; runId = 'fixture-run' } | ConvertTo-Json | Set-Content (Join-Path $directory 'runtime-result.json')
 '@).Replace('@install@', $install).Replace('@params@', $paramsPath).Replace('@key@', $keyPath).Replace('@evidence@', $evidence)
 
-    . (Join-Path $scripts 'compatibility\OwnerConfiguration.Common.ps1')
+    # Asks the shared scripts something in a script scope of its own.
+    Write-Fixture 'Query.ps1' "param([string]`$Name, [object[]]`$Values)`n. (Join-Path `$PSScriptRoot 'compatibility\OwnerConfiguration.Common.ps1')`n& `$Name @Values"
+    $query = Join-Path $scripts 'Query.ps1'
     $runnerText = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Invoke-KingmakerCompatibilityProfile.ps1'))
     $protectedNames = @('disposable-bodyguard-feats', 'disposable-bodyguard-feats-disabled', 'disposable-brown-fur-player-intent',
         'disposable-brown-fur-share-targeting', 'disposable-elemental-nereid')
     foreach ($name in $protectedNames) {
-        Assert-True ((Test-KmgOwnerConfigurationProtected @('mod-load-smoke', $name)) -and $runnerText.Contains("        '$name',")) "$name is selectable and protected, also in a mixed run"
+        Assert-True ((& $query Test-KmgOwnerConfigurationProtected @(, @('mod-load-smoke', $name))) -and $runnerText.Contains("        '$name',")) "$name is selectable and protected, also in a mixed run"
     }
 
     if ($InjectFailure) { Reset-Case; throw 'Injected fixture failure.' }
@@ -148,13 +157,13 @@ New-Item -ItemType Directory -Path $directory | Out-Null
     foreach ($name in $protectedNames) {
         Reset-Case; $settings = Get-SettingsText; $mods = Get-ModsText
         $case = Invoke-Case $name 'pass'
-        Assert-True ($null -eq $case.error -and @($case.receipt).Count -eq 1 -and $global:KmgOwnTrace -eq 1) "$name passes once ($($case.error))"
+        Assert-True ($null -eq $case.error -and @($case.receipt).Count -eq 1 -and $kmgOwn.Trace -eq 1) "$name passes once ($($case.error))"
         $owner = $case.receipt.ownerConfiguration
         Assert-True ($owner.verified -and $owner.settings.disposition -ceq 'restored' -and $owner.umm.disposition -ceq 'restored') "$name reports both parts restored"
         Assert-True ((Test-ParamsBack) -and (Get-SettingsText) -ceq $settings -and (Get-ModsText) -ceq $mods -and (Test-LockFree)) "$name leaves the owner's configuration exactly as it was"
         if ($name -ceq 'disposable-bodyguard-feats-disabled') {
-            $on = @($global:KmgOwnStaged.PSObject.Properties | Where-Object { $_.Value -is [bool] -and $_.Value }).Count
-            Assert-True (-not $global:KmgOwnStaged.'bodyguard-feats' -and $on -eq 13 -and -not (Test-Path (Join-Path $install 'Mods\KingmakerGunslinger\FeatureModules.json'))) 'the disabled control starts with only that module off'
+            $on = @($kmgOwn.Staged.PSObject.Properties | Where-Object { $_.Value -is [bool] -and $_.Value }).Count
+            Assert-True (-not $kmgOwn.Staged.'bodyguard-feats' -and $on -eq 13 -and -not (Test-Path (Join-Path $install 'Mods\KingmakerGunslinger\FeatureModules.json'))) 'the disabled control starts with only that module off'
         }
     }
     $recorded = Get-Content -Raw -LiteralPath $owner.settings.intakePath | ConvertFrom-Json
@@ -171,10 +180,10 @@ New-Item -ItemType Directory -Path $directory | Out-Null
     $case = Invoke-Case 'disposable-brown-fur-player-intent' 'params-fault'
     Assert-True ($null -eq $case.receipt -and $case.error -like '*UMM Params.xml*Restore-UmmParams.ps1*') 'an unrestored Params.xml gives no successful verdict'
     Assert-True ((Get-SettingsText) -ceq $settings -and (Get-ModsText) -ceq $mods -and (Test-LockFree)) 'the settings and the Mods tree still come back'
-    $pending = @(Get-KmgPendingUmmParamsReceipts $backups)
-    Assert-True ($pending.Count -eq 1 -and (Get-KmgUmmFileSha256 $pending[0].backupPath) -ceq (Get-KmgUmmBytesSha256 $intakeParams)) 'the exact copy and its pending receipt are kept'
+    $pending = @(& $query Get-KmgPendingUmmParamsReceipts @($backups))
+    Assert-True ($pending.Count -eq 1 -and [Convert]::ToBase64String([IO.File]::ReadAllBytes($pending[0].backupPath)) -ceq [Convert]::ToBase64String($intakeParams)) 'the exact copy and its pending receipt are kept'
     $case = Invoke-Case 'disposable-brown-fur-player-intent' 'pass'
-    Assert-True ($case.error -like '*still pending restoration*' -and $global:KmgOwnTrace -eq 1 -and (Get-ModsText) -ceq $mods -and (Test-LockFree)) 'the next run is refused before staging'
+    Assert-True ($case.error -like '*still pending restoration*' -and $kmgOwn.Trace -eq 1 -and (Get-ModsText) -ceq $mods -and (Test-LockFree)) 'the next run is refused before staging'
 
     # The game settings cannot be put back.
     Reset-Case; $mods = Get-ModsText
@@ -192,18 +201,18 @@ New-Item -ItemType Directory -Path $directory | Out-Null
     Reset-Case; $mods = Get-ModsText
     [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree($keyPath)
     $case = Invoke-Case 'disposable-bodyguard-feats' 'pass'
-    Assert-True ($case.error -like '*game-settings key is missing*' -and $global:KmgOwnTrace -eq 0 -and (Get-ModsText) -ceq $mods -and (Test-ParamsBack) -and (Test-LockFree)) 'a missing settings intake refuses before staging'
+    Assert-True ($case.error -like '*game-settings key is missing*' -and $kmgOwn.Trace -eq 0 -and (Get-ModsText) -ceq $mods -and (Test-ParamsBack) -and (Test-LockFree)) 'a missing settings intake refuses before staging'
     Reset-Case; Remove-Item -LiteralPath (Join-Path $install 'Kingmaker.exe'); $settings = Get-SettingsText; $mods = Get-ModsText
     $case = Invoke-Case 'disposable-bodyguard-feats' 'pass'
-    Assert-True ($case.error -like '*install identity file is missing*' -and $global:KmgOwnTrace -eq 0 -and (Get-ModsText) -ceq $mods) 'a profile that cannot be entered starts nothing'
-    Assert-True (@(Get-KmgPendingUmmParamsReceipts $backups).Count -eq 0 -and (Test-ParamsBack) -and (Get-SettingsText) -ceq $settings -and (Test-LockFree)) 'and leaves no pending receipt'
+    Assert-True ($case.error -like '*install identity file is missing*' -and $kmgOwn.Trace -eq 0 -and (Get-ModsText) -ceq $mods) 'a profile that cannot be entered starts nothing'
+    Assert-True (@(& $query Get-KmgPendingUmmParamsReceipts @($backups)).Count -eq 0 -and (Test-ParamsBack) -and (Get-SettingsText) -ceq $settings -and (Test-LockFree)) 'and leaves no pending receipt'
 
     # A name in another letter case would miss the exact rules: refused, alone and in a mixed run.
     foreach ($names in @(@('Disposable-Bodyguard-Feats'), @('disposable-bodyguard-feats-Disabled'), @('DISPOSABLE-ELEMENTAL-NEREID'),
         @('mod-load-smoke', 'disposable-elemental-Nereid'), @('Mod-Load-Smoke'))) {
         Reset-Case; $settings = Get-SettingsText; $mods = Get-ModsText
         $case = Invoke-Case $names 'pass'
-        Assert-True ($case.error -like '*exact, also in letter case*' -and $null -eq $case.receipt -and $global:KmgOwnTrace -eq 0) "$($names -join '+') is refused"
+        Assert-True ($case.error -like '*exact, also in letter case*' -and $null -eq $case.receipt -and $kmgOwn.Trace -eq 0) "$($names -join '+') is refused"
         Assert-True ((Test-ParamsBack) -and (Get-SettingsText) -ceq $settings -and (Get-ModsText) -ceq $mods -and (Test-LockFree) -and
             -not (Test-Path -LiteralPath $backups)) "$($names -join '+') changes nothing"
     }
@@ -213,21 +222,21 @@ New-Item -ItemType Directory -Path $directory | Out-Null
     $lock = Join-Path $state 'compatibility.lock'; $foreign = Join-Path $boundary 'foreign-state'
     [IO.File]::WriteAllText($lock, 'another-owner')
     $case = Invoke-Case 'disposable-bodyguard-feats' 'pass' $foreign
-    Assert-True ($case.error -like '*state root must be exact*' -and $null -eq $case.receipt -and $global:KmgOwnTrace -eq 0) 'another coordination root is refused'
+    Assert-True ($case.error -like '*state root must be exact*' -and $null -eq $case.receipt -and $kmgOwn.Trace -eq 0) 'another coordination root is refused'
     Assert-True ([IO.File]::ReadAllText($lock) -ceq 'another-owner' -and @(Get-ChildItem -LiteralPath $state).Count -eq 1 -and -not (Test-Path -LiteralPath $foreign) -and
         -not (Test-Path -LiteralPath $backups) -and (Test-ParamsBack) -and (Get-SettingsText) -ceq $settings -and (Get-ModsText) -ceq $mods) 'and nothing is written, the other owner''s lock included'
     $case = Invoke-Case 'disposable-bodyguard-feats' 'pass'
-    Assert-True ($case.error -like '*lock already exists*' -and $global:KmgOwnTrace -eq 0 -and [IO.File]::ReadAllText($lock) -ceq 'another-owner' -and
+    Assert-True ($case.error -like '*lock already exists*' -and $kmgOwn.Trace -eq 0 -and [IO.File]::ReadAllText($lock) -ceq 'another-owner' -and
         -not (Test-Path -LiteralPath $backups) -and (Get-ModsText) -ceq $mods) 'the held installation is refused in the right root too'
 
     # Selections from before this protection keep their own behaviour.
     Reset-Case
     $case = Invoke-Case 'mod-load-smoke' 'pass'
     Assert-True ($null -eq $case.error -and $null -eq $case.receipt.ownerConfiguration -and -not (Test-Path -LiteralPath $backups)) 'an existing selection still runs without it'
-    Write-Host "Owner configuration protection tests PASS=$script:passes; no installed file, live setting or game touched."
+    Write-Host "Owner configuration protection tests PASS=$($count.passes); no installed file, live setting or game touched."
 } finally {
-    if ($global:KmgOwnHeld) { $global:KmgOwnHeld.Dispose() }
+    if ($kmgOwn.Held) { $kmgOwn.Held.Dispose() }
     [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree($keyPath, $false)
-    Remove-Variable -Scope Global -Name KmgOwnTrace, KmgOwnMode, KmgOwnHeld, KmgOwnStaged -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $boundary) { Remove-Item -LiteralPath $boundary -Recurse -Force }
 }
+} ($args.Count -eq 1)

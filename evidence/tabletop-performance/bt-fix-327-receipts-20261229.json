@@ -639,8 +639,61 @@
     "kind": "measured by the controller"
    }
   ],
-  "totalSeconds": 1905,
-  "totalNote": "about 105 s over the limit of 1,800 s. Each later required gate adds 3 to 9 s; the controller's receipts have them. Waiting, reading records and the Codex reviews are not counted.",
+  "interimSubtotalSeconds": 1905,
+  "interimSubtotalNote": "Interim only: up to the required gate at f995c73bd, all measured, about 105 s over the limit of 1,800 s.",
+  "afterTheInterimSubtotal": [
+   {
+    "what": "required gate at f0c9967c1",
+    "seconds": 5.0,
+    "kind": "measured by the controller"
+   },
+   {
+    "what": "script tests for R3-F1 (66d36ee08), runs before and on the base included",
+    "seconds": 100,
+    "kind": "estimated"
+   },
+   {
+    "what": "required gates at 66d36ee08 and debc65f1e",
+    "seconds": 27.5,
+    "kind": "measured by the controller"
+   },
+   {
+    "what": "script tests for the corrections after rounds 4 and 5 (40e3715ee, 506538f2a)",
+    "seconds": 150,
+    "kind": "estimated"
+   },
+   {
+    "what": "required gates at 40e3715ee and 506538f2a",
+    "seconds": 11.3,
+    "kind": "measured by the controller"
+   },
+   {
+    "what": "script tests for the correction after round 6, stopped at their time limit; another session used the whole processor",
+    "seconds": 171,
+    "kind": "measured"
+   },
+   {
+    "what": "the same tests again, complete (3f65e5889); another session used the whole processor",
+    "seconds": 221,
+    "kind": "measured"
+   },
+   {
+    "what": "required gate at 3f65e5889",
+    "seconds": 11.2,
+    "kind": "measured by the controller"
+   }
+  ],
+  "totalBeforeReview4": {
+   "seconds": 2602,
+   "measuredSeconds": 2351.6,
+   "estimatedSeconds": 250,
+   "note": "about 800 s over the limit. Waiting, reading records and the Codex reviews are not counted."
+  },
+  "codexReviewSeconds": {
+   "note": "not validation; from the request to the verdict, by the controller's files",
+   "round1": 741, "round2": 437, "round3": 344, "round4": 528, "round5": 430, "round6": 364, "round7": 788
+  },
+  "review4Allowance": "see docs/TABLETOP-PERFORMANCE-HANDOFF.md, After the fourth review: 600 s of offline validation, approved by the owner",
   "completeSuite": "last run at a3a48a4cf in the round before, 127 s; not part of this ledger and not a result of the present head"
  }
 }

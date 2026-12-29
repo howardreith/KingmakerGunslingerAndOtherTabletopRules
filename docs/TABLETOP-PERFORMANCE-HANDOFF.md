@@ -9,9 +9,10 @@ The mod's hooks take 43 to 44% less time in the measured scene. **The frame rate
 frame. The managed heap of the whole game grew by less between samples, but that figure cannot say how much was allocated, by whom, or why.
 Pauses of about 0.2 s remain in both builds, and no cause is claimed for a difference in their number.
 
-Three reviews of PR #329 found open points in the code, the checks and this record. They are corrected on the branch; the "Corrections" sections list them.
+Four reviews of PR #329 found open points in the code, the checks and this record. The "Corrections" sections list what was corrected. Two risks in the scripts for
+the installed game are open, see "After the fourth review".
 Results are kept with the build they were measured on. **`bt-fix-327` contains the mod exactly as it is on this branch, and passed five runs in the game.** The third
-review found nothing to change in the mod, so only the test harness has changed since. No timing belongs to this build. Owner acceptance is open.
+review found nothing to change in the mod, so only the test harness and scripts have changed since. No timing belongs to this build. Owner acceptance is open.
 
 ## Packages
 
@@ -206,11 +207,51 @@ Its fourth look (candidate `debc65f1e`) found four faults in that correction, al
 | Point | Correction |
 | --- | --- |
 | A run named in another letter case was accepted and started without the protection | names are exact, also in letter case; anything else is refused before the script does anything. That holds for every run of this script |
-| The new test left its stand-in for `Get-Process` behind, so later checks in the same window would not have seen a running game | the stand-in now belongs to the test's own scope and ends with it; nothing global is replaced. Two earlier corrections were not enough: putting the caller's command back could make a caller's temporary stand-in permanent (fifth look), and a process of its own could be bypassed with a stray argument (sixth look). `Test-OwnerConfigurationFixtureCleanup.ps1` checks a normal end, a failure, dot-sourcing and stray arguments, with the original command and with other stand-ins of the caller |
+| The new test left its stand-in for `Get-Process` behind, so later checks in the same window would not have seen a running game | **not closed by the corrections of these rounds.** Putting the caller's command back could make a caller's temporary stand-in permanent (fifth look), a process of its own could be bypassed with a stray argument (sixth look), and a stand-in in the script's own scope stays when the caller's scope is kept (seventh look). See "After the fourth review" |
 | With another `-StateRoot` the copies were made before the shared lock was looked at | the script refuses another root at its start |
 | This document recommended `bt-fix-327` at `d11cb3c0e` for the open runs; the script there has no protection | see "Resume here": these runs wait |
 
 One optional point, corrected in `796a56d7e`: the long walk reads buffs and scene in the first and the last measured sample, not when the walk around them is over.
+
+## After the fourth review
+
+The owner approved one correction of the last open Codex point, up to 600 s of offline checks on an idle DATA, and one more Codex review. Mission: `docs/missions/TABLETOP-PERFORMANCE-REVIEW-4-MISSION.md`.
+
+**The correction.** `Invoke-Command -NoNewScope` runs a script in the scope of its caller. `Test-OwnerConfigurationProtection.ps1` then left its stand-in for `Get-Process` there, and later checks in
+that scope did not see a running game. The whole test now runs in a child scope that it opens itself. It has no script-wide or global names, dot-sources nothing, and declares no parameter,
+because a declared one is written into the caller too. The scripts that protect the installed game are unchanged.
+
+**Results on DATA**, 2026-12-29 at 13:57 local time, Windows PowerShell 5.1, no game running. The processor was between 8 and 40% busy; one suite of another session was still running.
+
+- `Test-OwnerConfigurationProtection.ps1` passes its 49 checks.
+- `Test-OwnerConfigurationFixtureCleanup.ps1` passes 49 checks, 18 more than before. New: a caller that keeps its scope runs the script's own block twice, normally and with the injected failure,
+  once with the original command and once with a stand-in of its own over a global one. Before that scope ends, the test confirms how the script ended, that the caller's process check is the same,
+  that the real guard refuses the controlled game where the original command is used, and that variables, preferences, functions, folder, temporary folders and registry keys are as before. The one
+  exception are functions that PowerShell loads itself from its modules.
+- On the previous code (`3f65e5889`) the same test fails at "the caller still resolves its own process check", after an ordinary end. The injected failure
+  cannot be asked for there in this form: the declared switch refuses the argument. In a temporary copy where only that parameter's declaration was changed to accept it, and the failure ran first,
+  the test fails at the same check after the failure.
+
+| Offline check in this pass | Seconds | |
+| --- | --- | --- |
+| trial of PowerShell's scope rules on small scripts | 5 | estimated |
+| protection test | 9.3 | measured |
+| clean-up test, stopped twice at a check of its own that was too strict (it counted a function PowerShell had loaded) | 8.5 + 7.8 | measured |
+| clean-up test, complete | 42.3 | measured |
+| clean-up test on the previous code: as it is, twice, then with the failure first, refused and in the changed copy | 8.0 + 8.0 + 1.9 + 4.5 | measured |
+
+Together 95 s of the 600 s approved, before the required gate. That gate (`focused`, filter `loader-compat`) comes after this text is committed: its result, the tested commit and the verdict of the
+one Codex review are in the text of PR #329. The gate compiles the mod and the harness and runs the harness tests; it does not run the two script tests above. With these checks the total is about 2697 s.
+
+**Two open risks in the scripts for the installed game**, found by the fourth review and not corrected. Do not use this way for another run, and do not merge these scripts, before they are:
+
+- *A change in between could be lost.* `Enter-KmgOwnerConfigurationProtection` copies the settings under a lease and gives it back before the profile takes its own lock. A change by someone else in
+  that gap is not noticed, and the restoration, also after a failed entry, would write the older values over it. Needed: hold ownership throughout, or compare again under the profile's lock before
+  anything is staged, and leave newer values alone.
+- *A failed restoration of the game's settings could become the next starting point.* If `Params.xml` and the mods come back but both attempts on the registry fail, the run gives no result, but no record
+  blocks the next one, which would copy the wrong values as its intake. Needed: a lasting record that refuses a new protected run until the settings are verified.
+
+The protected list has the two Bodyguard runs, the two Brown-Fur runs and Nereid. Both Ifrit runs, Sylph and Acadamae are outside it, also with a new package.
 
 ## Cases
 
@@ -265,7 +306,7 @@ same mod as the present head.
   on the same source, ran 3,604 tests without a failure. No package was built and no game was started in it.
 - After the third review only the harness tests ran: 15 at `508f3c37e`, 16 at `796a56d7e` (3,611 registered). All pass, and each new test fails when its correction is taken
   out. The complete suite has not run on these two commits; the mod is the same as in the complete run above.
-- After the third Codex review, scripts only: `Test-OwnerConfigurationProtection.ps1` passes 49 checks and its clean-up test 31. It runs the real script in a temporary folder with a registry key of its own; the
+- After the third Codex review, scripts only: `Test-OwnerConfigurationProtection.ps1` passed 49 checks and its clean-up test 31 at `3f65e5889`. It runs the real script in a temporary folder with a registry key of its own; the
   build checks, the deployment and the game are stand-ins. Covered: a normal end for all five runs, a failed run, `Params.xml`, settings or mods that cannot be put back, and refusals before
   staging. Each deliberate break of a rule is noticed. The module settings test passes again (8,260 checks), as do 142 domain tests of files that read this script, and
   `Test-UmmParamsProtection.ps1` (85). No run in the installed game has used the protection yet.
@@ -325,7 +366,7 @@ The 95 saves, all mods and the other 62 settings are equal.
 
 On 2026-12-29 at 16:23 UTC both were found as before, without anything done by this work: the resolution reads 1920 x 1080, and `Params.xml` has all its entries again and differs from the
 earlier copy only in the time of the last update check. A Mounted Combat run of another session in the installed game came in between (reported by that session: the mod manager added the missing
-entries at its start). What set the resolution back was not examined.
+entries at its start). This one look does not show who put them back, nor how they are later.
 
 The pair of the last row: Tabletop DLL `175d8a72ab4d06de…`, Mounted Combat 0.3.6 DLL `bbf72e7097b6da15…` (MVID `43003765-1454-41ad-b25b-5bcdef6d2ec3`). In that scene
 the mount was held, not the rider, so it does not show that a held rider keeps a free mount in place.
@@ -382,9 +423,16 @@ Focus Plus 1.1.0 in the cartridge run.
 **The Spellstrike run should not have been started.** 576 s were left; it was planned with 300 s, although `docs/REPORTER-REPAIRS-HANDOFF.md` records 613 to 639 s for it. It was not cut
 off, so that it could restore everything. Of the 36 s, about 7 were that restoration and 29 still the check. Ifrit, advanced Ifrit, Sylph and Nereid were not started.
 
-Checks after the block, for the harness corrections and the required gates: 28 + 3.6 + 3.3 + 25 + 8.7 s. **In all about 1,905 s, some 105 s over the limit**; each further gate for a Codex
-review adds 3 to 9 s. The gate at `f0c9967c1` took 5 s and the script tests of the last correction about 100 s (estimated), the gates after it 19 and 8 s, the tests after the later Codex looks about 150 s (estimated), then 171 and 221 s while another session used the whole processor, and the gates between them 11 s, so the round stands at about 2,600 s, some 800 s over. All of that beyond the 1,836 s of the block are checks without the game. No game was
-started and no package built in that time.
+Checks after the block, for the harness corrections and the required gates: 28 + 3.6 + 3.3 + 25 + 8.7 s, an **interim subtotal of about 1,905 s**, all measured. After it, until the fourth review:
+
+| Part | Seconds | |
+| --- | --- | --- |
+| six required gates | 5.0 + 19.3 + 8.2 + 5.4 + 5.9 + 11.2 | measured |
+| script tests, corrections after the third, fourth and fifth Codex look | 100 + 150 | estimated |
+| script tests after the sixth look, once cut off and once complete, while another session used the whole processor | 171 + 221 | measured |
+
+**Total before the fourth review: about 2,602 s (43 min 22 s)**, 2,352 measured and 250 estimated, about 800 s over the limit. No game was started and no package built after the block.
+The seven Codex reviews took 741, 437, 344, 528, 430, 364 and 788 s; they are not part of this. The fourth review's own allowance is counted there.
 
 ## Timing
 
@@ -452,6 +500,7 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
   #328, but **not with #303**: `SpellstrikeDeliveryProbe.cs` and `ReporterRepairsProbe.cs` both define `MagusToggle`. That already happens when #303 meets master
   without this branch. The merged results were not run in the game and are not part of this branch.
 <!-- /overlap -->
+- Two open risks in the scripts for the installed game: see "After the fourth review".
 - Mounted Combat 0.3.6 is admitted for tests, pinned to its official release file. 0.3.5 stays refused.
 - Pauses of about 190 to 220 ms remain. v0.0.221 has them too.
 - Owner acceptance: none yet.
@@ -486,10 +535,10 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 ## Resume here
 
 <!-- resume -->
-0. Nothing to put back any more in the installed game (see the runs of `bt-fix-326`). Which script protects the resolution and `Params.xml`:
+0. Leave the resolution and `Params.xml` of the installed game alone: on 2026-12-29 at 16:23 UTC they read as before (see the runs of `bt-fix-326`); who put them back, and how they are now, is not known. Which script protects the resolution and `Params.xml`:
    the one at the head of this branch, and only for the two Bodyguard runs, the two Brown-Fur runs and Nereid. The one at `d11cb3c0e` protects nothing.
 1. Not run for lack of time: Ifrit, advanced Ifrit, Sylph and Nereid. How long they take has not been measured; look for recorded lengths before
-   planning them. **They wait for a protected way.** The script accepts a package only in a worktree at the package's own commit, so `bt-fix-327` can only run with the unprotected script of
+   planning them. **They wait for a protected way**, and that way first needs the two risks under "After the fourth review" corrected. The script accepts a package only in a worktree at the package's own commit, so `bt-fix-327` can only run with the unprotected script of
    `d11cb3c0e`. Needed first: a package built from a commit with the protection, for the other three also their names in its list, and an approved block.
 2. Also open: map casting, interaction and gamepad; the projected summon menu, scaled menus and the visual lifecycle; wasp activation in turns and in real
    time; Favored Class settings. The last group needs `KMG_AUTOMATION_WORKING`.
