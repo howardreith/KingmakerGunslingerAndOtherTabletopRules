@@ -28,7 +28,7 @@ namespace KingmakerGunslinger.Assets
                     (int?)payload["visibleLegs"]!=4 || (int?)payload["featheredWings"]!=2 || (bool?)payload["eagleHead"]!=true || (bool?)payload["felineHindquarters"]!=true)
                     throw new InvalidDataException("Griffon anatomy/donor contract");
                 string[] names;AlbedoRequirement requirement;
-                mesh=BuildMesh(json,out names,out requirement,GriffonVisualPolicy.Bones);
+                mesh=BuildMesh(payload,out names,out requirement,GriffonVisualPolicy.Bones);
                 string reason;paint=LoadAlbedo(Path.GetDirectoryName(path),requirement,out reason);
                 if(paint==null)throw new InvalidDataException("albedo:"+reason);
                 mesh.name="KMG_griffon_Source";paint.name="KMG_griffon_Albedo";

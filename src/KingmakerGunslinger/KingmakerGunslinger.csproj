@@ -739,6 +739,7 @@
     <Compile Include="Actions\ExactEquippedFirearmResolver.cs" />
     <Compile Include="Assets\FirearmAssetRuntime.cs" />
     <Compile Include="Assets\PteranodonAssetRuntime.cs" />
+    <Compile Include="Assets\SkinInfluenceDecoder.cs" />
     <Compile Include="Audio\FirearmSoundEventCatalog.cs" />
     <Compile Include="Audio\FirearmSoundBankManifest.cs" />
     <Compile Include="Audio\FirearmSoundBankManifestLoader.cs" />
