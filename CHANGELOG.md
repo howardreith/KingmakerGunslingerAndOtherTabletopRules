@@ -1,3 +1,8 @@
+## Unreleased
+
+- The mod does less work in the background. In a test on one PC the game created about half as much short-lived memory in ordinary play, and the mod's own checks took a little over half the time they took before. The frame rate stayed about the same.
+- No rule, spell or save is meant to change. The largest savings are in checks for feats and archetypes that a character does not have, and in firearm attacks.
+
 ## 0.0.221 - Black Tentacles with any Mounted Combat version
 
 - Black Tentacles: a ridden mount's automatic escape no longer depends on the version of Kingmaker Mounted Combat, so an update of that mod doesn't switch it off. It works with 0.3.2. If an update ever removes something it needs, only this part stays off and the log names what is missing.
