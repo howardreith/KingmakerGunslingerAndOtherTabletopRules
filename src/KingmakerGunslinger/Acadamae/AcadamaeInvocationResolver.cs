@@ -116,10 +116,16 @@ namespace KingmakerGunslinger.Acadamae
         private bool Pays(TSlot slot, TBook book, List<TAbility> chain)
         {
             TAbility spell = slot == null ? null : _engine.ReadySpell(slot);
-            if (ReferenceEquals(spell, null) || !ReferenceEquals(_engine.Spellbook(spell), book) || !_engine.HasBlueprint(spell)) return false;
-            foreach (TAbility link in chain)
-                if (_engine.HasBlueprint(link) && _engine.SameBlueprint(link, spell)) return true;
-            return false;
+            if (ReferenceEquals(spell, null) || !_engine.HasBlueprint(spell)) return false;
+            bool same = false, link = false;
+            foreach (TAbility current in chain)
+            {
+                link = link || ReferenceEquals(current, spell);
+                same = same || _engine.HasBlueprint(current) && _engine.SameBlueprint(current, spell);
+            }
+            // Another object of the same spell has a chain of its own. Its level is asked for next, so that chain has to end as well.
+            return same && (link || AcadamaeConversionChain.Collect(spell, _source, new List<TAbility>(2)) == AcadamaeChainState.Complete) &&
+                ReferenceEquals(_engine.Spellbook(spell), book);
         }
 
         /// <summary>

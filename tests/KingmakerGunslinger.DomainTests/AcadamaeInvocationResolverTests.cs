@@ -107,6 +107,56 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        /// <summary>
+        /// The order's own chain ends, but the slot holds another object of the same spell and book whose chain does not, or may not.
+        /// Such a slot pays for nothing, and nothing that follows its chain is asked.
+        /// </summary>
+        internal static void ASlotWhoseSpellHasNoKnownEndPaysForNothing()
+        {
+            foreach (string kind in new[] { "its own source", "a cycle of two", "a cycle past the bound", "one link too many" })
+                foreach (bool bound in new[] { false, true })
+                    foreach (bool fallback in new[] { false, true })
+                        foreach (bool mode in new[] { false, true })
+                        {
+                            string name = kind + (bound ? ", bound" : ", memorized") + (fallback ? ", with a good slot after it" : "") + (mode ? ", mode on" : ", mode off");
+                            Spell[] order = Chain(2);
+                            Book book = order[0].Book;
+                            Slot bad = book.Slots[1];
+                            bad.Spell = Unsafe(kind, order[1], book);
+                            if (bound) order[0].Bound = bad;
+                            Slot good = null;
+                            if (fallback) book.Slots.Add(good = new Slot { Level = 3, Spell = new Spell { Blueprint = order[1].Blueprint, Book = book, Level = 3, Summoning = true } });
+                            var engine = new Engine();
+                            bool fullRound;
+                            AcadamaeInvocation<Spell, Book, Slot> found = Order(engine, order[0], mode, out fullRound);
+                            Assertions.True(found.IsResolved && fullRound, name + ": the order itself is sound");
+                            Assertions.Equal(3, found.SpellLevel, name + ": and has its own level");
+                            Assertions.Equal(fallback, found.IsPrepared, name + ": only a sound slot pays");
+                            Assertions.True(ReferenceEquals(good, found.Slot), name + ": the slot");
+                            if (fallback) Assertions.True(ReferenceEquals(good.Spell, found.Canonical), name + ": a distinct sound object of the same spell is accepted");
+                            Assertions.Equal(fallback && mode && !bound ? 1 : 0, engine.Bindings, name + ": bindings");
+                            Assertions.True(ReferenceEquals(bound ? bad : mode ? good : null, order[0].Bound), name + ": what is bound is left to its owner");
+                        }
+
+            // An unsafe spell of another blueprint is no candidate, and is not even walked.
+            Spell[] plain = Chain(2);
+            Spell stranger = plain[0].Book.Slots[0].Spell;
+            stranger.From = stranger;
+            bool full;
+            Assertions.True(Order(new Engine(), plain[0], true, out full).IsPrepared, "a broken stranger in the book does no harm");
+        }
+
+        private static Spell Unsafe(string kind, Spell like, Book book)
+        {
+            Func<Spell> link = () => new Spell { Blueprint = like.Blueprint, Book = book, Level = 3, Summoning = true };
+            if (kind == "its own source") { Spell own = link(); own.From = own; return own; }
+            if (kind == "a cycle of two") { Spell one = link(), other = link(); one.From = other; other.From = one; return one; }
+            Spell[] links = Enumerable.Range(0, kind == "one link too many" ? Limit + 1 : Limit + 8).Select(index => link()).ToArray();
+            for (int index = 0; index + 1 < links.Length; index++) links[index].From = links[index + 1];
+            if (kind == "a cycle past the bound") links[links.Length - 1].From = links[Limit + 3];
+            return links[0];
+        }
+
         internal static void ACompleteChainBindsTheSlotThatPays()
         {
             foreach (int length in new[] { 1, 2, Limit })
