@@ -19,6 +19,7 @@ using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
 using KingmakerGunslinger.Actions;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Development;
 using KingmakerGunslinger.Feats;
 using KingmakerGunslinger.Firearms;
 using KingmakerGunslinger.Firing;
@@ -59,7 +60,6 @@ namespace KingmakerGunslinger.Compatibility
         {
             internal OwnedGameLogicComponent<UnitDescriptor> Feat;
             internal ItemEntityWeapon Weapon;
-            internal double Time;
             internal UnityEngine.Vector3 At;
         }
 
@@ -88,8 +88,9 @@ namespace KingmakerGunslinger.Compatibility
 
         private static readonly ConditionalWeakTable<UnitAttackOfOpportunity, Reaction> Reactions =
             new ConditionalWeakTable<UnitAttackOfOpportunity, Reaction>();
-        private static readonly ConditionalWeakTable<UnitEntityData, Dictionary<UnitEntityData, Threat>> Threats =
-            new ConditionalWeakTable<UnitEntityData, Dictionary<UnitEntityData, Threat>>();
+        // By wielder. A party member outlives every foe and area, so the foes are held weakly.
+        private static readonly ConditionalWeakTable<UnitEntityData, RecentNotes<UnitEntityData, Threat>> Threats =
+            new ConditionalWeakTable<UnitEntityData, RecentNotes<UnitEntityData, Threat>>();
         // One frame's answer per wielder: many units ask about the same empty firearm in the same tick.
         private static readonly Dictionary<UnitEntityData, KeyValuePair<ItemEntityWeapon, bool>> Answers =
             new Dictionary<UnitEntityData, KeyValuePair<ItemEntityWeapon, bool>>();
@@ -314,18 +315,9 @@ namespace KingmakerGunslinger.Compatibility
 
         private static void Remember(UnitEntityData unit, UnitEntityData enemy, OwnedGameLogicComponent<UnitDescriptor> feat, ItemEntityWeapon weapon)
         {
-            Dictionary<UnitEntityData, Threat> known = Threats.GetOrCreateValue(unit);
-            double now = Now();
-            Threat threat;
-            if (!known.TryGetValue(enemy, out threat))
-            {
-                foreach (UnitEntityData old in known.Where(pair => now - pair.Value.Time > ThreatSeconds).Select(pair => pair.Key).ToArray())
-                    known.Remove(old);
-                known[enemy] = threat = new Threat();
-            }
+            Threat threat = Threats.GetOrCreateValue(unit).Write(enemy, Now(), ThreatSeconds);
             threat.Feat = feat;
             threat.Weapon = weapon;
-            threat.Time = now;
             threat.At = enemy.Position;
         }
 
@@ -347,11 +339,9 @@ namespace KingmakerGunslinger.Compatibility
         /// <summary>The threat this firearm posed to this foe at its last tick in reach and sight, or null.</summary>
         private static Threat LastThreat(UnitEntityData unit, UnitEntityData enemy, ItemEntityWeapon weapon)
         {
-            Dictionary<UnitEntityData, Threat> known;
-            Threat threat;
-            return Threats.TryGetValue(unit, out known) && known.TryGetValue(enemy, out threat) &&
-                ReferenceEquals(threat.Weapon, weapon) && Math.Abs(Now() - threat.Time) <= ThreatSeconds &&
-                Live(threat.Feat, unit) ? threat : null;
+            RecentNotes<UnitEntityData, Threat> known;
+            Threat threat = Threats.TryGetValue(unit, out known) ? known.Read(enemy, Now(), ThreatSeconds) : null;
+            return threat != null && ReferenceEquals(threat.Weapon, weapon) && Live(threat.Feat, unit) ? threat : null;
         }
 
         // ---- the opportunity ----

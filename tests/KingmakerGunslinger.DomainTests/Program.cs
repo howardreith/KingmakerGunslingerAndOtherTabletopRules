@@ -1959,6 +1959,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("black-tentacles.field-index.retention", SetSelectionTests.AnUnloadedWorldIsNotKeptAlive),
             Case("black-tentacles.movement-guard.failure-and-recursion", GuardedQuestionTests.AFailedOrRepeatedLookupStaysInside),
             Case("black-tentacles.movement-guard.empty", GuardedQuestionTests.AProvenEmptyAreaCostsNothingFurther),
+            Case("snap-shot.memory.area-released", RecentNotesTests.AnAreaIsReleasedWithoutAnotherQuestion),
+            Case("snap-shot.memory.departure", RecentNotesTests.ADepartureFindsTheLastMoment),
             Case("strike-pose.course.time-ends-it", StrikeCourseTests.TimeAloneEndsAStrike),
             Case("strike-pose.course.attached", StrikeCourseTests.AnAttachedAttackerKeepsItsPose),
             Case("strike-pose.sting-verdict", StrikeCourseTests.TheFirstTwoStingsDecide),
