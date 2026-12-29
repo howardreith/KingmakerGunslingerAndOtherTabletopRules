@@ -76,6 +76,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\MastodonTrampleAiPolicy.cs"><Link>Summoning\MastodonTrampleAiPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\AlphabeticalMenuObservationVerdict.cs"><Link>RuntimeTesting\AlphabeticalMenuObservationVerdict.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\SunderObservationVerdict.cs"><Link>RuntimeTesting\SunderObservationVerdict.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\StingContactVerdict.cs"><Link>RuntimeTesting\StingContactVerdict.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\UpCloseAndDeadlyCaseVerdict.cs"><Link>RuntimeTesting\UpCloseAndDeadlyCaseVerdict.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\SummonClericObservationVerdict.cs"><Link>RuntimeTesting\SummonClericObservationVerdict.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\Pol06ConversionObservationVerdict.cs"><Link>RuntimeTesting\Pol06ConversionObservationVerdict.cs</Link></Compile>
@@ -378,6 +379,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\ExpandedSummoningCoveragePolicy.cs"><Link>Summoning\ExpandedSummoningCoveragePolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\SummonViewScaleCatalog.cs"><Link>Summoning\SummonViewScaleCatalog.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\EagleAttackLungePolicy.cs"><Link>Summoning\EagleAttackLungePolicy.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Summoning\StrikeCourse.cs"><Link>Summoning\StrikeCourse.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\SummonIconCatalog.cs"><Link>Summoning\SummonIconCatalog.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\SummonPublicationTransaction.cs"><Link>Summoning\SummonPublicationTransaction.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\AlternateSummoningSourceCatalog.cs"><Link>Summoning\AlternateSummoningSourceCatalog.cs</Link></Compile>
@@ -543,6 +545,7 @@
     <Compile Include="BlackTentaclesTests.cs" />
     <Compile Include="SetSelectionTests.cs" />
     <Compile Include="GuardedQuestionTests.cs" />
+    <Compile Include="StrikeCourseTests.cs" />
     <Compile Include="BlackTentaclesPassTests.cs" />
     <Compile Include="SummonAssetWorkTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Assets\SkinInfluenceDecoder.cs"><Link>Assets\SkinInfluenceDecoder.cs</Link></Compile>

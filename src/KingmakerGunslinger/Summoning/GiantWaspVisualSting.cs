@@ -25,12 +25,11 @@ namespace KingmakerGunslinger.Summoning
         private SkinnedMeshRenderer _renderer;
         private Transform _tail;
         private Transform _root;
-        private UnitEntityData _target;
+        private readonly StrikeCourse<UnitEntityData> _strike =
+            new StrikeCourse<UnitEntityData>(false);
         private Vector3 _tipLocal;
         private int _tipIndex = -1;
         private Mesh _baked;
-        private float _startedAt = -1f;
-        private float _impactAt = -1f;
         private Quaternion _nativeTail;
         private Quaternion _appliedTail;
         private Vector3 _nativeRoot;
@@ -132,18 +131,21 @@ namespace KingmakerGunslinger.Summoning
             if (_view == null || _tail == null || target == null ||
                 target.View == null) return;
             _targetRenderer.Clear();
-            _target = target;
-            _startedAt = Time.unscaledTime;
-            _impactAt = -1f;
+            _strike.Begin(target, Time.unscaledTime);
             _begins++;
         }
 
         internal void Impact(UnitEntityData target)
         {
+            // Whatever an observer reads after this hit belongs to this hit, or
+            // is missing: two stings can land in one frame.
+            _appliedFrame = -1;
             if (target == null || target.View == null) return;
-            if (_startedAt < 0f || !ReferenceEquals(_target, target))
-                Begin(target);
-            _impactAt = Time.unscaledTime;
+            if (_strike.Impact(target, Time.unscaledTime))
+            {
+                _targetRenderer.Clear();
+                _begins++;
+            }
             _impacts++;
             ApplyAtCurrentTime();
         }
@@ -178,6 +180,8 @@ namespace KingmakerGunslinger.Summoning
             return _bakedGapAfter;
         }
 
+        // One vertex is wanted, but the engine hands out all of them. They are
+        // copied into the same list every time instead of into a new array.
         private Vector3 BakeTip()
         {
             _renderer.BakeMesh(_baked);
@@ -191,25 +195,17 @@ namespace KingmakerGunslinger.Summoning
 
         private void ApplyAtCurrentTime()
         {
-            if (_tail == null || _root == null) return;
             RestoreNative();
-            if (_view == null || _target == null || _target.View == null ||
-                _startedAt < 0f) return;
-            float elapsed = Time.unscaledTime - _startedAt;
-            float sinceImpact = _impactAt < 0f ? -1f :
-                Time.unscaledTime - _impactAt;
-            float weight = EagleAttackLungePolicy.Weight(elapsed, sinceImpact);
-            if (weight <= 0f)
+            // Time ends a strike, whatever has become of either body.
+            float weight = _strike.Weight(Time.unscaledTime, false);
+            UnitEntityData target = _strike.Target;
+            if (weight <= 0f || _tail == null || _root == null ||
+                _view == null || target == null || target.View == null)
             {
-                if (elapsed > EagleAttackLungePolicy.PreImpactLimitSeconds +
-                    EagleAttackLungePolicy.ReturnSeconds || _impactAt >= 0f)
-                {
-                    _target = null;
-                    _targetRenderer.Clear();
-                }
+                _targetRenderer.Clear();
                 return;
             }
-            SkinnedMeshRenderer targetRenderer = _targetRenderer.Find(_target.View);
+            SkinnedMeshRenderer targetRenderer = _targetRenderer.Find(target.View);
             if (targetRenderer == null) return;
             Bounds targetBounds = targetRenderer.bounds;
             _nativeTail = _tail.rotation;
@@ -256,6 +252,7 @@ namespace KingmakerGunslinger.Summoning
         private void OnDisable()
         {
             RestoreNative();
+            _strike.End();
             _targetRenderer.Clear();
         }
 

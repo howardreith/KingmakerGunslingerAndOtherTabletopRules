@@ -40,10 +40,9 @@ namespace KingmakerGunslinger.Summoning
         private int _tailTip;
         private Transform _tail;
         private Transform _root;
-        private UnitEntityData _target;
+        private readonly StrikeCourse<UnitEntityData> _strike =
+            new StrikeCourse<UnitEntityData>(false);
         private bool _tailAttack;
-        private float _startedAt = -1f;
-        private float _impactAt = -1f;
         private Quaternion _nativeTail;
         private Quaternion _appliedTail;
         private Vector3 _nativeRootLocal;
@@ -149,17 +148,16 @@ namespace KingmakerGunslinger.Summoning
             RestoreNative();
             _tailAttack = ReferenceEquals(weapon, _tailWeapon);
             _targetRenderer.Clear();
-            _target = target;
-            _startedAt = Time.unscaledTime;
-            _impactAt = -1f;
+            _strike.Begin(target, Time.unscaledTime);
         }
 
         internal void Impact(UnitEntityData target, BlueprintItemWeapon weapon)
         {
-            if (!ReferenceEquals(weapon, _bite) && !ReferenceEquals(weapon, _tailWeapon)) return;
-            if (_startedAt < 0f || !ReferenceEquals(_target, target) ||
+            if (target == null || target.View == null ||
+                !ReferenceEquals(weapon, _bite) && !ReferenceEquals(weapon, _tailWeapon)) return;
+            if (!ReferenceEquals(_strike.Target, target) ||
                 _tailAttack != ReferenceEquals(weapon, _tailWeapon)) Begin(target, weapon);
-            _impactAt = Time.unscaledTime;
+            _strike.Impact(target, Time.unscaledTime);
             _impacts++;
             ApplyAtCurrentTime();
         }
@@ -212,17 +210,16 @@ namespace KingmakerGunslinger.Summoning
         private void ApplyAtCurrentTime()
         {
             RestoreNative();
-            if (_view == null || _renderer == null || _target == null ||
-                _target.View == null || _startedAt < 0f) return;
-            float elapsed = Time.unscaledTime - _startedAt;
-            float sinceImpact = _impactAt < 0f ? -1f : Time.unscaledTime - _impactAt;
-            float weight = EagleAttackLungePolicy.Weight(elapsed, sinceImpact);
-            if (weight <= 0f)
+            // Time ends a strike, whatever has become of either body.
+            float weight = _strike.Weight(Time.unscaledTime, false);
+            UnitEntityData target = _strike.Target;
+            if (weight <= 0f || _view == null || _renderer == null ||
+                target == null || target.View == null)
             {
-                if (_impactAt >= 0f || elapsed > 1.22f) { _target = null; _targetRenderer.Clear(); }
+                _targetRenderer.Clear();
                 return;
             }
-            SkinnedMeshRenderer targetRenderer = _targetRenderer.Find(_target.View);
+            SkinnedMeshRenderer targetRenderer = _targetRenderer.Find(target.View);
             if (targetRenderer == null) return;
             Bounds bounds = targetRenderer.bounds;
             _nativeTail = _tail.rotation;
@@ -262,7 +259,7 @@ namespace KingmakerGunslinger.Summoning
                 _root.localPosition = _nativeRootLocal;
             _applied = false;
         }
-        private void OnDisable() { RestoreNative(); _targetRenderer.Clear(); }
+        private void OnDisable() { RestoreNative(); _strike.End(); _targetRenderer.Clear(); }
         private void OnDestroy() { RestoreNative(); }
     }
 

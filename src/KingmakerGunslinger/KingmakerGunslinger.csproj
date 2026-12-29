@@ -189,6 +189,7 @@
     <Compile Include="RuntimeTesting\RuntimeTestRunner.Risk06TrampleRoute.cs" />
     <Compile Include="RuntimeTesting\AlphabeticalMenuObservationVerdict.cs" />
     <Compile Include="RuntimeTesting\SunderObservationVerdict.cs" />
+    <Compile Include="RuntimeTesting\StingContactVerdict.cs" />
     <Compile Include="Summoning\SummonPlaytestR6Policy.cs" />
     <Compile Include="Summoning\SummonAbilityCastCue.cs" />
     <Compile Include="Summoning\SummonCastCueLifecycle.cs" />
@@ -343,6 +344,7 @@
     <Compile Include="Summoning\TextureRetirementQueue.cs" />
     <Compile Include="Summoning\RimAnimationShares.cs" />
     <Compile Include="Summoning\StrikeTargetRenderer.cs" />
+    <Compile Include="Summoning\StrikeCourse.cs" />
     <Compile Include="Summoning\GiantSummonPaletteRuntime.cs" />
     <Compile Include="Summoning\CrabSummonAnimationBindingPolicy.cs" />
     <Compile Include="Summoning\SummonAttackGesturePolicy.cs" />

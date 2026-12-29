@@ -211,8 +211,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 new Dictionary<UnitEntityData, int>();
             private readonly List<string> _flightImpactSamples =
                 new List<string>();
-            private readonly List<float> _waspBakedGaps =
-                new List<float>();
+            private readonly StingContactVerdict _waspStings =
+                new StingContactVerdict();
             private readonly List<float> _stirgeBakedGaps =
                 new List<float>();
             private readonly List<bool> _stirgeTipInside =
@@ -1890,8 +1890,29 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ";hit=" + (attack.AttackRoll != null && attack.AttackRoll.IsHit));
             }
 
+            // Every resolved sting gets its own entry here, before anything
+            // about the picture can make the rest of the observer give up.
+            private void ObserveWaspSting(RuleAttackWithWeapon attack)
+            {
+                try
+                {
+                    UnitEntityView source = attack.Initiator.View;
+                    GiantWaspVisualSting sting = source == null ? null :
+                        source.GetComponent<GiantWaspVisualSting>();
+                    if (source == null) _waspStings.NotMeasured("no-wasp-view");
+                    else if (attack.Target.View == null)
+                        _waspStings.NotMeasured("no-target-view");
+                    else if (sting == null || !sting.isActiveAndEnabled)
+                        _waspStings.NotMeasured("no-active-pose");
+                    else _waspStings.Measured(sting.MeasureBakedGap());
+                }
+                catch (Exception exception)
+                { _waspStings.NotMeasured(exception.GetType().Name); }
+            }
+
             private void ObserveFlightImpactGeometry(RuleAttackWithWeapon attack)
             {
+                if (_flightCreature == "giant-wasp") ObserveWaspSting(attack);
                 if (_flightImpactSamples.Count >= 8) return;
                 UnitEntityView source = attack.Initiator.View;
                 UnitEntityView target = attack.Target.View;
@@ -1942,9 +1963,6 @@ namespace KingmakerGunslinger.RuntimeTesting
                     .GetComponent<GiantWaspVisualSting>();
                 StirgeVisualTouch stirgeTouch = source
                     .GetComponent<StirgeVisualTouch>();
-                if (_flightCreature == "giant-wasp")
-                    _waspBakedGaps.Add(waspSting == null ?
-                        float.PositiveInfinity : waspSting.MeasureBakedGap());
                 if (_flightCreature == "stirge")
                 {
                     _stirgeBakedGaps.Add(stirgeTouch == null ?
@@ -2620,13 +2638,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                             (_kind == ScenarioKind.RtwpControl ? "rtwp" :
                                 "turn-based"),
                         "both native sting hits place the baked original stinger within 0.25 m of the hostile renderer in the same weapon event",
-                        "bakedGaps=" + string.Join(",",
-                            _waspBakedGaps.Select(value => value.ToString(
-                                "0.###", CultureInfo.InvariantCulture))
-                            .ToArray()),
-                        _waspBakedGaps.Count >= 2 &&
-                            _waspBakedGaps.Take(2).All(value =>
-                                value >= 0f && value <= 0.25f),
+                        _waspStings.Describe(), _waspStings.Passed,
                         "instance-local pose sampled in each native RuleAttackWithWeapon.OnTrigger, not a cached prior attack");
 
                 if (_flightCreature == "stirge")

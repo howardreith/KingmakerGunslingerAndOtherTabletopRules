@@ -6,8 +6,9 @@ namespace KingmakerGunslinger.Summoning
     /// <summary>
     /// The body renderer a strike pose aims at: enabled, skinned, at least 100 vertices and 8 bones, the most bones first and the
     /// larger bounds between equals. The renderers are walked on every call, so an equipment change, a hidden part or a replaced
-    /// view counts at once. Only the bone counts are remembered, and only for the current target: reading one copies the whole
-    /// bone array. A skin has one bone per bind pose of its mesh, so another mesh, or the same one filled anew, is read again.
+    /// view counts at once. Only the bone counts are remembered, for a few frames and for the current target only: reading one
+    /// copies the whole bone array. The game gives a rebuilt body a new mesh with its new bones, and another mesh, or the same one
+    /// filled anew, is read again at once. New bones under the same mesh are noticed when the count is due again.
     /// </summary>
     internal sealed class StrikeTargetRenderer
     {
@@ -15,8 +16,10 @@ namespace KingmakerGunslinger.Summoning
         {
             internal SkinnedMeshRenderer Renderer;
             internal Mesh Mesh;
-            internal int Vertices, Bones;
+            internal int Vertices, Bones, ReadAt;
         }
+
+        internal const int FramesPerCount = 10;
 
         private readonly List<SkinnedMeshRenderer> _walk = new List<SkinnedMeshRenderer>();
         private readonly List<BoneCount> _counts = new List<BoneCount>();
@@ -50,6 +53,9 @@ namespace KingmakerGunslinger.Summoning
             return best;
         }
 
+        /// <summary>Whether anything of a target is still held. For the observers.</summary>
+        internal bool HoldsAnything { get { return !ReferenceEquals(_view, null) || _walk.Count != 0 || _counts.Count != 0; } }
+
         /// <summary>Forgets the target, so that a finished strike keeps no part of another creature.</summary>
         internal void Clear()
         {
@@ -63,14 +69,15 @@ namespace KingmakerGunslinger.Summoning
             for (int index = 0; index < _counts.Count; index++)
             {
                 if (!ReferenceEquals(_counts[index].Renderer, renderer)) continue;
-                if (ReferenceEquals(_counts[index].Mesh, mesh) && _counts[index].Vertices == vertices)
+                if (ReferenceEquals(_counts[index].Mesh, mesh) && _counts[index].Vertices == vertices &&
+                    Time.frameCount - _counts[index].ReadAt < FramesPerCount)
                     return _counts[index].Bones;
                 _counts.RemoveAt(index);
                 break;
             }
             Transform[] bones = renderer.bones;
             int count = bones == null ? 0 : bones.Length;
-            _counts.Add(new BoneCount { Renderer = renderer, Mesh = mesh, Vertices = vertices, Bones = count });
+            _counts.Add(new BoneCount { Renderer = renderer, Mesh = mesh, Vertices = vertices, Bones = count, ReadAt = Time.frameCount });
             return count;
         }
     }

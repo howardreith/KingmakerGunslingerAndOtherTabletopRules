@@ -22,19 +22,15 @@ namespace KingmakerGunslinger.Summoning
     {
         private const float MaximumApproachMeters = 2.5f;
         private const float SurfaceClearanceMeters = 0.05f;
-        private const float ReturnSeconds = 0.22f;
         private UnitEntityView _view;
         private SkinnedMeshRenderer _renderer;
         private Transform _root;
         private Transform _head;
-        private UnitEntityData _target;
+        private readonly StrikeCourse<UnitEntityData> _strike =
+            new StrikeCourse<UnitEntityData>(true);
         private Vector3 _tipLocal;
         private int _tipIndex = -1;
         private Mesh _baked;
-        private float _startedAt = -1f;
-        private float _impactAt = -1f;
-        private float _releasedAt = -1f;
-        private bool _wasAttached;
         private bool _poseApplied;
         private Vector3 _nativeRootPosition;
         private Vector3 _appliedRootPosition;
@@ -132,20 +128,18 @@ namespace KingmakerGunslinger.Summoning
             if (_view == null || _head == null || target == null ||
                 target.View == null) return;
             _targetRenderer.Clear();
-            _target = target;
-            _startedAt = Time.unscaledTime;
-            _impactAt = -1f;
-            _releasedAt = -1f;
-            _wasAttached = false;
+            _strike.Begin(target, Time.unscaledTime);
             _begins++;
         }
 
         internal void Impact(UnitEntityData target)
         {
             if (target == null || target.View == null) return;
-            if (_startedAt < 0f || !ReferenceEquals(_target, target))
-                Begin(target);
-            _impactAt = Time.unscaledTime;
+            if (_strike.Impact(target, Time.unscaledTime))
+            {
+                _targetRenderer.Clear();
+                _begins++;
+            }
             _impacts++;
             ApplyAtCurrentTime();
         }
@@ -174,42 +168,27 @@ namespace KingmakerGunslinger.Summoning
 
         private float Weight()
         {
-            if (_target == null) return 0f;
+            if (_strike.Target == null) return 0f;
             bool attached = _view != null && _view.EntityData != null &&
                 ReferenceEquals(StirgeHoldComponent.AttachedTarget(
-                    _view.EntityData), _target);
-            if (attached)
-            {
-                _wasAttached = true;
-                _releasedAt = -1f;
-                return 1f;
-            }
-            if (_wasAttached)
-            {
-                if (_releasedAt < 0f) _releasedAt = Time.unscaledTime;
-                return Mathf.Max(0f, 1f -
-                    (Time.unscaledTime - _releasedAt) / ReturnSeconds);
-            }
-            return EagleAttackLungePolicy.Weight(
-                Time.unscaledTime - _startedAt,
-                _impactAt < 0f ? -1f : Time.unscaledTime - _impactAt);
+                    _view.EntityData), _strike.Target);
+            return _strike.Weight(Time.unscaledTime, attached);
         }
 
         private void ApplyAtCurrentTime()
         {
-            if (_root == null || _head == null || _renderer == null ||
-                _baked == null) return;
             RestoreNative();
-            if (_target == null || _target.View == null || _startedAt < 0f)
-                return;
+            // Time ends a strike, whatever has become of either body.
             float weight = Weight();
-            if (weight <= 0f)
+            UnitEntityData target = _strike.Target;
+            if (weight <= 0f || _root == null || _head == null ||
+                _renderer == null || _baked == null || target == null ||
+                target.View == null)
             {
-                _target = null;
                 _targetRenderer.Clear();
                 return;
             }
-            SkinnedMeshRenderer targetRenderer = _targetRenderer.Find(_target.View);
+            SkinnedMeshRenderer targetRenderer = _targetRenderer.Find(target.View);
             if (targetRenderer == null) return;
             Bounds targetBounds = targetRenderer.bounds;
             _nativeRootPosition = _root.position;
@@ -297,6 +276,7 @@ namespace KingmakerGunslinger.Summoning
         private void OnDisable()
         {
             RestoreNative();
+            _strike.End();
             _targetRenderer.Clear();
         }
 
