@@ -1,0 +1,21 @@
+{
+  "name": "localized-compat-misdeclared",
+  "description": "The request declares the reference pair. On any other pair both observers must fail, so a FAIL is the wanted result.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass"
+  ],
+  "launches": [
+    {
+      "label": "observe-favored-class-contract",
+      "product": {
+        "scenario": "observe-favored-class-contract",
+        "parameters": {},
+        "timeoutSeconds": 600
+      }
+    }
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ]
+}

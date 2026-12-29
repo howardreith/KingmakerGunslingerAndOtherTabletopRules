@@ -63,6 +63,10 @@ param(
     [string]$Report,
     # With -Report: print that launch's records (label prefix, e.g. 02) instead of the session summary.
     [string]$ReportLaunch,
+    # Controlled rebuilds of installed mods, made on this machine, for the
+    # disposable copy only: a folder with Mods/<name> for every owner mod of the
+    # session and controlled-providers.json (see Resolve-LcControlledProviders).
+    [string]$ControlledProviderRoot,
     # Runs the offline session-guard checks (Test-LoaderCompatSafety.ps1) and exits.
     [switch]$SafetyTests,
     # With -HistoricalReleaseControl: the recorded release version (scripts/historical-release-records.json).
@@ -166,6 +170,7 @@ Assert-LcTentacleProducer $TentacleCandidateProducerRoot $tentacleMode $session.
 if ($suggestionSelected -and $LoaderProfile -cne 'umm-0.31.1') {
     throw 'The two pinned Suggestion recipes require the qualified UMM 0.31.1 loader profile.'
 }
+if ($ControlledProviderRoot -and ($suggestionSelected -or $tentacleMode)) { throw '-ControlledProviderRoot is not for a pinned provider profile.' }
 $suggestionHarness = if ($suggestionSelected) { Read-LcSuggestionHarnessBuild $HarnessDir $repoRoot } else { $null }
 $copyRoot = Assert-LcGameCopy $GameCopy
 $paths = Get-LcCopyPaths $copyRoot
@@ -222,6 +227,7 @@ try {
 
     Initialize-LcGameCopy $paths
     $summary.loaderInstall = Install-LcLoaderProfile $paths $LoaderProfile
+    $controlled = $null
     $verifyModSet = if ($suggestionIntake) { { param($mods) Verify-LcSuggestionModSet $mods $suggestionIntake } } else { $null }
     $productFolder = if ($session.PSObject.Properties['productFolder'] -and $session.productFolder) { [string]$session.productFolder } else { 'KingmakerGunslinger' }
     $summary.productFolder = $productFolder
@@ -232,6 +238,14 @@ try {
         $stagePaths = Get-LcCopyPaths $copyRoot
         $stagePaths.Pristine = $tentacleIntake.root
         $verifyModSet = { param($mods) Verify-LcSuggestionModSet $mods $tentacleIntake }
+    }
+    if ($ControlledProviderRoot) {
+        # As above: only the provider source differs, and it is compared with the pristine set before and after staging.
+        $controlled = Resolve-LcControlledProviders $paths $ControlledProviderRoot @($session.ownerMods)
+        $summary.controlledProviders = $controlled
+        $stagePaths = Get-LcCopyPaths $copyRoot
+        $stagePaths.Pristine = $controlled.root
+        $verifyModSet = { param($mods) Assert-LcControlledProviders $mods $controlled }
     }
     $summary.stagedMods = Set-LcGameCopyMods $stagePaths @($session.ownerMods) $admitted $HarnessDir -VerifyMods $verifyModSet -ProductFolder $productFolder
     # The product's guarded request must name the staged candidate's own version.
@@ -343,6 +357,14 @@ try {
             if (@($identity.harmony2).Count -ne 1 -or $identity.harmony2[0].sha256 -ne $expectedHarmony2) { $record.problems += 'in-process 0Harmony is not exactly the profile file' }
             if ($identity.harmony12.sha256 -ne $expectedHarmony12) { $record.problems += 'in-process 0Harmony12 is not the profile file' }
             if ($record.identity.productSha256 -ne $expectedProduct) { $record.problems += 'in-process product DLL is not the candidate' }
+            # The verdicts of a run belong to the provider files the process really loaded.
+            $record.identity.providers = [ordered]@{}
+            foreach ($provider in @('CallOfTheWild', 'ZFavoredClass') | Where-Object { @($session.ownerMods) -ccontains $_ }) {
+                $staged = Get-LcSha256 (Join-Path $paths.ModsDir "$provider\$provider.dll")
+                $entry = @($identity.modEntries | Where-Object id -ceq $provider)
+                $record.identity.providers[$provider] = $(if ($entry.Count -eq 1) { $entry[0].assembly.sha256 })
+                if ($entry.Count -ne 1 -or $entry[0].assembly.sha256 -cne $staged) { $record.problems += "in-process $provider is not the staged file" }
+            }
             if ($tentacleIntake) {
                 try { $record.tentacleProviders = @(Read-LcTentacleLoadedProviders $identity $tentacleIntake $paths.ModsDir) }
                 catch { $record.problems += $_.Exception.Message }

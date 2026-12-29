@@ -68,6 +68,34 @@ namespace KmgLoaderCompatHarness
             StackEvidence["statusAtInstall"] = (string)ProductStatic(StackType, "Status");
         }
 
+        /// <summary>Every patch of a method in the order Harmony holds them, with all that decides when it runs.</summary>
+        private static JArray HookState(HarmonyInstance harmony, MethodBase target)
+        {
+            Patches patches = harmony.GetPatchedMethods().Contains(target) ? harmony.GetPatchInfo(target) : null;
+            var rows = new JArray();
+            if (patches == null) return rows;
+            foreach (var kind in new[] { new KeyValuePair<string, IEnumerable<Patch>>("prefix", patches.Prefixes),
+                new KeyValuePair<string, IEnumerable<Patch>>("postfix", patches.Postfixes), new KeyValuePair<string, IEnumerable<Patch>>("transpiler", patches.Transpilers) })
+                foreach (Patch patch in kind.Value.OrderByDescending(value => value.priority).ThenBy(value => value.index))
+                    rows.Add(string.Join("|", new[] { kind.Key, patch.owner, patch.patch.DeclaringType.FullName + "." + patch.patch.Name, patch.priority.ToString(),
+                        string.Join(",", patch.before ?? new string[0]), string.Join(",", patch.after ?? new string[0]) }));
+            return rows;
+        }
+
+        /// <summary>Takes every patch off and puts the given ones back, each for its own owner and in the given order.</summary>
+        private static void SetHooks(HarmonyInstance harmony, MethodBase target, Patch[] prefixes, Patch[] postfixes)
+        {
+            Patches now = harmony.GetPatchedMethods().Contains(target) ? harmony.GetPatchInfo(target) : null;
+            if (now != null)
+            {
+                if (now.Transpilers.Count != 0) throw new InvalidOperationException("a transpiler is not part of this fixture");
+                foreach (Patch patch in now.Prefixes.Concat(now.Postfixes).ToArray()) harmony.Unpatch(target, patch.patch);
+            }
+            Func<Patch, HarmonyMethod> again = patch => new HarmonyMethod(patch.patch) { prioritiy = patch.priority, before = patch.before, after = patch.after };
+            foreach (Patch patch in prefixes.OrderBy(value => value.index)) HarmonyInstance.Create(patch.owner).Patch(target, again(patch), null);
+            foreach (Patch patch in postfixes.OrderBy(value => value.index)) HarmonyInstance.Create(patch.owner).Patch(target, null, again(patch));
+        }
+
         private static void StackBefore(MethodBase __originalMethod) { StackPoint("before " + __originalMethod.Name); }
         private static void StackAfter(MethodBase __originalMethod) { StackPoint("after " + __originalMethod.Name); }
 
@@ -158,6 +186,12 @@ namespace KmgLoaderCompatHarness
                     mapped.All(entry => lookup.TryGetValue(entry.Key, out var value) && ReferenceEquals(value, entry.Value));
             }
 
+            /// <summary>The finished row was taken as it is: nothing changed but the product's own reference to it.</summary>
+            internal bool OnlyTaken(BlueprintArchetype row)
+            {
+                return AssetsMatch(0) && ProvidersMatch() && TextMatches(0) && ReferenceEquals(ProductStatic(StackType, "Pair"), row);
+            }
+
             /// <summary>Nothing at all changed.</summary>
             internal bool Unchanged()
             {
@@ -225,6 +259,7 @@ namespace KmgLoaderCompatHarness
             if (stackBatteryRan || stackBatteryRunning) return;
             stackBatteryRunning = true;
             var rows = new JArray();
+            Action unhook = () => { };
             StackEvidence["cases"] = rows;
             try
             {
@@ -239,6 +274,9 @@ namespace KmgLoaderCompatHarness
                 MethodInfo text = Product("KingmakerGunslinger.Blueprints.LocalizationService").GetMethod("Create", Any);
                 var pairName = (LocalizedString)text.Invoke(null, new object[] { "KmgHarness.Stack.Name", "Toxicant / Gun Chemist", null });
                 var pairText = (LocalizedString)text.Invoke(null, new object[] { "KmgHarness.Stack.Description", "Another registration's text.", null });
+                // As a short translation has it.
+                var shortName = (LocalizedString)text.Invoke(null, new object[] { "KmgHarness.Stack.Short.Name", "毒药师／火药炼金师", null });
+                var shortText = (LocalizedString)text.Invoke(null, new object[] { "KmgHarness.Stack.Short.Description", "兼有两者之能。", null });
                 var state = new StackState(library, alchemist);
                 StackEvidence["rowsBefore"] = alchemist.Archetypes.Length;
                 Action<BlueprintArchetype> combinedText = value =>
@@ -265,7 +303,10 @@ namespace KmgLoaderCompatHarness
                         string status = attempt(enabled);
                         row["status"] = status;
                         bool hidden = expected.StartsWith("hidden", StringComparison.Ordinal);
-                        row["stateHeld"] = hidden ? during.OnlyIdentityAdded() : during.Unchanged();
+                        bool taken = !hidden && expected.EndsWith(";reused", StringComparison.Ordinal);
+                        row["stateHeld"] = hidden ? during.OnlyIdentityAdded() :
+                            taken ? during.OnlyTaken((BlueprintArchetype)library.BlueprintsByAssetId[ToxicantPairGuid]) : during.Unchanged();
+                        if (taken) during.Restore();
                         if (hidden)
                         {
                             row["reentry"] = attempt(enabled);
@@ -318,14 +359,31 @@ namespace KmgLoaderCompatHarness
                 occupied("third member", "withheld: identity-occupied",
                     ForeignRow(toxicant, ToxicantPairName, ToxicantPairGuid, marker, toxicant, chemist, grenadier));
                 occupied("partial earlier row", "withheld: stale-entry", complete());
-                BlueprintArchetype noRemovals = complete(), lateLevel = complete(), wrongName = complete();
+                BlueprintArchetype noRemovals = complete(), lateLevel = complete(), otherName = complete(), noName = complete(),
+                    memberName = complete(), memberText = complete(), sameText = ForeignRow(toxicant, ToxicantPairName, ToxicantPairGuid, marker, chemist, toxicant);
                 noRemovals.RemoveFeatures = null;
                 lateLevel.AddFeatures = lateLevel.AddFeatures.Concat(new[] { new LevelEntry { Level = 10, Features = new List<BlueprintFeatureBase>() } }).ToArray();
-                wrongName.LocalizedName = toxicant.LocalizedName;
+                // The text depends on the language, so it never decides which row this is. It only has to say something else than
+                // one member's own text.
+                otherName.LocalizedName = shortName;
+                otherName.LocalizedDescription = shortText;
+                noName.LocalizedName = null;
+                memberName.LocalizedName = toxicant.LocalizedName;
+                memberText.LocalizedDescription = chemist.LocalizedDescription;
+                sameText.LocalizedName = shortName;
+                sameText.LocalizedDescription = shortText;
+                occupied("the same short text on other members", "withheld: identity-occupied", sameText);
+                StackEvidence["otherText"] = new JArray(otherName.Name, otherName.Description);
+                var wanted = new Dictionary<BlueprintArchetype, string> { { otherName, "offered;reused" }, { noName, "withheld: pair-name-missing" },
+                    { memberName, "withheld: pair-name-of-a-member" }, { memberText, "withheld: pair-description-of-a-member" } };
                 foreach (var malformed in new[] { new KeyValuePair<string, BlueprintArchetype>("null removals", noRemovals),
                     new KeyValuePair<string, BlueprintArchetype>("an extra empty level", lateLevel),
-                    new KeyValuePair<string, BlueprintArchetype>("a member's name", wrongName) })
-                    check("otherwise complete row with " + malformed.Key, "withheld: identity-occupied", () =>
+                    new KeyValuePair<string, BlueprintArchetype>("no name", noName),
+                    new KeyValuePair<string, BlueprintArchetype>("the name of one member", memberName),
+                    new KeyValuePair<string, BlueprintArchetype>("the description of one member", memberText),
+                    new KeyValuePair<string, BlueprintArchetype>("a short translated text", otherName) })
+                    check("otherwise complete row with " + malformed.Key, wanted.TryGetValue(malformed.Value, out string expectedText) ? expectedText :
+                        "withheld: identity-occupied", () =>
                     {
                         enter(malformed.Value);
                         StackState.Lookup().Add(ToxicantPairName, malformed.Value);
@@ -395,15 +453,37 @@ namespace KmgLoaderCompatHarness
                     () => grenadier.RemoveFeatures = null, () => grenadier.RemoveFeatures = unrelated, true);
                 HarmonyInstance harmony = HarmonyInstance.Create("KmgLoaderCompatHarness.Stack");
                 MethodInfo target = typeof(UnitProgressionData).GetMethod("AddArchetype", Any);
-                MethodInfo hook = harmony.GetPatchInfo(target).Postfixes.Select(value => value.patch)
+                Patch[] prefixes = harmony.GetPatchInfo(target).Prefixes.ToArray(), postfixes = harmony.GetPatchInfo(target).Postfixes.ToArray();
+                MethodInfo hook = postfixes.Select(value => value.patch)
                     .Single(value => value.DeclaringType.FullName == StackHost + "+ProgressionData__AddArchetype__Patch");
-                check("host postfix missing", "withheld: host-hook-missing", () => harmony.Unpatch(target, hook),
-                    () => harmony.Patch(target, null, new HarmonyMethod(hook)), true);
-                StackEvidence["hookRestored"] = harmony.GetPatchInfo(target).Postfixes.Count(value => value.patch == hook);
+                JArray hooked = HookState(harmony, target);
+                StackEvidence["hooks"] = hooked;
+                Action rehook = () => SetHooks(harmony, target, prefixes, postfixes);
+                check("host postfix missing", "withheld: host-hook-not-installed", () => harmony.Unpatch(target, hook), rehook, true);
+                check("host postfix under another owner", "withheld: host-hook-owner=KmgLoaderCompatHarness.Stack", () =>
+                {
+                    harmony.Unpatch(target, hook);
+                    harmony.Patch(target, null, new HarmonyMethod(hook));
+                }, rehook, true);
+                check("host postfix twice", "withheld: host-hook-count=2", () => harmony.Patch(target, null, new HarmonyMethod(hook)), rehook, true);
+                check("host postfix as a prefix", "withheld: host-hook-role", () =>
+                {
+                    harmony.Unpatch(target, hook);
+                    HarmonyInstance.Create("ZFavoredClass").Patch(target, new HarmonyMethod(hook), null);
+                }, rehook, true);
+                StackEvidence["hooksAfter"] = HookState(harmony, target);
+                StackEvidence["hookRestored"] = JToken.DeepEquals(hooked, HookState(harmony, target));
 
                 // Refusals of the offer keep only the identity that existing saves resolve.
                 MethodInfo accepts = marker.DeclaringType.GetMethod("canCombineArchetypes", Any);
+                JArray accepting = HookState(harmony, accepts);
                 harmony.Patch(accepts, new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("StackPredicate", Any)), null);
+                unhook = () =>
+                {
+                    harmony.Unpatch(accepts, typeof(DeedLifecycleProbe).GetMethod("StackPredicate", Any));
+                    StackEvidence["predicateHooks"] = HookState(harmony, accepts);
+                    StackEvidence["predicateRestored"] = JToken.DeepEquals(accepting, HookState(harmony, accepts));
+                };
                 check("host refuses the pair", "hidden: host-refused", () => stackRejects = true, () => stackRejects = false, true);
                 check("Gunslinger module off", "hidden: gunslinger-module-disabled", none, none, false);
                 LevelEntry[] grants = toxicant.AddFeatures;
@@ -461,7 +541,12 @@ namespace KmgLoaderCompatHarness
                 StackEvidence["cleanBeforeRealAttempt"] = state.Unchanged();
             }
             catch (Exception exception) { StackEvidence["error"] = exception.ToString(); }
-            finally { stackBatteryRunning = false; stackBatteryRan = true; stackFault = null; stackRejects = false; }
+            finally
+            {
+                stackBatteryRunning = false; stackBatteryRan = true; stackFault = null; stackRejects = false;
+                try { unhook(); }
+                catch (Exception exception) { StackEvidence["error"] = exception.ToString(); }
+            }
         }
 
         private IEnumerator<object> GunChemistStackPublication()
@@ -470,10 +555,11 @@ namespace KmgLoaderCompatHarness
             var library = (LibraryScriptableObject)ProductStatic(Bootstrap, "Library");
             var alchemist = Asset<BlueprintCharacterClass>(AlchemistClassGuid);
             var cases = StackEvidence["cases"] as JArray ?? new JArray();
-            Expect(StackEvidence["error"] == null && (string)StackEvidence["statusAtInstall"] == "pending" && cases.Count == 47 &&
+            Expect(StackEvidence["error"] == null && (string)StackEvidence["statusAtInstall"] == "pending" && cases.Count == 54 &&
                 cases.All(row => (bool?)row["passed"] == true && (bool?)row["faultReached"] != false), "a stacking fault or conflict case failed: " +
                 string.Join(", ", cases.Where(row => (bool?)row["passed"] != true).Select(row => (string)row["case"])));
-            Expect((bool?)StackEvidence["cleanBeforeRealAttempt"] == true && (int?)StackEvidence["hookRestored"] == 1, "the battery did not restore its fixture");
+            Expect((bool?)StackEvidence["cleanBeforeRealAttempt"] == true && (bool?)StackEvidence["hookRestored"] == true &&
+                (bool?)StackEvidence["predicateRestored"] == true, "the battery did not restore its fixture");
             StackEvidence["finalStatus"] = (string)ProductStatic(StackType, "Status");
             Expect((string)StackEvidence["finalStatus"] == "offered", "the real registration after the battery");
             // A second pass finds the complete row and changes nothing.
@@ -511,7 +597,12 @@ namespace KmgLoaderCompatHarness
             rows["nativeRow"] = native;
             foreach (string key in new[] { "icon", "parent", "listed", "mapped", "removes", "adds", "addRows", "casting" })
                 Expect(JToken.DeepEquals(own[key], native[key]), "the pair's " + key + " differs from the host's own combination");
-            Expect((string)own["display"] == "Toxicant / Gun Chemist" && ((string)own["description"]).Length > 80, "the pair's displayed text");
+            // The members' own names in the language and build of this run, and a description of neither.
+            string first = Asset<BlueprintArchetype>(ToxicantMemberGuid).Name, second = Asset<BlueprintArchetype>(GunChemistArchetypeGuid).Name;
+            rows["memberNames"] = new JArray(first, second);
+            Expect(first.Length > 0 && second.Length > 0 && (string)own["display"] == first + " / " + second && ((string)own["description"]).Trim().Length > 0 &&
+                (string)own["description"] != Asset<BlueprintArchetype>(ToxicantMemberGuid).Description &&
+                (string)own["description"] != Asset<BlueprintArchetype>(GunChemistArchetypeGuid).Description, "the pair's displayed text: " + own["display"]);
         }
 
         /// <summary>The settled selector on one mod profile, for the independent list checker. "expect" names the outcome.</summary>
@@ -890,7 +981,7 @@ namespace KmgLoaderCompatHarness
                         Expect(((string)row["itemBefore"]["record"]).Contains(";int=4;dice=4d6;dc=18;"), name + ": the 4d6 + 4 record at DC 18");
                     }
                     Expect(DeliveryTotal((JObject)view["plainInfused"]) >= 8 && DeliveryTotal((JObject)view["plainInfused"]) <= 28, "ordnance outside 4d6 + 4");
-                    Expect((int)view["plainInfused"]["poisonBuffs"] == 0, "ordnance applied a toxin");
+                    Expect((int)view["plainInfused"]["poisonBuffs"] == 0 && (int)view["plainInfused"]["poisonSpentByShot"] == 0, "ordnance used or applied a toxin");
                     Expect((int)view["coatedInfusedMiss"]["poisonBuffs"] == 0, "a missed shot applied poison");
                     Expect((int)view["coatedExploding"]["adjacentDamage"] > 0 && (int)view["coatedExploding"]["adjacentPoison"] == 0,
                         "the splash missed the neighbor or carried the poison");

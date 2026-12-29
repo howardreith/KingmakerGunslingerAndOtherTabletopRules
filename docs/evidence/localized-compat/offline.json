@@ -1,0 +1,1317 @@
+{
+ "product": {
+  "commit": "f836cfb6801db18fd3239e511489bfafa39d8b70",
+  "dllSha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0"
+ },
+ "runtime": "desktop .NET Framework, outside the game",
+ "probes": [
+  {
+   "probe": "contract",
+   "files": "original / original",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-ProviderContracts.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -Reference",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "all met, digests of record",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 5.2
+  },
+  {
+   "probe": "contract",
+   "files": "rebuilt / rebuilt",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-ProviderContracts.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -FavoredClassPath <controlled-rebuilds>/fc-translated/ZFavoredClass.dll -CallOfTheWildPath <controlled-rebuilds>/cw-translated/CallOfTheWild.dll",
+   "favoredClassSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9",
+   "callOfTheWildSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7",
+   "expected": "all met",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 5.1
+  },
+  {
+   "probe": "contract",
+   "files": "original / rebuilt",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-ProviderContracts.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -CallOfTheWildPath <controlled-rebuilds>/cw-translated/CallOfTheWild.dll",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7",
+   "expected": "all met",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 5.1
+  },
+  {
+   "probe": "contract",
+   "files": "rebuilt / original",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-ProviderContracts.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -FavoredClassPath <controlled-rebuilds>/fc-translated/ZFavoredClass.dll",
+   "favoredClassSha256": "835d6c55f69695440535e20328345d648b38c761741dba26588e7f33872ff1d9",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "all met",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 5.1
+  },
+  {
+   "probe": "contract",
+   "files": "race check reversed",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-ProviderContracts.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -FavoredClassPath <controlled-rebuilds>/fc-race/ZFavoredClass.dll -ExpectFailures PrerequisiteRace.Check",
+   "favoredClassSha256": "80f899e574df6e23eb6fde0decda58533244c5e4d4901453cfd542928cbbd691",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "PrerequisiteRace.Check",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 2.1,
+   "unmet": [
+    "NOT MET PrerequisiteRace.Check ZFavoredClass.NewMechanics.PrerequisiteRace.Check"
+   ]
+  },
+  {
+   "probe": "contract",
+   "files": "combination rule changed",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-ProviderContracts.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -FavoredClassPath <controlled-rebuilds>/fc-predicate/ZFavoredClass.dll -ExpectFailures StackingArchetypes.canCombineArchetypes",
+   "favoredClassSha256": "e7128b1fedf354fb01365005c777ef02a7c576441572573b6efee54a8f8f76c7",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "StackingArchetypes.canCombineArchetypes",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 2.5,
+   "unmet": [
+    "NOT MET StackingArchetypes.canCombineArchetypes ZFavoredClass.StackingArchetypes.canCombineArchetypes"
+   ]
+  },
+  {
+   "probe": "contract",
+   "files": "combination rule closure changed",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-ProviderContracts.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -FavoredClassPath <controlled-rebuilds>/fc-closure/ZFavoredClass.dll -ExpectFailures StackingArchetypes.canCombineArchetypes",
+   "favoredClassSha256": "ae02c27918575f33b37fee5e8116ee9c1f9dc7d56e13dd15c0d4e78e3d7b5e9d",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "StackingArchetypes.canCombineArchetypes",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 2.2,
+   "unmet": [
+    "NOT MET StackingArchetypes.canCombineArchetypes ZFavoredClass.StackingArchetypes.canCombineArchetypes"
+   ]
+  },
+  {
+   "probe": "contract",
+   "files": "menu identity changed",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-ProviderContracts.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -FavoredClassPath <controlled-rebuilds>/fc-seed/ZFavoredClass.dll -ExpectFailures Core.load",
+   "favoredClassSha256": "f3f6333c71d166bb37498eb73d4b15cb455e2aec81821ffff89498a6841c2e4b",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "Core.load",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 2.1,
+   "unmet": [
+    "NOT MET Core.load ZFavoredClass.Core.load"
+   ]
+  },
+  {
+   "probe": "contract",
+   "files": "internal name changed",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-ProviderContracts.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -FavoredClassPath <controlled-rebuilds>/fc-internal-name/ZFavoredClass.dll -ExpectFailures Core.load",
+   "favoredClassSha256": "b142474466135d41cd4ecd76c18ad4706f2fd09aa62bf68e643e364b01e6d51d",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "Core.load",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 1.8,
+   "unmet": [
+    "NOT MET Core.load ZFavoredClass.Core.load"
+   ]
+  },
+  {
+   "probe": "contract",
+   "files": "reward builder, slot helper, Rage check changed",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-ProviderContracts.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -CallOfTheWildPath <controlled-rebuilds>/cw-helpers-changed/CallOfTheWild.dll -ExpectFailures Core.addFavoredClassBonus,SpontaneousSlot.conversion,FactCollection.HasFact.Postfix",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "0881dd24225e34de2dfd705497f32e65957a7e93f2c8fe7ed702489b91e4ca62",
+   "expected": "Core.addFavoredClassBonus,SpontaneousSlot.conversion,FactCollection.HasFact.Postfix",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 2.2,
+   "unmet": [
+    "NOT MET Core.addFavoredClassBonus CallOfTheWild.Helpers.MergeIds",
+    "NOT MET SpontaneousSlot.conversion CallOfTheWild.SpellManipulationMechanics.AbilityConvertSpell.canBeUsedOn",
+    "NOT MET FactCollection.HasFact.Postfix CallOfTheWild.NewMechanics.FactCollection__HasFact__Patch.Postfix"
+   ]
+  },
+  {
+   "probe": "contract",
+   "files": "rank check, slot helper, Rage check changed",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-ProviderContracts.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -CallOfTheWildPath <controlled-rebuilds>/cw-ranks/CallOfTheWild.dll -ExpectFailures FactCollection.HasFact.Postfix,PrerequisiteFeatureFullRank.Check,SpontaneousSlot.conversion",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "bad2aaeb7e165816cef688bb1d93d2ff8ee32aa3c9990b92c340720ce67494f4",
+   "expected": "FactCollection.HasFact.Postfix,PrerequisiteFeatureFullRank.Check,SpontaneousSlot.conversion",
+   "exit": 0,
+   "last line": "Provider contract assertions: PASS",
+   "seconds": 2.3,
+   "unmet": [
+    "NOT MET PrerequisiteFeatureFullRank.Check CallOfTheWild.NewMechanics.PrerequisiteFeatureFullRank.Check",
+    "NOT MET SpontaneousSlot.conversion CallOfTheWild.SpellManipulationMechanics.AbilityConvertSpell.canBeUsedOn",
+    "NOT MET FactCollection.HasFact.Postfix CallOfTheWild.NewMechanics.FactCollection__HasFact__Patch.Postfix"
+   ]
+  },
+  {
+   "probe": "action bar installer",
+   "files": "original",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CotwSpontaneousSlotCompatibility.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "one repair and every changed hook",
+   "exit": 0,
+   "last line": "Native-contract adapter assertions: PASS=174;FAIL=0;saveLoad=NOT_RUN",
+   "seconds": 5.1,
+   "loaded": [
+    {
+     "assembly": "KingmakerGunslinger",
+     "version": "0.0.221.0",
+     "mvid": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+     "sha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0",
+     "from": "<candidate>/KingmakerGunslinger.dll"
+    },
+    {
+     "assembly": "CallOfTheWild",
+     "version": "1.0.0.0",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+     "from": "<isolated-game>/Mods/CallOfTheWild/CallOfTheWild.dll"
+    },
+    {
+     "assembly": "Assembly-CSharp",
+     "version": "0.0.0.0",
+     "mvid": "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7",
+     "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/Assembly-CSharp.dll"
+    },
+    {
+     "assembly": "0Harmony12",
+     "version": "1.2.0.1",
+     "mvid": "918c071f-383e-46dc-a374-6879300cbe15",
+     "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll"
+    },
+    {
+     "assembly": "UnityModManager",
+     "version": "0.31.1.0",
+     "mvid": "230caa64-1cae-4f42-a86c-8f16b5faba9e",
+     "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll"
+    }
+   ],
+   "runtime": ".NET 4.0.30319.42000 64-bit",
+   "patches": [
+    "before 6 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix/post:KMG.Tests.ForeignCotwOwner:400:::CotwSpontaneousSlotProbe.NeighborPostfix/",
+    "after 6 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix/post:KMG.Tests.ForeignCotwOwner:400:::CotwSpontaneousSlotProbe.NeighborPostfix/",
+    "prefix //trans:KMG.Tests.CotwSpontaneousSlot:400:::KingmakerGunslinger.Compatibility.CotwSpontaneousSlotCompatibility.Transpile"
+   ],
+   "report of the installer": "installed|cotw=mvid=8caab254-aacf-4811-8093-44b9184e6e53;sha256=4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915;gameMvid=07fa1e4d-8618-41b3-9b8d-faa17d3b26f7;correctedReads=3;nativeOwnersUnchanged=true",
+   "another mod changes the prefix after the repair": [
+    "conflict 1: installed and in effect, three corrected reads",
+    "conflict 1: before the conflict: an eligible conversion with the right spell, source, book and caster",
+    "conflict 1: before the conflict: no spell slot spent",
+    "conflict round 1: reported as inactive:changed-instructions:c87a94d0...",
+    "conflict round 1: still registered, which proves nothing",
+    "conflict round 1: the log says once that the repair is not applied",
+    "conflict round 1: no corrected read is left in the running prefix",
+    "conflict round 1: four more rebuilds of the same conflict say nothing new",
+    "conflict round 1: the report names the reason and the build",
+    "conflict round 1: in effect again, and the old reason is gone",
+    "conflict round 1: the log says once that it is applied again",
+    "conflict round 1: and names the earlier reason and the build",
+    "conflict round 1: three corrected reads, and exactly one transpiler, ours",
+    "conflict round 1: one report of each for the whole conflict",
+    "conflict round 1: after the conflict: an eligible conversion with the right spell, source, book and caster",
+    "conflict round 1: after the conflict: no spell slot spent",
+    "conflict round 2: reported as inactive:changed-instructions:c87a94d0...",
+    "conflict round 2: still registered, which proves nothing",
+    "conflict round 2: the log says once that the repair is not applied",
+    "conflict round 2: no corrected read is left in the running prefix",
+    "conflict round 2: four more rebuilds of the same conflict say nothing new",
+    "conflict round 2: the report names the reason and the build",
+    "conflict round 2: in effect again, and the old reason is gone",
+    "conflict round 2: the log says once that it is applied again",
+    "conflict round 2: and names the earlier reason and the build",
+    "conflict round 2: three corrected reads, and exactly one transpiler, ours",
+    "conflict round 2: one report of each for the whole conflict",
+    "conflict round 2: after the conflict: an eligible conversion with the right spell, source, book and caster",
+    "conflict round 2: after the conflict: no spell slot spent",
+    "taken off by somebody else: reported as removed and not registered",
+    "and in effect once it is back",
+    "the corrected prefix is off the game's method: registered, and not in effect",
+    "and in effect once the game runs it again",
+    "the prefix is back on the game's method: an eligible conversion with the right spell, source, book and caster",
+    "the prefix is back on the game's method: no spell slot spent"
+   ],
+   "two requests before Call of the Wild has started": [
+    "a provider that has not started is waited for",
+    "two requests share one callback",
+    "and still on the next update",
+    "then repaired once, and no callback is left",
+    "one installation is reported and no refusal",
+    "in effect, with three corrected reads",
+    "and every other owner is as before",
+    "late start: an eligible conversion with the right spell, source, book and caster",
+    "late start: no spell slot spent",
+    "a third request afterwards changes nothing",
+    "a late start that is refused is refused once",
+    "a provider that never starts is given up after 60 updates",
+    "and nothing is left pending",
+    "a later request with a running provider still installs",
+    "still waited for at update 59 of 60",
+    "a start at the last update is still used, and repaired once"
+   ],
+   "file": {
+    "declared": "nothing",
+    "measured": {
+     "prefix bytes": 115,
+     "prefix bytes in the unaltered rebuild": 115,
+     "parameter": "MechanicActionBarSlotMemorizedSpell",
+     "reads of a slot's spell": [
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      }
+     ],
+     "operations that differ from the unaltered rebuild": [],
+     "conversion helper differs": []
+    },
+    "measured as declared": true
+   }
+  },
+  {
+   "probe": "action bar installer",
+   "files": "rebuilt",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CotwSpontaneousSlotCompatibility.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -CallOfTheWildPath <controlled-rebuilds>/cw-translated/CallOfTheWild.dll",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7",
+   "expected": "one repair and every changed hook",
+   "exit": 0,
+   "last line": "Native-contract adapter assertions: PASS=174;FAIL=0;saveLoad=NOT_RUN",
+   "seconds": 3.6,
+   "loaded": [
+    {
+     "assembly": "KingmakerGunslinger",
+     "version": "0.0.221.0",
+     "mvid": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+     "sha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0",
+     "from": "<candidate>/KingmakerGunslinger.dll"
+    },
+    {
+     "assembly": "CallOfTheWild",
+     "version": "1.0.0.0",
+     "mvid": "ede9b063-cdc5-4102-8848-f4f7a656048c",
+     "sha256": "cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7",
+     "from": "<controlled-rebuilds>/cw-translated/CallOfTheWild.dll"
+    },
+    {
+     "assembly": "Assembly-CSharp",
+     "version": "0.0.0.0",
+     "mvid": "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7",
+     "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/Assembly-CSharp.dll"
+    },
+    {
+     "assembly": "0Harmony12",
+     "version": "1.2.0.1",
+     "mvid": "918c071f-383e-46dc-a374-6879300cbe15",
+     "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll"
+    },
+    {
+     "assembly": "UnityModManager",
+     "version": "0.31.1.0",
+     "mvid": "230caa64-1cae-4f42-a86c-8f16b5faba9e",
+     "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll"
+    }
+   ],
+   "runtime": ".NET 4.0.30319.42000 64-bit",
+   "patches": [
+    "before 6 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix/post:KMG.Tests.ForeignCotwOwner:400:::CotwSpontaneousSlotProbe.NeighborPostfix/",
+    "after 6 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix/post:KMG.Tests.ForeignCotwOwner:400:::CotwSpontaneousSlotProbe.NeighborPostfix/",
+    "prefix //trans:KMG.Tests.CotwSpontaneousSlot:400:::KingmakerGunslinger.Compatibility.CotwSpontaneousSlotCompatibility.Transpile"
+   ],
+   "report of the installer": "installed|cotw=mvid=ede9b063-cdc5-4102-8848-f4f7a656048c;sha256=cf172410989cd130d11b2314fc4550bf2fcbc9bd844f64e402b2f934e9e710a7;gameMvid=07fa1e4d-8618-41b3-9b8d-faa17d3b26f7;correctedReads=3;nativeOwnersUnchanged=true",
+   "another mod changes the prefix after the repair": [
+    "conflict 1: installed and in effect, three corrected reads",
+    "conflict 1: before the conflict: an eligible conversion with the right spell, source, book and caster",
+    "conflict 1: before the conflict: no spell slot spent",
+    "conflict round 1: reported as inactive:changed-instructions:c87a94d0...",
+    "conflict round 1: still registered, which proves nothing",
+    "conflict round 1: the log says once that the repair is not applied",
+    "conflict round 1: no corrected read is left in the running prefix",
+    "conflict round 1: four more rebuilds of the same conflict say nothing new",
+    "conflict round 1: the report names the reason and the build",
+    "conflict round 1: in effect again, and the old reason is gone",
+    "conflict round 1: the log says once that it is applied again",
+    "conflict round 1: and names the earlier reason and the build",
+    "conflict round 1: three corrected reads, and exactly one transpiler, ours",
+    "conflict round 1: one report of each for the whole conflict",
+    "conflict round 1: after the conflict: an eligible conversion with the right spell, source, book and caster",
+    "conflict round 1: after the conflict: no spell slot spent",
+    "conflict round 2: reported as inactive:changed-instructions:c87a94d0...",
+    "conflict round 2: still registered, which proves nothing",
+    "conflict round 2: the log says once that the repair is not applied",
+    "conflict round 2: no corrected read is left in the running prefix",
+    "conflict round 2: four more rebuilds of the same conflict say nothing new",
+    "conflict round 2: the report names the reason and the build",
+    "conflict round 2: in effect again, and the old reason is gone",
+    "conflict round 2: the log says once that it is applied again",
+    "conflict round 2: and names the earlier reason and the build",
+    "conflict round 2: three corrected reads, and exactly one transpiler, ours",
+    "conflict round 2: one report of each for the whole conflict",
+    "conflict round 2: after the conflict: an eligible conversion with the right spell, source, book and caster",
+    "conflict round 2: after the conflict: no spell slot spent",
+    "taken off by somebody else: reported as removed and not registered",
+    "and in effect once it is back",
+    "the corrected prefix is off the game's method: registered, and not in effect",
+    "and in effect once the game runs it again",
+    "the prefix is back on the game's method: an eligible conversion with the right spell, source, book and caster",
+    "the prefix is back on the game's method: no spell slot spent"
+   ],
+   "two requests before Call of the Wild has started": [
+    "a provider that has not started is waited for",
+    "two requests share one callback",
+    "and still on the next update",
+    "then repaired once, and no callback is left",
+    "one installation is reported and no refusal",
+    "in effect, with three corrected reads",
+    "and every other owner is as before",
+    "late start: an eligible conversion with the right spell, source, book and caster",
+    "late start: no spell slot spent",
+    "a third request afterwards changes nothing",
+    "a late start that is refused is refused once",
+    "a provider that never starts is given up after 60 updates",
+    "and nothing is left pending",
+    "a later request with a running provider still installs",
+    "still waited for at update 59 of 60",
+    "a start at the last update is still used, and repaired once"
+   ],
+   "file": {
+    "declared": "nothing in the methods",
+    "measured": {
+     "prefix bytes": 115,
+     "prefix bytes in the unaltered rebuild": 115,
+     "parameter": "MechanicActionBarSlotMemorizedSpell",
+     "reads of a slot's spell": [
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      }
+     ],
+     "operations that differ from the unaltered rebuild": [],
+     "conversion helper differs": []
+    },
+    "measured as declared": true
+   }
+  },
+  {
+   "probe": "action bar installer",
+   "files": "already corrected",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CotwSpontaneousSlotCompatibility.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -CallOfTheWildPath <controlled-rebuilds>/cw-slot-correct/CallOfTheWild.dll -ExpectUntouched already-correct",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122",
+   "expected": "already-correct",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 3.1,
+   "loaded": [
+    {
+     "assembly": "KingmakerGunslinger",
+     "version": "0.0.221.0",
+     "mvid": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+     "sha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0",
+     "from": "<candidate>/KingmakerGunslinger.dll"
+    },
+    {
+     "assembly": "CallOfTheWild",
+     "version": "1.0.0.0",
+     "mvid": "0a12575d-8922-43d7-8e6a-364f19a5ef18",
+     "sha256": "3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122",
+     "from": "<controlled-rebuilds>/cw-slot-correct/CallOfTheWild.dll"
+    },
+    {
+     "assembly": "Assembly-CSharp",
+     "version": "0.0.0.0",
+     "mvid": "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7",
+     "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/Assembly-CSharp.dll"
+    },
+    {
+     "assembly": "0Harmony12",
+     "version": "1.2.0.1",
+     "mvid": "918c071f-383e-46dc-a374-6879300cbe15",
+     "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll"
+    },
+    {
+     "assembly": "UnityModManager",
+     "version": "0.31.1.0",
+     "mvid": "230caa64-1cae-4f42-a86c-8f16b5faba9e",
+     "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll"
+    }
+   ],
+   "runtime": ".NET 4.0.30319.42000 64-bit",
+   "patches": [
+    "before 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//",
+    "after 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//"
+   ],
+   "answer of the check": "already-correct",
+   "report of the installer": "contract.already-correct|This build of Call of the Wild reads the right slot. No repair is needed. mvid=0a12575d-8922-43d7-8e6a-364f19a5ef18;sha256=3ee96728b1b9916f6098733b42cf628e91d20151709c2090783910d9d3eb0122",
+   "file": {
+    "declared": "all three reads use the right slot",
+    "measured": {
+     "prefix bytes": 115,
+     "prefix bytes in the unaltered rebuild": 115,
+     "parameter": "MechanicActionBarSlotSpontaneusSpell",
+     "reads of a slot's spell": [
+      {
+       "of": "MechanicActionBarSlotSpontaneusSpell.Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotSpontaneusSpell.Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotSpontaneusSpell.Spell",
+       "receiver": "ldarg.0"
+      }
+     ],
+     "operations that differ from the unaltered rebuild": [
+      {
+       "operation": 1,
+       "rebuild": "callvirt",
+       "here": "ldfld"
+      },
+      {
+       "operation": 21,
+       "rebuild": "callvirt",
+       "here": "ldfld"
+      },
+      {
+       "operation": 40,
+       "rebuild": "callvirt",
+       "here": "ldfld"
+      }
+     ],
+     "conversion helper differs": []
+    },
+    "measured as declared": true
+   }
+  },
+  {
+   "probe": "action bar installer",
+   "files": "faulty method altered",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CotwSpontaneousSlotCompatibility.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -CallOfTheWildPath <controlled-rebuilds>/cw-slot-altered/CallOfTheWild.dll -ExpectUntouched unverified-prefix",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "ede1ebfdf98438ba94bcb15ba242df4ad4f63c20a7d552fa281918ba8c5ea9f4",
+   "expected": "unverified-prefix",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 4.0,
+   "loaded": [
+    {
+     "assembly": "KingmakerGunslinger",
+     "version": "0.0.221.0",
+     "mvid": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+     "sha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0",
+     "from": "<candidate>/KingmakerGunslinger.dll"
+    },
+    {
+     "assembly": "CallOfTheWild",
+     "version": "1.0.0.0",
+     "mvid": "63f5c598-30fc-4b8a-911a-21f60831cc89",
+     "sha256": "ede1ebfdf98438ba94bcb15ba242df4ad4f63c20a7d552fa281918ba8c5ea9f4",
+     "from": "<controlled-rebuilds>/cw-slot-altered/CallOfTheWild.dll"
+    },
+    {
+     "assembly": "Assembly-CSharp",
+     "version": "0.0.0.0",
+     "mvid": "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7",
+     "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/Assembly-CSharp.dll"
+    },
+    {
+     "assembly": "0Harmony12",
+     "version": "1.2.0.1",
+     "mvid": "918c071f-383e-46dc-a374-6879300cbe15",
+     "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll"
+    },
+    {
+     "assembly": "UnityModManager",
+     "version": "0.31.1.0",
+     "mvid": "230caa64-1cae-4f42-a86c-8f16b5faba9e",
+     "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll"
+    }
+   ],
+   "runtime": ".NET 4.0.30319.42000 64-bit",
+   "patches": [
+    "before 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//",
+    "after 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//"
+   ],
+   "answer of the check": "unverified-prefix:552ac32b0315e61fcabbe994d656dce758f36af70789656dea0f1fd513552282",
+   "report of the installer": "contract.refused|The action bar repair for spontaneous spells was not installed. Call of the Wild's spontaneous spell conversions are unchanged. reason=unverified-prefix:552ac32b0315e61fcabbe994d656dce758f36af70789656dea0f1fd513552282;cotw=mvid=63f5c598-30fc-4b8a-911a-21f60831cc89;sha256=ede1ebfdf98438ba94bcb15ba242df4ad4f63c20a7d552fa281918ba8c5ea9f4",
+   "file": {
+    "declared": "one constant of the prefix",
+    "measured": {
+     "prefix bytes": 115,
+     "prefix bytes in the unaltered rebuild": 115,
+     "parameter": "MechanicActionBarSlotMemorizedSpell",
+     "reads of a slot's spell": [
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      }
+     ],
+     "operations that differ from the unaltered rebuild": [
+      {
+       "operation": 56,
+       "rebuild": "ldc.i4.0",
+       "here": "ldc.i4.1"
+      }
+     ],
+     "conversion helper differs": []
+    },
+    "measured as declared": true
+   }
+  },
+  {
+   "probe": "action bar installer",
+   "files": "branch altered",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CotwSpontaneousSlotCompatibility.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -CallOfTheWildPath <controlled-rebuilds>/cw-slot-branch/CallOfTheWild.dll -ExpectUntouched unverified-prefix",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "145431acb9be1889c7bb740c8320f119f936ceb0f95f5eda1821736ed75decf0",
+   "expected": "unverified-prefix",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 4.7,
+   "loaded": [
+    {
+     "assembly": "KingmakerGunslinger",
+     "version": "0.0.221.0",
+     "mvid": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+     "sha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0",
+     "from": "<candidate>/KingmakerGunslinger.dll"
+    },
+    {
+     "assembly": "CallOfTheWild",
+     "version": "1.0.0.0",
+     "mvid": "4f16dd59-5aa9-43d1-8ba5-38353ac6ac48",
+     "sha256": "145431acb9be1889c7bb740c8320f119f936ceb0f95f5eda1821736ed75decf0",
+     "from": "<controlled-rebuilds>/cw-slot-branch/CallOfTheWild.dll"
+    },
+    {
+     "assembly": "Assembly-CSharp",
+     "version": "0.0.0.0",
+     "mvid": "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7",
+     "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/Assembly-CSharp.dll"
+    },
+    {
+     "assembly": "0Harmony12",
+     "version": "1.2.0.1",
+     "mvid": "918c071f-383e-46dc-a374-6879300cbe15",
+     "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll"
+    },
+    {
+     "assembly": "UnityModManager",
+     "version": "0.31.1.0",
+     "mvid": "230caa64-1cae-4f42-a86c-8f16b5faba9e",
+     "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll"
+    }
+   ],
+   "runtime": ".NET 4.0.30319.42000 64-bit",
+   "patches": [
+    "before 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//",
+    "after 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//"
+   ],
+   "answer of the check": "unverified-prefix:30888731d34083d9a2f3f5bfd8133d89ebfe53e0f4833f9ac934361cedfef87a",
+   "report of the installer": "contract.refused|The action bar repair for spontaneous spells was not installed. Call of the Wild's spontaneous spell conversions are unchanged. reason=unverified-prefix:30888731d34083d9a2f3f5bfd8133d89ebfe53e0f4833f9ac934361cedfef87a;cotw=mvid=4f16dd59-5aa9-43d1-8ba5-38353ac6ac48;sha256=145431acb9be1889c7bb740c8320f119f936ceb0f95f5eda1821736ed75decf0",
+   "file": {
+    "declared": "one branch turned round, same length",
+    "measured": {
+     "prefix bytes": 115,
+     "prefix bytes in the unaltered rebuild": 115,
+     "parameter": "MechanicActionBarSlotMemorizedSpell",
+     "reads of a slot's spell": [
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      }
+     ],
+     "operations that differ from the unaltered rebuild": [
+      {
+       "operation": 4,
+       "rebuild": "brtrue.s",
+       "here": "brfalse.s"
+      }
+     ],
+     "conversion helper differs": []
+    },
+    "measured as declared": true
+   }
+  },
+  {
+   "probe": "action bar installer",
+   "files": "two faulty reads",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CotwSpontaneousSlotCompatibility.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -CallOfTheWildPath <controlled-rebuilds>/cw-slot-two/CallOfTheWild.dll -ExpectUntouched unverified-prefix",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "eaec6a58d9d679f06ebf7a228a02c7865bec7cfab044e50045952c4b2188aff2",
+   "expected": "unverified-prefix",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 4.1,
+   "loaded": [
+    {
+     "assembly": "KingmakerGunslinger",
+     "version": "0.0.221.0",
+     "mvid": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+     "sha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0",
+     "from": "<candidate>/KingmakerGunslinger.dll"
+    },
+    {
+     "assembly": "CallOfTheWild",
+     "version": "1.0.0.0",
+     "mvid": "a7a89fbf-be43-400a-8701-018f21318eec",
+     "sha256": "eaec6a58d9d679f06ebf7a228a02c7865bec7cfab044e50045952c4b2188aff2",
+     "from": "<controlled-rebuilds>/cw-slot-two/CallOfTheWild.dll"
+    },
+    {
+     "assembly": "Assembly-CSharp",
+     "version": "0.0.0.0",
+     "mvid": "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7",
+     "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/Assembly-CSharp.dll"
+    },
+    {
+     "assembly": "0Harmony12",
+     "version": "1.2.0.1",
+     "mvid": "918c071f-383e-46dc-a374-6879300cbe15",
+     "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll"
+    },
+    {
+     "assembly": "UnityModManager",
+     "version": "0.31.1.0",
+     "mvid": "230caa64-1cae-4f42-a86c-8f16b5faba9e",
+     "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll"
+    }
+   ],
+   "runtime": ".NET 4.0.30319.42000 64-bit",
+   "patches": [
+    "before 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//",
+    "after 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//"
+   ],
+   "answer of the check": "unverified-prefix:4d5e665d6b8e7eaa17f850d1a190ff2ed7e9b3a87cbf14f8f2affbf05f2d22b2",
+   "report of the installer": "contract.refused|The action bar repair for spontaneous spells was not installed. Call of the Wild's spontaneous spell conversions are unchanged. reason=unverified-prefix:4d5e665d6b8e7eaa17f850d1a190ff2ed7e9b3a87cbf14f8f2affbf05f2d22b2;cotw=mvid=a7a89fbf-be43-400a-8701-018f21318eec;sha256=eaec6a58d9d679f06ebf7a228a02c7865bec7cfab044e50045952c4b2188aff2",
+   "file": {
+    "declared": "one of the three reads corrected",
+    "measured": {
+     "prefix bytes": 115,
+     "prefix bytes in the unaltered rebuild": 115,
+     "parameter": "MechanicActionBarSlotMemorizedSpell",
+     "reads of a slot's spell": [
+      {
+       "of": "MechanicActionBarSlotSpontaneusSpell.Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      }
+     ],
+     "operations that differ from the unaltered rebuild": [
+      {
+       "operation": 1,
+       "rebuild": "callvirt",
+       "here": "ldfld"
+      }
+     ],
+     "conversion helper differs": []
+    },
+    "measured as declared": true
+   }
+  },
+  {
+   "probe": "action bar installer",
+   "files": "four faulty reads",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CotwSpontaneousSlotCompatibility.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -CallOfTheWildPath <controlled-rebuilds>/cw-slot-four/CallOfTheWild.dll -ExpectUntouched unverified-prefix",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "432b75771a8be6c6587ba616d7ed16b538e044a67abe431c869d2a755ee89f31",
+   "expected": "unverified-prefix",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 4.2,
+   "loaded": [
+    {
+     "assembly": "KingmakerGunslinger",
+     "version": "0.0.221.0",
+     "mvid": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+     "sha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0",
+     "from": "<candidate>/KingmakerGunslinger.dll"
+    },
+    {
+     "assembly": "CallOfTheWild",
+     "version": "1.0.0.0",
+     "mvid": "d0205ac4-d363-4621-98e1-8cee5beffa58",
+     "sha256": "432b75771a8be6c6587ba616d7ed16b538e044a67abe431c869d2a755ee89f31",
+     "from": "<controlled-rebuilds>/cw-slot-four/CallOfTheWild.dll"
+    },
+    {
+     "assembly": "Assembly-CSharp",
+     "version": "0.0.0.0",
+     "mvid": "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7",
+     "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/Assembly-CSharp.dll"
+    },
+    {
+     "assembly": "0Harmony12",
+     "version": "1.2.0.1",
+     "mvid": "918c071f-383e-46dc-a374-6879300cbe15",
+     "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll"
+    },
+    {
+     "assembly": "UnityModManager",
+     "version": "0.31.1.0",
+     "mvid": "230caa64-1cae-4f42-a86c-8f16b5faba9e",
+     "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll"
+    }
+   ],
+   "runtime": ".NET 4.0.30319.42000 64-bit",
+   "patches": [
+    "before 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//",
+    "after 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//"
+   ],
+   "answer of the check": "unverified-prefix:e671c0ec93b39e6b66c2aba32533c86af0eb1c62de71bcaa8e5821b61d316bd2",
+   "report of the installer": "contract.refused|The action bar repair for spontaneous spells was not installed. Call of the Wild's spontaneous spell conversions are unchanged. reason=unverified-prefix:e671c0ec93b39e6b66c2aba32533c86af0eb1c62de71bcaa8e5821b61d316bd2;cotw=mvid=d0205ac4-d363-4621-98e1-8cee5beffa58;sha256=432b75771a8be6c6587ba616d7ed16b538e044a67abe431c869d2a755ee89f31",
+   "file": {
+    "declared": "a fourth faulty read added",
+    "measured": {
+     "prefix bytes": 122,
+     "prefix bytes in the unaltered rebuild": 115,
+     "parameter": "MechanicActionBarSlotMemorizedSpell",
+     "reads of a slot's spell": [
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      }
+     ],
+     "operations that differ from the unaltered rebuild": "61 operations instead of 58",
+     "conversion helper differs": []
+    },
+    "measured as declared": true
+   }
+  },
+  {
+   "probe": "action bar installer",
+   "files": "wrong receiver",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CotwSpontaneousSlotCompatibility.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -CallOfTheWildPath <controlled-rebuilds>/cw-slot-receiver/CallOfTheWild.dll -ExpectUntouched unverified-prefix",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "2aeb9c07d5ed7c48b6c46dea53189cd8717299bf516b6df6eefbd9a59fb758eb",
+   "expected": "unverified-prefix",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 4.0,
+   "loaded": [
+    {
+     "assembly": "KingmakerGunslinger",
+     "version": "0.0.221.0",
+     "mvid": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+     "sha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0",
+     "from": "<candidate>/KingmakerGunslinger.dll"
+    },
+    {
+     "assembly": "CallOfTheWild",
+     "version": "1.0.0.0",
+     "mvid": "55105bbc-1a08-4052-a057-11f5cf1d9046",
+     "sha256": "2aeb9c07d5ed7c48b6c46dea53189cd8717299bf516b6df6eefbd9a59fb758eb",
+     "from": "<controlled-rebuilds>/cw-slot-receiver/CallOfTheWild.dll"
+    },
+    {
+     "assembly": "Assembly-CSharp",
+     "version": "0.0.0.0",
+     "mvid": "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7",
+     "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/Assembly-CSharp.dll"
+    },
+    {
+     "assembly": "0Harmony12",
+     "version": "1.2.0.1",
+     "mvid": "918c071f-383e-46dc-a374-6879300cbe15",
+     "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll"
+    },
+    {
+     "assembly": "UnityModManager",
+     "version": "0.31.1.0",
+     "mvid": "230caa64-1cae-4f42-a86c-8f16b5faba9e",
+     "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll"
+    }
+   ],
+   "runtime": ".NET 4.0.30319.42000 64-bit",
+   "patches": [
+    "before 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//",
+    "after 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//"
+   ],
+   "answer of the check": "unverified-prefix:149995824a83669d434162e94978a35abaf0940fe52d30590c977326a8abc649",
+   "report of the installer": "contract.refused|The action bar repair for spontaneous spells was not installed. Call of the Wild's spontaneous spell conversions are unchanged. reason=unverified-prefix:149995824a83669d434162e94978a35abaf0940fe52d30590c977326a8abc649;cotw=mvid=55105bbc-1a08-4052-a057-11f5cf1d9046;sha256=2aeb9c07d5ed7c48b6c46dea53189cd8717299bf516b6df6eefbd9a59fb758eb",
+   "file": {
+    "declared": "the first read gets null instead of the slot",
+    "measured": {
+     "prefix bytes": 115,
+     "prefix bytes in the unaltered rebuild": 115,
+     "parameter": "MechanicActionBarSlotMemorizedSpell",
+     "reads of a slot's spell": [
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldnull"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      }
+     ],
+     "operations that differ from the unaltered rebuild": [
+      {
+       "operation": 0,
+       "rebuild": "ldarg.0",
+       "here": "ldnull"
+      }
+     ],
+     "conversion helper differs": []
+    },
+    "measured as declared": true
+   }
+  },
+  {
+   "probe": "action bar installer",
+   "files": "helper altered",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CotwSpontaneousSlotCompatibility.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -CallOfTheWildPath <controlled-rebuilds>/cw-helpers-changed/CallOfTheWild.dll -ExpectUntouched unverified-conversion",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "0881dd24225e34de2dfd705497f32e65957a7e93f2c8fe7ed702489b91e4ca62",
+   "expected": "unverified-conversion",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 2.6,
+   "loaded": [
+    {
+     "assembly": "KingmakerGunslinger",
+     "version": "0.0.221.0",
+     "mvid": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+     "sha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0",
+     "from": "<candidate>/KingmakerGunslinger.dll"
+    },
+    {
+     "assembly": "CallOfTheWild",
+     "version": "1.0.0.0",
+     "mvid": "031231b8-0737-4e8a-9cc7-520847e74d8b",
+     "sha256": "0881dd24225e34de2dfd705497f32e65957a7e93f2c8fe7ed702489b91e4ca62",
+     "from": "<controlled-rebuilds>/cw-helpers-changed/CallOfTheWild.dll"
+    },
+    {
+     "assembly": "Assembly-CSharp",
+     "version": "0.0.0.0",
+     "mvid": "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7",
+     "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/Assembly-CSharp.dll"
+    },
+    {
+     "assembly": "0Harmony12",
+     "version": "1.2.0.1",
+     "mvid": "918c071f-383e-46dc-a374-6879300cbe15",
+     "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll"
+    },
+    {
+     "assembly": "UnityModManager",
+     "version": "0.31.1.0",
+     "mvid": "230caa64-1cae-4f42-a86c-8f16b5faba9e",
+     "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll"
+    }
+   ],
+   "runtime": ".NET 4.0.30319.42000 64-bit",
+   "patches": [
+    "before 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//",
+    "after 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//"
+   ],
+   "answer of the check": "unverified-conversion:CallOfTheWild.SpellManipulationMechanics.AbilityConvertSpell.canBeUsedOn",
+   "report of the installer": "contract.refused|The action bar repair for spontaneous spells was not installed. Call of the Wild's spontaneous spell conversions are unchanged. reason=unverified-conversion:CallOfTheWild.SpellManipulationMechanics.AbilityConvertSpell.canBeUsedOn;cotw=mvid=031231b8-0737-4e8a-9cc7-520847e74d8b;sha256=0881dd24225e34de2dfd705497f32e65957a7e93f2c8fe7ed702489b91e4ca62",
+   "file": {
+    "declared": "one constant of the conversion helper, prefix as in the rebuild",
+    "measured": {
+     "prefix bytes": 115,
+     "prefix bytes in the unaltered rebuild": 115,
+     "parameter": "MechanicActionBarSlotMemorizedSpell",
+     "reads of a slot's spell": [
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      }
+     ],
+     "operations that differ from the unaltered rebuild": [],
+     "conversion helper differs": [
+      {
+       "operation": 8,
+       "rebuild": "ldc.i4.0",
+       "here": "ldc.i4.1"
+      }
+     ]
+    },
+    "measured as declared": true
+   }
+  },
+  {
+   "probe": "action bar installer",
+   "files": "already corrected, helper altered",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CotwSpontaneousSlotCompatibility.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -CallOfTheWildPath <controlled-rebuilds>/cw-slot-helper/CallOfTheWild.dll -ExpectUntouched unverified-conversion",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "683c2a92315c720a0558cf8971ed8a34b2f439ab8fbe3483ccf8dfd1f6a1695a",
+   "expected": "unverified-conversion",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 3.2,
+   "loaded": [
+    {
+     "assembly": "KingmakerGunslinger",
+     "version": "0.0.221.0",
+     "mvid": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+     "sha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0",
+     "from": "<candidate>/KingmakerGunslinger.dll"
+    },
+    {
+     "assembly": "CallOfTheWild",
+     "version": "1.0.0.0",
+     "mvid": "5d5d216f-c5e5-4acb-87e7-69ee6042ecb0",
+     "sha256": "683c2a92315c720a0558cf8971ed8a34b2f439ab8fbe3483ccf8dfd1f6a1695a",
+     "from": "<controlled-rebuilds>/cw-slot-helper/CallOfTheWild.dll"
+    },
+    {
+     "assembly": "Assembly-CSharp",
+     "version": "0.0.0.0",
+     "mvid": "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7",
+     "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/Assembly-CSharp.dll"
+    },
+    {
+     "assembly": "0Harmony12",
+     "version": "1.2.0.1",
+     "mvid": "918c071f-383e-46dc-a374-6879300cbe15",
+     "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll"
+    },
+    {
+     "assembly": "UnityModManager",
+     "version": "0.31.1.0",
+     "mvid": "230caa64-1cae-4f42-a86c-8f16b5faba9e",
+     "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll"
+    }
+   ],
+   "runtime": ".NET 4.0.30319.42000 64-bit",
+   "patches": [
+    "before 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//",
+    "after 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//"
+   ],
+   "answer of the check": "unverified-conversion:CallOfTheWild.SpellManipulationMechanics.AbilityConvertSpell.canBeUsedOn",
+   "report of the installer": "contract.refused|The action bar repair for spontaneous spells was not installed. Call of the Wild's spontaneous spell conversions are unchanged. reason=unverified-conversion:CallOfTheWild.SpellManipulationMechanics.AbilityConvertSpell.canBeUsedOn;cotw=mvid=5d5d216f-c5e5-4acb-87e7-69ee6042ecb0;sha256=683c2a92315c720a0558cf8971ed8a34b2f439ab8fbe3483ccf8dfd1f6a1695a",
+   "file": {
+    "declared": "right slot, and one constant of the conversion helper",
+    "measured": {
+     "prefix bytes": 115,
+     "prefix bytes in the unaltered rebuild": 115,
+     "parameter": "MechanicActionBarSlotSpontaneusSpell",
+     "reads of a slot's spell": [
+      {
+       "of": "MechanicActionBarSlotSpontaneusSpell.Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotSpontaneusSpell.Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotSpontaneusSpell.Spell",
+       "receiver": "ldarg.0"
+      }
+     ],
+     "operations that differ from the unaltered rebuild": [
+      {
+       "operation": 1,
+       "rebuild": "callvirt",
+       "here": "ldfld"
+      },
+      {
+       "operation": 21,
+       "rebuild": "callvirt",
+       "here": "ldfld"
+      },
+      {
+       "operation": 40,
+       "rebuild": "callvirt",
+       "here": "ldfld"
+      }
+     ],
+     "conversion helper differs": [
+      {
+       "operation": 8,
+       "rebuild": "ldc.i4.0",
+       "here": "ldc.i4.1"
+      }
+     ]
+    },
+    "measured as declared": true
+   }
+  },
+  {
+   "probe": "action bar installer",
+   "files": "original, another game build",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CotwSpontaneousSlotCompatibility.ps1 -KingmakerInstallDir <isolated-other-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -ExpectUntouched game-build",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "game-build",
+   "exit": 0,
+   "last line": "Untouched-build assertions: PASS=4;FAIL=0",
+   "seconds": 5.5,
+   "loaded": [
+    {
+     "assembly": "KingmakerGunslinger",
+     "version": "0.0.221.0",
+     "mvid": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+     "sha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0",
+     "from": "<candidate>/KingmakerGunslinger.dll"
+    },
+    {
+     "assembly": "CallOfTheWild",
+     "version": "1.0.0.0",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+     "from": "<isolated-other-game>/Mods/CallOfTheWild/CallOfTheWild.dll"
+    },
+    {
+     "assembly": "Assembly-CSharp",
+     "version": "0.0.0.0",
+     "mvid": "07fa1e4c-8618-41b3-9b8d-faa17d3b26f7",
+     "sha256": "e8deca3ee4cf1473fec050b5aaeed2350e6b681175099f8ac1cb1d5dc66d1116",
+     "from": "<isolated-other-game>/Kingmaker_Data/Managed/Assembly-CSharp.dll"
+    },
+    {
+     "assembly": "0Harmony12",
+     "version": "1.2.0.1",
+     "mvid": "918c071f-383e-46dc-a374-6879300cbe15",
+     "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "from": "<isolated-other-game>/Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll"
+    },
+    {
+     "assembly": "UnityModManager",
+     "version": "0.31.1.0",
+     "mvid": "230caa64-1cae-4f42-a86c-8f16b5faba9e",
+     "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "from": "<isolated-other-game>/Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll"
+    }
+   ],
+   "runtime": ".NET 4.0.30319.42000 64-bit",
+   "patches": [
+    "before 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//",
+    "after 4 pre:CallOfTheWild:400:::CallOfTheWild.SpellManipulationMechanics.MechanicActionBarSlotSpontaneusSpell__GetConvertedAbilityData__Patch.Prefix//"
+   ],
+   "answer of the check": "game-build=07fa1e4c-8618-41b3-9b8d-faa17d3b26f7",
+   "report of the installer": "contract.refused|The action bar repair for spontaneous spells was not installed. Call of the Wild's spontaneous spell conversions are unchanged. reason=game-build=07fa1e4c-8618-41b3-9b8d-faa17d3b26f7;cotw=mvid=8caab254-aacf-4811-8093-44b9184e6e53;sha256=4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "file": {
+    "declared": "nothing; the game assembly is another one",
+    "measured": {
+     "prefix bytes": 115,
+     "prefix bytes in the unaltered rebuild": 115,
+     "parameter": "MechanicActionBarSlotMemorizedSpell",
+     "reads of a slot's spell": [
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      },
+      {
+       "of": "MechanicActionBarSlotMemorizedSpell.get_Spell",
+       "receiver": "ldarg.0"
+      }
+     ],
+     "operations that differ from the unaltered rebuild": [],
+     "conversion helper differs": []
+    },
+    "measured as declared": true
+   }
+  },
+  {
+   "probe": "action bar installer",
+   "files": "original, loaded twice",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CotwSpontaneousSlotCompatibility.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -ProviderState twice",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "twice",
+   "exit": 0,
+   "last line": "Provider assertions: PASS=2;FAIL=0",
+   "seconds": 2.1,
+   "loaded": [
+    {
+     "assembly": "KingmakerGunslinger",
+     "version": "0.0.221.0",
+     "mvid": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+     "sha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0",
+     "from": "<candidate>/KingmakerGunslinger.dll"
+    },
+    {
+     "assembly": "CallOfTheWild",
+     "version": "1.0.0.0",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+     "from": "<isolated-game>/Mods/CallOfTheWild/CallOfTheWild.dll"
+    },
+    {
+     "assembly": "Assembly-CSharp",
+     "version": "0.0.0.0",
+     "mvid": "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7",
+     "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/Assembly-CSharp.dll"
+    },
+    {
+     "assembly": "0Harmony12",
+     "version": "1.2.0.1",
+     "mvid": "918c071f-383e-46dc-a374-6879300cbe15",
+     "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll"
+    },
+    {
+     "assembly": "UnityModManager",
+     "version": "0.31.1.0",
+     "mvid": "230caa64-1cae-4f42-a86c-8f16b5faba9e",
+     "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll"
+    }
+   ],
+   "runtime": ".NET 4.0.30319.42000 64-bit",
+   "answer of the check": "contract.refused|The action bar repair for spontaneous spells was not installed. Call of the Wild's spontaneous spell conversions are unchanged. reason=provider-assembly-count:CallOfTheWild=2;cotw=not-read"
+  },
+  {
+   "probe": "action bar installer",
+   "files": "original, file not readable",
+   "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CotwSpontaneousSlotCompatibility.ps1 -KingmakerInstallDir <isolated-game> -ModAssemblyPath <candidate>/KingmakerGunslinger.dll -ProviderState unreadable",
+   "favoredClassSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c",
+   "callOfTheWildSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915",
+   "expected": "unreadable",
+   "exit": 0,
+   "last line": "Provider assertions: PASS=2;FAIL=0",
+   "seconds": 1.9,
+   "loaded": [
+    {
+     "assembly": "KingmakerGunslinger",
+     "version": "0.0.221.0",
+     "mvid": "50e84f0c-dac3-45ce-96df-f5b8166462b0",
+     "sha256": "48ec6dac49c104dc3a6061d933ffacbfcfe675e83099c4b087068bebd0701ca0",
+     "from": "<candidate>/KingmakerGunslinger.dll"
+    },
+    {
+     "assembly": "CallOfTheWild",
+     "version": "1.0.0.0",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "not-from-a-file",
+     "from": "memory"
+    },
+    {
+     "assembly": "Assembly-CSharp",
+     "version": "0.0.0.0",
+     "mvid": "07fa1e4d-8618-41b3-9b8d-faa17d3b26f7",
+     "sha256": "3b6450ffec440e296e586f71c711b195aed144b28d53e1cbb29406d18fef5afb",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/Assembly-CSharp.dll"
+    },
+    {
+     "assembly": "0Harmony12",
+     "version": "1.2.0.1",
+     "mvid": "918c071f-383e-46dc-a374-6879300cbe15",
+     "sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/0Harmony12.dll"
+    },
+    {
+     "assembly": "UnityModManager",
+     "version": "0.31.1.0",
+     "mvid": "230caa64-1cae-4f42-a86c-8f16b5faba9e",
+     "sha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+     "from": "<isolated-game>/Kingmaker_Data/Managed/UnityModManager/UnityModManager.dll"
+    }
+   ],
+   "runtime": ".NET 4.0.30319.42000 64-bit",
+   "answer of the check": "contract.refused|The action bar repair for spontaneous spells was not installed. Call of the Wild's spontaneous spell conversions are unchanged. reason=provider-file-unreadable;cotw=mvid=8caab254-aacf-4811-8093-44b9184e6e53;sha256=unavailable"
+  }
+ ]
+}

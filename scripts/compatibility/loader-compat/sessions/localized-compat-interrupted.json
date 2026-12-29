@@ -1,0 +1,24 @@
+{
+  "name": "localized-compat-interrupted",
+  "description": "The elemental observer when Favored Class has no bonus menu for the Monk. This session fails on purpose: the Undine Monk was never measured, so no verdict that needs the Monk may pass.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "monk-menu-missing",
+      "conditions": {
+        "favoredClassMenuMissingFor": "e8f21e5b58e0569468e420ebea456124"
+      },
+      "product": {
+        "scenario": "disposable-favored-class-elemental-core",
+        "parameters": {},
+        "timeoutSeconds": 900
+      }
+    }
+  ]
+}

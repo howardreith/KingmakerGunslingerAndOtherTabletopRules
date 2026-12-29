@@ -80,6 +80,11 @@ identities remain owned. The Urban clone therefore already exposes the marker,
 action, descriptor, resource, and prerequisite surfaces used by native and CotW
 rage powers. No reflection adapter is required for this supported fingerprint.
 
+> Correction, 2026-12-28: the native Rage buff holds no
+> `UnitCondition.BarbarianRage` action. Its marker is the retained
+> `AddFactContextActions` component itself, which the status check counts. The
+> paragraph above is kept as it was written.
+
 CotW absent run `20260816T1331159196672Z...` passed with the native 12-component
 Rage graph. CotW-present run `20260816T1328091838409Z...` passed with the same
 12 native components followed by the four Bloodrager routing components. The
@@ -91,7 +96,9 @@ status only. Urban core publication and every unrelated module remain active;
 no compatibility mutation is attempted.
 
 The player-facing UMM panel consumes an Urban-only status registry. It always
-labels the native core as available and CotW as optional. The supported status
+labels the native core as available and CotW as optional. (Since 2026-12-28 a
+different build of CotW is judged by the same finished Rage graph instead of by
+its file; see `docs/LOCALIZED-COMPATIBILITY.md`.) The supported status
 requires the exact DLL SHA-256/MVID above, one loaded assembly, the finalized
 four-component CotW `FeatureReplacement` tail on native Rage, exactly one
 retained native action marker, exactly one retained Rage descriptor, and no

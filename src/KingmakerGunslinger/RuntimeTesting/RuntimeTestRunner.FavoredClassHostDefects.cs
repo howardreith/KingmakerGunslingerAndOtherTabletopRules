@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes.Selection;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Compatibility;
 using KingmakerGunslinger.FavoredClass;
 using Newtonsoft.Json.Linq;
 
@@ -29,12 +30,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             FavoredClassIntegrationStatus status = FavoredClassIntegrationStatusRegistry.Current;
             FavoredClassHostHandles host = FavoredClassIntegrationCoordinator.Host;
             FavoredClassBlueprintSet leaves = BlueprintBootstrap.FavoredClassLeaves;
+            string declared = FcbDeclaredBuild();
+            bool reference = declared == "reference";
             bool ready = status.Availability == FavoredClassIntegrationAvailability.Published &&
                 host != null && host.Binary != null && host.Readiness != null && leaves != null &&
-                host.Decision.IsReady && host.GunslingerDecision.IsReady;
+                host.Decision.IsReady && host.GunslingerDecision.IsReady &&
+                (reference || declared == "equivalent") && FavoredClassHostContract.IsReferencePair(host.Binary) == reference;
             assertions.Add(Assertion("fcb-host-defects-ready",
-                "the exact host is published with both gates ready, so each simulated defect starts from the qualified observations",
-                status.ToString(), ready, "FavoredClassIntegrationCoordinator.Host observations"));
+                "the declared pair is staged and published with both gates ready, so each simulated defect starts from the qualified observations",
+                status + ";declared=" + declared, ready, "FavoredClassIntegrationCoordinator.Host observations"));
             if (!ready)
                 return CreateResult(RuntimeTestStatuses.Fail, assertions, null);
             var evidence = new JObject();
@@ -59,24 +63,42 @@ namespace KingmakerGunslinger.RuntimeTesting
             var binaries = new[]
             {
                 Tuple.Create("same-version-other-sha256", (Action<FavoredClassHostObservation>)(value =>
-                    value.HostFileSha256 = otherSha), "binary-sha256"),
+                    value.HostFileSha256 = otherSha), reference ? "binary-sha256" : null),
                 Tuple.Create("same-version-other-mvid", (Action<FavoredClassHostObservation>)(value =>
-                    value.HostModuleVersionId = FcbFlipHex(value.HostModuleVersionId.Replace("-", ""))), "binary-mvid"),
+                    value.HostModuleVersionId = FcbFlipHex(value.HostModuleVersionId.Replace("-", ""))),
+                    reference ? "binary-mvid" : null),
                 Tuple.Create("same-version-changed-core-load", (Action<FavoredClassHostObservation>)(value =>
-                    value.MethodIlSha256[FavoredClassHostContract.CoreLoadKey] =
-                        FcbFlipHex(value.MethodIlSha256[FavoredClassHostContract.CoreLoadKey])),
-                    "unverified-behavior:" + FavoredClassHostContract.CoreLoadKey),
+                {
+                    if (reference)
+                        value.MethodIlSha256[FavoredClassHostContract.CoreLoadKey] =
+                            FcbFlipHex(value.MethodIlSha256[FavoredClassHostContract.CoreLoadKey]);
+                    else
+                        value.Behavior[ProviderContract.CoreLoad] = "changed";
+                }), "unverified-behavior:" + FavoredClassHostContract.CoreLoadKey),
+                // Without the inspected behavior the files are all that is known.
+                Tuple.Create("other-sha256-without-behavior", (Action<FavoredClassHostObservation>)(value =>
+                {
+                    value.HostFileSha256 = otherSha;
+                    value.Behavior.Clear();
+                }), "binary-sha256"),
+                Tuple.Create("host-start-hook-missing", (Action<FavoredClassHostObservation>)(value =>
+                    value.LoadHookProblem = "hook-not-installed"), "unverified-hook:" + ProviderContract.LoadPostfix),
+                Tuple.Create("host-loaded-twice", (Action<FavoredClassHostObservation>)(value =>
+                    value.HostState = LiveProviderState.Ambiguous), "provider-binding"),
                 Tuple.Create("same-version-missing-member", (Action<FavoredClassHostObservation>)(value =>
                     value.MissingMember = FavoredClassHostContract.BonusSelectionMapField), "required-member"),
                 Tuple.Create("other-version-other-sha256", (Action<FavoredClassHostObservation>)(value =>
                 {
                     value.HostModVersion = "1.3.2";
                     value.HostFileSha256 = otherSha;
-                }), "binary-sha256"),
+                }), reference ? "binary-sha256" : null),
                 Tuple.Create("dependency-other-sha256", (Action<FavoredClassHostObservation>)(value =>
-                    value.CallOfTheWildFileSha256 = FcbFlipHex(value.CallOfTheWildFileSha256)), "dependency-sha256"),
-                Tuple.Create("dependency-not-loaded", (Action<FavoredClassHostObservation>)(value =>
-                    value.CallOfTheWildAssemblyLoaded = false), "dependency-not-loaded"),
+                    value.CallOfTheWildFileSha256 = FcbFlipHex(value.CallOfTheWildFileSha256)),
+                    reference ? "dependency-sha256" : null),
+                Tuple.Create("dependency-not-started", (Action<FavoredClassHostObservation>)(value =>
+                    value.CallOfTheWildState = LiveProviderState.NotReady), "dependency-not-started"),
+                Tuple.Create("dependency-disabled", (Action<FavoredClassHostObservation>)(value =>
+                    value.CallOfTheWildState = LiveProviderState.Disabled), "dependency-disabled"),
             };
             foreach (var entry in binaries)
             {
@@ -95,6 +117,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ["availability"] = availability.ToString(),
                     ["plan"] = planned
                 });
+                // Another file of an equivalent build is still that build: its behavior was inspected, its hash was not.
+                if (entry.Item3 == null)
+                {
+                    if (!decision.IsReady || !planned.StartsWith("planned:", StringComparison.Ordinal))
+                        failures["binary"].Add(entry.Item1 + ": " + decision + " -> " + availability + ", " + planned);
+                    continue;
+                }
                 if (decision.State != FavoredClassHostState.UnsupportedBinary || decision.Reason != entry.Item3 ||
                     availability != FavoredClassIntegrationAvailability.UnsupportedBinary ||
                     !planned.StartsWith("refused:", StringComparison.Ordinal))
@@ -116,8 +145,14 @@ namespace KingmakerGunslinger.RuntimeTesting
             {
                 Tuple.Create("library-unassigned", (Action<FavoredClassHostReadinessObservation>)(value =>
                     value.LibraryAssigned = false)),
+                Tuple.Create("library-not-live", (Action<FavoredClassHostReadinessObservation>)(value =>
+                    value.LibraryIsLive = false)),
                 Tuple.Create("core-load-incomplete", (Action<FavoredClassHostReadinessObservation>)(value =>
                     value.CoreLoadCompleted = false)),
+                Tuple.Create("completion-object-not-live", (Action<FavoredClassHostReadinessObservation>)(value =>
+                    value.CompletionIsLive = false)),
+                Tuple.Create("unreadable-rewards", (Action<FavoredClassHostReadinessObservation>)(value =>
+                    value.RewardProblem = "ambiguous-member")),
                 Tuple.Create("favored-class-selection-missing", (Action<FavoredClassHostReadinessObservation>)(value =>
                     value.FavoredClassSelectionPresent = false)),
             };
@@ -159,12 +194,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                 {
                     value.GunslingerProgressionGuid = null;
                     value.GunslingerBonusSelectionGuid = null;
+                    value.GunslingerRowsOwned = false;
                     value.GunslingerProgressionOffered = false;
                     value.GunslingerProgressionLevels = 0;
                     value.GunslingerLevelsGrantBonusSelection = false;
-                    value.GenericHitPointLeafPresent = true;
-                    value.GenericSkillLeavesPresent = true;
+                    value.GenericHitPointLeafPresent = false;
+                    value.GenericSkillLeavesPresent = false;
                 }), true),
+                Tuple.Create("gunslinger-row-replaced", (Action<FavoredClassHostReadinessObservation>)(value =>
+                    value.GunslingerRowsOwned = false), false),
                 Tuple.Create("gunslinger-progression-not-offered", (Action<FavoredClassHostReadinessObservation>)(value =>
                     value.GunslingerProgressionOffered = false), false),
                 Tuple.Create("gunslinger-progression-shape", (Action<FavoredClassHostReadinessObservation>)(value =>
@@ -234,7 +272,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Describe(null, failures[key]), failures[key].Count == 0,
                 "FavoredClassHostContract gates and FavoredClassPublication.Plan on cloned live observations"));
             add("binary", "fcb-host-defects-binary",
-                "H05 and H02 (unsupported): the same version label with a changed SHA-256, MVID, Core.load body or required member, another version, or a changed or unloaded dependency is UnsupportedBinary with its specific reason and nothing can be planned; the version label alone decides nothing");
+                "H05 and H02 (unsupported): a changed Core.load body or required member, a missing start hook, a second host, no inspected behavior, or an unloaded or disabled dependency is UnsupportedBinary with its specific reason and nothing can be planned; another SHA-256 or MVID refuses the reference pair and changes nothing for an inspected equivalent one; the version label alone decides nothing");
             add("partial", "fcb-host-defects-partial",
                 "H02 (partially initialized): an unassigned library, an incomplete Core.load or a missing favored class choice is HostIncomplete with its specific reason and nothing can be planned");
             add("gunslinger", "fcb-host-defects-gunslinger-missing",
@@ -283,18 +321,23 @@ namespace KingmakerGunslinger.RuntimeTesting
         {
             var clone = new FavoredClassHostObservation
             {
-                HostModInstalled = live.HostModInstalled,
-                HostModEnabled = live.HostModEnabled,
+                HostState = live.HostState,
+                HostProblem = live.HostProblem,
                 HostModVersion = live.HostModVersion,
-                HostAssemblyLoaded = live.HostAssemblyLoaded,
                 HostAssemblyName = live.HostAssemblyName,
                 HostModuleVersionId = live.HostModuleVersionId,
                 HostFileSha256 = live.HostFileSha256,
-                CallOfTheWildAssemblyLoaded = live.CallOfTheWildAssemblyLoaded,
+                CallOfTheWildState = live.CallOfTheWildState,
+                CallOfTheWildProblem = live.CallOfTheWildProblem,
                 CallOfTheWildModuleVersionId = live.CallOfTheWildModuleVersionId,
                 CallOfTheWildFileSha256 = live.CallOfTheWildFileSha256,
-                MissingMember = live.MissingMember
+                MissingSharedMember = live.MissingSharedMember,
+                MissingRaceMember = live.MissingRaceMember,
+                MissingMember = live.MissingMember,
+                LoadHookProblem = live.LoadHookProblem
             };
+            foreach (KeyValuePair<string, string> value in live.Behavior)
+                clone.Behavior[value.Key] = value.Value;
             foreach (KeyValuePair<string, string> value in live.MethodIlSha256)
                 clone.MethodIlSha256[value.Key] = value.Value;
             return clone;
@@ -305,7 +348,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             return new FavoredClassHostReadinessObservation
             {
                 LibraryAssigned = live.LibraryAssigned,
+                LibraryIsLive = live.LibraryIsLive,
+                GunslingerRowsOwned = live.GunslingerRowsOwned,
                 CoreLoadCompleted = live.CoreLoadCompleted,
+                CompletionIsLive = live.CompletionIsLive,
+                RewardProblem = live.RewardProblem,
                 FavoredClassSelectionPresent = live.FavoredClassSelectionPresent,
                 GunslingerClassGuid = live.GunslingerClassGuid,
                 GunslingerProgressionGuid = live.GunslingerProgressionGuid,
@@ -314,7 +361,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 GunslingerProgressionLevels = live.GunslingerProgressionLevels,
                 GunslingerLevelsGrantBonusSelection = live.GunslingerLevelsGrantBonusSelection,
                 GenericHitPointLeafPresent = live.GenericHitPointLeafPresent,
-                GenericSkillLeavesPresent = live.GenericSkillLeavesPresent
+                GenericSkillLeavesPresent = live.GenericSkillLeavesPresent,
+                GraphProblem = live.GraphProblem
             };
         }
 

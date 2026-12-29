@@ -78,7 +78,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
             // Binary identity (H05) and readiness (H02/H03).
             var binaryFailures = new List<string>();
-            JObject binary = DescribeFcbBinary(host, binaryFailures);
+            JObject binary = DescribeFcbBinary(host, FcbDeclaredBuild(), binaryFailures);
             evidence["binary"] = binary;
             assertions.Add(Assertion("fcb-host-binary-identity",
                 "the loaded Favored Class and Call of the Wild assemblies are exactly the qualified files (SHA-256, MVID, member shapes and method fingerprints)",
@@ -329,7 +329,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                     !FavoredClassRevelationManifest.For(pair.TargetKey).Published);
         }
 
-        private static JObject DescribeFcbBinary(FavoredClassHostHandles host, IList<string> failures)
+        /// <summary>
+        /// The provider pair the request says is staged: the reference pair unless it names "equivalent". A run on another
+        /// pair than the declared one is a failure and never a quieter pass.
+        /// </summary>
+        private string FcbDeclaredBuild()
+        {
+            JToken declared = _request.Parameters == null ? null : _request.Parameters[DeclaredProviderPolicy.Parameter];
+            return declared == null ? "reference" : declared.Type == JTokenType.String ? (string)declared : "<malformed>";
+        }
+
+        private static JObject DescribeFcbBinary(FavoredClassHostHandles host, string declared, IList<string> failures)
         {
             if (host == null)
             {
@@ -350,6 +360,25 @@ namespace KingmakerGunslinger.RuntimeTesting
             };
             if (!host.Decision.IsReady)
                 failures.Add("host decision " + host.Decision);
+            // Another build is admitted only by the behavior of its own code, and says so.
+            bool reference = FavoredClassHostContract.IsReferencePair(observed);
+            row["build"] = reference ? "reference" : "equivalent";
+            row["declaredBuild"] = declared;
+            if ((string)row["build"] != declared) failures.Add("declared " + declared + ", found " + row["build"]);
+            row["raceDecision"] = host.RaceDecision.ToString();
+            row["behavior"] = new JObject(observed.Behavior.OrderBy(value => value.Key, StringComparer.Ordinal)
+                .Select(value => new JProperty(value.Key, value.Value ?? "met")));
+            if (!host.RaceDecision.IsReady) failures.Add("race route " + host.RaceDecision);
+            if (!reference)
+            {
+                // What only the combined archetype needs is that decision's own business.
+                string problem;
+                if (FavoredClassHostContract.RewardRequirements.Any(value =>
+                        !observed.Behavior.TryGetValue(value, out problem) || problem != null) || host.Decision.Detail == null ||
+                    !host.Decision.Detail.StartsWith(FavoredClassHostContract.EquivalentBuild, StringComparison.Ordinal))
+                    failures.Add("another build without verified behavior");
+                return row;
+            }
             if (observed.HostFileSha256 != FavoredClassHostContract.VerifiedHostFileSha256 ||
                 observed.HostModuleVersionId != FavoredClassHostContract.VerifiedHostModuleVersionId)
                 failures.Add("host identity differs");
@@ -379,6 +408,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             var row = new JObject
             {
                 ["libraryAssigned"] = value.LibraryAssigned,
+                ["libraryIsLive"] = value.LibraryIsLive,
+                ["rowsOwned"] = value.GunslingerRowsOwned,
                 ["coreLoadCompleted"] = value.CoreLoadCompleted,
                 ["favoredClassSelectionPresent"] = value.FavoredClassSelectionPresent,
                 ["gunslingerClass"] = value.GunslingerClassGuid,

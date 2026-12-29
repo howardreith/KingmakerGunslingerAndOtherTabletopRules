@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Translated or rebuilt versions of Call of the Wild 1.14.4c and Favored Class 1.3.1 are no longer refused just because the file differs. The mod now checks the code that each feature depends on. Favored class rewards, the combined Toxicant / Gun Chemist archetype, the Urban Barbarian status and the action bar repair are decided separately, so a problem with one no longer turns off the others. If something is refused, the log names the reason.
 - Fighters can choose Weapon Training (Firearms), at the same levels and with the same ranks as the other weapon groups. It covers pistols, muskets and blunderbusses, and Gloves of Dueling improve it. It adds to Gun Training. It gives no proficiency, and firing still needs class grit or Alchemical Ordnance. Characters who already chose their groups keep them; you can take Firearms at the next choice or when retraining.
 
 ## 0.0.221 - Black Tentacles with any Mounted Combat version

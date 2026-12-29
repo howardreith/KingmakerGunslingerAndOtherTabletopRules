@@ -197,14 +197,19 @@ namespace KingmakerGunslinger.RuntimeTesting
                     urbanRegistered.Select(value => value.AssetGuid).Distinct(
                         StringComparer.Ordinal).Count() == 73,
                 "final live BlueprintLibrary exact GUID inventory");
+            // Favored Class later appends pairs of the archetypes it finds; it names each pair after both.
+            string[] archetypeNames = archetypes.Select(value => value.name).ToArray();
+            int urbanIndex = Array.IndexOf(archetypes, urban.Archetype);
+            bool onlyPairsFollow = urbanIndex >= 0 && archetypeNames.Skip(urbanIndex + 1).All(value =>
+                archetypeNames.Any(first => first != value && value.StartsWith(first, StringComparison.Ordinal) &&
+                    archetypeNames.Contains(value.Substring(first.Length))));
             AddAssertion(assertions, "urban-native-publication",
-                "one Urban archetype reference and GUID appended to native Barbarian",
+                "one Urban archetype reference and GUID appended to native Barbarian; only Favored Class's archetype pairs follow it",
                 "references=" + publishedReference + ";guids=" + publishedGuid +
-                    ";index=" + Array.IndexOf(archetypes, urban.Archetype) +
+                    ";index=" + urbanIndex + ";onlyPairsFollow=" + onlyPairsFollow +
                     ";total=" + archetypes.Length,
                 publishedReference == 1 && publishedGuid == 1 &&
-                    archetypes.Length > 0 && ReferenceEquals(
-                        archetypes[archetypes.Length - 1], urban.Archetype),
+                    onlyPairsFollow,
                 "native Barbarian.Archetypes final graph");
             int[] tierVariantCounts = urban.TierSelectors.Select(value =>
                 value.ComponentsArray

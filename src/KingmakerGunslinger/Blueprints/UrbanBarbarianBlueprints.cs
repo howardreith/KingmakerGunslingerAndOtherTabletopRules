@@ -197,7 +197,7 @@ namespace KingmakerGunslinger.Blueprints
             ControlledRageRuntime.Configure(nativeRage, urbanRage, controlled,
                 greaterRage, mightyRage, legacySelector, selectors, abilities,
                 facts, allocationIcons.SelectedIcons);
-            UrbanCotwCompatibilityRuntime.Reconcile(nativeRage, urbanRage);
+            UrbanCotwCompatibilityRuntime.Reconcile(library, nativeRage, urbanRage);
             var set = new UrbanBarbarianBlueprintSet(barbarian, archetype,
                 proficiency, crowd, controlled, greaterDefault, mightyDefault,
                 urbanRage, legacySelector,

@@ -230,7 +230,12 @@
     <Compile Include="Blueprints\ExpandedSummoningSpecialBuilder.Griffon.cs" />
     <Compile Include="Blueprints\ExpandedSummoningNaturalBuilder.Griffon.cs" />
     <Compile Include="Compatibility\CotwSpontaneousSlotCompatibility.cs" />
+    <Compile Include="Compatibility\ProviderBuild.cs" />
+    <Compile Include="Compatibility\ProviderContract.cs" />
+    <Compile Include="Compatibility\ResolvedMethodText.cs" />
     <Compile Include="Compatibility\CotwWeaponFocusCasterCheckCompatibility.cs" />
+    <Compile Include="Compatibility\EffectiveHook.cs" />
+    <Compile Include="Compatibility\LiveProvider.cs" />
     <Compile Include="Compatibility\OptionalProvider.cs" />
     <Compile Include="Firing\ReactionReloadPolicy.cs" />
     <Compile Include="Compatibility\CotwFirearmFocusCompatibility.cs" />
@@ -1956,6 +1961,8 @@
     <Compile Include="RuntimeTesting\FirearmHigherFeatRootsRules.cs" />
     <Compile Include="RuntimeTesting\IconConsumerCensus.cs" />
     <Compile Include="RuntimeTesting\IconGraphSnapshot.cs" />
+    <Compile Include="RuntimeTesting\DeclaredProviderPolicy.cs" />
+    <Compile Include="RuntimeTesting\ElementalRewardPolicy.cs" />
     <Compile Include="RuntimeTesting\IconCensusControlPolicy.cs" />
     <Compile Include="RuntimeTesting\FirearmMonogramEvidence.cs" />
     <Compile Include="RuntimeTesting\RuntimeBuildIdentity.cs" />

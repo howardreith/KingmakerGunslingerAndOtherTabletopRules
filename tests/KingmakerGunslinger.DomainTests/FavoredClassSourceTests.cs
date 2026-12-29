@@ -103,13 +103,17 @@ namespace KingmakerGunslinger.DomainTests
                     name + " must not reference host namespaces.");
             }
             string adapter = Read("src", "KingmakerGunslinger", "FavoredClass", "FavoredClassHostAdapter.cs");
-            int library = adapter.IndexOf("main.GetField(FavoredClassHostContract.LibraryField",
+            int library = adapter.IndexOf("ReadStatic(found.Main, FavoredClassHostContract.LibraryField)",
                 StringComparison.Ordinal);
-            int firstCoreStatic = adapter.IndexOf("ReadStatic(core,", StringComparison.Ordinal);
+            int firstCoreStatic = Math.Min(adapter.IndexOf("ReadStatic(found.Core,", StringComparison.Ordinal),
+                adapter.IndexOf("ReadStatic(core,", StringComparison.Ordinal));
             Assertions.True(library > 0 && firstCoreStatic > library,
                 "Main.library must be read before any Core static.");
-            Assertions.True(adapter.Contains("if (readiness.LibraryAssigned)"),
-                "Core statics are read only after the library is observed.");
+            Assertions.True(adapter.Contains("var last = !readiness.LibraryIsLive ? null :\n                ReadStatic(found.Core,") &&
+                adapter.Contains("bool finished = readiness.CoreLoadCompleted && readiness.CompletionIsLive;") &&
+                adapter.Contains("            if (finished)\n                readiness.RewardProblem = Members(") &&
+                adapter.Contains("if (finished && decision.IsReady && readiness.RewardProblem == null)"),
+                "Core statics are read only after the live library is observed.");
             string bootstrap = Read("src", "KingmakerGunslinger", "Bootstrap", "BlueprintBootstrap.cs");
             Assertions.True(bootstrap.Contains("var favoredClassRegistry = new BlueprintRegistry(") &&
                 bootstrap.Contains("favoredClassRegistry.RollbackAll();") &&

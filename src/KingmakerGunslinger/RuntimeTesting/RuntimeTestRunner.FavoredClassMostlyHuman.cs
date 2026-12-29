@@ -128,7 +128,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Describe(evidence["graph"], graphFailures), graphFailures.Count == 0,
                 "live race Features, selection AllFeatures, BlueprintsByAssetId"));
             assertions.Add(Assertion("fcb-mostly-human-dual-identity",
-                "a committed Mostly Human geniekin differs from its standard control only by the trait, the hidden identity and at most one of the human race traits that identity opens (the control has none) (same race and RaceId, native geniekin traits and scores, no OutsiderType removed or added, no HumanRace fact); native Hold, Charm, Enlarge and Reduce Person can target it (humanoid), and the same checks reject a unit that carries OutsiderType",
+                "a committed Mostly Human geniekin differs from its standard control only by the trait, the hidden identity and at most one of the human race traits that identity opens, taken in place of its own race's trait (the control has none) (same race and RaceId, native geniekin traits and scores, no OutsiderType removed or added, no HumanRace fact); native Hold, Charm, Enlarge and Reduce Person can target it (humanoid), and the same checks reject a unit that carries OutsiderType",
                 Describe(evidence["identity"], identityFailures), identityFailures.Count == 0,
                 "native chargen visits committed with LevelUpController.ApplyLevelup; Progression.Features; IAbilityTargetChecker"));
             assertions.Add(Assertion("fcb-mostly-human-host-bridge",
@@ -640,7 +640,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 failures.Add(race + " took more than one human race trait");
             if (standardFacts.Any(humanTraits.Contains))
                 failures.Add(race + " standard control holds a human race trait");
-            if (!removed.SequenceEqual(new[] { ancestry.Standard.AssetGuid }))
+            // The human race traits are choices of the same selection as our own race's trait, so taking one leaves ours behind.
+            List<string> ownTraitsLeft = removed.Where(value => ElementalCharacterTraitCatalog.All()
+                .Any(definition => definition.Race == race && definition.Feature.Guid == value)).ToList();
+            result["ownRaceTraitsLeft"] = new JArray(ownTraitsLeft);
+            if (ownTraitsLeft.Count > humanTraitsTaken.Count ||
+                !removed.Except(ownTraitsLeft).SequenceEqual(new[] { ancestry.Standard.AssetGuid }))
                 failures.Add(race + " removed facts " + string.Join(",", removed.ToArray()));
             if (!ReferenceEquals(trait.Descriptor.Progression.Race, ancestry.Race) ||
                 !ReferenceEquals(standard.Descriptor.Progression.Race, ancestry.Race))

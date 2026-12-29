@@ -105,7 +105,8 @@ namespace KmgLoaderCompatHarness
             foreach (string name in conditions.Keys)
             {
                 if (!known.Contains(name) && !SpearRepairConditions.Known.Contains(name) && !WeightConditions.Known.Contains(name) && !MagicCircleConditions.Known.Contains(name) && name != ControlledRageObserver.Condition &&
-                    name != BrownFurObserver.Condition && name != HoldLifecycleObserver.Condition && name != ThornstepFixture.Condition && name != HeldClock.Condition)
+                    name != BrownFurObserver.Condition && name != HoldLifecycleObserver.Condition && name != ThornstepFixture.Condition && name != HeldClock.Condition &&
+                    name != LocalizedStartFixture.Condition && name != MissingRewardMenuFixture.Condition)
                     throw new InvalidOperationException("unknown harness condition " + name);
             }
 
@@ -139,6 +140,18 @@ namespace KmgLoaderCompatHarness
             {
                 HeldClock.Install(harmony);
                 applied[HeldClock.Condition] = "game time stands still until a scene has looked at the loaded game";
+            }
+
+            if (conditions.ContainsKey(LocalizedStartFixture.Condition))
+            {
+                LocalizedStartFixture.Install(harmony, conditions[LocalizedStartFixture.Condition]);
+                applied[LocalizedStartFixture.Condition] = conditions[LocalizedStartFixture.Condition];
+            }
+
+            if (conditions.ContainsKey(MissingRewardMenuFixture.Condition))
+            {
+                MissingRewardMenuFixture.Install(harmony, conditions[MissingRewardMenuFixture.Condition]);
+                applied[MissingRewardMenuFixture.Condition] = conditions[MissingRewardMenuFixture.Condition];
             }
 
             SpearRepairConditions.Apply(harmony, conditions, applied);

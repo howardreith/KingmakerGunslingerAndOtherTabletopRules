@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using KingmakerGunslinger.FavoredClass;
 
 namespace KingmakerGunslinger.GunChemist
 {
@@ -33,6 +34,9 @@ namespace KingmakerGunslinger.GunChemist
     internal sealed class StackClaims
     {
         internal bool IdentityOccupied, IdentityEquivalent, LookupOccupied, LookupSame;
+
+        /// <summary>Why the registered row could not be read on screen, or null. Never part of its identity.</summary>
+        internal string TextProblem;
 
         /// <summary>Selector rows that are the registered object.</summary>
         internal int OwnRows;
@@ -66,8 +70,8 @@ namespace KingmakerGunslinger.GunChemist
         /// <summary>The Alchemist's own Discovery selection.</summary>
         internal const string DiscoveryGuid = "cd86c437488386f438dcc9ae727ea2a6";
 
-        /// <summary>More than the coordinator's own first update and retries.</summary>
-        internal const int MaximumPendingUpdates = 8;
+        /// <summary>More than the coordinator's own first update and every look the host is granted.</summary>
+        internal const int MaximumPendingUpdates = Compatibility.LiveProvider.StartUpdates + FavoredClassHostWait.LibraryUpdates + 6;
 
         internal const string Description =
             "A toxicant gun chemist infuses ammunition with alchemical ordnance and produces a toxin that can be applied to a weapon or delivered by touch. You still prepare extracts. Toxic Secretion replaces mutagen, and alchemical ordnance replaces bombs. Poison and ordnance have separate daily uses.";
@@ -174,11 +178,39 @@ namespace KingmakerGunslinger.GunChemist
             return !coordinatorFinished && waited < MaximumPendingUpdates;
         }
 
+        /// <summary>
+        /// One update of the combination: it waits for the coordinator, and then looks at the host itself, because the
+        /// coordinator may have stopped for a reason that does not concern the combination. It has only the looks that the
+        /// coordinator left, so a host that the coordinator gave up on is not waited for a second time.
+        /// </summary>
+        internal static bool StillPending(bool coordinatorFinished, ref int waited, FavoredClassHostWait wait, Func<FavoredClassHostDecision> look)
+        {
+            if (KeepWaiting(coordinatorFinished, waited))
+            {
+                waited++;
+                return true;
+            }
+            FavoredClassHostDecision decision = look();
+            return decision != null && wait.Again(decision);
+        }
+
         /// <summary>Order does not matter, but a repeated row counts.</summary>
         private static bool SameRows(IEnumerable<string> actual, IEnumerable<string> expected)
         {
             return actual.OrderBy(value => value, StringComparer.Ordinal).SequenceEqual(
                 expected.OrderBy(value => value, StringComparer.Ordinal), StringComparer.Ordinal);
+        }
+
+        /// <summary>
+        /// Any language and any length will do, but a player must have something to read, and it must not present the row as
+        /// one of its two members. <paramref name="members"/> holds their names and descriptions.
+        /// </summary>
+        internal static string TextProblem(string name, string description, params string[] members)
+        {
+            return string.IsNullOrWhiteSpace(name) ? "pair-name-missing" :
+                string.IsNullOrWhiteSpace(description) ? "pair-description-missing" :
+                members.Contains(name) ? "pair-name-of-a-member" :
+                members.Contains(description) ? "pair-description-of-a-member" : null;
         }
 
         /// <summary>
@@ -189,6 +221,7 @@ namespace KingmakerGunslinger.GunChemist
         {
             reason = claims.RivalRows != 0 ? "selector-conflict" :
                 claims.IdentityOccupied && !claims.IdentityEquivalent ? "identity-occupied" :
+                claims.IdentityOccupied && claims.TextProblem != null ? claims.TextProblem :
                 claims.LookupOccupied && !claims.LookupSame ? "host-lookup-occupied" :
                 claims.RivalClaims != 0 ? "rival-claim" : null;
             if (reason != null) return StackPlan.Conflict;
