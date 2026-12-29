@@ -546,7 +546,10 @@ namespace KmgLoaderCompatHarness
                 row["bonusesAt9"] = ModifiersOf(unit, weapons);
                 Expect((bool)level["nativeLevelUpComplete"] && !level["unselectedSelectionsWithChoices"].Any() && unit.Descriptor.Progression.CharacterLevel == 9, name + ": level 9 is not complete");
                 Expect(RankOf(unit, group) == 2 && RankOf(unit, BowTrainingGuid) == 1 && TrainingRanks(unit).Count == 2, name + ": ranks at 9 " + TrainingRanks(unit).ToString(Newtonsoft.Json.Formatting.None));
-                Expect(Gain((JObject)row["bonusesAt8"], (JObject)row["bonusesAt9"], weapons[trained ? 0 : 1].name, 1), name + ": the bonus did not grow by one");
+                // Level 9 itself gives +1 attack with every weapon; the other weapon shows that part alone.
+                string mine = weapons[trained ? 0 : 1].name, plain = weapons[trained ? 1 : 0].name;
+                Func<string, string, int> grown = (weapon, value) => (int)row["bonusesAt9"][weapon][value] - (int)row["bonusesAt8"][weapon][value];
+                Expect(grown(plain, "attack") == 1 && grown(plain, "damage") == 0 && grown(mine, "attack") == 2 && grown(mine, "damage") == 1 && grown(mine, "trainingRank") == 1, name + ": the bonus did not grow by one");
                 yield return null;
             }
             // A Fighter who reaches the first choice with the module off.
