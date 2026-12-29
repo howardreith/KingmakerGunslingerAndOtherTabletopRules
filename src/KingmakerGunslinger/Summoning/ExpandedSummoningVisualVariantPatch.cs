@@ -102,16 +102,18 @@ namespace KingmakerGunslinger.Summoning
             var pixels = new Color32[size * size];
             Color32 baseColor = ToColor32(coat.BaseRed, coat.BaseGreen, coat.BaseBlue);
             for (int index = 0; index < pixels.Length; index++) pixels[index] = baseColor;
+            // A vertex is shared by several triangles and its colour depends on
+            // nothing but itself, so each is shaded once.
+            var shades = new Color32[vertices.Length];
+            for (int index = 0; index < shades.Length; index++)
+                shades[index] = Shade(vertices[index], bounds, longAxis, upAxis, coat);
             int drawn = 0;
             for (int index = 0; index + 2 < triangles.Length; index += 3)
             {
                 int a = triangles[index], b = triangles[index + 1], c = triangles[index + 2];
                 if (a >= vertices.Length || b >= vertices.Length || c >= vertices.Length)
                     continue;
-                Color32 colorA = Shade(vertices[a], bounds, longAxis, upAxis, coat);
-                Color32 colorB = Shade(vertices[b], bounds, longAxis, upAxis, coat);
-                Color32 colorC = Shade(vertices[c], bounds, longAxis, upAxis, coat);
-                DrawTriangle(pixels, size, uvs[a], uvs[b], uvs[c], colorA, colorB, colorC);
+                DrawTriangle(pixels, size, uvs[a], uvs[b], uvs[c], shades[a], shades[b], shades[c]);
                 drawn++;
             }
             texture.SetPixels32(pixels);

@@ -473,13 +473,13 @@ namespace KingmakerGunslinger.Summoning
             catch (Exception) { return "palette:source-albedo-copy-failed"; }
             if (pixels == null || pixels.Length != proof.Width * proof.Height)
                 return "palette:source-pixel-count-mismatch";
+            var texels = new GiantPaletteTexelMap(profile.Key);
             for (int index = 0; index < pixels.Length; index++)
             {
                 Color32 pixel = pixels[index];
-                GiantPalettePixel result = GiantSummonPalettePolicy.Transform(profile.Key,
-                    new GiantPalettePixel(pixel.r / 255f, pixel.g / 255f, pixel.b / 255f, pixel.a / 255f));
+                int result = texels.Map(pixel.r, pixel.g, pixel.b);
                 // Assign original alpha byte verbatim; no opacity adjustment.
-                pixels[index] = new Color32(Byte(result.Red), Byte(result.Green), Byte(result.Blue), pixel.a);
+                pixels[index] = new Color32((byte)(result >> 16), (byte)(result >> 8), (byte)result, pixel.a);
             }
             state = new Ownership { View = new WeakReference(view), Unit = unit, Renderer = renderer,
                 Production = production, Key = profile.Key,
@@ -588,15 +588,13 @@ namespace KingmakerGunslinger.Summoning
             bool retainFailedRestore = restore && !restored;
             // Foreign changes are preserved. Do not destroy any owned object
             // still bound elsewhere; retain the record so teardown can retry.
-            Renderer[] renderers = Resources.FindObjectsOfTypeAll<Renderer>();
+            state.Materials.RemoveAll(material => material == null);
+            List<Material> bound = retainFailedRestore ? state.Materials :
+                BoundElsewhere(state.Materials, !restore && owned ? state.Renderer : null);
             int retained = 0;
             foreach (Material material in state.Materials.ToArray())
             {
-                if (material == null) { state.Materials.Remove(material); continue; }
-                bool used = retainFailedRestore || renderers.Any(value => value != null &&
-                    !(!restore && ReferenceEquals(value, state.Renderer) && owned) &&
-                    value.sharedMaterials.Any(candidate => ReferenceEquals(candidate, material)));
-                if (used) { retained++; continue; }
+                if (bound.Contains(material)) { retained++; continue; }
                 Destroy(material); state.Materials.Remove(material);
             }
             bool textureDeferred = false;
@@ -703,8 +701,24 @@ namespace KingmakerGunslinger.Summoning
                 (!state.Applied.HasProperty("_Parameters") || ReferenceEquals(state.Applied.GetTexture("_Parameters"), state.Parameters));
         }
 
-        private static byte Byte(float channel)
-        { return (byte)Mathf.Clamp(Mathf.RoundToInt(channel * 255f), 0, 255); }
+        // Which of these materials any loaded renderer still carries, hidden and
+        // foreign ones included. One walk answers for all of them.
+        private static List<Material> BoundElsewhere(List<Material> materials, Renderer except)
+        {
+            var bound = new List<Material>();
+            if (materials.Count == 0) return bound;
+            var carried = new List<Material>();
+            foreach (Renderer renderer in Resources.FindObjectsOfTypeAll<Renderer>())
+            {
+                if (renderer == null || ReferenceEquals(renderer, except)) continue;
+                renderer.GetSharedMaterials(carried);
+                foreach (Material candidate in carried)
+                    if (candidate != null && materials.Contains(candidate) && !bound.Contains(candidate))
+                        bound.Add(candidate);
+                if (bound.Count == materials.Count) break;
+            }
+            return bound;
+        }
 
         private static bool Same(Vector2 left, Vector2 right)
         { return left.x == right.x && left.y == right.y; }
@@ -743,15 +757,43 @@ namespace KingmakerGunslinger.Summoning
     // live material binds it; after its bound it is left alone as foreign-held.
     internal sealed class GiantSummonPaletteJanitor : MonoBehaviour
     {
-        private static readonly string[] Slots = { "_MainTex", "_BumpMap", "_Parameters" };
-        private static readonly List<KeyValuePair<Texture2D, float>> Pending = new List<KeyValuePair<Texture2D, float>>();
+        private static readonly int[] Slots = { Shader.PropertyToID("_MainTex"), Shader.PropertyToID("_BumpMap"),
+            Shader.PropertyToID("_Parameters") };
+        private static readonly TextureRetirementQueue<Texture2D> Pending = new TextureRetirementQueue<Texture2D>();
         private static GiantSummonPaletteJanitor _instance;
-        internal static string Outcome = "not-used";
 
-        internal static bool Bound(Texture texture)
+        internal static string Outcome
         {
-            return Resources.FindObjectsOfTypeAll<Material>().Any(material => material != null &&
-                Slots.Any(slot => material.HasProperty(slot) && ReferenceEquals(material.GetTexture(slot), texture)));
+            get
+            {
+                return "outstanding=" + Pending.Outstanding + ";sweeps=" + Pending.Sweeps + ";retired-unbound=" +
+                    Pending.Destroyed + ";left-bound-after-deadline=" + Pending.LeftInUse;
+            }
+        }
+
+        internal static bool Bound(Texture2D texture)
+        {
+            var bound = new HashSet<Texture2D>();
+            CollectBound(new HashSet<Texture2D> { texture }, bound);
+            return bound.Count != 0;
+        }
+
+        // Every loaded material counts: the ones of hidden renderers, foreign
+        // ones and those on no renderer at all.
+        private static void CollectBound(HashSet<Texture2D> wanted, HashSet<Texture2D> bound)
+        {
+            foreach (Material material in Resources.FindObjectsOfTypeAll<Material>())
+            {
+                if (material == null) continue;
+                foreach (int slot in Slots)
+                {
+                    if (!material.HasProperty(slot)) continue;
+                    var texture = material.GetTexture(slot) as Texture2D;
+                    if (texture == null || !wanted.Contains(texture)) continue;
+                    bound.Add(texture);
+                    if (bound.Count == wanted.Count) return;
+                }
+            }
         }
 
         internal static void Retire(Texture2D texture)
@@ -763,19 +805,13 @@ namespace KingmakerGunslinger.Summoning
                 DontDestroyOnLoad(holder);
                 _instance = holder.AddComponent<GiantSummonPaletteJanitor>();
             }
-            Pending.Add(new KeyValuePair<Texture2D, float>(texture, Time.realtimeSinceStartup + 10f));
+            Pending.Add(texture, Time.realtimeSinceStartup);
         }
 
         private void LateUpdate()
         {
-            for (int index = Pending.Count - 1; index >= 0; index--)
-            {
-                Texture2D texture = Pending[index].Key;
-                if (texture == null) { Pending.RemoveAt(index); continue; }
-                if (!Bound(texture)) { DestroyImmediate(texture); Pending.RemoveAt(index); Outcome = "retired-unbound"; }
-                else if (Time.realtimeSinceStartup >= Pending[index].Value) { Pending.RemoveAt(index); Outcome = "left-bound-after-deadline"; }
-            }
-            if (Pending.Count == 0) { _instance = null; Destroy(gameObject); }
+            Pending.Tick(Time.realtimeSinceStartup, texture => texture != null, CollectBound, DestroyImmediate);
+            if (Pending.Outstanding == 0) { _instance = null; Destroy(gameObject); }
         }
     }
 
