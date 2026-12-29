@@ -97,14 +97,16 @@ namespace KmgLoaderCompatHarness
     /// <summary>
     /// The samples that belong to a window between two times. A sample reports the frame before it, so the first one at or after the end is
     /// taken too, once: it carries the frame that was running at the end, however long that took. The window is as long as its samples say.
+    /// What has to match between launches is read in the first and in the last sample, not when the walk around the window happens to end.
     /// </summary>
     internal sealed class TimedWindow
     {
         private readonly double _from, _to;
+        private readonly Action _opens, _closes;
         private double _began, _ended;
         private int _lastFrame;
 
-        internal TimedWindow(double from, double to) { _from = from; _to = to; }
+        internal TimedWindow(double from, double to, Action opens = null, Action closes = null) { _from = from; _to = to; _opens = opens; _closes = closes; }
 
         internal bool Open { get; private set; }
         internal bool Closed { get; private set; }
@@ -113,11 +115,14 @@ namespace KmgLoaderCompatHarness
         internal bool Take(double now, int frame)
         {
             if (Closed || now < _from || Open && frame == _lastFrame) return false;
-            if (!Open) _began = now;
+            bool first = !Open;
+            if (first) _began = now;
             Open = true;
             _ended = now;
             _lastFrame = frame;
             Closed = now >= _to;
+            if (first && _opens != null) _opens();
+            if (Closed && _closes != null) _closes();
             return true;
         }
     }

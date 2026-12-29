@@ -81,6 +81,25 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(early.Take(151, 2) && early.Closed && early.Seconds == 0, "a window that never ran has no length, so the walk is refused");
         }
 
+        internal static void ATimedWindowReadsTheSceneAtItsOwnEnds()
+        {
+            // A leg of the walk lasts from 148 to 156 s; the window closes in the middle of it. A buff ends at 28 s, another at 152 s.
+            string carried = "early,bless,late", before = null, after = null;
+            int opened = 0, closed = 0;
+            var time = new TimedWindow(30, 150, () => { opened++; before = carried; }, () => { closed++; after = carried; });
+            for (int second = 0; second <= 156; second++)
+            {
+                if (second == 28) carried = "bless,late";
+                if (second == 152) carried = "bless";
+                time.Take(second, second);
+                time.Take(second, second);
+            }
+            Assertions.Equal("bless,late", before, "as it was in the first measured sample");
+            Assertions.Equal("bless,late", after, "as it was in the last one, not at the end of the leg");
+            Assertions.Equal("1,1", opened + "," + closed, "each read once");
+            Assertions.Equal("bless", carried, "it did change before the walk was over");
+        }
+
         private static List<WalkerRecord> Walkers()
         {
             var walkers = new List<WalkerRecord>();

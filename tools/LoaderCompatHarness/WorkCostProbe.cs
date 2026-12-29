@@ -328,7 +328,15 @@ namespace KmgLoaderCompatHarness
                 .OrderBy(value => value, StringComparer.Ordinal).ToArray();
             WalkerRecord[] walkers = party.Select(unit => new WalkerRecord()).ToArray();
             Vector3[] last = party.Select(unit => unit.Position).ToArray();
-            var time = new TimedWindow(warmUp, warmUp + measured);
+            JObject scene = null;
+            var time = new TimedWindow(warmUp, warmUp + measured,
+                () => { for (int i = 0; i < walkers.Length; i++) walkers[i].Before = active(party[i]); },
+                () =>
+                {
+                    for (int i = 0; i < walkers.Length; i++) walkers[i].After = active(party[i]);
+                    scene = new JObject { ["units"] = game.State.Units.Count(), ["areas"] = game.State.AreaEffects.Count(), ["screen"] = Screen.width + "x" + Screen.height,
+                        ["quality"] = QualitySettings.GetQualityLevel(), ["combat"] = party.Any(unit => unit.IsInCombat), ["turnBased"] = TurnBased.Controllers.CombatController.IsInTurnBasedCombat() };
+                });
             Action sample = () =>
             {
                 bool first = !time.Open;
@@ -337,8 +345,7 @@ namespace KmgLoaderCompatHarness
                 for (int i = 0; i < walkers.Length; i++)
                 {
                     Vector3 now = party[i].Position;
-                    if (first) walkers[i].Before = active(party[i]);
-                    else
+                    if (!first)
                     {
                         float step = Vector3.Distance(now, last[i]);
                         walkers[i].Frames++;
@@ -354,14 +361,12 @@ namespace KmgLoaderCompatHarness
                 foreach (object wait in WorkCostWalk(party, slots, from, to, 1, sample)) yield return wait;
                 turns++;
             }
-            for (int i = 0; i < walkers.Length; i++) walkers[i].After = active(party[i]);
             JObject row = window.Write(Path.Combine(evidenceDirectory, "frames-long-walk.csv"));
             row["plannedSeconds"] = measured;
             row["clockSeconds"] = Math.Round(time.Seconds, 3);
             Record["longWalk"] = row;
             Record["roundTrips"] = turns;
-            Record["scene"] = new JObject { ["units"] = game.State.Units.Count(), ["areas"] = game.State.AreaEffects.Count(), ["screen"] = Screen.width + "x" + Screen.height,
-                ["quality"] = QualitySettings.GetQualityLevel(), ["combat"] = party.Any(unit => unit.IsInCombat), ["turnBased"] = TurnBased.Controllers.CombatController.IsInTurnBasedCombat() };
+            Record["scene"] = scene;
             Record["walkers"] = new JArray(walkers.Select(walker => new JObject { ["buffsBefore"] = new JArray(walker.Before ?? new string[0]), ["buffsAfter"] = new JArray(walker.After),
                 ["meters"] = Math.Round(walker.Meters, 1), ["frames"] = walker.Frames, ["framesMoving"] = walker.FramesMoving }));
             List<string> problems = LongWalkRules.Problems((bool)row["complete"], (double)row["seconds"], measured, planned, walkers);

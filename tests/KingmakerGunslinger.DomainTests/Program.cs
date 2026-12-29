@@ -2861,6 +2861,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("loader-compat.frame-record.alignment", FrameRecordTests.NamesTheFrameThatWasSlow),
             Case("loader-compat.frame-record.missed", FrameRecordTests.FlagsWhatItMissed),
             Case("loader-compat.long-walk.end-of-window", FrameRecordTests.ATimedWindowKeepsTheFrameThatCrossesItsEnd),
+            Case("loader-compat.long-walk.scene-at-its-ends", FrameRecordTests.ATimedWindowReadsTheSceneAtItsOwnEnds),
             Case("loader-compat.long-walk.validity", FrameRecordTests.ALongWalkNeedsEveryFrameBuffAndStep),
             Case("third-playtest.grit-shared-ui", ThirdPlaytestGritSharedUi),
             Case("third-playtest.empty-command-preconstruction", ThirdPlaytestEmptyPreconstruction),
