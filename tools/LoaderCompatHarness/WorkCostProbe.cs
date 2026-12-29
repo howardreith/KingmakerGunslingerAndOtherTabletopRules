@@ -98,46 +98,19 @@ namespace KmgLoaderCompatHarness
 
     internal sealed partial class DeedLifecycleProbe
     {
-        /// <summary>Frame lengths, collections and managed growth of one window, kept in numbers until the window is over.</summary>
+        /// <summary>One window of <see cref="FrameRecord"/>, fed by the engine and written when it is over.</summary>
         private sealed class FrameWindow
         {
-            private readonly double[] milliseconds = new double[60000];
-            private readonly bool[] collected = new bool[60000];
-            private int count, lastFrame = -1, collections, missed;
-            private long memory, grown;
-            private bool armed;
+            private readonly FrameRecord record = new FrameRecord(60000);
 
-            internal int Count { get { return count; } }
-
-            // The first call only sets the marks. A frame's own length is what the engine reports at the next one.
-            internal void Sample()
-            {
-                int frame = Time.frameCount, now = GC.CollectionCount(0);
-                if (frame == lastFrame) return;
-                long used = GC.GetTotalMemory(false);
-                if (armed && count < milliseconds.Length)
-                {
-                    if (frame != lastFrame + 1) missed++;
-                    milliseconds[count] = Time.unscaledDeltaTime * 1000.0;
-                    collected[count++] = now != collections;
-                    if (now == collections && used > memory) grown += used - memory;
-                }
-                armed = true;
-                lastFrame = frame;
-                collections = now;
-                memory = used;
-            }
+            internal void Sample() { record.Sample(Time.frameCount, Time.unscaledDeltaTime * 1000.0, GC.CollectionCount(0), GC.GetTotalMemory(false)); }
 
             internal JObject Write(string path)
             {
-                var text = new StringBuilder("frame,frame_ms,gc_changed\n");
-                for (int i = 0; i < count; i++) text.Append(i).Append(',').Append(milliseconds[i].ToString("0.####", System.Globalization.CultureInfo.InvariantCulture)).Append(',').Append(collected[i] ? 1 : 0).Append('\n');
-                File.WriteAllText(path, text.ToString());
-                double[] sorted = milliseconds.Take(count).OrderBy(value => value).ToArray();
-                Func<double, double> rank = share => sorted.Length == 0 ? 0 : Math.Round(sorted[Math.Max(0, (int)Math.Ceiling(share * sorted.Length) - 1)], 3);
-                return new JObject { ["file"] = Path.GetFileName(path), ["frames"] = count, ["missed"] = missed, ["seconds"] = Math.Round(sorted.Sum() / 1000, 2), ["medianMs"] = rank(0.5),
-                    ["p95Ms"] = rank(0.95), ["p99Ms"] = rank(0.99), ["maxMs"] = rank(1), ["above33"] = sorted.Count(value => value > 33.3), ["above50"] = sorted.Count(value => value > 50),
-                    ["collections"] = collected.Take(count).Count(value => value), ["managedBytesPerFrame"] = count == 0 ? 0 : grown / count };
+                File.WriteAllText(path, record.Csv());
+                JObject row = JObject.FromObject(record.Summary());
+                row["file"] = Path.GetFileName(path);
+                return row;
             }
         }
 
@@ -246,7 +219,7 @@ namespace KmgLoaderCompatHarness
             calls["before time advances"] = Repeated(20000, i => early());
             calls["armor class rule"] = Repeated(2000, i => Rulebook.Trigger(new RuleCalculateAC(party[i % party.Count], foe, Kingmaker.RuleSystem.AttackType.Ranged)));
             calls["attack bonus rule"] = Repeated(2000, i => Rulebook.Trigger(new RuleCalculateAttackBonus(party[i % party.Count], foe, weapons[i % party.Count], 0)));
-            Record["eventReads"] = EventReads(party[0], foe, weapons[0]);
+            Record["eventReads"] = EventReads(party, weapons);
 
             // The counted windows come last. A hook that was wrapped once keeps a detour, so nothing after this point may be timed.
             Assembly product = ProductProbes.Entry().Assembly;
@@ -275,31 +248,92 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
-        /// The product reads the engine's attack events directly for its rules and by member name for its trace. Both must see the same
-        /// weapon, marker count and definition, on the fight's real shots and on a melee attack. A build without the second read is only noted.
+        /// The weapon that the product reads from the fight's real shots. The expected one is the musket that this shooter was given, and the
+        /// read of v0.0.221, written out in this harness, is asked as well.
         /// </summary>
-        private JToken EventReads(UnitEntityData attacker, UnitEntityData foe, ItemEntityWeapon musket)
+        private JToken EventReads(List<UnitEntityData> party, List<ItemEntityWeapon> weapons)
         {
-            Type lookup = Product("KingmakerGunslinger.Diagnostics.FirearmMarkerLookup");
-            MethodInfo direct = lookup.GetMethod("ReadFromRuleEvent", Any, null, new[] { typeof(object) }, null), full = lookup.GetMethod("DescribeRuleEvent", Any);
-            if (direct == null || full == null) return "this build has one read";
-            var sword = new ItemEntityWeapon(PlainWeapon("StandardLongsword", false));
-            var events = new List<RulebookEvent> { new RuleAttackWithWeapon(attacker, foe, musket, 0), new RuleAttackWithWeapon(attacker, foe, sword, 0),
-                new RuleCalculateAC(attacker, foe, Kingmaker.RuleSystem.AttackType.Melee) };
+            MethodInfo resolve = Product("KingmakerGunslinger.Diagnostics.FirearmMarkerLookup").GetMethod("TryResolveWeapon", Any);
+            var rows = new JArray();
             foreach (RuleAttackRoll roll in observer.Shots.Select(shot => shot.Key).Take(12))
             {
-                events.Add(roll);
-                if (roll.RuleAttackWithWeapon != null) events.Add(roll.RuleAttackWithWeapon);
+                int shooter = party.IndexOf(roll.Initiator);
+                if (shooter < 0) continue;
+                foreach (RulebookEvent evt in new RulebookEvent[] { roll, roll.RuleAttackWithWeapon })
+                {
+                    if (evt == null) continue;
+                    var arguments = new object[] { evt, null };
+                    resolve.Invoke(null, arguments);
+                    bool product = ReferenceEquals(arguments[1], weapons[shooter]), original = ReferenceEquals(OriginalEventWeapon.Of(evt), weapons[shooter]);
+                    rows.Add(evt.GetType().Name + " shooter " + shooter + ": product " + product + ", v0.0.221 " + original);
+                    Expect(product && original, evt.GetType().Name + " of shooter " + shooter + " was read as another weapon");
+                }
             }
-            var rows = new JArray();
-            foreach (RulebookEvent evt in events)
-            {
-                object a = direct.Invoke(null, new object[] { evt }), b = full.Invoke(null, new object[] { evt });
-                string[] read = new[] { a, b }.Select(value => Member(value, "HasWeapon") + "/" + Member(value, "MarkerCount") + "/" + (Member(value, "Definition") ?? "none")).ToArray();
-                rows.Add(evt.GetType().Name + " " + read[0]);
-                Expect(read[0] == read[1], "the direct read of " + evt.GetType().Name + " says " + read[0] + " and the full read " + read[1]);
-            }
+            Expect(rows.Count > 0, "no real shot was read");
             return rows;
+        }
+
+        /// <summary>
+        /// One long walk of a party with fixed buffs: a warm-up, then the measured time without a break and without other instruments.
+        /// The buffs are permanent, chosen by name, and the same in every run.
+        /// </summary>
+        private IEnumerator<object> LongWalk()
+        {
+            const double warmUp = 30, measured = 120;
+            Game game = Game.Instance;
+            game.IsPaused = true;
+            Vector3 from, to;
+            if (!ClearLine(45d / FeetPerMeter, true, out from, out to) && !ClearLine(45d / FeetPerMeter, false, out from, out to))
+                throw new InvalidOperationException("no straight walkable line of 45 ft was found near the main character");
+            Vector3 along = (to - from).normalized, across = Vector3.Cross(Vector3.up, along);
+            Vector3[] slots = Enumerable.Range(0, 6).Select(i => across * ((i % 3 - 1) * 1.5f) + along * (i / 3 * 1.5f)).ToArray();
+            string[] names = { "BlessBuff", "ShieldOfFaithBuff", "MageArmorBuff", "BullsStrengthBuff", "CatsGraceBuff", "BearsEnduranceBuff", "ResistFireBuff", "HeroismBuff" };
+            var buffs = ResourcesLibrary.GetBlueprints<Kingmaker.UnitLogic.Buffs.Blueprints.BlueprintBuff>().Where(value => value != null && names.Contains(value.name))
+                .GroupBy(value => value.name).Select(group => group.OrderBy(value => value.AssetGuid, StringComparer.Ordinal).First()).OrderBy(value => value.name, StringComparer.Ordinal).ToArray();
+            var party = new List<UnitEntityData>();
+            for (int i = 0; i < slots.Length; i++)
+            {
+                UnitEntityData unit = Gunslinger("LongWalk" + i, from + slots[i], 5, 18);
+                unit.IsBrainActive = false;
+                Equip(unit, Firearm("Musket"));
+                party.Add(unit);
+            }
+            yield return Until("the party", () => party.All(unit => unit.IsInState && unit.View != null), 30);
+            foreach (UnitEntityData unit in party) foreach (var buff in buffs) unit.Descriptor.AddBuff(buff, unit, null);
+            Record["buffsPerUnit"] = new JArray(party.Select(unit => unit.Descriptor.Buffs.RawFacts.Count()));
+            Record["buffs"] = new JArray(buffs.Select(buff => buff.name + " " + buff.AssetGuid));
+            Expect(buffs.Length >= 5, "only " + buffs.Length + " of the planned buffs exist");
+
+            CameraRig rig = game.UI.GetCameraRig();
+            Vector3 cameraBefore = rig.transform.position;
+            bool fixedBefore = game.CameraController.FixCamera.Value, full = Screen.fullScreen;
+            int width = Screen.width, height = Screen.height, sync = QualitySettings.vSyncCount, target = Application.targetFrameRate;
+            tentacles.Own("long walk camera", () => { game.CameraController.FixCamera.Value = fixedBefore; rig.ScrollToImmediately(cameraBefore); });
+            tentacles.Own("long walk display", () => { Screen.SetResolution(width, height, full); QualitySettings.vSyncCount = sync; Application.targetFrameRate = target; });
+            game.CameraController.FixCamera.Value = true;
+            rig.ScrollToImmediately((from + to) / 2);
+            Screen.SetResolution(1280, 720, true);
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
+            game.IsPaused = false;
+            double began = Time.realtimeSinceStartup;
+            var window = new FrameWindow();
+            Func<double> passed = () => Time.realtimeSinceStartup - began;
+            Action sample = () => { if (passed() >= warmUp && passed() < warmUp + measured) window.Sample(); };
+            int turns = 0;
+            while (passed() < warmUp + measured)
+            {
+                foreach (object wait in WorkCostWalk(party, slots, from, to, 1, sample)) yield return wait;
+                turns++;
+            }
+            JObject row = window.Write(Path.Combine(evidenceDirectory, "frames-long-walk.csv"));
+            Record["longWalk"] = row;
+            Record["roundTrips"] = turns;
+            Record["scene"] = new JObject { ["units"] = game.State.Units.Count(), ["areas"] = game.State.AreaEffects.Count(), ["screen"] = Screen.width + "x" + Screen.height,
+                ["quality"] = QualitySettings.GetQualityLevel(), ["combat"] = party.Any(unit => unit.IsInCombat), ["turnBased"] = TurnBased.Controllers.CombatController.IsInTurnBasedCombat() };
+            Expect((int)row["samplesWithoutRoom"] == 0, "the window was longer than its buffer");
+            Expect((double)row["seconds"] > measured * 0.95, "the measured time is shorter than planned");
+            Expect(!party.Any(unit => unit.IsInCombat), "a fight began");
         }
 
         private IEnumerable<object> WorkCostWalk(List<UnitEntityData> party, Vector3[] slots, Vector3 from, Vector3 to, int rounds, Action sample)
