@@ -833,6 +833,7 @@
     <Compile Include="Blueprints\BlueprintId.cs" />
     <Compile Include="Blueprints\BlueprintLibraryLookup.cs" />
     <Compile Include="Blueprints\BlueprintManifest.cs" />
+    <Compile Include="Blueprints\BlueprintManifestGeneration.cs" />
     <Compile Include="Blueprints\BlueprintRegistry.cs" />
     <Compile Include="Blueprints\DiagnosticBlueprints.cs" />
     <Compile Include="Blueprints\LocalizationService.cs" />
@@ -920,6 +921,7 @@
     <Compile Include="AidAnotherCompatibility\CotwAidAnotherResolver.cs" />
     <Compile Include="AidAnotherCompatibility\FavoredClassHelpfulPolicy.cs" />
     <Compile Include="AidAnotherCompatibility\FavoredClassTraitResolver.cs" />
+    <Compile Include="AidAnotherCompatibility\HostFileFingerprint.cs" />
     <Compile Include="AidAnotherCompatibility\AidAnotherGrantRuntime.cs" />
     <Compile Include="AidAnotherCompatibility\AidAnotherContextRankPatch.cs" />
     <Compile Include="AidAnotherCompatibility\AidAnotherCompatibilityDiagnostics.cs" />
@@ -1540,6 +1542,7 @@
     <Compile Include="Spells\Teleportation\TeleportSpecialistSpellCachePatches.cs" />
     <Compile Include="Spells\Teleportation\TeleportSpecialistSpellCachePolicy.cs" />
     <Compile Include="Spells\Teleportation\TeleportScrollReaderPolicy.cs" />
+    <Compile Include="Spells\Teleportation\TeleportHandlerReflection.cs" />
     <Compile Include="Spells\Teleportation\TeleportScrollReaderAdapter.cs" />
     <Compile Include="Spells\Teleportation\TeleportBeginPolicy.cs" />
     <Compile Include="Spells\Teleportation\TeleportationUiDivider.cs" />

@@ -308,8 +308,15 @@ BlueprintsByAssetId.Add(guid, asset)
         ↓
 verify exact object reference
         ↓
-record symbol and log success
+record symbol
 ```
+
+A failed registration logs its symbol and how many registrations came before it. The line for each successful registration
+(`registry.registered`, symbol and GUID) is written only when the game is started with `-kmgRegistryLedger`; the bootstrap and
+module lines give the counts.
+
+`BlueprintManifestGeneration.Shared` gives every module of one blueprint library the same validated manifest.
+`BlueprintManifest.Load` always reads and checks the file.
 
 If registration fails after a library mutation, the registry removes only the exact object it created. The current bootstrap rolls the complete one-hundred-twenty-five-blueprint transaction back in reverse order. It never assigns through the dictionary indexer and never intentionally replaces an existing game or mod blueprint.
 

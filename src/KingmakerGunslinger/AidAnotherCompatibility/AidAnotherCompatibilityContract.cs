@@ -53,6 +53,8 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
 
     internal sealed class FavoredClassTraitContract
     {
+        private readonly Func<string> _fingerprint;
+
         internal FavoredClassTraitContract(Assembly assembly,
             MethodInfo loadMethod, bool traitsEnabled,
             BlueprintFeatureSelection combatTraits,
@@ -62,7 +64,7 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
             BlueprintFeatureSelection secondTrait,
             BlueprintFeatureSelection adopted,
             BlueprintFeature additionalTraits,
-            BlueprintFeature halflingHelpful, string fingerprint)
+            BlueprintFeature halflingHelpful, Func<string> fingerprint)
         {
             Assembly = assembly ?? throw new ArgumentNullException("assembly");
             LoadMethod = loadMethod ?? throw new ArgumentNullException("loadMethod");
@@ -79,7 +81,8 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
                 throw new ArgumentNullException("additionalTraits");
             HalflingHelpful = halflingHelpful ??
                 throw new ArgumentNullException("halflingHelpful");
-            Fingerprint = fingerprint ?? string.Empty;
+            _fingerprint = fingerprint ??
+                throw new ArgumentNullException("fingerprint");
         }
 
         internal Assembly Assembly { get; private set; }
@@ -93,7 +96,9 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
         internal BlueprintFeatureSelection Adopted { get; private set; }
         internal BlueprintFeature AdditionalTraits { get; private set; }
         internal BlueprintFeature HalflingHelpful { get; private set; }
-        internal string Fingerprint { get; private set; }
+
+        // Diagnostic text only. Reading it hashes the provider's file.
+        internal string Fingerprint { get { return _fingerprint(); } }
     }
 
     internal sealed class AidAnotherContractResolution<T> where T : class

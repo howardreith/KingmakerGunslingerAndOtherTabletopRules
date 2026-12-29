@@ -680,5 +680,25 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(duration(new Newtonsoft.Json.Linq.JArray(rule(11, false, 66d)), 9, false) != null, "The wrong caster level fails.");
             Assertions.True(duration(new Newtonsoft.Json.Linq.JArray(rule(20, false, 120d), rule(20, false, 60d)), 20, false) != null, "One short creature fails the cast.");
         }
+
+        internal static void OnePassReadsEachCasterOnce()
+        {
+            var reads = new List<string>(); SummonClericFacts first = Facts(LG, Erastil); bool fail = false;
+            var pass = new SummonClericFactsForPass<string>(caster =>
+            {
+                reads.Add(caster);
+                if (fail) throw new InvalidOperationException("facts");
+                return caster == "evil" ? Facts(LE, Asmodeus) : first;
+            });
+            for (int row = 0; row < 40; row++) Assertions.True(ReferenceEquals(first, pass.Read("good")), "One caster's facts.");
+            Assertions.Equal(1, reads.Count, "Forty rows, one read.");
+            Assertions.Equal(LE, pass.Read("evil").AlignmentValue, "Another caster never gets the first one's facts.");
+            Assertions.Equal(LG, pass.Read("good").AlignmentValue, "Nor the other way round.");
+            fail = true;
+            Assertions.Throws<InvalidOperationException>(() => pass.Read("evil"), "A failed read is a failure.");
+            fail = false;
+            Assertions.Equal(LG, pass.Read("good").AlignmentValue, "A failed read leaves nothing behind.");
+            Assertions.Equal(5, reads.Count, "Nothing was kept across a failure or a change of caster.");
+        }
     }
 }

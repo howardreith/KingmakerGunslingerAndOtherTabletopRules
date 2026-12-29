@@ -1,9 +1,6 @@
 using System;
-using System.Globalization;
-using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Prerequisites;
@@ -193,12 +190,14 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
                 if (!TryReadTraitsSetting(main, out traitsEnabled))
                     return Result(OptionalAidAnotherAvailability.Blocked,
                         "favored-class-enable-traits-setting", null);
-                string fingerprint = "ummId=" + entry.Info.Id +
+                // Hashing waits for a reader; see HostFileFingerprint.
+                var file = new HostFileFingerprint(assembly.Location);
+                string head = "ummId=" + entry.Info.Id +
                     ";ummVersion=" + entry.Info.Version +
                     ";assembly=" + assembly.FullName +
                     ";mvid=" + assembly.ManifestModule.ModuleVersionId +
-                    ";sha256=" + Hash(assembly.Location) +
-                    ";enable_traits=" + traitsEnabled +
+                    ";sha256=";
+                string tail = ";enable_traits=" + traitsEnabled +
                     ";combat=" + combat.AssetGuid +
                     ";race=" + race.AssetGuid +
                     ";equipment=" + equipment.AssetGuid +
@@ -212,7 +211,7 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
                 return Result(OptionalAidAnotherAvailability.Compatible,
                     string.Empty, new FavoredClassTraitContract(assembly, load,
                         traitsEnabled, combat, race, equipment, first, second, adopted,
-                        additional, helpful, fingerprint));
+                        additional, helpful, () => head + file.Read() + tail));
             }
             catch (Exception exception)
             {
@@ -282,16 +281,6 @@ namespace KingmakerGunslinger.AidAnotherCompatibility
             return blueprint != null && string.Equals(blueprint.AssetGuid, guid,
                 StringComparison.Ordinal) && string.Equals(blueprint.name,
                     internalName, StringComparison.Ordinal);
-        }
-
-        private static string Hash(string path)
-        {
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
-                return "missing";
-            using (SHA256 sha = SHA256.Create())
-            using (FileStream stream = File.OpenRead(path))
-                return BitConverter.ToString(sha.ComputeHash(stream)).Replace(
-                    "-", string.Empty);
         }
 
         private static AidAnotherContractResolution<FavoredClassTraitContract>
