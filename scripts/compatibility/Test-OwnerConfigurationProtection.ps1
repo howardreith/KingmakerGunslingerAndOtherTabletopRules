@@ -28,7 +28,7 @@ $backups = Join-Path $boundary 'backups'
 $paramsPath = Join-Path $install 'Kingmaker_Data\Managed\UnityModManager\Params.xml'
 $count = @{ passes = 0 }
 # Shared with the stand-in for the game, which is called from here.
-$kmgOwn = @{ Trace = 0; Mode = $null; Staged = $null; Held = $null; Pending = $null; Newer = $null; Params = $paramsPath; Lock = (Join-Path $state 'compatibility.lock') }
+$kmgOwn = @{ Trace = 0; Deployed = 0; Competitor = $null; Mode = $null; Staged = $null; Held = $null; Pending = $null; Newer = $null; Params = $paramsPath; Lock = (Join-Path $state 'compatibility.lock') }
 $newerParams = [Text.Encoding]::UTF8.GetBytes('<Param><LastUpdateCheck>2026-12-29T09:30:00</LastUpdateCheck><ModParams><Mod Id="OwnersNewMod" Enabled="true" /></ModParams></Param>')
 # What someone else does while the profile is being entered, and how that entry then goes on.
 $kmgOwn.Edit = {
@@ -37,6 +37,8 @@ $kmgOwn.Edit = {
     $kmgOwn.Newer = Get-SettingsText
     if ($kmgOwn.Mode -ceq 'entry-fails') { throw 'Injected entry failure.' }
     if ($kmgOwn.Mode -ceq 'entry-taken') { [IO.File]::WriteAllText($kmgOwn.Lock, 'another-owner') }
+    # Another wrapper takes the short lease, backs up, and gives the lease back with its receipt still pending.
+    if ($kmgOwn.Mode -clike 'entry-other-*') { & $competitor ($kmgOwn.Mode -replace '^entry-other-'); $kmgOwn.Competitor = Get-ReceiptsText }
     if ($kmgOwn.Mode -ceq 'entry-intake-fails') { $kmgOwn.Held = [IO.File]::Open($kmgOwn.Params, 'Open', 'Read', 'None') }
 }
 function Assert-True([bool]$Condition, [string]$Label) {
@@ -68,14 +70,21 @@ function Set-KeyDenied([bool]$Denied) {
         $key.SetAccessControl($acl)
     } finally { $key.Dispose() }
 }
+# Names, kinds and data by their UTF-16 bytes, in one ASCII digest: no comparison here depends on a language.
+function Get-TextBytes([string]$Text) { return [BitConverter]::ToString([Text.Encoding]::Unicode.GetBytes($Text)) }
 function Get-SettingsText {
     $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($keyPath, $false)
     try {
-        $rows = foreach ($name in ($key.GetValueNames() | Sort-Object)) {
+        [string[]]$rows = @(foreach ($name in $key.GetValueNames()) {
             $value = $key.GetValue($name, $null, 'DoNotExpandEnvironmentNames')
-            "$name|$($key.GetValueKind($name))|$(if ($value -is [byte[]]) { [Convert]::ToBase64String($value) } else { $value })" }
+            $data = if ($value -is [byte[]]) { [BitConverter]::ToString($value) } else { @($value | ForEach-Object { Get-TextBytes ([string]$_) }) -join ',' }
+            "$(Get-TextBytes $name)|$($key.GetValueKind($name))|$data" })
     } finally { $key.Dispose() }
-    return $rows -join "`n"
+    [Array]::Sort($rows, [StringComparer]::Ordinal)
+    return "$($rows.Count):" + [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::ASCII.GetBytes($rows -join "`n")))
+}
+function Get-ReceiptsText {
+    return @(Get-ChildItem -LiteralPath $backups -Recurse -File | Sort-Object FullName | ForEach-Object { $_.FullName + ':' + (Get-FileHash -LiteralPath $_.FullName).Hash }) -join "`n"
 }
 function Get-ModsText {
     $mods = Join-Path $install 'Mods'
@@ -84,6 +93,8 @@ function Get-ModsText {
 }
 $intakeParams = [Text.UTF8Encoding]::new($true).GetBytes("<Param>`r`n  <LastUpdateCheck>2026-12-29T09:00:00</LastUpdateCheck>`r`n  <ModParams>`r`n" +
     "    <Mod Id=`"KingmakerGunslinger`" Enabled=`"true`" />`r`n    <Mod Id=`"SomeOtherMod`" Enabled=`"false`" />`r`n  </ModParams>`r`n</Param>`r`n")
+# One word in its two spellings, which Windows PowerShell's own comparison takes for the same.
+$composed = "caf$([char]0xE9)"; $decomposed = "cafe$([char]0x301)"
 function Reset-Case {
     foreach ($path in @($install, $state, $evidence, $backups)) { if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force } }
     Set-KeyDenied $false
@@ -96,8 +107,8 @@ function Reset-Case {
     [IO.File]::WriteAllBytes($paramsPath, $intakeParams)
     Use-Key { param($key)
         $key.SetValue('ScreenResolution', 8, 'DWord'); $key.SetValue('Height', 1080, 'DWord')
-        $key.SetValue('session_count', [byte[]]@(49, 50, 0), 'Binary') }
-    $kmgOwn.Trace = 0; $kmgOwn.Mode = $null; $kmgOwn.Staged = $null; $kmgOwn.Pending = $null; $kmgOwn.Newer = $null
+        $key.SetValue('session_count', [byte[]]@(49, 50, 0), 'Binary'); $key.SetValue('owner_text', "$composed $([char]0xB7) $([char]0x416)", 'String') }
+    $kmgOwn.Trace = 0; $kmgOwn.Deployed = 0; $kmgOwn.Competitor = $null; $kmgOwn.Mode = $null; $kmgOwn.Staged = $null; $kmgOwn.Pending = $null; $kmgOwn.Newer = $null
 }
 # One call of the actual runner. The output is what a caller would take as the verdict.
 function Invoke-Case([string[]]$Scenario, [string]$Mode, [string]$StateRoot = $state) {
@@ -114,6 +125,7 @@ function Invoke-Case([string[]]$Scenario, [string]$Mode, [string]$StateRoot = $s
 function Test-ParamsBack { return [Convert]::ToBase64String([IO.File]::ReadAllBytes($paramsPath)) -ceq [Convert]::ToBase64String($intakeParams) }
 function Test-ParamsNewer { return [Convert]::ToBase64String([IO.File]::ReadAllBytes($paramsPath)) -ceq [Convert]::ToBase64String($newerParams) }
 function Get-Pending([string]$Part) { return @(& $query "Get-KmgPending${Part}Receipts" @($backups)) }
+function Test-NothingStaged { return $kmgOwn.Trace -eq 0 -and $kmgOwn.Deployed -eq 0 -and @(Get-ChildItem -LiteralPath $state -Directory -Filter 'compat-*').Count -eq 0 }
 function Test-LockFree { return -not (Test-Path -LiteralPath (Join-Path $state 'compatibility.lock')) }
 
 try {
@@ -153,7 +165,7 @@ function Get-KmgGitState($RepositoryRoot) { [pscustomobject]@{ Commit = 'fixture
 function Get-KmgSourceStateFingerprint($RepositoryRoot) { 'fixture-source' }
 function Read-KmgBuildLocalManifest($PackagePath, $RepositoryRoot) { [pscustomobject]@{ commit = 'fixture'; sourceStateSha256 = 'fixture-source'; packageSha256 = 'fixture'; dllSha256 = 'fixture'; dllMvid = 'fixture' } }
 '@)
-    Write-Fixture 'Deploy-Local.ps1' '[CmdletBinding(SupportsShouldProcess=$true)] param($PackagePath,$LiveModDirectory,$RuntimeLease,[switch]$PassThru) if ($PassThru) { "deployment" }'
+    Write-Fixture 'Deploy-Local.ps1' '[CmdletBinding(SupportsShouldProcess=$true)] param($PackagePath,$LiveModDirectory,$RuntimeLease,[switch]$PassThru) $kmgOwn.Deployed++; if ($PassThru) { "deployment" }'
     Write-Fixture 'compatibility\Collect-KmgCompatibilityAttributionLog.ps1' 'param($EvidenceDirectory,$ConfigurationId,$KingmakerInstallDir) [pscustomobject]@{rawLogSha256="x";summaryPath="x";summarySha256="x"}'
     # What a game start does to the owner's configuration, and then one fault.
     Write-Fixture 'Invoke-KingmakerRuntimeTest.ps1' (@'
@@ -161,10 +173,12 @@ function Read-KmgBuildLocalManifest($PackagePath, $RepositoryRoot) { [pscustomob
 $kmgOwn.Trace++
 $kmgOwn.Pending = @(Get-ChildItem -LiteralPath '@backups@' -Recurse -File -Filter 'game-settings-receipt.json' -ErrorAction SilentlyContinue |
     Where-Object { (Get-Content -Raw -LiteralPath $_.FullName | ConvertFrom-Json).state -ceq 'pending' }).Count
+$key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('@key@', $true)
+if ($kmgOwn.Mode -ceq 'settings-spelling') { $key.SetValue('owner_text', $key.GetValue('owner_text').Replace($composed, $decomposed), 'String'); $key.Dispose(); Set-KeyDenied $true; return }
+if ($kmgOwn.Mode -ceq 'settings-odd') { $key.SetValue('half', [string][char]0xD800, 'String'); $key.SetValue($decomposed, 'extra', 'String') }
 $settingsFile = '@install@\Mods\KingmakerGunslinger\FeatureModules.json'
 if (Test-Path -LiteralPath $settingsFile) { $kmgOwn.Staged = [IO.File]::ReadAllText($settingsFile) | ConvertFrom-Json }
 [IO.File]::WriteAllText('@params@', '<Param><LastUpdateCheck>2026-12-29T10:00:00</LastUpdateCheck><ModParams><Mod Id="KingmakerGunslinger" Enabled="true" /></ModParams></Param>')
-$key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('@key@', $true)
 $key.SetValue('ScreenResolution', 0, 'DWord'); $key.SetValue('Height', 1200, 'DWord'); $key.SetValue('session_count', [byte[]]@(49, 51, 0), 'Binary')
 $key.SetValue('written_by_game', 'new', 'String')
 if ($kmgOwn.Mode -ceq 'settings-fault') { $key.CreateSubKey('unexpected').Dispose() }
@@ -183,6 +197,21 @@ New-Item -ItemType Directory -Path $directory | Out-Null
     # Asks the shared scripts something in a script scope of its own.
     Write-Fixture 'Query.ps1' "param([string]`$Name, [object[]]`$Values)`n. (Join-Path `$PSScriptRoot 'compatibility\OwnerConfiguration.Common.ps1')`n& `$Name @Values"
     $query = Join-Path $scripts 'Query.ps1'
+    # A second wrapper with a real lease and real receipts: the Params.xml one, or that of the settings alone.
+    Write-Fixture 'Competitor.ps1' (@'
+param([string]$Part)
+. (Join-Path $PSScriptRoot 'compatibility\OwnerConfiguration.Common.ps1')
+$live = '@install@\Mods\KingmakerGunslinger'
+$scope = Enter-KmgRuntimeLease -Purpose 'another wrapper' -StateRoot '@state@'
+try {
+    if ($Part -ceq 'params') { [void](Backup-KmgUmmParams -ParamsPath (Get-KmgUmmParamsPath $live) -BackupRoot '@backups@' -OwnerLease $scope.Lease -Owner 'another wrapper') }
+    else {
+        $protection = Enter-KmgOwnerConfigurationProtection -LiveModDirectory $live -ProfileLease $scope.Lease -BackupRoot '@backups@' -SettingsKeyPath '@key@' -Owner 'another wrapper'
+        if (-not (Complete-KmgUmmParamsProtection -Receipt $protection.ummReceipt -ParentLease $scope.Lease).verified) { throw 'The competitor could not finish its Params.xml part.' }
+    }
+} finally { Exit-KmgRuntimeLease $scope }
+'@).Replace('@install@', $install).Replace('@state@', $state).Replace('@backups@', $backups).Replace('@key@', $keyPath)
+    $competitor = Join-Path $scripts 'Competitor.ps1'
     $recovery = Join-Path $scripts 'compatibility\Restore-OwnerGameSettings.ps1'
     $runnerText = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Invoke-KingmakerCompatibilityProfile.ps1'))
     $protectedNames = @('disposable-bodyguard-feats', 'disposable-bodyguard-feats-disabled', 'disposable-brown-fur-player-intent',
@@ -197,7 +226,7 @@ New-Item -ItemType Directory -Path $directory | Out-Null
     foreach ($name in $protectedNames) {
         Reset-Case; $settings = Get-SettingsText; $mods = Get-ModsText
         $case = Invoke-Case $name 'pass'
-        Assert-True ($null -eq $case.error -and @($case.receipt).Count -eq 1 -and $kmgOwn.Trace -eq 1 -and $kmgOwn.Pending -eq 1) "$name passes once, its obligation recorded before the game starts ($($case.error))"
+        Assert-True ($null -eq $case.error -and @($case.receipt).Count -eq 1 -and $kmgOwn.Trace -eq 1 -and $kmgOwn.Deployed -eq 2 -and $kmgOwn.Pending -eq 1) "$name passes once, its obligation recorded before the game starts ($($case.error))"
         $owner = $case.receipt.ownerConfiguration
         Assert-True ($owner.verified -and $owner.settings.disposition -ceq 'restored' -and $owner.umm.disposition -ceq 'restored') "$name reports both parts restored"
         Assert-True ((Test-ParamsBack) -and (Get-SettingsText) -ceq $settings -and (Get-ModsText) -ceq $mods -and (Test-LockFree)) "$name leaves the owner's configuration exactly as it was"
@@ -207,7 +236,7 @@ New-Item -ItemType Directory -Path $directory | Out-Null
         }
     }
     $recorded = Get-Content -Raw -LiteralPath $owner.settings.intakePath | ConvertFrom-Json
-    Assert-True (@($recorded).Count -eq 3 -and ($recorded | Where-Object name -ceq 'Height').value -eq 1080) 'the settings intake is on disk'
+    Assert-True (@($recorded).Count -eq 4 -and ($recorded | Where-Object name -ceq 'Height').value -eq 1080) 'the settings intake is on disk'
 
     # The game run fails: its own error is what the caller sees, and everything is back.
     Reset-Case; $settings = Get-SettingsText; $mods = Get-ModsText
@@ -240,12 +269,62 @@ New-Item -ItemType Directory -Path $directory | Out-Null
         Assert-True ($(if ($entry[0] -ceq 'entry-taken') { [IO.File]::ReadAllText($kmgOwn.Lock) -ceq 'another-owner' } else { Test-LockFree })) "$($entry[0]): the lock is as its owner needs it"
     }
 
+    # Another wrapper's backup appears between the runner's first checks and its lock, and its lease is already over: refused
+    # under the lock, before the Mods tree is moved or anything is deployed.
+    foreach ($other in @(@('params', 'UmmParams', 'OwnerSettings'), @('settings', 'OwnerSettings', 'UmmParams'))) {
+        Reset-Case; $mods = Get-ModsText
+        $case = Invoke-Case 'disposable-bodyguard-feats' "entry-other-$($other[0])"
+        Assert-True ($null -eq $case.receipt -and $case.error -like '*still pending restoration*' -and (Test-NothingStaged)) "another wrapper's pending $($other[0]) receipt is refused before staging ($($case.error))"
+        Assert-True (@(Get-Pending $other[1]).Count -eq 1 -and @(Get-Pending $other[2]).Count -eq 0 -and (Get-ReceiptsText) -ceq $kmgOwn.Competitor) "$($other[0]): its receipt and copy are untouched"
+        Assert-True ((Test-ParamsNewer) -and (Get-SettingsText) -ceq $kmgOwn.Newer -and (Get-ModsText) -ceq $mods -and (Test-LockFree)) "$($other[0]): the configuration, the Mods and the lock are as they were"
+    }
+
+    # The same word in its other spelling is a change: it stays pending until the exact one is back.
+    Reset-Case; $settings = Get-SettingsText
+    Assert-True ($composed -ceq $decomposed -and -not [string]::Equals($composed, $decomposed, 'Ordinal')) 'the two spellings differ, and only an ordinal comparison sees it'
+    $case = Invoke-Case 'disposable-bodyguard-feats' 'settings-spelling'
+    $pending = @(Get-Pending 'OwnerSettings')
+    Assert-True ($null -eq $case.receipt -and $case.error -like '*native game settings*' -and $pending.Count -eq 1 -and $pending[0].lastObservedSha256 -and
+        $pending[0].lastObservedSha256 -cne $pending[0].intakeSha256) "another spelling is not taken for the recorded one ($($case.error))"
+    Set-KeyDenied $false
+    & $recovery -Confirm:$false 6>$null
+    $cleared = Get-Content -Raw -LiteralPath $pending[0].receiptPath | ConvertFrom-Json
+    Assert-True ((Get-SettingsText) -ceq $settings -and $cleared.state -ceq 'restored' -and $cleared.lastObservedSha256 -ceq $cleared.intakeSha256) 'recovery puts the recorded spelling back'
+
+    # What the game leaves behind has no exact form, and one new name is another spelling of the owner's: all of it goes.
+    Reset-Case; Use-Key { param($key) $key.SetValue($composed, 'owner', 'String') }; $settings = Get-SettingsText
+    $case = Invoke-Case 'disposable-bodyguard-feats' 'settings-odd'
+    Assert-True ($null -eq $case.error -and $case.receipt.ownerConfiguration.settings.disposition -ceq 'restored' -and (Get-SettingsText) -ceq $settings) "values without an exact form are removed ($($case.error))"
+
+    # A key without any value is an intake like every other.
+    foreach ($mode in 'pass', 'settings-denied') {
+        Reset-Case; Use-Key { param($key) foreach ($name in $key.GetValueNames()) { $key.DeleteValue($name) } }; $settings = Get-SettingsText
+        $case = Invoke-Case 'disposable-bodyguard-feats' $mode
+        Assert-True (($null -eq $case.error) -eq ($mode -ceq 'pass') -and $kmgOwn.Trace -eq 1 -and @(Get-Pending 'OwnerSettings').Count -eq [int]($mode -cne 'pass')) "an empty key, $mode ($($case.error))"
+        if ($mode -cne 'pass') { Set-KeyDenied $false; & $recovery -Confirm:$false 6>$null }
+        Assert-True ($settings -clike '0:*' -and (Get-SettingsText) -ceq $settings -and @(Get-Pending 'OwnerSettings').Count -eq 0) "an empty key is empty again, $mode"
+    }
+    $case = Invoke-Case 'disposable-bodyguard-feats' 'pass'
+    Assert-True ($null -eq $case.error -and (Get-SettingsText) -ceq $settings) "and a run is admitted again ($($case.error))"
+
+    # A value that could not be put back exactly is refused before staging.
+    Reset-Case; Use-Key { param($key) $key.SetValue('half', [string][char]0xD800, 'String') }; $settings = Get-SettingsText; $mods = Get-ModsText
+    $case = Invoke-Case 'disposable-bodyguard-feats' 'pass'
+    Assert-True ($null -eq $case.receipt -and $case.error -and (Test-NothingStaged) -and -not (Test-Path -LiteralPath $backups) -and (Get-SettingsText) -ceq $settings -and
+        (Get-ModsText) -ceq $mods -and (Test-ParamsBack) -and (Test-LockFree)) "a text with half a character is refused ($($case.error))"
+    foreach ($row in @([pscustomobject]@{ name = 'wide'; kind = 'DWord'; value = [long]5 }), @([pscustomobject]@{ name = 'odd'; kind = 'Unknown'; value = [byte[]]@(1) }), @($null)) {
+        $refused = try { [void](& $query ConvertTo-KmgOwnerSettingsText @(, @($row))); $null } catch { $_.Exception.Message }
+        Assert-True ($refused -like '*cannot be recorded exactly*') "a value of a shape the registry would not give back is refused ($refused)"
+    }
+
     # The registry refuses every write while the changed values can still be read. The rest comes back, and the next run
     # is refused, also when writing works again, until the settings are verified as recovered.
     foreach ($changedLater in $false, $true) {
         Reset-Case
-        Use-Key { param($key) $key.SetValue('many', [string[]]@('a', 'b'), 'MultiString'); $key.SetValue('big', 5000000000, 'QWord')
-            $key.SetValue('empty', [byte[]]@(), 'Binary'); $key.SetValue('place', '%TEMP%\x', 'ExpandString'); $key.SetValue('minus', -1, 'DWord') }
+        Use-Key { param($key) $key.SetValue('many', [string[]]@('a', $decomposed, $composed), 'MultiString'); $key.SetValue('big', 5000000000, 'QWord')
+            $key.SetValue('empty', [byte[]]@(), 'Binary'); $key.SetValue('place', '%TEMP%\x', 'ExpandString'); $key.SetValue('minus', -1, 'DWord')
+            $key.SetValue($composed, 1, 'DWord'); $key.SetValue($decomposed, 2, 'DWord'); $key.SetValue('', 'default', 'String')
+            $key.SetValue('nothing', [string[]]@(), 'MultiString'); $key.SetValue('gaps', [string[]]@('', 'x', ''), 'MultiString'); $key.SetValue('untyped', [byte[]]@(7, 0), 'None') }
         $settings = Get-SettingsText; $mods = Get-ModsText
         $case = Invoke-Case 'disposable-brown-fur-share-targeting' 'settings-denied'
         Assert-True ($null -eq $case.receipt -and $case.error -like '*native game settings*Restore-OwnerGameSettings.ps1*') "refused writes give no successful verdict ($($case.error))"

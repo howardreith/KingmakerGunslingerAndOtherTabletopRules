@@ -3,7 +3,7 @@
    whether the caller uses the original command, a function of the whole session
    or one of its own scope, and also when the test runs in the caller's own scope
    (Invoke-Command -NoNewScope). Everything runs from this one host. The running
-   game is a controlled observation; no game is started. Takes one to two minutes.
+   game is a controlled observation; no game is started. Takes one to four minutes.
    Run it alone: it also looks for temporary folders and keys left behind. #>
 [CmdletBinding()]
 param()

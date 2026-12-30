@@ -46,7 +46,7 @@ function Write-KmgUmmReceipt($Receipt) {
 
 function Read-KmgUmmReceipt([string]$ReceiptPath) {
     if (-not (Test-Path -LiteralPath $ReceiptPath -PathType Leaf)) { throw "UMM Params.xml receipt is missing: $ReceiptPath" }
-    try { $receipt = Get-Content -LiteralPath $ReceiptPath -Raw | ConvertFrom-Json -ErrorAction Stop }
+    try { $receipt = Get-Content -LiteralPath $ReceiptPath -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop }
     catch { throw "UMM Params.xml receipt is not valid JSON: $ReceiptPath" }
     if ($receipt.kind -cne 'KmgUmmParamsReceipt' -or $receipt.schemaVersion -notin @(1, 2)) { throw "Not a UMM Params.xml receipt: $ReceiptPath" }
     return $receipt

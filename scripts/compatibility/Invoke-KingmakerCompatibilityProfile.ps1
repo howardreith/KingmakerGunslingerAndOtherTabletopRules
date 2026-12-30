@@ -421,11 +421,13 @@ $ownerOutcome = $null
 $ownerProtected = Test-KmgOwnerConfigurationProtected $Scenario
 $ownerPlaces = @{ BackupRoot = 'C:\Dev\KingmakerGunslingerLab\runtime-backups\umm-params'
     SettingsKeyPath = 'Software\Owlcat Games\Pathfinder Kingmaker' }
-if ($ownerProtected) { Assert-KmgOwnerConfigurationAdmission @ownerPlaces }
+# Decided under the profile's own lock, before the Mods tree is moved: a check
+# made here could be overtaken by the backup of another wrapper.
+$ownerAdmission = if ($ownerProtected) { @{ OwnerConfiguration = $ownerPlaces } } else { @{} }
 try {
     & (Join-Path $PSScriptRoot 'Enter-KingmakerCompatibilityProfile.ps1') `
         -ProfileId $ProfileId -RunId $runId -KingmakerInstallDir $KingmakerInstallDir `
-        -StateRoot $StateRoot -ReferenceRoot $ReferenceRoot -PackagePath $PackagePath -Confirm:$false | Out-Host
+        -StateRoot $StateRoot -ReferenceRoot $ReferenceRoot -PackagePath $PackagePath @ownerAdmission -Confirm:$false | Out-Host
     $entered = $true
     if($sprint22Boundary) {
         Write-KmgCompatibilityJsonAtomic (Join-Path $StateRoot "$runId\game-settings-intake.json") $sprint22SettingsSnapshot

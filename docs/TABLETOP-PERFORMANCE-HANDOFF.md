@@ -253,7 +253,7 @@ gate above, which had said that it builds the harness.
   entry. Now nothing is copied before the profile holds its lock. Both copies are made under that lock, directly before the first start of the game, and put back under the same lock. An entry that fails or
   is refused has no copy and writes nothing; if copying itself fails, nothing is written either. The second attempt to put things back is also made under that lock, no longer after it.
 - *A failed restoration could become the next starting point.* A receipt for the game's settings is now pending from before the game starts until the values have been read back as copied, as the one for
-  `Params.xml` already was. While it is pending, the next protected run is refused before anything is staged. `Restore-OwnerGameSettings.ps1` recovers the settings under the shared lock. It leaves them
+  `Params.xml` already was. While it is pending, the next protected run is refused (at `1f9f58f8f` not always before staging, see below). `Restore-OwnerGameSettings.ps1` recovers the settings under the shared lock. It leaves them
   alone if they are neither the copy nor what the run is known to have left behind, unless it is told to overwrite newer values.
 - A protected run together with one of the summoning reviews that restore the game's settings from a copy of their own is refused.
 
@@ -265,7 +265,7 @@ The summoning reviews from before this branch still make their copy before they 
 - `Test-OwnerConfigurationProtection.ps1` passes 82 checks, 33 more than before. It runs the real scripts in a temporary folder with a registry key of its own. New: someone changes `Params.xml` and the
   settings while the profile is being entered, and the entry then succeeds, fails, meets another owner's lock, or cannot make its copy; in all four the newer values stay. Windows itself refuses every write
   to the test's key while it can still be read: `Params.xml` and the mods come back, the run gives no result, the next run is refused while writes fail and also when they work again, recovery respects
-  another owner's lock and later changes, puts back every kind of value, and only then is a run admitted again.
+  another owner's lock and later changes, puts back the kinds of value tried there (plain English text only), and only then is a run admitted again.
 - `Test-OwnerConfigurationFixtureCleanup.ps1` passes its 49 checks.
 - The same new test beside the previous scripts (`81f0376b3`), told to go on after a failed check, shows both faults: older values are written over newer ones after an entry that succeeds, fails or cannot
   make its copy, and the next run is not refused, neither while writes fail nor afterwards.
@@ -281,6 +281,49 @@ The summoning reviews from before this branch still make their copy before they 
 | domain tests of files that read the runner | 4.9 |
 
 Together 138 s of the 600 s approved, before the required gate (5.9 s the last time). With the gate at `81f0376b3` the total of all rounds is about 2842 s. The result of the gate and of the ninth Codex look are in the text of PR #329.
+
+**After the ninth look.** It confirmed those three corrections at `1f9f58f8f` and found two more faults (R9-F1, R9-F2). The owner asked for the work to go on until everything is fixed.
+
+- *The check could be overtaken.* The runner looked for pending receipts before the profile held its lock. Another wrapper could back up `Params.xml` in between, give its short lease back and still have its receipt
+  pending. The later check then refused the game start, but the mods had been swapped by then, and the other wrapper could have copied the swapped ones as the owner's. The question is now asked by the
+  profile's own transaction, once it holds the lock and before it moves or writes anything; if it is refused, the lock is given back. The earlier check without the lock is gone. The question is asked again right
+  before the copies are made, as before.
+- *The records were not exact for every value.* The recovery read its files in the wrong text encoding, so settings with other than English characters could not be recovered. Texts were compared by the rules of a
+  language, which take the two spellings of an accented letter for the same. An empty settings key was recorded in one form and read in another. Now files are read as they are written; copy, file and every later
+  reading are compared by the hash of one text form, with names in the order of their characters; the receipt records the hash that was really read. Before the game starts, the copy is read back the way the
+  recovery would read it. A value without such a form (half a character, a number wider than its kind, an unknown kind) refuses the run before anything is staged. The receipts of `Params.xml` are read in the
+  right encoding too.
+- The reader and writer that the summoning reviews use are unchanged: copies of theirs on disk depend on the order they were made in. The protection has its own.
+
+What remains, besides the limits above: a value is what the registry functions of Windows return for it, so stray bytes behind a damaged text value are not seen. Selections without the protection do not look for
+pending receipts, as in v0.0.221. On 2026-12-29 the game's real settings key held 57 binary values and 9 numbers, nothing that would be refused (kinds only were read, nothing written).
+
+**Results on DATA**, 2026-12-29 from 23:13 local time, Windows PowerShell 5.1, no game running, other sessions at work (processor up to 85% busy):
+
+- `Test-OwnerConfigurationProtection.ps1` passes 101 checks, 19 more than before. New: a second wrapper with a real lease leaves a real pending receipt in the gap, once for `Params.xml` and once for the settings alone.
+  The run is refused, nothing has been moved or deployed, no game started, and the other receipt, its copy and the configuration are unchanged. Also new: the two spellings of one word while writing is refused, and
+  its recovery; values and a name of the game's that must go; an empty key, after a pass and after a failure; refusal of values without an exact form. All settings in the test now include other than English
+  characters, and the test compares by the bytes of names and values.
+- The same test beside the previous scripts (`1f9f58f8f`), told to go on after a failed check: the mods are swapped in both cases of the second wrapper, the other spelling is taken for the recorded one, and the empty
+  key and the second spelling of a name are not put back.
+- `Test-OwnerConfigurationFixtureCleanup.ps1` passes its 49 checks.
+- Tests of the shared scripts: `Test-UmmParamsProtection.ps1` (85), `Test-KingmakerCompatibilityProfile.ps1`, `Test-CompatibilityManifestRoundTrip.ps1`, `Test-Sprint22InstalledStack.ps1` (57),
+  `Test-ExpandedSummoningRuntimeOrchestration.ps1` (311, needs `-ScriptRoot`), `Test-RuntimeScenarioPreflight.ps1` (1,205), `Test-SummonOverhaulOffAdmission.ps1`, the module settings (8,260), the Suggestion
+  profile (14) and the summoning profiles pass, and 1,234 domain tests of files that read the runner.
+- Not usable in this worktree, with the previous scripts just the same: `Test-CompatibilityCandidateReuse.ps1` (its fixture lacks a function) and `Test-SummonCleanup2ColdCurrentStack.ps1` (refuses the reference
+  receipt). `Test-Sprint32SuggestionOverlay.ps1` needs a package and references and was not run.
+
+| Offline check in this pass (those in one row ran at the same time) | Seconds, measured |
+| --- | --- |
+| protection test | 24.3 |
+| previous scripts, with seven tests of shared scripts | 20.5 |
+| previous scripts again, with six tests of shared scripts; the two unusable ones once more beside the previous scripts | 20.3 + about 4 |
+| clean-up test, before the reader of the summoning reviews was put back | 214.2 |
+| protection test on the final scripts, with four tests of shared scripts; orchestration test | 25.3 + 2.1 |
+| clean-up test on the final scripts | 155.3 |
+| domain tests of files that read the runner | 46.2 |
+
+Together about 512 s, and about 3357 s for all rounds, before the required gate. The result of the gate and of the tenth Codex look are in the text of PR #329.
 
 The protected list has the two Bodyguard runs, the two Brown-Fur runs and Nereid. Both Ifrit runs, Sylph and Acadamae are outside it, also with a new package.
 
