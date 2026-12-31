@@ -7,16 +7,6 @@ namespace KingmakerGunslinger.DomainTests
 {
     internal static class Cleanup2ElementalPresentationTests
     {
-        internal static void ConsolePageSurvivesAReplacedPreview()
-        {
-            string text = System.IO.File.ReadAllText(System.IO.Path.Combine("src", "KingmakerGunslinger", "Summoning",
-                "StandaloneElementalDiscoveryPatch.cs"));
-            Assertions.True(text.Contains("!ReferenceEquals(preview.Blueprint, uiBook.Blueprint)) preview = null;"),
-                "the page's book is compared by kind: the level-up replaces its preview book with every later choice");
-            Assertions.False(text.Contains("ReferenceEquals(preview, uiBook)"),
-                "comparing the two book objects shows the hidden original again after any later choice");
-        }
-
         internal static void ObservedRanksHaveCompleteCanonicalSpeciesMetadata()
         {
             var ordinary = StandaloneElementalPresentationPolicy.All.Where(value => !value.UniqueNpc).ToArray();

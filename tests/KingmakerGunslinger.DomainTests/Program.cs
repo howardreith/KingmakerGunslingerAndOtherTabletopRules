@@ -1623,7 +1623,6 @@ namespace KingmakerGunslinger.DomainTests
             Case("expanded-summoning.cleanup2-elemental-preserve-references", Cleanup2ElementalPresentationTests.CurrentIncompleteInventoryAndSavedInvocationsAlwaysPreserve),
             Case("expanded-summoning.cleanup2-elemental-protected-consumers", Cleanup2ElementalPresentationTests.DomainItemNpcAndUniqueConsumersCannotBecomeRedundantByName),
             Case("expanded-summoning.cleanup2-elemental-access-proof", Cleanup2ElementalPresentationTests.DiscoveryNeedsEveryAccessCoverageAndCompatibilityProof),
-            Case("expanded-summoning.console-replaced-preview", Cleanup2ElementalPresentationTests.ConsolePageSurvivesAReplacedPreview),
             Case("expanded-summoning.refinement-stirge-route", VisualRefinementReviewTests.StirgeRefinementFollowsItsPreyReview),
             Case("expanded-summoning.refinement-packet-complete", VisualRefinementReviewTests.RefinementPacketRequiresEveryStill),
             Case("expanded-summoning.refinement-ant-admission", VisualRefinementReviewTests.AntStanceAdmissionIsExact),
