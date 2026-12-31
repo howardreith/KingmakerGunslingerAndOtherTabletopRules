@@ -33,13 +33,35 @@ Recall. The new part gives each class a new book that has to know the spell from
 - Observed for both classes: the spell is known at the class's level only (6 and 8); no Recall is offered away from the return point; when
   the return point changes after the offer, nothing is cast and the slot stays; both casts end at the right place, and the one prepared
   slot is used.
-- Restoration: the mod folder is the same as before (138 files, same hash), loader settings restored, saves unchanged. The guarded runner
-  does not record the registry or the resolution.
+- Tested build: made from `3ad9a5482` on the laptop. The built, the deployed and the loaded `KingmakerGunslinger.dll` have the same SHA-256
+  (`86021c2f…`), the package is `a0769afb…`. Twelve mods were enabled in the loader's settings; the evidence file lists them.
+- Restoration, **partly verified:**
+
+  | Protected state | Result |
+  |---|---|
+  | This mod's folder | Same as before the run (138 files, same hash) |
+  | Loader settings (`Params.xml`) | Same hash before and after |
+  | Saves | Unchanged; the scenario saw no save being written |
+  | Game settings in the registry, screen resolution | **Not recorded**, so not verified |
+  | Loader version, versions of the other mods | **Not recorded** in this run |
+
 - Wide gate (`-Filter .`): 3554 of 3558 registered tests, 0 failures.
+
+## How the test sets this up
+
+- It loads the working save `KMG_AUTOMATION_WORKING` and never writes a save.
+- The casters are made for the test: a party member gets 30 in the casting abilities and a new class book with 20 caster levels. The book has
+  to know the spell from its own class list; the test does not teach it. This is not a level-up of a real Cleric or Druid.
+- The destination is selected on the real world map panel, and the spell is cast by calling the real button's own click handler. No mouse or
+  gamepad input is tested.
+- The kingdom and its capital are a temporary state in memory. Books, abilities and kingdom are put back at the end (observed).
 
 ## Limits
 
+- **Qualification gap:** exact restoration of the laptop is not proven for the registry and the resolution. The guarded laptop runner does not
+  record them, and a later look at the machine would not prove it. To close the gap, that runner has to record both before and after a run,
+  and the scenario has to run once more then. The launcher's own protection belongs to #329 and is not touched here.
+
 - **Hassuf as the replacement merchant: `BLOCKED`.** It only applies if Zarcie's content is missing, and here it is always present. Deleting it
   would only simulate the case. It needs an admitted installation without that content.
-- The founded capital is a temporary state of the test, as in the rest of the scenario; the save is not changed.
 - Rollback: revert this branch. Nothing is saved.

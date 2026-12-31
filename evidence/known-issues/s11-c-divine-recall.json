@@ -4,15 +4,57 @@
  "machine": "HOWARD-LAPTOP",
  "commit": "3ad9a5482415054a75aecb8cdf3318bf15580df6",
  "result": "pass",
+ "verdicts": {
+  "testService": "unknown (GitHub refused the upload)",
+  "recoveredFromTheMachine": "pass - all 62 assertions passed"
+ },
  "started": "2026-12-31T19:47:46.3476962Z",
  "build": {
-  "candidateSha256": "A0769AFBB526B444E7D602BBA5FD9CCC831753394E9A006D6424495B47C460B1",
+  "commit": "3ad9a5482415054a75aecb8cdf3318bf15580df6",
+  "package": "development build of this commit, made on the test machine by the test service",
+  "packageSha256": "a0769afbb526b444e7d602bba5fd9ccc831753394e9a006d6424495b47c460b1",
+  "dllSha256": {
+   "built": "86021c2f433a898a1d13194bf8a24579b133c9d8646e249cf5ba398762867b85",
+   "deployed": "86021c2f433a898a1d13194bf8a24579b133c9d8646e249cf5ba398762867b85",
+   "loaded": "86021c2f433a898a1d13194bf8a24579b133c9d8646e249cf5ba398762867b85",
+   "allThreeEqual": true
+  },
+  "buildReceiptSha256": "9e0757cb4a2c6a60a598a0462484a4dcc80b27ebb04072f8978d9ae30a45c986",
   "loadedModVersion": "0.0.222",
-  "gitCommit": "3ad9a5482415054a75aecb8cdf3318bf15580df6",
-  "gameVersion": "2.1.7b"
+  "gameVersion": "2.1.7b",
+  "note": "packageSha256 is the value the test service calls candidateSha256"
+ },
+ "profile": {
+  "installation": "the installed game of the test machine, started through Steam App ID 640820",
+  "modsEnabledInLoaderSettings": [
+   "BagOfTricks",
+   "CallOfTheWild",
+   "CheatMenu",
+   "CraftMagicItems",
+   "KingmakerBuffPlanner",
+   "KingmakerDiceRoller",
+   "KingmakerGunslinger",
+   "KingmakerLastAzlantiPreserver",
+   "KingmakerMountedCombat",
+   "RacesUnleashed",
+   "TweakOrTreat",
+   "ZFavoredClass"
+  ],
+  "source": "loader settings (Params.xml) copied before the run by this job, SHA-256 560B8F7039DD65741C580B7F0225AEA310283BF1432505A7F7A4967A44D2F39E",
+  "notRecorded": [
+   "loader version of this run",
+   "versions of the other mods in this run",
+   "which of the enabled mods really loaded"
+  ]
+ },
+ "harness": {
+  "reader": "guarded scenario disposable-teleportation-casting of the tested build itself (RuntimeTestRunner)",
+  "runId": "20261231T1957553463628Z-c6ce41f391e243308f2b33b09c075175",
+  "save": "KMG_AUTOMATION_WORKING",
+  "automaticExit": true
  },
  "restoration": {
-  "disposition": "verified",
+  "disposition": "partly verified: see notRecorded",
   "modFolderBefore": {
    "files": 138,
    "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
@@ -25,9 +67,18 @@
    "files": 138,
    "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
   },
-  "loaderSettings": "restored",
+  "loaderSettings": {
+   "disposition": "restored",
+   "before": "560B8F7039DD65741C580B7F0225AEA310283BF1432505A7F7A4967A44D2F39E",
+   "after": "560B8F7039DD65741C580B7F0225AEA310283BF1432505A7F7A4967A44D2F39E",
+   "equal": true
+  },
   "savesUnchanged": true,
-  "registryAndResolution": "not recorded by this runner"
+  "otherModFolders": "not hashed by this runner",
+  "notRecorded": [
+   "game settings in the registry",
+   "screen resolution"
+  ]
  },
  "product": {
   "resultSha256": "5ace9f30e3906a8dc5874bf02058d7a5046be7a628afb1db8452c4c604966448",
@@ -407,5 +458,67 @@
     "status": "PASS"
    }
   ]
- }
+ },
+ "divineRecallSteps": [
+  {
+   "step": "divine-recall-cleric-refusal",
+   "wrongPointRow": -1,
+   "spellLevel": 6,
+   "noCast": true,
+   "readyBefore": 1,
+   "readyAfter": 1,
+   "party": "00afbe29e976df24db85cda2c4c67864"
+  },
+  {
+   "step": "divine-recall-cleric-precapital",
+   "spellLevel": 6,
+   "transaction": "Completed",
+   "readyBefore": 1,
+   "readyAfter": 0,
+   "selectedTargetId": "758559f44d15fc844bf30a10a83154d5",
+   "spellbookId": "4673d19a0cf2fab4f885cc4d1353da33",
+   "level": 6
+  },
+  {
+   "step": "divine-recall-cleric-capital",
+   "spellLevel": 6,
+   "transaction": "Completed",
+   "readyBefore": 1,
+   "readyAfter": 0,
+   "selectedTargetId": "f83de5c382e087b4ab6ce0b7397a2a13",
+   "spellbookId": "4673d19a0cf2fab4f885cc4d1353da33",
+   "level": 6
+  },
+  {
+   "step": "divine-recall-druid-refusal",
+   "wrongPointRow": -1,
+   "spellLevel": 8,
+   "noCast": true,
+   "readyBefore": 1,
+   "readyAfter": 1,
+   "party": "00afbe29e976df24db85cda2c4c67864"
+  },
+  {
+   "step": "divine-recall-druid-precapital",
+   "spellLevel": 8,
+   "transaction": "Completed",
+   "readyBefore": 1,
+   "readyAfter": 0,
+   "selectedTargetId": "758559f44d15fc844bf30a10a83154d5",
+   "spellbookId": "fc78193f68150454483a7eea8b605b71",
+   "level": 8
+  },
+  {
+   "step": "divine-recall-druid-capital",
+   "spellLevel": 8,
+   "transaction": "Completed",
+   "readyBefore": 1,
+   "readyAfter": 0,
+   "selectedTargetId": "f83de5c382e087b4ab6ce0b7397a2a13",
+   "spellbookId": "fc78193f68150454483a7eea8b605b71",
+   "level": 8
+  }
+ ],
+ "saveWriteObserved": false,
+ "fixtureCleaned": true
 }
