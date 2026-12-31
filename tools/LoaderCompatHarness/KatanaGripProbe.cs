@@ -32,7 +32,18 @@ namespace KmgLoaderCompatHarness
             return (BlueprintFeature)Member(ProductStatic("KingmakerGunslinger.HeirloomWeapons.HeirloomWeaponModule", "Katana"), "Proficiency");
         }
 
-        /// <summary>How many points one roll loses for lack of the exact proficiency, with every modifier of that roll recorded.</summary>
+        /// <summary>Every named part of one roll's attack bonus.</summary>
+        private static JArray AttackParts(RuleAttackRoll roll)
+        {
+            return new JArray((roll.AttackBonusRule?.BonusSources ?? new List<BonusSource>()).Select(part =>
+                (object)((part.Source == null ? "unnamed" : part.Source.Name) + " " + part.Bonus)).ToArray());
+        }
+
+        /// <summary>
+        /// How many points one roll loses for lack of the exact proficiency, with the parts of both rolls. The exactly trained
+        /// roll is the yardstick, so it has to be free of any proficiency penalty itself: Exotic Weapon Proficiency costs nothing
+        /// in either grip, whatever Arms and Armor is set to.
+        /// </summary>
         private static int Unproficient(UnitEntityData unit, UnitEntityData target, ItemEntityWeapon weapon, JObject row)
         {
             WeaponCategory category = weapon.Blueprint.Category;
@@ -40,15 +51,21 @@ namespace KmgLoaderCompatHarness
             int without = Rulebook.Trigger(plain).AttackBonus;
             unit.Descriptor.Proficiencies.Add(category);
             int with;
-            try { with = Rulebook.Trigger(new RuleAttackRoll(unit, target, weapon, 0)).AttackBonus; }
+            var trained = new RuleAttackRoll(unit, target, weapon, 0);
+            try { with = Rulebook.Trigger(trained).AttackBonus; }
             finally { unit.Descriptor.Proficiencies.Remove(category); }
             row["bonus"] = without;
             row["bonusWhenProficient"] = with;
             row["penaltyOfTheRoll"] = plain.AttackBonusPenalty;
+            row["penaltyWhenProficient"] = trained.AttackBonusPenalty;
+            row["parts"] = AttackParts(plain);
+            row["partsWhenProficient"] = AttackParts(trained);
             row["twoHands"] = weapon.HoldInTwoHands;
             row["penalty"] = with - without;
             return with - without;
         }
+
+        private readonly Dictionary<string, int> trainedBonus = new Dictionary<string, int>();
 
         /// <summary>Two hands, one hand and two hands again with one and the same katana.</summary>
         private void Grips(string name, UnitEntityData unit, UnitEntityData target, ItemEntityWeapon katana, int twoHands, int oneHand, JObject rows)
@@ -66,6 +83,11 @@ namespace KmgLoaderCompatHarness
                 int expected = grip == "oneHand" ? oneHand : twoHands, penalty = Unproficient(unit, target, katana, cell);
                 Expect((bool)cell["twoHands"] == (grip != "oneHand"), name + ": the grip was not " + grip);
                 Expect(penalty == expected, name + ", " + grip + ": the penalty is " + penalty + ", not " + expected);
+                // The same trained wizard in the same grip rolls the same with the option on and off, and after a load.
+                int trained = (int)cell["bonusWhenProficient"], known;
+                string kind = grip == "oneHand" ? grip : "twoHands";
+                if (!trainedBonus.TryGetValue(kind, out known)) trainedBonus[kind] = known = trained;
+                Expect(trained == known && (int)cell["penaltyWhenProficient"] == 0, name + ", " + grip + ": exact proficiency gives " + trained + ", elsewhere " + known);
             }
         }
 
