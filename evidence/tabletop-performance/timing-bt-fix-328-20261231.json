@@ -691,6 +691,25 @@
  ],
  "discarded": {
   "session": "20261231T122838Z-umm-0.31.1-long-walk",
-  "why": "First launch of v0.0.222. The walk ended, then the harness failed to write its own summary (a dictionary under the game's JSON settings). Fixed in 062ac5670; all six launches use the new harness. Its frames are not used."
+  "why": "First launch of v0.0.222. The walk ended, then the harness failed to write its own summary (a dictionary under the game's JSON settings). Fixed in 062ac5670; all six launches use the new harness. Its frames are not used.",
+  "build": "v0.0.222",
+  "packageSha256": "8c575edd92e46fd3c73a6b17d6257ddc8626543d790ee054c343402e03401468",
+  "dllSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332",
+  "harnessSha256": "9e84ba3c9343483beebb5a766f52cc264af1c976c9bb8c7b4db348dca822ab5b",
+  "verdict": "FAIL",
+  "launchSeconds": 232,
+  "scenarioPassed": false,
+  "restored": {
+   "settings": true,
+   "settingsReadBack": "verified, equal to the backup",
+   "savesUnchanged": true,
+   "ownerSaveFiles": 95,
+   "installationUnchanged": true,
+   "ownerIntegrity": "verified",
+   "transaction": "completed",
+   "transactionSucceeded": true,
+   "hostConflict": null,
+   "recoveryNeeded": false
+  }
  }
 }

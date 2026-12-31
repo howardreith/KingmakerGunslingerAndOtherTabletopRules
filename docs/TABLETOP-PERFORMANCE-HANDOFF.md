@@ -13,7 +13,7 @@ The mod's hooks took 43 to 44% less time in the scene measured with `bt-fix-325`
 Four reviews of PR #329 found open points in the code, the checks and this record. The "Corrections" sections list what was corrected. The protection for the
 installed game has been tested offline only, see "After the fourth review".
 Results are kept with the build they were measured on. **The mod as it is on this branch now, with v0.0.222, is `bt-fix-328`.** On 2026-12-31 it was timed against the released v0.0.222 (see "Timing"), and
-its cases ran in the disposable game copy. **No fault was found that this branch causes.** One older fault of the picture was found, in v0.0.222 too: in real time a wasp's second sting can stop about 0.7 m short of its target, although it hits. Some launches failed because of the
+its cases ran in the disposable game copy. **No fault was found that this branch causes.** One older fault of the picture was found, in v0.0.222 too: in real time a wasp's second sting can stop about 0.7 m short of its target on the screen; whether that attack hits was not recorded. Some launches failed because of the
 test itself. All of them, with their controls, are under "Tests"; the last column of the case table has what only offline tests show. Owner acceptance is open, also for the look of the changed animations.
 
 ## Packages
@@ -44,7 +44,7 @@ changed after it until v0.0.222 was merged. The harness had changed before (`508
 | DLL size | 23,240,192 bytes | 23,241,728 bytes |
 | Test harness SHA-256 | `fbe62cd36443c69fccb6a252e58a29037ee61d3a387676c35dfabc497fb3e706` | `ab736eee8e3ecdadbbe8bfd2958e6bb516ad594d19e158a79a57d31fceac0e63` |
 
-`bt-fix-328` contains v0.0.222 and everything else on this branch. It was made once, from `082af19da1796399941871242cda277e038bd21b`; later commits change only records. Its worktree is kept.
+`bt-fix-328` contains v0.0.222 and everything else on this branch. It was made once, from `082af19da1796399941871242cda277e038bd21b`; no file of the mod changed after it. Later commits change records, session recipes, the list of released packages (`6cb3cb639`) and, for the timing, the test harness (`062ac5670`). Its worktree is kept.
 
 | | `bt-fix-328` |
 | --- | --- |
@@ -407,7 +407,7 @@ The three script tests named above as not usable in this worktree were not run a
 | T10 | Visible tentacles | black-tentacles 35 pass | play passes | not run | not run | pass: play, four launches | graphics card time was never measured |
 | T11 | Registration | blueprints 11 pass, 1 not applicable here | starts and registers | starts and registers in every run | starts and registers in every run | starts and registers in all five launches, also in Chinese | none known |
 | T22 | Favored Class options | trait 90, save 42, aid 12 pass | not run | not run | not run | pass: settings window opened twice, menus 8, host state 7, retraining 8 checks; traits withdrawn, returned and switched off, 38 checks | a failed publication that is rolled back, only tested offline |
-| T16 | Menu | menu 33, cleric 20, cleanup 55 pass; a second or replaced popup is seen | publication passes | not run | not run | pass: publication 58 on and 58 off, menus 43, descriptions 21, gamepad 48 checks, all 120 and 110 entries without Races Unleashed. Older test faults: see "Tests" | what the two checks that stop early would look at next: converted rows after the horse of the Feral Hunter, the elemental menu with a gamepad after a refused spell; menus at another interface size than 1920 x 1080, for which there is no test |
+| T16 | Menu | menu 33, cleric 20, cleanup 55 pass; a second or replaced popup is seen | publication passes | not run | not run | pass: publication 58 on and 58 off, menus 43, descriptions 21, gamepad 48 checks, all 120 and 110 entries without Races Unleashed and Tweak or Treat. Older test faults: see "Tests" | what the two checks that stop early would look at next: converted rows after the horse of the Feral Hunter, the elemental menu with a gamepad after a refused spell; menus at another interface size than 1920 x 1080, for which there is no test |
 | T17 | Map spells | teleportation 146 pass, with dialogs, a changed device and a choice in the same frame | not run | not run | not run | pass: casting 54, interaction 44, gamepad 51 checks | none known |
 | T12 | Asset import | summon-assets 8, icon 33 pass | loads in every session | loads in every run | loads in every run | loads in all five launches | none known |
 | T13 | Wasp | wasp 8, strike-pose 5 pass, each measurement tied to its sting, other attacks ignored | not run | target part passes: let go at the end, new bones seen after 10 frames; no sting played | target part passes; no sting played | in turns pass, 11 checks. In real time a late second sting stops 0.71 to 0.84 m short; v0.0.222 does the same | two stings in one frame, only tested offline; the older fault |
@@ -584,7 +584,7 @@ No failure, no unknown result, no failed clean-up, nothing repeated. The values 
 
 **One difference, not in a result.** The ownership run drew about a quarter as many frames as with `bt-fix-327` in the same scenes (81 instead of 298 during one order), and one pass over the loaded materials took
 4.2 ms instead of 1.1 ms (median of 20). The code of that pass is the same in both builds. This points to a slower machine at that time, not to the merge; another session was working on DATA too. It is no
-measurement of the mod. The matched timing of the same day shows no slower mod: see "Timing".
+measurement of the mod. The matched walk of the same day shows no slower mod in that scene: see "Timing".
 
 **Restoration.** Receipts: `evidence/tabletop-performance/bt-fix-328-receipts-20261231.json`. All four transactions completed, no recovery was needed, and the game settings read back equal to their backup. 95 owner saves
 and 1,070 listed files of the installation are unchanged; the lists before each session are the same. The same file has the identities of all mods, loaders and commands.
@@ -626,7 +626,7 @@ disposable game copy; the laptop was not used and the installed game was not sta
 | `171822Z` | Spellstrike | pass |
 | `172934Z` | registration of the summons, 58 checks each with the module on and off | pass |
 | `161532Z`, `165020Z` | wasp in turns 11 checks; Dodge 12; wasp in real time; summon menu | turns and Dodge pass; the wasp in real time and the menu fail, see below |
-| `181901Z` | summon menu without Races Unleashed | pass, 120 and 110 entries |
+| `181901Z` | summon menu without Races Unleashed and Tweak or Treat | pass, 120 and 110 entries |
 | `182158Z` | summon menus 43, descriptions 21 checks; elemental menu with a gamepad | the first two pass; the third fails, see below |
 | `182907Z`, `191721Z`, Call of the Wild and others | converted summon rows; the same menu with a gamepad, 48 checks | gamepad passes; the rows stop after 147 passed checks in both runs, see below |
 | `183634Z` | pictures: six giants; nine summoned bodies; attacks of the crab and the brachiosaurus | giants pass; the other two fail in v0.0.222 too, see below |
@@ -635,17 +635,18 @@ disposable game copy; the laptop was not used and the installed game was not sta
 
 **What failed, and whether this branch causes it.** The released v0.0.222 ran as a control with the same recipes.
 
-- **Wasp in real time: not from this branch.** A second sting that is an attack of opportunity after the first strike has ended does not reach its target on the screen: the stinger stops 0.71 to 0.84 m short in four launches, 0.25 m is
-  allowed. v0.0.222 misses in the same way in three of four launches (0.60 to 0.72 m); in the fourth the second sting came 0.3 s after the first, still inside its strike, and met. The rules are not concerned, the attack hits and its damage
-  counts. This is an older fault of the picture and worth a change of its own.
-- **Summon menu, 116 of 120 and 106 of 110 entries: not from this branch.** v0.0.222 gives the same numbers in both launches of the control `185902Z`. Without Races Unleashed all 120 and 110 are there. That mod adds four spider rows that only its own spider
-  summoner may see; the check counts them, the menu rightly hides them. Two earlier control launches (`162529Z`, `164316Z`) ended before the menu: Windows did not find `steam_api64.dll`. The file was unharmed; the cause is unknown.
+- **Wasp in real time: not from this branch.** The second sting, an attack of opportunity, often does not reach its target on the screen: the stinger stops 0.71 to 0.84 m short in four of four launches, 0.25 m is allowed. v0.0.222 misses in the
+  same way in three of four launches (0.60 to 0.72 m). In the fourth it met; there the second command started 0.95 s after the first, in all others 1.9 to 5.7 s after it. That an unfinished first strike helps is an explanation from the code, not measured.
+  These are measurements of the picture only: the record does not say whether the second attack hit or what damage it did. It is an older fault of the picture and worth a change of its own.
+- **Summon menu, 116 of 120 and 106 of 110 entries: not from this branch.** v0.0.222 gives the same numbers in both launches of the control `185902Z`. In `181901Z`, without Races Unleashed, all 120 and 110 are there. That run differs in two mods: Tweak or Treat was
+  installed but did not load either, so the comparison alone does not say which of the two matters. The code points to Races Unleashed: the mod knows four spider rows that it shows only to its spider summoner, and the check counts all rows.
+  Two earlier control launches (`162529Z`, `164316Z`) ended before the menu: Windows did not find `steam_api64.dll`. The file was unharmed; the cause is unknown.
 - **Elemental menu with a gamepad: the check is out of date.** It looks for the word "exhausted" in the refusal of a spent spell. The sentence was reworded on 2026-12-17 (`c3a2235bb`) to "That prepared spell is no longer available". The refusal itself was right: nothing cast,
   nothing spent, the other source still offered. v0.0.222 fails at the same check (`192915Z`). What the check would have looked at afterwards was not reached.
 - **Converted summon rows: not from this branch.** v0.0.222 stops at the same place with the same 147 checks passed (`193207Z`). The tooltip of the game's own Demoralize action was open, and the check accepts only tooltips that it opened itself. Presumably the pointer rested on the action bar;
   the rows after that one, the horse of the Feral Hunter, were not reached.
-- **Attack of the crab, and three of nine bodies: not from this branch.** v0.0.222 fails in `184729Z` at the same checks for the same reasons. The attack check finds the crab's meshes different after an attack with the gesture switched off, although attack, damage and cost
-  are right; this ends its run, so the brachiosaurus was not reached there. Two bodies (crab, stag beetle) did not walk at all, presumably for lack of room, and the brachiosaurus record is incomplete. The ordinary attacks of all nine bodies were photographed on both builds, the crab and the brachiosaurus included.
+- **Attack of the crab, and three of nine bodies: not from this branch.** v0.0.222 fails in `184729Z` at the same checks for the same reasons. The attack check finds the crab's meshes different after an attack with the gesture switched off, although the recorded attack, its cost and the rules around it
+  are as expected; this ends its run, so the brachiosaurus was not reached there. Two bodies (crab, stag beetle) did not walk at all, presumably for lack of room, and the brachiosaurus record is incomplete. The ordinary attacks of all nine bodies were photographed on both builds, the crab and the brachiosaurus included.
 - **Reach, first run.** A Hezrou stood 1.55 m from its target, well within its reach, but on higher ground, and the game's own question also asks for a free line of sight. The test had placed it there after seven rejected places. That this was the reason is a deduction; the second
   run passed.
 
@@ -675,9 +676,9 @@ sampled, the same buffs on every walker at both ends, the same scene, the same h
 Every frame over 33 ms was one of these pauses, and each had a memory collection in its own or the previous sample. The two sides differ only in the mod, so the slower growth of the heap comes from it, directly or through what it makes
 the game do. The figure is a sum of increases between samples, not an allocation counter. How much rarer the pauses are in other scenes, with other mods or a larger party was not measured.
 
-This also answers the open question of the ownership run: `bt-fix-328` is not slower than v0.0.222 on an idle machine. That run was slow because the machine was busy.
+In this walk `bt-fix-328` is not slower than v0.0.222. The ownership run that drew fewer frames has other scenes and was not repeated on an idle machine; a busy machine remains the likely explanation for it, not a proven one.
 
-A launch of v0.0.222 before these six ended without figures: the harness could not write its own summary. That was a mistake in the harness (`062ac5670`); all six launches use the corrected one, and nothing of the first is used.
+A launch of v0.0.222 before these six (`122838Z`, 232 s, harness `9e84ba3c`) ended without figures: the harness could not write its own summary. That was a mistake in the harness (`062ac5670`); all six launches use the corrected one, and nothing of the first is used. Its transaction completed like the others: saves and installation unchanged, game settings read back equal to their backup.
 
 ### v0.0.221 against `bt-fix-325`, 2026-12-29
 
