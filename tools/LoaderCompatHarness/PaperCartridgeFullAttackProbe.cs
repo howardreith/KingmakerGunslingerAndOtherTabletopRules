@@ -75,7 +75,7 @@ namespace KmgLoaderCompatHarness
                     new PaperCase { Name = "lastCartridge", Cartridges = 1, Shots = 2, Reloads = 1 },
                     new PaperCase { Name = "misfireBreaksPistol", Naturals = new[] { 19, 1, 19 }, Shots = 2, Reloads = 1, Condition = "Broken" },
                     new PaperCase { Name = "targetKilled", KillAfterFirst = true, Shots = 1 },
-                    new PaperCase { Name = "orderCancelled", CancelAfterFirst = true, Shots = 1 }
+                    new PaperCase { Name = "orderCancelled", CancelAfterFirst = true }
                 })
                 {
                     PaperCase one = item;
@@ -112,7 +112,7 @@ namespace KmgLoaderCompatHarness
                 SetRounds(pistol, true);
                 Fight(actor, target);
                 yield return GameSeconds(0.3);
-                int before = observer.Shots.Count, made = 0;
+                int before = observer.Shots.Count, made = 0, presses = 0;
                 paperCommits = new JArray();
                 paperShots = () => observer.Shots.Count - before;
                 paperStock = ammunition.Counts;
@@ -144,8 +144,16 @@ namespace KmgLoaderCompatHarness
                             target.Descriptor.Damage = target.Descriptor.Stats.HitPoints.ModifiedValue +
                                 target.Descriptor.Stats.Constitution.ModifiedValue + 100;
                         }
-                        if (now == 1 && item.CancelAfterFirst) actor.Commands.InterruptAll(true);
                         if (now < item.Naturals.Length) QueueNatural(item.Naturals[now]);
+                    }
+                    if (item.CancelAfterFirst && made > 0 && !command.IsFinished)
+                    {
+                        // The game ignores a cancel while the shot's animation plays (UnitCommand.IsInterruptible), so the player's
+                        // Stop is pressed again until the game takes it. Nothing may be fired, reloaded or spent after that.
+                        actor.Commands.InterruptAll(true);
+                        presses++;
+                        if (command.IsFinished) row["cancel"] = new JObject { ["presses"] = presses, ["shots"] = observer.Shots.Count - before,
+                            ["reloads"] = paperCommits.Count, ["ammunition"] = ammunition.Counts(), ["result"] = command.Result.ToString() };
                     }
                     return command.IsFinished || Now() > started + 14d;
                 }, 60);
@@ -196,19 +204,33 @@ namespace KmgLoaderCompatHarness
             check((bool)row["hostile"] && (bool)row["authorizedToFire"] && (bool)row["commandStarted"] && (int)row["plannedAttacks"] == 3,
                 "the engine did not start a three-attack order by an authorized shooter on an enemy");
             check((bool)row["commandFinished"], "the order did not end");
-            check(shots.Count == item.Shots && (int)row["shotsWhenOrderEnded"] == item.Shots, "expected " + item.Shots + " shots, saw " + shots.Count);
+            int expectedShots = item.Shots, expectedReloads = item.Reloads, expectedRounds = 0;
+            if (item.CancelAfterFirst)
+            {
+                JToken cancel = row["cancel"];
+                check(cancel != null, "the game never took the cancel");
+                if (cancel == null) return;
+                expectedShots = (int)cancel["shots"];
+                expectedReloads = (int)cancel["reloads"];
+                // Taken before the third shot; a reload already made stays in the pistol and stays paid.
+                check(expectedShots < 3 && (expectedReloads == expectedShots || expectedReloads == expectedShots - 1) &&
+                    (string)cancel["result"] == "Interrupt" && JToken.DeepEquals(cancel["ammunition"], row["after"]["ammunition"]),
+                    "the cancel did not stop the order at once: " + cancel.ToString(Newtonsoft.Json.Formatting.None));
+                expectedRounds = expectedReloads == expectedShots ? 1 : 0;
+            }
+            check(shots.Count == expectedShots && (int)row["shotsWhenOrderEnded"] == expectedShots, "expected " + expectedShots + " shots, saw " + shots.Count);
             check(shots.All(shot => (bool)shot["samePistol"] && (bool)shot["sameTarget"] && (string)shot["hand"] == "primary"),
                 "a shot came from another hand, pistol or target");
             // shot, reload, shot, reload, shot: the n-th reload of the order follows exactly n shots and takes one cartridge.
-            check(inline.Length == item.Reloads && inline.Select((value, index) => (string)value["status"] == "Loaded" &&
+            check(inline.Length == expectedReloads && inline.Select((value, index) => (string)value["status"] == "Loaded" &&
                 (string)value["occasion"] == "Inline" && (string)value["action"] == "Free" && (string)value["loadingHand"] == "FreeHand" && (int)value["afterShots"] == index + 1 &&
                 (int)value["ammunition"]["paperCartridges"] == item.Cartridges - index - 1).All(ok => ok),
-                "expected " + item.Reloads + " free reloads between shots, one cartridge each: " + row["commits"].ToString(Newtonsoft.Json.Formatting.None));
+                "expected " + expectedReloads + " free reloads between shots, one cartridge each: " + row["commits"].ToString(Newtonsoft.Json.Formatting.None));
             check(later.Length == 0, "a reload was made outside the order: " + row["commits"].ToString(Newtonsoft.Json.Formatting.None));
-            check(spent("paperCartridges") == item.Reloads && spent("blackPowder") == 0 && spent("leadBalls") == 0,
+            check(spent("paperCartridges") == expectedReloads && spent("blackPowder") == 0 && spent("leadBalls") == 0,
                 "cartridges spent " + spent("paperCartridges") + ", powder " + spent("blackPowder") + ", balls " + spent("leadBalls"));
             JToken state = row["after"]["weapon"];
-            check((int?)state["loadedRounds"] == 0 && (string)state["condition"] == item.Condition,
+            check((int?)state["loadedRounds"] == expectedRounds && (string)state["condition"] == item.Condition,
                 "the pistol ended as " + state.ToString(Newtonsoft.Json.Formatting.None));
             if (item.KillAfterFirst) check((bool)row["targetDead"], "the target did not die");
         }
