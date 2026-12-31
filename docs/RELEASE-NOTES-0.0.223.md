@@ -26,6 +26,6 @@ Back up your saves and replace the previous mod with one copy of this version. A
 
 ## Verification
 
-- **Tests.** The mod compiles and the complete test suite passes (@@TESTS@@ tests).
+- **Tests.** The mod compiles and the complete test suite passes (3,630 tests; one more cannot run on this PC).
 - **In the game.** A development build of the same source, without the version change, ran through scripted checks of the changed features on one PC. Some launches failed. Those failures also occur in v0.0.222 or did not come back when the launch was repeated. No fault was found that this version causes. Details are in the [performance record](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/v0.0.223/docs/TABLETOP-PERFORMANCE-HANDOFF.md).
 - **Not checked.** A few rare cases were only tested outside the game, and menus only at 1920x1080. The [follow-up list](https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/blob/v0.0.223/docs/TABLETOP-PERFORMANCE-FOLLOW-UPS.md) names them. The release ZIP itself has automated validation and has not been run in the game.
