@@ -13,7 +13,7 @@ The mod's hooks took 43 to 44% less time in the scene measured with `bt-fix-325`
 Four reviews of PR #329 found open points in the code, the checks and this record. The "Corrections" sections list what was corrected. The protection for the
 installed game has been tested offline only, see "After the fourth review".
 Results are kept with the build they were measured on. **The mod as it is on this branch now, with v0.0.222, is `bt-fix-328`.** It passed four sessions in the disposable game copy on
-2026-12-31 (see its section under "Tests") and was not timed. What else was only seen in the game with older builds is open for it. Owner acceptance is open.
+2026-12-31 (see its section under "Tests") and was timed against the released v0.0.222 the same day (see "Timing"). What else was only seen in the game with older builds is open for it. Owner acceptance is open.
 
 ## Packages
 
@@ -741,7 +741,6 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 2. Also open: map casting, interaction and gamepad; the projected summon menu, scaled menus and the visual lifecycle; wasp activation in turns and in real
    time; Favored Class settings. The last group needs `KMG_AUTOMATION_WORKING`.
 3. A look at the visual changes (wasp, crab and brachiosaurus gestures, rim light, giants, coats, menus).
-4. Timing, in a block of its own: the released v0.0.222 against `bt-fix-328`, with the same conditions for both, on an otherwise idle DATA. It uses `sessions/long-walk.json`, six matched launches of 120 s after 30 s of warm-up, about 25 minutes. Before it: a
-   check that buffs and scene are the same in all launches. Until then neither fewer pauses nor a better frame rate is claimed.
+4. Timing of the released v0.0.222 against `bt-fix-328`: done on 2026-12-31, see "Timing". Another scene, other mods or a larger party would need a measurement of their own.
 5. If the spell's cost matters: work on `BlackTentaclesView.LateUpdate`, 2.3 ms a frame with three fields.
 <!-- /resume -->
