@@ -208,7 +208,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         private static bool IsFirearmOf(BlueprintItemWeapon weapon,
             IEnumerable<BlueprintItemWeapon> bases)
         {
-            return weapon != null && CraftMagicItemsCompatibilityPolicy
+            return weapon != null && CraftMagicItemsProjectPolicy
                 .IsFirearmOfType(MarkerCount(weapon), weapon.Type,
                     bases.Select(value => (object)value.Type));
         }

@@ -269,6 +269,7 @@
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsAmmunitionUiRuntimeAdapter.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsAmmunitionCostScope.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsRegistrationCatalog.cs" />
+    <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsProjectPolicy.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsTransactionGuard.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsReflectionBridge.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsOptionalExtensionCoordinator.cs" />

@@ -74,19 +74,19 @@ namespace KingmakerGunslinger.DomainTests
             object pistol = new object(), rifle = new object();
             object revolver = new object();
             object[] recognized = { pistol, rifle }, created = { pistol };
-            Assertions.True(CraftMagicItemsCompatibilityPolicy
+            Assertions.True(CraftMagicItemsProjectPolicy
                 .IsFirearmOfType(1, rifle, recognized) &&
-                !CraftMagicItemsCompatibilityPolicy
+                !CraftMagicItemsProjectPolicy
                     .IsFirearmOfType(1, rifle, created),
                 "An owned Advanced Rifle is upgradeable but never created.");
-            Assertions.False(CraftMagicItemsCompatibilityPolicy
+            Assertions.False(CraftMagicItemsProjectPolicy
                 .IsFirearmOfType(1, revolver, recognized),
                 "The firearm marker alone admitted the unavailable Revolver.");
-            Assertions.False(CraftMagicItemsCompatibilityPolicy
+            Assertions.False(CraftMagicItemsProjectPolicy
                 .IsFirearmOfType(0, pistol, recognized) ||
-                CraftMagicItemsCompatibilityPolicy
+                CraftMagicItemsProjectPolicy
                     .IsFirearmOfType(2, pistol, recognized) ||
-                CraftMagicItemsCompatibilityPolicy
+                CraftMagicItemsProjectPolicy
                     .IsFirearmOfType(1, null, new object[] { null }),
                 "A look-alike or ambiguous marker was accepted.");
         }
@@ -94,23 +94,23 @@ namespace KingmakerGunslinger.DomainTests
         internal static void ProjectNeverTakesALookAlikeFirearm()
         {
             Assertions.Equal(CraftMagicItemsProjectDecision.HoldMissingInput,
-                CraftMagicItemsCompatibilityPolicy.DecideProject(true, false,
+                CraftMagicItemsProjectPolicy.DecideProject(true, false,
                     true, null),
                 "A look-alike pistol could satisfy a missing project input.");
             Assertions.Equal(CraftMagicItemsProjectDecision.Proceed,
-                CraftMagicItemsCompatibilityPolicy.DecideProject(true, false,
+                CraftMagicItemsProjectPolicy.DecideProject(true, false,
                     false, null),
                 "Without a look-alike CMI's own missing-item message applies.");
             Assertions.Equal(CraftMagicItemsProjectDecision.HoldUnsafeTransfer,
-                CraftMagicItemsCompatibilityPolicy.DecideProject(true, true,
+                CraftMagicItemsProjectPolicy.DecideProject(true, true,
                     true, "ambiguous"),
                 "An unsafe transfer was allowed to finish and lose the work.");
             Assertions.Equal(CraftMagicItemsProjectDecision.Proceed,
-                CraftMagicItemsCompatibilityPolicy.DecideProject(true, true,
+                CraftMagicItemsProjectPolicy.DecideProject(true, true,
                     true, null),
                 "A reachable firearm was held back.");
             Assertions.Equal(CraftMagicItemsProjectDecision.Proceed,
-                CraftMagicItemsCompatibilityPolicy.DecideProject(false, false,
+                CraftMagicItemsProjectPolicy.DecideProject(false, false,
                     true, "ambiguous"),
                 "Another mod's ordinary project was changed.");
         }
@@ -122,19 +122,19 @@ namespace KingmakerGunslinger.DomainTests
                 new string('p', 1) };
             string[] live = { "p", "s", "p" };
             Func<string, string, bool> same = (left, right) => left == right;
-            Assertions.Equal(2, CraftMagicItemsCompatibilityPolicy
+            Assertions.Equal(2, CraftMagicItemsProjectPolicy
                 .FindReloadedPlace(saved[2], saved, live, same),
                 "The second of two identical pistols was not told apart.");
-            Assertions.Equal(0, CraftMagicItemsCompatibilityPolicy
+            Assertions.Equal(0, CraftMagicItemsProjectPolicy
                 .FindReloadedPlace(saved[0], saved, live, same),
                 "The first of two identical pistols was not told apart.");
-            Assertions.Equal(-1, CraftMagicItemsCompatibilityPolicy
+            Assertions.Equal(-1, CraftMagicItemsProjectPolicy
                 .FindReloadedPlace(saved[0], saved, new[] { "p" }, same),
                 "A different container was taken for the stash.");
-            Assertions.Equal(-1, CraftMagicItemsCompatibilityPolicy
+            Assertions.Equal(-1, CraftMagicItemsProjectPolicy
                 .FindReloadedPlace(saved[0], saved, new[] { "p", "p", "s" },
                     same), "A rearranged stash was matched by place.");
-            Assertions.Equal(-1, CraftMagicItemsCompatibilityPolicy
+            Assertions.Equal(-1, CraftMagicItemsProjectPolicy
                 .FindReloadedPlace(new string('p', 1), saved, live, same),
                 "An item outside the saved stash was matched.");
         }

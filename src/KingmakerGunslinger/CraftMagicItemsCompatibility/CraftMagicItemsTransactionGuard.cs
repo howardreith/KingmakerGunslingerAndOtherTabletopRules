@@ -235,7 +235,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                         ReferenceEquals(input.Collection, stash) ||
                         ReferenceEquals(input.Collection,
                             Game.Instance.Player.Inventory)) continue;
-                    int place = CraftMagicItemsCompatibilityPolicy
+                    int place = CraftMagicItemsProjectPolicy
                         .FindReloadedPlace(input, input.Collection.ToArray(),
                             live, SameSavedItem);
                     if (place < 0) continue;
@@ -274,7 +274,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     ReferenceEquals(value.Blueprint, input.Blueprint));
             string refusal = reachable ? CraftMagicItemsReflectionBridge
                 .TransferRefusal(input) : null;
-            switch (CraftMagicItemsCompatibilityPolicy.DecideProject(true,
+            switch (CraftMagicItemsProjectPolicy.DecideProject(true,
                 reachable, lookAlike, refusal))
             {
                 case CraftMagicItemsProjectDecision.HoldMissingInput:
