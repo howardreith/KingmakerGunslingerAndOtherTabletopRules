@@ -276,6 +276,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
         private string _separatorSignature;
         private Color _tone = Color.black;
         private RectTransform _content;
+        private VerticalLayoutGroup _group;
         private LayoutElement _viewportLayout;
         private float _rowHeight;
         private float _maximumHeight;
@@ -534,7 +535,8 @@ namespace KingmakerGunslinger.Spells.Teleportation
             // separator, plus the group's spacing and padding — sized
             // deterministically from the values this container itself set,
             // never from child layout state that is unproven while inactive.
-            var group = _content.GetComponent<VerticalLayoutGroup>();
+            if (_group == null) _group = _content.GetComponent<VerticalLayoutGroup>();
+            var group = _group;
             float content = _rows.Count * RowExtent + _separators.Count * TeleportationUiDivider.SeparatorHeight;
             if (group != null) content += group.spacing * Math.Max(0, _rows.Count + _separators.Count - 1) + group.padding.vertical;
             _viewportLayout.preferredHeight = TeleportContextLayoutPolicy.ViewportHeight(content, _maximumHeight);

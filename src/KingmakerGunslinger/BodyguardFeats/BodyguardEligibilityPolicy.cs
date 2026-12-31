@@ -82,19 +82,25 @@ namespace KingmakerGunslinger.BodyguardFeats
                 BodyguardEligibilityFailure.NativeAooDenied);
             if (request.AooRemaining <= 0) return Deny(
                 BodyguardEligibilityFailure.NoAooRemaining);
-            if (double.IsNaN(request.ProtectorTargetEdgeDistanceFeet) ||
-                double.IsInfinity(request.ProtectorTargetEdgeDistanceFeet) ||
-                double.IsNaN(request.AdjacencyFeet) ||
-                double.IsInfinity(request.AdjacencyFeet) ||
-                double.IsNaN(request.DistanceToleranceFeet) ||
-                double.IsInfinity(request.DistanceToleranceFeet) ||
-                request.AdjacencyFeet < 0d || request.DistanceToleranceFeet < 0d ||
-                request.ProtectorTargetEdgeDistanceFeet > request.AdjacencyFeet +
-                    request.DistanceToleranceFeet)
+            if (!IsAdjacent(request.ProtectorTargetEdgeDistanceFeet,
+                    request.AdjacencyFeet, request.DistanceToleranceFeet))
                 return Deny(BodyguardEligibilityFailure.NotAdjacent);
             if (!request.ThreatensAttacker) return Deny(
                 BodyguardEligibilityFailure.AttackerNotThreatened);
             return new BodyguardEligibilityDecision(BodyguardEligibilityFailure.None);
+        }
+
+        internal static bool IsAdjacent(double edgeDistanceFeet,
+            double adjacencyFeet, double toleranceFeet)
+        {
+            return !double.IsNaN(edgeDistanceFeet) &&
+                !double.IsInfinity(edgeDistanceFeet) &&
+                !double.IsNaN(adjacencyFeet) &&
+                !double.IsInfinity(adjacencyFeet) &&
+                !double.IsNaN(toleranceFeet) &&
+                !double.IsInfinity(toleranceFeet) &&
+                adjacencyFeet >= 0d && toleranceFeet >= 0d &&
+                edgeDistanceFeet <= adjacencyFeet + toleranceFeet;
         }
 
         private static BodyguardEligibilityDecision Deny(

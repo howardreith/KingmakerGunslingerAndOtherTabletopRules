@@ -1,0 +1,58 @@
+{
+  "name": "performance-coats",
+  "description": "Tabletop performance T14 and T15: the drawn coats of the tiger and the cheetah and the rim light of the dust, magma, ooze and steam mephits, each cast, moved and photographed. Uses read-only copies of the two automation saves. The same recipe on a published release gives the pictures to compare with.",
+  "ownerMods": [
+    "BagOfTricks",
+    "BetterVendors",
+    "CallOfTheWild",
+    "CheatMenu",
+    "CraftMagicItems",
+    "EddicKingmakerRespec",
+    "KingmakerBugfixes",
+    "ProperFlanking2",
+    "RacesUnleashed",
+    "SkipIntro",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "Manual_298_KMG_AUTOMATION_BASELINE.zks",
+    "Manual_299_KMG_AUTOMATION_WORKING.zks"
+  ],
+  "launches": [
+    {
+      "label": "coats-and-rims",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "working-save-expanded-summoning-creature-review",
+        "parameters": {
+          "saveName": "KMG_AUTOMATION_WORKING",
+          "creatures": "tiger,cheetah,dust-mephit,magma-mephit,ooze-mephit,steam-mephit"
+        },
+        "timeoutSeconds": 900,
+        "timeouts": {
+          "catalogTimeoutSeconds": 180,
+          "selectionTimeoutSeconds": 300,
+          "completionTimeoutSeconds": 600,
+          "mainMenuTimeoutSeconds": 180,
+          "actionResolutionTimeoutSeconds": 180,
+          "actionInvocationTimeoutSeconds": 30,
+          "descriptorResolutionTimeoutSeconds": 30,
+          "loadEntryTimeoutSeconds": 30,
+          "fingerprintTimeoutSeconds": 180
+        }
+      }
+    }
+  ]
+}

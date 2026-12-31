@@ -686,6 +686,25 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(tracker.Release("share-1") &&
                 !tracker.TryResolveAnchor(ability) && tracker.ActiveScopeCount == 0,
                 "Releasing the transaction must remove its targeting override.");
+            // The gate-free answer must follow every way in and out, with other casts still in flight.
+            object second = new object();
+            Assertions.True(tracker.Begin("share-3", ability, caster, target,
+                    BrownFurShareDelivery.Touch) &&
+                tracker.Begin("share-4", second, caster, otherTarget,
+                    BrownFurShareDelivery.ThirtyFeet) &&
+                tracker.Release("share-3") && !tracker.Release("share-3") &&
+                !tracker.TryResolveAnchor(ability) && tracker.TryResolveAnchor(second) &&
+                tracker.TryGetDelivery(second, caster, otherTarget, out delivery) &&
+                delivery == BrownFurShareDelivery.ThirtyFeet,
+                "Ending one cast must leave the other's override in force.");
+            tracker.Clear();
+            Assertions.False(tracker.TryResolveAnchor(second) ||
+                tracker.TryResolveTarget(second, caster, otherTarget, out allowed) ||
+                tracker.TryGetDelivery(second, caster, otherTarget, out delivery),
+                "A cleared tracker must answer nothing.");
+            Assertions.True(tracker.Begin("share-5", second, caster, target,
+                BrownFurShareDelivery.Touch) && tracker.TryResolveAnchor(second),
+                "A cleared tracker must accept the next cast.");
         }
 
         internal static void CastLifecycleReleasesExactlyOnce()

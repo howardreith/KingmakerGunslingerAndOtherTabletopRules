@@ -190,7 +190,7 @@ namespace KingmakerGunslinger.GritFeats
             var greaterFeintBuff = Optional<BlueprintBuff>(library, CotwGreaterFeintBuffGuid, "GreaterFeintBuff");
 
             string modDirectory = Path.GetDirectoryName(context.Assembly.Location);
-            var registry = new BlueprintRegistry(library, BlueprintManifest.Load(modDirectory), context.Logger);
+            var registry = new BlueprintRegistry(library, BlueprintManifestGeneration.Shared.For(library, modDirectory), context.Logger);
             var set = new Set { Grit = gunslinger.Grit.Resource, ClassGrit = classGrit.ToArray() };
             var fields = BlueprintUnitFactAccess.Resolve();
             Sprite gritIcon = gunslinger.Grit.Feature.Icon;

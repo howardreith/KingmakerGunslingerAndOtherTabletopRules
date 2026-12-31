@@ -1,6 +1,5 @@
 using System;
 using System.Runtime.CompilerServices;
-using System.Linq;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.UnitLogic;
@@ -31,10 +30,8 @@ namespace KingmakerGunslinger.Deeds
                 UnitDescriptor descriptor = initiator.Descriptor;
                 if (descriptor.HasFact(blueprints.ArmedMarker))
                     descriptor.RemoveFact(blueprints.ArmedMarker);
-                var armedBuff = descriptor.Buffs.RawFacts.FirstOrDefault(value =>
-                    ReferenceEquals(value.Blueprint, blueprints.ArmedBuff));
-                bool armed = armedBuff != null;
-                if (!armed) return;
+                var armedBuff = BuffScan.First(descriptor.Buffs, blueprints.ArmedBuff);
+                if (armedBuff == null) return;
 
                 FirearmMarkerSnapshot marker = FirearmMarkerLookup.ReadFromRuleEvent(attackRoll);
                 // The shot spends nothing: arming was paid at activation.

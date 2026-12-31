@@ -1,0 +1,715 @@
+{
+ "what": "Matched timing of the released v0.0.222 and bt-fix-328 on DATA, 2026-12-31, disposable game copy, Unity Mod Manager 0.31.1, 1280x720 without a frame cap. Recipe sessions/long-walk.json: six firearm users with the same eight buffs walk a fixed route, 30 s warm-up, 120 s measured, one fresh process each, builds in turn.",
+ "builds": {
+  "v0.0.222": {
+   "commit": "bfa1090a6518b9b006ddb6ea8ab914bfd60a026f",
+   "packageSha256": "8c575edd92e46fd3c73a6b17d6257ddc8626543d790ee054c343402e03401468",
+   "dllSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332",
+   "dllMvid": "1b7ee630-8952-42dc-a4d1-1fae141900b0"
+  },
+  "bt-fix-328": {
+   "commit": "082af19da1796399941871242cda277e038bd21b",
+   "packageSha256": "37bbf6b897d88bb50515924919de5e5870be302839e4dd31ff3f65635bb206af",
+   "dllSha256": "73836aab4d14f5fea065aeaf097d88a9f80594258c6e443b55abe717493ce342",
+   "dllMvid": "3f778f0e-3302-4849-b6df-1bac1e79c8d2"
+  }
+ },
+ "harness": {
+  "sourceCommit": "062ac5670",
+  "sha256": "1e6ea9458c4eb2eb10606d4a15c9c6011ca480aeeaa8beb8fa39ac82cf97bbd8"
+ },
+ "buffs": [
+  "BearsEnduranceBuff c3de8cc9a0f50e2418dde526d8855faa",
+  "BlessBuff 87b8c6270ea85c743afc734dfe99afee",
+  "BullsStrengthBuff b175001b42b1a02479881b72fe132116",
+  "CatsGraceBuff f011d0ab4a405e54aa0e83cd10e54430",
+  "HeroismBuff 87ab2fed7feaaff47b62a3320a57ad8d",
+  "MageArmorBuff a92acdf18049d784eaa8f2004f5d2304",
+  "ResistFireBuff 468877871a8e3ba41813a9697ec4eb4e",
+  "ShieldOfFaithBuff 5274ddc289f4a7447b7ace68ad8bebb0"
+ ],
+ "figures": {
+  "frames": {
+   "v0.0.222": {
+    "median": 15738,
+    "lowest": 15717,
+    "highest": 15999
+   },
+   "bt-fix-328": {
+    "median": 16046,
+    "lowest": 15867,
+    "highest": 16049
+   }
+  },
+  "medianMs": {
+   "v0.0.222": {
+    "median": 7.452,
+    "lowest": 7.316,
+    "highest": 7.458
+   },
+   "bt-fix-328": {
+    "median": 7.32,
+    "lowest": 7.276,
+    "highest": 7.373
+   }
+  },
+  "p95Ms": {
+   "v0.0.222": {
+    "median": 8.985,
+    "lowest": 8.938,
+    "highest": 9.015
+   },
+   "bt-fix-328": {
+    "median": 9.124,
+    "lowest": 8.849,
+    "highest": 9.174
+   }
+  },
+  "p99Ms": {
+   "v0.0.222": {
+    "median": 11.131,
+    "lowest": 10.966,
+    "highest": 11.226
+   },
+   "bt-fix-328": {
+    "median": 11.13,
+    "lowest": 10.854,
+    "highest": 11.242
+   }
+  },
+  "maxMs": {
+   "v0.0.222": {
+    "median": 193.633,
+    "lowest": 191.878,
+    "highest": 201.42
+   },
+   "bt-fix-328": {
+    "median": 205.788,
+    "lowest": 194.022,
+    "highest": 212.124
+   }
+  },
+  "above33": {
+   "v0.0.222": {
+    "median": 3,
+    "lowest": 3,
+    "highest": 3
+   },
+   "bt-fix-328": {
+    "median": 2,
+    "lowest": 2,
+    "highest": 2
+   }
+  },
+  "above50": {
+   "v0.0.222": {
+    "median": 3,
+    "lowest": 3,
+    "highest": 3
+   },
+   "bt-fix-328": {
+    "median": 2,
+    "lowest": 2,
+    "highest": 2
+   }
+  },
+  "samplesWithCollections": {
+   "v0.0.222": {
+    "median": 3,
+    "lowest": 3,
+    "highest": 3
+   },
+   "bt-fix-328": {
+    "median": 2,
+    "lowest": 2,
+    "highest": 2
+   }
+  },
+  "positiveHeapChangeBytes": {
+   "v0.0.222": {
+    "median": 272879616,
+    "lowest": 272760832,
+    "highest": 277991424
+   },
+   "bt-fix-328": {
+    "median": 141283328,
+    "lowest": 139034624,
+    "highest": 141586432
+   }
+  }
+ },
+ "secondsBetweenPauses": {
+  "v0.0.222": [
+   37.16,
+   37.77,
+   37.74,
+   37.9,
+   33.63,
+   34.21
+  ],
+  "bt-fix-328": [
+   52.56,
+   51.46,
+   52.3
+  ]
+ },
+ "launches": [
+  {
+   "order": 1,
+   "build": "v0.0.222",
+   "session": "20261231T123359Z-umm-0.31.1-long-walk",
+   "summarySha256": "685637227498819e5eb9d8e6ef031ea4a38c3311fd9e3ea9c6b42a4ea4ecdac9",
+   "resultSha256": "3da8d7cd1093b8847ea152c7077ebeaeb1219f0c13d790ac85887cb79fcba8f0",
+   "framesSha256": "21000629a983205e92ad8d31d5b387d1d8d4a13d09227ef3be2e633be861d34c",
+   "scriptsCommit": "062ac5670f0cc19aaacca0fa97e0c1f2baea71bc",
+   "productSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332",
+   "harnessSha256": "1e6ea9458c4eb2eb10606d4a15c9c6011ca480aeeaa8beb8fa39ac82cf97bbd8",
+   "processorBusyBeforePercent": 0.9,
+   "launchSeconds": 228,
+   "walk": {
+    "complete": true,
+    "frames": 15738,
+    "samplesWithoutRoom": 0,
+    "intervalsLeftOut": 0,
+    "framesNotSampled": 0,
+    "firstFrame": 7294,
+    "lastFrame": 23031,
+    "seconds": 120.0,
+    "medianMs": 7.458,
+    "p95Ms": 8.985,
+    "p99Ms": 11.226,
+    "maxMs": 201.42,
+    "above33": 3,
+    "above50": 3,
+    "above100": 3,
+    "slowFrames": "10321=201.4 15132=193.1 20243=194.5",
+    "secondsBetweenSlowFrames": "37.16 37.77",
+    "samplesWithCollections": 3,
+    "slowWithCollectionInSameSample": 3,
+    "slowWithCollectionInSameOrPreviousSample": 3,
+    "positiveHeapChangeBytes": 272879616,
+    "heapIntervals": 15735,
+    "plannedSeconds": 120.0,
+    "clockSeconds": 120.002,
+    "valid": true
+   },
+   "heapChangeBytesPerFrame": 17342,
+   "scene": {
+    "units": 16,
+    "areas": 0,
+    "screen": "1280x720",
+    "quality": 0,
+    "combat": false,
+    "turnBased": false
+   },
+   "roundTrips": 15,
+   "walkers": [
+    {
+     "meters": 292.0,
+     "frames": 15738,
+     "framesMoving": 13674
+    },
+    {
+     "meters": 296.9,
+     "frames": 15738,
+     "framesMoving": 15104
+    },
+    {
+     "meters": 301.1,
+     "frames": 15738,
+     "framesMoving": 15216
+    },
+    {
+     "meters": 291.9,
+     "frames": 15738,
+     "framesMoving": 13748
+    },
+    {
+     "meters": 301.5,
+     "frames": 15738,
+     "framesMoving": 14683
+    },
+    {
+     "meters": 303.1,
+     "frames": 15738,
+     "framesMoving": 15164
+    }
+   ],
+   "buffsEqualForAllAtBothEnds": true,
+   "restored": {
+    "settings": true,
+    "savesUnchanged": true,
+    "installationUnchanged": true,
+    "transaction": "completed"
+   }
+  },
+  {
+   "order": 2,
+   "build": "bt-fix-328",
+   "session": "20261231T123831Z-umm-0.31.1-long-walk",
+   "summarySha256": "a2c088cd2866ff22fdebf86d9a4babe970c830876dbe72a03d84fb118edf1e7f",
+   "resultSha256": "9f85e2b22c3af6131727f3cbe9885f440fea3948da46a4d636ee00913c1357c7",
+   "framesSha256": "7735f525e40fd0a6dfc27171fe1b2e787f38abad5904099fdb80d285912d6205",
+   "scriptsCommit": "082af19da1796399941871242cda277e038bd21b",
+   "productSha256": "73836aab4d14f5fea065aeaf097d88a9f80594258c6e443b55abe717493ce342",
+   "harnessSha256": "1e6ea9458c4eb2eb10606d4a15c9c6011ca480aeeaa8beb8fa39ac82cf97bbd8",
+   "processorBusyBeforePercent": 4.6,
+   "launchSeconds": 233,
+   "walk": {
+    "complete": true,
+    "frames": 16049,
+    "samplesWithoutRoom": 0,
+    "intervalsLeftOut": 0,
+    "framesNotSampled": 0,
+    "firstFrame": 7502,
+    "lastFrame": 23550,
+    "seconds": 120.0,
+    "medianMs": 7.32,
+    "p95Ms": 8.849,
+    "p99Ms": 10.854,
+    "maxMs": 212.124,
+    "above33": 2,
+    "above50": 2,
+    "above100": 2,
+    "slowFrames": "10964=183.7 17994=212.1",
+    "secondsBetweenSlowFrames": "52.56",
+    "samplesWithCollections": 2,
+    "slowWithCollectionInSameSample": 2,
+    "slowWithCollectionInSameOrPreviousSample": 2,
+    "positiveHeapChangeBytes": 141586432,
+    "heapIntervals": 16047,
+    "plannedSeconds": 120.0,
+    "clockSeconds": 119.996,
+    "valid": true
+   },
+   "heapChangeBytesPerFrame": 8823,
+   "scene": {
+    "units": 16,
+    "areas": 0,
+    "screen": "1280x720",
+    "quality": 0,
+    "combat": false,
+    "turnBased": false
+   },
+   "roundTrips": 15,
+   "walkers": [
+    {
+     "meters": 280.9,
+     "frames": 16049,
+     "framesMoving": 13360
+    },
+    {
+     "meters": 286.4,
+     "frames": 16049,
+     "framesMoving": 14893
+    },
+    {
+     "meters": 291.4,
+     "frames": 16049,
+     "framesMoving": 15099
+    },
+    {
+     "meters": 281.1,
+     "frames": 16049,
+     "framesMoving": 13450
+    },
+    {
+     "meters": 287.9,
+     "frames": 16049,
+     "framesMoving": 14146
+    },
+    {
+     "meters": 296.8,
+     "frames": 16049,
+     "framesMoving": 15285
+    }
+   ],
+   "buffsEqualForAllAtBothEnds": true,
+   "restored": {
+    "settings": true,
+    "savesUnchanged": true,
+    "installationUnchanged": true,
+    "transaction": "completed"
+   }
+  },
+  {
+   "order": 3,
+   "build": "bt-fix-328",
+   "session": "20261231T124312Z-umm-0.31.1-long-walk",
+   "summarySha256": "7651a69a13999252cc244a7fe3dc9f6a928513180d1dc375ee871804175d55c7",
+   "resultSha256": "6893fffff343ad1435a7608fbdd369aee45c8e7ffe0c12341e5cda3b0099f63e",
+   "framesSha256": "896a7ef7afd5cb037912592ed39dfdb33ec824e4293d6f4ec0879ddcac099367",
+   "scriptsCommit": "082af19da1796399941871242cda277e038bd21b",
+   "productSha256": "73836aab4d14f5fea065aeaf097d88a9f80594258c6e443b55abe717493ce342",
+   "harnessSha256": "1e6ea9458c4eb2eb10606d4a15c9c6011ca480aeeaa8beb8fa39ac82cf97bbd8",
+   "processorBusyBeforePercent": 0.7,
+   "launchSeconds": 229,
+   "walk": {
+    "complete": true,
+    "frames": 15867,
+    "samplesWithoutRoom": 0,
+    "intervalsLeftOut": 0,
+    "framesNotSampled": 0,
+    "firstFrame": 7404,
+    "lastFrame": 23270,
+    "seconds": 120.0,
+    "medianMs": 7.373,
+    "p95Ms": 9.124,
+    "p99Ms": 11.242,
+    "maxMs": 205.788,
+    "above33": 2,
+    "above50": 2,
+    "above100": 2,
+    "slowFrames": "10722=205.8 17534=183.1",
+    "secondsBetweenSlowFrames": "51.46",
+    "samplesWithCollections": 2,
+    "slowWithCollectionInSameSample": 2,
+    "slowWithCollectionInSameOrPreviousSample": 2,
+    "positiveHeapChangeBytes": 139034624,
+    "heapIntervals": 15865,
+    "plannedSeconds": 120.0,
+    "clockSeconds": 120.002,
+    "valid": true
+   },
+   "heapChangeBytesPerFrame": 8764,
+   "scene": {
+    "units": 16,
+    "areas": 0,
+    "screen": "1280x720",
+    "quality": 0,
+    "combat": false,
+    "turnBased": false
+   },
+   "roundTrips": 15,
+   "walkers": [
+    {
+     "meters": 288.3,
+     "frames": 15867,
+     "framesMoving": 13544
+    },
+    {
+     "meters": 291.2,
+     "frames": 15867,
+     "framesMoving": 14871
+    },
+    {
+     "meters": 298.0,
+     "frames": 15867,
+     "framesMoving": 15300
+    },
+    {
+     "meters": 288.1,
+     "frames": 15867,
+     "framesMoving": 13566
+    },
+    {
+     "meters": 298.2,
+     "frames": 15867,
+     "framesMoving": 14520
+    },
+    {
+     "meters": 303.5,
+     "frames": 15867,
+     "framesMoving": 15337
+    }
+   ],
+   "buffsEqualForAllAtBothEnds": true,
+   "restored": {
+    "settings": true,
+    "savesUnchanged": true,
+    "installationUnchanged": true,
+    "transaction": "completed"
+   }
+  },
+  {
+   "order": 4,
+   "build": "v0.0.222",
+   "session": "20261231T124748Z-umm-0.31.1-long-walk",
+   "summarySha256": "ffabff355b8c7b3a882035caf81ae6dac0c8a61dc091cbd90bc359254ad7c00c",
+   "resultSha256": "5d4212cf96e863f273f05c96d8a8d38e77959a3b81d320684b1b8c399e5e6649",
+   "framesSha256": "f9ac6a4de818387f6c48e5cbe255db769cc3eb486a2812d8c95551b95195358d",
+   "scriptsCommit": "062ac5670f0cc19aaacca0fa97e0c1f2baea71bc",
+   "productSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332",
+   "harnessSha256": "1e6ea9458c4eb2eb10606d4a15c9c6011ca480aeeaa8beb8fa39ac82cf97bbd8",
+   "processorBusyBeforePercent": 1.9,
+   "launchSeconds": 230,
+   "walk": {
+    "complete": true,
+    "frames": 15717,
+    "samplesWithoutRoom": 0,
+    "intervalsLeftOut": 0,
+    "framesNotSampled": 0,
+    "firstFrame": 7162,
+    "lastFrame": 22878,
+    "seconds": 120.01,
+    "medianMs": 7.452,
+    "p95Ms": 9.015,
+    "p99Ms": 10.966,
+    "maxMs": 193.633,
+    "above33": 3,
+    "above50": 3,
+    "above100": 3,
+    "slowFrames": "10502=189.5 15397=193.6 20564=189.2",
+    "secondsBetweenSlowFrames": "37.74 37.9",
+    "samplesWithCollections": 3,
+    "slowWithCollectionInSameSample": 3,
+    "slowWithCollectionInSameOrPreviousSample": 3,
+    "positiveHeapChangeBytes": 272760832,
+    "heapIntervals": 15714,
+    "plannedSeconds": 120.0,
+    "clockSeconds": 120.005,
+    "valid": true
+   },
+   "heapChangeBytesPerFrame": 17358,
+   "scene": {
+    "units": 16,
+    "areas": 0,
+    "screen": "1280x720",
+    "quality": 0,
+    "combat": false,
+    "turnBased": false
+   },
+   "roundTrips": 15,
+   "walkers": [
+    {
+     "meters": 292.6,
+     "frames": 15717,
+     "framesMoving": 13624
+    },
+    {
+     "meters": 295.7,
+     "frames": 15717,
+     "framesMoving": 14996
+    },
+    {
+     "meters": 299.1,
+     "frames": 15717,
+     "framesMoving": 15227
+    },
+    {
+     "meters": 292.5,
+     "frames": 15717,
+     "framesMoving": 13737
+    },
+    {
+     "meters": 300.2,
+     "frames": 15717,
+     "framesMoving": 14549
+    },
+    {
+     "meters": 305.9,
+     "frames": 15717,
+     "framesMoving": 15271
+    }
+   ],
+   "buffsEqualForAllAtBothEnds": true,
+   "restored": {
+    "settings": true,
+    "savesUnchanged": true,
+    "installationUnchanged": true,
+    "transaction": "completed"
+   }
+  },
+  {
+   "order": 5,
+   "build": "v0.0.222",
+   "session": "20261231T125221Z-umm-0.31.1-long-walk",
+   "summarySha256": "d0e413b8ac9ba731567ae24620c8caef874d6cf80a3c8d221fb9b13952159db8",
+   "resultSha256": "5cc02a2f771b0411341c01875b67e197d528f6bcd641ff2f9b3b395e65904fd7",
+   "framesSha256": "a66f3adfbe9335a94d4e11eac1ac31863272679f10803f21c2b43d15c3af8ce1",
+   "scriptsCommit": "062ac5670f0cc19aaacca0fa97e0c1f2baea71bc",
+   "productSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332",
+   "harnessSha256": "1e6ea9458c4eb2eb10606d4a15c9c6011ca480aeeaa8beb8fa39ac82cf97bbd8",
+   "processorBusyBeforePercent": 1.0,
+   "launchSeconds": 231,
+   "walk": {
+    "complete": true,
+    "frames": 15999,
+    "samplesWithoutRoom": 0,
+    "intervalsLeftOut": 0,
+    "framesNotSampled": 0,
+    "firstFrame": 7416,
+    "lastFrame": 23414,
+    "seconds": 120.0,
+    "medianMs": 7.316,
+    "p95Ms": 8.938,
+    "p99Ms": 11.131,
+    "maxMs": 191.878,
+    "above33": 3,
+    "above50": 3,
+    "above100": 3,
+    "slowFrames": "9766=189.3 14146=190.1 18823=191.9",
+    "secondsBetweenSlowFrames": "33.63 34.21",
+    "samplesWithCollections": 3,
+    "slowWithCollectionInSameSample": 3,
+    "slowWithCollectionInSameOrPreviousSample": 3,
+    "positiveHeapChangeBytes": 277991424,
+    "heapIntervals": 15996,
+    "plannedSeconds": 120.0,
+    "clockSeconds": 119.998,
+    "valid": true
+   },
+   "heapChangeBytesPerFrame": 17379,
+   "scene": {
+    "units": 16,
+    "areas": 0,
+    "screen": "1280x720",
+    "quality": 0,
+    "combat": false,
+    "turnBased": false
+   },
+   "roundTrips": 15,
+   "walkers": [
+    {
+     "meters": 289.5,
+     "frames": 15999,
+     "framesMoving": 13761
+    },
+    {
+     "meters": 294.5,
+     "frames": 15999,
+     "framesMoving": 14975
+    },
+    {
+     "meters": 301.2,
+     "frames": 15999,
+     "framesMoving": 15356
+    },
+    {
+     "meters": 289.5,
+     "frames": 15999,
+     "framesMoving": 13827
+    },
+    {
+     "meters": 298.0,
+     "frames": 15999,
+     "framesMoving": 14657
+    },
+    {
+     "meters": 301.0,
+     "frames": 15999,
+     "framesMoving": 15355
+    }
+   ],
+   "buffsEqualForAllAtBothEnds": true,
+   "restored": {
+    "settings": true,
+    "savesUnchanged": true,
+    "installationUnchanged": true,
+    "transaction": "completed"
+   }
+  },
+  {
+   "order": 6,
+   "build": "bt-fix-328",
+   "session": "20261231T125656Z-umm-0.31.1-long-walk",
+   "summarySha256": "26560e7e05bdd80fb76e80c803b9084eae5f20b273697a31b4d1dbe1dfc0a7fa",
+   "resultSha256": "a777af17dc18ffc4569b5b90485de403d89133d0725d35c00ecad7b34bfa0446",
+   "framesSha256": "41979b7bfc330132c05066ade1f456368e333d7d398592a8273451abe1b89129",
+   "scriptsCommit": "082af19da1796399941871242cda277e038bd21b",
+   "productSha256": "73836aab4d14f5fea065aeaf097d88a9f80594258c6e443b55abe717493ce342",
+   "harnessSha256": "1e6ea9458c4eb2eb10606d4a15c9c6011ca480aeeaa8beb8fa39ac82cf97bbd8",
+   "processorBusyBeforePercent": 3.8,
+   "launchSeconds": 228,
+   "walk": {
+    "complete": true,
+    "frames": 16046,
+    "samplesWithoutRoom": 0,
+    "intervalsLeftOut": 0,
+    "framesNotSampled": 0,
+    "firstFrame": 7580,
+    "lastFrame": 23625,
+    "seconds": 120.0,
+    "medianMs": 7.276,
+    "p95Ms": 9.174,
+    "p99Ms": 11.13,
+    "maxMs": 194.022,
+    "above33": 2,
+    "above50": 2,
+    "above100": 2,
+    "slowFrames": "10915=194 17919=190",
+    "secondsBetweenSlowFrames": "52.3",
+    "samplesWithCollections": 2,
+    "slowWithCollectionInSameSample": 2,
+    "slowWithCollectionInSameOrPreviousSample": 2,
+    "positiveHeapChangeBytes": 141283328,
+    "heapIntervals": 16044,
+    "plannedSeconds": 120.0,
+    "clockSeconds": 119.998,
+    "valid": true
+   },
+   "heapChangeBytesPerFrame": 8806,
+   "scene": {
+    "units": 16,
+    "areas": 0,
+    "screen": "1280x720",
+    "quality": 0,
+    "combat": false,
+    "turnBased": false
+   },
+   "roundTrips": 15,
+   "walkers": [
+    {
+     "meters": 290.9,
+     "frames": 16046,
+     "framesMoving": 13869
+    },
+    {
+     "meters": 294.8,
+     "frames": 16046,
+     "framesMoving": 15177
+    },
+    {
+     "meters": 299.0,
+     "frames": 16046,
+     "framesMoving": 15307
+    },
+    {
+     "meters": 290.9,
+     "frames": 16046,
+     "framesMoving": 13849
+    },
+    {
+     "meters": 300.4,
+     "frames": 16046,
+     "framesMoving": 14712
+    },
+    {
+     "meters": 304.5,
+     "frames": 16046,
+     "framesMoving": 15562
+    }
+   ],
+   "buffsEqualForAllAtBothEnds": true,
+   "restored": {
+    "settings": true,
+    "savesUnchanged": true,
+    "installationUnchanged": true,
+    "transaction": "completed"
+   }
+  }
+ ],
+ "discarded": {
+  "session": "20261231T122838Z-umm-0.31.1-long-walk",
+  "why": "First launch of v0.0.222. The walk ended, then the harness failed to write its own summary (a dictionary under the game's JSON settings). Fixed in 062ac5670; all six launches use the new harness. Its frames are not used.",
+  "build": "v0.0.222",
+  "packageSha256": "8c575edd92e46fd3c73a6b17d6257ddc8626543d790ee054c343402e03401468",
+  "dllSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332",
+  "harnessSha256": "9e84ba3c9343483beebb5a766f52cc264af1c976c9bb8c7b4db348dca822ab5b",
+  "verdict": "FAIL",
+  "launchSeconds": 232,
+  "scenarioPassed": false,
+  "restored": {
+   "settings": true,
+   "settingsReadBack": "verified, equal to the backup",
+   "savesUnchanged": true,
+   "ownerSaveFiles": 95,
+   "installationUnchanged": true,
+   "ownerIntegrity": "verified",
+   "transaction": "completed",
+   "transactionSucceeded": true,
+   "hostConflict": null,
+   "recoveryNeeded": false
+  }
+ }
+}

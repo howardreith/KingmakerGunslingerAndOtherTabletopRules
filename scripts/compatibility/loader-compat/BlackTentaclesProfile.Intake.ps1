@@ -4,7 +4,7 @@ function Select-LcTentacleRoute($Document, [string]$Loader, [string]$Purpose, [b
     $session = $Document.value
     $mode = [string](Get-LcReportValue $session 'tentacleProfile')
     $name = [string](Get-LcReportValue $session 'name')
-    if ($MountedVersion -and ($mode -cne 'paired' -or $MountedVersion -cnotin @('0.2.22','0.2.23','0.2.30','0.3.0','0.3.1','0.3.2'))) {
+    if ($MountedVersion -and ($mode -cne 'paired' -or $MountedVersion -cnotin @('0.2.22','0.2.23','0.2.30','0.3.0','0.3.1','0.3.2','0.3.6'))) {
         throw 'A validated Mounted Combat version requires a pinned paired session.'
     }
     $special = @(Get-LcReportValue $session 'ownerMods') -match '^(KingmakerMountedCombat|CowWithHatsCustomSpellsMod)(@|$)'
@@ -18,6 +18,7 @@ function Select-LcTentacleRoute($Document, [string]$Loader, [string]$Purpose, [b
         'black-tentacles-mounted-delay' = '21bc8fd3b2d04e3ac64046fefdf455de5762dfe73ab7d482c2fed72953ce7b83'
         'black-tentacles-mounted-ordinary' = 'd6f8675aa492237232a08d262669c6223b79438e410116fff618b1c3f2f293ce'
         'black-tentacles-mounted-held' = 'bbd3da3897b3dbd7cee1e95f9120e69aed46ccb1155aba173a3f20e835b91ad6'
+        'black-tentacles-mounted-guard' = '1d71a776c6b37012411988d8e66b6d82702df4f3ab772647a1fc2c5d03fd188d'
         'black-tentacles-mounted-persistence' = '3528f0154332c2b5e26bf28765747c8dd3b5c494c05278c187dd6df147f5ccf6'
     }
     if ($Suggestion -or $Loader -cne 'umm-0.31.1' -or $Purpose -cnotmatch '^bt-fix-[0-9]+$' -or
@@ -31,6 +32,7 @@ function Select-LcTentacleRoute($Document, [string]$Loader, [string]$Purpose, [b
     if ($MountedVersion -ceq '0.3.0') { return 'paired-0300' }
     if ($MountedVersion -ceq '0.3.1') { return 'paired-0301' }
     if ($MountedVersion -ceq '0.3.2') { return 'paired-0302' }
+    if ($MountedVersion -ceq '0.3.6') { return 'paired-0306' }
     return $mode
 }
 
@@ -38,8 +40,8 @@ function Select-LcTentacleRoute($Document, [string]$Loader, [string]$Purpose, [b
 # admission process still verifies the common repository, exact package path,
 # receipt, clean producer, stamped DLL and current material inputs there.
 function Assert-LcTentacleProducer([string]$Root, [string]$Mode, [string]$Name) {
-    if ($Root -and ($Mode -cnotin @('paired','paired-023','paired-030','paired-0300','paired-0301','paired-0302') -or $Name -cnotin @(
-        'black-tentacles-mounted-delay', 'black-tentacles-mounted-ordinary', 'black-tentacles-mounted-persistence', 'black-tentacles-mounted-held'))) {
+    if ($Root -and ($Mode -cnotin @('paired','paired-023','paired-030','paired-0300','paired-0301','paired-0302','paired-0306') -or $Name -cnotin @(
+        'black-tentacles-mounted-delay', 'black-tentacles-mounted-ordinary', 'black-tentacles-mounted-persistence', 'black-tentacles-mounted-held', 'black-tentacles-mounted-guard'))) {
         throw 'A separate tentacle producer requires a pinned mounted follow-up.'
     }
 }
@@ -115,6 +117,17 @@ function Get-LcTentaclePins([string]$Mode) {
             mvid = '8ebb961f-1167-4680-8a49-3b3726f0ebd2'
         }
         [ordered]@{
+            id = 'KingmakerMountedCombat'
+            version = '0.3.6'
+            destinationName = 'KingmakerMountedCombat'
+            assemblyFile = 'KingmakerMountedCombat.dll'
+            entryMethod = 'KingmakerMountedCombat.Main.Load'
+            referenceManifestSha256 = '60e79ab41af229cd0b26759cc7338bbe0357f22929a1a434d8cb0cc53f5c5a08'
+            expectedSha256 = 'bbf72e7097b6da15efea35a93fadd01b9cc74eba443a4d94f297d8c9dc403148'
+            expectedContentSha256 = '0c18b9f1d0bc77a4c4e3a20206f794ef72138060a67ec9e61ec7adb354ff89ae'
+            mvid = '43003765-1454-41ad-b25b-5bcdef6d2ec3'
+        }
+        [ordered]@{
             id = 'CallOfTheWild'
             version = '1.14.4c-2.1'
             destinationName = 'CallOfTheWild'
@@ -143,7 +156,8 @@ function Get-LcTentaclePins([string]$Mode) {
     if ($Mode -ceq 'paired-0300') { return $pins[3] }
     if ($Mode -ceq 'paired-0301') { return $pins[4] }
     if ($Mode -ceq 'paired-0302') { return $pins[5] }
-    if ($Mode -ceq 'expanded') { return $pins[6..7] }
+    if ($Mode -ceq 'paired-0306') { return $pins[6] }
+    if ($Mode -ceq 'expanded') { return $pins[7..8] }
     throw 'Unknown tentacle profile.'
 }
 
@@ -162,7 +176,7 @@ function Resolve-LcTentacleIntake([string]$Mode, $Admitted, [string]$Harness, [s
     if ($Admitted.admissionMode -cne 'development' -or (Get-LcSha256 $Admitted.privateCopy) -cne $Admitted.packageSha256) {
         throw 'Black Tentacles development candidate admission differs.'
     }
-    $root = if ($Mode -cmatch '^paired-(023|030|0300|0301|0302)$') {
+    $root = if ($Mode -cmatch '^paired-(023|030|0300|0301|0302|0306)$') {
         Join-Path $script:LcLabRoot "private\black-tentacles\mounted-$($Matches[1])\reference\paired"
     } else { Join-Path $script:LcLabRoot "private\black-tentacles\playtest-r2\reference\$Mode" }
     $mods = Join-Path $root 'Mods'

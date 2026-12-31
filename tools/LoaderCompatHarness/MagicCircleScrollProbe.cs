@@ -651,7 +651,7 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>Where an entity with this identity is still registered: the game's unit registry, the area's scene entities, the cross-scene state, the creation queue.</summary>
-        private static List<string> LateAllyRegistrations(string id)
+        private static List<string> Registrations(string id)
         {
             Game game = Game.Instance;
             var where = new List<string>();
@@ -660,14 +660,7 @@ namespace KmgLoaderCompatHarness
                 .Any(scene => scene != null && scene.AllEntityData.Any(entity => entity.UniqueId == id)))
                 where.Add("the area's scene entities");
             if (game.Player.CrossSceneState.AllEntityData.Any(entity => entity.UniqueId == id)) where.Add("the cross-scene state");
-            var queue = CreationQueueField == null ? null : CreationQueueField.GetValue(game.EntityCreator) as System.Collections.IList;
-            if (queue != null)
-                foreach (object entry in queue)
-                {
-                    FieldInfo entity = entry == null ? null : entry.GetType().GetField("Entity", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                    var queued = entity == null ? null : entity.GetValue(entry) as Kingmaker.EntitySystem.EntityDataBase;
-                    if (queued != null && queued.UniqueId == id) where.Add("the entity-creation queue");
-                }
+            if (game.EntityCreator.CreationQueue.Any(entry => entry.Entity != null && entry.Entity.UniqueId == id)) where.Add("the entity-creation queue");
 
             return where;
         }
@@ -685,11 +678,11 @@ namespace KmgLoaderCompatHarness
             UnitEntityData late = scrollLateAlly;
             string id = late.UniqueId, name = late.IsInState ? late.CharacterName : "Scroll Late Ally";
             bool inScene = late.IsInState;
-            List<string> before = LateAllyRegistrations(id);
+            List<string> before = Registrations(id);
             if (spawned.Contains(late)) throw new InvalidOperationException("the late ally is also in the probe's generic unit disposal");
             RemoveWitness(late);
             scrollLateAlly = null;
-            List<string> after = LateAllyRegistrations(id);
+            List<string> after = Registrations(id);
             var row = new JObject
             {
                 ["id"] = id, ["name"] = name, ["inSceneWhenReleaseBegan"] = inScene,
@@ -784,7 +777,7 @@ namespace KmgLoaderCompatHarness
                     ["lateAllyRemovedByReleaseAfterItWasJudged"] = release != null && late != null && release["lateAlly"] is JObject &&
                         (string)release["lateAlly"]["id"] == (string)late["id"] && yes(late["inTheAreasEntities"]) && yes(release["lateAlly"]["judgedBeforeRemoval"]) &&
                         count(release["lateAlly"]["registeredBeforeRemoval"]) > 0 && count(release["lateAlly"]["registeredAfterRemoval"]) == 0,
-                    ["lateAllyRegisteredNowhereNow"] = late != null && LateAllyRegistrations((string)late["id"]).Count == 0,
+                    ["lateAllyRegisteredNowhereNow"] = late != null && Registrations((string)late["id"]).Count == 0,
                     ["releaseSawTheEarlierProbeEffectsBeforeCleanup"] = release != null && count(release["probeEffectsOnSurvivingActorsBeforeCleanup"]) >= 2,
                     ["releaseReportedNoFault"] = release != null && count(release["faults"]) == 0,
                     ["rostersEqualIntakeAtRelease"] = release != null && yes(release["rostersEqualIntake"])
@@ -1099,8 +1092,8 @@ namespace KmgLoaderCompatHarness
             held["lateAlly"] = new JObject
             {
                 ["name"] = late.CharacterName, ["id"] = late.UniqueId, ["inScene"] = late.IsInState, ["inTheRunsIntake"] = atIntake,
-                ["registeredIn"] = new JArray(LateAllyRegistrations(late.UniqueId).Cast<object>().ToArray()),
-                ["inTheAreasEntities"] = LateAllyRegistrations(late.UniqueId).Contains("the area's scene entities"),
+                ["registeredIn"] = new JArray(Registrations(late.UniqueId).Cast<object>().ToArray()),
+                ["inTheAreasEntities"] = Registrations(late.UniqueId).Contains("the area's scene entities"),
                 ["ownEffect"] = own == null ? null : own.Blueprint.name + " (caster: itself) until " + own.EndTime.Ticks,
                 ["carriesOwnEffect"] = carries(late, own), ["carriesEarlierProbeEffect"] = carries(late, earlierOnLate)
             };

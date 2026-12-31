@@ -55,8 +55,7 @@ namespace KingmakerGunslinger.FavoredClass.Mechanics
             if (weapon == null || weapon.Blueprint == null || weapon.Blueprint.Type == null ||
                 !weapon.Blueprint.IsRanged)
                 return false;
-            return weapon.Blueprint.Type.ComponentsArray
-                .OfType<FirearmDefinitionComponent>().Count() == 1;
+            return !ReferenceEquals(FirearmMarkers.Single(weapon.Blueprint.Type), null);
         }
     }
 }

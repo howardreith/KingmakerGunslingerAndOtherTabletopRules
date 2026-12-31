@@ -49,8 +49,7 @@ namespace KingmakerGunslinger.Feats
         /// <summary>Whether a weapon blueprint carries exactly one firearm marker.</summary>
         internal static bool IsMarkedFirearm(BlueprintItemWeapon weapon)
         {
-            return weapon != null && weapon.Type != null && weapon.Type.ComponentsArray != null &&
-                weapon.Type.ComponentsArray.OfType<FirearmDefinitionComponent>().Count() == 1;
+            return weapon != null && !ReferenceEquals(FirearmMarkers.Single(weapon.Type), null);
         }
     }
 }

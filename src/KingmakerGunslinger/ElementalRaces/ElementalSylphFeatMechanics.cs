@@ -129,14 +129,16 @@ namespace KingmakerGunslinger.ElementalRaces
 
     internal static class ElementalCloudGazerRuntime
     {
-        private const string NativeInvisibilityComponent =
-            "Kingmaker.Designers.Mechanics.Buffs.BuffInvisibility";
-        private const string NativeDarknessStatusBuff =
-            "64737e33d1d185b4194798e9abee76ca";
+        private static readonly Func<string, bool> IsNativeSource =
+            ElementalFeatPolicy.IsExactNativeCloudGazerConcealmentGuid;
+        private static readonly Func<ElementalFiresightConcealmentKind, bool> IsProjectSource = kind =>
+            kind == ElementalFiresightConcealmentKind.FogMistOrCloud;
 
         internal static bool ShouldBypass(RuleConcealmentCheck check,
             bool nativeResult)
         {
+            // A check that already passed can gain nothing. Every creature but a feat owner leaves before any buff is read.
+            if (nativeResult) return false;
             RulebookEventContext context = Rulebook.CurrentContext;
             RuleAttackRoll attack = context == null ? null :
                 context.LastEvent<RuleAttackRoll>();
@@ -150,72 +152,13 @@ namespace KingmakerGunslinger.ElementalRaces
             BlueprintFeature cloudGazer = blueprints == null ? null :
                 blueprints.RequireFeature(ElementalFeatId.CloudGazer);
             UnitEntityData attacker = attack.Initiator;
-            UnitEntityData target = attack.Target;
-            bool owns = cloudGazer != null && attacker.Descriptor != null &&
-                attacker.Descriptor.HasFact(cloudGazer);
-            bool canSee = attacker.Descriptor != null &&
-                attacker.Descriptor.State != null &&
-                !attacker.Descriptor.State.HasCondition(
-                    UnitCondition.Blindness) &&
-                !HasActiveBuff(attacker, NativeDarknessStatusBuff);
-            bool invisible = HasComponent(target,
-                NativeInvisibilityComponent);
-
-            int qualifying = 0;
-            int unrelated = 0;
-            foreach (Buff buff in ActiveBuffs(target))
-            {
-                AddConcealment[] sources = Components(buff)
-                    .OfType<AddConcealment>().ToArray();
-                if (sources.Length == 0) continue;
-                bool exactNative = ElementalFeatPolicy
-                    .IsExactNativeCloudGazerConcealmentGuid(
-                        buff.Blueprint.AssetGuid);
-                ElementalFiresightConcealmentSource marker = Components(buff)
-                    .OfType<ElementalFiresightConcealmentSource>()
-                    .SingleOrDefault();
-                bool projectFog = marker != null && marker.Kind ==
-                    ElementalFiresightConcealmentKind.FogMistOrCloud;
-                bool classificationMatches = sources.Any(value =>
-                    value.Concealment == check.Concealment);
-                if ((exactNative || projectFog) && classificationMatches)
-                    qualifying++;
-                else unrelated++;
-            }
-
-            return ElementalFeatPolicy.CloudGazerCanBypass(!nativeResult,
-                exact, owns, canSee, invisible, qualifying, unrelated);
-        }
-
-        private static bool HasActiveBuff(UnitEntityData unit, string guid)
-        {
-            return ActiveBuffs(unit).Any(value => value.Blueprint != null &&
-                string.Equals(value.Blueprint.AssetGuid, guid,
-                    StringComparison.Ordinal));
-        }
-
-        private static bool HasComponent(UnitEntityData unit,
-            string componentType)
-        {
-            return ActiveBuffs(unit).SelectMany(Components).Any(value =>
-                value != null && string.Equals(value.GetType().FullName,
-                    componentType, StringComparison.Ordinal));
-        }
-
-        private static Buff[] ActiveBuffs(UnitEntityData unit)
-        {
-            return unit == null || unit.Descriptor == null ||
-                unit.Descriptor.Buffs == null ? new Buff[0] :
-                unit.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(value =>
-                    value != null && value.Active &&
-                    value.Blueprint != null).ToArray();
-        }
-
-        private static BlueprintComponent[] Components(Buff buff)
-        {
-            return buff == null || buff.Blueprint == null ?
-                new BlueprintComponent[0] : buff.Blueprint.ComponentsArray ??
-                new BlueprintComponent[0];
+            if (cloudGazer == null || attacker.Descriptor == null ||
+                !attacker.Descriptor.HasFact(cloudGazer) ||
+                !ElementalConcealmentSources.CanSee(attacker)) return false;
+            ElementalConcealmentTally sources = ElementalConcealmentSources.Read(attack.Target,
+                check.Concealment, IsNativeSource, IsProjectSource);
+            return ElementalFeatPolicy.CloudGazerCanBypass(true, exact, true, true,
+                sources.Invisible, sources.Qualifying, sources.Unrelated);
         }
     }
 

@@ -1,0 +1,30 @@
+{
+  "name": "control-elementals-console",
+  "description": "Control: the elemental menu with the controller interface.",
+  "ownerMods": [],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "elementals-console",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-expanded-summoning-cleanup2-native-review",
+        "parameters": {
+          "reviewPhase": "elementals-console"
+        },
+        "timeoutSeconds": 900
+      }
+    }
+  ]
+}
