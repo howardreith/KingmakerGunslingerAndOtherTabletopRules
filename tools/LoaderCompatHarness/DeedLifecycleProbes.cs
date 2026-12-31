@@ -559,6 +559,8 @@ namespace KmgLoaderCompatHarness
                     case "reporterSaveCheck": routine = ReporterSaveCheck(); break;
                     case "katanaGrip": routine = KatanaGrip(); break;
                     case "katanaGripLoaded": routine = KatanaGripLoaded(); break;
+                    case "katanaOptionOff": routine = KatanaOptionOff(); break;
+                    case "katanaGripOptionOff": routine = KatanaGripOptionOff(); break;
                     case "reporterProficiency": routine = ReporterProficiency(); break;
                     case "followUpPointBlankMaster": routine = FollowUpPointBlankMaster(); break;
                     case "followUpRangedStudy": routine = FollowUpRangedStudy(); break;

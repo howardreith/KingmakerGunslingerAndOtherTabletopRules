@@ -1,6 +1,6 @@
 {
   "name": "katana-grip-arms-armor",
-  "description": "The proficiency penalty of a stock katana for each kind of training, in two hands and in one, before a save and after a fresh load. With Arms and Armor, its penalty option on and off.",
+  "description": "The proficiency penalty of a stock katana for each kind of training, in two hands and in one: with Arms and Armor's setting at its default, after a fresh load, and after that mod's own setting was switched off, saved and the game restarted.",
   "ownerMods": [
     "ArmsArmor"
   ],
@@ -79,6 +79,54 @@
             "op": "kmgDeedLifecycle",
             "label": "katanaGripLoaded",
             "match": "katanaGripLoaded",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 300
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "katanaOptionOff",
+            "match": "katanaOptionOff",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 300
+          }
+        ]
+      }
+    },
+    {
+      "label": "katana-grip-option-off",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[heirloom-weapons][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException",
+          "[arms-armor-penalty.failed]"
+        ]
+      },
+      "harness": {
+        "save": "$written:katanagrip",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "katanagrip",
+            "label": "loaded-from-katanagrip"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "katanaGripOptionOff",
+            "match": "katanaGripOptionOff",
             "invariants": {
               "class": "abca4797366d4df0831a418eee39069a",
               "grit": "9876b3e744dd422b9c259d19861ad222"
