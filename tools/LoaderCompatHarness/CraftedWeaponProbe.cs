@@ -63,6 +63,23 @@ namespace KmgLoaderCompatHarness
 
         private static bool InBag(ItemEntity item) => Game.Instance.Player.Inventory.Contains(item);
 
+        /// <summary>
+        /// Removes finished actors the engine's own way. One that is only disposed stays in the area's unit list, the engine
+        /// keeps remembering it as an enemy, and Cleave then fails on it because it has no body to measure a reach to.
+        /// </summary>
+        private void TakeAway(params UnitEntityData[] units)
+        {
+            foreach (UnitEntityData unit in units)
+            {
+                observer.Units.Remove(unit);
+                spawned.Remove(unit);
+                RemoveWitness(unit);
+                Game.Instance.State.AwakeUnits.Remove(unit);
+            }
+        }
+
+        private static int Bodiless(UnitEntityData unit) => unit.Memory.Enemies.Count(info => info.Unit != null && info.Unit.View == null);
+
         // ---- named weapons ----
 
         private IEnumerator<object> CraftedNamedWeapons()
@@ -137,7 +154,7 @@ namespace KmgLoaderCompatHarness
                 row["copyInTwoHands"] = twoHands;
                 Expect(twoHands == withPlain, bonus.Key + ": the copy keeps its one-handed bonus in two hands");
             }
-            Discard(unit, target);
+            TakeAway(unit, target);
             yield return null;
         }
 
@@ -162,7 +179,7 @@ namespace KmgLoaderCompatHarness
                 Expect((int)original[1] == (twoHands ? 1 : 0), "Moonlit Crossing itself applied its damage " + original[1] + " times");
                 Expect(JToken.DeepEquals(original, upgraded), "Moonlit Crossing copy: damage " + upgraded + ", original " + original);
             }
-            Discard(unit, target);
+            TakeAway(unit, target);
             yield return null;
         }
 
@@ -198,12 +215,11 @@ namespace KmgLoaderCompatHarness
                 foreach (UnitEntityData foe in foes) Fight(unit, foe);
                 foreach (UnitEntityData one in foes.Concat(new[] { unit })) if (!Game.Instance.State.AwakeUnits.Contains(one)) Game.Instance.State.AwakeUnits.Add(one);
                 foreach (object w in Frames(2)) yield return w;
-                // Friendly units share one memory. Cleave asks it for reach, which fails on a target an earlier check disposed.
-                foreach (UnitEntityData gone in unit.Memory.Enemies.Select(info => info.Unit).Where(one => one != null && one.View == null).ToArray())
-                    unit.Memory.Remove(gone);
                 int[] before = foes.Select(foe => foe.Damage).ToArray();
                 var made = new JObject();
                 row[test.Name] = made;
+                made["bodilessEnemiesRemembered"] = Bodiless(unit);
+                Expect((int)made["bodilessEnemiesRemembered"] == 0, "the cleaver remembers " + made["bodilessEnemiesRemembered"] + " enemies that were taken away");
                 Game.Instance.IsPaused = false;
                 UnitUseAbility command = Use(unit, cleave, first, made);
                 yield return Until("the cleave", () => command.IsFinished && (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded), 20);
@@ -217,7 +233,7 @@ namespace KmgLoaderCompatHarness
                 if (hurt == 0) made["withoutTheCommand"] = CleaveDirectly(unit, cleave, foes);
                 Expect(hurt == test.Reach, "Cleave with the " + test.Name + " weapon hurt " + hurt + " of four, expected " + test.Reach);
                 foreach (UnitEntityData one in foes.Concat(new[] { unit })) one.CombatState.LeaveCombat();
-                Discard(foes.Concat(new[] { unit }).ToArray());
+                TakeAway(foes.Concat(new[] { unit }).ToArray());
                 Game.Instance.Player.UpdateIsInCombat();
                 yield return null;
                 if (!command.IsStarted) break;
@@ -237,7 +253,7 @@ namespace KmgLoaderCompatHarness
             {
                 ["threatHand"] = hand == null ? null : hand.MaybeWeapon == null ? "empty" : hand.MaybeWeapon.Blueprint.name,
                 ["remembered"] = foes.Count(foe => unit.Memory.Enemies.Any(info => ReferenceEquals(info.Unit, foe))),
-                ["enemies"] = foes.Count(unit.IsEnemy), ["dead"] = foes.Count(foe => foe.Descriptor.State.IsDead),
+                ["bodiless"] = Bodiless(unit), ["enemies"] = foes.Count(unit.IsEnemy), ["dead"] = foes.Count(foe => foe.Descriptor.State.IsDead),
                 ["components"] = new JArray(cleave.ComponentsArray.Select(value => value.GetType().Name))
             };
             int[] before = foes.Select(foe => foe.Damage).ToArray();
@@ -279,7 +295,7 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             row["copyForceWithoutAndWithPowerAttack"] = new JArray(without, with);
             Expect(without == 0 && with == 1, "the copy's force damage applied " + without + " and " + with + " times, expected 0 and 1");
-            Discard(unit, target);
+            TakeAway(unit, target);
             yield return null;
         }
 
