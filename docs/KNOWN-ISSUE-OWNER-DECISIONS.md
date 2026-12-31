@@ -24,13 +24,14 @@ last section.
 ## Pictures to approve (S12-A)
 
 Only the owner can approve these. All pictures are unscaled game captures. The art in v0.0.222 is the art on the right-hand side of each
-picture; no file of these icons or models has changed since. Nothing needs to be redrawn unless the owner asks for it.
+picture; no file of these icons or models has changed since. Older pictures: `matched-native-walk.png` and `matched-native-strike.png` show the
+Bearded Devil before the last change to its carry (`154aeda89`). Nothing needs to be redrawn unless the owner asks for it.
 
 | What to judge | Picture | Question |
 | --- | --- | --- |
 | Six buff icons: Deadeye Armed, Falling Petal, and Bleeding Wound for hit points, Strength, Dexterity and Constitution | [`portrait-slots.png`](evidence/tabletop-followup-s4/new04-native-panels/portrait-slots.png) (left: blank squares before v0.0.201) | Can you tell them apart at 1:1 size? |
 | Lillend's wings | [`movement.png`](evidence/tabletop-followup-s4/lillend/movement.png), [`casting.png`](evidence/tabletop-followup-s4/lillend/casting.png) | Is the outline of the wings acceptable? |
-| Bearded Devil's glaive | [`matched-native-walk.png`](evidence/tabletop-followup-s4/bearded-devil/matched-native-walk.png), [`matched-native-strike.png`](evidence/tabletop-followup-s4/bearded-devil/matched-native-strike.png) | Does the raised carry look right while it walks? |
+| Bearded Devil's glaive | [`stock-bound-walk.png`](evidence/tabletop-followup-s4/bearded-devil/stock-bound-walk.png), [`same-frame-strike.png`](evidence/tabletop-followup-s4/bearded-devil/same-frame-strike.png) | Does the raised carry look right while it walks? |
 | Kyton's face | [`fixed-daylight.png`](evidence/tabletop-followup-s4/kyton/fixed-daylight.png), [`owned-daylight.png`](evidence/tabletop-followup-s4/kyton/owned-daylight.png) | Can you read the face at normal zoom? |
 
 S12-B has no new complaint or picture, so there is nothing to do yet. Open from earlier records: whether the Boughkeeper icon and the three
