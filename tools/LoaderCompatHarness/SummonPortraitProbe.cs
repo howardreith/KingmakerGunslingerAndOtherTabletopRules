@@ -19,6 +19,7 @@ using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
 using Kingmaker.UnitLogic.Abilities.Components.CasterCheckers;
 using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.Utility;
 using Newtonsoft.Json.Linq;
 using TurnBased.Controllers;
@@ -256,12 +257,78 @@ namespace KmgLoaderCompatHarness
                 if (!leaving.Unit.IsInState) spawned.Remove(leaving.Unit);
             }
             Expect(leaving == null || strangers.Count == 0, "after the dismissal a visible slot showed the wrong picture, or the right one in the wrong frame");
+            foreach (object wait in PortraitsAtExpiry(subjects, controller)) yield return wait;
 
             foreach (UnitEntityData unit in fighters.Concat(new[] { foe })) if (unit.IsInState) unit.CombatState.LeaveCombat();
             game.Player.UpdateIsInCombat();
             mode.CurrentValue = wasEnabled;
             controller.Activate();
             Restore(silenced);
+        }
+
+        /// <summary>
+        /// Known issue S07-C: the named summons run out of time while the tracker is up and turns go on, as in play. The end
+        /// time is brought near through the game's own buff call; the game's own tick then ends the summon. Every change of
+        /// the picture is kept with the round, whose turn it was, and whether the summon buff and the creature were there.
+        /// </summary>
+        private IEnumerable<object> PortraitsAtExpiry(List<PortraitSubject> subjects, CombatController controller)
+        {
+            var expiring = subjects.Where(subject => Pairs("expire").Any(pair => pair.Key == subject.Label) && subject.Unit.IsInState).ToArray();
+            if (!Pairs("expire").Any()) yield break;
+            Expect(expiring.Length > 0, "no summon that should expire is in this fight");
+            var rows = new JObject();
+            Record["expiry"] = rows;
+            var last = new Dictionary<PortraitSubject, string>();
+            BlueprintBuff summonBuff = BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff;
+            for (int index = 0; index < expiring.Length; index++)
+            {
+                PortraitSubject subject = expiring[index];
+                rows[subject.Label + " " + (index + 1)] = new JArray();
+                last[subject] = null;
+                subject.Unit.Descriptor.State.Immortality.Release();
+                // One round apart, so that each leaves at its own turn change.
+                subject.Unit.Descriptor.Buffs.GetBuff(summonBuff).RemoveAfterDelay(TimeSpan.FromSeconds(5 + 6 * index));
+            }
+            float deadline = Time.realtimeSinceStartup + 60f + 15f * expiring.Length;
+            int settled = 0, afterwards = 0;
+            TurnController held = null;
+            while (Time.realtimeSinceStartup < deadline && afterwards < 60)
+            {
+                yield return null;
+                TurnController turn = controller.CurrentTurn;
+                KeyValuePair<UnitEntityData, Component>[] slots = TrackerSlots().ToArray();
+                for (int index = 0; index < expiring.Length; index++)
+                {
+                    PortraitSubject subject = expiring[index];
+                    string shows = string.Join("+", slots.Where(slot => ReferenceEquals(slot.Key, subject.Unit)).SelectMany(slot => Pictures(slot.Value))
+                        .Where(Visible).Select(image => image.sprite.name).Distinct().ToArray());
+                    if (shows == "") shows = "gone";
+                    bool summoned = subject.Unit.Descriptor.Buffs.GetBuff(summonBuff) != null;
+                    string state = shows + "|" + summoned + "|" + subject.Unit.IsInState;
+                    if (state == last[subject]) continue;
+                    last[subject] = state;
+                    ((JArray)rows[subject.Label + " " + (index + 1)]).Add(new JObject
+                    {
+                        ["frame"] = Time.frameCount, ["gameSeconds"] = Math.Round(Now(), 2), ["round"] = controller.RoundNumber, ["turnOf"] = turn?.Unit?.UniqueId,
+                        ["itsOwnTurn"] = turn != null && ReferenceEquals(turn.Unit, subject.Unit), ["shows"] = shows, ["summonBuff"] = summoned, ["inArea"] = subject.Unit.IsInState
+                    });
+                }
+                if (expiring.All(subject => !subject.Unit.IsInState && last[subject].StartsWith("gone"))) { afterwards++; continue; }
+                if (turn == null || controller.WaitingForUI.Value || turn.Status != TurnController.TurnStatus.Acting && turn.Status != TurnController.TurnStatus.Preparing) continue;
+                if (!ReferenceEquals(turn, held)) { held = turn; settled = 0; }
+                if (++settled > 20) turn.ForceToEnd(true);
+            }
+            for (int index = 0; index < expiring.Length; index++)
+            {
+                PortraitSubject subject = expiring[index];
+                string name = subject.Label + " " + (index + 1);
+                var timeline = (JArray)rows[name];
+                Expect(timeline.Any(entry => !(bool)entry["summonBuff"]), name + ": its summon did not run out");
+                Expect(timeline.Count > 0 && (string)timeline.Last["shows"] == "gone" && !(bool)timeline.Last["inArea"], name + ": it did not leave the tracker and the area");
+                string[] wrong = timeline.Select(entry => (string)entry["shows"]).Where(shows => shows != "gone" && shows != subject.Expected).Distinct().ToArray();
+                Expect(wrong.Length == 0, name + ": while it left, its slot showed " + string.Join(", ", wrong) + " instead of " + subject.Expected);
+                if (!subject.Unit.IsInState) spawned.Remove(subject.Unit);
+            }
         }
 
         private static bool CropIsReviewed(Sprite sprite, string key)
