@@ -1,0 +1,5113 @@
+{
+ "case": "S05-B",
+ "machine": "DATA (Windows 10), disposable game copy",
+ "runs": {
+  "released": {
+   "what": "Released 0.0.222: fails; the window says Free whatever the reload costs",
+   "run": "20261231T211324Z-umm-0.31.1-reload-price-text",
+   "session": "reload-price-text",
+   "machine": "DATA (Windows 10), disposable game copy",
+   "summarySha256": "a4f46495bc191677168ce8ca1bac34d67f770aef3cd664b97d3c9978e4473615",
+   "package": {
+    "mode": "build-local",
+    "version": "0.0.222",
+    "producerCommit": "bfa1090a6518b9b006ddb6ea8ab914bfd60a026f",
+    "packageSha256": "8c575edd92e46fd3c73a6b17d6257ddc8626543d790ee054c343402e03401468",
+    "dllSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "137f95bc47033d08e983af65bcd77e160e8fe3bc1ba1343173558ee4eab7a912"
+    }
+   },
+   "result": "fail",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-reload-price-text",
+     "seconds": 119,
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[reloadPriceText](reloadPriceText): pistol, sheet: the window says Free action, the game would charge Standard action; musket, sheet: the window says Free action, the game would charge Full round; musket, bar: the window says Standard action, the game would charge Full round; reloadPriceText.musket: the price is not shown while another action runs; loaded pistol, sheet: the window says Free action, the game would charge Unavailable; loaded pistol, bar: the window says Free action, the game would charge Unavailable; no ammunition, sheet: the window says Free action, the game would charge Unavailable; no ammunition, bar: the window says Free action, the game would charge Unavailable; pistol, Rapid Reload, sheet: the window says Free action, the game would charge Move action; reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 3 s of move and 0 s of standard action; two loaded pistols, sheet: the window says Free action, the game would charge Unavailable; two loaded pistols, bar: the window says Free action, the game would charge Unavailable; off hand empty: the game would charge Unavailable, the case expects ; off hand empty, sheet: the window says Free action, the game would charge Unavailable; off hand empty, bar: the window says Free action, the game would charge Unavailable; main hand empty: the game would charge Unavailable, the case expects ; main hand empty, sheet: the window says Free action, the game would charge Unavailable; main hand empty, bar: the window says Free action, the game would charge Unavailable"
+     ],
+     "harness": "failed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "e2ac529207ace68873c660c43512ef0aebca5ace1ae9d4ff652e9f7a3cd01784",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[reloadPriceText](reloadPriceText)",
+       "label": null,
+       "status": "Failed",
+       "failure": "pistol, sheet: the window says Free action, the game would charge Standard action; musket, sheet: the window says Free action, the game would charge Full round; musket, bar: the window says Standard action, the game would charge Full round; reloadPriceText.musket: the price is not shown while another action runs; loaded pistol, sheet: the window says Free action, the game would charge Unavailable; loaded pistol, bar: the window says Free action, the game would charge Unavailable; no ammunition, sheet: the window says Free action, the game would charge Unavailable; no ammunition, bar: the window says Free action, the game would charge Unavailable; pistol, Rapid Reload, sheet: the window says Free action, the game would charge Move action; reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 3 s of move and 0 s of standard action; two loaded pistols, sheet: the window says Free action, the game would charge Unavailable; two loaded pistols, bar: the window says Free action, the game would charge Unavailable; off hand empty: the game would charge Unavailable, the case expects ; off hand empty, sheet: the window says Free action, the game would charge Unavailable; off hand empty, bar: the window says Free action, the game would charge Unavailable; main hand empty: the game would charge Unavailable, the case expects ; main hand empty, sheet: the window says Free action, the game would charge Unavailable; main hand empty, bar: the window says Free action, the game would charge Unavailable"
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_reloadPriceText": {
+       "screenshots": [],
+       "script": "reloadPriceText",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "reloadPriceText": {
+        "pistol": {
+         "available": true,
+         "commandType": "Standard",
+         "priceOfTheCommand": "Standard action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Standard action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Standard action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Standard",
+          "action": "Standard",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Basic · Standard",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Standard action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 0.0,
+          "standardSeconds": 4.33,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 1,
+           "leadBalls": 1,
+           "paperCartridges": 0
+          }
+         }
+        },
+        "musket": {
+         "available": true,
+         "commandType": "Standard",
+         "priceOfTheCommand": "Full round",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Musket · Empty\nNext reload · Basic · Full round",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Musket · Empty\nNext reload · Basic · Full round",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Standard action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Standard action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Full round",
+          "action": "FullRound",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Musket · Empty\nNext reload · Basic · Full round",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Standard action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 0.0,
+          "standardSeconds": 0.44,
+          "fullRound": true,
+          "spent": {
+           "blackPowder": 1,
+           "leadBalls": 1,
+           "paperCartridges": 0
+          }
+         }
+        },
+        "loaded pistol": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Basic · Standard",
+          "action": "Standard",
+          "available": true
+         }
+        },
+        "no ammunition": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Unavailable",
+          "action": "Standard",
+          "available": false
+         }
+        },
+        "pistol, Rapid Reload": {
+         "available": true,
+         "commandType": "Move",
+         "priceOfTheCommand": "Move action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Move",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Move",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Move action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Move action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Move",
+          "action": "Move",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Basic · Move",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Move action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 1.3,
+          "standardSeconds": 0.0,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 1,
+           "leadBalls": 1,
+           "paperCartridges": 0
+          }
+         }
+        },
+        "pistol, Rapid Reload, paper": {
+         "available": true,
+         "commandType": "Free",
+         "priceOfTheCommand": "Free action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Paper · Free",
+          "action": "Free",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Paper · Free",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Free action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 3.0,
+          "standardSeconds": 0.0,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 0,
+           "leadBalls": 0,
+           "paperCartridges": 1
+          }
+         }
+        },
+        "two loaded pistols": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         },
+         "offHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         }
+        },
+        "off hand empty": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Empty\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Empty\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         },
+         "offHand": {
+          "label": "Empty\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         }
+        },
+        "main hand empty": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         },
+         "offHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         }
+        },
+        "Deadeye": {
+         "sheet": {
+          "texts": [
+           "Deadeye",
+           "Extraordinary",
+           "None",
+           "Target",
+           "Personal.",
+           "Duration",
+           "1 round or until the next firearm shot",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "As a free action, spend 1 grit. Your next firearm attack within 1 round targets touch AC, even beyond the first range increment. If it is an ordinary attack wit"
+          ],
+          "open": true
+         },
+         "bar": {
+          "texts": [
+           "Deadeye",
+           "Extraordinary",
+           "Target",
+           "Personal.",
+           "Duration",
+           "1 round or until the next firearm shot",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "As a free action, spend 1 grit. Your next firearm attack within 1 round targets touch AC, even beyond the first range increment. If it is an ordinary attack wit"
+          ],
+          "open": true
+         }
+        }
+       },
+       "nativeTexts": [
+        "Free action",
+        "Move action",
+        "Standard action",
+        "Full round"
+       ],
+       "turnBasedModeBefore": false,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": false,
+         "gameSeconds": 43241.11
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43241.39
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43244.33
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43247.09
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43247.39
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43250.32
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": false,
+         "gameSeconds": 43253.08
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43253.35
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43256.21
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43259.05
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43259.31
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "d5331f13-004d-44f7-b698-e467af480ab4",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 8,
+         "gameSeconds": 43241.39,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4992,
+         "sequence": 1,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "targetId": "d5331f13-004d-44f7-b698-e467af480ab4",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 4,
+         "gameSeconds": 43244.33,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": 4988,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        },
+        {
+         "targetId": "d5331f13-004d-44f7-b698-e467af480ab4",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 11,
+         "gameSeconds": 43247.39,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 11,
+         "beforeDifficulty": 11,
+         "targetHitPointsLeft": 4977,
+         "sequence": 3,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 11,
+         "final": 11,
+         "deedShape": false
+        },
+        {
+         "targetId": "d5331f13-004d-44f7-b698-e467af480ab4",
+         "sourceId": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "kind": "hitPoints",
+         "source": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 7,
+         "gameSeconds": 43247.69,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 7,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": 4970,
+         "sequence": 4,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 6,
+         "bonus": 1,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "targetId": "d5331f13-004d-44f7-b698-e467af480ab4",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 4,
+         "gameSeconds": 43250.32,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": 4966,
+         "sequence": 5,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        },
+        {
+         "targetId": "d5331f13-004d-44f7-b698-e467af480ab4",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 9,
+         "gameSeconds": 43253.35,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 9,
+         "beforeDifficulty": 9,
+         "targetHitPointsLeft": 4957,
+         "sequence": 6,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 9,
+         "final": 9,
+         "deedShape": false
+        },
+        {
+         "targetId": "d5331f13-004d-44f7-b698-e467af480ab4",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 5,
+         "gameSeconds": 43256.21,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": 4952,
+         "sequence": 7,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "targetId": "d5331f13-004d-44f7-b698-e467af480ab4",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 10,
+         "gameSeconds": 43259.31,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 10,
+         "beforeDifficulty": 10,
+         "targetHitPointsLeft": 4942,
+         "sequence": 8,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 10,
+         "final": 10,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 6,
+       "gameModeAtEnd": "Default",
+       "findings": [
+        "pistol, sheet: the window says Free action, the game would charge Standard action",
+        "musket, sheet: the window says Free action, the game would charge Full round",
+        "musket, bar: the window says Standard action, the game would charge Full round",
+        "reloadPriceText.musket: the price is not shown while another action runs",
+        "loaded pistol, sheet: the window says Free action, the game would charge Unavailable",
+        "loaded pistol, bar: the window says Free action, the game would charge Unavailable",
+        "no ammunition, sheet: the window says Free action, the game would charge Unavailable",
+        "no ammunition, bar: the window says Free action, the game would charge Unavailable",
+        "pistol, Rapid Reload, sheet: the window says Free action, the game would charge Move action",
+        "reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 3 s of move and 0 s of standard action",
+        "two loaded pistols, sheet: the window says Free action, the game would charge Unavailable",
+        "two loaded pistols, bar: the window says Free action, the game would charge Unavailable",
+        "off hand empty: the game would charge Unavailable, the case expects ",
+        "off hand empty, sheet: the window says Free action, the game would charge Unavailable",
+        "off hand empty, bar: the window says Free action, the game would charge Unavailable",
+        "main hand empty: the game would charge Unavailable, the case expects ",
+        "main hand empty, sheet: the window says Free action, the game would charge Unavailable",
+        "main hand empty, bar: the window says Free action, the game would charge Unavailable"
+       ],
+       "endedBecause": "pistol, sheet: the window says Free action, the game would charge Standard action; musket, sheet: the window says Free action, the game would charge Full round; musket, bar: the window says Standard action, the game would charge Full round; reloadPriceText.musket: the price is not shown while another action runs; loaded pistol, sheet: the window says Free action, the game would charge Unavailable; loaded pistol, bar: the window says Free action, the game would charge Unavailable; no ammunition, sheet: the window says Free action, the game would charge Unavailable; no ammunition, bar: the window says Free action, the game would charge Unavailable; pistol, Rapid Reload, sheet: the window says Free action, the game would charge Move action; reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 3 s of move and 0 s of standard action; two loaded pistols, sheet: the window says Free action, the game would charge Unavailable; two loaded pistols, bar: the window says Free action, the game would charge Unavailable; off hand empty: the game would charge Unavailable, the case expects ; off hand empty, sheet: the window says Free action, the game would charge Unavailable; off hand empty, bar: the window says Free action, the game would charge Unavailable; main hand empty: the game would charge Unavailable, the case expects ; main hand empty, sheet: the window says Free action, the game would charge Unavailable; main hand empty, bar: the window says Free action, the game would charge Unavailable",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_reloadPriceText",
+        "testFailure": "pistol, sheet: the window says Free action, the game would charge Standard action; musket, sheet: the window says Free action, the game would charge Full round; musket, bar: the window says Standard action, the game would charge Full round; reloadPriceText.musket: the price is not shown while another action runs; loaded pistol, sheet: the window says Free action, the game would charge Unavailable; loaded pistol, bar: the window says Free action, the game would charge Unavailable; no ammunition, sheet: the window says Free action, the game would charge Unavailable; no ammunition, bar: the window says Free action, the game would charge Unavailable; pistol, Rapid Reload, sheet: the window says Free action, the game would charge Move action; reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 3 s of move and 0 s of standard action; two loaded pistols, sheet: the window says Free action, the game would charge Unavailable; two loaded pistols, bar: the window says Free action, the game would charge Unavailable; off hand empty: the game would charge Unavailable, the case expects ; off hand empty, sheet: the window says Free action, the game would charge Unavailable; off hand empty, bar: the window says Free action, the game would charge Unavailable; main hand empty: the game would charge Unavailable, the case expects ; main hand empty, sheet: the window says Free action, the game would charge Unavailable; main hand empty, bar: the window says Free action, the game would charge Unavailable",
+        "passed": false,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 2",
+         "blueprint clone 2 of 2"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "repaired": {
+   "what": "Repaired build: passes",
+   "run": "20261231T222900Z-umm-0.31.1-reload-price-text",
+   "session": "reload-price-text",
+   "machine": "DATA (Windows 10), disposable game copy",
+   "summarySha256": "9f5e678cb7a20309ffa2f963e9e09f74ecb4bcc2620bebdd10ba83fd1040dc98",
+   "package": {
+    "mode": "development",
+    "version": "0.0.222",
+    "producerCommit": "d5da9edadbe99f2d38e8d619f1730909703722e1",
+    "packageSha256": "655da15836c9618b4063e11a9634f33c5d595ec0111e2d7948865abe8dd3fcd8",
+    "dllSha256": "a79ededab1acc91d78b550946d0dd77f9a09094396d0e9c077014bbb18c66e60"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "a79ededab1acc91d78b550946d0dd77f9a09094396d0e9c077014bbb18c66e60"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "12446ea8c14a2f52b74d8efa53650725bb6e1963dc65f093f01c29dd491b060f"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-reload-price-text",
+     "seconds": 121,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "265992b3b8d859ea2a5874c6286e5b8520c464e000fe6220ed622021cc17aa9a",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[reloadPriceText](reloadPriceText)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_reloadPriceText": {
+       "screenshots": [],
+       "script": "reloadPriceText",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "reloadPriceText": {
+        "pistol": {
+         "available": true,
+         "commandType": "Standard",
+         "priceOfTheCommand": "Standard action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Standard action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Standard action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Standard action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Standard action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Standard",
+          "action": "Standard",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Basic · Standard",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Standard action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "beforeTheOrder": {
+           "move": 1.83277357,
+           "standard": 4.33277464
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 0.0,
+          "standardSeconds": 4.34,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 1,
+           "leadBalls": 1,
+           "paperCartridges": 0
+          }
+         }
+        },
+        "musket": {
+         "available": true,
+         "commandType": "Standard",
+         "priceOfTheCommand": "Full round",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Musket · Empty\nNext reload · Basic · Full round",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Full round",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Full round"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Musket · Empty\nNext reload · Basic · Full round",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Full round",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Full round"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Full round",
+          "action": "FullRound",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Musket · Empty\nNext reload · Basic · Full round",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Full round",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "beforeTheOrder": {
+           "move": 1.86682057,
+           "standard": 4.36682034
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 0.0,
+          "standardSeconds": 0.43,
+          "fullRound": true,
+          "spent": {
+           "blackPowder": 1,
+           "leadBalls": 1,
+           "paperCartridges": 0
+          }
+         }
+        },
+        "loaded pistol": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Basic · Standard",
+          "action": "Standard",
+          "available": true
+         }
+        },
+        "no ammunition": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Unavailable",
+          "action": "Standard",
+          "available": false
+         }
+        },
+        "pistol, Rapid Reload": {
+         "available": true,
+         "commandType": "Move",
+         "priceOfTheCommand": "Move action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Move",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Move action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Move action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Move",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Move action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Move action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Move",
+          "action": "Move",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Basic · Move",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Move action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "beforeTheOrder": {
+           "move": 1.83213866,
+           "standard": 4.33213854
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 1.33,
+          "standardSeconds": 0.0,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 1,
+           "leadBalls": 1,
+           "paperCartridges": 0
+          }
+         }
+        },
+        "pistol, Rapid Reload, paper": {
+         "available": true,
+         "commandType": "Free",
+         "priceOfTheCommand": "Free action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Paper · Free",
+          "action": "Free",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Paper · Free",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Free action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "beforeTheOrder": {
+           "move": 1.83462131,
+           "standard": 4.33462143
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 2.97,
+          "standardSeconds": 0.0,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 0,
+           "leadBalls": 0,
+           "paperCartridges": 1
+          }
+         }
+        },
+        "two loaded pistols": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         },
+         "offHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         }
+        },
+        "off hand empty": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Empty\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Empty\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         },
+         "offHand": {
+          "label": "Empty\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         }
+        },
+        "main hand empty": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         },
+         "offHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         }
+        },
+        "off hand empty, Gun Twirling": {
+         "available": true,
+         "commandType": "Free",
+         "priceOfTheCommand": "Free action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Free\nOff hand · Pistol · Empty\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Free\nOff hand · Pistol · Empty\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Free",
+          "action": "Free",
+          "available": true
+         },
+         "offHand": {
+          "label": "Empty\nNext reload · Paper · Free",
+          "action": "Free",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Free\nOff hand · Pistol · Empty\nNext reload · Paper · Free",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Free action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "beforeTheOrder": {
+           "move": 1.83361638,
+           "standard": 4.33361769
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 2.97,
+          "standardSeconds": 0.0,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 0,
+           "leadBalls": 0,
+           "paperCartridges": 1
+          }
+         }
+        },
+        "main hand empty, Gun Twirling": {
+         "available": true,
+         "commandType": "Free",
+         "priceOfTheCommand": "Free action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Free\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Free\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Paper · Free",
+          "action": "Free",
+          "available": true
+         },
+         "offHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Free",
+          "action": "Free",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Paper · Free\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Free",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Free action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "beforeTheOrder": {
+           "move": 1.86621761,
+           "standard": 4.36621761
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 2.97,
+          "standardSeconds": 0.0,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 0,
+           "leadBalls": 0,
+           "paperCartridges": 1
+          }
+         }
+        },
+        "Deadeye": {
+         "sheet": {
+          "texts": [
+           "Deadeye",
+           "Extraordinary",
+           "None",
+           "Target",
+           "Personal.",
+           "Duration",
+           "1 round or until the next firearm shot",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "As a free action, spend 1 grit. Your next firearm attack within 1 round targets touch AC, even beyond the first range increment. If it is an ordinary attack wit"
+          ],
+          "open": true
+         },
+         "bar": {
+          "texts": [
+           "Deadeye",
+           "Extraordinary",
+           "Target",
+           "Personal.",
+           "Duration",
+           "1 round or until the next firearm shot",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "As a free action, spend 1 grit. Your next firearm attack within 1 round targets touch AC, even beyond the first range increment. If it is an ordinary attack wit"
+          ],
+          "open": true
+         }
+        }
+       },
+       "nativeTexts": [
+        "Free action",
+        "Move action",
+        "Standard action",
+        "Full round"
+       ],
+       "turnBasedModeBefore": false,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43241.17
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43241.46
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43244.4
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43247.17
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43247.46
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43250.3
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": false,
+         "gameSeconds": 43253.14
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43253.44
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43256.3
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43259.13
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43259.43
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43262.3
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43265.13
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43265.4
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43268.36
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "cca83496-3059-423b-bbe4-38e4b11a11cc",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 10,
+         "gameSeconds": 43241.46,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 10,
+         "beforeDifficulty": 10,
+         "targetHitPointsLeft": 4990,
+         "sequence": 1,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 10,
+         "final": 10,
+         "deedShape": false
+        },
+        {
+         "targetId": "cca83496-3059-423b-bbe4-38e4b11a11cc",
+         "sourceId": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "kind": "hitPoints",
+         "source": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 4,
+         "gameSeconds": 43241.75,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": 4986,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 6,
+         "bonus": 1,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        },
+        {
+         "targetId": "cca83496-3059-423b-bbe4-38e4b11a11cc",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 4,
+         "gameSeconds": 43244.4,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": 4982,
+         "sequence": 3,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        },
+        {
+         "targetId": "cca83496-3059-423b-bbe4-38e4b11a11cc",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 9,
+         "gameSeconds": 43247.46,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 9,
+         "beforeDifficulty": 9,
+         "targetHitPointsLeft": 4973,
+         "sequence": 4,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 9,
+         "final": 9,
+         "deedShape": false
+        },
+        {
+         "targetId": "cca83496-3059-423b-bbe4-38e4b11a11cc",
+         "sourceId": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "kind": "hitPoints",
+         "source": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 7,
+         "gameSeconds": 43247.76,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 7,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": 4966,
+         "sequence": 5,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 6,
+         "bonus": 1,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "targetId": "cca83496-3059-423b-bbe4-38e4b11a11cc",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 5,
+         "gameSeconds": 43250.3,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": 4961,
+         "sequence": 6,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "targetId": "cca83496-3059-423b-bbe4-38e4b11a11cc",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 10,
+         "gameSeconds": 43253.44,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 10,
+         "beforeDifficulty": 10,
+         "targetHitPointsLeft": 4951,
+         "sequence": 7,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 10,
+         "final": 10,
+         "deedShape": false
+        },
+        {
+         "targetId": "cca83496-3059-423b-bbe4-38e4b11a11cc",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 5,
+         "gameSeconds": 43256.3,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": 4946,
+         "sequence": 8,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "targetId": "cca83496-3059-423b-bbe4-38e4b11a11cc",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 12,
+         "gameSeconds": 43259.43,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 12,
+         "beforeDifficulty": 12,
+         "targetHitPointsLeft": 4934,
+         "sequence": 9,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 12,
+         "final": 12,
+         "deedShape": false
+        },
+        {
+         "targetId": "cca83496-3059-423b-bbe4-38e4b11a11cc",
+         "sourceId": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "kind": "hitPoints",
+         "source": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 3,
+         "gameSeconds": 43259.73,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4931,
+         "sequence": 10,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 6,
+         "bonus": 1,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "cca83496-3059-423b-bbe4-38e4b11a11cc",
+         "sourceId": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "kind": "hitPoints",
+         "source": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 5,
+         "gameSeconds": 43265.73,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": 4926,
+         "sequence": 11,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 6,
+         "bonus": 1,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "targetId": "cca83496-3059-423b-bbe4-38e4b11a11cc",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 4,
+         "gameSeconds": 43268.36,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": 4922,
+         "sequence": 12,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 14,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_reloadPriceText",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 2",
+         "blueprint clone 2 of 2"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "repaired-first": {
+   "what": "Repaired build with an earlier state of the test: the texts are right; expectations about the cost were wrong",
+   "run": "20261231T211549Z-umm-0.31.1-reload-price-text",
+   "session": "reload-price-text",
+   "machine": "DATA (Windows 10), disposable game copy",
+   "summarySha256": "212bb69fc08821b15646e07d5e64b362549d079b749c5f2dcf9ca6f639810c98",
+   "package": {
+    "mode": "development",
+    "version": "0.0.222",
+    "producerCommit": "d5da9edadbe99f2d38e8d619f1730909703722e1",
+    "packageSha256": "655da15836c9618b4063e11a9634f33c5d595ec0111e2d7948865abe8dd3fcd8",
+    "dllSha256": "a79ededab1acc91d78b550946d0dd77f9a09094396d0e9c077014bbb18c66e60"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "a79ededab1acc91d78b550946d0dd77f9a09094396d0e9c077014bbb18c66e60"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "137f95bc47033d08e983af65bcd77e160e8fe3bc1ba1343173558ee4eab7a912"
+    }
+   },
+   "result": "fail",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-reload-price-text",
+     "seconds": 117,
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[reloadPriceText](reloadPriceText): reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 2.967248 s of move and 0 s of standard action; off hand empty: the game would charge Unavailable, the case expects ; main hand empty: the game would charge Unavailable, the case expects "
+     ],
+     "harness": "failed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "142dec24566bff2febf8d12d9a386d6d016a564b521bfd2b34571dc6cd8f7879",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[reloadPriceText](reloadPriceText)",
+       "label": null,
+       "status": "Failed",
+       "failure": "reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 2.967248 s of move and 0 s of standard action; off hand empty: the game would charge Unavailable, the case expects ; main hand empty: the game would charge Unavailable, the case expects "
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_reloadPriceText": {
+       "screenshots": [],
+       "script": "reloadPriceText",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "reloadPriceText": {
+        "pistol": {
+         "available": true,
+         "commandType": "Standard",
+         "priceOfTheCommand": "Standard action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Standard action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Standard action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Standard action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Standard action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Standard",
+          "action": "Standard",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Basic · Standard",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Standard action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 0.0,
+          "standardSeconds": 4.33,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 1,
+           "leadBalls": 1,
+           "paperCartridges": 0
+          }
+         }
+        },
+        "musket": {
+         "available": true,
+         "commandType": "Standard",
+         "priceOfTheCommand": "Full round",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Musket · Empty\nNext reload · Basic · Full round",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Full round",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Full round"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Musket · Empty\nNext reload · Basic · Full round",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Full round",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Full round"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Full round",
+          "action": "FullRound",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Musket · Empty\nNext reload · Basic · Full round",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Full round",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 0.0,
+          "standardSeconds": 0.4,
+          "fullRound": true,
+          "spent": {
+           "blackPowder": 1,
+           "leadBalls": 1,
+           "paperCartridges": 0
+          }
+         }
+        },
+        "loaded pistol": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Basic · Standard",
+          "action": "Standard",
+          "available": true
+         }
+        },
+        "no ammunition": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Unavailable",
+          "action": "Standard",
+          "available": false
+         }
+        },
+        "pistol, Rapid Reload": {
+         "available": true,
+         "commandType": "Move",
+         "priceOfTheCommand": "Move action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Move",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Move action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Move action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Move",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Move action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Move action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Move",
+          "action": "Move",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Basic · Move",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Move action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 1.3,
+          "standardSeconds": 0.0,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 1,
+           "leadBalls": 1,
+           "paperCartridges": 0
+          }
+         }
+        },
+        "pistol, Rapid Reload, paper": {
+         "available": true,
+         "commandType": "Free",
+         "priceOfTheCommand": "Free action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Paper · Free",
+          "action": "Free",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Paper · Free",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Free action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 2.97,
+          "standardSeconds": 0.0,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 0,
+           "leadBalls": 0,
+           "paperCartridges": 1
+          }
+         }
+        },
+        "two loaded pistols": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         },
+         "offHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         }
+        },
+        "off hand empty": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Empty\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Empty\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         },
+         "offHand": {
+          "label": "Empty\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         }
+        },
+        "main hand empty": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         },
+         "offHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         }
+        },
+        "Deadeye": {
+         "sheet": {
+          "texts": [
+           "Deadeye",
+           "Extraordinary",
+           "None",
+           "Target",
+           "Personal.",
+           "Duration",
+           "1 round or until the next firearm shot",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "As a free action, spend 1 grit. Your next firearm attack within 1 round targets touch AC, even beyond the first range increment. If it is an ordinary attack wit"
+          ],
+          "open": true
+         },
+         "bar": {
+          "texts": [
+           "Deadeye",
+           "Extraordinary",
+           "Target",
+           "Personal.",
+           "Duration",
+           "1 round or until the next firearm shot",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "As a free action, spend 1 grit. Your next firearm attack within 1 round targets touch AC, even beyond the first range increment. If it is an ordinary attack wit"
+          ],
+          "open": true
+         }
+        }
+       },
+       "nativeTexts": [
+        "Free action",
+        "Move action",
+        "Standard action",
+        "Full round"
+       ],
+       "turnBasedModeBefore": false,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43241.44
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": false,
+         "gameSeconds": 43243.34
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43244.39
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43247.42
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43249.31
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43250.25
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43253.41
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43255.28
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43256.25
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43259.38
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "588e357b-ab88-46ab-a24d-5fa17772c29e",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 11,
+         "gameSeconds": 43241.44,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 11,
+         "beforeDifficulty": 11,
+         "targetHitPointsLeft": 4989,
+         "sequence": 1,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 11,
+         "final": 11,
+         "deedShape": false
+        },
+        {
+         "targetId": "588e357b-ab88-46ab-a24d-5fa17772c29e",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 5,
+         "gameSeconds": 43244.39,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": 4984,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "targetId": "588e357b-ab88-46ab-a24d-5fa17772c29e",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 8,
+         "gameSeconds": 43247.42,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4976,
+         "sequence": 3,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "targetId": "588e357b-ab88-46ab-a24d-5fa17772c29e",
+         "sourceId": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "kind": "hitPoints",
+         "source": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 6,
+         "gameSeconds": 43249.92,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 6,
+         "targetHitPointsLeft": 4970,
+         "sequence": 4,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 6,
+         "bonus": 1,
+         "criticalModifier": null,
+         "rolled": 6,
+         "final": 6,
+         "deedShape": false
+        },
+        {
+         "targetId": "588e357b-ab88-46ab-a24d-5fa17772c29e",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 5,
+         "gameSeconds": 43250.25,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": 4965,
+         "sequence": 5,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "targetId": "588e357b-ab88-46ab-a24d-5fa17772c29e",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 6,
+         "gameSeconds": 43253.41,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 6,
+         "targetHitPointsLeft": 4959,
+         "sequence": 6,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 6,
+         "final": 6,
+         "deedShape": false
+        },
+        {
+         "targetId": "588e357b-ab88-46ab-a24d-5fa17772c29e",
+         "sourceId": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "kind": "hitPoints",
+         "source": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 7,
+         "gameSeconds": 43255.88,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 7,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": 4952,
+         "sequence": 7,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 6,
+         "bonus": 1,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "targetId": "588e357b-ab88-46ab-a24d-5fa17772c29e",
+         "sourceId": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "kind": "hitPoints",
+         "source": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 3,
+         "gameSeconds": 43255.95,
+         "fromShooter": false,
+         "hasAttackRoll": false,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4949,
+         "sequence": 8,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 6,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "588e357b-ab88-46ab-a24d-5fa17772c29e",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 3,
+         "gameSeconds": 43256.25,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4946,
+         "sequence": 9,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "588e357b-ab88-46ab-a24d-5fa17772c29e",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 11,
+         "gameSeconds": 43259.38,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 11,
+         "beforeDifficulty": 11,
+         "targetHitPointsLeft": 4935,
+         "sequence": 10,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 11,
+         "final": 11,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 6,
+       "gameModeAtEnd": "Default",
+       "findings": [
+        "reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 2.967248 s of move and 0 s of standard action",
+        "off hand empty: the game would charge Unavailable, the case expects ",
+        "main hand empty: the game would charge Unavailable, the case expects "
+       ],
+       "endedBecause": "reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 2.967248 s of move and 0 s of standard action; off hand empty: the game would charge Unavailable, the case expects ; main hand empty: the game would charge Unavailable, the case expects ",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_reloadPriceText",
+        "testFailure": "reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 2.967248 s of move and 0 s of standard action; off hand empty: the game would charge Unavailable, the case expects ; main hand empty: the game would charge Unavailable, the case expects ",
+        "passed": false,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 2",
+         "blueprint clone 2 of 2"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "repaired-second": {
+   "what": "The same after a first correction of the test: only the real-time cost of a free action was still expected wrongly",
+   "run": "20261231T221534Z-umm-0.31.1-reload-price-text",
+   "session": "reload-price-text",
+   "machine": "DATA (Windows 10), disposable game copy",
+   "summarySha256": "046e51a9e8355b77d8e8fbb3e7aeba15a68f16fca452db628b4a1e96153a85e2",
+   "package": {
+    "mode": "development",
+    "version": "0.0.222",
+    "producerCommit": "d5da9edadbe99f2d38e8d619f1730909703722e1",
+    "packageSha256": "655da15836c9618b4063e11a9634f33c5d595ec0111e2d7948865abe8dd3fcd8",
+    "dllSha256": "a79ededab1acc91d78b550946d0dd77f9a09094396d0e9c077014bbb18c66e60"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "a79ededab1acc91d78b550946d0dd77f9a09094396d0e9c077014bbb18c66e60"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "2045d8e52a747b32c901bd42b1e1a4863a463ce22e20af40a6d608425f489a46"
+    }
+   },
+   "result": "fail",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-reload-price-text",
+     "seconds": 125,
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[reloadPriceText](reloadPriceText): reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 2.967632 s of move and 0 s of standard action; reloadPriceText['off hand empty, Gun Twirling']: the window says Free action, the reload took 2.966545 s of move and 0 s of standard action; reloadPriceText['main hand empty, Gun Twirling']: the window says Free action, the reload took 2.966918 s of move and 0 s of standard action"
+     ],
+     "harness": "failed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "79b7e91360c3d84a49859570204328d83cfc535435eb6f13a57399cf65679245",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[reloadPriceText](reloadPriceText)",
+       "label": null,
+       "status": "Failed",
+       "failure": "reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 2.967632 s of move and 0 s of standard action; reloadPriceText['off hand empty, Gun Twirling']: the window says Free action, the reload took 2.966545 s of move and 0 s of standard action; reloadPriceText['main hand empty, Gun Twirling']: the window says Free action, the reload took 2.966918 s of move and 0 s of standard action"
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_reloadPriceText": {
+       "screenshots": [],
+       "script": "reloadPriceText",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "reloadPriceText": {
+        "pistol": {
+         "available": true,
+         "commandType": "Standard",
+         "priceOfTheCommand": "Standard action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Standard action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Standard action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Standard action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Standard action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Standard",
+          "action": "Standard",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Basic · Standard",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Standard action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "beforeTheOrder": {
+           "move": 1.83268738,
+           "standard": 4.33268833
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 0.0,
+          "standardSeconds": 4.33,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 1,
+           "leadBalls": 1,
+           "paperCartridges": 0
+          }
+         }
+        },
+        "musket": {
+         "available": true,
+         "commandType": "Standard",
+         "priceOfTheCommand": "Full round",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Musket · Empty\nNext reload · Basic · Full round",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Full round",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Full round"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Musket · Empty\nNext reload · Basic · Full round",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Full round",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Full round"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Full round",
+          "action": "FullRound",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Musket · Empty\nNext reload · Basic · Full round",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Full round",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "beforeTheOrder": {
+           "move": 1.83319211,
+           "standard": 4.3331933
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 0.0,
+          "standardSeconds": 0.46,
+          "fullRound": true,
+          "spent": {
+           "blackPowder": 1,
+           "leadBalls": 1,
+           "paperCartridges": 0
+          }
+         }
+        },
+        "loaded pistol": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Basic · Standard",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Basic · Standard",
+          "action": "Standard",
+          "available": true
+         }
+        },
+        "no ammunition": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Unavailable",
+          "action": "Standard",
+          "available": false
+         }
+        },
+        "pistol, Rapid Reload": {
+         "available": true,
+         "commandType": "Move",
+         "priceOfTheCommand": "Move action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Move",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Move action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Move action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Basic · Move",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Move action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Move action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Basic · Move",
+          "action": "Move",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Basic · Move",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Move action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "beforeTheOrder": {
+           "move": 1.83247375,
+           "standard": 4.33247328
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 1.33,
+          "standardSeconds": 0.0,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 1,
+           "leadBalls": 1,
+           "paperCartridges": 0
+          }
+         }
+        },
+        "pistol, Rapid Reload, paper": {
+         "available": true,
+         "commandType": "Free",
+         "priceOfTheCommand": "Free action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Paper · Free",
+          "action": "Free",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Paper · Free",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Free action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "beforeTheOrder": {
+           "move": 1.86646676,
+           "standard": 4.36646652
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 2.97,
+          "standardSeconds": 0.0,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 0,
+           "leadBalls": 0,
+           "paperCartridges": 1
+          }
+         }
+        },
+        "two loaded pistols": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         },
+         "offHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         }
+        },
+        "off hand empty": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Empty\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable\nOff hand · Pistol · Empty\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         },
+         "offHand": {
+          "label": "Empty\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         }
+        },
+        "main hand empty": {
+         "available": false,
+         "commandType": "Free",
+         "priceOfTheCommand": "Unavailable",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Unavailable\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Unavailable",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Unavailable"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         },
+         "offHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Unavailable",
+          "action": "Free",
+          "available": false
+         }
+        },
+        "off hand empty, Gun Twirling": {
+         "available": true,
+         "commandType": "Free",
+         "priceOfTheCommand": "Free action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Free\nOff hand · Pistol · Empty\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Free\nOff hand · Pistol · Empty\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "mainHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Free",
+          "action": "Free",
+          "available": true
+         },
+         "offHand": {
+          "label": "Empty\nNext reload · Paper · Free",
+          "action": "Free",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Free\nOff hand · Pistol · Empty\nNext reload · Paper · Free",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Free action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "beforeTheOrder": {
+           "move": 1.83330381,
+           "standard": 4.333304
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 2.97,
+          "standardSeconds": 0.0,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 0,
+           "leadBalls": 0,
+           "paperCartridges": 1
+          }
+         }
+        },
+        "main hand empty, Gun Twirling": {
+         "available": true,
+         "commandType": "Free",
+         "priceOfTheCommand": "Free action",
+         "sheet": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "None",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Free\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "bar": {
+          "texts": [
+           "Reload Firearm",
+           "Extraordinary",
+           "Main hand · Pistol · Empty\nNext reload · Paper · Free\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Free",
+           "Target",
+           "Personal.",
+           "Duration",
+           "Instantaneous",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+          ],
+          "open": true,
+          "castingTime": [
+           "Free action"
+          ]
+         },
+         "mainHand": {
+          "label": "Empty\nNext reload · Paper · Free",
+          "action": "Free",
+          "available": true
+         },
+         "offHand": {
+          "label": "Loaded · Basic · Ordinary\nNext reload · Paper · Free",
+          "action": "Free",
+          "available": true
+         },
+         "paid": {
+          "whileAnotherActionRuns": {
+           "texts": [
+            "Reload Firearm",
+            "Extraordinary",
+            "Main hand · Pistol · Empty\nNext reload · Paper · Free\nOff hand · Pistol · Loaded · Basic · Ordinary\nNext reload · Paper · Free",
+            "Target",
+            "Personal.",
+            "Duration",
+            "Instantaneous",
+            "Saving Throw",
+            "None",
+            "Spell resistance",
+            "Not affected by target's spell resistance",
+            "Casting time",
+            "Free action",
+            "Reload your firearm with a charge of black powder and a lead ball, or with your chosen cartridge. An ordinary reload provokes attacks of opportunity, even as a "
+           ],
+           "open": true
+          },
+          "beforeTheOrder": {
+           "move": 1.83413756,
+           "standard": 4.334136
+          },
+          "availableAtTheOrder": true,
+          "result": "Success",
+          "moveSeconds": 2.97,
+          "standardSeconds": 0.0,
+          "fullRound": false,
+          "spent": {
+           "blackPowder": 0,
+           "leadBalls": 0,
+           "paperCartridges": 1
+          }
+         }
+        },
+        "Deadeye": {
+         "sheet": {
+          "texts": [
+           "Deadeye",
+           "Extraordinary",
+           "None",
+           "Target",
+           "Personal.",
+           "Duration",
+           "1 round or until the next firearm shot",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "As a free action, spend 1 grit. Your next firearm attack within 1 round targets touch AC, even beyond the first range increment. If it is an ordinary attack wit"
+          ],
+          "open": true
+         },
+         "bar": {
+          "texts": [
+           "Deadeye",
+           "Extraordinary",
+           "Target",
+           "Personal.",
+           "Duration",
+           "1 round or until the next firearm shot",
+           "Saving Throw",
+           "None",
+           "Spell resistance",
+           "Not affected by target's spell resistance",
+           "Casting time",
+           "Free action",
+           "As a free action, spend 1 grit. Your next firearm attack within 1 round targets touch AC, even beyond the first range increment. If it is an ordinary attack wit"
+          ],
+          "open": true
+         }
+        }
+       },
+       "nativeTexts": [
+        "Free action",
+        "Move action",
+        "Standard action",
+        "Full round"
+       ],
+       "turnBasedModeBefore": false,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43241.24
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43241.42
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43244.35
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43247.22
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43247.39
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43250.21
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": false,
+         "gameSeconds": 43253.2
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43253.37
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43256.31
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43259.18
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43259.34
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43262.17
+        },
+        {
+         "initiator": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43265.14
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43265.3
+        },
+        {
+         "initiator": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43268.27
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "e967d487-a9fe-474c-baf3-bc7d65d17bee",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 6,
+         "gameSeconds": 43241.42,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 6,
+         "targetHitPointsLeft": 4994,
+         "sequence": 1,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 6,
+         "final": 6,
+         "deedShape": false
+        },
+        {
+         "targetId": "e967d487-a9fe-474c-baf3-bc7d65d17bee",
+         "sourceId": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "kind": "hitPoints",
+         "source": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 5,
+         "gameSeconds": 43241.84,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": 4989,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 6,
+         "bonus": 1,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "targetId": "e967d487-a9fe-474c-baf3-bc7d65d17bee",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 3,
+         "gameSeconds": 43244.35,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4986,
+         "sequence": 3,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "e967d487-a9fe-474c-baf3-bc7d65d17bee",
+         "sourceId": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "kind": "hitPoints",
+         "source": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 3,
+         "gameSeconds": 43247.85,
+         "fromShooter": false,
+         "hasAttackRoll": false,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4983,
+         "sequence": 4,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 6,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "e967d487-a9fe-474c-baf3-bc7d65d17bee",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 3,
+         "gameSeconds": 43250.21,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4980,
+         "sequence": 5,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "e967d487-a9fe-474c-baf3-bc7d65d17bee",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 7,
+         "gameSeconds": 43253.37,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 7,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": 4973,
+         "sequence": 6,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "targetId": "e967d487-a9fe-474c-baf3-bc7d65d17bee",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 4,
+         "gameSeconds": 43256.31,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": 4969,
+         "sequence": 7,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        },
+        {
+         "targetId": "e967d487-a9fe-474c-baf3-bc7d65d17bee",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 9,
+         "gameSeconds": 43259.34,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 9,
+         "beforeDifficulty": 9,
+         "targetHitPointsLeft": 4960,
+         "sequence": 8,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 9,
+         "final": 9,
+         "deedShape": false
+        },
+        {
+         "targetId": "e967d487-a9fe-474c-baf3-bc7d65d17bee",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 3,
+         "gameSeconds": 43262.17,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4957,
+         "sequence": 9,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "e967d487-a9fe-474c-baf3-bc7d65d17bee",
+         "sourceId": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "kind": "hitPoints",
+         "source": "Kanerah_Capital_prologue",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 7,
+         "gameSeconds": 43265.74,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 7,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": 4950,
+         "sequence": 10,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 6,
+         "bonus": 1,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "targetId": "e967d487-a9fe-474c-baf3-bc7d65d17bee",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 4,
+         "gameSeconds": 43268.27,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": 4946,
+         "sequence": 11,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 3,
+         "bonus": 2,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 14,
+       "gameModeAtEnd": "Default",
+       "findings": [
+        "reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 2.967632 s of move and 0 s of standard action",
+        "reloadPriceText['off hand empty, Gun Twirling']: the window says Free action, the reload took 2.966545 s of move and 0 s of standard action",
+        "reloadPriceText['main hand empty, Gun Twirling']: the window says Free action, the reload took 2.966918 s of move and 0 s of standard action"
+       ],
+       "endedBecause": "reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 2.967632 s of move and 0 s of standard action; reloadPriceText['off hand empty, Gun Twirling']: the window says Free action, the reload took 2.966545 s of move and 0 s of standard action; reloadPriceText['main hand empty, Gun Twirling']: the window says Free action, the reload took 2.966918 s of move and 0 s of standard action",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_reloadPriceText",
+        "testFailure": "reloadPriceText['pistol, Rapid Reload, paper']: the window says Free action, the reload took 2.967632 s of move and 0 s of standard action; reloadPriceText['off hand empty, Gun Twirling']: the window says Free action, the reload took 2.966545 s of move and 0 s of standard action; reloadPriceText['main hand empty, Gun Twirling']: the window says Free action, the reload took 2.966918 s of move and 0 s of standard action",
+        "passed": false,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 2",
+         "blueprint clone 2 of 2"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

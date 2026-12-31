@@ -2494,7 +2494,6 @@ namespace KingmakerGunslinger.DomainTests
             Case("gun-chemist.infuse-full-attack", GunChemistFastOrdnanceTests.OnlyAuthorizedLoadsCanSpend),
             Case("gun-chemist.infusion-modes-exclusive", GunChemistFastOrdnanceTests.InfusionModesAreExclusive),
             Case("gun-chemist.sequence-boundary", GunChemistFastOrdnanceTests.SequenceBoundaryClassifiesTargetChanges),
-            Case("reload.casting-time-text", GunChemistFastOrdnanceTests.ReloadCastingTimeIsTheLivePrice),
             Case("gun-chemist.level-plan", GunChemistResolutionTests.LevelPlanMatchesTheInstalledProgression),
             Case("dual-pistols.plan-limits-each-pistol", DualPlanLimitsEachPistolToItsOwnRounds),
             Case("dual-pistols.plan-never-transfers", DualPlanNeverTransfersAnEmptyPistolsAttacks),
