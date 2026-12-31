@@ -306,12 +306,13 @@ with no reviewers, nothing is merged and nothing is released.
 beside Call of the Wild. What was observed is narrower, and the "Disposition" now says so: one stack, one pair of
 provider versions, Brown-Fur enabled. Other versions and other load orders were not run.
 
-**A deferred audit issue.** The transaction result checks that the evidence text agrees with the transaction's
+**An audit issue, repaired later (known issue S09-C).** The transaction result checked that the evidence text agrees with the transaction's
 identity record by looking for the expected text inside each evidence line (`Contains`). Text ending `index=6` is
 also found inside a line ending `index=60`, so a record at position 6 would be accepted against evidence saying 60.
 The current producer writes the text and the record from the same insertion value, so they cannot differ today, and
-no publication regression was established. A future Brown-Fur diagnostic change should compare the exact record or
-its tokens and add a focused negative control. Not changed here.
+no publication regression was established. The check now compares the whole line and requires it to be the only one
+for that surface; `transaction-is-judged-by-its-own-record` covers 60, 16, a missing position, another surface and a
+second line. The recorded result above keeps its verdict: its line is exact.
 
 **NEW-10: the decision.** Preserve the existing Favored Class-generated combinations. Gameplay compatibility qualification is pending; their presence is neither a confirmed defect nor verified gameplay support.
 
