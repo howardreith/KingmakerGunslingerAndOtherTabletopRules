@@ -22,11 +22,14 @@ namespace KmgLoaderCompatHarness
     {
         private const BindingFlags Any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-        private static Type CmiMain()
+        /// <summary>The crafting mod itself. The original and the Supplement share the assembly name, so it is taken from the
+        /// one working mod entry.</summary>
+        internal static Type CmiMain()
         {
-            Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "CraftMagicItems");
-            if (assembly == null) throw new InvalidOperationException("Craft Magic Items is not loaded");
-            return assembly.GetType("CraftMagicItems.Main", true);
+            UnityModManagerNet.UnityModManager.ModEntry entry = UnityModManagerNet.UnityModManager.modEntries.Single(value =>
+                (value.Info.Id == "CraftMagicItems" || value.Info.Id == "CraftMagicItemsSupplement") && value.Loaded && value.Active &&
+                !value.ErrorOnLoading && value.Assembly != null);
+            return entry.Assembly.GetType("CraftMagicItems.Main", true);
         }
 
         public static ItemEntityWeapon GiveWeapon(string guid)

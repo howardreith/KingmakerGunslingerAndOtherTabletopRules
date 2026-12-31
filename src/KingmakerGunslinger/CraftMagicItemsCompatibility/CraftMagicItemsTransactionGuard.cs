@@ -268,21 +268,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 current.ResultLayers = result.Enchantments.ToArray();
                 current.ResultCount = result.Count;
                 current.Owned = player.Inventory.Count(result.Blueprint);
-                if (source == null) return true;
-                string refusal = CraftMagicItemsReflectionBridge.ResultRefusal(
-                    source.Blueprint as BlueprintItemWeapon,
-                    result.Blueprint as BlueprintItemWeapon,
-                    CraftMagicItemsConversionGuard.IsReforging ?
-                        CraftedResultStage.Reforged :
-                        CraftedResultStage.Crafted);
-                if (refusal != null)
-                    throw new InvalidOperationException(refusal);
-                current.Home = source.Collection;
-                current.Place = current.Home == null ? -1 :
-                    current.Home.Items.IndexOf(source);
-                current.SlotIndex = source.InventorySlotIndex;
-                current.Time = source.Time;
-                current.Slot = source.HoldingSlot;
+                // The provider also binds a new item to a caster whose bonded
+                // item is missing, so this matters without an original too.
                 if (Missing == null)
                     foreach (UnitEntityData unit in UIUtility.GetGroup(true))
                     {
@@ -292,6 +279,26 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                                 _bondOwnerItem.GetValue(bond), source))
                             current.Bonds.Add(bond);
                     }
+                if (source == null) return true;
+                string refusal = CraftMagicItemsReflectionBridge.ResultRefusal(
+                    source.Blueprint as BlueprintItemWeapon,
+                    result.Blueprint as BlueprintItemWeapon,
+                    CraftMagicItemsConversionGuard.IsReforging ?
+                        CraftedResultStage.Reforged :
+                        CraftedResultStage.Crafted);
+                if (refusal != null)
+                    throw new InvalidOperationException(refusal);
+                // In the capital the provider also finishes work on an item that
+                // is no longer there. That would leave the original as well.
+                if (_work != null && !IsReachable(source))
+                    throw new InvalidOperationException(
+                        "The original item is out of reach.");
+                current.Home = source.Collection;
+                current.Place = current.Home == null ? -1 :
+                    current.Home.Items.IndexOf(source);
+                current.SlotIndex = source.InventorySlotIndex;
+                current.Time = source.Time;
+                current.Slot = source.HoldingSlot;
                 CraftMagicItemsReflectionBridge.TransferOwnedFirearmState(
                     result, source);
                 return true;
@@ -353,6 +360,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         {
             ItemEntity result = scope.Result, source = scope.Source;
             RemoveTransferred(scope);
+            foreach (object bond in scope.Bonds)
+                _bondOwnerItem.SetValue(bond, source);
             if (source == null) return true;
             ItemSlot.IgnoreLock.Retain();
             try
@@ -372,8 +381,6 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             source.Time = scope.Time;
             if (scope.Slot == null) Try(() => source.SetSlotIndex(
                 scope.SlotIndex));
-            foreach (object bond in scope.Bonds)
-                _bondOwnerItem.SetValue(bond, source);
             return result.Collection == null && ReferenceEquals(
                     source.Collection, scope.Home) &&
                 (scope.Home == null || scope.Home.Contains(source)) &&
@@ -580,7 +587,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                         continue;
                     var input = _contract.ProjectUpgradeItemField.GetValue(
                         projects[saved.Project]) as ItemEntity;
-                    if (input != null && !IsLive(input))
+                    if (input != null && input.Collection != null &&
+                        !IsReachable(input))
                         claims.Add(new StashedInputClaim(projects[
                             saved.Project], input, saved.Place,
                             saved.StashCount, saved.Blueprint));
@@ -603,12 +611,11 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 
         // ---- Shared reads ---------------------------------------------
 
-        private static bool IsLive(ItemEntity item)
+        private static bool IsReachable(ItemEntity item)
         {
             Player player = Game.Instance.Player;
-            return item.Collection == null || ReferenceEquals(item.Collection,
-                player.Inventory) || ReferenceEquals(item.Collection,
-                player.SharedStash);
+            return ReferenceEquals(item.Collection, player.Inventory) ||
+                ReferenceEquals(item.Collection, player.SharedStash);
         }
 
         private static bool Concerns(object project)
@@ -648,9 +655,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             if (!CraftMagicItemsReflectionBridge.IsAnyFirearm(input))
                 return null;
             Player player = Game.Instance.Player;
-            bool reachable = ReferenceEquals(input.Collection,
-                    player.Inventory) || ReferenceEquals(input.Collection,
-                    player.SharedStash);
+            bool reachable = IsReachable(input);
             // An earlier project in this pass can also deliver a look-alike.
             bool lookAlike = player.Inventory.Concat(player.SharedStash)
                 .Concat(all.Select(value => _contract.ProjectResultItemField
@@ -663,7 +668,10 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 reachable, lookAlike, refusal))
             {
                 case CraftMagicItemsProjectDecision.HoldMissingInput:
-                    return "Waiting for the original " + input.Name +
+                    return all.Any(value => ReferenceEquals(input, _contract
+                        .ProjectResultItemField.GetValue(value))) ?
+                        "Waiting until the earlier work on " + input.Name +
+                        " is finished." : "Waiting for the original " + input.Name +
                         ". Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.";
                 case CraftMagicItemsProjectDecision.HoldUnsafeTransfer:
                     return refusal;

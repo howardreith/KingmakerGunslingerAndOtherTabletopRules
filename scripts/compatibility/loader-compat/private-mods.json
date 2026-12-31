@@ -16,5 +16,25 @@
                      "contentSha256":  "5509f32fc8cd6ab8ac6a8ddd938b139eb6a90e8ef5e6ab7cff15ff1f89ba3b6d",
                      "archiveSha256":  "3d1343ffa8d3cea653fdb8f8f2a4992141514e3f348621400910826f171abdb9"
                  }
-             ]
+             ],
+    "installed":  [
+                      {
+                          "id":  "CraftMagicItems",
+                          "source":  "Original 2.1.0 as installed on DATA",
+                          "version":  "2.1.0",
+                          "entryMethod":  "CraftMagicItems.Main.Load",
+                          "assemblySha256":  "f7c06f32f18932e67bd8e36fa380bf593ec1e88a262c9f9ddb0812bc1d8b209a",
+                          "assemblyMvid":  "7037fb10-06b7-47b8-8334-2127f6eccdb0",
+                          "contentSha256":  "ccf82b64e2086d8ccc471b4d4599d8d40acebb5de7a28b390772966cdd99deda"
+                      },
+                      {
+                          "id":  "CraftMagicItems",
+                          "source":  "Original 2.1.0 as installed on the test laptop: another build, same data files",
+                          "version":  "2.1.0",
+                          "entryMethod":  "CraftMagicItems.Main.Load",
+                          "assemblySha256":  "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d",
+                          "assemblyMvid":  "0044a45b-3bca-439e-86c5-a6aa4d42855e",
+                          "contentSha256":  "ddc4a04863f51bda4a37e1511c8b2f820147d138a8e672231c6da9206fe74949"
+                      }
+                  ]
 }

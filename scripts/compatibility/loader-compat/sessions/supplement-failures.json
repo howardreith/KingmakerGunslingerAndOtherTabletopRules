@@ -1,0 +1,239 @@
+{
+  "name": "supplement-failures",
+  "description": "Craft Magic Items Supplement 2.0 with Call of the Wild and Favored Class: paid crafting, timed projects, new looks and new types made to fail at each point; records that are not clear; what may be crafted; stored projects across a restart; and an attachment that is late, repeated or only partly possible.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "privateMods": [
+    "CraftMagicItemsSupplement"
+  ],
+  "launches": [
+    {
+      "label": "failures",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]",
+          "provider=CraftMagicItemsSupplement/1.2.0"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]",
+          "[conversion.unguarded]",
+          "[contract.incompatible]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedPaidFailures",
+            "match": "craftedPaidFailures",
+            "timeoutSeconds": 300,
+            "continueOnFailure": true,
+            "invariants": {}
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedWorkFailures",
+            "match": "craftedWorkFailures",
+            "timeoutSeconds": 240,
+            "continueOnFailure": true,
+            "invariants": {}
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedConversionFailures",
+            "match": "craftedConversionFailures",
+            "timeoutSeconds": 240,
+            "continueOnFailure": true,
+            "invariants": {}
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedUnclearRecords",
+            "match": "craftedUnclearRecords",
+            "timeoutSeconds": 240,
+            "continueOnFailure": true,
+            "invariants": {}
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedEligibility",
+            "match": "craftedEligibility",
+            "timeoutSeconds": 300,
+            "continueOnFailure": true,
+            "invariants": {}
+          }
+        ]
+      }
+    },
+    {
+      "label": "stored-projects",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]",
+          "provider=CraftMagicItemsSupplement/1.2.0"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]",
+          "[conversion.unguarded]",
+          "[contract.incompatible]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedStashSetup",
+            "match": "craftedStashSetup",
+            "timeoutSeconds": 120,
+            "continueOnFailure": true,
+            "invariants": {}
+          },
+          {
+            "op": "saveGame",
+            "label": "kmgstash",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "stored-projects-fresh-load",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]",
+          "provider=CraftMagicItemsSupplement/1.2.0"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]",
+          "[conversion.unguarded]",
+          "[contract.incompatible]"
+        ]
+      },
+      "harness": {
+        "save": "$written:kmgstash",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgstash",
+            "label": "loaded-from-kmgstash"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedStashCheck",
+            "match": "craftedStashCheck",
+            "timeoutSeconds": 180,
+            "continueOnFailure": true,
+            "invariants": {}
+          }
+        ]
+      }
+    },
+    {
+      "label": "changed-provider",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]",
+          "provider=CraftMagicItemsSupplement/1.2.0"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedChangedPanel",
+            "match": "craftedChangedPanel",
+            "timeoutSeconds": 240,
+            "continueOnFailure": true,
+            "invariants": {}
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedPublication",
+            "match": "craftedPublication",
+            "timeoutSeconds": 180,
+            "continueOnFailure": true,
+            "invariants": {}
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedProviderOffNextStart",
+            "match": "craftedProviderOffNextStart",
+            "timeoutSeconds": 60,
+            "continueOnFailure": true,
+            "invariants": {}
+          }
+        ]
+      }
+    },
+    {
+      "label": "provider-off-at-start",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]",
+          "provider=CraftMagicItemsSupplement/1.2.0",
+          "[craft-magic-items][dependency.disabled]",
+          "[craft-magic-items][dependency.failed]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]",
+          "[conversion.unguarded]",
+          "[contract.incompatible]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedLateEnable",
+            "match": "craftedLateEnable",
+            "timeoutSeconds": 180,
+            "continueOnFailure": true,
+            "invariants": {}
+          }
+        ]
+      }
+    }
+  ]
+}

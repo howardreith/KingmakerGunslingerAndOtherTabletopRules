@@ -394,11 +394,59 @@ try {
     $privateStaging = Set-LcGameCopyMods $stagePaths @('CallOfTheWild') $privateFixture $harnessFixture -PrivateSources $privateMods.sources -VerifyMods { param($mods) Assert-LcPrivateMods $mods $privateMods }
     Assert-That (((Get-LcTreeManifest (Join-Path $stagePaths.ModsDir 'CraftMagicItemsSupplement')) -join '|') -ceq ((Get-LcTreeManifest $privateTree) -join '|') -and
         $privateStaging.CraftMagicItemsSupplement.dllSha256 -ceq $privateRecord.assemblySha256 -and (Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'CallOfTheWild'))) 'private-mod-complete-tree-staged'
-    $privateLoaded = { param($mvid, $active) [pscustomobject]@{ modEntries = @([pscustomobject]@{ id = 'CraftMagicItemsSupplement'; version = '1.2.0'; active = $active; loaded = $true; errorOnLoading = $false
-        assembly = [pscustomobject]@{ location = (Join-Path $stagePaths.ModsDir 'CraftMagicItemsSupplement\CraftMagicItems.dll'); sha256 = $privateRecord.assemblySha256; mvid = $mvid } }) } }
+    # One loaded entry of a crafting mod, changed by the caller before it is read.
+    $loadedEntry = { param($id, $folder, $version, $sha256, $mvid, $change)
+        $entry = [pscustomobject]@{ id = $id; version = $version; enabled = $true; active = $true; loaded = $true; errorOnLoading = $false
+            path = (Join-Path $stagePaths.ModsDir $folder) + '\'; entryMethod = 'CraftMagicItems.Main.Load'; entryMethodFound = $true; assembliesOfThisName = 1
+            assembly = [pscustomobject]@{ location = (Join-Path $stagePaths.ModsDir "$folder\CraftMagicItems.dll"); sha256 = $sha256; mvid = $mvid } }
+        if ($change) { & $change $entry }
+        [pscustomobject]@{ modEntries = @($entry) } }
+    $privateLoaded = { param($mvid, $active) & $loadedEntry 'CraftMagicItemsSupplement' 'CraftMagicItemsSupplement' '1.2.0' $privateRecord.assemblySha256 $mvid { param($entry) $entry.active = $active } }
     Assert-That (@(Read-LcLoadedPrivateMods (& $privateLoaded 'fixture-mvid' $true) $privateMods $stagePaths.ModsDir).Count -eq 1) 'private-mod-loaded-identity-accepted'
-    Assert-That ((Get-Refusal { Read-LcLoadedPrivateMods (& $privateLoaded 'another-mvid' $true) $privateMods $stagePaths.ModsDir }) -like '*module identity differs*') 'private-mod-other-module-refused'
-    Assert-That ((Get-Refusal { Read-LcLoadedPrivateMods (& $privateLoaded 'fixture-mvid' $false) $privateMods $stagePaths.ModsDir }) -like '*differ*') 'private-mod-inactive-refused'
+    Assert-That ((Get-Refusal { Read-LcLoadedPrivateMods (& $privateLoaded 'another-mvid' $true) $privateMods $stagePaths.ModsDir }) -like '*differs: module identity*') 'private-mod-other-module-refused'
+    Assert-That ((Get-Refusal { Read-LcLoadedPrivateMods (& $privateLoaded 'fixture-mvid' $false) $privateMods $stagePaths.ModsDir }) -like '*differs: state*') 'private-mod-inactive-refused'
+    # The installed original: two different builds are recorded, and a renamed folder does not skip the check.
+    $original = Join-Path $stagePaths.ModsDir 'zz-Original'
+    New-Item -ItemType Directory -Force -Path (Join-Path $original 'Data') | Out-Null
+    [IO.File]::WriteAllText((Join-Path $original 'CraftMagicItems.dll'), 'offline fixture original')
+    [IO.File]::WriteAllText((Join-Path $original 'Data\recipes.json'), '[]')
+    [IO.File]::WriteAllText((Join-Path $original 'Info.json'), '{"Id":"CraftMagicItems","Version":"2.1.0","EntryMethod":"CraftMagicItems.Main.Load"}')
+    $originalRecord = [pscustomobject]@{ id = 'CraftMagicItems'; version = '2.1.0'; entryMethod = 'CraftMagicItems.Main.Load'; assemblyMvid = 'original-mvid'
+        assemblySha256 = (Get-LcSha256 (Join-Path $original 'CraftMagicItems.dll')); contentSha256 = (Get-LcSuggestionContentDigest (Get-LcTreeManifest $original)) }
+    $otherBuild = [pscustomobject]@{ id = 'CraftMagicItems'; version = '2.1.0'; entryMethod = 'CraftMagicItems.Main.Load'; assemblyMvid = 'other-mvid'
+        assemblySha256 = 'other'; contentSha256 = 'other' }
+    $installedRecords = [pscustomobject]@{ mods = @($privateRecord); installed = @($otherBuild, $originalRecord) }
+    [IO.File]::WriteAllText((Join-Path $original 'Settings.xml'), '<Settings/>')
+    [IO.File]::WriteAllText((Join-Path $original 'CraftMagicItems.dll.12345.cache'), 'offline fixture original')
+    $originals = @(Get-LcStagedProviders $stagePaths.ModsDir @('CraftMagicItems@zz-Original') $installedRecords)
+    Assert-That ($originals.Count -eq 1 -and $originals[0].folder -ceq 'zz-Original' -and $originals[0].mvid -ceq 'original-mvid') 'installed-provider-recorded-build-accepted'
+    $readOriginal = { param($change, $id = 'CraftMagicItems') Read-LcLoadedProvider (& $loadedEntry $id 'zz-Original' '2.1.0' $originalRecord.assemblySha256 'original-mvid' $change) $originals[0] $stagePaths.ModsDir }
+    Assert-That ((& $readOriginal).mvid -ceq 'original-mvid') 'installed-provider-loaded-identity-accepted'
+    Assert-That ((& $readOriginal { param($entry) $entry.assembly.location += '.12345.cache' }).loadedFile -ceq 'CraftMagicItems.dll.12345.cache') 'installed-provider-manager-cache-accepted'
+    foreach ($case in @(
+        @('inactive', { param($entry) $entry.active = $false }, 'state'),
+        @('switched-off', { param($entry) $entry.enabled = $false }, 'state'),
+        @('not-loaded', { param($entry) $entry.loaded = $false }, 'state'),
+        @('load-error', { param($entry) $entry.errorOnLoading = $true }, 'state'),
+        @('version', { param($entry) $entry.version = '2.0.9' }, 'version'),
+        @('entry-folder', { param($entry) $entry.path = Join-Path $stagePaths.ModsDir 'CraftMagicItems' }, 'folder'),
+        @('assembly-folder', { param($entry) $entry.assembly.location = Join-Path $stagePaths.ModsDir 'CraftMagicItemsSupplement\CraftMagicItems.dll' }, 'file'),
+        @('assembly-name', { param($entry) $entry.assembly.location = Join-Path $original 'Other.dll' }, 'file'),
+        @('bytes', { param($entry) $entry.assembly.sha256 = $privateRecord.assemblySha256 }, 'bytes'),
+        @('module', { param($entry) $entry.assembly.mvid = 'fixture-mvid' }, 'module identity'),
+        @('entry-type', { param($entry) $entry.entryMethod = 'CraftMagicItems.Other.Load' }, 'entry method'),
+        @('entry-type-missing', { param($entry) $entry.entryMethodFound = $false }, 'entry method'),
+        @('second-assembly', { param($entry) $entry.assembliesOfThisName = 2 }, 'single assembly'))) {
+        Assert-That ((Get-Refusal { & $readOriginal $case[1] }) -clike "*differs: $($case[2]).") "installed-provider-$($case[0])-refused"
+    }
+    Assert-That ((Get-Refusal { & $readOriginal $null 'CraftMagicItemsSupplement' }) -like '*Not exactly one mod entry*') 'installed-provider-other-mod-refused'
+    $twice = & $loadedEntry 'CraftMagicItems' 'zz-Original' '2.1.0' $originalRecord.assemblySha256 'original-mvid'
+    $twice.modEntries = @($twice.modEntries) * 2
+    Assert-That ((Get-Refusal { Read-LcLoadedProvider $twice $originals[0] $stagePaths.ModsDir }) -like '*Not exactly one mod entry*') 'installed-provider-duplicate-refused'
+    Assert-That ((Get-Refusal { Get-LcStagedProviders $stagePaths.ModsDir @('CallOfTheWild@zz-Original') $installedRecords }) -like '*is not the mod*') 'installed-provider-wrong-folder-refused'
+    [IO.File]::WriteAllText((Join-Path $original 'Data\recipes.json'), '[1]')
+    Assert-That ((Get-Refusal { Get-LcStagedProviders $stagePaths.ModsDir @('CraftMagicItems@zz-Original') $installedRecords }) -like '*not a recorded distribution*') 'installed-provider-changed-data-refused'
+    Remove-Item -LiteralPath $original -Recurse
     $privateModsBefore = (Get-LcTreeManifest $stagePaths.ModsDir) -join '|'
     [IO.File]::WriteAllText((Join-Path $privateTree 'Data\recipes.json'), '[1]')
     Assert-That ((Get-Refusal { Resolve-LcPrivateMods $stagePaths $privateSession $privateRoot $privateRecords }) -like '*content differs*') 'private-mod-changed-data-refused'

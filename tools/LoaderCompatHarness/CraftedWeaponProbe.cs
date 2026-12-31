@@ -39,7 +39,7 @@ namespace KmgLoaderCompatHarness
         private const string RecordType = "KingmakerGunslinger.GunChemist.OrdnanceInfusionRecord";
         private const string GuardType = "KingmakerGunslinger.CraftMagicItemsCompatibility.CraftMagicItemsTransactionGuard";
 
-        private static Type CraftMain() => AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == "CraftMagicItems").GetType("CraftMagicItems.Main", true);
+        private static Type CraftMain() => CraftOps.CmiMain();
 
         /// <summary>The crafting mod's copy of a weapon with one more enchantment it does not have yet.</summary>
         private static BlueprintItemWeapon CraftedCopy(BlueprintItemWeapon weapon, string enchantment = null)
@@ -441,6 +441,7 @@ namespace KmgLoaderCompatHarness
 
                 // 4. The final transfer itself fails: another infusion is already on the result.
                 ItemEntityWeapon good = pistol(), blocked = result();
+                LoadRound(good);
                 Infuse(good, caster, 8, 0);
                 Infuse(blocked, caster, 9, 0);
                 object failed = Queue(caster, good, blocked, 100);
@@ -460,25 +461,11 @@ namespace KmgLoaderCompatHarness
                 Record["expired"] = new JObject { ["infusion"] = Infusion(plain)?.ToString(), ["tokens"] = Tokens(plain).Length, ["inBag"] = InBag(plain) };
                 Expect(Infusion(plain) == null && Tokens(plain).Length == 1 && InBag(plain), "an expired infusion was carried over, or its round was lost");
 
-                // 6. The guard's own refund for an instant craft, with the price taken as the crafting mod takes it.
+                // 6. Types the owner can never craft or upgrade, and an owned Advanced Rifle.
                 Type guard = Product("KingmakerGunslinger.Bootstrap.BlueprintBootstrap").Assembly.GetType(GuardType);
                 if (guard == null) findings.Add("this build has no crafting guard");
                 else
                 {
-                    ItemEntityWeapon kept = pistol(), refused = result();
-                    Infuse(kept, caster, 8, 0);
-                    Infuse(refused, caster, 9, 0);
-                    long purse = Game.Instance.Player.Money;
-                    object[] control = { new object[] { caster, null, null, 1, copy, kept }, null };
-                    bool shown = (bool)guard.GetMethod("BeforeCraftControl", CraftAny).Invoke(null, control);
-                    Game.Instance.Player.SpendMoney(50);
-                    CraftMain().GetMethod("CraftItem", CraftAny).Invoke(null, new object[] { refused, kept });
-                    long paidPurse = Game.Instance.Player.Money;
-                    guard.GetMethod("AfterCraftControl", CraftAny).Invoke(null, new[] { control[1] });
-                    Record["instantRefund"] = new JObject { ["shown"] = shown, ["spent"] = purse - paidPurse, ["missingAfter"] = purse - Game.Instance.Player.Money, ["sourceInBag"] = InBag(kept) };
-                    Expect(shown && purse - paidPurse == 50 && Game.Instance.Player.Money == purse && InBag(kept) && !InBag(refused), "an instant craft that failed was not refunded");
-
-                    // 7. Types the owner can never craft or upgrade, and an owned Advanced Rifle.
                     MethodInfo refusal = guard.Assembly.GetType("KingmakerGunslinger.CraftMagicItemsCompatibility.CraftMagicItemsReflectionBridge", true).GetMethod("CraftRefusal", CraftAny);
                     var types = new JObject();
                     Record["typeRules"] = types;

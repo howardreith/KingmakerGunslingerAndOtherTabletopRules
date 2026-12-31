@@ -179,7 +179,8 @@ if ($ControlledProviderRoot -and $PrivateModRoot) { throw 'A session takes rebui
 $suggestionHarness = if ($suggestionSelected) { Read-LcSuggestionHarnessBuild $HarnessDir $repoRoot } else { $null }
 $copyRoot = Assert-LcGameCopy $GameCopy
 $paths = Get-LcCopyPaths $copyRoot
-$privateMods = Resolve-LcPrivateMods $paths $session $PrivateModRoot (Read-LcJSONDocument (Join-Path $PSScriptRoot 'private-mods.json')).value
+$privateRecords = (Read-LcJSONDocument (Join-Path $PSScriptRoot 'private-mods.json')).value
+$privateMods = Resolve-LcPrivateMods $paths $session $PrivateModRoot $privateRecords
 $sessionId = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-' + $LoaderProfile + '-' + $session.name
 $evidence = Join-Path $script:LcEvidenceRoot $sessionId
 $profileDir = Join-Path $evidence 'profile'
@@ -367,12 +368,11 @@ try {
             if ($record.identity.productSha256 -ne $expectedProduct) { $record.problems += 'in-process product DLL is not the candidate' }
             # The verdicts of a run belong to the provider files the process really loaded.
             $record.identity.providers = [ordered]@{}
-            foreach ($provider in @('CallOfTheWild', 'ZFavoredClass', 'CraftMagicItems') | Where-Object { @($session.ownerMods) -ccontains $_ }) {
-                $staged = Get-LcSha256 (Join-Path $paths.ModsDir "$provider\$provider.dll")
-                $entry = @($identity.modEntries | Where-Object id -ceq $provider)
-                $record.identity.providers[$provider] = $(if ($entry.Count -eq 1) { $entry[0].assembly.sha256 })
-                if ($entry.Count -ne 1 -or $entry[0].assembly.sha256 -cne $staged) { $record.problems += "in-process $provider is not the staged file" }
-            }
+            try {
+                foreach ($provider in Get-LcStagedProviders $paths.ModsDir @($session.ownerMods) $privateRecords) {
+                    $record.identity.providers[$provider.id] = Read-LcLoadedProvider $identity $provider $paths.ModsDir
+                }
+            } catch { $record.problems += $_.Exception.Message }
             if ($tentacleIntake) {
                 try { $record.tentacleProviders = @(Read-LcTentacleLoadedProviders $identity $tentacleIntake $paths.ModsDir) }
                 catch { $record.problems += $_.Exception.Message }

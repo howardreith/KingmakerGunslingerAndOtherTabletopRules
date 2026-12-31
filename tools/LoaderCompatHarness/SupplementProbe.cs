@@ -186,8 +186,8 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             Expect(HasConversions(), "this crafting mod changes neither looks nor types");
             Type guard = Product("KingmakerGunslinger.Bootstrap.BlueprintBootstrap").Assembly.GetType(ConversionGuardType, true);
-            Record["guardMissing"] = (string)guard.GetProperty("Missing", CraftAny).GetValue(null);
-            Expect((bool)guard.GetProperty("Offered", CraftAny).GetValue(null) && (string)Record["guardMissing"] == null, "the conversion guard is not complete");
+            foreach (string part in new[] { "ReforgeOff", "TransmuteOff" }) Record[part] = (string)guard.GetProperty(part, CraftAny).GetValue(null);
+            Expect((string)Record["ReforgeOff"] == null && (string)Record["TransmuteOff"] == null, "the conversion guard is not complete");
             long money = Game.Instance.Player.Money;
             Game.Instance.Player.GainMoney(500000);
             var held = new HashSet<ItemEntity>(Game.Instance.Player.Inventory);
@@ -195,7 +195,6 @@ namespace KmgLoaderCompatHarness
             {
                 foreach (object w in NewLooks()) yield return w;
                 foreach (object w in GunsReforged()) yield return w;
-                FailedReforge(guard);
             }
             finally
             {
@@ -322,29 +321,6 @@ namespace KmgLoaderCompatHarness
                 if (!gun) Expect((int)row["tokensAfter"] == 0 && (string)row["after"]["load"] == "empty" && (string)row["after"]["owner"] == null, test.Key + " made a gun with a history: " + row);
                 if (!intoGun) Expect(Tokens(order.Made).Length == 0 && order.Made.Enchantments.Count == order.Made.Blueprint.Enchantments.Count, test.Key + " left gun mechanics on the new weapon: " + row);
                 Game.Instance.Player.Inventory.Remove(order.Made);
-            }
-        }
-
-        /// <summary>A transfer that fails after the price is taken: the guard's own steps in the order the crafting mod runs them.</summary>
-        private void FailedReforge(Type guard)
-        {
-            var row = new JObject();
-            Record["failedReforge"] = row;
-            UnitEntityData owner = Game.Instance.Player.MainCharacter.Value;
-            foreach (bool throws in new[] { false, true })
-            {
-                ItemEntityWeapon source = Give(Firearm("Pistol")), result = new ItemEntityWeapon(Firearm("Musket"));
-                Infuse(source, owner, 8, 0);
-                Infuse(result, owner, 9, 0);
-                long purse = Game.Instance.Player.Money;
-                object[] opening = { source, Firearm("Musket"), null };
-                bool allowed = (bool)guard.GetMethod("BeforeReforge", CraftAny).Invoke(null, opening);
-                Game.Instance.Player.SpendMoney(50);
-                if (!throws) CraftCall("CraftItem", result, source);
-                guard.GetMethod("AfterReforge", CraftAny).Invoke(null, new[] { opening[2], throws ? new InvalidOperationException("provider failure") : null });
-                row[throws ? "providerThrew" : "transferFailed"] = new JObject { ["allowed"] = allowed, ["missing"] = purse - Game.Instance.Player.Money, ["sourceHeld"] = InBag(source), ["resultHeld"] = InBag(result) };
-                Expect(allowed && Game.Instance.Player.Money == purse && InBag(source) && !InBag(result), "a failed reforge was not undone: " + row);
-                Game.Instance.Player.Inventory.Remove(source);
             }
         }
 

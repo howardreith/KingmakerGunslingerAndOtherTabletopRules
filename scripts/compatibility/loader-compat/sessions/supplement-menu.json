@@ -40,7 +40,7 @@
           "[initialize.root-cause]",
           "[initialize.failed]",
           "[timed-projects.unguarded]",
-          "[conversions.unguarded]",
+          "[conversion.unguarded]",
           "[contract.incompatible]"
         ]
       },

@@ -45,7 +45,16 @@ namespace KmgLoaderCompatHarness
                     ["hasAssembly"] = entry.HasAssembly,
                     ["path"] = entry.Path
                 };
-                if (entry.Assembly != null) mod["assembly"] = Describe(entry.Assembly);
+                mod["entryMethod"] = entry.Info?.EntryMethod;
+                if (entry.Assembly != null)
+                {
+                    mod["assembly"] = Describe(entry.Assembly);
+                    mod["assembliesOfThisName"] = loaded.Count(a => a.GetName().Name == entry.Assembly.GetName().Name);
+                    string method = entry.Info?.EntryMethod ?? string.Empty;
+                    int dot = method.LastIndexOf('.');
+                    mod["entryMethodFound"] = dot > 0 && entry.Assembly.GetType(method.Substring(0, dot), false)?.GetMethod(method.Substring(dot + 1),
+                        BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) != null;
+                }
                 mods.Add(mod);
             }
 

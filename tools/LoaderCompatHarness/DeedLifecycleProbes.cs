@@ -596,6 +596,17 @@ namespace KmgLoaderCompatHarness
                     case "craftedRepair": routine = CraftedRepair(); break;
                     case "craftedProviderSwitch": routine = CraftedProviderSwitch(); break;
                     case "craftedFirearmProjects": routine = CraftedFirearmProjects(); break;
+                    case "craftedPaidFailures": routine = CraftedPaidFailures(); break;
+                    case "craftedWorkFailures": routine = CraftedWorkFailures(); break;
+                    case "craftedConversionFailures": routine = CraftedConversionFailures(); break;
+                    case "craftedProviderOffNextStart": routine = CraftedProviderOffNextStart(); break;
+                    case "craftedLateEnable": routine = CraftedLateEnable(); break;
+                    case "craftedStashSetup": routine = CraftedStashSetup(); break;
+                    case "craftedStashCheck": routine = CraftedStashCheck(); break;
+                    case "craftedUnclearRecords": routine = CraftedUnclearRecords(); break;
+                    case "craftedEligibility": routine = CraftedEligibility(); break;
+                    case "craftedPublication": routine = CraftedPublication(); break;
+                    case "craftedChangedPanel": routine = CraftedChangedPanel(); break;
                     case "craftedSaveSetup": routine = CraftedSaveSetup(); break;
                     case "craftedSaveCheck": routine = CraftedSaveCheck(); break;
                     case "craftedConversions": routine = SupplementConversions(); break;
