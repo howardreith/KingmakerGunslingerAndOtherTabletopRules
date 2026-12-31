@@ -152,7 +152,7 @@ namespace KingmakerGunslinger.Summoning
                 throw new InvalidDataException("original anatomy/driver contract");
             string[] names;
             PteranodonAssetRuntime.AlbedoRequirement requirement;
-            _body = PteranodonAssetRuntime.BuildMesh(json, out names, out requirement,
+            _body = PteranodonAssetRuntime.BuildMesh(payload, out names, out requirement,
                 SerpentineVisualPolicy.Bones(key));
             _body.name = _ownedName;
             string reason;

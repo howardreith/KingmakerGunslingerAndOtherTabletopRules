@@ -13,6 +13,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private static readonly float[] SideCos = new float[Sides], SideSin = new float[Sides];
         private readonly Vector3[] _vertices;
         private readonly Vector3[] _normals;
+        private readonly bool[] _drawn; // a new mesh starts with every limb collapsed
         internal readonly Mesh Mesh;
 
         static TentacleMeshBuilder()
@@ -28,6 +29,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         {
             _vertices = new Vector3[limbs * PerLimb];
             _normals = new Vector3[limbs * PerLimb];
+            _drawn = new bool[limbs];
             var uv = new Vector2[limbs * PerLimb];
             var triangles = new int[limbs * (TentaclePose.Rings - 1) * (Sides - 1) * 6];
             int at = 0;
@@ -53,12 +55,15 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         /// <summary>Collapses an unused limb to a point.</summary>
         internal void Hide(int limb)
         {
+            if (!_drawn[limb]) return;
+            _drawn[limb] = false;
             System.Array.Clear(_vertices, limb * PerLimb, PerLimb);
         }
 
         /// <summary>Writes one limb. <paramref name="inward"/> is the plan direction its curl turns towards.</summary>
         internal void Write(int limb, Vector3 origin, TentaclePoint[] line, float radius, Vector3 inward)
         {
+            _drawn[limb] = true;
             // Plain numbers instead of vector calls: this runs for thousands of vertices in every frame.
             float tx = 0, ty = 1, tz = 0, ax = inward.x, ay = inward.y, az = inward.z;
             int vertex = limb * PerLimb;

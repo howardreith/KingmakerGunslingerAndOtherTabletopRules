@@ -1,0 +1,74 @@
+{
+  "name": "performance-looks",
+  "description": "Tabletop performance T14 and T15: attacks of the crab and the brachiosaurus, the line-up of six giants, and close views of nine summoned bodies, with pictures. The same recipe on a published release gives the pictures to compare with.",
+  "ownerMods": [],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "production-attacks",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-expanded-summoning-cleanup2-native-review",
+        "parameters": {
+          "reviewPhase": "production-attacks"
+        },
+        "timeoutSeconds": 900
+      }
+    },
+    {
+      "label": "giant-lineup",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-expanded-summoning-cleanup2-native-review",
+        "parameters": {
+          "reviewPhase": "giant-lineup"
+        },
+        "timeoutSeconds": 900
+      }
+    },
+    {
+      "label": "bodies",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-expanded-summoning-cleanup2-native-review",
+        "parameters": {
+          "reviewPhase": "bodies"
+        },
+        "timeoutSeconds": 900
+      }
+    }
+  ]
+}

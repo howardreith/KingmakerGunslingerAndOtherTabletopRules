@@ -30,6 +30,7 @@ using Kingmaker.UnitLogic.Mechanics;
 using Kingmaker.UnitLogic.Mechanics.Actions;
 using Kingmaker.Utility;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Development;
 using KingmakerGunslinger.Diagnostics;
 using UnityEngine;
 
@@ -223,45 +224,63 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
 
         internal static bool LeavesOneHand(UnitEntityData unit) { return BlackTentaclesRuntime.Blueprints != null && Held(unit); }
 
-        private static bool Loads(BlueprintAbility ability)
-        {
-            return ability.ComponentsArray != null && ability.ComponentsArray.Any(component => Loading.Any(type => type.IsInstanceOfType(component)));
-        }
-
-        /// <summary>Why a held creature can't use this ability for want of a second hand, or null.</summary>
-        internal static string HandsReason(AbilityData ability)
-        {
-            return !NeedsFreeHands(ability) ? null : Loads(ability.Blueprint) ? LoadingReason : WeaponReason;
-        }
         private static readonly string[] WeaponActions = {
             typeof(ContextActionMeleeAttack).FullName, "CallOfTheWild.NewMechanics.ContextActionAttack", "CallOfTheWild.NewMechanics.ContextActionForceAttack"
         };
-        private static readonly Dictionary<BlueprintAbility, bool> StrikesWithWeapon = new Dictionary<BlueprintAbility, bool>();
 
-        private static bool Strikes(object part, int depth)
+        // What follows from a part's type alone. A type never changes, unlike the ability that uses it.
+        private sealed class PartType { internal bool Loads, Strikes; internal FieldInfo[] Lists; }
+        private static readonly Dictionary<Type, PartType> PartTypes = new Dictionary<Type, PartType>();
+
+        private static PartType TypeOf(object part)
         {
-            if (part == null || depth > 6) return false;
-            if (part is ActionList) return ((ActionList)part).Actions != null && ((ActionList)part).Actions.Any(action => Strikes(action, depth + 1));
-            if (WeaponDeliveries.Any(type => type.IsInstanceOfType(part))) return true;
-            for (Type type = part.GetType(); type != null; type = type.BaseType) if (WeaponActions.Contains(type.FullName)) return true;
-            // Actions inside conditions, saving throws and the like.
-            return (part is GameAction || part is BlueprintComponent) && part.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public)
-                .Any(field => field.FieldType == typeof(ActionList) && Strikes(field.GetValue(part), depth + 1));
+            PartType found;
+            Type type = part.GetType();
+            if (PartTypes.TryGetValue(type, out found)) return found;
+            found = new PartType { Loads = Loading.Any(value => value.IsAssignableFrom(type)), Strikes = WeaponDeliveries.Any(value => value.IsAssignableFrom(type)) };
+            for (Type current = type; current != null && !found.Strikes; current = current.BaseType) found.Strikes = WeaponActions.Contains(current.FullName);
+            found.Lists = part is GameAction || part is BlueprintComponent
+                ? type.GetFields(BindingFlags.Instance | BindingFlags.Public).Where(field => field.FieldType == typeof(ActionList)).ToArray() : new FieldInfo[0];
+            return PartTypes[type] = found;
         }
 
-        /// <summary>An ability for which a held creature has no second hand: a strike with a two-handed weapon, or loading a gun.</summary>
-        internal static bool NeedsFreeHands(AbilityData ability)
+        private sealed class HandsGame : IHeldHandsGame<AbilityData>
         {
-            if (ability == null || ability.Caster == null) return false;
-            BlueprintAbility blueprint = ability.Blueprint;
-            bool strikes;
-            if (Loads(blueprint)) return LeavesOneHand(ability.Caster.Unit);
-            if (!StrikesWithWeapon.TryGetValue(blueprint, out strikes))
-                StrikesWithWeapon[blueprint] = strikes = blueprint.ComponentsArray != null && blueprint.ComponentsArray.Any(component => Strikes(component, 0));
-            if (!strikes) return false;
-            UnitEntityData unit = ability.Caster.Unit;
-            return unit != null && unit.Body.HandsAreEnabled && unit.Body.PrimaryHand != null && NeedsBothHands(unit.Body.PrimaryHand) && Held(unit);
+            public bool UserHeld(AbilityData ability) { return ability.Caster != null && Held(ability.Caster.Unit); }
+            public bool WeaponNeedsBothHands(AbilityData ability)
+            {
+                UnitEntityData unit = ability.Caster.Unit;
+                return unit.Body.HandsAreEnabled && unit.Body.PrimaryHand != null && NeedsBothHands(unit.Body.PrimaryHand);
+            }
+            public IReadOnlyList<object> Components(AbilityData ability) { return ability.Blueprint.ComponentsArray; }
+            public bool Loads(object component) { return component != null && TypeOf(component).Loads; }
+            public bool Strikes(object part) { return TypeOf(part).Strikes; }
+            public IReadOnlyList<object> Inside(object part)
+            {
+                var list = part as ActionList;
+                if (list != null) return list.Actions;
+                FieldInfo[] fields = TypeOf(part).Lists;
+                if (fields.Length == 0) return null;
+                var lists = new object[fields.Length];
+                for (int i = 0; i < fields.Length; i++) lists[i] = fields[i].GetValue(part);
+                return lists;
+            }
         }
+
+        private static readonly HandsGame Hands = new HandsGame();
+
+        /// <summary>Why a held creature can't use this ability for want of a second hand, or null. See <see cref="HeldHands"/>.</summary>
+        internal static string HandsReason(AbilityData ability)
+        {
+            switch (HeldHands.Refusal(Hands, ability))
+            {
+                case HandsRefusal.Loading: return LoadingReason;
+                case HandsRefusal.Weapon: return WeaponReason;
+                default: return null;
+            }
+        }
+
+        internal static bool NeedsFreeHands(AbilityData ability) { return HeldHands.Refusal(Hands, ability) != HandsRefusal.None; }
 
         /// <summary>
         /// Asked by the engine each time just before it advances a command, so before anything is paid or rolled. Orders that
@@ -658,8 +677,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
     {
         private static void Postfix(AbilityData __instance, ref string __result)
         {
-            if (BlackTentaclesRuntime.Blueprints != null && BlackTentaclesControl.NeedsFreeHands(__instance))
-                __result = BlackTentaclesControl.HandsReason(__instance);
+            string reason = BlackTentaclesRuntime.Blueprints == null ? null : BlackTentaclesControl.HandsReason(__instance);
+            if (reason != null) __result = reason;
         }
     }
 

@@ -207,12 +207,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 new Dictionary<UnitEntityData, int>();
             private readonly Dictionary<UnitEntityData, int> _sameAttacksByUnit =
                 new Dictionary<UnitEntityData, int>();
-            private readonly Dictionary<UnitEntityData, int> _flightTargetAttacksByUnit =
-                new Dictionary<UnitEntityData, int>();
+            private readonly FlightAttackLog<UnitEntityData> _flightAttacks;
             private readonly List<string> _flightImpactSamples =
                 new List<string>();
-            private readonly List<float> _waspBakedGaps =
-                new List<float>();
+            private readonly StingContactVerdict _waspStings =
+                new StingContactVerdict();
             private readonly List<float> _stirgeBakedGaps =
                 new List<float>();
             private readonly List<bool> _stirgeTipInside =
@@ -347,6 +346,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 _kind = ResolveKind(request.Scenario);
                 _flightCreature = (string)request.Parameters?["flightCreature"] ??
                     (string)request.Parameters?["readinessCreature"];
+                _flightAttacks = new FlightAttackLog<UnitEntityData>(_flightCreature);
                 _surpriseEntry = string.Equals(
                     (string)request.Parameters?["combatEntry"],
                     SummonReadinessAdmissionPolicy.SurpriseEntry,
@@ -1620,8 +1620,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                             .SystemMechanics.SummonedUnitAppearBuff) == null);
                     if (!live || !active || !appearanceCleared) return;
                     if (_flightCreature != null &&
-                        !AllUnitsAtLeast(_flightTargetAttacksByUnit,
-                            _flightCreature == "giant-wasp" ? 2 : 1) &&
+                        !_flightAttacks.Reached(_summons) &&
                         _flightRtwpAttackWaitFrames++ < 600) return;
                     _evidence.RtwpNativeActive = true;
                     _evidence.RtwpNativeAppearanceCleared = true;
@@ -1878,11 +1877,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 else if (round == _castRound + 1)
                     _nextRoundSummonAttacks++;
                 if (_flightCreature != null && ReferenceEquals(
-                    attack.Target, _enemy) && attack.Weapon != null)
-                {
-                    Increment(_flightTargetAttacksByUnit, attack.Initiator);
+                    attack.Target, _enemy) && attack.Weapon != null &&
+                    _flightAttacks.Admit(attack.Initiator,
+                        GiantWaspVisualSting.IsSting(attack)))
                     ObserveFlightImpactGeometry(attack);
-                }
                 _diagnostics.Add("summon-attack=round=" + round +
                     ";target=" + Identity(attack.Target) +
                     ";weapon=" + (attack.Weapon == null ? "<none>" :
@@ -1890,8 +1888,30 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ";hit=" + (attack.AttackRoll != null && attack.AttackRoll.IsHit));
             }
 
+            // Every resolved sting gets its own entry here, before anything
+            // about the picture can make the rest of the observer give up.
+            private void ObserveWaspSting(RuleAttackWithWeapon attack)
+            {
+                try
+                {
+                    UnitEntityView source = attack.Initiator.View;
+                    GiantWaspVisualSting sting = source == null ? null :
+                        source.GetComponent<GiantWaspVisualSting>();
+                    string missing = source == null ? "no-wasp-view" :
+                        attack.Target.View == null ? "no-target-view" :
+                        sting == null || !sting.isActiveAndEnabled ?
+                            "no-active-pose" : null;
+                    _waspStings.Resolved(missing, attack,
+                        missing == null ? sting.ImpactOf : null,
+                        () => sting.MeasureBakedGap());
+                }
+                catch (Exception exception)
+                { _waspStings.NotMeasured(exception.GetType().Name); }
+            }
+
             private void ObserveFlightImpactGeometry(RuleAttackWithWeapon attack)
             {
+                if (_flightCreature == "giant-wasp") ObserveWaspSting(attack);
                 if (_flightImpactSamples.Count >= 8) return;
                 UnitEntityView source = attack.Initiator.View;
                 UnitEntityView target = attack.Target.View;
@@ -1942,9 +1962,6 @@ namespace KingmakerGunslinger.RuntimeTesting
                     .GetComponent<GiantWaspVisualSting>();
                 StirgeVisualTouch stirgeTouch = source
                     .GetComponent<StirgeVisualTouch>();
-                if (_flightCreature == "giant-wasp")
-                    _waspBakedGaps.Add(waspSting == null ?
-                        float.PositiveInfinity : waspSting.BakedGapAfter);
                 if (_flightCreature == "stirge")
                 {
                     _stirgeBakedGaps.Add(stirgeTouch == null ?
@@ -1969,7 +1986,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ";eagleLunge=" + (lunge == null ? "<none>" :
                         lunge.Describe()) +
                     ";waspSting=" + (waspSting == null ? "<none>" :
-                        waspSting.Describe()) +
+                        waspSting.Describe(attack)) +
                     ";stirgeTouch=" + (stirgeTouch == null ? "<none>" :
                         stirgeTouch.Describe()) +
                     ";viewForwardDot=" + facingDot.ToString("0.###",
@@ -2594,14 +2611,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                             _evidence.ExactSummonKind + ";turnBased=" +
                             _evidence.TurnBasedAtCast + ";targetAttacks=" +
                             string.Join(",", _summons.Select(value =>
-                                Count(_flightTargetAttacksByUnit, value))
+                                _flightAttacks.Count(value))
                                 .ToArray()) + ";rtwpWaitFrames=" +
                             _flightRtwpAttackWaitFrames,
                         _summons.Count == 1 && _evidence.ExactSummonKind &&
                             _evidence.TurnBasedAtCast ==
                                 (_kind != ScenarioKind.RtwpControl) &&
-                            AllUnitsAtLeast(_flightTargetAttacksByUnit,
-                                _flightCreature == "giant-wasp" ? 2 : 1),
+                            _flightAttacks.Reached(_summons),
                         "RuleSummonUnit, native combat mode and correlated RuleAttackWithWeapon target identity");
 
                 if (_flightCreature == "shadow-mastiff" &&
@@ -2620,13 +2636,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                             (_kind == ScenarioKind.RtwpControl ? "rtwp" :
                                 "turn-based"),
                         "both native sting hits place the baked original stinger within 0.25 m of the hostile renderer in the same weapon event",
-                        "bakedGaps=" + string.Join(",",
-                            _waspBakedGaps.Select(value => value.ToString(
-                                "0.###", CultureInfo.InvariantCulture))
-                            .ToArray()),
-                        _waspBakedGaps.Count >= 2 &&
-                            _waspBakedGaps.Take(2).All(value =>
-                                value >= 0f && value <= 0.25f),
+                        _waspStings.Describe(), _waspStings.Passed,
                         "instance-local pose sampled in each native RuleAttackWithWeapon.OnTrigger, not a cached prior attack");
 
                 if (_flightCreature == "stirge")

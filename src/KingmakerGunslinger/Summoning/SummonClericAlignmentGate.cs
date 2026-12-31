@@ -33,21 +33,21 @@ namespace KingmakerGunslinger.Summoning
         public string CreatureKey;
         public bool MonsterTemplated;
 
-        public bool IsAbilityVisible(AbilityData ability) { return Permits(ability); }
+        public bool IsAbilityVisible(AbilityData ability) { return Permits(ability, SummonClericAlignmentRuntime.Read); }
 
-        public bool IsAvailableFor(AbilityData ability) { return Permits(ability); }
+        public bool IsAvailableFor(AbilityData ability) { return Permits(ability, SummonClericAlignmentRuntime.Read); }
 
         public string GetReason()
         { return "This summon is forbidden by your alignment or your deity's."; }
 
-        private bool Permits(AbilityData ability)
+        internal bool Permits(AbilityData ability, Func<UnitDescriptor, SummonClericFacts> facts)
         {
             // The rule concerns spells cast by a cleric; items and non-spellbook
             // abilities keep their native rules.
             if (!SummonClericAlignmentRuntime.ModuleActive || ability == null || ability.Caster == null ||
                 ability.Spellbook == null || ability.SourceItem != null) return true;
-            return SummonClericAlignmentPolicy.Permits(SummonClericAlignmentRuntime.Decide(
-                ability.Caster, SummonClericAlignmentCatalog.For(CreatureKey, MonsterTemplated)));
+            return SummonClericAlignmentPolicy.Permits(SummonClericAlignmentPolicy.Decide(
+                facts(ability.Caster), SummonClericAlignmentCatalog.For(CreatureKey, MonsterTemplated)));
         }
     }
 
@@ -59,9 +59,6 @@ namespace KingmakerGunslinger.Summoning
         /// <summary>The repository's own initialized and active module state.</summary>
         internal static bool ModuleActive
         { get { return BlueprintBootstrap.IsInitialized && ExpandedSummoningVisualVariantPatch.IsModuleActive; } }
-
-        internal static SummonClericDecision Decide(UnitDescriptor owner, SummonSpellAlignment spell)
-        { return SummonClericAlignmentPolicy.Decide(Read(owner), spell); }
 
         internal static SummonClericFacts Read(UnitDescriptor owner)
         {
@@ -83,10 +80,16 @@ namespace KingmakerGunslinger.Summoning
 
         /// <summary>The cleric rule for one candidate row, shared by menus and execution.</summary>
         internal static bool PermitsRow(BlueprintAbility row, UnitDescriptor caster, Spellbook book)
+        { return PermitsRow(row, caster, book, Read); }
+
+        /// <summary>The same rule for one pass over many rows, whose caster's
+        /// facts the pass reads once.</summary>
+        internal static bool PermitsRow(BlueprintAbility row, UnitDescriptor caster, Spellbook book,
+            Func<UnitDescriptor, SummonClericFacts> facts)
         {
             SummonClericAlignmentGate gate = (row.ComponentsArray ?? new BlueprintComponent[0]).OfType<SummonClericAlignmentGate>().FirstOrDefault();
-            if (gate != null) return gate.IsAbilityVisible(new AbilityData(row, book));
-            SummonClericDecision? decision = DecideGovernedRow(row, caster);
+            if (gate != null) return gate.Permits(new AbilityData(row, book), facts);
+            SummonClericDecision? decision = DecideGovernedRow(row, caster, facts);
             return decision == null || SummonClericAlignmentPolicy.Permits(decision.Value);
         }
 
@@ -94,21 +97,24 @@ namespace KingmakerGunslinger.Summoning
         /// or a verified third-party contract. Null means this feature has no
         /// opinion on the row. Menus and execution both use this.</summary>
         internal static SummonClericDecision? DecideGovernedRow(BlueprintAbility row, UnitDescriptor caster)
+        { return DecideGovernedRow(row, caster, Read); }
+
+        private static SummonClericDecision? DecideGovernedRow(BlueprintAbility row, UnitDescriptor caster,
+            Func<UnitDescriptor, SummonClericFacts> read)
         {
             SummonNativeOptionSpec native;
-            if (GovernedNativeRows().TryGetValue(row, out native)) return DecideNative(caster, native);
+            if (GovernedNativeRows().TryGetValue(row, out native)) return DecideNative(read(caster), native);
             SummonForeignRowResult foreign = SummonForeignRowRuntime.Resolve(row);
             if (foreign == null || foreign.Outcome == SummonForeignContractOutcome.Unresolved) return null;
             // The established cleric restriction is the Summon Monster rule.
             if (foreign.Contract.Family != SummonFamily.Monster) return null;
-            SummonClericFacts facts = Read(caster);
+            SummonClericFacts facts = read(caster);
             if (!SummonClericAlignmentPolicy.IsCleric(facts)) return SummonClericDecision.NotCleric;
             return SummonClericAlignmentPolicy.Decide(facts, foreign.AlignmentFor(SummonClericAlignmentPolicy.AxesOf(facts.AlignmentValue)));
         }
 
-        internal static SummonClericDecision DecideNative(UnitDescriptor owner, SummonNativeOptionSpec native)
+        private static SummonClericDecision DecideNative(SummonClericFacts facts, SummonNativeOptionSpec native)
         {
-            SummonClericFacts facts = Read(owner);
             if (!SummonClericAlignmentPolicy.IsCleric(facts)) return SummonClericDecision.NotCleric;
             return SummonClericAlignmentPolicy.Decide(facts, SummonClericAlignmentCatalog.ForNativeOption(native, SummonClericAlignmentPolicy.AxesOf(facts.AlignmentValue)));
         }
@@ -256,12 +262,13 @@ namespace KingmakerGunslinger.Summoning
         private static void Postfix(List<ActionBarSpontaneousConvertedSlot> ___m_Slots)
         {
             if (!SummonClericAlignmentRuntime.ModuleActive || ___m_Slots == null) return;
+            var facts = new SummonClericFactsForPass<UnitDescriptor>(SummonClericAlignmentRuntime.Read);
             for (int index = ___m_Slots.Count - 1; index >= 0; index--)
             {
                 ActionBarSpontaneousConvertedSlot slot = ___m_Slots[index];
                 AbilityData data = slot == null || slot.MechanicSlot == null ? null : slot.MechanicSlot.GetContentData() as AbilityData;
                 if (data == null || data.Blueprint == null || data.Caster == null || data.Spellbook == null || data.SourceItem != null ||
-                    SummonClericAlignmentRuntime.PermitsRow(data.Blueprint, data.Caster, data.Spellbook)) continue;
+                    SummonClericAlignmentRuntime.PermitsRow(data.Blueprint, data.Caster, data.Spellbook, facts.Read)) continue;
                 WidgetFactory.DisposeWidget(slot);
                 ___m_Slots.RemoveAt(index);
             }

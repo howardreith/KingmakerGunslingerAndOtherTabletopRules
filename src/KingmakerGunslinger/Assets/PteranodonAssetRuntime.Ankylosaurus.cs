@@ -42,7 +42,7 @@ namespace KingmakerGunslinger.Assets
                     (int?)payload["visibleLegs"] != 4 || (int?)payload["tailJoints"] != 6 || (bool?)payload["terminalClub"] != true)
                     throw new InvalidDataException("Ankylosaurus anatomy/bone contract");
                 string[] names; AlbedoRequirement requirement;
-                mesh=BuildMesh(json,out names,out requirement,AnkylosaurusVisualPolicy.Bones);
+                mesh=BuildMesh(payload,out names,out requirement,AnkylosaurusVisualPolicy.Bones);
                 string reason; albedo=LoadAlbedo(Path.GetDirectoryName(path),requirement,out reason);
                 if (albedo == null) throw new InvalidDataException("albedo:"+reason);
                 mesh.name="KMG_ankylosaurus"; albedo.name="KMG_ankylosaurus_Albedo";

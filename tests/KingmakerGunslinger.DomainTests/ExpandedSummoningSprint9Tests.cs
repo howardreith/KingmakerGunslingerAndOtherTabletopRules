@@ -138,7 +138,8 @@ namespace KingmakerGunslinger.DomainTests
                 source.Contains("ExpandedSummoningIdentityCatalog") &&
                 source.Contains("PrepareQuickenedSummon(_spellbook,") &&
                 source.Contains("attack.Target, _enemy") &&
-                source.Contains("AllUnitsAtLeast(_flightTargetAttacksByUnit,") &&
+                source.Contains("_flightAttacks.Admit(attack.Initiator,") &&
+                source.Contains("_flightAttacks.Reached(_summons)") &&
                 source.Contains("ObserveFlightImpactGeometry(attack)") &&
                 source.Contains("targetBounds.ClosestPoint(bone.position)") &&
                 source.Contains("\"Jaw\", \"Head\", \"L_Foot0\", \"R_Foot0\"") &&

@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Controllers.Brain;
@@ -33,32 +32,37 @@ namespace KingmakerGunslinger.Summoning
                 Game.Instance.State.Units == null ||
                 Game.Instance.State.AreaEffects == null || FogArea == null)
                 return 0f;
+            // Area ownership, not a global fog switch: a sibling or a
+            // different caster may maintain an independent area.
+            foreach (AreaEffectEntityData area in Game.Instance.State.AreaEffects.All)
+                if (area != null && ReferenceEquals(area.Blueprint, FogArea) &&
+                    area.Context != null &&
+                    ReferenceEquals(area.Context.MaybeCaster, actor))
+                    return 0f;
             if (CenterOnCaster)
             {
                 // Self mist is useful against an approaching distant foe;
                 // hiding the immediate melee target would waste the turn.
-                bool distantEnemy = Game.Instance.State.Units.All.Any(unit =>
-                    unit != null && !unit.Destroyed && actor.IsEnemy(unit) &&
-                    actor.DistanceTo(unit) > new Feet(20).Meters &&
-                    actor.DistanceTo(unit) <= new Feet(120).Meters);
+                float near = new Feet(20).Meters, far = new Feet(120).Meters;
+                bool distantEnemy = false;
+                foreach (UnitEntityData unit in Game.Instance.State.Units.All)
+                {
+                    if (unit == null || unit.Destroyed) continue;
+                    float distance = actor.DistanceTo(unit);
+                    if (!(distance > near && distance <= far) || !actor.IsEnemy(unit)) continue;
+                    distantEnemy = true;
+                    break;
+                }
                 if (!distantEnemy) return 0f;
             }
             else if (target == null || !actor.IsEnemy(target))
                 return 0f;
             var center = CenterOnCaster ? actor.Position : target.Position;
             float radius = new Feet(20).Meters;
-            if (Game.Instance.State.Units.All.Any(unit =>
-                unit != null && !unit.Destroyed &&
-                !ReferenceEquals(unit, actor) && !actor.IsEnemy(unit) &&
-                (unit.Position - center).magnitude <= radius + unit.Corpulence))
-                return 0f;
-            // Area ownership, not a global fog switch: a sibling or a
-            // different caster may maintain an independent area.
-            if (Game.Instance.State.AreaEffects.All.Any(area =>
-                area != null && ReferenceEquals(area.Blueprint, FogArea) &&
-                area.Context != null &&
-                ReferenceEquals(area.Context.MaybeCaster, actor)))
-                return 0f;
+            foreach (UnitEntityData unit in Game.Instance.State.Units.All)
+                if (unit != null && !unit.Destroyed && !ReferenceEquals(unit, actor) &&
+                    (unit.Position - center).magnitude <= radius + unit.Corpulence &&
+                    !actor.IsEnemy(unit)) return 0f;
             return 1f;
         }
     }
