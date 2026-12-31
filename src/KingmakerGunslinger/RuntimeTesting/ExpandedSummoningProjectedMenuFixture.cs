@@ -192,6 +192,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 new AbilityData(value, unit.Descriptor).IsVisible()).ToArray();
             foreach (BlueprintAbility hidden in offered.Except(variants))
                 _leftOut[hidden.AssetGuid] = hidden.name;
+            _offered[parent.name] = variants.Length + "/" + offered.Length;
+            BlueprintAbility ordinary = variants.FirstOrDefault(value => !IsSpiderRow(value.AssetGuid));
+            if (ordinary != null) _ordinary[ordinary.AssetGuid] = ordinary.name;
             if (variants.Length == 0) throw new InvalidOperationException(
                 "The largest published parent exposes no variants.");
 
@@ -206,6 +209,20 @@ namespace KingmakerGunslinger.RuntimeTesting
         /// <summary>Rows of the measured menus that this subject is not offered, by identity.</summary>
         private readonly SortedDictionary<string, string> _leftOut =
             new SortedDictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>For each measured menu, how many of its rows the subject is offered.</summary>
+        private readonly SortedDictionary<string, string> _offered =
+            new SortedDictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>One row of each measured menu that the subject is offered and that is no spider row: the neighbour, and the control.</summary>
+        private readonly SortedDictionary<string, string> _ordinary =
+            new SortedDictionary<string, string>(StringComparer.Ordinal);
+
+        private static string[] WronglyHidden(IEnumerable<KeyValuePair<string, string>> hidden)
+        {
+            return hidden.Where(value => !IsSpiderRow(value.Key))
+                .Select(value => "hidden-row:" + value.Value + ":" + value.Key).ToArray();
+        }
 
         /// <summary>Only a Spider Summoner is offered the spider rows; no other published row may be hidden from the subject.</summary>
         private static bool IsSpiderRow(string guid)
@@ -727,10 +744,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                         "-after-the-first-open");
             }
 
-            foreach (KeyValuePair<string, string> row in _leftOut.Where(value => !IsSpiderRow(value.Key)))
-                reasons.Add("hidden-row:" + row.Value + ":" + row.Key);
+            reasons.AddRange(WronglyHidden(_leftOut));
+            // The check has to be able to fail: had an ordinary row been hidden as well, it would be named.
+            string[] control = WronglyHidden(_leftOut.Concat(_ordinary));
+            if (_ordinary.Count != 2 || control.Length != WronglyHidden(_leftOut).Length + 2)
+                reasons.Add("hidden-row-control:" + _ordinary.Count + "/" + control.Length);
 
-            summary = "notOfferedToSubject=[" + string.Join(",", _leftOut.Values.ToArray()) + "] | " +
+            summary = "offered=[" + string.Join(",", _offered.Select(value => value.Key + ":" + value.Value).ToArray()) + "] | notOfferedToSubject=[" +
+                string.Join(",", _leftOut.Values.ToArray()) + "] | ordinaryRowsIfHidden=[" + string.Join(",", control) + "] | " +
                 string.Join(" | ", _measurements.Select(value => value.ToString()).ToArray());
             if (reasons.Count != 0)
                 summary = "FAILED[" + string.Join(",", reasons.ToArray()) +
